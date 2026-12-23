@@ -348,7 +348,7 @@
   <data name="Model3DResetView" xml:space="preserve"><value>恢复到已保存视角</value></data>
   <data name="Model3DViewSaved" xml:space="preserve"><value>已于 {0} 保存。</value></data>
   <data name="Model3DMount" xml:space="preserve"><value>支架</value></data>
-  <data name="Model3DOta" xml:space="preserve"><value>望远镜</value></data>
+  <data name="Model3DOta" xml:space="preserve"><value>镜筒</value></data>
   <data name="Model3DSupport" xml:space="preserve"><value>支撑</value></data>
   <data name="Model3DOtaSize" xml:space="preserve"><value>镜筒大小</value></data>
   <data name="Model3DMountNote" xml:space="preserve"><value>每种支架只在真实支架支持的模式中显示；否则显示镜筒的常规模型。</value></data>
@@ -820,8 +820,8 @@
   <data name="InstrumentName" xml:space="preserve"><value>ASCOM 名称</value></data>
   <data name="InstrumentNameUsual" xml:space="preserve"><value>默认名称</value></data>
   <data name="InstrumentDescription" xml:space="preserve"><value>ASCOM 描述</value></data>
-  <data name="TipApertureMm" xml:space="preserve"><value>望远镜口径，单位毫米。ASCOM 应用以米为单位读取，并由此算出口径面积。未知时留空。</value></data>
-  <data name="TipFocalLengthMm" xml:space="preserve"><value>望远镜焦距，单位毫米。ASCOM 应用以米为单位读取，螺旋搜索也以此为起点。未知时留空。</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>镜筒口径，单位毫米。ASCOM 应用以米为单位读取，并由此算出口径面积。未知时留空。</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>镜筒焦距，单位毫米。ASCOM 应用以米为单位读取，螺旋搜索也以此为起点。未知时留空。</value></data>
   <data name="TipEyepieceStopMm" xml:space="preserve"><value>目镜视场光阑，单位毫米。螺旋搜索据此确定步长。未知时留空。</value></data>
   <data name="TipCameraWidthMm" xml:space="preserve"><value>相机传感器宽度，单位毫米。螺旋搜索据此确定步长。未知时留空。</value></data>
   <data name="TipCameraHeightMm" xml:space="preserve"><value>相机传感器高度，单位毫米。螺旋搜索据此确定步长。未知时留空。</value></data>
@@ -1373,7 +1373,7 @@
   <data name="TipSpiralCameraWidth" xml:space="preserve"><value>相机传感器的宽度，单位为毫米。可在相机的规格说明中查到。</value></data>
   <data name="TipSpiralCameraHeight" xml:space="preserve"><value>相机传感器的高度，单位为毫米。可在相机的规格说明中查到。</value></data>
   <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>目镜的视场光阑，即其开口的直径，单位为毫米。可在目镜的规格说明中查到，或刻在目镜上。视场由它和焦距算出。</value></data>
-  <data name="TipSpiralFocalLength" xml:space="preserve"><value>望远镜的焦距，单位为毫米，包括减焦镜、平场镜或巴罗镜。焦距越长，视场越小。</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>镜筒的焦距，单位为毫米，包括减焦镜、平场镜或巴罗镜。焦距越长，视场越小。</value></data>
   <data name="TipSpiralWidth" xml:space="preserve"><value>螺旋搜索每一步的宽度，单位为角秒。取比视场略小的值，使各步相互重叠，不至于遗漏。“计算”可根据相机或目镜算出。</value></data>
   <data name="TipSpiralHeight" xml:space="preserve"><value>螺旋搜索每一步的高度，单位为角秒。取比视场略小的值，使各步相互重叠，不至于遗漏。</value></data>
   <data name="TipSpiralLimits" xml:space="preserve"><value>拒绝螺旋中需要过中天翻转的任何点，使搜索不会自行翻转赤道仪。只有希望搜索越过中天时才关闭。</value></data>
@@ -1424,10 +1424,10 @@
   <data name="TipPecImport" xml:space="preserve"><value>载入在别处制作的曲线：从 GS Mounts 导出的 JSON 文件，或 PEMPro 文件。它会加入下面的列表，在你选择之前不会播放。</value></data>
   <data name="TipPecModels" xml:space="preserve"><value>已保存的曲线。用该行左侧的圆形按钮选择要播放的曲线。你还可以重命名曲线、导出为 JSON 或 PEMPro 文件，或删除它。正在使用的曲线会高亮显示。</value></data>
   <data name="TipModel3DMount" xml:space="preserve"><value>绘制哪种赤道仪。有名称的赤道仪按真实设备的工作方式绘制；“叉式赤道仪”则把望远镜画在叉臂中，用于极轴式赤道仪。</value></data>
-  <data name="TipModel3DOta" xml:space="preserve"><value>绘制在赤道仪上的望远镜类型。仅影响外观，不改变赤道仪的工作方式。</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>绘制在赤道仪上的镜筒类型。仅影响外观，不改变赤道仪的工作方式。</value></data>
   <data name="TipModel3DSupport" xml:space="preserve"><value>赤道仪的支撑：三脚架或立柱，各有三种尺寸。仅影响外观。</value></data>
-  <data name="TipModel3DOtaSize" xml:space="preserve"><value>望远镜的绘制大小，为常规大小的百分比。可以调成与你的望远镜相符；仅影响外观。</value></data>
-  <data name="TipModel3DForkSide" xml:space="preserve"><value>对于极轴式（叉式）赤道仪：望远镜挂在叉臂的哪一侧。</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>镜筒的绘制大小，为常规大小的百分比。可以调成与你的镜筒相符；仅影响外观。</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>对于极轴式（叉式）赤道仪：镜筒挂在叉臂的哪一侧。</value></data>
   <data name="TipModel3DColor" xml:space="preserve"><value>模型的颜色。可选下方的色块，或用颜色框选择任意颜色。</value></data>
   <data name="TipModel3DBackground" xml:space="preserve"><value>模型身后的天空：星云、星野或单纯的暗夜天空。在较慢的电脑上，单纯的天空最省资源。</value></data>
   <data name="TipModel3DGrid" xml:space="preserve"><value>在模型下方的地面上绘制网格，帮助目测距离和倾斜。</value></data>
@@ -1443,7 +1443,7 @@
   <data name="TipModel3DRaUnits" xml:space="preserve"><value>赤经以小时（如星图所示）或度显示。地方恒星时始终以小时显示。</value></data>
   <data name="TipModel3DShowState" xml:space="preserve"><value>在模型前方显示赤道仪的状态：是否在跟踪、转动、停放、在归位位置或导星等。下方可选择显示哪些。</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>勾选在前方显示哪些状态：跟踪、转动、停放、在归位位置、导星、中天侧和 UTC 时间。</value></data>
-  <data name="TipGaugeOptics" xml:space="preserve"><value>把第一轴的仪表转半圈，以配合光学器件在你的赤道仪上的安装方式：如果指针与望远镜指向相反就勾选。它只改变仪表，不影响赤道仪。该选择会为这台赤道仪保存在此浏览器中。</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>把第一轴的仪表转半圈，以配合光学器件在你的赤道仪上的安装方式：如果指针与镜筒指向相反就勾选。它只改变仪表，不影响赤道仪。该选择会为这台赤道仪保存在此浏览器中。</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>勾选要带入的设置组。无法导入的组会变灰，旁边注明原因。在点击“应用所选”之前不会有任何改动。</value></data>
   <data name="PecNeedsTitle" xml:space="preserve"><value>PEC 数据</value></data>
   <data name="PecNeedsIntro" xml:space="preserve"><value>PEC 实时从赤道仪读取的内容及其用途。点击数值旁的 ? 查看说明。</value></data>
@@ -1540,14 +1540,14 @@
   <data name="WizardSouth" xml:space="preserve"><value>南半球地点：赤经方向相反。</value></data>
   <data name="WizardClock" xml:space="preserve"><value>此计算机的时钟误差似乎超过 2 秒。指向需要准确的时间。</value></data>
   <data name="WizardHomeIntro" xml:space="preserve"><value>请将赤道仪置于此位置。</value></data>
-  <data name="WizardHomeGerman" xml:space="preserve"><value>配重杆朝下，望远镜指向天极。</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>配重杆朝下，镜筒指向天极。</value></data>
   <data name="WizardHomeFork" xml:space="preserve"><value>镜筒朝向赤道，高于水平 5°。</value></data>
   <data name="WizardHomeAltAz" xml:space="preserve"><value>镜筒水平，指向北方。</value></data>
   <data name="WizardHomeConfirm" xml:space="preserve"><value>我的赤道仪处于此位置</value></data>
   <data name="WizardPark" xml:space="preserve"><value>停放位置</value></data>
   <data name="WizardParkHome" xml:space="preserve"><value>停放在原点</value></data>
   <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>解除停放后开始跟踪</value></data>
-  <data name="WizardObstacle" xml:space="preserve"><value>赤道仪附近有望远镜或相机可能碰到的物体</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>赤道仪附近有镜筒或相机可能碰到的物体</value></data>
   <data name="WizardObstacleAdvice" xml:space="preserve"><value>请将地平限位提高到 10–20°，并缩小翻转角度。向导无法检测与立柱的碰撞。</value></data>
   <data name="WizardObstacleApply" xml:space="preserve"><value>使用更严的限位</value></data>
   <data name="WizardLimitsAccept" xml:space="preserve"><value>我了解赤道仪可能撞到立柱或三脚架</value></data>
@@ -2233,8 +2233,8 @@
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>汇总并保存</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>给赤道仪起个名字，并选择“驱动”和“架台类型”。真实赤道仪还要设置“连接方式”：它所接的串口，或它的网络地址。模拟器不需要。本步骤完成后，“下一步”才可用。</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>说明赤道仪所在的位置：选择已保存的观测地，或输入名称、纬度、经度和海拔。GPS 可以自动填写。请核对输入框下方显示的地点；西经为负数。没有观测地，赤道仪无法连接。</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>把赤道仪摆到图中的位置：配重朝下，望远镜指向天极。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定是否启用“解除停放后开始跟踪”。</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止望远镜撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>把赤道仪摆到图中的位置：配重朝下，镜筒指向天极。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定是否启用“解除停放后开始跟踪”。</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止镜筒撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>请在此核对所有内容。标题旁的“编辑”会带您回到对应步骤。确认无误后，按“完成”保存赤道仪。</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>服务器的托盘图标</value></data>
@@ -2302,7 +2302,7 @@
   <data name="TourModelHeadingTitle" xml:space="preserve"><value>指南针</value></data>
   <data name="TourModelHeadingBody" xml:space="preserve"><value>指针显示相机朝向的方位，红色尖端指向北。点击可把视角转向北。可以在选项中关闭。</value></data>
   <data name="TourModelOptionsTitle" xml:space="preserve"><value>三维视图选项</value></data>
-  <data name="TourModelOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：模型上写什么和怎么写、颜色、画出的赤道仪、望远镜和立柱，以及相机。拖动、滚动或平移模型到合适的视角，然后在那里保存，之后每次都会以该视角打开。再按同一个按钮即可翻回来。</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>这个按钮把卡片翻到选项面：模型上写什么和怎么写、颜色、画出的赤道仪、镜筒和立柱，以及相机。拖动、滚动或平移模型到合适的视角，然后在那里保存，之后每次都会以该视角打开。再按同一个按钮即可翻回来。</value></data>
   <data name="TourTopicPecTab" xml:space="preserve"><value>“PEC”选项卡如何使用</value></data>
   <data name="TourPecWarningTitle" xml:space="preserve"><value>让蜗杆停在制作曲线时的位置</value></data>
   <data name="TourPecWarningBody" xml:space="preserve"><value>曲线与蜗杆的位置绑定，而蜗杆位置由赤道仪自己的步数保持。关机前务必先停靠赤道仪，并从这里取消停靠。在本服务器未连接时，千万不要用手推动、松开离合器，或用它自己的手控器移动。否则曲线就不再适用：回放前请重新采集一条。</value></data>
@@ -2408,7 +2408,7 @@
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>在最后一次调极轴之后做一次与 MA、ME 相符的漂移对极</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>6 小时以后再次同步，直到两次观测结果一致</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>存疑</value></data>
-  <data name="PmSuspectPredictions" xml:space="preserve"><value>模型连续两次同步的预测偏差超过其限值：赤道仪是否移动过，或望远镜是否有变化？</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>模型连续两次同步的预测偏差超过其限值：赤道仪是否移动过，或镜筒是否有变化？</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>拟合残差已超过模型上次正常时的两倍。</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>基准未确认，在两次同步与之吻合之前模型不可信。</value></data>
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>这些同步点按另一种坐标解读时拟合得好得多，因此已隐藏极轴误差。请核对同步程序与赤道仪的坐标设置（J2000 或站心坐标），然后按“新同步系列”。</value></data>
@@ -2426,11 +2426,11 @@
   <data name="PmExclude" xml:space="preserve"><value>搁置</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>重新将此次同步用于拟合，并且不论之后的检查结果如何都保留</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>让此次同步不参与拟合；它仍保留在记录中</value></data>
-  <data name="PmMovePrompt" xml:space="preserve"><value>连续两次同步在同一方向上偏离了模型。是赤道仪被移动或重新对准了，还是望远镜被更换或重新安装了？</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>连续两次同步在同一方向上偏离了模型。是赤道仪被移动或重新对准了，还是镜筒被更换或重新安装了？</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>已移动或重新对准</value></data>
-  <data name="PmMoveTelescope" xml:space="preserve"><value>望远镜已更换</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>镜筒已更换</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>从这里开始新的同步系列：旧的保留，但不会用于新系列</value></data>
-  <data name="HintPmMoveTelescope" xml:space="preserve"><value>从这里开始新的基准：这已不是旧基准所测量的那台望远镜</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>从这里开始新的基准：这已不是旧基准所测量的那支镜筒</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>移动检测不可用：模型尚未拟合</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>记录同步产生的测量</value></data>
   <data name="PmSetSigma" xml:space="preserve"><value>同步的不确定度（″）</value></data>
@@ -2807,9 +2807,9 @@
   <data name="TourSitesSaveBody" xml:space="preserve"><value>“保存”会保留该地点，“取消”会关闭表单而不保留。</value></data>
   <data name="PmModels" xml:space="preserve"><value>模型</value></data>
   <data name="PmModel" xml:space="preserve"><value>模型</value></data>
-  <data name="TipPmModel" xml:space="preserve"><value>本赤道仪上每个望远镜对应一个模型。新的同步会记入所选模型，卡片显示其拟合结果</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>本赤道仪上每支镜筒对应一个模型。新的同步会记入所选模型，卡片显示其拟合结果</value></data>
   <data name="PmModelName" xml:space="preserve"><value>名称</value></data>
-  <data name="PmModelTelescope" xml:space="preserve"><value>望远镜</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>镜筒</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>备注</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>新建模型</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>新建模型并使用。采用上方输入的名称；若名称为空或仍是当前模型的名称，则使用下一个字母（Model 1a、1b……）</value></data>
@@ -2871,13 +2871,13 @@
   <data name="PmUseWithMount" xml:space="preserve"><value>用于这台赤道仪</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>将此模型用于这台赤道仪？将开始一个新的同步系列，之前的同步仅保留作参考。</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>或在卡片背面选择其他模型</value></data>
-  <data name="PmSwitchOffer" xml:space="preserve"><value>换了另一支望远镜？请选择它的模型，或在卡片背面新建一个。</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>换了另一支镜筒？请选择它的模型，或在卡片背面新建一个。</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>从现在起使用此模型</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>保留此模型</value></data>
-  <data name="HintPmKeepModel" xml:space="preserve"><value>同一支望远镜，只是重新安装</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>同一支镜筒，只是重新安装</value></data>
   <data name="PmAutomaticSetup" xml:space="preserve"><value>由于同步结果不再一致，系统自动开始了这个新同步系列。</value></data>
   <data name="PmUndoSetup" xml:space="preserve"><value>撤销新同步系列</value></data>
-  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>将这个同步系列并回之前的系列吗？仅在赤道仪和望远镜没有移动过时使用。</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>将这个同步系列并回之前的系列吗？仅在赤道仪和镜筒没有移动过时使用。</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>赤道仪没有移动过：回到之前的同步系列</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>默认观测地点</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>此模型的默认观测地点是 {0}，但赤道仪设置在别处。如果这是另一套架设，请在卡片背面选择其他模型。</value></data>
@@ -2895,12 +2895,12 @@
   <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会用于新系列。仅在赤道仪或三脚架实际移动过时执行。</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>正在收集同步：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。目标是至少 12 次同步，分布在支柱两侧，时角跨度 4 小时以上，赤纬跨度 40° 以上。</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH 和 ID：两根轴的零点误差。CH：锥差。NP：两轴不完全垂直。MA 和 ME：极轴的方位误差和高度误差。已确定：同步数据能够确定该值。估计：尚不能确定。沿用：取自以前的同步系列。</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、望远镜重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。这会在本模型中开始一个新的同步系列；以前的同步会保留，但不会用于新系列。若换用另一支望远镜，请在卡片背面新建模型。</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>背面分为上下两部分，各自可以在标题下折叠。上半部分是本赤道仪的模型，每台望远镜一个：“保存模型”写入名称、望远镜、默认站点、备注和固定基座；选择当前模型和其他按钮立即生效。下半部分是所有模型共用的设置，决定同步点如何加权和剔除，以及达到可信需要什么条件：“保存设置”保留这些设置，默认值是不错的起点。本卡片上的任何操作都不会移动赤道仪。</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、镜筒重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。这会在本模型中开始一个新的同步系列；以前的同步会保留，但不会用于新系列。若换用另一支镜筒，请在卡片背面新建模型。</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>背面分为上下两部分，各自可以在标题下折叠。上半部分是本赤道仪的模型，每支镜筒一个：“保存模型”写入名称、镜筒、默认站点、备注和固定基座；选择当前模型和其他按钮立即生效。下半部分是所有模型共用的设置，决定同步点如何加权和剔除，以及达到可信需要什么条件：“保存设置”保留这些设置，默认值是不错的起点。本卡片上的任何操作都不会移动赤道仪。</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>入门步骤</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>在单独的窗口中显示如何建立模型并添加同步</value></data>
   <data name="PmStart1" xml:space="preserve"><value>在服务器设置中开启“指向模型”。连接赤道仪，打开“指向点”标签页。</value></data>
-  <data name="PmStart2" xml:space="preserve"><value>系统会自动建立第一个模型。若换用另一支望远镜，将卡片翻到背面，按“新建模型”。</value></data>
+  <data name="PmStart2" xml:space="preserve"><value>系统会自动建立第一个模型。若换用另一支镜筒，将卡片翻到背面，按“新建模型”。</value></data>
   <data name="PmStart3" xml:space="preserve"><value>开启跟踪，指向一颗恒星，将其居中后同步。解析定位效果最好。每次同步都会自动记录。您的程序必须发送赤道仪所设置的坐标：当前历元（站心）或 J2000。</value></data>
   <data name="PmStart4" xml:space="preserve"><value>在全天各处重复：支柱两侧、高处和低处，但需高于地平线 15° 以上。</value></data>
   <data name="PmStart5" xml:space="preserve"><value>目标是至少 12 次同步，时角跨度 4 小时以上，赤纬跨度 40° 以上。天空图中的虚线圆圈指示下一个有用的位置。</value></data>
@@ -2923,7 +2923,7 @@
   <data name="HintPmDefaults" xml:space="preserve"><value>将模型下方的设置恢复为默认值。模型、名称和同步点不受影响；若要让某个模型重新开始，请使用“重置模型”。“保存设置”保留更改，“取消”放弃更改</value></data>
   <data name="ConfirmPmDefaults" xml:space="preserve"><value>将这些设置恢复为默认值吗？模型及其同步点不受影响。按“保存设置”保留更改。</value></data>
   <data name="PmModelSave" xml:space="preserve"><value>保存模型</value></data>
-  <data name="HintPmModelSave" xml:space="preserve"><value>把上方填写的名称、望远镜、默认站点、备注和固定基座保存到本模型</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>把上方填写的名称、镜筒、默认站点、备注和固定基座保存到本模型</value></data>
   <data name="PmModelSaved" xml:space="preserve"><value>模型已保存</value></data>
   <data name="PmSaveSettings" xml:space="preserve"><value>保存设置</value></data>
   <data name="PmSettingsHeading" xml:space="preserve"><value>所有模型的设置</value></data>
@@ -2956,14 +2956,14 @@
   <data name="PmSincemodelChanged" xml:space="preserve"><value>在赤道仪位置存疑时更换了模型</value></data>
   <data name="PmSincenewSetup" xml:space="preserve"><value>您开始了新系列</value></data>
   <data name="PmSincepoleAdjusted" xml:space="preserve"><value>极轴已调整</value></data>
-  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>望远镜已更换</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>镜筒已更换</value></data>
   <data name="PmSincemoved" xml:space="preserve"><value>赤道仪被移动过</value></data>
   <data name="PmSincemoveUnanswered" xml:space="preserve"><value>同步结果不再一致</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>无法确认赤道仪的位置</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>将本模型用于此赤道仪：开始新的同步系列；早先的同步结果会保留，但不在新系列中使用。也可在卡片背面选择其他模型。</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>保存“所有模型的设置”中的更改并将卡片翻回。模型自身的名称和详细信息用“保存模型”保存。</value></data>
   <data name="PmHelpModelName" xml:space="preserve"><value>本模型在列表中和卡片顶部显示的名称。点击“保存模型”后生效。</value></data>
-  <data name="PmHelpModelTelescope" xml:space="preserve"><value>本模型所对应的望远镜。换用另一支望远镜时请新建模型。点击“保存模型”后生效。</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>本模型所对应的镜筒。换用另一支镜筒时请新建模型。点击“保存模型”后生效。</value></data>
   <data name="PmHelpModelSite" xml:space="preserve"><value>建立本模型时所在的地点。赤道仪设为其他地点时，卡片会提醒。点击“保存模型”后生效。</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>关于本模型您想记下的任何内容，不影响拟合。点击“保存模型”后生效。</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>“撤销删除”要找回的已删除模型。已删除的模型保留 30 天。</value></data>
@@ -2990,9 +2990,9 @@
   <data name="PmScoreRule1"><value>最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。</value></data>
   <data name="PmScoreRule2"><value>覆盖天区较少会降低评分：时角不足 4 小时或赤纬不足 40° 时按比例降低，只在支架一侧同步时降为十分之七（每侧需要 3 次）。模型设置可以改变这些要求。</value></data>
   <data name="PmScoreRule3"><value>以下情况评分为 0：没有拟合、与预测比较过的同步不足 3 次、模型可疑、坐标类型错误或位置基准未确认。</value></data>
-  <data name="PmScoreRule4"><value>评分只依据您自己的同步数据，因此所有数据共有的错误仍可能得高分。请比较同一望远镜和赤道仪的模型。</value></data>
+  <data name="PmScoreRule4"><value>评分只依据您自己的同步数据，因此所有数据共有的错误仍可能得高分。请比较同一镜筒和赤道仪的模型。</value></data>
   <data name="PmTopModels"><value>最佳模型</value></data>
-  <data name="PmTopModelsNote"><value>请在为当前赤道仪上的望远镜建立的模型中选择评分最高的。</value></data>
+  <data name="PmTopModelsNote"><value>请在为当前赤道仪上的镜筒建立的模型中选择评分最高的。</value></data>
   <data name="PmUseModel"><value>使用</value></data>
   <data name="PmInUse"><value>使用中</value></data>
   <data name="ConfirmPmUseModel"><value>从现在起使用“{0}”吗？新的同步会记录到该模型，其他模型会保留。</value></data>

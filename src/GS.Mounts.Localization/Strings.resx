@@ -348,7 +348,7 @@ Stop the mounts and exit?</value></data>
   <data name="Model3DResetView" xml:space="preserve"><value>Reset to saved view</value></data>
   <data name="Model3DViewSaved" xml:space="preserve"><value>Saved at {0}.</value></data>
   <data name="Model3DMount" xml:space="preserve"><value>Mount</value></data>
-  <data name="Model3DOta" xml:space="preserve"><value>Telescope</value></data>
+  <data name="Model3DOta" xml:space="preserve"><value>Tube assembly</value></data>
   <data name="Model3DSupport" xml:space="preserve"><value>Support</value></data>
   <data name="Model3DOtaSize" xml:space="preserve"><value>OTA size</value></data>
   <data name="Model3DMountNote" xml:space="preserve"><value>Each mount shows in the modes the real one works in; otherwise the usual model of the OTA shows.</value></data>
@@ -820,8 +820,8 @@ Stop the mounts and exit?</value></data>
   <data name="InstrumentName" xml:space="preserve"><value>Name for ASCOM</value></data>
   <data name="InstrumentNameUsual" xml:space="preserve"><value>The usual name</value></data>
   <data name="InstrumentDescription" xml:space="preserve"><value>Description for ASCOM</value></data>
-  <data name="TipApertureMm" xml:space="preserve"><value>The width of the telescope’s opening, in millimetres. ASCOM applications ask for it, in metres, with the aperture area worked out from it. Leave empty if unknown.</value></data>
-  <data name="TipFocalLengthMm" xml:space="preserve"><value>The telescope’s focal length, in millimetres. ASCOM applications ask for it, in metres, and the spiral search starts from it. Leave empty if unknown.</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>The width of the tube assembly’s opening, in millimetres. ASCOM applications ask for it, in metres, with the aperture area worked out from it. Leave empty if unknown.</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>The tube assembly’s focal length, in millimetres. ASCOM applications ask for it, in metres, and the spiral search starts from it. Leave empty if unknown.</value></data>
   <data name="TipEyepieceStopMm" xml:space="preserve"><value>The field stop of your eyepiece, in millimetres. The spiral search uses it to size its steps. Leave empty if unknown.</value></data>
   <data name="TipCameraWidthMm" xml:space="preserve"><value>The width of the camera’s sensor, in millimetres. The spiral search uses it to size its steps. Leave empty if unknown.</value></data>
   <data name="TipCameraHeightMm" xml:space="preserve"><value>The height of the camera’s sensor, in millimetres. The spiral search uses it to size its steps. Leave empty if unknown.</value></data>
@@ -1373,7 +1373,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipSpiralCameraWidth" xml:space="preserve"><value>The width of the camera's sensor in millimetres. It is in the camera's specifications.</value></data>
   <data name="TipSpiralCameraHeight" xml:space="preserve"><value>The height of the camera's sensor in millimetres. It is in the camera's specifications.</value></data>
   <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>The eyepiece's field stop, the diameter of its opening, in millimetres. It is in the eyepiece's specifications, or engraved on it. The field of view comes from this and the focal length.</value></data>
-  <data name="TipSpiralFocalLength" xml:space="preserve"><value>The telescope's focal length in millimetres, with any reducer, flattener or Barlow included. A longer focal length means a smaller field of view.</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>The tube assembly's focal length in millimetres, with any reducer, flattener or Barlow included. A longer focal length means a smaller field of view.</value></data>
   <data name="TipSpiralWidth" xml:space="preserve"><value>How wide one step of the spiral is, in arc seconds. Make it a little less than the field of view, so that the steps overlap and nothing is missed. Calculate works it out from your camera or eyepiece.</value></data>
   <data name="TipSpiralHeight" xml:space="preserve"><value>How tall one step of the spiral is, in arc seconds. Make it a little less than the field of view, so that the steps overlap and nothing is missed.</value></data>
   <data name="TipSpiralLimits" xml:space="preserve"><value>Refuse any point of the spiral that would need a meridian flip, so the search never flips the mount by itself. Switch it off only if you want the search to go on across the meridian.</value></data>
@@ -1424,10 +1424,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPecImport" xml:space="preserve"><value>Load a curve made elsewhere: a JSON file exported from GS Mounts, or a PEMPro file. It is added to the list below, and nothing is played until you choose it.</value></data>
   <data name="TipPecModels" xml:space="preserve"><value>The saved curves. Choose the one to play with the round button at the left of its row. You can also rename a curve, export it as JSON or as a PEMPro file, or delete it. The curve in use is highlighted.</value></data>
   <data name="TipModel3DMount" xml:space="preserve"><value>Which mount to draw. A named mount is drawn in the modes the real one works in; Fork mount shows the telescope in a fork, for a polar mount.</value></data>
-  <data name="TipModel3DOta" xml:space="preserve"><value>The kind of telescope to draw on the mount. It is only for looks; it does not change how the mount works.</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>The kind of tube assembly to draw on the mount. It is only for looks; it does not change how the mount works.</value></data>
   <data name="TipModel3DSupport" xml:space="preserve"><value>What the mount stands on: a tripod or a pier, in three sizes. It is only for looks.</value></data>
-  <data name="TipModel3DOtaSize" xml:space="preserve"><value>How big the telescope is drawn, as a percentage of the usual size. Make it match your own telescope if you like; it is only for looks.</value></data>
-  <data name="TipModel3DForkSide" xml:space="preserve"><value>For a polar (fork) mount, which side of the fork the telescope hangs on.</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>How big the tube assembly is drawn, as a percentage of the usual size. Make it match your own tube assembly if you like; it is only for looks.</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>For a polar (fork) mount, which side of the fork the tube assembly hangs on.</value></data>
   <data name="TipModel3DColor" xml:space="preserve"><value>The colour of the model. Pick one of the swatches below, or the colour box for any colour.</value></data>
   <data name="TipModel3DBackground" xml:space="preserve"><value>The sky behind the model: a nebula, a star field, or a plain dark sky. A plain sky is the lightest on a slow computer.</value></data>
   <data name="TipModel3DGrid" xml:space="preserve"><value>Draw a grid on the ground under the model. It helps the eye judge distance and tilt.</value></data>
@@ -1443,7 +1443,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipModel3DRaUnits" xml:space="preserve"><value>Show right ascension in hours (as star charts do) or in degrees. Local sidereal time is always in hours.</value></data>
   <data name="TipModel3DShowState" xml:space="preserve"><value>Show the mount's state on the front of the model: whether it is tracking, slewing, parked, at home or guiding, and so on. Choose which ones below.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Tick which states to show on the front: tracking, slewing, parked, at home, guiding, pier side and UTC time.</value></data>
-  <data name="TipGaugeOptics" xml:space="preserve"><value>Turns the first axis gauge half way round, for how the optics sit on your mount: tick it if the needle points the opposite way to your telescope. It changes only the gauge, not the mount. The choice is kept for this mount in this browser.</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>Turns the first axis gauge half way round, for how the optics sit on your mount: tick it if the needle points the opposite way to your tube assembly. It changes only the gauge, not the mount. The choice is kept for this mount in this browser.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Tick the groups of settings to bring over. A group that cannot be imported is greyed out, with the reason beside it. Nothing changes until you press Apply selected.</value></data>
   <data name="PecNeedsTitle" xml:space="preserve"><value>PEC Data</value></data>
   <data name="PecNeedsIntro" xml:space="preserve"><value>What PEC reads from the mount, live, and how it is used. Press ? beside a figure to see.</value></data>
@@ -1540,14 +1540,14 @@ A change takes effect when the server restarts.</value></data>
   <data name="WizardSouth" xml:space="preserve"><value>A southern site: right ascension directions are reversed.</value></data>
   <data name="WizardClock" xml:space="preserve"><value>This computer’s clock seems wrong by more than 2 seconds. Pointing needs the right time.</value></data>
   <data name="WizardHomeIntro" xml:space="preserve"><value>Set the mount to this position.</value></data>
-  <data name="WizardHomeGerman" xml:space="preserve"><value>Counterweights down, the telescope pointing at the pole.</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>Counterweights down, the tube assembly pointing at the pole.</value></data>
   <data name="WizardHomeFork" xml:space="preserve"><value>The tube looking toward the equator, 5° above level.</value></data>
   <data name="WizardHomeAltAz" xml:space="preserve"><value>The tube level, pointing north.</value></data>
   <data name="WizardHomeConfirm" xml:space="preserve"><value>My mount is in this position</value></data>
   <data name="WizardPark" xml:space="preserve"><value>Park position</value></data>
   <data name="WizardParkHome" xml:space="preserve"><value>Park at home</value></data>
   <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>Track after unpark</value></data>
-  <data name="WizardObstacle" xml:space="preserve"><value>Something near the mount could be hit by the telescope or camera</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>Something near the mount could be hit by the tube assembly or camera</value></data>
   <data name="WizardObstacleAdvice" xml:space="preserve"><value>Raise the horizon limit to 10–20° and narrow the flip angles. The wizard cannot detect a collision with the pier.</value></data>
   <data name="WizardObstacleApply" xml:space="preserve"><value>Use narrower limits</value></data>
   <data name="WizardLimitsAccept" xml:space="preserve"><value>I understand the mount can run into the pier or tripod</value></data>
@@ -2233,8 +2233,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Summary and save</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Give the mount a name and choose its “Driver” and “Alignment”. For a real mount, set its “Connection”: the serial port it is plugged into, or its network address. The Simulator needs none. “Next” works once this step is complete.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Say where the mount is: choose a saved site, or type a name, latitude, longitude and elevation. GPS can fill them in. Check the place shown under the boxes; west longitudes are negative. A mount cannot connect without a site.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Set the mount to the position in the picture: counterweights down, the telescope pointing at the pole. Then tick “My mount is in this position”, choose the “Park position”, and decide whether it should “Track after unpark”.</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the telescope from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Set the mount to the position in the picture: counterweights down, the tube assembly pointing at the pole. Then tick “My mount is in this position”, choose the “Park position”, and decide whether it should “Track after unpark”.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the tube assembly from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Check everything here. “Edit” beside a heading takes you back to that step. When it is right, press “Finish” to save the mount.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Press “Tour”, beside the help button, for a guided tour of the page you are on, or of “How to use the phone”.</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>The server's tray icon</value></data>
@@ -2302,7 +2302,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourModelHeadingTitle" xml:space="preserve"><value>The compass</value></data>
   <data name="TourModelHeadingBody" xml:space="preserve"><value>The needle shows which way the camera is facing, as a compass bearing, and the red tip points north. Click it to turn the view to face north. It can be switched off in the options.</value></data>
   <data name="TourModelOptionsTitle" xml:space="preserve"><value>3D view options</value></data>
-  <data name="TourModelOptionsBody" xml:space="preserve"><value>This button turns the card over to its options: what is written over the model and how, the colours, the mount, telescope and pier that are drawn, and the camera. Drag, scroll or pan the model until the view is right, then save it there, so the view opens at that view each time. The same button turns the card back.</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>This button turns the card over to its options: what is written over the model and how, the colours, the mount, tube assembly and pier that are drawn, and the camera. Drag, scroll or pan the model until the view is right, then save it there, so the view opens at that view each time. The same button turns the card back.</value></data>
   <data name="TourTopicPecTab" xml:space="preserve"><value>How the PEC tab works</value></data>
   <data name="TourPecWarningTitle" xml:space="preserve"><value>Keep the worm where the curve was made</value></data>
   <data name="TourPecWarningBody" xml:space="preserve"><value>A curve is tied to the place of the worm, which the mount’s own steps keep. Always park the mount before switching it off, and unpark it from here. Never move it by hand, with the clutches loose, or with its own hand controller while this server is not connected. If that happens the curve no longer fits: capture a new one before playing back.</value></data>
@@ -2408,7 +2408,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>Run a drift alignment that agrees with MA and ME, after the last pole adjustment</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>Sync again more than 6 hours later, until the two sessions agree</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Suspect</value></data>
-  <data name="PmSuspectPredictions" xml:space="preserve"><value>The model missed its last two syncs by more than its limit: has the mount moved, or the telescope changed?</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>The model missed its last two syncs by more than its limit: has the mount moved, or the tube assembly changed?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>The fit’s residual has more than doubled since the model was last sound.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>The reference is unconfirmed, so the model is not trusted until two syncs agree with it.</value></data>
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>These syncs fit far better as the other kind of coordinates, so the polar error is hidden. Check your sync program against the mount’s coordinate setting (J2000 or Topocentric), then press New sync series.</value></data>
@@ -2426,11 +2426,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Set aside</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Use this sync in the fit again, and keep it whatever later checks say</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Leave this sync out of the fit; it is kept in the record</value></data>
-  <data name="PmMovePrompt" xml:space="preserve"><value>Two syncs in a row missed the model in the same direction. Did the mount move or get re-aligned, or was the telescope changed or re-seated?</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Two syncs in a row missed the model in the same direction. Did the mount move or get re-aligned, or was the tube assembly changed or re-seated?</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>Moved or re-aligned</value></data>
-  <data name="PmMoveTelescope" xml:space="preserve"><value>Telescope changed</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Tube assembly changed</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Start a new sync series from here: the old one is kept and not used in the new</value></data>
-  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Start a new sync series from here: the telescope is not the one the old series measured</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Start a new sync series from here: the tube assembly is not the one the old series measured</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Move detection unavailable: model not yet fitted</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>Record measurements from syncs</value></data>
   <data name="PmSetSigma" xml:space="preserve"><value>Uncertainty of a sync (″)</value></data>
@@ -2807,9 +2807,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>Save keeps the site, and Cancel closes the form without it.</value></data>
   <data name="PmModels" xml:space="preserve"><value>Models</value></data>
   <data name="PmModel" xml:space="preserve"><value>Model</value></data>
-  <data name="TipPmModel" xml:space="preserve"><value>One model for each telescope on this mount. New syncs go to the one chosen, and the card shows its fit</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>One model for each tube assembly on this mount. New syncs go to the one chosen, and the card shows its fit</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Name</value></data>
-  <data name="PmModelTelescope" xml:space="preserve"><value>Telescope</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>Tube assembly</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Note</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>New model</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Make a model and use it. It takes the name typed above; if that is empty or the one in use, it gets the next letter (Model 1a, 1b …)</value></data>
@@ -2871,13 +2871,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Use with this mount</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Use this model with this mount? A new sync series starts, and earlier syncs are kept for reference only.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Or choose another model on the back of the card</value></data>
-  <data name="PmSwitchOffer" xml:space="preserve"><value>A different telescope? Choose its model, or make a new one on the back of the card.</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>A different tube assembly? Choose its model, or make a new one on the back of the card.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Use this model from now on</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Keep this model</value></data>
-  <data name="HintPmKeepModel" xml:space="preserve"><value>The same telescope, only re-seated</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>The same tube assembly, only re-seated</value></data>
   <data name="PmAutomaticSetup" xml:space="preserve"><value>This sync series was started automatically because the syncs stopped agreeing.</value></data>
   <data name="PmUndoSetup" xml:space="preserve"><value>Undo new sync series</value></data>
-  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Merge this sync series back into the one before? Only do this if the mount and telescope were not moved.</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Merge this sync series back into the one before? Only do this if the mount and tube assembly were not moved.</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>The mount did not move: go back to the sync series before</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>Default site</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>This model’s default site is {0}, but the mount is set somewhere else. If this is another setup, choose another model on the back of the card.</value></data>
@@ -2895,12 +2895,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Start a new sync series? Your earlier syncs are kept, but are not used in the new series. Do this if the mount or tripod has been physically moved.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Collecting syncs: not enough syncs for a fit yet. Fitted: there is a fit, and the card lists what is missing before it can be trusted. Polar Trusted: the polar error is good enough to use as a measurement. Measurement Trusted: the whole model is. Suspect: something no longer fits, and the card says why. Aim for at least 12 syncs, spread over both pier sides, 4 hours of hour angle and 40° of declination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH and ID: where each axis reads zero (index errors). CH: cone error. NP: the two axes not quite at right angles. MA and ME: polar axis error, sideways and in height. Determined: the syncs pin the value down. Estimate: they do not yet. Carried forward: taken from an earlier sync series.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>New sync series: if the mount has been physically moved or disturbed (tripod bumped, telescope re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. It starts a new series in this model; earlier syncs are kept but not used in the new series. For another telescope, make a new model on the back of the card.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>The back has two halves, each folding away under its heading. The top half is this mount’s models, one for each telescope: Save model writes the name, telescope, default site, note and permanent pier; choosing the model in use and the other buttons act at once. The lower half is the settings for every model, saying how syncs are weighted and set aside and what trusted requires: Save settings keeps them, and the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>New sync series: if the mount has been physically moved or disturbed (tripod bumped, tube assembly re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. It starts a new series in this model; earlier syncs are kept but not used in the new series. For another tube assembly, make a new model on the back of the card.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>The back has two halves, each folding away under its heading. The top half is this mount’s models, one for each tube assembly: Save model writes the name, tube assembly, default site, note and permanent pier; choosing the model in use and the other buttons act at once. The lower half is the settings for every model, saying how syncs are weighted and set aside and what trusted requires: Save settings keeps them, and the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Getting started</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Shows the steps to make a model and add syncs, in a window of its own</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In Server Settings, turn on Pointing model. Connect the mount and open the Points tab.</value></data>
-  <data name="PmStart2" xml:space="preserve"><value>A first model is made for you. For another telescope, turn the card over and press New model.</value></data>
+  <data name="PmStart2" xml:space="preserve"><value>A first model is made for you. For another tube assembly, turn the card over and press New model.</value></data>
   <data name="PmStart3" xml:space="preserve"><value>Turn tracking on, slew to a star, center it and sync. Plate solving is best. Each sync is recorded by itself. Your program must send the coordinates set on the mount: today’s (topocentric) or J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Repeat across the sky: both sides of the pier, high and low, but 15° or more above the horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Aim for at least 12 syncs over 4 hours of hour angle and 40° of declination. The sky plot’s dashed ring shows a useful next place.</value></data>
@@ -2923,7 +2923,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>Put the settings below the models back to their defaults. The models, their names and syncs are not touched; to start a model afresh use Reset model. Save settings keeps the change and Cancel drops it</value></data>
   <data name="ConfirmPmDefaults" xml:space="preserve"><value>Put these settings back to their defaults? The models and their syncs are not touched. Press Save settings to keep the change.</value></data>
   <data name="PmModelSave" xml:space="preserve"><value>Save model</value></data>
-  <data name="HintPmModelSave" xml:space="preserve"><value>Save the name, telescope, default site, note and permanent pier typed above to this model</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>Save the name, tube assembly, default site, note and permanent pier typed above to this model</value></data>
   <data name="PmModelSaved" xml:space="preserve"><value>Model saved</value></data>
   <data name="PmSaveSettings" xml:space="preserve"><value>Save settings</value></data>
   <data name="PmSettingsHeading" xml:space="preserve"><value>Settings for every model</value></data>
@@ -2956,14 +2956,14 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSincemodelChanged" xml:space="preserve"><value>the model was changed while the mount’s position was in doubt</value></data>
   <data name="PmSincenewSetup" xml:space="preserve"><value>you started a new series</value></data>
   <data name="PmSincepoleAdjusted" xml:space="preserve"><value>the polar axis was adjusted</value></data>
-  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>the telescope was changed</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>the tube assembly was changed</value></data>
   <data name="PmSincemoved" xml:space="preserve"><value>the mount was moved</value></data>
   <data name="PmSincemoveUnanswered" xml:space="preserve"><value>the syncs stopped agreeing</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>the mount’s position could not be confirmed</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Use this model with this mount: a new sync series starts, and earlier syncs are kept but not used in it. Or choose another model on the back of the card.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Keeps the changes under “Settings for every model” and turns the card back. A model’s own name and details are saved with Save model.</value></data>
   <data name="PmHelpModelName" xml:space="preserve"><value>What this model is called, in the list and at the head of the card. Press Save model to apply.</value></data>
-  <data name="PmHelpModelTelescope" xml:space="preserve"><value>The telescope this model is for, shown with it. For a different telescope, make a new model. Press Save model to apply.</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>The tube assembly this model is for, shown with it. For a different tube assembly, make a new model. Press Save model to apply.</value></data>
   <data name="PmHelpModelSite" xml:space="preserve"><value>The site this model was made at. While the mount is set somewhere else, the card warns you. Press Save model to apply.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Anything you want to remember about this model. It changes nothing in the fit. Press Save model to apply.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>The deleted model that Undo delete brings back. Deleted models are kept for 30 days.</value></data>
@@ -2990,9 +2990,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmScoreRule1"><value>How close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0.</value></data>
   <data name="PmScoreRule2"><value>Less sky scales it down: in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). The model’s settings change what is asked for.</value></data>
   <data name="PmScoreRule3"><value>It is 0 with no fit, fewer than 3 syncs checked against a prediction, a suspect model, the wrong coordinates or an unconfirmed position reference.</value></data>
-  <data name="PmScoreRule4"><value>It is judged only against your own syncs, so a mistake shared by all of them can still score well. Compare models of the same telescope and mount.</value></data>
+  <data name="PmScoreRule4"><value>It is judged only against your own syncs, so a mistake shared by all of them can still score well. Compare models of the same tube assembly and mount.</value></data>
   <data name="PmTopModels"><value>Top models</value></data>
-  <data name="PmTopModelsNote"><value>Pick the highest-scoring model made for the telescope that is on the mount.</value></data>
+  <data name="PmTopModelsNote"><value>Pick the highest-scoring model made for the tube assembly that is on the mount.</value></data>
   <data name="PmUseModel"><value>Use</value></data>
   <data name="PmInUse"><value>In use</value></data>
   <data name="ConfirmPmUseModel"><value>Use “{0}” from now on? New syncs go into it. The other models are kept.</value></data>

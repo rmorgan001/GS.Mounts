@@ -348,7 +348,7 @@ Fermare le montature e uscire?</value></data>
   <data name="Model3DResetView" xml:space="preserve"><value>Torna alla vista salvata</value></data>
   <data name="Model3DViewSaved" xml:space="preserve"><value>Salvata alle {0}.</value></data>
   <data name="Model3DMount" xml:space="preserve"><value>Montatura</value></data>
-  <data name="Model3DOta" xml:space="preserve"><value>Telescopio</value></data>
+  <data name="Model3DOta" xml:space="preserve"><value>Tubo ottico</value></data>
   <data name="Model3DSupport" xml:space="preserve"><value>Supporto</value></data>
   <data name="Model3DOtaSize" xml:space="preserve"><value>Dimensione del tubo</value></data>
   <data name="Model3DMountNote" xml:space="preserve"><value>Ogni montatura appare nelle modalità in cui funziona quella vera; altrimenti appare il modello consueto del tubo.</value></data>
@@ -820,8 +820,8 @@ Fermare le montature e uscire?</value></data>
   <data name="InstrumentName" xml:space="preserve"><value>Nome per ASCOM</value></data>
   <data name="InstrumentNameUsual" xml:space="preserve"><value>Il nome solito</value></data>
   <data name="InstrumentDescription" xml:space="preserve"><value>Descrizione per ASCOM</value></data>
-  <data name="TipApertureMm" xml:space="preserve"><value>Il diametro dell’apertura del telescopio, in millimetri. Le applicazioni ASCOM lo chiedono in metri, con l’area calcolata. Lasciare vuoto se ignoto.</value></data>
-  <data name="TipFocalLengthMm" xml:space="preserve"><value>La focale del telescopio, in millimetri. Le applicazioni ASCOM la chiedono in metri e la ricerca a spirale parte da essa. Lasciare vuoto se ignota.</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>Il diametro dell’apertura del tubo ottico, in millimetri. Le applicazioni ASCOM lo chiedono in metri, con l’area calcolata. Lasciare vuoto se ignoto.</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>La focale del tubo ottico, in millimetri. Le applicazioni ASCOM la chiedono in metri e la ricerca a spirale parte da essa. Lasciare vuoto se ignota.</value></data>
   <data name="TipEyepieceStopMm" xml:space="preserve"><value>Il diaframma di campo del vostro oculare, in millimetri. La ricerca a spirale lo usa per i passi. Lasciare vuoto se ignoto.</value></data>
   <data name="TipCameraWidthMm" xml:space="preserve"><value>La larghezza del sensore della fotocamera, in millimetri. La ricerca a spirale la usa per i passi. Lasciare vuoto se ignota.</value></data>
   <data name="TipCameraHeightMm" xml:space="preserve"><value>L’altezza del sensore della fotocamera, in millimetri. La ricerca a spirale la usa per i passi. Lasciare vuoto se ignota.</value></data>
@@ -1373,7 +1373,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipSpiralCameraWidth" xml:space="preserve"><value>La larghezza del sensore della camera in millimetri. Si trova nelle specifiche della camera.</value></data>
   <data name="TipSpiralCameraHeight" xml:space="preserve"><value>L'altezza del sensore della camera in millimetri. Si trova nelle specifiche della camera.</value></data>
   <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>Il diaframma di campo dell'oculare, il diametro della sua apertura, in millimetri. Si trova nelle specifiche o è inciso sull'oculare. Il campo si calcola da questo e dalla focale.</value></data>
-  <data name="TipSpiralFocalLength" xml:space="preserve"><value>La lunghezza focale del telescopio in millimetri, compresi eventuali riduttori, spianatori o Barlow. Una focale più lunga dà un campo più piccolo.</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>La lunghezza focale del tubo ottico in millimetri, compresi eventuali riduttori, spianatori o Barlow. Una focale più lunga dà un campo più piccolo.</value></data>
   <data name="TipSpiralWidth" xml:space="preserve"><value>La larghezza di un passo della spirale, in secondi d'arco. Scegli un valore un po' inferiore al campo, così i passi si sovrappongono e nulla sfugge. Calcola lo ricava da camera o oculare.</value></data>
   <data name="TipSpiralHeight" xml:space="preserve"><value>L'altezza di un passo della spirale, in secondi d'arco. Scegli un valore un po' inferiore al campo, così i passi si sovrappongono e nulla sfugge.</value></data>
   <data name="TipSpiralLimits" xml:space="preserve"><value>Rifiuta ogni punto della spirale che richiederebbe un ribaltamento al meridiano, così la ricerca non ribalta mai la montatura da sola. Disattivalo solo se vuoi che la ricerca superi il meridiano.</value></data>
@@ -1424,10 +1424,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPecImport" xml:space="preserve"><value>Carica una curva creata altrove: un file JSON esportato da GS Mounts o un file PEMPro. Viene aggiunta all'elenco qui sotto e nulla viene riprodotto finché non la scegli.</value></data>
   <data name="TipPecModels" xml:space="preserve"><value>Le curve salvate. Scegli quella da riprodurre con il pulsante rotondo a sinistra della sua riga. Puoi anche rinominare una curva, esportarla come JSON o come file PEMPro, oppure eliminarla. La curva in uso è evidenziata.</value></data>
   <data name="TipModel3DMount" xml:space="preserve"><value>Quale montatura disegnare. Una montatura con nome è disegnata nelle modalità in cui funziona quella reale; Montatura a forcella mostra il telescopio in una forcella, per una montatura polare.</value></data>
-  <data name="TipModel3DOta" xml:space="preserve"><value>Il tipo di telescopio disegnato sulla montatura. Serve solo all'aspetto; non cambia il funzionamento della montatura.</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>Il tipo di tubo ottico disegnato sulla montatura. Serve solo all'aspetto; non cambia il funzionamento della montatura.</value></data>
   <data name="TipModel3DSupport" xml:space="preserve"><value>Su cosa poggia la montatura: un treppiede o un pilastro, in tre misure. Serve solo all'aspetto.</value></data>
-  <data name="TipModel3DOtaSize" xml:space="preserve"><value>Quanto grande è disegnato il telescopio, in percentuale della dimensione usuale. Adattala al tuo telescopio se vuoi; serve solo all'aspetto.</value></data>
-  <data name="TipModel3DForkSide" xml:space="preserve"><value>Per una montatura polare a forcella: da che lato della forcella è appeso il telescopio.</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>Quanto grande è disegnato il tubo ottico, in percentuale della dimensione usuale. Adattala al tuo tubo ottico se vuoi; serve solo all'aspetto.</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>Per una montatura polare a forcella: da che lato della forcella è appeso il tubo ottico.</value></data>
   <data name="TipModel3DColor" xml:space="preserve"><value>Il colore del modello. Scegli uno dei campioni qui sotto, oppure la casella del colore per un colore qualsiasi.</value></data>
   <data name="TipModel3DBackground" xml:space="preserve"><value>Il cielo dietro il modello: una nebulosa, un campo di stelle o un semplice cielo scuro. Il cielo semplice è il più leggero per un computer lento.</value></data>
   <data name="TipModel3DGrid" xml:space="preserve"><value>Disegna una griglia sul terreno sotto il modello. Aiuta l'occhio a valutare distanza e inclinazione.</value></data>
@@ -1443,7 +1443,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipModel3DRaUnits" xml:space="preserve"><value>Mostra l'ascensione retta in ore (come le carte del cielo) o in gradi. Il tempo siderale locale è sempre in ore.</value></data>
   <data name="TipModel3DShowState" xml:space="preserve"><value>Mostra lo stato della montatura sul davanti del modello: se insegue, sta puntando, è parcheggiata, è in home o in guida, e così via. Scegli sotto quali.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Spunta quali stati mostrare sul davanti: inseguimento, puntamento, parcheggiata, in home, guida, lato del pilastro e ora UTC.</value></data>
-  <data name="TipGaugeOptics" xml:space="preserve"><value>Ruota di mezzo giro l'indicatore del primo asse, secondo come è posta l'ottica sulla tua montatura: spunta se l'ago punta in direzione opposta al tuo telescopio. Cambia solo l'indicatore, non la montatura. La scelta è conservata per questa montatura in questo browser.</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>Ruota di mezzo giro l'indicatore del primo asse, secondo come è posta l'ottica sulla tua montatura: spunta se l'ago punta in direzione opposta al tuo tubo ottico. Cambia solo l'indicatore, non la montatura. La scelta è conservata per questa montatura in questo browser.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Spunta i gruppi di impostazioni da portare. Un gruppo che non si può importare è in grigio, con il motivo accanto. Nulla cambia finché non premi Applica selezionati.</value></data>
   <data name="PecNeedsTitle" xml:space="preserve"><value>Dati PEC</value></data>
   <data name="PecNeedsIntro" xml:space="preserve"><value>Ciò che il PEC legge dalla montatura, in tempo reale, e come viene usato. Premi ? accanto a un valore per vederlo.</value></data>
@@ -1540,14 +1540,14 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WizardSouth" xml:space="preserve"><value>Sito australe: i versi in ascensione retta sono invertiti.</value></data>
   <data name="WizardClock" xml:space="preserve"><value>L’orologio del computer sembra errato di oltre 2 secondi. Il puntamento richiede l’ora esatta.</value></data>
   <data name="WizardHomeIntro" xml:space="preserve"><value>Portare la montatura in questa posizione.</value></data>
-  <data name="WizardHomeGerman" xml:space="preserve"><value>Contrappesi in basso, il telescopio puntato al polo.</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>Contrappesi in basso, il tubo ottico puntato al polo.</value></data>
   <data name="WizardHomeFork" xml:space="preserve"><value>Il tubo rivolto all’equatore, 5° sopra l’orizzontale.</value></data>
   <data name="WizardHomeAltAz" xml:space="preserve"><value>Il tubo orizzontale, rivolto a nord.</value></data>
   <data name="WizardHomeConfirm" xml:space="preserve"><value>La mia montatura è in questa posizione</value></data>
   <data name="WizardPark" xml:space="preserve"><value>Posizione di parcheggio</value></data>
   <data name="WizardParkHome" xml:space="preserve"><value>Parcheggia in posizione iniziale</value></data>
   <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>Inseguire dopo lo sblocco dal parcheggio</value></data>
-  <data name="WizardObstacle" xml:space="preserve"><value>Il telescopio o la camera potrebbero urtare qualcosa di vicino</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>Il tubo ottico o la camera potrebbero urtare qualcosa di vicino</value></data>
   <data name="WizardObstacleAdvice" xml:space="preserve"><value>Alzare il limite dell’orizzonte a 10–20° e ridurre gli angoli di ribaltamento. La procedura non rileva urti col pilastro.</value></data>
   <data name="WizardObstacleApply" xml:space="preserve"><value>Usa limiti più stretti</value></data>
   <data name="WizardLimitsAccept" xml:space="preserve"><value>So che la montatura può urtare il pilastro o il treppiede</value></data>
@@ -2233,8 +2233,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Riepilogo e salvataggio</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Dai un nome alla montatura e scegli «Driver» e «Allineamento». Per una montatura reale imposta «Connessione»: la porta seriale a cui è collegata, oppure il suo indirizzo di rete. Il simulatore non ne ha bisogno. «Avanti» funziona quando questo passaggio è completo.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Indica dove si trova la montatura: scegli un sito salvato, oppure scrivi nome, latitudine, longitudine ed elevazione. Il GPS può compilarli. Controlla il luogo mostrato sotto i campi; le longitudini ovest sono negative. Senza un sito la montatura non può collegarsi.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Metti la montatura nella posizione del disegno: contrappesi in basso, telescopio puntato al polo. Poi spunta «La mia montatura è in questa posizione», scegli «Posizione di parcheggio» e decidi se attivare «Inseguire dopo lo sblocco dal parcheggio».</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>I limiti evitano che il telescopio urti il pilastro o il treppiede. Se qualcosa vicino alla montatura potrebbe essere urtato, spunta la casella: la procedura guidata propone limiti più stretti. Lascia «Limiti attivi» spuntato, a meno che tu non sia sicuro.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Metti la montatura nella posizione del disegno: contrappesi in basso, tubo ottico puntato al polo. Poi spunta «La mia montatura è in questa posizione», scegli «Posizione di parcheggio» e decidi se attivare «Inseguire dopo lo sblocco dal parcheggio».</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>I limiti evitano che il tubo ottico urti il pilastro o il treppiede. Se qualcosa vicino alla montatura potrebbe essere urtato, spunta la casella: la procedura guidata propone limiti più stretti. Lascia «Limiti attivi» spuntato, a meno che tu non sia sicuro.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Controlla tutto qui. «Modifica» accanto a un titolo ti riporta a quel passaggio. Quando è tutto giusto, premi «Fine» per salvare la montatura.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Premi «Visita», accanto al pulsante della guida, per una visita guidata della pagina in cui ti trovi, oppure di «Come usare il telefono».</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>L’icona del server nell’area di notifica</value></data>
@@ -2302,7 +2302,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourModelHeadingTitle" xml:space="preserve"><value>La bussola</value></data>
   <data name="TourModelHeadingBody" xml:space="preserve"><value>L’ago mostra dove guarda la telecamera, come rilevamento di bussola, e la punta rossa indica il nord. Un clic gira la vista verso nord. Si può disattivare nelle opzioni.</value></data>
   <data name="TourModelOptionsTitle" xml:space="preserve"><value>Opzioni della vista 3D</value></data>
-  <data name="TourModelOptionsBody" xml:space="preserve"><value>Questo pulsante gira la scheda sulle sue opzioni: cosa è scritto sul modello e come, i colori, la montatura, il telescopio e il pilastro disegnati, e la telecamera. Trascina, scorri o sposta il modello finché la vista è giusta, poi salvala lì: la vista si aprirà così ogni volta. Lo stesso pulsante rigira la scheda.</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>Questo pulsante gira la scheda sulle sue opzioni: cosa è scritto sul modello e come, i colori, la montatura, il tubo ottico e il pilastro disegnati, e la telecamera. Trascina, scorri o sposta il modello finché la vista è giusta, poi salvala lì: la vista si aprirà così ogni volta. Lo stesso pulsante rigira la scheda.</value></data>
   <data name="TourTopicPecTab" xml:space="preserve"><value>Come funziona la scheda PEC</value></data>
   <data name="TourPecWarningTitle" xml:space="preserve"><value>Tenere la vite senza fine dove è nata la curva</value></data>
   <data name="TourPecWarningBody" xml:space="preserve"><value>Una curva è legata alla posizione della vite senza fine, che i passi propri della montatura conservano. Parcheggia sempre la montatura prima di spegnerla e sparcheggiala da qui. Non muoverla mai a mano, con le frizioni allentate o con la sua pulsantiera mentre questo server non è connesso. Altrimenti la curva non va più bene: acquisiscine una nuova prima della riproduzione.</value></data>
@@ -2408,7 +2408,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>Fare un allineamento per deriva che concordi con MA e ME, dopo l’ultima regolazione del polo</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>Sincronizzare di nuovo più di 6 ore dopo, finché le due sessioni concordano</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Sospetto</value></data>
-  <data name="PmSuspectPredictions" xml:space="preserve"><value>Il modello ha mancato le ultime due sincronizzazioni oltre il suo limite: la montatura si è mossa, o il telescopio è cambiato?</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>Il modello ha mancato le ultime due sincronizzazioni oltre il suo limite: la montatura si è mossa, o il tubo ottico è cambiato?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Il residuo dell’adattamento è più che raddoppiato dall’ultima volta che il modello era sano.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>Il riferimento non è confermato: il modello non è affidabile finché due sincronizzazioni non concordano.</value></data>
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>Questi sync si adattano molto meglio se letti come l’altro tipo di coordinate, quindi l’errore polare è nascosto. Confronta il programma con l’impostazione delle coordinate della montatura (J2000 o topocentriche), poi premi Nuova serie di sync.</value></data>
@@ -2426,11 +2426,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Metti da parte</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Usare di nuovo questa sincronizzazione nell’adattamento e mantenerla qualunque cosa dicano i controlli successivi</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Lasciare questa sincronizzazione fuori dall’adattamento; resta nella registrazione</value></data>
-  <data name="PmMovePrompt" xml:space="preserve"><value>Due sincronizzazioni di fila hanno mancato il modello nella stessa direzione. La montatura si è spostata o è stata riallineata, o il telescopio è stato cambiato o rimontato?</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Due sincronizzazioni di fila hanno mancato il modello nella stessa direzione. La montatura si è spostata o è stata riallineata, o il tubo ottico è stato cambiato o rimontato?</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>Spostata o riallineata</value></data>
-  <data name="PmMoveTelescope" xml:space="preserve"><value>Telescopio cambiato</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Tubo ottico cambiato</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Iniziare da qui una nuova serie di sync: la vecchia è conservata e non è usata nella nuova</value></data>
-  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Iniziare da qui un nuovo riferimento: non è il telescopio misurato dal vecchio riferimento</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Iniziare da qui un nuovo riferimento: non è il tubo ottico misurato dal vecchio riferimento</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Rilevamento degli spostamenti non disponibile: modello non ancora adattato</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>Registra misure dalle sincronizzazioni</value></data>
   <data name="PmSetSigma" xml:space="preserve"><value>Incertezza di una sincronizzazione (″)</value></data>
@@ -2807,9 +2807,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>Salva conserva il sito, e Annulla chiude il modulo senza di esso.</value></data>
   <data name="PmModels" xml:space="preserve"><value>Modelli</value></data>
   <data name="PmModel" xml:space="preserve"><value>Modello</value></data>
-  <data name="TipPmModel" xml:space="preserve"><value>Un modello per ogni telescopio su questa montatura. Le nuove sincronizzazioni vanno a quello scelto e la scheda ne mostra l’adattamento</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>Un modello per ogni tubo ottico su questa montatura. Le nuove sincronizzazioni vanno a quello scelto e la scheda ne mostra l’adattamento</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Nome</value></data>
-  <data name="PmModelTelescope" xml:space="preserve"><value>Telescopio</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>Tubo ottico</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Nota</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Nuovo modello</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Crea un modello e usalo. Prende il nome scritto sopra; se è vuoto o è quello in uso, riceve la lettera successiva (Model 1a, 1b …)</value></data>
@@ -2871,13 +2871,13 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Usa con questa montatura</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Usare questo modello con questa montatura? Inizia una nuova serie di sync e le sincronizzazioni precedenti restano solo come riferimento.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Oppure scegliere un altro modello sul retro della scheda</value></data>
-  <data name="PmSwitchOffer" xml:space="preserve"><value>Un altro telescopio? Scegliere il suo modello o crearne uno sul retro della scheda.</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>Un altro tubo ottico? Scegliere il suo modello o crearne uno sul retro della scheda.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Usare d’ora in poi questo modello</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Mantieni questo modello</value></data>
-  <data name="HintPmKeepModel" xml:space="preserve"><value>Lo stesso telescopio, solo rimontato</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>Lo stesso tubo ottico, solo rimontato</value></data>
   <data name="PmAutomaticSetup" xml:space="preserve"><value>Questa serie di sync è iniziata automaticamente perché le sincronizzazioni non concordavano più.</value></data>
   <data name="PmUndoSetup" xml:space="preserve"><value>Annulla la nuova serie</value></data>
-  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Riunire questa serie alla precedente? Solo se montatura e telescopio non sono stati spostati.</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Riunire questa serie alla precedente? Solo se montatura e tubo ottico non sono stati spostati.</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>La montatura non si è mossa: torna alla serie precedente</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>Sito predefinito</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Il sito predefinito di questo modello è {0}, ma la montatura è impostata altrove. Se si tratta di un’altra installazione, scegliere un altro modello sul retro della scheda.</value></data>
@@ -2895,12 +2895,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Iniziare una nuova serie di sync? Le sincronizzazioni precedenti vengono conservate, ma non sono usate nella nuova serie. Da fare se la montatura o il treppiede sono stati spostati fisicamente.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Raccolta dei sync: sincronizzazioni non ancora sufficienti per un adattamento. Calcolato: l’adattamento c’è, e la scheda elenca ciò che manca per fidarsi. Polare affidabile: utilizzabile come misura. Misura affidabile: lo è tutto il modello. Sospetto: qualcosa non torna più, e la scheda dice perché. Puntate ad almeno 12 sincronizzazioni, su entrambi i lati del pilastro, su 4 ore di angolo orario e 40° di declinazione.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH e ID: errori di zero dei due assi. CH: errore di cono. NP: assi non perfettamente perpendicolari. MA e ME: errore dell’asse polare, laterale e in altezza. Determinato: le sincronizzazioni fissano il valore. Stima: non ancora. Riportato: preso da una serie precedente.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>Nuova serie di sync: se la montatura è stata spostata o disturbata (treppiede urtato, telescopio rimontato, frizione slittata), le sincronizzazioni della serie attuale non le corrispondono più: iniziarne una nuova. Così inizia una nuova serie in questo modello; le sincronizzazioni precedenti restano ma non sono usate nella nuova serie. Per un altro telescopio, creare un modello sul retro della scheda.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>Il retro ha due metà, che si chiudono ciascuna sotto il proprio titolo. In alto ci sono i modelli di questa montatura, uno per telescopio: Salva modello scrive nome, telescopio, sito, nota e pilastro fisso; la scelta del modello in uso e gli altri pulsanti agiscono subito. In basso ci sono le impostazioni di tutti i modelli: come i sync vengono pesati e scartati e cosa richiede l’affidabilità. Salva impostazioni le conserva; i valori predefiniti sono un buon inizio. Nulla in questa scheda muove la montatura.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>Nuova serie di sync: se la montatura è stata spostata o disturbata (treppiede urtato, tubo ottico rimontato, frizione slittata), le sincronizzazioni della serie attuale non le corrispondono più: iniziarne una nuova. Così inizia una nuova serie in questo modello; le sincronizzazioni precedenti restano ma non sono usate nella nuova serie. Per un altro tubo ottico, creare un modello sul retro della scheda.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>Il retro ha due metà, che si chiudono ciascuna sotto il proprio titolo. In alto ci sono i modelli di questa montatura, uno per tubo ottico: Salva modello scrive nome, tubo ottico, sito, nota e pilastro fisso; la scelta del modello in uso e gli altri pulsanti agiscono subito. In basso ci sono le impostazioni di tutti i modelli: come i sync vengono pesati e scartati e cosa richiede l’affidabilità. Salva impostazioni le conserva; i valori predefiniti sono un buon inizio. Nulla in questa scheda muove la montatura.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Per iniziare</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Mostra in una finestra a parte come creare un modello e aggiungere sincronizzazioni</value></data>
   <data name="PmStart1" xml:space="preserve"><value>Nelle impostazioni del server attivare Modello di puntamento. Collegare la montatura e aprire la scheda Punti.</value></data>
-  <data name="PmStart2" xml:space="preserve"><value>Un primo modello viene creato automaticamente. Per un altro telescopio, girare la scheda e premere «Nuovo modello».</value></data>
+  <data name="PmStart2" xml:space="preserve"><value>Un primo modello viene creato automaticamente. Per un altro tubo ottico, girare la scheda e premere «Nuovo modello».</value></data>
   <data name="PmStart3" xml:space="preserve"><value>Attivare l’inseguimento, puntare una stella, centrarla e sincronizzare. Il plate solving è il metodo migliore. Ogni sincronizzazione è registrata da sé. Il programma deve inviare le coordinate impostate sulla montatura: di oggi (topocentriche) o J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Ripetere in varie parti del cielo: entrambi i lati del pilastro, in alto e in basso, ma ad almeno 15° sopra l’orizzonte.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Puntare ad almeno 12 sincronizzazioni su 4 ore di angolo orario e 40° di declinazione. L’anello tratteggiato nella mappa del cielo indica un prossimo punto utile.</value></data>
@@ -2923,7 +2923,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>Riportare ai valori predefiniti le impostazioni sotto i modelli. I modelli, i loro nomi e sync non cambiano; per ricominciare un modello usa Azzera modello. Salva impostazioni conserva la modifica, Annulla la scarta</value></data>
   <data name="ConfirmPmDefaults" xml:space="preserve"><value>Riportare queste impostazioni ai valori predefiniti? I modelli e i loro sync non cambiano. Premi Salva impostazioni per conservare la modifica.</value></data>
   <data name="PmModelSave" xml:space="preserve"><value>Salva modello</value></data>
-  <data name="HintPmModelSave" xml:space="preserve"><value>Salvare per questo modello nome, telescopio, sito, nota e pilastro fisso scritti qui sopra</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>Salvare per questo modello nome, tubo ottico, sito, nota e pilastro fisso scritti qui sopra</value></data>
   <data name="PmModelSaved" xml:space="preserve"><value>Modello salvato</value></data>
   <data name="PmSaveSettings" xml:space="preserve"><value>Salva impostazioni</value></data>
   <data name="PmSettingsHeading" xml:space="preserve"><value>Impostazioni di tutti i modelli</value></data>
@@ -2956,14 +2956,14 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSincemodelChanged" xml:space="preserve"><value>il modello è stato cambiato mentre la posizione della montatura era incerta</value></data>
   <data name="PmSincenewSetup" xml:space="preserve"><value>hai iniziato una nuova serie</value></data>
   <data name="PmSincepoleAdjusted" xml:space="preserve"><value>l’asse polare è stato regolato</value></data>
-  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>il telescopio è stato cambiato</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>il tubo ottico è stato cambiato</value></data>
   <data name="PmSincemoved" xml:space="preserve"><value>la montatura è stata spostata</value></data>
   <data name="PmSincemoveUnanswered" xml:space="preserve"><value>i sync non concordavano più</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>non è stato possibile confermare la posizione della montatura</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Usa questo modello con questa montatura: inizia una nuova serie di sync; quelli precedenti sono conservati ma non vi sono usati. Oppure scegli un altro modello sul retro della scheda.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Mantiene le modifiche alle impostazioni valide per tutti i modelli e rigira la scheda. Nome e dettagli di un modello si salvano con il pulsante di salvataggio del modello.</value></data>
   <data name="PmHelpModelName" xml:space="preserve"><value>Il nome di questo modello, nell’elenco e in cima alla scheda. Salva il modello per applicarlo.</value></data>
-  <data name="PmHelpModelTelescope" xml:space="preserve"><value>Il telescopio a cui è destinato questo modello. Per un altro telescopio, crea un nuovo modello. Salva il modello per applicarlo.</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>Il tubo ottico a cui è destinato questo modello. Per un altro tubo ottico, crea un nuovo modello. Salva il modello per applicarlo.</value></data>
   <data name="PmHelpModelSite" xml:space="preserve"><value>Il sito in cui è stato fatto questo modello. Se la montatura è impostata altrove, la scheda avvisa. Salva il modello per applicarlo.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Quello che vuoi ricordare di questo modello. Non cambia nulla nel calcolo. Salva il modello per applicarlo.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Il modello eliminato che l’annullamento dell’eliminazione riporta indietro. I modelli eliminati si conservano 30 giorni.</value></data>
@@ -2990,9 +2990,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmScoreRule1"><value>Quanto ogni nuova sincronizzazione cade vicino alla previsione, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0.</value></data>
   <data name="PmScoreRule2"><value>Meno cielo lo riduce: in proporzione sotto 4 ore di angolo orario o 40° di declinazione, e a sette decimi con sincronizzazioni su un solo lato della colonna (ne servono 3 per lato). Le impostazioni del modello cambiano quanto richiesto.</value></data>
   <data name="PmScoreRule3"><value>È 0 senza adattamento, con meno di 3 sincronizzazioni confrontate con una previsione, un modello sospetto, coordinate sbagliate o un riferimento di posizione non confermato.</value></data>
-  <data name="PmScoreRule4"><value>Si basa solo sulle vostre sincronizzazioni, quindi un errore comune a tutte può comunque avere un buon punteggio. Confrontate modelli dello stesso telescopio e della stessa montatura.</value></data>
+  <data name="PmScoreRule4"><value>Si basa solo sulle vostre sincronizzazioni, quindi un errore comune a tutte può comunque avere un buon punteggio. Confrontate modelli dello stesso tubo ottico e della stessa montatura.</value></data>
   <data name="PmTopModels"><value>Modelli migliori</value></data>
-  <data name="PmTopModelsNote"><value>Scegliete il modello con il punteggio più alto tra quelli fatti per il telescopio che è sulla montatura.</value></data>
+  <data name="PmTopModelsNote"><value>Scegliete il modello con il punteggio più alto tra quelli fatti per il tubo ottico che è sulla montatura.</value></data>
   <data name="PmUseModel"><value>Usa</value></data>
   <data name="PmInUse"><value>In uso</value></data>
   <data name="ConfirmPmUseModel"><value>Usare «{0}» d’ora in poi? Le nuove sincronizzazioni andranno lì. Gli altri modelli restano.</value></data>

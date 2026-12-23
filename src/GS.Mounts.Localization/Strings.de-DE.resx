@@ -348,7 +348,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="Model3DResetView" xml:space="preserve"><value>Auf gespeicherte Ansicht zurücksetzen</value></data>
   <data name="Model3DViewSaved" xml:space="preserve"><value>Gespeichert um {0}.</value></data>
   <data name="Model3DMount" xml:space="preserve"><value>Montierung</value></data>
-  <data name="Model3DOta" xml:space="preserve"><value>Teleskop</value></data>
+  <data name="Model3DOta" xml:space="preserve"><value>Tubus</value></data>
   <data name="Model3DSupport" xml:space="preserve"><value>Unterbau</value></data>
   <data name="Model3DOtaSize" xml:space="preserve"><value>Optikgröße</value></data>
   <data name="Model3DMountNote" xml:space="preserve"><value>Jede Montierung erscheint in den Betriebsarten, die die echte beherrscht; sonst erscheint das übliche Modell der Optik.</value></data>
@@ -820,8 +820,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="InstrumentName" xml:space="preserve"><value>Name für ASCOM</value></data>
   <data name="InstrumentNameUsual" xml:space="preserve"><value>Der übliche Name</value></data>
   <data name="InstrumentDescription" xml:space="preserve"><value>Beschreibung für ASCOM</value></data>
-  <data name="TipApertureMm" xml:space="preserve"><value>Der Durchmesser der Teleskopöffnung in Millimetern. ASCOM-Anwendungen fragen ihn in Metern ab, die Öffnungsfläche wird daraus berechnet. Leer lassen, wenn unbekannt.</value></data>
-  <data name="TipFocalLengthMm" xml:space="preserve"><value>Die Brennweite des Teleskops in Millimetern. ASCOM-Anwendungen fragen sie in Metern ab, und die Spiralsuche geht von ihr aus. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipApertureMm" xml:space="preserve"><value>Der Durchmesser der Tubusöffnung in Millimetern. ASCOM-Anwendungen fragen ihn in Metern ab, die Öffnungsfläche wird daraus berechnet. Leer lassen, wenn unbekannt.</value></data>
+  <data name="TipFocalLengthMm" xml:space="preserve"><value>Die Brennweite des Tubus in Millimetern. ASCOM-Anwendungen fragen sie in Metern ab, und die Spiralsuche geht von ihr aus. Leer lassen, wenn unbekannt.</value></data>
   <data name="TipEyepieceStopMm" xml:space="preserve"><value>Die Feldblende Ihres Okulars in Millimetern. Die Spiralsuche bemisst damit ihre Schritte. Leer lassen, wenn unbekannt.</value></data>
   <data name="TipCameraWidthMm" xml:space="preserve"><value>Die Breite des Kamerasensors in Millimetern. Die Spiralsuche bemisst damit ihre Schritte. Leer lassen, wenn unbekannt.</value></data>
   <data name="TipCameraHeightMm" xml:space="preserve"><value>Die Höhe des Kamerasensors in Millimetern. Die Spiralsuche bemisst damit ihre Schritte. Leer lassen, wenn unbekannt.</value></data>
@@ -1373,7 +1373,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipSpiralCameraWidth" xml:space="preserve"><value>Die Breite des Kamerasensors in Millimetern. Sie steht in den technischen Daten der Kamera.</value></data>
   <data name="TipSpiralCameraHeight" xml:space="preserve"><value>Die Höhe des Kamerasensors in Millimetern. Sie steht in den technischen Daten der Kamera.</value></data>
   <data name="TipSpiralEyepieceStop" xml:space="preserve"><value>Die Gesichtsfeldblende des Okulars, der Durchmesser ihrer Öffnung, in Millimetern. Sie steht in den technischen Daten oder ist auf dem Okular eingraviert. Aus ihr und der Brennweite ergibt sich das Gesichtsfeld.</value></data>
-  <data name="TipSpiralFocalLength" xml:space="preserve"><value>Die Brennweite des Teleskops in Millimetern, mit Reducer, Korrektor oder Barlow-Linse. Eine längere Brennweite ergibt ein kleineres Gesichtsfeld.</value></data>
+  <data name="TipSpiralFocalLength" xml:space="preserve"><value>Die Brennweite des Tubus in Millimetern, mit Reducer, Korrektor oder Barlow-Linse. Eine längere Brennweite ergibt ein kleineres Gesichtsfeld.</value></data>
   <data name="TipSpiralWidth" xml:space="preserve"><value>Wie breit ein Schritt der Spirale ist, in Bogensekunden. Wählen Sie etwas weniger als das Gesichtsfeld, damit sich die Schritte überlappen und nichts übersehen wird. „Berechnen“ ermittelt es aus Kamera oder Okular.</value></data>
   <data name="TipSpiralHeight" xml:space="preserve"><value>Wie hoch ein Schritt der Spirale ist, in Bogensekunden. Wählen Sie etwas weniger als das Gesichtsfeld, damit sich die Schritte überlappen und nichts übersehen wird.</value></data>
   <data name="TipSpiralLimits" xml:space="preserve"><value>Jeden Punkt der Spirale ablehnen, der einen Meridianwechsel erfordern würde, damit die Suche die Montierung nie von selbst umschlägt. Nur ausschalten, wenn die Suche über den Meridian hinausgehen soll.</value></data>
@@ -1424,10 +1424,10 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPecImport" xml:space="preserve"><value>Eine anderswo erstellte Kurve laden: eine aus GS Mounts exportierte JSON-Datei oder eine PEMPro-Datei. Sie kommt in die Liste unten, und es wird nichts abgespielt, bis Sie sie auswählen.</value></data>
   <data name="TipPecModels" xml:space="preserve"><value>Die gespeicherten Kurven. Wählen Sie die abzuspielende mit dem runden Knopf links in ihrer Zeile. Eine Kurve lässt sich auch umbenennen, als JSON oder PEMPro-Datei exportieren oder löschen. Die verwendete Kurve ist hervorgehoben.</value></data>
   <data name="TipModel3DMount" xml:space="preserve"><value>Welche Montierung gezeichnet wird. Eine benannte Montierung wird in den Betriebsarten gezeichnet, in denen die echte arbeitet; „Gabelmontierung“ zeigt das Teleskop in einer Gabel, für eine polare Montierung.</value></data>
-  <data name="TipModel3DOta" xml:space="preserve"><value>Die Art des Teleskops, das auf der Montierung gezeichnet wird. Das dient nur dem Aussehen; die Arbeitsweise der Montierung ändert sich nicht.</value></data>
+  <data name="TipModel3DOta" xml:space="preserve"><value>Die Art des Tubus, der auf der Montierung gezeichnet wird. Das dient nur dem Aussehen; die Arbeitsweise der Montierung ändert sich nicht.</value></data>
   <data name="TipModel3DSupport" xml:space="preserve"><value>Worauf die Montierung steht: ein Stativ oder eine Säule, in drei Größen. Das dient nur dem Aussehen.</value></data>
-  <data name="TipModel3DOtaSize" xml:space="preserve"><value>Wie groß das Teleskop gezeichnet wird, in Prozent der üblichen Größe. Passen Sie es gern an Ihr Teleskop an; das dient nur dem Aussehen.</value></data>
-  <data name="TipModel3DForkSide" xml:space="preserve"><value>Bei einer polaren Gabelmontierung: an welcher Seite der Gabel das Teleskop hängt.</value></data>
+  <data name="TipModel3DOtaSize" xml:space="preserve"><value>Wie groß der Tubus gezeichnet wird, in Prozent der üblichen Größe. Passen Sie es gern an Ihren Tubus an; das dient nur dem Aussehen.</value></data>
+  <data name="TipModel3DForkSide" xml:space="preserve"><value>Bei einer polaren Gabelmontierung: an welcher Seite der Gabel der Tubus hängt.</value></data>
   <data name="TipModel3DColor" xml:space="preserve"><value>Die Farbe des Modells. Wählen Sie eines der Farbfelder darunter oder das Farbfeld für eine beliebige Farbe.</value></data>
   <data name="TipModel3DBackground" xml:space="preserve"><value>Der Himmel hinter dem Modell: ein Nebel, ein Sternfeld oder ein schlichter dunkler Himmel. Der schlichte Himmel belastet einen langsamen Rechner am wenigsten.</value></data>
   <data name="TipModel3DGrid" xml:space="preserve"><value>Ein Gitter auf dem Boden unter dem Modell zeichnen. Es hilft dem Auge, Abstand und Neigung einzuschätzen.</value></data>
@@ -1443,7 +1443,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipModel3DRaUnits" xml:space="preserve"><value>Die Rektaszension in Stunden (wie auf Sternkarten) oder in Grad anzeigen. Die Ortssternzeit steht immer in Stunden.</value></data>
   <data name="TipModel3DShowState" xml:space="preserve"><value>Den Zustand der Montierung vorn am Modell anzeigen: ob sie nachführt, schwenkt, geparkt ist, auf Home steht oder nachführt, und so weiter. Unten wählen Sie, welche.</value></data>
   <data name="TipModel3DStateItems" xml:space="preserve"><value>Ankreuzen, welche Zustände vorn angezeigt werden: Nachführung, Schwenken, geparkt, auf Home, Autoguiding, Pierseite und UTC-Zeit.</value></data>
-  <data name="TipGaugeOptics" xml:space="preserve"><value>Dreht die Anzeige der ersten Achse um eine halbe Umdrehung, passend dazu, wie die Optik auf Ihrer Montierung sitzt: ankreuzen, wenn die Nadel entgegengesetzt zu Ihrem Teleskop zeigt. Es ändert nur die Anzeige, nicht die Montierung. Die Wahl wird für diese Montierung in diesem Browser gemerkt.</value></data>
+  <data name="TipGaugeOptics" xml:space="preserve"><value>Dreht die Anzeige der ersten Achse um eine halbe Umdrehung, passend dazu, wie die Optik auf Ihrer Montierung sitzt: ankreuzen, wenn die Nadel entgegengesetzt zu Ihrem Tubus zeigt. Es ändert nur die Anzeige, nicht die Montierung. Die Wahl wird für diese Montierung in diesem Browser gemerkt.</value></data>
   <data name="TipImportGroups" xml:space="preserve"><value>Die zu übernehmenden Einstellungsgruppen ankreuzen. Eine Gruppe, die sich nicht importieren lässt, ist ausgegraut, der Grund steht daneben. Nichts ändert sich, bis Sie „Auswahl anwenden“ drücken.</value></data>
   <data name="PecNeedsTitle" xml:space="preserve"><value>PEC-Daten</value></data>
   <data name="PecNeedsIntro" xml:space="preserve"><value>Was PEC live von der Montierung liest und wie es verwendet wird. Mit ? neben einem Wert sehen Sie es.</value></data>
@@ -1540,14 +1540,14 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WizardSouth" xml:space="preserve"><value>Südlicher Standort: die Richtungen in Rektaszension sind umgekehrt.</value></data>
   <data name="WizardClock" xml:space="preserve"><value>Die Uhr dieses Computers weicht offenbar um mehr als 2 Sekunden ab. Zum Positionieren muss die Zeit stimmen.</value></data>
   <data name="WizardHomeIntro" xml:space="preserve"><value>Bringen Sie die Montierung in diese Stellung.</value></data>
-  <data name="WizardHomeGerman" xml:space="preserve"><value>Gegengewichte unten, das Teleskop zeigt auf den Himmelspol.</value></data>
+  <data name="WizardHomeGerman" xml:space="preserve"><value>Gegengewichte unten, der Tubus zeigt auf den Himmelspol.</value></data>
   <data name="WizardHomeFork" xml:space="preserve"><value>Der Tubus zeigt zum Äquator, 5° über der Waagerechten.</value></data>
   <data name="WizardHomeAltAz" xml:space="preserve"><value>Der Tubus waagerecht, nach Norden.</value></data>
   <data name="WizardHomeConfirm" xml:space="preserve"><value>Meine Montierung steht so</value></data>
   <data name="WizardPark" xml:space="preserve"><value>Parkposition</value></data>
   <data name="WizardParkHome" xml:space="preserve"><value>In der Home-Position parken</value></data>
   <data name="WizardTrackAfterUnpark" xml:space="preserve"><value>Nach dem Entparken nachführen</value></data>
-  <data name="WizardObstacle" xml:space="preserve"><value>Teleskop oder Kamera könnten an etwas in der Nähe stoßen</value></data>
+  <data name="WizardObstacle" xml:space="preserve"><value>Tubus oder Kamera könnten an etwas in der Nähe stoßen</value></data>
   <data name="WizardObstacleAdvice" xml:space="preserve"><value>Heben Sie die Horizontgrenze auf 10–20° an und verkleinern Sie die Umschlagwinkel. Eine Kollision mit der Säule erkennt der Assistent nicht.</value></data>
   <data name="WizardObstacleApply" xml:space="preserve"><value>Engere Grenzen verwenden</value></data>
   <data name="WizardLimitsAccept" xml:space="preserve"><value>Mir ist klar, dass die Montierung an Säule oder Stativ stoßen kann</value></data>
@@ -2233,8 +2233,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Zusammenfassung und Speichern</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Geben Sie der Montierung einen Namen und wählen Sie „Treiber“ und „Aufstellung“. Stellen Sie bei einer echten Montierung „Verbindung“ ein: den seriellen Anschluss, an dem sie hängt, oder ihre Netzwerkadresse. Der Simulator braucht nichts davon. „Weiter“ funktioniert, sobald dieser Schritt vollständig ist.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Geben Sie an, wo die Montierung steht: Wählen Sie einen gespeicherten Ort oder tragen Sie Name, Breite, Länge und Höhe ein. GPS kann sie ausfüllen. Prüfen Sie den unter den Feldern angezeigten Ort; westliche Längen sind negativ. Ohne Standort kann sich eine Montierung nicht verbinden.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Bringen Sie die Montierung in die Stellung auf dem Bild: Gegengewichte unten, das Teleskop zum Pol gerichtet. Haken Sie dann „Meine Montierung steht so“ an, wählen Sie „Parkposition“ und entscheiden Sie, ob „Nach dem Entparken nachführen“ gelten soll.</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Grenzen verhindern, dass das Teleskop gegen Pfeiler oder Stativ stößt. Könnte etwas in der Nähe der Montierung getroffen werden, haken Sie das Kästchen an; der Assistent schlägt dann engere Grenzen vor. Lassen Sie „Grenzen ein“ angehakt, wenn Sie nicht ganz sicher sind.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Bringen Sie die Montierung in die Stellung auf dem Bild: Gegengewichte unten, der Tubus zum Pol gerichtet. Haken Sie dann „Meine Montierung steht so“ an, wählen Sie „Parkposition“ und entscheiden Sie, ob „Nach dem Entparken nachführen“ gelten soll.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Grenzen verhindern, dass der Tubus gegen Pfeiler oder Stativ stößt. Könnte etwas in der Nähe der Montierung getroffen werden, haken Sie das Kästchen an; der Assistent schlägt dann engere Grenzen vor. Lassen Sie „Grenzen ein“ angehakt, wenn Sie nicht ganz sicher sind.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Prüfen Sie hier alles. „Ändern“ neben einer Überschrift führt zu diesem Schritt zurück. Wenn alles stimmt, drücken Sie „Fertigstellen“, um die Montierung zu speichern.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Drücken Sie „Rundgang“ neben der Hilfeschaltfläche für einen geführten Rundgang durch die Seite, auf der Sie sind, oder zu „So benutzen Sie das Telefon“.</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>Das Taskleistensymbol des Servers</value></data>
@@ -2302,7 +2302,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourModelHeadingTitle" xml:space="preserve"><value>Der Kompass</value></data>
   <data name="TourModelHeadingBody" xml:space="preserve"><value>Die Nadel zeigt, wohin die Kamera blickt, als Kompasspeilung, und die rote Spitze zeigt nach Norden. Ein Klick dreht die Ansicht nach Norden. In den Optionen lässt er sich abschalten.</value></data>
   <data name="TourModelOptionsTitle" xml:space="preserve"><value>Optionen der 3D-Ansicht</value></data>
-  <data name="TourModelOptionsBody" xml:space="preserve"><value>Diese Taste dreht die Karte zu ihren Optionen um: was über dem Modell steht und wie, die Farben, welche Montierung, welches Teleskop und welche Säule gezeichnet werden, und die Kamera. Ziehen, scrollen oder verschieben Sie das Modell, bis die Ansicht stimmt, und speichern Sie sie dort, dann öffnet sich die Ansicht jedes Mal so. Dieselbe Taste dreht die Karte zurück.</value></data>
+  <data name="TourModelOptionsBody" xml:space="preserve"><value>Diese Taste dreht die Karte zu ihren Optionen um: was über dem Modell steht und wie, die Farben, welche Montierung, welcher Tubus und welche Säule gezeichnet werden, und die Kamera. Ziehen, scrollen oder verschieben Sie das Modell, bis die Ansicht stimmt, und speichern Sie sie dort, dann öffnet sich die Ansicht jedes Mal so. Dieselbe Taste dreht die Karte zurück.</value></data>
   <data name="TourTopicPecTab" xml:space="preserve"><value>So funktioniert die Registerkarte PEC</value></data>
   <data name="TourPecWarningTitle" xml:space="preserve"><value>Die Schnecke dort lassen, wo die Kurve entstand</value></data>
   <data name="TourPecWarningBody" xml:space="preserve"><value>Eine Kurve hängt an der Stellung der Schnecke, die die eigenen Schritte der Montierung festhalten. Parken Sie die Montierung immer vor dem Ausschalten und heben Sie das Parken von hier aus auf. Bewegen Sie sie nie von Hand, mit gelösten Klemmen oder mit ihrer eigenen Handsteuerung, solange dieser Server nicht verbunden ist. Sonst passt die Kurve nicht mehr: zeichnen Sie eine neue auf, bevor Sie sie abspielen.</value></data>
@@ -2408,7 +2408,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmMtNeedsDrift" xml:space="preserve"><value>Nach der letzten Polkorrektur eine Drift-Ausrichtung machen, die mit MA und ME übereinstimmt</value></data>
   <data name="PmMtNeedsSessions" xml:space="preserve"><value>Mehr als 6 Stunden später erneut synchronisieren, bis beide Sitzungen übereinstimmen</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Verdächtig</value></data>
-  <data name="PmSuspectPredictions" xml:space="preserve"><value>Das Modell hat die letzten zwei Synchronisierungen über seiner Grenze verfehlt: hat sich die Montierung bewegt oder wurde das Teleskop verändert?</value></data>
+  <data name="PmSuspectPredictions" xml:space="preserve"><value>Das Modell hat die letzten zwei Synchronisierungen über seiner Grenze verfehlt: hat sich die Montierung bewegt oder wurde der Tubus verändert?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Der Rest der Anpassung hat sich seit dem letzten einwandfreien Stand mehr als verdoppelt.</value></data>
   <data name="PmSuspectIntegrity" xml:space="preserve"><value>Der Bezug ist unbestätigt, daher wird dem Modell erst nach zwei übereinstimmenden Synchronisierungen wieder vertraut.</value></data>
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>Diese Syncs passen viel besser, wenn man sie als die andere Art von Koordinaten liest, daher wird der Polfehler ausgeblendet. Vergleichen Sie Ihr Sync-Programm mit der Koordinateneinstellung der Montierung (J2000 oder topozentrisch) und drücken Sie dann „Neue Sync-Reihe“.</value></data>
@@ -2426,11 +2426,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmExclude" xml:space="preserve"><value>Beiseitelegen</value></data>
   <data name="HintPmInclude" xml:space="preserve"><value>Diese Synchronisierung wieder in die Anpassung aufnehmen und bei späteren Prüfungen behalten</value></data>
   <data name="HintPmExclude" xml:space="preserve"><value>Diese Synchronisierung aus der Anpassung lassen; sie bleibt in der Aufzeichnung</value></data>
-  <data name="PmMovePrompt" xml:space="preserve"><value>Zwei Synchronisierungen in Folge haben das Modell in derselben Richtung verfehlt. Wurde die Montierung bewegt oder neu ausgerichtet, oder wurde das Teleskop gewechselt oder neu aufgesetzt?</value></data>
+  <data name="PmMovePrompt" xml:space="preserve"><value>Zwei Synchronisierungen in Folge haben das Modell in derselben Richtung verfehlt. Wurde die Montierung bewegt oder neu ausgerichtet, oder wurde der Tubus gewechselt oder neu aufgesetzt?</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>Bewegt oder neu ausgerichtet</value></data>
-  <data name="PmMoveTelescope" xml:space="preserve"><value>Teleskop gewechselt</value></data>
+  <data name="PmMoveTelescope" xml:space="preserve"><value>Tubus gewechselt</value></data>
   <data name="HintPmMoveMoved" xml:space="preserve"><value>Ab hier eine neue Sync-Reihe beginnen: die alte bleibt erhalten und wird in der neuen nicht verwendet</value></data>
-  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Ab hier einen neuen Rahmen beginnen: es ist nicht das Teleskop, das der alte Rahmen gemessen hat</value></data>
+  <data name="HintPmMoveTelescope" xml:space="preserve"><value>Ab hier einen neuen Rahmen beginnen: es ist nicht der Tubus, den der alte Rahmen gemessen hat</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Bewegungserkennung nicht verfügbar: Modell noch nicht angepasst</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>Messungen aus Synchronisierungen aufzeichnen</value></data>
   <data name="PmSetSigma" xml:space="preserve"><value>Unsicherheit einer Synchronisierung (″)</value></data>
@@ -2807,9 +2807,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSitesSaveBody" xml:space="preserve"><value>Speichern behält den Standort, Abbrechen schließt das Formular ohne ihn.</value></data>
   <data name="PmModels" xml:space="preserve"><value>Modelle</value></data>
   <data name="PmModel" xml:space="preserve"><value>Modell</value></data>
-  <data name="TipPmModel" xml:space="preserve"><value>Ein Modell für jedes Teleskop an dieser Montierung. Neue Synchronisierungen gehen an das gewählte, und die Karte zeigt dessen Anpassung</value></data>
+  <data name="TipPmModel" xml:space="preserve"><value>Ein Modell für jeden Tubus an dieser Montierung. Neue Synchronisierungen gehen an das gewählte, und die Karte zeigt dessen Anpassung</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Bezeichnung</value></data>
-  <data name="PmModelTelescope" xml:space="preserve"><value>Teleskop</value></data>
+  <data name="PmModelTelescope" xml:space="preserve"><value>Tubus</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Notiz</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Neues Modell</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Ein Modell anlegen und verwenden. Es erhält den oben eingegebenen Namen; ist der leer oder der verwendete, bekommt es den nächsten Buchstaben (Model 1a, 1b …)</value></data>
@@ -2871,13 +2871,13 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Mit dieser Montierung verwenden</value></data>
   <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden? Eine neue Sync-Reihe beginnt, frühere Synchronisierungen dienen nur noch als Referenz.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Oder auf der Rückseite der Karte ein anderes Modell wählen</value></data>
-  <data name="PmSwitchOffer" xml:space="preserve"><value>Ein anderes Teleskop? Sein Modell wählen oder auf der Rückseite der Karte ein neues anlegen.</value></data>
+  <data name="PmSwitchOffer" xml:space="preserve"><value>Ein anderer Tubus? Sein Modell wählen oder auf der Rückseite der Karte ein neues anlegen.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Ab jetzt dieses Modell verwenden</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Dieses Modell behalten</value></data>
-  <data name="HintPmKeepModel" xml:space="preserve"><value>Dasselbe Teleskop, nur neu aufgesetzt</value></data>
+  <data name="HintPmKeepModel" xml:space="preserve"><value>Derselbe Tubus, nur neu aufgesetzt</value></data>
   <data name="PmAutomaticSetup" xml:space="preserve"><value>Diese Sync-Reihe wurde automatisch begonnen, weil die Synchronisierungen nicht mehr übereinstimmten.</value></data>
   <data name="PmUndoSetup" xml:space="preserve"><value>Neue Sync-Reihe zurücknehmen</value></data>
-  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Diese Sync-Reihe wieder mit der vorherigen zusammenführen? Nur, wenn Montierung und Teleskop nicht bewegt wurden.</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Diese Sync-Reihe wieder mit der vorherigen zusammenführen? Nur, wenn Montierung und Tubus nicht bewegt wurden.</value></data>
   <data name="HintPmUndoSetup" xml:space="preserve"><value>Die Montierung wurde nicht bewegt: zur vorherigen Sync-Reihe zurück</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>Standardstandort</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Der Standardstandort dieses Modells ist {0}, die Montierung ist aber woanders eingestellt. Bei einem anderen Aufbau auf der Rückseite der Karte ein anderes Modell wählen.</value></data>
@@ -2895,12 +2895,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Neue Sync-Reihe beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden in der neuen Reihe aber nicht verwendet. Nur nötig, wenn Montierung oder Stativ tatsächlich bewegt wurden.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Sammelt Syncs: noch zu wenige Synchronisierungen für eine Anpassung. Angepasst: Es gibt eine Anpassung; die Karte zeigt, was zum Vertrauen noch fehlt. Polfehler vertrauenswürdig: Er taugt als Messung. Messung vertrauenswürdig: Das ganze Modell taugt. Verdächtig: Etwas passt nicht mehr; die Karte nennt den Grund. Anzustreben sind mindestens 12 Synchronisierungen auf beiden Seiten der Säule, über 4 Stunden Stundenwinkel und 40° Deklination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH und ID: Nullpunktfehler der beiden Achsen. CH: Kegelfehler. NP: Die Achsen stehen nicht genau rechtwinklig. MA und ME: Fehler der Polachse, seitlich und in der Höhe. Bestimmt: Die Synchronisierungen legen den Wert fest. Schätzung: noch nicht. Übernommen: aus einer früheren Sync-Reihe.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>Neue Sync-Reihe: Wurde die Montierung bewegt oder gestört (Stativ angestoßen, Teleskop neu eingesetzt, Kupplung gerutscht), passen die Synchronisierungen der laufenden Reihe nicht mehr; beginnen Sie eine neue. Damit beginnt in diesem Modell eine neue Sync-Reihe; frühere Synchronisierungen bleiben erhalten, werden in der neuen Reihe aber nicht verwendet. Für ein anderes Teleskop auf der Rückseite der Karte ein neues Modell anlegen.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>Die Rückseite hat zwei Hälften, die sich unter ihrer Überschrift einklappen lassen. Oben stehen die Modelle dieser Montierung, eines je Teleskop: „Modell speichern“ schreibt Name, Teleskop, Standort, Notiz und feste Säule; die Wahl des verwendeten Modells und die übrigen Schaltflächen wirken sofort. Unten stehen die Einstellungen für alle Modelle: wie Syncs gewichtet und aussortiert werden und was für „vertrauenswürdig“ nötig ist. „Einstellungen speichern“ behält sie; die Vorgaben sind ein guter Anfang. Nichts auf dieser Karte bewegt die Montierung.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>Neue Sync-Reihe: Wurde die Montierung bewegt oder gestört (Stativ angestoßen, Tubus neu eingesetzt, Kupplung gerutscht), passen die Synchronisierungen der laufenden Reihe nicht mehr; beginnen Sie eine neue. Damit beginnt in diesem Modell eine neue Sync-Reihe; frühere Synchronisierungen bleiben erhalten, werden in der neuen Reihe aber nicht verwendet. Für einen anderen Tubus auf der Rückseite der Karte ein neues Modell anlegen.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>Die Rückseite hat zwei Hälften, die sich unter ihrer Überschrift einklappen lassen. Oben stehen die Modelle dieser Montierung, eines je Tubus: „Modell speichern“ schreibt Name, Tubus, Standort, Notiz und feste Säule; die Wahl des verwendeten Modells und die übrigen Schaltflächen wirken sofort. Unten stehen die Einstellungen für alle Modelle: wie Syncs gewichtet und aussortiert werden und was für „vertrauenswürdig“ nötig ist. „Einstellungen speichern“ behält sie; die Vorgaben sind ein guter Anfang. Nichts auf dieser Karte bewegt die Montierung.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Erste Schritte</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Zeigt in einem eigenen Fenster, wie man ein Modell anlegt und Synchronisierungen hinzufügt</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In den Servereinstellungen Zeigmodell einschalten. Montierung verbinden und den Reiter Punkte öffnen.</value></data>
-  <data name="PmStart2" xml:space="preserve"><value>Ein erstes Modell wird automatisch angelegt. Für ein anderes Teleskop die Karte umdrehen und „Neues Modell“ drücken.</value></data>
+  <data name="PmStart2" xml:space="preserve"><value>Ein erstes Modell wird automatisch angelegt. Für einen anderen Tubus die Karte umdrehen und „Neues Modell“ drücken.</value></data>
   <data name="PmStart3" xml:space="preserve"><value>Nachführung einschalten, einen Stern anfahren, zentrieren und synchronisieren. Plate-Solving ist am besten. Jede Synchronisierung wird von selbst erfasst. Ihr Programm muss die an der Montierung eingestellten Koordinaten senden: heutige (topozentrische) oder J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Über den Himmel verteilt wiederholen: beide Seiten der Säule, hoch und tief, aber mindestens 15° über dem Horizont.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Anzustreben sind mindestens 12 Synchronisierungen über 4 Stunden Stundenwinkel und 40° Deklination. Der gestrichelte Ring im Himmelsdiagramm zeigt eine nützliche nächste Stelle.</value></data>
@@ -2923,7 +2923,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintPmDefaults" xml:space="preserve"><value>Die Einstellungen unter den Modellen auf die Vorgaben zurücksetzen. Die Modelle, ihre Namen und Syncs bleiben unberührt; um ein Modell neu zu beginnen, „Modell zurücksetzen“ verwenden. „Einstellungen speichern“ behält die Änderung, „Abbrechen“ verwirft sie</value></data>
   <data name="ConfirmPmDefaults" xml:space="preserve"><value>Diese Einstellungen auf die Vorgaben zurücksetzen? Die Modelle und ihre Syncs bleiben unberührt. Zum Behalten auf „Einstellungen speichern“ drücken.</value></data>
   <data name="PmModelSave" xml:space="preserve"><value>Modell speichern</value></data>
-  <data name="HintPmModelSave" xml:space="preserve"><value>Name, Teleskop, Standort, Notiz und feste Säule von oben für dieses Modell speichern</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>Name, Tubus, Standort, Notiz und feste Säule von oben für dieses Modell speichern</value></data>
   <data name="PmModelSaved" xml:space="preserve"><value>Modell gespeichert</value></data>
   <data name="PmSaveSettings" xml:space="preserve"><value>Einstellungen speichern</value></data>
   <data name="PmSettingsHeading" xml:space="preserve"><value>Einstellungen für alle Modelle</value></data>
@@ -2956,14 +2956,14 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSincemodelChanged" xml:space="preserve"><value>das Modell wurde gewechselt, während die Position der Montierung unsicher war</value></data>
   <data name="PmSincenewSetup" xml:space="preserve"><value>Sie haben eine neue Reihe begonnen</value></data>
   <data name="PmSincepoleAdjusted" xml:space="preserve"><value>die Polachse wurde justiert</value></data>
-  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>das Teleskop wurde gewechselt</value></data>
+  <data name="PmSincetelescopeChanged" xml:space="preserve"><value>der Tubus wurde gewechselt</value></data>
   <data name="PmSincemoved" xml:space="preserve"><value>die Montierung wurde bewegt</value></data>
   <data name="PmSincemoveUnanswered" xml:space="preserve"><value>die Syncs stimmten nicht mehr überein</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>die Position der Montierung ließ sich nicht bestätigen</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden: Eine neue Sync-Reihe beginnt; frühere Syncs bleiben erhalten, werden darin aber nicht verwendet. Oder wählen Sie auf der Rückseite der Karte ein anderes Modell.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Übernimmt die Änderungen unter den Einstellungen für alle Modelle und dreht die Karte zurück. Name und Angaben eines Modells werden mit der Schaltfläche zum Speichern des Modells gesichert.</value></data>
   <data name="PmHelpModelName" xml:space="preserve"><value>Der Name dieses Modells in der Liste und oben auf der Karte. Zum Übernehmen das Modell speichern.</value></data>
-  <data name="PmHelpModelTelescope" xml:space="preserve"><value>Das Teleskop, für das dieses Modell gilt. Für ein anderes Teleskop ein neues Modell anlegen. Zum Übernehmen das Modell speichern.</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>Der Tubus, für den dieses Modell gilt. Für einen anderen Tubus ein neues Modell anlegen. Zum Übernehmen das Modell speichern.</value></data>
   <data name="PmHelpModelSite" xml:space="preserve"><value>Der Standort, an dem dieses Modell entstand. Ist die Montierung auf einen anderen eingestellt, warnt die Karte. Zum Übernehmen das Modell speichern.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Alles, was Sie sich zu diesem Modell merken möchten. Es ändert nichts an der Anpassung. Zum Übernehmen das Modell speichern.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Das gelöschte Modell, das die Wiederherstellung zurückholt. Gelöschte Modelle bleiben 30 Tage erhalten.</value></data>
@@ -2990,9 +2990,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmScoreRule1"><value>Wie nah jede neue Synchronisierung an der Vorhersage liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0.</value></data>
   <data name="PmScoreRule2"><value>Weniger Himmel senkt den Wert: anteilig unter 4 Stunden Stundenwinkel oder 40° Deklination und auf sieben Zehntel, wenn alle Synchronisierungen auf einer Seite der Säule liegen (je Seite sind 3 gewünscht). Die Einstellungen des Modells ändern die Anforderungen.</value></data>
   <data name="PmScoreRule3"><value>Er ist 0 ohne Anpassung, mit weniger als 3 verglichenen Synchronisierungen, bei verdächtigem Modell, falschen Koordinaten oder unbestätigter Positionsreferenz.</value></data>
-  <data name="PmScoreRule4"><value>Bewertet wird nur anhand Ihrer eigenen Synchronisierungen; ein Fehler, den alle gemeinsam haben, kann trotzdem gut abschneiden. Vergleichen Sie Modelle desselben Teleskops und derselben Montierung.</value></data>
+  <data name="PmScoreRule4"><value>Bewertet wird nur anhand Ihrer eigenen Synchronisierungen; ein Fehler, den alle gemeinsam haben, kann trotzdem gut abschneiden. Vergleichen Sie Modelle desselben Tubus und derselben Montierung.</value></data>
   <data name="PmTopModels"><value>Beste Modelle</value></data>
-  <data name="PmTopModelsNote"><value>Wählen Sie das am höchsten bewertete Modell, das für das Teleskop auf der Montierung erstellt wurde.</value></data>
+  <data name="PmTopModelsNote"><value>Wählen Sie das am höchsten bewertete Modell, das für den Tubus auf der Montierung erstellt wurde.</value></data>
   <data name="PmUseModel"><value>Verwenden</value></data>
   <data name="PmInUse"><value>In Verwendung</value></data>
   <data name="ConfirmPmUseModel"><value>„{0}“ ab jetzt verwenden? Neue Synchronisierungen gehen dort hinein. Die anderen Modelle bleiben erhalten.</value></data>

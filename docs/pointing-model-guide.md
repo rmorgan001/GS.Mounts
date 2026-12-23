@@ -80,16 +80,16 @@ Each model is scored from 1 to 100, the higher the better. **0 means do not use 
 - **Sky covered.** The score is scaled down in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). These are the **Measurement trusted** settings, so changing them changes scores.
 - **0** with no fit, fewer than 3 syncs checked against a prediction (the eighth sync gives the third), a Suspect model, the wrong coordinates or an unconfirmed reference. The last three apply to the model in use only.
 - A model is scored on its latest sync series that has enough checks, so starting a new series or picking another model does not change it. The card says when the score is from an earlier series.
-- It is judged only against your own syncs: a mistake they all share can still score well. Compare models made for the same telescope and mount.
+- It is judged only against your own syncs: a mistake they all share can still score well. Compare models made for the same tube assembly and mount.
 
 ## When you move something
 
-A **sync series** is the run of syncs taken without the mount or telescope being disturbed. Old series are kept but never mixed with new ones. To remove one, open **History and compare** and press the trash can at the end of its row under **Sync series**. It asks first and cannot be undone: what was carried forward from it goes too. The current series has no trash can.
+A **sync series** is the run of syncs taken without the mount or tube assembly being disturbed. Old series are kept but never mixed with new ones. To remove one, open **History and compare** and press the trash can at the end of its row under **Sync series**. It asks first and cannot be undone: what was carried forward from it goes too. The current series has no trash can.
 
 | What you did | Press |
 | --- | --- |
 | Adjusted the polar axis by hand | **Pole adjusted** |
-| Moved the mount, re-aligned, or re-clamped the telescope | **New sync series** |
+| Moved the mount, re-aligned, or re-clamped the tube assembly | **New sync series** |
 
 The card then says when the new series started, until its first sync.
 
@@ -98,8 +98,8 @@ The card then says when the new series started, until its first sync.
 **"These syncs fit far better as the other kind of coordinates"**
 Your program is sending J2000 to a mount set to Topocentric, or the reverse. The polar error is hidden. Correct one of the two settings, then press **New sync series**. The check needs at least 8 syncs spread over time: plate-solved syncs over half an hour are usually enough, rough ones may need hours, and syncs taken close together cannot be checked. So check the setting yourself before you start.
 
-**"Did the mount move or get re-aligned, or was the telescope changed or re-seated?"**
-Two syncs in a row missed the model the same way. Answer **Moved or re-aligned** or **Telescope changed**. After **Telescope changed** you can choose another model or **Keep this model**.
+**"Did the mount move or get re-aligned, or was the tube assembly changed or re-seated?"**
+Two syncs in a row missed the model the same way. Answer **Moved or re-aligned** or **Tube assembly changed**. After **Tube assembly changed** you can choose another model or **Keep this model**.
 
 **"This sync series was started automatically…"**
 You didn't answer the question and the syncs kept disagreeing, so a new series was started. If nothing actually moved, press **Undo new sync series**. The offer disappears if you choose another model, start another series or restart the app.
@@ -118,11 +118,11 @@ What is left over follows a trend the six terms can't explain. Look for somethin
 
 ## Models and settings (back of the card)
 
-Make one model for each telescope you use on the mount.
+Make one model for each tube assembly you use on the mount.
 
 The back of the card has two halves, **Models** and **Settings for every model**; each folds away under its heading.
 
-**Save model** writes the name, telescope, default site, note and **Permanent pier**. **Save settings**, at the foot of the card, keeps the settings and turns the card back; it stops if the model has changes that are not saved. **Cancel** drops what is not saved. Choosing the model in use and the other buttons act at once. Each button has a **?**, and all of the model buttons but Export and Import ask first.
+**Save model** writes the name, tube assembly, default site, note and **Permanent pier**. **Save settings**, at the foot of the card, keeps the settings and turns the card back; it stops if the model has changes that are not saved. **Cancel** drops what is not saved. Choosing the model in use and the other buttons act at once. Each button has a **?**, and all of the model buttons but Export and Import ask first.
 
 - **Default site**: the saved site this model is meant for.
 - **Permanent pier**: the model is kept through a power loss, and needs two sessions that agree before it is Measurement Trusted.
