@@ -2566,7 +2566,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PoleClockRotateQuestion" xml:space="preserve"><value>Die RA-Achse in die Ausgangsstellung drehen? Die Montierung fährt bei ausgeschaltetem Nachführen, die Dek-Achse bleibt stehen.</value></data>
   <data name="PoleClockRotateHint" xml:space="preserve"><value>Dreht nur die RA-Achse in die Ausgangsstellung, damit ein mitdrehender Polsucher so steht, wie sein Zifferblatt gedacht ist</value></data>
   <data name="PoleClockTrackingNote" xml:space="preserve"><value>Die Nachführung ist an. Schalten Sie sie aus, solange Sie den Polsucher benutzen.</value></data>
-  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Auf den durch Refraktion angehobenen Pol zielen, {0}′ über dem wahren Pol.</value></data>
+  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Der Stern auf dem Punkt zielt bereits auf den durch Refraktion angehobenen Pol, {0}′ über dem wahren Pol. Nichts weiter hinzufügen.</value></data>
   <data name="PoleClockTarget" xml:space="preserve"><value>Zielstern</value></data>
   <data name="PoleClockConvention" xml:space="preserve"><value>Strichplatten-Konvention</value></data>
   <data name="PoleClockOrientation" xml:space="preserve"><value>Bildlage</value></data>
@@ -2591,7 +2591,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>Wie Ihr Polsucher das Bild zeigt: umgekehrt, aufrecht oder gespiegelt.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Zusätzliche Drehung des Zifferblatts in Grad, im Uhrzeigersinn, für eine Strichplatte mit anderer Null. Gilt für die benutzerdefinierte Konvention.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>Wie die Lage des Sterns geschrieben wird: als Uhrzeit, in Grad am Zifferblatt oder beides.</value></data>
-  <data name="TipPoleClockRefraction" xml:space="preserve"><value>An: Die Uhr zielt auf den durch Refraktion angehobenen Pol, mit der Temperatur des Standorts und der Standardatmosphäre.</value></data>
+  <data name="TipPoleClockRefraction" xml:space="preserve"><value>An: Die Uhr nennt, wie weit die Refraktion den Pol anhebt, aus der Temperatur des Standorts und der Standardatmosphäre. Der Punkt bleibt: der Stern darauf zielt bereits auf den angehobenen Pol.</value></data>
   <data name="TipPoleClockSite" xml:space="preserve"><value>Der Standort, für den die Uhr berechnet wird. Ändern Sie ihn in der Standortverwaltung.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Über so viele Grad gilt die Rektaszensionsachse als nicht in der Ausgangsstellung.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>So funktioniert die Registerkarte Polar</value></data>
@@ -2719,11 +2719,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Die zwei Stufen</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimut nutzt einen Stern nahe dem Meridian, Höhe einen tief im Osten oder Westen. Jede zeigt, ob sie nicht gestartet ist, misst, einstellt oder fertig ist, und den zuletzt gemessenen Fehler in Bogenminuten. Zuerst Azimut, dann Höhe.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>Der Fehler und die Drehrichtung</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen eines Knopfs und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen eines Knopfs und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen. Drehen Sie über den Pol hinaus, sagt die Karte, zurückzudrehen.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Das Driftdiagramm</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Deklinationsabweichung in Bogensekunden über der Zeit dieser Messung, mit der angepassten Geraden. Ihre Steigung ist der Drift; das Vorzeichen hängt von der Kamera ab, nur die Änderung zählt. Eine flache Gerade nahe null bedeutet eine ausgerichtete Achse. Eine schlechte Anpassung wird als verrauscht markiert.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Starten, erneut messen, stoppen</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt die Deklinationsnachführung von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt die Deklinationsnachführung von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht. Neben jedem Knopf steht ein ?, und Erste Schritte nennt die Schritte und woran man sieht, dass es funktioniert.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
   <data name="HcView" xml:space="preserve"><value>Ansicht</value></data>
@@ -3117,4 +3117,62 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} bewegen. Dann auf dem Reiter Points {1} drücken.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Points {2} drücken.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
+  <data name="DriftAdviceOvershot" xml:space="preserve"><value>Sie sind darüber hinaus: ein Stück zurückdrehen</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Starten Sie die Stufe neu.</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 hat eine Weile nichts gesendet. Prüfen Sie, ob es noch nachführt; dann geht die Messung weiter.</value></data>
+  <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Seit der Wahl des Sterns ist der Himmel weitergewandert, deshalb hier ein neuer.</value></data>
+  <data name="DriftBaseTurn" xml:space="preserve"><value>Am Sockel der Montierung sind das {0}′ Azimut.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>Allein die Refraktion kann hier etwa {0}′ ausmachen, und die App erkennt noch nicht, in welche Richtung. Ein Wert von etwa {0}′ oder weniger ist das Beste, was sich so messen lässt; die Höhe zeigt daher vielleicht nie Fertig: drücken Sie dann Stoppen.</value></data>
+  <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimut ist nicht Fertig, sein Fehler steckt daher in diesem Wert. Erledigen Sie zuerst den Azimut und prüfen Sie ihn danach noch einmal.</value></data>
+  <data name="DriftDecOwed" xml:space="preserve"><value>Die Dec-Nachführung in PHD2 ist noch aus. Stellen Sie sie wieder auf {0}.</value></data>
+  <data name="DriftDecRestore" xml:space="preserve"><value>Zurückstellen</value></data>
+  <data name="HintDriftDecRestore" xml:space="preserve"><value>Die Dec-Nachführung in PHD2 wie zuvor einstellen</value></data>
+  <data name="TipDriftStart" xml:space="preserve"><value>Was die Drift-Ausrichtung ist, ihre Schritte und woran man sieht, dass sie funktioniert, in eigenem Fenster</value></data>
+  <data name="DriftWhatTitle" xml:space="preserve"><value>Was ist die Drift-Ausrichtung?</value></data>
+  <data name="DriftWhat" xml:space="preserve"><value>Ein Verfahren, die Polachse der Montierung mithilfe eines Sterns auf den Himmelspol zu richten. Eine parallaktische Montierung folgt dem Himmel nur, wenn diese Achse auf den Pol zeigt.</value></data>
+  <data name="DriftHowTitle" xml:space="preserve"><value>So funktioniert es</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>Steht die Achse schief, wandert ein nachgeführter Stern langsam nach Norden oder Süden (Deklination). PHD2 zeichnet das auf, während die Montierung nachführt. Ein Stern nahe dem Meridian zeigt den Azimutfehler, ein Stern im Osten oder Westen vor allem den Höhenfehler. Aus der Geschwindigkeit ergibt sich die Größe des Fehlers. Sie drehen die Einstellschrauben am Sockel und messen erneut.</value></data>
+  <data name="DriftWhyTitle" xml:space="preserve"><value>Wozu Sie sie brauchen</value></data>
+  <data name="DriftWhy" xml:space="preserve"><value>Bei schlechter Polausrichtung ziehen Sterne auf langen Belichtungen Striche, das Bild dreht sich langsam um den Leitstern, GoTo trifft schlecht und die Nachführung muss ständig die Deklination korrigieren. Zum Beobachten mit dem Auge genügt eine grobe Ausrichtung, zum Fotografieren braucht es eine gute.</value></data>
+  <data name="DriftTermsTitle" xml:space="preserve"><value>Begriffe</value></data>
+  <data name="DriftTerm1" xml:space="preserve"><value>Azimut: die Polachse nach links oder rechts gedreht.</value></data>
+  <data name="DriftTerm2" xml:space="preserve"><value>Höhe: die Polachse nach oben oder unten gekippt.</value></data>
+  <data name="DriftTerm3" xml:space="preserve"><value>′ (Bogenminute): ein Sechzigstel Grad. Das Ziel ist 2′, sofern Sie es nicht auf der Kartenrückseite ändern.</value></data>
+  <data name="DriftTerm4" xml:space="preserve"><value>PHD2: ein kostenloses Nachführprogramm. Es macht die Aufnahmen und verfolgt den Stern.</value></data>
+  <data name="DriftStepsTitle" xml:space="preserve"><value>Schritte</value></data>
+  <data name="DriftStep1" xml:space="preserve"><value>Stativ waagerecht stellen und die Polachse grob mit der Karte Polarsternuhr ausrichten. Die Drift-Ausrichtung ist für die letzten paar Bogenminuten.</value></data>
+  <data name="DriftStep2" xml:space="preserve"><value>In PHD2 die Leitkamera und die Montierung verbinden und einmal kalibrieren. Den PHD2-Server einschalten (Tools, Enable Server).</value></data>
+  <data name="DriftStep3" xml:space="preserve"><value>Hier die Montierung verbinden und die Nachführung einschalten.</value></data>
+  <data name="DriftStep4" xml:space="preserve"><value>Azimut starten drücken, lesen, wohin geschwenkt wird, prüfen, dass nichts im Weg ist, und Schwenken drücken.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Die Messung abwarten. Nur die Azimutschrauben ein wenig drehen, dann Erneut messen drücken. Die Karte sagt: weiterdrehen, andersherum drehen oder darüber hinaus.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Wiederholen, bis beim Azimut Fertig steht.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Höhe starten drücken und mit den Höhenschrauben ebenso vorgehen. Die Refraktion begrenzt, wie genau sich die Höhe ablesen lässt: aufhören, wenn der Wert nahe dem von der Karte genannten liegt.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Den Azimut noch einmal messen, denn beim Drehen der Höhenschrauben kann er sich verschieben.</value></data>
+  <data name="DriftWorkingTitle" xml:space="preserve"><value>Woran Sie sehen, dass es funktioniert</value></data>
+  <data name="DriftWorkingIntro" xml:space="preserve"><value>Es funktioniert, wenn:</value></data>
+  <data name="DriftWorking1" xml:space="preserve"><value>oben auf der Karte PHD2 als nachführend angezeigt wird und das Diagramm mit jedem Bild einen Punkt dazubekommt.</value></data>
+  <data name="DriftWorking2" xml:space="preserve"><value>die Punkte nahe an der Ausgleichsgeraden liegen (R² nahe 1, solange der Fehler groß ist).</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>jede Drehung einer Schraube den Wert ändert und die Karte die Richtung nennt.</value></data>
+  <data name="DriftWorking4" xml:space="preserve"><value>der Wert von Messung zu Messung kleiner wird.</value></data>
+  <data name="DriftWorking5" xml:space="preserve"><value>zwei Messungen ohne Eingriff etwa dasselbe ergeben.</value></data>
+  <data name="DriftWorking6" xml:space="preserve"><value>danach die Nachführung nur kleine Deklinationskorrekturen braucht und eine lange Belichtung runde Sterne zeigt.</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Wert von Messung zu Messung springt oder das Drehen einer Schraube nichts ändert: prüfen Sie, ob die Kamera auf einen Stern fokussiert ist, das Stativ fest steht und die Schrauben angezogen sind, und messen Sie länger (Kartenrückseite).</value></data>
+  <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Misst den Azimutfehler an einem Stern nahe dem Meridian. Vor dem Schwenk werden Sie gefragt. Zuerst ausführen.</value></data>
+  <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Misst den Höhenfehler an einem Stern im Osten oder Westen. Vor dem Schwenk werden Sie gefragt. Nach dem Azimut ausführen.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Nach einer kleinen Drehung an einer Schraube drücken: ein Stern wird neu gesucht, der Drift gemessen, und die Karte nennt die Richtung. Ist der Himmel weit gewandert, wird zuerst ein Schwenk zu einem neuen Stern angeboten.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Beendet die Stufe: PHD2 stoppt und die Dec-Nachführung wird wie zuvor eingestellt. Ein Schwenk wird angehalten. Die Montierung wird nicht geparkt und führt weiter nach.</value></data>
+  <data name="DriftHelpConfirm" xml:space="preserve"><value>Die Montierung schwenkt zum angezeigten Stern. Prüfen Sie zuerst, dass Kabel und Optik frei sind.</value></data>
+  <data name="DriftHelpCancel" xml:space="preserve"><value>Beendet die Stufe, ohne die Montierung zu bewegen.</value></data>
+  <data name="DriftHelpRestore" xml:space="preserve"><value>Verbindet mit PHD2 und stellt die Dec-Nachführung zurück. Eine inzwischen selbst geänderte Einstellung bleibt.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Jedes Feld zeigt Zustand und letzten Wert seiner Stufe: Nicht gestartet, Messung läuft, Einstellen oder Fertig. Fertig heißt unter der Zielgenauigkeit.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>Die Größe des Polachsenfehlers aus der letzten Messung in Bogenminuten. Er hat keine Richtung: die Karte findet sie durch den Vergleich der Messungen nach dem Drehen einer Schraube.</value></data>
+  <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Drift-Diagramm</value></data>
+  <data name="DriftHelpPlot" xml:space="preserve"><value>Jeder Punkt ist die Deklinationsabweichung des Sterns in einem PHD2-Bild; die Gerade hindurch ist der Drift. Je steiler, desto größer der Fehler.</value></data>
+  <data name="PoleClockByEye" xml:space="preserve"><value>Gezeichnet wie mit bloßem Auge gesehen, nicht wie im Polsucher.</value></data>
+  <data name="PoleClockInUseDirect" xml:space="preserve"><value>Zifferblatt: {0}</value></data>
+  <data name="PoleClockInUseCustom" xml:space="preserve"><value>Zifferblatt: {0} · Bild: {1} · gedreht um {2}°</value></data>
+  <data name="PoleClockDriftRunning" xml:space="preserve"><value>Eine Drift-Ausrichtung läuft: RA und Nachführung nicht verändern.</value></data>
+  <data name="SupportPage" xml:space="preserve"><value>Hilfe</value></data>
+  <data name="SupportPageTip" xml:space="preserve"><value>Unterstützung auf greenswamp.org (öffnet einen neuen Tab)</value></data>
 </root>

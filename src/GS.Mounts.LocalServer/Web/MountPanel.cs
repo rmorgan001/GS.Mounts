@@ -231,10 +231,16 @@ public sealed class MountPanel(
         }
         return new PoleClockState(
             true, reading, name ?? "", place.LatitudeDegrees, place.LongitudeDegrees, utc, offset,
-            offset is { } away && Math.Abs(away) > clock.RaHomeToleranceDegrees, tracking, busy, clock);
+            offset is { } away && Math.Abs(away) > clock.RaHomeToleranceDegrees, tracking, busy, clock, session.DriftRunning);
     }
 
     public DriftState ReadDrift() => session.Drift.Read();
+
+    public void RestoreDriftGuiding()
+    {
+        Ui("RestoreDriftGuiding");
+        _ = session.Drift.RestoreDecGuiding();
+    }
 
     public void StartDrift(DriftStage stage)
     {
@@ -531,6 +537,8 @@ public sealed class MountPanel(
     public void RotateRaToHome()
     {
         Ui("RotateRaToHome");
+        if (session.DriftRunning)
+            throw new InvalidOperationException("A drift alignment is running: the right ascension axis is not turned under it");
         Command(layer => _ = layer.RotateRaToHome());
     }
 

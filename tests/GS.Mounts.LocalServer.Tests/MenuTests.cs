@@ -48,7 +48,7 @@ public sealed class MenuTests : IDisposable
 
         var links = Regex.Matches(menu, "<a ([^>]*)>(.*?)</a>", RegexOptions.Singleline);
 
-        links.Count.ShouldBe(12); // overview, six mounts, sites, settings, notices, logs, donations
+        links.Count.ShouldBe(13); // overview, six mounts, sites, settings, notices, logs, support, donations
         foreach (Match link in links)
         {
             link.Groups[1].Value.ShouldContain("title=\"", customMessage: link.Value);
@@ -147,6 +147,27 @@ public sealed class MenuTests : IDisposable
         last.Groups[2].Value.ShouldContain("<svg");
         last.Groups[2].Value.ShouldContain("<span class=\"label\">Support on GoFundMe</span>");
         style.ShouldContain(".workspace > nav a.donate {");
+    }
+
+    [Fact]
+    public async Task Above_the_donation_link_is_the_link_to_the_support_page()
+    {
+        var (menu, _, style, _) = await Served();
+
+        var support = Regex.Matches(menu, "<a ([^>]*)>(.*?)</a>", RegexOptions.Singleline)[^2];
+
+        foreach (var attribute in new[]
+                 {
+                     "class=\"support\"", "href=\"https://greenswamp.org/support\"", "target=\"_blank\"",
+                     "rel=\"noopener noreferrer\"", "title=\"Get support on greenswamp.org (opens in a new tab)\""
+                 })
+            support.Groups[1].Value.ShouldContain(attribute);
+        support.Groups[2].Value.ShouldContain("class=\"icon support\"");
+        support.Groups[2].Value.ShouldContain("<circle");
+        support.Groups[2].Value.ShouldContain("<span class=\"label\">Support</span>");
+        // The two stand together at the foot of the menu.
+        style.ShouldContain(".workspace > nav a.support { flex: none; margin-top: auto;");
+        style.ShouldContain(".workspace > nav a.support + a.donate { margin-top: 0; }");
     }
 
     [Fact]

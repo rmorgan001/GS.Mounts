@@ -1,0 +1,49 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/drift-start"
+@layout HelpLayout
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+<PageTitle>@Text["PmStartTitle"] - @Text["Mount", Slot]</PageTitle>
+
+@* What a drift alignment is, the steps of one and how to tell it is working, in a window to keep beside the card. *@
+<div data-popout-size="480 820" hidden></div>
+<main class="quick-start-window">
+    <h2>@Text["PmStartTitle"]</h2>
+    <h3>@Text["DriftWhatTitle"]</h3>
+    <p>@Text["DriftWhat"]</p>
+    <h3>@Text["DriftHowTitle"]</h3>
+    <p>@Text["DriftHow"]</p>
+    <h3>@Text["DriftWhyTitle"]</h3>
+    <p>@Text["DriftWhy"]</p>
+    <h3>@Text["DriftTermsTitle"]</h3>
+    <ul>
+        @for (var i = 1; i <= 4; i++)
+        {
+            <li>@Text["DriftTerm" + i]</li>
+        }
+    </ul>
+    <h3>@Text["DriftStepsTitle"]</h3>
+    <ol>
+        @for (var i = 1; i <= 8; i++)
+        {
+            <li>@Text["DriftStep" + i]</li>
+        }
+    </ol>
+    <section class="pm-working-start">
+        <h3>@Text["DriftWorkingTitle"]</h3>
+        <p>@Text["DriftWorkingIntro"]</p>
+        <ul>
+            @for (var i = 1; i <= 6; i++)
+            {
+                <li>@Text["DriftWorking" + i]</li>
+            }
+        </ul>
+        <p>@Text["DriftWorkingNot"]</p>
+    </section>
+</main>
+
+@code {
+    [Parameter]
+    public int Slot { get; set; }
+}

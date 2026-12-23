@@ -2566,7 +2566,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PoleClockRotateQuestion" xml:space="preserve"><value>Portare l'asse AR nella posizione di origine? La montatura si muove con l'inseguimento spento e l'asse Dec resta dov'è.</value></data>
   <data name="PoleClockRotateHint" xml:space="preserve"><value>Porta il solo asse AR nella posizione di origine, così un cannocchiale polare che ruota con esso è all'angolo previsto per il suo quadrante</value></data>
   <data name="PoleClockTrackingNote" xml:space="preserve"><value>L'inseguimento è attivo. Spegnilo mentre usi il cannocchiale polare.</value></data>
-  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Punta al polo rifratto, {0}′ sopra il polo vero.</value></data>
+  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Mettendo la stella sul punto si mira già al polo rifratto, {0}′ sopra il polo vero. Non aggiungete altro.</value></data>
   <data name="PoleClockTarget" xml:space="preserve"><value>Stella da usare</value></data>
   <data name="PoleClockConvention" xml:space="preserve"><value>Convenzione del reticolo</value></data>
   <data name="PoleClockOrientation" xml:space="preserve"><value>Orientamento dell'immagine</value></data>
@@ -2591,7 +2591,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>Come il cannocchiale polare o il cercatore mostra il cielo: invertito, dritto o speculare.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Rotazione aggiuntiva del quadrante in gradi, in senso orario, per un reticolo con lo zero altrove. Con la convenzione personalizzata.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>Come si scrive la posizione della stella: come ora di orologio, in gradi sul quadrante, o entrambi.</value></data>
-  <data name="TipPoleClockRefraction" xml:space="preserve"><value>Attiva: l'orologio punta al polo sollevato dalla rifrazione, con la temperatura del sito e l'atmosfera standard.</value></data>
+  <data name="TipPoleClockRefraction" xml:space="preserve"><value>Attiva: l’orologio dice di quanto la rifrazione solleva il polo, dalla temperatura del sito e dall’atmosfera standard. Il punto non si sposta: mettervi la stella mira già al polo sollevato.</value></data>
   <data name="TipPoleClockSite" xml:space="preserve"><value>Il sito per cui è calcolato l'orologio. Cambialo nella gestione dei siti.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Oltre questo numero di gradi l'asse di ascensione retta si dice lontano dall'origine.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>Come funziona la scheda Polare</value></data>
@@ -2719,11 +2719,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Le due fasi</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut usa una stella vicino al meridiano, l’altezza una bassa a est o a ovest. Ognuna mostra se non è iniziata, in misura, in regolazione o finita, e l’ultimo errore misurato in primi d’arco. Prima l’azimut, poi l’altezza.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>L’errore e il verso in cui girare</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’errore in primi d’arco, verde quando scende sotto la precisione richiesta. Dopo aver girato una manopola e misurato di nuovo dice se continuare in quel verso o girare dall’altra parte, senza dipendere dall’orientamento della camera. Sopra 10′ chiede di usare prima l’orologio della stella polare.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’errore in primi d’arco, verde quando scende sotto la precisione richiesta. Dopo aver girato una manopola e misurato di nuovo dice se continuare in quel verso o girare dall’altra parte, senza dipendere dall’orientamento della camera. Sopra 10′ chiede di usare prima l’orologio della stella polare. Se superate il polo, dice di tornare indietro.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Il grafico della deriva</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Scarto in declinazione in secondi d’arco rispetto al tempo per questa misura, con la retta adattata. La sua pendenza è la deriva; il segno dipende dalla camera, conta solo il cambiamento. Una retta piatta vicino a zero indica un asse allineato. Un adattamento scarso è segnalato come rumoroso.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Avvia, misura di nuovo, ferma</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un pulsante di avvio chiede a PHD2 e alla montatura se sono pronti, sceglie la stella e chiede di confermare il puntamento prima che qualcosa si muova. Gira un po’ la manopola e premi Misura di nuovo. Ferma termina la fase, rimette la guida in declinazione di PHD2 com’era e ferma ogni puntamento iniziato. Non parcheggia e non ferma l’inseguimento.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un pulsante di avvio chiede a PHD2 e alla montatura se sono pronti, sceglie la stella e chiede di confermare il puntamento prima che qualcosa si muova. Gira un po’ la manopola e premi Misura di nuovo. Ferma termina la fase, rimette la guida in declinazione di PHD2 com’era e ferma ogni puntamento iniziato. Non parcheggia e non ferma l’inseguimento. Ogni pulsante ha accanto un ?, e Per iniziare dà i passi e come capire se funziona.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Impostazioni dell’allineamento per deriva</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle impostazioni: dove si trova PHD2, la durata di ogni misura, la precisione richiesta, la tolleranza della stella d’azimut, il lato e l’altezza, se ogni puntamento è confermato, i valori di stabilizzazione di PHD2 e la finestra del grafico. Non si può girare mentre una fase è in corso.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vista</value></data>
@@ -3117,4 +3117,62 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Points.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Points.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
+  <data name="DriftAdviceOvershot" xml:space="preserve"><value>siete andati oltre: tornate indietro un poco</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>A questa latitudine una stella così alta è troppo vicina al meridiano per mostrare l’errore in altezza. Abbassate l’altezza del bersaglio sul retro della scheda.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Riavviate la fase.</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 non invia nulla da un po’. Controllate che stia ancora guidando; allora la misura riprende.</value></data>
+  <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Il cielo si è spostato da quando è stata scelta la stella: eccone una nuova.</value></data>
+  <data name="DriftBaseTurn" xml:space="preserve"><value>Alla base della montatura sono {0}′ di azimut.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>La sola rifrazione qui può valere circa {0}′, e l’app non sa ancora in quale verso. Un valore di circa {0}′ o meno è il meglio che si possa misurare così, quindi l’altezza potrebbe non indicare mai Fatto: premete allora Ferma.</value></data>
+  <data name="DriftAzimuthFirst" xml:space="preserve"><value>L’azimut non è Fatto, quindi il suo errore si mescola a questo valore. Fate prima l’azimut e ricontrollatelo dopo.</value></data>
+  <data name="DriftDecOwed" xml:space="preserve"><value>La guida Dec di PHD2 è ancora disattivata. Riportatela su {0}.</value></data>
+  <data name="DriftDecRestore" xml:space="preserve"><value>Ripristina</value></data>
+  <data name="HintDriftDecRestore" xml:space="preserve"><value>Riportare la guida Dec di PHD2 com’era</value></data>
+  <data name="TipDriftStart" xml:space="preserve"><value>Che cos’è l’allineamento per deriva, i passi e come capire se funziona, in una finestra a parte</value></data>
+  <data name="DriftWhatTitle" xml:space="preserve"><value>Che cos’è l’allineamento per deriva?</value></data>
+  <data name="DriftWhat" xml:space="preserve"><value>Un modo di puntare l’asse polare della montatura verso il polo celeste osservando una stella. Una montatura equatoriale segue il cielo solo se quell’asse è diretto al polo.</value></data>
+  <data name="DriftHowTitle" xml:space="preserve"><value>Come funziona</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>Se l’asse è fuori posto, una stella inseguita scivola lentamente verso nord o sud (declinazione). PHD2 registra lo scivolamento mentre la montatura insegue. Una stella vicina al meridiano mostra l’errore in azimut; una stella a est o a ovest mostra soprattutto l’errore in altezza. La velocità dello scivolamento dà l’entità dell’errore. Si girano le regolazioni alla base della montatura e si misura di nuovo.</value></data>
+  <data name="DriftWhyTitle" xml:space="preserve"><value>Perché serve</value></data>
+  <data name="DriftWhy" xml:space="preserve"><value>Con un allineamento polare scadente le stelle strisciano nelle pose lunghe, l’immagine ruota lentamente attorno alla stella di guida, i puntamenti mancano il bersaglio e la guida deve correggere di continuo la declinazione. Per l’osservazione visuale basta un allineamento grossolano; la fotografia ne richiede uno buono.</value></data>
+  <data name="DriftTermsTitle" xml:space="preserve"><value>Termini usati</value></data>
+  <data name="DriftTerm1" xml:space="preserve"><value>Azimut: l’asse polare girato a sinistra o a destra.</value></data>
+  <data name="DriftTerm2" xml:space="preserve"><value>Altezza: l’asse polare inclinato in su o in giù.</value></data>
+  <data name="DriftTerm3" xml:space="preserve"><value>′ (primo d’arco): un sessantesimo di grado. L’obiettivo è 2′, se non lo cambiate sul retro della scheda.</value></data>
+  <data name="DriftTerm4" xml:space="preserve"><value>PHD2: un programma di guida gratuito. Scatta le immagini e segue la stella.</value></data>
+  <data name="DriftStepsTitle" xml:space="preserve"><value>Passi</value></data>
+  <data name="DriftStep1" xml:space="preserve"><value>Mettete in bolla il treppiede e puntate grosso modo l’asse con la scheda Orologio della stella polare. La deriva serve per gli ultimi primi d’arco.</value></data>
+  <data name="DriftStep2" xml:space="preserve"><value>In PHD2 collegate la camera di guida e la montatura e calibrate una volta. Attivate il server di PHD2 (Tools, Enable Server).</value></data>
+  <data name="DriftStep3" xml:space="preserve"><value>Collegate qui la montatura e attivate l’inseguimento.</value></data>
+  <data name="DriftStep4" xml:space="preserve"><value>Premete Avvia azimut, leggete dove punterà la montatura, controllate che nulla intralci e premete Punta.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Attendete la misura. Girate un poco solo le regolazioni di azimut, poi premete Misura di nuovo. La scheda dice di continuare, di girare nell’altro verso o che siete andati oltre.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Ripetete finché l’azimut indica Fatto.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Premete Avvia altezza e fate lo stesso con le regolazioni di altezza. La rifrazione limita la lettura dell’altezza: fermatevi quando il valore è vicino a quello indicato dalla scheda.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Rifate l’azimut ancora una volta, perché girando le regolazioni di altezza si può spostare.</value></data>
+  <data name="DriftWorkingTitle" xml:space="preserve"><value>Come capire se funziona</value></data>
+  <data name="DriftWorkingIntro" xml:space="preserve"><value>Funziona quando:</value></data>
+  <data name="DriftWorking1" xml:space="preserve"><value>PHD2 risulta in guida in cima alla scheda e il grafico guadagna un punto a ogni immagine.</value></data>
+  <data name="DriftWorking2" xml:space="preserve"><value>i punti stanno vicini alla retta (R² vicino a 1 finché l’errore è grande).</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>ogni giro di una regolazione cambia il valore e la scheda dice in quale verso andare.</value></data>
+  <data name="DriftWorking4" xml:space="preserve"><value>il valore diminuisce da una misura all’altra.</value></data>
+  <data name="DriftWorking5" xml:space="preserve"><value>due misure senza toccare nulla danno circa lo stesso valore.</value></data>
+  <data name="DriftWorking6" xml:space="preserve"><value>dopo, la guida richiede solo piccole correzioni in declinazione e una posa lunga mostra stelle rotonde.</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>Non funziona se il valore salta da una misura all’altra o se girare una regolazione non cambia nulla: controllate che la camera sia a fuoco su una stella, che il treppiede sia stabile e le regolazioni serrate, poi misurate più a lungo (retro della scheda).</value></data>
+  <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Misura l’errore in azimut con una stella vicina al meridiano. Prima di puntare viene chiesta conferma. Da fare per primo.</value></data>
+  <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Misura l’errore in altezza con una stella a est o a ovest. Prima di puntare viene chiesta conferma. Da fare dopo l’azimut.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Da premere dopo aver girato un poco una regolazione: si ritrova una stella, si misura la deriva e la scheda dice in quale verso girare. Se il cielo si è spostato molto, viene prima proposto di puntare una nuova stella.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Termina la fase: PHD2 si ferma e la guida Dec torna com’era. Un puntamento viene fermato. La montatura non viene parcheggiata e continua a inseguire.</value></data>
+  <data name="DriftHelpConfirm" xml:space="preserve"><value>La montatura punta la stella indicata. Controllate prima che cavi e tubo siano liberi.</value></data>
+  <data name="DriftHelpCancel" xml:space="preserve"><value>Termina la fase senza muovere la montatura.</value></data>
+  <data name="DriftHelpRestore" xml:space="preserve"><value>Si collega a PHD2 e ripristina la guida Dec. Un’impostazione cambiata da voi nel frattempo resta.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Ogni riquadro conserva stato e ultimo valore della fase: Non iniziato, Misura in corso, Regolazione o Fatto. Fatto significa sotto la precisione voluta.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>L’entità dell’errore dell’asse polare all’ultima misura, in primi d’arco. Non ha un verso: la scheda lo trova confrontando le misure dopo aver girato una regolazione.</value></data>
+  <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Grafico della deriva</value></data>
+  <data name="DriftHelpPlot" xml:space="preserve"><value>Ogni punto è lo scostamento in declinazione della stella in un’immagine di PHD2; la retta è la deriva. Più è ripida, maggiore è l’errore.</value></data>
+  <data name="PoleClockByEye" xml:space="preserve"><value>Disegnato come visto a occhio, non attraverso il cannocchiale polare.</value></data>
+  <data name="PoleClockInUseDirect" xml:space="preserve"><value>Quadrante: {0}</value></data>
+  <data name="PoleClockInUseCustom" xml:space="preserve"><value>Quadrante: {0} · immagine: {1} · ruotato di {2}°</value></data>
+  <data name="PoleClockDriftRunning" xml:space="preserve"><value>È in corso un allineamento per deriva: non toccate AR né inseguimento.</value></data>
+  <data name="SupportPage" xml:space="preserve"><value>Assistenza</value></data>
+  <data name="SupportPageTip" xml:space="preserve"><value>Ottieni assistenza su greenswamp.org (si apre in una nuova scheda)</value></data>
 </root>

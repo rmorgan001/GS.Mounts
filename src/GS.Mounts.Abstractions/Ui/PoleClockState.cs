@@ -30,10 +30,11 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="TrackingOn">The mount is tracking.</param>
 /// <param name="Busy">The mount is slewing, so it cannot be asked to turn to home.</param>
 /// <param name="Settings">The settings the reading was made with, saved on the card's back.</param>
+/// <param name="DriftRunning">A drift alignment is running, so no advice to move the mount is given.</param>
 public sealed record PoleClockState(
     bool Available, PoleClockReading? Reading, string SiteName, double LatitudeDegrees, double LongitudeDegrees,
     DateTime Utc, double? RaOffsetFromHomeDegrees, bool RaAwayFromHome, bool TrackingOn, bool Busy,
-    PoleClockSettings Settings)
+    PoleClockSettings Settings, bool DriftRunning = false)
 {
     /// <summary>Nothing to show.</summary>
     public static PoleClockState None { get; } = new(

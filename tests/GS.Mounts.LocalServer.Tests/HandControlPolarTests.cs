@@ -125,6 +125,19 @@ public sealed class HandControlPolarTests : IDisposable
         System.Text.RegularExpressions.Regex.IsMatch(page, "class=\"hc-polar-open\"[^>]*\\bdisabled\\b").ShouldBeFalse();
     }
 
+    // The overlay opens only once the page is live, so its markup is read from the page's source.
+    [Fact]
+    public void On_an_altitude_azimuth_mount_the_clock_says_it_is_for_equatorial_mounts()
+    {
+        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
+        var overlay = page[page.IndexOf("<section class=\"hc-polar\"", StringComparison.Ordinal)..];
+        overlay = overlay[..overlay.IndexOf("</section>", StringComparison.Ordinal)];
+
+        overlay.IndexOf("AlignmentMode.AltAz", StringComparison.Ordinal)
+            .ShouldBeInRange(0, overlay.IndexOf("<PoleClockFront", StringComparison.Ordinal));
+        overlay.ShouldContain("Text[\"PolarAltAzOnly\"]");
+    }
+
     [Fact]
     public void The_overlay_hides_the_pad_but_keeps_stop_and_the_confirm_sheet()
     {

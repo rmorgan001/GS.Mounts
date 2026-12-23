@@ -2566,7 +2566,7 @@
   <data name="PoleClockRotateQuestion" xml:space="preserve"><value>将赤经轴转到起始位置？赤道仪将在关闭跟踪的情况下转动，赤纬轴保持不动。</value></data>
   <data name="PoleClockRotateHint" xml:space="preserve"><value>只把赤经轴转到起始位置，使随之转动的极轴镜处于其表盘设计时的角度</value></data>
   <data name="PoleClockTrackingNote" xml:space="preserve"><value>跟踪已开启。使用极轴镜时请关闭。</value></data>
-  <data name="PoleClockRefractionNote" xml:space="preserve"><value>对准折射后的天极，比真天极高 {0}′。</value></data>
+  <data name="PoleClockRefractionNote" xml:space="preserve"><value>把星放在圆点上就已经对准了折射后的天极（比真天极高 {0}′）。无需再加任何修正。</value></data>
   <data name="PoleClockTarget" xml:space="preserve"><value>目标星</value></data>
   <data name="PoleClockConvention" xml:space="preserve"><value>分划板约定</value></data>
   <data name="PoleClockOrientation" xml:space="preserve"><value>图像方向</value></data>
@@ -2591,7 +2591,7 @@
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>你的极轴镜或寻星镜如何显示天空：倒像、正像或镜像。</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>表盘额外顺时针旋转的度数，用于零点位置不同的分划板。配合自定义约定使用。</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>星的位置如何表示：钟点、表盘上的度数，或两者。</value></data>
-  <data name="TipPoleClockRefraction" xml:space="preserve"><value>开：时钟对准被折射抬高的天极，使用地点的温度和标准大气。</value></data>
+  <data name="TipPoleClockRefraction" xml:space="preserve"><value>开：时钟显示大气折射把天极抬高多少（依据地点温度和标准大气）。圆点不移动：把星放在圆点上即已对准抬高后的天极。</value></data>
   <data name="TipPoleClockSite" xml:space="preserve"><value>时钟所用的地点。请在地点管理中更改。</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>超过此度数，赤经轴即视为偏离起始位置。</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>极轴选项卡如何使用</value></data>
@@ -2719,11 +2719,11 @@
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>两个阶段</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中或完成，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动旋钮并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动旋钮并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>本次测量的赤纬偏移（角秒）随时间变化，并叠加拟合直线。其斜率即漂移；符号取决于相机，只有变化才有意义。接近零的平直线表示轴已对准。拟合不佳会标为噪声大。</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>开始、重新测量、停止</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动旋钮后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动旋钮后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
   <data name="HcView" xml:space="preserve"><value>视图</value></data>
@@ -3117,4 +3117,62 @@
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在 Points 页按“{1}”。</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
+  <data name="DriftAdviceOvershot" xml:space="preserve"><value>已经转过头了：往回转一点</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度。</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请重新开始该阶段。</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 有一段时间没有发送数据。请检查它是否仍在导星；恢复后测量会继续。</value></data>
+  <data name="DriftNoteTargetMoved" xml:space="preserve"><value>自选星以来天空已经转动，因此换了一颗新星。</value></data>
+  <data name="DriftBaseTurn" xml:space="preserve"><value>在赤道仪底座上相当于方位角 {0}′。</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>此处仅大气折射就可能读作约 {0}′，应用目前还无法判断方向。约 {0}′ 或更小已是此方法能测到的极限，因此高度可能永远不会显示“完成”：到此请按“停止”。</value></data>
+  <data name="DriftAzimuthFirst" xml:space="preserve"><value>方位角尚未“完成”，它的误差混在这个数值里。请先做方位角，之后再复查一次。</value></data>
+  <data name="DriftDecOwed" xml:space="preserve"><value>PHD2 的赤纬导星仍处于关闭状态。请改回 {0}。</value></data>
+  <data name="DriftDecRestore" xml:space="preserve"><value>改回原设置</value></data>
+  <data name="HintDriftDecRestore" xml:space="preserve"><value>将 PHD2 的赤纬导星恢复原样</value></data>
+  <data name="TipDriftStart" xml:space="preserve"><value>在单独的窗口中说明什么是漂移对极轴、步骤以及如何判断它有效</value></data>
+  <data name="DriftWhatTitle" xml:space="preserve"><value>什么是漂移对极轴？</value></data>
+  <data name="DriftWhat" xml:space="preserve"><value>这是通过观察一颗星，把赤道仪极轴对准天极的方法。赤道仪只有在极轴对准天极时才能跟住天空。</value></data>
+  <data name="DriftHowTitle" xml:space="preserve"><value>工作原理</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>如果极轴偏了，被跟踪的星会缓慢向北或向南漂移（赤纬方向）。PHD2 在赤道仪跟踪时记录这一漂移。子午线附近的星显示方位角误差；东方或西方的星主要显示高度误差。漂移的快慢给出误差大小。转动底座上的调节螺丝后再次测量。</value></data>
+  <data name="DriftWhyTitle" xml:space="preserve"><value>为什么需要它</value></data>
+  <data name="DriftWhy" xml:space="preserve"><value>极轴对得不好时，长曝光中的星点会拖线，画面绕导星缓慢旋转，自动寻星会偏，导星还要不停修正赤纬。目视观测只需大致对准；摄影需要对得很准。</value></data>
+  <data name="DriftTermsTitle" xml:space="preserve"><value>术语</value></data>
+  <data name="DriftTerm1" xml:space="preserve"><value>方位角：极轴向左或向右转动。</value></data>
+  <data name="DriftTerm2" xml:space="preserve"><value>高度：极轴向上或向下倾斜。</value></data>
+  <data name="DriftTerm3" xml:space="preserve"><value>′（角分）：一度的六十分之一。目标为 2′，可在卡片背面修改。</value></data>
+  <data name="DriftTerm4" xml:space="preserve"><value>PHD2：一款免费的导星软件，负责拍摄并跟踪星点。</value></data>
+  <data name="DriftStepsTitle" xml:space="preserve"><value>步骤</value></data>
+  <data name="DriftStep1" xml:space="preserve"><value>调平三脚架，先用“北极星时钟”卡片大致对准极轴。漂移法用于最后几角分。</value></data>
+  <data name="DriftStep2" xml:space="preserve"><value>在 PHD2 中连接导星相机和赤道仪并校准一次。开启 PHD2 的服务器（Tools，Enable Server）。</value></data>
+  <data name="DriftStep3" xml:space="preserve"><value>在此连接赤道仪并开启跟踪。</value></data>
+  <data name="DriftStep4" xml:space="preserve"><value>按“开始方位角”，查看赤道仪将转向何处，确认没有阻挡后按“转向”。</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>等待测量完成。只稍微转动方位角调节螺丝，然后按“重新测量”。卡片会提示继续转、反向转，或已经转过头。</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>重复进行，直到方位角显示“完成”。</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>按“开始高度”，用高度调节螺丝做同样的操作。大气折射限制了高度的测量精度：数值接近卡片给出的值时即可停止。</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>再测一次方位角，因为转动高度螺丝可能带动方位角。</value></data>
+  <data name="DriftWorkingTitle" xml:space="preserve"><value>如何判断它在起作用</value></data>
+  <data name="DriftWorkingIntro" xml:space="preserve"><value>出现以下情况说明正常：</value></data>
+  <data name="DriftWorking1" xml:space="preserve"><value>卡片顶部显示 PHD2 正在导星，图表随每一帧增加一个点。</value></data>
+  <data name="DriftWorking2" xml:space="preserve"><value>各点贴近拟合直线（误差较大时 R² 接近 1）。</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>每次转动螺丝数值都会变化，卡片会给出方向。</value></data>
+  <data name="DriftWorking4" xml:space="preserve"><value>数值一次比一次小。</value></data>
+  <data name="DriftWorking5" xml:space="preserve"><value>什么都不动时连续测两次，结果大致相同。</value></data>
+  <data name="DriftWorking6" xml:space="preserve"><value>之后导星只需很小的赤纬修正，长曝光得到圆形星点。</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>如果数值在各次测量间跳动，或转动螺丝毫无变化，则说明不正常：请检查相机是否对星合焦、三脚架是否稳固、螺丝是否锁紧，然后延长测量时间（卡片背面）。</value></data>
+  <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差。转向前会征求确认。应先做这一步。</value></data>
+  <data name="DriftHelpStartAltitude" xml:space="preserve"><value>用东方或西方的星测量高度误差。转向前会征求确认。应在方位角之后做。</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。如果天空已转过很多，会先询问是否转向新的星。</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：PHD2 停止，赤纬导星恢复原样，转向中止。赤道仪不归位，继续跟踪。</value></data>
+  <data name="DriftHelpConfirm" xml:space="preserve"><value>赤道仪转向所示的星。请先确认线缆和镜筒不会受阻。</value></data>
+  <data name="DriftHelpCancel" xml:space="preserve"><value>结束该阶段，赤道仪不移动。</value></data>
+  <data name="DriftHelpRestore" xml:space="preserve"><value>连接 PHD2 并恢复赤纬导星。此后你自己修改过的设置保持不变。</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中或完成。完成表示低于目标精度。</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动螺丝前后的测量来判断方向。</value></data>
+  <data name="DriftHelpPlotAbout" xml:space="preserve"><value>漂移图</value></data>
+  <data name="DriftHelpPlot" xml:space="preserve"><value>每个点是某一帧中该星的赤纬偏移；穿过它们的直线就是漂移。直线越陡，误差越大。</value></data>
+  <data name="PoleClockByEye" xml:space="preserve"><value>按肉眼所见绘制，不是极轴镜中的样子。</value></data>
+  <data name="PoleClockInUseDirect" xml:space="preserve"><value>表盘：{0}</value></data>
+  <data name="PoleClockInUseCustom" xml:space="preserve"><value>表盘：{0} · 图像：{1} · 旋转 {2}°</value></data>
+  <data name="PoleClockDriftRunning" xml:space="preserve"><value>正在进行漂移对极轴：请勿改动赤经和跟踪。</value></data>
+  <data name="SupportPage" xml:space="preserve"><value>技术支持</value></data>
+  <data name="SupportPageTip" xml:space="preserve"><value>在 greenswamp.org 获取支持（在新标签页中打开）</value></data>
 </root>

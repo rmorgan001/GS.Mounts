@@ -560,6 +560,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>What the slot's drift alignment is doing, or null if none has been asked for.</summary>
     public DriftPhase? DriftPhaseNow => Volatile.Read(ref _drift)?.Read().Phase;
 
+    /// <summary>A drift alignment stage is running: it must not have the mount turned or tracking changed under it.</summary>
+    public bool DriftRunning => Volatile.Read(ref _drift)?.Read().Running == true;
+
     /// <summary>A park position is saved for the slot.</summary>
     public bool ParkPositionSaved => services.Settings.GetSlot(slot).Park.Positions.Count > 0;
 

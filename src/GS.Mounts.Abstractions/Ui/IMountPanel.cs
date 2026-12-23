@@ -410,6 +410,9 @@ public interface IMountPanel
     /// <summary>Ends the stage, puts PHD2's declination guide mode back and stops any slew it began.</summary>
     void StopDrift() { }
 
+    /// <summary>Tries again to put PHD2's declination guide mode back where an earlier drift alignment could not.</summary>
+    void RestoreDriftGuiding() { }
+
     /// <summary>The pointing model as its card shows it; <see cref="PointingModelState.Off"/> while the server's switch is off.</summary>
     PointingModelState ReadPointingModel() => PointingModelState.Off;
 

@@ -2566,7 +2566,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PoleClockRotateQuestion" xml:space="preserve"><value>Tourner l'axe AD en position d'origine ? La monture se déplace sans suivi, l'axe Dec reste où il est.</value></data>
   <data name="PoleClockRotateHint" xml:space="preserve"><value>Tourne seul l'axe AD en position d'origine, pour qu'une lunette polaire qui tourne avec lui soit à l'angle prévu pour son cadran</value></data>
   <data name="PoleClockTrackingNote" xml:space="preserve"><value>Le suivi est actif. Coupez-le pendant que vous utilisez la lunette polaire.</value></data>
-  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Visez le pôle réfracté, {0}′ au-dessus du pôle vrai.</value></data>
+  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Placer l’étoile sur le point vise déjà le pôle réfracté, {0}′ au-dessus du pôle vrai. N’ajoutez rien.</value></data>
   <data name="PoleClockTarget" xml:space="preserve"><value>Étoile visée</value></data>
   <data name="PoleClockConvention" xml:space="preserve"><value>Convention du réticule</value></data>
   <data name="PoleClockOrientation" xml:space="preserve"><value>Orientation de l'image</value></data>
@@ -2591,7 +2591,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>Comment votre lunette polaire ou chercheur montre le ciel : inversé, droit ou en miroir.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Rotation supplémentaire du cadran en degrés, dans le sens horaire, pour un réticule dont le zéro est ailleurs. Avec la convention personnalisée.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>Comment la place de l'étoile est écrite : en heure d'horloge, en degrés sur le cadran, ou les deux.</value></data>
-  <data name="TipPoleClockRefraction" xml:space="preserve"><value>Activée : l'horloge vise le pôle relevé par la réfraction, avec la température du site et l'atmosphère standard.</value></data>
+  <data name="TipPoleClockRefraction" xml:space="preserve"><value>Activée : l’horloge indique de combien la réfraction relève le pôle, d’après la température du site et l’atmosphère standard. Le point ne bouge pas : y placer l’étoile vise déjà le pôle relevé.</value></data>
   <data name="TipPoleClockSite" xml:space="preserve"><value>Le site pour lequel l'horloge est calculée. Changez-le dans le gestionnaire de sites.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Au-delà de ce nombre de degrés, l'axe d'ascension droite est dit éloigné de l'origine.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>Comment fonctionne l’onglet Polaire</value></data>
@@ -2719,11 +2719,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Les deux étapes</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut utilise une étoile près du méridien, la hauteur une étoile basse à l’est ou à l’ouest. Chacune indique si elle n’est pas commencée, en mesure, en réglage ou terminée, et la dernière erreur mesurée en minutes d’arc. Faites l’azimut d’abord, puis la hauteur.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>L’erreur et le sens de rotation</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’erreur en minutes d’arc, verte dès qu’elle passe sous votre précision visée. Après avoir tourné une vis et mesuré de nouveau, il indique s’il faut continuer dans ce sens ou tourner dans l’autre, sans dépendre de l’orientation de la caméra. Au-dessus de 10′, il demande d’utiliser d’abord l’horloge de l’étoile polaire.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’erreur en minutes d’arc, verte dès qu’elle passe sous votre précision visée. Après avoir tourné une vis et mesuré de nouveau, il indique s’il faut continuer dans ce sens ou tourner dans l’autre, sans dépendre de l’orientation de la caméra. Au-dessus de 10′, il demande d’utiliser d’abord l’horloge de l’étoile polaire. Si vous dépassez le pôle, elle dit de revenir en arrière.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Le graphique de dérive</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Écart en déclinaison en secondes d’arc en fonction du temps pour cette mesure, avec la droite ajustée. Sa pente est la dérive ; le signe dépend de votre caméra, seul le changement compte. Une droite plate près de zéro indique un axe aligné. Un mauvais ajustement est signalé comme bruité.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Lancer, mesurer de nouveau, arrêter</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un bouton de lancement demande à PHD2 et à la monture s’ils sont prêts, détermine l’étoile et demande de confirmer le pointage avant que rien ne bouge. Tournez un peu la vis et appuyez sur Mesurer de nouveau. Arrêter termine l’étape, remet le guidage en déclinaison de PHD2 comme avant et arrête tout pointage commencé. Il ne gare pas et n’arrête pas le suivi.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un bouton de lancement demande à PHD2 et à la monture s’ils sont prêts, détermine l’étoile et demande de confirmer le pointage avant que rien ne bouge. Tournez un peu la vis et appuyez sur Mesurer de nouveau. Arrêter termine l’étape, remet le guidage en déclinaison de PHD2 comme avant et arrête tout pointage commencé. Il ne gare pas et n’arrête pas le suivi. Chaque bouton a un ? à côté, et Pour commencer donne les étapes et comment savoir que cela fonctionne.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Réglages de l’alignement par dérive</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur : où se trouve PHD2, la durée de chaque mesure, la précision visée, la tolérance de l’étoile d’azimut, le côté et la hauteur, la confirmation de chaque pointage, les valeurs de stabilisation de PHD2 et la fenêtre du graphique. Impossible de la retourner pendant qu’une étape tourne.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vue</value></data>
@@ -3117,4 +3117,62 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0}. Appuyez ensuite sur {1} dans l’onglet Points.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0} et {1}. Appuyez ensuite sur {2} dans l’onglet Points.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La vérification compare la vitesse de dérive de l’étoile, pas son sens, et avec une seule étoile elle ne teste qu’une partie de l’erreur. Un accord est bon signe, pas une preuve.</value></data>
+  <data name="DriftAdviceOvershot" xml:space="preserve"><value>vous avez dépassé : revenez un peu en arrière</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>À cette latitude, une étoile aussi haute est trop près du méridien pour montrer l’erreur en hauteur. Abaissez la hauteur visée au dos de la carte.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>La monture a pointé ailleurs, s’est retournée, a bougé ou a arrêté le suivi : la mesure est terminée. Relancez l’étape.</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 n’envoie plus rien depuis un moment. Vérifiez qu’il guide toujours ; la mesure reprendra alors.</value></data>
+  <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Le ciel a tourné depuis le choix de l’étoile : en voici une nouvelle.</value></data>
+  <data name="DriftBaseTurn" xml:space="preserve"><value>À la base de la monture, cela fait {0}′ d’azimut.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>La réfraction à elle seule peut compter ici pour environ {0}′, et l’application ne sait pas encore dans quel sens. Une valeur d’environ {0}′ ou moins est le mieux que l’on puisse mesurer ainsi ; la hauteur peut donc ne jamais afficher Terminé : appuyez alors sur Arrêter.</value></data>
+  <data name="DriftAzimuthFirst" xml:space="preserve"><value>L’azimut n’est pas Terminé : son erreur se mêle à cette valeur. Faites d’abord l’azimut, puis vérifiez-le à nouveau ensuite.</value></data>
+  <data name="DriftDecOwed" xml:space="preserve"><value>Le guidage Dec de PHD2 est encore désactivé. Remettez-le sur {0}.</value></data>
+  <data name="DriftDecRestore" xml:space="preserve"><value>Rétablir</value></data>
+  <data name="HintDriftDecRestore" xml:space="preserve"><value>Remettre le guidage Dec de PHD2 comme avant</value></data>
+  <data name="TipDriftStart" xml:space="preserve"><value>Ce qu’est l’alignement par la dérive, ses étapes et comment savoir qu’il fonctionne, dans une fenêtre à part</value></data>
+  <data name="DriftWhatTitle" xml:space="preserve"><value>Qu’est-ce que l’alignement par la dérive ?</value></data>
+  <data name="DriftWhat" xml:space="preserve"><value>Une façon de diriger l’axe polaire de la monture vers le pôle céleste en observant une étoile. Une monture équatoriale ne suit le ciel que si cet axe vise le pôle.</value></data>
+  <data name="DriftHowTitle" xml:space="preserve"><value>Comment cela fonctionne</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>Si l’axe est décalé, une étoile suivie glisse lentement vers le nord ou le sud (déclinaison). PHD2 enregistre ce glissement pendant le suivi. Une étoile près du méridien montre l’erreur en azimut ; une étoile à l’est ou à l’ouest montre surtout l’erreur en hauteur. La vitesse du glissement donne la taille de l’erreur. Vous tournez les vis de réglage à la base de la monture et mesurez de nouveau.</value></data>
+  <data name="DriftWhyTitle" xml:space="preserve"><value>Pourquoi vous en avez besoin</value></data>
+  <data name="DriftWhy" xml:space="preserve"><value>Avec un mauvais alignement polaire, les étoiles filent sur les longues poses, l’image tourne lentement autour de l’étoile guide, les pointages manquent leur cible et le guidage doit sans cesse corriger la déclinaison. L’observation visuelle se contente d’un alignement grossier ; la photo en demande un bon.</value></data>
+  <data name="DriftTermsTitle" xml:space="preserve"><value>Mots employés</value></data>
+  <data name="DriftTerm1" xml:space="preserve"><value>Azimut : l’axe polaire tourné à gauche ou à droite.</value></data>
+  <data name="DriftTerm2" xml:space="preserve"><value>Hauteur : l’axe polaire incliné vers le haut ou le bas.</value></data>
+  <data name="DriftTerm3" xml:space="preserve"><value>′ (minute d’arc) : un soixantième de degré. L’objectif est de 2′, sauf si vous le changez au dos de la carte.</value></data>
+  <data name="DriftTerm4" xml:space="preserve"><value>PHD2 : un logiciel de guidage gratuit. Il prend les images et suit l’étoile.</value></data>
+  <data name="DriftStepsTitle" xml:space="preserve"><value>Étapes</value></data>
+  <data name="DriftStep1" xml:space="preserve"><value>Mettez le trépied à niveau et visez grossièrement avec la carte Horloge de l’étoile polaire. La dérive sert aux dernières minutes d’arc.</value></data>
+  <data name="DriftStep2" xml:space="preserve"><value>Dans PHD2, connectez la caméra de guidage et la monture et calibrez une fois. Activez le serveur de PHD2 (Tools, Enable Server).</value></data>
+  <data name="DriftStep3" xml:space="preserve"><value>Connectez la monture ici et activez le suivi.</value></data>
+  <data name="DriftStep4" xml:space="preserve"><value>Appuyez sur Lancer l’azimut, lisez où la monture va pointer, vérifiez que rien ne gêne et appuyez sur Pointer.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Attendez la mesure. Tournez un peu les seules vis d’azimut, puis appuyez sur Mesurer de nouveau. La carte dit de continuer, de tourner dans l’autre sens, ou que vous avez dépassé.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Répétez jusqu’à ce que l’azimut affiche Terminé.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Appuyez sur Lancer la hauteur et faites de même avec les vis de hauteur. La réfraction limite la précision en hauteur : arrêtez-vous quand la valeur est proche de celle que donne la carte.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Relancez l’azimut une fois, car les vis de hauteur peuvent le déplacer un peu.</value></data>
+  <data name="DriftWorkingTitle" xml:space="preserve"><value>Comment savoir que cela fonctionne</value></data>
+  <data name="DriftWorkingIntro" xml:space="preserve"><value>Cela fonctionne quand :</value></data>
+  <data name="DriftWorking1" xml:space="preserve"><value>PHD2 est indiqué en guidage en haut de la carte, et le graphique gagne un point à chaque image.</value></data>
+  <data name="DriftWorking2" xml:space="preserve"><value>les points restent près de la droite ajustée (R² proche de 1 tant que l’erreur est grande).</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>chaque tour de vis change la valeur, et la carte dit dans quel sens aller.</value></data>
+  <data name="DriftWorking4" xml:space="preserve"><value>la valeur diminue d’une mesure à l’autre.</value></data>
+  <data name="DriftWorking5" xml:space="preserve"><value>deux mesures sans rien toucher donnent à peu près la même chose.</value></data>
+  <data name="DriftWorking6" xml:space="preserve"><value>ensuite, le guidage ne demande que de petites corrections en déclinaison et une longue pose montre des étoiles rondes.</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>Cela ne fonctionne pas si la valeur saute d’une mesure à l’autre ou si tourner une vis ne change rien : vérifiez que la caméra est mise au point sur une étoile, que le trépied est stable et les vis serrées, puis mesurez plus longtemps (dos de la carte).</value></data>
+  <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Mesure l’erreur en azimut avec une étoile près du méridien. On vous demande avant de pointer. À faire en premier.</value></data>
+  <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Mesure l’erreur en hauteur avec une étoile à l’est ou à l’ouest. On vous demande avant de pointer. À faire après l’azimut.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>À presser après avoir un peu tourné une vis : une étoile est retrouvée, la dérive mesurée, et la carte dit dans quel sens tourner. Si le ciel a beaucoup tourné, on vous propose d’abord de pointer une nouvelle étoile.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Termine l’étape : PHD2 s’arrête et son guidage Dec revient comme avant. Un pointage est arrêté. La monture n’est pas parquée et continue le suivi.</value></data>
+  <data name="DriftHelpConfirm" xml:space="preserve"><value>La monture pointe l’étoile indiquée. Vérifiez d’abord que les câbles et le tube sont dégagés.</value></data>
+  <data name="DriftHelpCancel" xml:space="preserve"><value>Termine l’étape sans bouger la monture.</value></data>
+  <data name="DriftHelpRestore" xml:space="preserve"><value>Se connecte à PHD2 et rétablit le guidage Dec. Un réglage que vous avez changé depuis n’est pas touché.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Chaque case garde l’état et la dernière valeur de son étape : Pas commencé, Mesure en cours, Réglage ou Terminé. Terminé signifie sous la précision visée.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>La taille de l’erreur de l’axe polaire à la dernière mesure, en minutes d’arc. Elle n’a pas de sens : la carte le trouve en comparant les mesures après un tour de vis.</value></data>
+  <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Graphique de dérive</value></data>
+  <data name="DriftHelpPlot" xml:space="preserve"><value>Chaque point est l’écart en déclinaison de l’étoile sur une image de PHD2 ; la droite est la dérive. Plus elle est raide, plus l’erreur est grande.</value></data>
+  <data name="PoleClockByEye" xml:space="preserve"><value>Dessiné comme vu à l’œil nu, pas à travers la lunette polaire.</value></data>
+  <data name="PoleClockInUseDirect" xml:space="preserve"><value>Cadran : {0}</value></data>
+  <data name="PoleClockInUseCustom" xml:space="preserve"><value>Cadran : {0} · image : {1} · tourné de {2}°</value></data>
+  <data name="PoleClockDriftRunning" xml:space="preserve"><value>Un alignement par la dérive est en cours : ne touchez ni à l’AD ni au suivi.</value></data>
+  <data name="SupportPage" xml:space="preserve"><value>Assistance</value></data>
+  <data name="SupportPageTip" xml:space="preserve"><value>Obtenir de l’aide sur greenswamp.org (s’ouvre dans un nouvel onglet)</value></data>
 </root>

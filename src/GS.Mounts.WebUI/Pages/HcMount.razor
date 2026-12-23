@@ -136,8 +136,15 @@ else
                         <HcViewMenu Current="polar" Home="GoHome" Model="OpenModel" Polar="OpenPolar" Actions="OpenActions" Gauges="OpenGauges" Settings="OpenSettings" />
                     </span>
                 </div>
-                <PoleClockFront State="clock" Ask="@(equatorial ? AskRotate : null)" />
-                <p class="hc-polar-in-use">@Text["PoleClockInUse", ConventionName(clock.Settings), OrientationName(clock.Settings)]</p>
+                @if (connected && state.Mode == AlignmentMode.AltAz)
+                {
+                    <p class="pole-unavailable" role="note">@Text["PolarAltAzOnly"]</p>
+                }
+                else
+                {
+                    <PoleClockFront State="clock" Ask="@(equatorial ? AskRotate : null)" />
+                    <p class="hc-polar-in-use">@InUse(clock.Settings)</p>
+                }
                 <PointingPhoneLine State="_panel.ReadPointingModel()" />
             </section>
         }
@@ -563,6 +570,15 @@ else
             _rotateError = e.Message;
         }
     }
+
+    // The dial in use: the image's orientation says nothing of a view by eye, and a custom dial's turn is part of it.
+    private string InUse(GS.Mounts.Abstractions.Settings.PoleClockSettings settings) => settings.Convention switch
+    {
+        GS.Mounts.Core.Astronomy.ReticleConvention.DirectSkyView => Text["PoleClockInUseDirect", ConventionName(settings)],
+        GS.Mounts.Core.Astronomy.ReticleConvention.Custom => Text["PoleClockInUseCustom", ConventionName(settings),
+            OrientationName(settings), settings.CustomRotationDegrees.ToString("0.#", System.Globalization.CultureInfo.CurrentCulture)],
+        _ => Text["PoleClockInUse", ConventionName(settings), OrientationName(settings)]
+    };
 
     private string ConventionName(GS.Mounts.Abstractions.Settings.PoleClockSettings settings) => Text[settings.Convention switch
     {

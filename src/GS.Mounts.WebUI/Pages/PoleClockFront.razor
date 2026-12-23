@@ -38,11 +38,19 @@ else
         <p class="pole-readout">@Text["PoleClockAt", star, Place(reading)]</p>
         <p class="pole-detail">@Text["PoleClockHa", reading.HourAngleText] · @Text["PoleClockLst", Hms(reading.LocalApparentSiderealHours)]</p>
         <p class="pole-site">@Site()</p>
+        @if (settings.Convention == ReticleConvention.DirectSkyView)
+        {
+            <p class="pole-note" role="note">@Text["PoleClockByEye"]</p>
+        }
         @if (settings.Refraction)
         {
             <p class="pole-note" role="note">@Text["PoleClockRefractionNote", (reading.PoleRaiseDegrees * 60).ToString("0.#", CultureInfo.CurrentCulture)]</p>
         }
-        @if (State.RaAwayFromHome)
+        @if (State.DriftRunning)
+        {
+            <p class="pole-note" role="note">@Text["PoleClockDriftRunning"]</p>
+        }
+        @if (State.RaAwayFromHome && !State.DriftRunning)
         {
             <div class="pole-ra-home" role="note">
                 <p class="pole-warning">@Text["PoleClockTurnRaHome"]</p>
@@ -59,7 +67,7 @@ else
                 }
             </div>
         }
-        @if (State.TrackingOn)
+        @if (State.TrackingOn && !State.DriftRunning)
         {
             <p class="pole-note" role="note">@Text["PoleClockTrackingNote"]</p>
         }

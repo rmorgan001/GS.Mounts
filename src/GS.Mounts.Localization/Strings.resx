@@ -2566,7 +2566,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PoleClockRotateQuestion" xml:space="preserve"><value>Turn the RA axis to its home position? The mount slews with tracking off, and the Dec axis stays where it is.</value></data>
   <data name="PoleClockRotateHint" xml:space="preserve"><value>Turns the RA axis alone to its home position, so that a polar scope that turns with it is at the angle its dial was made for</value></data>
   <data name="PoleClockTrackingNote" xml:space="preserve"><value>Tracking is on. Turn it off while you use the polar scope.</value></data>
-  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Aim at the refracted pole, {0}′ above the true pole.</value></data>
+  <data name="PoleClockRefractionNote" xml:space="preserve"><value>Placing the star on the dot already aims at the refracted pole, {0}′ above the true pole. Add nothing more.</value></data>
   <data name="PoleClockTarget" xml:space="preserve"><value>Target star</value></data>
   <data name="PoleClockConvention" xml:space="preserve"><value>Reticle convention</value></data>
   <data name="PoleClockOrientation" xml:space="preserve"><value>Image orientation</value></data>
@@ -2591,7 +2591,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>How your polar scope or finder shows the sky: inverted, upright or mirrored.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Extra turn of the dial in degrees, clockwise, for a reticle whose zero is elsewhere. Used with the Custom convention.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>How the star's place is written: as a clock time, in degrees round the dial, or both.</value></data>
-  <data name="TipPoleClockRefraction" xml:space="preserve"><value>On: the clock aims at the pole as refraction lifts it, using the site's temperature and the standard atmosphere.</value></data>
+  <data name="TipPoleClockRefraction" xml:space="preserve"><value>On: the clock says how far refraction lifts the pole, from the site’s temperature and the standard atmosphere. The dot does not move: placing the star on it already aims at the lifted pole.</value></data>
   <data name="TipPoleClockSite" xml:space="preserve"><value>The site the clock is worked out for. Change it in the sites manager.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Above this many degrees the right ascension axis is said to be away from home.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>How the Polar tab works</value></data>
@@ -2719,11 +2719,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>The two stages</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting or done, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>The error and which way to turn</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first. If you turn past the pole it says to turn back.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>The drift plot</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Declination offset in arc seconds against time for this measurement, with the straight line fitted through it. Its slope is the drift; the sign depends on your camera, so only the change matters. A flat line near zero is an aligned axis. A poor fit is flagged as noisy.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Start, measure again, stop</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
   <data name="HcView" xml:space="preserve"><value>View</value></data>
@@ -3117,4 +3117,62 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>To correct it, move the polar axis {0}. Then press {1} on the Points tab.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}. Then press {2} on the Points tab.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>The check compares how fast the star drifts, not which way, and with one star it tests only part of the error. Agreement is a good sign, not proof.</value></data>
+  <data name="DriftAdviceOvershot" xml:space="preserve"><value>you have gone past: turn back a little</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Start the stage again.</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 has sent nothing for a while. Check that it is still guiding; the measurement goes on when it does.</value></data>
+  <data name="DriftNoteTargetMoved" xml:space="preserve"><value>The sky has moved on since that star was chosen, so here is a fresh one.</value></data>
+  <data name="DriftBaseTurn" xml:space="preserve"><value>At the mount’s base that is {0}′ of azimuth.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there.</value></data>
+  <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimuth is not Done, so its error is mixed into this figure. Do azimuth first, and check it again afterwards.</value></data>
+  <data name="DriftDecOwed" xml:space="preserve"><value>PHD2’s Dec guiding is still Off. Set it back to {0}.</value></data>
+  <data name="DriftDecRestore" xml:space="preserve"><value>Set it back</value></data>
+  <data name="HintDriftDecRestore" xml:space="preserve"><value>Set PHD2’s Dec guiding back as it was</value></data>
+  <data name="TipDriftStart" xml:space="preserve"><value>What drift alignment is, its steps and how to know it is working, in a window of its own</value></data>
+  <data name="DriftWhatTitle" xml:space="preserve"><value>What is drift alignment?</value></data>
+  <data name="DriftWhat" xml:space="preserve"><value>It is a way of pointing the mount’s polar axis at the celestial pole by watching a star. An equatorial mount follows the sky only if that axis is aimed at the pole.</value></data>
+  <data name="DriftHowTitle" xml:space="preserve"><value>How it works</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>If the axis is off, a tracked star slowly creeps north or south (declination). PHD2 records that creep while the mount tracks. A star near the meridian shows the azimuth error; a star rising in the east or setting in the west shows mostly the altitude error. The rate of creep gives the size of the error. You turn the adjusters on the mount’s base and measure again.</value></data>
+  <data name="DriftWhyTitle" xml:space="preserve"><value>Why you need it</value></data>
+  <data name="DriftWhy" xml:space="preserve"><value>With a poor polar alignment, stars trail in long exposures, the picture slowly turns around the guide star, go-tos miss and guiding has to keep correcting declination. Visual observing needs only a rough alignment; imaging needs a good one.</value></data>
+  <data name="DriftTermsTitle" xml:space="preserve"><value>Words used</value></data>
+  <data name="DriftTerm1" xml:space="preserve"><value>Azimuth: the mount’s polar axis turned left or right.</value></data>
+  <data name="DriftTerm2" xml:space="preserve"><value>Altitude: the polar axis tipped up or down.</value></data>
+  <data name="DriftTerm3" xml:space="preserve"><value>′ (arc minute): a sixtieth of a degree. The target is 2′ unless you change it on the back of the card.</value></data>
+  <data name="DriftTerm4" xml:space="preserve"><value>PHD2: a free guiding program. It takes the pictures and follows the star.</value></data>
+  <data name="DriftStepsTitle" xml:space="preserve"><value>Steps</value></data>
+  <data name="DriftStep1" xml:space="preserve"><value>Level the tripod and aim the polar axis roughly with the Pole-star clock card. Drift alignment is for the last few arc minutes.</value></data>
+  <data name="DriftStep2" xml:space="preserve"><value>In PHD2, connect the guide camera and the mount and calibrate once. Turn on PHD2’s server (Tools, Enable Server).</value></data>
+  <data name="DriftStep3" xml:space="preserve"><value>Connect the mount here and turn tracking on.</value></data>
+  <data name="DriftStep4" xml:space="preserve"><value>Press Start azimuth, read where the mount will slew, check that nothing is in the way, and press Slew.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Wait for the measurement. Turn only the azimuth adjusters a little, then press Measure again. The card says to keep turning, to turn the other way, or that you have gone past.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Repeat until azimuth says Done.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude adjusters. Refraction limits how well altitude can be read: stop when the figure is near the one the card gives.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Run azimuth once more, since turning the altitude adjusters can nudge azimuth.</value></data>
+  <data name="DriftWorkingTitle" xml:space="preserve"><value>How to know it is working</value></data>
+  <data name="DriftWorkingIntro" xml:space="preserve"><value>It is working when:</value></data>
+  <data name="DriftWorking1" xml:space="preserve"><value>PHD2 shows as guiding at the top of the card, and the plot gains a dot with each of its frames.</value></data>
+  <data name="DriftWorking2" xml:space="preserve"><value>The dots lie close to the fitted line (R² near 1 while the error is large).</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>Each turn of an adjuster changes the figure, and the card says which way to go.</value></data>
+  <data name="DriftWorking4" xml:space="preserve"><value>The figure gets smaller from one measurement to the next.</value></data>
+  <data name="DriftWorking5" xml:space="preserve"><value>Measured twice without touching anything, it reads about the same.</value></data>
+  <data name="DriftWorking6" xml:space="preserve"><value>Afterwards, guiding needs only small declination corrections and a long exposure shows round stars.</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>It is not working if the figure jumps about between measurements, or turning an adjuster changes nothing: check that the camera is focused on a star, the tripod is firm and the adjusters are tightened, then measure for longer (back of the card).</value></data>
+  <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Measures the azimuth error with a star near the meridian. You are asked before the mount slews. Do this first.</value></data>
+  <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Measures the altitude error with a star in the east or west. You are asked before the mount slews. Do it after azimuth.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Press it after turning an adjuster a little: a star is found again, the drift measured, and the card says which way to turn. If the sky has moved on far, you are asked to slew to a fresh star first.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Ends the stage: PHD2 stops and its Dec guiding goes back as it was. A slew is stopped. The mount is not parked and goes on tracking.</value></data>
+  <data name="DriftHelpConfirm" xml:space="preserve"><value>The mount slews to the star shown. Check first that cables and the tube assembly are clear.</value></data>
+  <data name="DriftHelpCancel" xml:space="preserve"><value>Ends the stage without moving the mount.</value></data>
+  <data name="DriftHelpRestore" xml:space="preserve"><value>Connects to PHD2 and sets Dec guiding back. A setting you have changed yourself since is left alone.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Each panel keeps its stage’s state and last figure: Not started, Measuring, Adjusting or Done. Done means under the target accuracy.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>The size of the polar axis error from the last measurement, in arc minutes. It has no direction of its own: the card finds the direction by comparing measurements after you turn an adjuster.</value></data>
+  <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Drift plot</value></data>
+  <data name="DriftHelpPlot" xml:space="preserve"><value>Each dot is the star’s declination offset in one PHD2 frame; the line through them is the drift. A steeper line is a larger error.</value></data>
+  <data name="PoleClockByEye" xml:space="preserve"><value>Drawn as seen by eye, not through the polar scope.</value></data>
+  <data name="PoleClockInUseDirect" xml:space="preserve"><value>Dial: {0}</value></data>
+  <data name="PoleClockInUseCustom" xml:space="preserve"><value>Dial: {0} · image: {1} · turned {2}°</value></data>
+  <data name="PoleClockDriftRunning" xml:space="preserve"><value>A drift alignment is running: leave RA and tracking as they are.</value></data>
+  <data name="SupportPage" xml:space="preserve"><value>Support</value></data>
+  <data name="SupportPageTip" xml:space="preserve"><value>Get support on greenswamp.org (opens in a new tab)</value></data>
 </root>

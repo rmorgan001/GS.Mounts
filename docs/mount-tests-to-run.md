@@ -62,3 +62,14 @@ Closing NINA normally stops the mount without parking it. That is intended (deci
 
 If any of these goes wrong, send the mount's session log for that night: the lines starting `Watchdog:` say when
 it armed, what held it off, what it warned and did, and why.
+
+## Drift alignment, with PHD2
+
+1. Azimuth: turn an adjuster one way and **Measure again**; the card should say which way to go. Turn well past,
+   and it should say you have gone past.
+2. After a turn that throws the star out of PHD2's box, **Measure again** should find a new one.
+3. **Stop** mid-measurement: PHD2's Dec guide mode is back as it was.
+4. Altitude: note the refraction figure the card gives, and compare with a drift run or plate solve from another
+   program.
+5. With the Simulator as PHD2's mount and its camera simulator's polar error set to 10′, azimuth should read
+   about 10′.

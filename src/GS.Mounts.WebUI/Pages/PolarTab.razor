@@ -34,7 +34,7 @@ else if (_view is not null)
         }
         <FlipCard Title="@Text["PolarDrift"]" CanFlip="@(!drift.Running)" BlockedTip="@Text["PolarStopFirst"]" Class="drift-card" Opened="_view.OpenDrift"
                   Save="_view.SaveDrift" Cancel="_view.CancelDrift" Error="@_view.DriftError">
-            <Front><DriftFront State="drift" Model="model" Settings="_view.Drift" Start="StartDrift" Confirm="ConfirmDrift" Again="MeasureDriftAgain" Stop="StopDrift" /></Front>
+            <Front><DriftFront State="drift" Model="model" Settings="_view.Drift" Start="StartDrift" Confirm="ConfirmDrift" Again="MeasureDriftAgain" Stop="StopDrift" Slot="Slot" Restore="RestoreDriftGuiding" /></Front>
             <Back><DriftBack Draft="_view.DriftDraft ?? _view.Drift" Changed="d => _view.DriftDraft = d" /></Back>
         </FlipCard>
     </div>
@@ -95,6 +95,8 @@ else if (_view is not null)
     private void MeasureDriftAgain() => Drift(Panel.MeasureDriftAgain);
 
     private void StopDrift() => Drift(Panel.StopDrift);
+
+    private void RestoreDriftGuiding() => Drift(Panel.RestoreDriftGuiding);
 
     protected override void OnParametersSet()
     {

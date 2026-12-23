@@ -76,7 +76,16 @@ public static class DriftCardView
 
     /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
-        state.ErrorArcminutes is { } error && error < settings.TargetAccuracyArcminutes;
+        state.ErrorArcminutes is { } error
+        && error + (state.RefractionArcminutes ?? 0) < settings.TargetAccuracyArcminutes;
+
+    /// <summary>
+    /// Which way to turn is worth saying: not once under the target, nor once the figure is as small as refraction
+    /// lets it be told.
+    /// </summary>
+    public static bool Advises(DriftState state, DriftSettings settings) =>
+        state.Advice is not null && !UnderTarget(state, settings)
+        && !(state.ErrorArcminutes <= state.RefractionArcminutes);
 
     /// <summary>A stage's last error, as the panel shows it, or null before there is one.</summary>
     public static string? Error(DriftStageState stage) => stage.ErrorArcminutes is { } e ? Arcminutes(e) : null;
@@ -104,5 +113,5 @@ public static class DriftCardView
     public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
 
     /// <summary>A note that the person can act on at once, and so is shown as a warning rather than as information.</summary>
-    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy);
+    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved);
 }

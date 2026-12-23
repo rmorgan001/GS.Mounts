@@ -26,7 +26,7 @@
     </FieldHelp>
     <FieldHelp About="@Text["PoleClockOrientation"]" Note="@Text["TipPoleClockOrientation"]">
         <label>@Text["PoleClockOrientation"]
-            <select name="poleOrientation" value="@Draft.Orientation" @onchange="e => Change(Draft with { Orientation = Pick<ImageOrientation>(e) })">
+            <select name="poleOrientation" value="@Draft.Orientation" disabled="@(Draft.Convention == ReticleConvention.DirectSkyView)" @onchange="e => Change(Draft with { Orientation = Pick<ImageOrientation>(e) })">
                 <option value="@ImageOrientation.Inverted">@Text["PoleClockInverted"]</option>
                 <option value="@ImageOrientation.Erect">@Text["PoleClockErect"]</option>
                 <option value="@ImageOrientation.Mirrored">@Text["PoleClockMirrored"]</option>

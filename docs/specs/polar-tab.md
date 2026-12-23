@@ -22,15 +22,17 @@ Pole-star clock card
 The card shows where the pole star should sit on the polar-scope reticle right now, for this mount’s site, updating once a second.
 Front
 • A drawing of the reticle: the pole at the centre, the star’s circle, clock numerals 12 / 3 / 6 / 9, and a dot where the star should be.
-• Below it, large: “Polaris at 7:32” (or Sigma Octantis in the south), plus hour angle HA 15h04m12s and local sidereal time in smaller text.
+• Below it, large: “Polaris at 10:28” (or Sigma Octantis in the south), plus hour angle HA 15h04m12s and local sidereal time in smaller text.
 • Site line: site name, latitude, longitude, and UTC, so the user can see what it is computed from.
 • RA home check: on most polar scopes the reticle turns with the RA axis, so the clock is only right with the RA axis at its home position. When the mount reports RA away from home by more than 1°, an amber note shows “Turn RA to home first” and a Rotate RA to polar-scope home button (confirm dialog, then a normal slew through the FIFO; Stop works as everywhere else).
 • Unparked mount with tracking on: a note suggests turning tracking off while using the polar scope.
+• While a drift alignment runs on the slot, neither note is shown and the server refuses to turn RA home.
+• With the direct sky view the image orientation does not apply (greyed out), and the card says it is drawn as seen by eye.
 Calculation
 1.  Star position: Polaris J2000 RA 02h31m49.09s, Dec +89°15′50.8″; Sigma Octantis J2000 RA 21h08m46.9s, Dec −88°57′23″. Precess and nutate to the current date (apparent place) with the ASCOM Platform 7 Transform / SOFA routines already in the project.
 2.  Local apparent sidereal time from the PC clock and the site longitude.
 3.  Hour angle HA = LAST − RA (apparent), 0–24 h.
-4.  Optional refraction: the refracted pole sits slightly higher than the true pole; when on, the dot’s radius and the note say “aim at refracted pole” (setting on the back).
+4.  Optional refraction: the card says how far refraction lifts the pole. The dot does not move, since placing the star on it already aims at the refracted pole; the note says to add nothing.
 5.  Clock position from HA using the reticle convention chosen on the back. The Sky-Watcher mapping is confirmed against a SynScan hand controller before release (see the release gate in Acceptance tests).
 Back (settings)
 Setting    Default    Notes
@@ -61,10 +63,10 @@ Workflow, per stage
 1.  Slew: pick a target (azimuth: hour angle 0, Dec 0 ± the back’s tolerance; altitude: near Dec 0, low in the east or west, at the target height above that side’s local horizon). Show it and ask the user to confirm the slew.
 2.  Acquire: ask PHD2 to loop, auto-select a star and start guiding with Dec guiding off, so Dec drift builds up unchecked while RA is still guided.
 3.  Measure: after PHD2 settles, record each guide step’s Dec offset for the measurement time (default 3 min) and fit a straight line. Slope = drift rate in arcsec/min.
-4.  Report: error ≈ 3.81 × drift (arcsec/min) ÷ cos(Dec), in arcminutes. Below 10′ it is accurate enough to act on; above that, the card says “large error: use the pole-star clock first”.
-5.  Direction (nudge test): the user turns the relevant knob a little; the card restarts the measurement and compares slopes. If the drift got smaller it says “keep turning this way”, else “turn the other way”. This avoids depending on camera orientation, pier side and hemisphere signs.
-6.  Adjust loop: re-measure and update the readout until the error is under the target accuracy, then mark the stage Done.
-7.  Finish: restore PHD2’s original Dec guide mode, stop guiding, and leave the mount tracking where it is.
+4.  Report: error ≈ 3.81 × drift (arcsec/min) ÷ |sin H| (altitude) or |cos H| (azimuth), in arcminutes, H being the star’s hour angle in the middle of the run. The declination does not come into it. An altitude star with |sin H| under 0.5 is refused. Refraction also drifts the altitude star, and which way depends on the camera: the card gives what it reads as, and altitude is Done only if even that much against it leaves it under the target. The azimuth figure is also given as the turn at the base (÷ cos latitude). Below 10′ it is accurate enough to act on; above that, the card says “large error: use the pole-star clock first”.
+5.  Direction (nudge test): the user turns the relevant knob a little; a star is found again, and the drift compared with the one before. A drift that changed sign means “you have gone past: turn back a little”; else smaller means “keep turning this way” and larger “turn the other way”. This avoids depending on camera orientation, pier side and hemisphere signs.
+6.  Adjust loop: re-measure and update the readout until the stage is Done. A star the sky has carried more than 10° is left for a fresh one first, and a slew question left so long that the target moved 2° is asked again.
+7.  Finish: restore PHD2’s original Dec guide mode (first, with its own time limit), stop guiding, and leave the mount tracking where it is. The mode owed is written to disk before it is changed, and shown on the card with a button if it could not be put back.
 Back (settings)
 Setting    Default    Notes
 PHD2 host    localhost    Name or IP of the PC running PHD2
@@ -106,8 +108,10 @@ Safety
 • Every slew is confirmed (unless the back’s “Confirm each slew” is off) and goes through the mount’s FIFO, so limits, Stop, the phone hand control’s emergency stop and the client watchdog all apply.
 • Targets respect limits: a target below the horizon limit, past a meridian limit or inside a slot’s flip zone is rejected before the confirm dialog, with the reason shown.
 • Stop on the card ends the measurement, restores PHD2’s Dec guide mode and stops any slew it started. It does not park or stop tracking.
-• PHD2 lost: socket drop, star lost for more than 30 s, or the user stopping guiding pauses the stage; nothing is slewed while paused.
+• PHD2 lost: while measuring, a dropped socket, a star lost for more than 30 s, no frames for 30 s or the user stopping guiding pauses the stage; nothing is slewed while paused. A star lost while a knob is turned does not matter.
+• PHD2 is stopped before every slew. The mount is watched while a stage runs: a disconnect, slew, flip, move of over 1° or tracking off ends it.
 • Leaving the tab or closing the browser doesn’t stop a measurement already running on the server; returning shows it in progress. Closing the GS.Mounts server restores Dec guide mode if PHD2 is still reachable.
+• The front has a ? beside each button and a Getting started window: what drift alignment is, how it works, why it is needed, the steps and how to know it is working.
 • Pole-star clock never moves the mount except the confirmed “Rotate RA to polar-scope home” slew.
 Implementation notes
 • Components: PolarTab.razor (per slot), FlipCard.razor (generic, with Front and Back RenderFragments and a CanFlip parameter), PoleStarClockCard.razor, DriftAlignCard.razor.
