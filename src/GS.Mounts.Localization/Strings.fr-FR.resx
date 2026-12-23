@@ -2909,4 +2909,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Contrôles</value></data>
   <data name="PmAim" xml:space="preserve"><value>Visez au moins {0} synchronisations</value></data>
   <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Commencer une nouvelle série de synchronisations après un réglage du pôle ? Les synchronisations précédentes sont conservées, mais ne sont pas ajustées avec les nouvelles. À faire seulement si vous avez tourné une vis de réglage polaire.</value></data>
+  <data name="PmTurnWest" xml:space="preserve"><value>vers l’ouest</value></data>
+  <data name="PmTurnEast" xml:space="preserve"><value>vers l’est</value></data>
+  <data name="PmTurnUp" xml:space="preserve"><value>vers le haut</value></data>
+  <data name="PmTurnDown" xml:space="preserve"><value>vers le bas</value></data>
+  <data name="PmTurnOne" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire {0}, puis appuyez sur {1}.</value></data>
+  <data name="PmTurnTwo" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire {0} et {1}, puis appuyez sur {2}.</value></data>
+  <data name="PmTurnNone" xml:space="preserve"><value>Aucun réglage n’est nécessaire : les deux valeurs sont dans le ±.</value></data>
 </root>

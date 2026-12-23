@@ -2909,4 +2909,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Verifiche</value></data>
   <data name="PmAim" xml:space="preserve"><value>Puntate ad almeno {0} sincronizzazioni</value></data>
   <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Iniziare una nuova serie di sincronizzazioni dopo aver regolato il polo? Le sincronizzazioni precedenti sono conservate, ma non vengono elaborate insieme alle nuove. Solo se avete girato un registro polare.</value></data>
+  <data name="PmTurnWest" xml:space="preserve"><value>verso ovest</value></data>
+  <data name="PmTurnEast" xml:space="preserve"><value>verso est</value></data>
+  <data name="PmTurnUp" xml:space="preserve"><value>verso l’alto</value></data>
+  <data name="PmTurnDown" xml:space="preserve"><value>verso il basso</value></data>
+  <data name="PmTurnOne" xml:space="preserve"><value>Per correggere, spostate l’asse polare {0}, poi premete {1}.</value></data>
+  <data name="PmTurnTwo" xml:space="preserve"><value>Per correggere, spostate l’asse polare {0} e {1}, poi premete {2}.</value></data>
+  <data name="PmTurnNone" xml:space="preserve"><value>Non serve alcuna regolazione: entrambi i valori sono entro il ±.</value></data>
 </root>

@@ -2909,4 +2909,11 @@
   <data name="PmChecksTitle" xml:space="preserve"><value>检验</value></data>
   <data name="PmAim" xml:space="preserve"><value>目标是至少 {0} 次同步</value></data>
   <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>极轴已调整,开始新的同步系列吗?之前的同步会保留,但不会与新的同步一起拟合。仅在您转动过极轴调节螺丝后执行。</value></data>
+  <data name="PmTurnWest" xml:space="preserve"><value>向西</value></data>
+  <data name="PmTurnEast" xml:space="preserve"><value>向东</value></data>
+  <data name="PmTurnUp" xml:space="preserve"><value>向上</value></data>
+  <data name="PmTurnDown" xml:space="preserve"><value>向下</value></data>
+  <data name="PmTurnOne" xml:space="preserve"><value>要校正,请将极轴{0}移动,然后按“{1}”。</value></data>
+  <data name="PmTurnTwo" xml:space="preserve"><value>要校正,请将极轴{0}、{1}移动,然后按“{2}”。</value></data>
+  <data name="PmTurnNone" xml:space="preserve"><value>无需调整:两个数值都在 ± 范围内。</value></data>
 </root>

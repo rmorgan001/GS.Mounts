@@ -302,6 +302,7 @@ public sealed class MountPanel(
         {
             Enabled = true,
             SyncsWanted = settings.GetSlot(session.Slot).Polar.PointingModel.MeasurementCount,
+            NorthernSite = session.ActiveOrNull.Options.Geometry.LatitudeDegrees >= 0,
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,

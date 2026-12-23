@@ -2909,4 +2909,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Prüfungen</value></data>
   <data name="PmAim" xml:space="preserve"><value>Anzustreben sind mindestens {0} Synchronisierungen</value></data>
   <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Nach dem Justieren des Pols eine neue Synchronisierungsreihe beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden aber nicht mit neuen zusammen angepasst. Nur, wenn Sie an einer Polachsen-Einstellschraube gedreht haben.</value></data>
+  <data name="PmTurnWest" xml:space="preserve"><value>nach Westen</value></data>
+  <data name="PmTurnEast" xml:space="preserve"><value>nach Osten</value></data>
+  <data name="PmTurnUp" xml:space="preserve"><value>nach oben</value></data>
+  <data name="PmTurnDown" xml:space="preserve"><value>nach unten</value></data>
+  <data name="PmTurnOne" xml:space="preserve"><value>Zur Korrektur die Polachse {0} bewegen, dann {1} drücken.</value></data>
+  <data name="PmTurnTwo" xml:space="preserve"><value>Zur Korrektur die Polachse {0} und {1} bewegen, dann {2} drücken.</value></data>
+  <data name="PmTurnNone" xml:space="preserve"><value>Keine Verstellung nötig: Beide Werte liegen innerhalb des ±.</value></data>
 </root>

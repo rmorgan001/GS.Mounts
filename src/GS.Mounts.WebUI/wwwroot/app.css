@@ -1356,6 +1356,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-result > p { margin: 4px 0; }
 .pm-result .pm-polar { font-size: 1.35rem; font-weight: 600; }
 .pm-result .pm-polar.none { font-size: 1.1rem; }
+.pm-turn { font-weight: 600; }
 .pm-actions { margin-bottom: 8px; }
 .pm-actions button { min-height: 2.75rem; }
 .pm-numbers, .pm-checks { margin: 6px 0; }

@@ -252,6 +252,18 @@ public sealed class PointingFitterTests
     }
 
     [Fact]
+    public void The_hour_angle_span_is_of_the_sky_not_of_the_mount_which_is_half_a_turn_away_through_the_pole()
+    {
+        // Within half an hour of the meridian, on both pier sides: an hour of sky, however the mount reaches it.
+        var points = Synthetic.OneTarget(7, -0.5, 0.5, 35).Concat(Synthetic.OneTarget(7, -0.5, 0.5, 35, flipped: true)).ToList();
+        var result = PointingFitter.Fit(Data(points, Synthetic.SixTerms), new PointingFitSettings { LeaveOneOut = false });
+
+        result.HourAngleSpan.ShouldBe(Math.PI / 12, 1e-9);
+        result.Determined[(int)PointingTerm.MA].ShouldBeFalse();
+        result.Determined[(int)PointingTerm.ME].ShouldBeFalse();
+    }
+
+    [Fact]
     public void A_measurement_with_zero_weight_is_ignored()
     {
         var points = Synthetic.Spread();

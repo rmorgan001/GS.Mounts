@@ -84,6 +84,13 @@
                     <span class="pm-assumption"> @Text["PmPolarAssumption"]</span>
                 }
             </p>
+            @if (PointingCardView.Turn(State) is { } turn)
+            {
+                var ways = new[] { turn.Azimuth, turn.Altitude }.OfType<string>().Select(k => Text[k].Value).ToArray();
+                var adjusted = Text["PmPoleAdjusted"].Value;
+                <p class="pm-turn">@(ways.Length == 2 ? Text["PmTurnTwo", ways[0], ways[1], adjusted]
+                    : ways.Length == 1 ? Text["PmTurnOne", ways[0], adjusted] : Text["PmTurnNone"])</p>
+            }
             <PointingCrossCheck State="State" />
         }
         else

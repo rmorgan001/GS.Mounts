@@ -35,4 +35,7 @@ public sealed record PointingMeasurement(
 {
     /// <summary>The on-sky error in the RA direction, eₓ = Δh cos δₘ, in radians.</summary>
     public double OnSkyRa => DeltaHourAngle * Math.Cos(Declination);
+
+    /// <summary>The target's hour angle in the sky: a mount that has gone through the pole (cos δₘ below 0) is half a turn from it.</summary>
+    public double SkyHourAngle => Math.Cos(Declination) < 0 ? HourAngle + Math.PI : HourAngle;
 }

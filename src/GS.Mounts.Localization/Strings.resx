@@ -2909,4 +2909,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Checks</value></data>
   <data name="PmAim" xml:space="preserve"><value>Aim for at least {0} syncs</value></data>
   <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Start a new sync series for an adjusted pole? Your earlier syncs are kept, but are not fitted with new ones. Do this only if you have turned a polar adjuster.</value></data>
+  <data name="PmTurnWest" xml:space="preserve"><value>west</value></data>
+  <data name="PmTurnEast" xml:space="preserve"><value>east</value></data>
+  <data name="PmTurnUp" xml:space="preserve"><value>up</value></data>
+  <data name="PmTurnDown" xml:space="preserve"><value>down</value></data>
+  <data name="PmTurnOne" xml:space="preserve"><value>To correct it, move the polar axis {0}, then press {1}.</value></data>
+  <data name="PmTurnTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}, then press {2}.</value></data>
+  <data name="PmTurnNone" xml:space="preserve"><value>No adjustment is called for: both figures are within the ±.</value></data>
 </root>

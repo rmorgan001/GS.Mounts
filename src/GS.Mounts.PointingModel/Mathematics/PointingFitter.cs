@@ -391,12 +391,12 @@ public static class PointingFitter
         return stable;
     }
 
-    // The shortest arc holding every hour angle: the circle less its largest gap.
+    // The shortest arc holding every hour angle in the sky: the circle less its largest gap.
     private static double HourAngleSpan(PointingMeasurement[] data)
     {
         if (data.Length < 2) return 0;
 
-        var a = data.Select(m => (m.HourAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)).OrderBy(x => x).ToArray();
+        var a = data.Select(m => (m.SkyHourAngle % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI)).OrderBy(x => x).ToArray();
         var gap = a[0] + 2 * Math.PI - a[^1];
         for (var i = 1; i < a.Length; i++) gap = Math.Max(gap, a[i] - a[i - 1]);
 

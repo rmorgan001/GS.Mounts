@@ -98,6 +98,17 @@ public static class PointingCardView
                 Math.Max(state.Terms[Ma].ErrorArcsec!.Value, state.Terms[Me].ErrorArcsec!.Value))
             : null;
 
+    /// <summary>
+    /// Which way to turn the polar axis to correct it, as the keys of the words: against the error, and only where the error is more than its
+    /// uncertainty. Null when nothing should be acted on: no figures, a Suspect model, an unconfirmed reference, or a southern site, where the
+    /// figures are still the north pole's.
+    /// </summary>
+    public static (string? Azimuth, string? Altitude)? Turn(PointingModelState state) =>
+        Polar(state) is { } p && !state.Suspect && state.Integrity == PointingIntegrity.Valid && state.NorthernSite
+            ? (Math.Abs(p.East) > p.Error ? p.East > 0 ? "PmTurnWest" : "PmTurnEast" : null,
+                Math.Abs(p.High) > p.Error ? p.High > 0 ? "PmTurnDown" : "PmTurnUp" : null)
+            : null;
+
     /// <summary>Whether the headline rests on the default assumption that cone and non-perpendicularity are small, because neither is determined.</summary>
     public static bool AssumesSmallCone(PointingModelState state) =>
         state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined && !state.CarriedTerms.Contains("CH");

@@ -79,6 +79,30 @@ public sealed class PointingModelCardTests : IDisposable
         PointingCardView.Signed(0).ShouldBe("0\u2033");
     }
 
+    [Theory]
+    [InlineData(372, -186, "PmTurnWest", "PmTurnUp")]
+    [InlineData(-372, 186, "PmTurnEast", "PmTurnDown")]
+    [InlineData(20, 186, null, "PmTurnDown")]
+    [InlineData(20, -20, null, null)]
+    public void The_way_to_move_is_against_the_error_and_only_where_the_error_is_more_than_its_uncertainty(double ma, double me, string? azimuth, string? altitude)
+    {
+        PointingCardView.Turn(Polar(ma, me)).ShouldBe((azimuth, altitude));
+    }
+
+    [Fact]
+    public void No_way_to_move_is_given_when_the_figures_cannot_be_acted_on()
+    {
+        PointingCardView.Turn(Model()).ShouldBeNull();
+        PointingCardView.Turn(Polar(372, -186) with { Suspect = true }).ShouldBeNull();
+        PointingCardView.Turn(Polar(372, -186) with { Integrity = PointingIntegrity.Uncertain }).ShouldBeNull();
+        // South of the equator the figures are still the north pole's, so a direction would send the axis the wrong way.
+        PointingCardView.Turn(Polar(372, -186) with { NorthernSite = false }).ShouldBeNull();
+    }
+
+    private static PointingModelState Polar(double ma, double me) => Model(
+        Term("IH", 0, 1, true), Term("ID", 0, 1, true), Term("CH", 0, 300, false), Term("NP", 0, 300, false),
+        Term("MA", ma, 30, true), Term("ME", me, 30, true));
+
     [Fact]
     public void A_term_is_determined_an_estimate_or_not_fitted()
     {
