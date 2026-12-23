@@ -313,6 +313,8 @@ public sealed class PointingModelTodoTests
         css.ShouldContain(".pointing-card .face details.help-tip > p { top: auto; bottom: auto; left: 0; right: auto; width: min(34rem, 100%);");
         css.ShouldContain(".flip-card.polar-flip.pointing-card .face.front { overflow: visible; }");
         css.ShouldContain(".pointing-card .hist-scroll { overflow-x: auto; }");
+        // Save and Cancel are at the foot of the back, so theirs open upwards.
+        css.ShouldContain(".pointing-card .face .face-buttons details.help-tip > p { top: auto; bottom: 100%; left: auto; right: 0; }");
         // Both of the history's wide tables scroll in a box of their own, not the card.
         System.Text.RegularExpressions.Regex.Matches(Source("Pages", "PointingHistory.razor"), "<div class=\"hist-scroll\">\\s*<table class=\"hist-(frames|compare)\">").Count.ShouldBe(2);
     }

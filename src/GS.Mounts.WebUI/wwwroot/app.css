@@ -1547,6 +1547,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-card .pm-history h4 details.help-tip > p { white-space: pre-line; }
 .pointing-card .face .pm-section > .page-help { float: right; margin: 0; }
 .pointing-card .hist-scroll { overflow-x: auto; }
+/* Save and Cancel are at the foot of the back, above the status bar: their help opens upwards from their row. */
+.pointing-card .face .face-buttons { position: relative; }
+.pointing-card .face .face-buttons details.help-tip > p { top: auto; bottom: 100%; left: auto; right: 0; }
 
 /* The pole-star clock card. */
 .pole-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
