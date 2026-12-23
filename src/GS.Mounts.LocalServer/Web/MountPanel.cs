@@ -358,6 +358,8 @@ public sealed class MountPanel(
                 Id = f.FrameId,
                 Syncs = f.Syncs,
                 CanCopy = f.CanCopy,
+                UndoTo = f.UndoTo,
+                UndoSyncs = f.UndoSyncs,
                 Score = f.Score is { Reason: not (GS.Mounts.PointingModel.Models.ModelScoreReason.TooFewSyncs or GS.Mounts.PointingModel.Models.ModelScoreReason.Unchecked) } rated ? rated.Score : null,
                 BeforeReset = f.BeforeReset,
             })],
@@ -447,6 +449,13 @@ public sealed class MountPanel(
     {
         Ui("PointingCancelCopyForward");
         session.ActiveOrNull?.PointingModel?.CancelCopyForward();
+    }
+
+    /// <inheritdoc />
+    public void PointingUndoSeries()
+    {
+        Ui("PointingUndoSeries");
+        session.ActiveOrNull?.PointingModel?.UndoSeries();
     }
 
     public void PointingImportModel(string contents)

@@ -2899,12 +2899,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHelpBack" xml:space="preserve"><value>Die Rückseite hat zwei Hälften, die sich unter ihrer Überschrift einklappen lassen. Oben stehen die Modelle dieser Montierung, eines je Tubus: „Modell speichern“ schreibt Name, Tubus, Standort, Notiz und feste Säule; die Wahl des verwendeten Modells und die übrigen Schaltflächen wirken sofort. Unten stehen die Einstellungen für alle Modelle: wie Syncs gewichtet und aussortiert werden und was für „vertrauenswürdig“ nötig ist. „Einstellungen speichern“ behält sie; die Vorgaben sind ein guter Anfang. Nichts auf dieser Karte bewegt die Montierung.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Erste Schritte</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Zeigt in einem eigenen Fenster, wie man ein Modell anlegt und Synchronisierungen hinzufügt</value></data>
-  <data name="PmStart1" xml:space="preserve"><value>In den Servereinstellungen Zeigmodell einschalten. Montierung verbinden und den Reiter Punkte öffnen.</value></data>
+  <data name="PmStart1" xml:space="preserve"><value>In den Servereinstellungen Zeigmodell einschalten. Montierung verbinden und den Reiter Punkte öffnen. Die Abschnitte sind zunächst zugeklappt: eine Überschrift drücken, um sie zu öffnen.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>Ein erstes Modell wird automatisch angelegt. Für einen anderen Tubus die Karte umdrehen und „Neues Modell“ drücken.</value></data>
   <data name="PmStart3" xml:space="preserve"><value>Nachführung einschalten, einen Stern anfahren, zentrieren und synchronisieren. Plate-Solving ist am besten. Jede Synchronisierung wird von selbst erfasst. Ihr Programm muss die an der Montierung eingestellten Koordinaten senden: heutige (topozentrische) oder J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Über den Himmel verteilt wiederholen: beide Seiten der Säule, hoch und tief, aber mindestens 15° über dem Horizont.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Anzustreben sind mindestens 12 Synchronisierungen über 4 Stunden Stundenwinkel und 40° Deklination. Der gestrichelte Ring im Himmelsdiagramm zeigt eine nützliche nächste Stelle.</value></data>
-  <data name="PmStart6" xml:space="preserve"><value>Wird die Montierung bewegt oder gestört, „Neue Sync-Reihe“ drücken. Nach dem Verstellen der Polachse „Pol verstellt“ drücken.</value></data>
+  <data name="PmStart6" xml:space="preserve"><value>Wird die Montierung bewegt oder gestört, „Neue Sync-Reihe“ drücken. Nach dem Verstellen der Polachse „Pol verstellt“ drücken. Versehentlich gedrückt? „Verlauf und Vergleich“ öffnen: Der Papierkorb an der mit „aktuell“ markierten Reihe führt zurück, solange sie keine Bewertung hat.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>Die Zahlen</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Prüfungen</value></data>
   <data name="PmAim" xml:space="preserve"><value>Anzustreben sind mindestens {0} Synchronisierungen</value></data>
@@ -2970,7 +2970,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Zeigt die Werte eines anderen Modells neben denen des verwendeten. Es ändert nichts.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Serie löschen</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Serie {0} löschen</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Der Papierkorb löscht diese Serie: ihre Syncs, ihre Zeile hier und alles, was aus ihr übernommen wird. Dies lässt sich nicht rückgängig machen. Die aktuelle Serie hat keinen.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Der Papierkorb löscht die Reihe: ihre Syncs, ihre Zeile hier und alles, was aus ihr übernommen wurde. Das lässt sich nicht rückgängig machen. Bei der laufenden Reihe nimmt er stattdessen den Beginn zurück: Sie kehren zur vorigen Reihe zurück, und die seither genommenen Syncs wandern dorthin. Er erscheint bei einer selbst begonnenen Reihe, bis diese eine Bewertung hat.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Serie {0} von „{1}“, begonnen {2}, löschen? Syncs darin: {3}. Auch alles aus ihr Übernommene geht mit. Dies lässt sich nicht rückgängig machen.</value></data>
   <data name="PmScore"><value>Bewertung {0} von 100: Neue Synchronisierungen liegen innerhalb von {1} bei der Vorhersage.</value></data>
   <data name="PmScoreMoreSky"><value>Synchronisierungen über mehr Himmel würden sie erhöhen.</value></data>
@@ -3070,4 +3070,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>eine frühere Reihe wurde übernommen</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>Diese Reihe stammt aus der Zeit vor einem Zurücksetzen des Modells oder einem Tubuswechsel. Übernehmen Sie sie nur, wenn derselbe Tubus wie damals auf der Montierung sitzt, genauso aufgesetzt.</value></data>
   <data name="PmHelpSeriesScore" xml:space="preserve"><value>Jede Reihe wird für sich bewertet, 1 bis 100, je höher, desto besser; 0 heißt nicht verwenden. Ein Strich bedeutet, dass es noch nichts zu bewerten gibt: Mindestens 3 Syncs müssen an einer Vorhersage geprüft sein, was meist mit dem achten Sync erreicht ist. Die Zahl sagt, wie gut die Reihe bei der Aufnahme war, nicht, ob die Montierung seither bewegt wurde.</value></data>
+  <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Reihe {0} löschen und zu Reihe {1} zurückkehren</value></data>
+  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Reihe {0} löschen und zu Reihe {1} zurückkehren? Tun Sie das nur, wenn Montierung und Tubus nicht bewegt und die Polachse nicht verstellt wurden.</value></data>
+  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Reihe {0} löschen und zu Reihe {1} zurückkehren? Die seither genommenen Syncs ({2}) wandern in Reihe {1}. Tun Sie das nur, wenn Montierung und Tubus nicht bewegt und die Polachse nicht verstellt wurden.</value></data>
 </root>

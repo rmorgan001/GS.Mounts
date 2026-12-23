@@ -2899,12 +2899,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmHelpBack" xml:space="preserve"><value>Le dos a deux moitiés, qui se replient chacune sous leur titre. En haut, les modèles de cette monture, un par tube optique : Enregistrer le modèle écrit le nom, le tube optique, le site, la note et le pilier permanent ; le choix du modèle utilisé et les autres boutons agissent tout de suite. En bas, les réglages de tous les modèles : comment les synchros sont pondérées et écartées, et ce qu’exige la confiance. Enregistrer les réglages les garde ; les valeurs par défaut sont un bon point de départ. Rien sur cette carte ne fait bouger la monture.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Pour commencer</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Montre dans une fenêtre à part comment créer un modèle et ajouter des synchronisations</value></data>
-  <data name="PmStart1" xml:space="preserve"><value>Dans les paramètres du serveur, activez Modèle de pointage. Connectez la monture et ouvrez l’onglet Points.</value></data>
+  <data name="PmStart1" xml:space="preserve"><value>Dans les paramètres du serveur, activez Modèle de pointage. Connectez la monture et ouvrez l’onglet Points. Les sections sont repliées au départ : appuyez sur un titre pour l’ouvrir.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>Un premier modèle est créé pour vous. Pour un autre tube optique, retournez la carte et appuyez sur « Nouveau modèle ».</value></data>
   <data name="PmStart3" xml:space="preserve"><value>Activez le suivi, pointez une étoile, centrez-la et synchronisez. La résolution astrométrique est idéale. Chaque synchronisation est enregistrée d’elle-même. Votre programme doit envoyer les coordonnées réglées sur la monture : du jour (topocentriques) ou J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Recommencez à travers le ciel : des deux côtés du pilier, haut et bas, mais à 15° ou plus au-dessus de l’horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Visez au moins 12 synchronisations sur 4 heures d’angle horaire et 40° de déclinaison. L’anneau en tirets de la carte du ciel montre un prochain endroit utile.</value></data>
-  <data name="PmStart6" xml:space="preserve"><value>Si la monture est déplacée ou dérangée, appuyez sur « Nouvelle série de synchros ». Si vous tournez un réglage polaire, appuyez sur « Pôle réglé ».</value></data>
+  <data name="PmStart6" xml:space="preserve"><value>Si la monture est déplacée ou dérangée, appuyez sur « Nouvelle série de synchros ». Si vous tournez un réglage polaire, appuyez sur « Pôle réglé ». Appuyé par erreur ? Ouvrez « Historique et comparaison » : la corbeille de la série marquée « actuel » vous ramène en arrière, tant qu’elle n’a pas de note.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>Les chiffres</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Contrôles</value></data>
   <data name="PmAim" xml:space="preserve"><value>Visez au moins {0} synchronisations</value></data>
@@ -2970,7 +2970,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Affiche les valeurs d’un autre modèle à côté de celles du modèle utilisé. Cela ne change rien.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Supprimer la série</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Supprimer la série {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>La corbeille supprime cette série : ses syncs, sa ligne ici et tout ce qui en est repris. Cette action est irréversible. La série en cours n’en a pas.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>La corbeille supprime la série : ses synchros, sa ligne ici et tout ce qui en a été repris. C’est irréversible. Sur la série en cours, elle annule plutôt son lancement : vous revenez à la série précédente, et les synchros prises depuis y passent. Elle apparaît sur une série que vous avez lancée vous-même, tant que celle-ci n’a pas de note.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Supprimer la série {0} de « {1} », commencée le {2} ? Syncs : {3}. Tout ce qui en est repris disparaît aussi. Cette action est irréversible.</value></data>
   <data name="PmScore"><value>Note {0} sur 100 : les nouvelles synchronisations tombent à {1} de la prédiction.</value></data>
   <data name="PmScoreMoreSky"><value>Des synchronisations sur plus de ciel l’augmenteraient.</value></data>
@@ -3070,4 +3070,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>une série précédente a été reprise</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>Cette série date d’avant une réinitialisation du modèle ou un changement de tube optique. Ne la reprenez que si le tube sur la monture est celui d’alors, positionné de la même façon.</value></data>
   <data name="PmHelpSeriesScore" xml:space="preserve"><value>Chaque série est notée seule, de 1 à 100, plus c’est haut, mieux c’est ; 0 signifie à ne pas utiliser. Un tiret indique qu’il n’y a pas encore de quoi la noter : au moins 3 synchros doivent avoir été comparées à une prédiction, ce que donne en général la huitième synchro. La note dit ce que valait la série à sa prise, pas si la monture a bougé depuis.</value></data>
+  <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Supprimer la série {0} et revenir à la série {1}</value></data>
+  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Supprimer la série {0} et revenir à la série {1} ? Ne le faites que si la monture et le tube n’ont pas bougé et que l’axe polaire n’a pas été réglé.</value></data>
+  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Supprimer la série {0} et revenir à la série {1} ? Les synchros prises depuis ({2}) passent dans la série {1}. Ne le faites que si la monture et le tube n’ont pas bougé et que l’axe polaire n’a pas été réglé.</value></data>
 </root>

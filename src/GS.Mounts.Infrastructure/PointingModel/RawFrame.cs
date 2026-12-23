@@ -42,6 +42,7 @@ public sealed class RawFrame
         StartReason = state.StartReason;
         StartedUtc = state.StartedUtc;
         Integrity = state.Integrity;
+        Previous = state.Previous;
         _raw = [.. state.Raw];
         _offset = [.. state.Offset];
         _last = [.. state.LastCount];
@@ -61,6 +62,9 @@ public sealed class RawFrame
 
     /// <summary>Whether the reference is known to be continuous.</summary>
     public FrameIntegrity Integrity { get; private set; }
+
+    /// <summary>The frame this one can be undone into, or null.</summary>
+    public FrameState? Previous { get; set; }
 
     /// <summary>The controller count last seen on an axis (0 or 1).</summary>
     public long LastCount(int axis) => _last[axis];
@@ -106,6 +110,7 @@ public sealed class RawFrame
         StartReason = StartReason,
         StartedUtc = StartedUtc,
         Integrity = Integrity,
+        Previous = Previous,
         Raw = [.. _raw],
         Offset = [.. _offset],
         LastCount = [.. _last],

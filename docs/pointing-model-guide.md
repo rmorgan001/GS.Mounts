@@ -93,6 +93,10 @@ A **sync series** is the run of syncs taken without the mount or tube assembly b
 
 The card then says when the new series started, until its first sync.
 
+### A series started by mistake
+
+Until the new series has a score (about its eighth sync), the trash can on its row under **Sync series** takes you back to the series before. Syncs taken since move into that one. Do it only if the mount and tube assembly have not been moved and the polar axis has not been adjusted. It is there on a series you started yourself, not on one that began because the mount was switched off.
+
 ### Adding to an earlier series
 
 The **Score** column under **Sync series** rates each series on its own, so you can see which is worth copying. A dash means there is nothing to rate it by yet.

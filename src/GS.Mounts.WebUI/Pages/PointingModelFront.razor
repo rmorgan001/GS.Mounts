@@ -326,7 +326,7 @@
     }
     @if (State.Frames.Count > 0)
     {
-        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" DeleteSeries="DeleteSeries" CopyForward="CopyForward" />
+        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" DeleteSeries="DeleteSeries" CopyForward="CopyForward" UndoSeries="UndoSeries" />
     }
 </div>
 
@@ -369,4 +369,8 @@
 
     [Parameter]
     public EventCallback CancelCopy { get; set; }
+
+    /// <summary>Undoes the current series.</summary>
+    [Parameter]
+    public EventCallback UndoSeries { get; set; }
 }

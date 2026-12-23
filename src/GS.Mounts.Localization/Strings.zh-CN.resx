@@ -2899,12 +2899,12 @@
   <data name="PmHelpBack" xml:space="preserve"><value>背面分为上下两部分，各自可以在标题下折叠。上半部分是本赤道仪的模型，每支镜筒一个：“保存模型”写入名称、镜筒、默认站点、备注和固定基座；选择当前模型和其他按钮立即生效。下半部分是所有模型共用的设置，决定同步点如何加权和剔除，以及达到可信需要什么条件：“保存设置”保留这些设置，默认值是不错的起点。本卡片上的任何操作都不会移动赤道仪。</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>入门步骤</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>在单独的窗口中显示如何建立模型并添加同步</value></data>
-  <data name="PmStart1" xml:space="preserve"><value>在服务器设置中开启“指向模型”。连接赤道仪，打开“指向点”标签页。</value></data>
+  <data name="PmStart1" xml:space="preserve"><value>在服务器设置中开启“指向模型”。连接赤道仪，打开“指向点”标签页。各分区默认折叠：点按标题即可展开。</value></data>
   <data name="PmStart2" xml:space="preserve"><value>系统会自动建立第一个模型。若换用另一支镜筒，将卡片翻到背面，按“新建模型”。</value></data>
   <data name="PmStart3" xml:space="preserve"><value>开启跟踪，指向一颗恒星，将其居中后同步。解析定位效果最好。每次同步都会自动记录。您的程序必须发送赤道仪所设置的坐标：当前历元（站心）或 J2000。</value></data>
   <data name="PmStart4" xml:space="preserve"><value>在全天各处重复：支柱两侧、高处和低处，但需高于地平线 15° 以上。</value></data>
   <data name="PmStart5" xml:space="preserve"><value>目标是至少 12 次同步，时角跨度 4 小时以上，赤纬跨度 40° 以上。天空图中的虚线圆圈指示下一个有用的位置。</value></data>
-  <data name="PmStart6" xml:space="preserve"><value>如果赤道仪被移动或扰动，按“新同步系列”。如果调过极轴，按“已调整极轴”。</value></data>
+  <data name="PmStart6" xml:space="preserve"><value>如果赤道仪被移动或扰动，按“新同步系列”。如果调过极轴，按“已调整极轴”。误按了？打开“历史与对比”：标有“当前”的系列上的垃圾桶可让你退回，直到该系列有评分为止。</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>数值</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>检验</value></data>
   <data name="PmAim" xml:space="preserve"><value>目标是至少 {0} 次同步</value></data>
@@ -2970,7 +2970,7 @@
   <data name="PmHelpCompare" xml:space="preserve"><value>将另一个模型的数值与当前模型的数值并排显示，不做任何更改。</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>删除系列</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>删除系列 {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：其同步点、此处的对应行以及从中沿用的数值。无法撤销。当前系列没有垃圾桶。</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：它的同步、此处的这一行以及从中沿用的一切。无法撤销。在当前系列上，它改为撤销开始该系列：回到前一个系列，此后进行的同步移入其中。它出现在你自己开始的系列上，直到该系列有评分为止。</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>删除“{1}”的系列 {0}（开始于 {2}）吗？同步点数：{3}。从中沿用的数值也会一并删除。此操作无法撤销。</value></data>
   <data name="PmScore"><value>评分 {0}（满分 100）：新的同步与预测相差在 {1} 以内。</value></data>
   <data name="PmScoreMoreSky"><value>在更大的天区同步可以提高评分。</value></data>
@@ -3070,4 +3070,7 @@
   <data name="PmSincecopyForward" xml:space="preserve"><value>沿用了早先的系列</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>此系列早于一次模型重置或镜筒更换。仅当赤道仪上的镜筒就是当时那支、且安装方式相同时才沿用。</value></data>
   <data name="PmHelpSeriesScore" xml:space="preserve"><value>每个系列单独评分，1 到 100，越高越好；0 表示不要使用。短横表示还无法评分：至少要有 3 次同步与预测作过比较，通常第八次同步时达到。评分说明该系列采集时的好坏，不能说明此后赤道仪是否动过。</value></data>
+  <data name="PmUndoSeriesNumber" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}</value></data>
+  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。</value></data>
+  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？此后进行的 {2} 次同步将移入系列 {1}。仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。</value></data>
 </root>

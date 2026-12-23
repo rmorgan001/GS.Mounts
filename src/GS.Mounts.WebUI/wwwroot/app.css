@@ -1499,7 +1499,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-fold-all.cards-all.setup-all { position: relative; margin: 4px 0; }
 /* A drop-down is as wide as what is in it. */
 /* The trash can at the end of each earlier series' row. */
-.pointing-card table.hist-frames button.pm-delete-series { padding: 2px 5px; color: var(--red); }
+.pointing-card table.hist-frames :is(button.pm-delete-series, button.pm-undo-series) { padding: 2px 5px; color: var(--red); }
 .pm-delete-series .icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }

@@ -339,18 +339,38 @@ public sealed class PointingModelService : IDisposable
     private RawFrame? _beforeAutomatic;
 
     /// <summary>
+    /// The person undoes the series begun by hand: it goes, the one before takes syncs again, and those taken since move into it.
+    /// </summary>
+    public void UndoSeries() => Post(() =>
+    {
+        if (_frame is not { Previous: { } before } current || _frames.FirstOrDefault(f => f.Current)?.UndoTo is null) return;
+        Action("undoSeries", _model!.Id);
+        // After an answered move, taking it back says that the mount did not move. Otherwise a doubt in either stays.
+        Resume(RawFrame.From(before), current.StartReason is "moved" or "moveUnanswered" ? FrameIntegrity.Valid
+            : current.Integrity != FrameIntegrity.Valid ? current.Integrity : before.Integrity);
+    });
+
+    /// <summary>
     /// The person says the mount did not move after all: the setup that was started automatically is merged back into the one
     /// before, its syncs restated from that setup's raw zero (spec 11.3).
     /// </summary>
     public void UndoSetup() => Post(() =>
     {
-        if (_beforeAutomatic is not { } old || _frame is not { } current) return;
+        if (_beforeAutomatic is { } old && _frame is not null) Resume(old, FrameIntegrity.Valid);
+    });
+
+    // Takes the present frame back into an earlier one that has seen the same counts and writes since: its syncs are
+    // restated from that frame's raw zero and it takes syncs again.
+    private void Resume(RawFrame old, FrameIntegrity integrity)
+    {
+        var current = _frame!;
+        DropCopy("undone");
         // Both have seen the same counts and writes since the break, so their raw coordinates differ by a constant.
         long[] shift = [old.RawCount(0) - old.LastCount(0), old.RawCount(1) - old.LastCount(1)];
         var now = current.Snapshot();
         _frame = RawFrame.From(now with
         {
-            FrameId = old.FrameId, StartReason = old.StartReason, StartedUtc = old.StartedUtc, Integrity = FrameIntegrity.Valid,
+            FrameId = old.FrameId, StartReason = old.StartReason, StartedUtc = old.StartedUtc, Integrity = integrity, Previous = null,
             Raw = [now.Raw[0] + shift[0], now.Raw[1] + shift[1]],
             Offset = [now.Offset[0] + old.Offset(0), now.Offset[1] + old.Offset(1)],
         });
@@ -363,8 +383,10 @@ public sealed class PointingModelService : IDisposable
             if (record.FrameId == old.FrameId && record.Inclusion == Inclusion.Provisional)
                 SetInclusion(i, Inclusion.Included, record.Pinned);
             if (record.FrameId != current.FrameId || record.Inclusion == Inclusion.Superseded) continue;
-            var moved = Restate(record, old.FrameId, shift);
             SetInclusion(i, Inclusion.Superseded, record.Pinned);
+            // A sync copied into the series is still in the one it came from.
+            if (record.CopiedFrom is not null) continue;
+            var moved = Restate(record, old.FrameId, shift);
             _records.Add(moved);
             if (!_storage.Append(moved) && _storage.Failures == 3) Warn();
         }
@@ -374,7 +396,7 @@ public sealed class PointingModelService : IDisposable
         RefreshHistory();
         Refit();
         Publish();
-    });
+    }
 
     // A measurement as it would have been taken in a setup whose raw counts are this much further on.
     private MeasurementRecord Restate(MeasurementRecord record, Guid frame, long[] shift)
@@ -566,7 +588,7 @@ public sealed class PointingModelService : IDisposable
         {
             if (!_carryStale) return _carried;
             _carryStale = false;
-            var copied = _records.Where(r => r.CopiedFrom is not null).Select(r => r.CopiedFrom!.Value).ToHashSet();
+            var copied = _records.Where(r => r.CopiedFrom is not null && r.Inclusion != Inclusion.Superseded).Select(r => r.CopiedFrom!.Value).ToHashSet();
             var setups = _records.Where(r => r.FrameId != _frame!.FrameId && !copied.Contains(r.FrameId) && r.Inclusion == Inclusion.Included)
                 .GroupBy(r => r.FrameId)
                 .Select(g => g.OrderBy(r => r.Utc).ToList())
@@ -917,10 +939,31 @@ public sealed class PointingModelService : IDisposable
         Publish();
     }
 
+    // The series a person starts, by a button or an answer. The others begin because the reference is lost, or with a
+    // change to the model that going back would not undo.
+    private static bool ByHand(string reason) => reason is "newSetup" or "poleAdjusted" or "copyForward" or "moved" or "moveUnanswered";
+
+    // What a series begun now can be undone into: the present one, or when that holds nothing, whatever it could itself
+    // have been undone into, so that a button pressed twice by mistake is still one step back.
+    private FrameState? ToGoBackTo()
+    {
+        if (_frame is not { Integrity: not FrameIntegrity.Invalid } current) return null;
+        if (_records.Any(r => r.FrameId == current.FrameId && r.Inclusion != Inclusion.Superseded))
+            return current.Snapshot() with { Previous = null };
+        if (current.Previous is not { } before) return null;
+        return before with
+        {
+            Raw = [before.Raw[0] + current.RawCount(0) - current.LastCount(0), before.Raw[1] + current.RawCount(1) - current.LastCount(1)],
+            Offset = [before.Offset[0] + current.Offset(0), before.Offset[1] + current.Offset(1)],
+        };
+    }
+
     private void StartFrame(string reason, long[]? counts = null)
     {
         counts ??= [_frame?.LastCount(0) ?? 0, _frame?.LastCount(1) ?? 0];
+        var previous = ByHand(reason) ? ToGoBackTo() : null;
         _frame = RawFrame.Start(counts, _options.StepsPerRevolution, Modulus, reason, _time.GetUtcNow());
+        _frame.Previous = previous;
         _beforeAutomatic = null;
         Line($"frame|start|reason={reason}|frame={Short(_frame.FrameId)}");
         // Switching models starts a series for the model being left, whose waiting copy stands.
@@ -1288,6 +1331,11 @@ public sealed class PointingModelService : IDisposable
                 CanCopy = !f.Current && f.Fit is { Status: FitStatus.Fitted } && (_model?.OtherMountUtc is not { } other || f.First > other),
                 BeforeReset = _model?.CarryFromUtc is { } from && f.First <= from,
             })];
+        if (_frame!.Previous is { } before && _frames.FirstOrDefault(f => f.FrameId == before.FrameId) is { } back)
+        {
+            var syncs = _records.Count(r => r.FrameId == _frame.FrameId && r.Inclusion != Inclusion.Superseded && r.CopiedFrom is null);
+            _frames = [.. _frames.Select(f => f.Current && (f.Score?.Score ?? 0) < 1 ? f with { UndoTo = back.Number, UndoSyncs = syncs } : f)];
+        }
         _steps = PointingHistory.Steps([.. InFrame(Inclusion.Included).OrderBy(r => r.Utc).Select(ToMeasurement)], FitSettings);
     }
 

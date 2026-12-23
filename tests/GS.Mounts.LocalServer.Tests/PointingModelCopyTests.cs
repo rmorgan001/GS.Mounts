@@ -76,6 +76,46 @@ public sealed class PointingModelCopyTests
     }
 
     [Fact]
+    public async Task The_current_series_has_a_trash_can_while_it_can_be_undone_and_asks_first()
+    {
+        const string label = "Delete series 3 and go back to series 2";
+        var state = State() with { Frames = [Series(1, false, true), Series(2, false, false), Series(3, true, false) with { UndoTo = 2, UndoSyncs = 1 }] };
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        Regex.IsMatch(page, $"<button[^>]*class=\"pm-undo-series\"[^>]*aria-label=\"{label}\"|<button[^>]*aria-label=\"{label}\"[^>]*class=\"pm-undo-series\"").ShouldBeTrue(page);
+        // The question is drawn when the can is pressed; what it says, and which of the two is asked, is checked here.
+        GetSource("PointingHistory.razor").ShouldContain("Question=\"@Text[frame.UndoSyncs > 0 ? \"ConfirmPmUndoSeriesSyncs\" : \"ConfirmPmUndoSeries\", frame.Number, back, frame.UndoSyncs]\"");
+        var words = GetSource(Path.Combine("..", "..", "GS.Mounts.Localization", "Strings.resx"));
+        words.ShouldContain("The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.");
+        (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-undo-series");
+        GetSource("PointingHistory.razor").ShouldContain("Confirmed=\"() => UndoSeries.InvokeAsync()\"");
+    }
+
+    // The help and the steps name what is on the card now, by the names each language's card uses.
+    [Theory]
+    [InlineData("En", "", "start folded")]
+    [InlineData("De", ".de-DE", "zunächst zugeklappt")]
+    [InlineData("Fr", ".fr-FR", "repliées au départ")]
+    [InlineData("It", ".it-IT", "chiuse all’inizio")]
+    [InlineData("Zh", ".zh-CN", "默认折叠")]
+    public void The_help_and_getting_started_say_how_the_card_is_laid_out_and_how_to_take_a_series_back(string language, string culture, string folded)
+    {
+        var words = System.Xml.Linq.XDocument.Parse(GetSource(Path.Combine("..", "..", "GS.Mounts.Localization", $"Strings{culture}.resx")));
+        string Word(string name) => words.Root!.Elements("data").Single(d => (string?)d.Attribute("name") == name).Element("value")!.Value;
+        var help = GetSource(Path.Combine("..", "Help", $"Help{language}.razor"));
+        var pointing = help[help.IndexOf("<section id=\"pointing\">", StringComparison.Ordinal)..];
+        pointing = pointing[..pointing.IndexOf("</section>", StringComparison.Ordinal)];
+
+        pointing.ShouldContain(folded);
+        foreach (var name in new[] { "PmPoleAdjusted", "PmNewSetup", "PmStartTitle", "PmScoreColumn", "PmHistCurrent", "ExpandAll" })
+            pointing.ShouldContain(Word(name), Case.Sensitive, name);
+        Word("PmStart1").ShouldContain(folded);
+        Word("PmStart6").ShouldContain(Word("PmHistTitle"));
+        Word("PmStart6").ShouldContain(Word("PmHistCurrent"));
+    }
+
+    [Fact]
     public async Task The_dialog_gives_the_rules_and_what_to_do_to_use_the_new_series()
     {
         var rules = await Drawn<PointingCopyRules>([]);

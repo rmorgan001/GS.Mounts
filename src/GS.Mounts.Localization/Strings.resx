@@ -2899,12 +2899,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmHelpBack" xml:space="preserve"><value>The back has two halves, each folding away under its heading. The top half is this mount’s models, one for each tube assembly: Save model writes the name, tube assembly, default site, note and permanent pier; choosing the model in use and the other buttons act at once. The lower half is the settings for every model, saying how syncs are weighted and set aside and what trusted requires: Save settings keeps them, and the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Getting started</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Shows the steps to make a model and add syncs, in a window of its own</value></data>
-  <data name="PmStart1" xml:space="preserve"><value>In Server Settings, turn on Pointing model. Connect the mount and open the Points tab.</value></data>
+  <data name="PmStart1" xml:space="preserve"><value>In Server Settings, turn on Pointing model. Connect the mount and open the Points tab. Its sections start folded: press a heading to open one.</value></data>
   <data name="PmStart2" xml:space="preserve"><value>A first model is made for you. For another tube assembly, turn the card over and press New model.</value></data>
   <data name="PmStart3" xml:space="preserve"><value>Turn tracking on, slew to a star, center it and sync. Plate solving is best. Each sync is recorded by itself. Your program must send the coordinates set on the mount: today’s (topocentric) or J2000.</value></data>
   <data name="PmStart4" xml:space="preserve"><value>Repeat across the sky: both sides of the pier, high and low, but 15° or more above the horizon.</value></data>
   <data name="PmStart5" xml:space="preserve"><value>Aim for at least 12 syncs over 4 hours of hour angle and 40° of declination. The sky plot’s dashed ring shows a useful next place.</value></data>
-  <data name="PmStart6" xml:space="preserve"><value>If the mount is moved or disturbed, press New sync series. If you turn a polar adjuster, press Pole adjusted.</value></data>
+  <data name="PmStart6" xml:space="preserve"><value>If the mount is moved or disturbed, press New sync series. If you turn a polar adjuster, press Pole adjusted. Pressed by mistake? Open History and compare: the trash can on the series marked “now” takes you back, until that series has a score.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>The numbers</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Checks</value></data>
   <data name="PmAim" xml:space="preserve"><value>Aim for at least {0} syncs</value></data>
@@ -2970,7 +2970,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Shows another model’s figures beside those of the one in use. It changes nothing.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Delete series</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Delete series {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. The current series has none.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. On the current series it takes back starting it instead: you return to the series before, and the syncs taken since move into it. It is there on a series you started yourself, until that series has a score.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Delete series {0} of “{1}”, begun {2}? Syncs in it: {3}. Anything carried forward from it goes too. This cannot be undone.</value></data>
   <data name="PmScore"><value>Score {0} of 100: new syncs land within {1} of the prediction.</value></data>
   <data name="PmScoreMoreSky"><value>Syncs over more of the sky would raise it.</value></data>
@@ -3070,4 +3070,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>an earlier series was copied into a new one</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>This series is from before a reset of the model or a change of tube assembly. Copy it only if the tube assembly on the mount is the one it was made with, seated the same way.</value></data>
   <data name="PmHelpSeriesScore" xml:space="preserve"><value>Each series rated on its own, 1 to 100, the higher the better; 0 means do not use it. A dash means there is nothing to rate it by yet: at least 3 syncs have to be checked against a prediction, which the eighth sync usually gives. It tells how well the series did when it was taken, not whether the mount has moved since.</value></data>
+  <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Delete series {0} and go back to series {1}</value></data>
+  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Delete series {0} and go back to series {1}? Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.</value></data>
+  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Delete series {0} and go back to series {1}? The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.</value></data>
 </root>

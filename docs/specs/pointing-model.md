@@ -509,6 +509,12 @@ An earlier series can be reopened as a new one and added to. The new series hold
 - The series copied from is kept. A series with a copy is no longer also used for carried CH and NP, and a series is dated by its own syncs, not its copied ones.
 - A new series, **Cancel copy** or deleting the source gives the waiting copy up.
 
+### 11.6 Taking back a series started by hand
+
+- A series begun by **New sync series**, **Pole adjusted**, **Copy to New** or an answered move keeps the frame before it (`Previous` in `frame.json`), one step only. A series with no syncs is passed over, so two presses are still one step back.
+- While the current series scores less than 1, it has a trash can: its syncs are restated into the previous frame, which takes syncs again. Copied syncs are dropped, being still in their source, and a waiting copy is given up.
+- Not offered after a lost reference (switch-off, geometry change), a reset or a change of tube assembly.
+
 ## 12. User interface, server switch, phone page, logging and `gs` action
 
 The **Pointing model** flip card stays on the Polar tab beside the Pole-star clock and Drift alignment cards, using the shared `FlipCard` component.

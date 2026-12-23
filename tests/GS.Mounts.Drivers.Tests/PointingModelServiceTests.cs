@@ -1115,6 +1115,121 @@ public sealed class PointingModelServiceTests : IDisposable
         copying.Copying.ShouldNotBeNull().Source.ShouldBe(first.FrameId);
     }
 
+    private static (int? To, int Syncs) UndoOf(PointingModelResult result)
+    {
+        var current = result.Frames.Single(f => f.Current);
+        return (current.UndoTo, current.UndoSyncs);
+    }
+
+    [Fact]
+    public async Task A_series_begun_by_hand_can_be_undone_into_the_one_before_with_the_syncs_taken_since()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        UndoOf(await Settled()).ShouldBe((1, 0));
+        Sync(3.2, 15, false);
+        UndoOf(await Settled()).ShouldBe((1, 1));
+
+        _service.UndoSeries();
+        var back = await Settled();
+
+        back.FrameId.ShouldBe(first.FrameId);
+        back.Frames.Count.ShouldBe(1);
+        back.Included.ShouldBe(first.Included + 1);
+        UndoOf(back).ShouldBe(((int?)null, 0));
+        // The sync taken after shares the first series' raw zero again, so it fits with the rest.
+        back.Fit.ShouldNotBeNull().RmsArcsec.ShouldBeLessThan(30);
+    }
+
+    [Fact]
+    public async Task Pressing_twice_by_accident_still_goes_back_to_the_series_with_the_syncs()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        Sync(-1.2, 8, false);
+        _service.UndoSeries();
+        await Settled();
+        _service.NewSetup();
+        _service.PoleAdjusted();
+        Sync(3.2, 15, false);
+        UndoOf(await Settled()).ShouldBe((1, 1));
+
+        _service.UndoSeries();
+        var back = await Settled();
+
+        back.FrameId.ShouldBe(first.FrameId);
+        back.Included.ShouldBe(first.Included + 2);
+        back.Fit.ShouldNotBeNull().RmsArcsec.ShouldBeLessThan(30);
+    }
+
+    // The way back is kept with the saved frame, so that it is still there after the server is started again.
+    [Fact]
+    public async Task The_way_back_is_saved_with_the_frame()
+    {
+        Sync(-3.0, 20, false);
+        var first = await Settled();
+        _service.NewSetup();
+        await Settled();
+        _service.Retire();
+        await Settled();
+
+        var saved = new PointingModelStorage(_folder).LoadFrame(out _).ShouldNotBeNull();
+
+        saved.Previous.ShouldNotBeNull().FrameId.ShouldBe(first.FrameId);
+        saved.Previous.Previous.ShouldBeNull();
+        RawFrame.From(saved).Snapshot().Previous.ShouldBe(saved.Previous);
+    }
+
+    [Fact]
+    public async Task A_series_complete_enough_to_score_can_no_longer_be_undone()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        await Settled();
+        _service.NewSetup();
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var second = await Settled();
+
+        second.Frames.Single(f => f.Current).Score.ShouldNotBeNull().Score.ShouldBeGreaterThan(0);
+        UndoOf(second).To.ShouldBeNull();
+        _service.UndoSeries();
+        (await Settled()).FrameId.ShouldBe(second.FrameId);
+    }
+
+    [Fact]
+    public async Task There_is_no_way_back_past_a_reset_or_from_the_first_series()
+    {
+        Sync(-3.0, 20, false);
+        UndoOf(await Settled()).To.ShouldBeNull();
+        _service.ResetModel();
+        Sync(1.5, -10, false);
+        var reset = await Settled();
+
+        UndoOf(reset).To.ShouldBeNull();
+        _service.UndoSeries();
+        (await Settled()).FrameId.ShouldBe(reset.FrameId);
+    }
+
+    [Fact]
+    public async Task Undoing_a_copy_gives_it_up_and_leaves_the_old_series_as_it_was()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        Sync(-1.2, 8, false);
+        var second = await Settled();
+        _service.CopyForward(first.FrameId);
+        UndoOf(await Settled()).ShouldBe((2, 0));
+
+        _service.UndoSeries();
+        var back = await Settled();
+
+        back.FrameId.ShouldBe(second.FrameId);
+        back.Copying.ShouldBeNull();
+        back.Frames.Single(f => f.FrameId == first.FrameId).Included.ShouldBe(first.Included);
+    }
+
     [Fact]
     public async Task The_history_rates_each_series_on_its_own()
     {

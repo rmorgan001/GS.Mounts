@@ -36,6 +36,12 @@ public sealed record FrameState
     /// <summary>Whether the reference is known to be continuous.</summary>
     public FrameIntegrity Integrity { get; init; }
 
+    /// <summary>
+    /// For a frame begun by hand, the one before it as it stood then, so that it can be undone into it. It holds no
+    /// frame of its own: only one step can be taken back.
+    /// </summary>
+    public FrameState? Previous { get; init; }
+
     /// <summary>Raw count: the unwrapped count with every counter write taken out, so a sync does not move it.</summary>
     public long[] Raw { get; init; } = [0, 0];
 

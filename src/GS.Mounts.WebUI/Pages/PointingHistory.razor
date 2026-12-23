@@ -68,7 +68,13 @@
                                     <Details><PointingCopyRules Earlier="frame.BeforeReset" /></Details>
                                 </ConfirmButton>
                             }
-                            @if (!frame.Current)
+                            @if (frame.UndoTo is { } back)
+                        {
+                            <ConfirmButton Class="pm-undo-series" Icon="trash" Label="@Text["PmUndoSeriesNumber", frame.Number, back]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmUndoSeriesNumber", frame.Number, back]"
+                                           Question="@Text[frame.UndoSyncs > 0 ? "ConfirmPmUndoSeriesSyncs" : "ConfirmPmUndoSeries", frame.Number, back, frame.UndoSyncs]"
+                                           Confirmed="() => UndoSeries.InvokeAsync()" />
+                        }
+                        @if (!frame.Current)
                             {
                                 <ConfirmButton Class="pm-delete-series" Icon="trash" Label="@Text["PmDeleteSeriesNumber", frame.Number]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmDeleteSeriesNumber", frame.Number]"
                                                Question="@Text["ConfirmPmDeleteSeries", frame.Number, ModelName, frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), frame.Syncs]"
@@ -135,6 +141,10 @@
 
     [Parameter]
     public EventCallback<Guid> CopyForward { get; set; }
+
+    /// <summary>Undoes the current series.</summary>
+    [Parameter]
+    public EventCallback UndoSeries { get; set; }
 
     private static string Points(IEnumerable<(double X, double Y)> points) =>
         string.Join(' ', points.Select(p => p.X.ToString("0.##", CultureInfo.InvariantCulture) + "," + p.Y.ToString("0.##", CultureInfo.InvariantCulture)));
