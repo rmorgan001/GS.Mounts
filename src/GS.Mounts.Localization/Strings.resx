@@ -2384,31 +2384,29 @@ A change takes effect when the server restarts.</value></data>
   <data name="PolarSettingsOf" xml:space="preserve"><value>Settings of {0}</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>Stop the measurement first</value></data>
   <data name="PolarPointingModel" xml:space="preserve"><value>Pointing model</value></data>
-  <data name="PmStatusCollecting" xml:space="preserve"><value>Collecting</value></data>
+  <data name="PmStatusCollecting" xml:space="preserve"><value>Collecting syncs</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>Fitted</value></data>
   <data name="PmStatusPolarTrusted" xml:space="preserve"><value>Polar Trusted</value></data>
   <data name="PmPolarSuitable" xml:space="preserve"><value>Polar error suitable as a measurement</value></data>
-  <data name="PmPolarNeeds" xml:space="preserve"><value>Polar Trusted needs:</value></data>
-  <data name="PmNeedsIntegrity" xml:space="preserve"><value>a reference that is known to be continuous</value></data>
-  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>the polar terms (MA and ME) pinned down</value></data>
-  <data name="PmNeedsSpan" xml:space="preserve"><value>syncs over at least 3 hours of hour angle</value></data>
-  <data name="PmNeedsMeasurements" xml:space="preserve"><value>at least 10 syncs</value></data>
-  <data name="PmNeedsPredictions" xml:space="preserve"><value>the model to predict the last 5 syncs within 60″</value></data>
-  <data name="PmNeedsDrift" xml:space="preserve"><value>a drift alignment taken after the last pole adjustment that agrees with them</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>Confirm the mount’s position with two syncs</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>Take syncs farther apart, to pin down the polar terms (MA and ME)</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>Take syncs over at least 3 hours of hour angle</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>Take at least 10 syncs</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>Keep syncing until the model predicts the last 5 syncs within 60″</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>Run a drift alignment that agrees, after the last pole adjustment</value></data>
   <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>Measurement Trusted</value></data>
   <data name="PmMeasurementSuitable" xml:space="preserve"><value>Suitable as a measurement</value></data>
-  <data name="PmMeasurementNeeds" xml:space="preserve"><value>Measurement Trusted needs:</value></data>
-  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>a reference that is known to be continuous</value></data>
-  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>at least 12 syncs</value></data>
-  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>at least 3 syncs on each pier side</value></data>
-  <data name="PmMtNeedsSpan" xml:space="preserve"><value>syncs spread over at least 4 hours of hour angle</value></data>
-  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>syncs spread over at least 40° of declination, one of them within 20° of the equator</value></data>
-  <data name="PmMtNeedsTerms" xml:space="preserve"><value>all six terms pinned down</value></data>
-  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>syncs that separate the terms better (the data are poorly conditioned)</value></data>
-  <data name="PmMtNeedsResidual" xml:space="preserve"><value>a smaller residual (under 60″)</value></data>
-  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>the model predicting the latest syncs to within 60″</value></data>
-  <data name="PmMtNeedsDrift" xml:space="preserve"><value>a drift alignment taken after the last pole adjustment that agrees with MA and ME</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>agreement between two sessions (syncs more than 6 hours apart)</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>Confirm the mount’s position with two syncs</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>Take at least 12 syncs</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>Take at least 3 syncs on each pier side</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>Take syncs spread over at least 4 hours of hour angle</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>Take syncs over at least 40° of declination, one within 20° of the equator</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>Take syncs farther apart, to pin down all six terms</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>Take syncs in parts of the sky not yet covered</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>Set aside or redo poor syncs, to bring the residual under 60″</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>Keep syncing until the model predicts the latest syncs within 60″</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>Run a drift alignment that agrees with MA and ME, after the last pole adjustment</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>Sync again more than 6 hours later, until the two sessions agree</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Suspect</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>The model missed its last two syncs by more than its limit: has the mount moved, or the telescope changed?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>The fit’s residual has more than doubled since the model was last sound.</value></data>
@@ -2416,8 +2414,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>These syncs fit far better as the other kind of coordinates, so the polar error is hidden. Check your sync program against the mount’s coordinate setting (J2000 or Topocentric), then press New sync series.</value></data>
   <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>Your sync program must send today’s (topocentric) coordinates, as this mount is set. J2000 would make the polar error wrong by about 9′.</value></data>
   <data name="PmCoordinatesJ2000" xml:space="preserve"><value>Your sync program must send J2000 coordinates, as this mount is set. Today’s (topocentric) would make the polar error wrong by about 9′.</value></data>
-  <data name="PmNeedsSuspect" xml:space="preserve"><value>the model sound again (two syncs that it predicts, and a residual back to normal)</value></data>
-  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>the model sound again (two syncs that it predicts, and a residual back to normal)</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>Sync until the model is sound again</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>Sync until the model is sound again</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>Suspected outliers</value></data>
   <data name="PmOutlierGross" xml:space="preserve"><value>Far off</value></data>
   <data name="PmOutlierOutlier" xml:space="preserve"><value>Does not fit the others</value></data>
@@ -2431,7 +2429,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmMovePrompt" xml:space="preserve"><value>Two syncs in a row missed the model in the same direction. Did the mount move or get re-aligned, or was the telescope changed or re-seated?</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>Moved or re-aligned</value></data>
   <data name="PmMoveTelescope" xml:space="preserve"><value>Telescope changed</value></data>
-  <data name="HintPmMoveMoved" xml:space="preserve"><value>Start a new sync series from here: the old one is kept and never fitted with the new</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>Start a new sync series from here: the old one is kept and not used in the new</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>Start a new sync series from here: the telescope is not the one the old series measured</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Move detection unavailable: model not yet fitted</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>Record measurements from syncs</value></data>
@@ -2522,8 +2520,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmPatternHourAngle" xml:space="preserve"><value>hour angle</value></data>
   <data name="PmPatternDeclination" xml:space="preserve"><value>declination</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Reference continuous</value></data>
-  <data name="PmIntegrityUncertain" xml:space="preserve"><value>Reference unconfirmed: new syncs wait</value></data>
-  <data name="PmIntegrityInvalid" xml:space="preserve"><value>Reference lost</value></data>
+  <data name="PmIntegrityUncertain" xml:space="preserve"><value>Mount position not confirmed: new syncs wait</value></data>
+  <data name="PmIntegrityInvalid" xml:space="preserve"><value>Mount position lost</value></data>
   <data name="PmCounts" xml:space="preserve"><value>{0} syncs used, {1} waiting</value></data>
   <data name="PmSpan" xml:space="preserve"><value>hour angle span {0} h</value></data>
   <data name="PmRms" xml:space="preserve"><value>residual {0}″</value></data>
@@ -2534,8 +2532,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmLow" xml:space="preserve"><value>low</value></data>
   <data name="PmPolarAssumption" xml:space="preserve"><value>Assuming cone and non-perpendicularity are under 15′.</value></data>
   <data name="PmPolarNone" xml:space="preserve"><value>Polar error not yet determined</value></data>
-  <data name="PmNeedsSyncs" xml:space="preserve"><value>Needs {0} more syncs, spread across the sky</value></data>
-  <data name="PmNeedsSpread" xml:space="preserve"><value>Needs syncs spread over at least 3 hours of hour angle</value></data>
+  <data name="PmNeedsSyncs" xml:space="preserve"><value>Take {0} more syncs, spread across the sky</value></data>
+  <data name="PmNeedsSpread" xml:space="preserve"><value>Take syncs spread over at least 3 hours of hour angle</value></data>
   <data name="PmTerm" xml:space="preserve"><value>Term</value></data>
   <data name="PmValue" xml:space="preserve"><value>Value</value></data>
   <data name="PmUncertainty" xml:space="preserve"><value>Uncertainty</value></data>
@@ -2553,7 +2551,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>New sync series</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Pole adjusted</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Tell the pointing model that you have moved the polar axis by hand. It starts a new set of syncs, because the polar errors have changed</value></data>
-  <data name="HintPmNewSetup" xml:space="preserve"><value>Start a new sync series after moving or re-aligning the mount. The old syncs are kept but never fitted with the new ones</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>Start a new sync series after moving or re-aligning the mount. The old syncs are kept but not used in the new series</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Keep these settings and turn the card back</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Drop the changes and turn the card back</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>Polaris</value></data>
@@ -2828,7 +2826,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} carried forward from earlier sync series ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>The earlier sync series disagree, so only the latest is used.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Permanent pier</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>The telescope stays set up. The model is kept through a power loss, and can be trusted as a measurement only once syncs more than 6 hours apart agree. Press Save to apply</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>The telescope stays set up. The model is kept through a power loss, and can be trusted as a measurement only once syncs more than 6 hours apart agree. Press Save model to apply</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Reset model</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>Start this model afresh. Its name, settings and earlier sync series stay, but nothing is carried from them</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reset the model “{0}”? A new sync series starts and nothing is carried from the ones before. They stay for reference.</value></data>
@@ -2894,11 +2892,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Turn a polar adjuster a known amount, press Pole adjusted and sync again: the polar error changes by about that much, the right way. This is the best test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Another night, with nothing moved, gives about the same polar error.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>It is not working if it stays Suspect, many syncs are set aside, or the polar error keeps jumping as you add syncs. Send the session log then.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Start a new sync series? Your earlier syncs are kept, but are not fitted with new ones. Do this if the mount or tripod has been moved.</value></data>
-  <data name="PmHelpStatus" xml:space="preserve"><value>Collecting: not enough syncs for a fit yet. Fitted: there is a fit, and the card lists what is missing before it can be trusted. Polar Trusted: the polar error is good enough to use as a measurement. Measurement Trusted: the whole model is. Suspect: something no longer fits, and the card says why. Aim for at least 12 syncs, spread over both pier sides, 4 hours of hour angle and 40° of declination.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Start a new sync series? Your earlier syncs are kept, but are not used in the new series. Do this if the mount or tripod has been physically moved.</value></data>
+  <data name="PmHelpStatus" xml:space="preserve"><value>Collecting syncs: not enough syncs for a fit yet. Fitted: there is a fit, and the card lists what is missing before it can be trusted. Polar Trusted: the polar error is good enough to use as a measurement. Measurement Trusted: the whole model is. Suspect: something no longer fits, and the card says why. Aim for at least 12 syncs, spread over both pier sides, 4 hours of hour angle and 40° of declination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH and ID: where each axis reads zero (index errors). CH: cone error. NP: the two axes not quite at right angles. MA and ME: polar axis error, sideways and in height. Determined: the syncs pin the value down. Estimate: they do not yet. Carried forward: taken from an earlier sync series.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>Pole adjusted: you moved the polar axis by hand. New sync series: if the mount has been physically moved or disturbed (tripod bumped, telescope re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. Both start a new series in this model; earlier ones are kept but not fitted with the new ones. For another telescope, make a new model on the back of the card.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>One model for each telescope on this mount. Save writes the name, telescope, site, note, permanent pier and the settings below; Cancel drops them. Choosing the model in use and the buttons act at once. The settings say how syncs are weighted and set aside and what trusted requires; the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>Pole adjusted: you moved the polar axis by hand. New sync series: if the mount has been physically moved or disturbed (tripod bumped, telescope re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. Both start a new series in this model; earlier syncs are kept but not used in the new series. For another telescope, make a new model on the back of the card.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>The back has two halves, each folding away under its heading. The top half is this mount’s models, one for each telescope: Save model writes the name, telescope, default site, note and permanent pier; choosing the model in use and the other buttons act at once. The lower half is the settings for every model, saying how syncs are weighted and set aside and what trusted requires: Save settings keeps them, and the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Getting started</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Shows the steps to make a model and add syncs, in a window of its own</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In Server Settings, turn on Pointing model. Connect the mount and open the Points tab.</value></data>
@@ -2910,7 +2908,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>The numbers</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Checks</value></data>
   <data name="PmAim" xml:space="preserve"><value>Aim for at least {0} syncs</value></data>
-  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Start a new sync series for an adjusted pole? Your earlier syncs are kept, but are not fitted with new ones. Do this only if you have turned a polar adjuster.</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Start a new sync series for an adjusted pole? Your earlier syncs are kept, but are not used in the new series. Do this only if you have changed the polar alignment.</value></data>
   <data name="PmTurnWest" xml:space="preserve"><value>west</value></data>
   <data name="PmTurnEast" xml:space="preserve"><value>east</value></data>
   <data name="PmTurnUp" xml:space="preserve"><value>up</value></data>
@@ -2922,4 +2920,30 @@ A change takes effect when the server restarts.</value></data>
   <data name="ConfirmPmModelNew" xml:space="preserve"><value>Make a new model and use it? It starts with no syncs, under the name typed above, numbered if that name is taken.</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copy the model “{0}” with its syncs? The model in use does not change.</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Bring back the deleted model “{0}” with its {1} syncs?</value></data>
+  <data name="HintPmDefaults" xml:space="preserve"><value>Put the settings below the models back to their defaults. The models, their names and syncs are not touched; to start a model afresh use Reset model. Save settings keeps the change and Cancel drops it</value></data>
+  <data name="ConfirmPmDefaults" xml:space="preserve"><value>Put these settings back to their defaults? The models and their syncs are not touched. Press Save settings to keep the change.</value></data>
+  <data name="PmModelSave" xml:space="preserve"><value>Save model</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>Save the name, telescope, default site, note and permanent pier typed above to this model</value></data>
+  <data name="PmModelSaved" xml:space="preserve"><value>Model saved</value></data>
+  <data name="PmSaveSettings" xml:space="preserve"><value>Save settings</value></data>
+  <data name="PmSettingsHeading" xml:space="preserve"><value>Settings for every model</value></data>
+  <data name="PmModelNotSaved" xml:space="preserve"><value>The model has changes that are not saved. Press Save model first, or Cancel to drop them.</value></data>
+  <data name="PmHelpNeedsCoordinates" xml:space="preserve"><value>Syncs must be sent in the coordinates the mount is set to, today’s (topocentric) or J2000. Check that setting in your plate solving or planetarium program.</value></data>
+  <data name="PmHelpNeedsSyncs" xml:space="preserve"><value>Turn tracking on, slew to a star, center it and sync; plate solving is best. Move to a different part of the sky each time. The sky plot’s dashed ring shows a useful next place.</value></data>
+  <data name="PmHelpNeedsIntegrity" xml:space="preserve"><value>The model cannot tell whether the mount has moved since its earlier syncs, for instance after a power loss or a reconnect. Center and sync in two different places. If the mount was moved, press New sync series.</value></data>
+  <data name="PmHelpNeedsPolarTerms" xml:space="preserve"><value>MA and ME are how far the polar axis is off, up and down, and sideways. They are pinned down once syncs are far enough apart: east and west, high and low.</value></data>
+  <data name="PmHelpNeedsSpan" xml:space="preserve"><value>Hour angle is how far east or west of the meridian a target is. Sync some well to the east and some well to the west.</value></data>
+  <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>Center and sync on more targets. A sync that is set aside does not count.</value></data>
+  <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>Each new sync is first compared with where the model said it would be. Center carefully and sync in new parts of the sky. If it stays large, look for a loose clutch or a dragging cable.</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Run a drift alignment on the Polar tab, after your last polar adjustment. Its result has to agree with the model’s.</value></data>
+  <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>Something no longer fits, and the card says what. Center and sync twice in different places. If the mount was moved, press New sync series.</value></data>
+  <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>A mount behaves differently on its two sides of the pier. Sync on targets east of the meridian and on targets west of it.</value></data>
+  <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>Declination is how far north or south a target is. Sync some near the equator and some well away from it.</value></data>
+  <data name="PmHelpNeedsTerms" xml:space="preserve"><value>The model has six error terms, and each needs syncs that show it: use both pier sides and a wide spread of hour angle and declination.</value></data>
+  <data name="PmHelpNeedsConditioning" xml:space="preserve"><value>The syncs are too alike to tell one error from another. Sync where the sky plot is still empty.</value></data>
+  <data name="PmHelpNeedsResidual" xml:space="preserve"><value>The residual is how far the syncs sit from the model. Check the sky plot and the outliers, set a bad sync aside, and look for a loose clutch or flexing.</value></data>
+  <data name="PmHelpNeedsSessions" xml:space="preserve"><value>With a permanent pier, sync again on another night, or more than 6 hours later. The two sessions have to agree.</value></data>
+  <data name="PmTodo" xml:space="preserve"><value>To do</value></data>
+  <data name="PmTodoPolar" xml:space="preserve"><value>To do for Polar Trusted</value></data>
+  <data name="PmTodoMeasurement" xml:space="preserve"><value>To do for Measurement Trusted</value></data>
 </root>

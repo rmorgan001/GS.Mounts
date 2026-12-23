@@ -2384,31 +2384,29 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PolarSettingsOf" xml:space="preserve"><value>Réglages : {0}</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>Arrêtez d'abord la mesure</value></data>
   <data name="PolarPointingModel" xml:space="preserve"><value>Modèle de pointage</value></data>
-  <data name="PmStatusCollecting" xml:space="preserve"><value>Collecte</value></data>
+  <data name="PmStatusCollecting" xml:space="preserve"><value>Collecte des synchros</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>Ajusté</value></data>
   <data name="PmStatusPolarTrusted" xml:space="preserve"><value>Pôle fiable</value></data>
   <data name="PmPolarSuitable" xml:space="preserve"><value>Erreur polaire utilisable comme mesure</value></data>
-  <data name="PmPolarNeeds" xml:space="preserve"><value>Il faut encore :</value></data>
-  <data name="PmNeedsIntegrity" xml:space="preserve"><value>une référence connue comme continue</value></data>
-  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>les termes polaires (MA et ME) déterminés</value></data>
-  <data name="PmNeedsSpan" xml:space="preserve"><value>des synchronisations sur au moins 3 heures d’angle horaire</value></data>
-  <data name="PmNeedsMeasurements" xml:space="preserve"><value>au moins 10 synchronisations</value></data>
-  <data name="PmNeedsPredictions" xml:space="preserve"><value>que le modèle prédise les 5 dernières synchronisations à 60″ près</value></data>
-  <data name="PmNeedsDrift" xml:space="preserve"><value>un alignement par dérive fait après le dernier réglage du pôle et qui concorde</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>Confirmer la position de la monture avec deux synchros</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>Faire des synchros plus éloignées, pour fixer les termes polaires (MA et ME)</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>Faire des synchros sur au moins 3 heures d’angle horaire</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>Faire au moins 10 synchros</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>Continuer jusqu’à ce que le modèle prédise les 5 dernières synchros à 60″ près</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>Faire un alignement par la dérive qui concorde, après le dernier réglage du pôle</value></data>
   <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>Mesure fiable</value></data>
   <data name="PmMeasurementSuitable" xml:space="preserve"><value>Utilisable comme mesure</value></data>
-  <data name="PmMeasurementNeeds" xml:space="preserve"><value>Il faut encore :</value></data>
-  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>une référence connue comme continue</value></data>
-  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>au moins 12 synchronisations</value></data>
-  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>au moins 3 synchronisations de chaque côté du pilier</value></data>
-  <data name="PmMtNeedsSpan" xml:space="preserve"><value>des synchronisations réparties sur au moins 4 heures d’angle horaire</value></data>
-  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>des synchronisations réparties sur au moins 40° de déclinaison, dont une à moins de 20° de l’équateur</value></data>
-  <data name="PmMtNeedsTerms" xml:space="preserve"><value>les six termes déterminés</value></data>
-  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>des synchronisations qui séparent mieux les termes (données mal conditionnées)</value></data>
-  <data name="PmMtNeedsResidual" xml:space="preserve"><value>un résidu plus faible (moins de 60″)</value></data>
-  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>un modèle qui prédit les dernières synchronisations à 60″ près</value></data>
-  <data name="PmMtNeedsDrift" xml:space="preserve"><value>un alignement par dérive fait après le dernier réglage du pôle et qui concorde avec MA et ME</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>concordance entre deux séances (synchronisations espacées de plus de 6 heures)</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>Confirmer la position de la monture avec deux synchros</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>Faire au moins 12 synchros</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>Faire au moins 3 synchros de chaque côté du pilier</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>Faire des synchros réparties sur au moins 4 heures d’angle horaire</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>Faire des synchros sur au moins 40° de déclinaison, dont une à moins de 20° de l’équateur</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>Faire des synchros plus éloignées, pour fixer les six termes</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>Synchroniser dans les parties du ciel pas encore couvertes</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>Écarter ou refaire les mauvaises synchros, pour ramener le résidu sous 60″</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>Continuer jusqu’à ce que le modèle prédise les dernières synchros à 60″ près</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>Faire un alignement par la dérive qui concorde avec MA et ME, après le dernier réglage du pôle</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>Synchroniser de nouveau plus de 6 heures plus tard, jusqu’à ce que les deux séances concordent</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>Douteux</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>Le modèle a manqué les deux dernières synchronisations au-delà de sa limite : la monture a-t-elle bougé, ou le télescope a-t-il changé ?</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>Le résidu de l’ajustement a plus que doublé depuis le dernier état sain du modèle.</value></data>
@@ -2416,8 +2414,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>Ces synchronisations s’ajustent bien mieux comme l’autre type de coordonnées ; l’erreur polaire est donc masquée. Vérifiez que votre programme correspond au réglage de coordonnées de la monture (J2000 ou topocentrique), puis appuyez sur Nouvelle série de synchros.</value></data>
   <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>Votre programme doit envoyer les coordonnées du jour (topocentriques), comme la monture est réglée. En J2000, l’erreur polaire serait fausse d’environ 9′.</value></data>
   <data name="PmCoordinatesJ2000" xml:space="preserve"><value>Votre programme doit envoyer des coordonnées J2000, comme la monture est réglée. Avec les coordonnées du jour (topocentriques), l’erreur polaire serait fausse d’environ 9′.</value></data>
-  <data name="PmNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
-  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>un modèle de nouveau sain (deux synchronisations prédites et un résidu redevenu normal)</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>Synchroniser jusqu’à ce que le modèle soit de nouveau sain</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>Synchroniser jusqu’à ce que le modèle soit de nouveau sain</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>Valeurs aberrantes suspectes</value></data>
   <data name="PmOutlierGross" xml:space="preserve"><value>Très éloignée</value></data>
   <data name="PmOutlierOutlier" xml:space="preserve"><value>Ne concorde pas avec les autres</value></data>
@@ -2431,7 +2429,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmMovePrompt" xml:space="preserve"><value>Deux synchronisations de suite ont manqué le modèle dans la même direction. La monture a-t-elle bougé ou été réalignée, ou le télescope a-t-il été changé ou remis en place ?</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>Déplacée ou réalignée</value></data>
   <data name="PmMoveTelescope" xml:space="preserve"><value>Télescope changé</value></data>
-  <data name="HintPmMoveMoved" xml:space="preserve"><value>Commencer un nouveau cadre ici : l’ancien est conservé et jamais ajusté avec le nouveau</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>Commencer une nouvelle série ici : l’ancienne est conservée et pas utilisée dans la nouvelle</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>Commencer un nouveau cadre ici : ce n’est pas le télescope que l’ancien cadre a mesuré</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>Détection de déplacement indisponible : modèle pas encore ajusté</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>Enregistrer des mesures à partir des synchronisations</value></data>
@@ -2522,8 +2520,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmPatternHourAngle" xml:space="preserve"><value>l’angle horaire</value></data>
   <data name="PmPatternDeclination" xml:space="preserve"><value>la déclinaison</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>Référence continue</value></data>
-  <data name="PmIntegrityUncertain" xml:space="preserve"><value>Référence non confirmée : les nouvelles synchronisations attendent</value></data>
-  <data name="PmIntegrityInvalid" xml:space="preserve"><value>Référence perdue</value></data>
+  <data name="PmIntegrityUncertain" xml:space="preserve"><value>Position de la monture non confirmée : les nouvelles synchros attendent</value></data>
+  <data name="PmIntegrityInvalid" xml:space="preserve"><value>Position de la monture perdue</value></data>
   <data name="PmCounts" xml:space="preserve"><value>{0} synchronisations utilisées, {1} en attente</value></data>
   <data name="PmSpan" xml:space="preserve"><value>étendue en angle horaire {0} h</value></data>
   <data name="PmRms" xml:space="preserve"><value>résidu {0}″</value></data>
@@ -2534,8 +2532,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmLow" xml:space="preserve"><value>trop bas</value></data>
   <data name="PmPolarAssumption" xml:space="preserve"><value>En supposant que la collimation et la non-perpendicularité sont inférieures à 15′.</value></data>
   <data name="PmPolarNone" xml:space="preserve"><value>Erreur polaire pas encore déterminée</value></data>
-  <data name="PmNeedsSyncs" xml:space="preserve"><value>Il faut encore {0} synchronisations, réparties dans le ciel</value></data>
-  <data name="PmNeedsSpread" xml:space="preserve"><value>Il faut des synchronisations réparties sur au moins 3 heures d’angle horaire</value></data>
+  <data name="PmNeedsSyncs" xml:space="preserve"><value>Faire encore {0} synchros, réparties dans le ciel</value></data>
+  <data name="PmNeedsSpread" xml:space="preserve"><value>Faire des synchros réparties sur au moins 3 heures d’angle horaire</value></data>
   <data name="PmTerm" xml:space="preserve"><value>Terme</value></data>
   <data name="PmValue" xml:space="preserve"><value>Valeur</value></data>
   <data name="PmUncertainty" xml:space="preserve"><value>Incertitude</value></data>
@@ -2553,7 +2551,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmNewSetup" xml:space="preserve"><value>Nouvelle série de synchros</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Pôle réglé</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Indique au modèle de pointage que l’axe polaire a été déplacé à la main. Il commence une nouvelle série de synchronisations, car les erreurs polaires ont changé</value></data>
-  <data name="HintPmNewSetup" xml:space="preserve"><value>Commence une nouvelle série de synchros après avoir déplacé ou réaligné la monture. Les anciennes synchronisations sont conservées mais jamais ajustées avec les nouvelles</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>Commence une nouvelle série de synchros après avoir déplacé ou réaligné la monture. Les anciennes synchronisations sont conservées mais pas utilisées dans la nouvelle série</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Garder ces réglages et retourner la carte</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Abandonner les changements et retourner la carte</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>Polaris</value></data>
@@ -2828,7 +2826,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} reporté des séries précédentes ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Les séries précédentes ne concordent pas : seule la dernière est utilisée.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Pilier fixe</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>Le télescope reste installé. Le modèle est conservé après une coupure de courant et n’est considéré comme une mesure que lorsque des synchronisations espacées de plus de 6 heures concordent. Appuyez sur « Enregistrer » pour appliquer</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Le télescope reste installé. Le modèle est conservé après une coupure de courant et n’est considéré comme une mesure que lorsque des synchronisations espacées de plus de 6 heures concordent. Appuyez sur « Enregistrer le modèle » pour appliquer</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Réinitialiser le modèle</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>Repartir de zéro avec ce modèle. Son nom, ses réglages et ses séries précédentes restent, mais rien n’en est reporté</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>Réinitialiser le modèle « {0} » ? Une nouvelle série de synchros commence et rien n’est reporté des précédentes. Elles sont conservées pour référence.</value></data>
@@ -2894,11 +2892,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Tournez un réglage polaire d’une quantité connue, appuyez sur « Pôle réglé » et synchronisez à nouveau : l’erreur polaire change d’à peu près autant, dans le bon sens. C’est le meilleur test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Une autre nuit, sans rien déplacer, donne à peu près la même erreur polaire.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Cela ne fonctionne pas si le modèle reste suspect, si beaucoup de synchronisations sont écartées ou si l’erreur polaire saute à chaque ajout. Envoyez alors le journal de session.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Commencer une nouvelle série de synchros ? Les synchronisations précédentes sont conservées, mais ne sont pas ajustées avec les nouvelles. À faire si la monture ou le trépied a été déplacé.</value></data>
-  <data name="PmHelpStatus" xml:space="preserve"><value>Collecte : pas encore assez de synchronisations pour un ajustement. Ajusté : il y a un ajustement, et la carte indique ce qui manque pour s’y fier. Pôle fiable : utilisable comme mesure. Mesure fiable : tout le modèle l’est. Douteux : quelque chose ne concorde plus, et la carte dit pourquoi. Visez au moins 12 synchronisations, des deux côtés du pilier, sur 4 heures d’angle horaire et 40° de déclinaison.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Commencer une nouvelle série de synchros ? Les synchronisations précédentes sont conservées, mais ne sont pas utilisées dans la nouvelle série. À faire si la monture ou le trépied a été physiquement déplacé.</value></data>
+  <data name="PmHelpStatus" xml:space="preserve"><value>Collecte des synchros : pas encore assez de synchronisations pour un ajustement. Ajusté : il y a un ajustement, et la carte indique ce qui manque pour s’y fier. Pôle fiable : utilisable comme mesure. Mesure fiable : tout le modèle l’est. Douteux : quelque chose ne concorde plus, et la carte dit pourquoi. Visez au moins 12 synchronisations, des deux côtés du pilier, sur 4 heures d’angle horaire et 40° de déclinaison.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH et ID : erreurs de zéro des deux axes. CH : erreur de cône. NP : les axes ne sont pas tout à fait perpendiculaires. MA et ME : erreur de l’axe polaire, latérale et en hauteur. Déterminé : les synchronisations fixent la valeur. Estimation : pas encore. Reporté : repris d’une série précédente.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>Pôle réglé : vous avez déplacé l’axe polaire à la main. Nouvelle série de synchros : si la monture a été déplacée ou dérangée (trépied heurté, télescope remis en place, débrayage qui a glissé), les synchronisations de la série en cours ne lui correspondent plus ; commencez-en une nouvelle. Les deux commencent une nouvelle série dans ce modèle ; les synchronisations précédentes sont conservées mais non ajustées avec les nouvelles. Pour un autre télescope, créez un modèle au dos de la carte.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>Un modèle par télescope sur cette monture. Enregistrer écrit le nom, le télescope, le site, la note, le pilier permanent et les réglages ci-dessous ; Annuler les abandonne. Le choix du modèle utilisé et les boutons agissent tout de suite. Les réglages disent comment les synchros sont pondérées et écartées, et ce qu’exige la confiance ; les valeurs par défaut sont un bon point de départ. Rien sur cette carte ne fait bouger la monture.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>Pôle réglé : vous avez déplacé l’axe polaire à la main. Nouvelle série de synchros : si la monture a été déplacée ou dérangée (trépied heurté, télescope remis en place, débrayage qui a glissé), les synchronisations de la série en cours ne lui correspondent plus ; commencez-en une nouvelle. Les deux commencent une nouvelle série dans ce modèle ; les synchronisations précédentes sont conservées mais pas utilisées dans la nouvelle série. Pour un autre télescope, créez un modèle au dos de la carte.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>Le dos a deux moitiés, qui se replient chacune sous leur titre. En haut, les modèles de cette monture, un par télescope : Enregistrer le modèle écrit le nom, le télescope, le site, la note et le pilier permanent ; le choix du modèle utilisé et les autres boutons agissent tout de suite. En bas, les réglages de tous les modèles : comment les synchros sont pondérées et écartées, et ce qu’exige la confiance. Enregistrer les réglages les garde ; les valeurs par défaut sont un bon point de départ. Rien sur cette carte ne fait bouger la monture.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Pour commencer</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Montre dans une fenêtre à part comment créer un modèle et ajouter des synchronisations</value></data>
   <data name="PmStart1" xml:space="preserve"><value>Dans les paramètres du serveur, activez Modèle de pointage. Connectez la monture et ouvrez l’onglet Points.</value></data>
@@ -2910,7 +2908,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>Les chiffres</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Contrôles</value></data>
   <data name="PmAim" xml:space="preserve"><value>Visez au moins {0} synchronisations</value></data>
-  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Commencer une nouvelle série de synchronisations après un réglage du pôle ? Les synchronisations précédentes sont conservées, mais ne sont pas ajustées avec les nouvelles. À faire seulement si vous avez tourné une vis de réglage polaire.</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Commencer une nouvelle série de synchronisations après un réglage du pôle ? Les synchronisations précédentes sont conservées, mais ne sont pas utilisées dans la nouvelle série. À faire seulement si vous avez modifié la mise en station.</value></data>
   <data name="PmTurnWest" xml:space="preserve"><value>vers l’ouest</value></data>
   <data name="PmTurnEast" xml:space="preserve"><value>vers l’est</value></data>
   <data name="PmTurnUp" xml:space="preserve"><value>vers le haut</value></data>
@@ -2922,4 +2920,30 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="ConfirmPmModelNew" xml:space="preserve"><value>Créer un nouveau modèle et l’utiliser ? Il commence sans synchro, sous le nom saisi ci-dessus, numéroté si ce nom est pris.</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copier le modèle « {0} » avec ses synchros ? Le modèle utilisé ne change pas.</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Récupérer le modèle supprimé « {0} » avec ses {1} synchros ?</value></data>
+  <data name="HintPmDefaults" xml:space="preserve"><value>Remettre les réglages sous les modèles à leurs valeurs par défaut. Les modèles, leurs noms et leurs synchros ne changent pas ; pour recommencer un modèle, utiliser Réinitialiser le modèle. Enregistrer les réglages garde le changement, Annuler l’abandonne</value></data>
+  <data name="ConfirmPmDefaults" xml:space="preserve"><value>Remettre ces réglages à leurs valeurs par défaut ? Les modèles et leurs synchros ne changent pas. Appuyez sur Enregistrer les réglages pour garder le changement.</value></data>
+  <data name="PmModelSave" xml:space="preserve"><value>Enregistrer le modèle</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>Enregistrer pour ce modèle le nom, le télescope, le site, la note et le pilier permanent saisis ci-dessus</value></data>
+  <data name="PmModelSaved" xml:space="preserve"><value>Modèle enregistré</value></data>
+  <data name="PmSaveSettings" xml:space="preserve"><value>Enregistrer les réglages</value></data>
+  <data name="PmSettingsHeading" xml:space="preserve"><value>Réglages de tous les modèles</value></data>
+  <data name="PmModelNotSaved" xml:space="preserve"><value>Le modèle a des changements non enregistrés. Appuyez d’abord sur Enregistrer le modèle, ou sur Annuler pour les abandonner.</value></data>
+  <data name="PmHelpNeedsCoordinates" xml:space="preserve"><value>Les synchros doivent être envoyées dans les coordonnées réglées sur la monture : du jour (topocentriques) ou J2000. Vérifiez ce réglage dans votre programme d’astrométrie ou de planétarium.</value></data>
+  <data name="PmHelpNeedsSyncs" xml:space="preserve"><value>Activez le suivi, pointez une étoile, centrez-la et synchronisez ; l’astrométrie est le mieux. Changez de région du ciel à chaque fois. L’anneau en tirets de la carte du ciel montre un bon endroit suivant.</value></data>
+  <data name="PmHelpNeedsIntegrity" xml:space="preserve"><value>Le modèle ne peut pas savoir si la monture a bougé depuis ses synchros, par exemple après une coupure de courant ou une reconnexion. Centrez et synchronisez en deux endroits différents. Si la monture a été déplacée, appuyez sur Nouvelle série de synchros.</value></data>
+  <data name="PmHelpNeedsPolarTerms" xml:space="preserve"><value>MA et ME disent de combien l’axe polaire est décalé, en hauteur et sur le côté. Ils sont fixés quand les synchros sont assez éloignées : est et ouest, haut et bas.</value></data>
+  <data name="PmHelpNeedsSpan" xml:space="preserve"><value>L’angle horaire dit à quelle distance à l’est ou à l’ouest du méridien se trouve une cible. Synchronisez bien à l’est et bien à l’ouest.</value></data>
+  <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>Centrez et synchronisez d’autres cibles. Une synchro écartée ne compte pas.</value></data>
+  <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>Chaque nouvelle synchro est d’abord comparée à ce que le modèle prévoyait. Centrez avec soin et synchronisez dans de nouvelles régions. Si l’écart reste grand, cherchez un débrayage mal serré ou un câble qui tire.</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>Faites un alignement par la dérive dans l’onglet Polar, après votre dernier réglage polaire. Son résultat doit concorder avec celui du modèle.</value></data>
+  <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>Quelque chose ne colle plus, et la carte dit quoi. Centrez et synchronisez deux fois en des endroits différents. Si la monture a été déplacée, appuyez sur Nouvelle série de synchros.</value></data>
+  <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>Une monture se comporte différemment de chaque côté du pilier. Synchronisez des cibles à l’est et à l’ouest du méridien.</value></data>
+  <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>La déclinaison dit à quelle distance au nord ou au sud se trouve une cible. Synchronisez près de l’équateur et loin de lui.</value></data>
+  <data name="PmHelpNeedsTerms" xml:space="preserve"><value>Le modèle a six termes d’erreur, et chacun a besoin de synchros qui le montrent : les deux côtés du pilier et un large éventail d’angle horaire et de déclinaison.</value></data>
+  <data name="PmHelpNeedsConditioning" xml:space="preserve"><value>Les synchros se ressemblent trop pour distinguer une erreur d’une autre. Synchronisez là où la carte du ciel est encore vide.</value></data>
+  <data name="PmHelpNeedsResidual" xml:space="preserve"><value>Le résidu est l’écart entre les synchros et le modèle. Regardez la carte du ciel et les points aberrants, écartez une mauvaise synchro, et cherchez un jeu ou une flexion.</value></data>
+  <data name="PmHelpNeedsSessions" xml:space="preserve"><value>Avec un pilier permanent, synchronisez de nouveau une autre nuit, ou plus de 6 heures plus tard. Les deux séances doivent concorder.</value></data>
+  <data name="PmTodo" xml:space="preserve"><value>À faire</value></data>
+  <data name="PmTodoPolar" xml:space="preserve"><value>À faire pour « Polaire fiable »</value></data>
+  <data name="PmTodoMeasurement" xml:space="preserve"><value>À faire pour « Mesure fiable »</value></data>
 </root>

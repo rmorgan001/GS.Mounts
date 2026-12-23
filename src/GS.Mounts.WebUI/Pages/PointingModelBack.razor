@@ -2,10 +2,13 @@
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
 @using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.WebUI.Layout
 
-@* Every setting the pointing model uses today. It changes a copy, which the card's Save writes and its Cancel drops; a saved change
+@* Every setting the pointing model uses today. It changes a copy, which the card's Save settings writes and its Cancel drops; a saved change
    reaches the running model at once and refits. None of it can move the mount. *@
-<div class="card-options pm-options">
+<div class="card-options pm-options pm-section">
+    <details open>
+    <summary><h4>@Text["PmSettingsHeading"]</h4></summary>
     <FieldHelp About="@Text["PmSetRecord"]" Note="@Text["TipPmSetRecord"]">
         <label class="check"><input type="checkbox" name="pmRecord" checked="@Draft.RecordMeasurements"
                                     @onchange="e => Change(Draft with { RecordMeasurements = e.Value is true })" /> @Text["PmSetRecord"]</label>
@@ -131,6 +134,13 @@
                    @onchange="e => Number(e, v => Draft with { MeasurementPredictionArcsec = v })" />
         </label>
     </FieldHelp>
+    <div class="row pm-buttons pm-model-buttons pm-settings-reset">
+        <FieldHelp About="@Text["ResetToDefaults"]" Note="@Text["HintPmDefaults"]">
+            <ConfirmButton Class="" Label="@Text["ResetToDefaults"]" Yes="@Text["ResetToDefaults"]" Hint="@Text["HintPmDefaults"]"
+                           Question="@Text["ConfirmPmDefaults"]" Confirmed="Reset" />
+        </FieldHelp>
+    </div>
+    </details>
 </div>
 
 @code {
@@ -143,6 +153,15 @@
     public Action<PointingModelSettings> Changed { get; set; } = _ => { };
 
     private void Change(PointingModelSettings next) => Changed(next);
+
+    /// <summary>Every setting here at its default. The model in use is chosen above and is not one of them.</summary>
+    public static PointingModelSettings Defaults(PointingModelSettings settings) => new() { ActiveModel = settings.ActiveModel };
+
+    private Task Reset()
+    {
+        Change(Defaults(Draft));
+        return Task.CompletedTask;
+    }
 
     // A box that is not a number is left for the save to refuse with its reason, rather than keeping the old figure
     // while it shows nothing.

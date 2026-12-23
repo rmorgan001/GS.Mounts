@@ -2384,31 +2384,29 @@
   <data name="PolarSettingsOf" xml:space="preserve"><value>设置：{0}</value></data>
   <data name="PolarStopFirst" xml:space="preserve"><value>请先停止测量</value></data>
   <data name="PolarPointingModel" xml:space="preserve"><value>指向模型</value></data>
-  <data name="PmStatusCollecting" xml:space="preserve"><value>采集中</value></data>
+  <data name="PmStatusCollecting" xml:space="preserve"><value>正在收集同步</value></data>
   <data name="PmStatusFitted" xml:space="preserve"><value>已拟合</value></data>
   <data name="PmStatusPolarTrusted" xml:space="preserve"><value>极轴可信</value></data>
   <data name="PmPolarSuitable" xml:space="preserve"><value>极轴误差可作为测量值</value></data>
-  <data name="PmPolarNeeds" xml:space="preserve"><value>还需要：</value></data>
-  <data name="PmNeedsIntegrity" xml:space="preserve"><value>确认连续的基准</value></data>
-  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>已确定的极轴项（MA 和 ME）</value></data>
-  <data name="PmNeedsSpan" xml:space="preserve"><value>覆盖至少 3 小时时角的同步</value></data>
-  <data name="PmNeedsMeasurements" xml:space="preserve"><value>至少 10 次同步</value></data>
-  <data name="PmNeedsPredictions" xml:space="preserve"><value>模型对最近 5 次同步的预测误差在 60″ 以内</value></data>
-  <data name="PmNeedsDrift" xml:space="preserve"><value>最近一次调整极轴之后做的、且与之吻合的漂移校准</value></data>
+  <data name="PmNeedsIntegrity" xml:space="preserve"><value>用两次同步确认赤道仪的位置</value></data>
+  <data name="PmNeedsPolarTerms" xml:space="preserve"><value>做相距更远的同步，以确定极轴项（MA 和 ME）</value></data>
+  <data name="PmNeedsSpan" xml:space="preserve"><value>做时角跨度至少 3 小时的同步</value></data>
+  <data name="PmNeedsMeasurements" xml:space="preserve"><value>至少同步 10 次</value></data>
+  <data name="PmNeedsPredictions" xml:space="preserve"><value>继续同步，直到模型对最近 5 次同步的预测误差在 60″ 以内</value></data>
+  <data name="PmNeedsDrift" xml:space="preserve"><value>在最后一次调极轴之后做一次结果相符的漂移对极</value></data>
   <data name="PmStatusMeasurementTrusted" xml:space="preserve"><value>测量可信</value></data>
   <data name="PmMeasurementSuitable" xml:space="preserve"><value>可作为测量值</value></data>
-  <data name="PmMeasurementNeeds" xml:space="preserve"><value>还需要：</value></data>
-  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>确认连续的基准</value></data>
-  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>至少 12 次同步</value></data>
-  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>每个支架侧至少 3 次同步</value></data>
-  <data name="PmMtNeedsSpan" xml:space="preserve"><value>覆盖至少 4 小时时角的同步</value></data>
-  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>覆盖至少 40° 赤纬的同步，其中一次在赤道 20° 以内</value></data>
-  <data name="PmMtNeedsTerms" xml:space="preserve"><value>六项全部确定</value></data>
-  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>能更好区分各项的同步（数据条件不佳）</value></data>
-  <data name="PmMtNeedsResidual" xml:space="preserve"><value>更小的残差（低于 60″）</value></data>
-  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>模型对最近的同步预测在 60″ 以内</value></data>
-  <data name="PmMtNeedsDrift" xml:space="preserve"><value>最近一次调整极轴之后做的、且与 MA 和 ME 吻合的漂移校准</value></data>
-  <data name="PmMtNeedsSessions" xml:space="preserve"><value>两个观测时段结果一致（同步间隔超过 6 小时）</value></data>
+  <data name="PmMtNeedsIntegrity" xml:space="preserve"><value>用两次同步确认赤道仪的位置</value></data>
+  <data name="PmMtNeedsMeasurements" xml:space="preserve"><value>至少同步 12 次</value></data>
+  <data name="PmMtNeedsPierSides" xml:space="preserve"><value>立柱两侧各至少同步 3 次</value></data>
+  <data name="PmMtNeedsSpan" xml:space="preserve"><value>做时角跨度至少 4 小时的同步</value></data>
+  <data name="PmMtNeedsDeclination" xml:space="preserve"><value>做赤纬跨度至少 40° 的同步，其中一次距赤道 20° 以内</value></data>
+  <data name="PmMtNeedsTerms" xml:space="preserve"><value>做相距更远的同步，以确定全部六项</value></data>
+  <data name="PmMtNeedsConditioning" xml:space="preserve"><value>在尚未覆盖的天区做同步</value></data>
+  <data name="PmMtNeedsResidual" xml:space="preserve"><value>剔除或重做较差的同步，使残差低于 60″</value></data>
+  <data name="PmMtNeedsPredictions" xml:space="preserve"><value>继续同步，直到模型对最新同步的预测误差在 60″ 以内</value></data>
+  <data name="PmMtNeedsDrift" xml:space="preserve"><value>在最后一次调极轴之后做一次与 MA、ME 相符的漂移对极</value></data>
+  <data name="PmMtNeedsSessions" xml:space="preserve"><value>6 小时以后再次同步，直到两次观测结果一致</value></data>
   <data name="PmStatusSuspect" xml:space="preserve"><value>存疑</value></data>
   <data name="PmSuspectPredictions" xml:space="preserve"><value>模型连续两次同步的预测偏差超过其限值：赤道仪是否移动过，或望远镜是否有变化？</value></data>
   <data name="PmSuspectResidual" xml:space="preserve"><value>拟合残差已超过模型上次正常时的两倍。</value></data>
@@ -2416,8 +2414,8 @@
   <data name="PmSuspectCoordinates" xml:space="preserve"><value>这些同步点按另一种坐标解读时拟合得好得多，因此已隐藏极轴误差。请核对同步程序与赤道仪的坐标设置（J2000 或站心坐标），然后按“新同步系列”。</value></data>
   <data name="PmCoordinatesTopocentric" xml:space="preserve"><value>同步程序必须发送当前历元（站心）坐标，与本赤道仪的设置一致。若发送 J2000，极轴误差会偏差约 9′。</value></data>
   <data name="PmCoordinatesJ2000" xml:space="preserve"><value>同步程序必须发送 J2000 坐标，与本赤道仪的设置一致。若发送当前历元（站心）坐标，极轴误差会偏差约 9′。</value></data>
-  <data name="PmNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
-  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>模型恢复正常（两次同步被其预测，残差回到正常水平）</value></data>
+  <data name="PmNeedsSuspect" xml:space="preserve"><value>继续同步，直到模型恢复正常</value></data>
+  <data name="PmMtNeedsSuspect" xml:space="preserve"><value>继续同步，直到模型恢复正常</value></data>
   <data name="PmOutliers" xml:space="preserve"><value>可疑的离群点</value></data>
   <data name="PmOutlierGross" xml:space="preserve"><value>偏差很大</value></data>
   <data name="PmOutlierOutlier" xml:space="preserve"><value>与其他点不符</value></data>
@@ -2431,7 +2429,7 @@
   <data name="PmMovePrompt" xml:space="preserve"><value>连续两次同步在同一方向上偏离了模型。是赤道仪被移动或重新对准了，还是望远镜被更换或重新安装了？</value></data>
   <data name="PmMoveMoved" xml:space="preserve"><value>已移动或重新对准</value></data>
   <data name="PmMoveTelescope" xml:space="preserve"><value>望远镜已更换</value></data>
-  <data name="HintPmMoveMoved" xml:space="preserve"><value>从这里开始新的基准：旧的保留，且不会与新的一起拟合</value></data>
+  <data name="HintPmMoveMoved" xml:space="preserve"><value>从这里开始新的同步系列：旧的保留，但不会用于新系列</value></data>
   <data name="HintPmMoveTelescope" xml:space="preserve"><value>从这里开始新的基准：这已不是旧基准所测量的那台望远镜</value></data>
   <data name="PmMoveUnavailable" xml:space="preserve"><value>移动检测不可用：模型尚未拟合</value></data>
   <data name="PmSetRecord" xml:space="preserve"><value>记录同步产生的测量</value></data>
@@ -2522,8 +2520,8 @@
   <data name="PmPatternHourAngle" xml:space="preserve"><value>时角</value></data>
   <data name="PmPatternDeclination" xml:space="preserve"><value>赤纬</value></data>
   <data name="PmIntegrityValid" xml:space="preserve"><value>基准连续</value></data>
-  <data name="PmIntegrityUncertain" xml:space="preserve"><value>基准未确认：新的同步先等待</value></data>
-  <data name="PmIntegrityInvalid" xml:space="preserve"><value>基准已丢失</value></data>
+  <data name="PmIntegrityUncertain" xml:space="preserve"><value>赤道仪位置未确认：新的同步暂缓</value></data>
+  <data name="PmIntegrityInvalid" xml:space="preserve"><value>赤道仪位置丢失</value></data>
   <data name="PmCounts" xml:space="preserve"><value>已用 {0} 次同步，{1} 次等待中</value></data>
   <data name="PmSpan" xml:space="preserve"><value>时角跨度 {0} 小时</value></data>
   <data name="PmRms" xml:space="preserve"><value>残差 {0}″</value></data>
@@ -2534,8 +2532,8 @@
   <data name="PmLow" xml:space="preserve"><value>偏低</value></data>
   <data name="PmPolarAssumption" xml:space="preserve"><value>假定视准差与轴不垂直均小于 15′。</value></data>
   <data name="PmPolarNone" xml:space="preserve"><value>极轴误差尚未确定</value></data>
-  <data name="PmNeedsSyncs" xml:space="preserve"><value>还需要 {0} 次同步，并分布在天空各处</value></data>
-  <data name="PmNeedsSpread" xml:space="preserve"><value>需要覆盖至少 3 小时时角的同步</value></data>
+  <data name="PmNeedsSyncs" xml:space="preserve"><value>再做 {0} 次同步，分布在天空各处</value></data>
+  <data name="PmNeedsSpread" xml:space="preserve"><value>做时角跨度至少 3 小时的同步</value></data>
   <data name="PmTerm" xml:space="preserve"><value>项</value></data>
   <data name="PmValue" xml:space="preserve"><value>数值</value></data>
   <data name="PmUncertainty" xml:space="preserve"><value>不确定度</value></data>
@@ -2553,7 +2551,7 @@
   <data name="PmNewSetup" xml:space="preserve"><value>新同步系列</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>已调整极轴</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>告知指向模型已手动移动极轴。由于极轴误差已改变，将开始一组新的同步</value></data>
-  <data name="HintPmNewSetup" xml:space="preserve"><value>在移动或重新校准赤道仪后开始新的同步系列。旧的同步会保留，但绝不会与新的同步一起拟合</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>在移动或重新校准赤道仪后开始新的同步系列。旧的同步会保留，但不会用于新系列</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>保存这些设置并翻回卡片</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>放弃更改并翻回卡片</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>北极星</value></data>
@@ -2828,7 +2826,7 @@
   <data name="PmCarried" xml:space="preserve"><value>{0} 沿用自之前的同步系列（{1} 个）。</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>之前的同步系列结果不一致，因此只使用最近一个。</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>固定墩</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>望远镜保持架设状态。断电后模型仍保留，且只有当间隔超过 6 小时的同步结果一致时，才可作为测量值。按“保存”生效</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>望远镜保持架设状态。断电后模型仍保留，且只有当间隔超过 6 小时的同步结果一致时，才可作为测量值。按“保存模型”生效</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>重置模型</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>让此模型重新开始。名称、设置和以前的同步系列会保留，但不会从中沿用任何值</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>重置模型“{0}”？将开始一个新的同步系列，且不沿用以前的任何值。以前的记录保留备查。</value></data>
@@ -2894,11 +2892,11 @@
   <data name="PmWorking4" xml:space="preserve"><value>将极轴调节旋钮转动已知的量，按“已调整极轴”后重新同步：极轴误差应按大致相同的量、朝正确方向变化。这是最好的测试。</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>另找一晚，在不移动任何东西的情况下，应得到大致相同的极轴误差。</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>如果状态一直可疑、很多同步被排除，或每加入同步极轴误差都跳变，则说明不正常。请发送会话日志。</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会与新的同步一起拟合。仅在赤道仪或三脚架移动过时执行。</value></data>
-  <data name="PmHelpStatus" xml:space="preserve"><value>采集中：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。目标是至少 12 次同步，分布在支柱两侧，时角跨度 4 小时以上，赤纬跨度 40° 以上。</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会用于新系列。仅在赤道仪或三脚架实际移动过时执行。</value></data>
+  <data name="PmHelpStatus" xml:space="preserve"><value>正在收集同步：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。目标是至少 12 次同步，分布在支柱两侧，时角跨度 4 小时以上，赤纬跨度 40° 以上。</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH 和 ID：两根轴的零点误差。CH：锥差。NP：两轴不完全垂直。MA 和 ME：极轴的方位误差和高度误差。已确定：同步数据能够确定该值。估计：尚不能确定。沿用：取自以前的同步系列。</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>已调整极轴：您手动调过极轴。新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、望远镜重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。两者都会在本模型中开始一个新的同步系列；以前的同步会保留，但不与新的一起拟合。若换用另一支望远镜，请在卡片背面新建模型。</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>本赤道仪上每台望远镜对应一个模型。“保存”写入名称、望远镜、站点、备注、固定基座以及下面的设置；“取消”放弃它们。选择当前模型和各按钮立即生效。设置决定同步点如何加权和剔除，以及达到可信需要什么条件；默认值是不错的起点。本卡片上的任何操作都不会移动赤道仪。</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>已调整极轴：您手动调过极轴。新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、望远镜重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。两者都会在本模型中开始一个新的同步系列；以前的同步会保留，但不会用于新系列。若换用另一支望远镜，请在卡片背面新建模型。</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>背面分为上下两部分，各自可以在标题下折叠。上半部分是本赤道仪的模型，每台望远镜一个：“保存模型”写入名称、望远镜、默认站点、备注和固定基座；选择当前模型和其他按钮立即生效。下半部分是所有模型共用的设置，决定同步点如何加权和剔除，以及达到可信需要什么条件：“保存设置”保留这些设置，默认值是不错的起点。本卡片上的任何操作都不会移动赤道仪。</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>入门步骤</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>在单独的窗口中显示如何建立模型并添加同步</value></data>
   <data name="PmStart1" xml:space="preserve"><value>在服务器设置中开启“指向模型”。连接赤道仪，打开“指向点”标签页。</value></data>
@@ -2910,7 +2908,7 @@
   <data name="PmNumbersTitle" xml:space="preserve"><value>数值</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>检验</value></data>
   <data name="PmAim" xml:space="preserve"><value>目标是至少 {0} 次同步</value></data>
-  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>极轴已调整,开始新的同步系列吗?之前的同步会保留,但不会与新的同步一起拟合。仅在您转动过极轴调节螺丝后执行。</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>极轴已调整,开始新的同步系列吗?之前的同步会保留,但不会用于新系列。仅在您改变过极轴对准时执行。</value></data>
   <data name="PmTurnWest" xml:space="preserve"><value>向西</value></data>
   <data name="PmTurnEast" xml:space="preserve"><value>向东</value></data>
   <data name="PmTurnUp" xml:space="preserve"><value>向上</value></data>
@@ -2922,4 +2920,30 @@
   <data name="ConfirmPmModelNew" xml:space="preserve"><value>新建一个模型并使用它吗？它从零个同步点开始，名称取上方所填；若重名则自动编号。</value></data>
   <data name="ConfirmPmModelCopy" xml:space="preserve"><value>复制模型“{0}”及其同步点吗？当前使用的模型不变。</value></data>
   <data name="ConfirmPmModelUndo" xml:space="preserve"><value>恢复已删除的模型“{0}”及其 {1} 个同步点吗？</value></data>
+  <data name="HintPmDefaults" xml:space="preserve"><value>将模型下方的设置恢复为默认值。模型、名称和同步点不受影响；若要让某个模型重新开始，请使用“重置模型”。“保存设置”保留更改，“取消”放弃更改</value></data>
+  <data name="ConfirmPmDefaults" xml:space="preserve"><value>将这些设置恢复为默认值吗？模型及其同步点不受影响。按“保存设置”保留更改。</value></data>
+  <data name="PmModelSave" xml:space="preserve"><value>保存模型</value></data>
+  <data name="HintPmModelSave" xml:space="preserve"><value>把上方填写的名称、望远镜、默认站点、备注和固定基座保存到本模型</value></data>
+  <data name="PmModelSaved" xml:space="preserve"><value>模型已保存</value></data>
+  <data name="PmSaveSettings" xml:space="preserve"><value>保存设置</value></data>
+  <data name="PmSettingsHeading" xml:space="preserve"><value>所有模型的设置</value></data>
+  <data name="PmModelNotSaved" xml:space="preserve"><value>模型有尚未保存的更改。请先按“保存模型”，或按“取消”放弃更改。</value></data>
+  <data name="PmHelpNeedsCoordinates" xml:space="preserve"><value>同步必须按赤道仪所设的坐标发送：当日（站心）坐标或 J2000。请检查解析或星图软件中的这一设置。</value></data>
+  <data name="PmHelpNeedsSyncs" xml:space="preserve"><value>打开跟踪，指向一颗恒星，居中后同步；最好用板解析。每次换一个天区。天空图上的虚线圆圈给出一个合适的下一个位置。</value></data>
+  <data name="PmHelpNeedsIntegrity" xml:space="preserve"><value>例如断电或重新连接之后，模型无法判断赤道仪在之前的同步后是否移动过。请在两个不同位置居中并同步。若赤道仪移动过，请按“新同步系列”。</value></data>
+  <data name="PmHelpNeedsPolarTerms" xml:space="preserve"><value>MA 和 ME 表示极轴在高低和左右方向偏了多少。同步点相距足够远（东和西、高和低）时才能确定。</value></data>
+  <data name="PmHelpNeedsSpan" xml:space="preserve"><value>时角表示目标在子午线以东或以西多远。请在偏东和偏西处都做同步。</value></data>
+  <data name="PmHelpNeedsMeasurements" xml:space="preserve"><value>再对一些目标居中并同步。被剔除的同步不计入。</value></data>
+  <data name="PmHelpNeedsPredictions" xml:space="preserve"><value>每次新的同步都会先与模型的预测比较。请仔细居中，并在新的天区同步。若偏差一直很大，检查离合器是否松动或线缆是否拖拽。</value></data>
+  <data name="PmHelpNeedsDrift" xml:space="preserve"><value>调整极轴之后，在“Polar”页做一次漂移对极。其结果必须与模型一致。</value></data>
+  <data name="PmHelpNeedsSuspect" xml:space="preserve"><value>有些数据不再吻合，卡片上会说明原因。请在不同位置居中并同步两次。若赤道仪移动过，请按“新同步系列”。</value></data>
+  <data name="PmHelpNeedsPierSides" xml:space="preserve"><value>赤道仪在立柱两侧的表现不同。请对子午线以东和以西的目标都做同步。</value></data>
+  <data name="PmHelpNeedsDeclination" xml:space="preserve"><value>赤纬表示目标偏北或偏南多远。请在赤道附近和远离赤道处都做同步。</value></data>
+  <data name="PmHelpNeedsTerms" xml:space="preserve"><value>模型有六个误差项，每一项都需要能体现它的同步：两侧都做，并在时角和赤纬上拉开范围。</value></data>
+  <data name="PmHelpNeedsConditioning" xml:space="preserve"><value>同步点过于相似，无法区分各项误差。请在天空图仍空白的地方同步。</value></data>
+  <data name="PmHelpNeedsResidual" xml:space="preserve"><value>残差是同步点与模型之间的距离。查看天空图和异常点，剔除错误的同步，并检查是否有松动或挠曲。</value></data>
+  <data name="PmHelpNeedsSessions" xml:space="preserve"><value>固定基座时，请在另一个晚上或 6 小时以后再次同步。两次结果必须一致。</value></data>
+  <data name="PmTodo" xml:space="preserve"><value>待办事项</value></data>
+  <data name="PmTodoPolar" xml:space="preserve"><value>达到“极轴可信”的待办事项</value></data>
+  <data name="PmTodoMeasurement" xml:space="preserve"><value>达到“测量可信”的待办事项</value></data>
 </root>

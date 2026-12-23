@@ -18,6 +18,9 @@ using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
+/// <summary>One thing still to do: the words for it, the words of its help, and what goes into the first.</summary>
+public sealed record PointingTodo(string Key, string HelpKey, params object[] Args);
+
 /// <summary>What the pointing model card says, worked out from its state (docs/specs/pointing-model.md, section 12.1).</summary>
 public static class PointingCardView
 {
@@ -71,6 +74,24 @@ public static class PointingCardView
 
     /// <summary>The key of what one missing Measurement Trusted condition needs.</summary>
     public static string MeasurementMissingKey(string condition) => "PmMtNeeds" + condition;
+
+    /// <summary>
+    /// What is still to be done, in order: the coordinates to send, then the syncs for a first fit, or what the next trust still needs.
+    /// </summary>
+    public static IReadOnlyList<PointingTodo> Todo(PointingModelState state)
+    {
+        var todo = new List<PointingTodo>();
+        var wrong = WrongCoordinates(state);
+        var noFigure = Polar(state) is null && !wrong;
+        if (!state.PolarTrusted && state.Coordinates.Length > 0 && !wrong)
+            todo.Add(new("PmCoordinates" + state.Coordinates, "PmHelpNeedsCoordinates"));
+        if (noFigure && !state.Fitted) todo.Add(new("PmNeedsSyncs", "PmHelpNeedsSyncs", SyncsNeeded(state)));
+        else if (ShowsMissing(state)) todo.AddRange(state.PolarMissing.Select(c => new PointingTodo(MissingKey(c), "PmHelpNeeds" + c)));
+        else if (noFigure && !state.PolarTrusted) todo.Add(new("PmNeedsSpread", "PmHelpNeedsSpan"));
+        if (ShowsMeasurementMissing(state))
+            todo.AddRange(state.MeasurementMissing.Select(c => new PointingTodo(MeasurementMissingKey(c), "PmHelpNeeds" + c)));
+        return todo;
+    }
 
     /// <summary>The key of the reason a measurement is set aside.</summary>
     public static string OutlierKey(string reason) => "PmOutlier" + reason;

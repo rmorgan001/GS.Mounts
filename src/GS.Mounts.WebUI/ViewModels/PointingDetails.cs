@@ -18,8 +18,8 @@ using GS.Mounts.Abstractions.Ui;
 namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>
-/// The model's details as they are typed on the back of the Points card: name, telescope, site, note and permanent pier. The card's
-/// Save writes them with the settings, and its Cancel drops them.
+/// The model's details as they are typed on the back of the Points card: name, telescope, site, note and permanent pier. Save model
+/// writes them; the card's Cancel drops them.
 /// </summary>
 public sealed class PointingDetails
 {
@@ -31,6 +31,14 @@ public sealed class PointingDetails
     public bool PermanentPier { get; set; }
     public int? Site { get; set; }
 
+    /// <summary>They have just been saved, which the page says until something else is typed.</summary>
+    public bool Acknowledged { get; set; }
+
+    /// <summary>Something is typed that the model does not have.</summary>
+    public bool Changed(PointingModelState state) =>
+        state.Models.FirstOrDefault(m => m.Id == _model) is { } model
+        && ((Name, Telescope, Note, PermanentPier) != (model.Name, model.Telescope, model.Note, model.PermanentPier) || Site != model.DefaultSiteId);
+
     /// <summary>Takes the details of the model in use when that is another one, and otherwise leaves what is being typed.</summary>
     public void Follow(PointingModelState state)
     {
@@ -40,7 +48,7 @@ public sealed class PointingDetails
     }
 
     /// <summary>Drops what was typed: the next <see cref="Follow"/> takes the model's own again.</summary>
-    public void Forget() => _model = Guid.Empty;
+    public void Forget() => (_model, Acknowledged) = (Guid.Empty, false);
 
     /// <summary>Writes what was changed to the model it was typed for.</summary>
     public void Save(IMountPanel panel, PointingModelState state)

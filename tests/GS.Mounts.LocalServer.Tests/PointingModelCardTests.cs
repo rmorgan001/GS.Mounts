@@ -341,7 +341,8 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
         // Top to bottom: where you stand, what to press, the sky, then the detail, closed until asked for.
-        var places = new[] { "class=\"pm-result\"", "class=\"pm-actions\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"", "class=\"pm-working\"" }
+        // Getting started stands in the row with the other buttons.
+        var places = new[] { "class=\"pm-result\"", "class=\"pm-actions\"", "class=\"pm-new-setup\"", "href=\"mount/1/points-start\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"", "class=\"pm-working\"" }
             .Select(x => page.IndexOf(x, StringComparison.Ordinal)).ToArray();
         places.ShouldAllBe(i => i >= 0);
         places.ShouldBe([.. places.Order()]);

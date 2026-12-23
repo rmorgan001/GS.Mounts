@@ -36,8 +36,8 @@ The dashed ring on the sky plot marks a useful place for the next sync.
 
 | Status | Meaning |
 | --- | --- |
-| Collecting | Not enough syncs for a fit yet. The card says how many more it needs. |
-| Fitted | There is a fit. The card lists what is missing before it can be trusted. |
+| Collecting syncs | Not enough syncs for a fit yet. The to-do list says how many more to take. |
+| Fitted | There is a fit. The to-do list says what to do before it can be trusted. |
 | Polar Trusted | The polar error is good enough to use as a measurement. |
 | Measurement Trusted | The whole model is good enough to use as a measurement. |
 | Suspect | Something no longer fits. The card says why. |
@@ -46,7 +46,7 @@ The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a 
 
 **Polar Trusted** needs, among other things, at least 10 syncs, the last 5 predicted within 60″, and a drift alignment taken after your last pole adjustment that agrees. Without the drift alignment the status will not go past Fitted.
 
-**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card lists exactly what is still missing.
+**Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card’s numbered to-do list, headed with the model in use, says exactly what is still to be done; each entry has a **?**.
 
 The card reads from the top: anything that needs your answer, then where you stand (the polar error, the syncs used and what is still needed), the **Pole adjusted** and **New sync series** buttons, and the sky plot. Below that, **The numbers**, **Checks** and **History and compare** open when you click them.
 
@@ -110,7 +110,9 @@ What is left over follows a trend the six terms can't explain. Look for somethin
 
 Make one model for each telescope you use on the mount.
 
-**Save** writes the name, telescope, default site, note, **Permanent pier** and the settings; **Cancel** drops them. Choosing the model in use and the buttons below act at once. Each button has a **?**, and all but Export and Import ask first.
+The back of the card has two halves, **Models** and **Settings for every model**; each folds away under its heading.
+
+**Save model** writes the name, telescope, default site, note and **Permanent pier**. **Save settings**, at the foot of the card, keeps the settings and turns the card back; it stops if the model has changes that are not saved. **Cancel** drops what is not saved. Choosing the model in use and the other buttons act at once. Each button has a **?**, and all of the model buttons but Export and Import ask first.
 
 - **Default site**: the saved site this model is meant for.
 - **Permanent pier**: the model is kept through a power loss, and needs two sessions that agree before it is Measurement Trusted.
@@ -120,7 +122,7 @@ Make one model for each telescope you use on the mount.
 - **Export** and **Import**: take a model to a file and back.
 - **Compare with**: this model's figures beside another's.
 
-The settings below the models control how syncs are weighted and set aside, refraction, and what "trusted" requires. Each has a hint. The defaults are a sensible start.
+The settings below the models control how syncs are weighted and set aside, refraction, and what "trusted" requires. Each has a hint. The defaults are a sensible start, and **Reset to defaults** at the foot brings them back; press **Save settings** to keep that.
 
 **Delete all points**, in Server Settings, moves every mount's model files to a `deleted` folder so that all models start again.
 

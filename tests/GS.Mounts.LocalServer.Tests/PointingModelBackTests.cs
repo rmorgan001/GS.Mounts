@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Reflection;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
@@ -27,7 +28,7 @@ using Xunit;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>The back of the Points card: one Save for what is typed on it, and the models' buttons on one line.</summary>
+/// <summary>The back of the Points card: the model's half and the settings' half, each with its Save, and the models' buttons on one line.</summary>
 public sealed class PointingModelBackTests
 {
     private static readonly Guid Refractor = Guid.NewGuid(), Reflector = Guid.NewGuid();
@@ -99,7 +100,74 @@ public sealed class PointingModelBackTests
         details.Name.ShouldBe("Refractor");
     }
 
-    private async Task<string> Drawn(PointingModelState state)
+    [Fact]
+    public void What_is_typed_counts_as_not_saved_until_it_matches_the_model()
+    {
+        var details = new PointingDetails();
+        details.Changed(State(Refractor)).ShouldBeFalse();
+        details.Follow(State(Refractor));
+        details.Changed(State(Refractor)).ShouldBeFalse();
+
+        details.Note = "typed";
+        details.Changed(State(Refractor)).ShouldBeTrue();
+        details.Note = "the small one";
+        details.Site = null;
+        details.Changed(State(Refractor)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task The_model_has_a_save_of_its_own_which_says_when_it_is_done()
+    {
+        var details = new PointingDetails();
+        var page = await Drawn(State(Refractor), details);
+
+        page.IndexOf(">Save model<", StringComparison.Ordinal).ShouldBeGreaterThan(page.IndexOf("name=\"pmModelPier\"", StringComparison.Ordinal));
+        page.IndexOf(">Save model<", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("pm-model-row", StringComparison.Ordinal));
+        page.ShouldNotContain("Model saved");
+
+        details.Acknowledged = true;
+        (await Drawn(State(Refractor), details)).ShouldContain("Model saved");
+        details.Name = "Typed again";
+        (await Drawn(State(Refractor), details)).ShouldNotContain("Model saved");
+
+        details.Forget();
+        details.Acknowledged.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_cards_own_save_is_for_the_settings_and_will_not_drop_what_is_typed_for_the_model()
+    {
+        var tab = Source("PointsTab.razor");
+
+        tab.ShouldContain("SaveLabel=\"@Text[\"PmSaveSettings\"]\"");
+        tab.ShouldContain("_details.Changed(");
+        tab.ShouldContain("PmModelNotSaved");
+        Source("FlipCard.razor").ShouldContain("SaveLabel ?? Text[\"Save\"]");
+        Source("PointingModelBack.razor").ShouldContain("PmSettingsHeading");
+    }
+
+    // Each half folds away under its heading, open to begin with; the models' help stays outside, so that it is there when folded
+    // and pressing in it does not fold anything.
+    [Fact]
+    public async Task Each_half_folds_away_under_its_heading()
+    {
+        var page = await Drawn(State(Refractor));
+        page.ShouldContain("pm-section");
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<details open[^>]*>\\s*<summary[^>]*>\\s*<h4[^>]*>Models</h4>").ShouldBeTrue(page);
+        page.IndexOf("class=\"page-help\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("<details open", StringComparison.Ordinal));
+
+        var settings = Source("PointingModelBack.razor");
+        System.Text.RegularExpressions.Regex.IsMatch(settings, "<details open>\\s*<summary><h4>@Text\\[\"PmSettingsHeading\"\\]</h4></summary>").ShouldBeTrue();
+    }
+
+    private static string Source(string page)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        return File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", page));
+    }
+
+    private async Task<string> Drawn(PointingModelState state, PointingDetails? details = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -110,14 +178,14 @@ public sealed class PointingModelBackTests
         return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<PointingModelList>(
             ParameterView.FromDictionary(new Dictionary<string, object?>
             {
-                ["State"] = state, ["Details"] = new PointingDetails(), ["Panel"] = _panel, ["Slot"] = 1,
+                ["State"] = state, ["Details"] = details ?? new PointingDetails(), ["Panel"] = _panel, ["Slot"] = 1,
             }))).ToHtmlString());
     }
 
     // The row is all that lies between its opening and the refusal, chooser or comparison that follows it.
     private static string Row(string page)
     {
-        var from = page.IndexOf("pm-model-buttons", StringComparison.Ordinal);
+        var from = page.IndexOf("pm-model-row", StringComparison.Ordinal);
         from.ShouldBeGreaterThan(0);
         var to = page.IndexOf("pm-after-buttons", from, StringComparison.Ordinal);
         to.ShouldBeGreaterThan(from);
@@ -125,7 +193,7 @@ public sealed class PointingModelBackTests
     }
 
     [Fact]
-    public async Task The_model_buttons_are_in_one_row_each_with_its_own_help_and_there_is_no_second_save()
+    public async Task The_model_buttons_are_in_one_row_each_with_its_own_help()
     {
         var page = await Drawn(State(Refractor));
 
@@ -135,7 +203,6 @@ public sealed class PointingModelBackTests
         at.ShouldAllBe(i => i > 0);
         at.ShouldBe(at.Order());
         (row.Split("class=\"help-button\"").Length - 1).ShouldBe(labels.Length);
-        page.ShouldNotContain("Save details");
     }
 
     [Fact]
@@ -165,7 +232,32 @@ public sealed class PointingModelBackTests
         foreach (var question in new[] { "ConfirmPmModelNew", "ConfirmPmModelCopy", "ConfirmPmModelReset", "ConfirmPmModelDelete", "ConfirmPmModelUndo" })
             markup.ShouldContain(question);
         (markup.Split("<ConfirmButton").Length - 1).ShouldBe(5);
-        markup.ShouldNotContain("<button");
+        // The one plain button is the model's Save.
+        (markup.Split("<button").Length - 1).ShouldBe(1);
+    }
+
+    [Fact]
+    public void Reset_to_defaults_puts_every_setting_back_and_leaves_the_model_in_use_alone()
+    {
+        var active = Guid.NewGuid();
+        var changed = new PointingModelSettings { ActiveModel = active, UncertaintyArcsec = 45, AddRefraction = false, MeasurementCount = 30 };
+
+        PointingModelBack.Defaults(changed).ShouldBe(new PointingModelSettings { ActiveModel = active });
+    }
+
+    [Fact]
+    public void The_settings_end_in_a_reset_that_asks_first_and_has_its_help()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var markup = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingModelBack.razor"));
+
+        var reset = markup[markup.IndexOf("pm-settings-reset", StringComparison.Ordinal)..];
+        reset.ShouldContain("<FieldHelp");
+        reset.ShouldContain("<ConfirmButton");
+        reset.ShouldContain("ConfirmPmDefaults");
+        markup.IndexOf("pm-settings-reset", StringComparison.Ordinal)
+            .ShouldBeGreaterThan(markup.IndexOf("name=\"pmMtPred\"", StringComparison.Ordinal));
     }
 
     private sealed class NoScript : IJSRuntime

@@ -20,11 +20,12 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         {
             <Notice Role="alert" Dismissed="@(() => _failure = null)" About="@failure">@failure</Notice>
         }
-        <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="OpenBack"
-                  Save="SaveBack" Cancel="CancelBack" Error="@_view.PointingError">
+        <FlipCard Title="@Text["PolarPointingModel"]" TitleNote="@Text["PmStage1"]" Class="pointing-card" Opened="OpenBack"
+                  SaveLabel="@Text["PmSaveSettings"]" Save="SaveBack" Cancel="CancelBack"
+                  Error="@(_unsaved ? Text["PmModelNotSaved"] : _view.PointingError)">
             <Front><PointingModelFront Slot="Slot" State="model" UseWithMount="PointingUseWithMount" SwitchModel="PointingSwitchModel" KeepModel="PointingKeepModel" UndoSetup="PointingUndoSetup" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
             <Back>
-                <PointingModelList State="model" Panel="Panel" Slot="Slot" Details="_details" />
+                <PointingModelList State="model" Panel="Panel" Slot="Slot" Details="_details" Saved="SaveModel" />
                 <PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" />
             </Back>
         </FlipCard>
@@ -35,6 +36,7 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
     private PolarTabViewModel? _view;
     private string? _failure;
     private readonly PointingDetails _details = new();
+    private bool _unsaved;
 
     [Parameter, EditorRequired]
     public int Slot { get; set; }
@@ -57,20 +59,39 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
     {
         _view!.OpenPointing();
         _details.Forget();
+        _unsaved = false;
     }
 
-    // The settings first: refused, the card stays turned and nothing of the model is written either.
+    private void SaveModel()
+    {
+        if (Panel.ReadPointingModel() is not { Enabled: true } model) return;
+        try
+        {
+            _details.Save(Panel, model);
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+            return;
+        }
+        // Taken afresh, as the server may have numbered a name that was in use.
+        _details.Forget();
+        _details.Acknowledged = true;
+        _unsaved = false;
+    }
+
+    // The settings' Save. The model's half has its own, and what is typed there is not to be lost by turning the card with this one.
     private bool SaveBack()
     {
-        if (!_view!.SavePointing()) return false;
-        if (Panel.ReadPointingModel() is { Enabled: true } model) Try(() => _details.Save(Panel, model));
-        return true;
+        _unsaved = Panel.ReadPointingModel() is { Enabled: true } model && _details.Changed(model);
+        return !_unsaved && _view!.SavePointing();
     }
 
     private void CancelBack()
     {
         _view!.CancelPointing();
         _details.Forget();
+        _unsaved = false;
     }
 
     private Task PointingMoveAnswer(bool telescopeChanged)

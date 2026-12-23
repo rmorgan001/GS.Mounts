@@ -106,9 +106,9 @@ public sealed class OverviewHealthTests : IDisposable
 
         var cells = Regex.Matches(table, "<td class=\"overview-pointing\"[^>]*>.*?</td>", RegexOptions.Singleline).Select(m => m.Value).ToList();
         cells.Count.ShouldBe(4);
-        Text(cells[0]).ShouldBe("Collecting");
+        Text(cells[0]).ShouldBe("Collecting syncs");
         cells[0].ShouldContain("pm-status collecting");
-        cells[0].ShouldContain("title=\"Needs 3 more syncs");
+        cells[0].ShouldContain("title=\"Take 3 more syncs");
         Text(cells[1]).ShouldBe("Measurement Trusted");
         cells[1].ShouldContain("title=\"Suitable as a measurement");
         Text(cells[2]).ShouldBe("Suspect");

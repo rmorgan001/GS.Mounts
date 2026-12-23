@@ -6,14 +6,17 @@
 @using GS.Mounts.WebUI.ViewModels
 @using Microsoft.AspNetCore.Components.Forms
 
-@* The mount's pointing models, one for each telescope. What is typed or ticked is written by the card's Save and dropped by its
+@* The mount's pointing models, one for each telescope. What is typed or ticked is written by Save model and dropped by the card's
    Cancel; the buttons, and the choice of the model in use, act at once. None of it can move the mount. *@
 @{
     // The model to be brought back: the one chosen, or the latest deleted.
     var deleted = State.DeletedModels.FirstOrDefault(d => d.Id == _deleted) ?? State.DeletedModels.FirstOrDefault();
 }
-<div class="pm-models">
-    <h4>@Text["PmModels"] <PageHelp About="@(Text["PmModels"])" Note="@Text["PmHelpBack"]" /></h4>
+<div class="pm-models pm-section">
+    <PageHelp About="@(Text["PmModels"])" Note="@Text["PmHelpBack"]" />
+    <details open>
+    <summary><h4>@Text["PmModels"]</h4></summary>
+    <div class="pm-section-body">
     <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
         <label>@Text["PmModel"]
             <select name="pmModel" @onchange="Choose">
@@ -42,6 +45,15 @@
     <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
         <label class="check"><input type="checkbox" name="pmModelPier" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
     </FieldHelp>
+    <div class="pm-buttons pm-model-buttons pm-model-save">
+        <FieldHelp About="@Text["PmModelSave"]" Note="@Text["HintPmModelSave"]">
+            <button type="button" class="go" @onclick="() => Saved.InvokeAsync()" title="@Text["HintPmModelSave"]">@Text["PmModelSave"]</button>
+        </FieldHelp>
+        @if (Details.Acknowledged && !Details.Changed(State))
+        {
+            <span class="pm-saved" role="status">@Text["PmModelSaved"]</span>
+        }
+    </div>
     @if (deleted is not null)
     {
         <label>@Text["PmModelDeletedChoice"]
@@ -54,7 +66,7 @@
         </label>
     }
     @* Each asks first, but for Export and Import, which change nothing that is here. *@
-    <div class="pm-buttons pm-model-buttons">
+    <div class="pm-buttons pm-model-buttons pm-model-row">
         <FieldHelp About="@Text["PmModelNew"]" Note="@Text["HintPmModelNew"]">
             <ConfirmButton Class="" Label="@Text["PmModelNew"]" Yes="@Text["PmModelNew"]" Hint="@Text["HintPmModelNew"]"
                            Question="@Text["ConfirmPmModelNew"]" Confirmed="New" />
@@ -125,6 +137,8 @@
             </table>
         }
     }
+    </div>
+    </details>
 </div>
 
 @code {
@@ -146,6 +160,10 @@
     /// <summary>What is typed, which the card holds so that its Save and Cancel reach it.</summary>
     [Parameter, EditorRequired]
     public PointingDetails Details { get; set; } = default!;
+
+    /// <summary>Save model was pressed: the card writes what is typed, and reads the model afresh.</summary>
+    [Parameter]
+    public EventCallback Saved { get; set; }
 
     protected override void OnParametersSet() => Details.Follow(State);
 

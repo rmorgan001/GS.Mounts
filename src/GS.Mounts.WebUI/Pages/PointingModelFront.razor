@@ -11,13 +11,17 @@
 <div class="pointing-model">
     <div class="pm-header">
         <span class="pm-status @PointingCardView.StatusClass(State)">@Text[PointingCardView.StatusKey(State)]</span>
-        <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
+        @if (State.Integrity != PointingIntegrity.Valid)
+        {
+            <span class="pm-integrity @State.Integrity.ToString().ToLowerInvariant()">@Text[PointingCardView.IntegrityKey(State.Integrity)]</span>
+        }
         <PageHelp About="@(Text["PmKind"])" Note="@Text["PmHelpStatus"]" />
     </div>
-    <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
-    <a class="action-button pm-start" href="mount/@Slot/points-start" target="gs-mounts-points-start" title="@Text["TipPmStart"]"
-       onclick="window.open(this.href, this.target, 'popup,width=480,height=640'); return false;">@Text["PmStartTitle"]</a>
-    <p class="pm-stage1" role="note">@Text["PmStage1"]</p>
+    @* With things still to do, the model is named at the head of their list instead. *@
+    @if (PointingCardView.Todo(State).Count == 0)
+    {
+        <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    }
     @if (State.OtherSite.Length > 0)
     {
         <p class="pm-required pm-othersite" role="alert">@Text["PmOtherSite", State.OtherSite]</p>
@@ -96,22 +100,6 @@
         else if (!PointingCardView.WrongCoordinates(State))
         {
             <p class="pm-polar none">@Text["PmPolarNone"]</p>
-            <p class="pm-required pm-needs">
-                @if (!State.Fitted)
-                {
-                    @Text["PmNeedsSyncs", PointingCardView.SyncsNeeded(State)]
-                }
-                else
-                {
-                    @Text["PmNeedsSpread"]
-                }
-            </p>
-        }
-        @if (!State.PolarTrusted && State.Coordinates.Length > 0 && !PointingCardView.WrongCoordinates(State))
-        {
-            <div class="pm-required pm-coordinates">
-                <p>@Text["PmCoordinates" + State.Coordinates]</p>
-            </div>
         }
         <p class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
             @if (State.Included < State.SyncsWanted)
@@ -126,29 +114,19 @@
         else if (State.PolarTrusted)
         {
             <p class="pm-suitable">@Text["PmPolarSuitable"]</p>
-            @if (PointingCardView.ShowsMeasurementMissing(State))
-            {
-                <div class="pm-required pm-missing">
-                    <p>@Text["PmMeasurementNeeds"]</p>
-                    <ul>
-                        @foreach (var missing in State.MeasurementMissing)
-                        {
-                            <li>@Text[PointingCardView.MeasurementMissingKey(missing)]</li>
-                        }
-                    </ul>
-                </div>
-            }
         }
-        else if (PointingCardView.ShowsMissing(State))
+        @if (PointingCardView.Todo(State) is { Count: > 0 } todo)
         {
-            <div class="pm-required pm-missing">
-                <p>@Text["PmPolarNeeds"]</p>
-                <ul>
-                    @foreach (var missing in State.PolarMissing)
+            <div class="pm-required pm-todo">
+                <h4>@Text["PmModelIs", State.ModelName]</h4>
+                <p>@Text[PointingCardView.ShowsMeasurementMissing(State) ? "PmTodoMeasurement" : PointingCardView.ShowsMissing(State) ? "PmTodoPolar" : "PmTodo"]</p>
+                <ol>
+                    @foreach (var item in todo)
                     {
-                        <li>@Text[PointingCardView.MissingKey(missing)]</li>
+                        var words = Text[item.Key, item.Args].Value;
+                        <li @key="item.Key">@words <PageHelp About="@words" Note="@Text[item.HelpKey]" /></li>
                     }
-                </ul>
+                </ol>
             </div>
         }
     </section>
@@ -163,6 +141,8 @@
             <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
                            Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
             <PageHelp About="@(Text["PmNewSetup"])" Note="@Text["PmHelpButtons"]" />
+            <a class="button pm-start" href="mount/@Slot/points-start" target="gs-mounts-points-start" title="@Text["TipPmStart"]"
+               onclick="window.open(this.href, this.target, 'popup,width=480,height=640'); return false;">@Text["PmStartTitle"]</a>
         </div>
     </div>
     @if (State.Sky.Count > 0)

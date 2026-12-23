@@ -7,7 +7,7 @@
 @* A card with a tool on its front and, on its back, every setting the tool uses. The gear turns it over; Save and
    Cancel on the back turn it back. Only the side showing can be reached by the keyboard or a screen reader. *@
 <section class="flip-card polar-flip @Class @(_turned ? "turned" : null)" aria-labelledby="@_heading">
-    <h3 id="@_heading">@Title</h3>
+    <h3><span id="@_heading">@Title</span>@if (TitleNote is { } note) {<span class="card-note">@note</span>}</h3>
     <div class="tools">
         <button type="button" class="turn" @ref="_gear" disabled="@(!CanFlip)" inert="@_turned" @onclick="Turn"
                 title="@(CanFlip ? Text["PolarSettingsOf", Title] : BlockedTip)" aria-label="@Text["PolarSettingsOf", Title]">
@@ -23,7 +23,7 @@
                 <p class="polar-error" role="alert">@error</p>
             }
             <div class="face-buttons">
-                <button type="button" class="go" @onclick="Saved" title="@Text["PolarSaveHint"]">@Text["Save"]</button>
+                <button type="button" class="go" @onclick="Saved" title="@Text["PolarSaveHint"]">@(SaveLabel ?? Text["Save"])</button>
                 <button type="button" @onclick="Cancelled" title="@Text["PolarCancelHint"]">@Text["Cancel"]</button>
             </div>
         </div>
@@ -40,6 +40,10 @@
     /// <summary>The heading, also the name of the card's settings button.</summary>
     [Parameter, EditorRequired]
     public string Title { get; set; } = "";
+
+    /// <summary>A few words beside the heading, on both sides of the card, for what must not be missed.</summary>
+    [Parameter]
+    public string? TitleNote { get; set; }
 
     /// <summary>What the tool shows.</summary>
     [Parameter, EditorRequired]
@@ -64,6 +68,10 @@
     /// <summary>The back is about to be shown: take a copy of the settings to change.</summary>
     [Parameter]
     public EventCallback Opened { get; set; }
+
+    /// <summary>What the Save button says, where the card has more than one thing to save.</summary>
+    [Parameter]
+    public string? SaveLabel { get; set; }
 
     /// <summary>Save was pressed; true if the settings were saved, false if they were refused (the card stays turned).</summary>
     [Parameter]
