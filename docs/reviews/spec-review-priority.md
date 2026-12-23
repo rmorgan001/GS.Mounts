@@ -13,7 +13,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings dealt with; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
-| 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
+| 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings open; see below |
 | 7 | `settings.md` | Every other feature reads them | Not started |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Not started |
 | 9 | `gsserver-import.md` | Brings in settings from another program | Not started |
@@ -26,6 +26,36 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 16 | `mount-gauges.md` | Display | Not started |
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
+
+## Rate fault test findings, open
+
+From the review of 2026-12-23, by a higher model, of `Tools/skywatcher-rate-test/` as committed. The wire commands,
+units and byte order match the driver, and Ctrl+C stops both axes. "Stand-in" means the reviewer made it happen there;
+nothing was run on a mount. The script's tests passed (40).
+
+Can leave an axis turning; fix before anyone else runs it:
+
+1. The final stop takes any `=` to `:K` as stopped and never reads the status, so `:L` is not sent and no warning is
+   given if the axis goes on. (Stand-in.)
+2. After a silence, each axis is told to stop once and then given up on, even when the link comes back. (Stand-in.)
+3. Reply lengths are not checked, so a clipped status reads as stopped; counts per revolution is unchecked too.
+   (Stand-in for the status.)
+
+Lesser safety points: the 20 degree bound is from wherever the run starts, so runs can add up (as the spec says; your
+call); `Reset-Travel` has no time limit; `-MeasureSeconds` up to 600 lets a wrong 8x trial reach the bound.
+
+Weakens the evidence; fix before results go to Sky-Watcher:
+
+6. "Wrong before the action: 0" is also printed when it was never measured. At 0.5x a good axis is mostly unmeasured,
+   and sometimes falsely wrong. (Stand-in.)
+7. Any backward step of the controller clock is taken as a wrap: one bad value gives a confident false WRONG.
+   (Stand-in.)
+8. Low voltage is not reported, and a failed capability read silently skips the pPEC refusal.
+9. The trace has no trial markers, and reusing `-OutDir` leaves the CSV, summary and trace disagreeing.
+10. In the GoTo group, a GoTo can be judged finished before it starts. (Stand-in.)
+
+The changes set aside in `stash@{1}` (2026-12-05) deal with part of 6 only. Their `seen` group repeats 10 and moves both
+axes 10 degrees, which is more than the spec's "short GoTo" and needs your approval.
 
 ## Polar tab findings, fixed 2026-12-23
 
