@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
@@ -89,6 +90,23 @@ public sealed class PageSaveTests : IDisposable
         _h.Settings.Server.LogRetentionDays.ShouldBe(300);
         _h.Settings.Server.Updates.CheckDaily.ShouldBeFalse();
         _h.Settings.Server.Language.ShouldBe("de-DE");
+    }
+
+    [Fact]
+    public void A_tab_opened_before_an_import_does_not_undo_it()
+    {
+        _h.Configure(1);
+        _h.Configure(2, s => s with { GuideRates = new GuideRateSettings(0.002, 0.003), SyncLimitDegrees = 40 });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        var import = new GsServerImport(_h.Settings, _h.Monitor, _ => false, "", []);
+        import.Apply(import.PreviewMount(1, import.Mounts(1).Single()), [ImportGroup.Guiding, ImportGroup.Limits]);
+
+        stale.DisplayName = "Shed";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.GuideRates.ShouldBe(new GuideRateSettings(0.002, 0.003));
+        Saved.SyncLimitDegrees.ShouldBe(40);
+        Saved.DisplayName.ShouldBe("Shed");
     }
 
     [Fact]

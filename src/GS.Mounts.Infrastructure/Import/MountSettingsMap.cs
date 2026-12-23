@@ -33,15 +33,23 @@ internal static class MountSettingsMap
 
     /// <param name="from">The mount copied from, its site as values.</param>
     /// <param name="sameDriver">Both mounts use the same driver, so that its options mean the same.</param>
-    public static IReadOnlyList<ImportItem> From(SlotSettings from, bool sameDriver)
+    /// <param name="turn">A position of the source's, as the given slot's axes would be driven to it.</param>
+    /// <param name="holds">Whether the source says anything of a setting, by its name in a file.</param>
+    public static IEnumerable<Func<ImportItem?>> From(
+        SlotSettings from, bool sameDriver, Func<SlotSettings, AxisPosition, AxisPosition> turn,
+        Func<string, bool> holds)
     {
-        var items = new List<ImportItem?>
+        var items = new List<(string Setting, Func<ImportItem?> Item)>
         {
-            Site(from), Park(from), AutoHome(from), GuideRates(from), GuidePulses(from), MoveRates(from),
-            Connection(from), Limits(from), SyncLimit(from), PositionJumpAllowance(from), AxisTravel(from), LimitActions(from)
+            ("site", () => Site(from)), ("park", () => Park(from, turn)), ("autoHomeSensor", () => AutoHome(from)),
+            ("guideRates", () => GuideRates(from)), ("guidePulses", () => GuidePulses(from)),
+            ("moveRates", () => MoveRates(from)), ("transport", () => Connection(from)), ("limits", () => Limits(from)),
+            ("syncLimitDegrees", () => SyncLimit(from)), ("noSyncPastMeridian", () => SyncPastMeridian(from)),
+            ("positionJumpAllowanceDegrees", () => PositionJumpAllowance(from)), ("axisTravel", () => AxisTravel(from)),
+            ("limitActions", () => LimitActions(from))
         };
-        if (sameDriver) items.Add(Driver(from));
-        return [.. items.OfType<ImportItem>()];
+        if (sameDriver) items.Add(("driverSettings", () => Driver(from)));
+        return items.Where(i => holds(i.Setting)).Select(i => i.Item);
     }
 
     private static ImportItem? Site(SlotSettings from)
@@ -60,15 +68,24 @@ internal static class MountSettingsMap
             ]);
     }
 
-    private static ImportItem? Park(SlotSettings from)
+    private static ImportItem? Park(SlotSettings from, Func<SlotSettings, AxisPosition, AxisPosition> turn)
     {
         var positions = from.Park.Positions;
         if (positions.Count == 0) return null;
+        if (positions.GroupBy(p => p.Name).Any(g => g.Count() > 1))
+            throw new RejectedValueException("Park positions: two positions have the same name");
         var selected = positions.Any(p => p.Name == from.Park.Name) ? from.Park.Name : null;
         return new ImportItem(ImportGroup.Park,
-            slot => slot with
+            slot =>
             {
-                Park = slot.Park with { Positions = [.. positions], Name = selected ?? slot.Park.Name }
+                ParkPosition[] imported = [.. positions.Select(p => p with { Position = turn(slot, p.Position) })];
+                // A position the source does not have is this mount's own, and stays.
+                ParkPosition[] merged =
+                [
+                    .. slot.Park.Positions.Select(own => imported.FirstOrDefault(p => p.Name == own.Name) ?? own),
+                    .. imported.Where(p => slot.Park.Positions.All(own => own.Name != p.Name))
+                ];
+                return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name } };
             },
             [
                 ("Park position", s => s.Park.Name ?? NotSet),
@@ -120,8 +137,12 @@ internal static class MountSettingsMap
         [("Position jump allowance", s => Show(s.PositionJumpAllowanceDegrees))]);
 
     private static ImportItem SyncLimit(SlotSettings from) => new(ImportGroup.Limits,
-        slot => slot with { SyncLimitDegrees = from.SyncLimitDegrees, NoSyncPastMeridian = from.NoSyncPastMeridian },
-        [("Largest sync", s => Show(s.SyncLimitDegrees)), ("No sync past meridian", s => s.NoSyncPastMeridian ? "On" : "Off")]);
+        slot => slot with { SyncLimitDegrees = from.SyncLimitDegrees },
+        [("Largest sync", s => Show(s.SyncLimitDegrees))]);
+
+    private static ImportItem SyncPastMeridian(SlotSettings from) => new(ImportGroup.Limits,
+        slot => slot with { NoSyncPastMeridian = from.NoSyncPastMeridian },
+        [("No sync past meridian", s => s.NoSyncPastMeridian ? "On" : "Off")]);
 
     private static ImportItem? AxisTravel(SlotSettings from) => from.AxisTravel is not { } travel
         ? null
@@ -136,13 +157,16 @@ internal static class MountSettingsMap
         slot => slot with { LimitActions = from.LimitActions },
         [
             ("Limits watched", s => s.LimitActions.On.ToString()),
-            ("At the horizon limit", s => s.LimitActions.Horizon.ToString()),
-            ("At the meridian limit", s => s.LimitActions.Meridian.ToString())
+            ("At the horizon limit", s => Action(s.LimitActions.Horizon, s.LimitActions.HorizonPark)),
+            ("At the meridian limit", s => Action(s.LimitActions.Meridian, s.LimitActions.MeridianPark)),
+            ("Tracking past the limit", s => Show(s.LimitActions.TrackingLimitDegrees)),
+            ("Horizon limit refuses slews", s => s.LimitActions.HorizonLimitsSlews ? "On" : "Off")
         ]);
 
     private static ImportItem? Driver(SlotSettings from)
     {
-        var keys = from.DriverSettings.Select(p => p.Key).Where(k => !Kept.Contains(k)).ToList();
+        var keys = from.DriverSettings.Select(p => p.Key)
+            .Where(k => !Kept.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList();
         if (keys.Count == 0) return null;
         return new ImportItem(ImportGroup.Driver,
             slot =>

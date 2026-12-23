@@ -15,7 +15,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings fixed, not yet run on a mount; see below |
 | 7 | `settings.md` | Every other feature reads them | Reviewed and findings fixed 2026-12-23 |
-| 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed 2026-12-23. Findings open; see below |
+| 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed and findings fixed 2026-12-23 |
 | 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed and findings fixed 2026-12-23 |
 | 10 | `update-check.md` | Fetches from outside | Not started |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
@@ -47,30 +47,21 @@ spec.
 A trade-off to know: the flag is kept when the same serial adapter moves to another port, but dropped when a port with no
 adapter identity changes, even if Windows only renumbered it.
 
-## Mount import findings, open
+## Mount import findings, fixed 2026-12-23
 
-From the review of 2026-12-23, by a higher model, at the service level. Until fixed, do not import Park or Limits onto a
-real mount.
+From the review of 2026-12-23, by a higher model, at the service level. Tested with files and the simulator; nothing
+imported onto a real mount since.
 
-High:
+High, all fixed: park positions are turned for the target's hemisphere and driver; the limits preview and log show
+everything they change; importing park positions keeps the mount's others; the driver and mount type are checked again
+at Apply.
 
-1. Park positions are copied as raw axis angles: between drivers or hemispheres the mount can park elsewhere.
-2. The Limits group changes settings its preview and log never show: tracking limit, horizon limits on slews, park at
-   the meridian and horizon limits.
-3. Importing Park deletes the mount's other park positions without saying, and can leave a selected name that is gone.
-4. What is blocked is decided at preview and not checked again at Apply (two tabs).
+Medium, all fixed: a file naming a saved site offers it; what a file does not hold is not offered; mount type is read
+whatever its capitals; what the source leaves unset is named; a change of USB adapter is shown; another open Setup tab
+no longer undoes an import.
 
-Medium: a file naming a saved site that matches one here offers no Site group; values missing from a file are imported
-as defaults and ticked; different capitals in `MountType` get round the kind-of-mount block; values not set in the
-source are left as they were, without a note; a change of USB adapter is hidden; another open Setup tab can undo an
-import.
-
-Low: the spec still blocks a shared port, which the code allows on purpose, and gives no "also used by" warning; newer
-driver settings are accepted; Apply with nothing ticked says "Imported."; duplicate park names are accepted; there is
-no undo.
-
-Since: the re-check at Apply and the hidden USB adapter change were dealt with by the GS Server import fixes
-(shared code); neither has a test for mount copy.
+Low, all fixed: the spec now allows a shared port and the preview names the other mount; newer driver options are not
+offered; Apply needs something ticked; duplicate park names are not imported; an import can be undone.
 
 ## GS Server import findings, fixed 2026-12-23
 

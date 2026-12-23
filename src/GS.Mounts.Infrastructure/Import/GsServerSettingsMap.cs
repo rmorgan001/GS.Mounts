@@ -441,7 +441,7 @@ internal static class GsServerSettingsMap
         }
     }
 
-    private static string Action(LimitAction action, string? park) => action switch
+    internal static string Action(LimitAction action, string? park) => action switch
     {
         LimitAction.Park => $"Park at {park}",
         LimitAction.Nothing => "Nothing",

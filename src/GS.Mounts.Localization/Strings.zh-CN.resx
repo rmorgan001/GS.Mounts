@@ -193,6 +193,10 @@
   <data name="ImportRejected" xml:space="preserve"><value>无法使用的值</value></data>
   <data name="ImportUnmapped" xml:space="preserve"><value>{0} 项 GSServer 设置未导入</value></data>
   <data name="ImportDone" xml:space="preserve"><value>已导入。</value></data>
+  <data name="ImportUndo" xml:space="preserve"><value>撤销导入</value></data>
+  <data name="ImportUndone" xml:space="preserve"><value>已撤销导入。</value></data>
+  <data name="TipImportUndo" xml:space="preserve"><value>恢复此次导入更改的内容。关闭此面板前一直可用；如果其中任何设置在导入后又被修改，则拒绝撤销。</value></data>
+  <data name="HintImportUndo" xml:space="preserve"><value>恢复导入之前的设置</value></data>
   <data name="ImportApply" xml:space="preserve"><value>应用所选项</value></data>
   <data name="ImportClose" xml:space="preserve"><value>关闭</value></data>
   <data name="ImportSettings" xml:space="preserve"><value>导入设置</value></data>

@@ -88,3 +88,8 @@ Do this with the clutches loose enough to stop it by hand, or be ready at the po
 1. Park, close the server, switch the mount off and on, start and connect: it is taken to be at the park position,
    and a go to lands where it should.
 2. While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
+
+## Import from another mount
+
+1. Copy Park from the simulator (or another mount) onto the real mount, then park at each imported position with a
+   hand on Stop: each must be where its name says, with no cable or pier strike.

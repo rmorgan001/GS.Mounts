@@ -14,12 +14,15 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Sites;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Shouldly;
 
@@ -30,7 +33,7 @@ public sealed class MountImportTests : IDisposable
 {
     private readonly TempDirectory _folder = new();
     private readonly SettingsService _settings;
-    private readonly SettingsFiles _files;
+    private SettingsFiles _files;
     private readonly List<string> _log = [];
     private bool _running;
 
@@ -51,8 +54,20 @@ public sealed class MountImportTests : IDisposable
         public void Pulse(PulseEntry pulse) { }
     }
 
+    private SiteManager? _sites;
+
     private GsServerImport Import => new(
-        _settings, new Log(_log), _ => _running, _folder.File("local"), [], readFile: _files.ReadSlot);
+        _settings, new Log(_log), _ => _running, _folder.File("local"), [], [new Schema("Mirrored", true), new Schema("Simulator")],
+        _sites, readFile: _files.ReadSlot);
+
+    private sealed class Schema(string id, bool mirrored = false) : IDriverSettingsSchema, IDriverSettingsDescriptor
+    {
+        public string DriverId => id;
+        public IDriverSettingsDescriptor Settings => this;
+        public IReadOnlyList<DriverSettingField> Fields => [];
+        public bool NorthernDeclinationMirrored => mirrored;
+        public void Validate(SlotSettings slot) { }
+    }
 
     private static JsonObject Type(string type) => new() { ["mountType"] = type };
 
@@ -327,6 +342,265 @@ public sealed class MountImportTests : IDisposable
         Target();
 
         Should.Throw<SettingsException>(() => Import.PreviewFile(1, "odd.json", "not json"));
+    }
+
+    // ---- Positions on another mount -----------------------------------------------------------------------------
+
+    private void Change(int slot, Func<SlotSettings, SlotSettings> change) => _settings.UpdateSlot(slot, change);
+
+    private void Stands(int slot, double latitude) =>
+        Change(slot, s => s with { Site = new ObservingSite(latitude, 0, 0) });
+
+    private AxisPosition Position(string name, int slot = 1) =>
+        _settings.GetSlot(slot).Park.Positions.Single(p => p.Name == name).Position;
+
+    [Theory]
+    [InlineData("Simulator", -33, "Simulator", 51, 170, 20)]
+    [InlineData("Simulator", 51, "Simulator", -33, 170, 20)]
+    [InlineData("Simulator", -33, "Simulator", -20, 10, 20)]
+    [InlineData("Simulator", 51, "Simulator", 40, 10, 20)]
+    [InlineData("Mirrored", 51, "Simulator", 51, 10, 160)]
+    [InlineData("Simulator", 51, "Mirrored", 51, 10, 160)]
+    [InlineData("Mirrored", 51, "Mirrored", 51, 10, 20)]
+    public void Park_positions_are_turned_for_how_this_mount_counts_and_where_it_is(
+        string fromDriver, double fromLatitude, string toDriver, double toLatitude, double x, double y)
+    {
+        Target(driver: toDriver);
+        Source(driver: fromDriver);
+        Stands(2, fromLatitude);
+        Stands(1, toLatitude);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        Position("Roof").ShouldBe(new AxisPosition(x, y));
+    }
+
+    [Fact]
+    public void Turned_park_positions_are_said_to_be()
+    {
+        Target(driver: "Mirrored");
+        Source();
+        Stands(1, 51);
+
+        PreviewOf().Report.Notes.ShouldContain(n => n.Contains("turned"));
+    }
+
+    [Fact]
+    public void Importing_park_positions_keeps_the_mounts_other_ones()
+    {
+        Target();
+        Source();
+        Change(1, s => s with { Park = new ParkSettings
+        {
+            Positions = [new ParkPosition("Shed", new AxisPosition(1, 2))], Name = "Shed"
+        } });
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        _settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Shed", "Roof"]);
+        _settings.GetSlot(1).Park.Name.ShouldBe("Roof");
+    }
+
+    [Fact]
+    public void Two_park_positions_of_one_name_are_not_imported()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Park = s.Park with
+        {
+            Positions = [.. s.Park.Positions, new ParkPosition("Roof", new AxisPosition(1, 2))]
+        } });
+
+        var preview = PreviewOf();
+
+        preview.Groups.ShouldNotContain(g => g.Group == ImportGroup.Park);
+        preview.Report.Rejected.ShouldContain(r => r.Contains("same name"));
+    }
+
+    // ---- What is shown ----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Everything_the_limits_change_is_shown_and_logged()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { LimitActions = new LimitActionSettings
+        {
+            Meridian = LimitAction.Park, MeridianPark = "Roof", Horizon = LimitAction.Park, HorizonPark = "Roof",
+            TrackingLimitDegrees = 5, HorizonLimitsSlews = false
+        } });
+        var preview = PreviewOf();
+        var shown = Group(preview, ImportGroup.Limits).Changes.Select(c => (c.Field, c.Imported)).ToList();
+
+        shown.ShouldContain(("At the meridian limit", "Park at Roof"));
+        shown.ShouldContain(("At the horizon limit", "Park at Roof"));
+        shown.ShouldContain(("Tracking past the limit", "5"));
+        shown.ShouldContain(("Horizon limit refuses slews", "Off"));
+
+        Import.Apply(preview, All);
+        _log.ShouldContain("Imported Tracking past the limit: 0 -> 5");
+    }
+
+    [Fact]
+    public void What_the_other_mount_leaves_unset_is_said()
+    {
+        Target();
+        Source();
+        Change(1, s => s with { GuideRates = new GuideRateSettings(0.001, 0.001), Limits = new LimitSettings(0, 5, 5) });
+        Change(2, s => s with { GuideRates = null, Limits = null });
+
+        PreviewOf().Report.Notes.ShouldContain(n => n.Contains("keeps its own") && n.Contains("guide rates")
+                                                    && n.Contains("limits"));
+    }
+
+    [Fact]
+    public void A_port_another_mount_has_is_said()
+    {
+        Target();
+        Source();
+
+        PreviewOf().Report.Notes.ShouldContain(n => n.Contains("COM7") && n.Contains("GS Mount 2"));
+    }
+
+    private string Edited(string file, Action<JsonObject> change)
+    {
+        var root = (JsonObject)JsonNode.Parse(file)!;
+        change((JsonObject)root["slot"]!);
+        return root.ToJsonString();
+    }
+
+    [Fact]
+    public void What_a_file_does_not_hold_is_not_offered()
+    {
+        Target();
+        Source();
+        var file = Edited(_files.ExportSlot(2), slot =>
+        {
+            foreach (var name in new[]
+                     {
+                         "limits", "syncLimitDegrees", "noSyncPastMeridian", "positionJumpAllowanceDegrees",
+                         "axisTravel", "limitActions", "moveRates"
+                     })
+                slot.Remove(name);
+        });
+
+        var preview = Import.PreviewFile(1, "short.json", file);
+
+        preview.Groups.ShouldNotContain(g => g.Group == ImportGroup.Limits);
+        Group(preview, ImportGroup.Guiding).Changes.ShouldNotContain(c => c.Field == "Move rates");
+    }
+
+    [Fact]
+    public void A_mount_type_written_with_other_capitals_is_still_the_kind_of_mount()
+    {
+        Target();
+        Source();
+        var file = Edited(_files.ExportSlot(2), slot =>
+            slot["driverSettings"] = new JsonObject { ["MountType"] = "AltAz", ["encoders"] = true });
+
+        var preview = Import.PreviewFile(1, "odd.json", file);
+
+        Group(preview, ImportGroup.Park).Blocked.ShouldNotBeNull();
+        Import.Apply(preview, All);
+        _settings.GetSlot(1).DriverSettings["mountType"]!.ToString().ShouldBe("GermanPolar");
+    }
+
+    [Fact]
+    public void Driver_options_from_a_newer_driver_are_not_offered()
+    {
+        Target();
+        Source();
+        var file = Edited(_files.ExportSlot(2), slot => slot["driverSettings"]!["version"] = 9);
+
+        var preview = Import.PreviewFile(1, "newer.json", file);
+
+        preview.Groups.ShouldNotContain(g => g.Group == ImportGroup.Driver);
+        preview.Report.Notes.ShouldContain(n => n.Contains("newer"));
+    }
+
+    [Fact]
+    public void A_file_naming_a_saved_site_offers_that_site()
+    {
+        _sites = new SiteManager(_folder.File("data"), _settings);
+        var site = _sites.Create(new SiteInput("Field", 45, 7, 300, 10));
+        _files = new SettingsFiles(_settings, ["Simulator"], _ => false, _sites);
+        Target();
+        Source();
+        Change(2, s => s with { Site = SlotSite.LinkedTo(site.Id) });
+
+        var preview = Import.PreviewFile(1, "linked.json", _files.ExportSlot(2));
+        Import.Apply(preview, [ImportGroup.Site]);
+
+        _settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(site.Id));
+    }
+
+    [Fact]
+    public void A_mount_changed_after_the_preview_is_not_given_its_positions()
+    {
+        Target();
+        Source();
+        var import = Import;
+        var preview = import.PreviewMount(1, import.Mounts(1).Single());
+        Change(1, s => s with { DriverSettings = Type("AltAz") });
+
+        Should.Throw<SettingsException>(() => import.Apply(preview, [ImportGroup.Park]));
+    }
+
+    // ---- Undo -------------------------------------------------------------------------------------------------
+
+    private (GsServerImport, IImportPreview) Applied(params ImportGroup[] groups)
+    {
+        var import = Import;
+        var preview = import.PreviewMount(1, import.Mounts(1).Single());
+        import.Apply(preview, groups);
+        return (import, preview);
+    }
+
+    [Fact]
+    public void An_import_can_be_undone_leaving_what_was_changed_since()
+    {
+        Target();
+        Source();
+        var (import, preview) = Applied(ImportGroup.Limits, ImportGroup.Park, ImportGroup.Guiding);
+        Change(1, s => s with { DisplayName = "Renamed" });
+
+        import.Undo(preview);
+
+        var now = _settings.GetSlot(1);
+        now.Limits.ShouldBeNull();
+        now.Park.Positions.ShouldNotContain(p => p.Name == "Roof");
+        now.GuideRates.ShouldBeNull();
+        now.SyncLimitDegrees.ShouldBe(30);
+        now.DisplayName.ShouldBe("Renamed");
+        _log.ShouldContain(l => l.StartsWith("Undone"));
+    }
+
+    [Fact]
+    public void An_import_is_not_undone_over_a_later_change_to_what_it_set()
+    {
+        Target();
+        Source();
+        var (import, preview) = Applied(ImportGroup.Limits);
+        Change(1, s => s with { Limits = new LimitSettings(30, 1, 1) });
+
+        Should.Throw<SettingsException>(() => import.Undo(preview)).Message.ShouldContain("changed since");
+
+        _settings.GetSlot(1).Limits.ShouldBe(new LimitSettings(30, 1, 1));
+    }
+
+    [Fact]
+    public void Undoing_a_site_import_removes_the_site_it_made()
+    {
+        _sites = new SiteManager(_folder.File("data"), _settings);
+        Target();
+        Source();
+        var before = _sites.GetAll().Count;
+        var (import, preview) = Applied(ImportGroup.Site);
+
+        import.Undo(preview);
+
+        _sites.GetAll().Count.ShouldBe(before);
+        _settings.GetSlot(1).Site.ShouldBeNull();
     }
 
     [Fact]

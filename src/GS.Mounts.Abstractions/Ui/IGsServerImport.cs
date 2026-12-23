@@ -118,4 +118,8 @@ public interface IGsServerImport
     /// </summary>
     /// <exception cref="Settings.SettingsException">The slot would not accept them.</exception>
     void Apply(IImportPreview preview, IReadOnlyCollection<ImportGroup> groups);
+
+    /// <summary>Puts back what applying this preview changed, leaving what has been changed since.</summary>
+    /// <exception cref="Settings.SettingsException">Something it set has been changed since.</exception>
+    void Undo(IImportPreview preview) => throw new Settings.SettingsException("This import cannot be undone");
 }

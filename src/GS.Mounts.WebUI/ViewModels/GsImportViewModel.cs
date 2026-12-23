@@ -64,6 +64,15 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
     /// <summary>The groups have been saved.</summary>
     public bool Applied { get; private set; }
 
+    /// <summary>The import has been undone.</summary>
+    public bool Undone { get; private set; }
+
+    /// <summary>What was applied can still be put back.</summary>
+    public bool CanUndo => Applied;
+
+    /// <summary>Something is ticked to import.</summary>
+    public bool AnyChosen => _chosen.Count > 0;
+
     public bool IsChosen(ImportGroup group) => _chosen.Contains(group);
 
     /// <summary>A group's fields as importing the groups now chosen would leave them.</summary>
@@ -116,25 +125,38 @@ public sealed class GsImportViewModel(IGsServerImport import, int slot) : Observ
     /// <summary>Saves the chosen groups. True if the slot has changed.</summary>
     public bool Apply()
     {
+        if (!AnyChosen) return false;
         Try(() =>
         {
             import.Apply(Preview!, _chosen);
-            Applied = true;
+            (Applied, Undone) = (true, false);
         });
         return Applied;
     }
 
+    /// <summary>Puts back what was applied. True if the slot has changed.</summary>
+    public bool Undo()
+    {
+        if (!CanUndo) return false;
+        Try(() =>
+        {
+            import.Undo(Preview!);
+            (Applied, Undone) = (false, true);
+        });
+        return Undone;
+    }
+
     public void Close()
     {
-        (Open, Sources, Mounts, GsServer, NothingFound, Preview, ErrorMessage, Applied) =
-            (false, [], [], false, false, null, null, false);
+        (Open, Sources, Mounts, GsServer, NothingFound, Preview, ErrorMessage, Applied, Undone) =
+            (false, [], [], false, false, null, null, false, false);
         _chosen.Clear();
     }
 
     private void Show(IImportPreview preview, ImportGroup? without = null)
     {
         Preview = preview;
-        Applied = false;
+        (Applied, Undone) = (false, false);
         _chosen.Clear();
         foreach (var group in preview.Groups.Where(g => g.Blocked is null && g.Group != without))
             _chosen.Add(group.Group);

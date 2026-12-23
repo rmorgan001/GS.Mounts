@@ -193,6 +193,10 @@
   <data name="ImportRejected" xml:space="preserve"><value>Valori non utilizzabili</value></data>
   <data name="ImportUnmapped" xml:space="preserve"><value>{0} impostazioni di GSServer non vengono importate</value></data>
   <data name="ImportDone" xml:space="preserve"><value>Importato.</value></data>
+  <data name="ImportUndo" xml:space="preserve"><value>Annulla importazione</value></data>
+  <data name="ImportUndone" xml:space="preserve"><value>L’importazione è stata annullata.</value></data>
+  <data name="TipImportUndo" xml:space="preserve"><value>Ripristina ciò che questa importazione ha modificato. È disponibile finché il pannello resta aperto ed è rifiutato se una di quelle impostazioni è stata modificata nel frattempo.</value></data>
+  <data name="HintImportUndo" xml:space="preserve"><value>Ripristina ciò che c’era prima</value></data>
   <data name="ImportApply" xml:space="preserve"><value>Applica la selezione</value></data>
   <data name="ImportClose" xml:space="preserve"><value>Chiudi</value></data>
   <data name="ImportSettings" xml:space="preserve"><value>Importa impostazioni</value></data>

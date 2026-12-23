@@ -15,12 +15,16 @@
  */
 using GS.Mounts.Abstractions;
 using System.Globalization;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Settings;
 
 namespace GS.Mounts.Infrastructure.Import;
 
@@ -61,6 +65,8 @@ public sealed class GsServerImport(
         public IReadOnlyList<ImportGroupPreview> Groups => groups;
         public ImportReport Report => report;
         public IReadOnlyList<ImportItem> Items => items;
+        /// <summary>What applying it changed, while it can still be undone.</summary>
+        public (SlotSettings Before, SlotSettings After, int? Site)? Done { get; set; }
     }
 
     public IReadOnlyList<ImportSource> Find() => GsServerConfig.Find(localAppData);
@@ -88,30 +94,98 @@ public sealed class GsServerImport(
         var from = source.Slot is { } n && n != slot && settings.GetSlot(n) is { IsConfigured: true } found
             ? found
             : throw new SettingsException($"{source.Path} is not a mount that is set up, so nothing is imported");
-        return Copy(target, source, SlotLabel.ChooserName(from.Slot), Resolved(from));
+        return Copy(target, source, SlotLabel.ChooserName(from.Slot), Resolved(from), _ => true);
     }
 
     public IImportPreview PreviewFile(int slot, string name, string content)
     {
         if (readFile is null) throw new SettingsException("Settings files cannot be imported here");
-        var from = readFile(slot, content);
-        return Copy(settings.GetSlot(slot), new ImportSource(name, "", DateTime.UtcNow), name, from);
+        var from = Resolved(readFile(slot, content));
+        // What the file leaves out was only filled in with a default in reading it.
+        var written = (JsonNode.Parse(content)?["slot"] as JsonObject)?.Select(p => p.Key)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase) ?? [];
+        return Copy(settings.GetSlot(slot), new ImportSource(name, "", DateTime.UtcNow), name, from, written.Contains);
     }
 
     // Another mount's settings, or a file's, as the groups of an import. Positions and limits are for one kind of
     // mount, and the driver's options mean something only to the same driver.
-    private Mapped Copy(SlotSettings own, ImportSource source, string origin, SlotSettings from)
+    private Mapped Copy(
+        SlotSettings own, ImportSource source, string origin, SlotSettings from, Func<string, bool> holds)
     {
         var number = own.Slot;
-        var items = MountSettingsMap.From(from, from.DriverId == own.DriverId && own.IsConfigured);
+        var newer = DriverOf(from) is { } schema && Version(from) > schema.SettingsVersion;
+        var entries = MountSettingsMap.From(
+            from, from.DriverId == own.DriverId && own.IsConfigured && !newer,
+            (slot, position) => Turned(from, slot, position), holds);
         var (kept, groups, rejected, notes) = Prepare(
-            own, items.Select(item => (Func<ImportItem?>)(() => item)), origin,
-            (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
+            own, entries, origin, (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
         if (!own.IsConfigured) notes.Add("This mount has no driver yet; choose one before importing its settings");
         else if (from.DriverId != own.DriverId)
             notes.Add($"{origin} uses a different driver, so its driver options are not imported");
+        else if (newer)
+            notes.Add($"{origin}'s driver options are from a newer version of the driver, so they are not imported");
+        Tell(notes, Resolved(own), from, origin, groups);
         return new Mapped(number, source, origin, groups, new ImportReport([], rejected, notes), kept, Kind(own));
     }
+
+    private static int Version(SlotSettings slot) =>
+        slot.DriverSettings["version"] is JsonValue value && value.TryGetValue(out int version) ? version : 1;
+
+    // Axis angles depend on the hemisphere the mount stands in, and on how its driver counts: a position is taken as
+    // where the source's mount would stand, and turned into what drives this one there.
+    private AxisPosition Turned(SlotSettings from, SlotSettings onto, AxisPosition position)
+    {
+        if (!Enum.TryParse<AlignmentMode>(MountType(onto, DriverOf(onto)) ?? MountType(from, DriverOf(from)), true,
+                out var mode))
+            mode = AlignmentMode.GermanPolar;
+        if (mode == AlignmentMode.AltAz) return position;
+        AxisGeometry At(SlotSettings slot, SlotSettings other) => new(new GeometryOptions(
+            mode, slot.Site?.Custom?.LatitudeDeg ?? other.Site?.Custom?.LatitudeDeg ?? 0)
+        {
+            NorthernDeclinationMirrored = DriverOf(slot)?.NorthernDeclinationMirrored == true
+        });
+        var turned = At(onto, from).AppToMount(At(from, onto).AppFromMount(position));
+        static double Within(double degrees) => degrees > 360 ? degrees - 360 : degrees < -360 ? degrees + 360 : degrees;
+        return new(Within(turned.Axis1Degrees), Within(turned.Axis2Degrees));
+    }
+
+    // What the preview's tables do not show by themselves.
+    private void Tell(
+        List<string> notes, SlotSettings own, SlotSettings from, string origin,
+        IReadOnlyList<ImportGroupPreview> groups)
+    {
+        if (groups.Any(g => g is { Group: ImportGroup.Park, Blocked: null })
+            && from.Park.Positions.Any(p => Turned(from, own, p.Position) != p.Position
+                                            || Turned(from, own with { Site = from.Site }, p.Position) != p.Position))
+            notes.Add($"{origin}'s park positions are turned for this mount's driver or hemisphere: check each one " +
+                      "before leaving the mount to park there");
+
+        var unset = new (string What, bool Kept)[]
+        {
+            ("site", from.Site is null && own.Site is not null),
+            ("park positions", from.Park.Positions.Count == 0 && own.Park.Positions.Count > 0),
+            ("home sensor positions", from.AutoHomeSensor is null && own.AutoHomeSensor is not null),
+            ("guide rates", from.GuideRates is null && own.GuideRates is not null),
+            ("connection", from.Transport is null && own.Transport is not null),
+            ("limits", from.Limits is null && own.Limits is not null),
+            ("axis travel", from.AxisTravel is null && own.AxisTravel is not null)
+        }.Where(u => u.Kept).Select(u => u.What).ToList();
+        if (unset.Count > 0)
+            notes.Add($"{origin} has none of its own set for these, so this mount keeps its own: " +
+                      string.Join(", ", unset));
+
+        if (from.Transport is not { } transport) return;
+        foreach (var other in Enumerable.Range(1, SlotSettings.SlotCount).Where(n => n != own.Slot)
+                     .Select(settings.GetSlot).Where(s => s.IsConfigured && s.Transport is { } t && Same(t, transport)))
+            notes.Add($"{(transport.Kind == TransportKind.Udp ? "That network address" : transport.FallbackPort)} " +
+                      $"is also set for {SlotLabel.ChooserName(other.Slot)}: only one of them can be connected at a time");
+    }
+
+    private static bool Same(TransportSettings one, TransportSettings other) =>
+        one.Kind == other.Kind && (one.Kind == TransportKind.Udp
+            ? one.Udp is not null && one.Udp == other.Udp
+            : !string.IsNullOrEmpty(one.FallbackPort)
+              && string.Equals(one.FallbackPort, other.FallbackPort, StringComparison.OrdinalIgnoreCase));
 
     private string? BlockedCopy(
         ImportGroup group, SlotSettings slot, IDriverSettingsSchema? driver, SlotSettings from, string origin)
@@ -134,7 +208,8 @@ public sealed class GsServerImport(
 
     // A mount that reports its own type is not known until it connects.
     private static string? MountType(SlotSettings slot, IDriverSettingsSchema? driver) =>
-        slot.DriverSettings["mountType"]?.ToString()
+        slot.DriverSettings.FirstOrDefault(p => p.Key.Equals("mountType", StringComparison.OrdinalIgnoreCase))
+            .Value?.ToString()
         ?? (driver?.Settings.Fields.Any(f => f.Key == "mountType") == true ? nameof(AlignmentMode.GermanPolar) : null);
 
     private Mapped Map(SlotSettings target, ImportSource source, GsServerConfig user)
@@ -322,11 +397,12 @@ public sealed class GsServerImport(
         var items = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group).ToList();
         var before = Resolved(settings.GetSlot(read.Slot));
         var (link, made) = Link(chosen.Contains(ImportGroup.Site), before, items, read.Origin);
-        SlotSettings after;
+        SlotSettings after, stood = before;
         try
         {
-            after = Resolved(settings.UpdateSlot(read.Slot, slot =>
+            var saved = settings.UpdateSlot(read.Slot, slot =>
             {
+                stood = slot;
                 // Positions, limits and driver options were read for the mount the preview was shown for.
                 if ((chosen.Contains(ImportGroup.Park) || chosen.Contains(ImportGroup.Limits)
                                                        || chosen.Contains(ImportGroup.Driver))
@@ -340,7 +416,9 @@ public sealed class GsServerImport(
                 {
                     Site = link ?? (chosen.Contains(ImportGroup.Site) ? changed.Site : slot.Site)
                 };
-            }));
+            });
+            read.Done = (stood, saved, made);
+            after = Resolved(saved);
         }
         catch (SettingsException)
         {
@@ -362,6 +440,44 @@ public sealed class GsServerImport(
             if (was != now) Log(read.Slot, $"Imported {field.Field}: {was} -> {now}");
         }
         LogLeftOut(read.Slot, read.Origin, read.Report);
+    }
+
+    public void Undo(IImportPreview preview)
+    {
+        var read = (Mapped)preview;
+        if (read.Done is not var (before, after, site))
+            throw new SettingsException("There is nothing of this import to undo");
+        var name = SlotLabel.ChooserName(read.Slot);
+        var (was, now) = (SettingsJson.ToNode(before).AsObject(), SettingsJson.ToNode(after).AsObject());
+        var touched = was.Select(p => p.Key).Where(k => !JsonNode.DeepEquals(was[k], now[k])).ToList();
+        if ((touched.Contains("park") || touched.Contains("site")) && isSlewing?.Invoke(read.Slot) == true)
+            throw new SettingsException($"{name} is slewing: undo the import once it has stopped");
+        settings.UpdateSlot(read.Slot, slot =>
+        {
+            var current = SettingsJson.ToNode(slot).AsObject();
+            foreach (var key in touched)
+            {
+                if (!JsonNode.DeepEquals(current[key], now[key]))
+                    throw new SettingsException(
+                        $"{name}'s settings have been changed since this import, so it is not undone");
+                current[key] = was[key]?.DeepClone();
+            }
+            return current.Deserialize<SlotSettings>(SettingsJson.Options)!;
+        });
+        read.Done = null;
+        if (site is { } made)
+        {
+            try
+            {
+                sites!.Delete(made);
+            }
+            catch (SiteInUseException)
+            {
+                // Another mount has taken it up since, so it stays.
+            }
+        }
+        UiLog.Write(monitor, read.Slot, "UndoImport", read.Origin);
+        Log(read.Slot, $"Undone the import from {read.Origin}: {string.Join(", ", touched)} put back");
     }
 
     private void LogLeftOut(int slot, string origin, ImportReport report)

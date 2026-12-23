@@ -119,11 +119,21 @@
                 {
                     <Notice Class="message ok">@Text["ImportDone"]</Notice>
                 }
+                @if (View.Undone)
+                {
+                    <Notice Class="message ok">@Text["ImportUndone"]</Notice>
+                }
             }
             <div class="row actions">
-                @if (View.Preview is not null && !View.Applied)
+                @if (View.Preview is not null && !View.Applied && !View.Undone)
                 {
-                    <button type="button" @onclick="Apply" title="@Text["HintImportApply"]">@Text["ImportApply"]</button>
+                    <button type="button" @onclick="Apply" disabled="@(!View.AnyChosen)" title="@Text["HintImportApply"]">@Text["ImportApply"]</button>
+                }
+                @if (View.CanUndo)
+                {
+                    <FieldHelp About="@(Text["ImportUndo"])" Note="@Text["TipImportUndo"]">
+                        <button type="button" class="import-undo" @onclick="Undo" title="@Text["HintImportUndo"]">@Text["ImportUndo"]</button>
+                    </FieldHelp>
                 }
                 @if (View.Preview is not null || View.GsServer)
                 {
@@ -185,5 +195,10 @@
     private async Task Apply()
     {
         if (View.Apply()) await Imported.InvokeAsync();
+    }
+
+    private async Task Undo()
+    {
+        if (View.Undo()) await Imported.InvokeAsync();
     }
 }

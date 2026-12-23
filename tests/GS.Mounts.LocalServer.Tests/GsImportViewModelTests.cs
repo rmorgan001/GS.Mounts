@@ -53,6 +53,9 @@ public sealed class GsImportViewModelTests
         public (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups, ImportReport Report) Fill(
             SlotSettings draft, ImportSource source) => (draft, [], new ImportReport([], [], []));
         public void Apply(IImportPreview preview, IReadOnlyCollection<ImportGroup> groups) => Applied.AddRange(groups);
+        public int Undone;
+        public void Undo(IImportPreview preview) =>
+            Undone = Refuse is { } e ? throw e : Undone + 1;
     }
 
     private readonly Fake _import = new();
@@ -60,6 +63,47 @@ public sealed class GsImportViewModelTests
     private GsImportViewModel? _view;
 
     private GsImportViewModel View => _view ??= new GsImportViewModel(_import, 1);
+
+    [Fact]
+    public void Applying_with_nothing_ticked_imports_nothing_and_does_not_say_it_has()
+    {
+        View.Start();
+        View.FromMount(_import.Others[0]);
+        foreach (var group in View.Preview!.Groups) View.Choose(group.Group, false);
+
+        View.AnyChosen.ShouldBeFalse();
+        View.Apply().ShouldBeFalse();
+        View.Applied.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void An_import_can_be_undone_once()
+    {
+        View.Start();
+        View.FromMount(_import.Others[0]);
+        View.CanUndo.ShouldBeFalse();
+        View.Apply();
+        View.CanUndo.ShouldBeTrue();
+
+        View.Undo().ShouldBeTrue();
+
+        _import.Undone.ShouldBe(1);
+        (View.Applied, View.Undone, View.CanUndo).ShouldBe((false, true, false));
+    }
+
+    [Fact]
+    public void A_refused_undo_says_why_and_is_still_offered()
+    {
+        View.Start();
+        View.FromMount(_import.Others[0]);
+        View.Apply();
+        _import.Refuse = new SettingsException("changed since");
+
+        View.Undo().ShouldBeFalse();
+
+        View.ErrorMessage.ShouldBe("changed since");
+        View.CanUndo.ShouldBeTrue();
+    }
 
     [Fact]
     public void Opening_asks_where_from_and_searches_for_nothing()

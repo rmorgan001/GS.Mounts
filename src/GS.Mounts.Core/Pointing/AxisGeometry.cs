@@ -56,6 +56,18 @@ public sealed class AxisGeometry(GeometryOptions options)
         _ => app
     };
 
+    /// <summary>
+    /// The application angles that <see cref="AppToMount"/> turns into these: where the mount stands, whatever its
+    /// hemisphere or way of counting. South of the equator <see cref="MountToApp"/> may give the other solution.
+    /// </summary>
+    public AxisPosition AppFromMount(AxisPosition mount) => (options.Mode, South) switch
+    {
+        (AlignmentMode.GermanPolar, true) => new(180 - mount.Axis1Degrees, mount.Axis2Degrees),
+        (AlignmentMode.Polar, true) => new(-mount.Axis1Degrees, mount.Axis2Degrees),
+        _ when DeclinationMirrored => new(mount.Axis1Degrees, 180 - mount.Axis2Degrees),
+        _ => mount
+    };
+
     /// <summary>Mount angles to application angles.</summary>
     public AxisPosition MountToApp(AxisPosition mount) => (options.Mode, South) switch
     {

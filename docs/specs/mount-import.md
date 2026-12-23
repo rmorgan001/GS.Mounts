@@ -21,7 +21,7 @@ since this replaces it; positions and limits are blocked between different kinds
 | Group | From another mount or a file |
 |---|---|
 | Site | The place, as values; linked to a matching saved site or saved as "Imported from <source>" |
-| Park | Park positions and the selected one, and the home sensor positions. Not whether it is parked |
+| Park | Park positions and the selected one, added to or replacing this mount's by name, and the home sensor positions. Not whether it is parked |
 | Guiding | Guide rates, guide pulses and move rates |
 | Connection | The transport (port and speed, or address) |
 | Limits | Horizon and hour angle limits, largest sync, axis travel, and what happens at a limit |
@@ -32,13 +32,26 @@ Not taken: the name, driver, voice, 3D view, charts, snap, PHD2, health threshol
 ## Rules
 
 - Park and Limits are blocked when the two mounts are different kinds (German, fork, altazimuth), naming both.
-- Connection is blocked while this mount is connected, and when another mount already has that port or address
-  (no two mounts share one). Blocked groups cannot be ticked. Another mount's connection is not ticked to start with.
+- Connection is blocked while this mount is connected. A port or address another mount has is allowed, and the preview
+  says which mount has it. Blocked groups cannot be ticked. Another mount's connection is not ticked to start with.
 - A file is read as `Export` wrote it and checked as a whole-file import was: it must be a mount file (not the
   server's), within the version this build reads, with a driver that is installed, and valid. Its driver options are
   migrated if older. A saved site it names is linked if the place matches.
 - Park positions and the site are refused while the mount is slewing. All chosen groups are saved in one change.
 - The log records the source, the groups, and each value changed.
+
+## Rules added after the review of 2026-12-23
+
+- Park positions are turned for the target: a position is read as where the source's mount stands (its hemisphere and
+  its driver's way of counting) and written as what drives the target there. The preview says when that changes them.
+  Home sensor positions are copied as they are.
+- Two park positions of one name are not imported.
+- The preview and log show everything a group changes, the limit actions' park positions and tracking limit included.
+- What a file does not hold is not offered. What the source leaves unset is named, and the target keeps its own.
+- Driver options from a newer version of the driver are not offered. `mountType` and `version` are never copied,
+  whatever their capitals.
+- Apply needs something ticked. **Undo import** puts back what was applied until the panel is closed, and is refused
+  if any of it has been changed since.
 
 ## Left out on purpose
 
