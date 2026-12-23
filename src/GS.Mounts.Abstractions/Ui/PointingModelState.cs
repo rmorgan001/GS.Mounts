@@ -87,6 +87,9 @@ public sealed record FrameState(int Number, bool Current, DateTimeOffset FirstUt
     /// <summary>The series can be copied forward into a new one.</summary>
     public bool CanCopy { get; init; }
 
+    /// <summary>The series rated on its own, 0 to 100, or null while there is nothing to rate it by.</summary>
+    public int? Score { get; init; }
+
     /// <summary>The series began before the last reset of the model or change of tube assembly.</summary>
     public bool BeforeReset { get; init; }
 

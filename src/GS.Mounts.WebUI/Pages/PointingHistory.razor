@@ -42,7 +42,7 @@
     <h4>@Text["PmHistFrames"] <PageHelp About="@Text["PmHistFrames"]" Note="@Text["HintPmDeleteSeries"]" /></h4>
     <table class="hist-frames">
         <thead>
-            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
+            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"] <PageHelp About="@Text["PmScoreColumn"]" Note="@Text["PmHelpSeriesScore"]" /></th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
         </thead>
         <tbody>
             @foreach (var frame in Frames)
@@ -50,6 +50,7 @@
                 <tr @key="frame.Id" class="@(frame.Current ? "current" : null)">
                     <td title="@frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)">@frame.Number@(frame.Current ? " · " + Text["PmHistCurrent"].Value : "")</td>
                     <td>@frame.Included</td>
+                    <td class="hist-score">@(frame.Score?.ToString(CultureInfo.CurrentCulture) ?? "—")</td>
                     <td>@(frame.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
                     @foreach (var n in names)
                     {

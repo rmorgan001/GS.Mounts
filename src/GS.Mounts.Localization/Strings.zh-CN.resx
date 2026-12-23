@@ -3069,4 +3069,5 @@
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>搁置不好的同步，或取消沿用</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>沿用了早先的系列</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>此系列早于一次模型重置或镜筒更换。仅当赤道仪上的镜筒就是当时那支、且安装方式相同时才沿用。</value></data>
+  <data name="PmHelpSeriesScore" xml:space="preserve"><value>每个系列单独评分，1 到 100，越高越好；0 表示不要使用。短横表示还无法评分：至少要有 3 次同步与预测作过比较，通常第八次同步时达到。评分说明该系列采集时的好坏，不能说明此后赤道仪是否动过。</value></data>
 </root>

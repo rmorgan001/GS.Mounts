@@ -56,6 +56,19 @@ public sealed class PointingModelCopyTests
     }
 
     [Fact]
+    public async Task The_sync_series_table_shows_each_series_score_with_its_help()
+    {
+        var state = State() with { Frames = [Series(1, false, true) with { Score = 87 }, Series(2, false, false) with { Score = 0 }, Series(3, true, false)] };
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
+        table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
+        Regex.IsMatch(table, "<th>Score\\s*<span class=\"page-help\"><details class=\"help-tip\">").ShouldBeTrue(table);
+        Regex.Matches(table, "<td class=\"hist-score\">([^<]*)</td>").Select(m => m.Groups[1].Value).ShouldBe(["87", "0", "—"]);
+    }
+
+    [Fact]
     public async Task The_dialog_gives_the_rules_and_what_to_do_to_use_the_new_series()
     {
         var rules = await Drawn<PointingCopyRules>([]);

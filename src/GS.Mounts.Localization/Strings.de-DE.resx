@@ -3069,4 +3069,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Den schlechten Sync beiseitelegen oder die Übernahme abbrechen</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>eine frühere Reihe wurde übernommen</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>Diese Reihe stammt aus der Zeit vor einem Zurücksetzen des Modells oder einem Tubuswechsel. Übernehmen Sie sie nur, wenn derselbe Tubus wie damals auf der Montierung sitzt, genauso aufgesetzt.</value></data>
+  <data name="PmHelpSeriesScore" xml:space="preserve"><value>Jede Reihe wird für sich bewertet, 1 bis 100, je höher, desto besser; 0 heißt nicht verwenden. Ein Strich bedeutet, dass es noch nichts zu bewerten gibt: Mindestens 3 Syncs müssen an einer Vorhersage geprüft sein, was meist mit dem achten Sync erreicht ist. Die Zahl sagt, wie gut die Reihe bei der Aufnahme war, nicht, ob die Montierung seither bewegt wurde.</value></data>
 </root>

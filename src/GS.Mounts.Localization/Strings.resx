@@ -3069,4 +3069,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Set aside the poor sync, or cancel the copy</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>an earlier series was copied forward</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>This series is from before a reset of the model or a change of tube assembly. Copy it only if the tube assembly on the mount is the one it was made with, seated the same way.</value></data>
+  <data name="PmHelpSeriesScore" xml:space="preserve"><value>Each series rated on its own, 1 to 100, the higher the better; 0 means do not use it. A dash means there is nothing to rate it by yet: at least 3 syncs have to be checked against a prediction, which the eighth sync usually gives. It tells how well the series did when it was taken, not whether the mount has moved since.</value></data>
 </root>

@@ -358,6 +358,7 @@ public sealed class MountPanel(
                 Id = f.FrameId,
                 Syncs = f.Syncs,
                 CanCopy = f.CanCopy,
+                Score = f.Score is { Reason: not (GS.Mounts.PointingModel.Models.ModelScoreReason.TooFewSyncs or GS.Mounts.PointingModel.Models.ModelScoreReason.Unchecked) } rated ? rated.Score : null,
                 BeforeReset = f.BeforeReset,
             })],
             History = [.. result.Steps.Select(s => new TermStepState(

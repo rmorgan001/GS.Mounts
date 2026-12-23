@@ -3069,4 +3069,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Mettere da parte il sync scadente o annullare la ripresa</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>è stata ripresa una serie precedente</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>Questa serie è precedente a un azzeramento del modello o a un cambio del tubo ottico. Riprenderla solo se sulla montatura c’è il tubo di allora, montato allo stesso modo.</value></data>
+  <data name="PmHelpSeriesScore" xml:space="preserve"><value>Ogni serie è valutata da sola, da 1 a 100, più alto è meglio; 0 significa non usare. Un trattino indica che non c’è ancora di che valutarla: almeno 3 sync devono essere stati confrontati con una previsione, cosa che di solito avviene con l’ottavo sync. Il voto dice come andava la serie quando è stata presa, non se la montatura si è mossa da allora.</value></data>
 </root>

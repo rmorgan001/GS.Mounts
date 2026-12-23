@@ -1116,6 +1116,21 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task The_history_rates_each_series_on_its_own()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        Sync(-3.0, 20, false);
+        Sync(-1.5, 40, false);
+        var second = await Settled();
+
+        var rated = second.Frames.Single(f => f.FrameId == first.FrameId).Score.ShouldNotBeNull();
+        (rated.Score, rated.Reason).ShouldBe((100, ModelScoreReason.Rated));
+        second.Frames.Single(f => f.Current).Score.ShouldNotBeNull().Reason.ShouldBe(ModelScoreReason.TooFewSyncs);
+    }
+
+    [Fact]
     public async Task A_series_taken_on_another_mount_cannot_be_copied_forward()
     {
         _service.Configure(o => o with { DriverId = "one" });

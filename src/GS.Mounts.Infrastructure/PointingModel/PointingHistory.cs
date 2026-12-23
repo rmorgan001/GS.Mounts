@@ -32,6 +32,9 @@ public sealed record FrameSummary(Guid FrameId, int Number, bool Current, DateTi
     public int Syncs { get; init; }
 
     /// <summary>The series can be copied forward into a new one.</summary>
+    /// <summary>The series rated on its own, or null with no syncs in use.</summary>
+    public ModelScore? Score { get; init; }
+
     public bool CanCopy { get; init; }
 
     /// <summary>The series began before the last reset of the model or change of tube assembly.</summary>

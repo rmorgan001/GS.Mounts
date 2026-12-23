@@ -510,6 +510,15 @@ public sealed class PointingModelService : IDisposable
             : new PointingModelStorage(_options.Folder) { PointsFile = _library.PointsFile(m.Id) }.LoadPoints([])));
     }
 
+    // A series rated on its own, by the same rule as a model (spec section 12.6).
+    private ModelScore? Rate(Guid series)
+    {
+        var used = _records.Where(r => r.FrameId == series && r.Inclusion == Inclusion.Included).OrderBy(r => r.Utc).ToList();
+        return used.Count == 0 ? null : ModelScoring.Evaluate(
+            PointingFitter.Fit([.. used.Select(ToMeasurement)], _options.Fit with { LeaveOneOut = false }),
+            Coverage(used), PredictionErrors(used), _options.MeasurementTrust);
+    }
+
     // A model as it is compared with another (spec section 11.4): its latest setup that has syncs in use, fitted with the default
     // priors so that no model is helped by what it carries.
     private ModelSummary Summarise(IReadOnlyList<MeasurementRecord> records)
@@ -1275,6 +1284,7 @@ public sealed class PointingModelService : IDisposable
         _frames = [.. PointingHistory.Frames(_records, _frame!.FrameId, _frame.StartedUtc, _options.Fit, ToMeasurement, FitSettings)
             .Select(f => f with
             {
+                Score = Rate(f.FrameId),
                 CanCopy = !f.Current && f.Fit is { Status: FitStatus.Fitted } && (_model?.OtherMountUtc is not { } other || f.First > other),
                 BeforeReset = _model?.CarryFromUtc is { } from && f.First <= from,
             })];
