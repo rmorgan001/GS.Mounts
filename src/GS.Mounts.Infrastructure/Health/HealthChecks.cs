@@ -116,8 +116,11 @@ public static class HealthChecks
         checks.Add(make.Above(HealthCheckNames.RoundTrip, baseline > 0 ? p95 : null, "ms",
             health.RoundTripAmberFactor * baseline, health.RoundTripRedFactor * baseline, "HealthRoundTrip"));
 
+        // A failed request is counted once: a lost reply is a timeout and a resync, and another resync and a late reply
+        // if it then comes. And fewer than 100 requests are read as 100, so that one miss just after connecting is not
+        // taken for a failing link.
         double? errors = inputs.Window is { Requests: > 0 } w
-            ? (w.Timeouts + w.Resyncs + w.LateReplies) * 100.0 / w.Requests
+            ? Math.Max(Math.Max(w.Timeouts, w.Resyncs - w.LateReplies), w.LateReplies) * 100.0 / Math.Max(w.Requests, 100)
             : null;
         checks.Add(make.Judged(HealthCheckNames.LinkErrors, errors, "per 100", health.LinkErrorsAmber,
             health.LinkErrorsRed, "HealthLinkErrors",

@@ -81,7 +81,8 @@ public sealed class HealthEpisodeLog(TimeProvider time)
                     return;
                 record.Count++;
                 record.LastStartUtc = now;
-                record.Worst = shown;
+                // The worst of every episode since it was cleared: a later Amber does not take a Red away.
+                if (shown > record.Worst) record.Worst = shown;
                 record.Current = new Run(now, shown);
                 record.Runs.Add(record.Current);
                 if (record.Runs.Count > MostListed)

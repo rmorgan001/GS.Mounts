@@ -66,7 +66,12 @@ public static class AlertCatalog
         new("slot{n}.fault.TimedOut", AlertSeverity.Critical, Condition, Red),
         new("slot{n}.fault.Pulse", AlertSeverity.Critical, Condition, Red),
         new("slot{n}.fault.Other", AlertSeverity.Critical, Condition, Red),
-        new("slot{n}.fault.Link", AlertSeverity.Error, Condition, None),
+        // The link check colours the fault while the link is down; this colours what it leaves behind, a mount that
+        // was stopped and stands until it is told otherwise.
+        new("slot{n}.fault.Link", AlertSeverity.Error, Condition, Amber),
+        // No health check looks at these, so the alert colours the dot itself.
+        new("slot{n}.voltage", AlertSeverity.Warning, Condition, Amber),
+        new("slot{n}.motion", AlertSeverity.Error, Condition, Amber),
         new("slot{n}.stop.unconfirmed", AlertSeverity.Critical, Condition, Red),
         // The client watchdog (docs/specs/client-watchdog.md).
         new("slot{n}.watchdog.moveaxis", AlertSeverity.Critical, Event, Amber),
@@ -89,8 +94,6 @@ public static class AlertCatalog
         new("slot{n}.stale", AlertSeverity.Warning, Condition, None),
         new("slot{n}.pollrate", AlertSeverity.Warning, Condition, None),
         new("slot{n}.adapter", AlertSeverity.Warning, Condition, None),
-        new("slot{n}.voltage", AlertSeverity.Warning, Condition, None),
-        new("slot{n}.motion", AlertSeverity.Error, Condition, None),
         new("slot{n}.site.missing", AlertSeverity.Warning, Condition, None),
         new("slot{n}.site.none", AlertSeverity.Warning, Event, None),
         new("slot{n}.pointingmodel.files", AlertSeverity.Warning, Event, None),

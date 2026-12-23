@@ -64,7 +64,7 @@ checks, or if colour is the only sign.
 | Data freshness | Age of the latest position | > 2 x poll interval | > stale limit |
 | Poll rate | Achieved / target | < 80 % | < 50 % |
 | Round-trip time | p95 reply time, 5 min | > 2 x baseline | > 5 x baseline |
-| Link errors | Timeouts + resyncs + late replies per 100 requests, 5 min | >= 1 | >= 5 |
+| Link errors | Failed requests per 100, 5 min, each counted once; fewer than 100 requests read as 100 | >= 1 | >= 5 |
 | Pulse latency | Longest Express-lane wait of a pulse command | > 1 poll | > 3 polls |
 | Pulse accuracy | p95 of actual - requested length, only while guiding | > 2 ms | > 10 ms |
 | Alerts | Active alerts of the slot, by health impact | Amber impact | Red impact |
@@ -86,7 +86,7 @@ How the figures are taken **(call)** unless stated:
   pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
   command of a group counts as waiting.
 - **Guiding:** a pulse in the last 60 s. Pulse accuracy covers accepted pulses of the last 5 minutes, absolute error.
-- **Limits:** the least angle to any limit in force. Unknown when limits are off, none applies, or the mount is
+- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is
   parked.
 - **Configuration:** adapter means the saved serial port is present on the computer. A reset value is remembered
   against its slot from loading until that slot is next saved. Invalid settings are Red.
@@ -123,10 +123,12 @@ the catalog.
 | Logged Error of the slot (`log.*`) | Amber | Event |
 | Site changed by a client | Amber | Event, until acknowledged |
 | **(call)** PHD2 not connected, snap port failure | Amber | Condition |
-| Serial fault, link lost, degraded, connect failed | None | Condition |
+| Link lost, degraded, connect failed | None | Condition |
+| Serial fault (`fault.Link`): stays until the mount is told otherwise, after the link is back | Amber | Condition |
+| Low supply voltage, an axis moving or not as the mount says (`voltage`, `motion`) | Amber | Condition |
 | **(call)** Position out of date | None | Condition |
 | Late replies, resyncs, timeouts (nothing raises it yet) | None | Event |
-| Poll rate below target, adapter not found, low voltage (nothing raises them yet) | None | Condition |
+| Poll rate below target, adapter not found (nothing raises them yet) | None | Condition |
 | Missing site, setting reset | None | Condition |
 | **(call)** Voice, page failures, site hemisphere, auto home, woke | None | Event |
 | Clock source unknown (new), server-wide | None | Condition |

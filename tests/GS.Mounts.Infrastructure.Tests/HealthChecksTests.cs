@@ -107,13 +107,26 @@ public sealed class HealthChecksTests
         Check(Healthy() with { Window = Window(timeouts: timeouts) }, HealthCheckNames.LinkErrors).Status
             .ShouldBe(status);
 
-    [Fact]
-    public void Timeouts_resyncs_and_late_replies_all_count()
+    // One lost reply is recorded as a timeout and a resync, and as another resync and a late reply if it then comes.
+    [Theory]
+    [InlineData(1, 1, 0)]
+    [InlineData(1, 2, 1)]
+    [InlineData(0, 1, 0)]
+    [InlineData(0, 1, 1)]
+    public void A_failed_request_counts_once(int timeouts, int resyncs, int late)
     {
-        var check = Check(Healthy() with { Window = Window(requests: 200, timeouts: 1, resyncs: 2, late: 3) },
+        var check = Check(Healthy() with { Window = Window(requests: 200, timeouts: timeouts, resyncs: resyncs, late: late) },
             HealthCheckNames.LinkErrors);
 
-        (check.Value, check.Status).ShouldBe((3, HealthStatus.Warning));
+        (check.Value, check.Status).ShouldBe((0.5, HealthStatus.Ok));
+    }
+
+    [Fact]
+    public void A_single_failure_soon_after_connecting_is_not_red()
+    {
+        var check = Check(Healthy() with { Window = Window(requests: 12, timeouts: 1, resyncs: 1) }, HealthCheckNames.LinkErrors);
+
+        (check.Value, check.Status).ShouldBe((1, HealthStatus.Warning));
     }
 
     [Theory]

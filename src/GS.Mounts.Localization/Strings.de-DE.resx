@@ -3099,7 +3099,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>Die Nachführung eingeschaltet lassen</value></data>
   <data name="PmCopyRowWaiting" xml:space="preserve"><value>Kopie begonnen: Es wird auf {0} neue Syncs gewartet (bisher {1}). Dann werden die {2} Syncs von Serie {3} hinzugefügt.</value></data>
   <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Kopie wartet: Die neuen Syncs passen nicht zu Serie {0}. Siehe den Hinweis oben auf der Karte.</value></data>
-  <data name="PmSeriesColumn" xml:space="preserve"><value>Status</value></data>
+  <data name="PmSeriesColumn" xml:space="preserve"><value>Zustand</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>Bereit</value></data>
   <data name="PmSeriesDoNotUse" xml:space="preserve"><value>Nicht verwenden</value></data>
   <data name="PmSeriesCollecting" xml:space="preserve"><value>Braucht Syncs</value></data>
@@ -3107,7 +3107,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSeriesWaiting" xml:space="preserve"><value>Wartet, {0} von {1}</value></data>
   <data name="PmSeriesDisagrees" xml:space="preserve"><value>Passt nicht</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>Wird kopiert</value></data>
-  <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Bereit, die Serie hat eine Bewertung und kann verwendet werden. Braucht Syncs, sie hat welche, aber noch zu wenige für eine Bewertung, meist etwa 8. Nicht verwenden, sie ist mit 0 bewertet. Leer, sie hat keine Syncs. Wartet, eine Kopie in diese Serie braucht weitere neue Syncs. Passt nicht, diese neuen Syncs passen nicht zur kopierten Serie. Wird kopiert, ihre Syncs sind die, die hinzugefügt werden.</value></data>
+  <data name="PmHelpSeriesState" xml:space="preserve"><value>Zustand: Bereit, die Serie hat eine Bewertung und kann verwendet werden. Braucht Syncs, sie hat welche, aber noch zu wenige für eine Bewertung, meist etwa 8. Nicht verwenden, sie ist mit 0 bewertet. Leer, sie hat keine Syncs. Wartet, eine Kopie in diese Serie braucht weitere neue Syncs. Passt nicht, diese neuen Syncs passen nicht zur kopierten Serie. Wird kopiert, ihre Syncs sind die, die hinzugefügt werden.</value></data>
   <data name="PmModelCheck" xml:space="preserve"><value>Prüfen</value></data>
   <data name="ConfirmPecDefaults" xml:space="preserve"><value>Die PEC-Einstellungen auf die üblichen zurücksetzen? Die gewählte Kurve bleibt; Verstärkung und Phasenverschiebung werden zurückgesetzt, auch bei laufender Kurve.</value></data>
   <data name="PecImportedQuestion" xml:space="preserve"><value>{0} wurde importiert, daher ist nicht bekannt, wo sie auf dieser Schnecke beginnt. Erst neu synchronisieren, oder trotzdem verwenden?</value></data>

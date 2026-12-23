@@ -343,7 +343,10 @@ public sealed class PointingLayer : IDisposable
         !_options.LimitsOn || _parking.AtPark
             ? null
             : LimitExcess.Margin(
-                _geometry, measured, _options.MinimumAltitudeDegrees, _tracking);
+                _geometry, measured, _options.MinimumAltitudeDegrees, _tracking,
+                // Tracking is let past an hour angle limit by the allowance chosen; a move by command is not.
+                _tracking && !MovingByCommand && _options.MeridianAction != LimitAction.Nothing
+                    ? _options.TrackingLimitDegrees : 0);
 
     /// <summary>The hour angle limits and how near tracking is to them; null for a mount that has none.</summary>
     /// <param name="measured">A position already measured: the mount is asked nothing.</param>

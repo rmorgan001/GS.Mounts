@@ -56,6 +56,24 @@ public sealed class LimitMarginTests
         h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(limit, 0.2);
     }
 
+    // A tracking mount is let past an hour angle limit by the allowance chosen: it is not at a limit until that is used.
+    [Fact]
+    public void A_tracking_mount_has_its_allowance_past_the_hour_angle_limit()
+    {
+        using var h = OnTheMeridian();
+        Reconfigure(h, o => HourAngle(o, 3) with { TrackingLimitDegrees = 10, MeridianAction = LimitAction.StopTracking });
+
+        h.Layer.Tracking = true;
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(13, 0.3);
+
+        h.Layer.Tracking = false;
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(3, 0.3);
+
+        Reconfigure(h, o => o with { MeridianAction = LimitAction.Nothing });
+        h.Layer.Tracking = true;
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(3, 0.3);
+    }
+
     [Fact]
     public void A_limit_passed_leaves_nothing()
     {

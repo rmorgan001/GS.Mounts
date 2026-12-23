@@ -89,6 +89,18 @@ public sealed class HealthEpisodeLogTests
     }
 
     [Fact]
+    public void A_later_amber_episode_does_not_take_the_red_away()
+    {
+        Show(1, OverallHealth.Red);
+        Show(1, OverallHealth.Green);
+        Show(1, OverallHealth.Amber);
+
+        var e = _log.Of(1).ShouldNotBeNull();
+        e.Count.ShouldBe(2);
+        e.Worst.ShouldBe(OverallHealth.Red);
+    }
+
+    [Fact]
     public void Red_easing_to_amber_keeps_red_as_the_worst()
     {
         Show(1, OverallHealth.Red);

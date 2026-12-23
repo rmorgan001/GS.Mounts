@@ -59,10 +59,10 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
     /// The arguments are those of <see cref="Measure"/>.
     /// </summary>
     public static double? Margin(
-        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)
+        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking, double allowance = 0)
     {
         var (hourAngle, horizon, axis) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
-        return new[] { -hourAngle, -horizon, -axis }.Min();
+        return new[] { allowance - hourAngle, -horizon, -axis }.Min();
     }
 
     /// <summary>
