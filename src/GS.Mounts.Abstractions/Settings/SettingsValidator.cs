@@ -428,6 +428,7 @@ public static class SettingsValidator
         }
         if (server.LanEnabled && string.IsNullOrEmpty(server.AccessCodeHash))
             yield return new("lanEnabled", "Network access needs an access code");
+        if (server.Updates is null) yield return new("updates", "The update check's settings are missing");
         foreach (var problem in Phone(server.PhoneAlerts)) yield return problem;
     }
 

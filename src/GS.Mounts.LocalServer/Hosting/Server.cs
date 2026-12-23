@@ -454,6 +454,8 @@ internal static class Server
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
                 new PhoneSetup(settings, secrets, senders, phone.Status, monitor), access, https, updates);
             address = ui?.Address;
+            // Off the thread that saved: a change of the update settings is followed at once.
+            settings.ServerChanged += (_, _) => _ = Task.Run(updates.SettingsChangedAsync);
             if (ui is not null) updates.Start();
             // A person starting the server gets what they chose, unless the window is open already; a client starting it
             // over COM, or Windows at sign-in, gets nothing.

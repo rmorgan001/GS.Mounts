@@ -31,18 +31,24 @@ namespace GS.Mounts.Infrastructure.Updates;
 public sealed class UpdateChecker : IUpdates, IDisposable
 {
     /// <summary>Where the releases are.</summary>
-    public const string Endpoint = "https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=10";
+    public const string Endpoint = "https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100";
 
     private static readonly TimeSpan StartDelay = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan Day = TimeSpan.FromHours(24);
-    // A day's tick, which falls a few seconds before a day has passed since the check it follows, still asks.
+    // How often it looks whether a day has passed.
+    private static readonly TimeSpan Look = TimeSpan.FromHours(1);
+    // A tick which falls a few seconds before a day has passed since the check it follows still asks.
     private static readonly TimeSpan Tolerance = TimeSpan.FromMinutes(5);
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
     private const string CacheName = "update-check.json";
+    // Far more than a hundred releases need, and little enough to hold.
+    private const int MostAnswer = 5_000_000, MostNotes = 20_000, MostName = 200;
 
     private sealed class Cache
     {
         public DateTimeOffset? LastChecked { get; set; }
+        // When GitHub last answered, whatever it said.
+        public DateTimeOffset? LastAsked { get; set; }
         public string? ETag { get; set; }
         public List<UpdateRelease> Releases { get; set; } = [];
         public string? Skipped { get; set; }
@@ -51,7 +57,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     private readonly HttpClient _http;
     private readonly Func<UpdateSettings> _settings;
     private readonly string _running;
-    private readonly SemanticVersion? _runningVersion;
+    private readonly NuGetVersion? _runningVersion;
     private readonly bool _developer;
     private readonly string? _folder;
     private readonly TimeProvider _clock;
@@ -60,6 +66,8 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     private readonly CancellationTokenSource _stop = new();
     private Cache _cache = new();
     private Task? _loop;
+    private UpdateSettings? _followed;
+    private volatile bool _disposed;
 
     /// <summary>Makes the checker; nothing is asked until <see cref="CheckAsync"/> or <see cref="Start"/>.</summary>
     /// <param name="http">The client, which the caller owns.</param>
@@ -79,12 +87,16 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         _http = http;
         _settings = settings;
         _running = running.Split('+')[0];
-        _runningVersion = SemanticVersion.TryParse(_running, out var parsed) ? parsed : null;
-        _developer = developer || _runningVersion is null || _running.EndsWith("-dev", StringComparison.OrdinalIgnoreCase);
+        // NuGet's own reading, which takes 0.1.04 and 1.2.3.4 as releases here have been numbered.
+        _runningVersion = NuGetVersion.TryParse(_running, out var parsed) ? parsed : null;
+        _developer = developer || _running.EndsWith("-dev", StringComparison.OrdinalIgnoreCase);
         _folder = folder;
         _clock = clock;
         _log = log;
         Load();
+        _followed = settings();
+        if (_runningVersion is null)
+            log($"Update check: the running version '{_running}' is not a version, so releases cannot be compared with it");
         State.Running = _running;
         State.DeveloperBuild = _developer;
         State.Skipped = _cache.Skipped;
@@ -104,7 +116,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         if (_loop is not null) return;
         var token = _stop.Token;
         // Both counted from now, not from when the task below gets to run.
-        var timer = new PeriodicTimer(Day, _clock);
+        var timer = new PeriodicTimer(Look, _clock);
         var wait = Task.Delay(StartDelay, _clock, token);
         _loop = Task.Run(async () =>
         {
@@ -113,15 +125,38 @@ public sealed class UpdateChecker : IUpdates, IDisposable
                 using (timer)
                 {
                     await wait.ConfigureAwait(false);
-                    await CheckAsync(false, token).ConfigureAwait(false);
+                    await Safely(() => CheckAsync(false, token)).ConfigureAwait(false);
                     while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
-                        await CheckAsync(false, token).ConfigureAwait(false);
+                        await Safely(() => Due(_clock.GetUtcNow()) ? CheckAsync(false, token) : Task.CompletedTask)
+                            .ConfigureAwait(false);
                 }
             }
             catch (OperationCanceledException)
             {
             }
         }, CancellationToken.None);
+    }
+
+    // Nothing that goes wrong in one check ends the checks.
+    private async Task Safely(Func<Task> check)
+    {
+        try
+        {
+            await check().ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            _log($"Update check: failed ({e.Message})");
+        }
+    }
+
+    // A day since GitHub last answered. A time in the future, left by a clock that was ahead, counts for nothing.
+    private bool Due(DateTimeOffset now)
+    {
+        if (!_settings().CheckDaily || _developer || _runningVersion is null) return false;
+        if ((_cache.LastAsked ?? _cache.LastChecked) is not { } last) return true;
+        var age = now - last;
+        return age < -Tolerance || age >= Day - Tolerance;
     }
 
     /// <summary>Asks, unless it is off, a developer build, or asked less than a day ago and not <paramref name="force"/>d.</summary>
@@ -132,7 +167,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         await _gate.WaitAsync(token).ConfigureAwait(false);
         try
         {
-            State.Enabled = _settings().CheckDaily && !_developer;
+            State.Enabled = _settings().CheckDaily && !_developer && _runningVersion is not null;
             if (!State.Enabled)
             {
                 State.Available = null;
@@ -140,7 +175,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
                 return;
             }
             var now = _clock.GetUtcNow();
-            if (!force && _cache.LastChecked is { } last && now - last < Day - Tolerance)
+            if (!force && !Due(now))
             {
                 Recompute(setResult: true);
                 State.Raise();
@@ -152,6 +187,16 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         {
             _gate.Release();
         }
+    }
+
+    /// <summary>Follows a change of the update settings at once. Any other change of settings does nothing.</summary>
+    public Task SettingsChangedAsync()
+    {
+        if (_disposed) return Task.CompletedTask;
+        var settings = _settings();
+        if (settings == _followed) return Task.CompletedTask;
+        _followed = settings;
+        return CheckAsync(force: false);
     }
 
     /// <inheritdoc />
@@ -180,6 +225,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        _disposed = true;
         _stop.Cancel();
         try
         {
@@ -206,7 +252,8 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         HttpResponseMessage response;
         try
         {
-            response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
+            response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
+                .ConfigureAwait(false);
         }
         catch (OperationCanceledException) when (!token.IsCancellationRequested)
         {
@@ -221,6 +268,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
 
         using (response)
         {
+            _cache.LastAsked = now;
             if (response.StatusCode == HttpStatusCode.NotModified)
             {
                 _cache.LastChecked = now;
@@ -229,12 +277,14 @@ public sealed class UpdateChecker : IUpdates, IDisposable
             {
                 try
                 {
+                    await response.Content.LoadIntoBufferAsync(MostAnswer, timeout.Token).ConfigureAwait(false);
                     var json = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
                     _cache.Releases = Parse(json);
                     _cache.ETag = response.Headers.ETag?.ToString();
                     _cache.LastChecked = now;
                 }
-                catch (Exception ex) when (ex is JsonException or InvalidOperationException or KeyNotFoundException)
+                catch (Exception ex) when (ex is JsonException or InvalidOperationException or HttpRequestException
+                                               or IOException)
                 {
                     Failed("bad answer", watch, response);
                     return;
@@ -261,6 +311,8 @@ public sealed class UpdateChecker : IUpdates, IDisposable
 
     private void Failed(string why, Stopwatch watch, HttpResponseMessage? response)
     {
+        // An answer, even a refusal, is not asked for again today.
+        if (response is not null) Save();
         // Whatever was cached is still shown.
         Recompute(setResult: false);
         State.LastResult = $"Failed: {why}";
@@ -275,35 +327,58 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     private List<UpdateRelease> Parse(string json)
     {
         var releases = new List<UpdateRelease>();
+        var unreadable = 0;
         using var document = JsonDocument.Parse(json);
         foreach (var item in document.RootElement.EnumerateArray())
         {
-            if (item.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) continue;
-            var tag = item.GetProperty("tag_name").GetString() ?? "";
-            var text = tag.Length > 0 && (tag[0] == 'v' || tag[0] == 'V') ? tag[1..] : tag;
-            if (!SemanticVersion.TryParse(text, out var version))
+            // One that cannot be read does not lose the others.
+            try
             {
-                _log($"Update check: the release tag '{tag}' is not a version and is ignored");
-                continue;
+                if (Release(item) is { } release) releases.Add(release);
             }
-            DateTimeOffset? published = item.TryGetProperty("published_at", out var at) && at.TryGetDateTimeOffset(out var when)
-                ? when : null;
-            string? installer = null;
-            if (item.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
-                installer = assets.EnumerateArray()
-                    .Select(a => a.TryGetProperty("name", out var n) ? n.GetString() : null)
-                    .FirstOrDefault(n => n is not null && n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
-            releases.Add(new UpdateRelease(
-                tag, version.ToNormalizedString(),
-                (item.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True) || version.IsPrerelease,
-                published,
-                item.TryGetProperty("html_url", out var url) ? url.GetString() ?? "" : "",
-                item.TryGetProperty("name", out var name) ? name.GetString() ?? tag : tag,
-                item.TryGetProperty("body", out var body) && body.ValueKind == JsonValueKind.String ? body.GetString() ?? "" : "",
-                installer));
+            catch (Exception e) when (e is InvalidOperationException or KeyNotFoundException)
+            {
+                unreadable++;
+                _log("Update check: a release in the answer cannot be read and is ignored");
+            }
         }
+        // Nothing at all to read says nothing about being up to date.
+        if (releases.Count == 0 && unreadable > 0) throw new JsonException("No release can be read");
         return releases;
     }
+
+    private UpdateRelease? Release(JsonElement item)
+    {
+        if (item.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) return null;
+        var tag = item.GetProperty("tag_name").GetString() ?? "";
+        var text = tag.Length > 0 && (tag[0] == 'v' || tag[0] == 'V') ? tag[1..] : tag;
+        if (!NuGetVersion.TryParse(text, out var version))
+        {
+            _log($"Update check: the release tag '{Cut(tag, MostName)}' is not a version and is ignored");
+            return null;
+        }
+        string Word(string name) =>
+            item.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
+                ? value.GetString() ?? ""
+                : "";
+        DateTimeOffset? published = item.TryGetProperty("published_at", out var at)
+                                    && at.ValueKind == JsonValueKind.String && at.TryGetDateTimeOffset(out var when)
+            ? when
+            : null;
+        string? installer = null;
+        if (item.TryGetProperty("assets", out var assets) && assets.ValueKind == JsonValueKind.Array)
+            installer = assets.EnumerateArray()
+                .Select(a => a.TryGetProperty("name", out var n) ? n.GetString() : null)
+                .FirstOrDefault(n => n is not null && n.EndsWith(".exe", StringComparison.OrdinalIgnoreCase));
+        var name = Word("name");
+        return new UpdateRelease(
+            tag, version.ToNormalizedString(),
+            (item.TryGetProperty("prerelease", out var pre) && pre.ValueKind == JsonValueKind.True) || version.IsPrerelease,
+            published, Word("html_url"), Cut(name.Length == 0 ? tag : name, MostName), Cut(Word("body"), MostNotes),
+            installer);
+    }
+
+    private static string Cut(string text, int most) => text.Length <= most ? text : text[..most];
 
     // Works out what is available from the cached releases, the settings and the skipped version.
     private void Recompute(bool setResult)
@@ -317,13 +392,15 @@ public sealed class UpdateChecker : IUpdates, IDisposable
             var include = _settings().IncludePreReleases;
             var newest = _cache.Releases
                 .Where(r => include || !r.IsPreRelease)
-                .Select(r => (Release: r, Version: SemanticVersion.Parse(r.Version)))
+                .Select(r => (Release: r, Version: NuGetVersion.Parse(r.Version)))
                 .OrderByDescending(r => r.Version, VersionComparer.VersionRelease)
                 .FirstOrDefault();
             if (newest.Release is not null && VersionComparer.VersionRelease.Compare(newest.Version, _runningVersion) > 0)
             {
-                var skipped = _cache.Skipped is { } s && SemanticVersion.TryParse(s, out var sv) ? sv : null;
-                if (skipped is not null && VersionComparer.VersionRelease.Compare(newest.Version, skipped) <= 0)
+                var skipped = _cache.Skipped is { } s && NuGetVersion.TryParse(s, out var sv) ? sv : null;
+                // A pre-release skipped hides pre-releases, not an older full release that was never offered.
+                if (skipped is not null && VersionComparer.VersionRelease.Compare(newest.Version, skipped) <= 0
+                    && (!skipped.IsPrerelease || newest.Release.IsPreRelease))
                     (result, outcome, detail) = ($"{newest.Release.Version} skipped", UpdateOutcome.Skipped, newest.Release.Version);
                 else
                 {
@@ -345,6 +422,8 @@ public sealed class UpdateChecker : IUpdates, IDisposable
             var path = Path.Combine(_folder, CacheName);
             if (File.Exists(path))
                 _cache = JsonSerializer.Deserialize<Cache>(File.ReadAllText(path)) ?? new Cache();
+            // Whatever is in it that could not have been written by this is left out.
+            _cache.Releases = [.. (_cache.Releases ?? []).Where(r => r is not null && NuGetVersion.TryParse(r.Version, out _))];
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {

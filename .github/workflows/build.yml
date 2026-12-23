@@ -7,10 +7,10 @@ name: build
 # Pushing a version tag builds that version, signs the program's own binaries and the installer with the Certum
 # SimplySign certificate (the 'signing' environment, below), and publishes it as a GitHub pre-release, with the signed
 # installer attached and the version's notes from CHANGELOG.md. A release is a pull request that sets the version in
-# Directory.Build.props and the installer script and moves CHANGELOG.md's Unreleased notes under it (x.y.nn, the patch
-# two digits: 0.1.04); then tag the merge. The run stops if the tag and those files disagree:
-#   git tag v0.1.04
-#   git push origin v0.1.04
+# Directory.Build.props and the installer script and moves CHANGELOG.md's Unreleased notes under it (x.y.z, no leading
+# zeros: 0.1.4, which version 0.1.3 can read); then tag the merge. The run stops if the tag and those files disagree:
+#   git tag v0.1.4
+#   git push origin v0.1.4
 on:
   push:
     branches: [main]
@@ -198,7 +198,7 @@ jobs:
           name: output
           path: dist
 
-      # The version's section of CHANGELOG.md ("## [0.1.04] - ..." up to the next "## [").
+      # The version's section of CHANGELOG.md ("## [0.1.4] - ..." up to the next "## [").
       - name: Write the release notes from CHANGELOG.md
         shell: bash
         run: |

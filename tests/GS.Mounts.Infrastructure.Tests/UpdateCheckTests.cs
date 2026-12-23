@@ -96,7 +96,7 @@ public sealed class UpdateCheckTests : IDisposable
         checker.State.Available.InstallerName.ShouldBe("GSMounts-Setup.exe");
         checker.State.LastResult.ShouldBe("1.5.0 available");
         var request = _github.Requests.Single();
-        request.RequestUri!.ToString().ShouldBe("https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=10");
+        request.RequestUri!.ToString().ShouldBe("https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100");
         request.Headers.Accept.ToString().ShouldBe("application/vnd.github+json");
         request.Headers.UserAgent.ToString().ShouldBe("GS.Mounts/1.4.2");
         request.Headers.Authorization.ShouldBeNull();

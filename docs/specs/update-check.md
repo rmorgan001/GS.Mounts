@@ -21,7 +21,7 @@ server.
 
 | Item | Rule |
 |---|---|
-| Endpoint | `GET https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=10` (held in a constant in the build) |
+| Endpoint | `GET https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100` (held in a constant in the build) |
 | Headers | `Accept: application/vnd.github+json`, `User-Agent: GS.Mounts/<version>`, `If-None-Match: <cached ETag>`; no token |
 | Which releases count | Published, not draft. Pre-releases only when "Include pre-releases" is on |
 | Version of a release | Its tag with a leading `v` removed, parsed as SemVer 2.0 (`1.4.0`, `1.5.0-beta.2`) |
@@ -39,7 +39,7 @@ GS.Mounts calls GitHub at most once every 24 hours: 30 s after startup if a day 
 24 hours while it keeps running. Each check takes at most 10 s.
 
 1. Wait 30 s after the host has started, so COM registration, mount connections and the first UI load are not competing with it.
-2. Skip if the check is turned off in Settings, or if the last successful check was less than 24 hours ago; in that case use the
+2. Skip if the check is turned off in Settings, or if GitHub answered less than 24 hours ago; in that case use the
    cached result.
 3. Call the endpoint with a 10 s timeout and the cached ETag.
 4. `304 Not Modified`: reuse the cached release list. `200`: parse, cache the list, the ETag and the time.
@@ -47,7 +47,8 @@ GS.Mounts calls GitHub at most once every 24 hours: 30 s after startup if a day 
 6. Publish the result to the UI.
 
 **Failures** (no network, DNS, timeout, 403/429 rate limit, bad JSON): log one line at Information level, keep any cached
-result, show no error in the UI. No retry until the next daily check or a manual "Check now".
+result, show no error in the UI. A refusal or a bad answer counts as the day's check; when GitHub could not be reached,
+it is tried again at the next hourly look.
 
 **Rate limits:** unauthenticated GitHub API calls allow 60 per hour per IP address. At most one call a day keeps GS.Mounts far
 below that. ETags save bandwidth but not quota: without a token a 304 still counts.
@@ -99,10 +100,10 @@ A small "Updates" group in Server Settings, stored in the existing settings JSON
 
 ## Implementation notes
 
-- `UpdateCheckService`: waits 30 s, checks if 24 hours have passed since the last check, then repeats every 24 hours on a
-  `PeriodicTimer`; exposes `CheckNowAsync()` for the Overview button.
+- `UpdateCheckService`: waits 30 s, checks if 24 hours have passed since the last answer, then looks again every hour; exposes `CheckNowAsync()` for the Overview button.
 - HTTP: an `HttpClient` with a 10 s timeout and the headers above. No token is stored or sent.
-- Versions: NuGet.Versioning (`SemanticVersion` orders pre-releases correctly). The running version is parsed once at startup.
+- Versions: NuGet.Versioning (`NuGetVersion`, which orders pre-releases correctly and also reads 0.1.04 and 1.2.3.4). The
+  running version is parsed once at startup.
 - State: an `UpdateState` (Status, LatestVersion, IsPreRelease, PublishedAt, HtmlUrl, Notes, InstallerName, LastChecked,
   LastError) with a `Changed` event; the Overview subscribes, so every open page updates when a check finishes.
 - Release notes are rendered as plain text only, never as HTML, since release text comes from the network.
@@ -130,6 +131,17 @@ Use a test repository or a mocked endpoint so tags can be created freely.
 - [ ] Release notes containing `<script>`: shown as plain text.
 - [ ] Debug build in Visual Studio: no check, no button.
 - [ ] Popover with a connected mount: shows "Park and disconnect all mounts before installing".
+
+## Changed after the review of 2026-12-23
+
+- The list asked for is 100 releases, not 10, so that a full release behind many pre-releases is seen. An answer over
+  5 MB is refused.
+- Versions with a leading zero or four parts are read. Releases are numbered without leading zeros from 0.1.4, as 0.1.3
+  cannot read them.
+- A change of the Updates settings is followed at once.
+- A skipped pre-release does not hide an older full release.
+- A cache or settings file with wrong content is set aside; release names are cut to 200 characters and notes to 1,500
+  shown.
 
 ## Rulings and changes made while building
 

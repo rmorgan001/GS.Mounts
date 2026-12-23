@@ -32,6 +32,9 @@ public static partial class ReleaseNotes
     [GeneratedRegex(@"`([^`]*)`")]
     private static partial Regex Code();
 
+    // The notes are anyone's to write: no more of them than this is looked at, or shown.
+    private const int MostLine = 500, MostShown = 1500;
+
     /// <summary>The first lines of the notes without their Markdown, a list item's mark made a bullet.</summary>
     /// <param name="notes">The notes as published.</param>
     /// <param name="lines">How many lines to keep.</param>
@@ -40,10 +43,13 @@ public static partial class ReleaseNotes
     {
         if (string.IsNullOrWhiteSpace(notes)) return ("", false);
         var kept = new List<string>();
+        var cut = false;
         foreach (var raw in notes.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n'))
         {
             var line = raw.Trim();
             if (line.Length == 0) continue;
+            if (kept.Count > lines) break;
+            if (line.Length > MostLine) (line, cut) = (line[..MostLine] + "…", true);
             line = Regex.Replace(line, @"^(#{1,6}\s+|>\s?)", "");
             line = Regex.Replace(line, @"^[-*+]\s+", "• ");
             line = Link().Replace(line, "$1");
@@ -52,6 +58,8 @@ public static partial class ReleaseNotes
             line = Italic().Replace(line, "$2");
             kept.Add(line.Trim());
         }
-        return (string.Join('\n', kept.Take(lines)), kept.Count > lines);
+        var text = string.Join('\n', kept.Take(lines));
+        if (text.Length > MostShown) (text, cut) = (text[..MostShown] + "…", true);
+        return (text, cut || kept.Count > lines);
     }
 }
