@@ -131,13 +131,7 @@
                 var local = since.ToLocalTime();
                 var when = local.ToString(local.Date == DateTime.Now.Date ? "t" : "g", CultureInfo.CurrentCulture);
                 var why = Text["PmSince" + State.SeriesReason];
-                <li class="pm-series">
-                    <span>@(why.ResourceNotFound ? Text["PmSeriesPlain", when, "", State.EarlierSyncs] : Text["PmSeries", when, why.Value, State.EarlierSyncs])</span>
-                    <FieldHelp About="@Text["PmDeleteOlder"]" Note="@Text["HintPmDeleteOlder"]">
-                        <ConfirmButton Class="pm-delete-older" Icon="trash" Label="@Text["PmDeleteOlder"]" Yes="@Text["PmDeleteOlder"]" Hint="@Text["HintPmDeleteOlder"]"
-                                       Question="@Text["ConfirmPmDeleteOlder", State.ModelName, State.EarlierSyncs]" Confirmed="() => DeleteOlder.InvokeAsync()" />
-                    </FieldHelp>
-                </li>
+                <li class="pm-series">@(why.ResourceNotFound ? Text["PmSeriesPlain", when, "", State.EarlierSyncs] : Text["PmSeries", when, why.Value, State.EarlierSyncs])</li>
             }
             @if (State.MeasurementTrusted)
             {
@@ -284,7 +278,7 @@
     }
     @if (State.Frames.Count > 0)
     {
-        <PointingHistory Frames="State.Frames" History="State.History" />
+        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" DeleteSeries="DeleteSeries" />
     }
 </div>
 
@@ -320,5 +314,5 @@
     public EventCallback UndoSetup { get; set; }
 
     [Parameter]
-    public EventCallback DeleteOlder { get; set; }
+    public EventCallback<Guid> DeleteSeries { get; set; }
 }

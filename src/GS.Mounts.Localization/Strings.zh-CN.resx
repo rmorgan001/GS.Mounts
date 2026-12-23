@@ -2968,7 +2968,8 @@
   <data name="PmHelpModelNote" xml:space="preserve"><value>关于本模型您想记下的任何内容，不影响拟合。点击“保存模型”后生效。</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>“撤销删除”要找回的已删除模型。已删除的模型保留 30 天。</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>将另一个模型的数值与当前模型的数值并排显示，不做任何更改。</value></data>
-  <data name="PmDeleteOlder" xml:space="preserve"><value>删除旧系列</value></data>
-  <data name="HintPmDeleteOlder" xml:space="preserve"><value>删除本系列之前各系列的同步点，连同它们的历史记录和沿用的数值。本系列保留。</value></data>
-  <data name="ConfirmPmDeleteOlder" xml:space="preserve"><value>删除“{0}”中旧系列的同步点（{1} 个）？它们的历史记录和沿用的估计值也会一并删除。当前系列保留。此操作无法撤销。</value></data>
+  <data name="PmDeleteSeries" xml:space="preserve"><value>删除系列</value></data>
+  <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>删除系列 {0}</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：其同步点、此处的对应行以及从中沿用的数值。无法撤销。当前系列没有垃圾桶。</value></data>
+  <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>删除“{1}”的系列 {0}（开始于 {2}）吗？同步点数：{3}。从中沿用的数值也会一并删除。此操作无法撤销。</value></data>
 </root>

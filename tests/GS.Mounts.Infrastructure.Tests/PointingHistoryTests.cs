@@ -67,17 +67,21 @@ public sealed class PointingHistoryTests
         frames.Select(f => f.Included).ShouldBe([16, 16]);
     }
 
+    // A series with none in use still has its row: that is where it is deleted.
     [Fact]
-    public void Measurements_that_are_not_in_use_do_not_count_and_a_frame_with_none_is_left_out_unless_current()
+    public void Measurements_that_are_not_in_use_do_not_count_and_their_frame_still_has_its_row()
     {
-        var (a, b, c) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
+        var (a, b, c, d) = (Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var records = Frame(a, [1, 2, 3, 4, 5, 6], DateTimeOffset.UnixEpoch);
         records[0] = records[0] with { Inclusion = Inclusion.User };
         records.AddRange(Frame(b, [1, 2, 3, 4, 5, 6], DateTimeOffset.UnixEpoch.AddHours(1), 3).Select(r => r with { Inclusion = Inclusion.Gross }));
+        records.AddRange(Frame(d, [1, 2, 3, 4, 5, 6], DateTimeOffset.UnixEpoch.AddHours(2), 3).Select(r => r with { Inclusion = Inclusion.Superseded }));
 
-        PointingHistory.Frames(records, c, DateTimeOffset.UnixEpoch.AddDays(1), Settings, Measure).Select(f => (f.FrameId, f.Included)).ToArray().ShouldBe([(a, 15), (c, 0)]);
-        PointingHistory.Frames(records, c, DateTimeOffset.UnixEpoch.AddDays(1), Settings, Measure)[1].Fit.ShouldBeNull();
-        PointingHistory.Frames(records, a, DateTimeOffset.UnixEpoch, Settings, Measure).Select(f => f.FrameId).ShouldBe([a]);
+        var frames = PointingHistory.Frames(records, c, DateTimeOffset.UnixEpoch.AddDays(1), Settings, Measure);
+
+        frames.Select(f => (f.FrameId, f.Included, f.Syncs)).ToArray().ShouldBe([(a, 15, 16), (b, 0, 3), (c, 0, 0)]);
+        (frames[1].Fit, frames[2].Fit).ShouldBe((null, null));
+        PointingHistory.Frames(records, a, DateTimeOffset.UnixEpoch, Settings, Measure).Select(f => f.FrameId).ShouldBe([a, b]);
     }
 
     [Fact]

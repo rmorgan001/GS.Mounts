@@ -2968,7 +2968,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Anything you want to remember about this model. It changes nothing in the fit. Press Save model to apply.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>The deleted model that Undo delete brings back. Deleted models are kept for 30 days.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Shows another model’s figures beside those of the one in use. It changes nothing.</value></data>
-  <data name="PmDeleteOlder" xml:space="preserve"><value>Delete older series</value></data>
-  <data name="HintPmDeleteOlder" xml:space="preserve"><value>Deletes the syncs from series before this one, with their history and what is carried forward from them. This series stays.</value></data>
-  <data name="ConfirmPmDeleteOlder" xml:space="preserve"><value>Delete the syncs from older series in “{0}” ({1})? Their history and carried-forward estimates go with them. The current series stays. This cannot be undone.</value></data>
+  <data name="PmDeleteSeries" xml:space="preserve"><value>Delete series</value></data>
+  <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Delete series {0}</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. The current series has none.</value></data>
+  <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Delete series {0} of “{1}”, begun {2}? Syncs in it: {3}. Anything carried forward from it goes too. This cannot be undone.</value></data>
 </root>

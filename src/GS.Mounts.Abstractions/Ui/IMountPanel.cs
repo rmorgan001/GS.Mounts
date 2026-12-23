@@ -392,8 +392,8 @@ public interface IMountPanel
     /// <summary>Resets the active pointing model: a new setup starts and nothing is carried from the ones before.</summary>
     void PointingResetModel() { }
 
-    /// <summary>Deletes the active model's syncs from series before the current one. It cannot be undone from the app.</summary>
-    void PointingDeleteOlderSeries() => throw new NotSupportedException("This mount has no pointing model");
+    /// <summary>Deletes one earlier series of the active model. It cannot be undone from the app.</summary>
+    void PointingDeleteSeries(Guid series) => throw new NotSupportedException("This mount has no pointing model");
 
     /// <summary>A pointing model as a file to download: its name and contents.</summary>
     /// <exception cref="KeyNotFoundException">There is no such model, or the mount's model is not running.</exception>

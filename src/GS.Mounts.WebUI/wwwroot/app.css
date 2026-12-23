@@ -1489,14 +1489,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-card .face:not(:has(details[open] > summary > h3)) .pm-fold-all .collapse-all { display: none; }
 .pm-fold-all.cards-all.setup-all { position: relative; margin: 4px 0; }
 /* A drop-down is as wide as what is in it. */
-/* The trash can ends the line that counts the older series' syncs. */
-.pointing-card .pm-series .setting-help { display: inline-flex; vertical-align: middle; position: static; gap: 4px; margin-left: 8px; }
-.pointing-card .pm-series .setting-help > :first-child { flex: none; }
-.pointing-card .pm-series button.pm-delete-older { padding: 3px 5px; color: var(--red); }
-.pm-delete-older .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.pointing-card .pm-series { position: relative; }
-.pointing-card .pm-series .setting-help > details.help-tip { margin: 0; }
-.pointing-card .pm-series .setting-help > details.help-tip > p { left: 0; right: 0; width: auto; }
+/* The trash can at the end of each earlier series' row. */
+.pointing-card table.hist-frames button.pm-delete-series { padding: 2px 5px; color: var(--red); }
+.pm-delete-series .icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }

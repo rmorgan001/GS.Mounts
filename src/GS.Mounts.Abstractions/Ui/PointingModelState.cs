@@ -79,7 +79,14 @@ public sealed record PolarErrorState(double EastArcsec, double HighArcsec)
 /// <param name="Included">Measurements in its fit.</param>
 /// <param name="RmsArcsec">What its fit leaves over, or null with no fit.</param>
 /// <param name="Terms">Its six terms, empty with no fit.</param>
-public sealed record FrameState(int Number, bool Current, DateTimeOffset FirstUtc, int Included, double? RmsArcsec, IReadOnlyList<PointingTermState> Terms);
+public sealed record FrameState(int Number, bool Current, DateTimeOffset FirstUtc, int Included, double? RmsArcsec, IReadOnlyList<PointingTermState> Terms)
+{
+    /// <summary>The frame, to delete it by.</summary>
+    public Guid Id { get; init; }
+
+    /// <summary>Every sync it holds, in its fit or not.</summary>
+    public int Syncs { get; init; }
+}
 
 /// <summary>The six terms after the first <paramref name="Count"/> syncs of the current frame (spec section 12.2).</summary>
 /// <param name="Count">How many syncs.</param>

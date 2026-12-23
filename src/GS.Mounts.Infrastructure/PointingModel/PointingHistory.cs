@@ -26,7 +26,11 @@ namespace GS.Mounts.Infrastructure.PointingModel;
 /// <param name="Last">When its last was.</param>
 /// <param name="Included">Measurements in the fit.</param>
 /// <param name="Fit">Its fit, or null with nothing included.</param>
-public sealed record FrameSummary(Guid FrameId, int Number, bool Current, DateTimeOffset First, DateTimeOffset Last, int Included, PointingFitResult? Fit);
+public sealed record FrameSummary(Guid FrameId, int Number, bool Current, DateTimeOffset First, DateTimeOffset Last, int Included, PointingFitResult? Fit)
+{
+    /// <summary>Every measurement of the frame, in the fit or not.</summary>
+    public int Syncs { get; init; }
+}
 
 /// <summary>The six terms after the first <paramref name="Count"/> measurements of the current frame.</summary>
 /// <param name="Count">How many measurements, in the order taken.</param>
@@ -52,14 +56,16 @@ public static class PointingHistory
         Func<MeasurementRecord, PointingMeasurement> measure, PointingFitSettings? currentSettings = null)
     {
         var frames = records.Where(r => r.Inclusion != Inclusion.Superseded).GroupBy(r => r.FrameId)
-            .Select(g => (Id: g.Key, First: g.Min(r => r.Utc), Last: g.Max(r => r.Utc), Used: g.Where(r => r.Inclusion == Inclusion.Included).ToList()))
-            .Where(f => f.Used.Count > 0 || f.Id == current)
+            .Select(g => (Id: g.Key, First: g.Min(r => r.Utc), Last: g.Max(r => r.Utc), Used: g.Where(r => r.Inclusion == Inclusion.Included).ToList(), All: g.Count()))
             .ToList();
-        if (frames.All(f => f.Id != current)) frames.Add((current, currentStarted, currentStarted, []));
+        if (frames.All(f => f.Id != current)) frames.Add((current, currentStarted, currentStarted, [], 0));
         frames = [.. frames.OrderBy(f => f.First)];
         return [.. frames.Select((f, i) => new FrameSummary(
             f.Id, i + 1, f.Id == current, f.First, f.Last, f.Used.Count,
-            f.Used.Count == 0 ? null : PointingFitter.Fit([.. f.Used.OrderBy(r => r.Utc).Select(measure)], f.Id == current ? currentSettings ?? settings : settings)))];
+            f.Used.Count == 0 ? null : PointingFitter.Fit([.. f.Used.OrderBy(r => r.Utc).Select(measure)], f.Id == current ? currentSettings ?? settings : settings))
+        {
+            Syncs = f.All,
+        })];
     }
 
     /// <summary>

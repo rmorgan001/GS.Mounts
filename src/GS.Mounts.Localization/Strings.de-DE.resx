@@ -2968,7 +2968,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Alles, was Sie sich zu diesem Modell merken möchten. Es ändert nichts an der Anpassung. Zum Übernehmen das Modell speichern.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Das gelöschte Modell, das die Wiederherstellung zurückholt. Gelöschte Modelle bleiben 30 Tage erhalten.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Zeigt die Werte eines anderen Modells neben denen des verwendeten. Es ändert nichts.</value></data>
-  <data name="PmDeleteOlder" xml:space="preserve"><value>Ältere Serien löschen</value></data>
-  <data name="HintPmDeleteOlder" xml:space="preserve"><value>Löscht die Syncs der Serien vor dieser, samt Verlauf und allem, was aus ihnen übernommen wird. Diese Serie bleibt.</value></data>
-  <data name="ConfirmPmDeleteOlder" xml:space="preserve"><value>Die Syncs älterer Serien in „{0}“ ({1}) löschen? Ihr Verlauf und die übernommenen Schätzwerte gehen mit. Die aktuelle Serie bleibt. Dies lässt sich nicht rückgängig machen.</value></data>
+  <data name="PmDeleteSeries" xml:space="preserve"><value>Serie löschen</value></data>
+  <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Serie {0} löschen</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Der Papierkorb löscht diese Serie: ihre Syncs, ihre Zeile hier und alles, was aus ihr übernommen wird. Dies lässt sich nicht rückgängig machen. Die aktuelle Serie hat keinen.</value></data>
+  <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Serie {0} von „{1}“, begonnen {2}, löschen? Syncs darin: {3}. Auch alles aus ihr Übernommene geht mit. Dies lässt sich nicht rückgängig machen.</value></data>
 </root>

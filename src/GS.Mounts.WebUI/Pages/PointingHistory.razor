@@ -2,9 +2,10 @@
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
 @using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 
-@* How the six terms came to their values, and how the frames of the model differ. Read-only. *@
+@* How the six terms came to their values, and how the frames of the model differ. All it changes: an earlier series can be deleted. *@
 @{
     string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
     var withTerms = Frames.Where(f => f.Terms.Count > 0).ToList();
@@ -38,15 +39,15 @@
     }
     <p class="hist-help">@Text["PmHistNote"]</p>
 
-    <h4>@Text["PmHistFrames"]</h4>
+    <h4>@Text["PmHistFrames"] <PageHelp About="@Text["PmHistFrames"]" Note="@Text["HintPmDeleteSeries"]" /></h4>
     <table class="hist-frames">
         <thead>
-            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }</tr>
+            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
         </thead>
         <tbody>
             @foreach (var frame in Frames)
             {
-                <tr class="@(frame.Current ? "current" : null)">
+                <tr @key="frame.Id" class="@(frame.Current ? "current" : null)">
                     <td title="@frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)">@frame.Number@(frame.Current ? " · " + Text["PmHistCurrent"].Value : "")</td>
                     <td>@frame.Included</td>
                     <td>@(frame.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
@@ -55,6 +56,14 @@
                         var term = frame.Terms.FirstOrDefault(x => x.Name == n);
                         <td class="@(term is { Determined: false } ? "estimate" : null)">@(term is null ? "—" : PointingCardView.Signed(term.ValueArcsec))</td>
                     }
+                    <td>
+                        @if (!frame.Current)
+                        {
+                            <ConfirmButton Class="pm-delete-series" Icon="trash" Label="@Text["PmDeleteSeriesNumber", frame.Number]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmDeleteSeriesNumber", frame.Number]"
+                                           Question="@Text["ConfirmPmDeleteSeries", frame.Number, ModelName, frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture), frame.Syncs]"
+                                           Confirmed="() => DeleteSeries.InvokeAsync(frame.Id)" />
+                        }
+                    </td>
                 </tr>
             }
         </tbody>
@@ -100,6 +109,12 @@
 
     [Parameter, EditorRequired]
     public IReadOnlyList<TermStepState> History { get; set; } = [];
+
+    [Parameter]
+    public string ModelName { get; set; } = "";
+
+    [Parameter]
+    public EventCallback<Guid> DeleteSeries { get; set; }
 
     private static string Points(IEnumerable<(double X, double Y)> points) =>
         string.Join(' ', points.Select(p => p.X.ToString("0.##", CultureInfo.InvariantCulture) + "," + p.Y.ToString("0.##", CultureInfo.InvariantCulture)));

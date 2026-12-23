@@ -145,18 +145,18 @@ public sealed class PointingModelStorage
     }
 
     /// <summary>
-    /// Rewrites the points log with only one frame's lines, keeping the log as it was beside it as .bak. A line that cannot
+    /// Rewrites the points log without one frame's lines, keeping the log as it was beside it as .bak. A line that cannot
     /// be read is kept: whose it was is not known.
     /// </summary>
     /// <returns>Whether it was written; when not, the log is as before.</returns>
-    public bool KeepOnly(Guid frame)
+    public bool Remove(Guid frame)
     {
         var path = PointsPath;
         bool Wanted(string line)
         {
             try
             {
-                return JsonSerializer.Deserialize<MeasurementRecord>(line, Json) is not { } record || record.FrameId == frame;
+                return JsonSerializer.Deserialize<MeasurementRecord>(line, Json) is not { } record || record.FrameId != frame;
             }
             catch (JsonException)
             {

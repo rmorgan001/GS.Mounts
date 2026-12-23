@@ -275,24 +275,29 @@ public sealed class PointingModelTodoTests
     }
 
     [Fact]
-    public async Task The_series_line_ends_with_a_trash_can_that_deletes_the_older_series()
+    public async Task Each_older_series_in_the_history_table_has_a_trash_can()
     {
+        var older = new FrameState(1, false, DateTimeOffset.UtcNow.AddDays(-1), 0, null, []) { Id = Guid.NewGuid(), Syncs = 3 };
+        var now = new FrameState(2, true, DateTimeOffset.UtcNow, 0, null, []) { Id = Guid.NewGuid() };
         var page = await Drawn(new PointingModelState
         {
             Enabled = true, ModelName = "Refractor", SeriesReason = "first", SeriesUtc = DateTimeOffset.UtcNow, EarlierSyncs = 3,
+            Frames = [older, now],
         });
 
-        var line = System.Text.RegularExpressions.Regex.Match(page, "<li class=\"pm-series\">((?!</li>)[\\s\\S])*</li>").Value;
-        line.ShouldContain("Earlier syncs kept: 3.");
-        System.Text.RegularExpressions.Regex.IsMatch(line,
-            "<button[^>]*class=\"pm-delete-older\"[^>]*aria-label=\"Delete older series\"[^>]*>\\s*<svg[^>]*>\\s*<path").ShouldBeTrue(line);
-        line.ShouldContain("help-tip");
+        System.Text.RegularExpressions.Regex.Match(page, "<li class=\"pm-series\">((?!</li>)[\\s\\S])*</li>").Value.ShouldNotContain("<button");
+        var table = System.Text.RegularExpressions.Regex.Match(page, "<table class=\"hist-frames\">[\\s\\S]*?</table>").Value;
+        var rows = System.Text.RegularExpressions.Regex.Matches(table, "<tr[^>]*>[\\s\\S]*?</tr>").Select(m => m.Value).ToList();
+        rows.Count.ShouldBe(3, table);
+        System.Text.RegularExpressions.Regex.IsMatch(rows[1],
+            "<button[^>]*class=\"pm-delete-series\"[^>]*aria-label=\"Delete series 1\"[^>]*>\\s*<svg[^>]*>\\s*<path").ShouldBeTrue(rows[1]);
+        rows[2].ShouldNotContain("<button");
 
-        // It asks first, saying how many and from which model, and only yes reaches the mount's model.
-        var front = Source("Pages", "PointingModelFront.razor");
-        front.ShouldContain("Text[\"ConfirmPmDeleteOlder\", State.ModelName, State.EarlierSyncs]");
-        front.ShouldContain("Confirmed=\"() => DeleteOlder.InvokeAsync()\"");
-        Source("Pages", "PointsTab.razor").ShouldContain("Try(Panel.PointingDeleteOlderSeries)");
+        // It asks first, saying which series, of which model, and how many syncs.
+        var history = Source("Pages", "PointingHistory.razor");
+        history.ShouldContain("Text[\"ConfirmPmDeleteSeries\", frame.Number, ModelName,");
+        history.ShouldContain("Confirmed=\"() => DeleteSeries.InvokeAsync(frame.Id)\"");
+        Source("Pages", "PointsTab.razor").ShouldContain("Try(() => Panel.PointingDeleteSeries(id))");
     }
 
     [Fact]

@@ -943,7 +943,7 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task Deleting_the_older_series_leaves_the_current_one_and_carries_nothing_from_them()
+    public async Task Deleting_a_series_takes_that_one_only_and_nothing_is_carried_from_it()
     {
         var lines = Lines();
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
@@ -951,20 +951,27 @@ public sealed class PointingModelServiceTests : IDisposable
         _service.NewSetup();
         Sync(-3.0, 20, false);
         Sync(-1.5, 40, false);
+        var second = await Settled();
+        _service.NewSetup();
+        Sync(1.5, 30, false);
         var before = await Settled();
 
-        _service.DeleteOlderSeries();
+        _service.DeleteSeries(before.FrameId);   // the current one stays
+        var same = await Settled();
+        _service.DeleteSeries(first.FrameId);
         var after = await Settled();
 
-        (before.EarlierSyncs, before.Carried is null).ShouldBe((16, false));
-        (after.EarlierSyncs, after.Measurements, after.FrameId, after.Carried is null).ShouldBe((0, 2, before.FrameId, true));
-        after.Frames.ShouldHaveSingleItem();
-        (await _service.Measurements()).ShouldAllBe(r => r.FrameId == before.FrameId);
-        // Gone from the log too, so a restart does not bring them back. The log as it was is kept beside it.
+        same.Measurements.ShouldBe(19);
+        (before.EarlierSyncs, before.Carried is null).ShouldBe((18, false));
+        before.Frames.Select(f => f.Syncs).ShouldBe([16, 2, 1]);
+        (after.EarlierSyncs, after.Measurements, after.FrameId, after.Carried is null).ShouldBe((2, 3, before.FrameId, true));
+        after.Frames.Select(f => f.FrameId).ShouldBe([second.FrameId, before.FrameId]);
+        (await _service.Measurements()).ShouldAllBe(r => r.FrameId != first.FrameId);
+        // Gone from the log too, so a restart does not bring it back. The log as it was is kept beside it.
         var log = Path.Combine(_folder, "Model 1a.points.jsonl");
         File.ReadAllLines(log).ShouldAllBe(l => !l.Contains(first.FrameId.ToString()));
         File.ReadAllText(log + ".bak").ShouldContain(first.FrameId.ToString());
-        lines.ShouldContain("action|deleteOlderSeries|model=Model 1a|syncs=16");
+        lines.ShouldContain($"action|deleteSeries|model=Model 1a|series={first.FrameId.ToString("N")[..8]}|syncs=16");
     }
 
     [Fact]

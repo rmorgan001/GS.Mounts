@@ -334,7 +334,11 @@ public sealed class MountPanel(
             Frames = [.. result.Frames.Select(f => new FrameState(
                 f.Number, f.Current, f.First, f.Included, f.Fit?.RmsArcsec,
                 f.Fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
-                    name, f.Fit.Terms[i], double.IsFinite(f.Fit.StandardErrors[i]) ? f.Fit.StandardErrors[i] : null, f.Fit.Determined[i]))]))],
+                    name, f.Fit.Terms[i], double.IsFinite(f.Fit.StandardErrors[i]) ? f.Fit.StandardErrors[i] : null, f.Fit.Determined[i]))])
+            {
+                Id = f.FrameId,
+                Syncs = f.Syncs,
+            })],
             History = [.. result.Steps.Select(s => new TermStepState(
                 s.Count, s.Terms, [.. s.Errors.Select(e => double.IsFinite(e) ? (double?)e : null)]))],
             MoveDetectionOn = result.Move.On,
@@ -430,10 +434,10 @@ public sealed class MountPanel(
         session.ActiveOrNull?.PointingModel?.KeepModel();
     }
 
-    public void PointingDeleteOlderSeries()
+    public void PointingDeleteSeries(Guid series)
     {
-        Ui("PointingDeleteOlderSeries");
-        session.ActiveOrNull?.PointingModel?.DeleteOlderSeries();
+        Ui("PointingDeleteSeries");
+        session.ActiveOrNull?.PointingModel?.DeleteSeries(series);
     }
 
     public void PointingUndoSetup()

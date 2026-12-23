@@ -2968,7 +2968,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmHelpModelNote" xml:space="preserve"><value>Ce que vous voulez retenir sur ce modèle. Cela ne change rien à l’ajustement. Enregistrez le modèle pour l’appliquer.</value></data>
   <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Le modèle supprimé que l’annulation de la suppression fait revenir. Les modèles supprimés sont conservés 30 jours.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Affiche les valeurs d’un autre modèle à côté de celles du modèle utilisé. Cela ne change rien.</value></data>
-  <data name="PmDeleteOlder" xml:space="preserve"><value>Supprimer les anciennes séries</value></data>
-  <data name="HintPmDeleteOlder" xml:space="preserve"><value>Supprime les syncs des séries précédentes, avec leur historique et ce qui en est repris. La série en cours reste.</value></data>
-  <data name="ConfirmPmDeleteOlder" xml:space="preserve"><value>Supprimer les syncs des anciennes séries de « {0} » ({1}) ? Leur historique et les estimations reprises disparaissent aussi. La série en cours reste. Cette action est irréversible.</value></data>
+  <data name="PmDeleteSeries" xml:space="preserve"><value>Supprimer la série</value></data>
+  <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Supprimer la série {0}</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>La corbeille supprime cette série : ses syncs, sa ligne ici et tout ce qui en est repris. Cette action est irréversible. La série en cours n’en a pas.</value></data>
+  <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Supprimer la série {0} de « {1} », commencée le {2} ? Syncs : {3}. Tout ce qui en est repris disparaît aussi. Cette action est irréversible.</value></data>
 </root>

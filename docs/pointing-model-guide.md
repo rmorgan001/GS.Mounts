@@ -74,7 +74,7 @@ It is **not** working if the card stays **Suspect**, the residual stays in the h
 
 ## When you move something
 
-A **sync series** is the run of syncs taken without the mount or telescope being disturbed. Old series are kept but never mixed with new ones. To remove them, press the trash can at the end of the **Sync series since** line. It asks first and cannot be undone: their history and what was carried forward from them go too, and the current series stays.
+A **sync series** is the run of syncs taken without the mount or telescope being disturbed. Old series are kept but never mixed with new ones. To remove one, open **History and compare** and press the trash can at the end of its row under **Sync series**. It asks first and cannot be undone: what was carried forward from it goes too. The current series has no trash can.
 
 | What you did | Press |
 | --- | --- |

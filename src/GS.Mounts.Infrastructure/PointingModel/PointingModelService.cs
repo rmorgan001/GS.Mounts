@@ -346,26 +346,25 @@ public sealed class PointingModelService : IDisposable
     });
 
     /// <summary>
-    /// Deletes the active model's syncs from series before the current one: they leave the log, the history and what is
-    /// carried forward. The current series stays.
+    /// Deletes one earlier series of the active model: its syncs leave the log and the history, and nothing is carried from
+    /// it any more. The current series cannot be deleted.
     /// </summary>
-    public void DeleteOlderSeries() => Post(() =>
+    public void DeleteSeries(Guid series) => Post(() =>
     {
-        if (_model is null || _frame is null) return;
-        var current = _frame.FrameId;
-        var older = _records.Count(r => r.FrameId != current);
-        if (older == 0) return;
-        if (!_storage.KeepOnly(current))
+        if (_model is null || _frame is null || series == _frame.FrameId) return;
+        var syncs = _records.Count(r => r.FrameId == series && r.Inclusion != Inclusion.Superseded);
+        if (!_records.Any(r => r.FrameId == series)) return;
+        if (!_storage.Remove(series))
         {
             Warn();
             return;
         }
 
-        _records.RemoveAll(r => r.FrameId != current);
+        _records.RemoveAll(r => r.FrameId == series);
         // A series started automatically can no longer be merged back into one that is gone.
-        _beforeAutomatic = null;
+        if (_beforeAutomatic?.FrameId == series) _beforeAutomatic = null;
         _carryStale = true;
-        Line($"action|deleteOlderSeries|model={Named(_model.Id)}|syncs={older}");
+        Line($"action|deleteSeries|model={Named(_model.Id)}|series={Short(series)}|syncs={syncs}");
         RefreshHistory();
         Refit();
         RefreshModels();
@@ -1373,7 +1372,7 @@ public sealed class PointingModelService : IDisposable
             OfferSwitch = _offerSwitch,
             CanUndoSetup = _beforeAutomatic is not null,
             Series = new(_frame.StartReason, _frame.StartedUtc),
-            EarlierSyncs = _records.Count(r => r.FrameId != _frame.FrameId),
+            EarlierSyncs = _records.Count(r => r.FrameId != _frame.FrameId && r.Inclusion != Inclusion.Superseded),
             Asked = _frame.StartReason is "newSetup" or "poleAdjusted" or "reset" && !InFrame(Inclusion.Included, Inclusion.Provisional).Any()
                 ? new(_frame.StartReason, _frame.StartedUtc)
                 : null,
