@@ -34,6 +34,10 @@ At an unattended or remote scope, nobody is there when NINA or PHD2 hangs, crash
 
 When a client's COM object is released without a disconnect (its program crashed or was killed, and Windows has run it down), the last such client no longer closes the mount if Rule 2 has something to do: the watchdog is on, the gone-time is set, and the mount is unparked and tracking or moving. The mount stays open and Rule 2 parks it (or stops tracking) after the gone-time. A client's own disconnect still closes the mount, and so does a lost client when the mount is parked or idle, the watchdog is off, or the gone-time is off. When Rule 2 has parked the mount, or stopped its tracking, and no client is connected (the web pages count as one while they are connected), the watchdog then closes the mount, as the last disconnect would, so that the serial port is free. A mount left open for a lost client is not held for ever: as soon as Rule 2 has nothing left to do (it has acted, the mount stopped tracking or parked, or the watchdog or the gone-time was turned off) and no client is connected, the watchdog closes it, whatever the action was; this also covers a failed park and the alert-only action. A server that COM started does not end while a mount is open, so it cannot exit under a mount kept for Rule 2.
 
+## A normal disconnect does not park (decided Dec 23)
+
+When the last client disconnects in the normal way, as NINA does when it is closed, the mount is closed and stops moving, but is **not** parked: the owner's choice. Rule 2 parks only a mount that is still open.
+
 ## Not in the watchdog
 
 - Out of scope as in the spec: GoTo slews and pulse guides, motion the mount reports as idle, Alpaca.
@@ -106,4 +110,4 @@ With the Simulator, a fake clock and a fake process-free client registry: a sile
 
 Rule 3, with a fake process table (no real processes): an owner whose program exits has its axis stopped within about a second and `moveaxis` raised naming it; a program exit with no owned axis only drops the entry and raises `exited`; a call in progress from an exited program stops blocking Rule 2; a reused process id (same id, different start time) counts as exited; an unreadable id or unopenable process is logged once and left to Rules 1 and 2; off means no lookup at all; the process id is read once per instance, not per call. One slow test uses a real short-lived child process. The exit does not disconnect or close the mount.
 
-**By hand, on a Sky-Watcher mount:** Rule 3: start a `MoveAxis` from NINA and kill NINA from Task Manager: the axis stops within a couple of seconds, and the alert names NINA; manual `MoveAxis` from NINA then suspend NINA's process: the axis stops at the timeout; close NINA after a sequence leaving the mount tracking: warning at 25 min, park at 30, phone alert received; same, but touch the web UI at 27 min: no park.
+**By hand, on a Sky-Watcher mount:** Rule 3: start a `MoveAxis` from NINA and kill NINA from Task Manager: the axis stops within a couple of seconds, and the alert names NINA; manual `MoveAxis` from NINA then suspend NINA's process: the axis stops at the timeout; kill NINA after a sequence leaving the mount tracking: warning at 25 min, park at 30, phone alert received; same, but touch the web UI at 27 min: no park.
