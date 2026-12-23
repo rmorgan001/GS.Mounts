@@ -1617,3 +1617,10 @@ table.horizon-rows input { width: 7rem; }
 .drift-plot .tick { fill: var(--moon); font-size: 8px; opacity: .8; }
 .drift-options { display: flex; flex-direction: column; gap: 8px; }
 
+/* Help beside a card's buttons: the pop-up opens under the row they are in, not squeezed to a button's width. */
+.button-help { position: relative; }
+.button-help .setting-help { position: static; gap: 4px; }
+.button-help .setting-help > :first-child { flex: none; }
+.button-help details.help-tip { position: static; margin: 0; }
+.button-help details.help-tip > p { top: auto; bottom: auto; left: 0; right: auto; width: min(22rem, 100%); margin-top: 4px; box-sizing: border-box; white-space: normal; text-align: left; font-weight: 400; color: var(--moon); }
+.chart-zoom { display: inline-flex; gap: 6px; }

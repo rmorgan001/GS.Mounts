@@ -50,18 +50,22 @@
                 <div class="snap-port" role="group" aria-label="@Text["SnapPort", port]">
                     <h4>@Text["SnapPort", port]</h4>
                     <p class="snap-plan">@Text["SnapPlan", Figure(wanted.TimerSeconds), wanted.Loops, Figure(wanted.DelaySeconds)]@(wanted.Dither ? " · " + Text["SnapDitherEvery", wanted.DitherEvery] : "")</p>
-                    <div class="row">
-                        @if (status.Running)
-                        {
-                            <button type="button" class="stop-snap" @onclick="() => Act(() => Panel.StopSnap(port))" title="@Text["HintSnapStop"]">@Text["Stop"]</button>
-                        }
-                        else
-                        {
-                            <button type="button" class="go start-snap" disabled="@(State.Snap is null)"
-                                    @onclick="() => Act(() => Panel.StartSnap(port))" title="@Text["HintSnapStart"]">@Text["Start"]</button>
-                        }
-                        <button type="button" class="pause-snap @(status.PauseWanted ? "on" : "")" disabled="@(!status.Running)"
-                                @onclick="() => Act(() => Panel.PauseSnap(port))" title="@Text[status.PauseWanted ? "HintSnapResume" : "HintSnapPause"]">@Text[status.PauseWanted ? "Resume" : "Pause"]</button>
+                    <div class="row button-help">
+                        <FieldHelp About="@Text[status.Running ? "Stop" : "Start"]" Note="@Text[status.Running ? "SnapHelpStop" : "SnapHelpStart"]">
+                            @if (status.Running)
+                            {
+                                <button type="button" class="stop-snap" @onclick="() => Act(() => Panel.StopSnap(port))" title="@Text["HintSnapStop"]">@Text["Stop"]</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="go start-snap" disabled="@(State.Snap is null)"
+                                        @onclick="() => Act(() => Panel.StartSnap(port))" title="@Text["HintSnapStart"]">@Text["Start"]</button>
+                            }
+                        </FieldHelp>
+                        <FieldHelp About="@Text["Pause"]" Note="@Text["SnapHelpPause"]">
+                            <button type="button" class="pause-snap @(status.PauseWanted ? "on" : "")" disabled="@(!status.Running)"
+                                    @onclick="() => Act(() => Panel.PauseSnap(port))" title="@Text[status.PauseWanted ? "HintSnapResume" : "HintSnapPause"]">@Text[status.PauseWanted ? "Resume" : "Pause"]</button>
+                        </FieldHelp>
                         <span class="chip @(status.Running ? "live" : "")">@Text["Snap" + status.Phase]</span>
                     </div>
                     <progress max="@Math.Max(loops, 1)" value="@status.Taken" aria-label="@Text["SnapTaken", status.Taken, loops]"></progress>
@@ -100,8 +104,10 @@
                         @Number("TimeoutSeconds", "SnapTimeoutSeconds", _slot.Snap.TimeoutSeconds, 1, v => Snap(s => s with { TimeoutSeconds = v }))
                     </fieldset>
                     <p><small>@Text["SnapNote"]</small></p>
-                    <div class="row">
-                        <button type="button" @onclick="() => Save(s => s with { Snap = new SnapSettings(), Phd = new PhdSettings() })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
+                    <div class="row button-help">
+                        <FieldHelp About="@Text["ResetToDefaults"]" Note="@Text["SnapHelpReset"]">
+                            <button type="button" @onclick="() => Save(s => s with { Snap = new SnapSettings(), Phd = new PhdSettings() })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
+                        </FieldHelp>
                     </div>
                 </div>
             }

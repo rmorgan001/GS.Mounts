@@ -3175,4 +3175,18 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Assistenza</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Ottieni assistenza su greenswamp.org (si apre in una nuova scheda)</value></data>
   <data name="PoleClockOwnSite" xml:space="preserve"><value>Proprio della montatura: {0}</value></data>
+  <data name="SnapHelpStart" xml:space="preserve"><value>Avvia la sequenza di questa porta: resta attiva per il timer, poi spenta per la pausa, per il numero di ripetizioni indicato. Si impostano sul retro della scheda.</value></data>
+  <data name="SnapHelpStop" xml:space="preserve"><value>Termina subito la sequenza e spegne la porta, anche durante una posa.</value></data>
+  <data name="SnapHelpPause" xml:space="preserve"><value>Ferma la sequenza prima della posa successiva; quella in corso viene completata. Riprendi continua da lì, mantenendo il conteggio.</value></data>
+  <data name="SnapHelpReset" xml:space="preserve"><value>Riporta le due porte, il dithering e l’indirizzo di PHD2 ai valori usuali. I grafici usano lo stesso indirizzo PHD2.</value></data>
+  <data name="ChartHelpKind" xml:space="preserve"><value>Il tracciato mostra la posizione dei due assi nel tempo. Gli impulsi mostrano gli impulsi di guida dati alla montatura, con i valori di PHD2 se è collegato. Ognuno si avvia e si ferma da sé.</value></data>
+  <data name="ChartHelpStart" xml:space="preserve"><value>Avvia svuota il grafico mostrato e disegna da adesso. Ferma lo termina e lascia quanto disegnato.</value></data>
+  <data name="ChartHelpPause" xml:space="preserve"><value>Ferma il grafico per osservarlo. Il tracciato continua a seguire la montatura; gli impulsi arrivati nel frattempo sono esclusi.</value></data>
+  <data name="ChartHelpClear" xml:space="preserve"><value>Svuota il grafico mostrato. L’altro grafico e quanto scritto nel registro restano.</value></data>
+  <data name="ChartHelpFit" xml:space="preserve"><value>Annulla lo zoom: i secondi impostati sul retro e una scala che mostra tutti i valori.</value></data>
+  <data name="ChartHelpZoom" xml:space="preserve"><value>− mostra di più e + più da vicino, nel tempo, nei valori o in entrambi, come impostato sul retro. La rotellina sul grafico fa lo stesso.</value></data>
+  <data name="ChartHelpPhd" xml:space="preserve"><value>Connetti raggiunge PHD2 all’host e alla porta qui sopra, per mostrare i suoi valori nel grafico degli impulsi. Disconnetti chiude solo il collegamento; PHD2 continua come prima.</value></data>
+  <data name="ChartHelpReset" xml:space="preserve"><value>Riporta le impostazioni di tracciato, impulsi, indirizzo PHD2 e gioco in Dec ai valori usuali. Il grafico mostrato resta scelto.</value></data>
+  <data name="PoleClockHelpRotate" xml:space="preserve"><value>Dopo la conferma, porta solo l’asse AR all’origine e lascia l’inseguimento spento, così un cannocchiale polare che ruota con esso si legge come nel disegno. Controllate prima i cavi.</value></data>
+  <data name="PolarSaveHelp" xml:space="preserve"><value>Conserva le impostazioni di questo lato della scheda e la rigira. Un valore fuori intervallo è rifiutato, con il motivo, e la scheda resta girata.</value></data>
 </root>

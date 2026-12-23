@@ -52,19 +52,21 @@ else
         }
         @if (State.RaAwayFromHome && !State.DriftRunning)
         {
-            <div class="pole-ra-home" role="note">
+            <div class="pole-ra-home button-help" role="note">
                 <p class="pole-warning">@Text["PoleClockTurnRaHome"]</p>
-                @if (Ask is not null)
-                {
-                    @* On the phone the page asks in its own way, which keeps the hand control's colours. *@
-                    <button type="button" class="go" title="@Text["PoleClockRotateHint"]" disabled="@State.Busy" @onclick="() => Ask()">@Text["PoleClockRotate"]</button>
-                }
-                else
-                {
-                    <ConfirmButton Class="go" Label="@Text["PoleClockRotate"]" Question="@Text["PoleClockRotateQuestion"]"
-                                   Yes="@Text["PoleClockRotate"]" Hint="@Text["PoleClockRotateHint"]" Disabled="@State.Busy"
-                                   Confirmed="Rotating" />
-                }
+                <FieldHelp About="@Text["PoleClockRotate"]" Note="@Text["PoleClockHelpRotate"]">
+                    @if (Ask is not null)
+                    {
+                        @* On the phone the page asks in its own way, which keeps the hand control's colours. *@
+                        <button type="button" class="go" title="@Text["PoleClockRotateHint"]" disabled="@State.Busy" @onclick="() => Ask()">@Text["PoleClockRotate"]</button>
+                    }
+                    else
+                    {
+                        <ConfirmButton Class="go" Label="@Text["PoleClockRotate"]" Question="@Text["PoleClockRotateQuestion"]"
+                                       Yes="@Text["PoleClockRotate"]" Hint="@Text["PoleClockRotateHint"]" Disabled="@State.Busy"
+                                       Confirmed="Rotating" />
+                    }
+                </FieldHelp>
             </div>
         }
         @if (State.TrackingOn && !State.DriftRunning)

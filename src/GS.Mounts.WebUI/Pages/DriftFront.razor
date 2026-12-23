@@ -119,7 +119,7 @@
         }
     </div>
     </FieldHelp>
-    <div class="drift-buttons row">
+    <div class="drift-buttons row button-help">
         <FieldHelp About="@Text["DriftStartAzimuth"]" Note="@Text["DriftHelpStartAzimuth"]">
             <button type="button" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Azimuth)"
                     title="@Text["HintDriftStartAzimuth"]">@Text["DriftStartAzimuth"]</button>

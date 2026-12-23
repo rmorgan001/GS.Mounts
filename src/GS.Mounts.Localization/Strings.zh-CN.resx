@@ -3175,4 +3175,18 @@
   <data name="SupportPage" xml:space="preserve"><value>技术支持</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>在 greenswamp.org 获取支持（在新标签页中打开）</value></data>
   <data name="PoleClockOwnSite" xml:space="preserve"><value>本赤道仪自定义：{0}</value></data>
+  <data name="SnapHelpStart" xml:space="preserve"><value>启动此端口的拍摄序列：端口在定时时间内接通，然后在延时内断开，按循环次数重复。这些在卡片背面设置。</value></data>
+  <data name="SnapHelpStop" xml:space="preserve"><value>立即结束序列并断开端口，正在进行的曝光也随之结束。</value></data>
+  <data name="SnapHelpPause" xml:space="preserve"><value>在下一次曝光前暂停序列；正在进行的曝光会先完成。“继续”从该处接着进行，计数保留。</value></data>
+  <data name="SnapHelpReset" xml:space="preserve"><value>将两个端口、抖动和 PHD2 地址恢复为默认设置。图表使用同一个 PHD2 地址。</value></data>
+  <data name="ChartHelpKind" xml:space="preserve"><value>曲线图显示两轴位置随时间的变化。脉冲图显示发给赤道仪的导星脉冲，连接 PHD2 时还显示其数值。两者分别启动和停止。</value></data>
+  <data name="ChartHelpStart" xml:space="preserve"><value>“开始”清空当前图表并从此刻起绘制。“停止”结束绘制并保留已画内容。</value></data>
+  <data name="ChartHelpPause" xml:space="preserve"><value>定住图表以便查看。曲线图仍继续跟踪赤道仪；期间到达的脉冲不记入。</value></data>
+  <data name="ChartHelpClear" xml:space="preserve"><value>清空当前图表。另一个图表和已写入日志的内容不受影响。</value></data>
+  <data name="ChartHelpFit" xml:space="preserve"><value>取消缩放：按背面设定的秒数显示，纵轴显示全部数值。</value></data>
+  <data name="ChartHelpZoom" xml:space="preserve"><value>“−”看得更广，“+”看得更细，按背面设置沿时间、数值或两者缩放。在图表上滚动鼠标滚轮效果相同。</value></data>
+  <data name="ChartHelpPhd" xml:space="preserve"><value>“连接”按上面的主机和端口连接 PHD2，使其数值显示在脉冲图上。“断开”只结束该连接，PHD2 照常运行。</value></data>
+  <data name="ChartHelpReset" xml:space="preserve"><value>将曲线、脉冲、PHD2 地址和赤纬回差设置恢复为默认值。当前图表保持选中。</value></data>
+  <data name="PoleClockHelpRotate" xml:space="preserve"><value>确认后只将赤经轴转到原点并保持跟踪关闭，使随轴转动的极轴镜与图示一致。请先检查线缆。</value></data>
+  <data name="PolarSaveHelp" xml:space="preserve"><value>保存卡片这一面的设置并翻回。超出范围的数值会被拒绝并说明原因，卡片保持翻转。</value></data>
 </root>

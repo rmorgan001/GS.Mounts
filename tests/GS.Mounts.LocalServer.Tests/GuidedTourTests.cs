@@ -312,7 +312,7 @@ public sealed class GuidedTourTests : IDisposable
     public void The_snap_topic_lights_what_the_snap_card_draws()
     {
         var card = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SnapCard.razor"));
-        foreach (var word in new[] { "snap-card", "snap-port", "<progress", "class=\"turn\"", "class=\"row\"" })
+        foreach (var word in new[] { "snap-card", "snap-port", "<progress", "class=\"turn\"", "class=\"row button-help\"" })
             card.ShouldContain(word);
         TourSteps.Topics.Single(t => t.Name == "SnapTab").Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=snap");
     }

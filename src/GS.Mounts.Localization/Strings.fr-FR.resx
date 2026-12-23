@@ -3175,4 +3175,18 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Assistance</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Obtenir de l’aide sur greenswamp.org (s’ouvre dans un nouvel onglet)</value></data>
   <data name="PoleClockOwnSite" xml:space="preserve"><value>Propre à la monture : {0}</value></data>
+  <data name="SnapHelpStart" xml:space="preserve"><value>Lance la séquence de ce port : il reste actif pendant la minuterie, puis inactif pendant le délai, autant de fois qu’il y a de boucles. Ces valeurs se règlent au dos de la carte.</value></data>
+  <data name="SnapHelpStop" xml:space="preserve"><value>Termine la séquence immédiatement et coupe le port, même pendant une pose.</value></data>
+  <data name="SnapHelpPause" xml:space="preserve"><value>Suspend la séquence avant la pose suivante ; celle en cours se termine d’abord. Reprendre continue de là, en gardant le compte.</value></data>
+  <data name="SnapHelpReset" xml:space="preserve"><value>Remet les deux ports, le dithering et l’adresse de PHD2 aux réglages habituels. Les graphiques utilisent la même adresse PHD2.</value></data>
+  <data name="ChartHelpKind" xml:space="preserve"><value>Le tracé montre la position des deux axes dans le temps. Les impulsions montrent les impulsions de guidage reçues par la monture, avec les valeurs de PHD2 s’il est connecté. Chacun se lance et s’arrête à part.</value></data>
+  <data name="ChartHelpStart" xml:space="preserve"><value>Démarrer vide le graphique affiché et trace à partir de maintenant. Arrêter le termine et garde le tracé.</value></data>
+  <data name="ChartHelpPause" xml:space="preserve"><value>Fige le graphique pour l’observer. Le tracé continue de suivre la monture ; les impulsions arrivées entre-temps sont omises.</value></data>
+  <data name="ChartHelpClear" xml:space="preserve"><value>Vide le graphique affiché. L’autre graphique et ce qui a été écrit au journal restent.</value></data>
+  <data name="ChartHelpFit" xml:space="preserve"><value>Annule le zoom : les secondes choisies au dos et une échelle qui montre toutes les valeurs.</value></data>
+  <data name="ChartHelpZoom" xml:space="preserve"><value>− montre plus large et + de plus près, en temps, en valeurs ou les deux, selon le réglage au dos. La molette sur le graphique fait de même.</value></data>
+  <data name="ChartHelpPhd" xml:space="preserve"><value>Connecter atteint PHD2 à l’hôte et au port ci-dessus, pour afficher ses valeurs sur le graphique des impulsions. Déconnecter met seulement fin à ce lien ; PHD2 continue comme avant.</value></data>
+  <data name="ChartHelpReset" xml:space="preserve"><value>Remet les réglages du tracé, des impulsions, de l’adresse PHD2 et du jeu en Dec aux valeurs habituelles. Le graphique affiché reste choisi.</value></data>
+  <data name="PoleClockHelpRotate" xml:space="preserve"><value>Après confirmation, tourne seulement l’axe AD à l’origine et laisse le suivi arrêté, pour qu’une lunette polaire qui tourne avec lui se lise comme sur le dessin. Vérifiez d’abord les câbles.</value></data>
+  <data name="PolarSaveHelp" xml:space="preserve"><value>Garde les réglages de ce côté de la carte et la retourne. Une valeur hors limites est refusée, avec la raison, et la carte reste retournée.</value></data>
 </root>

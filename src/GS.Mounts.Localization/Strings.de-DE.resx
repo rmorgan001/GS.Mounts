@@ -3175,4 +3175,18 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Hilfe</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Unterstützung auf greenswamp.org (öffnet einen neuen Tab)</value></data>
   <data name="PoleClockOwnSite" xml:space="preserve"><value>Eigener der Montierung: {0}</value></data>
+  <data name="SnapHelpStart" xml:space="preserve"><value>Startet die Folge dieses Anschlusses: Er bleibt für die Zeit des Timers an, dann für die Pause aus, so oft wie bei Wiederholungen angegeben. Das stellen Sie auf der Kartenrückseite ein.</value></data>
+  <data name="SnapHelpStop" xml:space="preserve"><value>Beendet die Folge sofort und schaltet den Anschluss aus, auch während einer Belichtung.</value></data>
+  <data name="SnapHelpPause" xml:space="preserve"><value>Hält die Folge vor der nächsten Belichtung an; eine laufende wird zu Ende geführt. Fortsetzen macht dort weiter, die Zählung bleibt.</value></data>
+  <data name="SnapHelpReset" xml:space="preserve"><value>Setzt beide Anschlüsse, das Dithering und die PHD2-Adresse auf die üblichen Werte zurück. Die Diagramme verwenden dieselbe PHD2-Adresse.</value></data>
+  <data name="ChartHelpKind" xml:space="preserve"><value>Plot zeichnet die Stellung der beiden Achsen über die Zeit. Pulse zeichnet die Leitimpulse an die Montierung, mit den Werten von PHD2, wenn es verbunden ist. Jedes wird für sich gestartet und gestoppt.</value></data>
+  <data name="ChartHelpStart" xml:space="preserve"><value>Start leert das gezeigte Diagramm und zeichnet ab jetzt. Stopp beendet es und lässt das Gezeichnete stehen.</value></data>
+  <data name="ChartHelpPause" xml:space="preserve"><value>Hält das Diagramm zum Ansehen an. Der Plot folgt der Montierung weiter; Impulse in dieser Zeit fehlen.</value></data>
+  <data name="ChartHelpClear" xml:space="preserve"><value>Leert das gezeigte Diagramm. Das andere Diagramm und das ins Log Geschriebene bleiben.</value></data>
+  <data name="ChartHelpFit" xml:space="preserve"><value>Hebt den Zoom auf: die auf der Rückseite gewählten Sekunden und ein Maßstab, der alle Werte zeigt.</value></data>
+  <data name="ChartHelpZoom" xml:space="preserve"><value>− zeigt mehr, + zeigt näher, in Zeit, Werten oder beidem, wie auf der Rückseite eingestellt. Das Mausrad über dem Diagramm tut dasselbe.</value></data>
+  <data name="ChartHelpPhd" xml:space="preserve"><value>Verbinden erreicht PHD2 unter Host und Port oben, damit seine Werte im Pulsdiagramm erscheinen. Trennen beendet nur diese Verbindung; PHD2 läuft unverändert weiter.</value></data>
+  <data name="ChartHelpReset" xml:space="preserve"><value>Setzt Plot-, Puls-, PHD2-Adress- und Dec-Spiel-Einstellungen auf die üblichen Werte zurück. Das gezeigte Diagramm bleibt gewählt.</value></data>
+  <data name="PoleClockHelpRotate" xml:space="preserve"><value>Dreht nach Ihrer Bestätigung nur die RA-Achse in die Grundstellung und lässt die Nachführung aus, damit ein mitdrehender Polsucher wie gezeichnet abzulesen ist. Vorher Kabel prüfen.</value></data>
+  <data name="PolarSaveHelp" xml:space="preserve"><value>Speichert die Einstellungen dieser Kartenseite und dreht sie zurück. Ein Wert außerhalb des Bereichs wird mit Begründung abgelehnt, die Karte bleibt umgedreht.</value></data>
 </root>

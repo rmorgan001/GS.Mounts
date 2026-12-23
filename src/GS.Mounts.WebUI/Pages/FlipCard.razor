@@ -23,7 +23,7 @@
             {
                 <p class="polar-error" role="alert">@error</p>
             }
-            <div class="face-buttons">
+            <div class="face-buttons @(SaveHelp is null ? null : "button-help")">
                 @if (SaveHelp is { } help)
                 {
                     <FieldHelp About="@(SaveLabel ?? Text["Save"])" Note="@help">@SaveButton</FieldHelp>

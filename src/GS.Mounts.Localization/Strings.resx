@@ -3175,4 +3175,18 @@ A change takes effect when the server restarts.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Support</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Get support on greenswamp.org (opens in a new tab)</value></data>
   <data name="PoleClockOwnSite" xml:space="preserve"><value>This mount’s own: {0}</value></data>
+  <data name="SnapHelpStart" xml:space="preserve"><value>Starts this port’s sequence: the port is held on for the timer, then off for the delay, as many times as the loops say. These are set on the back of the card.</value></data>
+  <data name="SnapHelpStop" xml:space="preserve"><value>Ends the sequence at once and turns the port off, ending an exposure that is under way.</value></data>
+  <data name="SnapHelpPause" xml:space="preserve"><value>Holds the sequence before its next exposure; one under way is finished first. Resume goes on from there, keeping the count.</value></data>
+  <data name="SnapHelpReset" xml:space="preserve"><value>Puts both ports, the dithering and PHD2’s address back to the usual settings. The plots use the same PHD2 address.</value></data>
+  <data name="ChartHelpKind" xml:space="preserve"><value>Plot draws where the two axes are against time. Pulses draws the guide pulses the mount was given, with PHD2’s figures when it is connected. Each is started and stopped on its own.</value></data>
+  <data name="ChartHelpStart" xml:space="preserve"><value>Start empties the chart shown and begins drawing from now. Stop ends it and leaves what is drawn.</value></data>
+  <data name="ChartHelpPause" xml:space="preserve"><value>Holds the chart still to look at. The plot goes on following the mount; pulses that arrive meanwhile are left out.</value></data>
+  <data name="ChartHelpClear" xml:space="preserve"><value>Empties the chart shown. The other chart and anything written to the log are left alone.</value></data>
+  <data name="ChartHelpFit" xml:space="preserve"><value>Undoes zooming: the seconds set on the back, and a scale that shows every value.</value></data>
+  <data name="ChartHelpZoom" xml:space="preserve"><value>− shows more and + shows closer, along time, values or both, as set on the back. The mouse wheel over the chart does the same.</value></data>
+  <data name="ChartHelpPhd" xml:space="preserve"><value>Connect reaches PHD2 at the host and port above, so that its figures show on the pulse chart. Disconnect only ends that link; PHD2 goes on as it was.</value></data>
+  <data name="ChartHelpReset" xml:space="preserve"><value>Puts the plot, pulse, PHD2 address and Dec backlash settings back to the usual ones. The chart shown stays chosen.</value></data>
+  <data name="PoleClockHelpRotate" xml:space="preserve"><value>After you confirm, turns only the RA axis to its home position and leaves tracking off, so that a polar scope that turns with it reads as drawn. Check cables first.</value></data>
+  <data name="PolarSaveHelp" xml:space="preserve"><value>Keeps the settings on this side of the card and turns it back. A figure out of range is refused, with the reason, and the card stays turned.</value></data>
 </root>
