@@ -2972,4 +2972,29 @@
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>删除系列 {0}</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：其同步点、此处的对应行以及从中沿用的数值。无法撤销。当前系列没有垃圾桶。</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>删除“{1}”的系列 {0}（开始于 {2}）吗？同步点数：{3}。从中沿用的数值也会一并删除。此操作无法撤销。</value></data>
+  <data name="PmScore"><value>评分 {0}（满分 100）：新的同步与预测相差在 {1} 以内。</value></data>
+  <data name="PmScoreMoreSky"><value>在更大的天区同步可以提高评分。</value></data>
+  <data name="PmScoreZero"><value>评分 0（满分 100），请勿使用：{0}。</value></data>
+  <data name="PmScoreTooFewSyncs"><value>尚无拟合</value></data>
+  <data name="PmScoreUnchecked"><value>与预测比较过的同步不足 3 次</value></data>
+  <data name="PmScoreSuspect"><value>模型可疑</value></data>
+  <data name="PmScoreCoordinates"><value>同步数据看起来是另一种坐标</value></data>
+  <data name="PmScoreReference"><value>位置基准尚未确认</value></data>
+  <data name="PmScoreInaccurate"><value>新的同步偏离预测太远</value></data>
+  <data name="PmScoreCoverage"><value>同步覆盖的天区太小</value></data>
+  <data name="PmScoreColumn"><value>评分</value></data>
+  <data name="PmScoreWithin"><value>新同步误差</value></data>
+  <data name="PmHelpScore"><value>1 到 100，越高越好；0 表示不要使用。它反映最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。覆盖天区较少会按比例降低。</value></data>
+  <data name="PmScoreRulesTitle"><value>评分</value></data>
+  <data name="PmScoreRules"><value>每个模型的评分为 1 到 100，越高越好。0 表示不要使用。</value></data>
+  <data name="PmScoreRule1"><value>最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。</value></data>
+  <data name="PmScoreRule2"><value>覆盖天区较少会降低评分：时角不足 4 小时或赤纬不足 40° 时按比例降低，只在支架一侧同步时降为十分之七（每侧需要 3 次）。模型设置可以改变这些要求。</value></data>
+  <data name="PmScoreRule3"><value>以下情况评分为 0：没有拟合、与预测比较过的同步不足 3 次、模型可疑、坐标类型错误或位置基准未确认。</value></data>
+  <data name="PmScoreRule4"><value>评分只依据您自己的同步数据，因此所有数据共有的错误仍可能得高分。请比较同一望远镜和赤道仪的模型。</value></data>
+  <data name="PmTopModels"><value>最佳模型</value></data>
+  <data name="PmTopModelsNote"><value>请在为当前赤道仪上的望远镜建立的模型中选择评分最高的。</value></data>
+  <data name="PmUseModel"><value>使用</value></data>
+  <data name="PmInUse"><value>使用中</value></data>
+  <data name="ConfirmPmUseModel"><value>从现在起使用“{0}”吗？新的同步会记录到该模型，其他模型会保留。</value></data>
+  <data name="PmScoreEarlier"><value>该评分来自较早的同步系列。</value></data>
 </root>

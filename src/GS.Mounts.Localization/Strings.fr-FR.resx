@@ -2972,4 +2972,29 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Supprimer la série {0}</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>La corbeille supprime cette série : ses syncs, sa ligne ici et tout ce qui en est repris. Cette action est irréversible. La série en cours n’en a pas.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Supprimer la série {0} de « {1} », commencée le {2} ? Syncs : {3}. Tout ce qui en est repris disparaît aussi. Cette action est irréversible.</value></data>
+  <data name="PmScore"><value>Note {0} sur 100 : les nouvelles synchronisations tombent à {1} de la prédiction.</value></data>
+  <data name="PmScoreMoreSky"><value>Des synchronisations sur plus de ciel l’augmenteraient.</value></data>
+  <data name="PmScoreZero"><value>Note 0 sur 100, à ne pas utiliser : {0}.</value></data>
+  <data name="PmScoreTooFewSyncs"><value>il n’y a pas encore d’ajustement</value></data>
+  <data name="PmScoreUnchecked"><value>moins de 3 synchronisations ont été comparées à une prédiction</value></data>
+  <data name="PmScoreSuspect"><value>le modèle est suspect</value></data>
+  <data name="PmScoreCoordinates"><value>les synchronisations semblent être dans l’autre type de coordonnées</value></data>
+  <data name="PmScoreReference"><value>la référence de position n’est pas confirmée</value></data>
+  <data name="PmScoreInaccurate"><value>les nouvelles synchronisations tombent trop loin de la prédiction</value></data>
+  <data name="PmScoreCoverage"><value>les synchronisations couvrent trop peu de ciel</value></data>
+  <data name="PmScoreColumn"><value>Note</value></data>
+  <data name="PmScoreWithin"><value>Nouvelles synchronisations à</value></data>
+  <data name="PmHelpScore"><value>De 1 à 100, plus c’est haut, mieux c’est ; 0 signifie à ne pas utiliser. C’est l’écart entre chaque nouvelle synchronisation et la prédiction du modèle, sur les 10 dernières : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0. Moins de ciel couvert réduit la note.</value></data>
+  <data name="PmScoreRulesTitle"><value>La note</value></data>
+  <data name="PmScoreRules"><value>Chaque modèle est noté de 1 à 100, plus c’est haut, mieux c’est. 0 signifie à ne pas utiliser.</value></data>
+  <data name="PmScoreRule1"><value>L’écart entre chaque nouvelle synchronisation et la prédiction, sur les 10 dernières : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0.</value></data>
+  <data name="PmScoreRule2"><value>Moins de ciel réduit la note : en proportion sous 4 heures d’angle horaire ou 40° de déclinaison, et à sept dixièmes si les synchronisations sont toutes d’un seul côté du pied (3 sont voulues de chaque côté). Les réglages du modèle changent ces exigences.</value></data>
+  <data name="PmScoreRule3"><value>Elle est 0 sans ajustement, avec moins de 3 synchronisations comparées à une prédiction, un modèle suspect, de mauvaises coordonnées ou une référence de position non confirmée.</value></data>
+  <data name="PmScoreRule4"><value>La note ne s’appuie que sur vos propres synchronisations : une erreur commune à toutes peut quand même être bien notée. Comparez des modèles du même télescope et de la même monture.</value></data>
+  <data name="PmTopModels"><value>Meilleurs modèles</value></data>
+  <data name="PmTopModelsNote"><value>Choisissez le modèle le mieux noté parmi ceux faits pour le télescope qui est sur la monture.</value></data>
+  <data name="PmUseModel"><value>Utiliser</value></data>
+  <data name="PmInUse"><value>Utilisé</value></data>
+  <data name="ConfirmPmUseModel"><value>Utiliser « {0} » désormais ? Les nouvelles synchronisations y iront. Les autres modèles sont conservés.</value></data>
+  <data name="PmScoreEarlier"><value>Elle vient d’une série de synchronisations antérieure.</value></data>
 </root>

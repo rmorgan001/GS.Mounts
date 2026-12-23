@@ -2972,4 +2972,29 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Elimina la serie {0}</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>Il cestino elimina quella serie: le sue sync, la sua riga qui e quanto ne viene ripreso. L’operazione non si può annullare. La serie attuale non ne ha.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Eliminare la serie {0} di “{1}”, iniziata il {2}? Sync contenute: {3}. Si perde anche quanto ne viene ripreso. L’operazione non si può annullare.</value></data>
+  <data name="PmScore"><value>Punteggio {0} su 100: le nuove sincronizzazioni cadono entro {1} dalla previsione.</value></data>
+  <data name="PmScoreMoreSky"><value>Sincronizzazioni su più cielo lo aumenterebbero.</value></data>
+  <data name="PmScoreZero"><value>Punteggio 0 su 100, da non usare: {0}.</value></data>
+  <data name="PmScoreTooFewSyncs"><value>non c’è ancora un adattamento</value></data>
+  <data name="PmScoreUnchecked"><value>meno di 3 sincronizzazioni sono state confrontate con una previsione</value></data>
+  <data name="PmScoreSuspect"><value>il modello è sospetto</value></data>
+  <data name="PmScoreCoordinates"><value>le sincronizzazioni sembrano nell’altro tipo di coordinate</value></data>
+  <data name="PmScoreReference"><value>il riferimento di posizione non è confermato</value></data>
+  <data name="PmScoreInaccurate"><value>le nuove sincronizzazioni cadono troppo lontano dalla previsione</value></data>
+  <data name="PmScoreCoverage"><value>le sincronizzazioni coprono troppo poco cielo</value></data>
+  <data name="PmScoreColumn"><value>Punteggio</value></data>
+  <data name="PmScoreWithin"><value>Nuove sincronizzazioni entro</value></data>
+  <data name="PmHelpScore"><value>Da 1 a 100, più alto è meglio; 0 significa non usare. Indica quanto ogni nuova sincronizzazione cade vicino a quanto previsto dal modello, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0. Meno cielo coperto lo riduce.</value></data>
+  <data name="PmScoreRulesTitle"><value>Il punteggio</value></data>
+  <data name="PmScoreRules"><value>Ogni modello ha un punteggio da 1 a 100, più alto è meglio. 0 significa non usarlo.</value></data>
+  <data name="PmScoreRule1"><value>Quanto ogni nuova sincronizzazione cade vicino alla previsione, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0.</value></data>
+  <data name="PmScoreRule2"><value>Meno cielo lo riduce: in proporzione sotto 4 ore di angolo orario o 40° di declinazione, e a sette decimi con sincronizzazioni su un solo lato della colonna (ne servono 3 per lato). Le impostazioni del modello cambiano quanto richiesto.</value></data>
+  <data name="PmScoreRule3"><value>È 0 senza adattamento, con meno di 3 sincronizzazioni confrontate con una previsione, un modello sospetto, coordinate sbagliate o un riferimento di posizione non confermato.</value></data>
+  <data name="PmScoreRule4"><value>Si basa solo sulle vostre sincronizzazioni, quindi un errore comune a tutte può comunque avere un buon punteggio. Confrontate modelli dello stesso telescopio e della stessa montatura.</value></data>
+  <data name="PmTopModels"><value>Modelli migliori</value></data>
+  <data name="PmTopModelsNote"><value>Scegliete il modello con il punteggio più alto tra quelli fatti per il telescopio che è sulla montatura.</value></data>
+  <data name="PmUseModel"><value>Usa</value></data>
+  <data name="PmInUse"><value>In uso</value></data>
+  <data name="ConfirmPmUseModel"><value>Usare «{0}» d’ora in poi? Le nuove sincronizzazioni andranno lì. Gli altri modelli restano.</value></data>
+  <data name="PmScoreEarlier"><value>Viene da una serie di sincronizzazioni precedente.</value></data>
 </root>

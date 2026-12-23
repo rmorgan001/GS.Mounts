@@ -87,7 +87,17 @@ public sealed record PointingModelResult(
 /// <param name="Fit">That fit, or null with no sync in use.</param>
 /// <param name="FirstUtc">When that setup's first sync was taken.</param>
 /// <param name="DeclinationSpanDegrees">The span of declination on the sky its syncs cover.</param>
-public sealed record ModelSummary(int Syncs, int Included, PointingFitResult? Fit, DateTimeOffset? FirstUtc, double DeclinationSpanDegrees);
+public sealed record ModelSummary(int Syncs, int Included, PointingFitResult? Fit, DateTimeOffset? FirstUtc, double DeclinationSpanDegrees)
+{
+    /// <summary>Its score, for comparing models.</summary>
+    public ModelScore Score { get; init; } = ModelScore.None;
+
+    /// <summary>The series the score was worked out from.</summary>
+    public Guid ScoredSeries { get; init; }
+
+    /// <summary>For the model in use: its score is of a series before the one it is taking syncs in.</summary>
+    public bool FromEarlierSeries { get; init; }
+}
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>
 /// <param name="Id">The measurement.</param>

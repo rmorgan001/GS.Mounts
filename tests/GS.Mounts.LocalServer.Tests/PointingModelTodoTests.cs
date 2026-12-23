@@ -149,8 +149,8 @@ public sealed class PointingModelTodoTests
         var helped = System.Text.RegularExpressions.Regex.Matches(page,
             "(<button(?![^>]*class=\"(?:expand|collapse)-all\")[^>]*>(?:(?!</button>)[\\s\\S])*</button>|<a class=\"button[^>]*>[^<]*</a>)\\s*<details class=\"help-tip\">").Count;
         // Undo, the other model, keep, use with this mount, the two answers, pole adjusted, new series, getting started,
-        // include and exclude in the list, and the two beside the sky plot.
-        buttons.ShouldBe(13, page);
+        // include and exclude in the list, the two beside the sky plot, and Use beside the other model in the ranking.
+        buttons.ShouldBe(14, page);
         helped.ShouldBe(buttons, page);
     }
 
@@ -184,8 +184,10 @@ public sealed class PointingModelTodoTests
         var section = page[from..page.IndexOf("</section>", from, StringComparison.Ordinal)];
         section.ShouldContain("Is it working?");
         section.ShouldContain("In this version the model only measures. It is going well when:");
-        System.Text.RegularExpressions.Regex.Matches(section, "<li").Count.ShouldBe(5);
+        System.Text.RegularExpressions.Regex.Matches(section, "<li").Count.ShouldBe(9);
         section.ShouldContain("It is not working if it stays Suspect");
+        // And after that, how the score is worked out.
+        section.ShouldContain("Each model is scored from 1 to 100");
         Source("wwwroot", "app.css").ShouldContain(".pm-working-start, .pm-working-start h3 { color: var(--yellow); }");
     }
 

@@ -15,6 +15,7 @@
         <li><a href="help#dashboard">Eine Montierung bedienen</a></li>
         <li><a href="help#pec">Periodische Fehlerkorrektur (PEC)</a></li>
         <li><a href="help#polar">Polausrichtung</a></li>
+        <li><a href="help#pointing">Zeigmodell</a></li>
         <li><a href="help#health">Zustand der Montierungen</a></li>
         <li><a href="help#ascom">ASCOM-Anwendungen und Skripte</a></li>
         <li><a href="help#import">Aus GSServer importieren</a></li>
@@ -431,6 +432,19 @@
             <li>Verliert PHD2 den Stern 30 Sekunden lang, wird die Nachführung in PHD2 gestoppt oder bricht die Verbindung ab, pausiert die Stufe, und nichts bewegt sich, bis alles wieder da ist. Das Schließen des Browsers beendet eine Messung nicht. <strong>Stoppen</strong> beendet sie, stellt die Deklinationsnachführung von PHD2 zurück und stoppt einen begonnenen Schwenk; es parkt nicht und stoppt die Nachführung nicht.</li>
         </ol>
         <p class="note">Die Absehen-Konvention für Sky-Watcher ist vorläufig, bis sie zu mehreren Nachtzeiten mit der Polaris-Position einer SynScan-Handsteuerung verglichen wurde.</p>
+    </section>
+
+    <section id="pointing">
+        <h2>Zeigmodell</h2>
+        <p>Der Tab <strong>Punkte</strong> zeichnet jede Synchronisierung auf und misst daraus die Zeigefehler der Montierung. In dieser Version misst das Modell nur. Einschalten mit „Zeigmodell“ in den Servereinstellungen; <strong>Erste Schritte</strong> auf dem Tab nennt die Schritte.</p>
+        <h3>Bewertung der Modelle</h3>
+        <p>Jedes Modell wird von 1 bis 100 bewertet, je höher, desto besser. 0 heißt nicht verwenden. <strong>Beste Modelle</strong> auf dem Tab ordnet alle Modelle der Montierung.</p>
+        <ul>
+            <li>Wie nah jede neue Synchronisierung an der Vorhersage liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0.</li>
+            <li>Weniger Himmel senkt den Wert: anteilig unter 4 Stunden Stundenwinkel oder 40° Deklination und auf sieben Zehntel, wenn alle Synchronisierungen auf einer Seite der Säule liegen (je Seite sind 3 gewünscht). Die Einstellungen des Modells ändern die Anforderungen.</li>
+            <li>Er ist 0 ohne Anpassung, mit weniger als 3 verglichenen Synchronisierungen, bei verdächtigem Modell, falschen Koordinaten oder unbestätigter Positionsreferenz.</li>
+            <li>Bewertet wird nur anhand Ihrer eigenen Synchronisierungen; ein Fehler, den alle gemeinsam haben, kann trotzdem gut abschneiden. Vergleichen Sie Modelle desselben Teleskops und derselben Montierung.</li>
+        </ul>
     </section>
 
     <section id="health">

@@ -1426,6 +1426,12 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .hist-term .band { fill: var(--green, #2e7d32); opacity: .25; }
 .hist-term .line { fill: none; stroke: var(--green, #2e7d32); stroke-width: 1.4; }
 .hist-range { font-size: .8em; opacity: .8; }
+.pm-scores { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.pm-scores th, .pm-scores td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+.pm-scores th:first-child, .pm-scores td:first-child { text-align: left; }
+.pm-scores tr.current { font-weight: 600; }
+.pm-scores th:nth-child(2), .pm-scores td:nth-child(2) { text-align: left; }
+.pointing-card table.pm-scores button.pm-use-model { padding: 2px 8px; }
 .hist-frames, .hist-compare { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .hist-frames th, .hist-frames td, .hist-compare th, .hist-compare td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 .hist-compare th:first-child, .hist-frames th:first-child, .hist-frames td:first-child { text-align: left; }

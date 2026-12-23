@@ -105,11 +105,22 @@ public sealed record PredictionPointState(Guid Id, double PredictedArcsec, doubl
 /// <summary>A saved site, to choose as a model's default.</summary>
 public sealed record PointingSiteChoice(int Id, string Name);
 
+/// <summary>A model's score, for comparing models (spec section 12.6).</summary>
+/// <param name="Score">1 to 100, the higher the better; 0 for a model that should not be used.</param>
+/// <param name="Reason">Rated, or why it is 0: TooFewSyncs, Unchecked, Suspect, Coordinates, Reference, Inaccurate or Coverage.</param>
+/// <param name="RmsArcsec">How close the latest syncs landed to what was predicted, or null when none were judged.</param>
+/// <param name="Coverage">What the score was scaled by for the sky the syncs cover, up to 1.</param>
+/// <param name="FromEarlierSeries">For the model in use: the score is of a series before the one it is taking syncs in.</param>
+public sealed record ModelScoreState(int Score, string Reason, double? RmsArcsec, double Coverage, bool FromEarlierSeries = false);
+
 /// <summary>A model of the mount (spec section 11.2): a telescope on it.</summary>
 public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, string Note, bool PermanentPier = false)
 {
     /// <summary>The saved site it is meant for, or null.</summary>
     public int? DefaultSiteId { get; init; }
+
+    /// <summary>Its score, by its latest series that can be judged.</summary>
+    public ModelScoreState Score { get; init; } = new(0, "TooFewSyncs", null, 0);
 
     /// <summary>Every sync in the model.</summary>
     public int Syncs { get; init; }
@@ -147,6 +158,9 @@ public sealed record PointingModelState
 
     /// <summary>Every model of the mount, oldest first.</summary>
     public IReadOnlyList<PointingModelEntry> Models { get; init; } = [];
+
+    /// <summary>The score of the active model.</summary>
+    public ModelScoreState? Score => Models.FirstOrDefault(m => m.Id == ModelId)?.Score;
 
     /// <summary>The deleted models that can still be brought back.</summary>
     public IReadOnlyList<DeletedModelState> DeletedModels { get; init; } = [];

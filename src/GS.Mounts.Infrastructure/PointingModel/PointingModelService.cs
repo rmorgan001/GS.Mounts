@@ -65,6 +65,7 @@ public sealed class PointingModelService : IDisposable
     private int _moveDisagreeing;
     private bool? _moveDetectionOn;
     private bool _suspectNoticed;
+    private (Guid Model, int Score, ModelScoreReason Reason) _scored;
     private bool _patternOn;
     private Dictionary<string, DriftReference> _drift = [];
     private bool _frameDirty;
@@ -409,13 +410,39 @@ public sealed class PointingModelService : IDisposable
     // priors so that no model is helped by what it carries.
     private ModelSummary Summarise(IReadOnlyList<MeasurementRecord> records)
     {
-        var used = records.Where(r => r.Inclusion == Inclusion.Included).GroupBy(r => r.FrameId)
-            .OrderBy(g => g.Min(r => r.Utc)).LastOrDefault()?.OrderBy(r => r.Utc).ToList();
+        var series = records.Where(r => r.Inclusion == Inclusion.Included).GroupBy(r => r.FrameId)
+            .OrderBy(g => g.Min(r => r.Utc)).Select(g => g.OrderBy(r => r.Utc).ToList()).ToList();
+        var used = series.LastOrDefault();
         if (used is null) return new ModelSummary(records.Count, 0, null, null, 0);
         var declinations = used.Select(r => SkyPosition(r).Declination * 180 / Math.PI).ToList();
-        return new ModelSummary(records.Count, used.Count,
-            PointingFitter.Fit([.. used.Select(ToMeasurement)], _options.Fit with { LeaveOneOut = false }),
-            used[0].Utc, declinations.Max() - declinations.Min());
+        var fit = PointingFitter.Fit([.. used.Select(ToMeasurement)], _options.Fit with { LeaveOneOut = false });
+        // Scored by the latest series with enough predictions to judge, so that a series just begun does not take the score away.
+        var judged = series.LastOrDefault(s => PredictionErrors(s).Count >= ModelScoring.MinChecks) ?? used;
+        var scored = judged == used ? fit : PointingFitter.Fit([.. judged.Select(ToMeasurement)], _options.Fit with { LeaveOneOut = false });
+        return new ModelSummary(records.Count, used.Count, fit, used[0].Utc, declinations.Max() - declinations.Min())
+        {
+            Score = ModelScoring.Evaluate(scored, Coverage(judged), PredictionErrors(judged), _options.MeasurementTrust),
+            ScoredSeries = judged[0].FrameId,
+        };
+    }
+
+    // The model in use is scored like any other, but is not to be used while something is wrong with it.
+    private Dictionary<Guid, ModelSummary> WithScoreInUse(SuspectReason suspect, bool valid)
+    {
+        var summaries = new Dictionary<Guid, ModelSummary>(_summaries);
+        var summary = summaries.GetValueOrDefault(_model!.Id) ?? Summarise(_records);
+        var score = summary.Score;
+        if (suspect != SuspectReason.None || !valid)
+            score = ModelScoring.Evaluate(_fit, Coverage(), PredictionErrors(), _options.MeasurementTrust, suspect, valid);
+        var earlier = score.Score > 0 && summary.ScoredSeries != _frame!.FrameId;
+        if ((_model.Id, score.Score, score.Reason) != _scored)
+        {
+            _scored = (_model.Id, score.Score, score.Reason);
+            Line($"score|model={Plain(_model.Name)}|score={score.Score}|reason={score.Reason}|rms={(score.RmsArcsec is { } rms ? FormattableString.Invariant($"{rms:F1}") : "-")}|checks={score.Checked}|coverage={score.Coverage:F2}|series={(earlier ? "earlier" : "current")}");
+        }
+
+        summaries[_model.Id] = summary with { Score = score, FromEarlierSeries = earlier };
+        return summaries;
     }
 
     // CH and NP from the earlier setups of this model (spec section 11.2), worked out again only when the frame, the model or the
@@ -1284,9 +1311,10 @@ public sealed class PointingModelService : IDisposable
             })];
 
     // Where the included measurements lie: pier sides, and declinations on the sky (the mechanical declination is π less when flipped).
-    private MeasurementCoverage Coverage()
+    private MeasurementCoverage Coverage() => Coverage([.. InFrame(Inclusion.Included)]);
+
+    private static MeasurementCoverage Coverage(IReadOnlyList<MeasurementRecord> included)
     {
-        var included = InFrame(Inclusion.Included).ToList();
         if (included.Count == 0) return MeasurementCoverage.Empty;
         var dec = included.Select(r => (r.Flipped ? Math.PI - r.Declination : r.Declination) * 180 / Math.PI).ToList();
         return new MeasurementCoverage(
@@ -1295,8 +1323,10 @@ public sealed class PointingModelService : IDisposable
     }
 
     // The prediction errors of the included measurements in the order taken, for Polar Trusted.
-    private List<double[]> PredictionErrors() =>
-        [.. InFrame(Inclusion.Included).Where(r => r.PredictionArcsec is not null).OrderBy(r => r.Utc).Select(r => r.PredictionArcsec!)];
+    private List<double[]> PredictionErrors() => PredictionErrors(InFrame(Inclusion.Included));
+
+    private static List<double[]> PredictionErrors(IEnumerable<MeasurementRecord> included) =>
+        [.. included.Where(r => r.PredictionArcsec is { Length: 2 }).OrderBy(r => r.Utc).Select(r => r.PredictionArcsec!)];
 
     // What the fit before each sync predicted, from the miss it stored: predicted = measured − miss.
     private List<PredictionCheck> PredictionChecks() =>
@@ -1366,7 +1396,7 @@ public sealed class PointingModelService : IDisposable
             _frame.FrameId, _frame.Integrity, InFrame(Inclusion.Included).Count(), InFrame(Inclusion.Provisional).Count(), _fit, _time.GetUtcNow(),
             polar, measurement, suspect, Suspects(),
             new MoveDetectionState(moveOn, _movePrompt), sky, PredictionChecks(), _options.PolarTrust.MaxPredictionRmsArcsec, _preFitRms, _frames, _steps, NextSyncPlace(), pattern,
-            _model!.Id, _models, _deleted, _records.Count, Carried, _summaries)
+            _model!.Id, _models, _deleted, _records.Count, Carried, WithScoreInUse(suspect, valid))
         {
             MountDiffers = Differences(),
             OfferSwitch = _offerSwitch,

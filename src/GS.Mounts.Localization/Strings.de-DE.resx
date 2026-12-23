@@ -2972,4 +2972,29 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Serie {0} löschen</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>Der Papierkorb löscht diese Serie: ihre Syncs, ihre Zeile hier und alles, was aus ihr übernommen wird. Dies lässt sich nicht rückgängig machen. Die aktuelle Serie hat keinen.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Serie {0} von „{1}“, begonnen {2}, löschen? Syncs darin: {3}. Auch alles aus ihr Übernommene geht mit. Dies lässt sich nicht rückgängig machen.</value></data>
+  <data name="PmScore"><value>Bewertung {0} von 100: Neue Synchronisierungen liegen innerhalb von {1} bei der Vorhersage.</value></data>
+  <data name="PmScoreMoreSky"><value>Synchronisierungen über mehr Himmel würden sie erhöhen.</value></data>
+  <data name="PmScoreZero"><value>Bewertung 0 von 100, nicht verwenden: {0}.</value></data>
+  <data name="PmScoreTooFewSyncs"><value>es gibt noch keine Anpassung</value></data>
+  <data name="PmScoreUnchecked"><value>weniger als 3 Synchronisierungen wurden mit einer Vorhersage verglichen</value></data>
+  <data name="PmScoreSuspect"><value>das Modell ist verdächtig</value></data>
+  <data name="PmScoreCoordinates"><value>die Synchronisierungen sehen nach der anderen Koordinatenart aus</value></data>
+  <data name="PmScoreReference"><value>die Positionsreferenz ist nicht bestätigt</value></data>
+  <data name="PmScoreInaccurate"><value>neue Synchronisierungen liegen zu weit von der Vorhersage</value></data>
+  <data name="PmScoreCoverage"><value>die Synchronisierungen decken zu wenig Himmel ab</value></data>
+  <data name="PmScoreColumn"><value>Bewertung</value></data>
+  <data name="PmScoreWithin"><value>Neue Synchronisierungen innerhalb von</value></data>
+  <data name="PmHelpScore"><value>1 bis 100, je höher, desto besser; 0 heißt nicht verwenden. Bewertet wird, wie nah jede neue Synchronisierung an der Vorhersage des Modells liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0. Weniger abgedeckter Himmel senkt den Wert.</value></data>
+  <data name="PmScoreRulesTitle"><value>Die Bewertung</value></data>
+  <data name="PmScoreRules"><value>Jedes Modell wird von 1 bis 100 bewertet, je höher, desto besser. 0 heißt nicht verwenden.</value></data>
+  <data name="PmScoreRule1"><value>Wie nah jede neue Synchronisierung an der Vorhersage liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0.</value></data>
+  <data name="PmScoreRule2"><value>Weniger Himmel senkt den Wert: anteilig unter 4 Stunden Stundenwinkel oder 40° Deklination und auf sieben Zehntel, wenn alle Synchronisierungen auf einer Seite der Säule liegen (je Seite sind 3 gewünscht). Die Einstellungen des Modells ändern die Anforderungen.</value></data>
+  <data name="PmScoreRule3"><value>Er ist 0 ohne Anpassung, mit weniger als 3 verglichenen Synchronisierungen, bei verdächtigem Modell, falschen Koordinaten oder unbestätigter Positionsreferenz.</value></data>
+  <data name="PmScoreRule4"><value>Bewertet wird nur anhand Ihrer eigenen Synchronisierungen; ein Fehler, den alle gemeinsam haben, kann trotzdem gut abschneiden. Vergleichen Sie Modelle desselben Teleskops und derselben Montierung.</value></data>
+  <data name="PmTopModels"><value>Beste Modelle</value></data>
+  <data name="PmTopModelsNote"><value>Wählen Sie das am höchsten bewertete Modell, das für das Teleskop auf der Montierung erstellt wurde.</value></data>
+  <data name="PmUseModel"><value>Verwenden</value></data>
+  <data name="PmInUse"><value>In Verwendung</value></data>
+  <data name="ConfirmPmUseModel"><value>„{0}“ ab jetzt verwenden? Neue Synchronisierungen gehen dort hinein. Die anderen Modelle bleiben erhalten.</value></data>
+  <data name="PmScoreEarlier"><value>Sie stammt aus einer früheren Synchronisierungsreihe.</value></data>
 </root>

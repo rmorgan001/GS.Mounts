@@ -551,6 +551,18 @@ A **Pointing model** switch in Server Settings, **default off**. With it off: no
 - **`gs.pointingmodel` action**: JSON with status, terms (value, standard error, determined flag), correlations over 0.9, rank, condition number, pre-fit / post-fit / prediction RMS, counts, coverage, frame id and integrity, and `correctionEligible: false`. Listed in `SupportedActions` only while the switch is on.
 - **Notices**: the move-detection prompt and a change to Suspect each raise one Information-level notice through the existing notices system (docs/specs/notices.md), at most one per frame for each kind, with no sound or voice. Nothing about the pointing model raises a warning or error alert, since it never affects pointing in Stage 1. File write failures (section 10.3) are the exception and raise a warning.
 
+### 12.6 Model score
+
+So that models can be compared, each has a score of 1 to 100, and 0 for one that should not be used (`ModelScoring`).
+
+- **Points from the miss.** The RMS of the on-sky prediction misses of the last 10 predicted syncs: 100 at 15″ or less, 75 at 60″, 40 at 180″, 0 at 600″ or more, straight lines between.
+- **Scaled by coverage.** times min(1, hour-angle span / wanted) × min(1, declination span / wanted) × (0.7 + 0.3 × min(1, syncs on the lesser pier side / wanted)), the wanted values being those of Measurement Trusted (4 h, 40°, 3).
+- **0** with no fit, fewer than 3 predictions, and, for the model in use, Suspect, wrong coordinates or a reference not confirmed.
+- **Which series.** The latest sync series of the model with at least 3 predictions, so that neither a new series nor the choice of model moves the score.
+- The score is logged (`score|…`) when the model in use, its score or the reason changes.
+
+The break points are a choice, not a derivation; they are not settings.
+
 ## 13. Showing the model works
 
 The user must be able to see whether the model **predicts**, not just whether it fits its own points. Parts 1–3 are the minimum and ship with the card.

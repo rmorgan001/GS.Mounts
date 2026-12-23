@@ -871,6 +871,47 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Each_model_is_scored_by_its_latest_series_that_can_be_judged_whether_or_not_it_is_in_use()
+    {
+        var lines = Lines();
+        foreach (var (hours, dec, flipped) in Targets[..6]) Sync(hours, dec, flipped);
+        var early = await Settled();
+        foreach (var (hours, dec, flipped) in Targets[6..]) Sync(hours, dec, flipped);
+        var full = await Settled();
+        _service.NewSetup();
+        var fresh = await Settled();
+        _service.PositionJumped(_h.Position());
+        var doubtful = await Settled();
+        _service.CreateModel("Other", "");
+        var other = await Settled();
+        _service.SelectModel(full.ModelId);
+        var back = await Settled();
+
+        var first = full.ModelId;
+        early.Summaries[first].Score.ShouldSatisfyAllConditions(
+            s => s.Score.ShouldBe(0), s => s.Reason.ShouldBe(ModelScoreReason.Unchecked), s => s.Checked.ShouldBe(1));
+        full.Summaries[first].Score.ShouldSatisfyAllConditions(
+            s => s.Reason.ShouldBe(ModelScoreReason.Rated), s => s.Score.ShouldBe(100), s => s.Checked.ShouldBe(ModelScoring.JudgedChecks));
+        full.Summaries[first].FromEarlierSeries.ShouldBeFalse();
+        // A new series has nothing to judge yet: the model keeps the score of the latest series that can be judged, and says so.
+        fresh.Summaries[first].Score.Score.ShouldBe(100);
+        fresh.Summaries[first].FromEarlierSeries.ShouldBeTrue();
+        // A position in doubt is about the model in use, whatever it has scored.
+        doubtful.Summaries[first].Score.ShouldSatisfyAllConditions(
+            s => s.Score.ShouldBe(0), s => s.Reason.ShouldBe(ModelScoreReason.Reference));
+        // Picking a model, or putting it aside, does not change what it scores.
+        other.Summaries[first].Score.Score.ShouldBe(100);
+        other.Summaries[other.ModelId].Score.Reason.ShouldBe(ModelScoreReason.TooFewSyncs);
+        back.Summaries[first].Score.Score.ShouldBe(100);
+        lock (lines)
+        {
+            lines.ShouldContain(l => l.StartsWith("score|model=Model 1a|score=0|reason=Unchecked|", StringComparison.Ordinal));
+            lines.ShouldContain(l => l.StartsWith("score|model=Model 1a|score=100|reason=Rated|", StringComparison.Ordinal));
+            lines.Count(l => l.StartsWith("score|", StringComparison.Ordinal)).ShouldBeLessThan(Targets.Length, "written when it changes, not at every sync");
+        }
+    }
+
+    [Fact]
     public async Task Changing_model_while_the_reference_is_uncertain_starts_a_new_frame()
     {
         Sync(-3.0, 20, false);

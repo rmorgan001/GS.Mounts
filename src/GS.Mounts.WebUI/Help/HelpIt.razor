@@ -15,6 +15,7 @@
         <li><a href="help#dashboard">Usare una montatura</a></li>
         <li><a href="help#pec">Correzione dell’errore periodico (PEC)</a></li>
         <li><a href="help#polar">Allineamento polare</a></li>
+        <li><a href="help#pointing">Modello di puntamento</a></li>
         <li><a href="help#health">Stato delle montature</a></li>
         <li><a href="help#ascom">Applicazioni ASCOM e script</a></li>
         <li><a href="help#import">Importa da GSServer</a></li>
@@ -425,6 +426,19 @@
             <li>Se PHD2 perde la stella per 30 secondi, la guida viene fermata in PHD2 o la sua connessione cade, la fase va in pausa e nulla si muove finché non torna tutto. Chiudere il browser non ferma una misura. <strong>Ferma</strong> la termina, rimette la modalità di guida in declinazione di PHD2 e ferma un puntamento iniziato; non parcheggia e non ferma l’inseguimento.</li>
         </ol>
         <p class="note">La convenzione del reticolo Sky-Watcher è provvisoria finché non sarà confrontata con la posizione di Polaris di una pulsantiera SynScan a più ore della notte.</p>
+    </section>
+
+    <section id="pointing">
+        <h2>Modello di puntamento</h2>
+        <p>La scheda <strong>Punti</strong> registra ogni sincronizzazione e ne ricava gli errori di puntamento della montatura. In questa versione il modello si limita a misurare. Si attiva con «Modello di puntamento» nelle impostazioni del server; <strong>Per iniziare</strong>, nella scheda, elenca i passi.</p>
+        <h3>Punteggi dei modelli</h3>
+        <p>Ogni modello ha un punteggio da 1 a 100, più alto è meglio. 0 significa non usarlo. <strong>Modelli migliori</strong>, nella scheda, classifica tutti i modelli della montatura.</p>
+        <ul>
+            <li>Quanto ogni nuova sincronizzazione cade vicino alla previsione, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0.</li>
+            <li>Meno cielo lo riduce: in proporzione sotto 4 ore di angolo orario o 40° di declinazione, e a sette decimi con sincronizzazioni su un solo lato della colonna (ne servono 3 per lato). Le impostazioni del modello cambiano quanto richiesto.</li>
+            <li>È 0 senza adattamento, con meno di 3 sincronizzazioni confrontate con una previsione, un modello sospetto, coordinate sbagliate o un riferimento di posizione non confermato.</li>
+            <li>Si basa solo sulle vostre sincronizzazioni, quindi un errore comune a tutte può comunque avere un buon punteggio. Confrontate modelli dello stesso telescopio e della stessa montatura.</li>
+        </ul>
     </section>
 
     <section id="health">

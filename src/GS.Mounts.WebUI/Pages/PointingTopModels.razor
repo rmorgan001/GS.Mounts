@@ -1,0 +1,53 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.WebUI.Layout
+@using GS.Mounts.WebUI.ViewModels
+
+@* Every model of the mount by its score, best first, and the way to pick one (spec section 12.6). A model that scores 0 has no rank. *@
+<details class="pm-history pm-top" open>
+    <summary><h3>@Text["PmTopModels"]</h3></summary>
+    <p>@Text["PmTopModelsNote"] <PageHelp About="@Text["PmTopModels"]" Note="@Text["PmHelpScore"]" /></p>
+    <table class="pm-scores">
+        <thead>
+            <tr><th>#</th><th>@Text["PmModel"]</th><th>@Text["PmScoreColumn"]</th><th>@Text["PmScoreWithin"]</th><th></th></tr>
+        </thead>
+        <tbody>
+            @for (var i = 0; i < Models.Count; i++)
+            {
+                var model = Models[i];
+                var id = model.Id;
+                <tr @key="id" class="@(id == ModelId ? "current" : null)">
+                    <td>@(model.Score.Score > 0 ? (i + 1).ToString() : "—")</td>
+                    <td>@model.Name@(model.Telescope.Length > 0 ? " · " + model.Telescope : "")</td>
+                    <td>@model.Score.Score</td>
+                    <td>@(model.Score.Score > 0 && model.Score.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : Text["PmScore" + model.Score.Reason].Value)</td>
+                    <td>
+                        @if (id == ModelId)
+                        {
+                            <span class="pm-in-use">@Text["PmInUse"]</span>
+                        }
+                        else
+                        {
+                            <FieldHelp About="@model.Name" Note="@Text["HintPmSwitchTo"]">
+                                <ConfirmButton Class="pm-use-model" Label="@Text["PmUseModel"]" Yes="@Text["PmUseModel"]" Hint="@Text["HintPmSwitchTo"]"
+                                               Question="@Text["ConfirmPmUseModel", model.Name]" Confirmed="() => Use.InvokeAsync(id)" />
+                            </FieldHelp>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</details>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<PointingModelEntry> Models { get; set; } = [];
+
+    [Parameter, EditorRequired]
+    public Guid ModelId { get; set; }
+
+    [Parameter]
+    public EventCallback<Guid> Use { get; set; }
+}

@@ -72,6 +72,16 @@ In this version the model only measures. Judge it by whether it can **predict** 
 
 It is **not** working if the card stays **Suspect**, the residual stays in the hundreds of arcseconds, many syncs are set aside, or the polar error jumps about as you add syncs. Send the session log if so.
 
+## Scores and top models
+
+Each model is scored from 1 to 100, the higher the better. **0 means do not use it.** The card gives the score of the model in use, and **Top models** ranks every model of the mount, with a **Use** button to pick another.
+
+- **Accuracy.** How close each new sync lands to what the model predicted before it was added, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0, and in between in proportion.
+- **Sky covered.** The score is scaled down in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). These are the **Measurement trusted** settings, so changing them changes scores.
+- **0** with no fit, fewer than 3 syncs checked against a prediction (the eighth sync gives the third), a Suspect model, the wrong coordinates or an unconfirmed reference. The last three apply to the model in use only.
+- A model is scored on its latest sync series that has enough checks, so starting a new series or picking another model does not change it. The card says when the score is from an earlier series.
+- It is judged only against your own syncs: a mistake they all share can still score well. Compare models made for the same telescope and mount.
+
 ## When you move something
 
 A **sync series** is the run of syncs taken without the mount or telescope being disturbed. Old series are kept but never mixed with new ones. To remove one, open **History and compare** and press the trash can at the end of its row under **Sync series**. It asks first and cannot be undone: what was carried forward from it goes too. The current series has no trash can.

@@ -120,6 +120,28 @@
             {
                 <li class="pm-polar none">@Text["PmPolarNone"]</li>
             }
+            @if (State.Score is { } score)
+            {
+                <li class="pm-score">
+                    @if (score.Score > 0)
+                    {
+                        @Text["PmScore", score.Score, PointingCardView.Angle(score.RmsArcsec ?? 0)]
+                        @if (score.FromEarlierSeries)
+                        {
+                            @(" ")@Text["PmScoreEarlier"]
+                        }
+                        @if (score.Coverage < 0.995)
+                        {
+                            @(" ")@Text["PmScoreMoreSky"]
+                        }
+                    }
+                    else
+                    {
+                        @Text["PmScoreZero", Text["PmScore" + score.Reason].Value]
+                    }
+                    <PageHelp About="@Text["PmScoreColumn"]" Note="@Text["PmHelpScore"]" />
+                </li>
+            }
             <li class="pm-counts">@Text["PmCounts", State.Included, State.Provisional]
                 @if (State.Included < State.SyncsWanted)
                 {
@@ -210,6 +232,10 @@
         </ul>
     }
     <PointingFoldAll />
+    @if (State.Models.Count > 0)
+    {
+        <PointingTopModels Models="PointingCardView.Ranked(State)" ModelId="State.ModelId" Use="SwitchModel" />
+    }
     <details class="pm-numbers">
         <summary><h3>@Text["PmNumbersTitle"]</h3></summary>
         @{

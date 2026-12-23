@@ -224,13 +224,92 @@ public sealed class PointingModelCardTests : IDisposable
         Should.NotThrow(() => Panel().NewPointingSetup());
     }
 
+    private static PointingModelEntry Scored(string name, int score, string reason = "Rated", double? rms = 35) =>
+        new(Guid.NewGuid(), name, "", "") { Score = new ModelScoreState(score, reason, rms, 1) };
+
+    [Fact]
+    public void Models_are_listed_best_first_and_by_name_where_they_score_the_same()
+    {
+        var state = new PointingModelState { Models = [Scored("B", 0, "Unchecked"), Scored("C", 82), Scored("A", 0, "Suspect"), Scored("D", 95)] };
+
+        PointingCardView.Ranked(state).Select(m => m.Name).ShouldBe(["D", "C", "A", "B"]);
+    }
+
+    [Fact]
+    public void The_score_of_the_model_in_use_is_that_of_its_entry()
+    {
+        var mine = Scored("Mine", 64);
+        var state = new PointingModelState { ModelId = mine.Id, Models = [Scored("Other", 90), mine] };
+
+        state.Score.ShouldNotBeNull().Score.ShouldBe(64);
+        new PointingModelState().Score.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task The_points_tab_says_the_models_score_and_lists_every_models_score()
+    {
+        Switch(true);
+
+        var page = await PolarPage();
+
+        page.ShouldContain("class=\"pm-score\"");
+        page.ShouldContain("Score 0 of 100, do not use: there is no fit yet.");
+        page.ShouldContain("class=\"pm-history pm-top\" open");
+        page.ShouldContain("Top models");
+        page.ShouldContain("In use");
+        page.ShouldNotContain("pm-use-model", Case.Sensitive, "the only model is the one in use");
+    }
+
+    [Fact]
+    public async Task Another_model_can_be_picked_from_the_top_models()
+    {
+        Switch(true);
+
+        var page = await PolarPage(connected: async () =>
+        {
+            var service = _h.Slots[1].Mount.PointingModel!;
+            service.CreateModel("Esprit", "Esprit 100");
+            await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        });
+
+        var top = page[page.IndexOf("class=\"pm-history pm-top\"", StringComparison.Ordinal)..];
+        top = top[..top.IndexOf("</details>", top.IndexOf("</table>", StringComparison.Ordinal), StringComparison.Ordinal)];
+        System.Text.RegularExpressions.Regex.Matches(top, "class=\"[^\"]*pm-use-model").Count.ShouldBe(1);
+        top.ShouldContain("Esprit 100");
+        top.ShouldContain("Model 1a");
+    }
+
+    [Fact]
+    public async Task Getting_started_says_how_a_model_is_scored()
+    {
+        Switch(true);
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,
+            new CircuitTracker(_h.Clock), setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/points-start"));
+        var help = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/help"));
+
+        foreach (var text in new[] { page, help })
+        {
+            text.ShouldContain("1 to 100");
+            text.ShouldContain("0 means do not use");
+            text.ShouldContain("3′ is 40");
+        }
+    }
+
     // ---- The page ---------------------------------------------------------------------------------------
 
     // The pointing model has a tab of its own; the Polar tab is asked for by name.
-    private async Task<string> PolarPage(string tab = "points")
+    private async Task<string> PolarPage(string tab = "points", Func<Task>? connected = null)
     {
         _h.Configure(1);
         _h.Slots[1].Connect(1);
+        if (connected is not null) await connected();
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,

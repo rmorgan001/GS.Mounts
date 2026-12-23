@@ -15,6 +15,7 @@
         <li><a href="help#dashboard">Piloter une monture</a></li>
         <li><a href="help#pec">Correction d’erreur périodique (PEC)</a></li>
         <li><a href="help#polar">Mise en station</a></li>
+        <li><a href="help#pointing">Modèle de pointage</a></li>
         <li><a href="help#health">Santé des montures</a></li>
         <li><a href="help#ascom">Applications ASCOM et scripts</a></li>
         <li><a href="help#import">Importer depuis GSServer</a></li>
@@ -428,6 +429,19 @@
             <li>Si PHD2 perd l’étoile pendant 30 secondes, si le guidage est arrêté dans PHD2 ou si sa connexion tombe, l’étape se met en pause et rien ne bouge avant son retour. Fermer le navigateur n’arrête pas une mesure. <strong>Arrêter</strong> la termine, remet le mode de guidage en déclinaison de PHD2 et arrête un pointage commencé ; il ne gare pas et n’arrête pas le suivi.</li>
         </ol>
         <p class="note">La convention de réticule Sky-Watcher est provisoire tant qu’elle n’a pas été comparée à la position de Polaris d’une raquette SynScan à plusieurs heures de la nuit.</p>
+    </section>
+
+    <section id="pointing">
+        <h2>Modèle de pointage</h2>
+        <p>L’onglet <strong>Points</strong> enregistre chaque synchronisation et en déduit les erreurs de pointage de la monture. Dans cette version, le modèle ne fait que mesurer. Activez-le avec « Modèle de pointage » dans les paramètres du serveur ; <strong>Pour commencer</strong>, sur l’onglet, donne les étapes.</p>
+        <h3>Notes des modèles</h3>
+        <p>Chaque modèle est noté de 1 à 100, plus c’est haut, mieux c’est. 0 signifie à ne pas utiliser. <strong>Meilleurs modèles</strong>, sur l’onglet, classe tous les modèles de la monture.</p>
+        <ul>
+            <li>L’écart entre chaque nouvelle synchronisation et la prédiction, sur les 10 dernières : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0.</li>
+            <li>Moins de ciel réduit la note : en proportion sous 4 heures d’angle horaire ou 40° de déclinaison, et à sept dixièmes si les synchronisations sont toutes d’un seul côté du pied (3 sont voulues de chaque côté). Les réglages du modèle changent ces exigences.</li>
+            <li>Elle est 0 sans ajustement, avec moins de 3 synchronisations comparées à une prédiction, un modèle suspect, de mauvaises coordonnées ou une référence de position non confirmée.</li>
+            <li>La note ne s’appuie que sur vos propres synchronisations : une erreur commune à toutes peut quand même être bien notée. Comparez des modèles du même télescope et de la même monture.</li>
+        </ul>
     </section>
 
     <section id="health">

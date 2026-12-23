@@ -277,6 +277,9 @@ public sealed class MountPanel(
         return new PointingModelEntry(model.Id, model.Name, model.Telescope, model.Note, model.PermanentPier)
         {
             DefaultSiteId = model.DefaultSiteId,
+            Score = summary?.Score is { } score
+                ? new ModelScoreState(score.Score, score.Reason.ToString(), score.RmsArcsec, score.Coverage, summary.FromEarlierSeries)
+                : new ModelScoreState(0, "TooFewSyncs", null, 0),
             Syncs = summary?.Syncs ?? 0,
             Latest = fit is null ? null : new FrameState(1, false, summary!.FirstUtc!.Value, summary.Included, fit.RmsArcsec,
                 [.. names.Select((name, i) => new PointingTermState(

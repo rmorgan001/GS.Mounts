@@ -17,6 +17,7 @@
         <li><a href="help#dashboard">Operating a mount</a></li>
         <li><a href="help#pec">Periodic error correction (PEC)</a></li>
         <li><a href="help#polar">Polar alignment</a></li>
+        <li><a href="help#pointing">Pointing model</a></li>
         <li><a href="help#health">Mount health</a></li>
         <li><a href="help#ascom">ASCOM applications and scripts</a></li>
         <li><a href="help#import">Import from GSServer</a></li>
@@ -409,6 +410,19 @@
             <li>If PHD2 loses the star for 30 seconds, guiding is stopped in PHD2 or its connection drops, the stage pauses and nothing moves until it is back. Closing the browser does not stop a measurement. <strong>Stop</strong> ends it, puts PHD2’s declination guide mode back and stops a slew it began; it does not park or stop tracking.</li>
         </ol>
         <p class="note">The Sky-Watcher reticle convention is provisional until it has been compared with a SynScan hand controller’s Polaris position at several times of night.</p>
+    </section>
+
+    <section id="pointing">
+        <h2>Pointing model</h2>
+        <p>The <strong>Points</strong> tab records each sync and measures the mount’s pointing errors from them. In this version the model only measures. Turn it on with Pointing model in Server Settings; <strong>Getting started</strong> on the tab gives the steps.</p>
+        <h3>Model scores</h3>
+        <p>Each model is scored from 1 to 100, the higher the better. 0 means do not use it. <strong>Top models</strong> on the tab ranks every model of the mount.</p>
+        <ul>
+            <li>How close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0.</li>
+            <li>Less sky scales it down: in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). The model’s settings change what is asked for.</li>
+            <li>It is 0 with no fit, fewer than 3 syncs checked against a prediction, a suspect model, the wrong coordinates or an unconfirmed position reference.</li>
+            <li>It is judged only against your own syncs, so a mistake shared by all of them can still score well. Compare models of the same telescope and mount.</li>
+        </ul>
     </section>
 
     <section id="health">

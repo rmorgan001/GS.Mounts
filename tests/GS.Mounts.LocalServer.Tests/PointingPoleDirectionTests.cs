@@ -115,6 +115,8 @@ public sealed class PointingPoleDirectionTests : IDisposable
         state.History[^1].Values[4].ShouldBe(East, Within);
         state.History[^1].Values[5].ShouldBe(High, Within);
         state.Models.Single().Latest.ShouldNotBeNull().Terms[5].ValueArcsec.ShouldBe(High, Within);
+        // Six syncs are a fit with one prediction checked: not yet enough to score.
+        state.Score.ShouldNotBeNull().Reason.ShouldBe("Unchecked");
         // And what an ASCOM application is told.
         var told = JsonDocument.Parse(telescope.Action("gs.pointingmodel", "")).RootElement.GetProperty("terms");
         told[4].GetProperty("valueArcsec").GetDouble().ShouldBe(East, Within);

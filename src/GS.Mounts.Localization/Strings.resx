@@ -2972,4 +2972,29 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Delete series {0}</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. The current series has none.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Delete series {0} of “{1}”, begun {2}? Syncs in it: {3}. Anything carried forward from it goes too. This cannot be undone.</value></data>
+  <data name="PmScore"><value>Score {0} of 100: new syncs land within {1} of the prediction.</value></data>
+  <data name="PmScoreMoreSky"><value>Syncs over more of the sky would raise it.</value></data>
+  <data name="PmScoreZero"><value>Score 0 of 100, do not use: {0}.</value></data>
+  <data name="PmScoreTooFewSyncs"><value>there is no fit yet</value></data>
+  <data name="PmScoreUnchecked"><value>fewer than 3 syncs have been checked against a prediction</value></data>
+  <data name="PmScoreSuspect"><value>the model is suspect</value></data>
+  <data name="PmScoreCoordinates"><value>the syncs look like the other kind of coordinates</value></data>
+  <data name="PmScoreReference"><value>the position reference is not confirmed</value></data>
+  <data name="PmScoreInaccurate"><value>new syncs land too far from the prediction</value></data>
+  <data name="PmScoreCoverage"><value>the syncs cover too little sky</value></data>
+  <data name="PmScoreColumn"><value>Score</value></data>
+  <data name="PmScoreWithin"><value>New syncs land within</value></data>
+  <data name="PmHelpScore"><value>1 to 100, the higher the better; 0 means do not use. It is how close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0. Less sky covered scales it down.</value></data>
+  <data name="PmScoreRulesTitle"><value>The score</value></data>
+  <data name="PmScoreRules"><value>Each model is scored from 1 to 100, the higher the better. 0 means do not use it.</value></data>
+  <data name="PmScoreRule1"><value>How close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0.</value></data>
+  <data name="PmScoreRule2"><value>Less sky scales it down: in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). The model’s settings change what is asked for.</value></data>
+  <data name="PmScoreRule3"><value>It is 0 with no fit, fewer than 3 syncs checked against a prediction, a suspect model, the wrong coordinates or an unconfirmed position reference.</value></data>
+  <data name="PmScoreRule4"><value>It is judged only against your own syncs, so a mistake shared by all of them can still score well. Compare models of the same telescope and mount.</value></data>
+  <data name="PmTopModels"><value>Top models</value></data>
+  <data name="PmTopModelsNote"><value>Pick the highest-scoring model made for the telescope that is on the mount.</value></data>
+  <data name="PmUseModel"><value>Use</value></data>
+  <data name="PmInUse"><value>In use</value></data>
+  <data name="ConfirmPmUseModel"><value>Use “{0}” from now on? New syncs go into it. The other models are kept.</value></data>
+  <data name="PmScoreEarlier"><value>This is from an earlier sync series.</value></data>
 </root>

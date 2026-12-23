@@ -27,6 +27,14 @@
             }
         </ul>
         <p>@Text["PmWorkingNot"]</p>
+        <h3>@Text["PmScoreRulesTitle"]</h3>
+        <p>@Text["PmScoreRules"]</p>
+        <ul>
+            @for (var i = 1; i <= 4; i++)
+            {
+                <li>@Text["PmScoreRule" + i]</li>
+            }
+        </ul>
     </section>
 </main>
 
