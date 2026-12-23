@@ -663,6 +663,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             }, CancellationToken.None, TaskContinuationOptions.LongRunning, TaskScheduler.Default);
         }
         closing.Wait(ConnectTimeout);
+        // A step count changed as the mount closed, or just before, is written before the program may end.
+        Task counted;
+        lock (_stepGate) counted = _stepOffsetSaved;
+        counted.Wait(TimeSpan.FromSeconds(5));
     }
 
     // The link could not reopen: the slot is disconnected and clients find it so.

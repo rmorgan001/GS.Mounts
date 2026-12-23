@@ -14,7 +14,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings dealt with; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings fixed, not yet run on a mount; see below |
-| 7 | `settings.md` | Every other feature reads them | Reviewed 2026-12-23. Findings open; see below |
+| 7 | `settings.md` | Every other feature reads them | Reviewed and findings fixed 2026-12-23 |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed 2026-12-23. Findings open; see below |
 | 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed and findings fixed 2026-12-23 |
 | 10 | `update-check.md` | Fetches from outside | Not started |
@@ -27,28 +27,25 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
 
-## Settings findings, open
+## Settings findings, fixed 2026-12-23
 
-From the review of 2026-12-23, by a higher model, run on a scratch copy with the simulator. Nothing on a mount.
+From the review of 2026-12-23, by a higher model, on the simulator. Tested with files and the simulator; nothing on a
+mount.
 
-High:
+High, all fixed: a stale "parked" flag (now dropped for a recovered or newer file and for another driver, mount type or
+connection; a held file is waited for; an unsaved park raises an alert); a missing settings.json is recovered from its
+backup; a second tab's Save writes only what that tab changed.
 
-1. A stale "parked" flag makes the next connection write the park position into the axis counters. It goes stale when
-   the save on unpark fails (settings.json held by another program), when the driver is changed in Setup, when the
-   settings are read-only, and after recovery from the one-save-older `.bak`. The connection or mount type likewise, by
-   reading.
-2. settings.json missing with `.bak` present is read as a new install, with no warning; two saves later the good `.bak`
-   is gone. The spec allows it, so it changes too.
-3. A second browser tab's Save puts back every box as that tab loaded it, live on a connected mount: horizon limit,
-   flip angles, solar rate.
+Medium, all fixed: park and home angles are checked; one bad driver value is reset alone; server settings change in one
+step; a file held at start is waited for, and pages say when nothing is written; Setup names what waits for the next
+connection.
 
-Medium: park and home positions are not range-checked (a park of 450° turned a simulator most of a turn); one driver
-value of the wrong type drops all the driver's settings, mount type included; server settings lose updates between
-tabs; a file briefly unreadable at start gives defaults and read-only for the session, and Setup still says it saved;
-several values saved while connected wait for the next connection and nothing says so.
+Low: a negative driver version, baud, a pending Documents snapshot and the PEC step count at shutdown are fixed (the
+last has no test of its own). Settings saved during a slew still apply when it ends, which is intended and now in the
+spec.
 
-Low: settings wait for a slew to end; a negative driver version puts every slot on defaults; the PEC step offset and a
-last Documents snapshot can be lost at shutdown; baud is only checked to be above zero.
+A trade-off to know: the flag is kept when the same serial adapter moves to another port, but dropped when a port with no
+adapter identity changes, even if Windows only renumbered it.
 
 ## Mount import findings, open
 
@@ -71,6 +68,9 @@ import.
 Low: the spec still blocks a shared port, which the code allows on purpose, and gives no "also used by" warning; newer
 driver settings are accepted; Apply with nothing ticked says "Imported."; duplicate park names are accepted; there is
 no undo.
+
+Since: the re-check at Apply and the hidden USB adapter change were dealt with by the GS Server import fixes
+(shared code); neither has a test for mount copy.
 
 ## GS Server import findings, fixed 2026-12-23
 

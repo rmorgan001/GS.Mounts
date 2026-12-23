@@ -432,6 +432,9 @@
     <section id="settings">
         <h2>服务器设置与日志</h2>
         <ul>
+            <li><strong>设置文件</strong>：每次保存都会把上一份保留为 <code>settings.json.bak</code>，当文件损坏或丢失时使用。
+                此后，或在更改驱动、赤道仪类型或连接之后，赤道仪不再视为已停放：移动之前请先确认它的位置。在一个页面上保存只写入
+                该页面上改过的内容，因此另一个打开的页面不会把它改回去。</li>
             <li><strong>设置</strong>：语言（下次加载页面时生效）、网页端口（默认 5050，重启后生效）和服务器时钟。
                 在 <strong>ASCOM 与 Windows 注册</strong>中，当所有赤道仪均已断开时，<strong>注册</strong>会打开对话框，
                 让您选择仅注册 ASCOM Chooser 名称，或注册 Windows（COM）与 Chooser，需要的项目已预先选中。后者与

@@ -508,6 +508,11 @@
     <section id="settings">
         <h2>Paramètres du serveur et journaux</h2>
         <ul>
+            <li><strong>Le fichier de réglages</strong> : chaque enregistrement conserve le précédent sous
+                <code>settings.json.bak</code>, utilisé si le fichier est endommagé ou absent. Après cela, ou après un
+                changement de pilote, de type de monture ou de liaison, la monture n’est plus considérée comme parquée :
+                vérifiez sa position avant de la déplacer. L’enregistrement d’une page n’écrit que ce qui y a été modifié :
+                une autre page ouverte ne l’annule pas.</li>
             <li><strong>Paramètres</strong> : langue (appliquée au prochain chargement d’une page), port web (5050 par
                 défaut, appliqué après redémarrage) et horloge du serveur. Sous <strong>Inscriptions ASCOM et
                 Windows</strong>, toutes les montures étant déconnectées, <strong>Inscrire</strong> ouvre une boîte où

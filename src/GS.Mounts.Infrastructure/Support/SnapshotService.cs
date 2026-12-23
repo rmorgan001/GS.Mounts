@@ -71,6 +71,8 @@ public sealed partial class SnapshotService : IDisposable
     private readonly Lock _timing = new();
     private ITimer? _timer;
     private bool _disposed;
+    // A save has been made that no snapshot holds yet.
+    private bool _waiting;
 
     /// <summary>Snapshots of a data folder, written under a root.</summary>
     /// <param name="dataFolder">The folder of settings.json and sites.json.</param>
@@ -106,7 +108,8 @@ public sealed partial class SnapshotService : IDisposable
         lock (_timing)
         {
             if (_disposed) return;
-            _timer ??= _time.CreateTimer(_ => Take("save"), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            _timer ??= _time.CreateTimer(_ => TakeWaiting(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+            _waiting = true;
             _timer.Change(_debounce, Timeout.InfiniteTimeSpan);
         }
     }
@@ -194,6 +197,16 @@ public sealed partial class SnapshotService : IDisposable
     }
 
     /// <inheritdoc />
+    private void TakeWaiting()
+    {
+        lock (_timing)
+        {
+            if (!_waiting) return;
+            _waiting = false;
+        }
+        Take("save");
+    }
+
     public void Dispose()
     {
         lock (_timing)
@@ -201,6 +214,8 @@ public sealed partial class SnapshotService : IDisposable
             _disposed = true;
             _timer?.Dispose();
         }
+        // A save the pause had not yet ended for is not left out.
+        TakeWaiting();
         // One being written is finished first.
         lock (_gate)
         {

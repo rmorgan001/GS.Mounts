@@ -82,3 +82,9 @@ Do this with the clutches loose enough to stop it by hand, or be ready at the po
    the selected park position.
 2. Apply, then park at each imported position in turn: the mount points where GS Server parked it.
 3. With "Park at horizon" on in GS Server, the imported horizon limit parks there and does not just stop.
+
+## Parked, across a restart
+
+1. Park, close the server, switch the mount off and on, start and connect: it is taken to be at the park position,
+   and a go to lands where it should.
+2. While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.

@@ -153,11 +153,22 @@ public sealed class SnapshotAndBackupTests : IDisposable
     }
 
     [Fact]
-    public void Nothing_is_taken_for_a_save_once_disposed()
+    public void A_save_still_waiting_is_snapshotted_as_the_server_closes()
     {
         Data();
         var service = Service();
         service.Saved();
+
+        service.Dispose();
+
+        Taken().ShouldHaveSingleItem().ShouldEndWith("_save");
+    }
+
+    [Fact]
+    public void Nothing_is_taken_for_a_save_once_disposed()
+    {
+        Data();
+        var service = Service();
 
         service.Dispose();
         service.Saved();

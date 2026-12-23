@@ -487,6 +487,10 @@
     <section id="settings">
         <h2>Server settings and logs</h2>
         <ul>
+            <li><strong>The settings file</strong>: each save keeps the one before as <code>settings.json.bak</code>,
+                which is used if the file is damaged or missing. A mount is no longer marked parked after that, or
+                after its driver, mount type or connection is changed: check where it stands before moving it. A save
+                on one page writes only what was changed there, so another open page does not undo it.</li>
             <li><strong>Settings</strong>: language (applies when a page is next loaded), web port (default 5050,
                 applies after a restart) and the server's clock. Under <strong>ASCOM and Windows registrations</strong>, with every mount disconnected,
                 <strong>Register</strong> opens a dialog

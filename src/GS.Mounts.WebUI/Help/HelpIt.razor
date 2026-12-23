@@ -505,6 +505,11 @@
     <section id="settings">
         <h2>Impostazioni del server e log</h2>
         <ul>
+            <li><strong>Il file delle impostazioni</strong>: a ogni salvataggio il precedente resta come
+                <code>settings.json.bak</code>, usato se il file è danneggiato o mancante. Dopo, oppure dopo un cambio di
+                driver, tipo di montatura o connessione, la montatura non è più considerata parcheggiata: controllarne la
+                posizione prima di muoverla. Il salvataggio di una pagina scrive solo ciò che vi è stato modificato, così
+                un’altra pagina aperta non lo annulla.</li>
             <li><strong>Impostazioni</strong>: lingua (applicata al successivo caricamento di una pagina), porta web
                 (5050 predefinita, applicata dopo un riavvio) e orologio del server. In <strong>Registrazioni ASCOM e
                 Windows</strong>, con tutte le montature disconnesse, <strong>Registra</strong> apre una finestra in cui

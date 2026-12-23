@@ -18,7 +18,7 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 
 ## ISettingsService (GS.Mounts.Infrastructure)
 - Load at startup -> migrate -> validate -> keep in memory. Readers get immutable copies; no shared mutable objects.
-- Changes only via UpdateSlot(slot, settings) / UpdateServer(settings). Serialize all updates (one at a time).
+- Changes only via UpdateSlot / UpdateServer (a record, or a change made to the saved one). Serialize all updates.
 - Each update: validate; refuse connection fields (driverId, transport, port, baud) while that slot's MountSession
   is running; write atomically (temp file + File.Replace, keep settings.json.bak); raise SlotChanged(slot) or
   ServerChanged.
@@ -27,8 +27,25 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - ~~Saving a slot also updates its ASCOM Profile description shown in the Chooser.~~ Replaced 2026-11-28: the
   description is fixed at registration ("GS Mount N") and a save never changes it.
 - Invalid values: reset that value to its default, log old -> new, keep the rest. Never crash on bad settings.
-- Missing file: all slots unconfigured, server defaults. A first start (no settings or sites file of any kind) then sets up mount 1:
-  new-install-defaults.md.
+- Missing file with no backup: all slots unconfigured, server defaults. A first start (no settings or sites file of
+  any kind) then sets up mount 1: new-install-defaults.md.
+
+## Rules added after the review of 2026-12-23
+- A missing file with a settings.json.bak beside it is recovered from the backup, with a warning. The same for
+  sites.json.
+- A file another program holds is tried again for about a second, when read and when written. A backup that cannot
+  be read is never written over: defaults, read-only.
+- A slot is not taken to be parked when its file came from a backup or a newer version, or when its driver, mount
+  type or connection (address, port or adapter; not speed) is changed. Both are said.
+- A park or unpark that cannot be saved raises an alert until a later one is saved.
+- Park and home angles are within 360 degrees; a park position needs its angles; baud is 1200 to 921600. A chosen
+  park name that is not saved is allowed and said at load.
+- A driver value that cannot be read is reset alone, the rest of the driver's settings kept.
+- A page's Save writes only what was changed on that page, laid over what is saved now. Server settings change in
+  one step.
+- A page says when a save is held in memory only, and Setup names what waits for the next connection (go to
+  precision, least pulses, RA tracking offset, alt-az interval, capabilities).
+- Settings saved while a mount is slewing apply when the slew ends.
 
 ## Migration (upgrades keep the user's old settings)
 - ISettingsMigration { int From; void Apply(JsonObject root); } one class per version step (V1ToV2, V2ToV3...).
