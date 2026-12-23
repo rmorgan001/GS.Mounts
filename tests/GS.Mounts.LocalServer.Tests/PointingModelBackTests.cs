@@ -162,6 +162,22 @@ public sealed class PointingModelBackTests
         helped.ShouldBe(controls, page);
     }
 
+    // A tick box without the class is laid out as the number boxes are: the box in the middle, its words far off.
+    [Fact]
+    public void Every_tick_box_on_the_points_card_stands_beside_its_words()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var all = string.Concat(Directory.EnumerateFiles(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages"), "Pointing*.razor")
+            .Select(File.ReadAllText));
+
+        var boxes = System.Text.RegularExpressions.Regex.Matches(all, "<input type=\"checkbox\"").Count;
+        var beside = System.Text.RegularExpressions.Regex.Matches(all, "<label class=\"check\">\\s*<input type=\"checkbox\"").Count;
+
+        boxes.ShouldBeGreaterThanOrEqualTo(3);
+        beside.ShouldBe(boxes);
+    }
+
     [Fact]
     public async Task Each_half_folds_away_under_its_heading()
     {

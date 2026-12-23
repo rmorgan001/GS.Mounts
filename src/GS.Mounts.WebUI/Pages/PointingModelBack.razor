@@ -48,7 +48,7 @@
         </label>
     </FieldHelp>
     <FieldHelp About="@Text["PmSetRefraction"]" Note="@Text["TipPmSetRefraction"]">
-        <label>
+        <label class="check">
             <input type="checkbox" name="pmRefraction" checked="@Draft.AddRefraction"
                    @onchange="e => Change(Draft with { AddRefraction = e.Value is true })" />
             @Text["PmSetRefraction"]
