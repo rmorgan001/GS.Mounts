@@ -134,7 +134,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                     slot, () => services.Settings.GetSlot(slot).Polar.Drift, new SessionDriftMount(
                         this, az => services.Sites.HorizonAltitude(services.Settings.GetSlot(slot).Site, az)),
                     ConnectPhd2, services.Monitor, services.Time, note: new DecModeFile(
-                        services.DriftFolder is { } folder ? Path.Combine(folder, $"slot{slot}.txt") : null));
+                        services.DriftFolder is { } folder ? Path.Combine(folder, $"dec-mode{slot}.txt") : null));
                 // What the drift alignment learns goes to the pointing model, while there is one (spec section 6.5).
                 _drift.ReferenceMeasured += DriftMeasured;
                 _drift.PoleAdjusted += PoleAdjusted;
