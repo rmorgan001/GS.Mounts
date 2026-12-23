@@ -3058,8 +3058,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Weiter synchronisieren, um die Bewertung zu verbessern.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>Die alte Reihe bleibt erhalten. Die laufende Reihe wird beendet und im Verlauf behalten.</value></data>
   <data name="PmHelpCopyForward" xml:space="preserve"><value>„In neue kopieren“ beginnt eine neue Reihe mit den Syncs einer früheren, damit Sie weitere hinzufügen können. Nur die Nullpunkte der Achsen dürfen abweichen: Sie werden aus Ihren neuen Syncs bestimmt, und die alten kommen hinzu, sobald 3 neue auf etwa 2′ dazu passen. Passen sie nicht, bleiben die alten außen vor: Legen Sie einen schlechten neuen Sync beiseite oder brechen Sie die Übernahme ab. Übernehmen lässt sich nur eine frühere Reihe desselben Tubus mit mindestens 5 Syncs. Die App kann nicht sehen, ob die Montierung bewegt wurde; nah beieinander liegende Syncs können einen kleinen Stoß übersehen.</value></data>
-  <data name="PmCopyWaiting" xml:space="preserve"><value>Die Reihe vom {0} wird übernommen: bisher {1} von {2} neuen Syncs. Ihre {3} Syncs kommen hinzu, sobald {2} neue zu ihnen passen.</value></data>
-  <data name="PmCopyDisagrees" xml:space="preserve"><value>Die neuen Syncs passen nicht zur Reihe vom {0}, deren Syncs bleiben daher außen vor. War ein neuer Sync schlecht, legen Sie ihn beiseite. Wurden Montierung oder Schrauben bewegt, brechen Sie die Übernahme ab.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Übernahme abbrechen</value></data>
   <data name="HintPmCancelCopy" xml:space="preserve"><value>Die neue Reihe ohne die alten Syncs behalten</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Übernahme abbrechen? Die neue Reihe behält Ihre neuen Syncs. Die alte Reihe bleibt, wie sie ist.</value></data>
@@ -3098,7 +3096,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HcKeepTracking" xml:space="preserve"><value>Nachführung behalten</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>Die Nachführung eingeschaltet lassen</value></data>
   <data name="PmCopyRowWaiting" xml:space="preserve"><value>Kopie begonnen: Es wird auf {0} neue Syncs gewartet (bisher {1}). Dann werden die {2} Syncs von Serie {3} hinzugefügt.</value></data>
-  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Kopie wartet: Die neuen Syncs passen nicht zu Serie {0}. Siehe den Hinweis oben auf der Karte.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Kopie wartet: Die neuen Syncs passen nicht zu Serie {0}, deshalb bleiben deren Syncs weg. War ein neuer Sync schlecht, legen Sie ihn beiseite. Wurden Montierung oder Einsteller bewegt, brechen Sie die Kopie ab.</value></data>
   <data name="PmSeriesColumn" xml:space="preserve"><value>Zustand</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>Bereit</value></data>
   <data name="PmSeriesDoNotUse" xml:space="preserve"><value>Nicht verwenden</value></data>

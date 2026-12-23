@@ -1,4 +1,4 @@
-﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -47,7 +47,7 @@ public sealed class PointingModelCopyTests
     // Pressed in the table, far below the note at the top of the card: the row itself says the copy began.
     [Theory]
     [InlineData(false, "Copy started: waiting for 3 new syncs (1 so far). Then the 12 syncs of series 2 are added.")]
-    [InlineData(true, "Copy waiting: the new syncs do not agree with series 2. See the note at the top of the card.")]
+    [InlineData(true, "Copy waiting: the new syncs do not agree with series 2, so its syncs are left out. If one new sync was poor, set it aside. If the mount or adjusters have moved, cancel the copy.")]
     public async Task The_row_marked_now_says_a_copy_is_waiting(bool disagrees, string words)
     {
         var source = Series(2, false, true);
@@ -237,30 +237,41 @@ public sealed class PointingModelCopyTests
         GetSource("PointingHistory.razor").ShouldContain("<PointingCopyRules Earlier=\"frame.BeforeReset\" />");
     }
 
+    // The button to give a copy up is on the row of the series being copied, where Copy to New was pressed.
     [Fact]
-    public async Task While_a_copy_waits_the_card_says_what_is_still_needed_and_how_to_give_it_up()
+    public async Task While_a_copy_waits_the_series_being_copied_has_the_button_to_give_it_up()
     {
-        var state = State(new(Old, 15, 1, 3, false));
+        var source = Series(2, false, true);
+        var state = State(new PointingCopyState(Old, 15, 1, 3, false) { Source = source.Id })
+            with { Frames = [Series(1, false, true), source, Series(3, true, false)] };
 
         var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
 
-        page.ShouldContain($"Copying the series of {When}: 1 of 3 new syncs so far. Its 15 syncs are added once 3 new ones agree with them.");
-        Regex.IsMatch(page, "<button[^>]*class=\"pm-cancel-copy\"[^>]*>(?:(?!</button>)[\\s\\S])*</button>[\\s\\S]{0,40}<details class=\"help-tip\">").ShouldBeTrue(page);
-        // Outside the section that folds, so that a copy in hand cannot be folded out of sight.
-        page.IndexOf("class=\"pm-copying\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("class=\"pm-result\"", StringComparison.Ordinal));
+        var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
+        var rows = table[..table.IndexOf("</table>", StringComparison.Ordinal)].Split("<tr", StringSplitOptions.RemoveEmptyEntries)[^4..];
+        rows[1].ShouldContain("pm-cancel-copy");
+        rows[1].ShouldNotContain("pm-copy-forward");
+        rows[0].ShouldContain("pm-copy-forward");
+        Regex.Matches(page, "class=\"pm-cancel-copy\"").Count.ShouldBe(1);
+        // Said once, by the row under the one marked now.
+        page.ShouldNotContain("pm-copying");
+        page.ShouldNotContain("new syncs so far");
         PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopySyncs"]);
         page.ShouldContain("Sync 2 more times, well apart, to bring the old series forward");
+        GetSource(Path.Combine("..", "wwwroot", "app.css")).ShouldContain(".hist-frames button.pm-cancel-copy { padding: .1rem .5rem;");
         (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-cancel-copy");
     }
 
     [Fact]
     public async Task Syncs_that_do_not_agree_are_said_with_what_to_do_about_them()
     {
-        var state = State(new(Old, 15, 3, 3, true));
+        var source = Series(2, false, true);
+        var state = State(new PointingCopyState(Old, 15, 3, 3, true) { Source = source.Id })
+            with { Frames = [Series(1, false, true), source, Series(3, true, false)] };
 
         var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
 
-        page.ShouldContain($"The new syncs do not agree with the series of {When}, so its syncs are left out.");
+        page.ShouldContain("the new syncs do not agree with series 2, so its syncs are left out.");
         PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopyAgree"]);
     }
 

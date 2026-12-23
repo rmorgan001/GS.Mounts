@@ -3058,8 +3058,6 @@
   <data name="PmCopyStepMore" xml:space="preserve"><value>继续同步以提高评分。</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>旧系列会保留。当前接收同步的系列将结束并保留在历史中。</value></data>
   <data name="PmHelpCopyForward" xml:space="preserve"><value>“复制到新系列”会用早先系列的同步开始一个新系列，让你可以继续添加。只允许各轴零点不同：零点由新的同步推算，当 3 次新同步与旧数据在约 2′ 内一致时，旧同步才会加入。否则旧同步不使用：请搁置不好的新同步，或取消沿用。只能沿用同一镜筒、至少有 5 次同步的早先系列。程序无法看出赤道仪是否被移动过；彼此靠近的同步可能发现不了轻微碰动。</value></data>
-  <data name="PmCopyWaiting" xml:space="preserve"><value>正在沿用 {0} 的系列：目前 {1}/{2} 次新同步。当 {2} 次新同步与之一致时，它的 {3} 次同步会加入。</value></data>
-  <data name="PmCopyDisagrees" xml:space="preserve"><value>新的同步与 {0} 的系列不一致，因此未使用它的同步。如果某次新同步不好，请搁置它。如果赤道仪或调节螺丝动过，请取消沿用。</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>取消沿用</value></data>
   <data name="HintPmCancelCopy" xml:space="preserve"><value>保留新系列，不加入旧的同步</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>要取消沿用吗？新系列保留你的新同步。旧系列保持原样。</value></data>
@@ -3098,7 +3096,7 @@
   <data name="HcKeepTracking" xml:space="preserve"><value>保持跟踪</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>让跟踪保持开启</value></data>
   <data name="PmCopyRowWaiting" xml:space="preserve"><value>复制已开始：正在等待 {0} 次新同步（目前 {1} 次）。之后会加入序列 {3} 的 {2} 次同步。</value></data>
-  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>复制等待中：新同步与序列 {0} 不一致。请查看卡片顶部的提示。</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>复制等待中：新的同步与系列 {0} 不一致，因此不使用其同步。如果某次新同步质量差，请将其搁置。如果赤道仪或调节螺丝动过，请取消复制。</value></data>
   <data name="PmSeriesColumn" xml:space="preserve"><value>状态</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>可用</value></data>
   <data name="PmSeriesDoNotUse" xml:space="preserve"><value>请勿使用</value></data>

@@ -3058,8 +3058,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Continuez à synchroniser pour améliorer la note.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>L’ancienne série est conservée. La série en cours est close et conservée dans l’historique.</value></data>
   <data name="PmHelpCopyForward" xml:space="preserve"><value>« Copier dans une nouvelle » commence une nouvelle série avec les synchros d’une série précédente, pour que vous puissiez en ajouter. Seuls les zéros des axes peuvent différer : ils sont déduits de vos nouvelles synchros, et les anciennes sont ajoutées dès que 3 nouvelles concordent avec elles, à environ 2′. Sinon, les anciennes restent à l’écart : écartez une nouvelle synchro médiocre ou annulez la reprise. Seule une série précédente du même tube optique, avec au moins 5 synchros, peut être reprise. L’application ne peut pas voir si la monture a bougé ; des synchros rapprochées peuvent manquer un petit choc.</value></data>
-  <data name="PmCopyWaiting" xml:space="preserve"><value>Reprise de la série du {0} : {1} nouvelles synchros sur {2} pour l’instant. Ses {3} synchros sont ajoutées dès que {2} nouvelles concordent avec elles.</value></data>
-  <data name="PmCopyDisagrees" xml:space="preserve"><value>Les nouvelles synchros ne concordent pas avec la série du {0}, dont les synchros restent à l’écart. Si une nouvelle synchro était médiocre, écartez-la. Si la monture ou les vis ont bougé, annulez la reprise.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Annuler la reprise</value></data>
   <data name="HintPmCancelCopy" xml:space="preserve"><value>Garder la nouvelle série sans les anciennes synchros</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Annuler la reprise ? La nouvelle série garde vos nouvelles synchros. L’ancienne série reste telle quelle.</value></data>
@@ -3098,7 +3096,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HcKeepTracking" xml:space="preserve"><value>Garder le suivi</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>Laisser le suivi en marche</value></data>
   <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copie commencée : en attente de {0} nouvelles synchronisations ({1} pour l’instant). Les {2} synchronisations de la série {3} seront alors ajoutées.</value></data>
-  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copie en attente : les nouvelles synchronisations ne concordent pas avec la série {0}. Voir la note en haut de la carte.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copie en attente : les nouvelles synchronisations ne concordent pas avec la série {0}, ses synchronisations sont donc laissées de côté. Si une nouvelle synchronisation était mauvaise, écartez-la. Si la monture ou les réglages ont bougé, annulez la copie.</value></data>
   <data name="PmSeriesColumn" xml:space="preserve"><value>État</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>Prête</value></data>
   <data name="PmSeriesDoNotUse" xml:space="preserve"><value>À ne pas utiliser</value></data>

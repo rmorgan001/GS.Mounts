@@ -1359,7 +1359,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .hist-frames button.pm-copy-forward { padding: .1rem .5rem; min-height: 0; font-size: .85rem; white-space: nowrap; }
 .pm-model-mark { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid currentColor; border-radius: 999px; font-weight: 700; vertical-align: middle; }
 .pm-model-mark.attention { color: var(--yellow); }
-.pm-copying p { color: var(--yellow); }
+.hist-frames button.pm-cancel-copy { padding: .1rem .5rem; min-height: 0; font-size: .85rem; white-space: nowrap; }
 .pointing-card .hist-frames td.hist-status { white-space: nowrap; }
 .pointing-card .hist-frames td.hist-status.attention { color: var(--yellow); font-weight: 700; }
 .pointing-card .hist-frames tr.pm-copy-row td { color: var(--yellow); font-weight: 700; text-align: left; white-space: normal; }

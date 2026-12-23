@@ -63,7 +63,13 @@
                             <td class="@(term is { Determined: false } ? "estimate" : null)">@(term is null ? "—" : PointingCardView.Signed(term.ValueArcsec))</td>
                         }
                         <td>
-                            @if (frame.CanCopy)
+                            @* While its copy waits, the button that gives it up stands where Copy to New was pressed. *@
+                            @if (Copying?.Source == frame.Id)
+                            {
+                                <ConfirmButton Class="pm-cancel-copy" Label="@Text["PmCancelCopy"]" Yes="@Text["PmCancelCopy"]" Hint="@Text["HintPmCancelCopy"]"
+                                               Question="@Text["ConfirmPmCancelCopy"]" Confirmed="() => CancelCopy.InvokeAsync()" />
+                            }
+                            else if (frame.CanCopy)
                             {
                                 var copy = frame.Id;
                                 var began = frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
@@ -185,6 +191,9 @@
 
     [Parameter]
     public EventCallback<Guid> CopyForward { get; set; }
+
+    [Parameter]
+    public EventCallback CancelCopy { get; set; }
 
     /// <summary>Undoes the current series.</summary>
     [Parameter]

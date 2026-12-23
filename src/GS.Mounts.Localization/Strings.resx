@@ -3058,8 +3058,6 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Keep syncing to raise the rating.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>The old series is kept. The series taking syncs now is ended and kept in History.</value></data>
   <data name="PmHelpCopyForward" xml:space="preserve"><value>Copy to New starts a new series with an earlier one’s syncs, so that you can add to them. Only where the axes read zero may differ: it is worked out from your new syncs, and the old ones are added once 3 new ones agree with them, to about 2′. If they do not, the old syncs are left out: set aside a poor new sync, or cancel the copy. Only an earlier series of the same tube assembly with at least 5 syncs can be copied. The app cannot see whether the mount was moved, so syncs close together may miss a small bump.</value></data>
-  <data name="PmCopyWaiting" xml:space="preserve"><value>Copying the series of {0}: {1} of {2} new syncs so far. Its {3} syncs are added once {2} new ones agree with them.</value></data>
-  <data name="PmCopyDisagrees" xml:space="preserve"><value>The new syncs do not agree with the series of {0}, so its syncs are left out. If one new sync was poor, set it aside. If the mount or adjusters have moved, cancel the copy.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Cancel copy</value></data>
   <data name="HintPmCancelCopy" xml:space="preserve"><value>Keep the new series without the old syncs</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Cancel the copy? The new series keeps your new syncs. The old series stays as it is.</value></data>
@@ -3098,7 +3096,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="HcKeepTracking" xml:space="preserve"><value>Keep tracking</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>Leave tracking on</value></data>
   <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copy started: waiting for {0} new syncs ({1} so far). Then the {2} syncs of series {3} are added.</value></data>
-  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copy waiting: the new syncs do not agree with series {0}. See the note at the top of the card.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copy waiting: the new syncs do not agree with series {0}, so its syncs are left out. If one new sync was poor, set it aside. If the mount or adjusters have moved, cancel the copy.</value></data>
   <data name="PmSeriesColumn" xml:space="preserve"><value>Status</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>Ready</value></data>
   <data name="PmSeriesDoNotUse" xml:space="preserve"><value>Do not use</value></data>

@@ -108,19 +108,6 @@
             </div>
         </div>
     }
-    @if (State.Copying is { } copying)
-    {
-        var from = copying.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-        <div class="pm-copying" role="status">
-            <p>@(copying.Disagrees ? Text["PmCopyDisagrees", from] : Text["PmCopyWaiting", from, copying.Have, copying.Needed, copying.Syncs])</p>
-            <div class="pm-buttons pm-model-buttons">
-                <FieldHelp About="@Text["PmCancelCopy"]" Note="@Text["PmHelpCopyForward"]">
-                    <ConfirmButton Class="pm-cancel-copy" Label="@Text["PmCancelCopy"]" Yes="@Text["PmCancelCopy"]" Hint="@Text["HintPmCancelCopy"]"
-                                   Question="@Text["ConfirmPmCancelCopy"]" Confirmed="() => CancelCopy.InvokeAsync()" />
-                </FieldHelp>
-            </div>
-        </div>
-    }
     @* The model in use: how it stands, in bullets, then what is still to be done, numbered. It folds like the other
        sections; the heading says there is something to do whether it is open or not. *@
     <section class="pm-result">
@@ -333,7 +320,7 @@
     }
     @if (State.Frames.Count > 0)
     {
-        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" Copying="State.Copying" DeleteSeries="DeleteSeries" CopyForward="CopyForward" UndoSeries="UndoSeries" />
+        <PointingHistory Frames="State.Frames" History="State.History" ModelName="@State.ModelName" Copying="State.Copying" DeleteSeries="DeleteSeries" CopyForward="CopyForward" CancelCopy="CancelCopy" UndoSeries="UndoSeries" />
     }
 </div>
 
