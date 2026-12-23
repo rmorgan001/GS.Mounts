@@ -2585,14 +2585,13 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PoleClockClockFormat" xml:space="preserve"><value>Orologio (h:mm)</value></data>
   <data name="PoleClockDegrees" xml:space="preserve"><value>Gradi</value></data>
   <data name="PoleClockBoth" xml:space="preserve"><value>Entrambi</value></data>
-  <data name="PoleClockSitesLink" xml:space="preserve"><value>Gestione dei siti</value></data>
   <data name="TipPoleClockTarget" xml:space="preserve"><value>La stella mostrata sul quadrante. Automatica usa Polaris a nord e Sigma Octantis a sud.</value></data>
   <data name="TipPoleClockConvention" xml:space="preserve"><value>Dove sta lo zero del quadrante e in che verso gira. Sky-Watcher è per i loro cannocchiali polari e va ancora verificato con una pulsantiera SynScan.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>Come il cannocchiale polare o il cercatore mostra il cielo: invertito, dritto o speculare.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Rotazione aggiuntiva del quadrante in gradi, in senso orario, per un reticolo con lo zero altrove. Con la convenzione personalizzata.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>Come si scrive la posizione della stella: come ora di orologio, in gradi sul quadrante, o entrambi.</value></data>
   <data name="TipPoleClockRefraction" xml:space="preserve"><value>Attiva: l’orologio dice di quanto la rifrazione solleva il polo, dalla temperatura del sito e dall’atmosfera standard. Il punto non si sposta: mettervi la stella mira già al polo sollevato.</value></data>
-  <data name="TipPoleClockSite" xml:space="preserve"><value>Il sito per cui è calcolato l'orologio. Cambialo nella gestione dei siti.</value></data>
+  <data name="TipPoleClockSite" xml:space="preserve"><value>Il sito della montatura, tra i siti salvati. Vale per tutto ciò che fa la montatura, non solo per questo orologio. Un sito nell’altro emisfero vale dalla prossima connessione.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Oltre questo numero di gradi l'asse di ascensione retta si dice lontano dall'origine.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>Come funziona la scheda Polare</value></data>
   <data name="TourPolarDialTitle" xml:space="preserve"><value>Il quadrante del cannocchiale polare</value></data>
@@ -2606,7 +2605,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourPolarRaHomeTitle" xml:space="preserve"><value>Portare l’AR all’origine</value></data>
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>La maggior parte dei cannocchiali polari ruota con l’asse AR, quindi l’orologio è giusto solo con quell’asse nella posizione di origine. Quando ne è più lontano della tolleranza compaiono questa nota e il suo pulsante. Il pulsante chiede conferma, poi porta il solo asse AR all’origine con l’inseguimento spento; l’asse di declinazione resta dov’è. Stop funziona come per ogni puntamento. Questo passo è saltato finché l’AR è all’origine.</value></data>
   <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Impostazioni della scheda Polare</value></data>
-  <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle sue impostazioni: la stella, la convenzione del reticolo, come il cannocchiale polare mostra il cielo, una rotazione personalizzata, come si scrive il posto, la rifrazione e quanto l’AR può stare lontano dall’origine. Salva le tiene, Annulla le scarta. La convenzione Sky-Watcher va ancora verificata con la posizione di Polaris della pulsantiera; confronta le due prima di fidartene.</value></data>
+  <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle sue impostazioni: la stella, la convenzione del reticolo, come il cannocchiale polare mostra il cielo, una rotazione personalizzata, come si scrive il posto, la rifrazione e quanto l’AR può stare lontano dall’origine. Salva le tiene, Annulla le scarta. La convenzione Sky-Watcher va ancora verificata con la posizione di Polaris della pulsantiera; confronta le due prima di fidartene. Il sito scelto lì è quello della montatura.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Mostra l’orologio della stella polare a schermo intero</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Quadrante: {0} · immagine: {1}</value></data>
   <data name="Horizon" xml:space="preserve"><value>Orizzonte</value></data>
@@ -3175,4 +3174,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PoleClockDriftRunning" xml:space="preserve"><value>È in corso un allineamento per deriva: non toccate AR né inseguimento.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Assistenza</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Ottieni assistenza su greenswamp.org (si apre in una nuova scheda)</value></data>
+  <data name="PoleClockOwnSite" xml:space="preserve"><value>Proprio della montatura: {0}</value></data>
 </root>

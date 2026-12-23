@@ -53,6 +53,12 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
     /// <summary>The pole-star clock's settings as they are being changed; null when its back is not showing.</summary>
     public PoleClockSettings? PoleClockDraft { get; set; }
 
+    /// <summary>The saved site picked on the back of the pole-star clock; null to leave the mount's as it is.</summary>
+    public int? SiteDraft { get; set; }
+
+    /// <summary>The mount's site as it is saved.</summary>
+    public SlotSite? Site => setup.Get(slot).Site;
+
     /// <summary>The drift alignment's settings as they are being changed; null when its back is not showing.</summary>
     public DriftSettings? DriftDraft { get; set; }
 
@@ -63,7 +69,7 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
     public string? DriftError { get; private set; }
 
     /// <summary>The back of the pole-star clock is being shown: take a copy of what is saved.</summary>
-    public void OpenPoleClock() => PoleClockDraft = PoleClock;
+    public void OpenPoleClock() => (PoleClockDraft, SiteDraft) = (PoleClock, null);
 
     /// <summary>The back of the drift alignment is being shown: take a copy of what is saved.</summary>
     public void OpenDrift() => DriftDraft = Drift;
@@ -71,7 +77,11 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
     /// <summary>Saves the pole-star clock's copy, if it is being changed.</summary>
     public bool SavePoleClock() =>
         PoleClockDraft is { } draft
-        && Write(s => s with { Polar = s.Polar with { PoleClock = draft } }, e => PoleClockError = e, () => PoleClockDraft = null);
+        && Write(s => s with
+        {
+            Polar = s.Polar with { PoleClock = draft },
+            Site = SiteDraft is { } site ? SlotSite.LinkedTo(site) : s.Site
+        }, e => PoleClockError = e, () => (PoleClockDraft, SiteDraft) = (null, null));
 
     /// <summary>Saves the drift alignment's copy, if it is being changed.</summary>
     public bool SaveDrift() =>
@@ -79,7 +89,7 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
         && Write(s => s with { Polar = s.Polar with { Drift = draft } }, e => DriftError = e, () => DriftDraft = null);
 
     /// <summary>Drops the pole-star clock's copy.</summary>
-    public void CancelPoleClock() => (PoleClockDraft, PoleClockError) = (null, null);
+    public void CancelPoleClock() => (PoleClockDraft, SiteDraft, PoleClockError) = (null, null, null);
 
     /// <summary>Drops the drift alignment's copy.</summary>
     public void CancelDrift() => (DriftDraft, DriftError) = (null, null);

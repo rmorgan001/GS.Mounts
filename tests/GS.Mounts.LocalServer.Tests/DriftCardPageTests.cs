@@ -137,7 +137,7 @@ public sealed class DriftCardPageTests
 
         (await Drawn<PoleClockFront>(new() { ["State"] = Clock(direct) })).ShouldContain("as seen by eye, not through the polar scope");
         (await Drawn<PoleClockFront>(new() { ["State"] = Clock(new PoleClockSettings()) })).ShouldNotContain("as seen by eye");
-        var back = await Drawn<PoleClockBack>(new() { ["Draft"] = direct, ["SiteName"] = "Home" });
+        var back = await Drawn<PoleClockBack>(new() { ["Draft"] = direct });
         Regex.IsMatch(back, "<select name=\"poleOrientation\"[^>]*disabled").ShouldBeTrue(back);
     }
 

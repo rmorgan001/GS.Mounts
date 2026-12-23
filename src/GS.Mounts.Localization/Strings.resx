@@ -2585,14 +2585,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="PoleClockClockFormat" xml:space="preserve"><value>Clock (h:mm)</value></data>
   <data name="PoleClockDegrees" xml:space="preserve"><value>Degrees</value></data>
   <data name="PoleClockBoth" xml:space="preserve"><value>Both</value></data>
-  <data name="PoleClockSitesLink" xml:space="preserve"><value>Sites manager</value></data>
   <data name="TipPoleClockTarget" xml:space="preserve"><value>Which star the dial shows. Auto takes Polaris in the north and Sigma Octantis in the south.</value></data>
   <data name="TipPoleClockConvention" xml:space="preserve"><value>Where the dial's zero is and which way it runs. Sky-Watcher is for their polar scopes and is still to be checked against a SynScan hand controller.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>How your polar scope or finder shows the sky: inverted, upright or mirrored.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Extra turn of the dial in degrees, clockwise, for a reticle whose zero is elsewhere. Used with the Custom convention.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>How the star's place is written: as a clock time, in degrees round the dial, or both.</value></data>
   <data name="TipPoleClockRefraction" xml:space="preserve"><value>On: the clock says how far refraction lifts the pole, from the site’s temperature and the standard atmosphere. The dot does not move: placing the star on it already aims at the lifted pole.</value></data>
-  <data name="TipPoleClockSite" xml:space="preserve"><value>The site the clock is worked out for. Change it in the sites manager.</value></data>
+  <data name="TipPoleClockSite" xml:space="preserve"><value>The mount’s site, from your saved sites. It is used by everything the mount does, not only this clock. A site in the other hemisphere applies at the next connect.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Above this many degrees the right ascension axis is said to be away from home.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>How the Polar tab works</value></data>
   <data name="TourPolarDialTitle" xml:space="preserve"><value>The polar scope’s dial</value></data>
@@ -2606,7 +2605,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPolarRaHomeTitle" xml:space="preserve"><value>Turn RA to home</value></data>
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>Most polar scopes turn with the RA axis, so the clock is right only with that axis at its home position. When it is further away than the tolerance, this note and its button show. The button asks first, then turns the RA axis alone to home with tracking off, and the declination axis stays where it is. Stop works as for any slew. This step is passed over while RA is at home.</value></data>
   <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Polar tab settings</value></data>
-  <data name="TourPolarOptionsBody" xml:space="preserve"><value>The gear turns the card over to every setting it uses: the star, the reticle convention, how your polar scope shows the sky, a custom rotation, how the place is written, refraction, and how far RA may be from home. Save keeps them and Cancel drops them. The Sky-Watcher convention is still to be checked against your hand controller’s Polaris position, so compare the two before you rely on it.</value></data>
+  <data name="TourPolarOptionsBody" xml:space="preserve"><value>The gear turns the card over to every setting it uses: the star, the reticle convention, how your polar scope shows the sky, a custom rotation, how the place is written, refraction, and how far RA may be from home. Save keeps them and Cancel drops them. The Sky-Watcher convention is still to be checked against your hand controller’s Polaris position, so compare the two before you rely on it. The site chosen there is the mount’s own.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Show the pole-star clock full screen</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Dial: {0} · image: {1}</value></data>
   <data name="Horizon" xml:space="preserve"><value>Horizon</value></data>
@@ -3175,4 +3174,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PoleClockDriftRunning" xml:space="preserve"><value>A drift alignment is running: leave RA and tracking as they are.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Support</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Get support on greenswamp.org (opens in a new tab)</value></data>
+  <data name="PoleClockOwnSite" xml:space="preserve"><value>This mount’s own: {0}</value></data>
 </root>

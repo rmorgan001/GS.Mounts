@@ -2585,14 +2585,13 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PoleClockClockFormat" xml:space="preserve"><value>Horloge (h:mm)</value></data>
   <data name="PoleClockDegrees" xml:space="preserve"><value>Degrés</value></data>
   <data name="PoleClockBoth" xml:space="preserve"><value>Les deux</value></data>
-  <data name="PoleClockSitesLink" xml:space="preserve"><value>Gestionnaire de sites</value></data>
   <data name="TipPoleClockTarget" xml:space="preserve"><value>L'étoile montrée sur le cadran. Auto prend Polaris au nord et Sigma Octantis au sud.</value></data>
   <data name="TipPoleClockConvention" xml:space="preserve"><value>Où est le zéro du cadran et dans quel sens il tourne. Sky-Watcher convient à leurs lunettes polaires ; il reste à le vérifier avec une raquette SynScan.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>Comment votre lunette polaire ou chercheur montre le ciel : inversé, droit ou en miroir.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Rotation supplémentaire du cadran en degrés, dans le sens horaire, pour un réticule dont le zéro est ailleurs. Avec la convention personnalisée.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>Comment la place de l'étoile est écrite : en heure d'horloge, en degrés sur le cadran, ou les deux.</value></data>
   <data name="TipPoleClockRefraction" xml:space="preserve"><value>Activée : l’horloge indique de combien la réfraction relève le pôle, d’après la température du site et l’atmosphère standard. Le point ne bouge pas : y placer l’étoile vise déjà le pôle relevé.</value></data>
-  <data name="TipPoleClockSite" xml:space="preserve"><value>Le site pour lequel l'horloge est calculée. Changez-le dans le gestionnaire de sites.</value></data>
+  <data name="TipPoleClockSite" xml:space="preserve"><value>Le site de la monture, parmi vos sites enregistrés. Il sert à tout ce que fait la monture, pas seulement à cette horloge. Un site dans l’autre hémisphère s’applique à la prochaine connexion.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Au-delà de ce nombre de degrés, l'axe d'ascension droite est dit éloigné de l'origine.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>Comment fonctionne l’onglet Polaire</value></data>
   <data name="TourPolarDialTitle" xml:space="preserve"><value>Le cadran de la lunette polaire</value></data>
@@ -2606,7 +2605,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourPolarRaHomeTitle" xml:space="preserve"><value>Tourner l’AD à l’origine</value></data>
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>La plupart des lunettes polaires tournent avec l’axe AD : l’horloge n’est juste que si cet axe est à sa position d’origine. Quand il en est plus loin que la tolérance, cette note et son bouton apparaissent. Le bouton demande d’abord, puis tourne l’axe AD seul à l’origine, suivi coupé ; l’axe de déclinaison reste en place. Stop agit comme pour tout pointage. Cette étape est omise tant que l’AD est à l’origine.</value></data>
   <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Réglages de l’onglet Polaire</value></data>
-  <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur tous ses réglages : l’étoile, la convention du réticule, la façon dont votre lunette polaire montre le ciel, une rotation personnalisée, l’écriture de la place, la réfraction et l’écart permis de l’AD à l’origine. Enregistrer les garde, Annuler les abandonne. La convention Sky-Watcher reste à vérifier avec la position de Polaris de votre raquette ; comparez les deux avant de vous y fier.</value></data>
+  <data name="TourPolarOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur tous ses réglages : l’étoile, la convention du réticule, la façon dont votre lunette polaire montre le ciel, une rotation personnalisée, l’écriture de la place, la réfraction et l’écart permis de l’AD à l’origine. Enregistrer les garde, Annuler les abandonne. La convention Sky-Watcher reste à vérifier avec la position de Polaris de votre raquette ; comparez les deux avant de vous y fier. Le site choisi là est celui de la monture.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Afficher l’horloge de l’étoile polaire en plein écran</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Cadran : {0} · image : {1}</value></data>
   <data name="Horizon" xml:space="preserve"><value>Horizon local</value></data>
@@ -3175,4 +3174,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PoleClockDriftRunning" xml:space="preserve"><value>Un alignement par la dérive est en cours : ne touchez ni à l’AD ni au suivi.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Assistance</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Obtenir de l’aide sur greenswamp.org (s’ouvre dans un nouvel onglet)</value></data>
+  <data name="PoleClockOwnSite" xml:space="preserve"><value>Propre à la monture : {0}</value></data>
 </root>

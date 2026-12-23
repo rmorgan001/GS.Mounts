@@ -2,6 +2,7 @@
 @inject IStringLocalizer<Strings> Text
 @implements IDisposable
 @inject IServiceProvider Services
+@using GS.Mounts.Abstractions.Sites
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.ViewModels
@@ -26,7 +27,8 @@ else if (_view is not null)
         <FlipCard Title="@Text["PolarPoleClock"]" BlockedTip="@Text["PolarStopFirst"]" Class="pole-clock-card" Opened="_view.OpenPoleClock"
                   Save="_view.SavePoleClock" Cancel="_view.CancelPoleClock" Error="@_view.PoleClockError">
             <Front><PoleClockFront State="clock" Rotate="RotateRaHome" /></Front>
-            <Back><PoleClockBack Draft="_view.PoleClockDraft ?? clock.Settings" SiteName="@clock.SiteName" Changed="d => _view.PoleClockDraft = d" /></Back>
+            <Back><PoleClockBack Draft="_view.PoleClockDraft ?? clock.Settings" Changed="d => _view.PoleClockDraft = d"
+                                 Sites="@(SiteBook?.GetAll() ?? [])" Site="_view.Site" Chosen="_view.SiteDraft" SiteChosen="id => _view.SiteDraft = id" SiteLocked="drift.Running" /></Back>
         </FlipCard>
         @if (_driftFailure is { } driftFailure)
         {
@@ -42,6 +44,7 @@ else if (_view is not null)
 
 @code {
     private PolarTabViewModel? _view;
+    private ISiteManager? SiteBook => Services.GetService(typeof(ISiteManager)) as ISiteManager;
 
     [Parameter, EditorRequired]
     public int Slot { get; set; }

@@ -2,6 +2,7 @@
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
 @using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Core.Domain
 @using GS.Mounts.Core.Astronomy
 
 @* Every setting the pole-star clock uses. It changes a copy, which the card's Save writes and its Cancel drops. *@
@@ -53,8 +54,19 @@
                                     @onchange="e => Change(Draft with { Refraction = e.Value is true })" /> @Text["PoleClockRefraction"]</label>
     </FieldHelp>
     <FieldHelp About="@Text["PoleClockSite"]" Note="@Text["TipPoleClockSite"]">
-        <p class="pole-site-setting">@Text["PoleClockSite"]: <strong>@(SiteName.Length > 0 ? SiteName : "—")</strong>
-            · <a href="sites">@Text["PoleClockSitesLink"]</a></p>
+        <label>@Text["PoleClockSite"]
+            <select name="poleSite" disabled="@SiteLocked" @onchange="e => SiteChosen?.Invoke(int.TryParse(e.Value?.ToString(), out var id) ? id : null)">
+                @* The mount's own values, or none yet: kept unless a saved site is picked. *@
+                @if (Site?.Mode != SiteMode.Linked)
+                {
+                    <option value="" selected="@(Chosen is null)">@(Site?.Custom is { } own ? Text["PoleClockOwnSite", own.Name ?? ""].Value.TrimEnd(' ', ':') : "—")</option>
+                }
+                @foreach (var saved in Sites)
+                {
+                    <option value="@saved.Id" selected="@(saved.Id == (Chosen ?? Site?.SiteId))">@saved.Name</option>
+                }
+            </select>
+        </label>
     </FieldHelp>
     <FieldHelp About="@Text["PoleClockTolerance"]" Note="@Text["TipPoleClockTolerance"]">
         <label>@Text["PoleClockTolerance"]
@@ -73,9 +85,25 @@
     [Parameter, EditorRequired]
     public Action<PoleClockSettings> Changed { get; set; } = _ => { };
 
-    /// <summary>The name of the site the clock is for.</summary>
+    /// <summary>The saved sites, to choose from.</summary>
     [Parameter]
-    public string SiteName { get; set; } = "";
+    public IReadOnlyList<Site> Sites { get; set; } = [];
+
+    /// <summary>The mount's site as it is saved.</summary>
+    [Parameter]
+    public SlotSite? Site { get; set; }
+
+    /// <summary>The saved site picked and not yet saved.</summary>
+    [Parameter]
+    public int? Chosen { get; set; }
+
+    /// <summary>A site was picked; null for the mount's own values.</summary>
+    [Parameter]
+    public Action<int?>? SiteChosen { get; set; }
+
+    /// <summary>The site must not change now.</summary>
+    [Parameter]
+    public bool SiteLocked { get; set; }
 
     private void Change(PoleClockSettings next) => Changed(next);
 

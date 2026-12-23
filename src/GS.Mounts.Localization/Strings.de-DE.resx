@@ -2585,14 +2585,13 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PoleClockClockFormat" xml:space="preserve"><value>Uhr (h:mm)</value></data>
   <data name="PoleClockDegrees" xml:space="preserve"><value>Grad</value></data>
   <data name="PoleClockBoth" xml:space="preserve"><value>Beides</value></data>
-  <data name="PoleClockSitesLink" xml:space="preserve"><value>Standortverwaltung</value></data>
   <data name="TipPoleClockTarget" xml:space="preserve"><value>Welcher Stern auf dem Zifferblatt steht. Automatisch nimmt den Polarstern im Norden und Sigma Octantis im Süden.</value></data>
   <data name="TipPoleClockConvention" xml:space="preserve"><value>Wo die Null des Zifferblatts liegt und in welche Richtung es läuft. Sky-Watcher gilt für deren Polsucher und ist noch mit einer SynScan-Handbox zu prüfen.</value></data>
   <data name="TipPoleClockOrientation" xml:space="preserve"><value>Wie Ihr Polsucher das Bild zeigt: umgekehrt, aufrecht oder gespiegelt.</value></data>
   <data name="TipPoleClockRotation" xml:space="preserve"><value>Zusätzliche Drehung des Zifferblatts in Grad, im Uhrzeigersinn, für eine Strichplatte mit anderer Null. Gilt für die benutzerdefinierte Konvention.</value></data>
   <data name="TipPoleClockDisplay" xml:space="preserve"><value>Wie die Lage des Sterns geschrieben wird: als Uhrzeit, in Grad am Zifferblatt oder beides.</value></data>
   <data name="TipPoleClockRefraction" xml:space="preserve"><value>An: Die Uhr nennt, wie weit die Refraktion den Pol anhebt, aus der Temperatur des Standorts und der Standardatmosphäre. Der Punkt bleibt: der Stern darauf zielt bereits auf den angehobenen Pol.</value></data>
-  <data name="TipPoleClockSite" xml:space="preserve"><value>Der Standort, für den die Uhr berechnet wird. Ändern Sie ihn in der Standortverwaltung.</value></data>
+  <data name="TipPoleClockSite" xml:space="preserve"><value>Der Standort der Montierung, aus Ihren gespeicherten Standorten. Er gilt für alles, was die Montierung tut, nicht nur für diese Uhr. Ein Standort auf der anderen Halbkugel gilt erst beim nächsten Verbinden.</value></data>
   <data name="TipPoleClockTolerance" xml:space="preserve"><value>Über so viele Grad gilt die Rektaszensionsachse als nicht in der Ausgangsstellung.</value></data>
   <data name="TourTopicPolarTab" xml:space="preserve"><value>So funktioniert die Registerkarte Polar</value></data>
   <data name="TourPolarDialTitle" xml:space="preserve"><value>Das Zifferblatt des Polsuchers</value></data>
@@ -2606,7 +2605,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourPolarRaHomeTitle" xml:space="preserve"><value>RA in die Ausgangsstellung drehen</value></data>
   <data name="TourPolarRaHomeBody" xml:space="preserve"><value>Die meisten Polsucher drehen sich mit der RA-Achse, die Uhr stimmt also nur, wenn diese Achse in der Ausgangsstellung steht. Ist sie weiter entfernt als die Toleranz, erscheinen dieser Hinweis und seine Schaltfläche. Die Schaltfläche fragt zuerst und dreht dann nur die RA-Achse bei ausgeschalteter Nachführung in die Ausgangsstellung; die Deklinationsachse bleibt stehen. Stopp wirkt wie bei jedem Schwenk. Dieser Schritt entfällt, solange RA in der Ausgangsstellung steht.</value></data>
   <data name="TourPolarOptionsTitle" xml:space="preserve"><value>Einstellungen der Registerkarte Polar</value></data>
-  <data name="TourPolarOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte um und zeigt alle Einstellungen, die sie nutzt: den Stern, die Konvention der Strichplatte, wie Ihr Polsucher den Himmel zeigt, eine eigene Drehung, wie die Stelle geschrieben wird, die Refraktion und wie weit RA von der Ausgangsstellung entfernt sein darf. Speichern behält sie, Abbrechen verwirft sie. Die Sky-Watcher-Konvention ist noch mit der Polarstern-Position Ihrer Handbox zu prüfen; vergleichen Sie beide, bevor Sie sich darauf verlassen.</value></data>
+  <data name="TourPolarOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte um und zeigt alle Einstellungen, die sie nutzt: den Stern, die Konvention der Strichplatte, wie Ihr Polsucher den Himmel zeigt, eine eigene Drehung, wie die Stelle geschrieben wird, die Refraktion und wie weit RA von der Ausgangsstellung entfernt sein darf. Speichern behält sie, Abbrechen verwirft sie. Die Sky-Watcher-Konvention ist noch mit der Polarstern-Position Ihrer Handbox zu prüfen; vergleichen Sie beide, bevor Sie sich darauf verlassen. Der dort gewählte Standort ist der der Montierung.</value></data>
   <data name="PoleClockPhoneHint" xml:space="preserve"><value>Die Polarsternuhr im Vollbild zeigen</value></data>
   <data name="PoleClockInUse" xml:space="preserve"><value>Zifferblatt: {0} · Bild: {1}</value></data>
   <data name="Horizon" xml:space="preserve"><value>Horizont</value></data>
@@ -3175,4 +3174,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PoleClockDriftRunning" xml:space="preserve"><value>Eine Drift-Ausrichtung läuft: RA und Nachführung nicht verändern.</value></data>
   <data name="SupportPage" xml:space="preserve"><value>Hilfe</value></data>
   <data name="SupportPageTip" xml:space="preserve"><value>Unterstützung auf greenswamp.org (öffnet einen neuen Tab)</value></data>
+  <data name="PoleClockOwnSite" xml:space="preserve"><value>Eigener der Montierung: {0}</value></data>
 </root>
