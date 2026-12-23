@@ -163,7 +163,8 @@ public sealed class MenuTests : IDisposable
                  })
             support.Groups[1].Value.ShouldContain(attribute);
         support.Groups[2].Value.ShouldContain("class=\"icon support\"");
-        support.Groups[2].Value.ShouldContain("<circle");
+        // A speech bubble with a question mark in it.
+        support.Groups[2].Value.ShouldContain("M4 4h16v12H11l-5 4v-4H4z");
         support.Groups[2].Value.ShouldContain("<span class=\"label\">Support</span>");
         // The two stand together at the foot of the menu.
         style.ShouldContain(".workspace > nav a.support { flex: none; margin-top: auto;");
