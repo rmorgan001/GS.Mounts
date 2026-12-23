@@ -170,7 +170,7 @@ else
                         <div><dt>@Text["Axis1"]</dt><dd>@(s is null ? "--" : $"{s.Axis1.Degrees:F4}°")</dd></div>
                         <div><dt>@Text["Axis2"]</dt><dd>@(s is null ? "--" : $"{s.Axis2.Degrees:F4}°")</dd></div>
                         <div><dt>@Text["Motion"]</dt><dd>@(s is null ? "--" : Text["Slew" + s.Slew].Value)</dd></div>
-                        <TimeItems Snapshot="s" Coordinates="state.Coordinates" />
+                        <TimeItems Text="Text" Snapshot="s" Coordinates="state.Coordinates" />
                         @if (state.Supply is { } supply && (supply.Volts is not null || supply.ReportedLow))
                         {
                             <div class="@(supply.Low ? "supply-low" : "")">

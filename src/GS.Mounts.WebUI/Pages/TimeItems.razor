@@ -1,5 +1,4 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
-@inject IStringLocalizer<Strings> Text
 @using System.Globalization
 
 @* The bottom line's entries for when the position was measured, and the coordinates it is given in. *@
@@ -11,6 +10,11 @@
 }
 
 @code {
+    // Given by the page, not asked for: what stands in the bottom line is made anew at every drawing, and one that asked
+    // for a service after the web server had stopped was logged as an error.
+    [Parameter, EditorRequired]
+    public IStringLocalizer<Strings> Text { get; set; } = default!;
+
     [Parameter]
     public MountSnapshot? Snapshot { get; set; }
 

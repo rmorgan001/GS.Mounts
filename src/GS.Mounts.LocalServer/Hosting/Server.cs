@@ -508,9 +508,9 @@ internal static class Server
                 monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                     "GS.Mounts: Shutdown", "Main");
             }
-            ui?.DisposeAsync().AsTask().GetAwaiter().GetResult();
-            // The window showing those pages goes with the server; one that is to start again keeps it.
+            // The window showing these pages goes with the server; one that is to start again keeps it.
             if (ui is not null && !lifetime.RestartRequested) ServerWindow.Tell(ui.Address);
+            ui?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             cleanly = true;
             return lifetime.RestartRequested;
         }
