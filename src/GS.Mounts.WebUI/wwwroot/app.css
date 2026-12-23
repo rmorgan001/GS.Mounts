@@ -1463,19 +1463,16 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .sky-plot .next circle { fill: none; stroke: var(--accent, #3b82f6); stroke-width: 1.4; stroke-dasharray: 3 2; }
 .sky-plot .next line { stroke: var(--accent, #3b82f6); stroke-width: 1; }
 .sky-next { margin: 2px 0; font-weight: 600; }
-.pm-working summary { cursor: pointer; font-weight: 600; }
 /* The card's help buttons sit on the line with what they explain, wherever the card is shown. */
 .pointing-model .page-help { display: inline-block; margin: 0 0 0 8px; }
 .pointing-model .page-help > details.help-tip > p { width: min(22rem, 80vw); }
 .pm-terms caption { text-align: left; }
 .pm-actions a.pm-start { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
-.pm-working ul { margin: 4px 0; padding-left: 1.2rem; }
 /* The folded sections of figures: one typeface and size throughout, and what is to be noticed is yellow. */
 .pm-history :is(summary, h4, th, td, caption, figcaption, label, select, p, .hist-range, .hist-help),
-.pm-numbers :is(summary, th, td, caption, p, span),
-.pm-working :is(summary, p, li) { font-family: var(--font); font-size: 1rem; letter-spacing: normal; text-transform: none; }
+.pm-numbers :is(summary, th, td, caption, p, span) { font-family: var(--font); font-size: 1rem; letter-spacing: normal; text-transform: none; }
 .hist-frames tr.current td, .hist-compare tr.changed td, .hist-compare tr.changed th,
-.pm-numbers .note, .pm-carried span, .pm-working-not { color: var(--yellow); }
+.pm-numbers .note, .pm-carried span { color: var(--yellow); }
 .pm-working-start, .pm-working-start h3 { color: var(--yellow); }
 /* A drop-down is as wide as what is in it. */
 .pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }

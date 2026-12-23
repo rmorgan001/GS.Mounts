@@ -182,6 +182,7 @@ public sealed class PointingModelTodoTests
         from.ShouldBeGreaterThan(page.IndexOf("</ol>", StringComparison.Ordinal), page);
         var section = page[from..page.IndexOf("</section>", from, StringComparison.Ordinal)];
         section.ShouldContain("Is it working?");
+        section.ShouldContain("In this version the model only measures. It is going well when:");
         System.Text.RegularExpressions.Regex.Matches(section, "<li").Count.ShouldBe(5);
         section.ShouldContain("It is not working if it stays Suspect");
         Source("wwwroot", "app.css").ShouldContain(".pm-working-start, .pm-working-start h3 { color: var(--yellow); }");

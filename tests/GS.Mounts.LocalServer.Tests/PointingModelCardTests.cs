@@ -342,7 +342,7 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("sky-plot");
         // Top to bottom: where you stand, what to press, the sky, then the detail, closed until asked for.
         // Getting started stands in the row with the other buttons.
-        var places = new[] { "class=\"pm-result\"", "class=\"pm-actions\"", "class=\"pm-new-setup\"", "href=\"mount/1/points-start\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"", "class=\"pm-working\"" }
+        var places = new[] { "class=\"pm-result\"", "class=\"pm-actions\"", "class=\"pm-new-setup\"", "href=\"mount/1/points-start\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"" }
             .Select(x => page.IndexOf(x, StringComparison.Ordinal)).ToArray();
         places.ShouldAllBe(i => i >= 0);
         places.ShouldBe([.. places.Order()]);
@@ -359,10 +359,10 @@ public sealed class PointingModelCardTests : IDisposable
         // A new setup sets the earlier syncs aside for good, so it asks first.
         page.ShouldContain("class=\"pm-new-setup\"");
         page.ShouldContain("class=\"pm-pole-adjusted\"");
-        // How to tell it is going well, closed until asked for.
-        page.ShouldContain("<details class=\"pm-working\"");
-        page.ShouldContain("Is it working?");
-        page.ShouldContain("Turn a polar adjuster");
+        // How to tell it is going well is in the Getting started window, not on the card.
+        page.ShouldNotContain("Is it working?");
+        steps.ShouldContain("Is it working?");
+        steps.ShouldContain("Turn a polar adjuster");
         // Both buttons stand beside the plot before any dot is picked, waiting for one.
         page.ShouldContain("sky-actions");
         System.Text.RegularExpressions.Regex.Matches(page, "<button[^>]*class=\"sky-(include|exclude)\"[^>]*disabled").Count.ShouldBe(2);

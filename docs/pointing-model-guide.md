@@ -60,9 +60,9 @@ A sync that doesn't fit the others is listed with **Include** and **Set aside** 
 
 ## How to tell it is working
 
-The **Is it working?** section at the foot of the card lists these checks too.
+The **Getting started** window lists these checks too.
 
-Syncing does not improve pointing, because the model only measures. Judge it by whether it can **predict** and whether it **agrees with other methods**.
+In this version the model only measures. Judge it by whether it can **predict** and whether it **agrees with other methods**.
 
 1. **Prediction check.** Before each new sync is added, the model predicts the error it will find. Once it has a fit, most bars should be under the dashed line (60″), and should not grow as you move to new parts of the sky.
 2. **Before and after.** "The model leaves" should be clearly smaller than "Single syncs leave", and **Predicts to within** should be of a similar size to "The model leaves". If the model leaves very little but predicts badly, it is following the noise: take more syncs, further apart.

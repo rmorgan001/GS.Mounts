@@ -2885,7 +2885,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Regolazione polare annotata: nuova serie di sync iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Scegliere un punto nel grafico</value></data>
   <data name="PmWorkingTitle" xml:space="preserve"><value>Sta funzionando?</value></data>
-  <data name="PmWorkingIntro" xml:space="preserve"><value>La sincronizzazione non migliora il puntamento: il modello misura soltanto. Va bene quando:</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>In questa versione il modello misura soltanto. Va bene quando:</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>Verifica della previsione: quando c’è un adattamento, la maggior parte delle barre resta sotto la linea tratteggiata, anche in nuove zone del cielo.</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>Prima e dopo: ciò che lascia il modello è molto meno di ciò che lasciano le singole sincronizzazioni, e prevede con precisione simile.</value></data>
   <data name="PmWorking3" xml:space="preserve"><value>L’errore polare concorda, entro il suo ±, con un allineamento per deriva o un allineamento polare con risoluzione astrometrica.</value></data>

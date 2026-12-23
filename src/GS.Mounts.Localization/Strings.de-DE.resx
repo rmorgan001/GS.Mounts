@@ -2885,7 +2885,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmStartedPole" xml:space="preserve"><value>Polachsen-Verstellung vermerkt: neue Sync-Reihe um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diese jetzt synchronisieren.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Einen Punkt im Diagramm wählen</value></data>
   <data name="PmWorkingTitle" xml:space="preserve"><value>Funktioniert es?</value></data>
-  <data name="PmWorkingIntro" xml:space="preserve"><value>Synchronisieren verbessert die Nachführung nicht: Das Modell misst nur. Es läuft gut, wenn:</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>In dieser Version misst das Modell nur. Es läuft gut, wenn:</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>Vorhersageprüfung: Sobald es eine Anpassung gibt, bleiben die meisten Balken unter der gestrichelten Linie, auch in neuen Himmelsgegenden.</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>Vorher und nachher: Was das Modell übrig lässt, liegt deutlich unter dem, was einzelne Synchronisierungen übrig lassen, und es sagt etwa ebenso genau voraus.</value></data>
   <data name="PmWorking3" xml:space="preserve"><value>Der Polfehler stimmt innerhalb seines ± mit einer Drift-Ausrichtung oder einer Polausrichtung per Plate-Solving überein.</value></data>

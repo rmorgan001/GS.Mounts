@@ -2885,7 +2885,7 @@
   <data name="PmStartedPole" xml:space="preserve"><value>已记录极轴调整：已于 {0} 开始新的同步系列。之前的同步已保留；请进行同步以开始本系列。</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>请在图中选择一个点</value></data>
   <data name="PmWorkingTitle" xml:space="preserve"><value>工作正常吗？</value></data>
-  <data name="PmWorkingIntro" xml:space="preserve"><value>同步不会改善指向：模型只做测量。以下情况说明进展良好：</value></data>
+  <data name="PmWorkingIntro" xml:space="preserve"><value>本版本中模型只做测量。以下情况说明进展良好：</value></data>
   <data name="PmWorking1" xml:space="preserve"><value>预测检验：有了拟合之后，大多数条形都在虚线以下，在新的天区也是如此。</value></data>
   <data name="PmWorking2" xml:space="preserve"><value>前后对比：模型拟合后的残差明显小于仅靠单次同步的残差，预测精度也大致相当。</value></data>
   <data name="PmWorking3" xml:space="preserve"><value>极轴误差与漂移对极轴或解析对极轴的结果在 ± 范围内一致。</value></data>
