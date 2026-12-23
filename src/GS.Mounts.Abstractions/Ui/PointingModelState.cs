@@ -134,7 +134,11 @@ public sealed record ModelScoreState(int Score, string Reason, double? RmsArcsec
 /// <param name="Have">New syncs in use so far.</param>
 /// <param name="Needed">New syncs asked for before the old ones are brought in.</param>
 /// <param name="Disagrees">There are enough, and they do not agree with the old ones.</param>
-public sealed record PointingCopyState(DateTimeOffset FirstUtc, int Syncs, int Have, int Needed, bool Disagrees);
+public sealed record PointingCopyState(DateTimeOffset FirstUtc, int Syncs, int Have, int Needed, bool Disagrees)
+{
+    /// <summary>The series being brought forward.</summary>
+    public Guid Source { get; init; }
+}
 
 /// <summary>A model of the mount (spec section 11.2): a telescope on it.</summary>
 public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, string Note, bool PermanentPier = false)

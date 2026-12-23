@@ -44,6 +44,77 @@ public sealed class PointingModelCopyTests
         Frames = [Series(1, false, true), Series(2, false, false), Series(3, true, false)],
     };
 
+    // Pressed in the table, far below the note at the top of the card: the row itself says the copy began.
+    [Theory]
+    [InlineData(false, "Copy started: waiting for 3 new syncs (1 so far). Then the 12 syncs of series 2 are added.")]
+    [InlineData(true, "Copy waiting: the new syncs do not agree with series 2. See the note at the top of the card.")]
+    public async Task The_row_marked_now_says_a_copy_is_waiting(bool disagrees, string words)
+    {
+        var source = Series(2, false, true);
+        var state = State(new PointingCopyState(Old, 12, 1, 3, disagrees) { Source = source.Id })
+            with { Frames = [Series(1, false, true), source, Series(3, true, false)] };
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
+        table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
+        var rows = Regex.Matches(table, "<tr[^>]*>[\\s\\S]*?</tr>").Select(m => m.Value).ToList();
+        rows.Count.ShouldBe(5, table);
+        // Straight under the row marked now.
+        rows[3].ShouldContain("3 · now");
+        rows[4].ShouldContain("class=\"pm-copy-row\"");
+        rows[4].ShouldContain(words);
+        GetSource(Path.Combine("..", "wwwroot", "app.css")).ShouldContain(".hist-frames tr.pm-copy-row td { color: var(--yellow);");
+    }
+
+    // One word a row for where the series stands.
+    [Fact]
+    public async Task The_status_column_says_where_each_series_stands()
+    {
+        var state = State() with
+        {
+            Frames =
+            [
+                Series(1, false, true) with { Score = 66, Syncs = 12 },
+                Series(2, false, true) with { Score = 0, Syncs = 9 },
+                Series(3, false, true) with { Syncs = 4 },
+                Series(4, true, false),
+            ],
+        };
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        page.ShouldContain("<th>Status</th>");
+        Statuses(page).ShouldBe(["Ready", "Do not use", "Needs syncs", "Empty"]);
+        var help = Regex.Match(page, "<h4>Sync series\\s*<span class=\"page-help\">[\\s\\S]*?<p>([\\s\\S]*?)</p>").Groups[1].Value;
+        help.ShouldContain("Status: Ready");
+    }
+
+    [Theory]
+    [InlineData(false, "Waiting 1 of 3")]
+    [InlineData(true, "Disagrees")]
+    public async Task The_status_column_follows_a_copy(bool disagrees, string now)
+    {
+        var source = Series(2, false, true) with { Score = 66, Syncs = 12 };
+        var state = State(new PointingCopyState(Old, 12, 1, 3, disagrees) { Source = source.Id })
+            with { Frames = [source, Series(3, true, false) with { Syncs = 1 }] };
+
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = state, ["Slot"] = 1 });
+
+        Statuses(page).ShouldBe(["Being copied", now]);
+    }
+
+    private static List<string> Statuses(string page) =>
+        [.. Regex.Matches(page, "<td class=\"hist-status[^\"]*\">([^<]*)</td>").Select(m => m.Groups[1].Value.Trim())];
+
+    [Fact]
+    public async Task No_row_says_so_when_nothing_is_being_copied()
+    {
+        var page = await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 });
+
+        page.ShouldNotContain("pm-copy-row");
+    }
+
     [Fact]
     public async Task The_history_offers_a_compact_copy_to_new_button()
     {

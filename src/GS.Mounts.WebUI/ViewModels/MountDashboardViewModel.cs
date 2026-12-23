@@ -391,6 +391,15 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void ToggleTracking() => Try(() => _panel.SetTracking(!(State.Snapshot?.Tracking ?? false)));
 
+    /// <summary>Turns tracking the way that was asked for, whatever it is now: the answer to a question.</summary>
+    public void SetTracking(bool on) => Try(() => _panel.SetTracking(on));
+
+    /// <summary>Turns periodic error correction's playback on or off, as asked.</summary>
+    public void SetPec(bool on) => Try(() => _panel.SetPecPlayback(on));
+
+    /// <summary>Turns the controller's periodic error correction on or off, as asked.</summary>
+    public void SetPPec(bool on) => Try(() => _panel.SetPPec(on));
+
     public void SetTrackingRate(TrackingRate rate) => Try(() => _panel.SetTrackingRate(rate));
 
     /// <summary>Someone is here: the client watchdog starts its wait again.</summary>

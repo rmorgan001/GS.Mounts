@@ -327,7 +327,7 @@ public sealed class MountPanel(
             Coordinates = session.ActiveOrNull.Options.EquatorialSystem.ToString(),
             ModelId = result.ModelId,
             Copying = result.Copying is { } copying
-                ? new PointingCopyState(copying.FirstUtc, copying.Syncs, copying.Have, copying.Needed, copying.Disagrees)
+                ? new PointingCopyState(copying.FirstUtc, copying.Syncs, copying.Have, copying.Needed, copying.Disagrees) { Source = copying.Source }
                 : null,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,

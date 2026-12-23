@@ -2213,7 +2213,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Park / Tracking</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Park, Unpark and Tracking each ask you to confirm first. Hold Park for a second, or tap it to choose the park position; once parked the button becomes Unpark.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stop</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stop asks you to confirm. Then choose Stop, which stops this mount only, or Stop and tracking off. Space and Esc on a keyboard do the same.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stop acts as soon as you touch it and stops this mount. If it was tracking or moving, you are then offered Stop and tracking off. Space and Esc on a keyboard do the same.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Wizard guide</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Shows a short card on each step of the setup wizard saying what to do there. It needs “Guided tours” to be on</value></data>
   <data name="PointingModel" xml:space="preserve"><value>Pointing model</value></data>
@@ -2735,11 +2735,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC on</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC off</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Show on the Home page</value></data>
-  <data name="HcStopTitle" xml:space="preserve"><value>Stop the mount?</value></data>
-  <data name="HcStopText" xml:space="preserve"><value>Only this mount is stopped. Stop ends its movement and leaves tracking as it is. Stop and tracking off also turns its tracking off; nothing starts again until you turn it on.</value></data>
-  <data name="HcStopOnly" xml:space="preserve"><value>Stop</value></data>
-  <data name="HintHcStopOnly" xml:space="preserve"><value>Stop the movement now; tracking stays as it is</value></data>
-  <data name="HintHcStop" xml:space="preserve"><value>Stop: asks first, then stops the mount</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Stopped</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Only this mount was stopped, and its tracking is as it was. Stop and tracking off also turns its tracking off; nothing starts again until you turn it on.</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Stop this mount at once</value></data>
   <data name="HcConfirmPark" xml:space="preserve"><value>Park the mount at {0}?</value></data>
   <data name="HcConfirmUnpark" xml:space="preserve"><value>Unpark the mount?</value></data>
   <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Turn tracking on?</value></data>
@@ -3097,4 +3095,17 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Delete the syncs of series {0}</value></data>
   <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Nothing to delete: series {0} has no syncs.</value></data>
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Delete the {1} sync(s) in series {0}? The series stays, empty. This cannot be undone.</value></data>
+  <data name="HcKeepTracking" xml:space="preserve"><value>Keep tracking</value></data>
+  <data name="HintHcKeepTracking" xml:space="preserve"><value>Leave tracking on</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copy started: waiting for {0} new syncs ({1} so far). Then the {2} syncs of series {3} are added.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copy waiting: the new syncs do not agree with series {0}. See the note at the top of the card.</value></data>
+  <data name="PmSeriesColumn" xml:space="preserve"><value>Status</value></data>
+  <data name="PmSeriesReady" xml:space="preserve"><value>Ready</value></data>
+  <data name="PmSeriesDoNotUse" xml:space="preserve"><value>Do not use</value></data>
+  <data name="PmSeriesCollecting" xml:space="preserve"><value>Needs syncs</value></data>
+  <data name="PmSeriesEmpty" xml:space="preserve"><value>Empty</value></data>
+  <data name="PmSeriesWaiting" xml:space="preserve"><value>Waiting {0} of {1}</value></data>
+  <data name="PmSeriesDisagrees" xml:space="preserve"><value>Disagrees</value></data>
+  <data name="PmSeriesCopied" xml:space="preserve"><value>Being copied</value></data>
+  <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Ready, the series has a score and can be used. Needs syncs, it has some but not yet enough to be rated, usually about 8. Do not use, it is rated 0. Empty, it has no syncs. Waiting, a copy into this series needs more new syncs. Disagrees, those new syncs do not fit the series being copied. Being copied, its syncs are the ones to be added.</value></data>
 </root>

@@ -2213,7 +2213,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parcheggia / Inseguimento</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parcheggia, Togli dal parcheggio e Inseguimento chiedono prima conferma. Tieni premuto Parcheggia per un secondo, oppure toccalo per scegliere la posizione di parcheggio; una volta parcheggiata il pulsante diventa Togli dal parcheggio.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Ferma</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Ferma chiede conferma. Poi scegli Ferma, che ferma solo questa montatura, oppure Ferma e spegni inseguimento. Spazio ed Esc sulla tastiera fanno lo stesso.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Ferma agisce appena lo tocchi e ferma questa montatura. Se stava inseguendo o muovendosi, ti viene poi proposto Ferma e spegni inseguimento. Spazio ed Esc sulla tastiera fanno lo stesso.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Guida nella procedura</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Mostra una breve scheda a ogni passaggio della procedura guidata di configurazione che dice cosa fare. Richiede che «Visite guidate» sia attivo</value></data>
   <data name="PointingModel" xml:space="preserve"><value>Modello di puntamento</value></data>
@@ -2735,11 +2735,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC attivo</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC spento</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Mostra nella pagina iniziale</value></data>
-  <data name="HcStopTitle" xml:space="preserve"><value>Fermare la montatura?</value></data>
-  <data name="HcStopText" xml:space="preserve"><value>Viene fermata solo questa montatura. Ferma termina il suo movimento e lascia l’inseguimento com’è. Ferma e spegni inseguimento spegne anche il suo inseguimento; nulla riparte finché non lo riaccendi.</value></data>
-  <data name="HcStopOnly" xml:space="preserve"><value>Ferma</value></data>
-  <data name="HintHcStopOnly" xml:space="preserve"><value>Ferma subito il movimento; l’inseguimento resta com’è</value></data>
-  <data name="HintHcStop" xml:space="preserve"><value>Stop: chiede prima, poi ferma la montatura</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Fermata</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>È stata fermata solo questa montatura, e il suo inseguimento è rimasto com’era. Ferma e spegni inseguimento spegne anche il suo inseguimento; nulla riparte finché non lo riaccendi.</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Ferma subito questa montatura</value></data>
   <data name="HcConfirmPark" xml:space="preserve"><value>Parcheggiare la montatura su {0}?</value></data>
   <data name="HcConfirmUnpark" xml:space="preserve"><value>Togliere la montatura dal parcheggio?</value></data>
   <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Attivare l’inseguimento?</value></data>
@@ -3097,4 +3095,17 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Elimina i sync della serie {0}</value></data>
   <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Niente da eliminare: la serie {0} non ha sync.</value></data>
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Eliminare i sync ({1}) della serie {0}? La serie resta, vuota. Non si può annullare.</value></data>
+  <data name="HcKeepTracking" xml:space="preserve"><value>Mantieni l’inseguimento</value></data>
+  <data name="HintHcKeepTracking" xml:space="preserve"><value>Lascia l’inseguimento acceso</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copia avviata: in attesa di {0} nuovi sync (finora {1}). Poi vengono aggiunti i {2} sync della serie {3}.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copia in attesa: i nuovi sync non concordano con la serie {0}. Vedi la nota in cima alla scheda.</value></data>
+  <data name="PmSeriesColumn" xml:space="preserve"><value>Stato</value></data>
+  <data name="PmSeriesReady" xml:space="preserve"><value>Pronta</value></data>
+  <data name="PmSeriesDoNotUse" xml:space="preserve"><value>Da non usare</value></data>
+  <data name="PmSeriesCollecting" xml:space="preserve"><value>Servono sync</value></data>
+  <data name="PmSeriesEmpty" xml:space="preserve"><value>Vuota</value></data>
+  <data name="PmSeriesWaiting" xml:space="preserve"><value>In attesa, {0} di {1}</value></data>
+  <data name="PmSeriesDisagrees" xml:space="preserve"><value>Non concorda</value></data>
+  <data name="PmSeriesCopied" xml:space="preserve"><value>In copia</value></data>
+  <data name="PmHelpSeriesState" xml:space="preserve"><value>Stato: Pronta, la serie ha un punteggio e si può usare. Servono sync, ne ha ma non ancora abbastanza per un punteggio, di solito circa 8. Da non usare, ha punteggio 0. Vuota, non ha sync. In attesa, una copia in questa serie ha bisogno di altri sync nuovi. Non concorda, quei nuovi sync non concordano con la serie copiata. In copia, i suoi sync sono quelli da aggiungere.</value></data>
 </root>

@@ -96,7 +96,7 @@ public sealed class HandControlActionsTests : IDisposable
         foreach (var command in new[]
                  {
                      "FlipSideOfPierCommand", "FindHomeCommand", "ConfirmSlew", "ConfirmSync", "SpiralNew", "SpiralOut", "SpiralIn",
-                     "ConfirmReSync", "StartAutoHome", "TogglePec", "StartPecAnyway", "TogglePPecCommand"
+                     "ConfirmReSync", "StartAutoHome", "SetPec(", "StartPecAnyway", "SetPPec("
                  })
         {
             // Wherever it is named, it is handed to Ask, to be run when the phone says yes.

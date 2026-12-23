@@ -86,11 +86,12 @@ stages. This note records what each stage built, the rulings made on the way, an
 
 ## Stage 3 (built)
 
-- **Emergency all stop.** Stop acts the moment the finger goes down; held 2 s (a ring fills along the button; Space or Esc
-  held 2 s on a keyboard) a full-screen red dialog opens with *Stop everything* (large, top) and *Cancel*. It cancels itself
-  after 10 s (`EmergencyPrompt`). *Stop everything* does the normal stop, the mount's own emergency stop (tracking off, moves
-  and pulses not yet sent given up), lets go of what the page holds, and the status reads **Emergency stop** in red until
-  tracking is turned on again. The log says which device and address (`HandControlEmergencyStop`). This mount only.
+- **Stop and tracking off.** Stop acts the moment the finger goes down (Space or Esc on a keyboard the same) and
+  leaves tracking as it was. If the mount was tracking or moving, a full-screen red dialog then offers *Stop and tracking
+  off* and *Keep tracking*. It closes itself after 10 s (`EmergencyPrompt`). *Stop and tracking off* does the mount's own
+  emergency stop (tracking off, moves and pulses not yet sent given up), lets go of what the page holds, and the status
+  reads **Emergency stop** in red until tracking is turned on again. The log says which device and address
+  (`HandControlEmergencyStop`). This mount only. (2026-12-23; from 2026-12-19 Stop had asked before stopping.)
   *Ruling:* another phone's page is not told directly; the mount has stopped, a heartbeat does not start a move again, and
   its status shows the mount's own state.
 - **Limit-blocked buttons.** When the nearest limit is reached and acts, the page names it under the pad ("Flip angle E limit

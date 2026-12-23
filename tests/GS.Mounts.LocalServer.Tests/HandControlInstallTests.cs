@@ -101,20 +101,59 @@ public sealed class HandControlInstallTests : IDisposable
     }
 
     [Fact]
-    public async Task Stop_and_Space_ask_first_with_no_hold()
+    public async Task Stop_and_Space_act_at_once()
     {
         var (host, client) = await Start();
         await using var _ = host;
         using var __ = client;
 
         var script = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.js");
-        var styles = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.css");
+        var page = Page("HcMount.razor");
 
-        script.ShouldContain("call('AskEmergency')");
-        script.ShouldNotContain("call('Stop')");
-        script.ShouldNotContain("}, 2000);");
-        styles.ShouldNotContain("data-filling]::after { width:100%; transition:width 2s");
+        script.ShouldContain("call('StopNow')");
+        script.ShouldNotContain("AskEmergency");
+        // The mount is stopped first; only then is tracking off offered.
+        var stop = System.Text.RegularExpressions.Regex.Match(page, "public async Task StopNow\\(\\)[\\s\\S]*?\n    }").Value;
+        stop.ShouldContain("await _session.Stop();");
+        stop.IndexOf("await _session.Stop();", StringComparison.Ordinal).ShouldBeLessThan(stop.IndexOf("_prompt.Open();", StringComparison.Ordinal));
+        page.ShouldContain("data-hc-now=\"StopNow\"");
+        page.ShouldNotContain("ConfirmStop");
     }
+
+    // A button that greys out under a finger may never say that the finger came up.
+    [Fact]
+    public async Task A_direction_is_let_go_when_its_button_greys_out_or_the_lift_lands_elsewhere()
+    {
+        var (host, client) = await Start();
+        await using var _ = host;
+        using var __ = client;
+
+        var script = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.js");
+
+        script.ShouldContain("document.addEventListener('pointerup', up, true)");
+        script.ShouldContain("document.addEventListener('pointercancel', up, true)");
+        script.ShouldContain("releaseGreyed();");
+        script.ShouldContain("if (h.button.disabled)");
+    }
+
+    // The question was put for one state: the answer asks for that, whatever has changed meanwhile.
+    [Fact]
+    public void A_confirmed_switch_says_which_way_and_does_not_flip_whatever_is_there()
+    {
+        var hand = Page("HcMount.razor");
+        hand.ShouldContain("case PhoneAction.TrackingOn: _view.SetTracking(true); break;");
+        hand.ShouldContain("case PhoneAction.TrackingOff: _view.SetTracking(false); break;");
+        hand.ShouldNotContain("ToggleTrackingCommand");
+
+        var actions = Page("HcActions.razor");
+        actions.ShouldNotContain("TogglePPecCommand");
+        actions.ShouldNotContain("_view.TogglePec)");
+        actions.ShouldContain("_view.SetPPec(on)");
+        actions.ShouldContain("_view.SetPec(on)");
+    }
+
+    private static string Page(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+        "..", "..", "..", "..", "..", "src", "GS.Mounts.WebUI", "Pages", name)).Replace("\r\n", "\n");
 
     [Fact]
     public async Task The_Overview_warns_of_an_address_that_is_shut_out_of_the_hand_control()

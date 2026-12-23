@@ -2213,7 +2213,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parquer / Suivi</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Garer, Dégarer et Suivi demandent d’abord confirmation. Maintenez Garer une seconde, ou touchez-le pour choisir la position de parking ; une fois garée, le bouton devient Dégarer.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Arrêter</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Arrêt demande confirmation. Choisissez ensuite Arrêt, qui arrête cette monture seule, ou Arrêt et suivi coupé. Espace et Échap au clavier font de même.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Arrêt agit dès que vous le touchez et arrête cette monture. Si elle suivait ou bougeait, Arrêt et suivi coupé vous est ensuite proposé. Espace et Échap au clavier font de même.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Guide de l’assistant</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Affiche une courte carte à chaque étape de l’assistant de configuration pour dire quoi y faire. Elle nécessite que « Visites guidées » soit activé</value></data>
   <data name="PointingModel" xml:space="preserve"><value>Modèle de pointage</value></data>
@@ -2735,11 +2735,9 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC activé</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC désactivé</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Afficher sur la page Accueil</value></data>
-  <data name="HcStopTitle" xml:space="preserve"><value>Arrêter la monture ?</value></data>
-  <data name="HcStopText" xml:space="preserve"><value>Seule cette monture est arrêtée. Arrêt met fin à son mouvement et laisse le suivi comme il est. Arrêt et suivi coupé coupe aussi son suivi ; rien ne repart avant que vous le rétablissiez.</value></data>
-  <data name="HcStopOnly" xml:space="preserve"><value>Arrêt</value></data>
-  <data name="HintHcStopOnly" xml:space="preserve"><value>Arrêter le mouvement maintenant ; le suivi reste comme il est</value></data>
-  <data name="HintHcStop" xml:space="preserve"><value>Arrêt : demande d’abord, puis arrête la monture</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Arrêtée</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Seule cette monture a été arrêtée, et son suivi est resté comme il était. Arrêt et suivi coupé coupe aussi son suivi ; rien ne repart avant que vous le rétablissiez.</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Arrêter cette monture tout de suite</value></data>
   <data name="HcConfirmPark" xml:space="preserve"><value>Garer la monture à {0} ?</value></data>
   <data name="HcConfirmUnpark" xml:space="preserve"><value>Dégarer la monture ?</value></data>
   <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Activer le suivi ?</value></data>
@@ -3097,4 +3095,17 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Supprimer les synchros de la série {0}</value></data>
   <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Rien à supprimer : la série {0} n’a pas de synchro.</value></data>
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Supprimer les synchros ({1}) de la série {0} ? La série reste, vide. C’est irréversible.</value></data>
+  <data name="HcKeepTracking" xml:space="preserve"><value>Garder le suivi</value></data>
+  <data name="HintHcKeepTracking" xml:space="preserve"><value>Laisser le suivi en marche</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copie commencée : en attente de {0} nouvelles synchronisations ({1} pour l’instant). Les {2} synchronisations de la série {3} seront alors ajoutées.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copie en attente : les nouvelles synchronisations ne concordent pas avec la série {0}. Voir la note en haut de la carte.</value></data>
+  <data name="PmSeriesColumn" xml:space="preserve"><value>État</value></data>
+  <data name="PmSeriesReady" xml:space="preserve"><value>Prête</value></data>
+  <data name="PmSeriesDoNotUse" xml:space="preserve"><value>À ne pas utiliser</value></data>
+  <data name="PmSeriesCollecting" xml:space="preserve"><value>Trop peu</value></data>
+  <data name="PmSeriesEmpty" xml:space="preserve"><value>Vide</value></data>
+  <data name="PmSeriesWaiting" xml:space="preserve"><value>En attente, {0} sur {1}</value></data>
+  <data name="PmSeriesDisagrees" xml:space="preserve"><value>Désaccord</value></data>
+  <data name="PmSeriesCopied" xml:space="preserve"><value>En cours de copie</value></data>
+  <data name="PmHelpSeriesState" xml:space="preserve"><value>État : Prête, la série a une note et peut être utilisée. Trop peu, elle a des synchronisations mais pas encore assez pour être notée, en général environ 8. À ne pas utiliser, elle est notée 0. Vide, elle n’a aucune synchronisation. En attente, une copie vers cette série a besoin d’autres synchronisations nouvelles. Désaccord, ces nouvelles synchronisations ne concordent pas avec la série copiée. En cours de copie, ses synchronisations sont celles qui seront ajoutées.</value></data>
 </root>

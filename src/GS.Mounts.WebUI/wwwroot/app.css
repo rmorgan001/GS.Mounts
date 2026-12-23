@@ -1358,6 +1358,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-todo-mark { display: inline-block; margin-left: 10px; padding: 0 8px; border: 1px solid var(--yellow); border-radius: 999px; color: var(--yellow); font-weight: 700; vertical-align: middle; }
 .hist-frames button.pm-copy-forward { padding: .1rem .5rem; min-height: 0; font-size: .85rem; white-space: nowrap; }
 .pm-copying p { color: var(--yellow); }
+.pointing-card .hist-frames td.hist-status { white-space: nowrap; }
+.pointing-card .hist-frames td.hist-status.attention { color: var(--yellow); font-weight: 700; }
+.pointing-card .hist-frames tr.pm-copy-row td { color: var(--yellow); font-weight: 700; text-align: left; white-space: normal; }
 .confirm-details .pm-copy-earlier { color: var(--yellow); font-weight: 700; }
 .confirm-details { text-align: left; }
 .confirm-details ul, .confirm-details ol { margin: .3rem 0 .8rem; padding-left: 1.4rem; }

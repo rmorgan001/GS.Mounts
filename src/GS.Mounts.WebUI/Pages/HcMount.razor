@@ -176,8 +176,8 @@ else
                     disabled="@(!connected || parked || parking || slewing)" @onclick="() => _confirm = snap is { Tracking: true } ? PhoneAction.TrackingOff : PhoneAction.TrackingOn">@Text["Tracking"]<small>@(snap is { Tracking: true } ? snap.TrackingRate.ToString() : Text["TrackingOff"])</small></button>
         </div>
 
-        @* Always asks first: the warning has Stop and Stop everything. *@
-        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="AskEmergency"
+        @* Stops as it is touched; tracking off too is offered afterwards. *@
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="StopNow"
                 disabled="@(!connected && !state.Connected)">@Text["Stop"]</button>
 
         @* Phone and desktop status and the mount's messages, at the bottom of every page of the phone. *@
@@ -188,9 +188,8 @@ else
             <div class="hc-emergency" role="alertdialog" aria-modal="true" aria-label="@Text["HcStopTitle"]">
                 <h1>@Text["HcStopTitle"]</h1>
                 <p>@Text["HcStopText"]</p>
-                <button type="button" class="hc-everything" title="@Text["HintHcStopOnly"]" @onclick="ConfirmStop">@Text["HcStopOnly"]</button>
                 <button type="button" class="hc-everything" title="@Text["HcStopAndTrackingOff"]" @onclick="ConfirmEmergency">@Text["HcStopAndTrackingOff"]</button>
-                <button type="button" class="hc-cancel" title="@Text["Cancel"]" @onclick="_prompt.Cancel">@Text["Cancel"]</button>
+                <button type="button" class="hc-cancel" title="@Text["HintHcKeepTracking"]" @onclick="_prompt.Cancel">@Text["HcKeepTracking"]</button>
             </div>
         }
 
@@ -204,7 +203,7 @@ else
 
         @if (_confirm != PhoneAction.None)
         {
-            @* Park, unpark and tracking always ask first, as Stop does. *@
+            @* Park, unpark and tracking always ask first. *@
             var question = _confirm switch
             {
                 PhoneAction.SwitchMount => Text["HcConfirmSwitch", _switchTo].Value,
@@ -384,24 +383,15 @@ else
     [JSInvokable]
     public Task ReleaseAll() => _session is null ? Task.CompletedTask : _session.ReleaseAll();
 
+    // Stop acts as it is touched. Turning tracking off as well is offered afterwards, while there is tracking to turn off.
     [JSInvokable]
-    public Task Stop() => _session is null ? Task.CompletedTask : _session.Stop();
-
-    // Two seconds on Stop: the normal stop has been done already, and the dialog asks whether to stop everything.
-    [JSInvokable]
-    public async Task AskEmergency()
+    public async Task StopNow()
     {
-        if (_view is null || !Allowed()) return;
-        _prompt.Open();
-        await InvokeAsync(StateHasChanged);
-    }
-
-    // Stop after asking: the movement ends and tracking stays as it was.
-    private async Task ConfirmStop()
-    {
-        if (_session is null || !_prompt.Confirm()) return;
+        if (_view is null || _session is null || !Allowed()) return;
+        var offer = _view.State.Snapshot is { Tracking: true } or { Slew: not SlewState.None };
         await _session.Stop();
-        StateHasChanged();
+        if (offer) _prompt.Open();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task ConfirmEmergency()
@@ -458,7 +448,9 @@ else
             case PhoneAction.Disconnect: _ = Task.Run(() => _view.DisconnectCommand.Execute(null)); break;
             case PhoneAction.Park: _view.ParkCommand.Execute(null); break;
             case PhoneAction.Unpark: _view.UnparkCommand.Execute(null); break;
-            case PhoneAction.TrackingOn or PhoneAction.TrackingOff: _view.ToggleTrackingCommand.Execute(null); break;
+            // The way that was asked, not a flip of whatever is there now.
+            case PhoneAction.TrackingOn: _view.SetTracking(true); break;
+            case PhoneAction.TrackingOff: _view.SetTracking(false); break;
         }
     }
 

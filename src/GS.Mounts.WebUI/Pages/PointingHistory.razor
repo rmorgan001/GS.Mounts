@@ -43,13 +43,17 @@
     <div class="hist-scroll">
         <table class="hist-frames">
             <thead>
-                <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
+                <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmSeriesColumn"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"]</th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
             </thead>
             <tbody>
                 @foreach (var frame in Frames)
                 {
                     <tr @key="frame.Id" class="@(frame.Current ? "current" : null)">
                         <td title="@frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture)">@frame.Number@(frame.Current ? " · " + Text["PmHistCurrent"].Value : "")</td>
+                        @{
+                            var (status, attention) = Status(frame);
+                        }
+                        <td class="hist-status@(attention ? " attention" : null)">@status</td>
                         <td>@frame.Included</td>
                         <td class="hist-score">@(frame.Score?.ToString(CultureInfo.CurrentCulture) ?? "—")</td>
                         <td>@(frame.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
@@ -89,6 +93,15 @@
                             }
                         </td>
                     </tr>
+                    @* Copy to New is pressed down here, so it is said here too that it began and what it waits for. *@
+                    @if (frame.Current && Copying is { } copying && Frames.FirstOrDefault(f => f.Id == copying.Source) is { } source)
+                    {
+                        <tr class="pm-copy-row">
+                            <td colspan="12" role="status">@(copying.Disagrees
+                                ? Text["PmCopyRowDisagrees", source.Number]
+                                : Text["PmCopyRowWaiting", copying.Needed, copying.Have, copying.Syncs, source.Number])</td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>
@@ -132,9 +145,31 @@
     private string NowLabel(FrameState frame) => Text[frame.Syncs > 0 ? "PmEmptySeriesNumber" : "PmEmptySeriesNothing", frame.Number];
 
     // Everything about the table in one place: its score, and what the buttons on a row do.
-    private string SeriesHelp => string.Join("\n\n", Text["PmHelpSeriesScore"].Value, Text["PmHelpCopyForward"].Value, Text["HintPmDeleteSeries"].Value);
+    private string SeriesHelp => string.Join("\n\n", Text["PmHelpSeriesState"].Value, Text["PmHelpSeriesScore"].Value, Text["PmHelpCopyForward"].Value, Text["HintPmDeleteSeries"].Value);
+
+    // Where a series stands, in a word, and whether it wants looking at. A copy under way comes before its score.
+    private (string Words, bool Attention) Status(FrameState frame)
+    {
+        if (Copying is { } copying)
+        {
+            if (frame.Current)
+                return copying.Disagrees ? (Text["PmSeriesDisagrees"], true) : (Text["PmSeriesWaiting", copying.Have, copying.Needed], true);
+            if (frame.Id == copying.Source) return (Text["PmSeriesCopied"], false);
+        }
+        if (frame.Syncs == 0) return (Text["PmSeriesEmpty"], false);
+        return frame.Score switch
+        {
+            null => (Text["PmSeriesCollecting"], false),
+            0 => (Text["PmSeriesDoNotUse"], true),
+            _ => (Text["PmSeriesReady"], false),
+        };
+    }
 
     private int _from, _to;
+
+    /// <summary>The copy waiting for its new syncs, or null.</summary>
+    [Parameter]
+    public PointingCopyState? Copying { get; set; }
 
     [Parameter, EditorRequired]
     public IReadOnlyList<FrameState> Frames { get; set; } = [];

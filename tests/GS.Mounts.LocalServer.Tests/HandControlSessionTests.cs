@@ -317,6 +317,51 @@ public sealed class HandControlSessionTests : IDisposable
         other.Dispose();
     }
 
+    // The page can still be showing a GoTo that is ending when the finger goes down: the new press keeps its cut-off.
+    [Fact]
+    public async Task A_late_goto_reading_does_not_disarm_the_cut_off_of_a_new_press()
+    {
+        var (session, view) = Open();
+        await session.Hold(Axis.Axis2, 1);
+        SessionHarness.Until(() => Slewing, "the move to begin");
+
+        session.Update(view.State.Snapshot! with { Slew = SlewState.RaDec });
+        _time.Advance(TimeSpan.FromSeconds(1));
+        session.Sweep();
+
+        SessionHarness.Until(() => !Slewing, "the dead-man to stop the axis");
+    }
+
+    // Once the GoTo is over, a page that goes quiet is a lost heartbeat again, and is logged as one.
+    [Fact]
+    public async Task After_a_goto_a_quiet_page_is_logged_as_lost_again()
+    {
+        var (session, view) = Open();
+        await session.Hold(Axis.Axis2, 1);
+        session.Update(view.State.Snapshot! with { Slew = SlewState.RaDec });
+        session.Update(view.State.Snapshot! with { Slew = SlewState.None });
+
+        _time.Advance(TimeSpan.FromSeconds(1));
+        session.Sweep();
+
+        _lost.ShouldBe([Axis.Axis2]);
+    }
+
+    [Fact]
+    public void Asking_for_tracking_off_twice_leaves_it_off()
+    {
+        var (_, view) = Open();
+        view.SetTracking(true);
+        SessionHarness.Until(() => Tracking(view), "tracking to begin");
+
+        view.SetTracking(false);
+        SessionHarness.Until(() => !Tracking(view), "tracking to end");
+        view.SetTracking(false);
+        Settle();
+
+        Tracking(view).ShouldBeFalse();
+    }
+
     [Fact]
     public async Task A_goto_started_elsewhere_lets_go_of_the_moves_the_page_holds()
     {

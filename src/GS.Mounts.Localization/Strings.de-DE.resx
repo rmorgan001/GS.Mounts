@@ -2213,7 +2213,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parken / Nachführung</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parken, Entparken und Nachführung fragen vorher nach. Halten Sie Parken eine Sekunde gedrückt oder tippen Sie darauf, um die Parkposition zu wählen; ist geparkt, wird die Taste zu Entparken.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stoppen</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stopp fragt vorher nach. Dann wählen Sie Stopp, das nur diese Montierung anhält, oder Stopp und Nachführung aus. Leertaste und Esc tun dasselbe.</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>Stopp wirkt schon beim Berühren und hält diese Montierung an. Wenn sie nachgeführt oder bewegt wurde, wird danach Stopp und Nachführung aus angeboten. Leertaste und Esc tun dasselbe.</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>Hilfe im Assistenten</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Zeigt bei jedem Schritt des Einrichtungsassistenten eine kurze Karte, die sagt, was dort zu tun ist. Sie setzt eingeschaltete „Geführte Rundgänge“ voraus</value></data>
   <data name="PointingModel" xml:space="preserve"><value>Zeigmodell</value></data>
@@ -2735,11 +2735,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC ein</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC aus</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Auf der Startseite anzeigen</value></data>
-  <data name="HcStopTitle" xml:space="preserve"><value>Die Montierung anhalten?</value></data>
-  <data name="HcStopText" xml:space="preserve"><value>Nur diese Montierung wird angehalten. Stopp beendet ihre Bewegung und lässt die Nachführung, wie sie ist. Stopp und Nachführung aus schaltet auch ihre Nachführung aus; nichts startet wieder, bis Sie sie einschalten.</value></data>
-  <data name="HcStopOnly" xml:space="preserve"><value>Stopp</value></data>
-  <data name="HintHcStopOnly" xml:space="preserve"><value>Die Bewegung jetzt anhalten; die Nachführung bleibt, wie sie ist</value></data>
-  <data name="HintHcStop" xml:space="preserve"><value>Stopp: fragt zuerst und hält dann die Montierung an</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>Angehalten</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>Nur diese Montierung wurde angehalten, ihre Nachführung ist, wie sie war. Stopp und Nachführung aus schaltet auch ihre Nachführung aus; nichts startet wieder, bis Sie sie einschalten.</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>Diese Montierung sofort anhalten</value></data>
   <data name="HcConfirmPark" xml:space="preserve"><value>Die Montierung auf {0} parken?</value></data>
   <data name="HcConfirmUnpark" xml:space="preserve"><value>Die Montierung entparken?</value></data>
   <data name="HcConfirmTrackingOn" xml:space="preserve"><value>Nachführung einschalten?</value></data>
@@ -3097,4 +3095,17 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Die Syncs von Reihe {0} löschen</value></data>
   <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Nichts zu löschen: Reihe {0} hat keine Syncs.</value></data>
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Die Syncs ({1}) in Reihe {0} löschen? Die Reihe bleibt, leer. Das lässt sich nicht rückgängig machen.</value></data>
+  <data name="HcKeepTracking" xml:space="preserve"><value>Nachführung behalten</value></data>
+  <data name="HintHcKeepTracking" xml:space="preserve"><value>Die Nachführung eingeschaltet lassen</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>Kopie begonnen: Es wird auf {0} neue Syncs gewartet (bisher {1}). Dann werden die {2} Syncs von Serie {3} hinzugefügt.</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Kopie wartet: Die neuen Syncs passen nicht zu Serie {0}. Siehe den Hinweis oben auf der Karte.</value></data>
+  <data name="PmSeriesColumn" xml:space="preserve"><value>Status</value></data>
+  <data name="PmSeriesReady" xml:space="preserve"><value>Bereit</value></data>
+  <data name="PmSeriesDoNotUse" xml:space="preserve"><value>Nicht verwenden</value></data>
+  <data name="PmSeriesCollecting" xml:space="preserve"><value>Braucht Syncs</value></data>
+  <data name="PmSeriesEmpty" xml:space="preserve"><value>Leer</value></data>
+  <data name="PmSeriesWaiting" xml:space="preserve"><value>Wartet, {0} von {1}</value></data>
+  <data name="PmSeriesDisagrees" xml:space="preserve"><value>Passt nicht</value></data>
+  <data name="PmSeriesCopied" xml:space="preserve"><value>Wird kopiert</value></data>
+  <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Bereit, die Serie hat eine Bewertung und kann verwendet werden. Braucht Syncs, sie hat welche, aber noch zu wenige für eine Bewertung, meist etwa 8. Nicht verwenden, sie ist mit 0 bewertet. Leer, sie hat keine Syncs. Wartet, eine Kopie in diese Serie braucht weitere neue Syncs. Passt nicht, diese neuen Syncs passen nicht zur kopierten Serie. Wird kopiert, ihre Syncs sind die, die hinzugefügt werden.</value></data>
 </root>

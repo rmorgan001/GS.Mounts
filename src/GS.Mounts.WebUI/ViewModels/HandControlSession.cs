@@ -92,6 +92,7 @@ public sealed class HandControlSession : IDisposable
     public bool Emergency { get; private set; }
 
     private bool _sawStopped;
+    private bool _goTo;
 
     /// <summary>
     /// The emergency all stop: the normal stop first, then the mount's own emergency stop (tracking off, any pulse
@@ -118,8 +119,9 @@ public sealed class HandControlSession : IDisposable
         if (snapshot is null) return;
         lock (_gate)
         {
-            // A client's GoTo ends a move by hand: the mount does it, and what the page still holds is let go of here too.
-            if (HandStatus.IsGoTo(snapshot.Slew)) _beat.Clear();
+            // A GoTo ends a move by hand, so an axis gone quiet under one is nothing lost. It stays watched all the same:
+            // the reading may be of a GoTo already ending, with a newer press about to move the axis.
+            _goTo = HandStatus.IsGoTo(snapshot.Slew);
             if (!Emergency) return;
             if (!snapshot.Tracking) _sawStopped = true;
             else if (_sawStopped) Emergency = false;
@@ -137,8 +139,10 @@ public sealed class HandControlSession : IDisposable
     public void Sweep()
     {
         List<Axis> quiet = [];
+        bool goTo;
         lock (_gate)
         {
+            goTo = _goTo;
             var now = _time.GetTimestamp();
             foreach (var (axis, at) in _beat)
                 if (_time.GetElapsedTime(at, now) > DeadMan) quiet.Add(axis);
@@ -146,8 +150,11 @@ public sealed class HandControlSession : IDisposable
         }
         foreach (var axis in quiet)
         {
-            _panel.NoteHandLost(axis);
-            HeartbeatLost?.Invoke(this, axis);
+            if (!goTo)
+            {
+                _panel.NoteHandLost(axis);
+                HeartbeatLost?.Invoke(this, axis);
+            }
             _ = _view.StopMove(axis);
         }
     }

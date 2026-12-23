@@ -16,7 +16,7 @@
 namespace GS.Mounts.WebUI.ViewModels;
 
 /// <summary>
-/// The dialog for an emergency all stop on a phone. A long hold on Stop opens it, and nothing but its own button
+/// The offer to turn tracking off as well, made on a phone once Stop has stopped the mount. Nothing but its own button
 /// confirms it; left alone for ten seconds it cancels itself, so a pocketed phone does not stay waiting to be tapped.
 /// </summary>
 public sealed class EmergencyPrompt(TimeProvider time)

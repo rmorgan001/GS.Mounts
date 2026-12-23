@@ -2213,7 +2213,7 @@
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>停放 / 跟踪</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>停放、解除停放和跟踪都会先请你确认。按住“停放”一秒，或点按它来选择停放位置；停放后按钮变为“解除停放”。</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>停止</value></data>
-  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>“停止”会先请你确认。然后选择只停止这台赤道仪的“停止”，或“停止并关闭跟踪”。键盘上的空格和 Esc 效果相同。</value></data>
+  <data name="TourPhoneHandStopBody" xml:space="preserve"><value>一触碰“停止”就会立即停止这台赤道仪。如果它原本在跟踪或运动，之后会提供“停止并关闭跟踪”。键盘上的空格和 Esc 效果相同。</value></data>
   <data name="WizardGuide" xml:space="preserve"><value>向导指引</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>在设置向导的每一步显示一张简短卡片，说明该步骤要做什么。需要先开启“导览”</value></data>
   <data name="PointingModel" xml:space="preserve"><value>指向模型</value></data>
@@ -2735,11 +2735,9 @@
   <data name="PPecOn" xml:space="preserve"><value>PPEC 开</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC 关</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>在主页上显示</value></data>
-  <data name="HcStopTitle" xml:space="preserve"><value>停止赤道仪？</value></data>
-  <data name="HcStopText" xml:space="preserve"><value>只会停止这台赤道仪。“停止”结束它的运动，跟踪保持不变。“停止并关闭跟踪”还会关闭它的跟踪，打开跟踪之前什么都不会再启动。</value></data>
-  <data name="HcStopOnly" xml:space="preserve"><value>停止</value></data>
-  <data name="HintHcStopOnly" xml:space="preserve"><value>立即停止运动；跟踪保持不变</value></data>
-  <data name="HintHcStop" xml:space="preserve"><value>停止：先确认，再停止赤道仪</value></data>
+  <data name="HcStopTitle" xml:space="preserve"><value>已停止</value></data>
+  <data name="HcStopText" xml:space="preserve"><value>只停止了这台赤道仪，跟踪保持原样。“停止并关闭跟踪”还会关闭它的跟踪，打开跟踪之前什么都不会再启动。</value></data>
+  <data name="HintHcStop" xml:space="preserve"><value>立即停止这台赤道仪</value></data>
   <data name="HcConfirmPark" xml:space="preserve"><value>将赤道仪停放到 {0}？</value></data>
   <data name="HcConfirmUnpark" xml:space="preserve"><value>解除赤道仪停放？</value></data>
   <data name="HcConfirmTrackingOn" xml:space="preserve"><value>打开跟踪？</value></data>
@@ -3097,4 +3095,17 @@
   <data name="PmEmptySeriesNumber" xml:space="preserve"><value>删除系列 {0} 的同步</value></data>
   <data name="PmEmptySeriesNothing" xml:space="preserve"><value>没有可删除的内容：系列 {0} 还没有同步。</value></data>
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>删除系列 {0} 中的 {1} 次同步？系列会保留，但为空。无法撤销。</value></data>
+  <data name="HcKeepTracking" xml:space="preserve"><value>保持跟踪</value></data>
+  <data name="HintHcKeepTracking" xml:space="preserve"><value>让跟踪保持开启</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>复制已开始：正在等待 {0} 次新同步（目前 {1} 次）。之后会加入序列 {3} 的 {2} 次同步。</value></data>
+  <data name="PmCopyRowDisagrees" xml:space="preserve"><value>复制等待中：新同步与序列 {0} 不一致。请查看卡片顶部的提示。</value></data>
+  <data name="PmSeriesColumn" xml:space="preserve"><value>状态</value></data>
+  <data name="PmSeriesReady" xml:space="preserve"><value>可用</value></data>
+  <data name="PmSeriesDoNotUse" xml:space="preserve"><value>请勿使用</value></data>
+  <data name="PmSeriesCollecting" xml:space="preserve"><value>同步不足</value></data>
+  <data name="PmSeriesEmpty" xml:space="preserve"><value>空</value></data>
+  <data name="PmSeriesWaiting" xml:space="preserve"><value>等待中 {0}/{1}</value></data>
+  <data name="PmSeriesDisagrees" xml:space="preserve"><value>不一致</value></data>
+  <data name="PmSeriesCopied" xml:space="preserve"><value>正在被复制</value></data>
+  <data name="PmHelpSeriesState" xml:space="preserve"><value>状态：“可用”，该序列已有评分，可以使用。“同步不足”，已有同步但还不足以评分，通常约需 8 次。“请勿使用”，评分为 0。“空”，没有同步。“等待中”，复制到本序列还需要更多新同步。“不一致”，这些新同步与被复制的序列不吻合。“正在被复制”，将要加入的就是它的同步。</value></data>
 </root>

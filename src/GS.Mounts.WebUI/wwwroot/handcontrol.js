@@ -91,6 +91,15 @@
         if (!h.silent && !axisHeld(h.axis)) call('Release', h.axis);
         stopBeat();
     }
+    // A button greyed out, or taken off the page, under a finger may never say that the finger came up.
+    function releaseGreyed() {
+        var gone = [];
+        held.forEach(function (h, id) {
+            if (h.button.disabled) gone.push(id);
+            else if (!h.button.isConnected) gone.push(id);
+        });
+        gone.forEach(function (id) { up({ pointerId: id }); });
+    }
     function releaseAll(tell) {
         held.forEach(function (h) { h.button.removeAttribute('data-down'); });
         held.clear();
@@ -110,7 +119,7 @@
         });
     }
 
-    // A button that acts as it is pressed (Stop, which asks first), and one that is held for a time or tapped (Park).
+    // A button that acts as it is pressed (Stop), and one that is held for a time or tapped (Park).
     function bindActions(root) {
         root.querySelectorAll('[data-hc-now]').forEach(function (b) {
             if (b.__hc) return;
@@ -182,6 +191,7 @@
     window.gsmHc = {
         // Binds the page's buttons. Called again after a drawing that adds some; what is bound is left alone.
         bind: function () {
+            releaseGreyed();
             bindPad(document);
             bindActions(document);
         },
@@ -193,18 +203,21 @@
             if (meta) meta.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no');
             gsmHc.bind();
             keepAwake();
+            // The lift is heard wherever it lands, should the button not get it.
+            document.addEventListener('pointerup', up, true);
+            document.addEventListener('pointercancel', up, true);
             document.addEventListener('visibilitychange', function () {
                 if (document.hidden) releaseAll(true); else keepAwake();
             });
             window.addEventListener('pagehide', function () { releaseAll(true); });
             window.addEventListener('blur', function () { releaseAll(true); });
             window.addEventListener('offline', failed);
-            // Space or Esc is Stop, which asks first, as the button does.
+            // Space or Esc is Stop, as the button is.
             document.addEventListener('keydown', function (e) {
                 if (e.repeat) return;
                 if (e.key === ' ' || e.key === 'Escape') {
                     e.preventDefault();
-                    call('AskEmergency');
+                    call('StopNow');
                 }
             });
             // The server is asked after once a second, so that a connection that has gone is seen when nothing is held.

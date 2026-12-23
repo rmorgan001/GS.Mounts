@@ -330,16 +330,23 @@ else
     private void AskPPec()
     {
         if (_view is null) return;
-        var word = Text[_view.State.PPec?.On == true ? "PPecOff" : "PPecOn"].Value;
-        Ask(word, word, () => _view.TogglePPecCommand.Execute(null));
+        // Which way is settled when the question is put, not when it is answered.
+        var on = _view.State.PPec?.On != true;
+        var word = Text[on ? "PPecOn" : "PPecOff"].Value;
+        Ask(word, word, () => _view.SetPPec(on));
     }
 
     private void AskPec()
     {
         if (_view is null) return;
         var pec = _view.Pec;
-        if (pec.OutOfSync && !pec.Playing) Ask(Text["PecOutOfSyncShort"], Text["PecUseAnyway"], _view.StartPecAnyway);
-        else Ask(Text[pec.Playing ? "PecOff" : "PecOn"], Text[pec.Playing ? "PecOff" : "PecOn"], _view.TogglePec);
+        var on = !pec.Playing;
+        if (pec.OutOfSync && on) Ask(Text["PecOutOfSyncShort"], Text["PecUseAnyway"], _view.StartPecAnyway);
+        else
+        {
+            var word = Text[on ? "PecOn" : "PecOff"].Value;
+            Ask(word, word, () => _view.SetPec(on));
+        }
     }
 
     // ---- What the page's buttons do ---------------------------------------------------------------------------
