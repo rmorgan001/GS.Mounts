@@ -24,6 +24,24 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 - Untick **Reverse PHD2's right ascension** if it is ticked, and capture a new curve. With it playing, the RA
   error should get smaller, not larger. The direction has not been checked on a mount.
 
+## Hand control, on a real phone
+
+1. Hold a direction, then tap **Stop** with another finger: it stops at once, and asks about tracking after.
+2. Hold a direction into an east or west limit until the button greys, then lift: the mount is stopped.
+3. Turn the phone's Wi-Fi off while holding a direction: the mount stops and a red banner shows within a few seconds,
+   on the hand control and on the Actions page.
+4. With network access on, change the PIN on the computer: the phone goes back to the keypad.
+
+## PEC playback and resync
+
+1. Change gain while playing, then **Reset to defaults**: the RA error follows both.
+2. **Resync curve** keeps the curve as it was, named "… before resync", and playing that one is worse.
+3. With the mount's PPEC on, **Start playback** is refused, and the other way round.
+
+## Health colours
+
+- Pull the USB cable while tracking and put it back: the dot goes Red, then stays Amber until tracking is switched on.
+
 ## Client watchdog
 
 1. Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
