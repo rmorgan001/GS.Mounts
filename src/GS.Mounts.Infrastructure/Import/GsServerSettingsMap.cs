@@ -35,6 +35,12 @@ internal sealed class GsServerValues(IReadOnlyList<Dictionary<string, string>> c
 {
     public HashSet<string> Used { get; } = [];
 
+    /// <summary>The names answered by GSServer's own defaults, the user's profile not having saved them.</summary>
+    public SortedSet<string> Defaulted { get; } = new(StringComparer.Ordinal);
+
+    /// <summary>What the user should know about what was, or was not, read.</summary>
+    public List<string> Notes { get; } = [];
+
     public AlignmentMode Mode => mode;
 
     /// <summary>The slot's driver counts a northern declination axis the other way.</summary>
@@ -45,6 +51,7 @@ internal sealed class GsServerValues(IReadOnlyList<Dictionary<string, string>> c
         var found = chain.FirstOrDefault(section => section.ContainsKey(name));
         if (found is null) return null;
         Used.Add(name);
+        if (found != chain[0]) Defaulted.Add(name);
         return found[name].Trim();
     }
 
@@ -76,21 +83,75 @@ internal static class GsServerSettingsMap
 
     private static double SiderealDegreesPerSecond => TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) / 3600;
 
-    /// <summary>GSServer's switch and the driver field it goes to, where a driver has one.</summary>
-    private static readonly (string Setting, string Field)[] DriverSwitches =
-        [("PpecOn", "pPec"), ("EncodersOn", "encoders"), ("AllowAdvancedCommandSet", "advancedCommandSet")];
+    /// <summary>GSServer's switch, the driver setting it goes to, and the setup field that shows a driver takes it.</summary>
+    // PPEC is switched from the hand control and has no setup field of its own: its companion's field shows it.
+    private static readonly (string Setting, string Key, string Shown)[] DriverSwitches =
+    [
+        ("PpecOn", "pPec", "alternatePPec"), ("EncodersOn", "encoders", "encoders"),
+        ("AllowAdvancedCommandSet", "advancedCommandSet", "advancedCommandSet")
+    ];
 
     /// <summary>The table: each entry reads its GSServer settings and says what they change, or null if absent.</summary>
     private static readonly Func<GsServerValues, ImportItem?>[] Entries =
     [
-        Site, Park, AutoHomeSensor, GuideRates, Connection, Meridian, Horizon, Sync, AxisTravel
+        Site, Park, AutoHomeSensor, GuideRates, Pulses, Connection, Meridian, MeridianAction, Horizon, Sync,
+        SyncPastMeridian, AxisTravel
     ];
 
     public static IEnumerable<Func<GsServerValues, ImportItem?>> For(IDriverSettingsSchema? driver) => Entries.Concat(
         DriverSwitches
-            .Where(s => driver?.Settings.Fields.Any(f => f.Key == s.Field) == true)
-            .Select(s => (Func<GsServerValues, ImportItem?>)(values => DriverSwitch(values, s.Setting, s.Field))))
-        .Concat(driver?.Settings.Fields.Any(f => f.Key == St4Field) == true ? [St4Rate] : []);
+            .Where(s => Has(driver, s.Shown))
+            .Select(s => (Func<GsServerValues, ImportItem?>)(values => DriverSwitch(values, s.Setting, s.Key))))
+        .Concat(driver?.Settings.Fields.Any(f => f.Key == St4Field) == true ? [St4Rate] : [])
+        .Append(Has(driver, Steps1Field) && Has(driver, Steps2Field)
+            ? values => Gearing(values, Has(driver, OffsetField))
+            : NoGearing);
+
+    private const string Steps1Field = "customStepsAxis1", Steps2Field = "customStepsAxis2";
+    private const string OffsetField = "customRaTrackingOffset";
+
+    private static bool Has(IDriverSettingsSchema? driver, string field) =>
+        driver?.Settings.Fields.Any(f => f.Key == field) == true;
+
+    // A mount re-geared by its owner: every slew, park and limit is wrong by the ratio without these.
+    private static ImportItem? Gearing(GsServerValues values, bool offsetToo)
+    {
+        if (values.Switch("CustomGearing") != true) return null;
+        var (ra, dec) = (values.Number("CustomRa360Steps"), values.Number("CustomDec360Steps"));
+        var offset = offsetToo ? values.Number("CustomRaTrackingOffset") : null;
+        if (ra is null || dec is null) throw Incomplete("CustomGearing, CustomRa360Steps and CustomDec360Steps");
+        var (first, second) = (Whole("CustomRa360Steps", ra.Value, 1), Whole("CustomDec360Steps", dec.Value, 1));
+        long? trim = offset is { } t ? Whole("CustomRaTrackingOffset", t, -100_000) : null;
+        return new ImportItem(ImportGroup.Driver,
+            slot =>
+            {
+                var driver = (JsonObject)slot.DriverSettings.DeepClone();
+                driver[Steps1Field] = first;
+                driver[Steps2Field] = second;
+                if (trim is { } by) driver[OffsetField] = by;
+                return slot with { DriverSettings = driver };
+            },
+            [
+                ("Custom RA steps a revolution", s => s.DriverSettings[Steps1Field]?.ToString() ?? NotSet),
+                ("Custom Dec steps a revolution", s => s.DriverSettings[Steps2Field]?.ToString() ?? NotSet),
+                .. trim is null
+                    ? Array.Empty<(string, Func<SlotSettings, string>)>()
+                    : [("Custom RA tracking offset", s => s.DriverSettings[OffsetField]?.ToString() ?? NotSet)]
+            ]);
+    }
+
+    private static ImportItem? NoGearing(GsServerValues values)
+    {
+        if (values.Switch("CustomGearing") == true)
+            values.Notes.Add("GSServer uses custom gearing, which this mount's driver cannot be given here: set the " +
+                             "steps a revolution before moving the mount");
+        return null;
+    }
+
+    private static long Whole(string name, double value, long least) =>
+        value == Math.Floor(value) && value >= least && value <= 100_000_000
+            ? (long)value
+            : throw new RejectedValueException($"SkyTelescope.{name}: {Show(value)} is not a number of steps");
 
     private const string St4Field = "st4GuideRate";
 
@@ -149,27 +210,39 @@ internal static class GsServerSettingsMap
             [("Home sensor positions", s => s.AutoHomeSensor is { } at ? Show(at) : NotSet)]);
     }
 
-    private sealed record StoredPosition(string? Name, double X, double Y);
+    private sealed record StoredPosition(string? Name, double? X, double? Y);
 
-    // ParkPositions is JSON. A German or altazimuth mount's are GSServer's application angles; a fork's are
-    // azimuth and altitude, a negative azimuth meaning through the pole. ParkName selects one.
-    private static ImportItem? Park(GsServerValues values)
+    // GSServer's saved positions, refused as a whole if any of them cannot be trusted.
+    private static List<StoredPosition> Stored(GsServerValues values)
     {
         var json = values.Text("ParkPositions");
-        var selected = values.Text("ParkName");
-        if (string.IsNullOrEmpty(json)) return null;
-        List<StoredPosition> stored;
+        if (string.IsNullOrEmpty(json)) return [];
+        List<StoredPosition?> stored;
         try
         {
-            stored = JsonSerializer.Deserialize<List<StoredPosition>>(json) ?? [];
+            stored = JsonSerializer.Deserialize<List<StoredPosition?>>(json) ?? [];
         }
         catch (JsonException e)
         {
             throw new RejectedValueException($"SkyTelescope.ParkPositions cannot be read: {e.Message}");
         }
-        if (stored.Count == 0) return null;
-        if (stored.Any(p => string.IsNullOrWhiteSpace(p.Name)))
+        static bool Angle(double? degrees) => degrees is >= -360 and <= 360;
+        if (stored.Any(p => p is null || string.IsNullOrWhiteSpace(p.Name)))
             throw new RejectedValueException("SkyTelescope.ParkPositions: a position has no name");
+        if (stored.Any(p => !Angle(p!.X) || !Angle(p.Y)))
+            throw new RejectedValueException("SkyTelescope.ParkPositions: a position has no angle from -360 to 360");
+        if (stored.Select(p => p!.Name).Distinct(StringComparer.Ordinal).Count() < stored.Count)
+            throw new RejectedValueException("SkyTelescope.ParkPositions: two positions have the same name");
+        return [.. stored.Select(p => p!)];
+    }
+
+    // ParkPositions is JSON. A German or altazimuth mount's are GSServer's application angles; a fork's are
+    // azimuth and altitude, a negative azimuth meaning through the pole. ParkName selects one.
+    private static ImportItem? Park(GsServerValues values)
+    {
+        var selected = values.Text("ParkName");
+        var stored = Stored(values);
+        if (stored.Count == 0) return null;
         var latitude = values.Number("Latitude") ?? 0;
         var mode = values.Mode;
 
@@ -181,14 +254,20 @@ internal static class GsServerSettingsMap
             {
                 NorthernDeclinationMirrored = mirrored
             });
+            ParkPosition[] imported =
+                [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X!.Value, p.Y!.Value)))];
+            // A position GSServer does not have is the mount's own, and stays.
             ParkPosition[] positions =
-                [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X, p.Y)))];
+            [
+                .. slot.Park.Positions.Select(own => imported.FirstOrDefault(p => p.Name == own.Name) ?? own),
+                .. imported.Where(p => slot.Park.Positions.All(own => own.Name != p.Name))
+            ];
             return slot with
             {
                 Park = slot.Park with
                 {
                     Positions = positions,
-                    Name = positions.Any(p => p.Name == selected) ? selected : slot.Park.Name
+                    Name = imported.Any(p => p.Name == selected) ? selected : slot.Park.Name
                 }
             };
         }
@@ -246,6 +325,33 @@ internal static class GsServerSettingsMap
         ]);
     }
 
+    // MinPulseRa and MinPulseDec are milliseconds; DecBacklash is motor steps, as here.
+    private static ImportItem? Pulses(GsServerValues values)
+    {
+        var (ra, dec) = (values.Number("MinPulseRa"), values.Number("MinPulseDec"));
+        var backlash = values.Number("DecBacklash");
+        if (ra is null && dec is null && backlash is null) return null;
+        int? Count(string name, double? value) => value is not { } v
+            ? null
+            : v == Math.Floor(v) && v is >= 0 and <= int.MaxValue
+                ? (int)v
+                : throw new RejectedValueException($"SkyTelescope.{name}: {Show(v)} is not a whole number");
+        var (first, second, steps) =
+            (Count("MinPulseRa", ra), Count("MinPulseDec", dec), Count("DecBacklash", backlash));
+        return new ImportItem(ImportGroup.Guiding,
+            slot => slot with
+            {
+                MinPulseRaMs = first ?? slot.MinPulseRaMs,
+                MinPulseDecMs = second ?? slot.MinPulseDecMs,
+                DecBacklashSteps = steps ?? slot.DecBacklashSteps
+            },
+            [
+                ("Least RA pulse, ms", s => Show(s.MinPulseRaMs)),
+                ("Least Dec pulse, ms", s => Show(s.MinPulseDecMs)),
+                ("Dec backlash, steps", s => Show(s.DecBacklashSteps))
+            ]);
+    }
+
     internal static string Rate(double? degreesPerSecond) => degreesPerSecond is { } rate
         ? string.Create(CultureInfo.InvariantCulture,
             $"{rate / SiderealDegreesPerSecond * 100:0.####} % ({rate:0.######} \u00b0/s)")
@@ -257,7 +363,8 @@ internal static class GsServerSettingsMap
         var port = values.Text("Port");
         var baudText = values.Text("BaudRate");
         if (string.IsNullOrEmpty(port)) return null;
-        var baud = 115200;
+        // GSServer's own speed where it saved none.
+        var baud = 9600;
         if (baudText is not null && !int.TryParse(baudText.AsSpan(baudText.StartsWith("ps", StringComparison.Ordinal)
                 ? 2 : 0), CultureInfo.InvariantCulture, out baud))
             throw new RejectedValueException($"SkyTelescope.BaudRate: '{baudText}' is not a speed");
@@ -276,7 +383,15 @@ internal static class GsServerSettingsMap
                 Kind = TransportKind.Udp, Udp = new UdpEndpoint(port[..colon], number), Baud = baud
             };
         }
-        return new ImportItem(ImportGroup.Connection, slot => slot with { Transport = transport }, ConnectionFields);
+        // The same port is the same adapter: keep what finds it again if Windows renumbers the ports.
+        SlotSettings Apply(SlotSettings slot) => slot with
+        {
+            Transport = transport.Kind == TransportKind.Serial && slot.Transport is { Kind: TransportKind.Serial } was
+                        && string.Equals(was.FallbackPort, port, StringComparison.OrdinalIgnoreCase)
+                ? was with { Baud = baud }
+                : transport
+        };
+        return new ImportItem(ImportGroup.Connection, Apply, ConnectionFields);
     }
 
     /// <summary>The fields that show a connection.</summary>
@@ -288,7 +403,10 @@ internal static class GsServerSettingsMap
             TransportKind.Udp => $"{t.Udp?.Address}:{t.Udp?.Port}",
             _ => t.Kind.ToString()
         }),
-        ("Baud rate", s => s.Transport is { } t ? Show(t.Baud) : NotSet)
+        ("Baud rate", s => s.Transport is { } t ? Show(t.Baud) : NotSet),
+        ("USB adapter", s => s.Transport?.Usb is { } usb
+            ? string.Create(CultureInfo.InvariantCulture, $"{usb.Vid:X4}:{usb.Pid:X4} {usb.Serial}")
+            : NotSet)
     ];
 
     private static LimitSettings Limits(SlotSettings slot) => slot.Limits ?? new LimitSettings();
@@ -308,37 +426,108 @@ internal static class GsServerSettingsMap
             ]);
     }
 
-    // AxisHzTrackingLimit applies when either horizon switch is on; -90 means no horizon limit here.
+    // The park position a limit is told to use, if it is one GSServer has; otherwise GSServer only stops there.
+    private static string? ParkFor(GsServerValues values, bool? park, string setting)
+    {
+        var name = values.Text(setting);
+        if (park != true) return null;
+        try
+        {
+            return Stored(values).Any(p => p.Name == name) ? name : null;
+        }
+        catch (RejectedValueException)
+        {
+            return null; // Told of with the positions.
+        }
+    }
+
+    private static string Action(LimitAction action, string? park) => action switch
+    {
+        LimitAction.Park => $"Park at {park}",
+        LimitAction.Nothing => "Nothing",
+        _ => "Stop tracking"
+    };
+
+    // LimitPark and LimitTracking: what is done at the meridian limit. With neither on, the slot's own choice stays.
+    private static ImportItem? MeridianAction(GsServerValues values)
+    {
+        var (park, tracking) = (values.Switch("LimitPark"), values.Switch("LimitTracking"));
+        var beyond = values.Number("AxisTrackingLimit");
+        var name = ParkFor(values, park, "ParkLimitName");
+        if (park is null && tracking is null) return null;
+        if (park != true && tracking != true)
+        {
+            values.Notes.Add("GSServer does nothing at its meridian limit: this mount's own choice there is left as it is");
+            return null;
+        }
+        return new ImportItem(ImportGroup.Limits,
+            slot => slot with
+            {
+                LimitActions = slot.LimitActions with
+                {
+                    Meridian = name is null ? LimitAction.StopTracking : LimitAction.Park,
+                    MeridianPark = name ?? slot.LimitActions.MeridianPark,
+                    TrackingLimitDegrees = beyond ?? slot.LimitActions.TrackingLimitDegrees
+                }
+            },
+            [
+                ("At the meridian limit", s => Action(s.LimitActions.Meridian, s.LimitActions.MeridianPark)),
+                ("Tracking past the limit", s => Show(s.LimitActions.TrackingLimitDegrees))
+            ]);
+    }
+
+    // AxisHzTrackingLimit applies when any horizon switch is on. With none, the slot's own limit stays: taking it away
+    // would leave a mount that had one with none.
     private static ImportItem? Horizon(GsServerValues values)
     {
-        var tracking = values.Switch("HzLimitTracking");
-        var slewing = values.Switch("HzLimitSlewing");
+        var (tracking, slewing) = (values.Switch("HzLimitTracking"), values.Switch("HzLimitSlewing"));
+        var park = values.Switch("HzLimitPark");
         var altitude = values.Number("AxisHzTrackingLimit");
-        if (tracking is null && slewing is null) return null;
-        var on = tracking == true || slewing == true;
-        if (on && altitude is null) throw Incomplete("AxisHzTrackingLimit and its switches");
-        var minimum = on ? altitude!.Value : -90;
+        var name = ParkFor(values, park, "ParkHzLimitName");
+        if (tracking is null && slewing is null && park is null) return null;
+        if (tracking != true && slewing != true && park != true)
+        {
+            values.Notes.Add("GSServer has no horizon limit switched on: this mount's own horizon limit is left as it is");
+            return null;
+        }
+        if (altitude is not { } minimum) throw Incomplete("AxisHzTrackingLimit and its switches");
         return new ImportItem(ImportGroup.Limits,
-            slot => slot with { Limits = Limits(slot) with { MinimumAltitudeDegrees = minimum } },
-            [("Lowest altitude", s => Show(s.Limits?.MinimumAltitudeDegrees))]);
+            slot => slot with
+            {
+                Limits = Limits(slot) with { MinimumAltitudeDegrees = minimum },
+                LimitActions = slot.LimitActions with
+                {
+                    Horizon = name is not null ? LimitAction.Park
+                        : park == true || tracking == true ? LimitAction.StopTracking
+                        : slot.LimitActions.Horizon,
+                    HorizonPark = name ?? slot.LimitActions.HorizonPark,
+                    HorizonLimitsSlews = slewing == true || slot.LimitActions.HorizonLimitsSlews
+                }
+            },
+            [
+                ("Lowest altitude", s => Show(s.Limits?.MinimumAltitudeDegrees)),
+                ("At the horizon limit", s => Action(s.LimitActions.Horizon, s.LimitActions.HorizonPark)),
+                ("Slews below the horizon refused", s => s.LimitActions.HorizonLimitsSlews ? "On" : "Off")
+            ]);
     }
 
     private static ImportItem? Sync(GsServerValues values)
     {
         var on = values.Switch("SyncLimitOn");
         var limit = values.Number("SyncLimit");
-        var meridian = values.Switch("NoSyncPastMeridian");
         if (on == true && limit is null) throw Incomplete("SyncLimitOn and SyncLimit");
-        if (on is null && limit is null && meridian is null) return null;
+        if (on is null && limit is null) return null;
         var saved = on == false ? null : limit;
-        return new ImportItem(ImportGroup.Limits,
-            slot => slot with
-            {
-                SyncLimitDegrees = on is null && limit is null ? slot.SyncLimitDegrees : saved,
-                NoSyncPastMeridian = meridian ?? slot.NoSyncPastMeridian
-            },
-            [("Largest sync", s => Show(s.SyncLimitDegrees)), ("No sync past meridian", s => s.NoSyncPastMeridian ? "On" : "Off")]);
+        return new ImportItem(ImportGroup.Limits, slot => slot with { SyncLimitDegrees = saved },
+            [("Largest sync", s => Show(s.SyncLimitDegrees))]);
     }
+
+    // On its own, so that a largest sync this program cannot use does not take it too.
+    private static ImportItem? SyncPastMeridian(GsServerValues values) =>
+        values.Switch("NoSyncPastMeridian") is not { } never
+            ? null
+            : new ImportItem(ImportGroup.Limits, slot => slot with { NoSyncPastMeridian = never },
+                [("No sync past meridian", s => s.NoSyncPastMeridian ? "On" : "Off")]);
 
     // The travel of a fork or altazimuth mount's axes.
     private static ImportItem? AxisTravel(GsServerValues values)

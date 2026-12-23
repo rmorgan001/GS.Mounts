@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.WebUI.ViewModels.Wizard;
 using Shouldly;
@@ -55,6 +56,45 @@ public sealed class WizardRulesTests
 
         done.GuideRates.ShouldBe(new GuideRateSettings(0.002089, 0.002089));
         done.Park.AtPark.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Settings_changed_elsewhere_after_an_import_are_kept_and_the_imported_ones_saved()
+    {
+        var saved = Saved();
+        var draft = WizardRules.Start(2, saved, Now);
+        var rates = new GuideRateSettings(0.0038, 0.0033);
+        draft = draft with
+        {
+            Imported = [ImportGroup.Guiding, ImportGroup.Park, ImportGroup.Limits],
+            Settings = draft.Settings with
+            {
+                GuideRates = rates, MinPulseRaMs = 45, MinPulseDecMs = 35, DecBacklashSteps = 12,
+                AutoHomeSensor = new(91, 89), NoSyncPastMeridian = true
+            }
+        };
+        var latest = saved with { Optics = saved.Optics with { FocalLengthMm = 2000 }, AllowRawCommands = true };
+
+        var done = WizardRules.ApplyTo(draft, latest, 28.5);
+
+        done.Optics.FocalLengthMm.ShouldBe(2000);
+        done.AllowRawCommands.ShouldBeTrue();
+        done.GuideRates.ShouldBe(rates);
+        (done.MinPulseRaMs, done.MinPulseDecMs, done.DecBacklashSteps).ShouldBe((45, 35, 12));
+        done.AutoHomeSensor.ShouldBe(new AxisPosition(91, 89));
+        done.NoSyncPastMeridian.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_home_sensor_angle_does_not_follow_to_another_kind_of_mount()
+    {
+        var saved = Saved() with { AutoHomeSensor = new(91, 89) };
+
+        var other = WizardRules.Retype(saved, saved, "SkyWatcher", AlignmentMode.AltAz);
+
+        other.AutoHomeSensor.ShouldBeNull();
+        WizardRules.Retype(other, saved, "SkyWatcher", AlignmentMode.GermanPolar).AutoHomeSensor
+            .ShouldBe(new AxisPosition(91, 89));
     }
 
     [Fact]

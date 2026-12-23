@@ -1558,6 +1558,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>Parken</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>Guiding-Geschwindigkeiten</value></data>
   <data name="WizardImported" xml:space="preserve"><value>Außerdem aus GSServer importiert: {0}</value></data>
+  <data name="WizardImportProblems" xml:space="preserve"><value>Nicht importiert oder zu prüfen</value></data>
   <data name="WizardEdit" xml:space="preserve"><value>Ändern</value></data>
   <data name="WizardDone" xml:space="preserve"><value>Gespeichert. Wählen Sie in NINA oder PHD2 im ASCOM Chooser {0}.</value></data>
   <data name="WizardDoneHome" xml:space="preserve"><value>Bringen Sie die Montierung vor dem Verbinden in die Home-Position.</value></data>

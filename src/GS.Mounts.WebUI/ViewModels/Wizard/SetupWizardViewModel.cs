@@ -316,8 +316,13 @@ public sealed class SetupWizardViewModel : ObservableObject
     {
         try
         {
-            var (filled, groups) = _import!.Fill(Draft.Settings, source);
-            Answer(d => d with { Settings = filled, Imported = groups });
+            var (filled, groups, report) = _import!.Fill(Draft.Settings, source);
+            // What an earlier import put in the draft is still there, and still to be saved.
+            Answer(d => d with
+            {
+                Settings = filled, Imported = [.. d.Imported.Union(groups).Order()],
+                ImportProblems = [.. report.Rejected, .. report.Notes]
+            });
             Connection.Show(filled.Transport);
             ConnectionError = null;
         }

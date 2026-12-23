@@ -1,0 +1,20 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@if (Problems.Count > 0)
+{
+    <div role="status">
+        <p><strong>@Text["WizardImportProblems"]</strong></p>
+        <ul>
+            @foreach (var problem in Problems)
+            {
+                <li>@problem</li>
+            }
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<string> Problems { get; set; } = [];
+}

@@ -50,8 +50,8 @@ public sealed class GsImportViewModelTests
         public IImportPreview PreviewFile(int slot, string name, string content) => Refuse is { } e
             ? throw e
             : new Preview(new ImportSource(name, "", DateTime.UtcNow), ImportGroup.Connection, ImportGroup.Limits);
-        public (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups) Fill(SlotSettings draft, ImportSource source) =>
-            (draft, []);
+        public (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups, ImportReport Report) Fill(
+            SlotSettings draft, ImportSource source) => (draft, [], new ImportReport([], [], []));
         public void Apply(IImportPreview preview, IReadOnlyCollection<ImportGroup> groups) => Applied.AddRange(groups);
     }
 

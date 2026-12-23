@@ -28,6 +28,12 @@ public static class WizardRules
     /// <summary>Half the sidereal rate, in degrees a second.</summary>
     public const double GuideRate = 0.002089;
 
+    /// <summary>The guide rates Finish saves: imported ones, otherwise half the sidereal rate.</summary>
+    public static GuideRateSettings GuideRatesFor(WizardDraft draft) =>
+        draft.Imported.Contains(ImportGroup.Guiding) && draft.Settings.GuideRates is { } rates
+            ? rates
+            : new GuideRateSettings(GuideRate, GuideRate);
+
     /// <summary>What the wizard may write, as the slot has it: a draft from other values is out of date.</summary>
     public static string Fingerprint(SlotSettings slot) => JsonSerializer.Serialize(new
     {
@@ -78,8 +84,9 @@ public static class WizardRules
     public static SlotSettings ApplyTo(WizardDraft draft, SlotSettings latest, double latitude)
     {
         var own = draft.Settings;
-        var basis = draft.Imported.Count > 0 ? own : latest;
-        var next = basis with
+        // The slot as saved now, with the wizard's own answers and what was imported, and nothing else of the draft's:
+        // anything changed elsewhere since the draft was begun stays changed.
+        var next = Imported(draft, latest) with
         {
             DriverId = own.DriverId,
             DisplayName = own.DisplayName,
@@ -92,8 +99,8 @@ public static class WizardRules
             LimitActions = own.LimitActions,
             AxisTravel = own.AxisTravel,
             SyncLimitDegrees = own.SyncLimitDegrees,
-            Model3D = basis.Model3D with { Mount = own.Model3D.Mount },
-            GuideRates = new GuideRateSettings(GuideRate, GuideRate)
+            Model3D = latest.Model3D with { Mount = own.Model3D.Mount },
+            GuideRates = GuideRatesFor(draft)
         };
         var mode = ModeOf(own);
         var park = next.Park;
@@ -105,6 +112,26 @@ public static class WizardRules
         }
         // The mount is taken to stand at home, not where it was last parked.
         return next with { Park = park with { AtPark = false } };
+    }
+
+    // What an import put in the draft beyond the settings the wizard asks for.
+    private static SlotSettings Imported(WizardDraft draft, SlotSettings latest)
+    {
+        var (own, next) = (draft.Settings, latest);
+        if (draft.Imported.Contains(ImportGroup.Park)) next = next with { AutoHomeSensor = own.AutoHomeSensor };
+        if (draft.Imported.Contains(ImportGroup.Guiding))
+            next = next with
+            {
+                GuidePulses = own.GuidePulses, MoveRates = own.MoveRates, MinPulseRaMs = own.MinPulseRaMs,
+                MinPulseDecMs = own.MinPulseDecMs, DecBacklashSteps = own.DecBacklashSteps
+            };
+        if (draft.Imported.Contains(ImportGroup.Limits))
+            next = next with
+            {
+                NoSyncPastMeridian = own.NoSyncPastMeridian,
+                PositionJumpAllowanceDegrees = own.PositionJumpAllowanceDegrees
+            };
+        return next;
     }
 
     /// <summary>
@@ -121,7 +148,8 @@ public static class WizardRules
             return next with
             {
                 DriverSettings = (JsonObject)saved.DriverSettings.DeepClone(), Park = Shown(saved).Park,
-                HomePosition = saved.HomePosition, AxisTravel = saved.AxisTravel, LimitActions = saved.LimitActions
+                HomePosition = saved.HomePosition, AxisTravel = saved.AxisTravel, LimitActions = saved.LimitActions,
+                AutoHomeSensor = saved.AutoHomeSensor
             };
         var actions = draft.LimitActions;
         static LimitAction NotPark(LimitAction action) =>
@@ -130,6 +158,7 @@ public static class WizardRules
         {
             Park = draft.Park with { Positions = [], Name = null, TrackAfterUnpark = mode != AlignmentMode.AltAz },
             HomePosition = null,
+            AutoHomeSensor = null,
             AxisTravel = null,
             LimitActions = actions with
             {

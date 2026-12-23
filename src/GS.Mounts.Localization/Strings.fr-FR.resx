@@ -1558,6 +1558,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>Parquer</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>Vitesses de guidage</value></data>
   <data name="WizardImported" xml:space="preserve"><value>Également importé de GSServer : {0}</value></data>
+  <data name="WizardImportProblems" xml:space="preserve"><value>Non importé, ou à vérifier</value></data>
   <data name="WizardEdit" xml:space="preserve"><value>Modifier</value></data>
   <data name="WizardDone" xml:space="preserve"><value>Enregistré. Dans NINA ou PHD2, choisissez {0} dans le sélecteur ASCOM.</value></data>
   <data name="WizardDoneHome" xml:space="preserve"><value>Placez la monture à son origine avant de la connecter.</value></data>

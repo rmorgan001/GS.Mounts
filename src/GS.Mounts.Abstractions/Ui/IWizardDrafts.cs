@@ -41,6 +41,9 @@ public sealed record WizardDraft(int Slot, int Step, DateTime SavedUtc, SlotSett
 
     /// <summary>The sections imported from GSServer.</summary>
     public IReadOnlyList<ImportGroup> Imported { get; init; } = [];
+
+    /// <summary>What an import left out or has to say, to be shown before Finish.</summary>
+    public IReadOnlyList<string> ImportProblems { get; init; } = [];
 }
 
 /// <summary>Keeps the wizard's unfinished work between visits.</summary>

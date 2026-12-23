@@ -17,16 +17,29 @@
 }
 <dl>
     <dt>@Text["WizardGuideRates"]</dt>
-    <dd>@($"{Number(WizardRules.GuideRate)} °/s (0.5×)")</dd>
+    <dd>@GuideRates</dd>
 </dl>
 @if (View.Draft.Imported.Count > 0)
 {
     <p>@Text["WizardImported", string.Join(", ", View.Draft.Imported)]</p>
 }
+<ImportProblems Problems="View.Draft.ImportProblems" />
 
 @code {
     [Parameter, EditorRequired]
     public SetupWizardViewModel View { get; set; } = default!;
+
+    private string GuideRates
+    {
+        get
+        {
+            var rates = WizardRules.GuideRatesFor(View.Draft);
+            var (ra, dec) = (rates.RightAscensionDegreesPerSecond, rates.DeclinationDegreesPerSecond);
+            return ra == WizardRules.GuideRate && dec == WizardRules.GuideRate
+                ? $"{Number(ra)} °/s (0.5×)"
+                : $"RA {Number(ra)} °/s, Dec {Number(dec)} °/s";
+        }
+    }
 
     private static string Number(double value) => value.ToString("0.######", CultureInfo.CurrentCulture);
 

@@ -82,9 +82,10 @@ internal sealed class WizardImport : IGsServerImport
 {
     public IReadOnlyList<ImportSource> Find() => [new ImportSource("user.config", "1.0", DateTime.UtcNow)];
     public IReadOnlyList<ImportSource> Mounts(int slot) => [];
-    public (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups) Fill(SlotSettings draft, ImportSource source) =>
+    public (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups, ImportReport Report) Fill(
+        SlotSettings draft, ImportSource source) =>
         (draft with { Transport = new TransportSettings { Kind = TransportKind.Udp, Udp = new UdpEndpoint("10.0.0.7", 11880) } },
-            [ImportGroup.Connection]);
+            [ImportGroup.Connection], new ImportReport([], ["a value not imported"], ["a note"]));
     public IImportPreview Preview(int slot, ImportSource source) => throw new NotSupportedException();
     public IImportPreview PreviewContent(int slot, string name, string content) => throw new NotSupportedException();
     public IImportPreview PreviewMount(int slot, ImportSource source) => throw new NotSupportedException();

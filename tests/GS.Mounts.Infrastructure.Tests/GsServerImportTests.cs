@@ -46,6 +46,8 @@ public sealed class GsServerImportTests : IDisposable
         Directory.CreateDirectory(Local);
         Directory.CreateDirectory(Install);
         File.Copy(Fixture("GS.Server.exe.config"), Path.Combine(Install, "GS.Server.exe.config"));
+        // Positions and limits are only imported to a slot whose driver is saved.
+        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, DriverId = "SkyWatcher" });
     }
 
     public void Dispose() => _folder.Dispose();
@@ -120,7 +122,7 @@ public sealed class GsServerImportTests : IDisposable
         Put("1.0.0.0");
         var draft = _settings.GetSlot(1) with { DriverId = "SkyWatcher" };
 
-        var (filled, groups) = Import.Fill(draft, Import.Find().Single());
+        var (filled, groups, _) = Import.Fill(draft, Import.Find().Single());
 
         groups.ShouldContain(ImportGroup.Site);
         filled.Site.ShouldNotBeNull().Mode.ShouldBe(SiteMode.Custom);
@@ -142,7 +144,7 @@ public sealed class GsServerImportTests : IDisposable
     {
         Put("1.0.0.0");
 
-        var (filled, groups) = Import.Fill(_settings.GetSlot(1), Import.Find().Single());
+        var (filled, groups, _) = Import.Fill(_settings.GetSlot(3), Import.Find().Single());
 
         groups.ShouldNotBeEmpty();
         filled.DriverId.ShouldBeNull();
@@ -154,7 +156,7 @@ public sealed class GsServerImportTests : IDisposable
         _settings.UpdateSlot(2, s => s with { DriverId = "SkyWatcher", SyncLimitDegrees = 25 });
         var draft = _settings.GetSlot(1) with { DriverId = "SkyWatcher" };
 
-        var (filled, groups) = Import.Fill(draft, Import.Mounts(1).Single());
+        var (filled, groups, _) = Import.Fill(draft, Import.Mounts(1).Single());
 
         groups.ShouldNotBeEmpty();
         filled.Slot.ShouldBe(1);
@@ -223,7 +225,6 @@ public sealed class GsServerImportTests : IDisposable
     {
         var preview = Preview(text => Without(Without(text, "Longitude"), "Port"));
 
-        _settings.UpdateSlot(1, new SlotSettings { Slot = 1 });
         Import.Apply(preview, All);
 
         var slot = _settings.GetSlot(1);
@@ -407,11 +408,10 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
-    public void Limits_switched_off_are_imported_as_none()
+    public void A_sync_limit_switched_off_is_imported_as_none()
     {
-        Import.Apply(Preview(t => With(With(t, "HzLimitTracking", "False"), "SyncLimitOn", "False")), All);
+        Import.Apply(Preview(t => With(t, "SyncLimitOn", "False")), All);
 
-        _settings.GetSlot(1).Limits!.MinimumAltitudeDegrees.ShouldBe(-90);
         _settings.GetSlot(1).SyncLimitDegrees.ShouldBeNull();
     }
 
@@ -513,7 +513,7 @@ public sealed class GsServerImportTests : IDisposable
     [Fact]
     public void The_preview_shows_the_angles_saved_when_the_site_is_left_out()
     {
-        _settings.UpdateSlot(1, new SlotSettings { Slot = 1, Site = new ObservingSite(20, 0, 0) });
+        _settings.UpdateSlot(1, s => s with { Site = new ObservingSite(20, 0, 0) });
         var preview = Preview(t => With(t, "Current", "algPolar"));
         var park = Group(preview, ImportGroup.Park);
 
@@ -531,6 +531,250 @@ public sealed class GsServerImportTests : IDisposable
         }
     }
 
+    // ---- What the review of 2026-12-23 found ---------------------------------------------------------------
+
+    private sealed class Fields(params string[] keys) : IDriverSettingsSchema, IDriverSettingsDescriptor
+    {
+        public string DriverId => "SkyWatcher";
+        public IDriverSettingsDescriptor Settings => this;
+        IReadOnlyList<DriverSettingField> IDriverSettingsDescriptor.Fields { get; } =
+            [.. keys.Select(k => new DriverSettingField(k, SettingFieldType.Integer, k))];
+        public bool NorthernDeclinationMirrored => false;
+        public void Validate(SlotSettings slot) { }
+    }
+
+    private static string Extra(string text, params (string Name, string Value)[] settings) =>
+        settings.Aggregate(text, (t, s) => Added(t, s.Name, s.Value));
+
+    private SlotSettings Imported(Func<string, string> change, params ImportGroup[] groups)
+    {
+        Import.Apply(Preview(change), groups.Length > 0 ? groups : [.. All]);
+        return _settings.GetSlot(1);
+    }
+
+    [Fact]
+    public void Park_positions_and_limits_wait_for_a_driver_to_be_saved()
+    {
+        var preview = Preview(slot: 3);
+
+        Group(preview, ImportGroup.Park).Blocked.ShouldNotBeNull().ShouldContain("driver");
+        Group(preview, ImportGroup.Limits).Blocked.ShouldNotBeNull().ShouldContain("driver");
+        Group(preview, ImportGroup.Site).Blocked.ShouldBeNull();
+        Import.Apply(preview, All);
+        _settings.GetSlot(3).Park.Positions.ShouldBeEmpty();
+        _settings.GetSlot(3).Limits.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("Simulator", "GermanPolar")]
+    [InlineData("SkyWatcher", "AltAz")]
+    public void Positions_are_not_saved_if_the_driver_or_kind_changed_since_the_preview(string driver, string mode)
+    {
+        var preview = Preview();
+        _settings.UpdateSlot(1, s => s with
+        {
+            DriverId = driver, DriverSettings = new JsonObject { ["mountType"] = mode }
+        });
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Park])).Message.ShouldContain("again");
+
+        _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Park_at_the_horizon_is_a_horizon_limit_that_parks()
+    {
+        var slot = Imported(t => Extra(With(t, "HzLimitTracking", "False"),
+            ("HzLimitPark", "True"), ("ParkHzLimitName", "Roof"), ("HzLimitSlewing", "True")));
+
+        slot.Limits!.MinimumAltitudeDegrees.ShouldBe(8);
+        slot.LimitActions.Horizon.ShouldBe(LimitAction.Park);
+        slot.LimitActions.HorizonPark.ShouldBe("Roof");
+        slot.LimitActions.HorizonLimitsSlews.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Park_at_the_meridian_limit_is_imported_with_how_far_tracking_may_go()
+    {
+        var slot = Imported(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "5")));
+
+        slot.LimitActions.Meridian.ShouldBe(LimitAction.Park);
+        slot.LimitActions.MeridianPark.ShouldBe("Roof");
+        slot.LimitActions.TrackingLimitDegrees.ShouldBe(5);
+    }
+
+    [Fact]
+    public void A_limit_that_GSServer_has_switched_off_does_not_loosen_the_slots_own()
+    {
+        _settings.UpdateSlot(1, s => s with { Limits = new LimitSettings(12, 15, 15) });
+
+        var preview = Preview(t => Extra(With(t, "HzLimitTracking", "False"),
+            ("LimitPark", "False"), ("LimitTracking", "False"), ("HzLimitSlewing", "False")));
+        Import.Apply(preview, All);
+
+        var slot = _settings.GetSlot(1);
+        slot.Limits!.MinimumAltitudeDegrees.ShouldBe(12);
+        slot.LimitActions.Horizon.ShouldBe(LimitAction.StopTracking);
+        slot.LimitActions.Meridian.ShouldBe(LimitAction.StopTracking);
+        slot.LimitActions.HorizonLimitsSlews.ShouldBeTrue();
+        preview.Report.Notes.ShouldContain(n => n.Contains("horizon limit"));
+    }
+
+    [Fact]
+    public void Custom_gearing_goes_to_a_driver_that_can_take_it()
+    {
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install],
+            [new Fields("customStepsAxis1", "customStepsAxis2")]);
+        Put("1.0.0.0", change: t => Extra(t,
+            ("CustomGearing", "True"), ("CustomRa360Steps", "9216000"), ("CustomDec360Steps", "4608000")));
+
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Driver]);
+
+        var driver = _settings.GetSlot(1).DriverSettings;
+        driver["customStepsAxis1"]!.GetValue<long>().ShouldBe(9216000);
+        driver["customStepsAxis2"]!.GetValue<long>().ShouldBe(4608000);
+    }
+
+    [Fact]
+    public void PPEC_goes_to_a_driver_that_has_it_though_it_is_no_setup_field()
+    {
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install],
+            [new Fields("alternatePPec")]);
+        Put("1.0.0.0");
+
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Driver]);
+
+        _settings.GetSlot(1).DriverSettings["pPec"]!.GetValue<bool>().ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Custom_gearing_with_nowhere_to_go_is_said_plainly()
+    {
+        var preview = Preview(t => Extra(t,
+            ("CustomGearing", "True"), ("CustomRa360Steps", "9216000"), ("CustomDec360Steps", "4608000")));
+
+        preview.Report.Notes.ShouldContain(n => n.Contains("custom gearing"));
+    }
+
+    [Fact]
+    public void A_fork_in_Left_mode_imports_no_positions_or_limits()
+    {
+        var preview = Preview(t => With(t, "Current", "algPolar").Replace(
+            "<setting name=\"Latitude\" serializeAs=\"String\"><value>10<",
+            "<setting name=\"PolarMode\" serializeAs=\"String\"><value>Left</value></setting>"
+            + "<setting name=\"ParkPositions\" serializeAs=\"String\"><value>[{\"Name\":\"A\",\"X\":10,\"Y\":20}]</value></setting>"
+            + "<setting name=\"Latitude\" serializeAs=\"String\"><value>10<", StringComparison.Ordinal));
+
+        Group(preview, ImportGroup.Park).Blocked.ShouldNotBeNull().ShouldContain("Left");
+        preview.Report.Notes.ShouldContain(n => n.Contains("Left"));
+    }
+
+    [Fact]
+    public void An_install_that_GSServer_signed_is_found()
+    {
+        var folder = Path.Combine(Local, "GS_Server", "GS.Server.exe_StrongName_abc", "1.2.0.0");
+        Directory.CreateDirectory(folder);
+        File.Copy(Fixture("user.config"), Path.Combine(folder, "user.config"));
+
+        Import.Find().ShouldHaveSingleItem().Version.ShouldBe("1.2.0.0");
+    }
+
+    [Fact]
+    public void A_newer_version_with_no_mount_settings_does_not_hide_an_older_one()
+    {
+        var older = Put("1.0.0.0");
+        Put("2.0.0.0", change: _ => "<configuration><userSettings /></configuration>");
+
+        Import.Find().ShouldHaveSingleItem().Path.ShouldBe(older);
+    }
+
+    [Fact]
+    public void A_file_with_no_mount_settings_imports_nothing()
+    {
+        const string onlyServer = "<configuration><userSettings><GS.Server.Properties.Server>"
+                                  + "<setting name=\"StartOnTop\" serializeAs=\"String\"><value>True</value></setting>"
+                                  + "</GS.Server.Properties.Server></userSettings></configuration>";
+
+        Should.Throw<SettingsException>(() => Import.PreviewContent(1, "user.config", onlyServer));
+    }
+
+    [Fact]
+    public void Values_that_are_GSServers_own_defaults_are_said_to_be()
+    {
+        var preview = Preview(t => Without(t, "Port"));
+
+        preview.Report.Notes.ShouldContain(n => n.Contains("defaults") && n.Contains("Port"));
+    }
+
+    [Fact]
+    public void The_USB_adapter_is_kept_while_the_port_is_the_same_and_shown_when_it_is_not()
+    {
+        var adapter = new UsbAdapter(0x0403, 0x6001, "ABC123");
+        TransportSettings On(string port) =>
+            new() { Kind = TransportKind.Serial, FallbackPort = port, Usb = adapter, Baud = 9600 };
+        _settings.UpdateSlot(1, s => s with { Transport = On("COM7") });
+
+        Imported(t => t, ImportGroup.Connection).Transport.ShouldBe(On("COM7") with { Baud = 115200 });
+
+        _settings.UpdateSlot(1, s => s with { Transport = On("COM3") });
+        var changes = Group(Preview(), ImportGroup.Connection).Changes;
+        changes.ShouldContain(c => c.Field == "USB adapter" && c.Current.Contains("ABC123") && c.Imported == "not set");
+    }
+
+    [Fact]
+    public void Park_positions_GSServer_does_not_have_are_kept()
+    {
+        var wall = new ParkPosition("Wall", new AxisPosition(10, 20));
+        _settings.UpdateSlot(1, s => s with { Park = s.Park with { Positions = [wall], Name = "Wall" } });
+
+        var slot = Imported(t => With(t, "ParkName", "Nowhere"), ImportGroup.Park);
+
+        slot.Park.Positions.Select(p => p.Name).ShouldBe(["Wall", "Default", "Roof"]);
+        slot.Park.Name.ShouldBe("Wall");
+    }
+
+    [Theory]
+    [InlineData("[{\"Name\":\"A\"}]")]
+    [InlineData("[{\"Name\":\"A\",\"X\":90000,\"Y\":0}]")]
+    [InlineData("[{\"Name\":\"A\",\"X\":1,\"Y\":2},{\"Name\":\"A\",\"X\":3,\"Y\":4}]")]
+    [InlineData("[null]")]
+    public void Damaged_park_positions_are_rejected(string stored)
+    {
+        var preview = Preview(t => With(t, "ParkPositions", stored));
+
+        preview.Report.Rejected.ShouldContain(r => r.Contains("ParkPositions"));
+        preview.Groups.ShouldNotContain(g => g.Group == ImportGroup.Park);
+        preview.Groups.ShouldContain(g => g.Group == ImportGroup.Site);
+    }
+
+    [Fact]
+    public void Least_pulses_and_backlash_are_imported()
+    {
+        var slot = Imported(t => Extra(t, ("MinPulseDec", "30"), ("DecBacklash", "12")), ImportGroup.Guiding);
+
+        slot.MinPulseRaMs.ShouldBe(25);
+        slot.MinPulseDecMs.ShouldBe(30);
+        slot.DecBacklashSteps.ShouldBe(12);
+    }
+
+    [Fact]
+    public void A_sync_limit_that_cannot_be_used_does_not_take_the_meridian_rule_with_it()
+    {
+        var slot = Imported(t => Extra(With(t, "SyncLimit", "10"), ("NoSyncPastMeridian", "True")), ImportGroup.Limits);
+
+        slot.NoSyncPastMeridian.ShouldBeTrue();
+        slot.SyncLimitDegrees.ShouldBe(30);
+    }
+
+    [Fact]
+    public void A_speed_GSServer_never_saved_is_its_default_of_9600()
+    {
+        File.Delete(Path.Combine(Install, "GS.Server.exe.config"));
+
+        Imported(t => Without(t, "BaudRate"), ImportGroup.Connection).Transport!.Baud.ShouldBe(9600);
+    }
+
     // ---- Reporting -----------------------------------------------------------------------------------------
 
     [Fact]
@@ -540,7 +784,7 @@ public sealed class GsServerImportTests : IDisposable
 
         foreach (var name in new[]
                  {
-                     "SkyTelescope.MinPulseRa", "SkyTelescope.RaBacklash", "SkyTelescope.DecPulseToGoTo",
+                     "SkyTelescope.RaBacklash", "SkyTelescope.DecPulseToGoTo",
                      "SkyTelescope.PpecOn", "SkyTelescope.FocalLength", "Server.StartOnTop"
                  })
             report.Unmapped.ShouldContain(name);

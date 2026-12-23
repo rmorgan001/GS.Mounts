@@ -26,7 +26,9 @@ namespace GS.Mounts.Infrastructure.Import;
 /// </summary>
 internal sealed class GsServerConfig
 {
-    private const string Prefix = "Url_";
+    // .NET names the folder for how the program is known: by the address of an unsigned one, or by a signed one's name.
+    private static readonly string[] Installations = ["GS.Server.exe_Url_", "GS.Server.exe_StrongName_"];
+    private const string MountSettings = "GS.Server.Properties.SkyTelescope";
 
     private GsServerConfig(
         Dictionary<string, Dictionary<string, string>> user, Dictionary<string, Dictionary<string, string>> program) =>
@@ -83,13 +85,14 @@ internal sealed class GsServerConfig
                 .ToDictionary(s => s.Key, s => s.Last().Element("value")?.Value ?? ""));
 
     /// <summary>
-    /// The newest user.config of each installation under a local application data folder: GSServer's is in
-    /// company\GS.Server.exe_Url_hash\version, where the company name and hash vary.
+    /// The newest user.config holding mount settings of each installation under a local application data folder:
+    /// GSServer's is in company\GS.Server.exe_Url_hash\version or company\GS.Server.exe_StrongName_hash\version,
+    /// where the company name and hash vary.
     /// </summary>
     public static IReadOnlyList<ImportSource> Find(string localAppData) =>
     [
         .. Folders(localAppData, "*")
-            .SelectMany(company => Folders(company, "GS.Server.exe_" + Prefix + "*"))
+            .SelectMany(company => Installations.SelectMany(name => Folders(company, name + "*")))
             .Select(Newest)
             .OfType<ImportSource>()
             .OrderByDescending(source => source.LastWritten)
@@ -103,8 +106,23 @@ internal sealed class GsServerConfig
         .Where(v => v.Parsed is not null)
         .OrderByDescending(v => v.Parsed)
         .ThenByDescending(v => v.Written)
+        .Where(v => MayHoldAMount(v.File))
         .Select(v => new ImportSource(v.File, v.Name, v.Written))
         .FirstOrDefault();
+
+    // A version that was run but never given a mount has nothing to offer. A file that cannot be read or parsed stays,
+    // so that choosing it says what is wrong.
+    private static bool MayHoldAMount(string file)
+    {
+        try
+        {
+            return Load(file).User.Keys.Any(k => k.StartsWith(MountSettings, StringComparison.Ordinal));
+        }
+        catch (SettingsException)
+        {
+            return true;
+        }
+    }
 
     // Some folders there refuse to be listed.
     private static string[] Folders(string parent, string pattern)

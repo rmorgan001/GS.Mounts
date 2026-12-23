@@ -1558,6 +1558,7 @@
   <data name="WizardActionPark" xml:space="preserve"><value>停放</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>导星速率</value></data>
   <data name="WizardImported" xml:space="preserve"><value>同时从 GSServer 导入：{0}</value></data>
+  <data name="WizardImportProblems" xml:space="preserve"><value>未导入或需要检查</value></data>
   <data name="WizardEdit" xml:space="preserve"><value>编辑</value></data>
   <data name="WizardDone" xml:space="preserve"><value>已保存。请在 NINA 或 PHD2 的 ASCOM 选择器中选择 {0}。</value></data>
   <data name="WizardDoneHome" xml:space="preserve"><value>连接前请将赤道仪置于原点位置。</value></data>

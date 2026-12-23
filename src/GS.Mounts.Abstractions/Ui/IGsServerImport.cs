@@ -106,10 +106,11 @@ public interface IGsServerImport
 
     /// <summary>
     /// A slot's settings not yet saved, with what <see cref="Find"/> or <see cref="Mounts"/> returned put in them.
-    /// Blocked groups are left out. Nothing is saved and no site is made.
+    /// Blocked groups are left out. Nothing is saved and no site is made. The report says what was left out and why.
     /// </summary>
     /// <exception cref="Settings.SettingsException">It cannot be read.</exception>
-    (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups) Fill(SlotSettings draft, ImportSource source);
+    (SlotSettings Settings, IReadOnlyList<ImportGroup> Groups, ImportReport Report) Fill(
+        SlotSettings draft, ImportSource source);
 
     /// <summary>
     /// Saves the chosen groups to the slot in one change. A blocked group is skipped, except a connection blocked

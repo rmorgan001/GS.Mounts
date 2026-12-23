@@ -345,6 +345,8 @@ public sealed class WizardViewModelTests
 
         view.Draft.Imported.ShouldBe([ImportGroup.Connection]);
         view.Connection.NetworkAddress.ShouldBe("10.0.0.7");
+        // What was left out is kept with the draft, to be shown.
+        view.Draft.ImportProblems.ShouldBe(["a value not imported", "a note"]);
     }
 
     [Fact]

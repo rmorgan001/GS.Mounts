@@ -16,7 +16,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Reviewed 2026-12-23. Findings fixed, not yet run on a mount; see below |
 | 7 | `settings.md` | Every other feature reads them | Reviewed 2026-12-23. Findings open; see below |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed 2026-12-23. Findings open; see below |
-| 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed 2026-12-23. Findings open; see below |
+| 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed and findings fixed 2026-12-23 |
 | 10 | `update-check.md` | Fetches from outside | Not started |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Not started |
@@ -72,25 +72,30 @@ Low: the spec still blocks a shared port, which the code allows on purpose, and 
 driver settings are accepted; Apply with nothing ticked says "Imported."; duplicate park names are accepted; there is
 no undo.
 
-## GS Server import findings, open
+## GS Server import findings, fixed 2026-12-23
 
-From the review of 2026-12-23, by a higher model, on a scratch copy. Until fixed, do not import from GS Server onto a
-real mount. All fixes are in GS.Mounts.
+From the review of 2026-12-23, by a higher model, on a scratch copy. All fixes are in GS.Mounts. Tested with fixture
+files and fakes; nothing imported onto a real mount since.
 
 High:
 
-1. Park positions are mirrored if the driver is chosen or changed after the import or its preview.
-2. "Park at horizon" (`HzLimitPark`) comes in as no horizon limit.
-3. Custom gearing is dropped.
-4. A fork in "Left" polar mode imports with no warning; GS.Mounts has no Left mode, so its declination is reversed.
-5. The automatic search looks for `GS.Server.exe_Url_*`; the folder is `_StrongName_*`. The spec says the same.
+1. Park positions were mirrored if the driver was chosen or changed after the import or its preview. Now park positions
+   and limits need a saved driver, and Apply refuses if the driver or mount type changed since the preview.
+2. "Park at horizon" (`HzLimitPark`) came in as no horizon limit. Now it parks there; a limit GS Server has off leaves
+   the mount's own.
+3. Custom gearing was dropped. Now it goes to the driver's custom steps, or a note says so.
+4. A fork in "Left" polar mode imported with no warning. Now its positions and limits are not imported.
+5. The automatic search looked only for `GS.Server.exe_Url_*`; `_StrongName_*` is now searched too.
 
-Medium: the wizard's Finish can undo settings changed elsewhere; it reports guide rates as imported and saves its own;
-it hides rejected values and notes; importing the connection drops the USB adapter unseen; existing park positions are
-deleted unseen; damaged park positions are accepted; factory defaults come in as the user's values.
+Medium, all fixed: the wizard's Finish kept settings changed elsewhere, saves imported guide rates and shows rejected
+values and notes; the USB adapter is kept while the port is the same and shown when it would go; park positions are
+merged; damaged ones are rejected; values that are GS Server's defaults are said to be.
 
-Low: several fields the app now has are not mapped (pulse minimums, Dec backlash, PPEC); one rejected value takes good
-ones with it; a missing baud becomes 115200, not 9600; an unusable newest version hides older ones.
+Low, all fixed: pulse minimums, Dec backlash and PPEC are mapped; the two sync settings are separate; a missing speed
+is 9600; a newest version with no mount settings no longer hides an older one.
+
+Left as they were: GS Server's RA backlash, Dec pulse as GoTo and custom worm teeth have no setting here and are listed
+as not imported.
 
 ## Rate fault test findings, fixed 2026-12-23
 

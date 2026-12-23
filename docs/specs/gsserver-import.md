@@ -13,17 +13,19 @@ Owner's instructions, 2026-11-27. Implement as follows.
   Shared.Settings (see GSServer.SaveAllAppSettings). Record locations/formats in docs/PROGRESS.md.
 
 ## Where GSServer settings live (.NET Framework ApplicationSettingsBase)
-- User scope: %LocalAppData%\<Company>\GS.Server.exe_Url_<hash>\<version>\user.config (XML). One folder per version;
-  a different <hash> folder if the install path or signing changed.
+- User scope: %LocalAppData%\<Company>\GS.Server.exe_Url_<hash>\<version>\user.config (XML), or
+  GS.Server.exe_StrongName_<hash> for a signed build. One folder per version; a different <hash> folder if the install
+  path or signing changed.
 - App scope/defaults: GS.Server.exe.config in the GSServer install folder (default
   {commoncf}\ASCOM\Telescope\GSServer).
 
 ## Finding the file
-1. Search current user's %LocalAppData%, one level below each company folder, for GS.Server.exe_Url_* (do not
-   hard-code company name).
+1. Search current user's %LocalAppData%, one level below each company folder, for GS.Server.exe_Url_* and
+   GS.Server.exe_StrongName_* (do not hard-code company name).
 2. List version subfolders containing user.config.
-3. Pick highest System.Version; tie -> newest last-write time.
-4. More than one _Url_ folder with candidates -> picker (path, version, last-write date, newest first).
+3. Pick highest System.Version; tie -> newest last-write time. A version whose file holds no SkyTelescope section is
+   passed over.
+4. More than one installation folder with candidates -> picker (path, version, last-write date, newest first).
 5. Nothing found -> message + "Browse for user.config".
 - Server runs as interactive user (AppID RunAs), so %LocalAppData% is correct.
 
@@ -31,7 +33,8 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Parse with XDocument: configuration/userSettings/<section>/setting[@name]/value. Do NOT use
   System.Configuration.ConfigurationManager.
 - Values missing from user.config -> fall back to GS.Server.exe.config.
-- Malformed XML -> show error, import nothing.
+- Malformed XML -> show error, import nothing. No SkyTelescope section -> error, import nothing.
+- The names answered by GSServer's defaults are listed in a note.
 
 ## Mapping
 - Explicit table in code: GsServerSettingsMap (GSServer name -> GS.Mounts field, with unit conversion). Source names
@@ -40,6 +43,23 @@ Owner's instructions, 2026-11-27. Implement as follows.
   backlash, Dec pulse as GoTo); Connection (port + baud -> transport.fallbackPort; USB identity set when user picks
   adapter); Limits (horizon, meridian/hour-angle, axis); Driver (Sky-Watcher options with a matching driverSettings
   field: pPEC, encoders, advanced command set).
+
+## Rules added after the review of 2026-12-23
+- Park positions and limits need a saved driver. Apply refuses park positions, limits and driver options if the slot's
+  driver or mount type has changed since the preview.
+- Polar mode with PolarMode "Left": park positions and limits are not imported; a note says why.
+- Park positions are merged: positions only the slot has are kept, same names are replaced. A list with a nameless,
+  duplicate or out-of-range (-360..360) position is rejected whole.
+- Horizon: HzLimitTracking / HzLimitPark / HzLimitSlewing give the altitude and what is done there (park at
+  ParkHzLimitName if GSServer has it, else stop tracking). Meridian: LimitPark / LimitTracking / ParkLimitName /
+  AxisTrackingLimit likewise. A limit GSServer has switched off leaves the slot's own, with a note.
+- CustomGearing: the custom steps a revolution (and RA tracking offset) go to the driver's fields, else a note.
+- Guiding also takes MinPulseRa, MinPulseDec and DecBacklash. PpecOn goes to the driver's pPec setting.
+- The largest sync and "no sync past meridian" are separate, so one rejected does not take the other.
+- Connection: the USB adapter is kept while the port is the same, and shown in the preview when it would be lost.
+  A speed never saved is GSServer's 9600.
+- Setup wizard: Finish saves the slot as saved now plus the wizard's answers and the imported groups (imported guide
+  rates included). It shows rejected values, notes and why a group was left out, and logs them.
 
 ## Applying
 - Preview: each field "current -> imported", grouped, checkbox per group.
@@ -52,6 +72,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Several version folders -> newest picked.
 - Two _Url_ folders -> picker shown.
 - Missing values -> fall back to exe.config.
+- A _StrongName_ folder is found.
 - Malformed XML -> nothing imported.
 - Unmapped settings -> reported.
 - Connection group refused while slot connected.

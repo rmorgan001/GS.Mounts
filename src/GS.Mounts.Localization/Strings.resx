@@ -1558,6 +1558,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>Park</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>Guide rates</value></data>
   <data name="WizardImported" xml:space="preserve"><value>Also imported from GSServer: {0}</value></data>
+  <data name="WizardImportProblems" xml:space="preserve"><value>Not imported, or to check</value></data>
   <data name="WizardEdit" xml:space="preserve"><value>Edit</value></data>
   <data name="WizardDone" xml:space="preserve"><value>Saved. In NINA or PHD2, choose {0} in the ASCOM Chooser.</value></data>
   <data name="WizardDoneHome" xml:space="preserve"><value>Set the mount to its home position before connecting.</value></data>
