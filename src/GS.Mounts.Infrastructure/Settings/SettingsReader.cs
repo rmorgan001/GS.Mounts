@@ -76,7 +76,8 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
     public bool MigrateDriver(JsonObject slot, int number)
     {
         if (slot["driverSettings"] is not JsonObject values || Driver(slot["driverId"]) is not { } driver) return false;
-        var from = Whole(values[Version]) ?? 1;
+        // A version there never was is taken as the first: no step leads from it, and the whole file would be given up.
+        var from = Math.Max(1, Whole(values[Version]) ?? 1);
         if (from >= driver.SettingsVersion) return false;
         Migration.Run(values, from, driver.SettingsVersion, driver.SettingsMigrations, $"{SlotLabel.ChooserName(number)}'s driver settings");
         values[Version] = driver.SettingsVersion;
@@ -112,6 +113,10 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             node.Remove("driverSettings");
         }
         var slot = Usable(node, name, SettingsValidator.Check, () => new SlotSettings { Slot = number }, messages);
+        // Allowed, but parking would go to the mount type's own position with nothing said.
+        if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && park.Positions.All(p => p.Name != chosen))
+            messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at its mount "
+                         + "type's default until another is chosen");
         return Driver(node["driverId"]) is { } driver && slot.IsConfigured
             ? DriverValues.Repair(slot, driver, name, messages)
             : slot;

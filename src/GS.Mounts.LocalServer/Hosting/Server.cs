@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Desktop;
@@ -283,6 +284,10 @@ internal static class Server
                 System.Globalization.CultureInfo.GetCultureInfo(Language());
             var sites = data.Sites;
             data.RaiseLoadWarnings(alerts);
+            data.Settings.ParkForgotten += (slot, why) => alerts.Raise(AlertCatalog.ParkForgotten(slot),
+                AlertSeverity.Warning, slot, "Settings",
+                $"{SlotLabel.ChooserName(slot)} is no longer marked parked, as {why}. Check where it stands before moving it",
+                lasting: false);
             settings.ServerChanged += (_, _) => monitor.Apply(settings.Server.Logging);
             // The monitor log and the live view's file grow large, so a notice stands for as long as each is on, from the
             // start or once it is ticked.

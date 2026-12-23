@@ -34,7 +34,7 @@ public enum ControlMode
 /// <summary>A named park position.</summary>
 /// <param name="Name">Name shown to users.</param>
 /// <param name="Position">Axis angles.</param>
-public sealed record ParkPosition(string Name, AxisPosition Position);
+public sealed record ParkPosition(string Name, [property: JsonRequired] AxisPosition Position);
 
 /// <summary>A slot's park positions and state.</summary>
 public sealed record ParkSettings

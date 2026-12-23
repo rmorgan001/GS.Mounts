@@ -51,6 +51,13 @@ public static class SettingsValidator
     private static bool IsSensorAngle(double degrees) =>
         degrees is >= SlotSettings.LeastSensorDegrees and <= SlotSettings.MostSensorDegrees;
 
+    // A turn each way: an angle beyond it sends the mount round again, winding its cables.
+    private static bool CanBeParkedAt(AxisPosition at) =>
+        at.Axis1Degrees is >= -360 and <= 360 && at.Axis2Degrees is >= -360 and <= 360;
+
+    /// <summary>The slowest and fastest serial speeds taken.</summary>
+    private const int LeastBaud = 1200, MostBaud = 921600;
+
     private static bool CanBeDrawn(ChartSeries? line) =>
         line is not null && IsColor(line.Color) && Enum.IsDefined(line.Style)
         && line.PointSize is >= 0 and <= ChartSeries.LargestPoint;
@@ -151,7 +158,11 @@ public static class SettingsValidator
             for (var i = 0; i < slot.Park.Positions.Count; i++)
                 if (string.IsNullOrWhiteSpace(slot.Park.Positions[i]?.Name))
                     yield return new($"park.positions[{i}]", "A park position needs a name");
+                else if (!CanBeParkedAt(slot.Park.Positions[i].Position))
+                    yield return new($"park.positions[{i}]", "A park position's angles must be within 360 degrees");
         }
+        if (slot.HomePosition is { } home && !CanBeParkedAt(home))
+            yield return new("homePosition", "The home position's angles must be within 360 degrees");
         // No driver moves faster than 20 degrees a second.
         if (slot.MoveRates is not { Count: SlotSettings.MoveRateCount })
             yield return new("moveRates", "Ten move rates are needed");
@@ -319,8 +330,8 @@ public static class SettingsValidator
         {
             if (serial.Usb is null && string.IsNullOrWhiteSpace(serial.FallbackPort))
                 yield return new("transport", "A serial connection needs a USB adapter or a COM port");
-            else if (serial.Baud <= 0)
-                yield return new("transport.baud", "The baud rate must be above zero");
+            else if (serial.Baud is < LeastBaud or > MostBaud)
+                yield return new("transport.baud", $"The baud rate must be {LeastBaud} to {MostBaud}");
         }
         if (slot.Transport is { Kind: TransportKind.Udp } network)
         {

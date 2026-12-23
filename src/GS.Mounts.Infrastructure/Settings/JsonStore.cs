@@ -46,6 +46,10 @@ internal sealed class JsonStore<T> where T : class
     /// <summary>The upgrade backups kept.</summary>
     public const int KeptUpgrades = 3;
 
+    // An antivirus or a backup holds a file for a moment: how often to try again, and how long to wait between.
+    private const int Tries = 10;
+    private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(100);
+
     private readonly string _folder;
     private readonly bool _memoryOnly;
     private readonly Action? _upgrading;
@@ -58,6 +62,8 @@ internal sealed class JsonStore<T> where T : class
     private readonly List<string> _messages = [];
     // The file as last read or written, which holds whatever this build does not understand.
     private JsonObject _root = [];
+    // A backup was there and another program would not let it be read.
+    private bool _blocked;
 
     /// <summary>Loads the file, if there is one.</summary>
     /// <param name="folder">Its folder, created if needed; null reads nothing and writes nothing.</param>
@@ -109,6 +115,12 @@ internal sealed class JsonStore<T> where T : class
     /// <summary>Changes are kept in memory only.</summary>
     public bool IsReadOnly { get; private set; }
 
+    /// <summary>The content came from a backup, so it may be older than what was last saved.</summary>
+    public bool Recovered { get; private set; }
+
+    /// <summary>A newer version wrote the file, so it is never written and says only what that version last saved.</summary>
+    public bool Newer { get; private set; }
+
     /// <summary>What loading changed or could not do, for the log.</summary>
     public IReadOnlyList<string> Messages => _messages;
 
@@ -118,6 +130,38 @@ internal sealed class JsonStore<T> where T : class
     {
         if (!IsReadOnly) Write(next);
         Value = next;
+    }
+
+    /// <summary>Holds content that must not be trusted as the file has it, says why, and saves it if it can.</summary>
+    public void Correct(T next, string warning)
+    {
+        Value = next;
+        Warning = Warning is null ? warning : $"{Warning} {warning}";
+        _messages.Add(warning);
+        if (IsReadOnly) return;
+        try
+        {
+            Write(next);
+        }
+        catch (SettingsException e)
+        {
+            _messages.Add(e.Message);
+        }
+    }
+
+    private static TResult Patiently<TResult>(Func<TResult> action)
+    {
+        for (var attempt = 1;; attempt++)
+        {
+            try
+            {
+                return action();
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < Tries)
+            {
+                Thread.Sleep(Between);
+            }
+        }
     }
 
     private void Write(T next)
@@ -133,8 +177,13 @@ internal sealed class JsonStore<T> where T : class
                     file.WriteTo(writer);
                 stream.Flush(flushToDisk: true);
             }
-            if (File.Exists(_path)) File.Replace(temporary, _path, _path + ".bak");
-            else File.Move(temporary, _path);
+            Patiently(() =>
+            {
+                // Looked at each time: a swap that half failed can leave no file to replace.
+                if (File.Exists(_path)) File.Replace(temporary, _path, _path + ".bak");
+                else File.Move(temporary, _path);
+                return true;
+            });
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -145,8 +194,13 @@ internal sealed class JsonStore<T> where T : class
 
     private void Load()
     {
-        if (!File.Exists(_path)) return;
-        var text = File.ReadAllText(_path);
+        if (!File.Exists(_path))
+        {
+            // With a backup beside it this is not a new installation: the file has been lost.
+            if (File.Exists(_path + ".bak")) UseBackup($"{_name}.json was missing", save: true);
+            return;
+        }
+        var text = Patiently(() => File.ReadAllText(_path));
         JsonObject root;
         int version;
         try
@@ -161,7 +215,16 @@ internal sealed class JsonStore<T> where T : class
 
         if (version > _version)
         {
-            Adopt(root, version);
+            Newer = true;
+            try
+            {
+                Adopt(root, version);
+            }
+            catch (MigrationException e)
+            {
+                Failed = true;
+                _messages.Add(e.Message);
+            }
             Abandon($"{_name}.json was written by a newer version (schema {version}); changes won't be saved.");
             return;
         }
@@ -258,12 +321,26 @@ internal sealed class JsonStore<T> where T : class
     {
         var kept = Path.Combine(_folder, $"{_name}.corrupt-{DateTime.UtcNow:yyyyMMdd-HHmmss}.json");
         if (!_memoryOnly) File.Move(_path, kept, overwrite: true);
+        // Written at once, so that the next start finds a good file.
+        UseBackup($"{_name}.json was damaged{(_memoryOnly ? "" : $" and is now {Path.GetFileName(kept)}")} ({problem})",
+            save: true);
+    }
+
+    // Takes a backup's contents in place of a file that is damaged or gone.
+    private void UseBackup(string problem, bool save)
+    {
         var source = FromBackup();
         Failed = true;
-        Warn($"{_name}.json was damaged{(_memoryOnly ? "" : $" and is now {Path.GetFileName(kept)}")} ({problem}). "
-             + (source is null ? "Defaults are used." : $"The contents come from {source}."));
-        // Written now: a restart would otherwise find no file and start afresh.
-        if (source is not null) TrySave();
+        if (source is null)
+        {
+            // A backup another program is holding is not to be written over by what is saved from the defaults.
+            if (_blocked) Abandon($"{problem}. Its backup cannot be read, so defaults are used and changes won't be saved.");
+            else Warn($"{problem}. Defaults are used.");
+            return;
+        }
+        Recovered = true;
+        Warn($"{problem}. The contents come from {source}.");
+        if (save) TrySave();
     }
 
     // Takes the newest usable backup; returns its name, or null.
@@ -277,13 +354,14 @@ internal sealed class JsonStore<T> where T : class
         {
             try
             {
-                var (root, version) = Parse(File.ReadAllText(backup.FullName));
+                var (root, version) = Parse(Patiently(() => File.ReadAllText(backup.FullName)));
                 Adopt(root, version);
                 if (version > _version) IsReadOnly = true;
                 return backup.Name;
             }
             catch (Exception e)
             {
+                _blocked |= e is IOException or UnauthorizedAccessException;
                 _messages.Add($"{backup.Name} cannot be used: {e.Message}");
             }
         }

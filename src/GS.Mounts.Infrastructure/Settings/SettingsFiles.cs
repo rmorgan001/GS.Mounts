@@ -90,11 +90,6 @@ public sealed class SettingsFiles(
         var read = Held<SlotSettings>(file, "slot") with { Slot = slot };
         if (read.Park is null) throw new SettingsException("The file's park settings are missing");
         Require(SettingsValidator.Check(read));
-        // A mount is sent to these as they stand, so they keep to what the park editor accepts.
-        var positions = read.Park.Positions.Select(p => p.Position)
-            .Concat(read.HomePosition is { } home ? [home] : []);
-        if (!positions.All(p => Math.Abs(p.Axis1Degrees) <= 360 && Math.Abs(p.Axis2Degrees) <= 360))
-            throw new SettingsException("The file's park and home positions must be within 360 degrees");
         if (read.IsConfigured && !drivers.Contains(read.DriverId!))
             throw new SettingsException($"The file's driver, {read.DriverId}, is not installed");
         return read with { Site = Linked(read.Site, SavedSite(file)) };

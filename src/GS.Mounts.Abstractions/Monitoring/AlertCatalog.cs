@@ -73,6 +73,8 @@ public static class AlertCatalog
         new("slot{n}.voltage", AlertSeverity.Warning, Condition, Amber),
         new("slot{n}.motion", AlertSeverity.Error, Condition, Amber),
         new("slot{n}.stop.unconfirmed", AlertSeverity.Critical, Condition, Red),
+        new("slot{n}.park.notsaved", AlertSeverity.Error, Condition, Amber),
+        new("slot{n}.park.forgotten", AlertSeverity.Warning, Event, Amber),
         // The client watchdog (docs/specs/client-watchdog.md).
         new("slot{n}.watchdog.moveaxis", AlertSeverity.Critical, Event, Amber),
         new("slot{n}.watchdog.warn", AlertSeverity.Warning, Condition, Amber),
@@ -191,6 +193,10 @@ public static class AlertCatalog
     public static string Voice(int slot) => $"voice.{slot}";
     /// <summary>A park of a slot was completed.</summary>
     public static string ParkDone(int slot) => $"slot{slot}.park.done";
+    /// <summary>The key: whether a mount is parked could not be written to the settings.</summary>
+    public static string ParkNotSaved(int slot) => $"slot{slot}.park.notsaved";
+    /// <summary>The key: a slot given another mount is no longer marked parked.</summary>
+    public static string ParkForgotten(int slot) => $"slot{slot}.park.forgotten";
     /// <summary>The key: the watchdog stopped a MoveAxis whose client had gone quiet.</summary>
     public static string WatchdogMoveAxis(int slot) => $"slot{slot}.watchdog.moveaxis";
     /// <summary>The key: the watchdog is about to act on a mount with no client.</summary>

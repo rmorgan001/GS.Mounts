@@ -1,0 +1,195 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Tests.Fakes;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>What the review of 2026-12-23 found about the settings file and the record of a park.</summary>
+public sealed class SettingsStorageTests : IDisposable
+{
+    private readonly TempDirectory _folder = new();
+
+    public void Dispose() => _folder.Dispose();
+
+    private string FilePath => _folder.File("settings.json");
+    private string Backup => _folder.File("settings.json.bak");
+    private SettingsService Open() => new(_folder.Path);
+
+    private static SlotSettings Parked(string port = "COM5") => new()
+    {
+        Slot = 1,
+        DriverId = "SkyWatcher",
+        DisplayName = "EQ6",
+        Transport = new TransportSettings { Kind = TransportKind.Serial, FallbackPort = port },
+        Park = new ParkSettings
+        {
+            Positions = [new ParkPosition("Roof", new AxisPosition(60, 70))], Name = "Roof", AtPark = true
+        }
+    };
+
+    // Saved twice, so that the backup holds the slot too.
+    private void SaveTwice(SlotSettings slot)
+    {
+        var settings = Open();
+        settings.Save(slot);
+        settings.Save(slot);
+    }
+
+    // Holds a file for a while, as an antivirus or a backup does.
+    private static Task Hold(string file, FileShare share, int milliseconds)
+    {
+        var held = new FileStream(file, FileMode.Open, FileAccess.Read, share);
+        return Task.Run(async () =>
+        {
+            await Task.Delay(milliseconds);
+            await held.DisposeAsync();
+        });
+    }
+
+    [Fact]
+    public void A_missing_file_with_a_backup_is_recovered_from_it()
+    {
+        SaveTwice(Parked());
+        File.Delete(FilePath);
+
+        var settings = Open();
+
+        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+        settings.Warning.ShouldNotBeNull().ShouldContain("missing");
+        settings.WarningIsError.ShouldBeTrue();
+        settings.IsReadOnly.ShouldBeFalse();
+        File.Exists(FilePath).ShouldBeTrue();
+        // The record is one save old, so it is not trusted to say where the mount is.
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_backup_that_cannot_be_read_just_now_is_not_written_over()
+    {
+        SaveTwice(Parked());
+        File.Delete(FilePath);
+        var held = Hold(Backup, FileShare.None, 6000);
+
+        var settings = Open();
+
+        settings.IsReadOnly.ShouldBeTrue();
+        await held;
+        Open().GetSlot(1).DisplayName.ShouldBe("EQ6");
+    }
+
+    [Fact]
+    public async Task A_file_held_for_a_moment_is_read_once_it_is_freed()
+    {
+        SaveTwice(Parked());
+        var held = Hold(FilePath, FileShare.None, 300);
+
+        var settings = Open();
+
+        await held;
+        settings.IsReadOnly.ShouldBeFalse();
+        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+    }
+
+    [Fact]
+    public async Task A_save_waits_for_another_program_to_let_go()
+    {
+        SaveTwice(Parked());
+        var settings = Open();
+        var held = Hold(FilePath, FileShare.Read, 200);
+
+        settings.Save(Parked() with { DisplayName = "Shed" });
+
+        await held;
+        Open().GetSlot(1).DisplayName.ShouldBe("Shed");
+    }
+
+    [Fact]
+    public void A_file_recovered_from_damage_does_not_mark_a_mount_parked()
+    {
+        SaveTwice(Parked());
+        File.WriteAllText(FilePath, "{ broken");
+
+        var settings = Open();
+
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+        settings.Warning.ShouldNotBeNull().ShouldContain("parked");
+        Open().GetSlot(1).Park.AtPark.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_file_from_a_newer_version_does_not_mark_a_mount_parked()
+    {
+        SaveTwice(Parked());
+        File.WriteAllText(FilePath, File.ReadAllText(FilePath).Replace("\"schemaVersion\": 3", "\"schemaVersion\": 99"));
+
+        var settings = Open();
+
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+        settings.Warning.ShouldNotBeNull().ShouldContain("parked");
+    }
+
+    [Fact]
+    public void A_good_file_keeps_a_mount_parked()
+    {
+        SaveTwice(Parked());
+
+        Open().GetSlot(1).Park.AtPark.ShouldBeTrue();
+    }
+
+    public static TheoryData<string, bool> Changes => new()
+    {
+        { "driver", false }, { "mount type", false }, { "port", false }, { "network", false },
+        { "speed", true }, { "name", true }, { "same adapter, another port", true }
+    };
+
+    [Theory]
+    [MemberData(nameof(Changes))]
+    public void The_park_is_forgotten_when_the_slot_is_given_another_mount(string change, bool stillParked)
+    {
+        var adapter = new UsbAdapter(0x0403, 0x6001, "A10K3Z");
+        var saved = Parked();
+        if (change.StartsWith("same", StringComparison.Ordinal))
+            saved = saved with { Transport = saved.Transport! with { Usb = adapter } };
+        var settings = Open();
+        settings.Save(saved);
+        var told = new List<int>();
+        settings.ParkForgotten += (slot, _) => told.Add(slot);
+
+        settings.UpdateSlot(1, s => change switch
+        {
+            "driver" => s with { DriverId = "Simulator" },
+            "mount type" => s with { DriverSettings = new JsonObject { ["mountType"] = "AltAz" } },
+            "port" => s with { Transport = s.Transport! with { FallbackPort = "COM9" } },
+            "network" => s with
+            {
+                Transport = new TransportSettings { Kind = TransportKind.Udp, Udp = new UdpEndpoint("10.0.0.7", 11880) }
+            },
+            "speed" => s with { Transport = s.Transport! with { Baud = 9600 } },
+            "name" => s with { DisplayName = "Shed" },
+            _ => s with { Transport = s.Transport! with { FallbackPort = "COM9" } }
+        });
+
+        settings.GetSlot(1).Park.AtPark.ShouldBe(stillParked);
+        told.ShouldBe(stillParked ? [] : [1]);
+    }
+}

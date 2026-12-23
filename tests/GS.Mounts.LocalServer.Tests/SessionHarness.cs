@@ -76,6 +76,7 @@ public sealed class SessionHarness : IDisposable
     private readonly HighResolutionWaiter _waiter;
 
     public MountClock Clock { get; } = new();
+    public string SettingsFile => Path.Combine(_folder, "settings.json");
     public SettingsService Settings { get; }
     public RecordingMonitor Monitor { get; } = new();
     public SimulatorDriverFactory Simulator { get; } = new();

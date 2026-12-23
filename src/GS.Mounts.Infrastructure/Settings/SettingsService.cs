@@ -78,7 +78,26 @@ public sealed class SettingsService : ISettingsService
         _store = new JsonStore<SettingsData>(
             directory, "settings", currentVersion, steps, new SettingsData(new ServerSettings(), []),
             new SettingsReader(drivers).Read, Write, upgrading, memoryOnly);
+        if (_store.Recovered || _store.Newer) ForgetOldParks();
     }
+
+    // A file that may be older than what was last done cannot say a mount is parked: connecting would write the park
+    // position into a mount that may stand somewhere else.
+    private void ForgetOldParks()
+    {
+        var parked = _store.Value.Slots.Where(s => s.Value.Park.AtPark).Select(s => s.Key).ToList();
+        if (parked.Count == 0) return;
+        var slots = new SortedDictionary<int, SlotSettings>(_store.Value.Slots);
+        foreach (var number in parked)
+            slots[number] = slots[number] with { Park = slots[number].Park with { AtPark = false } };
+        _store.Correct(_store.Value with { Slots = slots },
+            "No longer taken to be parked, as the record may be out of date: "
+            + string.Join(", ", parked.Select(SlotLabel.ChooserName))
+            + ". Check where a mount stands before moving it.");
+    }
+
+    /// <summary>A save left a slot no longer marked parked, with why.</summary>
+    public event Action<int, string>? ParkForgotten;
 
     /// <inheritdoc />
     public string? Warning => _notice ?? _store.Warning;
@@ -143,23 +162,31 @@ public sealed class SettingsService : ISettingsService
         if (settings.Slot != slot)
             throw new ArgumentException($"{SlotLabel.ChooserName(settings.Slot)}'s settings cannot be saved as {SlotLabel.ChooserName(slot)}",
                 nameof(settings));
-        lock (_gate) Store(settings);
+        string? forgotten;
+        lock (_gate) (_, forgotten) = Store(settings);
         // Outside the lock: a listener may read, save, or wait for a thread that is saving.
-        SlotChanged?.Invoke(this, slot);
+        Announce(slot, forgotten);
     }
 
     /// <inheritdoc />
     public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change)
     {
-        SlotSettings changed;
+        SlotSettings stored;
+        string? forgotten;
         lock (_gate)
         {
-            changed = change(GetSlot(slot));
+            var changed = change(GetSlot(slot));
             if (changed.Slot != slot) throw new ArgumentException("A change cannot move a slot", nameof(change));
-            Store(changed);
+            (stored, forgotten) = Store(changed);
         }
+        Announce(slot, forgotten);
+        return stored;
+    }
+
+    private void Announce(int slot, string? forgotten)
+    {
+        if (forgotten is not null) ParkForgotten?.Invoke(slot, forgotten);
         SlotChanged?.Invoke(this, slot);
-        return changed;
     }
 
     /// <inheritdoc />
@@ -173,11 +200,17 @@ public sealed class SettingsService : ISettingsService
         ServerChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // Called with _gate held.
-    private void Store(SlotSettings settings)
+    // Called with _gate held. What was saved, and why it is no longer marked parked if it was.
+    private (SlotSettings Saved, string? Forgotten) Store(SlotSettings settings)
     {
-        SettingsValidator.Validate(settings);
         var saved = GetSlot(settings.Slot);
+        // Asked before the values are checked: of a parked mount, "unpark it" says more than what is wrong with them.
+        var forgotten = saved.Park.AtPark && settings.Park is { AtPark: true } ? AnotherMount(saved, settings) : null;
+        if (forgotten is not null) settings = settings with { Park = settings.Park with { AtPark = false } };
+        if (saved.Park.AtPark && settings.Park is { AtPark: true, Positions: not null }
+            && Selected(saved.Park) != Selected(settings.Park))
+            throw new SettingsException($"Unpark {SlotLabel.ChooserName(settings.Slot)} to change its park position");
+        SettingsValidator.Validate(settings);
         var driver = _drivers.FirstOrDefault(d => d.DriverId == settings.DriverId);
         if (driver is not null)
         {
@@ -186,8 +219,6 @@ public sealed class SettingsService : ISettingsService
         }
         if (_isRunning(settings.Slot) && ConnectionDiffers(saved, settings, driver))
             throw new SettingsException($"Disconnect {SlotLabel.ChooserName(settings.Slot)} to change its driver or connection");
-        if (saved.Park.AtPark && settings.Park.AtPark && Selected(saved.Park) != Selected(settings.Park))
-            throw new SettingsException($"Unpark {SlotLabel.ChooserName(settings.Slot)} to change its park position");
         // Saved by someone, so no longer as loading left it.
         _ = ResetSlots;
         var wasReset = _reset!.Contains(settings.Slot);
@@ -197,6 +228,27 @@ public sealed class SettingsService : ISettingsService
         };
         _store.Save(_store.Value with { Slots = slots });
         if (wasReset) _reset.Remove(settings.Slot);
+        return (settings, forgotten);
+    }
+
+    // A park is a place on one mount: another driver, kind of mount or device is another mount. Null if it is the same.
+    private static string? AnotherMount(SlotSettings saved, SlotSettings next)
+    {
+        static string Type(SlotSettings slot) =>
+            slot.DriverSettings?["mountType"]?.ToString().ToUpperInvariant() ?? "GERMANPOLAR";
+        if (saved.DriverId != next.DriverId) return "its driver has changed";
+        if (Type(saved) != Type(next)) return "its mount type has changed";
+        return SameDevice(saved.Transport, next.Transport) ? null : "its connection has changed";
+    }
+
+    // The speed does not change which mount is there, nor does a new port for the same adapter.
+    private static bool SameDevice(TransportSettings? was, TransportSettings? now)
+    {
+        if (was is null || now is null) return was is null && now is null;
+        if (was.Kind != now.Kind) return false;
+        if (was.Kind == TransportKind.Udp) return was.Udp == now.Udp;
+        if (was.Usb is not null && now.Usb is not null) return was.Usb == now.Usb;
+        return string.Equals(was.FallbackPort, now.FallbackPort, StringComparison.OrdinalIgnoreCase);
     }
 
     // The park position in force: the chosen name, and the angles saved under it.

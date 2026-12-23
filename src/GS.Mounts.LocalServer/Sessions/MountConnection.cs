@@ -239,7 +239,15 @@ internal sealed class MountConnection : IDisposable
         layer.ParkedChanged += (_, parked) =>
         {
             _records.Server("set_AtPark", $"{parked}");
-            Save(slot => slot with { Park = slot.Park with { AtPark = parked } });
+            // The next connection goes by what is saved, so a record that is wrong has to be heard of.
+            if (Save(slot => slot with { Park = slot.Park with { AtPark = parked } }))
+                _services.Alerts?.Resolve(AlertCatalog.ParkNotSaved(_slot));
+            else
+                Alert(AlertCatalog.ParkNotSaved(_slot), AlertSeverity.Error, "Settings",
+                    parked
+                        ? "The mount is parked, but that could not be saved: after a restart it is not taken to be parked"
+                        : "The mount is unparked, but that could not be saved: park and unpark it again before closing, "
+                          + "or the next connection takes it to be at its park position");
             // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask.
             if (parked)
                 _services.Alerts?.Note(AlertCatalog.ParkDone(_slot), AlertSeverity.Info, _slot, "Park",

@@ -86,15 +86,31 @@ internal static class DriverValues
             ((JsonObject)node!.Parent!).Remove(node.GetPropertyName());
         }
         var repaired = Stamp(slot with { DriverSettings = values }, driver, changed: false);
+        if (Refusal(repaired, driver) is null) return repaired;
+        // Some value has no field of its own to be checked by. Taken one at a time, the mount type first, only those the
+        // driver refuses are lost.
+        var kept = slot with { DriverSettings = [] };
+        foreach (var (key, value) in values.OrderByDescending(v => v.Key is "mountType" or "version"))
+        {
+            var next = (JsonObject)kept.DriverSettings.DeepClone();
+            next[key] = value?.DeepClone();
+            if (Refusal(slot with { DriverSettings = next }, driver) is { } refused)
+                messages.Add($"{name} driverSettings.{key}: {SettingsJson.Show(value)} -> default. {refused}");
+            else kept = kept with { DriverSettings = next };
+        }
+        return Stamp(kept, driver, changed: false);
+    }
+
+    private static string? Refusal(SlotSettings slot, IDriverSettingsSchema driver)
+    {
         try
         {
-            driver.Validate(repaired);
-            return repaired;
+            driver.Validate(slot);
+            return null;
         }
         catch (ArgumentException e)
         {
-            messages.Add($"{name} driverSettings: {SettingsJson.Show(values)} -> defaults. {e.Message}");
-            return Stamp(slot with { DriverSettings = [] }, driver, changed: true);
+            return e.Message;
         }
     }
 
