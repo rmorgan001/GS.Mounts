@@ -1300,7 +1300,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecHarmonics" xml:space="preserve"><value>Harmonics</value></data>
   <data name="TipPecHarmonics" xml:space="preserve"><value>Multiples of the worm's frequency fitted. 5 covers most mounts' worm and gear error. 1 to 10.</value></data>
   <data name="PecWormPeriod" xml:space="preserve"><value>Worm period (s)</value></data>
-  <data name="TipPecWormPeriod" xml:space="preserve"><value>Seconds of one worm turn, for a mount that does not report its worm. 0 asks the mount. Taken up at the next connection.</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Seconds of one worm turn, for a mount that does not report its worm. 0 asks the mount. Taken up at the next connection. Give it as exactly as you can: worm turns are counted in steps from it, and a small error adds up with every turn.</value></data>
   <data name="PecReversePhd" xml:space="preserve"><value>Reverse PHD2's right ascension</value></data>
   <data name="TipPecReversePhd" xml:space="preserve"><value>If playback makes PHD2's right ascension worse, not better, reverse it here and capture again.</value></data>
   <data name="PecPlayOnConnect" xml:space="preserve"><value>Play back on connecting</value></data>
@@ -3109,4 +3109,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>Being copied</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Ready, the series has a score and can be used. Needs syncs, it has some but not yet enough to be rated, usually about 8. Do not use, it is rated 0. Empty, it has no syncs. Waiting, a copy into this series needs more new syncs. Disagrees, those new syncs do not fit the series being copied. Being copied, its syncs are the ones to be added.</value></data>
   <data name="PmModelCheck" xml:space="preserve"><value>Check it</value></data>
+  <data name="ConfirmPecDefaults" xml:space="preserve"><value>Put the PEC settings back to the usual ones? The chosen curve is kept; gain and phase shift go back, on a curve that is playing too.</value></data>
+  <data name="PecImportedQuestion" xml:space="preserve"><value>{0} was imported, so where it starts on this worm is not known. Resync it first, or use it anyway?</value></data>
+  <data name="PecBefore" xml:space="preserve"><value>At the last capture, without this correction: {0}″ RMS</value></data>
 </root>

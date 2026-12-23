@@ -168,6 +168,12 @@ public sealed record PecPanelState(
     /// <summary>The chosen curve is tied to the home sensor, as an auto home left the step count when it was made.</summary>
     public bool SensorTied { get; init; }
 
+    /// <summary>
+    /// The error at the last capture or resync of this connection, drift taken out: what the live figure is held
+    /// against. Null before one.
+    /// </summary>
+    public double? BeforeRmsArcseconds { get; init; }
+
     /// <summary>What PEC reads from the mount, as of now; none without a connection.</summary>
     public PecMountData? MountData { get; init; }
 

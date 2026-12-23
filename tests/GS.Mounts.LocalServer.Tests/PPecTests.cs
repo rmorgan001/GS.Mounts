@@ -55,6 +55,31 @@ public sealed class PPecTests : IDisposable
         return new SlotDirectory(_slots, _h.Settings).Panel(6);
     }
 
+    // 5 of the PEC review: the mount's own correction and the server's would correct the same error twice.
+    [Fact]
+    public void A_curve_is_not_played_while_the_mounts_own_correction_is_on()
+    {
+        Connected("2E6000");
+        var pec = _slots[6].Pec;
+        pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
+
+        Should.Throw<InvalidOperationException>(() => pec.SetPlayback(true, true)).Message.ShouldContain("PPEC");
+        Should.Throw<InvalidOperationException>(() => pec.StartCapture(Abstractions.Ui.PecSource.Simulator, 1)).Message.ShouldContain("PPEC");
+    }
+
+    [Fact]
+    public void The_mounts_own_correction_is_not_switched_on_under_a_playing_curve()
+    {
+        var panel = Connected();
+        var pec = _slots[6].Pec;
+        pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
+        var until = DateTime.UtcNow.AddSeconds(15);
+        while (!pec.Read().Available && DateTime.UtcNow < until) Thread.Sleep(100);
+        pec.SetPlayback(true, true);
+
+        Should.Throw<InvalidOperationException>(() => panel.SetPPec(true)).Message.ShouldContain("PEC");
+    }
+
     // The :W commands sent to the RA axis for PPEC: 0 and 1 train and stop, 2 and 3 switch on and off.
     private List<string> Sent()
     {

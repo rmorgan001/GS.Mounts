@@ -131,6 +131,21 @@ public sealed record PecModel
         return Harmonics == 0 ? 0 : high - low;
     }
 
+    /// <summary>
+    /// The share of what was measured that the curve accounts for, 0 to 1: its own mean square against that and what
+    /// was left over.
+    /// </summary>
+    public double Explained
+    {
+        get
+        {
+            double curve = 0;
+            for (var n = 1; n <= Harmonics; n++) curve += (A[n - 1] * A[n - 1] + B[n - 1] * B[n - 1]) / 2;
+            var all = curve + ResidualRmsArcseconds * ResidualRmsArcseconds;
+            return all > 0 ? curve / all : 0;
+        }
+    }
+
     /// <summary>Amplitude of harmonic n, arcseconds.</summary>
     public double Amplitude(int n) => n >= 1 && n <= Harmonics ? Math.Sqrt(A[n - 1] * A[n - 1] + B[n - 1] * B[n - 1]) : 0;
 }

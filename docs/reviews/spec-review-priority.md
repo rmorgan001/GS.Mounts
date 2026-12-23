@@ -27,22 +27,24 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
 
-## PEC findings not yet fixed
+## PEC findings
 
-From the review of 2026-12-22. All ten confirmed by reading the code, 2026-12-23; none tried on a mount.
+From the review of 2026-12-22. All ten confirmed by reading the code; fixed 2026-12-23 except as said. None tried on a
+mount.
 
-- **Reset to defaults** also resets gain and phase shift on screen while a playing curve keeps its old ones, with no
-  confirmation.
-- Choosing another curve during playback skips the out-of-step and worm-size checks.
-- A capture has no quality check (coverage, leftover, size), yet Tonight's PEC plays it at once.
-- Turning the PEC tab off does not end a capture, which may then play with no button to stop it.
-- The mount's own PPEC can run at the same time and correct twice.
-- A typed worm period must be very accurate, and nothing says so.
-- Resync overwrites the curve with no undo, and can drop a home-sensor tie.
-- A refused capture still stops playback.
-- The tab cannot show whether PEC helps: no before and after, and drift is counted in the RMS.
-- Some messages mislead ("not parked" for imported curves, "Set it in Setup", "Charts tab"; engine errors are
-  English only).
+- *Fixed.* **Reset to defaults** also reset gain and phase shift on screen while a playing curve kept its old ones, with
+  no confirmation.
+- *Fixed.* Choosing another curve during playback skipped the out-of-step and worm-size checks.
+- *Fixed.* Tonight's PEC played a capture with no quality check. It now keeps, but does not play, one that explains
+  less than half of the errors.
+- *Fixed.* Turning the PEC tab off did not end a capture.
+- *Fixed.* The mount's own PPEC could run at the same time and correct twice.
+- *Fixed.* Nothing said a typed worm period must be very accurate.
+- *Fixed.* Resync overwrote the curve with no undo. The curve as it was is now kept beside it.
+- *Fixed.* A refused capture stopped playback.
+- *Fixed.* The tab could not show whether PEC helps: drift is now out of the live figure, and the figure from the last
+  capture is shown beside it.
+- *Partly fixed.* Misleading messages: the three wrong ones are put right. Engine errors are still English only.
 
 ## Client watchdog findings, open
 

@@ -1300,7 +1300,7 @@
   <data name="PecHarmonics" xml:space="preserve"><value>谐波数</value></data>
   <data name="TipPecHarmonics" xml:space="preserve"><value>拟合的蜗杆频率倍数。5 可覆盖大多数赤道仪的蜗杆和齿轮误差。1 到 10。</value></data>
   <data name="PecWormPeriod" xml:space="preserve"><value>蜗杆周期（秒）</value></data>
-  <data name="TipPecWormPeriod" xml:space="preserve"><value>蜗杆一圈的秒数，用于不报告蜗杆参数的赤道仪。0 表示向赤道仪查询。下次连接时生效。</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>蜗杆一圈的秒数，用于不报告蜗杆参数的赤道仪。0 表示向赤道仪查询。下次连接时生效。请尽量准确地填写：蜗杆转数按它以步数计算，微小误差会随每一转累积。</value></data>
   <data name="PecReversePhd" xml:space="preserve"><value>反转 PHD2 赤经方向</value></data>
   <data name="TipPecReversePhd" xml:space="preserve"><value>如果回放使 PHD2 的赤经变差，请在此反转后重新采集。</value></data>
   <data name="PecPlayOnConnect" xml:space="preserve"><value>连接时自动回放</value></data>
@@ -3109,4 +3109,7 @@
   <data name="PmSeriesCopied" xml:space="preserve"><value>正在被复制</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>状态：“可用”，该序列已有评分，可以使用。“同步不足”，已有同步但还不足以评分，通常约需 8 次。“请勿使用”，评分为 0。“空”，没有同步。“等待中”，复制到本序列还需要更多新同步。“不一致”，这些新同步与被复制的序列不吻合。“正在被复制”，将要加入的就是它的同步。</value></data>
   <data name="PmModelCheck" xml:space="preserve"><value>需检查</value></data>
+  <data name="ConfirmPecDefaults" xml:space="preserve"><value>将 PEC 设置恢复为默认值？保留所选曲线；增益和相移恢复默认，正在播放的曲线也一样。</value></data>
+  <data name="PecImportedQuestion" xml:space="preserve"><value>{0} 是导入的，因此不知道它在这根蜗杆上的起点。先重新同步，还是直接使用？</value></data>
+  <data name="PecBefore" xml:space="preserve"><value>上次采集时（未做此修正）：{0}″ RMS</value></data>
 </root>

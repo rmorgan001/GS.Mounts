@@ -128,7 +128,11 @@ public static class PecDrawing
     {
         if (samples.Count == 0) return 0;
         var mean = samples.Average(s => s.ErrorArcseconds);
-        return Math.Sqrt(samples.Average(s => (s.ErrorArcseconds - mean) * (s.ErrorArcseconds - mean)));
+        // A steady drift, as from polar alignment, is not periodic error: the straight line through them is taken out.
+        var middle = samples.Average(s => s.Seconds);
+        var spread = samples.Sum(s => (s.Seconds - middle) * (s.Seconds - middle));
+        var slope = spread > 0 ? samples.Sum(s => (s.Seconds - middle) * (s.ErrorArcseconds - mean)) / spread : 0;
+        return Math.Sqrt(samples.Average(s => Math.Pow(s.ErrorArcseconds - mean - slope * (s.Seconds - middle), 2)));
     }
 
     /// <summary>The point at an angle on a dial of radius r about (c, c), 0 at the top, clockwise.</summary>

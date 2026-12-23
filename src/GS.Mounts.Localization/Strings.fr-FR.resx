@@ -1300,7 +1300,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecHarmonics" xml:space="preserve"><value>Harmoniques</value></data>
   <data name="TipPecHarmonics" xml:space="preserve"><value>Multiples de la fréquence de la vis ajustés. 5 couvre l'erreur de vis et d'engrenage de la plupart des montures. 1 à 10.</value></data>
   <data name="PecWormPeriod" xml:space="preserve"><value>Période de la vis (s)</value></data>
-  <data name="TipPecWormPeriod" xml:space="preserve"><value>Secondes d'un tour de vis, pour une monture qui ne l'indique pas. 0 interroge la monture. Pris en compte à la prochaine connexion.</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Secondes d'un tour de vis, pour une monture qui ne l'indique pas. 0 interroge la monture. Pris en compte à la prochaine connexion. Donnez-la aussi exactement que possible : les tours de vis sont comptés en pas à partir d’elle, et une petite erreur s’ajoute à chaque tour.</value></data>
   <data name="PecReversePhd" xml:space="preserve"><value>Inverser l'ascension droite de PHD2</value></data>
   <data name="TipPecReversePhd" xml:space="preserve"><value>Si la lecture aggrave l'ascension droite dans PHD2, inversez-la ici et enregistrez à nouveau.</value></data>
   <data name="PecPlayOnConnect" xml:space="preserve"><value>Lire à la connexion</value></data>
@@ -3109,4 +3109,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>En cours de copie</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>État : Prête, la série a une note et peut être utilisée. Trop peu, elle a des synchronisations mais pas encore assez pour être notée, en général environ 8. À ne pas utiliser, elle est notée 0. Vide, elle n’a aucune synchronisation. En attente, une copie vers cette série a besoin d’autres synchronisations nouvelles. Désaccord, ces nouvelles synchronisations ne concordent pas avec la série copiée. En cours de copie, ses synchronisations sont celles qui seront ajoutées.</value></data>
   <data name="PmModelCheck" xml:space="preserve"><value>À vérifier</value></data>
+  <data name="ConfirmPecDefaults" xml:space="preserve"><value>Remettre les réglages PEC aux valeurs habituelles ? La courbe choisie est gardée ; le gain et le déphasage reviennent, aussi sur une courbe en cours.</value></data>
+  <data name="PecImportedQuestion" xml:space="preserve"><value>{0} a été importée : on ne sait pas où elle commence sur cette vis sans fin. La resynchroniser d’abord, ou l’utiliser quand même ?</value></data>
+  <data name="PecBefore" xml:space="preserve"><value>À la dernière capture, sans cette correction : {0}″ RMS</value></data>
 </root>

@@ -415,6 +415,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         lock (_gate) pec = _pec;
         if (!settings.ShowPecTab)
         {
+            pec?.StopCapture();
             pec?.SetPlayback(false);
             pec?.SetWatch(false);
         }
@@ -422,6 +423,15 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
     public string? SiteChangedBy { get; set; }
+
+    /// <summary>The mount's own PPEC is not switched on or trained under a curve of the server's.</summary>
+    public void RequireNoSoftwarePec()
+    {
+        PecEngine? pec;
+        lock (_gate) pec = _pec;
+        if (pec is not null && (pec.IsPlaying || pec.IsCapturing))
+            throw new InvalidOperationException("Stop PEC playback or capture first: the mount's PPEC would correct the same error twice");
+    }
 
     /// <summary>A guide pulse is being carried out.</summary>
     public bool IsPulseGuiding => _connection?.Mount.Layer.IsPulseGuiding ?? false;

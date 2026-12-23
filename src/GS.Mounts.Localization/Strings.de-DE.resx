@@ -1300,7 +1300,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecHarmonics" xml:space="preserve"><value>Harmonische</value></data>
   <data name="TipPecHarmonics" xml:space="preserve"><value>Angepasste Vielfache der Schneckenfrequenz. 5 deckt bei den meisten Montierungen Schnecken- und Getriebefehler ab. 1 bis 10.</value></data>
   <data name="PecWormPeriod" xml:space="preserve"><value>Schneckenperiode (s)</value></data>
-  <data name="TipPecWormPeriod" xml:space="preserve"><value>Sekunden einer Schneckenumdrehung, für Montierungen ohne Angabe. 0 fragt die Montierung. Gilt ab der nächsten Verbindung.</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Sekunden einer Schneckenumdrehung, für Montierungen ohne Angabe. 0 fragt die Montierung. Gilt ab der nächsten Verbindung. Geben Sie sie so genau wie möglich an: Die Schneckenumdrehungen werden daraus in Schritten gezählt, und ein kleiner Fehler wächst mit jeder Umdrehung.</value></data>
   <data name="PecReversePhd" xml:space="preserve"><value>PHD2-Rektaszension umkehren</value></data>
   <data name="TipPecReversePhd" xml:space="preserve"><value>Wenn die Wiedergabe PHD2s Rektaszension verschlechtert, hier umkehren und neu aufzeichnen.</value></data>
   <data name="PecPlayOnConnect" xml:space="preserve"><value>Beim Verbinden abspielen</value></data>
@@ -3109,4 +3109,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>Wird kopiert</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Bereit, die Serie hat eine Bewertung und kann verwendet werden. Braucht Syncs, sie hat welche, aber noch zu wenige für eine Bewertung, meist etwa 8. Nicht verwenden, sie ist mit 0 bewertet. Leer, sie hat keine Syncs. Wartet, eine Kopie in diese Serie braucht weitere neue Syncs. Passt nicht, diese neuen Syncs passen nicht zur kopierten Serie. Wird kopiert, ihre Syncs sind die, die hinzugefügt werden.</value></data>
   <data name="PmModelCheck" xml:space="preserve"><value>Prüfen</value></data>
+  <data name="ConfirmPecDefaults" xml:space="preserve"><value>Die PEC-Einstellungen auf die üblichen zurücksetzen? Die gewählte Kurve bleibt; Verstärkung und Phasenverschiebung werden zurückgesetzt, auch bei laufender Kurve.</value></data>
+  <data name="PecImportedQuestion" xml:space="preserve"><value>{0} wurde importiert, daher ist nicht bekannt, wo sie auf dieser Schnecke beginnt. Erst neu synchronisieren, oder trotzdem verwenden?</value></data>
+  <data name="PecBefore" xml:space="preserve"><value>Bei der letzten Aufnahme, ohne diese Korrektur: {0}″ RMS</value></data>
 </root>

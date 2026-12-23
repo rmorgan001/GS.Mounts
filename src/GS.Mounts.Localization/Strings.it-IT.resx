@@ -1300,7 +1300,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecHarmonics" xml:space="preserve"><value>Armoniche</value></data>
   <data name="TipPecHarmonics" xml:space="preserve"><value>Multipli della frequenza della vite adattati. 5 copre l'errore di vite e ingranaggi della maggior parte delle montature. Da 1 a 10.</value></data>
   <data name="PecWormPeriod" xml:space="preserve"><value>Periodo della vite (s)</value></data>
-  <data name="TipPecWormPeriod" xml:space="preserve"><value>Secondi di un giro della vite, per montature che non lo indicano. 0 lo chiede alla montatura. Valido dalla connessione successiva.</value></data>
+  <data name="TipPecWormPeriod" xml:space="preserve"><value>Secondi di un giro della vite, per montature che non lo indicano. 0 lo chiede alla montatura. Valido dalla connessione successiva. Indicatelo il più esattamente possibile: i giri della vite sono contati in passi a partire da esso, e un piccolo errore si somma a ogni giro.</value></data>
   <data name="PecReversePhd" xml:space="preserve"><value>Inverti l'ascensione retta di PHD2</value></data>
   <data name="TipPecReversePhd" xml:space="preserve"><value>Se la riproduzione peggiora l'ascensione retta in PHD2, invertila qui e acquisisci di nuovo.</value></data>
   <data name="PecPlayOnConnect" xml:space="preserve"><value>Riproduci alla connessione</value></data>
@@ -3109,4 +3109,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>In copia</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>Stato: Pronta, la serie ha un punteggio e si può usare. Servono sync, ne ha ma non ancora abbastanza per un punteggio, di solito circa 8. Da non usare, ha punteggio 0. Vuota, non ha sync. In attesa, una copia in questa serie ha bisogno di altri sync nuovi. Non concorda, quei nuovi sync non concordano con la serie copiata. In copia, i suoi sync sono quelli da aggiungere.</value></data>
   <data name="PmModelCheck" xml:space="preserve"><value>Da controllare</value></data>
+  <data name="ConfirmPecDefaults" xml:space="preserve"><value>Riportare le impostazioni PEC a quelle abituali? La curva scelta resta; guadagno e sfasamento tornano, anche su una curva in esecuzione.</value></data>
+  <data name="PecImportedQuestion" xml:space="preserve"><value>{0} è stata importata, quindi non si sa dove inizi su questa vite senza fine. Risincronizzarla prima, o usarla comunque?</value></data>
+  <data name="PecBefore" xml:space="preserve"><value>All’ultima acquisizione, senza questa correzione: {0}″ RMS</value></data>
 </root>

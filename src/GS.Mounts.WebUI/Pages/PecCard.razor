@@ -304,7 +304,7 @@
                             else if (pec.OutOfSync && model is not null)
                             {
                                 @* Asked first: the owner may know the mount was not moved, or may rather capture again. *@
-                                <ConfirmButton Class="go pec-out-of-sync" Label="@Text["PecPlaybackStart"]" Question="@Text["PecOutOfSyncQuestion", model.Name]"
+                                <ConfirmButton Class="go pec-out-of-sync" Label="@Text["PecPlaybackStart"]" Question="@Text[model.Lineage == "imported" ? "PecImportedQuestion" : "PecOutOfSyncQuestion", model.Name]"
                                                Yes="@Text["PecUseAnyway"]" Hint="@Text["HintPecPlaybackOn"]" Disabled="@(capturing || !pec.Available)"
                                                Confirmed="() => Act(() => Panel.SetPecPlayback(true, true))" />
                             }
@@ -349,7 +349,11 @@
                 {
                     var range = PecDrawing.Range(PecDrawing.Centred(pec.Trace));
                     var path = PecDrawing.Trace(pec.Trace, range, out var span);
-                    <p class="pec-count">@Text["PecLive", Figure(PecDrawing.Rms(pec.Trace), "0.00"), TimeSpan.FromSeconds(Math.Round(span)).ToString("c", CultureInfo.InvariantCulture)]</p>
+                    <p class="pec-count">@Text["PecLive", Figure(PecDrawing.Rms(pec.Trace), "0.00"), TimeSpan.FromSeconds(Math.Round(span)).ToString("c", CultureInfo.InvariantCulture)]</p>
+                    @if (pec.Playback.Running && pec.BeforeRmsArcseconds is { } before)
+                    {
+                        <p class="pec-count">@Text["PecBefore", Figure(before, "0.00")]</p>
+                    }
                     <div class="pec-plot short">
                         <div class="y-labels" aria-hidden="true"><span>+@Figure(range, "0")″</span><span>0</span><span>−@Figure(range, "0")″</span></div>
                         <svg viewBox="0 0 @PecDrawing.Width @PecDrawing.Height" preserveAspectRatio="none" role="img" aria-label="@Text["PecLiveChart"]">
@@ -485,7 +489,8 @@
                         <p><small>@Text["PecNeedsNothing"]</small></p>
                     </fieldset>
                     <div class="row">
-                        <button type="button" @onclick="() => Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model, Lineage = s.Pec.Lineage, StepOffset = s.Pec.StepOffset } })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
+                        <ConfirmButton Class="" Label="@Text["ResetToDefaults"]" Question="@Text["ConfirmPecDefaults"]" Yes="@Text["ResetToDefaults"]" Hint="@Text["HintDefaults"]"
+                                       Confirmed="Defaults" />
                     </div>
                 </div>
             }
@@ -625,6 +630,13 @@
             _refusals++;
         }
         _slot = _setup.Get(Slot);
+    }
+
+    // What the curve is and where it counts from are kept; how it is made and played goes back.
+    private Task Defaults()
+    {
+        Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model, Lineage = s.Pec.Lineage, StepOffset = s.Pec.StepOffset } });
+        return Task.CompletedTask;
     }
 
     private void Pec(Func<PecSettings, PecSettings> change) => Save(s => s with { Pec = change(s.Pec) });

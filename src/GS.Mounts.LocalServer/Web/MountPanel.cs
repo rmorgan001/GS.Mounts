@@ -172,6 +172,7 @@ public sealed class MountPanel(
     public void SetPPec(bool on)
     {
         Ui("SetPPec", $"{on}");
+        if (on) session.RequireNoSoftwarePec();
         Correction().SetOn(on);
         settings.UpdateSlot(session.Slot, slot =>
         {
@@ -184,6 +185,7 @@ public sealed class MountPanel(
     public void SetPPecTraining(bool on)
     {
         Ui("SetPPecTraining", $"{on}");
+        if (on) session.RequireNoSoftwarePec();
         var correction = Correction();
         if (on && session.Mount.Layer.Tracking != true) throw new InvalidOperationException("Tracking must be on first");
         correction.SetTraining(on);

@@ -125,6 +125,10 @@ public sealed class PecResyncEngineTests : IDisposable
         double left = Math.Abs(after.Selected!.ZeroPhaseSteps - original.ZeroPhaseSteps);
         left.ShouldBeLessThan(original.StepsPerWormCycle * 0.03);
         after.Selected.Lineage.ShouldBe(_h.Settings.GetSlot(1).Pec.Lineage);
+        // The curve as it was is kept beside it, so that a resync can be gone back on.
+        var kept = after.Models.Single(m => m.Name == name + " before resync").Name;
+        JsonSerializer.Deserialize<PecModel>(pec.Export(kept, pemPro: false).Contents, Json)!
+            .ZeroPhaseSteps.ShouldBe(moved.ZeroPhaseSteps);
     }
 
     [Fact]

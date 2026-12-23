@@ -36,7 +36,11 @@ Added by the owner while it was built (2026-12-08):
   - PHD2, guiding: that, less how far the motor itself has been moved ahead of pure sidereal tracking.
   - Simulator: its own periodic error (`periodicErrorArcseconds`, ±10″ by default, with 1/3 and 1/8 at 2× and 3×),
     plus the motor's own lead, seeing and a slow drift.
-- A slew, tracking stopping, a rate other than sidereal or a disconnection ends a capture without a model.
+- A slew, tracking stopping, a rate other than sidereal or a disconnection ends a capture without a model. So does
+  turning the PEC tab off.
+- A capture that is refused changes nothing: a curve playing keeps playing.
+- A curve from Tonight's PEC that accounts for less than half of what was measured (`PecModel.Explained`) is kept and
+  chosen but not played; the card says so. (Added 2026-12-23.)
 - The fit is one ordinary least squares solution of c0 + m·t + Σ (aₙ sin nθ + bₙ cos nθ), n = 1 to 5 by default, with a
   small Gaussian elimination solver and one 3.5σ clipping pass. The drift (step A of the blueprint) is fitted with the
   harmonics rather than before them, so that a single turn is not bent by it.
@@ -44,7 +48,13 @@ Added by the owner while it was built (2026-12-08):
   layer's tracking rate (`PointingLayer.PecRate`, arcseconds a second, west positive). ASCOM `RightAscensionRate` is
   left to the clients. Changes under 0.002″/s are not sent. It stands aside with no correction while slewing or not
   tracking, and ramps back over 5 s.
-- Gain 0 to 1.2; phase shift −180° to 180°.
+- Gain 0 to 1.2; phase shift −180° to 180°. A saved change reaches a curve that is playing, Reset to defaults
+  included, which asks first.
+- A curve chosen while another plays is checked as it would be before playing; one that is out of step or made for
+  another worm stops playback instead.
+- The server's playback or capture and the mount's own PPEC are never both on: each is refused while the other is.
+- The live figure has a steady drift taken out. While playing, the card shows beside it the figure measured at this
+  connection's last capture or resync.
 - Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.
 
 ## Limits
@@ -62,7 +72,8 @@ Added by the owner while it was built (2026-12-08):
   same sources as a capture. Every whole degree is tried, with the offset, drift and size fitted by least squares at
   each, then the best is refined to a tenth of a degree. It is used only if the curve explains at least half of the
   error left once drift is out, at 0.4 to 2.5 times its size, right way up, and no place 30 degrees or more away fits
-  within 15 % as well. Then the curve's phase zero is moved, the curve saved and played.
+  within 15 % as well. Then the curve's phase zero is moved, the curve saved and played. The curve as it was is kept as
+  "<name> before resync", with what its step count counted from.
 - Each slot keeps what its step count counts from (`PecSettings.Lineage`): "sensor:" and the sensor's saved place after
   a successful auto home, kept through parked sessions, and a new name whenever the mount connects without being
   parked. Each curve keeps the same (`PecModel.Lineage`) from its capture or resync; "imported" for an imported one.

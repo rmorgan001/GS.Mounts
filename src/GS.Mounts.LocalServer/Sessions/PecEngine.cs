@@ -25,13 +25,14 @@ using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pec;
 using GS.Mounts.Core.Pointing;
+using GS.Mounts.WebUI.ViewModels;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>Playback of a curve that is probably out of step with the worm was asked for without the owner agreeing.</summary>
 public sealed class PecOutOfSyncException(string model) : InvalidOperationException(
-    $"The mount was not parked when it connected, so the PEC curve {model} is probably out of step with the worm. " +
-    "Capture a new one, or confirm that it should be used anyway.");
+    $"The PEC curve {model} is probably out of step with the worm: the mount was not parked when it connected, or the " +
+    "curve was imported. Resync it, capture a new one, or confirm that it should be used anyway.");
 
 /// <summary>
 /// A slot's software periodic error correction: it captures the worm's error over 1 to 5 turns, fits and keeps
@@ -80,6 +81,8 @@ public sealed class PecEngine : IDisposable
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
     // 1 when tonight's curve is made and is to start playing.
     private int _playWhenFree;
+    // The error measured at the last capture, to hold the live figure against.
+    private double? _beforeRms;
 
     // The live trace, for watching playback work.
     private readonly Queue<PecSample> _trace = new();
@@ -130,6 +133,7 @@ public sealed class PecEngine : IDisposable
                 OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name),
                 SensorTied = selected?.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal) == true,
                 MountData = _mount is { } connected ? DataOf(connected) : null,
+                BeforeRmsArcseconds = _beforeRms,
                 HomeWouldSync = selected is not null && _playback is null && OutOfSync(selected.Name)
                                 && selected.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal)
                                 && _mount?.Driver is IHomeSensor { HasHomeSensor: true }
@@ -181,13 +185,15 @@ public sealed class PecEngine : IDisposable
             if (_playback is not null) return new PecStatus(true, true);
             Load();
             var chosen = _models.ContainsKey(Settings.Model);
-            var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null && chosen;
+            var ownOn = _mount?.Driver is IPPec { CanPPec: true, PPecOn: true };
+            var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null && chosen && !ownOn;
             var why = ready || _mount is null ? PecWhy.None
                 : _unavailable is not null ? PecWhy.Unavailable
                 : _capture is not null ? PecWhy.Busy
                 : !chosen ? PecWhy.NoCurve
+                : ownOn ? PecWhy.Unavailable
                 : PecWhy.None;
-            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable);
+            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable ?? (ownOn ? PPecFirst : null));
         }
     }
 
@@ -229,30 +235,13 @@ public sealed class PecEngine : IDisposable
     {
         var mount = _session.Mount;
         _session.RequireNotHeld();
+        // Looked at before anything is changed, so that a refused capture leaves a playing curve playing.
+        lock (_gate) Check(mount, source, resyncOf);
         StopPlayback();
         string about;
         lock (_gate)
         {
-            if (_capture is not null) throw new InvalidOperationException("A capture is already under way");
-            var worm = Worm(mount) ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known");
-            RequireTracking(mount);
-            switch (source)
-            {
-                case PecSource.Simulator when mount.Driver is not ISimulatedPeriodicError { HasPeriodicError: true }:
-                    throw new InvalidOperationException(
-                        "Only the Simulator, with its periodic error above 0, can be its own source");
-                case PecSource.PhdUnguided or PecSource.PhdGuided
-                    when _session.Phd.Read().Link != PhdLink.Connected:
-                    throw new InvalidOperationException("Connect to PHD2 first, on the Charts tab");
-                case PecSource.PhdUnguided or PecSource.PhdGuided
-                    when Math.Abs(mount.State.Current.RaDec.DeclinationDegrees) > HighestPhdDeclination:
-                    throw new InvalidOperationException(
-                        $"Track a star within {HighestPhdDeclination}° of the celestial equator: nearer the pole PHD2 sees too little of the worm");
-            }
-            if (resyncOf is not null && _models.GetValueOrDefault(resyncOf) is { StepsPerWormCycle: > 0 } curve
-                && Math.Abs(curve.StepsPerWormCycle - worm.StepsPerCycle) > 1)
-                throw new InvalidOperationException(
-                    $"{resyncOf} was made for a worm of {curve.StepsPerWormCycle:0} steps; this mount's has {worm.StepsPerCycle:0}");
+            var worm = Check(mount, source, resyncOf);
             var snapshot = mount.State.Current;
             _capture = new Capture(source, cycles, worm.Period, worm.StepsPerCycle, Base(mount, snapshot),
                 _services.Time.GetTimestamp(), LastPhd()) { Tonight = tonight, Turns = turns, ResyncOf = resyncOf };
@@ -268,6 +257,39 @@ public sealed class PecEngine : IDisposable
         Log(resyncOf is not null
             ? $"PEC resync of {resyncOf} started: {turns:0.#} worm turn from {source}; {about}"
             : $"PEC capture started: {cycles} worm turns from {source}{(tonight ? ", to play tonight" : "")}; {about}");
+    }
+
+    // Whether a capture can begin now; the worm, if it can. Called with the lock held.
+    private (double Period, double StepsPerCycle) Check(ActiveMount mount, PecSource source, string? resyncOf)
+    {
+        if (_capture is not null) throw new InvalidOperationException("A capture is already under way");
+        var worm = Worm(mount) ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known");
+        RequireNoPPec(mount);
+        RequireTracking(mount);
+        switch (source)
+        {
+            case PecSource.Simulator when mount.Driver is not ISimulatedPeriodicError { HasPeriodicError: true }:
+                throw new InvalidOperationException(
+                    "Only the Simulator, with its periodic error above 0, can be its own source");
+            case PecSource.PhdUnguided or PecSource.PhdGuided
+                when _session.Phd.Read().Link != PhdLink.Connected:
+                throw new InvalidOperationException("Connect to PHD2 first, on the Plots tab");
+            case PecSource.PhdUnguided or PecSource.PhdGuided
+                when Math.Abs(mount.State.Current.RaDec.DeclinationDegrees) > HighestPhdDeclination:
+                throw new InvalidOperationException(
+                    $"Track a star within {HighestPhdDeclination}° of the celestial equator: nearer the pole PHD2 sees too little of the worm");
+        }
+        if (resyncOf is not null && _models.GetValueOrDefault(resyncOf) is { StepsPerWormCycle: > 0 } curve
+            && Math.Abs(curve.StepsPerWormCycle - worm.StepsPerCycle) > 1)
+            throw new InvalidOperationException(
+                $"{resyncOf} was made for a worm of {curve.StepsPerWormCycle:0} steps; this mount's has {worm.StepsPerCycle:0}");
+        return worm;
+    }
+
+    /// <summary>A curve is being played.</summary>
+    public bool IsPlaying
+    {
+        get { lock (_gate) return _playback is not null; }
     }
 
     /// <summary>A capture or resync is gathering now.</summary>
@@ -292,13 +314,26 @@ public sealed class PecEngine : IDisposable
     /// <summary>Chooses the model played back; a playback under way takes it up at once.</summary>
     public void Select(string name)
     {
+        string? why = null;
         lock (_gate)
         {
             Load();
             var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
             Settle(s => s with { Model = model.Name });
-            if (_playback is { } playback) playback.Model = model;
+            if (_playback is { } playback)
+            {
+                // Checked as it would be before playing.
+                if (OutOfSync(model.Name)) why = "is probably out of step with the worm";
+                else if (model.StepsPerWormCycle > 0 && _worm is { } worm
+                         && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1) why = "was made for another worm";
+                else playback.Model = model.StepsPerWormCycle <= 0 && _worm is { } own
+                    ? model with { StepsPerWormCycle = own.StepsPerCycle }
+                    : model;
+            }
         }
+        if (why is null) return;
+        StopPlayback();
+        Log(MonitorType.Warning, $"PEC playback stopped: {name} was chosen and {why}");
     }
 
     /// <summary>Renames a model.</summary>
@@ -450,6 +485,7 @@ public sealed class PecEngine : IDisposable
         {
             if (_capture is not null) throw new InvalidOperationException("A capture is under way");
             if (_playback is not null) return;
+            RequireNoPPec(mount);
             Load();
             var model = _models.GetValueOrDefault(Settings.Model)
                         ?? throw new InvalidOperationException("Choose a PEC model first");
@@ -572,6 +608,7 @@ public sealed class PecEngine : IDisposable
             (_wormReported, _wormSource) = (null, PecWormSource.Unknown);
             _unavailable = null;
             _madeNow.Clear();
+            _beforeRms = null;
             _watching = false;
             _lastHome = mount?.Layer.AutoHomeOutcome;
             _lastReSyncs = mount?.Layer.ReSyncCount ?? 0;
@@ -594,6 +631,12 @@ public sealed class PecEngine : IDisposable
                         "PEC playback not started on connecting: the mount was not parked, so the curve is probably out of step");
                 }
             }
+        }
+        // However they were saved, by the slider or by Reset to defaults, the curve playing takes them.
+        if (_playback is { } running)
+        {
+            var saved = Settings;
+            (running.Gain, running.PhaseShiftDegrees) = (saved.Gain, saved.PhaseShiftDegrees);
         }
         if (mount is null) return (stop, start);
         MountSnapshot snapshot;
@@ -729,11 +772,16 @@ public sealed class PecEngine : IDisposable
             Write(model);
             _models[name] = model;
             _madeNow.Add(name);
+            _beforeRms = PecDrawing.Rms(capture.Samples);
             // A shift chosen for another curve has nothing to do with this one, which was made where the worm is.
             Settle(s => s with { Model = name, PhaseShiftDegrees = 0 });
-            End(PecCaptureStage.Done, null, name);
+            var poor = capture.Tonight && model.Explained < PecResyncResult.LeastExplained;
+            End(PecCaptureStage.Done, poor
+                ? string.Create(CultureInfo.InvariantCulture,
+                    $"Kept, but not played: the curve explains only {model.Explained * 100:0}% of the errors. Capture again, or start playback if it looks right.")
+                : null, name);
             // Started once the look that finished the capture has let go of the engine.
-            if (capture.Tonight) _playWhenFree = 1;
+            if (capture.Tonight && !poor) _playWhenFree = 1;
             Log($"PEC model {name}: {model.PeakToPeak():0.0}\" peak to peak, {model.ResidualRmsArcseconds:0.00}\" RMS left, drift {model.DriftArcsecondsPerSecond:0.000}\"/s");
         }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException)
@@ -767,6 +815,11 @@ public sealed class PecEngine : IDisposable
                 return;
             }
             var moved = PecResync.Apply(model, found.ShiftDegrees, steps) with { Lineage = Settings.Lineage };
+            // The curve as it was is kept beside it, with what it counted from, so that a resync can be gone back on.
+            var before = model with { Name = Unique(Clean(name + " before resync")) };
+            Write(before);
+            _models[before.Name] = before;
+            _beforeRms = PecDrawing.Rms(capture.Samples);
             Write(moved);
             _models[name] = moved;
             // In step with the worm again, for this connection and, the mount parked, the next.
@@ -914,7 +967,7 @@ public sealed class PecEngine : IDisposable
         _wormSource = period > 0 ? PecWormSource.Setting : steps is > 0 ? PecWormSource.Mount : PecWormSource.Unknown;
         if (steps is not > 0)
         {
-            _unavailable = "The mount does not say how many steps its worm has: set its worm period in Setup";
+            _unavailable = "The mount does not say how many steps its worm has: set its worm period on the back of the PEC card";
             return null;
         }
         _worm = (steps.Value / revolution * SiderealDaySeconds, steps.Value);
@@ -931,6 +984,13 @@ public sealed class PecEngine : IDisposable
         {
             return null;
         }
+    }
+
+    private const string PPecFirst = "Turn the mount's PPEC off first: with both on, the same error is corrected twice";
+
+    private static void RequireNoPPec(ActiveMount mount)
+    {
+        if (mount.Driver is IPPec { CanPPec: true, PPecOn: true }) throw new InvalidOperationException(PPecFirst);
     }
 
     private static void RequireTracking(ActiveMount mount)
