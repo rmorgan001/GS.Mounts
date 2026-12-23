@@ -43,7 +43,8 @@ public static class CoordinateText
     public static bool TryParse(string? text, CoordinateAxis axis, CultureInfo culture, out double degrees)
     {
         degrees = 0;
-        var rest = text?.Trim() ?? "";
+        // A true minus sign, and the ordinal that some keyboards give for a degree sign.
+        var rest = text?.Replace('\u2212', '-').Replace('\u00ba', '\u00b0').Trim() ?? "";
         if (rest.Length == 0) return false;
 
         var (positive, negative) = axis == CoordinateAxis.Latitude ? ('N', 'S') : ('E', 'W');

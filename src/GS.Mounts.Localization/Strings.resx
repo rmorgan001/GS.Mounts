@@ -1580,6 +1580,14 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintWizardTravelReset" xml:space="preserve"><value>Put back the usual axis travel for this kind of mount</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>Put back the usual value</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>Carry on</value></data>
+  <data name="WizardEitherWay" xml:space="preserve"><value>This mount is used both equatorial and alt-azimuth: check that “Alignment” is how yours is set up.</value></data>
+  <data name="WizardCustomGearing" xml:space="preserve"><value>Custom gearing is saved for this slot: {0} and {1} steps a revolution. Keep it only for the same re-geared mount.</value></data>
+  <data name="WizardGearing" xml:space="preserve"><value>Custom gearing</value></data>
+  <data name="WizardOwnGearing" xml:space="preserve"><value>Use the mount’s own gearing</value></data>
+  <data name="TipWizardOwnGearing" xml:space="preserve"><value>Removes the custom steps a revolution saved for this slot, so that the steps the mount reports are used. Wrong steps make every slew, park position and limit wrong.</value></data>
+  <data name="HintWizardOwnGearing" xml:space="preserve"><value>Remove the custom steps</value></data>
+  <data name="WizardLimitPassed" xml:space="preserve"><value>As set, the mount carries on past a limit.</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>These settings are not written to disk and are lost when the server closes: see the warning on the Overview page.</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>Limit hit</value>
   </data>
@@ -2240,7 +2248,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Summary and save</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Give the mount a name and choose its “Driver” and “Alignment”. For a real mount, set its “Connection”: the serial port it is plugged into, or its network address. The Simulator needs none. “Next” works once this step is complete.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Say where the mount is: choose a saved site, or type a name, latitude, longitude and elevation. GPS can fill them in. Check the place shown under the boxes; west longitudes are negative. A mount cannot connect without a site.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Set the mount to the position in the picture: counterweights down, the tube assembly pointing at the pole. Then tick “My mount is in this position”, choose the “Park position”, and decide whether it should “Track after unpark”.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Set the mount to the position in the picture, as described under it. Then tick “My mount is in this position”, choose the “Park position”, and decide whether it should “Track after unpark”.</value></data>
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the tube assembly from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Check everything here. “Edit” beside a heading takes you back to that step. When it is right, press “Finish” to save the mount.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Press “Tour”, beside the help button, for a guided tour of the page you are on, or of “How to use the phone”.</value></data>

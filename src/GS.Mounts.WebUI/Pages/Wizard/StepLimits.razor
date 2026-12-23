@@ -21,9 +21,9 @@
         @Text["LimitsOn"]
     </label>
 </FieldHelp>
-@if (!Actions.On)
+@if (View.LimitsNeedAccepting)
 {
-    <p role="alert">@Text["LimitsOffWarning"]</p>
+    <p role="alert">@Text[Actions.On ? "WizardLimitPassed" : "LimitsOffWarning"]</p>
     <label class="check">
         <input type="checkbox" checked="@View.Draft.LimitsOffAccepted" @onchange="e => View.Answer(d => d with { LimitsOffAccepted = e.Value is true })" />
         @Text["WizardLimitsAccept"]

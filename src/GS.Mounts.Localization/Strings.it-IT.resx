@@ -1580,6 +1580,14 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintWizardTravelReset" xml:space="preserve"><value>Ripristinare le corse degli assi usuali per questo tipo di montatura</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>Ripristinare il valore usuale</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>Continua</value></data>
+  <data name="WizardEitherWay" xml:space="preserve"><value>Questa montatura si usa sia equatoriale sia altazimutale: controllare che «Allineamento» corrisponda al proprio montaggio.</value></data>
+  <data name="WizardCustomGearing" xml:space="preserve"><value>Per questo posto è salvata una demoltiplica personalizzata: {0} e {1} passi a giro. Mantenerla solo per la stessa montatura modificata.</value></data>
+  <data name="WizardGearing" xml:space="preserve"><value>Demoltiplica personalizzata</value></data>
+  <data name="WizardOwnGearing" xml:space="preserve"><value>Usa la demoltiplica della montatura</value></data>
+  <data name="TipWizardOwnGearing" xml:space="preserve"><value>Rimuove i passi a giro personalizzati salvati per questo posto, così valgono quelli che la montatura comunica. Passi errati rendono errati ogni puntamento, posizione di parcheggio e limite.</value></data>
+  <data name="HintWizardOwnGearing" xml:space="preserve"><value>Rimuovi i passi personalizzati</value></data>
+  <data name="WizardLimitPassed" xml:space="preserve"><value>Così impostata, la montatura prosegue oltre un limite.</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>Queste impostazioni non vengono scritte su disco e si perdono alla chiusura del server: vedere l’avviso nella pagina Panoramica.</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>Limite raggiunto</value>
   </data>
@@ -2240,7 +2248,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Riepilogo e salvataggio</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Dai un nome alla montatura e scegli «Driver» e «Allineamento». Per una montatura reale imposta «Connessione»: la porta seriale a cui è collegata, oppure il suo indirizzo di rete. Il simulatore non ne ha bisogno. «Avanti» funziona quando questo passaggio è completo.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Indica dove si trova la montatura: scegli un sito salvato, oppure scrivi nome, latitudine, longitudine ed elevazione. Il GPS può compilarli. Controlla il luogo mostrato sotto i campi; le longitudini ovest sono negative. Senza un sito la montatura non può collegarsi.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Metti la montatura nella posizione del disegno: contrappesi in basso, tubo ottico puntato al polo. Poi spunta «La mia montatura è in questa posizione», scegli «Posizione di parcheggio» e decidi se attivare «Inseguire dopo lo sblocco dal parcheggio».</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Mettere la montatura nella posizione dell’immagine, come descritto sotto. Spuntare poi «La mia montatura è in questa posizione», scegliere la «Posizione di parcheggio» e decidere se «Inseguire dopo lo sblocco dal parcheggio».</value></data>
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>I limiti evitano che il tubo ottico urti il pilastro o il treppiede. Se qualcosa vicino alla montatura potrebbe essere urtato, spunta la casella: la procedura guidata propone limiti più stretti. Lascia «Limiti attivi» spuntato, a meno che tu non sia sicuro.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Controlla tutto qui. «Modifica» accanto a un titolo ti riporta a quel passaggio. Quando è tutto giusto, premi «Fine» per salvare la montatura.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Premi «Visita», accanto al pulsante della guida, per una visita guidata della pagina in cui ti trovi, oppure di «Come usare il telefono».</value></data>

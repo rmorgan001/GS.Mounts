@@ -28,14 +28,25 @@
 @if (Mode != AlignmentMode.Polar)
 {
     <label>@Text["WizardModel"]
-        <select @onchange="e => Model((string)e.Value!)">
-            <option value="">@Text["WizardModelOther"]</option>
-            @foreach (var model in Models)
+        <select @onchange="e => View.SetModel((string)e.Value!)">
+            <option value="" selected="@(View.Draft.ModelName is null)">@Text["WizardModelOther"]</option>
+            @foreach (var model in WizardRules.Models)
             {
-                <option value="@model.Name" selected="@(model.Name == _model)">@model.Name</option>
+                <option value="@model.Name" selected="@(model.Name == View.Draft.ModelName)">@model.Name</option>
             }
         </select>
     </label>
+    @if (View.ModelGoesEitherWay)
+    {
+        <p class="wizard-warning" role="status">@Text["WizardEitherWay"]</p>
+    }
+}
+@if (View.CustomGearing is { } gearing)
+{
+    <p class="wizard-warning" role="status">@Text["WizardCustomGearing", gearing.Axis1, gearing.Axis2]</p>
+    <FieldHelp About="@(Text["WizardOwnGearing"])" Note="@Text["TipWizardOwnGearing"]">
+        <div class="row"><button type="button" @onclick="View.ClearCustomGearing" title="@Text["HintWizardOwnGearing"]">@Text["WizardOwnGearing"]</button></div>
+    </FieldHelp>
 }
 @if (View.NeedsConnection)
 {
@@ -112,15 +123,6 @@
 }
 
 @code {
-    // Each fills the mount drawn in 3D; the firmware decides the rest.
-    private static readonly (string Name, Model3DMount Mount)[] Models =
-    [
-        ("EQ6-R", Model3DMount.Eq6rPro), ("HEQ5", Model3DMount.Heq5Pro), ("EQ8-R", Model3DMount.Eq8rPro),
-        ("EQM-35", Model3DMount.Eqm35Pro), ("AZ-EQ6", Model3DMount.Eq6rPro), ("AZ-GTi", Model3DMount.Eq6rPro),
-        ("Star Adventurer GTi", Model3DMount.Eq6rPro)
-    ];
-
-    private string _model = "";
     private IReadOnlyList<ImportSource> _sources = [];
 
     [Parameter, EditorRequired]
@@ -136,13 +138,6 @@
     {
         change();
         View.ApplyConnection();
-    }
-
-    private void Model(string name)
-    {
-        _model = name;
-        var found = Models.FirstOrDefault(m => m.Name == name);
-        if (found.Name is not null) View.SetMount(found.Mount);
     }
 
     private string Port(PortOption option)

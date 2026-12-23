@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using System.Text.Json.Nodes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
@@ -29,6 +30,9 @@ public sealed class SetupWizardViewModel : ObservableObject
 {
     /// <summary>The last step, the summary.</summary>
     public const int Steps = 5;
+
+    // How long the home tick of a draft still holds.
+    private static readonly TimeSpan StillAtHome = TimeSpan.FromMinutes(10);
 
     private readonly ISlotSetup _setup;
     private readonly IWizardDrafts _drafts;
@@ -47,6 +51,7 @@ public sealed class SetupWizardViewModel : ObservableObject
         // A draft begun before the slot was changed elsewhere would put the old settings back.
         _kept = drafts.Get(slot) is { } kept && kept.Basis == WizardRules.Fingerprint(setup.Get(slot)) ? kept : null;
         Draft = WizardRules.Start(slot, setup.Get(slot), utcNow());
+        Draft = Draft with { ParkLatitude = sites.Resolve(Draft.Settings.Site)?.LatitudeDegrees };
         Connection = new ConnectionEntry(setup.SerialPorts, () => Draft.Settings.Transport);
         Connection.Show(Draft.Settings.Transport);
     }
@@ -67,8 +72,10 @@ public sealed class SetupWizardViewModel : ObservableObject
     public void ContinueDraft()
     {
         if (_kept is null) return;
-        (Draft, _kept) = (_kept, null);
-        Step = Math.Clamp(Draft.Step, 1, Steps);
+        // Some time on, or parked, the mount may no longer be at home. A refresh straight after keeps the tick.
+        var moved = _utcNow() - _kept.SavedUtc > StillAtHome || _setup.Get(_kept.Slot).Park.AtPark;
+        (Draft, _kept) = (moved ? _kept with { HomeConfirmed = false } : _kept, null);
+        Step = Math.Clamp(Draft.Step, 1, Draft.HomeConfirmed ? Steps : 3);
         Connection.Show(Draft.Settings.Transport);
         Changed();
     }
@@ -80,9 +87,31 @@ public sealed class SetupWizardViewModel : ObservableObject
     /// <summary>Changes the draft, the wizard's own answers included.</summary>
     public void Answer(Func<WizardDraft, WizardDraft> change)
     {
-        Draft = change(Draft);
+        var confirmed = Draft.HomeConfirmed;
+        Draft = Moved(change(Draft));
+        if (Draft.HomeConfirmed && !confirmed) _parkedWhenConfirmed = _setup.Get(Draft.Slot).Park.AtPark;
         ErrorMessage = null;
         Changed();
+    }
+
+    private bool _parkedWhenConfirmed;
+
+    private bool Mirrored(string? driver) =>
+        _setup.Drivers.FirstOrDefault(d => d.DriverId == driver)?.NorthernDeclinationMirrored ?? false;
+
+    // Park positions follow the site as it is chosen, so that what the steps show is what is saved.
+    private WizardDraft Moved(WizardDraft draft)
+    {
+        if (_sites.Resolve(draft.Settings.Site)?.LatitudeDegrees is not { } latitude
+            || draft.ParkLatitude == latitude)
+            return draft;
+        if (draft.ParkLatitude is not { } was) return draft with { ParkLatitude = latitude };
+        SlotSettings There(SlotSettings slot) => WizardRules.Move(slot, was, latitude, Mirrored(slot.DriverId));
+        return draft with
+        {
+            ParkLatitude = latitude, Settings = There(draft.Settings),
+            Left = draft.Left.ToDictionary(kind => kind.Key, kind => There(kind.Value))
+        };
     }
 
     /// <summary>What is wrong with the step shown.</summary>
@@ -99,7 +128,14 @@ public sealed class SetupWizardViewModel : ObservableObject
         Step++;
         Draft = Draft with { Step = Math.Max(Draft.Step, Step), SavedUtc = _utcNow() };
         _kept = null;
-        _drafts.Save(Draft);
+        try
+        {
+            _drafts.Save(Draft);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ErrorMessage = $"Your work so far could not be kept: {e.Message}";
+        }
         Changed();
         return true;
     }
@@ -110,7 +146,8 @@ public sealed class SetupWizardViewModel : ObservableObject
     /// <summary>Goes to a step already reached.</summary>
     public void GoTo(int step)
     {
-        Step = Math.Clamp(step, 1, Draft.Step);
+        // Nothing past step 3 is shown until the mount is said to be at home.
+        Step = Math.Clamp(step, 1, Draft.HomeConfirmed ? Draft.Step : Math.Min(Draft.Step, 3));
         Changed();
     }
 
@@ -129,14 +166,24 @@ public sealed class SetupWizardViewModel : ObservableObject
         }
             if (_setup.IsConnected(Draft.Slot))
                 throw new InvalidOperationException($"{name} is connected: disconnect it, then finish");
+            if (_setup.Get(Draft.Slot).Park.AtPark && !_parkedWhenConfirmed)
+            {
+                Answer(d => d with { HomeConfirmed = false });
+                Step = Math.Min(Step, 3);
+                throw new InvalidOperationException(
+                    $"{name} has been parked since you said it was at home: check where it stands and tick that again");
+            }
             for (var step = 1; step < Steps; step++)
             {
                 if (Complete(step) && ProblemsOf(step).Count == 0) continue;
                 throw new InvalidOperationException(ProblemsOf(step).FirstOrDefault() ?? $"Step {step} is not complete");
             }
+            // The browser's Back can pass step 2 by without its new site being saved.
+            if (!KeepSite()) return false;
             _setup.Save(Draft.Slot, latest => WizardRules.ApplyTo(Draft, latest, Latitude));
-            _drafts.Delete(Draft.Slot);
             Done = true;
+            NotKept = !_setup.SavesAreKept;
+            Forget();
             _setup.Announce(Draft.Slot, MountAnnouncement.SettingsSaved);
             return true;
         }
@@ -153,7 +200,43 @@ public sealed class SetupWizardViewModel : ObservableObject
     }
 
     /// <summary>Drops the draft; the slot is as it was.</summary>
-    public void Cancel() => _drafts.Delete(Draft.Slot);
+    public void Cancel() => Forget();
+
+    // A draft left behind is only offered again, so one that cannot be deleted stops nothing.
+    private void Forget()
+    {
+        try
+        {
+            _drafts.Delete(Draft.Slot);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // The slot has changed by now if it was saved, which alone stops the draft being offered.
+        }
+    }
+
+    /// <summary>The slot's settings are held in memory only and lost when the server closes.</summary>
+    public bool NotKept { get; private set; }
+
+    /// <summary>What Finish will do that the steps do not show.</summary>
+    public IReadOnlyList<string> Notes
+    {
+        get
+        {
+            var latest = _setup.Get(Draft.Slot);
+            if (!latest.IsConfigured) return [];
+            List<string> notes = [];
+            var next = WizardRules.ApplyTo(Draft, latest, Latitude);
+            if (_sites.Resolve(latest.Site)?.LatitudeDegrees is { } was && was < 0 != Latitude < 0
+                && WizardRules.ModeOf(next) != AlignmentMode.AltAz && latest.Park.Positions.Count > 0)
+                notes.Add("The park positions are turned for the other hemisphere: check each one before leaving " +
+                          "the mount to park there");
+            if (latest.Watchdog.ParkName is { } watched && next.Watchdog.ParkName != watched)
+                notes.Add($"The watchdog parked at {watched}, which this mount no longer has: it will use the chosen " +
+                          "park position");
+            return notes;
+        }
+    }
 
     private double Latitude => _sites.Resolve(Draft.Settings.Site)?.LatitudeDegrees ?? 0;
 
@@ -168,7 +251,7 @@ public sealed class SetupWizardViewModel : ObservableObject
                      : t.Usb is not null || !string.IsNullOrWhiteSpace(t.FallbackPort))),
             2 => _sites.Resolve(slot.Site) is { } site && (site.LatitudeDegrees, site.LongitudeDegrees) != (0, 0),
             3 => Draft.HomeConfirmed,
-            4 => slot.LimitActions.On || Draft.LimitsOffAccepted,
+            4 => !LimitsNeedAccepting || Draft.LimitsOffAccepted,
             _ => true
         };
     }
@@ -184,6 +267,7 @@ public sealed class SetupWizardViewModel : ObservableObject
             && string.IsNullOrWhiteSpace(own?.Name))
             problems.Add("Give the site a name, or tick Use for this mount only");
         if (step == 1 && ConnectionError is not null) problems.Add(ConnectionError);
+        if (step == 2 && _siteError is not null && Draft.Settings.Site?.Mode != SiteMode.Linked) problems.Add(_siteError);
         return problems;
     }
 
@@ -208,6 +292,13 @@ public sealed class SetupWizardViewModel : ObservableObject
     private bool KeepSite()
     {
         if (Draft.ThisMountOnly || Draft.Settings.Site is not { Mode: SiteMode.Custom, Custom: { } own }) return true;
+        // A saved site typed out again is that site.
+        if (_sites.GetAll().FirstOrDefault(s =>
+                s.Name.Equals(own.Name?.Trim(), StringComparison.OrdinalIgnoreCase) && SamePlace(s, own)) is { } known)
+        {
+            Change(s => s with { Site = SlotSite.LinkedTo(known.Id) });
+            return true;
+        }
         try
         {
             var made = _sites.Create(new SiteInput(
@@ -222,6 +313,11 @@ public sealed class SetupWizardViewModel : ObservableObject
             return false;
         }
     }
+
+    private static bool SamePlace(Site saved, CustomSite place) =>
+        Math.Abs(saved.LatitudeDeg - place.LatitudeDeg) <= 0.000001
+        && Math.Abs(saved.LongitudeDeg - place.LongitudeDeg) <= 0.000001
+        && Math.Abs(saved.ElevationM - place.ElevationM) <= 1;
 
     // ---- Step 1 ------------------------------------------------------------------------------------------
 
@@ -254,17 +350,85 @@ public sealed class SetupWizardViewModel : ObservableObject
     public UsbAdapter? Adapter(string port) => Connection.Present.FirstOrDefault(p => p.Port == port)?.Adapter;
 
     /// <summary>Chooses the kind of mount.</summary>
-    public void SetDriver(string driver) => Change(s => WizardRules.Retype(
-        s, _setup.Get(Draft.Slot), driver.Length == 0 ? null : driver, WizardRules.ModeOf(s)));
+    public void SetDriver(string driver) =>
+        Retype(driver.Length == 0 ? null : driver, WizardRules.ModeOf(Draft.Settings));
 
     /// <summary>Chooses the alignment.</summary>
-    public void SetAlignment(AlignmentMode mode) => Change(s =>
+    public void SetAlignment(AlignmentMode mode)
     {
-        var next = WizardRules.Retype(s, _setup.Get(Draft.Slot), s.DriverId, mode);
-        var mount = mode == AlignmentMode.Polar ? Model3DMount.Fork
-            : next.Model3D.Mount == Model3DMount.Fork ? Model3DMount.Eq6rPro
-            : next.Model3D.Mount;
-        return next with { Model3D = next.Model3D with { Mount = mount } };
+        Retype(Draft.Settings.DriverId, mode);
+        var drawn = Draft.Settings.Model3D.Mount;
+        SetMount(mode == AlignmentMode.Polar ? Model3DMount.Fork
+            : drawn == Model3DMount.Fork ? Model3DMount.Eq6rPro
+            : drawn);
+        // A name from the list goes with the alignments the mount can have.
+        if (mode == AlignmentMode.Polar || mode != AlignmentMode.GermanPolar && !ModelGoesEitherWay)
+            Answer(d => d with { ModelName = null });
+    }
+
+    /// <summary>Chooses the mount by name, which tells its alignment unless it is used either way.</summary>
+    public void SetModel(string name)
+    {
+        var found = WizardRules.Models.FirstOrDefault(m => m.Name == name);
+        if (found.Name is null)
+        {
+            Answer(d => d with { ModelName = null });
+            return;
+        }
+        if (!found.EitherWay) SetAlignment(AlignmentMode.GermanPolar);
+        SetMount(found.Mount);
+        Answer(d => d with { ModelName = name });
+    }
+
+    /// <summary>The mount chosen is used equatorial or alt-azimuth, so the alignment has to be checked.</summary>
+    public bool ModelGoesEitherWay => WizardRules.Models.Any(m => m.Name == Draft.ModelName && m.EitherWay);
+
+    // Another driver or alignment: what was set for it before comes back, and the home tick goes.
+    private void Retype(string? driver, AlignmentMode mode)
+    {
+        var was = Draft.Settings;
+        if (driver == was.DriverId && mode == WizardRules.ModeOf(was)) return;
+        var left = new Dictionary<string, SlotSettings>(Draft.Left)
+        {
+            [$"{was.DriverId}|{WizardRules.ModeOf(was)}"] = was
+        };
+        var next = WizardRules.Retype(was, _setup.Get(Draft.Slot), driver, mode);
+        if (left.TryGetValue($"{driver}|{mode}", out var before))
+            next = next with
+            {
+                DriverSettings = (JsonObject)before.DriverSettings.DeepClone(), Park = before.Park,
+                HomePosition = before.HomePosition, AxisTravel = before.AxisTravel,
+                AutoHomeSensor = before.AutoHomeSensor,
+                LimitActions = next.LimitActions with
+                {
+                    Meridian = before.LimitActions.Meridian, MeridianPark = before.LimitActions.MeridianPark,
+                    Horizon = before.LimitActions.Horizon, HorizonPark = before.LimitActions.HorizonPark
+                }
+            };
+        Answer(d => d with { Settings = next, Left = left, HomeConfirmed = false });
+    }
+
+    /// <summary>The steps a revolution saved in place of the mount's own, or null.</summary>
+    public (long Axis1, long Axis2)? CustomGearing
+    {
+        get
+        {
+            long Steps(string key) => long.TryParse(Draft.Settings.DriverSettings[key]?.ToString(),
+                NumberStyles.Integer, CultureInfo.InvariantCulture, out var steps)
+                ? steps
+                : 0;
+            var (one, two) = (Steps("customStepsAxis1"), Steps("customStepsAxis2"));
+            return one > 0 || two > 0 ? (one, two) : null;
+        }
+    }
+
+    /// <summary>Goes back to the gearing the mount reports.</summary>
+    public void ClearCustomGearing() => Change(s =>
+    {
+        var settings = (JsonObject)s.DriverSettings.DeepClone();
+        settings.Remove("customStepsAxis1");
+        settings.Remove("customStepsAxis2");
+        return s with { DriverSettings = settings };
     });
 
     /// <summary>Chooses the mount drawn in 3D.</summary>
@@ -316,11 +480,37 @@ public sealed class SetupWizardViewModel : ObservableObject
     {
         try
         {
-            var (filled, groups, report) = _import!.Fill(Draft.Settings, source);
+            var before = Draft.Settings;
+            var (filled, groups, report) = _import!.Fill(before, source);
+            filled = filled with { Park = WizardRules.Chosen(filled.Park) };
+            if (groups.Contains(ImportGroup.Site) && _sites.Resolve(filled.Site) is { } place
+                && _sites.GetAll().FirstOrDefault(s => SamePlace(s, CustomSite.From(place))) is { } known)
+                filled = filled with { Site = SlotSite.LinkedTo(known.Id) };
+            var latitude = _sites.Resolve(filled.Site)?.LatitudeDegrees;
+            // What was imported is already for its own site; the positions that were here before move to it.
+            if (latitude is { } now && Draft.ParkLatitude is { } was && now != was)
+            {
+                var moved = WizardRules.Move(before, was, now, Mirrored(before.DriverId)).Park.Positions;
+                filled = filled with
+                {
+                    Park = filled.Park with
+                    {
+                        Positions =
+                        [
+                            .. filled.Park.Positions.Select(p => before.Park.Positions.Contains(p)
+                                ? moved.First(m => m.Name == p.Name)
+                                : p)
+                        ]
+                    }
+                };
+            }
+            Typed = default;
+            _siteError = null;
             // What an earlier import put in the draft is still there, and still to be saved.
             Answer(d => d with
             {
-                Settings = filled, Imported = [.. d.Imported.Union(groups).Order()],
+                Settings = filled, ParkLatitude = latitude ?? d.ParkLatitude,
+                Imported = [.. d.Imported.Union(groups).Order()],
                 ImportProblems = [.. report.Rejected, .. report.Notes]
             });
             Connection.Show(filled.Transport);
@@ -356,25 +546,45 @@ public sealed class SetupWizardViewModel : ObservableObject
     public bool GpsClockOff { get; private set; }
 
     /// <summary>Chooses a saved site.</summary>
-    public void ChooseSite(int id) => Answer(d => d with
+    public void ChooseSite(int id)
     {
-        ThisMountOnly = false, Settings = d.Settings with { Site = SlotSite.LinkedTo(id) }
-    });
+        _siteError = null;
+        Answer(d => d with
+        {
+            ThisMountOnly = false, Settings = d.Settings with { Site = SlotSite.LinkedTo(id) }
+        });
+    }
+
+    // Why a typed box cannot be read.
+    private string? _siteError;
+    private double? _temperature;
 
     /// <summary>Takes a typed site; without a latitude and longitude there is none yet.</summary>
     public void TypeSite(string name, string latitude, string longitude, string elevation)
     {
         Typed = (name, latitude, longitude, elevation);
         var culture = CultureInfo.CurrentCulture;
+        var readLatitude = CoordinateText.TryParse(latitude, CoordinateAxis.Latitude, culture, out var north);
+        var readLongitude = CoordinateText.TryParse(longitude, CoordinateAxis.Longitude, culture, out var east);
+        var metres = elevation.Trim();
+        if (metres.EndsWith('m') || metres.EndsWith('M')) metres = metres[..^1].Trim();
+        var height = 0d;
+        var readHeight = metres.Length == 0
+                         || double.TryParse(metres, NumberStyles.Float, culture, out height)
+                         || double.TryParse(metres, NumberStyles.Float, CultureInfo.InvariantCulture, out height);
+        _siteError = !readLatitude && latitude.Trim().Length > 0 ? "The latitude cannot be read"
+            : !readLongitude && longitude.Trim().Length > 0 ? "The longitude cannot be read"
+            : !readHeight ? "The elevation is not a number of metres"
+            : null;
+        _temperature = Draft.Settings.Site?.Custom?.TemperatureC ?? _temperature;
         CustomSite? own = null;
-        if (CoordinateText.TryParse(latitude, CoordinateAxis.Latitude, culture, out var north)
-            && CoordinateText.TryParse(longitude, CoordinateAxis.Longitude, culture, out var east))
+        if (readLatitude && readLongitude)
         {
-            double.TryParse(elevation, NumberStyles.Float, culture, out var height);
             own = new CustomSite
             {
                 Name = name.Trim().Length == 0 ? null : name.Trim(),
-                LatitudeDeg = north, LongitudeDeg = east, ElevationM = height
+                LatitudeDeg = north, LongitudeDeg = east, ElevationM = height,
+                TemperatureC = _temperature ?? ObservingSite.UsualTemperatureC
             };
         }
         Change(s => s with { Site = own is null ? null : SlotSite.Of(own) });
@@ -391,6 +601,13 @@ public sealed class SetupWizardViewModel : ObservableObject
     }
 
     // ---- Steps 3 to 5 ------------------------------------------------------------------------------------
+
+    /// <summary>As set, the mount can carry on past a limit, so that it has to be agreed to.</summary>
+    public bool LimitsNeedAccepting =>
+        !Draft.Settings.LimitActions.On
+        || Draft.Settings.LimitActions.Meridian == LimitAction.Nothing
+        || Draft.Settings.LimitActions.Horizon == LimitAction.Nothing
+        || Draft.Settings.Limits is { MinimumAltitudeDegrees: <= -90 };
 
     /// <summary>The park positions to choose from.</summary>
     public IReadOnlyList<string> ParkNames => Draft.Settings.Park.Positions is { Count: > 0 } positions

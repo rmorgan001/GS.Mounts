@@ -19,6 +19,10 @@
     <dt>@Text["WizardGuideRates"]</dt>
     <dd>@GuideRates</dd>
 </dl>
+@foreach (var note in View.Notes)
+{
+    <p class="wizard-warning" role="status">@note</p>
+}
 @if (View.Draft.Imported.Count > 0)
 {
     <p>@Text["WizardImported", string.Join(", ", View.Draft.Imported)]</p>
@@ -66,8 +70,11 @@
                     AlignmentMode.Polar => "WizardFork",
                     _ => "WizardAltAz"
                 }]),
-                (Text["WizardModel"], Model(slot.Model3D.Mount)),
-                (Text["Connection"], View.NeedsConnection ? connection : "—")
+                (Text["WizardModel"], View.Draft.ModelName ?? Model(slot.Model3D.Mount)),
+                (Text["Connection"], View.NeedsConnection ? connection : "—"),
+                .. View.CustomGearing is { } gearing
+                    ? [(Text["WizardGearing"].Value, $"{gearing.Axis1}, {gearing.Axis2}")]
+                    : Array.Empty<(string, string)>()
             ]);
             yield return (2, "Site",
             [

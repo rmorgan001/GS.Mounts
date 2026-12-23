@@ -1580,6 +1580,14 @@
   <data name="HintWizardTravelReset" xml:space="preserve"><value>恢复此类赤道仪的默认轴行程</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>恢复默认值</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>继续运行</value></data>
+  <data name="WizardEitherWay" xml:space="preserve"><value>此赤道仪既可作赤道式也可作地平式使用：请确认“对准方式”与实际架设一致。</value></data>
+  <data name="WizardCustomGearing" xml:space="preserve"><value>此位置保存了自定义传动：每圈 {0} 步和 {1} 步。只有同一台改装过的赤道仪才应保留。</value></data>
+  <data name="WizardGearing" xml:space="preserve"><value>自定义传动</value></data>
+  <data name="WizardOwnGearing" xml:space="preserve"><value>使用赤道仪自身的传动</value></data>
+  <data name="TipWizardOwnGearing" xml:space="preserve"><value>删除为此位置保存的自定义每圈步数，改用赤道仪报告的步数。步数错误会使每次指向、停放位置和限位都出错。</value></data>
+  <data name="HintWizardOwnGearing" xml:space="preserve"><value>删除自定义步数</value></data>
+  <data name="WizardLimitPassed" xml:space="preserve"><value>按此设置，赤道仪越过限位后会继续运动。</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看总览页面上的警告。</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>触及限位</value>
   </data>
@@ -2240,7 +2248,7 @@
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>汇总并保存</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>给赤道仪起个名字，并选择“驱动”和“架台类型”。真实赤道仪还要设置“连接方式”：它所接的串口，或它的网络地址。模拟器不需要。本步骤完成后，“下一步”才可用。</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>说明赤道仪所在的位置：选择已保存的观测地，或输入名称、纬度、经度和海拔。GPS 可以自动填写。请核对输入框下方显示的地点；西经为负数。没有观测地，赤道仪无法连接。</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>把赤道仪摆到图中的位置：配重朝下，镜筒指向天极。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定是否启用“解除停放后开始跟踪”。</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>按图片及其下方的说明摆放赤道仪。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定“解除停放后开始跟踪”。</value></data>
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止镜筒撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>请在此核对所有内容。标题旁的“编辑”会带您回到对应步骤。确认无误后，按“完成”保存赤道仪。</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>

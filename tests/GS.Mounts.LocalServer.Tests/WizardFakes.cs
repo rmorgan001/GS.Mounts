@@ -31,7 +31,9 @@ internal sealed class WizardSetup : ISlotSetup
     public int Saves { get; private set; }
 
     public IReadOnlyList<DriverChoice> Drivers =>
-        [new("Simulator", "Simulator", [], UsesPort: false), new("SkyWatcher", "SkyWatcher", [])];
+        [new("Simulator", "Simulator", [], UsesPort: false),
+         new("SkyWatcher", "SkyWatcher", [], NorthernDeclinationMirrored: true)];
+    public bool SavesAreKept { get; set; } = true;
     public IReadOnlyList<SerialPortChoice> SerialPorts() => Ports;
     public SlotSettings Get(int slot) => Slots[slot];
     public bool IsConnected(int slot) => Connected.Contains(slot);

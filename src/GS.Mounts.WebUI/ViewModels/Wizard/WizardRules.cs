@@ -28,6 +28,18 @@ public static class WizardRules
     /// <summary>Half the sidereal rate, in degrees a second.</summary>
     public const double GuideRate = 0.002089;
 
+    /// <summary>
+    /// The mounts to choose from: the drawing each has in 3D, and whether it is used either way up, equatorial or
+    /// alt-azimuth, so that the alignment cannot be told from it.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Name, Model3DMount Mount, bool EitherWay)> Models =
+    [
+        ("EQ6-R", Model3DMount.Eq6rPro, false), ("HEQ5", Model3DMount.Heq5Pro, false),
+        ("EQ8-R", Model3DMount.Eq8rPro, false), ("EQM-35", Model3DMount.Eqm35Pro, false),
+        ("AZ-EQ6", Model3DMount.Eq6rPro, true), ("AZ-GTi", Model3DMount.Eq6rPro, true),
+        ("Star Adventurer GTi", Model3DMount.Eq6rPro, false)
+    ];
+
     /// <summary>The guide rates Finish saves: imported ones, otherwise half the sidereal rate.</summary>
     public static GuideRateSettings GuideRatesFor(WizardDraft draft) =>
         draft.Imported.Contains(ImportGroup.Guiding) && draft.Settings.GuideRates is { } rates
@@ -43,18 +55,54 @@ public static class WizardRules
         slot.SyncLimitDegrees, slot.GuideRates, slot.Model3D.Mount
     });
 
+    /// <summary>Park settings with one of their positions chosen, as step 3 shows it.</summary>
+    public static ParkSettings Chosen(ParkSettings park) =>
+        park.Positions.Count == 0 || park.Positions.Any(p => p.Name == park.Name)
+            ? park
+            : park with { Name = park.Positions.Any(p => p.Name == "Home") ? "Home" : park.Positions[0].Name };
+
+    /// <summary>
+    /// A draft moved to another latitude: what was at home stays at home, and across the equator the other positions
+    /// are turned so that the mount stands as it did against the pole.
+    /// </summary>
+    public static SlotSettings Move(SlotSettings draft, double from, double to, bool mirrored)
+    {
+        var mode = ModeOf(draft);
+        if (mode == AlignmentMode.AltAz || from == to) return draft;
+        AxisGeometry At(double latitude) =>
+            new(new GeometryOptions(mode, latitude) { NorthernDeclinationMirrored = mirrored });
+        var (before, after) = (At(from), At(to));
+        var across = from < 0 != to < 0;
+        static double Within(double a) => a > 360 ? a - 360 : a < -360 ? a + 360 : a;
+        AxisPosition Turned(AxisPosition p)
+        {
+            if (!across) return p;
+            var turned = after.AppToMount(before.AppFromMount(p));
+            return new(Within(turned.Axis1Degrees), Within(turned.Axis2Degrees));
+        }
+        AxisPosition? home = draft.HomePosition is null ? DefaultPositions.Home(before) : null;
+        bool AtHome(AxisPosition p) => home is { } was && Math.Abs(p.Axis1Degrees - was.Axis1Degrees) < 0.01
+                                       && Math.Abs(p.Axis2Degrees - was.Axis2Degrees) < 0.01;
+        return draft with
+        {
+            Park = draft.Park with
+            {
+                Positions =
+                [
+                    .. draft.Park.Positions.Select(p =>
+                        p with { Position = AtHome(p.Position) ? DefaultPositions.Home(after) : Turned(p.Position) })
+                ]
+            },
+            HomePosition = draft.HomePosition is { } own ? Turned(own) : null
+        };
+    }
+
     // What a slot leaves unsaid, said as the steps show it, so that Finish saves what was on the screen.
     private static SlotSettings Shown(SlotSettings slot)
     {
-        var park = slot.Park;
-        if (park.Positions.Count > 0 && park.Positions.All(p => p.Name != park.Name))
-            park = park with
-            {
-                Name = park.Positions.Any(p => p.Name == "Home") ? "Home" : park.Positions[0].Name
-            };
         return slot with
         {
-            Park = park,
+            Park = Chosen(slot.Park),
             Limits = slot.Limits ?? new LimitSettings(0, 15, 15),
             SyncLimitDegrees = slot.SyncLimitDegrees ?? 30
         };
@@ -110,6 +158,19 @@ public static class WizardRules
                        ?? DefaultPositions.Home(new AxisGeometry(new GeometryOptions(mode, latitude)));
             park = park with { Positions = [new ParkPosition("Home", home)], Name = "Home" };
         }
+        // What belongs to the mount that was there does not go with another.
+        if (latest.IsConfigured && latest.DriverId != own.DriverId)
+            next = next with
+            {
+                AutoHomeSensor = own.AutoHomeSensor,
+                DecBacklashSteps = draft.Imported.Contains(ImportGroup.Guiding) ? next.DecBacklashSteps : 0,
+                RaTrackingOffset = 0, Pec = next.Pec with { PlayOnConnect = false }
+            };
+        else if (latest.IsConfigured && mode != ModeOf(latest))
+            next = next with { AutoHomeSensor = own.AutoHomeSensor };
+        // A watchdog told to park at a position that has gone parks at the chosen one.
+        if (next.Watchdog.ParkName is { } watched && park.Positions.All(p => p.Name != watched))
+            next = next with { Watchdog = next.Watchdog with { ParkName = null } };
         // The mount is taken to stand at home, not where it was last parked.
         return next with { Park = park with { AtPark = false } };
     }

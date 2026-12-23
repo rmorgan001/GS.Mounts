@@ -1,6 +1,6 @@
 # First-run setup wizard — design
 
-16 December 2026. Based on @rob's spec of the same date, changed as agreed the same day. Not yet built.
+16 December 2026. Based on @rob's spec of the same date, changed as agreed the same day. Built.
 
 ## Purpose
 
@@ -53,7 +53,7 @@ mount, no motion. If the finished mount does not work, the user runs the wizard 
 ### 3. Home and park position
 
 - A picture of home for the alignment: German equatorial counterweights down, scope at the pole; fork tube level
-  toward the meridian; alt-az level, pointing north (south in the southern hemisphere). The user ticks **My mount is
+  toward the meridian; alt-az level, pointing north in either hemisphere. The user ticks **My mount is
   in this position**.
 - Park position: **Park at home**, saved as "Home". A slot that already has park positions keeps them and its choice
   is pre-selected. No other presets; more positions are added later on the mount's page.
@@ -69,7 +69,7 @@ Limits are on (`LimitActions.On`) for every slot the wizard makes. The step show
 | Tracking past the meridian limit | German equatorial | 0° (0–15) | `LimitActions.TrackingLimitDegrees` |
 | Horizon (minimum altitude) | all | 0° | `Limits.MinimumAltitudeDegrees` |
 | Refuse slews below the horizon | all | on | `LimitActions.HorizonLimitsSlews` |
-| Axis travel | fork, alt-az | from the 3D model's mount | `AxisTravel` |
+| Axis travel | fork, alt-az | from the alignment | `AxisTravel` |
 | Action at meridian / horizon limit | all | Stop (Park offered, with a position) | `LimitActions.Meridian`, `Horizon` |
 | Sync limit | all | 30° | `SyncLimitDegrees` |
 
@@ -98,6 +98,21 @@ connecting", and links to the mount's page, PHD2, guide rates, PEC, the 3D model
 - `SettingsValidator` runs at each Next and at Finish; messages show on the step that owns the field.
 - Every string in all five resource files; a help entry for each step; fields reuse the `Tip*` keys.
 - Full keyboard use, visible focus, step changes announced to screen readers.
+
+## Rules added after the review of 2026-12-23
+
+- A model used only equatorial sets the alignment; AZ-GTi and AZ-EQ6 leave it and ask for it to be checked.
+- Custom steps a revolution saved for the slot are shown in step 1 and the summary, with a button to drop them.
+- "My mount is in this position" is dropped by a change of driver or alignment, by a draft continued more than 10
+  minutes later or with the mount parked, and at Finish if the mount has been parked since. Nothing past step 3 is
+  shown without it.
+- Both limit actions on "Carry on", or a horizon of -90, need the same tick as limits off.
+- A change of driver drops the home sensor offset, backlash and RA offset, and stops PEC playing on connect.
+- The site moving across the equator turns the park positions; a park position at the default home stays at home. The
+  summary says so.
+- A watchdog park position that has gone is cleared, so the watchdog parks at the chosen one.
+- A saved site typed or imported again is linked. A box that cannot be read says so and holds step 2.
+- A draft that cannot be saved or deleted stops nothing. The last page says when nothing is written to disk.
 
 ## Approaches
 

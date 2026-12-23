@@ -1580,6 +1580,14 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HintWizardTravelReset" xml:space="preserve"><value>Rétablir les courses d’axe habituelles de ce type de monture</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>Rétablir la valeur habituelle</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>Continuer</value></data>
+  <data name="WizardEitherWay" xml:space="preserve"><value>Cette monture s’utilise en équatorial et en azimutal : vérifiez que « Alignement » correspond à votre montage.</value></data>
+  <data name="WizardCustomGearing" xml:space="preserve"><value>Une démultiplication personnalisée est enregistrée pour cet emplacement : {0} et {1} pas par tour. Ne la gardez que pour la même monture modifiée.</value></data>
+  <data name="WizardGearing" xml:space="preserve"><value>Démultiplication personnalisée</value></data>
+  <data name="WizardOwnGearing" xml:space="preserve"><value>Utiliser la démultiplication de la monture</value></data>
+  <data name="TipWizardOwnGearing" xml:space="preserve"><value>Supprime les pas par tour personnalisés enregistrés pour cet emplacement, pour utiliser ceux que la monture indique. Des pas faux rendent faux chaque pointage, position de parc et limite.</value></data>
+  <data name="HintWizardOwnGearing" xml:space="preserve"><value>Supprimer les pas personnalisés</value></data>
+  <data name="WizardLimitPassed" xml:space="preserve"><value>Ainsi réglée, la monture continue au-delà d’une limite.</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>Ces réglages ne sont pas écrits sur le disque et seront perdus à la fermeture du serveur : voir l’avertissement de la page d’ensemble.</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>Limite atteinte</value>
   </data>
@@ -2240,7 +2248,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Récapitulatif et enregistrement</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Donnez un nom à la monture et choisissez son « Pilote » et son « Type de monture ». Pour une vraie monture, réglez « Connexion » : le port série où elle est branchée, ou son adresse réseau. Le simulateur n’en a pas besoin. « Suivant » fonctionne dès que cette étape est complète.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Indiquez où se trouve la monture : choisissez un site enregistré, ou saisissez un nom, la latitude, la longitude et l’altitude. Le GPS peut les remplir. Vérifiez le lieu affiché sous les champs ; les longitudes ouest sont négatives. Une monture ne peut pas se connecter sans site.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Placez la monture dans la position du dessin : contrepoids en bas, tube optique pointé vers le pôle. Cochez ensuite « Ma monture est dans cette position », choisissez « Position de parc » et décidez si « Suivre après le déparquage » doit s’appliquer.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Mettez la monture dans la position de l’image, comme décrit en dessous. Cochez ensuite « Ma monture est dans cette position », choisissez la « Position de parc » et décidez du « Suivre après le déparquage ».</value></data>
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Les limites évitent que le tube optique heurte le pilier ou le trépied. Si quelque chose près de la monture risque d’être heurté, cochez la case : l’assistant propose des limites plus étroites. Laissez « Limites actives » coché sauf si vous êtes sûr.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Vérifiez tout ici. « Modifier » à côté d’un titre ramène à cette étape. Quand tout est bon, appuyez sur « Terminer » pour enregistrer la monture.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Appuyez sur « Visite », à côté du bouton d’aide, pour une visite guidée de la page où vous êtes, ou de « Utiliser le téléphone ».</value></data>

@@ -31,7 +31,7 @@ public sealed class SlotSetup(
     public IReadOnlyList<SerialPortChoice> SerialPorts() => (ports ?? UsbPorts.Present)();
 
     public IReadOnlyList<DriverChoice> Drivers =>
-        [.. drivers.Select(d => new DriverChoice(d.DriverId, d.DriverId, d.Settings.Fields, d.UsesPort))];
+        [.. drivers.Select(d => new DriverChoice(d.DriverId, d.DriverId, d.Settings.Fields, d.UsesPort, d.NorthernDeclinationMirrored))];
 
     public SlotSettings Get(int slot) => settings.GetSlot(slot);
 

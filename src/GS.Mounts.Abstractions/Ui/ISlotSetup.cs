@@ -23,8 +23,10 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="DisplayName">Name shown to users.</param>
 /// <param name="Fields">The driver's own settings, in display order.</param>
 /// <param name="UsesPort">The mount is reached through the slot's serial port or network address.</param>
+/// <param name="NorthernDeclinationMirrored">North of the equator its declination axis counts the other way.</param>
 public sealed record DriverChoice(
-    string DriverId, string DisplayName, IReadOnlyList<DriverSettingField> Fields, bool UsesPort = true);
+    string DriverId, string DisplayName, IReadOnlyList<DriverSettingField> Fields, bool UsesPort = true,
+    bool NorthernDeclinationMirrored = false);
 
 /// <summary>A serial port there is on the computer.</summary>
 /// <param name="Port">Its name, such as COM3.</param>

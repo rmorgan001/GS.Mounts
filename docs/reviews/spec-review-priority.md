@@ -19,7 +19,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed and findings fixed 2026-12-23 |
 | 10 | `update-check.md` | Fetches from outside | Not started |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
-| 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed 2026-12-23. Findings open; see below |
+| 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
 | 13 | `notices.md` | Display | Not started |
 | 14 | `popout-notices.md` | Display | Not started |
 | 15 | `sites.md` | Saved places | Not started |
@@ -47,36 +47,24 @@ spec.
 A trade-off to know: the flag is kept when the same serial adapter moves to another port, but dropped when a port with no
 adapter identity changes, even if Windows only renumbered it.
 
-## Setup wizard findings, open
+## Setup wizard findings, fixed 2026-12-23
 
-From the review of 2026-12-23, by a higher model, on a scratch copy, at the view model and by reading; not in a browser
-or on a mount. Until fixed, check alignment, custom gearing and limit actions on the Setup tab after running the wizard.
+From the review of 2026-12-23, by a higher model, at the view model and by reading. Fixed and tested at the view model;
+not seen in a browser or tried on a mount.
 
-High:
+High, all fixed: an equatorial-only model sets the alignment and a dual-use one asks for it to be checked; custom
+gearing is shown and can be dropped; the home tick is asked for again when it may no longer be true; the guide card no
+longer gives the German home position to every mount; carrying on past a limit needs the tick.
 
-1. Choosing an alt-az model sets only the 3D picture: the alignment stays German equatorial.
-2. Custom gearing saved for the slot's earlier mount stays, and no step or the summary shows it.
-3. The "My mount is in this position" tick survives a change of alignment, and a continued draft, which can clear a
-   parked flag set since.
-4. The guide card gives fork and alt-az users the German home position.
-5. Both limit actions can be "Carry on", or the horizon -90, without the "limits off" tick.
+Medium, all fixed: a new driver drops the old mount's offsets; park positions follow the site; what was set or imported
+for an alignment comes back with it; an imported park choice is one that is saved; a watchdog park position that has
+gone is cleared; draft file errors are caught.
 
-Medium:
+Low, all fixed: unreadable boxes say so; a saved site is linked; an import replaces typed text; Finish saves a new site
+step 2 was skipped for; "not written to disk" is said; the temperature is kept; a true minus sign and º are read.
 
-6. Home sensor offset, backlash, RA offset and PEC playback follow to another driver.
-7. A fork's "Home" park position does not follow a new site.
-8. Import, then alignment changed and changed back, replaces the imported driver options with the saved ones.
-9. After an import with no selected park position, step 3 shows one that is not saved.
-10. A watchdog park position that a new alignment drops blocks step 4, with no field to change it.
-11. Draft file errors are not caught; Finish can save and then say it failed.
-
-Low: an elevation that cannot be read becomes 0 with no message; a saved site does not come across as a link; typed
-site text hides an imported site; the browser's Back can leave a new site unsaved; "Saved" when nothing is written to
-disk; a change of hemisphere keeps park positions unturned; editing a mount's own site resets its temperature to 20 °C;
-a true minus sign or º in coordinates is refused without saying why.
-
-The spec is out of date: it says "Not yet built", that southern alt-az home points south (the code uses north), and that
-axis travel follows the 3D model (it follows the alignment).
+Limits of the fixes: gearing of another mount with the same driver cannot be told apart, only shown; a mount moved by
+hand within 10 minutes of the tick is not noticed.
 
 ## Mount import findings, fixed 2026-12-23
 

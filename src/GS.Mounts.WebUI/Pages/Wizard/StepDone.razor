@@ -5,6 +5,10 @@
 @using GS.Mounts.WebUI.ViewModels.Wizard
 
 <p role="status">@Text["WizardDone", SlotLabel.ChooserName(View.Draft.Slot)]</p>
+@if (View.NotKept)
+{
+    <p role="alert">@Text["WizardNotKept"]</p>
+}
 <p>@Text["WizardDoneHome"]</p>
 <ul>
     <li><a href="mount/@View.Draft.Slot">@Text["WizardOpenMount"]</a></li>

@@ -1580,6 +1580,14 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintWizardTravelReset" xml:space="preserve"><value>Die üblichen Achswege dieser Montierungsart wiederherstellen</value></data>
   <data name="HintWizardReset" xml:space="preserve"><value>Den üblichen Wert wiederherstellen</value></data>
   <data name="WizardActionNothing" xml:space="preserve"><value>Weiterlaufen</value></data>
+  <data name="WizardEitherWay" xml:space="preserve"><value>Diese Montierung wird parallaktisch und azimutal verwendet: Prüfen Sie, ob „Ausrichtung“ zu Ihrem Aufbau passt.</value></data>
+  <data name="WizardCustomGearing" xml:space="preserve"><value>Für diesen Platz ist eine eigene Übersetzung gespeichert: {0} und {1} Schritte je Umdrehung. Behalten Sie sie nur für dieselbe umgebaute Montierung.</value></data>
+  <data name="WizardGearing" xml:space="preserve"><value>Eigene Übersetzung</value></data>
+  <data name="WizardOwnGearing" xml:space="preserve"><value>Übersetzung der Montierung verwenden</value></data>
+  <data name="TipWizardOwnGearing" xml:space="preserve"><value>Entfernt die für diesen Platz gespeicherten eigenen Schritte je Umdrehung, sodass die von der Montierung gemeldeten gelten. Falsche Schritte machen jeden Schwenk, jede Parkposition und jeden Grenzwert falsch.</value></data>
+  <data name="HintWizardOwnGearing" xml:space="preserve"><value>Die eigenen Schritte entfernen</value></data>
+  <data name="WizardLimitPassed" xml:space="preserve"><value>So eingestellt fährt die Montierung über einen Grenzwert hinaus weiter.</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>Diese Einstellungen werden nicht auf die Festplatte geschrieben und gehen verloren, wenn der Server beendet wird: siehe die Warnung auf der Übersichtsseite.</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>Grenzwert erreicht</value>
   </data>
@@ -2240,7 +2248,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourWizardCoachSummaryTitle" xml:space="preserve"><value>Zusammenfassung und Speichern</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Geben Sie der Montierung einen Namen und wählen Sie „Treiber“ und „Aufstellung“. Stellen Sie bei einer echten Montierung „Verbindung“ ein: den seriellen Anschluss, an dem sie hängt, oder ihre Netzwerkadresse. Der Simulator braucht nichts davon. „Weiter“ funktioniert, sobald dieser Schritt vollständig ist.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Geben Sie an, wo die Montierung steht: Wählen Sie einen gespeicherten Ort oder tragen Sie Name, Breite, Länge und Höhe ein. GPS kann sie ausfüllen. Prüfen Sie den unter den Feldern angezeigten Ort; westliche Längen sind negativ. Ohne Standort kann sich eine Montierung nicht verbinden.</value></data>
-  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Bringen Sie die Montierung in die Stellung auf dem Bild: Gegengewichte unten, der Tubus zum Pol gerichtet. Haken Sie dann „Meine Montierung steht so“ an, wählen Sie „Parkposition“ und entscheiden Sie, ob „Nach dem Entparken nachführen“ gelten soll.</value></data>
+  <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Bringen Sie die Montierung in die Stellung im Bild, wie darunter beschrieben. Haken Sie dann „Meine Montierung steht so“ an, wählen Sie die „Parkposition“ und legen Sie „Nach dem Entparken nachführen“ fest.</value></data>
   <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Grenzen verhindern, dass der Tubus gegen Pfeiler oder Stativ stößt. Könnte etwas in der Nähe der Montierung getroffen werden, haken Sie das Kästchen an; der Assistent schlägt dann engere Grenzen vor. Lassen Sie „Grenzen ein“ angehakt, wenn Sie nicht ganz sicher sind.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Prüfen Sie hier alles. „Ändern“ neben einer Überschrift führt zu diesem Schritt zurück. Wenn alles stimmt, drücken Sie „Fertigstellen“, um die Montierung zu speichern.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Drücken Sie „Rundgang“ neben der Hilfeschaltfläche für einen geführten Rundgang durch die Seite, auf der Sie sind, oder zu „So benutzen Sie das Telefon“.</value></data>

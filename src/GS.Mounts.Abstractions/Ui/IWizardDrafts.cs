@@ -44,6 +44,18 @@ public sealed record WizardDraft(int Slot, int Step, DateTime SavedUtc, SlotSett
 
     /// <summary>What an import left out or has to say, to be shown before Finish.</summary>
     public IReadOnlyList<string> ImportProblems { get; init; } = [];
+
+    /// <summary>The mount chosen from the list of models, or null.</summary>
+    public string? ModelName { get; init; }
+
+    /// <summary>
+    /// The drafts of the drivers and alignments chosen and then left, so that choosing one again brings back what was
+    /// set or imported for it.
+    /// </summary>
+    public IReadOnlyDictionary<string, SlotSettings> Left { get; init; } = new Dictionary<string, SlotSettings>();
+
+    /// <summary>The latitude the draft's park positions are for, or null before there is a site.</summary>
+    public double? ParkLatitude { get; init; }
 }
 
 /// <summary>Keeps the wizard's unfinished work between visits.</summary>
