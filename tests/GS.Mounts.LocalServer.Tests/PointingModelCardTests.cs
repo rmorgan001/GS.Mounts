@@ -95,8 +95,6 @@ public sealed class PointingModelCardTests : IDisposable
         PointingCardView.Turn(Model()).ShouldBeNull();
         PointingCardView.Turn(Polar(372, -186) with { Suspect = true }).ShouldBeNull();
         PointingCardView.Turn(Polar(372, -186) with { Integrity = PointingIntegrity.Uncertain }).ShouldBeNull();
-        // South of the equator the figures are still the north pole's, so a direction would send the axis the wrong way.
-        PointingCardView.Turn(Polar(372, -186) with { NorthernSite = false }).ShouldBeNull();
     }
 
     [Fact]

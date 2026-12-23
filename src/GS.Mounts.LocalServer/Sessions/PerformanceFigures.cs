@@ -79,6 +79,7 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
             return JsonSerializer.Serialize(new { status = "unavailable", correctionEligible = false }, Options);
         var fit = result.Fit;
         string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
+        var told = fit is null ? [] : GS.Mounts.Infrastructure.PointingModel.RaisedPole.Terms(fit.Terms, mount.Options.Geometry.LatitudeDegrees < 0);
         return JsonSerializer.Serialize(new
         {
             status = fit?.Status.ToString().ToLowerInvariant() ?? "collecting",
@@ -92,7 +93,7 @@ public sealed class PerformanceFigures(MountSession session, ProcessSampler? pro
             terms = fit is null ? [] : names.Select((name, i) => new
             {
                 name,
-                valueArcsec = Math.Round(fit.Terms[i], 2),
+                valueArcsec = Math.Round(told[i], 2),
                 standardErrorArcsec = double.IsFinite(fit.StandardErrors[i]) ? Math.Round(fit.StandardErrors[i], 2) : (double?)null,
                 determined = fit.Determined[i]
             }).ToArray(),

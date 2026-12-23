@@ -136,9 +136,6 @@ public sealed record PointingModelState
     /// <summary>The syncs Measurement Trusted asks for, as the model's settings have it.</summary>
     public int SyncsWanted { get; init; } = 12;
 
-    /// <summary>The mount is north of the equator, where the polar figures give a direction to move.</summary>
-    public bool NorthernSite { get; init; } = true;
-
     /// <summary>The active model.</summary>
     public Guid ModelId { get; init; }
 

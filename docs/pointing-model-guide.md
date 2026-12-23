@@ -42,7 +42,7 @@ The dashed ring on the sky plot marks a useful place for the next sync.
 | Measurement Trusted | The whole model is good enough to use as a measurement. |
 | Suspect | Something no longer fits. The card says why. |
 
-The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a fit and the syncs span about 3 hours of hour angle. Under it the card says which way to move the polar axis. That line is left out while the model is Suspect or its reference is unconfirmed, and south of the equator.
+The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a fit and the syncs span about 3 hours of hour angle. Under it the card says which way to move the polar axis. That line is left out while the model is Suspect or its reference is unconfirmed. "East" and "high" are of the pole your mount points at, north or south, so the directions work in both hemispheres.
 
 **Polar Trusted** needs, among other things, at least 10 syncs, the last 5 predicted within 60″, and a drift alignment taken after your last pole adjustment that agrees. Without the drift alignment the status will not go past Fitted.
 

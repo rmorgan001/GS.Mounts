@@ -124,11 +124,11 @@ public static class PointingCardView
 
     /// <summary>
     /// Which way to turn the polar axis to correct it, as the keys of the words: against the error, and only where the error is more than its
-    /// uncertainty. Null when nothing should be acted on: no figures, a Suspect model, an unconfirmed reference, or a southern site, where the
-    /// figures are still the north pole's.
+    /// uncertainty. Null when nothing should be acted on: no figures, a Suspect model or an unconfirmed reference. The figures are of the
+    /// raised pole, so the directions are the same in either hemisphere.
     /// </summary>
     public static (string? Azimuth, string? Altitude)? Turn(PointingModelState state) =>
-        Polar(state) is { } p && !state.Suspect && state.Integrity == PointingIntegrity.Valid && state.NorthernSite
+        Polar(state) is { } p && !state.Suspect && state.Integrity == PointingIntegrity.Valid
             ? (Math.Abs(p.East) > p.Error ? p.East > 0 ? "PmTurnWest" : "PmTurnEast" : null,
                 Math.Abs(p.High) > p.Error ? p.High > 0 ? "PmTurnDown" : "PmTurnUp" : null)
             : null;

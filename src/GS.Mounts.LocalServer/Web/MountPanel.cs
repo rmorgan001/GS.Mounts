@@ -264,20 +264,23 @@ public sealed class MountPanel(
         if (result.Suspect == PointingModel.Models.SuspectReason.Coordinates) return null;
         // MA and ME, both determined with an error to quote (the card's rule for saying the polar error at all).
         if (!fit.Determined[4] || !fit.Determined[5] || !double.IsFinite(fit.StandardErrors[4]) || !double.IsFinite(fit.StandardErrors[5])) return null;
-        return new PolarErrorState(fit.Terms[4], fit.Terms[5]);
+        var told = RaisedPoleTerms(fit.Terms, Southern(session.ActiveOrNull));
+        return new PolarErrorState(told[4], told[5]);
     }
 
     private static PointingModelEntry Entry(
-        GS.Mounts.Infrastructure.PointingModel.PointingModelInfo model, GS.Mounts.Infrastructure.PointingModel.ModelSummary? summary, string[] names)
+        GS.Mounts.Infrastructure.PointingModel.PointingModelInfo model, GS.Mounts.Infrastructure.PointingModel.ModelSummary? summary, string[] names,
+        bool southern)
     {
         var fit = summary?.Fit;
+        var told = fit is null ? [] : RaisedPoleTerms(fit.Terms, southern);
         return new PointingModelEntry(model.Id, model.Name, model.Telescope, model.Note, model.PermanentPier)
         {
             DefaultSiteId = model.DefaultSiteId,
             Syncs = summary?.Syncs ?? 0,
             Latest = fit is null ? null : new FrameState(1, false, summary!.FirstUtc!.Value, summary.Included, fit.RmsArcsec,
                 [.. names.Select((name, i) => new PointingTermState(
-                    name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]),
+                    name, told[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]),
             HourAngleSpanHours = fit is null ? 0 : fit.HourAngleSpan * 12 / Math.PI,
             DeclinationSpanDegrees = summary?.DeclinationSpanDegrees ?? 0,
         };
@@ -299,21 +302,28 @@ public sealed class MountPanel(
         ? OtherSite(sites?.Get(id), session.ActiveOrNull?.Options.Site) ?? ""
         : "";
 
+    private static bool Southern(Sessions.ActiveMount? mount) => mount?.Options.Geometry.LatitudeDegrees < 0;
+
+    private static double[] RaisedPoleTerms(IReadOnlyList<double> fitted, bool southern) =>
+        GS.Mounts.Infrastructure.PointingModel.RaisedPole.Terms(fitted, southern);
+
     public PointingModelState ReadPointingModel()
     {
         if (session.ActiveOrNull?.PointingModel?.Result is not { } result) return PointingModelState.Off;
         var fit = result.Fit;
         string[] names = ["IH", "ID", "CH", "NP", "MA", "ME"];
+        var southern = Southern(session.ActiveOrNull);
+        var shown = fit is null ? [] : RaisedPoleTerms(fit.Terms, southern);
         return new PointingModelState
         {
             Enabled = true,
             SyncsWanted = settings.GetSlot(session.Slot).Polar.PointingModel.MeasurementCount,
-            NorthernSite = session.ActiveOrNull.Options.Geometry.LatitudeDegrees >= 0,
             Coordinates = session.ActiveOrNull.Options.EquatorialSystem.ToString(),
             ModelId = result.ModelId,
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,
-            Models = [.. result.Models.Select(m => Entry(m, result.Summaries.GetValueOrDefault(m.Id), names))],
+            // Another model is told as of the hemisphere it was last used in.
+            Models = [.. result.Models.Select(m => Entry(m, result.Summaries.GetValueOrDefault(m.Id), names, m.Fingerprint?.Southern ?? southern))],
             DeletedModels = [.. result.DeletedModels.Select(d => new DeletedModelState(d.Model.Id, d.Model.Name, d.DeletedUtc, d.Measurements))],
             CarriedTerms = result.Carried is { } carried ? [.. new[] { carried.Ch is null ? null : "CH", carried.Np is null ? null : "NP" }.OfType<string>()] : [],
             CarriedSetups = result.Carried?.Frames ?? 0,
@@ -334,13 +344,13 @@ public sealed class MountPanel(
             Frames = [.. result.Frames.Select(f => new FrameState(
                 f.Number, f.Current, f.First, f.Included, f.Fit?.RmsArcsec,
                 f.Fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
-                    name, f.Fit.Terms[i], double.IsFinite(f.Fit.StandardErrors[i]) ? f.Fit.StandardErrors[i] : null, f.Fit.Determined[i]))])
+                    name, RaisedPoleTerms(f.Fit.Terms, southern)[i], double.IsFinite(f.Fit.StandardErrors[i]) ? f.Fit.StandardErrors[i] : null, f.Fit.Determined[i]))])
             {
                 Id = f.FrameId,
                 Syncs = f.Syncs,
             })],
             History = [.. result.Steps.Select(s => new TermStepState(
-                s.Count, s.Terms, [.. s.Errors.Select(e => double.IsFinite(e) ? (double?)e : null)]))],
+                s.Count, RaisedPoleTerms(s.Terms, southern), [.. s.Errors.Select(e => double.IsFinite(e) ? (double?)e : null)]))],
             MoveDetectionOn = result.Move.On,
             MovePrompt = result.Move.Prompt,
             Suspect = result.Suspect != PointingModel.Models.SuspectReason.None,
@@ -368,7 +378,7 @@ public sealed class MountPanel(
             OverLimit = result.NotUsed.OverLimit,
             HourAngleSpanHours = fit is null ? null : fit.HourAngleSpan * 12 / Math.PI,
             Terms = fit is null ? [] : [.. names.Select((name, i) => new PointingTermState(
-                name, fit.Terms[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]
+                name, shown[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]
         };
     }
 
