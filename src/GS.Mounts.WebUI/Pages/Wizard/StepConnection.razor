@@ -3,15 +3,7 @@
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.WebUI.ViewModels.Wizard
 
-<label>@Text["WizardSlot"]
-    <select @onchange="e => Choose.InvokeAsync(int.Parse((string)e.Value!))">
-        @for (var i = 1; i <= SlotSettings.SlotCount; i++)
-        {
-            var n = i;
-            <option value="@n" selected="@(n == View.Draft.Slot)">@n</option>
-        }
-    </select>
-</label>
+<p class="wizard-mount"><strong>@Text["Mount", View.Draft.Slot]</strong> · <a href="wizard">@Text["WizardOtherMount"]</a></p>
 <FieldHelp About="@(Text["Name"])" Note="@Text["TipName"]">
     <label>@Text["Name"] <input value="@Slot.DisplayName" @onchange="e => View.Change(s => s with { DisplayName = ((string?)e.Value ?? string.Empty).Trim() })" /></label>
 </FieldHelp>
@@ -132,9 +124,6 @@
 
     [Parameter, EditorRequired]
     public SetupWizardViewModel View { get; set; } = default!;
-
-    [Parameter]
-    public EventCallback<int> Choose { get; set; }
 
     private SlotSettings Slot => View.Draft.Settings;
 

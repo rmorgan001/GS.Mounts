@@ -22,7 +22,7 @@
     <Notice Role="alert" Dismissed="@(() => _packageError = null)" About="@(failed)">@failed</Notice>
 }
 <div class="overview-actions">
-    <a class="wizard-button" href="mount/@(_view!.Slots.FirstOrDefault(s => s.DriverId is null)?.Slot ?? 1)/wizard"><MenuIcon Name="wizard" />@Text["WizardButton"]</a>
+    <a class="wizard-button" href="wizard"><MenuIcon Name="wizard" />@Text["WizardButton"]</a>
     @if (_updates is { State.DeveloperBuild: true })
     {
         @* Shown, so it is known to be there; a build for developing never asks GitHub. *@

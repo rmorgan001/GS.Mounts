@@ -3189,4 +3189,11 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="ChartHelpReset" xml:space="preserve"><value>Remet les réglages du tracé, des impulsions, de l’adresse PHD2 et du jeu en Dec aux valeurs habituelles. Le graphique affiché reste choisi.</value></data>
   <data name="PoleClockHelpRotate" xml:space="preserve"><value>Après confirmation, tourne seulement l’axe AD à l’origine et laisse le suivi arrêté, pour qu’une lunette polaire qui tourne avec lui se lise comme sur le dessin. Vérifiez d’abord les câbles.</value></data>
   <data name="PolarSaveHelp" xml:space="preserve"><value>Garde les réglages de ce côté de la carte et la retourne. Une valeur hors limites est refusée, avec la raison, et la carte reste retournée.</value></data>
+  <data name="WizardWhich" xml:space="preserve"><value>Quelle monture voulez-vous configurer ?</value></data>
+  <data name="WizardMountFree" xml:space="preserve"><value>Non configurée</value></data>
+  <data name="WizardMountSet" xml:space="preserve"><value>Configurée : {0}</value></data>
+  <data name="WizardMountConnected" xml:space="preserve"><value>connectée</value></data>
+  <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} est déjà configurée. Vous allez recommencer sa configuration. L’assistant part de ses réglages actuels, et rien ne change tant que vous n’appuyez pas sur Terminer.</value></data>
+  <data name="WizardStartOver" xml:space="preserve"><value>Recommencer</value></data>
+  <data name="WizardOtherMount" xml:space="preserve"><value>Choisir une autre monture</value></data>
 </root>

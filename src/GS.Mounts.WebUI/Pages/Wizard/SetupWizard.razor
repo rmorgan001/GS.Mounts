@@ -39,7 +39,7 @@ else
             @switch (_view.Step)
             {
                 case 1:
-                    <StepConnection View="_view" Choose="ChooseSlot" />
+                    <StepConnection View="_view" />
                     break;
                 case 2:
                     <StepSite View="_view" />
@@ -132,8 +132,6 @@ else
         _view!.ContinueDraft();
         Move(() => { });
     }
-
-    private void ChooseSlot(int slot) => Address.NavigateTo($"mount/{slot}/wizard");
 
     private Task Cancel()
     {

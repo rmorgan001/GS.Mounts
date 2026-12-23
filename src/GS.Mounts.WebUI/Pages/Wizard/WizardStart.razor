@@ -1,0 +1,69 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/wizard"
+@inject IServiceProvider Services
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions
+@using GS.Mounts.Abstractions.Settings
+
+@* Where the setup wizard begins: which mount it is for. One already set up is warned about before starting over. *@
+<PageTitle>@Text["WizardTitle"] - @Text["AppName"]</PageTitle>
+<h2>@Text["WizardTitle"]</h2>
+
+@if (_setup is not null)
+{
+    @if (Mount is >= 1 and <= SlotSettings.SlotCount && _setup.Get(Mount.Value).IsConfigured)
+    {
+        var chosen = Mount.Value;
+        <div class="wizard-over" role="alert">
+            @if (_setup.IsConnected(chosen))
+            {
+                <p><strong>@Name(chosen)</strong></p>
+                <p>@Text["WizardConnected"]</p>
+                <div class="row">
+                    <a class="button" href="mount/@chosen">@Text["WizardOpenMount"]</a>
+                    <a class="button" href="wizard">@Text["WizardOtherMount"]</a>
+                </div>
+            }
+            else
+            {
+                <p class="wizard-warning">@Text["WizardStartOverWarning", Name(chosen)]</p>
+                <div class="row">
+                    <a class="button" href="mount/@chosen/wizard">@Text["WizardStartOver"]</a>
+                    <a class="button" href="wizard">@Text["WizardOtherMount"]</a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>@Text["WizardWhich"]</p>
+        <ul class="wizard-mounts">
+            @for (var i = 1; i <= SlotSettings.SlotCount; i++)
+            {
+                var n = i;
+                var slot = _setup.Get(n);
+                <li>
+                    <a class="button" href="@(slot.IsConfigured ? $"wizard?mount={n}" : $"mount/{n}/wizard")">
+                        <strong>@Name(n)</strong>
+                        <span>@(slot.IsConfigured ? Text["WizardMountSet", Driver(slot.DriverId!)] : Text["WizardMountFree"])@(_setup.IsConnected(n) ? $" · {Text["WizardMountConnected"]}" : "")</span>
+                    </a>
+                </li>
+            }
+        </ul>
+    }
+}
+
+@code {
+    private ISlotSetup? _setup;
+
+    /// <summary>A mount picked from the list that is already set up.</summary>
+    [Parameter, SupplyParameterFromQuery(Name = "mount")]
+    public int? Mount { get; set; }
+
+    protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
+
+    private string Name(int slot) =>
+        SlotLabel.OwnName(slot, _setup!.Get(slot).DisplayName) is { } own ? $"{Text["Mount", slot]}: {own}" : Text["Mount", slot];
+
+    private string Driver(string id) => _setup!.Drivers.FirstOrDefault(d => d.DriverId == id)?.DisplayName ?? id;
+}

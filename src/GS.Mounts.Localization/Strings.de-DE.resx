@@ -3189,4 +3189,11 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="ChartHelpReset" xml:space="preserve"><value>Setzt Plot-, Puls-, PHD2-Adress- und Dec-Spiel-Einstellungen auf die üblichen Werte zurück. Das gezeigte Diagramm bleibt gewählt.</value></data>
   <data name="PoleClockHelpRotate" xml:space="preserve"><value>Dreht nach Ihrer Bestätigung nur die RA-Achse in die Grundstellung und lässt die Nachführung aus, damit ein mitdrehender Polsucher wie gezeichnet abzulesen ist. Vorher Kabel prüfen.</value></data>
   <data name="PolarSaveHelp" xml:space="preserve"><value>Speichert die Einstellungen dieser Kartenseite und dreht sie zurück. Ein Wert außerhalb des Bereichs wird mit Begründung abgelehnt, die Karte bleibt umgedreht.</value></data>
+  <data name="WizardWhich" xml:space="preserve"><value>Welche Montierung möchten Sie einrichten?</value></data>
+  <data name="WizardMountFree" xml:space="preserve"><value>Nicht eingerichtet</value></data>
+  <data name="WizardMountSet" xml:space="preserve"><value>Eingerichtet: {0}</value></data>
+  <data name="WizardMountConnected" xml:space="preserve"><value>verbunden</value></data>
+  <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} ist bereits eingerichtet. Sie beginnen die Einrichtung von vorn. Der Assistent startet mit den jetzigen Einstellungen, und nichts ändert sich, bevor Sie Fertigstellen drücken.</value></data>
+  <data name="WizardStartOver" xml:space="preserve"><value>Neu beginnen</value></data>
+  <data name="WizardOtherMount" xml:space="preserve"><value>Andere Montierung wählen</value></data>
 </root>

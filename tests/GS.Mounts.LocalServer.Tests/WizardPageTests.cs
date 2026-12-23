@@ -60,14 +60,60 @@ public sealed class WizardPageTests : IDisposable
         s => s with { DriverSettings = new() { ["mountType"] = mode } };
 
     [Fact]
-    public async Task Overview_has_the_wizard_button_for_the_first_unused_slot()
+    public async Task The_overview_button_opens_the_choice_of_mount() =>
+        (await Page("/")).ShouldContain("href=\"wizard\"");
+
+    [Fact]
+    public async Task The_wizard_first_asks_which_mount_to_set_up()
     {
-        var first = Enumerable.Range(1, 6).First(n => !_h.Settings.GetSlot(n).IsConfigured);
-        (await Page("/")).ShouldContain($"href=\"mount/{first}/wizard\"");
+        _setup.Slots[1] = new SlotSettings { Slot = 1, DriverId = "Simulator", DisplayName = "EQ6-R" };
 
-        _h.Settings.UpdateSlot(first, s => s with { DriverId = "Simulator" });
+        var page = await Page("/wizard");
 
-        (await Page("/")).ShouldContain($"href=\"mount/{first + 1}/wizard\"");
+        page.ShouldContain("Which mount do you want to set up?");
+        page.ShouldContain("Mount 1: EQ6-R");
+        page.ShouldContain("Set up: Simulator");
+        page.ShouldContain("Not set up");
+        // One already set up is warned about first; a free one goes straight to the steps.
+        page.ShouldContain("href=\"wizard?mount=1\"");
+        page.ShouldContain("href=\"mount/2/wizard\"");
+        page.ShouldNotContain("about to start its setup over");
+    }
+
+    [Fact]
+    public async Task A_mount_already_set_up_is_warned_about_before_starting_over()
+    {
+        _setup.Slots[1] = new SlotSettings { Slot = 1, DriverId = "Simulator" };
+
+        var page = await Page("/wizard?mount=1");
+
+        page.ShouldContain("Mount 1 is already set up. You are about to start its setup over.");
+        page.ShouldContain("nothing changes until you press Finish");
+        page.ShouldMatch("href=\"mount/1/wizard\"[^>]*>Start over<");
+        page.ShouldMatch("href=\"wizard\"[^>]*>Choose another mount<");
+    }
+
+    [Fact]
+    public async Task A_connected_mount_cannot_be_started_over_from_the_choice()
+    {
+        _setup.Slots[1] = new SlotSettings { Slot = 1, DriverId = "Simulator" };
+        _setup.Connected.Add(1);
+
+        var page = await Page("/wizard?mount=1");
+
+        page.ShouldContain("Disconnect this mount");
+        page.ShouldNotContain("Start over");
+        page.ShouldContain("Choose another mount");
+    }
+
+    [Fact]
+    public async Task Step_1_names_the_mount_and_offers_another_instead_of_a_list()
+    {
+        var page = await Page("/mount/1/wizard");
+
+        page.ShouldContain("Mount 1");
+        page.ShouldMatch("href=\"wizard\"[^>]*>Choose another mount<");
+        page.ShouldNotContain(">Slot<");
     }
 
     [Fact]

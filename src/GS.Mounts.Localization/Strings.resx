@@ -3189,4 +3189,11 @@ A change takes effect when the server restarts.</value></data>
   <data name="ChartHelpReset" xml:space="preserve"><value>Puts the plot, pulse, PHD2 address and Dec backlash settings back to the usual ones. The chart shown stays chosen.</value></data>
   <data name="PoleClockHelpRotate" xml:space="preserve"><value>After you confirm, turns only the RA axis to its home position and leaves tracking off, so that a polar scope that turns with it reads as drawn. Check cables first.</value></data>
   <data name="PolarSaveHelp" xml:space="preserve"><value>Keeps the settings on this side of the card and turns it back. A figure out of range is refused, with the reason, and the card stays turned.</value></data>
+  <data name="WizardWhich" xml:space="preserve"><value>Which mount do you want to set up?</value></data>
+  <data name="WizardMountFree" xml:space="preserve"><value>Not set up</value></data>
+  <data name="WizardMountSet" xml:space="preserve"><value>Set up: {0}</value></data>
+  <data name="WizardMountConnected" xml:space="preserve"><value>connected</value></data>
+  <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} is already set up. You are about to start its setup over. The wizard begins with its present settings, and nothing changes until you press Finish.</value></data>
+  <data name="WizardStartOver" xml:space="preserve"><value>Start over</value></data>
+  <data name="WizardOtherMount" xml:space="preserve"><value>Choose another mount</value></data>
 </root>

@@ -3189,4 +3189,11 @@
   <data name="ChartHelpReset" xml:space="preserve"><value>将曲线、脉冲、PHD2 地址和赤纬回差设置恢复为默认值。当前图表保持选中。</value></data>
   <data name="PoleClockHelpRotate" xml:space="preserve"><value>确认后只将赤经轴转到原点并保持跟踪关闭，使随轴转动的极轴镜与图示一致。请先检查线缆。</value></data>
   <data name="PolarSaveHelp" xml:space="preserve"><value>保存卡片这一面的设置并翻回。超出范围的数值会被拒绝并说明原因，卡片保持翻转。</value></data>
+  <data name="WizardWhich" xml:space="preserve"><value>要设置哪一台赤道仪？</value></data>
+  <data name="WizardMountFree" xml:space="preserve"><value>未设置</value></data>
+  <data name="WizardMountSet" xml:space="preserve"><value>已设置：{0}</value></data>
+  <data name="WizardMountConnected" xml:space="preserve"><value>已连接</value></data>
+  <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} 已经设置过。您即将重新开始设置它。向导以其当前设置为起点，按“完成”之前不会有任何改动。</value></data>
+  <data name="WizardStartOver" xml:space="preserve"><value>重新设置</value></data>
+  <data name="WizardOtherMount" xml:space="preserve"><value>选择其他赤道仪</value></data>
 </root>

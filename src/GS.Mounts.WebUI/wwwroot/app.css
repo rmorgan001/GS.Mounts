@@ -1624,3 +1624,9 @@ table.horizon-rows input { width: 7rem; }
 .button-help details.help-tip { position: static; margin: 0; }
 .button-help details.help-tip > p { top: auto; bottom: auto; left: 0; right: auto; width: min(22rem, 100%); margin-top: 4px; box-sizing: border-box; white-space: normal; text-align: left; font-weight: 400; color: var(--moon); }
 .chart-zoom { display: inline-flex; gap: 6px; }
+
+/* The wizard's first question: which mount. */
+.wizard-mounts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 34rem; }
+.wizard-mounts a.button { justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; text-decoration: none; }
+.wizard-over { max-width: 34rem; }
+.wizard-over a.button { text-decoration: none; }

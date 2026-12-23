@@ -3189,4 +3189,11 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ChartHelpReset" xml:space="preserve"><value>Riporta le impostazioni di tracciato, impulsi, indirizzo PHD2 e gioco in Dec ai valori usuali. Il grafico mostrato resta scelto.</value></data>
   <data name="PoleClockHelpRotate" xml:space="preserve"><value>Dopo la conferma, porta solo l’asse AR all’origine e lascia l’inseguimento spento, così un cannocchiale polare che ruota con esso si legge come nel disegno. Controllate prima i cavi.</value></data>
   <data name="PolarSaveHelp" xml:space="preserve"><value>Conserva le impostazioni di questo lato della scheda e la rigira. Un valore fuori intervallo è rifiutato, con il motivo, e la scheda resta girata.</value></data>
+  <data name="WizardWhich" xml:space="preserve"><value>Quale montatura volete configurare?</value></data>
+  <data name="WizardMountFree" xml:space="preserve"><value>Non configurata</value></data>
+  <data name="WizardMountSet" xml:space="preserve"><value>Configurata: {0}</value></data>
+  <data name="WizardMountConnected" xml:space="preserve"><value>collegata</value></data>
+  <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} è già configurata. State per ricominciarne la configurazione. La procedura parte dalle impostazioni attuali e nulla cambia finché non premete Fine.</value></data>
+  <data name="WizardStartOver" xml:space="preserve"><value>Ricomincia</value></data>
+  <data name="WizardOtherMount" xml:space="preserve"><value>Scegli un’altra montatura</value></data>
 </root>
