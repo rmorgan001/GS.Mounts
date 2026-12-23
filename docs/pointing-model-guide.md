@@ -45,9 +45,9 @@ The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a 
 
 **Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card lists exactly what is still missing.
 
-In the table of terms, **estimate** means the syncs don't yet pin that value down, and **carried forward** means it comes from an earlier setup.
+In the table of terms, **estimate** means the syncs don't yet pin that value down, and **carried forward** means it comes from an earlier series.
 
-Further down are the sky plot, the prediction check (how far each new sync fell from where the model expected it), before and after, leftover plots and the history of frames.
+Further down are the sky plot, the prediction check (how far each new sync fell from where the model expected it), before and after, leftover plots and the history of sync series.
 
 ### Suspected outliers
 
@@ -69,28 +69,28 @@ It is **not** working if the card stays **Suspect**, the residual stays in the h
 
 ## When you move something
 
-A **setup** (also called a frame) is the run of syncs taken without the mount or telescope being disturbed. Old setups are kept but never mixed with new ones.
+A **sync series** is the run of syncs taken without the mount or telescope being disturbed. Old series are kept but never mixed with new ones.
 
 | What you did | Press |
 | --- | --- |
 | Adjusted the polar axis by hand | **Pole adjusted** |
-| Moved the mount, re-aligned, or re-clamped the telescope | **New setup** |
+| Moved the mount, re-aligned, or re-clamped the telescope | **New sync series** |
 
-The card then says when the new setup started, until its first sync.
+The card then says when the new series started, until its first sync.
 
 ## Questions and warnings
 
 **"Did the mount move or get re-aligned, or was the telescope changed or re-seated?"**
 Two syncs in a row missed the model the same way. Answer **Moved or re-aligned** or **Telescope changed**. After **Telescope changed** you can choose another model or **Keep this model**.
 
-**"This setup was started automatically…"**
-You didn't answer the question and the syncs kept disagreeing, so a new setup was started. If nothing actually moved, press **Undo new setup**. The offer disappears if you choose another model, start another setup or restart the app.
+**"This sync series was started automatically…"**
+You didn't answer the question and the syncs kept disagreeing, so a new series was started. If nothing actually moved, press **Undo new sync series**. The offer disappears if you choose another model, start another series or restart the app.
 
 **"Reference unconfirmed: new syncs wait"**
 The software can't be sure the mount hasn't moved, for example after reconnecting. Carry on syncing; the waiting syncs are used once they agree with the model.
 
 **"This model was made on a different mount"**
-The driver, steps per turn, alignment mode or hemisphere differ. Choose another model, or press **Use with this mount** to start a new setup in this one.
+The driver, steps per turn, alignment mode or hemisphere differ. Choose another model, or press **Use with this mount** to start a new series in this one.
 
 **"This model's default site is …"**
 The mount is set more than about 10 km from the site chosen for this model. It is only a reminder.
@@ -115,6 +115,6 @@ The settings below the models control how syncs are weighted and set aside, refr
 
 ## If something looks wrong
 
-Send the mount's session log for that night, from `Documents\GS.Mounts\Mount1Logs` (the number is the mount's). Lines containing `PointingModel|` record each sync, each exclusion, each fit and each new setup.
+Send the mount's session log for that night, from `Documents\GS.Mounts\Mount1Logs` (the number is the mount's). Lines containing `PointingModel|` record each sync, each exclusion, each fit and each new series (the log calls it a frame).
 
 The model files are in `C:\ProgramData\GreenSwampMounts\PointingModels`.

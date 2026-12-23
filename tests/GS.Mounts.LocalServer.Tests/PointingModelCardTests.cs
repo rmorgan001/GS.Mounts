@@ -255,7 +255,7 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("Collecting");
         page.ShouldContain("Measuring only");
         page.ShouldContain("Polar error not yet determined");
-        System.Text.RegularExpressions.Regex.IsMatch(page, "<button[^>]*title=\"[^\"]+\"[^>]*>\\s*New setup").ShouldBeTrue();
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<button[^>]*title=\"[^\"]+\"[^>]*>\\s*New sync series").ShouldBeTrue();
         page.ShouldNotContain("_view.");
     }
 
@@ -294,7 +294,7 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
         // A help button for the status, the terms, the sky plot and the two buttons that start a new setup.
-        foreach (var about in new[] { "Status", "Term", "Sky plot", "New setup" })
+        foreach (var about in new[] { "Status", "Term", "Sky plot", "New sync series" })
             page.ShouldContain($"aria-label=\"Help: {about}\"");
         // A new setup sets the earlier syncs aside for good, so it asks first.
         page.ShouldContain("class=\"pm-new-setup\"");

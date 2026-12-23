@@ -2490,16 +2490,16 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmHistChart" xml:space="preserve"><value>{0}, da {1} a {2} sincronizzazioni</value></data>
   <data name="PmHistNoSteps" xml:space="preserve"><value>Ancora troppo poche sincronizzazioni per mostrare l’evoluzione dei termini.</value></data>
   <data name="PmHistNote" xml:space="preserve"><value>La banda è un errore standard. CH e NP dovrebbero stabilizzarsi e restare piatti; MA e ME dovrebbero cambiare solo con un nuovo riferimento.</value></data>
-  <data name="PmHistFrames" xml:space="preserve"><value>Riferimenti</value></data>
-  <data name="PmHistFrame" xml:space="preserve"><value>Riferimento</value></data>
-  <data name="PmHistFrameRow" xml:space="preserve"><value>Riferimento {0}, da {1}</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>Serie di sincronizzazioni</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>Serie</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>Serie {0}, da {1}</value></data>
   <data name="PmHistCount" xml:space="preserve"><value>Sync</value></data>
   <data name="PmHistRms" xml:space="preserve"><value>Residuo</value></data>
   <data name="PmHistCurrent" xml:space="preserve"><value>attuale</value></data>
   <data name="PmHistCompare" xml:space="preserve"><value>Confronta i riferimenti</value></data>
-  <data name="PmHistOneFrame" xml:space="preserve"><value>Per ora un solo riferimento con adattamento: niente da confrontare.</value></data>
-  <data name="PmHistFromFrame" xml:space="preserve"><value>Primo</value></data>
-  <data name="PmHistToFrame" xml:space="preserve"><value>Secondo</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>Per ora una sola serie con adattamento: niente da confrontare.</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>Prima</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>Seconda</value></data>
   <data name="PmHistDifference" xml:space="preserve"><value>Secondo meno primo</value></data>
   <data name="PmHistSigmas" xml:space="preserve"><value>scarto {0} σ</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>cambiato</value></data>
@@ -2547,10 +2547,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>Errore polare in azimut</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Errore polare in altezza</value></data>
   <data name="PmStage1" xml:space="preserve"><value>Solo misura — il puntamento non viene corretto.</value></data>
-  <data name="PmNewSetup" xml:space="preserve"><value>Nuova configurazione</value></data>
+  <data name="PmNewSetup" xml:space="preserve"><value>Nuova serie di sync</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Polo regolato</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Indica al modello di puntamento che l’asse polare è stato spostato a mano. Inizia una nuova serie di sincronizzazioni, perché gli errori polari sono cambiati</value></data>
-  <data name="HintPmNewSetup" xml:space="preserve"><value>Avvia una nuova configurazione dopo aver spostato o riallineato la montatura. Le vecchie sincronizzazioni restano ma non vengono mai calcolate insieme alle nuove</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>Avvia una nuova serie di sync dopo aver spostato o riallineato la montatura. Le vecchie sincronizzazioni restano ma non vengono mai calcolate insieme alle nuove</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Tieni queste impostazioni e gira la scheda</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Scarta le modifiche e gira la scheda</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>Polaris</value></data>
@@ -2824,13 +2824,13 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Recupera questo modello</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modello: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>riportato</value></data>
-  <data name="PmCarried" xml:space="preserve"><value>{0} riportato dalle configurazioni precedenti ({1}).</value></data>
-  <data name="PmCarriedDisagree" xml:space="preserve"><value>Le configurazioni precedenti non concordano, quindi si usa solo l’ultima.</value></data>
+  <data name="PmCarried" xml:space="preserve"><value>{0} riportato da serie precedenti ({1}).</value></data>
+  <data name="PmCarriedDisagree" xml:space="preserve"><value>Le serie precedenti non concordano, quindi si usa solo l’ultima.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Colonna fissa</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>Il telescopio resta montato. Il modello si conserva dopo un’interruzione di corrente ed è considerato una misura solo quando sincronizzazioni distanti più di 6 ore concordano. Premi «Salva i dettagli» per applicare</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Reimposta modello</value></data>
-  <data name="HintPmModelReset" xml:space="preserve"><value>Ricomincia questo modello. Nome, impostazioni e configurazioni precedenti restano, ma non se ne riporta nulla</value></data>
-  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reimpostare il modello «{0}»? Inizia una nuova configurazione e nulla viene riportato dalle precedenti, che restano consultabili.</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>Ricominciare questo modello. Nome, impostazioni e serie precedenti restano, ma non se ne riporta nulla</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reimpostare il modello «{0}»? Inizia una nuova serie di sync e nulla viene riportato dalle precedenti, che restano consultabili.</value></data>
   <data name="PmModelCompare" xml:space="preserve"><value>Confronta con</value></data>
   <data name="PmModelSyncs" xml:space="preserve"><value>Sincronizzazioni totali</value></data>
   <data name="PmModelCoverage" xml:space="preserve"><value>Copertura</value></data>
@@ -2870,20 +2870,20 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmDiffersAlignment" xml:space="preserve"><value>modo di allineamento</value></data>
   <data name="PmDiffersHemisphere" xml:space="preserve"><value>emisfero</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Usa con questa montatura</value></data>
-  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Usare questo modello con questa montatura? Inizia una nuova installazione e le sincronizzazioni precedenti restano solo come riferimento.</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Usare questo modello con questa montatura? Inizia una nuova serie di sync e le sincronizzazioni precedenti restano solo come riferimento.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Oppure scegliere un altro modello sul retro della scheda</value></data>
   <data name="PmSwitchOffer" xml:space="preserve"><value>Un altro telescopio? Scegliere il suo modello o crearne uno sul retro della scheda.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Usare d’ora in poi questo modello</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Mantieni questo modello</value></data>
   <data name="HintPmKeepModel" xml:space="preserve"><value>Lo stesso telescopio, solo rimontato</value></data>
-  <data name="PmAutomaticSetup" xml:space="preserve"><value>Questa installazione è iniziata automaticamente perché le sincronizzazioni non concordavano più.</value></data>
-  <data name="PmUndoSetup" xml:space="preserve"><value>Annulla la nuova installazione</value></data>
-  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Riunire questa installazione alla precedente? Solo se montatura e telescopio non sono stati spostati.</value></data>
-  <data name="HintPmUndoSetup" xml:space="preserve"><value>La montatura non si è mossa: torna all’installazione precedente</value></data>
+  <data name="PmAutomaticSetup" xml:space="preserve"><value>Questa serie di sync è iniziata automaticamente perché le sincronizzazioni non concordavano più.</value></data>
+  <data name="PmUndoSetup" xml:space="preserve"><value>Annulla la nuova serie</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Riunire questa serie alla precedente? Solo se montatura e telescopio non sono stati spostati.</value></data>
+  <data name="HintPmUndoSetup" xml:space="preserve"><value>La montatura non si è mossa: torna alla serie precedente</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>Sito predefinito</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Il sito predefinito di questo modello è {0}, ma la montatura è impostata altrove. Se si tratta di un’altra installazione, scegliere un altro modello sul retro della scheda.</value></data>
-  <data name="PmStartedSetup" xml:space="preserve"><value>Nuova installazione iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
-  <data name="PmStartedPole" xml:space="preserve"><value>Regolazione polare annotata: nuova installazione iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
+  <data name="PmStartedSetup" xml:space="preserve"><value>Nuova serie di sync iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
+  <data name="PmStartedPole" xml:space="preserve"><value>Regolazione polare annotata: nuova serie di sync iniziata alle {0}. Le sincronizzazioni precedenti sono conservate; sincronizzare per iniziare questa.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Scegliere un punto nel grafico</value></data>
   <data name="PmWorkingTitle" xml:space="preserve"><value>Sta funzionando?</value></data>
   <data name="PmWorkingIntro" xml:space="preserve"><value>La sincronizzazione non migliora il puntamento: il modello misura soltanto. Va bene quando:</value></data>
@@ -2893,8 +2893,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Ruotare un regolatore polare di una quantità nota, premere “Polo regolato” e sincronizzare di nuovo: l’errore polare cambia circa di altrettanto, nel verso giusto. È la prova migliore.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Un’altra notte, senza spostare nulla, dà circa lo stesso errore polare.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Non funziona se resta sospetto, se molte sincronizzazioni vengono scartate o se l’errore polare continua a saltare aggiungendone. In tal caso inviare il registro di sessione.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Iniziare una nuova installazione? Le sincronizzazioni precedenti vengono conservate, ma non sono adattate con le nuove. Da fare se la montatura o il treppiede sono stati spostati.</value></data>
-  <data name="PmHelpStatus" xml:space="preserve"><value>Raccolta: sincronizzazioni non ancora sufficienti per un adattamento. Calcolato: l’adattamento c’è, e la scheda elenca ciò che manca per fidarsi. Polare affidabile: utilizzabile come misura. Misura affidabile: lo è tutto il modello. Sospetto: qualcosa non torna più, e la scheda dice perché.</value></data>
-  <data name="PmHelpTerms" xml:space="preserve"><value>IH e ID: errori di zero dei due assi. CH: errore di cono. NP: assi non perfettamente perpendicolari. MA e ME: errore dell’asse polare, laterale e in altezza. Determinato: le sincronizzazioni fissano il valore. Stima: non ancora. Riportato: preso da un’installazione precedente.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>Polo regolato: avete spostato l’asse polare a mano. Nuova configurazione: la montatura o il treppiede sono stati spostati, o il telescopio rimontato. Entrambi iniziano una nuova serie in questo modello; le sincronizzazioni precedenti restano ma non sono adattate con le nuove. Per un altro telescopio, creare un modello sul retro della scheda.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Iniziare una nuova serie di sync? Le sincronizzazioni precedenti vengono conservate, ma non sono adattate con le nuove. Da fare se la montatura o il treppiede sono stati spostati.</value></data>
+  <data name="PmHelpStatus" xml:space="preserve"><value>Raccolta: sincronizzazioni non ancora sufficienti per un adattamento. Calcolato: l’adattamento c’è, e la scheda elenca ciò che manca per fidarsi. Polare affidabile: utilizzabile come misura. Misura affidabile: lo è tutto il modello. Sospetto: qualcosa non torna più, e la scheda dice perché. Puntate ad almeno 12 sincronizzazioni, su entrambi i lati del pilastro, su 4 ore di angolo orario e 40° di declinazione.</value></data>
+  <data name="PmHelpTerms" xml:space="preserve"><value>IH e ID: errori di zero dei due assi. CH: errore di cono. NP: assi non perfettamente perpendicolari. MA e ME: errore dell’asse polare, laterale e in altezza. Determinato: le sincronizzazioni fissano il valore. Stima: non ancora. Riportato: preso da una serie precedente.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>Polo regolato: avete spostato l’asse polare a mano. Nuova serie di sync: se la montatura è stata spostata o disturbata (treppiede urtato, telescopio rimontato, frizione slittata), le sincronizzazioni della serie attuale non le corrispondono più: iniziarne una nuova. Entrambi iniziano una nuova serie in questo modello; le sincronizzazioni precedenti restano ma non sono adattate con le nuove. Per un altro telescopio, creare un modello sul retro della scheda.</value></data>
 </root>

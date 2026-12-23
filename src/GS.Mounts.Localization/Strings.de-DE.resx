@@ -2490,16 +2490,16 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHistChart" xml:space="preserve"><value>{0}, von {1} bis {2} Synchronisierungen</value></data>
   <data name="PmHistNoSteps" xml:space="preserve"><value>Noch zu wenige Synchronisierungen, um den Verlauf der Terme zu zeigen.</value></data>
   <data name="PmHistNote" xml:space="preserve"><value>Das Band ist ein Standardfehler. CH und NP sollten sich einpendeln und flach bleiben; MA und ME sollten sich nur bei einem neuen Rahmen ändern.</value></data>
-  <data name="PmHistFrames" xml:space="preserve"><value>Rahmen</value></data>
-  <data name="PmHistFrame" xml:space="preserve"><value>Rahmen</value></data>
-  <data name="PmHistFrameRow" xml:space="preserve"><value>Rahmen {0}, ab {1}</value></data>
+  <data name="PmHistFrames" xml:space="preserve"><value>Sync-Reihen</value></data>
+  <data name="PmHistFrame" xml:space="preserve"><value>Reihe</value></data>
+  <data name="PmHistFrameRow" xml:space="preserve"><value>Reihe {0}, ab {1}</value></data>
   <data name="PmHistCount" xml:space="preserve"><value>Synchr.</value></data>
   <data name="PmHistRms" xml:space="preserve"><value>Rest</value></data>
   <data name="PmHistCurrent" xml:space="preserve"><value>aktuell</value></data>
   <data name="PmHistCompare" xml:space="preserve"><value>Rahmen vergleichen</value></data>
-  <data name="PmHistOneFrame" xml:space="preserve"><value>Bisher nur ein Rahmen mit Anpassung, also nichts zu vergleichen.</value></data>
-  <data name="PmHistFromFrame" xml:space="preserve"><value>Erster</value></data>
-  <data name="PmHistToFrame" xml:space="preserve"><value>Zweiter</value></data>
+  <data name="PmHistOneFrame" xml:space="preserve"><value>Bisher nur eine Sync-Reihe mit Anpassung, also nichts zu vergleichen.</value></data>
+  <data name="PmHistFromFrame" xml:space="preserve"><value>Erste</value></data>
+  <data name="PmHistToFrame" xml:space="preserve"><value>Zweite</value></data>
   <data name="PmHistDifference" xml:space="preserve"><value>Zweiter minus erster</value></data>
   <data name="PmHistSigmas" xml:space="preserve"><value>{0} σ Abstand</value></data>
   <data name="PmHistChanged" xml:space="preserve"><value>geändert</value></data>
@@ -2547,10 +2547,10 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTermMA" xml:space="preserve"><value>Polfehler Azimut</value></data>
   <data name="PmTermME" xml:space="preserve"><value>Polfehler Höhe</value></data>
   <data name="PmStage1" xml:space="preserve"><value>Nur Messung — das Zeigen wird nicht korrigiert.</value></data>
-  <data name="PmNewSetup" xml:space="preserve"><value>Neuer Aufbau</value></data>
+  <data name="PmNewSetup" xml:space="preserve"><value>Neue Sync-Reihe</value></data>
   <data name="PmPoleAdjusted" xml:space="preserve"><value>Pol verstellt</value></data>
   <data name="HintPmPoleAdjusted" xml:space="preserve"><value>Teilt dem Zeigmodell mit, dass die Polachse von Hand verstellt wurde. Es beginnt eine neue Reihe von Synchronisierungen, weil sich die Polfehler geändert haben</value></data>
-  <data name="HintPmNewSetup" xml:space="preserve"><value>Beginnt einen neuen Aufbau, nachdem die Montierung bewegt oder neu ausgerichtet wurde. Die alten Synchronisierungen bleiben erhalten, werden aber nie mit den neuen angepasst</value></data>
+  <data name="HintPmNewSetup" xml:space="preserve"><value>Beginnt eine neue Sync-Reihe, nachdem die Montierung bewegt oder neu ausgerichtet wurde. Die alten Synchronisierungen bleiben erhalten, werden aber nie mit den neuen angepasst</value></data>
   <data name="PolarSaveHint" xml:space="preserve"><value>Diese Einstellungen behalten und die Karte zurückdrehen</value></data>
   <data name="PolarCancelHint" xml:space="preserve"><value>Änderungen verwerfen und die Karte zurückdrehen</value></data>
   <data name="PoleStarPolaris" xml:space="preserve"><value>Polarstern</value></data>
@@ -2824,13 +2824,13 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintPmModelUndo" xml:space="preserve"><value>Dieses Modell wiederherstellen</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modell: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>übernommen</value></data>
-  <data name="PmCarried" xml:space="preserve"><value>{0} aus früheren Aufbauten übernommen ({1}).</value></data>
-  <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Aufbauten widersprechen sich, daher wird nur der letzte verwendet.</value></data>
+  <data name="PmCarried" xml:space="preserve"><value>{0} aus früheren Sync-Reihen übernommen ({1}).</value></data>
+  <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Sync-Reihen widersprechen sich, daher wird nur die letzte verwendet.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Feste Säule</value></data>
   <data name="TipPmModelPier" xml:space="preserve"><value>Das Teleskop bleibt aufgebaut. Das Modell bleibt bei Stromausfall erhalten und gilt erst als Messung, wenn Synchronisierungen mit mehr als 6 Stunden Abstand übereinstimmen. Mit „Angaben speichern“ übernehmen</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Modell zurücksetzen</value></data>
-  <data name="HintPmModelReset" xml:space="preserve"><value>Dieses Modell neu beginnen. Name, Einstellungen und frühere Aufbauten bleiben, aber nichts wird daraus übernommen</value></data>
-  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Modell „{0}“ zurücksetzen? Ein neuer Aufbau beginnt und nichts wird aus den früheren übernommen. Sie bleiben zum Nachsehen erhalten.</value></data>
+  <data name="HintPmModelReset" xml:space="preserve"><value>Dieses Modell neu beginnen. Name, Einstellungen und frühere Sync-Reihen bleiben, aber nichts wird daraus übernommen</value></data>
+  <data name="ConfirmPmModelReset" xml:space="preserve"><value>Modell „{0}“ zurücksetzen? Eine neue Sync-Reihe beginnt und nichts wird aus den früheren übernommen. Sie bleiben zum Nachsehen erhalten.</value></data>
   <data name="PmModelCompare" xml:space="preserve"><value>Vergleichen mit</value></data>
   <data name="PmModelSyncs" xml:space="preserve"><value>Synchronisierungen insgesamt</value></data>
   <data name="PmModelCoverage" xml:space="preserve"><value>Abdeckung</value></data>
@@ -2870,20 +2870,20 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmDiffersAlignment" xml:space="preserve"><value>Ausrichtungsart</value></data>
   <data name="PmDiffersHemisphere" xml:space="preserve"><value>Hemisphäre</value></data>
   <data name="PmUseWithMount" xml:space="preserve"><value>Mit dieser Montierung verwenden</value></data>
-  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden? Ein neuer Aufbau beginnt, frühere Synchronisierungen dienen nur noch als Referenz.</value></data>
+  <data name="ConfirmPmUseWithMount" xml:space="preserve"><value>Dieses Modell mit dieser Montierung verwenden? Eine neue Sync-Reihe beginnt, frühere Synchronisierungen dienen nur noch als Referenz.</value></data>
   <data name="HintPmUseWithMount" xml:space="preserve"><value>Oder auf der Rückseite der Karte ein anderes Modell wählen</value></data>
   <data name="PmSwitchOffer" xml:space="preserve"><value>Ein anderes Teleskop? Sein Modell wählen oder auf der Rückseite der Karte ein neues anlegen.</value></data>
   <data name="HintPmSwitchTo" xml:space="preserve"><value>Ab jetzt dieses Modell verwenden</value></data>
   <data name="PmKeepModel" xml:space="preserve"><value>Dieses Modell behalten</value></data>
   <data name="HintPmKeepModel" xml:space="preserve"><value>Dasselbe Teleskop, nur neu aufgesetzt</value></data>
-  <data name="PmAutomaticSetup" xml:space="preserve"><value>Dieser Aufbau wurde automatisch begonnen, weil die Synchronisierungen nicht mehr übereinstimmten.</value></data>
-  <data name="PmUndoSetup" xml:space="preserve"><value>Neuen Aufbau zurücknehmen</value></data>
-  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Diesen Aufbau wieder mit dem vorherigen zusammenführen? Nur, wenn Montierung und Teleskop nicht bewegt wurden.</value></data>
-  <data name="HintPmUndoSetup" xml:space="preserve"><value>Die Montierung wurde nicht bewegt: zum vorherigen Aufbau zurück</value></data>
+  <data name="PmAutomaticSetup" xml:space="preserve"><value>Diese Sync-Reihe wurde automatisch begonnen, weil die Synchronisierungen nicht mehr übereinstimmten.</value></data>
+  <data name="PmUndoSetup" xml:space="preserve"><value>Neue Sync-Reihe zurücknehmen</value></data>
+  <data name="ConfirmPmUndoSetup" xml:space="preserve"><value>Diese Sync-Reihe wieder mit der vorherigen zusammenführen? Nur, wenn Montierung und Teleskop nicht bewegt wurden.</value></data>
+  <data name="HintPmUndoSetup" xml:space="preserve"><value>Die Montierung wurde nicht bewegt: zur vorherigen Sync-Reihe zurück</value></data>
   <data name="PmModelSite" xml:space="preserve"><value>Standardstandort</value></data>
   <data name="PmOtherSite" xml:space="preserve"><value>Der Standardstandort dieses Modells ist {0}, die Montierung ist aber woanders eingestellt. Bei einem anderen Aufbau auf der Rückseite der Karte ein anderes Modell wählen.</value></data>
-  <data name="PmStartedSetup" xml:space="preserve"><value>Neuer Aufbau um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diesen jetzt synchronisieren.</value></data>
-  <data name="PmStartedPole" xml:space="preserve"><value>Polachsen-Verstellung vermerkt: neuer Aufbau um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diesen jetzt synchronisieren.</value></data>
+  <data name="PmStartedSetup" xml:space="preserve"><value>Neue Sync-Reihe um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diese jetzt synchronisieren.</value></data>
+  <data name="PmStartedPole" xml:space="preserve"><value>Polachsen-Verstellung vermerkt: neue Sync-Reihe um {0} begonnen. Frühere Synchronisierungen bleiben erhalten; für diese jetzt synchronisieren.</value></data>
   <data name="PmSkyPick" xml:space="preserve"><value>Einen Punkt im Diagramm wählen</value></data>
   <data name="PmWorkingTitle" xml:space="preserve"><value>Funktioniert es?</value></data>
   <data name="PmWorkingIntro" xml:space="preserve"><value>Synchronisieren verbessert die Nachführung nicht: Das Modell misst nur. Es läuft gut, wenn:</value></data>
@@ -2893,8 +2893,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Eine Polverstellung um einen bekannten Betrag drehen, „Pol verstellt“ drücken und neu synchronisieren: Der Polfehler ändert sich etwa um diesen Betrag, in die richtige Richtung. Das ist der beste Test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>In einer anderen Nacht, ohne etwas zu bewegen, ergibt sich etwa derselbe Polfehler.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Status „verdächtig“ bleibt, viele Synchronisierungen aussortiert werden oder der Polfehler beim Hinzufügen ständig springt. Dann das Sitzungsprotokoll senden.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Neue Aufstellung beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden aber nicht mit den neuen angepasst. Nur nötig, wenn Montierung oder Stativ bewegt wurden.</value></data>
-  <data name="PmHelpStatus" xml:space="preserve"><value>Sammeln: noch zu wenige Synchronisierungen für eine Anpassung. Angepasst: Es gibt eine Anpassung; die Karte zeigt, was zum Vertrauen noch fehlt. Polfehler vertrauenswürdig: Er taugt als Messung. Messung vertrauenswürdig: Das ganze Modell taugt. Verdächtig: Etwas passt nicht mehr; die Karte nennt den Grund.</value></data>
-  <data name="PmHelpTerms" xml:space="preserve"><value>IH und ID: Nullpunktfehler der beiden Achsen. CH: Kegelfehler. NP: Die Achsen stehen nicht genau rechtwinklig. MA und ME: Fehler der Polachse, seitlich und in der Höhe. Bestimmt: Die Synchronisierungen legen den Wert fest. Schätzung: noch nicht. Übernommen: aus einer früheren Aufstellung.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>Pol verstellt: Sie haben die Polachse von Hand bewegt. Neuer Aufbau: Montierung oder Stativ wurden bewegt oder das Teleskop neu eingesetzt. Beides beginnt in diesem Modell eine neue Reihe; frühere Synchronisierungen bleiben erhalten, werden aber nicht mit den neuen angepasst. Für ein anderes Teleskop auf der Rückseite der Karte ein neues Modell anlegen.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Neue Sync-Reihe beginnen? Die bisherigen Synchronisierungen bleiben erhalten, werden aber nicht mit den neuen angepasst. Nur nötig, wenn Montierung oder Stativ bewegt wurden.</value></data>
+  <data name="PmHelpStatus" xml:space="preserve"><value>Sammeln: noch zu wenige Synchronisierungen für eine Anpassung. Angepasst: Es gibt eine Anpassung; die Karte zeigt, was zum Vertrauen noch fehlt. Polfehler vertrauenswürdig: Er taugt als Messung. Messung vertrauenswürdig: Das ganze Modell taugt. Verdächtig: Etwas passt nicht mehr; die Karte nennt den Grund. Anzustreben sind mindestens 12 Synchronisierungen auf beiden Seiten der Säule, über 4 Stunden Stundenwinkel und 40° Deklination.</value></data>
+  <data name="PmHelpTerms" xml:space="preserve"><value>IH und ID: Nullpunktfehler der beiden Achsen. CH: Kegelfehler. NP: Die Achsen stehen nicht genau rechtwinklig. MA und ME: Fehler der Polachse, seitlich und in der Höhe. Bestimmt: Die Synchronisierungen legen den Wert fest. Schätzung: noch nicht. Übernommen: aus einer früheren Sync-Reihe.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>Pol verstellt: Sie haben die Polachse von Hand bewegt. Neue Sync-Reihe: Wurde die Montierung bewegt oder gestört (Stativ angestoßen, Teleskop neu eingesetzt, Kupplung gerutscht), passen die Synchronisierungen der laufenden Reihe nicht mehr; beginnen Sie eine neue. Beides beginnt in diesem Modell eine neue Sync-Reihe; frühere Synchronisierungen bleiben erhalten, werden aber nicht mit den neuen angepasst. Für ein anderes Teleskop auf der Rückseite der Karte ein neues Modell anlegen.</value></data>
 </root>
