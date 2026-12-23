@@ -1,6 +1,6 @@
 # Tests to run on the mount
 
-Saved 2026-12-22 to do later. These need the real mount; the automatic tests cannot cover them.
+Saved 2026-12-22 to do later; kept up to date as changes are made. These need the real mount; the automatic tests cannot cover them.
 
 ## Points: a sync run
 
@@ -29,5 +29,11 @@ Saved 2026-12-22 to do later. These need the real mount; the automatic tests can
 2. Start a move from NINA and suspend its process: the axis stops at the timeout.
 3. Leave the mount tracking with NINA connected but idle: a warning at 25 minutes, a park at 30.
 4. The same, but press **Keep going** at 27 minutes: no park.
+5. While the watchdog is parking, press **Stop**: the mount stops, the notice says the park was stopped, and there
+   is no "could not park".
+6. With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
+   warning reaches the phone.
+7. With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
+   phone before it parks.
 
 Closing NINA normally stops the mount without parking it. That is a known, open finding.

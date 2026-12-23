@@ -103,7 +103,17 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
         var parking = session.Command(layer => at is { } place ? layer.ParkAt(place, position) : layer.Park());
         var done = await Task.WhenAny(parking, Task.Delay(LongestPark)).ConfigureAwait(false);
         if (done != parking) return false;
-        await parking.ConfigureAwait(false);
+        try
+        {
+            await parking.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException)
+        {
+            // A stop and a fault end a park alike. The fault is written just after the park is cancelled: give it a moment.
+            await Task.Delay(Between).ConfigureAwait(false);
+            if (mount.Layer.Fault is { } fault) throw new InvalidOperationException($"The park was ended by a fault: {fault}");
+            throw;
+        }
         return mount.Layer.AtPark;
     });
 

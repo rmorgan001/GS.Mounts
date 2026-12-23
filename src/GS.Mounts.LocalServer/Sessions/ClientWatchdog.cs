@@ -590,6 +590,16 @@ public sealed class ClientWatchdog : IDisposable
         {
             throw;
         }
+        catch (OperationCanceledException)
+        {
+            // Somebody stopped it: Stop, a client's abort, or the computer going to sleep. Nothing more is done to the
+            // mount, and whoever it was is taken to have been there, so the wait starts again.
+            if (_ended) return;
+            Volatile.Write(ref _kept, _ticks());
+            Raise(AlertCatalog.WatchdogGone(_slot),
+                $"{name} · the park was stopped before it finished: {quiet}. The mount is not parked", AlertSeverity.Warning);
+            return;
+        }
         catch (Exception e)
         {
             _log($"Watchdog: the park failed: {e.Message}");

@@ -448,6 +448,27 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         target.Tracking.ShouldBeFalse();
     }
 
+    // A park ends the same way for both; only a fault leaves one behind, and only that is a failed park.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task A_park_somebody_stops_is_told_apart_from_one_a_fault_ends(bool fault)
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.SlewToAltAz(90, 10);
+        telescope.Tracking = true;
+        var parking = Target().ParkAsync(null);
+        Wait(() => Session.Mount.Layer.Slewing, "the park to start");
+
+        if (fault) Session.Mount.Layer.ReportFault("Serial fault");
+        else telescope.AbortSlew();
+
+        if (fault) (await Should.ThrowAsync<InvalidOperationException>(parking)).Message.ShouldContain("Serial fault");
+        else await Should.ThrowAsync<OperationCanceledException>(parking);
+        Session.Mount.Layer.AtPark.ShouldBeFalse();
+    }
+
     [Fact]
     public async Task The_target_parks_at_a_named_position()
     {

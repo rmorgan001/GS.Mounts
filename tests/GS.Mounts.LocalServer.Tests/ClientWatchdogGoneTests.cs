@@ -468,6 +468,30 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     }
 
     [Fact]
+    public void A_park_somebody_stopped_is_not_a_failure_and_the_wait_starts_again()
+    {
+        _r.Target.OnPark = () => throw new OperationCanceledException();
+
+        _r.Pass(31 * Minute);
+
+        _r.Target.Calls.ShouldBe(["park"], "nothing more is done to a mount somebody has taken in hand");
+        _r.Target.Tracking.ShouldBeTrue();
+        _r.Open(AlertCatalog.WatchdogFailed(1)).ShouldBeEmpty();
+        var told = _r.Open(AlertCatalog.WatchdogGone(1)).ShouldHaveSingleItem();
+        told.Severity.ShouldBe(AlertSeverity.Warning);
+        told.Message.ShouldContain("not parked");
+
+        // Whoever stopped it was there then; if nobody comes again it is warned and parked as before.
+        _r.Target.OnPark = null;
+        // It was stopped at 30 minutes and it is now 31: the warning is due at 55.
+        _r.Pass(23 * Minute);
+        Warning.ShouldBeFalse();
+        _r.Target.Calls.ShouldBe(["park"]);
+        _r.Pass(7 * Minute);
+        _r.Target.Calls.ShouldBe(["park", "park"]);
+    }
+
+    [Fact]
     public void A_park_cut_short_by_the_mount_closing_is_not_a_failure()
     {
         _r.Target.OnPark = () =>
