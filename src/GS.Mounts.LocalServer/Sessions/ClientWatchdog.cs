@@ -25,7 +25,11 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="Clients">Each client that has called, with its program's name if known.</param>
 /// <param name="ActingIn">How long until the watchdog acts, once its warning is up; otherwise null.</param>
 /// <param name="Action">What it will do.</param>
-public sealed record WatchdogStatus(IReadOnlyList<WatchdogClient> Clients, TimeSpan? ActingIn, GoneAction Action);
+/// <param name="State">What its wait for an absent client is doing, or what it last did.</param>
+/// <param name="Hold">What holds it off, when the state is held.</param>
+/// <param name="Minutes">The gone-time when armed; how long ago it acted when it has.</param>
+public sealed record WatchdogStatus(IReadOnlyList<WatchdogClient> Clients, TimeSpan? ActingIn, GoneAction Action,
+    WatchdogState State = WatchdogState.Off, WatchdogHold Hold = WatchdogHold.None, int Minutes = 0);
 
 /// <summary>
 /// Watches the clients of one slot for an unattended mount (docs/specs/client-watchdog.md). It checks once a second
@@ -60,12 +64,19 @@ public sealed class ClientWatchdog : IDisposable
     private long _unparked;
     private long _restarted;
     private long _actedFor = -1; // read and written with Volatile: the continuations run off the timer thread
+    private Done? _done;
+    // What the log last said, so that each change is written once.
+    private (WatchdogState State, WatchdogHold Hold)? _noted;
+    private string? _notedSettings;
     private bool _acting;
     private bool _warned;
     private volatile bool _ended;
 
     /// <summary>The client that moved an axis, and when it did.</summary>
     private sealed record Owner(long Client, double Rate, long Since);
+
+    /// <summary>What Rule 2 did, and when.</summary>
+    private sealed record Done(WatchdogState What, long At);
 
     /// <summary>Makes a watchdog; <see cref="Start"/> begins its checks.</summary>
     /// <param name="slot">The slot.</param>
@@ -137,7 +148,12 @@ public sealed class ClientWatchdog : IDisposable
     /// <summary>An axis is no longer moving by command: stopped by its client, aborted, parked or limited.</summary>
     public void MoveEnded(Axis axis)
     {
-        lock (_gate) _owners[(int)axis] = null;
+        lock (_gate)
+        {
+            if (_owners[(int)axis] is null) return;
+            _owners[(int)axis] = null;
+        }
+        _log($"Watchdog: axis {(int)axis + 1} is no longer watched: stopped by command");
     }
 
     /// <summary>A client has disconnected or been released: whatever axis it moved is stopped at once.</summary>
@@ -171,7 +187,9 @@ public sealed class ClientWatchdog : IDisposable
     /// <summary>Keep going was pressed: someone says they are there, whether or not using the web pages counts.</summary>
     public void KeepGoing()
     {
-        if (_settings().On) Volatile.Write(ref _kept, _ticks());
+        if (!_settings().On) return;
+        Volatile.Write(ref _kept, _ticks());
+        _log("Watchdog: Keep going was pressed");
     }
 
     /// <summary>The clock timestamp of the last use of the web pages, or 0.</summary>
@@ -183,9 +201,120 @@ public sealed class ClientWatchdog : IDisposable
     /// </summary>
     public bool WouldAct() => Pending(_settings());
 
-    // Rule 2 is on, armed, and has not yet acted for the latest sign of a client.
+    // Rule 2 is on, the mount is left going, and it has not yet acted for the latest sign of a client. A hold does not
+    // count: an auto home or a capture ends, and the mount is then still going with nobody there.
     private bool Pending(WatchdogSettings settings) =>
-        settings.On && Armed(settings) && Reference(settings) is { } reference && reference > Volatile.Read(ref _actedFor);
+        settings.On && settings.GoneMinutes is not null && _clients.AnyCall && !_target.Parked
+        && (_target.Tracking || _target.Moving || _target.Hold != WatchdogHold.None)
+        && Reference(settings) is { } reference && reference > Volatile.Read(ref _actedFor);
+
+    /// <summary>What it is doing now, in words, for the log.</summary>
+    public string Describe()
+    {
+        var settings = _settings();
+        var (state, hold, _) = Look(settings);
+        return state == WatchdogState.Armed ? $"it will {Verb(ActionFor(settings))}" : Why(state, hold);
+    }
+
+    // Park only where there is somewhere saved to park: otherwise tracking is stopped.
+    private GoneAction ActionFor(WatchdogSettings settings) =>
+        settings.GoneAction == GoneAction.Park && !_target.HasParkPosition ? GoneAction.StopTracking : settings.GoneAction;
+
+    // Where Rule 2 stands. The minutes are the gone-time when armed, and how long ago it acted when it has.
+    private (WatchdogState State, WatchdogHold Hold, int Minutes) Look(WatchdogSettings settings)
+    {
+        if (!settings.On) return (WatchdogState.Off, WatchdogHold.None, 0);
+        if (_done is { } done && (Reference(settings) ?? 0) <= Volatile.Read(ref _actedFor))
+            return (done.What, WatchdogHold.None, (int)((_ticks() - done.At) / _perSecond / 60));
+        if (settings.GoneMinutes is not { } gone) return (WatchdogState.MovesOnly, WatchdogHold.None, 0);
+        if (!_clients.AnyCall) return (WatchdogState.NoClient, WatchdogHold.None, 0);
+        if (_target.Parked) return (WatchdogState.Parked, WatchdogHold.None, 0);
+        var hold = _target.Hold;
+        if (hold != WatchdogHold.None) return (WatchdogState.Held, hold, 0);
+        return _target.Tracking || _target.Moving
+            ? (WatchdogState.Armed, WatchdogHold.None, gone)
+            : (WatchdogState.NotTracking, WatchdogHold.None, 0);
+    }
+
+    private static string Why(WatchdogState state, WatchdogHold hold) => state switch
+    {
+        WatchdogState.Off => "the watchdog is off",
+        WatchdogState.MovesOnly => "the gone-time is off; only MoveAxis is watched",
+        WatchdogState.NoClient => "no client has called",
+        WatchdogState.Parked => "the mount is parked",
+        WatchdogState.NotTracking => "the mount is not tracking or moving",
+        WatchdogState.Held => hold switch
+        {
+            WatchdogHold.AutoHome => "auto home is running",
+            WatchdogHold.PecCapture => "a PEC capture is running",
+            _ => "a drift alignment is running"
+        },
+        WatchdogState.Armed => "it is armed",
+        _ => "it has already acted"
+    };
+
+    // The newest sign that someone is there, for the log.
+    private string LastSign(WatchdogSettings settings)
+    {
+        if (Reference(settings) is not { } reference) return "none";
+        if (_clients.AnyInCall) return "a call that is still running";
+        var what =
+            reference == _clients.NewestCall
+                ? $"a call by {NameOf(_clients.Snapshot().OrderByDescending(c => c.LastCallTicks).Select(c => c.Client).FirstOrDefault())}"
+            : reference == Volatile.Read(ref _kept) ? "Keep going"
+            : reference == Volatile.Read(ref _unparked) ? "the mount being unparked"
+            : reference == Volatile.Read(ref _restarted) ? "the mount being connected, or the computer waking"
+            : "a use of the web pages";
+        var seconds = (_ticks() - reference) / _perSecond;
+        return $"{what}, {(seconds < 60 ? $"{seconds} s" : $"{seconds / 60} min")} ago";
+    }
+
+    // Each change of what it is doing, and of its settings, is written once: what is looked for afterwards.
+    private void Note(WatchdogSettings settings)
+    {
+        if (settings.On)
+        {
+            var action = ActionFor(settings) switch
+            {
+                GoneAction.Park => $"park at {settings.ParkName ?? "the chosen position"}",
+                GoneAction.StopTracking => settings.GoneAction == GoneAction.Park
+                    ? "stop tracking (no park position is saved)"
+                    : "stop tracking",
+                _ => "raise an alert only"
+            };
+            var line = $"Watchdog: settings: MoveAxis timeout {settings.MoveAxisTimeoutSeconds} s; "
+                       + (settings.GoneMinutes is { } gone
+                           ? $"gone {gone} min, then {action}; warning {settings.WarnMinutes} min"
+                           : "gone-time off")
+                       + $"; web pages {(settings.UiCountsAsPresence ? "count" : "do not count")}"
+                       + $"; programs {(settings.WatchProcesses ? "watched" : "not watched")}";
+            if (line != _notedSettings) _log(line);
+            _notedSettings = line;
+        }
+        else
+            _notedSettings = null;
+
+        var (state, hold, _) = Look(settings);
+        if (_noted == (state, hold)) return;
+        _noted = (state, hold);
+        switch (state)
+        {
+            case WatchdogState.Off:
+                _log("Watchdog: off for this mount");
+                break;
+            case WatchdogState.Held:
+                _log($"Watchdog: held off: {Why(state, hold)}");
+                break;
+            case WatchdogState.Armed:
+                _log($"Watchdog: armed: will {Verb(ActionFor(settings))} after {settings.GoneMinutes} min with no client"
+                     + $" (last sign: {LastSign(settings)})");
+                break;
+            case WatchdogState.MovesOnly or WatchdogState.NoClient or WatchdogState.Parked or WatchdogState.NotTracking:
+                _log($"Watchdog: not armed: {Why(state, hold)}");
+                break;
+                // What it did is written when it does it.
+        }
+    }
 
     // A mount kept open for Rule 2 with nothing left for it to do is let go: it would be held open for ever.
     private bool LetGo(WatchdogSettings settings)
@@ -194,7 +323,7 @@ public sealed class ClientWatchdog : IDisposable
         lock (_gate)
             if (_acting) return false;
         if (Interlocked.Exchange(ref _closing, 1) != 0) return false;
-        _log("Watchdog: no client is left and nothing is left to do: the mount is closed");
+        _log($"Watchdog: no client is left and nothing is left to do ({Describe()}): the mount is closed");
         // Tried again at the next check if the mount is still held: a client may have come and gone in the gap.
         _ = CloseIfUnusedAsync().ContinueWith(_ => Volatile.Write(ref _closing, 0), TaskScheduler.Default);
         return true;
@@ -223,7 +352,8 @@ public sealed class ClientWatchdog : IDisposable
             var left = (DueAt(settings, reference) - now) / (double)_perSecond;
             if (left > 0 && left <= Math.Max(settings.WarnMinutes, 0) * 60.0) acting = TimeSpan.FromSeconds(left);
         }
-        return new WatchdogStatus(ago, acting, settings.GoneAction);
+        var (state, hold, minutes) = Look(settings);
+        return new WatchdogStatus(ago, acting, ActionFor(settings), state, hold, minutes);
     }
 
     /// <summary>The computer has woken: every timer starts again from now.</summary>
@@ -248,13 +378,15 @@ public sealed class ClientWatchdog : IDisposable
             if (!settings.On)
             {
                 lock (_gate) Array.Clear(_owners);
-                ClearWarning();
+                ClearWarning("the watchdog is off");
+                Note(settings);
                 return;
             }
             var now = _ticks();
             if (settings.WatchProcesses && _processes is not null) CheckPrograms();
             for (var i = 0; i < 2; i++)
                 CheckMove((Axis)i, settings, now);
+            Note(settings);
             CheckGone(settings, now);
         }
         catch (Exception e)
@@ -279,7 +411,11 @@ public sealed class ClientWatchdog : IDisposable
         foreach (var program in known.Where(c => c.Identity is not null && _clients.Contains(c.Client)).GroupBy(c => c.Identity!))
         {
             var identity = program.Key;
-            foreach (var client in program) _names[client.Client] = identity.Name;
+            foreach (var client in program)
+            {
+                if (_names.TryAdd(client.Client, identity.Name))
+                    _log($"Watchdog: client {client.Client} is {identity.Name} (process {identity.Pid})");
+            }
             var running = true;
             try
             {
@@ -380,7 +516,7 @@ public sealed class ClientWatchdog : IDisposable
     // Rule 2 is armed when a client has called, and the mount is left going with nothing in the way.
     private bool Armed(WatchdogSettings settings) =>
         settings.GoneMinutes is not null && _clients.AnyCall && !_target.Parked
-        && (_target.Tracking || _target.Moving) && !_target.Busy;
+        && (_target.Tracking || _target.Moving) && _target.Hold == WatchdogHold.None;
 
     // The newest sign that someone is there: a client's call, the web pages if they count, the last unpark or wake.
     private long? Reference(WatchdogSettings settings)
@@ -397,20 +533,20 @@ public sealed class ClientWatchdog : IDisposable
     {
         if (!Armed(settings) || Reference(settings) is not { } reference)
         {
-            ClearWarning();
+            ClearWarning(Describe());
             return;
         }
         // Acted for this already, and nothing newer has happened.
         if (reference <= Volatile.Read(ref _actedFor))
         {
-            ClearWarning();
+            ClearWarning("it has acted");
             return;
         }
         var gone = settings.GoneMinutes!.Value;
         var elapsed = (now - reference) / (double)_perSecond;
         if (elapsed < (gone - Math.Max(settings.WarnMinutes, 0)) * 60.0)
         {
-            ClearWarning();
+            ClearWarning(LastSign(settings));
             return;
         }
         if (settings.WarnMinutes > 0)
@@ -446,8 +582,10 @@ public sealed class ClientWatchdog : IDisposable
         }
         var left = (int)Math.Ceiling((DueAt(settings, reference) - now) / (double)_perSecond / 60.0);
         var how = settings.UiCountsAsPresence ? "Use the web pages, or a client," : "Press Keep going, or use a client,";
-        var message = $"{_slotName()} will {Verb(settings.GoneAction)} in {left} min: no client has called for " +
+        var instead = ActionFor(settings) != settings.GoneAction ? " (no park position is saved)" : "";
+        var message = $"{_slotName()} will {Verb(ActionFor(settings))} in {left} min{instead}: no client has called for " +
                       $"{(int)(elapsed / 60)} min. {how} to keep it going";
+        _log($"Watchdog: warning: {message}; last sign: {LastSign(settings)}");
         try
         {
             _alerts?.Raise(AlertCatalog.WatchdogWarn(_slot), AlertSeverity.Warning, _slot, "Watchdog", message);
@@ -458,14 +596,14 @@ public sealed class ClientWatchdog : IDisposable
         }
     }
 
-    private void ClearWarning()
+    private void ClearWarning(string why)
     {
         lock (_gate)
         {
             if (!_warned) return;
             _warned = false;
         }
-        _log("Watchdog: someone is there again, or nothing is left to do");
+        _log($"Watchdog: warning cleared: {why}");
         _alerts?.Resolve(AlertCatalog.WatchdogWarn(_slot));
     }
 
@@ -476,29 +614,46 @@ public sealed class ClientWatchdog : IDisposable
             if (_acting) return;
             _acting = true;
         }
-        _ = ActAsync(settings.GoneAction, settings.ParkName, reference, (int)(elapsed / 60));
+        var action = ActionFor(settings);
+        var minutes = (int)(elapsed / 60);
+        _log($"Watchdog: acting: {Verb(action)}"
+             + (action == GoneAction.Park ? $" at {settings.ParkName ?? "the chosen position"}" : "")
+             + $"; no client has called for {minutes} min; last sign: {LastSign(settings)}");
+        _ = ActAsync(action, settings.ParkName, reference, minutes, action != settings.GoneAction);
     }
 
-    private async Task ActAsync(GoneAction action, string? parkName, long reference, int minutes)
+    private async Task ActAsync(GoneAction action, string? parkName, long reference, int minutes, bool instead)
     {
         var name = _slotName();
-        var quiet = $"no client has called for {minutes} min";
+        var quiet = $"no client has called for {minutes} min" + (instead ? ", and no park position is saved" : "");
         try
         {
+            WatchdogState? did = WatchdogState.DidAlert;
             switch (action)
             {
                 case GoneAction.AlertOnly:
                     Raise(AlertCatalog.WatchdogGone(_slot), $"{name} · {quiet}, and the mount is still going");
                     break;
                 case GoneAction.StopTracking:
-                    await StopTrackingAsync(name, quiet).ConfigureAwait(false);
+                    did = await StopTrackingAsync(name, quiet).ConfigureAwait(false);
                     break;
                 default:
-                    await ParkOrStopAsync(name, quiet, parkName).ConfigureAwait(false);
+                    did = await ParkOrStopAsync(name, quiet, parkName).ConfigureAwait(false);
                     break;
             }
             Volatile.Write(ref _actedFor, reference);
-            ClearWarning();
+            if (did is { } done && !_ended)
+            {
+                _done = new Done(done, _ticks());
+                _log("Watchdog: done: " + done switch
+                {
+                    WatchdogState.DidPark => "parked",
+                    WatchdogState.DidStopTracking => "tracking stopped",
+                    WatchdogState.DidAlert => "alert raised",
+                    _ => "failed"
+                });
+            }
+            ClearWarning("it has acted");
         }
         catch (MountSuspendedException)
         {
@@ -516,7 +671,8 @@ public sealed class ClientWatchdog : IDisposable
         }
     }
 
-    private async Task StopTrackingAsync(string name, string quiet)
+    // What came of it, for the state line: tracking stopped, or failed.
+    private async Task<WatchdogState> StopTrackingAsync(string name, string quiet)
     {
         try
         {
@@ -531,10 +687,11 @@ public sealed class ClientWatchdog : IDisposable
         {
             _log($"Watchdog: stopping tracking failed: {e.Message}");
             Fail(name, "could not stop tracking", quiet);
-            return;
+            return WatchdogState.Failed;
         }
         Raise(AlertCatalog.WatchdogGone(_slot), $"{name} · tracking stopped: {quiet}");
         await CloseIfUnusedAsync().ConfigureAwait(false);
+        return WatchdogState.DidStopTracking;
     }
 
     // The watchdog has made the mount safe: if no client is left to want it, it is let go, as a disconnect would.
@@ -578,7 +735,8 @@ public sealed class ClientWatchdog : IDisposable
     }
 
     // Any move by command ends first, then the park. If the park fails the mount is left stopped, not going.
-    private async Task ParkOrStopAsync(string name, string quiet, string? parkName)
+    // What came of it: parked, failed, or nothing when it was stopped or the mount went.
+    private async Task<WatchdogState?> ParkOrStopAsync(string name, string quiet, string? parkName)
     {
         var parked = false;
         try
@@ -594,25 +752,26 @@ public sealed class ClientWatchdog : IDisposable
         {
             // Somebody stopped it: Stop, a client's abort, or the computer going to sleep. Nothing more is done to the
             // mount, and whoever it was is taken to have been there, so the wait starts again.
-            if (_ended) return;
+            if (_ended) return null;
             Volatile.Write(ref _kept, _ticks());
             Raise(AlertCatalog.WatchdogGone(_slot),
                 $"{name} · the park was stopped before it finished: {quiet}. The mount is not parked", AlertSeverity.Warning);
-            return;
+            return null;
         }
         catch (Exception e)
         {
             _log($"Watchdog: the park failed: {e.Message}");
             // The mount closed or slept under it: nothing is left to alarm about.
-            if (_ended) return;
+            if (_ended) return null;
         }
         if (parked)
         {
             Raise(AlertCatalog.WatchdogGone(_slot), $"{name} · parked: {quiet}");
             await CloseIfUnusedAsync().ConfigureAwait(false);
-            return;
+            return WatchdogState.DidPark;
         }
         Fail(name, "could not park", quiet);
+        return WatchdogState.Failed;
     }
 
     // A stop that does not answer by the deadline is taken not to have worked, so that the fail-safe is reached.
@@ -644,6 +803,7 @@ public sealed class ClientWatchdog : IDisposable
             if (_stopping[(int)axis]) return;
             _stopping[(int)axis] = true;
         }
+        _log($"Watchdog: stopping axis {(int)axis + 1}: {NameOf(owner.Client)} {why}");
         _ = StopAsync(axis, owner, why);
     }
 

@@ -3000,4 +3000,49 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTopNone"><value>Aucun modèle n’est encore prêt. Un modèle apparaît dès qu’il a une note de 1 ou plus.</value></data>
   <data name="PmPolarWithheld"><value>L’erreur polaire n’est pas affichée tant que le modèle est suspect ou que sa position n’est pas confirmée.</value></data>
   <data name="PmHelpPolarError"><value>Le ± vaut deux fois l’erreur type, avec une marge pour les erreurs que davantage de synchronisations n’éliminent pas, comme l’erreur périodique et le jeu (réglage du plancher systématique). La valeur est très probablement dans cet intervalle. Elle est mesurée depuis le pôle vrai.</value></data>
+  <data name="WatchdogNoParkPosition" xml:space="preserve">
+    <value>Aucune position de parcage n’est enregistrée : le suivi est arrêté à la place. Enregistrez-en une pour que la monture soit parquée.</value>
+  </data>
+  <data name="WatchdogStateArmedPark" xml:space="preserve">
+    <value>Surveillance : parcage après {0} min sans client</value>
+  </data>
+  <data name="WatchdogStateArmedStopTracking" xml:space="preserve">
+    <value>Surveillance : arrêt du suivi après {0} min sans client</value>
+  </data>
+  <data name="WatchdogStateArmedAlertOnly" xml:space="preserve">
+    <value>Surveillance : alerte après {0} min sans client</value>
+  </data>
+  <data name="WatchdogStateMovesOnly" xml:space="preserve">
+    <value>Surveillance : MoveAxis seulement</value>
+  </data>
+  <data name="WatchdogStateNoClient" xml:space="preserve">
+    <value>Surveillance : aucun client ne s’est encore manifesté</value>
+  </data>
+  <data name="WatchdogStateParked" xml:space="preserve">
+    <value>Surveillance : la monture est parquée</value>
+  </data>
+  <data name="WatchdogStateNotTracking" xml:space="preserve">
+    <value>Surveillance : rien à faire, pas de suivi</value>
+  </data>
+  <data name="WatchdogStateHeldAutoHome" xml:space="preserve">
+    <value>Surveillance : attend la recherche automatique de l’origine</value>
+  </data>
+  <data name="WatchdogStateHeldPecCapture" xml:space="preserve">
+    <value>Surveillance : attend l’enregistrement PEC</value>
+  </data>
+  <data name="WatchdogStateHeldDriftAlignment" xml:space="preserve">
+    <value>Surveillance : attend l’alignement par dérive</value>
+  </data>
+  <data name="WatchdogStateDidPark" xml:space="preserve">
+    <value>La surveillance a parqué la monture il y a {0} min</value>
+  </data>
+  <data name="WatchdogStateDidStopTracking" xml:space="preserve">
+    <value>La surveillance a arrêté le suivi il y a {0} min</value>
+  </data>
+  <data name="WatchdogStateDidAlert" xml:space="preserve">
+    <value>La surveillance a émis une alerte il y a {0} min</value>
+  </data>
+  <data name="WatchdogStateFailed" xml:space="preserve">
+    <value>Échec de la surveillance il y a {0} min : vérifiez la monture</value>
+  </data>
 </root>

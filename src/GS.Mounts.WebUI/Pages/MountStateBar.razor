@@ -31,6 +31,10 @@
         {
             <span class="watchdog-clients" data-watchdog="clients">@Text["WatchdogClients", string.Join(", ", watching.Clients.OrderBy(c => c.SecondsAgo).Select(c => c.Name is { } name ? Text["WatchdogAgoNamed", name, c.SecondsAgo].Value : Text["WatchdogAgo", c.SecondsAgo].Value))]</span>
         }
+        @if (watching.ActingInSeconds is null && watching.State != WatchdogState.Off)
+        {
+            <span class="watchdog-state" data-watchdog="state">@StateText(watching)</span>
+        }
         @if (watching.ActingInSeconds is { } left)
         {
             <span class="watchdog-acting" role="status" data-watchdog="acting">@Text["WatchdogActing" + watching.Action, $"{left / 60}:{left % 60:00}"]</span>
@@ -53,5 +57,13 @@
     /// <summary>Someone is here: the watchdog's wait starts again.</summary>
     [Parameter]
     public EventCallback KeepGoing { get; set; }
+
+    // What the watchdog is waiting for, or what it did.
+    private string StateText(WatchdogLine watching) => watching.State switch
+    {
+        WatchdogState.Armed => Text["WatchdogStateArmed" + watching.Action, watching.Minutes],
+        WatchdogState.Held => Text["WatchdogStateHeld" + watching.Hold],
+        _ => Text["WatchdogState" + watching.State, watching.Minutes]
+    };
 
 }

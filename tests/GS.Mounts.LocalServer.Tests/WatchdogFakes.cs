@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.LocalServer.Sessions;
@@ -29,7 +30,14 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
     public bool Parked { get; set; }
     public bool Tracking { get; set; }
     public bool Moving { get; set; }
-    public bool Busy { get; set; }
+    public WatchdogHold Hold { get; set; }
+
+    public bool Busy
+    {
+        set => Hold = value ? WatchdogHold.AutoHome : WatchdogHold.None;
+    }
+
+    public bool HasParkPosition { get; set; } = true;
     public Func<Axis, Task<bool>>? OnStopAxis { get; set; }
     public Func<Task<bool>>? OnPark { get; set; }
     public string? ParkedAt { get; private set; }

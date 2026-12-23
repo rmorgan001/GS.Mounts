@@ -108,12 +108,12 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("server.supportData", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.monitorLog", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.liveViewFile", HealthImpact.None, AlertKind.Condition)]
-    [InlineData("slot1.watchdog.moveaxis", HealthImpact.None, AlertKind.Event)]
-    [InlineData("slot1.watchdog.warn", HealthImpact.None, AlertKind.Condition)]
-    [InlineData("slot1.watchdog.gone", HealthImpact.None, AlertKind.Event)]
-    [InlineData("slot1.watchdog.failed", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot1.watchdog.moveaxis", HealthImpact.Amber, AlertKind.Event)]
+    [InlineData("slot1.watchdog.warn", HealthImpact.Amber, AlertKind.Condition)]
+    [InlineData("slot1.watchdog.gone", HealthImpact.Amber, AlertKind.Event)]
+    [InlineData("slot1.watchdog.failed", HealthImpact.Red, AlertKind.Event)]
     [InlineData("slot3.watchdog.exited", HealthImpact.None, AlertKind.Event)]
-    [InlineData("slot3.watchdog.exitedtracking", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot3.watchdog.exitedtracking", HealthImpact.Amber, AlertKind.Event)]
     public void Impacts_follow_the_table(string key, HealthImpact impact, AlertKind kind)
     {
         var definition = AlertCatalog.Find(key).ShouldNotBeNull(key);

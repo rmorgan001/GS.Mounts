@@ -82,7 +82,64 @@ public sealed record MountPanelState(
 /// <param name="Clients">Each client that has called, with its program's name if known.</param>
 /// <param name="ActingInSeconds">Seconds until it acts, once its warning is up; otherwise null.</param>
 /// <param name="Action">What it will do.</param>
-public sealed record WatchdogLine(IReadOnlyList<WatchdogClient> Clients, int? ActingInSeconds, GoneAction Action);
+/// <param name="State">What its wait for an absent client is doing, or what it last did.</param>
+/// <param name="Hold">What holds it off, when the state is held.</param>
+/// <param name="Minutes">The gone-time when armed; how long ago it acted when it has.</param>
+public sealed record WatchdogLine(IReadOnlyList<WatchdogClient> Clients, int? ActingInSeconds, GoneAction Action,
+    WatchdogState State = WatchdogState.Off, WatchdogHold Hold = WatchdogHold.None, int Minutes = 0);
+
+/// <summary>What the watchdog's wait for an absent client is doing, or what it last did.</summary>
+public enum WatchdogState
+{
+    /// <summary>The watchdog is off for this mount.</summary>
+    Off,
+
+    /// <summary>The gone-time is off: only MoveAxis is watched.</summary>
+    MovesOnly,
+
+    /// <summary>No client has called, so there is nobody to miss.</summary>
+    NoClient,
+
+    /// <summary>The mount is parked.</summary>
+    Parked,
+
+    /// <summary>The mount is not tracking or moving.</summary>
+    NotTracking,
+
+    /// <summary>Something else has the mount in hand.</summary>
+    Held,
+
+    /// <summary>Waiting for the clients to be gone long enough.</summary>
+    Armed,
+
+    /// <summary>It parked the mount, and nobody has been there since.</summary>
+    DidPark,
+
+    /// <summary>It stopped tracking, and nobody has been there since.</summary>
+    DidStopTracking,
+
+    /// <summary>It raised an alert only, and nobody has been there since.</summary>
+    DidAlert,
+
+    /// <summary>A park or a stop of tracking did not complete.</summary>
+    Failed
+}
+
+/// <summary>What the watchdog waits for before it counts a client as gone.</summary>
+public enum WatchdogHold
+{
+    /// <summary>Nothing.</summary>
+    None,
+
+    /// <summary>An auto home.</summary>
+    AutoHome,
+
+    /// <summary>A PEC capture.</summary>
+    PecCapture,
+
+    /// <summary>A drift alignment that is running by itself.</summary>
+    DriftAlignment
+}
 
 /// <summary>One ASCOM client as the state bar shows it.</summary>
 /// <param name="Name">Its program's name, or null if that is not known.</param>

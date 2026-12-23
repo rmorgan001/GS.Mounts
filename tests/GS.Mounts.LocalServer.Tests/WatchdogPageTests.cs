@@ -122,6 +122,65 @@ public sealed class WatchdogPageTests : IDisposable
         _h.Settings.GetSlot(1).Watchdog.ShouldBe(new WatchdogSettings());
     }
 
+    // Without somewhere saved to park, Park is not offered, and the card says what is done instead.
+    [Fact]
+    public async Task Park_is_greyed_out_until_a_park_position_is_saved()
+    {
+        var page = await Page();
+
+        page.ShouldContain("<option value=\"Park\" disabled");
+        page.ShouldContain("data-watchdog=\"nopark\"");
+
+        _h.Configure(1, s => s with
+        {
+            Park = new ParkSettings { Positions = [new ParkPosition("Roof", new AxisPosition(0, 60))] }
+        });
+        page = await Page();
+
+        page.ShouldNotContain("<option value=\"Park\" disabled");
+        page.ShouldNotContain("data-watchdog=\"nopark\"");
+    }
+
+    [Theory]
+    [InlineData(WatchdogState.Armed, WatchdogHold.None, 30, "parks after 30 min with no client")]
+    [InlineData(WatchdogState.NoClient, WatchdogHold.None, 0, "no client has called")]
+    [InlineData(WatchdogState.Parked, WatchdogHold.None, 0, "the mount is parked")]
+    [InlineData(WatchdogState.NotTracking, WatchdogHold.None, 0, "not tracking")]
+    [InlineData(WatchdogState.Held, WatchdogHold.PecCapture, 0, "PEC capture")]
+    [InlineData(WatchdogState.MovesOnly, WatchdogHold.None, 0, "MoveAxis")]
+    [InlineData(WatchdogState.DidPark, WatchdogHold.None, 12, "parked the mount 12 min ago")]
+    [InlineData(WatchdogState.DidStopTracking, WatchdogHold.None, 12, "stopped tracking 12 min ago")]
+    [InlineData(WatchdogState.DidAlert, WatchdogHold.None, 12, "raised an alert 12 min ago")]
+    [InlineData(WatchdogState.Failed, WatchdogHold.None, 12, "failed 12 min ago")]
+    public async Task The_state_bar_says_what_the_watchdog_is_doing(WatchdogState state, WatchdogHold hold, int minutes, string says)
+    {
+        var drawn = await StateBar(new WatchdogLine([], null, GoneAction.Park, state, hold, minutes));
+
+        drawn.ShouldContain("data-watchdog=\"state\"");
+        drawn.ShouldContain(says);
+    }
+
+    private async Task<string> StateBar(WatchdogLine line)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory());
+        var telescope = new Com.Telescope1(new Com.ComContext(
+            new Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock)) { Connected = true };
+        var snapshot = panel.Read().Snapshot.ShouldNotBeNull();
+        var drawn = await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<MountStateBar>(
+            ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                ["Snapshot"] = snapshot, ["Watchdog"] = line
+            }))).ToHtmlString());
+        GC.KeepAlive(telescope);
+        return WebUtility.HtmlDecode(drawn);
+    }
+
     [Fact]
     public async Task A_setup_page_has_the_card()
     {

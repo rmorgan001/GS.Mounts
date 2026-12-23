@@ -16,6 +16,7 @@
 using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
@@ -615,8 +616,91 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     public void The_target_says_when_a_PEC_capture_is_running()
     {
         var telescope = Connect();
-        Target().Busy.ShouldBeFalse();
+        Target().Hold.ShouldBe(WatchdogHold.None);
         Session.PecCapturing.ShouldBeFalse();
+        GC.KeepAlive(telescope);
+    }
+
+    // A drift alignment that waits for a person is not one in hand: the person may have gone.
+    [Theory]
+    [InlineData(DriftPhase.Preparing, true)]
+    [InlineData(DriftPhase.Slewing, true)]
+    [InlineData(DriftPhase.Acquiring, true)]
+    [InlineData(DriftPhase.Settling, true)]
+    [InlineData(DriftPhase.Measuring, true)]
+    [InlineData(DriftPhase.Reporting, true)]
+    [InlineData(DriftPhase.Idle, false)]
+    [InlineData(DriftPhase.AwaitingConfirm, false)]
+    [InlineData(DriftPhase.Adjusting, false)]
+    [InlineData(DriftPhase.Paused, false)]
+    [InlineData(DriftPhase.Done, false)]
+    [InlineData(DriftPhase.Failed, false)]
+    public void A_drift_alignment_holds_the_watchdog_off_only_while_it_runs_by_itself(DriftPhase phase, bool holds) =>
+        WatchdogTarget.Holds(phase).ShouldBe(holds);
+
+    [Fact]
+    public void A_slot_with_no_park_position_saved_has_none_to_offer()
+    {
+        var telescope = Connect();
+        Target().HasParkPosition.ShouldBeFalse();
+
+        _h.Configure(1, s => s with
+        {
+            Park = new ParkSettings { Positions = [new ParkPosition("Roof", new AxisPosition(0, 60))] }
+        });
+
+        Target().HasParkPosition.ShouldBeTrue();
+        GC.KeepAlive(telescope);
+    }
+
+    // The watchdog's stop is tried again when an axis goes on moving; a slew begun meanwhile is not that move.
+    [Fact]
+    public async Task A_park_begun_just_after_the_stop_is_not_halted()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        var stopping = Target().StopAxisAsync(Axis.Axis1);
+        Wait(() => Rate == 0, "the first stop");
+        var parking = Session.Command(layer => layer.ParkAt(new AxisPosition(20, 20)));
+
+        (await stopping).ShouldBeTrue();
+        await parking;
+        Session.Mount.Layer.AtPark.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_move_begun_just_after_the_stop_is_not_halted()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        var stopping = Target().StopAxisAsync(Axis.Axis1);
+        Wait(() => Rate == 0, "the first stop");
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 0.5);
+
+        (await stopping).ShouldBeTrue();
+        Rate.ShouldBe(0.5);
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
+    }
+
+    // What became of the mount of a lost client, and why, is what is looked for afterwards.
+    [Fact]
+    public void Closing_the_mount_of_a_lost_client_says_why_it_was_not_kept()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = false;
+
+        Session.Release(telescope.InstanceId);
+
+        Wait(() => !Session.IsOpen, "the mount to close");
+        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("was lost: closing the mount")
+                                              && e.Message.Contains("not tracking or moving"));
         GC.KeepAlive(telescope);
     }
 

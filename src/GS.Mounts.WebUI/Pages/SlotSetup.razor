@@ -647,12 +647,16 @@ else
                         <select @bind="_view.WatchdogAction">
                             @foreach (var action in Enum.GetValues<GoneAction>())
                             {
-                                <option value="@action">@Text["WatchdogAction" + action]</option>
+                                <option value="@action" disabled="@(action == GoneAction.Park && _view.ParkNames.Count == 0)">@Text["WatchdogAction" + action]</option>
                             }
                         </select>
                     </label>
                 </FieldHelp>
-                @if (_view.WatchdogAction == GoneAction.Park)
+                @if (_view.WatchdogAction == GoneAction.Park && _view.ParkNames.Count == 0)
+                {
+                    <p class="note" data-watchdog="nopark">@Text["WatchdogNoParkPosition"]</p>
+                }
+                else if (_view.WatchdogAction == GoneAction.Park)
                 {
                     <FieldHelp About="@(Text["WatchdogParkAt"])" Note="@Text["TipWatchdogParkAt"]">
                         <label>@Text["WatchdogParkAt"]

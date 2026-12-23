@@ -537,7 +537,7 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-state .pulse-light.lit { border-color: var(--green); background: var(--green); color: var(--green-ink); }
 .cp-state .refused .pulse-light { border-color: var(--yellow); }
 .cp-state .refused .pulse-light.lit { border-color: var(--red); background: var(--red); color: var(--red-ink); }
-.cp-state .watchdog-clients { color: var(--mare); font-variant-numeric: tabular-nums; }
+.cp-state .watchdog-clients, .cp-state .watchdog-state { color: var(--mare); font-variant-numeric: tabular-nums; }
 .cp-state .watchdog-acting { color: var(--yellow); font-weight: 600; font-variant-numeric: tabular-nums; }
 .cp-state .watchdog-keep { padding: .08rem .75rem; border-radius: 999px; font-size: .8rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

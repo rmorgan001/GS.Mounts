@@ -54,12 +54,12 @@ From the review of 2026-12-22, by reading the code. Not yet confirmed one by one
 4. *Fixed 2026-12-22.* A hand control page left open held off the park. It now shows the warning with **Keep going** instead.
 5. *Fixed 2026-12-22.* Stopping a watchdog park was reported as a failed park, with tracking turned off.
 6. *Decided 2026-12-23: no park.* Closing NINA normally stops the mount without parking it. The spec now says so.
-7. Medium: a lost last client can close the mount during a PEC capture or auto home.
-8. Medium: nothing shows whether the watchdog is armed, held off or has acted.
-9. Medium: its alerts, including "could not park", do not colour the mount's health.
-10. Medium: Park is offered, and is the default, with no saved park position.
-11. Low: a repeated stop can halt a slew or park started just after the first.
-12. Low: spiral search and drift alignment are not guarded; shutdown and server crash are not covered.
+7. *Fixed 2026-12-23.* A lost last client could close the mount during a PEC capture or auto home.
+8. *Fixed 2026-12-23.* Nothing showed whether the watchdog was armed, held off or had acted. The state bar says, and the session log records each change.
+9. *Fixed 2026-12-23.* Its alerts, including "could not park", did not colour the mount's health.
+10. *Fixed 2026-12-23.* Park was offered, and was the default, with no saved park position. Tracking is now stopped instead.
+11. *Fixed 2026-12-23.* A repeated stop could halt a slew, park or move started just after the first. Confirmed by test.
+12. *Fixed 2026-12-23.* A running drift alignment now holds it off. A spiral search is stepped by hand and needs no guard; shutdown stops the mount itself. **Still open:** a server that crashes is not covered.
 
 ## Pointing model findings, open
 

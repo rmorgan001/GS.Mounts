@@ -110,10 +110,11 @@ public sealed class MountPanel(
     }
 
     private static WatchdogLine? Watching(WatchdogStatus? status, bool connected) =>
-        status is null || !connected || (status.Clients.Count == 0 && status.ActingIn is null)
+        status is null || !connected || status.State == WatchdogState.Off
             ? null
             : new WatchdogLine(status.Clients,
-                status.ActingIn is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null, status.Action);
+                status.ActingIn is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null, status.Action,
+                status.State, status.Hold, status.Minutes);
 
     /// <summary>Someone is here: the client watchdog starts its wait again.</summary>
     public void KeepGoing()

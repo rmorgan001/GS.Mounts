@@ -15,6 +15,8 @@
  */
 using GS.Mounts.Core.Domain;
 
+using GS.Mounts.Abstractions.Ui;
+
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>
@@ -44,8 +46,11 @@ public interface IWatchdogTarget
     /// <summary>The mount is slewing or moving on an axis.</summary>
     bool Moving { get; }
 
-    /// <summary>Auto home, PEC capture or a spiral search is running: not for the watchdog to end.</summary>
-    bool Busy { get; }
+    /// <summary>What has the mount in hand now, which is not for the watchdog to end.</summary>
+    WatchdogHold Hold { get; }
+
+    /// <summary>A park position is saved for the slot.</summary>
+    bool HasParkPosition { get; }
 
     /// <summary>
     /// Parks, as a client's park would, at the named saved position or, for null, the one chosen for the slot. True

@@ -32,7 +32,7 @@ At an unattended or remote scope, nobody is there when NINA or PHD2 hangs, crash
 
 ## A lost client does not close the mount (added Dec 17)
 
-When a client's COM object is released without a disconnect (its program crashed or was killed, and Windows has run it down), the last such client no longer closes the mount if Rule 2 has something to do: the watchdog is on, the gone-time is set, and the mount is unparked and tracking or moving. The mount stays open and Rule 2 parks it (or stops tracking) after the gone-time. A client's own disconnect still closes the mount, and so does a lost client when the mount is parked or idle, the watchdog is off, or the gone-time is off. When Rule 2 has parked the mount, or stopped its tracking, and no client is connected (the web pages count as one while they are connected), the watchdog then closes the mount, as the last disconnect would, so that the serial port is free. A mount left open for a lost client is not held for ever: as soon as Rule 2 has nothing left to do (it has acted, the mount stopped tracking or parked, or the watchdog or the gone-time was turned off) and no client is connected, the watchdog closes it, whatever the action was; this also covers a failed park and the alert-only action. A server that COM started does not end while a mount is open, so it cannot exit under a mount kept for Rule 2.
+When a client's COM object is released without a disconnect (its program crashed or was killed, and Windows has run it down), the last such client no longer closes the mount if Rule 2 has something to do: the watchdog is on, the gone-time is set, and the mount is unparked and tracking or moving. The mount stays open and Rule 2 parks it (or stops tracking) after the gone-time. A client's own disconnect still closes the mount, and so does a lost client when the mount is parked or idle, the watchdog is off, or the gone-time is off. When Rule 2 has parked the mount, or stopped its tracking, and no client is connected (the web pages count as one while they are connected), the watchdog then closes the mount, as the last disconnect would, so that the serial port is free. A mount left open for a lost client is not held for ever: as soon as Rule 2 has nothing left to do (it has acted, the mount stopped tracking or parked, or the watchdog or the gone-time was turned off) and no client is connected, the watchdog closes it, whatever the action was; this also covers a failed park and the alert-only action. A server that COM started does not end while a mount is open, so it cannot exit under a mount kept for Rule 2. A hold (auto home, PEC capture, drift alignment) delays Rule 2 but does not let the mount be closed: it may be left going when the hold ends.
 
 ## A normal disconnect does not park (decided Dec 23)
 
@@ -40,7 +40,9 @@ When the last client disconnects in the normal way, as NINA does when it is clos
 
 ## Not in the watchdog
 
-- Out of scope as in the spec: GoTo slews and pulse guides, motion the mount reports as idle, Alpaca.
+- Out of scope as in the spec: GoTo slews and pulse guides, motion the mount reports as idle, Alpaca.
+- Server shutdown needs no rule: the server stops both axes itself as it ends. A server that crashes cannot be covered from inside it.
+- A slew, park or move begun after the watchdog's stop of an axis ends the retries of that stop: it is not halted.
 
 ## How it works
 
@@ -50,7 +52,7 @@ When the last client disconnects in the normal way, as NINA does when it is clos
 
 **The watchdog.** One `ClientWatchdog` per mount session, checking once a second on its own timer, never on the mount thread and never waiting on a COM call. For each owned axis whose owner has been silent past the timeout it stops that axis through the pointing layer's command queue. The stop is re-sent up to three times, then confirmed by two position reads 500 ms apart. If the axis still moves, both axes are stopped and `slot{n}.stop.unconfirmed` is raised as today, plus `slot{n}.watchdog.failed`.
 
-**Rule 2.** Armed only when an ASCOM client has connected and sent a command this session, the mount is unparked and tracking or moving, and no auto-home, PEC capture or spiral search is running on the slot. The timer runs from the newest of any client's last call, the web UI's last activity (if it counts) and the last unpark, and is per slot. Five minutes before acting a Warning alert says when it will; any client call or web UI action cancels it. The whole warning is always given first: when a hold ends or the gone-time is shortened after it has already passed, the warning is raised then and the action comes a warn-time later. **Keep going** counts even when using the web UI does not. A page that is only open counts for nothing, the phone's hand control included: it shows the warning with its own **Keep going**. At the gone-time the action runs: **Park** (stop any `MoveAxis`, then park at the chosen position; if that fails, stop tracking, stop both axes and raise Critical; a park that somebody stops is not a failure: nothing more is done, a Warning `gone` says the mount is not parked, and the wait starts again), **Stop tracking**, or **Alert only**. After acting the watchdog does nothing more on that slot until a client or the web UI commands it again.
+**Rule 2.** Armed only when an ASCOM client has connected and sent a command this session, the mount is unparked and tracking or moving, and no auto-home or PEC capture is running on the slot and no drift alignment is running by itself (one waiting for a person does not count; a spiral search is stepped by hand, so there is nothing running to guard). The timer runs from the newest of any client's last call, the web UI's last activity (if it counts) and the last unpark, and is per slot. Five minutes before acting a Warning alert says when it will; any client call or web UI action cancels it. The whole warning is always given first: when a hold ends or the gone-time is shortened after it has already passed, the warning is raised then and the action comes a warn-time later. **Keep going** counts even when using the web UI does not. A page that is only open counts for nothing, the phone's hand control included: it shows the warning with its own **Keep going**. At the gone-time the action runs: **Park** (stop any `MoveAxis`, then park at the chosen position; if that fails, stop tracking, stop both axes and raise Critical; a park that somebody stops is not a failure: nothing more is done, a Warning `gone` says the mount is not parked, and the wait starts again), **Stop tracking**, or **Alert only**. After acting the watchdog does nothing more on that slot until a client or the web UI commands it again.
 
 **Time.** All timing uses a monotonic clock that the tests can replace, never the wall clock. After the computer wakes, every timer restarts from the wake time.
 
@@ -70,7 +72,7 @@ A new `WatchdogSettings` record on `SlotSettings`, so an old file loads with the
 | `UiCountsAsPresence` | on | |
 | `WatchProcesses` | on | |
 
-The validator checks the ranges. **Park** is offered only when the slot has a park position; without one the default is **Stop tracking** and Park is greyed out. The card is "Client watchdog" on the slot's Setup page, in the usual field-help style.
+The validator checks the ranges. **Park** is offered only when the slot has a saved park position. Without one it is greyed out on the card, and a slot still set to Park has its tracking stopped instead, with the reason in the warning, the alert and the log. The card is "Client watchdog" on the slot's Setup page, in the usual field-help style.
 
 ## Alerts
 
@@ -85,9 +87,11 @@ The validator checks the ranges. **Park** is offered only when the slot has a pa
 
 The first four are in the phone alerts' **Faults** group (my call), so they reach the phone with the owner's channels; Critical goes to every channel that is on. `exited` is in no phone group: a program closing normally would be noise on the phone, and a stopped axis already raises `moveaxis`. Messages name the client and the time: "GS Mount 1 · MoveAxis stopped: NINA made no call for 10 s (axis 1 at 2.0°/s)". A client whose program is not known (process lookup off or failed) is named "A client" with its instance number.
 
-**Logging:** each owner change, timer arm and disarm, warning and action goes to the mount monitor; each stamp does not.
+**Logging** (mount session log, lines starting `Watchdog:`): the settings in force, and every change of them; each change between armed, not armed, held off and off, with the reason and the last sign of anyone; a client's program name when first known; each watched move, how it ended, and a stop before it is confirmed; **Keep going**; the warning and why it cleared; what it is about to do and what came of it; why the mount of a lost client was kept open or closed. Each stamp is not logged.
 
-**Status line:** on the slot's state bar, "Clients: 2 s ago, 1 s ago", and while the warning is open "Parking in 4:12" with a **Keep going** button that counts as web UI activity.
+**Health:** `moveaxis`, `warn`, `gone` and `exitedtracking` colour the mount amber and `failed` red; `exited` colours nothing. The Critical ones colour until read.
+
+**Status line:** on the slot's state bar, the clients ("Clients: 2 s ago, 1 s ago") and what the watchdog is doing: armed with what it will do and after how long, held off and by what, why it is not armed, or what it did and how long ago. While the warning is open it is "Parking in 4:12" with a **Keep going** button that counts as web UI activity.
 
 ## Approaches
 

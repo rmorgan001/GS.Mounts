@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Actuators;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
@@ -503,10 +504,14 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // The owner has done with it: no longer a fault but a choice.
         if (Web.MountPanel.IsUi(client)) _lostToFault = false;
         if (_clients.Count != 0) return;
-        if (lost && KeepForWatchdog())
+        if (lost)
         {
-            Log($"Client {client} was lost with the mount still going: left open for the watchdog");
-            return;
+            if (KeepForWatchdog())
+            {
+                Log($"Client {client} was lost with the mount still going: left open for the watchdog ({WatchdogSays()})");
+                return;
+            }
+            Log($"Client {client} was lost: closing the mount, as the watchdog has nothing to do ({WatchdogSays()})");
         }
         Close();
     });
@@ -528,6 +533,24 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     }
 
     private volatile bool _keptForWatchdog;
+
+    private string WatchdogSays()
+    {
+        try
+        {
+            return _watchdog?.Describe() ?? "there is no watchdog";
+        }
+        catch (Exception e)
+        {
+            return $"it cannot say: {e.Message}";
+        }
+    }
+
+    /// <summary>What the slot's drift alignment is doing, or null if none has been asked for.</summary>
+    public DriftPhase? DriftPhaseNow => Volatile.Read(ref _drift)?.Read().Phase;
+
+    /// <summary>A park position is saved for the slot.</summary>
+    public bool ParkPositionSaved => services.Settings.GetSlot(slot).Park.Positions.Count > 0;
 
     /// <summary>The mount is open with no client, for the watchdog to park. It closes it when it has nothing to do.</summary>
     public bool KeptForWatchdog => _keptForWatchdog && _clients.Count == 0;

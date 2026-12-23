@@ -3000,4 +3000,49 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTopNone"><value>Noch kein Modell ist bereit. Ein Modell erscheint, sobald seine Bewertung 1 oder höher ist.</value></data>
   <data name="PmPolarWithheld"><value>Der Polfehler wird nicht angezeigt, solange das Modell verdächtig oder seine Position nicht bestätigt ist.</value></data>
   <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus.</value></data>
+  <data name="WatchdogNoParkPosition" xml:space="preserve">
+    <value>Keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Speichern Sie eine, damit die Montierung geparkt wird.</value>
+  </data>
+  <data name="WatchdogStateArmedPark" xml:space="preserve">
+    <value>Überwachung: parkt nach {0} min ohne Client</value>
+  </data>
+  <data name="WatchdogStateArmedStopTracking" xml:space="preserve">
+    <value>Überwachung: stoppt die Nachführung nach {0} min ohne Client</value>
+  </data>
+  <data name="WatchdogStateArmedAlertOnly" xml:space="preserve">
+    <value>Überwachung: meldet nach {0} min ohne Client</value>
+  </data>
+  <data name="WatchdogStateMovesOnly" xml:space="preserve">
+    <value>Überwachung: nur MoveAxis</value>
+  </data>
+  <data name="WatchdogStateNoClient" xml:space="preserve">
+    <value>Überwachung: noch kein Client hat sich gemeldet</value>
+  </data>
+  <data name="WatchdogStateParked" xml:space="preserve">
+    <value>Überwachung: die Montierung ist geparkt</value>
+  </data>
+  <data name="WatchdogStateNotTracking" xml:space="preserve">
+    <value>Überwachung: nichts zu tun, keine Nachführung</value>
+  </data>
+  <data name="WatchdogStateHeldAutoHome" xml:space="preserve">
+    <value>Überwachung: wartet auf die automatische Home-Suche</value>
+  </data>
+  <data name="WatchdogStateHeldPecCapture" xml:space="preserve">
+    <value>Überwachung: wartet auf die PEC-Aufzeichnung</value>
+  </data>
+  <data name="WatchdogStateHeldDriftAlignment" xml:space="preserve">
+    <value>Überwachung: wartet auf die Drift-Einnordung</value>
+  </data>
+  <data name="WatchdogStateDidPark" xml:space="preserve">
+    <value>Überwachung hat die Montierung vor {0} min geparkt</value>
+  </data>
+  <data name="WatchdogStateDidStopTracking" xml:space="preserve">
+    <value>Überwachung hat die Nachführung vor {0} min gestoppt</value>
+  </data>
+  <data name="WatchdogStateDidAlert" xml:space="preserve">
+    <value>Überwachung hat vor {0} min eine Meldung ausgegeben</value>
+  </data>
+  <data name="WatchdogStateFailed" xml:space="preserve">
+    <value>Überwachung vor {0} min fehlgeschlagen: Montierung prüfen</value>
+  </data>
 </root>

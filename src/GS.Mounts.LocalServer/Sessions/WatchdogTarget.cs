@@ -15,6 +15,8 @@
  */
 using GS.Mounts.Core.Domain;
 
+using GS.Mounts.Abstractions.Ui;
+
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>
@@ -48,7 +50,21 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
     public bool Moving => mount.Layer.Slewing;
 
     /// <inheritdoc/>
-    public bool Busy => mount.Layer.Motions.AutoHome || session.PecCapturing;
+    public WatchdogHold Hold =>
+        mount.Layer.Motions.AutoHome ? WatchdogHold.AutoHome
+        : session.PecCapturing ? WatchdogHold.PecCapture
+        : session.DriftPhaseNow is { } phase && Holds(phase) ? WatchdogHold.DriftAlignment
+        : WatchdogHold.None;
+
+    /// <inheritdoc/>
+    public bool HasParkPosition => session.ParkPositionSaved;
+
+    /// <summary>
+    /// Whether a drift alignment in that phase is running by itself. One that waits for a person does not hold the
+    /// watchdog off: the person may have gone.
+    /// </summary>
+    public static bool Holds(DriftPhase phase) => phase is DriftPhase.Preparing or DriftPhase.Slewing
+        or DriftPhase.Acquiring or DriftPhase.Settling or DriftPhase.Measuring or DriftPhase.Reporting;
 
     /// <inheritdoc/>
     public bool HeldOpen => session.KeptForWatchdog;
@@ -62,8 +78,11 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
         // No move by command: a park, a slew or a limit has the axis, and is not the watchdog's to end.
         if (mount.Layer.MoveRate(axis) == 0) return true;
         // The first try ends the move as the client would; later ones stop the axis whatever it is doing.
+        var sent = false;
         for (var attempt = 0; attempt < 3; attempt++)
         {
+            // A slew, a park or a new move begun since the first stop has the axis now, and is not to be halted.
+            if (sent && TakenOver(axis)) return true;
             try
             {
                 SameMount();
@@ -72,6 +91,7 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
                     if (attempt == 0) layer.MoveAxis(axis, 0);
                     else layer.StopAxis(axis, instant: attempt == 2);
                 });
+                sent = true;
             }
             catch (MountSuspendedException)
             {
@@ -84,10 +104,17 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
             await Task.Delay(Between).ConfigureAwait(false);
             var first = Degrees(axis);
             await Task.Delay(Between).ConfigureAwait(false);
+            if (sent && TakenOver(axis)) return true;
             if (mount.Layer.MoveRate(axis) == 0 && Math.Abs(Degrees(axis) - first) < StillDegrees) return true;
         }
         return false;
     });
+
+    // The axis has been given something else to do since the watchdog's stop.
+    private bool TakenOver(Axis axis) =>
+        mount.Layer.MoveRate(axis) != 0
+        || mount.Layer.SlewState is SlewState.RaDec or SlewState.AltAz or SlewState.Park or SlewState.Home
+            or SlewState.HandPad;
 
     /// <inheritdoc/>
     public void StopAll() => mount.Layer.EmergencyStop();
