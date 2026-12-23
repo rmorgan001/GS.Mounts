@@ -11,7 +11,7 @@ internal sealed class SingleInstance : IDisposable
 
     // One window for each signed-in user: the mutex is the user's own, so the pipe is too, or a second user's
     // window could not make it and would find the first user's, which it may not use.
-    private static string PipeName => Name + "." + Environment.UserName;
+    private static string PipeName => ServerWindow.PipeName;
 
     private readonly Mutex _mutex;
     private readonly CancellationTokenSource _stop = new();

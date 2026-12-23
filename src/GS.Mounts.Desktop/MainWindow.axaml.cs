@@ -8,7 +8,7 @@ using Avalonia.Media;
 namespace GS.Mounts.Desktop;
 
 // A native window around the GS.Mounts web pages. The server runs separately (GS.Mounts.LocalServer);
-// this window only shows its pages, so closing it does not stop the server.
+// this window only shows its pages, so closing it does not stop the server. A server that closes closes it.
 public partial class MainWindow : Window
 {
     internal const string DefaultAddress = "http://localhost:5050";
@@ -59,7 +59,7 @@ public partial class MainWindow : Window
             _retry.Start();
             _theme.Start();
         };
-        if (Program.Instance is { } instance) instance.Requested += address => Dispatcher.UIThread.Post(() => Show(address));
+        if (Program.Instance is { } instance) instance.Requested += message => Dispatcher.UIThread.Post(() => Heard(message));
         Web.NavigationCompleted += (_, e) =>
         {
             Log.Write($"Navigated: {ServerAddress.DescribePage(e.Request)} success={e.IsSuccess}");
@@ -163,6 +163,20 @@ public partial class MainWindow : Window
         {
             if (!e.Cancel) window.Topmost = false;
         };
+    }
+
+    // From the pipe: the server has closed, or another launch wants a page shown.
+    private void Heard(string message)
+    {
+        if (ServerWindow.ClosedServer(message) is not { } closed)
+        {
+            Show(message);
+            return;
+        }
+
+        if (!ServerWindow.Shows(_origin, closed)) return;
+        Log.Write("The server has closed; closing the window");
+        Close();
     }
 
     // Another launch asked for the window: bring it forward, and take it to the page asked for unless that is the

@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Desktop;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Drivers.SkyWatcher;
 using GS.Mounts.Infrastructure.Sites;
@@ -507,6 +508,8 @@ internal static class Server
                 monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 0,
                     "GS.Mounts: Shutdown", "Main");
             }
+            // The window showing these pages goes with the server; one that is to start again keeps it.
+            if (ui is not null && !lifetime.RestartRequested) ServerWindow.Tell(ui.Address);
             ui?.DisposeAsync().AsTask().GetAwaiter().GetResult();
             cleanly = true;
             return lifetime.RestartRequested;

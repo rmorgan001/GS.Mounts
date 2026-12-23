@@ -48,6 +48,8 @@
   -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <ProjectReference Include="..\GS.Mounts.Desktop\GS.Mounts.Desktop.csproj" ReferenceOutputAssembly="false" />
+    <!-- What the server says to the window, one file for both. -->
+    <Compile Include="..\GS.Mounts.Desktop\ServerWindow.cs" Link="Hosting\ServerWindow.cs" />
   </ItemGroup>
   <Target Name="_CopyDesktopWindow" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
     <ItemGroup>

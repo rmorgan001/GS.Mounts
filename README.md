@@ -133,6 +133,7 @@ your network can reach only the phone hand control, and only for mounts where yo
 - It remembers its size and position between sessions.
 - Only one opens at a time. Starting another brings the first to the front.
 - Press **F5** or **Ctrl+R** to reload it.
+- Closing it leaves the server running. Closing the server closes it too, except when the server restarts.
 
 ### Choosing what opens
 
