@@ -10,7 +10,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | – | `pec.md` | Changes the tracking rate | Reviewed 2026-12-22. Findings 1–4 fixed; rest open, see below |
 | 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Findings open; see below |
 | 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Findings open; see below |
-| 3 | `hand-control-mobile.md` | Moves the mount from a phone | Not started |
+| 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Findings open; see below |
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Not started |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Not started |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
@@ -79,3 +79,19 @@ From the review of 2026-12-22, by reading the code and fitting made-up syncs. No
 12. A refraction failure reaches only the log.
 
 The review judged that the raw frame does stay true through a sync write. That is from the code, not from a mount.
+
+## Hand control findings, open
+
+From the review of 2026-12-23, by reading the code, some with a test against the simulator. Not tried on a phone.
+
+1. **Stop** opens a question that cancels itself after 10 s; the mount is not stopped until it is answered. Changed on purpose on 2026-12-19; the spec still says it stops on touch.
+2. A direction pressed just as another program starts a GoTo can lose the 300 ms cut-off. Shown by a test.
+3. A direction button that greys out under the finger may miss the lift, and the next press on that axis may not stop on release. Needs a phone to confirm.
+4. "Disconnected, mount stopped" shows even while the mount slews, parks or tracks. The Actions page never shows it.
+5. Confirming "tracking off" can turn tracking on if it changed meanwhile. PEC and PPEC the same.
+6. **Stop** is greyed until the phone has pressed Connect, and the Actions page's full-screen sheets cover it.
+7. With network access on, a hostile web page open on the server computer may reach the full interface without a PIN.
+8. Changing the PIN does not disconnect a phone that already has the page open.
+9. All 1000 PINs can be tried in about 1 h 40 min from many addresses. The spec says this cannot be done.
+10. Just after opening, the first press can move at about 1°/s instead of the speed shown.
+11. At an east or west limit with Reverse E/W on, the wrong button is greyed.
