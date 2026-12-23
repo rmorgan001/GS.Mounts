@@ -2982,7 +2982,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmScoreCoverage"><value>die Synchronisierungen decken zu wenig Himmel ab</value></data>
   <data name="PmScoreColumn"><value>Bewertung</value></data>
   <data name="PmScoreWithin"><value>Neue Synchronisierungen innerhalb von</value></data>
-  <data name="PmHelpScore"><value>1 bis 100, je höher, desto besser; 0 heißt nicht verwenden. Bewertet wird, wie nah jede neue Synchronisierung an der Vorhersage des Modells liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0. Weniger abgedeckter Himmel senkt den Wert.</value></data>
+  <data name="PmHelpScore"><value>1 bis 100, je höher, desto besser; 0 heißt nicht verwenden. Bewertet wird, wie nah jede neue Synchronisierung an der Vorhersage des Modells liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0. Weniger abgedeckter Himmel senkt den Wert. In der Überschrift: Bereit, das Modell hat eine Bewertung; Braucht Syncs, es sind noch zu wenige für eine Bewertung; Nicht verwenden, es ist mit 0 bewertet; Prüfen, die Montierung wurde vielleicht seit den Syncs bewegt.</value></data>
   <data name="PmScoreRulesTitle"><value>Die Bewertung</value></data>
   <data name="PmScoreRules"><value>Jedes Modell wird von 1 bis 100 bewertet, je höher, desto besser. 0 heißt nicht verwenden.</value></data>
   <data name="PmScoreRule1"><value>Wie nah jede neue Synchronisierung an der Vorhersage liegt, über die letzten 10: 15″ oder weniger ergibt 100, 1′ ergibt 75, 3′ ergibt 40, 10′ oder mehr 0.</value></data>
@@ -3108,4 +3108,5 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmSeriesDisagrees" xml:space="preserve"><value>Passt nicht</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>Wird kopiert</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Bereit, die Serie hat eine Bewertung und kann verwendet werden. Braucht Syncs, sie hat welche, aber noch zu wenige für eine Bewertung, meist etwa 8. Nicht verwenden, sie ist mit 0 bewertet. Leer, sie hat keine Syncs. Wartet, eine Kopie in diese Serie braucht weitere neue Syncs. Passt nicht, diese neuen Syncs passen nicht zur kopierten Serie. Wird kopiert, ihre Syncs sind die, die hinzugefügt werden.</value></data>
+  <data name="PmModelCheck" xml:space="preserve"><value>Prüfen</value></data>
 </root>

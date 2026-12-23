@@ -135,6 +135,18 @@ public static class PointingCardView
 
     private static bool Doubted(PointingModelState state) => state.Suspect || state.Integrity != PointingIntegrity.Valid;
 
+    /// <summary>One word for how the model in use stands, for its heading, and whether it wants looking at.</summary>
+    public static (string Key, bool Attention) ModelStanding(PointingModelState state)
+    {
+        if (Doubted(state)) return ("PmModelCheck", true);
+        return state.Score switch
+        {
+            null or { Reason: "TooFewSyncs" or "Unchecked" } => ("PmSeriesCollecting", false),
+            { Score: 0 } => ("PmSeriesDoNotUse", true),
+            _ => ("PmSeriesReady", false),
+        };
+    }
+
     /// <summary>There are polar figures and they are being held back; wrong coordinates have words of their own.</summary>
     public static bool PolarWithheld(PointingModelState state) => PolarDetermined(state) && Doubted(state) && !WrongCoordinates(state);
 

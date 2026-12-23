@@ -110,13 +110,33 @@ public sealed class PointingModelTodoTests
         var page = await Drawn(state);
 
         System.Text.RegularExpressions.Regex.IsMatch(page,
-            $"<h3[^>]*>Model selected: Refractor</h3>\\s*<span class=\"pm-todo-mark\">{count} to do</span></summary>").ShouldBeTrue(page);
+            $"<h3[^>]*>Model selected: Refractor</h3>\\s*<span class=\"pm-model-mark[^\"]*\">[^<]*</span>\\s*<span class=\"pm-todo-mark\">{count} to do</span></summary>").ShouldBeTrue(page);
         // What is to be done is inside the section, not left out when it is folded.
         page.IndexOf("class=\"pm-todo\"", StringComparison.Ordinal)
             .ShouldBeLessThan(page.IndexOf("</details>", page.IndexOf("pm-selected", StringComparison.Ordinal), StringComparison.Ordinal));
 
         var done = await Drawn(new PointingModelState { Enabled = true, ModelName = "Refractor", Fitted = true, PolarTrusted = true, MeasurementTrusted = true });
         done.ShouldNotContain("pm-todo-mark");
+    }
+
+    // Folded, the heading still says in a word whether the model can be used.
+    [Theory]
+    [InlineData(66, "Rated", true, false, "Ready")]
+    [InlineData(0, "TooFewSyncs", false, false, "Needs syncs")]
+    [InlineData(0, "Unchecked", false, false, "Needs syncs")]
+    [InlineData(0, "Poor", true, false, "Do not use")]
+    [InlineData(66, "Rated", true, true, "Check it")]
+    public async Task The_selected_models_heading_says_in_a_word_how_it_stands(int score, string reason, bool fitted, bool suspect, string word)
+    {
+        var id = Guid.NewGuid();
+        var page = await Drawn(new PointingModelState
+        {
+            Enabled = true, ModelName = "Refractor", ModelId = id, Fitted = fitted, Suspect = suspect,
+            Models = [new PointingModelEntry(id, "Refractor", "", "") { Score = new ModelScoreState(score, reason, 30, 1) }],
+        });
+
+        var summary = System.Text.RegularExpressions.Regex.Match(page, "<details class=\"pm-history pm-selected\"[^>]*>\\s*<summary[^>]*>([\\s\\S]*?)</summary>").Groups[1].Value;
+        System.Text.RegularExpressions.Regex.Match(summary, "<span class=\"pm-model-mark[^\"]*\">([^<]*)</span>").Groups[1].Value.ShouldBe(word, summary);
     }
 
     // Under the model's name: how it stands, in bullets, and then what to do, numbered.

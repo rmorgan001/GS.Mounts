@@ -2982,7 +2982,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmScoreCoverage"><value>the syncs cover too little sky</value></data>
   <data name="PmScoreColumn"><value>Score</value></data>
   <data name="PmScoreWithin"><value>New syncs land within</value></data>
-  <data name="PmHelpScore"><value>1 to 100, the higher the better; 0 means do not use. It is how close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0. Less sky covered scales it down.</value></data>
+  <data name="PmHelpScore"><value>1 to 100, the higher the better; 0 means do not use. It is how close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0. Less sky covered scales it down. In the heading: Ready, the model has a score; Needs syncs, there are not yet enough to rate it; Do not use, it is rated 0; Check it, the mount may have moved since the syncs.</value></data>
   <data name="PmScoreRulesTitle"><value>The score</value></data>
   <data name="PmScoreRules"><value>Each model is scored from 1 to 100, the higher the better. 0 means do not use it.</value></data>
   <data name="PmScoreRule1"><value>How close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0.</value></data>
@@ -3108,4 +3108,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSeriesDisagrees" xml:space="preserve"><value>Disagrees</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>Being copied</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>Status: Ready, the series has a score and can be used. Needs syncs, it has some but not yet enough to be rated, usually about 8. Do not use, it is rated 0. Empty, it has no syncs. Waiting, a copy into this series needs more new syncs. Disagrees, those new syncs do not fit the series being copied. Being copied, its syncs are the ones to be added.</value></data>
+  <data name="PmModelCheck" xml:space="preserve"><value>Check it</value></data>
 </root>

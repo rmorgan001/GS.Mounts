@@ -2982,7 +2982,7 @@
   <data name="PmScoreCoverage"><value>同步覆盖的天区太小</value></data>
   <data name="PmScoreColumn"><value>评分</value></data>
   <data name="PmScoreWithin"><value>新同步误差</value></data>
-  <data name="PmHelpScore"><value>1 到 100，越高越好；0 表示不要使用。它反映最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。覆盖天区较少会按比例降低。</value></data>
+  <data name="PmHelpScore"><value>1 到 100，越高越好；0 表示不要使用。它反映最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。覆盖天区较少会按比例降低。 标题中的含义：“可用”，模型已有评分；“同步不足”，同步还不足以评分；“请勿使用”，评分为 0；“需检查”，同步之后赤道仪可能移动过。</value></data>
   <data name="PmScoreRulesTitle"><value>评分</value></data>
   <data name="PmScoreRules"><value>每个模型的评分为 1 到 100，越高越好。0 表示不要使用。</value></data>
   <data name="PmScoreRule1"><value>最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。</value></data>
@@ -3108,4 +3108,5 @@
   <data name="PmSeriesDisagrees" xml:space="preserve"><value>不一致</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>正在被复制</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>状态：“可用”，该序列已有评分，可以使用。“同步不足”，已有同步但还不足以评分，通常约需 8 次。“请勿使用”，评分为 0。“空”，没有同步。“等待中”，复制到本序列还需要更多新同步。“不一致”，这些新同步与被复制的序列不吻合。“正在被复制”，将要加入的就是它的同步。</value></data>
+  <data name="PmModelCheck" xml:space="preserve"><value>需检查</value></data>
 </root>

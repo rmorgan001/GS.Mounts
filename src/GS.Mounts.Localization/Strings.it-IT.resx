@@ -2982,7 +2982,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmScoreCoverage"><value>le sincronizzazioni coprono troppo poco cielo</value></data>
   <data name="PmScoreColumn"><value>Punteggio</value></data>
   <data name="PmScoreWithin"><value>Nuove sincronizzazioni entro</value></data>
-  <data name="PmHelpScore"><value>Da 1 a 100, più alto è meglio; 0 significa non usare. Indica quanto ogni nuova sincronizzazione cade vicino a quanto previsto dal modello, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0. Meno cielo coperto lo riduce.</value></data>
+  <data name="PmHelpScore"><value>Da 1 a 100, più alto è meglio; 0 significa non usare. Indica quanto ogni nuova sincronizzazione cade vicino a quanto previsto dal modello, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0. Meno cielo coperto lo riduce. Nel titolo: Pronta, il modello ha un punteggio; Servono sync, non ce ne sono ancora abbastanza per valutarlo; Da non usare, ha punteggio 0; Da controllare, la montatura potrebbe essersi mossa dopo i sync.</value></data>
   <data name="PmScoreRulesTitle"><value>Il punteggio</value></data>
   <data name="PmScoreRules"><value>Ogni modello ha un punteggio da 1 a 100, più alto è meglio. 0 significa non usarlo.</value></data>
   <data name="PmScoreRule1"><value>Quanto ogni nuova sincronizzazione cade vicino alla previsione, sulle ultime 10: 15″ o meno vale 100, 1′ vale 75, 3′ vale 40, 10′ o più vale 0.</value></data>
@@ -3108,4 +3108,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSeriesDisagrees" xml:space="preserve"><value>Non concorda</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>In copia</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>Stato: Pronta, la serie ha un punteggio e si può usare. Servono sync, ne ha ma non ancora abbastanza per un punteggio, di solito circa 8. Da non usare, ha punteggio 0. Vuota, non ha sync. In attesa, una copia in questa serie ha bisogno di altri sync nuovi. Non concorda, quei nuovi sync non concordano con la serie copiata. In copia, i suoi sync sono quelli da aggiungere.</value></data>
+  <data name="PmModelCheck" xml:space="preserve"><value>Da controllare</value></data>
 </root>

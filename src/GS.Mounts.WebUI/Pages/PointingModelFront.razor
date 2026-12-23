@@ -125,7 +125,10 @@
        sections; the heading says there is something to do whether it is open or not. *@
     <section class="pm-result">
         <details class="pm-history pm-selected">
-        <summary><h3>@Text["PmModelIs", State.ModelName]</h3>@if (todo.Count > 0)
+        @{
+            var (standing, attention) = PointingCardView.ModelStanding(State);
+        }
+        <summary><h3>@Text["PmModelIs", State.ModelName]</h3><span class="pm-model-mark@(attention ? " attention" : null)">@Text[standing]</span>@if (todo.Count > 0)
             {
                 <span class="pm-todo-mark">@Text["PmTodoCount", todo.Count]</span>
             }</summary>

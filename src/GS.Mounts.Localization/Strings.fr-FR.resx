@@ -2982,7 +2982,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmScoreCoverage"><value>les synchronisations couvrent trop peu de ciel</value></data>
   <data name="PmScoreColumn"><value>Note</value></data>
   <data name="PmScoreWithin"><value>Nouvelles synchronisations à</value></data>
-  <data name="PmHelpScore"><value>De 1 à 100, plus c’est haut, mieux c’est ; 0 signifie à ne pas utiliser. C’est l’écart entre chaque nouvelle synchronisation et la prédiction du modèle, sur les 10 dernières : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0. Moins de ciel couvert réduit la note.</value></data>
+  <data name="PmHelpScore"><value>De 1 à 100, plus c’est haut, mieux c’est ; 0 signifie à ne pas utiliser. C’est l’écart entre chaque nouvelle synchronisation et la prédiction du modèle, sur les 10 dernières : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0. Moins de ciel couvert réduit la note. Dans le titre : Prête, le modèle a une note ; Trop peu, il n’y en a pas encore assez pour le noter ; À ne pas utiliser, il est noté 0 ; À vérifier, la monture a peut-être bougé depuis les synchronisations.</value></data>
   <data name="PmScoreRulesTitle"><value>La note</value></data>
   <data name="PmScoreRules"><value>Chaque modèle est noté de 1 à 100, plus c’est haut, mieux c’est. 0 signifie à ne pas utiliser.</value></data>
   <data name="PmScoreRule1"><value>L’écart entre chaque nouvelle synchronisation et la prédiction, sur les 10 dernières : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0.</value></data>
@@ -3108,4 +3108,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSeriesDisagrees" xml:space="preserve"><value>Désaccord</value></data>
   <data name="PmSeriesCopied" xml:space="preserve"><value>En cours de copie</value></data>
   <data name="PmHelpSeriesState" xml:space="preserve"><value>État : Prête, la série a une note et peut être utilisée. Trop peu, elle a des synchronisations mais pas encore assez pour être notée, en général environ 8. À ne pas utiliser, elle est notée 0. Vide, elle n’a aucune synchronisation. En attente, une copie vers cette série a besoin d’autres synchronisations nouvelles. Désaccord, ces nouvelles synchronisations ne concordent pas avec la série copiée. En cours de copie, ses synchronisations sont celles qui seront ajoutées.</value></data>
+  <data name="PmModelCheck" xml:space="preserve"><value>À vérifier</value></data>
 </root>
