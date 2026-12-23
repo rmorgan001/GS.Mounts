@@ -2962,6 +2962,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>non è stato possibile confermare la posizione della montatura</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Usa questo modello con questa montatura: inizia una nuova serie di sync; quelli precedenti sono conservati ma non vi sono usati. Oppure scegli un altro modello sul retro della scheda.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Mantiene le modifiche alle impostazioni valide per tutti i modelli e rigira la scheda. Nome e dettagli di un modello si salvano con il pulsante di salvataggio del modello.</value></data>
-  <data name="PmHelpExpandAll" xml:space="preserve"><value>Apre tutte le sezioni chiuse di questo lato della scheda.</value></data>
-  <data name="PmHelpCollapseAll" xml:space="preserve"><value>Chiude tutte le sezioni di questo lato della scheda, lasciando il titolo.</value></data>
+  <data name="PmHelpModelName" xml:space="preserve"><value>Il nome di questo modello, nell’elenco e in cima alla scheda. Salva il modello per applicarlo.</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>Il telescopio a cui è destinato questo modello. Per un altro telescopio, crea un nuovo modello. Salva il modello per applicarlo.</value></data>
+  <data name="PmHelpModelSite" xml:space="preserve"><value>Il sito in cui è stato fatto questo modello. Se la montatura è impostata altrove, la scheda avvisa. Salva il modello per applicarlo.</value></data>
+  <data name="PmHelpModelNote" xml:space="preserve"><value>Quello che vuoi ricordare di questo modello. Non cambia nulla nel calcolo. Salva il modello per applicarlo.</value></data>
+  <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Il modello eliminato che l’annullamento dell’eliminazione riporta indietro. I modelli eliminati si conservano 30 giorni.</value></data>
+  <data name="PmHelpCompare" xml:space="preserve"><value>Mostra i valori di un altro modello accanto a quelli del modello in uso. Non cambia nulla.</value></data>
 </root>

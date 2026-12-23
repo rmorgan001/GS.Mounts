@@ -144,12 +144,13 @@ public sealed class PointingModelTodoTests
             Sky = [new(Guid.NewGuid(), "Included", 1, 20, null, null)],
         });
 
-        var buttons = System.Text.RegularExpressions.Regex.Matches(page, "<button[^>]*>|<a class=\"button[^>]*>").Count;
+        // Expand all and collapse all are the two icons, which say what they do when pointed at, as on the Setup page.
+        var buttons = System.Text.RegularExpressions.Regex.Matches(page, "<button(?![^>]*class=\"(expand|collapse)-all\")[^>]*>|<a class=\"button[^>]*>").Count;
         var helped = System.Text.RegularExpressions.Regex.Matches(page,
-            "(<button[^>]*>(?:(?!</button>)[\\s\\S])*</button>|<a class=\"button[^>]*>[^<]*</a>)\\s*<details class=\"help-tip\">").Count;
+            "(<button(?![^>]*class=\"(?:expand|collapse)-all\")[^>]*>(?:(?!</button>)[\\s\\S])*</button>|<a class=\"button[^>]*>[^<]*</a>)\\s*<details class=\"help-tip\">").Count;
         // Undo, the other model, keep, use with this mount, the two answers, pole adjusted, new series, getting started,
-        // include and exclude in the list, the two beside the sky plot, and expand all and collapse all.
-        buttons.ShouldBe(15, page);
+        // include and exclude in the list, and the two beside the sky plot.
+        buttons.ShouldBe(13, page);
         helped.ShouldBe(buttons, page);
     }
 
@@ -231,12 +232,36 @@ public sealed class PointingModelTodoTests
         var buttons = page[pair..page.IndexOf("class=\"pm-numbers\"", StringComparison.Ordinal)];
         buttons.ShouldContain("aria-label=\"Expand all\"");
         buttons.ShouldContain("aria-label=\"Collapse all\"");
+        buttons.ShouldNotContain("help-tip");
 
         Source("Pages", "PointingHistory.razor").ShouldContain("<summary><h3>@Text[\"PmHistTitle\"]</h3></summary>");
         Source("Pages", "PointingModelList.razor").ShouldContain("<PointingFoldAll />");
         var css = Source("wwwroot", "app.css");
         css.ShouldContain(".pointing-card summary > h3::after { content: \" \\25B8\"; opacity: .6; }");
         css.ShouldContain(".pointing-card details[open] > summary > h3::after { content: \" \\25BE\"; }");
+    }
+
+    // The gear that turns a card over turns it back, as Cancel does: Save and Cancel can be a long way down.
+    [Fact]
+    public async Task The_cards_gear_turns_it_back_and_drops_the_changes()
+    {
+        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var card = new FlipCard();
+        var (opened, dropped) = (0, 0);
+        typeof(FlipCard).GetProperty(nameof(FlipCard.Opened))!.SetValue(card, EventCallback.Factory.Create(this, () => opened++));
+        typeof(FlipCard).GetProperty(nameof(FlipCard.Cancel))!.SetValue(card, (Action)(() => dropped++));
+        Task Press() => (Task)typeof(FlipCard).GetMethod("Turn", hidden)!.Invoke(card, null)!;
+        bool Turned() => (bool)typeof(FlipCard).GetField("_turned", hidden)!.GetValue(card)!;
+
+        await Press();
+        (opened, dropped, Turned()).ShouldBe((1, 0, true));
+        await Press();
+        (opened, dropped, Turned()).ShouldBe((1, 1, false));
+
+        // And it can be pressed: it is not shut off with the face it turned away from.
+        var source = Source("Pages", "FlipCard.razor");
+        source.ShouldNotContain("inert=\"@_turned\" @onclick=\"Turn\"");
+        source.ShouldContain("disabled=\"@(!CanFlip && !_turned)\"");
     }
 
     [Fact]

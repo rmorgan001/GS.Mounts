@@ -149,6 +149,20 @@ public sealed class PointingModelBackTests
     // Each half folds away under its heading, open to begin with; the models' help stays outside, so that it is there when folded
     // and pressing in it does not fold anything.
     [Fact]
+    public async Task Every_box_and_drop_down_has_its_own_help()
+    {
+        var page = await Drawn(State(Refractor, new DeletedModelState(Guid.NewGuid(), "Old", DateTimeOffset.UtcNow, 4)));
+
+        var controls = System.Text.RegularExpressions.Regex.Matches(page, "<(input|select)\\b(?![^>]*type=\"file\")").Count;
+        var helped = System.Text.RegularExpressions.Regex.Matches(page, "<div class=\"setting-help\">((?!</details>)[\\s\\S])*</details>")
+            .Sum(block => System.Text.RegularExpressions.Regex.Matches(block.Value, "<(input|select)\\b(?![^>]*type=\"file\")").Count);
+
+        // Model, name, telescope, site, note, permanent pier, the deleted one and the one to compare with.
+        controls.ShouldBe(8, page);
+        helped.ShouldBe(controls, page);
+    }
+
+    [Fact]
     public async Task Each_half_folds_away_under_its_heading()
     {
         var page = await Drawn(State(Refractor));

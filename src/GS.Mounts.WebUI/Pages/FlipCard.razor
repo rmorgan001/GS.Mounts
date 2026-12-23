@@ -5,13 +5,14 @@
 @using Microsoft.JSInterop
 
 @* A card with a tool on its front and, on its back, every setting the tool uses. The gear turns it over; Save and
-   Cancel on the back turn it back. Only the side showing can be reached by the keyboard or a screen reader. *@
+   Cancel on the back turn it back, and the gear does as Cancel does. Only the side showing can be reached by the keyboard or a screen reader. *@
 <section class="flip-card polar-flip @Class @(_turned ? "turned" : null)" aria-labelledby="@_heading">
     <h3><span id="@_heading">@Title</span>@if (TitleNote is { } note) {<span class="card-note">@note</span>}</h3>
     <div class="tools">
-        <button type="button" class="turn" @ref="_gear" disabled="@(!CanFlip)" inert="@_turned" @onclick="Turn"
-                title="@(CanFlip ? Text["PolarSettingsOf", Title] : BlockedTip)" aria-label="@Text["PolarSettingsOf", Title]">
-            <MenuIcon Name="settings" />
+        <button type="button" class="turn" @ref="_gear" disabled="@(!CanFlip && !_turned)" @onclick="Turn" aria-pressed="@(_turned ? "true" : "false")"
+                title="@(_turned ? Text["PolarCancelHint"] : CanFlip ? Text["PolarSettingsOf", Title] : BlockedTip)"
+                aria-label="@(_turned ? Text["PolarCancelHint"] : Text["PolarSettingsOf", Title])">
+            <MenuIcon Name="@(_turned ? "mount" : "settings")" />
         </button>
     </div>
     <div class="flip">
@@ -103,7 +104,14 @@
 
     private async Task Turn()
     {
-        if (!CanFlip || _turned) return;
+        // Turned over, it turns back, as Cancel does.
+        if (_turned)
+        {
+            Cancelled();
+            return;
+        }
+
+        if (!CanFlip) return;
         await Opened.InvokeAsync();
         _turned = true;
         _focusBack = true;

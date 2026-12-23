@@ -2962,6 +2962,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>the mount’s position could not be confirmed</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Use this model with this mount: a new sync series starts, and earlier syncs are kept but not used in it. Or choose another model on the back of the card.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Keeps the changes under “Settings for every model” and turns the card back. A model’s own name and details are saved with Save model.</value></data>
-  <data name="PmHelpExpandAll" xml:space="preserve"><value>Opens every folded section on this side of the card.</value></data>
-  <data name="PmHelpCollapseAll" xml:space="preserve"><value>Folds every section on this side of the card to its heading.</value></data>
+  <data name="PmHelpModelName" xml:space="preserve"><value>What this model is called, in the list and at the head of the card. Press Save model to apply.</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>The telescope this model is for, shown with it. For a different telescope, make a new model. Press Save model to apply.</value></data>
+  <data name="PmHelpModelSite" xml:space="preserve"><value>The site this model was made at. While the mount is set somewhere else, the card warns you. Press Save model to apply.</value></data>
+  <data name="PmHelpModelNote" xml:space="preserve"><value>Anything you want to remember about this model. It changes nothing in the fit. Press Save model to apply.</value></data>
+  <data name="PmHelpDeletedChoice" xml:space="preserve"><value>The deleted model that Undo delete brings back. Deleted models are kept for 30 days.</value></data>
+  <data name="PmHelpCompare" xml:space="preserve"><value>Shows another model’s figures beside those of the one in use. It changes nothing.</value></data>
 </root>

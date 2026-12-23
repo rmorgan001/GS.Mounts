@@ -2962,6 +2962,10 @@
   <data name="PmSinceuncertain" xml:space="preserve"><value>无法确认赤道仪的位置</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>将本模型用于此赤道仪：开始新的同步系列；早先的同步结果会保留，但不在新系列中使用。也可在卡片背面选择其他模型。</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>保存“所有模型的设置”中的更改并将卡片翻回。模型自身的名称和详细信息用“保存模型”保存。</value></data>
-  <data name="PmHelpExpandAll" xml:space="preserve"><value>展开卡片这一面的所有折叠部分。</value></data>
-  <data name="PmHelpCollapseAll" xml:space="preserve"><value>将卡片这一面的所有部分折叠为标题。</value></data>
+  <data name="PmHelpModelName" xml:space="preserve"><value>本模型在列表中和卡片顶部显示的名称。点击“保存模型”后生效。</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>本模型所对应的望远镜。换用另一支望远镜时请新建模型。点击“保存模型”后生效。</value></data>
+  <data name="PmHelpModelSite" xml:space="preserve"><value>建立本模型时所在的地点。赤道仪设为其他地点时，卡片会提醒。点击“保存模型”后生效。</value></data>
+  <data name="PmHelpModelNote" xml:space="preserve"><value>关于本模型您想记下的任何内容，不影响拟合。点击“保存模型”后生效。</value></data>
+  <data name="PmHelpDeletedChoice" xml:space="preserve"><value>“撤销删除”要找回的已删除模型。已删除的模型保留 30 天。</value></data>
+  <data name="PmHelpCompare" xml:space="preserve"><value>将另一个模型的数值与当前模型的数值并排显示，不做任何更改。</value></data>
 </root>

@@ -2962,6 +2962,10 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmSinceuncertain" xml:space="preserve"><value>la position de la monture n’a pas pu être confirmée</value></data>
   <data name="PmHelpUseWithMount" xml:space="preserve"><value>Utiliser ce modèle avec cette monture : une nouvelle série de synchros commence ; les précédentes sont conservées mais n’y sont pas utilisées. Ou choisissez un autre modèle au dos de la carte.</value></data>
   <data name="PmHelpSaveSettings" xml:space="preserve"><value>Conserve les modifications des réglages communs à tous les modèles et retourne la carte. Le nom et les détails d’un modèle s’enregistrent avec le bouton d’enregistrement du modèle.</value></data>
-  <data name="PmHelpExpandAll" xml:space="preserve"><value>Ouvre toutes les sections repliées de cette face de la carte.</value></data>
-  <data name="PmHelpCollapseAll" xml:space="preserve"><value>Replie toutes les sections de cette face de la carte sur leur titre.</value></data>
+  <data name="PmHelpModelName" xml:space="preserve"><value>Le nom de ce modèle, dans la liste et en tête de la carte. Enregistrez le modèle pour l’appliquer.</value></data>
+  <data name="PmHelpModelTelescope" xml:space="preserve"><value>Le télescope auquel ce modèle est destiné. Pour un autre télescope, créez un nouveau modèle. Enregistrez le modèle pour l’appliquer.</value></data>
+  <data name="PmHelpModelSite" xml:space="preserve"><value>Le site où ce modèle a été établi. Si la monture est réglée ailleurs, la carte vous avertit. Enregistrez le modèle pour l’appliquer.</value></data>
+  <data name="PmHelpModelNote" xml:space="preserve"><value>Ce que vous voulez retenir sur ce modèle. Cela ne change rien à l’ajustement. Enregistrez le modèle pour l’appliquer.</value></data>
+  <data name="PmHelpDeletedChoice" xml:space="preserve"><value>Le modèle supprimé que l’annulation de la suppression fait revenir. Les modèles supprimés sont conservés 30 jours.</value></data>
+  <data name="PmHelpCompare" xml:space="preserve"><value>Affiche les valeurs d’un autre modèle à côté de celles du modèle utilisé. Cela ne change rien.</value></data>
 </root>

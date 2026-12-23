@@ -1485,13 +1485,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-card summary > h3::after { content: " \25B8"; opacity: .6; }
 .pointing-card details[open] > summary > h3::after { content: " \25BE"; }
 /* Of the two icons, the one that would do something: collapse all while a section is open, expand all once none is. */
-.pointing-card .face:has(details[open] > summary > h3) .pm-fold-all .setting-help:has(.expand-all),
-.pointing-card .face:not(:has(details[open] > summary > h3)) .pm-fold-all .setting-help:has(.collapse-all) { display: none; }
+.pointing-card .face:has(details[open] > summary > h3) .pm-fold-all .expand-all,
+.pointing-card .face:not(:has(details[open] > summary > h3)) .pm-fold-all .collapse-all { display: none; }
 .pm-fold-all.cards-all.setup-all { position: relative; margin: 4px 0; }
-.pm-fold-all .setting-help { position: static; gap: 4px; }
-.pm-fold-all .setting-help > :first-child { flex: none; }
-.pm-fold-all .setting-help > details.help-tip { margin: 0; }
-.pm-fold-all .setting-help > details.help-tip > p { left: auto; right: 0; width: min(20rem, 80vw); }
 /* A drop-down is as wide as what is in it. */
 .pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }

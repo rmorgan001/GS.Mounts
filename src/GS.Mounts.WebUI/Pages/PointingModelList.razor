@@ -28,21 +28,29 @@
             </select>
         </label>
     </FieldHelp>
-    <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="Details.Name" /></label>
-    <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="Details.Telescope" /></label>
+    <FieldHelp About="@Text["PmModelName"]" Note="@Text["PmHelpModelName"]">
+        <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="Details.Name" /></label>
+    </FieldHelp>
+    <FieldHelp About="@Text["PmModelTelescope"]" Note="@Text["PmHelpModelTelescope"]">
+        <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="Details.Telescope" /></label>
+    </FieldHelp>
     @if (State.Sites.Count > 0)
     {
-        <label>@Text["PmModelSite"]
-            <select name="pmModelSite" @onchange="ChooseSite">
-                <option value="" selected="@(Details.Site is null)">—</option>
-                @foreach (var site in State.Sites)
-                {
-                    <option value="@site.Id" selected="@(site.Id == Details.Site)">@site.Name</option>
-                }
-            </select>
-        </label>
+        <FieldHelp About="@Text["PmModelSite"]" Note="@Text["PmHelpModelSite"]">
+            <label>@Text["PmModelSite"]
+                <select name="pmModelSite" @onchange="ChooseSite">
+                    <option value="" selected="@(Details.Site is null)">—</option>
+                    @foreach (var site in State.Sites)
+                    {
+                        <option value="@site.Id" selected="@(site.Id == Details.Site)">@site.Name</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
     }
-    <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="Details.Note" /></label>
+    <FieldHelp About="@Text["PmModelNote"]" Note="@Text["PmHelpModelNote"]">
+        <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="Details.Note" /></label>
+    </FieldHelp>
     <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
         <label class="check"><input type="checkbox" name="pmModelPier" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
     </FieldHelp>
@@ -57,14 +65,16 @@
     </div>
     @if (deleted is not null)
     {
-        <label>@Text["PmModelDeletedChoice"]
-            <select name="pmDeleted" @onchange="e => _deleted = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
-                @foreach (var gone in State.DeletedModels)
-                {
-                    <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, gone.Measurements, gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
-                }
-            </select>
-        </label>
+        <FieldHelp About="@Text["PmModelDeletedChoice"]" Note="@Text["PmHelpDeletedChoice"]">
+            <label>@Text["PmModelDeletedChoice"]
+                <select name="pmDeleted" @onchange="e => _deleted = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
+                    @foreach (var gone in State.DeletedModels)
+                    {
+                        <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, gone.Measurements, gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
     }
     @* Each asks first, but for Export and Import, which change nothing that is here. *@
     <div class="pm-buttons pm-model-buttons pm-model-row">
@@ -103,15 +113,17 @@
     @if (State.Models.Count > 1 && State.Models.FirstOrDefault(m => m.Id == State.ModelId) is { } active)
     {
         var other = State.Models.FirstOrDefault(m => m.Id == _other && m.Id != State.ModelId);
-        <label>@Text["PmModelCompare"]
-            <select name="pmModelCompare" @onchange="e => _other = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
-                <option value="" selected="@(other is null)">—</option>
-                @foreach (var model in State.Models.Where(m => m.Id != State.ModelId))
-                {
-                    <option value="@model.Id" selected="@(model.Id == other?.Id)">@model.Name</option>
-                }
-            </select>
-        </label>
+        <FieldHelp About="@Text["PmModelCompare"]" Note="@Text["PmHelpCompare"]">
+            <label>@Text["PmModelCompare"]
+                <select name="pmModelCompare" @onchange="e => _other = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
+                    <option value="" selected="@(other is null)">—</option>
+                    @foreach (var model in State.Models.Where(m => m.Id != State.ModelId))
+                    {
+                        <option value="@model.Id" selected="@(model.Id == other?.Id)">@model.Name</option>
+                    }
+                </select>
+            </label>
+        </FieldHelp>
         @if (other is not null)
         {
             <table class="hist-compare">
