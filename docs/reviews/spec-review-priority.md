@@ -11,7 +11,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Dealt with; a hung program and a server crash not covered |
 | 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Dealt with 2026-12-23; see below |
 | 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
-| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings 3, 5 and 8 open; see below |
+| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Finding 8 open; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
 | 7 | `settings.md` | Every other feature reads them | Not started |
@@ -47,11 +47,11 @@ commands to the mount. Not tried on a mount.
 
 1. *Fixed 2026-12-23* (Amber). An axis moving when it should be still left health Green.
 2. *Fixed 2026-12-23* (Amber). After a serial fault recovered, health went Green while the mount stood stopped.
-3. **Your call.** Disconnecting with "the mount may still be moving" open turns the dot Grey. Should Grey give way to
-   Red then?
+3. *Decided 2026-12-23: no change.* Disconnecting with "the mount may still be moving" open turns the dot Grey. It
+   does not stay Red; the notice is what remains.
 4. *Fixed 2026-12-23.* "Last Captured" took the colour of the last episode, so a later Amber hid a Red.
-5. *Partly fixed 2026-12-23.* Red "limit reached" while tracking within the allowance. **Your call:** with a limit's
-   action set to Nothing health still goes Red, and it may be the only warning there is.
+5. *Fixed 2026-12-23.* Red "limit reached" while tracking within the allowance. Decided: a limit whose action is
+   Nothing still goes Red, and says nothing will stop the mount.
 6. *Fixed 2026-12-23* (Amber). Low supply voltage never coloured health.
 7. *Fixed 2026-12-23.* One lost reply counted two to four times, and could be Red just after connecting.
 8. Open. The first ten minutes assume a 50 ms round trip for every link, and a link bad from the start becomes its
