@@ -2813,24 +2813,22 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Nome</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Telescopio</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Nota</value></data>
-  <data name="PmModelRename" xml:space="preserve"><value>Salva i dettagli</value></data>
-  <data name="HintPmModelRename" xml:space="preserve"><value>Salva nome, telescopio e nota di questo modello</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Nuovo modello</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Crea un modello con il nome e il telescopio qui sopra e usalo</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Copia</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Crea un altro modello con i dettagli e le sincronizzazioni di questo, con il nome qui sopra</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Creare un altro modello con i dati e i sync di questo, con il nome qui sopra. Il modello in uso non cambia</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Elimina modello</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Elimina questo modello. Si può recuperare per 30 giorni</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Eliminare il modello «{0}» e le sue {1} sincronizzazioni? Si può recuperare per 30 giorni.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>«{0}», {1} sincronizzazioni, eliminato il {2}</value></data>
-  <data name="PmModelUndo" xml:space="preserve"><value>Annulla</value></data>
-  <data name="HintPmModelUndo" xml:space="preserve"><value>Recupera questo modello</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Annulla eliminazione</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Recuperare il modello eliminato scelto qui sopra. I modelli eliminati si conservano 30 giorni. Non diventa quello in uso</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modello: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>riportato</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} riportato da serie precedenti ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Le serie precedenti non concordano, quindi si usa solo l’ultima.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Colonna fissa</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>Il telescopio resta montato. Il modello si conserva dopo un’interruzione di corrente ed è considerato una misura solo quando sincronizzazioni distanti più di 6 ore concordano. Premi «Salva i dettagli» per applicare</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Il telescopio resta montato. Il modello si conserva dopo un’interruzione di corrente ed è considerato una misura solo quando sincronizzazioni distanti più di 6 ore concordano. Premi «Salva» per applicare</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Reimposta modello</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>Ricominciare questo modello. Nome, impostazioni e serie precedenti restano, ma non se ne riporta nulla</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reimpostare il modello «{0}»? Inizia una nuova serie di sync e nulla viene riportato dalle precedenti, che restano consultabili.</value></data>
@@ -2900,7 +2898,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Raccolta: sincronizzazioni non ancora sufficienti per un adattamento. Calcolato: l’adattamento c’è, e la scheda elenca ciò che manca per fidarsi. Polare affidabile: utilizzabile come misura. Misura affidabile: lo è tutto il modello. Sospetto: qualcosa non torna più, e la scheda dice perché. Puntate ad almeno 12 sincronizzazioni, su entrambi i lati del pilastro, su 4 ore di angolo orario e 40° di declinazione.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH e ID: errori di zero dei due assi. CH: errore di cono. NP: assi non perfettamente perpendicolari. MA e ME: errore dell’asse polare, laterale e in altezza. Determinato: le sincronizzazioni fissano il valore. Stima: non ancora. Riportato: preso da una serie precedente.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Polo regolato: avete spostato l’asse polare a mano. Nuova serie di sync: se la montatura è stata spostata o disturbata (treppiede urtato, telescopio rimontato, frizione slittata), le sincronizzazioni della serie attuale non le corrispondono più: iniziarne una nuova. Entrambi iniziano una nuova serie in questo modello; le sincronizzazioni precedenti restano ma non sono adattate con le nuove. Per un altro telescopio, creare un modello sul retro della scheda.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>Un modello per ogni telescopio su questa montatura. I pulsanti qui agiscono subito: scegliere, creare, copiare, confrontare, esportare, importare, azzerare o eliminare un modello; uno eliminato si può recuperare per 30 giorni. Le impostazioni sotto dicono come i sync vengono pesati e scartati e cosa richiede l’affidabilità; valgono dopo il salvataggio. I valori predefiniti sono un buon inizio. Nulla in questa scheda muove la montatura.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>Un modello per ogni telescopio su questa montatura. Salva scrive nome, telescopio, sito, nota, pilastro fisso e le impostazioni sotto; Annulla le scarta. La scelta del modello in uso e i pulsanti agiscono subito. Le impostazioni dicono come i sync vengono pesati e scartati e cosa richiede l’affidabilità; i valori predefiniti sono un buon inizio. Nulla in questa scheda muove la montatura.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Per iniziare</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Mostra in una finestra a parte come creare un modello e aggiungere sincronizzazioni</value></data>
   <data name="PmStart1" xml:space="preserve"><value>Nelle impostazioni del server attivare Modello di puntamento. Collegare la montatura e aprire la scheda Punti.</value></data>
@@ -2920,4 +2918,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTurnOne" xml:space="preserve"><value>Per correggere, spostate l’asse polare {0}, poi premete {1}.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>Per correggere, spostate l’asse polare {0} e {1}, poi premete {2}.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>Non serve alcuna regolazione: entrambi i valori sono entro il ±.</value></data>
+  <data name="PmModelDeletedChoice" xml:space="preserve"><value>Modello eliminato</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Creare un nuovo modello e usarlo? Parte senza sync, con il nome scritto qui sopra, numerato se il nome è già usato.</value></data>
+  <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copiare il modello “{0}” con i suoi sync? Il modello in uso non cambia.</value></data>
+  <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Recuperare il modello eliminato “{0}” con i suoi {1} sync?</value></data>
 </root>

@@ -2813,24 +2813,22 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Nom</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Télescope</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Remarque</value></data>
-  <data name="PmModelRename" xml:space="preserve"><value>Enregistrer les détails</value></data>
-  <data name="HintPmModelRename" xml:space="preserve"><value>Enregistrer le nom, le télescope et la note de ce modèle</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Nouveau modèle</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Créer un modèle avec le nom et le télescope ci-dessus, et l’utiliser</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Copier</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Créer un autre modèle avec les détails et les synchronisations de celui-ci, sous le nom ci-dessus</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Créer un autre modèle avec les informations et les synchros de celui-ci, sous le nom ci-dessus. Le modèle utilisé ne change pas</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Supprimer le modèle</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Supprimer ce modèle. Il peut être récupéré pendant 30 jours</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Supprimer le modèle « {0} » et ses {1} synchronisations ? Il peut être récupéré pendant 30 jours.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>« {0} », {1} synchronisations, supprimé le {2}</value></data>
-  <data name="PmModelUndo" xml:space="preserve"><value>Annuler</value></data>
-  <data name="HintPmModelUndo" xml:space="preserve"><value>Récupérer ce modèle</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Annuler la suppression</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Récupérer le modèle supprimé choisi ci-dessus. Les modèles supprimés sont conservés 30 jours. Il ne devient pas le modèle utilisé</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modèle : {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>reporté</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} reporté des séries précédentes ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Les séries précédentes ne concordent pas : seule la dernière est utilisée.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Pilier fixe</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>Le télescope reste installé. Le modèle est conservé après une coupure de courant et n’est considéré comme une mesure que lorsque des synchronisations espacées de plus de 6 heures concordent. Appuyez sur « Enregistrer les détails » pour appliquer</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Le télescope reste installé. Le modèle est conservé après une coupure de courant et n’est considéré comme une mesure que lorsque des synchronisations espacées de plus de 6 heures concordent. Appuyez sur « Enregistrer » pour appliquer</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Réinitialiser le modèle</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>Repartir de zéro avec ce modèle. Son nom, ses réglages et ses séries précédentes restent, mais rien n’en est reporté</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>Réinitialiser le modèle « {0} » ? Une nouvelle série de synchros commence et rien n’est reporté des précédentes. Elles sont conservées pour référence.</value></data>
@@ -2900,7 +2898,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Collecte : pas encore assez de synchronisations pour un ajustement. Ajusté : il y a un ajustement, et la carte indique ce qui manque pour s’y fier. Pôle fiable : utilisable comme mesure. Mesure fiable : tout le modèle l’est. Douteux : quelque chose ne concorde plus, et la carte dit pourquoi. Visez au moins 12 synchronisations, des deux côtés du pilier, sur 4 heures d’angle horaire et 40° de déclinaison.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH et ID : erreurs de zéro des deux axes. CH : erreur de cône. NP : les axes ne sont pas tout à fait perpendiculaires. MA et ME : erreur de l’axe polaire, latérale et en hauteur. Déterminé : les synchronisations fixent la valeur. Estimation : pas encore. Reporté : repris d’une série précédente.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Pôle réglé : vous avez déplacé l’axe polaire à la main. Nouvelle série de synchros : si la monture a été déplacée ou dérangée (trépied heurté, télescope remis en place, débrayage qui a glissé), les synchronisations de la série en cours ne lui correspondent plus ; commencez-en une nouvelle. Les deux commencent une nouvelle série dans ce modèle ; les synchronisations précédentes sont conservées mais non ajustées avec les nouvelles. Pour un autre télescope, créez un modèle au dos de la carte.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>Un modèle par télescope sur cette monture. Les boutons agissent tout de suite : choisir, créer, copier, comparer, exporter, importer, réinitialiser ou supprimer un modèle ; un modèle supprimé peut être récupéré pendant 30 jours. Les réglages en dessous disent comment les synchros sont pondérées et écartées, et ce qu’exige la confiance ; ils s’appliquent à l’enregistrement. Les valeurs par défaut sont un bon point de départ. Rien sur cette carte ne fait bouger la monture.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>Un modèle par télescope sur cette monture. Enregistrer écrit le nom, le télescope, le site, la note, le pilier permanent et les réglages ci-dessous ; Annuler les abandonne. Le choix du modèle utilisé et les boutons agissent tout de suite. Les réglages disent comment les synchros sont pondérées et écartées, et ce qu’exige la confiance ; les valeurs par défaut sont un bon point de départ. Rien sur cette carte ne fait bouger la monture.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Pour commencer</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Montre dans une fenêtre à part comment créer un modèle et ajouter des synchronisations</value></data>
   <data name="PmStart1" xml:space="preserve"><value>Dans les paramètres du serveur, activez Modèle de pointage. Connectez la monture et ouvrez l’onglet Points.</value></data>
@@ -2920,4 +2918,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTurnOne" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire {0}, puis appuyez sur {1}.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire {0} et {1}, puis appuyez sur {2}.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>Aucun réglage n’est nécessaire : les deux valeurs sont dans le ±.</value></data>
+  <data name="PmModelDeletedChoice" xml:space="preserve"><value>Modèle supprimé</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Créer un nouveau modèle et l’utiliser ? Il commence sans synchro, sous le nom saisi ci-dessus, numéroté si ce nom est pris.</value></data>
+  <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copier le modèle « {0} » avec ses synchros ? Le modèle utilisé ne change pas.</value></data>
+  <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Récupérer le modèle supprimé « {0} » avec ses {1} synchros ?</value></data>
 </root>

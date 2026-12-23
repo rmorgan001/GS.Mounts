@@ -1483,8 +1483,12 @@ a.pm-start { padding-left: 1.1rem; text-decoration: none; }
 .pm-outliers li.excluded span { color: var(--amber, #b8860b); }
 .pm-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
 .pm-models { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-.pm-deleted { list-style: none; margin: 6px 0 0; padding: 0; }
-.pm-deleted li { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+/* The models' buttons on one line, each with its help; a help's text opens across the row, so that none runs off the card. */
+.pm-model-buttons { position: relative; gap: 8px 14px; align-items: center; }
+.pm-model-buttons .setting-help { position: static; gap: 4px; }
+.pm-model-buttons .setting-help > :first-child { flex: none; }
+.pm-model-buttons .setting-help > details.help-tip { margin: 0; }
+.pm-model-buttons .setting-help > details.help-tip > p { left: 0; right: 0; width: auto; }
 
 /* The pole-star clock card. */
 .pole-clock { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }

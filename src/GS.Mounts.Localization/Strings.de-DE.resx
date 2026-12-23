@@ -2813,24 +2813,22 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Bezeichnung</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Teleskop</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Notiz</value></data>
-  <data name="PmModelRename" xml:space="preserve"><value>Angaben speichern</value></data>
-  <data name="HintPmModelRename" xml:space="preserve"><value>Name, Teleskop und Notiz dieses Modells speichern</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>Neues Modell</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Ein Modell mit dem obigen Namen und Teleskop anlegen und verwenden</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Kopieren</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Ein weiteres Modell mit den Angaben und Synchronisierungen dieses Modells unter dem obigen Namen anlegen</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Ein weiteres Modell mit den Angaben und Syncs dieses Modells anlegen, unter dem Namen oben. Das verwendete Modell ändert sich nicht</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Modell löschen</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Dieses Modell löschen. Es kann 30 Tage lang wiederhergestellt werden</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Modell „{0}“ und seine {1} Synchronisierungen löschen? Es kann 30 Tage lang wiederhergestellt werden.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>„{0}“, {1} Synchronisierungen, gelöscht am {2}</value></data>
-  <data name="PmModelUndo" xml:space="preserve"><value>Rückgängig</value></data>
-  <data name="HintPmModelUndo" xml:space="preserve"><value>Dieses Modell wiederherstellen</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Löschen rückgängig</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Das oben gewählte gelöschte Modell zurückholen. Gelöschte Modelle werden 30 Tage aufbewahrt. Es wird nicht zum verwendeten Modell</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Modell: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>übernommen</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} aus früheren Sync-Reihen übernommen ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>Die früheren Sync-Reihen widersprechen sich, daher wird nur die letzte verwendet.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Feste Säule</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>Das Teleskop bleibt aufgebaut. Das Modell bleibt bei Stromausfall erhalten und gilt erst als Messung, wenn Synchronisierungen mit mehr als 6 Stunden Abstand übereinstimmen. Mit „Angaben speichern“ übernehmen</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>Das Teleskop bleibt aufgebaut. Das Modell bleibt bei Stromausfall erhalten und gilt erst als Messung, wenn Synchronisierungen mit mehr als 6 Stunden Abstand übereinstimmen. Mit „Speichern“ übernehmen</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Modell zurücksetzen</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>Dieses Modell neu beginnen. Name, Einstellungen und frühere Sync-Reihen bleiben, aber nichts wird daraus übernommen</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>Modell „{0}“ zurücksetzen? Eine neue Sync-Reihe beginnt und nichts wird aus den früheren übernommen. Sie bleiben zum Nachsehen erhalten.</value></data>
@@ -2900,7 +2898,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Sammeln: noch zu wenige Synchronisierungen für eine Anpassung. Angepasst: Es gibt eine Anpassung; die Karte zeigt, was zum Vertrauen noch fehlt. Polfehler vertrauenswürdig: Er taugt als Messung. Messung vertrauenswürdig: Das ganze Modell taugt. Verdächtig: Etwas passt nicht mehr; die Karte nennt den Grund. Anzustreben sind mindestens 12 Synchronisierungen auf beiden Seiten der Säule, über 4 Stunden Stundenwinkel und 40° Deklination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH und ID: Nullpunktfehler der beiden Achsen. CH: Kegelfehler. NP: Die Achsen stehen nicht genau rechtwinklig. MA und ME: Fehler der Polachse, seitlich und in der Höhe. Bestimmt: Die Synchronisierungen legen den Wert fest. Schätzung: noch nicht. Übernommen: aus einer früheren Sync-Reihe.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Pol verstellt: Sie haben die Polachse von Hand bewegt. Neue Sync-Reihe: Wurde die Montierung bewegt oder gestört (Stativ angestoßen, Teleskop neu eingesetzt, Kupplung gerutscht), passen die Synchronisierungen der laufenden Reihe nicht mehr; beginnen Sie eine neue. Beides beginnt in diesem Modell eine neue Sync-Reihe; frühere Synchronisierungen bleiben erhalten, werden aber nicht mit den neuen angepasst. Für ein anderes Teleskop auf der Rückseite der Karte ein neues Modell anlegen.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>Ein Modell für jedes Teleskop an dieser Montierung. Die Schaltflächen hier wirken sofort: Modell wählen, anlegen, kopieren, vergleichen, exportieren, importieren, zurücksetzen oder löschen; ein gelöschtes lässt sich 30 Tage lang zurückholen. Die Einstellungen darunter legen fest, wie Syncs gewichtet und aussortiert werden und was für „vertrauenswürdig“ nötig ist; sie gelten nach dem Speichern. Die Vorgaben sind ein guter Anfang. Nichts auf dieser Karte bewegt die Montierung.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>Ein Modell für jedes Teleskop an dieser Montierung. „Speichern“ schreibt Name, Teleskop, Standort, Notiz, feste Säule und die Einstellungen unten; „Abbrechen“ verwirft sie. Die Wahl des verwendeten Modells und die Schaltflächen wirken sofort. Die Einstellungen legen fest, wie Syncs gewichtet und aussortiert werden und was für „vertrauenswürdig“ nötig ist; die Vorgaben sind ein guter Anfang. Nichts auf dieser Karte bewegt die Montierung.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Erste Schritte</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Zeigt in einem eigenen Fenster, wie man ein Modell anlegt und Synchronisierungen hinzufügt</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In den Servereinstellungen Zeigmodell einschalten. Montierung verbinden und den Reiter Punkte öffnen.</value></data>
@@ -2920,4 +2918,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTurnOne" xml:space="preserve"><value>Zur Korrektur die Polachse {0} bewegen, dann {1} drücken.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>Zur Korrektur die Polachse {0} und {1} bewegen, dann {2} drücken.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>Keine Verstellung nötig: Beide Werte liegen innerhalb des ±.</value></data>
+  <data name="PmModelDeletedChoice" xml:space="preserve"><value>Gelöschtes Modell</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Ein neues Modell anlegen und verwenden? Es beginnt ohne Syncs, unter dem oben eingegebenen Namen, nummeriert, falls dieser vergeben ist.</value></data>
+  <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Das Modell „{0}“ mit seinen Syncs kopieren? Das verwendete Modell ändert sich nicht.</value></data>
+  <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Das gelöschte Modell „{0}“ mit {1} Syncs zurückholen?</value></data>
 </root>

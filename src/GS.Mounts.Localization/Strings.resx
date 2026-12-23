@@ -2813,24 +2813,22 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmModelName" xml:space="preserve"><value>Name</value></data>
   <data name="PmModelTelescope" xml:space="preserve"><value>Telescope</value></data>
   <data name="PmModelNote" xml:space="preserve"><value>Note</value></data>
-  <data name="PmModelRename" xml:space="preserve"><value>Save details</value></data>
-  <data name="HintPmModelRename" xml:space="preserve"><value>Save the name, telescope and note of this model</value></data>
   <data name="PmModelNew" xml:space="preserve"><value>New model</value></data>
   <data name="HintPmModelNew" xml:space="preserve"><value>Make a model with the name and telescope above, and use it</value></data>
   <data name="PmModelCopy" xml:space="preserve"><value>Copy</value></data>
-  <data name="HintPmModelCopy" xml:space="preserve"><value>Make another model with this one’s details and syncs, under the name above</value></data>
+  <data name="HintPmModelCopy" xml:space="preserve"><value>Make another model with this one’s details and syncs, under the name above. The model in use does not change</value></data>
   <data name="PmModelDelete" xml:space="preserve"><value>Delete model</value></data>
   <data name="HintPmModelDelete" xml:space="preserve"><value>Delete this model. It can be brought back for 30 days</value></data>
   <data name="ConfirmPmModelDelete" xml:space="preserve"><value>Delete the model “{0}” and its {1} syncs? It can be brought back for 30 days.</value></data>
   <data name="PmModelDeleted" xml:space="preserve"><value>“{0}”, {1} syncs, deleted {2}</value></data>
-  <data name="PmModelUndo" xml:space="preserve"><value>Undo</value></data>
-  <data name="HintPmModelUndo" xml:space="preserve"><value>Bring this model back</value></data>
+  <data name="PmModelUndo" xml:space="preserve"><value>Undo delete</value></data>
+  <data name="HintPmModelUndo" xml:space="preserve"><value>Bring back the deleted model chosen above. Deleted models are kept for 30 days. It does not become the one in use</value></data>
   <data name="PmModelIs" xml:space="preserve"><value>Model: {0}</value></data>
   <data name="PmTermCarried" xml:space="preserve"><value>carried forward</value></data>
   <data name="PmCarried" xml:space="preserve"><value>{0} carried forward from earlier sync series ({1}).</value></data>
   <data name="PmCarriedDisagree" xml:space="preserve"><value>The earlier sync series disagree, so only the latest is used.</value></data>
   <data name="PmModelPier" xml:space="preserve"><value>Permanent pier</value></data>
-  <data name="TipPmModelPier" xml:space="preserve"><value>The telescope stays set up. The model is kept through a power loss, and can be trusted as a measurement only once syncs more than 6 hours apart agree. Press Save details to apply</value></data>
+  <data name="TipPmModelPier" xml:space="preserve"><value>The telescope stays set up. The model is kept through a power loss, and can be trusted as a measurement only once syncs more than 6 hours apart agree. Press Save to apply</value></data>
   <data name="PmModelReset" xml:space="preserve"><value>Reset model</value></data>
   <data name="HintPmModelReset" xml:space="preserve"><value>Start this model afresh. Its name, settings and earlier sync series stay, but nothing is carried from them</value></data>
   <data name="ConfirmPmModelReset" xml:space="preserve"><value>Reset the model “{0}”? A new sync series starts and nothing is carried from the ones before. They stay for reference.</value></data>
@@ -2900,7 +2898,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Collecting: not enough syncs for a fit yet. Fitted: there is a fit, and the card lists what is missing before it can be trusted. Polar Trusted: the polar error is good enough to use as a measurement. Measurement Trusted: the whole model is. Suspect: something no longer fits, and the card says why. Aim for at least 12 syncs, spread over both pier sides, 4 hours of hour angle and 40° of declination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH and ID: where each axis reads zero (index errors). CH: cone error. NP: the two axes not quite at right angles. MA and ME: polar axis error, sideways and in height. Determined: the syncs pin the value down. Estimate: they do not yet. Carried forward: taken from an earlier sync series.</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>Pole adjusted: you moved the polar axis by hand. New sync series: if the mount has been physically moved or disturbed (tripod bumped, telescope re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. Both start a new series in this model; earlier ones are kept but not fitted with the new ones. For another telescope, make a new model on the back of the card.</value></data>
-  <data name="PmHelpBack" xml:space="preserve"><value>One model for each telescope on this mount. The buttons here act at once: choose, make, copy, compare, export, import, reset or delete a model; a deleted one can be brought back for 30 days. The settings below say how syncs are weighted and set aside and what trusted requires; they take effect on Save. The defaults are a sensible start. Nothing on this card moves the mount.</value></data>
+  <data name="PmHelpBack" xml:space="preserve"><value>One model for each telescope on this mount. Save writes the name, telescope, site, note, permanent pier and the settings below; Cancel drops them. Choosing the model in use and the buttons act at once. The settings say how syncs are weighted and set aside and what trusted requires; the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Getting started</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Shows the steps to make a model and add syncs, in a window of its own</value></data>
   <data name="PmStart1" xml:space="preserve"><value>In Server Settings, turn on Pointing model. Connect the mount and open the Points tab.</value></data>
@@ -2920,4 +2918,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTurnOne" xml:space="preserve"><value>To correct it, move the polar axis {0}, then press {1}.</value></data>
   <data name="PmTurnTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}, then press {2}.</value></data>
   <data name="PmTurnNone" xml:space="preserve"><value>No adjustment is called for: both figures are within the ±.</value></data>
+  <data name="PmModelDeletedChoice" xml:space="preserve"><value>Deleted model</value></data>
+  <data name="ConfirmPmModelNew" xml:space="preserve"><value>Make a new model and use it? It starts with no syncs, under the name typed above, numbered if that name is taken.</value></data>
+  <data name="ConfirmPmModelCopy" xml:space="preserve"><value>Copy the model “{0}” with its syncs? The model in use does not change.</value></data>
+  <data name="ConfirmPmModelUndo" xml:space="preserve"><value>Bring back the deleted model “{0}” with its {1} syncs?</value></data>
 </root>

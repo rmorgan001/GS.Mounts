@@ -1,0 +1,187 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Reflection;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.WebUI.Pages;
+using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
+using Shouldly;
+using Xunit;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The back of the Points card: one Save for what is typed on it, and the models' buttons on one line.</summary>
+public sealed class PointingModelBackTests
+{
+    private static readonly Guid Refractor = Guid.NewGuid(), Reflector = Guid.NewGuid();
+    private readonly List<string> _calls = [];
+    private readonly IMountPanel _panel;
+
+    public PointingModelBackTests()
+    {
+        _panel = DispatchProxy.Create<IMountPanel, Recorded>();
+        ((Recorded)(object)_panel).Calls = _calls;
+    }
+
+    private static PointingModelState State(Guid active, params DeletedModelState[] deleted) => new()
+    {
+        Enabled = true, ModelId = active, ModelName = active == Refractor ? "Refractor" : "Reflector", DeletedModels = deleted,
+        Models =
+        [
+            new(Refractor, "Refractor", "80 mm", "the small one") { DefaultSiteId = 2 },
+            new(Reflector, "Reflector", "8 inch", ""),
+        ],
+        Sites = [new(2, "Home"), new(3, "Field")],
+    };
+
+    [Fact]
+    public void The_boxes_take_the_model_in_use_and_keep_what_is_typed_until_another_is_used()
+    {
+        var details = new PointingDetails();
+
+        details.Follow(State(Refractor));
+        (details.Name, details.Telescope, details.Note, details.Site).ShouldBe(("Refractor", "80 mm", "the small one", (int?)2));
+        details.Name = "Typed";
+        details.Follow(State(Refractor));
+        details.Name.ShouldBe("Typed");
+
+        details.Follow(State(Reflector));
+        (details.Name, details.Telescope, details.Site).ShouldBe(("Reflector", "8 inch", (int?)null));
+    }
+
+    [Fact]
+    public void Save_writes_what_was_changed_and_nothing_otherwise()
+    {
+        var details = new PointingDetails();
+        details.Follow(State(Refractor));
+
+        details.Save(_panel, State(Refractor));
+        _calls.ShouldBeEmpty();
+
+        (details.Name, details.PermanentPier) = ("Big", true);
+        details.Save(_panel, State(Refractor));
+        _calls.ShouldBe([$"PointingChangeModel {Refractor} Big 80 mm the small one True"]);
+
+        _calls.Clear();
+        details.Follow(State(Reflector));
+        details.Site = 3;
+        details.Save(_panel, State(Reflector));
+        _calls.ShouldBe([$"PointingSetModelSite {Reflector} 3"]);
+    }
+
+    [Fact]
+    public void Cancel_drops_what_was_typed()
+    {
+        var details = new PointingDetails();
+        details.Follow(State(Refractor));
+        details.Name = "Typed";
+
+        details.Forget();
+        details.Follow(State(Refractor));
+
+        details.Name.ShouldBe("Refractor");
+    }
+
+    private async Task<string> Drawn(PointingModelState state)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        services.AddSingleton<IJSRuntime>(new NoScript());
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<PointingModelList>(
+            ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                ["State"] = state, ["Details"] = new PointingDetails(), ["Panel"] = _panel, ["Slot"] = 1,
+            }))).ToHtmlString());
+    }
+
+    // The row is all that lies between its opening and the refusal, chooser or comparison that follows it.
+    private static string Row(string page)
+    {
+        var from = page.IndexOf("pm-model-buttons", StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(0);
+        var to = page.IndexOf("pm-after-buttons", from, StringComparison.Ordinal);
+        to.ShouldBeGreaterThan(from);
+        return page[from..to];
+    }
+
+    [Fact]
+    public async Task The_model_buttons_are_in_one_row_each_with_its_own_help_and_there_is_no_second_save()
+    {
+        var page = await Drawn(State(Refractor));
+
+        var row = Row(page);
+        string[] labels = ["New model", "Copy", "Reset model", "Delete model", "Export", "Import", "Undo delete"];
+        var at = labels.Select(label => row.IndexOf(">" + label, StringComparison.Ordinal)).ToArray();
+        at.ShouldAllBe(i => i > 0);
+        at.ShouldBe(at.Order());
+        (row.Split("class=\"help-button\"").Length - 1).ShouldBe(labels.Length);
+        page.ShouldNotContain("Save details");
+    }
+
+    [Fact]
+    public async Task Undo_delete_waits_for_something_to_bring_back_and_says_which()
+    {
+        var none = Row(await Drawn(State(Refractor)));
+        System.Text.RegularExpressions.Regex.IsMatch(none, "<button[^>]*disabled[^>]*>Undo delete<").ShouldBeTrue(none);
+
+        var page = await Drawn(State(Refractor,
+            new DeletedModelState(Guid.NewGuid(), "Old scope", DateTimeOffset.UtcNow, 7),
+            new DeletedModelState(Guid.NewGuid(), "Older scope", DateTimeOffset.UtcNow.AddDays(-2), 3)));
+
+        System.Text.RegularExpressions.Regex.IsMatch(Row(page), "<button[^>]*disabled[^>]*>Undo delete<").ShouldBeFalse();
+        page.ShouldContain("name=\"pmDeleted\"");
+        page.ShouldContain("Old scope");
+        page.ShouldContain("Older scope");
+    }
+
+    // New, Copy, Reset, Delete and Undo ask first; Export and Import do not.
+    [Fact]
+    public void Every_button_that_changes_the_models_asks_first()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var markup = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "PointingModelList.razor"));
+
+        foreach (var question in new[] { "ConfirmPmModelNew", "ConfirmPmModelCopy", "ConfirmPmModelReset", "ConfirmPmModelDelete", "ConfirmPmModelUndo" })
+            markup.ShouldContain(question);
+        (markup.Split("<ConfirmButton").Length - 1).ShouldBe(5);
+        markup.ShouldNotContain("<button");
+    }
+
+    private sealed class NoScript : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+    }
+
+    public class Recorded : DispatchProxy
+    {
+        public List<string> Calls { get; set; } = [];
+
+        protected override object? Invoke(MethodInfo? method, object?[]? args)
+        {
+            Calls.Add($"{method!.Name} {string.Join(' ', args ?? [])}");
+            return method.ReturnType is { IsValueType: true } type && type != typeof(void) ? Activator.CreateInstance(type) : null;
+        }
+    }
+}

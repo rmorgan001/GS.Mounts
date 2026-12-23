@@ -20,11 +20,11 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         {
             <Notice Role="alert" Dismissed="@(() => _failure = null)" About="@failure">@failure</Notice>
         }
-        <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="_view.OpenPointing"
-                  Save="_view.SavePointing" Cancel="_view.CancelPointing" Error="@_view.PointingError">
+        <FlipCard Title="@Text["PolarPointingModel"]" Class="pointing-card" Opened="OpenBack"
+                  Save="SaveBack" Cancel="CancelBack" Error="@_view.PointingError">
             <Front><PointingModelFront Slot="Slot" State="model" UseWithMount="PointingUseWithMount" SwitchModel="PointingSwitchModel" KeepModel="PointingKeepModel" UndoSetup="PointingUndoSetup" NewSetup="NewPointingSetup" PoleAdjusted="PointingPoleAdjusted" SetIncluded="PointingSetIncluded" MoveAnswer="PointingMoveAnswer" /></Front>
             <Back>
-                <PointingModelList State="model" Panel="Panel" Slot="Slot" />
+                <PointingModelList State="model" Panel="Panel" Slot="Slot" Details="_details" />
                 <PointingModelBack Draft="_view.PointingDraft ?? _view.PointingModel" Changed="d => _view.PointingDraft = d" />
             </Back>
         </FlipCard>
@@ -34,6 +34,7 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
 @code {
     private PolarTabViewModel? _view;
     private string? _failure;
+    private readonly PointingDetails _details = new();
 
     [Parameter, EditorRequired]
     public int Slot { get; set; }
@@ -51,6 +52,26 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         _second = new Timer(_ => _ = InvokeAsync(StateHasChanged), null, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1));
 
     public void Dispose() => _second?.Dispose();
+
+    private void OpenBack()
+    {
+        _view!.OpenPointing();
+        _details.Forget();
+    }
+
+    // The settings first: refused, the card stays turned and nothing of the model is written either.
+    private bool SaveBack()
+    {
+        if (!_view!.SavePointing()) return false;
+        if (Panel.ReadPointingModel() is { Enabled: true } model) Try(() => _details.Save(Panel, model));
+        return true;
+    }
+
+    private void CancelBack()
+    {
+        _view!.CancelPointing();
+        _details.Forget();
+    }
 
     private Task PointingMoveAnswer(bool telescopeChanged)
     {

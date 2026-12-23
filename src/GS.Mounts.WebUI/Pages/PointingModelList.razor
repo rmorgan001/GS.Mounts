@@ -6,8 +6,12 @@
 @using GS.Mounts.WebUI.ViewModels
 @using Microsoft.AspNetCore.Components.Forms
 
-@* The mount's pointing models, one for each telescope. What is pressed here is done at once, apart from the card's Save and Cancel;
-   none of it can move the mount. *@
+@* The mount's pointing models, one for each telescope. What is typed or ticked is written by the card's Save and dropped by its
+   Cancel; the buttons, and the choice of the model in use, act at once. None of it can move the mount. *@
+@{
+    // The model to be brought back: the one chosen, or the latest deleted.
+    var deleted = State.DeletedModels.FirstOrDefault(d => d.Id == _deleted) ?? State.DeletedModels.FirstOrDefault();
+}
 <div class="pm-models">
     <h4>@Text["PmModels"] <PageHelp About="@(Text["PmModels"])" Note="@Text["PmHelpBack"]" /></h4>
     <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
@@ -20,38 +24,65 @@
             </select>
         </label>
     </FieldHelp>
-    <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="_name" /></label>
-    <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="_telescope" /></label>
+    <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="Details.Name" /></label>
+    <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="Details.Telescope" /></label>
     @if (State.Sites.Count > 0)
     {
-        var chosen = State.Models.FirstOrDefault(m => m.Id == State.ModelId)?.DefaultSiteId;
         <label>@Text["PmModelSite"]
             <select name="pmModelSite" @onchange="ChooseSite">
-                <option value="" selected="@(chosen is null)">—</option>
+                <option value="" selected="@(Details.Site is null)">—</option>
                 @foreach (var site in State.Sites)
                 {
-                    <option value="@site.Id" selected="@(site.Id == chosen)">@site.Name</option>
+                    <option value="@site.Id" selected="@(site.Id == Details.Site)">@site.Name</option>
                 }
             </select>
         </label>
     }
-    <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="_note" /></label>
+    <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="Details.Note" /></label>
     <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
-        <label class="check"><input type="checkbox" name="pmModelPier" @bind="_pier" /> @Text["PmModelPier"]</label>
+        <label class="check"><input type="checkbox" name="pmModelPier" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
     </FieldHelp>
-    <div class="pm-buttons">
-        <button type="button" @onclick="Rename" title="@Text["HintPmModelRename"]">@Text["PmModelRename"]</button>
-        <button type="button" @onclick="New" title="@Text["HintPmModelNew"]">@Text["PmModelNew"]</button>
-        <button type="button" @onclick="Copy" title="@Text["HintPmModelCopy"]">@Text["PmModelCopy"]</button>
-        <ConfirmButton Label="@Text["PmModelReset"]" Yes="@Text["PmModelReset"]" Hint="@Text["HintPmModelReset"]"
-                       Question="@Text["ConfirmPmModelReset", State.ModelName]" Confirmed="Reset" />
-        <ConfirmButton Label="@Text["PmModelDelete"]" Yes="@Text["PmModelDelete"]" Hint="@Text["HintPmModelDelete"]"
-                       Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
+    @if (deleted is not null)
+    {
+        <label>@Text["PmModelDeletedChoice"]
+            <select name="pmDeleted" @onchange="e => _deleted = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
+                @foreach (var gone in State.DeletedModels)
+                {
+                    <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, gone.Measurements, gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
+                }
+            </select>
+        </label>
+    }
+    @* Each asks first, but for Export and Import, which change nothing that is here. *@
+    <div class="pm-buttons pm-model-buttons">
+        <FieldHelp About="@Text["PmModelNew"]" Note="@Text["HintPmModelNew"]">
+            <ConfirmButton Class="" Label="@Text["PmModelNew"]" Yes="@Text["PmModelNew"]" Hint="@Text["HintPmModelNew"]"
+                           Question="@Text["ConfirmPmModelNew"]" Confirmed="New" />
+        </FieldHelp>
+        <FieldHelp About="@Text["PmModelCopy"]" Note="@Text["HintPmModelCopy"]">
+            <ConfirmButton Class="" Label="@Text["PmModelCopy"]" Yes="@Text["PmModelCopy"]" Hint="@Text["HintPmModelCopy"]"
+                           Question="@Text["ConfirmPmModelCopy", State.ModelName]" Confirmed="Copy" />
+        </FieldHelp>
+        <FieldHelp About="@Text["PmModelReset"]" Note="@Text["HintPmModelReset"]">
+            <ConfirmButton Label="@Text["PmModelReset"]" Yes="@Text["PmModelReset"]" Hint="@Text["HintPmModelReset"]"
+                           Question="@Text["ConfirmPmModelReset", State.ModelName]" Confirmed="Reset" />
+        </FieldHelp>
+        <FieldHelp About="@Text["PmModelDelete"]" Note="@Text["HintPmModelDelete"]">
+            <ConfirmButton Label="@Text["PmModelDelete"]" Yes="@Text["PmModelDelete"]" Hint="@Text["HintPmModelDelete"]"
+                           Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
+        </FieldHelp>
+        <FieldHelp About="@Text["PmModelExport"]" Note="@Text["HintPmModelExport"]">
+            <a class="button" href="export/pointingmodel/@Slot/@State.ModelId" download title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
+        </FieldHelp>
+        <FieldHelp About="@Text["PmModelImport"]" Note="@Text["HintPmModelImport"]">
+            <label class="button file" title="@Text["HintPmModelImport"]">@Text["PmModelImport"]<InputFile @key="_imports" OnChange="Import" accept=".json" /></label>
+        </FieldHelp>
+        <FieldHelp About="@Text["PmModelUndo"]" Note="@Text["HintPmModelUndo"]">
+            <ConfirmButton Class="" Disabled="deleted is null" Label="@Text["PmModelUndo"]" Yes="@Text["PmModelUndo"]" Hint="@Text["HintPmModelUndo"]"
+                           Question="@(deleted is null ? "" : Text["ConfirmPmModelUndo", deleted.Name, deleted.Measurements].Value)" Confirmed="Undo" />
+        </FieldHelp>
     </div>
-    <div class="pm-buttons">
-        <a class="button" href="export/pointingmodel/@Slot/@State.ModelId" download title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
-        <label class="button file" title="@Text["HintPmModelImport"]">@Text["PmModelImport"]<InputFile @key="_imports" OnChange="Import" accept=".json" /></label>
-    </div>
+    <div class="pm-after-buttons"></div>
     @if (_refused is not null)
     {
         <p class="error" role="alert">@_refused</p>
@@ -94,28 +125,14 @@
             </table>
         }
     }
-    @if (State.DeletedModels.Count > 0)
-    {
-        <ul class="pm-deleted">
-            @foreach (var deleted in State.DeletedModels)
-            {
-                <li @key="deleted.Id">
-                    <span>@Text["PmModelDeleted", deleted.Name, deleted.Measurements, deleted.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</span>
-                    <button type="button" @onclick="() => Panel.PointingUndoDelete(deleted.Id)" title="@Text["HintPmModelUndo"]">@Text["PmModelUndo"]</button>
-                </li>
-            }
-        </ul>
-    }
 </div>
 
 @code {
-    private Guid _shown, _other;
+    private Guid _other, _deleted;
     private int _imports;
     private string? _refused;
     // Room for some tens of thousands of syncs.
     private const long LargestFile = 32 * 1024 * 1024;
-    private string _name = "", _telescope = "", _note = "";
-    private bool _pier;
 
     [Parameter, EditorRequired]
     public PointingModelState State { get; set; } = default!;
@@ -126,12 +143,11 @@
     [Parameter, EditorRequired]
     public IMountPanel Panel { get; set; } = default!;
 
-    // The boxes are filled when another model becomes the active one, and otherwise left as they are being typed.
-    protected override void OnParametersSet()
-    {
-        if (State.ModelId == _shown || State.Models.FirstOrDefault(m => m.Id == State.ModelId) is not { } model) return;
-        (_shown, _name, _telescope, _note, _pier) = (model.Id, model.Name, model.Telescope, model.Note, model.PermanentPier);
-    }
+    /// <summary>What is typed, which the card holds so that its Save and Cancel reach it.</summary>
+    [Parameter, EditorRequired]
+    public PointingDetails Details { get; set; } = default!;
+
+    protected override void OnParametersSet() => Details.Follow(State);
 
     private void Choose(ChangeEventArgs e)
     {
@@ -139,14 +155,28 @@
     }
 
     private void ChooseSite(ChangeEventArgs e) =>
-        Panel.PointingSetModelSite(State.ModelId, int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var id) ? id : null);
-
-    private void Rename() => Panel.PointingChangeModel(State.ModelId, _name, _telescope, _note, _pier);
+        Details.Site = int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var id) ? id : null;
 
     // A name still that of the model showing is numbered by the server.
-    private void New() => Panel.PointingNewModel(_name, _telescope);
+    private Task New()
+    {
+        Panel.PointingNewModel(Details.Name, Details.Telescope);
+        return Task.CompletedTask;
+    }
 
-    private void Copy() => Panel.PointingCopyModel(State.ModelId, _name);
+    private Task Copy()
+    {
+        Panel.PointingCopyModel(State.ModelId, Details.Name);
+        return Task.CompletedTask;
+    }
+
+    private Task Undo()
+    {
+        if ((State.DeletedModels.FirstOrDefault(d => d.Id == _deleted) ?? State.DeletedModels.FirstOrDefault()) is { } gone)
+            Panel.PointingUndoDelete(gone.Id);
+        _deleted = Guid.Empty;
+        return Task.CompletedTask;
+    }
 
     private async Task Import(InputFileChangeEventArgs chosen)
     {

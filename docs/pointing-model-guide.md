@@ -110,12 +110,15 @@ What is left over follows a trend the six terms can't explain. Look for somethin
 
 Make one model for each telescope you use on the mount.
 
-- **New model**, **Copy**, **Save details** (name, telescope, note) and **Compare with**.
+**Save** writes the name, telescope, default site, note, **Permanent pier** and the settings; **Cancel** drops them. Choosing the model in use and the buttons below act at once. Each button has a **?**, and all but Export and Import ask first.
+
 - **Default site**: the saved site this model is meant for.
 - **Permanent pier**: the model is kept through a power loss, and needs two sessions that agree before it is Measurement Trusted.
+- **New model**: made under the name typed above, and used. **Copy**: a second model with the same syncs; the one in use does not change.
 - **Reset model**: start afresh, keeping the name and settings.
-- **Delete model**: can be undone for 30 days.
+- **Delete model**, and **Undo delete** to bring back the one chosen under **Deleted model**, for 30 days.
 - **Export** and **Import**: take a model to a file and back.
+- **Compare with**: this model's figures beside another's.
 
 The settings below the models control how syncs are weighted and set aside, refraction, and what "trusted" requires. Each has a hint. The defaults are a sensible start.
 
