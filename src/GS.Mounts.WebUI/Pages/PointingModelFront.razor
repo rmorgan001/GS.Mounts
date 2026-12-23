@@ -15,6 +15,8 @@
         <PageHelp About="@(Text["PmKind"])" Note="@Text["PmHelpStatus"]" />
     </div>
     <p class="pm-model">@Text["PmModelIs", State.ModelName]</p>
+    <a class="action-button pm-start" href="mount/@Slot/points-start" target="gs-mounts-points-start" title="@Text["TipPmStart"]"
+       onclick="window.open(this.href, this.target, 'popup,width=480,height=640'); return false;">@Text["PmStartTitle"]</a>
     @if (State.OtherSite.Length > 0)
     {
         <p class="pm-required pm-othersite" role="alert">@Text["PmOtherSite", State.OtherSite]</p>
@@ -238,6 +240,9 @@
 </div>
 
 @code {
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
     [Parameter, EditorRequired]
     public PointingModelState State { get; set; } = default!;
 

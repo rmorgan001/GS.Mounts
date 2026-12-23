@@ -1449,6 +1449,7 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-model .page-help { display: inline-block; margin: 0 0 0 8px; }
 .pointing-model .page-help > details.help-tip > p { width: min(22rem, 80vw); }
 .pm-terms caption { text-align: left; }
+a.pm-start { padding-left: 1.1rem; text-decoration: none; }
 .pm-working ul { margin: 4px 0; padding-left: 1.2rem; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }
 .sky-plot .grid { stroke: var(--line); stroke-width: .5; }

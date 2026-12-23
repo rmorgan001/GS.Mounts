@@ -2897,4 +2897,12 @@
   <data name="PmHelpStatus" xml:space="preserve"><value>采集中：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。目标是至少 12 次同步，分布在支柱两侧，时角跨度 4 小时以上，赤纬跨度 40° 以上。</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH 和 ID：两根轴的零点误差。CH：锥差。NP：两轴不完全垂直。MA 和 ME：极轴的方位误差和高度误差。已确定：同步数据能够确定该值。估计：尚不能确定。沿用：取自以前的同步系列。</value></data>
   <data name="PmHelpButtons" xml:space="preserve"><value>已调整极轴：您手动调过极轴。新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、望远镜重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。两者都会在本模型中开始一个新的同步系列；以前的同步会保留，但不与新的一起拟合。若换用另一支望远镜，请在卡片背面新建模型。</value></data>
+  <data name="PmStartTitle" xml:space="preserve"><value>入门步骤</value></data>
+  <data name="TipPmStart" xml:space="preserve"><value>在单独的窗口中显示如何建立模型并添加同步</value></data>
+  <data name="PmStart1" xml:space="preserve"><value>在服务器设置中开启“指向模型”。连接赤道仪，打开“指向点”标签页。</value></data>
+  <data name="PmStart2" xml:space="preserve"><value>系统会自动建立第一个模型。若换用另一支望远镜，将卡片翻到背面，按“新建模型”。</value></data>
+  <data name="PmStart3" xml:space="preserve"><value>开启跟踪，指向一颗恒星，将其居中后同步。解析定位效果最好。每次同步都会自动记录。</value></data>
+  <data name="PmStart4" xml:space="preserve"><value>在全天各处重复：支柱两侧、高处和低处，但需高于地平线 15° 以上。</value></data>
+  <data name="PmStart5" xml:space="preserve"><value>目标是至少 12 次同步，时角跨度 4 小时以上，赤纬跨度 40° 以上。天空图中的虚线圆圈指示下一个有用的位置。</value></data>
+  <data name="PmStart6" xml:space="preserve"><value>如果赤道仪被移动或扰动，按“新同步系列”。如果调过极轴，按“已调整极轴”。</value></data>
 </root>

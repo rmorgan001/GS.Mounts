@@ -11,6 +11,8 @@ The pointing model learns your mount's own pointing errors from the syncs you ma
 3. Connect the mount and open the **Points** tab. If you don't see it, tick **Points** under **Visible tabs** on the mount's Setup tab.
 4. Check the site. The sky calculations depend on it.
 
+The **Getting started** button on the card opens these steps in a window of their own.
+
 ## Taking syncs
 
 Slew to a star or field, centre it, and sync. Each sync is recorded by itself; there is nothing extra to press.

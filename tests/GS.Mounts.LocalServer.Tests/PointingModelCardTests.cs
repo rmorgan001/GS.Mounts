@@ -293,6 +293,11 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
+        // The steps open in a window of their own, to keep beside the card while syncing.
+        page.ShouldContain("href=\"mount/1/points-start\"");
+        var steps = System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/points-start"));
+        steps.ShouldContain("data-popout-size");
+        steps.ShouldContain("press New sync series");
         // A help button for the status, the terms, the sky plot and the two buttons that start a new setup.
         foreach (var about in new[] { "Status", "Term", "Sky plot", "New sync series" })
             page.ShouldContain($"aria-label=\"Help: {about}\"");

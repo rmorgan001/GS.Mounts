@@ -1,0 +1,25 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@page "/mount/{Slot:int}/points-start"
+@layout HelpLayout
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+<PageTitle>@Text["PmStartTitle"] - @Text["Mount", Slot]</PageTitle>
+
+@* How to make a model and feed it, in a window of its own to keep beside the card while syncing. *@
+<div data-popout-size="480 640" hidden></div>
+<main class="quick-start-window">
+    <h2>@Text["PmStartTitle"]</h2>
+    <ol>
+        @for (var i = 1; i <= 6; i++)
+        {
+            <li>@Text["PmStart" + i]</li>
+        }
+    </ol>
+    <p>@Text["PmStage1"]</p>
+</main>
+
+@code {
+    [Parameter]
+    public int Slot { get; set; }
+}
