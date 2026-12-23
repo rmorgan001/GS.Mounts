@@ -79,7 +79,11 @@ header > button, header > .confirm > button { padding-top: .15rem; padding-botto
 .workspace > nav a .label { overflow: hidden; text-overflow: ellipsis; }
 .workspace > nav .icon { width: 22px; height: 22px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 /* The support page and the GoFundMe link, together at the foot of the menu. */
-.workspace > nav a.support { flex: none; margin-top: auto; justify-content: center; }
+.workspace > nav a.support { flex: none; margin-top: auto; justify-content: center; margin-bottom: 5px; padding: 8px 10px; border: 1px solid var(--line-strong); font-weight: 600; }
+.workspace > nav a.support:hover { border-color: var(--mare); }
+.workspace > nav a.support .icon .bubble { fill: currentColor; }
+.workspace > nav a.support .icon .mark { stroke: var(--panel); stroke-width: 2.2; }
+.menu-collapsed .workspace > nav a.support { padding: 8px 0; }
 .workspace > nav a.support + a.donate { margin-top: 0; }
 .workspace > nav a.donate { flex: none; justify-content: center; margin-top: auto; padding: 8px 10px; border: 1px solid var(--green); color: var(--green); font-weight: 600; }
 .workspace > nav a.donate:hover { background: var(--green); color: var(--green-ink); }

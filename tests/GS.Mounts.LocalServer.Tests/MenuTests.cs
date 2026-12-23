@@ -163,12 +163,15 @@ public sealed class MenuTests : IDisposable
                  })
             support.Groups[1].Value.ShouldContain(attribute);
         support.Groups[2].Value.ShouldContain("class=\"icon support\"");
-        // A speech bubble with a question mark in it.
-        support.Groups[2].Value.ShouldContain("M4 4h16v12H11l-5 4v-4H4z");
+        // A solid speech bubble with a question mark cut out of it, to go with the solid heart below.
+        support.Groups[2].Value.ShouldContain("class=\"bubble\"");
+        support.Groups[2].Value.ShouldContain("class=\"mark\"");
         support.Groups[2].Value.ShouldContain("<span class=\"label\">Support</span>");
         // The two stand together at the foot of the menu.
         style.ShouldContain(".workspace > nav a.support { flex: none; margin-top: auto;");
         style.ShouldContain(".workspace > nav a.support + a.donate { margin-top: 0; }");
+        // A button the shape of the one below it, in a quieter colour.
+        style.ShouldContain("padding: 8px 10px; border: 1px solid var(--line-strong);");
     }
 
     [Fact]
