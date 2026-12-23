@@ -291,8 +291,9 @@ public sealed class PointingModelTodoTests
         page.ShouldContain("<summary><h3>Checks</h3></summary>");
         var pair = page.IndexOf("class=\"cards-all setup-all pm-fold-all\"", StringComparison.Ordinal);
         pair.ShouldBeGreaterThan(0, page);
-        pair.ShouldBeLessThan(page.IndexOf("class=\"pm-numbers\"", StringComparison.Ordinal));
-        var buttons = page[pair..page.IndexOf("class=\"pm-numbers\"", StringComparison.Ordinal)];
+        // At the top, over everything it folds, as on the back of the card and on the Setup page.
+        pair.ShouldBeLessThan(page.IndexOf("class=\"pm-actions\"", StringComparison.Ordinal));
+        var buttons = page[pair..page.IndexOf("class=\"pm-actions\"", StringComparison.Ordinal)];
         buttons.ShouldContain("aria-label=\"Expand all\"");
         buttons.ShouldContain("aria-label=\"Collapse all\"");
         buttons.ShouldNotContain("help-tip");

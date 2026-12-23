@@ -10,6 +10,7 @@
     var todo = PointingCardView.Todo(State);
 }
 <div class="pointing-model">
+    <PointingFoldAll />
     @* What is pressed at the mount, always in the same place and never folded away. *@
     <div class="pm-actions">
         @if (State.NewSetupUtc is { } began)
@@ -257,7 +258,6 @@
             }
         </ul>
     }
-    <PointingFoldAll />
     <details class="pm-numbers">
         <summary><h3>@Text["PmNumbersTitle"]</h3></summary>
         @{
