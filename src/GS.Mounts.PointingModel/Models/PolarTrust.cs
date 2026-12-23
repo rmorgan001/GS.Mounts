@@ -32,6 +32,9 @@ public enum PolarCondition
     /// <summary>MA and ME are both determined.</summary>
     PolarTerms,
 
+    /// <summary>No term is so large that the first-order equations are only approximate (spec section 5.3).</summary>
+    SmallAngles,
+
     /// <summary>The syncs cover enough hour angle.</summary>
     Span,
 

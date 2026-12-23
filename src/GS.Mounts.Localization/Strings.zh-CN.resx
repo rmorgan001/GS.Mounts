@@ -2997,7 +2997,7 @@
   <data name="PmScoreEarlier"><value>该评分来自较早的同步系列。</value></data>
   <data name="PmTopNone"><value>还没有可用的模型。评分达到 1 分及以上的模型才会列出。</value></data>
   <data name="PmPolarWithheld"><value>模型可疑或位置未确认时不显示极轴误差。</value></data>
-  <data name="PmHelpPolarError"><value>± 是两倍标准误差，并计入增加同步次数也无法平均掉的误差，如周期误差和回差（系统误差下限设置）。数值很可能在此范围内。它以真天极为基准。</value></data>
+  <data name="PmHelpPolarError"><value>± 是两倍标准误差，并计入增加同步次数也无法平均掉的误差，如周期误差和回差（系统误差下限设置）。数值很可能在此范围内。它以真天极为基准。东西方向是天球上的角度：方位螺丝需要转得更多，即该数值除以纬度的余弦（45° 时约为 1.4 倍）。</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>未保存任何停放位置，因此改为停止跟踪。保存一个停放位置后赤道仪才会停放。</value>
   </data>
@@ -3112,4 +3112,10 @@
   <data name="ConfirmPecDefaults" xml:space="preserve"><value>将 PEC 设置恢复为默认值？保留所选曲线；增益和相移恢复默认，正在播放的曲线也一样。</value></data>
   <data name="PecImportedQuestion" xml:space="preserve"><value>{0} 是导入的，因此不知道它在这根蜗杆上的起点。先重新同步，还是直接使用？</value></data>
   <data name="PecBefore" xml:space="preserve"><value>上次采集时（未做此修正）：{0}″ RMS</value></data>
+  <data name="PmNeedsSmallAngles" xml:space="preserve"><value>极轴误差超过 30′——数值仅为近似；请先用极轴星钟或漂移对准</value></data>
+  <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>模型的方程只适用于几十角分以内的误差。先用极轴星钟或漂移对准把极轴调近，按“极轴已调整”，然后重新同步。</value></data>
+  <data name="PmRefractionMissing" xml:space="preserve"><value>有 {0} 次同步无法计算大气折射，按未修正使用。原因见会话日志。</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在 Points 页按“{1}”。</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
+  <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
 </root>

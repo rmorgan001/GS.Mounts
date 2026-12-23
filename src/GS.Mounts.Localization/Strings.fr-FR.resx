@@ -2997,7 +2997,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmScoreEarlier"><value>Elle vient d’une série de synchronisations antérieure.</value></data>
   <data name="PmTopNone"><value>Aucun modèle n’est encore prêt. Un modèle apparaît dès qu’il a une note de 1 ou plus.</value></data>
   <data name="PmPolarWithheld"><value>L’erreur polaire n’est pas affichée tant que le modèle est suspect ou que sa position n’est pas confirmée.</value></data>
-  <data name="PmHelpPolarError"><value>Le ± vaut deux fois l’erreur type, avec une marge pour les erreurs que davantage de synchronisations n’éliminent pas, comme l’erreur périodique et le jeu (réglage du plancher systématique). La valeur est très probablement dans cet intervalle. Elle est mesurée depuis le pôle vrai.</value></data>
+  <data name="PmHelpPolarError"><value>Le ± vaut deux fois l’erreur type, avec une marge pour les erreurs que davantage de synchronisations n’éliminent pas, comme l’erreur périodique et le jeu (réglage du plancher systématique). La valeur est très probablement dans cet intervalle. Elle est mesurée depuis le pôle vrai. Est et ouest sont des angles sur le ciel : la vis d’azimut doit tourner davantage, la valeur divisée par le cosinus de la latitude (environ 1,4 fois à 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>Aucune position de parcage n’est enregistrée : le suivi est arrêté à la place. Enregistrez-en une pour que la monture soit parquée.</value>
   </data>
@@ -3112,4 +3112,10 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="ConfirmPecDefaults" xml:space="preserve"><value>Remettre les réglages PEC aux valeurs habituelles ? La courbe choisie est gardée ; le gain et le déphasage reviennent, aussi sur une courbe en cours.</value></data>
   <data name="PecImportedQuestion" xml:space="preserve"><value>{0} a été importée : on ne sait pas où elle commence sur cette vis sans fin. La resynchroniser d’abord, ou l’utiliser quand même ?</value></data>
   <data name="PecBefore" xml:space="preserve"><value>À la dernière capture, sans cette correction : {0}″ RMS</value></data>
+  <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Erreur polaire supérieure à 30′ — les valeurs sont approximatives ; utilisez d’abord l’horloge de l’étoile polaire ou l’alignement par dérive</value></data>
+  <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>Les équations du modèle valent pour des erreurs de quelques dizaines de minutes d’arc. Rapprochez l’axe polaire avec l’horloge de l’étoile polaire ou un alignement par dérive, appuyez sur « Pôle ajusté », puis resynchronisez.</value></data>
+  <data name="PmRefractionMissing" xml:space="preserve"><value>La réfraction n’a pas pu être calculée pour {0} synchronisations ; elles ont été utilisées sans. Le journal de session dit pourquoi.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0}. Appuyez ensuite sur {1} dans l’onglet Points.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0} et {1}. Appuyez ensuite sur {2} dans l’onglet Points.</value></data>
+  <data name="PmHelpCrossCheck" xml:space="preserve"><value>La vérification compare la vitesse de dérive de l’étoile, pas son sens, et avec une seule étoile elle ne teste qu’une partie de l’erreur. Un accord est bon signe, pas une preuve.</value></data>
 </root>

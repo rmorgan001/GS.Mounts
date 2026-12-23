@@ -2997,7 +2997,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmScoreEarlier"><value>Viene da una serie di sincronizzazioni precedente.</value></data>
   <data name="PmTopNone"><value>Nessun modello è ancora pronto. Un modello compare quando ha un punteggio di almeno 1.</value></data>
   <data name="PmPolarWithheld"><value>L’errore polare non è mostrato finché il modello è sospetto o la sua posizione non è confermata.</value></data>
-  <data name="PmHelpPolarError"><value>Il ± è il doppio dell’errore standard, con un margine per gli errori che altre sincronizzazioni non eliminano, come l’errore periodico e il gioco (impostazione del limite sistematico). Il valore vi rientra molto probabilmente. È misurato dal polo vero.</value></data>
+  <data name="PmHelpPolarError"><value>Il ± è il doppio dell’errore standard, con un margine per gli errori che altre sincronizzazioni non eliminano, come l’errore periodico e il gioco (impostazione del limite sistematico). Il valore vi rientra molto probabilmente. È misurato dal polo vero. Est e ovest sono angoli sul cielo: la vite di azimut deve girare di più, il valore diviso per il coseno della latitudine (circa 1,4 volte a 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>Nessuna posizione di parcheggio salvata: viene invece arrestato l’inseguimento. Salvarne una perché la montatura venga parcheggiata.</value>
   </data>
@@ -3112,4 +3112,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="ConfirmPecDefaults" xml:space="preserve"><value>Riportare le impostazioni PEC a quelle abituali? La curva scelta resta; guadagno e sfasamento tornano, anche su una curva in esecuzione.</value></data>
   <data name="PecImportedQuestion" xml:space="preserve"><value>{0} è stata importata, quindi non si sa dove inizi su questa vite senza fine. Risincronizzarla prima, o usarla comunque?</value></data>
   <data name="PecBefore" xml:space="preserve"><value>All’ultima acquisizione, senza questa correzione: {0}″ RMS</value></data>
+  <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Errore polare oltre 30′ — i valori sono approssimativi; usare prima l’orologio della stella polare o l’allineamento per deriva</value></data>
+  <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>Le equazioni del modello valgono per errori di qualche decina di primi. Avvicinare l’asse polare con l’orologio della stella polare o un allineamento per deriva, premere “Polo regolato” e sincronizzare di nuovo.</value></data>
+  <data name="PmRefractionMissing" xml:space="preserve"><value>Non è stato possibile calcolare la rifrazione per {0} sincronizzazioni; sono state usate senza. Il registro di sessione dice perché.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Points.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Points.</value></data>
+  <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
 </root>

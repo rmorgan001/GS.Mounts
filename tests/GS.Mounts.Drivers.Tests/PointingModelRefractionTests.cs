@@ -17,8 +17,11 @@ public sealed class PointingModelRefractionTests : IDisposable
     // Refraction as a plain 100″ of declination, so that what was added can be read straight off.
     private sealed class Lifts : ICelestialTransform
     {
+        public bool Fails { get; set; }
+
         public EquatorialCoordinates J2000ToTopocentric(EquatorialCoordinates j2000, ObservingSite site, DateTime utc, bool refraction = false) =>
-            refraction ? new(j2000.RightAscensionHours, j2000.DeclinationDegrees + 100.0 / 3600) : j2000;
+            Fails ? throw new InvalidOperationException("no sky")
+            : refraction ? new(j2000.RightAscensionHours, j2000.DeclinationDegrees + 100.0 / 3600) : j2000;
 
         public EquatorialCoordinates TopocentricToJ2000(EquatorialCoordinates topocentric, ObservingSite site, DateTime utc, bool refraction = false) =>
             topocentric;
@@ -31,6 +34,18 @@ public sealed class PointingModelRefractionTests : IDisposable
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
     }
 
+    private readonly Lifts _sky = new();
+
+    [Fact]
+    public async Task A_sync_whose_refraction_could_not_be_worked_out_is_counted_for_the_card()
+    {
+        _sky.Fails = true;
+
+        (await SyncOnce()).Refraction.ShouldBeNull();
+
+        _service!.Result!.RefractionMissing.ShouldBe(1);
+    }
+
     private PointingModelService Start()
     {
         _service = new PointingModelService(new PointingModelOptions
@@ -39,7 +54,7 @@ public sealed class PointingModelRefractionTests : IDisposable
             Folder = _folder,
             Geometry = _h.Geometry,
             StepsPerRevolution = [_h.Driver.StepsPerRevolution(Axis.Axis1), _h.Driver.StepsPerRevolution(Axis.Axis2)],
-            Celestial = new Lifts(),
+            Celestial = _sky,
             Site = () => new ObservingSite(51.5, 0, 1000, 8),
         }, TimeProvider.System);
         // A mount left at home, so that the raw frame's zero is the sky's.

@@ -451,6 +451,38 @@ public sealed class PointingModelTodoTests
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
+    // 12 of the pointing review: a failure to work out refraction was only in the log.
+    [Fact]
+    public async Task Syncs_used_without_their_refraction_are_said()
+    {
+        var page = await Drawn(new PointingModelState { Enabled = true, RefractionMissing = 2 });
+
+        page.ShouldContain("Refraction could not be worked out for 2 syncs");
+        (await Drawn(new PointingModelState { Enabled = true })).ShouldNotContain("Refraction could not");
+    }
+
+    // 8: the phone under the pole-star clock says which way, as the card does.
+    [Fact]
+    public async Task The_phones_line_says_which_way_to_move_the_polar_axis()
+    {
+        static PointingTermState Term(string name, double value) => new(name, value, 30, true);
+        var state = new PointingModelState
+        {
+            Enabled = true, Fitted = true, PolarMissing = ["Span"],
+            Terms = [Term("IH", 0), Term("ID", 0), Term("CH", 0), Term("NP", 0), Term("MA", 600), Term("ME", 300)],
+        };
+        await using var provider = Services();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var line = System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<PointingPhoneLine>(
+                ParameterView.FromDictionary(new Dictionary<string, object?> { ["State"] = state }))).ToHtmlString()));
+
+        PointingCardView.Turn(state).ShouldNotBeNull();
+        line.ShouldContain("class=\"hc-pointing-turn\"");
+        line.ShouldContain("move the polar axis west and down");
+        line.ShouldNotContain("<button");
+    }
+
     private static async Task<string> Drawn(PointingModelState state)
     {
         await using var provider = Services();

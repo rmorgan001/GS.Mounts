@@ -81,6 +81,9 @@ public sealed record PointingModelResult(
     /// <summary>The current setup was started automatically and can be merged back into the one before.</summary>
     public bool CanUndoSetup { get; init; }
 
+    /// <summary>Syncs in use for which refraction could not be worked out, and which were used without it.</summary>
+    public int RefractionMissing { get; init; }
+
     /// <summary>The series being copied forward into the current one, or null.</summary>
     public CopyState? Copying { get; init; }
 

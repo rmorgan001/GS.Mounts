@@ -6,7 +6,7 @@
 @* Whether the pointing model's polar terms and the drift alignment agree: nothing until there is a drift run to compare. *@
 @if (PointingCardView.CrossCheckKey(State) is { } key)
 {
-    <p class="pm-crosscheck @(State.DriftAgrees == true ? "agrees" : "disagrees")" role="note">@(State.DriftAgrees == true ? "\u2713" : "!") @Text[key]</p>
+    <p class="pm-crosscheck @(State.DriftAgrees == true ? "agrees" : "disagrees")" role="note">@(State.DriftAgrees == true ? "\u2713" : "!") @Text[key] <PageHelp About="@Text[key]" Note="@Text["PmHelpCrossCheck"]" /></p>
 }
 
 @code {

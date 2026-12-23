@@ -1578,6 +1578,8 @@ public sealed class PointingModelService : IDisposable
             _model!.Id, _models, _deleted, _records.Count, Carried, WithScoreInUse(suspect, valid))
         {
             MountDiffers = Differences(),
+            RefractionMissing = _options.AddRefraction && _options.Celestial is not null && _options.Site?.Invoke() is not null
+                ? InFrame(Inclusion.Included, Inclusion.Provisional).Count(r => r.Refraction is null) : 0,
             OfferSwitch = _offerSwitch,
             CanUndoSetup = _beforeAutomatic is not null,
             Copying = CopyWaiting()?.State,

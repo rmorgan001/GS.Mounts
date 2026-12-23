@@ -2997,7 +2997,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmScoreEarlier"><value>Sie stammt aus einer früheren Synchronisierungsreihe.</value></data>
   <data name="PmTopNone"><value>Noch kein Modell ist bereit. Ein Modell erscheint, sobald seine Bewertung 1 oder höher ist.</value></data>
   <data name="PmPolarWithheld"><value>Der Polfehler wird nicht angezeigt, solange das Modell verdächtig oder seine Position nicht bestätigt ist.</value></data>
-  <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus.</value></data>
+  <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus. Ost und West sind Winkel am Himmel: die Azimutschraube muss weiter drehen, um den Wert geteilt durch den Kosinus der Breite (bei 45° etwa das 1,4-Fache).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>Keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Speichern Sie eine, damit die Montierung geparkt wird.</value>
   </data>
@@ -3112,4 +3112,10 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="ConfirmPecDefaults" xml:space="preserve"><value>Die PEC-Einstellungen auf die üblichen zurücksetzen? Die gewählte Kurve bleibt; Verstärkung und Phasenverschiebung werden zurückgesetzt, auch bei laufender Kurve.</value></data>
   <data name="PecImportedQuestion" xml:space="preserve"><value>{0} wurde importiert, daher ist nicht bekannt, wo sie auf dieser Schnecke beginnt. Erst neu synchronisieren, oder trotzdem verwenden?</value></data>
   <data name="PecBefore" xml:space="preserve"><value>Bei der letzten Aufnahme, ohne diese Korrektur: {0}″ RMS</value></data>
+  <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Polfehler über 30′ — die Werte sind nur ungefähr; zuerst Polsternuhr oder Drift-Ausrichtung verwenden</value></data>
+  <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>Die Gleichungen des Modells gelten für Fehler von einigen zehn Bogenminuten. Die Polachse mit der Polsternuhr oder einer Drift-Ausrichtung näher heranbringen, dann „Pol justiert“ drücken und erneut synchronisieren.</value></data>
+  <data name="PmRefractionMissing" xml:space="preserve"><value>Für {0} Syncs konnte die Refraktion nicht berechnet werden; sie wurden ohne sie verwendet. Das Sitzungsprotokoll sagt warum.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} bewegen. Dann auf dem Reiter Points {1} drücken.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Points {2} drücken.</value></data>
+  <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
 </root>

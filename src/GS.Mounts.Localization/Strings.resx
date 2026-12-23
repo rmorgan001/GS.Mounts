@@ -2997,7 +2997,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmScoreEarlier"><value>This is from an earlier sync series.</value></data>
   <data name="PmTopNone"><value>No model is ready yet. A model is listed once it scores 1 or more.</value></data>
   <data name="PmPolarWithheld"><value>Polar error not shown while the model is suspect or its position is not confirmed.</value></data>
-  <data name="PmHelpPolarError"><value>The ± is twice the standard error, with an allowance for errors that more syncs do not average out, such as periodic error and backlash (the Systematic floor setting). The figure is very likely within it. It is measured from the true pole.</value></data>
+  <data name="PmHelpPolarError"><value>The ± is twice the standard error, with an allowance for errors that more syncs do not average out, such as periodic error and backlash (the Systematic floor setting). The figure is very likely within it. It is measured from the true pole. East and west are angles on the sky: the azimuth adjuster turns further, the figure divided by the cosine of your latitude (about 1.4 times at 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>No park position is saved, so tracking is stopped instead. Save one to have the mount parked.</value>
   </data>
@@ -3112,4 +3112,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="ConfirmPecDefaults" xml:space="preserve"><value>Put the PEC settings back to the usual ones? The chosen curve is kept; gain and phase shift go back, on a curve that is playing too.</value></data>
   <data name="PecImportedQuestion" xml:space="preserve"><value>{0} was imported, so where it starts on this worm is not known. Resync it first, or use it anyway?</value></data>
   <data name="PecBefore" xml:space="preserve"><value>At the last capture, without this correction: {0}″ RMS</value></data>
+  <data name="PmNeedsSmallAngles" xml:space="preserve"><value>Polar error over 30′ — figures are approximate; use the pole-star clock or drift alignment first</value></data>
+  <data name="PmHelpNeedsSmallAngles" xml:space="preserve"><value>The model’s equations hold for errors of a few tens of arcminutes. Bring the polar axis closer with the pole-star clock or a drift alignment, press Pole adjusted, and sync again.</value></data>
+  <data name="PmRefractionMissing" xml:space="preserve"><value>Refraction could not be worked out for {0} syncs; they were used without it. The session log says why.</value></data>
+  <data name="PmTurnPhoneOne" xml:space="preserve"><value>To correct it, move the polar axis {0}. Then press {1} on the Points tab.</value></data>
+  <data name="PmTurnPhoneTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}. Then press {2} on the Points tab.</value></data>
+  <data name="PmHelpCrossCheck" xml:space="preserve"><value>The check compares how fast the star drifts, not which way, and with one star it tests only part of the error. Agreement is a good sign, not proof.</value></data>
 </root>

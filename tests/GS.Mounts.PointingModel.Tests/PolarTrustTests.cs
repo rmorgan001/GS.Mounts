@@ -71,6 +71,32 @@ public sealed class PolarTrustTests
         result.DriftStatistic!.Value.ShouldBeLessThan(result.DriftLimit!.Value);
     }
 
+    // Spec 5.3: the equations are first order, so beyond half a degree the figures are only approximate.
+    [Theory]
+    [InlineData(2, 1900)]
+    [InlineData(3, -1900)]
+    [InlineData(4, 1900)]
+    [InlineData(5, -1900)]
+    public void A_term_over_half_a_degree_withholds_it(int term, double arcseconds)
+    {
+        var truth = (double[])Truth.Clone();
+        truth[term] = arcseconds;
+        var fit = PointingFitter.Fit(Synthetic.Spread(10).Select(p => Synthetic.Make(truth, p)).ToList(), Settings);
+
+        PolarTrust.Evaluate(fit, true, Predictions(20), []).Missing.ShouldContain(PolarCondition.SmallAngles);
+    }
+
+    [Fact]
+    public void MA_and_ME_count_together_against_the_half_degree()
+    {
+        var truth = (double[])Truth.Clone();
+        (truth[4], truth[5]) = (1500, -1500);
+        var fit = PointingFitter.Fit(Synthetic.Spread(10).Select(p => Synthetic.Make(truth, p)).ToList(), Settings);
+
+        PolarTrust.Evaluate(fit, true, Predictions(20), []).Missing.ShouldContain(PolarCondition.SmallAngles);
+        PolarTrust.Evaluate(Fit(), true, Predictions(20), []).Missing.ShouldNotContain(PolarCondition.SmallAngles);
+    }
+
     [Fact]
     public void A_drift_run_that_disagrees_withholds_it()
     {

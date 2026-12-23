@@ -303,6 +303,9 @@ public sealed record PointingModelState
     /// <summary>The current setup was started automatically and can be merged back.</summary>
     public bool CanUndoSetup { get; init; }
 
+    /// <summary>Syncs in use for which refraction could not be worked out.</summary>
+    public int RefractionMissing { get; init; }
+
     /// <summary>Why the current sync series began, or empty.</summary>
     public string SeriesReason { get; init; } = "";
 

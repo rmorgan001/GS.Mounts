@@ -168,6 +168,7 @@ html.hc-red .hc-sheet .hc-yes { background:#300000 !important; border-color:#802
 .hc-pointing .pm-status { margin-right:6px; color:var(--fg); }
 .hc-pointing .pm-status.collecting, .hc-pointing .pm-status.suspect { color:var(--warn); }
 .hc-pointing-why { display:block; color:var(--dim); font-size:13px; }
+.hc-pointing-turn { display:block; font-size:14px; }
 .hc-polar-in-use { margin:0; text-align:center; color:var(--dim); font-size:13px; }
 @media (orientation:landscape) {
   .hc-page.hc-polar-on { grid-template-areas:"polar polar" "polar polar" "polar polar" "stop stop"; }

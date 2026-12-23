@@ -382,6 +382,7 @@ public sealed class MountPanel(
             MountDiffers = result.MountDiffers,
             OfferSwitch = result.OfferSwitch,
             CanUndoSetup = result.CanUndoSetup,
+            RefractionMissing = result.RefractionMissing,
             SeriesReason = result.Series.Reason,
             SeriesUtc = result.Series.Utc,
             EarlierSyncs = result.EarlierSyncs,

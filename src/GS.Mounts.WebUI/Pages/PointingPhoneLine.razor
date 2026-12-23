@@ -18,6 +18,17 @@
             {
                 <span class="hc-pointing-why">@Text["PmPolarAssumption"]</span>
             }
+            @if (PointingCardView.Turn(State) is { } turn)
+            {
+                var ways = new[] { turn.Azimuth, turn.Altitude }.OfType<string>().Select(k => Text[k].Value).ToArray();
+                var adjusted = Text["PmPoleAdjusted"].Value;
+                <span class="hc-pointing-turn">@(ways.Length == 2 ? Text["PmTurnPhoneTwo", ways[0], ways[1], adjusted]
+                    : ways.Length == 1 ? Text["PmTurnPhoneOne", ways[0], adjusted] : Text["PmTurnNone"])</span>
+            }
+            @if (State.PolarMissing.Contains("SmallAngles"))
+            {
+                <span class="hc-pointing-why">@Text["PmNeedsSmallAngles"]</span>
+            }
             @if (State.PolarTrusted)
             {
                 <span class="hc-pointing-why">@Text["PmPolarSuitable"]</span>

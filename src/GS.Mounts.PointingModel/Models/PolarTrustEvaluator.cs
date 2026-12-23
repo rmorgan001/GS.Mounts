@@ -43,6 +43,17 @@ public static class PolarTrust
     private const int Ma = 4;
     private const int Me = 5;
 
+    /// <summary>The largest CH, NP, MA or ME, or MA and ME together, for which the figures are more than approximate, arcseconds.</summary>
+    public const double LargestSmallAngleArcsec = 30 * 60;
+
+    // IH and ID are offsets of the raw angles, exact rather than small, and are not counted.
+    private static bool TooLarge(PointingFitResult fit)
+    {
+        double Size(int term) => fit.Determined[term] ? Math.Abs(fit.Terms[term]) : 0;
+        return Size(2) > LargestSmallAngleArcsec || Size(3) > LargestSmallAngleArcsec
+            || double.Hypot(Size(Ma), Size(Me)) > LargestSmallAngleArcsec;
+    }
+
     /// <summary>The declination drift rate the fit predicts for a star, arcseconds a minute, with its variance: ω (ME sin h + MA cos h) plus refraction.</summary>
     public static (double Rate, double Variance) PredictedRate(PointingFitResult fit, DriftReference star)
     {
@@ -81,6 +92,7 @@ public static class PolarTrust
         if (!integrityValid) missing.Add(PolarCondition.Integrity);
         var fitted = fit is { Status: FitStatus.Fitted };
         if (!fitted || !fit!.Determined[Ma] || !fit.Determined[Me]) missing.Add(PolarCondition.PolarTerms);
+        if (fitted && TooLarge(fit!)) missing.Add(PolarCondition.SmallAngles);
         if (fit is null || fit.HourAngleSpan < settings.MinHourAngleSpan) missing.Add(PolarCondition.Span);
         if (fit is null || fit.MeasurementCount < settings.MinMeasurements) missing.Add(PolarCondition.Measurements);
 

@@ -72,13 +72,13 @@ From the review of 2026-12-22, by reading the code and fitting made-up syncs. No
 3. *Fixed 2026-12-22.* The hour-angle span counted both pier sides as 12 hours apart, so the 3 h and 4 h conditions passed by themselves.
 4. *Fixed 2026-12-23.* The ± was one standard error and averaged the 15″ floor away. The polar figure’s ± is now twice the root of the standard error squared plus the floor squared; the terms table still gives standard errors. The floor’s size and the factor of 2 are a judgement, not measured on a mount.
 5. *Fixed 2026-12-23.* The polar figure still showed while Suspect or the reference was unconfirmed: card, phone, drift card and 3D view now hold it back and the card says so.
-6. The drift check compares sizes only, and can pass on one axis.
-7. "Turn a screw": an azimuth turn shows as turn × cos(latitude), which the guide does not say.
-8. *Fixed 2026-12-22* on the Points card (not yet on the phone). The card said where the pole is, not which way to turn.
+6. *Said on the card 2026-12-23.* The drift check compares sizes only, and can pass on one axis. The check itself is as the spec (6.5) has it; making it need both stars would be a change of spec.
+7. *Fixed 2026-12-23.* "Turn a screw": an azimuth turn shows as turn × cos(latitude). Now in the guide and the polar figure’s help.
+8. *Fixed 2026-12-22* on the Points card and 2026-12-23 on the phone. The card said where the pole is, not which way to turn.
 9. It measures from the true pole; tools aiming at the refracted pole differ by about 1′. *Said in the guide, the card’s help and “Is it working?” 2026-12-23.*
 10. *Fixed 2026-12-22.* **Pole adjusted** acted on one click. It now asks first, and since 2026-12-23 the series it starts can be undone.
-11. The 30′ "figures are approximate" limit (spec 5.3) is not built.
-12. A refraction failure reaches only the log.
+11. *Fixed 2026-12-23.* The 30′ "figures are approximate" limit (spec 5.3) is now built: Polar Trusted is withheld.
+12. *Fixed 2026-12-23.* A refraction failure reached only the log. The card now says how many syncs were used without it.
 
 The review judged that the raw frame does stay true through a sync write. That is from the code, not from a mount.
 
