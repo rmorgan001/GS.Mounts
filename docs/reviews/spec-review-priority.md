@@ -1,0 +1,81 @@
+# Spec review priority
+
+Reviews of each spec and the code built from it, by a higher model. Ordered by how much a fault could harm a real
+mount or the data taken with it. The order was set from each spec's title and opening lines, so change it freely.
+
+Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done** (findings dealt with).
+
+| # | Spec (`docs/specs/`) | Why it sits here | Status |
+| --- | --- | --- | --- |
+| – | `pec.md` | Changes the tracking rate | Reviewed 2026-12-22. Findings 1–4 fixed; rest open, see below |
+| 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Findings open; see below |
+| 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Findings open; see below |
+| 3 | `hand-control-mobile.md` | Moves the mount from a phone | Not started |
+| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Not started |
+| 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Not started |
+| 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
+| 7 | `settings.md` | Every other feature reads them | Not started |
+| 8 | `mount-import.md` | Can overwrite a mount's settings | Not started |
+| 9 | `gsserver-import.md` | Brings in settings from another program | Not started |
+| 10 | `update-check.md` | Fetches from outside | Not started |
+| 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
+| 12 | `setup-wizard.md` | Marked "not yet built": spec only | Not started |
+| 13 | `notices.md` | Display | Not started |
+| 14 | `popout-notices.md` | Display | Not started |
+| 15 | `sites.md` | Saved places | Not started |
+| 16 | `mount-gauges.md` | Display | Not started |
+| 17 | `new-install-defaults.md` | First-run values | Not started |
+| 18 | `panel-switches.md` | Display | Not started |
+
+## PEC findings not yet fixed
+
+From the review of 2026-12-22. Not yet confirmed one by one.
+
+- **Reset to defaults** also resets gain and phase shift on screen while a playing curve keeps its old ones, with no
+  confirmation.
+- Choosing another curve during playback skips the out-of-step and worm-size checks.
+- A capture has no quality check (coverage, leftover, size), yet Tonight's PEC plays it at once.
+- Turning the PEC tab off does not end a capture, which may then play with no button to stop it.
+- The mount's own PPEC can run at the same time and correct twice.
+- A typed worm period must be very accurate, and nothing says so.
+- Resync overwrites the curve with no undo, and can drop a home-sensor tie.
+- A refused capture still stops playback.
+- The tab cannot show whether PEC helps: no before and after, and drift is counted in the RMS.
+- Some messages mislead ("not parked" for imported curves, "Set it in Setup", "Charts tab"; engine errors are
+  English only).
+
+## Client watchdog findings, open
+
+From the review of 2026-12-22, by reading the code. Not yet confirmed one by one.
+
+1. **High:** one program that keeps calling hides another that has crashed, so the mount is never parked.
+2. **High:** it can park with no warning, after a long PEC capture or when the time is shortened in Setup.
+3. **High:** **Keep going** does nothing when "Using the web pages counts" is unticked.
+4. **High:** a hand control page left open holds off the park, though the help says it does not.
+5. Medium: stopping a watchdog park is reported as a failed park, with tracking turned off.
+6. Medium: closing NINA normally stops the mount without parking it; the spec expects a park.
+7. Medium: a lost last client can close the mount during a PEC capture or auto home.
+8. Medium: nothing shows whether the watchdog is armed, held off or has acted.
+9. Medium: its alerts, including "could not park", do not colour the mount's health.
+10. Medium: Park is offered, and is the default, with no saved park position.
+11. Low: a repeated stop can halt a slew or park started just after the first.
+12. Low: spiral search and drift alignment are not guarded; shutdown and server crash are not covered.
+
+## Pointing model findings, open
+
+From the review of 2026-12-22, by reading the code and fitting made-up syncs. Not yet confirmed one by one.
+
+1. A client sending J2000 coordinates to a Topocentric mount gives a false polar error (about 9′) that looks good.
+2. South of the equator, east/west and high/low are both reversed.
+3. The hour-angle span counts both pier sides as 12 hours apart, so the 3 h and 4 h conditions pass by themselves.
+4. The ± is too tight, and the guide says other methods should agree within it.
+5. The polar figure still shows while Suspect or the reference is unconfirmed.
+6. The drift check compares sizes only, and can pass on one axis.
+7. "Turn a screw": an azimuth turn shows as turn × cos(latitude), which the guide does not say.
+8. The card says where the pole is, not which way to turn.
+9. It measures from the true pole; tools aiming at the refracted pole differ by about 1′.
+10. **Pole adjusted** acts on one click, with no confirmation or undo.
+11. The 30′ "figures are approximate" limit (spec 5.3) is not built.
+12. A refraction failure reaches only the log.
+
+The review judged that the raw frame does stay true through a sync write. That is from the code, not from a mount.
