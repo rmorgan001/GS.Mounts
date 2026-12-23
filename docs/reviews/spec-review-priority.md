@@ -12,7 +12,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Dealt with 2026-12-23; see below |
 | 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings 3, 5 and 8 open; see below |
-| 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Not started |
+| 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings open; see below |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
 | 7 | `settings.md` | Every other feature reads them | Not started |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Not started |
@@ -26,6 +26,29 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 16 | `mount-gauges.md` | Display | Not started |
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
+
+## Polar tab findings, open
+
+From the review of 2026-12-23, by a higher model, reading the code. 1 to 5 were checked against the code; the rest
+not yet. No build, PHD2 or mount was used.
+
+1. After an overshoot the card says to keep turning: it compares the size of the drift, not its sign.
+2. The altitude stage takes no refraction out: a perfect mount at the default star height reads about 3 to 4′, over the
+   2′ target.
+3. The altitude figure is not corrected for the star's hour angle (3.81 holds only 6 h from the meridian), so it can
+   read low and be marked Done, with the azimuth error mixed in.
+4. Turning a knob can lose the guide star, and **Measure again** never picks a new one.
+5. PHD2 can be left with Dec guiding Off, unsaid: the mode is kept only in memory and shares one time limit.
+6. The mount is not checked again after the slew (park, slew, flip, tracking off, disconnect).
+7. The target goes stale: fixed before the confirm question, and never slewed back.
+8. Pole clock: "Direct sky view" ignores the image orientation that the screen says is in use.
+9. The clock card's "turn RA home" and "tracking is on" advice would end a drift run beside it.
+10. The refraction switch moves nothing and tells the owner to aim higher, which would add it twice.
+11. Failed PHD2 reconnects can leave listeners behind, counting each frame several times.
+12. An alt-az mount on the phone is told the site is not known.
+
+Also: the spec divides by cos(Dec), which is wrong; the azimuth figure needs dividing by cos(latitude) at the base;
+PHD2 is not stopped before the slew; a PHD2 paused by hand leaves the stage waiting for ever.
 
 ## Mount health findings
 
