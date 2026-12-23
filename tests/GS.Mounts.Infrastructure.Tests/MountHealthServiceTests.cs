@@ -228,6 +228,18 @@ public sealed class MountHealthServiceTests : IDisposable
         Baseline().ShouldBe(50);
     }
 
+    [Fact]
+    public void A_link_slow_from_the_start_does_not_become_its_own_usual()
+    {
+        _inputs = Healthy() with { ConnectedSinceUtc = Now, Window = Window(p95: 180) };
+        After();
+        for (var minute = 1; minute <= 11; minute++) After(60);
+
+        // The usual is never learned as slower than the transport leads one to expect.
+        Baseline().ShouldBe(50);
+        _health.Current.Checks.Single(c => c.Name == HealthCheckNames.RoundTrip).Status.ShouldBe(HealthStatus.Warning);
+    }
+
     private sealed class Broken : IHealthCheckProvider
     {
         public IEnumerable<HealthCheckResult> Evaluate(SlotContext slot) => throw new InvalidOperationException("x");

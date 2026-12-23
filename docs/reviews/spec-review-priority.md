@@ -11,7 +11,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Dealt with; a hung program and a server crash not covered |
 | 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Dealt with 2026-12-23; see below |
 | 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
-| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Finding 8 open; see below |
+| 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings dealt with; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
 | 6 | `skywatcher-rate-fault-test.md` | A fault test run against a real mount | Not started |
 | 7 | `settings.md` | Every other feature reads them | Not started |
@@ -54,8 +54,8 @@ commands to the mount. Not tried on a mount.
    Nothing still goes Red, and says nothing will stop the mount.
 6. *Fixed 2026-12-23* (Amber). Low supply voltage never coloured health.
 7. *Fixed 2026-12-23.* One lost reply counted two to four times, and could be Red just after connecting.
-8. Open. The first ten minutes assume a 50 ms round trip for every link, and a link bad from the start becomes its
-   own baseline.
+8. *Fixed 2026-12-23.* A link slow from the start became its own baseline; it can no longer be learned as slower than
+   the 50 ms expected. That figure is still the same for every kind of link.
 
 Also: the spec says the clock is unknown when the Windows Time service is stopped, and the code ignores a stopped
 service on purpose; a fault turning Red after **Clear** in the same run is not counted; pulse latency has no limit in

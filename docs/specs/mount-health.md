@@ -79,7 +79,9 @@ How the figures are taken **(call)** unless stated:
 - **Poll rate:** over the latest 20 polls, the sum of the intervals asked for divided by the time they took, so a
   change between idle and moving cannot show as a shortfall. Unknown until there are enough.
 - **Baseline** (owner): median p95 over the first 10 minutes after connecting; before then the transport's expected
-  round trip. The 10 minutes are sampled once a second.
+  round trip. The 10 minutes are sampled once a second. The baseline is never more than the expected round trip
+  (2026-12-23), so that a link slow from the start is not taken as normal for itself. A link whose normal is slower
+  has its round-trip factors raised in Setup.
 - **Link figures:** kept in one-second buckets for 300 s, with a request count. p95 comes from the round trips in
   that time. Existing all-time statistics are unchanged.
 - **Poll** (owner, 2026-11-30, in place of "exchange"): the longest whole poll of the same five minutes, as a

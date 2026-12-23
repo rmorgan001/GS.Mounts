@@ -224,7 +224,8 @@ public sealed class MountHealthService(
             _ => text.Format($"HealthReason{overall}", checks[0].Explanation)
         };
 
-    // The usual round trip: what the transport leads one to expect, until the first ten minutes can say.
+    // The usual round trip: what the transport leads one to expect, until the first ten minutes can say. What they say
+    // is never taken as slower than that, or a link poor from the start would be its own measure of good.
     private TimeSpan Baseline(HealthInputs inputs, DateTime now)
     {
         if (inputs.ConnectedSinceUtc != _connectedSince)
@@ -246,6 +247,7 @@ public sealed class MountHealthService(
         var middle = _samples.Count / 2;
         _baseline = _samples.Count % 2 == 1 ? _samples[middle] : (_samples[middle - 1] + _samples[middle]) / 2;
         _samples.Clear();
+        if (expected > TimeSpan.Zero && expected < _baseline) _baseline = expected;
         return _baseline.Value;
     }
 
