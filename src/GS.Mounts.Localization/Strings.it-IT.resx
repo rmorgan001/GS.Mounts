@@ -2997,4 +2997,5 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmInUse"><value>In uso</value></data>
   <data name="ConfirmPmUseModel"><value>Usare «{0}» d’ora in poi? Le nuove sincronizzazioni andranno lì. Gli altri modelli restano.</value></data>
   <data name="PmScoreEarlier"><value>Viene da una serie di sincronizzazioni precedente.</value></data>
+  <data name="PmTopNone"><value>Nessun modello è ancora pronto. Un modello compare quando ha un punteggio di almeno 1.</value></data>
 </root>

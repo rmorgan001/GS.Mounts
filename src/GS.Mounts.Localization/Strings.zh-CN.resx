@@ -2997,4 +2997,5 @@
   <data name="PmInUse"><value>使用中</value></data>
   <data name="ConfirmPmUseModel"><value>从现在起使用“{0}”吗？新的同步会记录到该模型，其他模型会保留。</value></data>
   <data name="PmScoreEarlier"><value>该评分来自较早的同步系列。</value></data>
+  <data name="PmTopNone"><value>还没有可用的模型。评分达到 1 分及以上的模型才会列出。</value></data>
 </root>

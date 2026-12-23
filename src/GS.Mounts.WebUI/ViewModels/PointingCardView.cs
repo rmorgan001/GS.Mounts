@@ -137,9 +137,9 @@ public static class PointingCardView
     public static bool AssumesSmallCone(PointingModelState state) =>
         state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined && !state.CarriedTerms.Contains("CH");
 
-    /// <summary>The models as their scores rank them, best first.</summary>
+    /// <summary>The models ready to be used, those that score 1 or more, best first.</summary>
     public static IReadOnlyList<PointingModelEntry> Ranked(PointingModelState state) =>
-        [.. state.Models.OrderByDescending(m => m.Score.Score).ThenBy(m => m.Name, StringComparer.CurrentCulture)];
+        [.. state.Models.Where(m => m.Score.Score > 0).OrderByDescending(m => m.Score.Score).ThenBy(m => m.Name, StringComparer.CurrentCulture)];
 
     /// <summary>Whether to say what Polar Trusted still needs: once there is a model, until it is reached.</summary>
     public static bool ShowsMissing(PointingModelState state) => state.Fitted && !state.PolarTrusted && state.PolarMissing.Count > 0;

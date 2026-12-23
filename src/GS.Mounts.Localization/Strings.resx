@@ -2997,4 +2997,5 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmInUse"><value>In use</value></data>
   <data name="ConfirmPmUseModel"><value>Use “{0}” from now on? New syncs go into it. The other models are kept.</value></data>
   <data name="PmScoreEarlier"><value>This is from an earlier sync series.</value></data>
+  <data name="PmTopNone"><value>No model is ready yet. A model is listed once it scores 1 or more.</value></data>
 </root>

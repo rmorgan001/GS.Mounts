@@ -74,7 +74,7 @@ It is **not** working if the card stays **Suspect**, the residual stays in the h
 
 ## Scores and top models
 
-Each model is scored from 1 to 100, the higher the better. **0 means do not use it.** The card gives the score of the model in use, and **Top models** ranks every model of the mount, with a **Use** button to pick another.
+Each model is scored from 1 to 100, the higher the better. **0 means do not use it.** The card gives the score of the model in use, and **Top models**, at the top of the card, ranks the models that are ready to be used (score 1 or more), with a **Use** button to pick one. A model that is not ready can still be chosen on the back of the card.
 
 - **Accuracy.** How close each new sync lands to what the model predicted before it was added, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0, and in between in proportion.
 - **Sky covered.** The score is scaled down in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). These are the **Measurement trusted** settings, so changing them changes scores.

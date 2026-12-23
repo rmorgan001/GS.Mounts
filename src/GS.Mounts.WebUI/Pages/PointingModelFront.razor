@@ -9,6 +9,10 @@
     var polar = PointingCardView.Polar(State);
 }
 <div class="pointing-model">
+    @if (State.Models.Count > 0)
+    {
+        <PointingTopModels Models="PointingCardView.Ranked(State)" ModelId="State.ModelId" Use="SwitchModel" />
+    }
     @if (State.OtherSite.Length > 0)
     {
         <p class="pm-required pm-othersite" role="alert">@Text["PmOtherSite", State.OtherSite]</p>
@@ -232,10 +236,6 @@
         </ul>
     }
     <PointingFoldAll />
-    @if (State.Models.Count > 0)
-    {
-        <PointingTopModels Models="PointingCardView.Ranked(State)" ModelId="State.ModelId" Use="SwitchModel" />
-    }
     <details class="pm-numbers">
         <summary><h3>@Text["PmNumbersTitle"]</h3></summary>
         @{

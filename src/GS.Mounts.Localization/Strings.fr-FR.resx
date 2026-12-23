@@ -2997,4 +2997,5 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmInUse"><value>Utilisé</value></data>
   <data name="ConfirmPmUseModel"><value>Utiliser « {0} » désormais ? Les nouvelles synchronisations y iront. Les autres modèles sont conservés.</value></data>
   <data name="PmScoreEarlier"><value>Elle vient d’une série de synchronisations antérieure.</value></data>
+  <data name="PmTopNone"><value>Aucun modèle n’est encore prêt. Un modèle apparaît dès qu’il a une note de 1 ou plus.</value></data>
 </root>

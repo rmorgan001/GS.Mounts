@@ -138,7 +138,7 @@ public sealed class PointingModelTodoTests
         var page = await Drawn(new PointingModelState
         {
             Enabled = true, ModelId = active, ModelName = "Refractor",
-            Models = [new(active, "Refractor", "", ""), new(Guid.NewGuid(), "Newtonian", "", "")],
+            Models = [new(active, "Refractor", "", ""), Scored("Newtonian", 80)],
             CanUndoSetup = true, OfferSwitch = true, MountDiffers = ["Driver"], MovePrompt = true,
             Outliers = [new(Guid.NewGuid(), "Gross", 1, 20, 90, true), new(Guid.NewGuid(), "User", 2, 30, 90, false)],
             Sky = [new(Guid.NewGuid(), "Included", 1, 20, null, null)],
@@ -152,6 +152,29 @@ public sealed class PointingModelTodoTests
         // include and exclude in the list, the two beside the sky plot, and Use beside the other model in the ranking.
         buttons.ShouldBe(14, page);
         helped.ShouldBe(buttons, page);
+    }
+
+    private static PointingModelEntry Scored(string name, int score) =>
+        new(Guid.NewGuid(), name, "", "") { Score = new ModelScoreState(score, "Rated", 20, 1) };
+
+    [Fact]
+    public async Task Top_models_lists_those_ready_to_be_used_with_a_way_to_pick_one()
+    {
+        var active = Guid.NewGuid();
+        var page = await Drawn(new PointingModelState
+        {
+            Enabled = true, ModelId = active, ModelName = "Just begun",
+            Models = [new(active, "Just begun", "", ""), Scored("Fair one", 55), Scored("Good one", 90)],
+        });
+
+        var from = page.IndexOf("class=\"pm-history pm-top\"", StringComparison.Ordinal);
+        var top = page[from..page.IndexOf("</table>", from, StringComparison.Ordinal)];
+        top.ShouldNotContain("Just begun");
+        top.IndexOf("Good one", StringComparison.Ordinal).ShouldBeLessThan(top.IndexOf("Fair one", StringComparison.Ordinal));
+        System.Text.RegularExpressions.Regex.Matches(top, "class=\"[^\"]*pm-use-model").Count.ShouldBe(2);
+        page.ShouldNotContain("No model is ready yet.");
+        // It heads the card.
+        from.ShouldBeLessThan(page.IndexOf("class=\"pm-result\"", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -228,11 +228,14 @@ public sealed class PointingModelCardTests : IDisposable
         new(Guid.NewGuid(), name, "", "") { Score = new ModelScoreState(score, reason, rms, 1) };
 
     [Fact]
-    public void Models_are_listed_best_first_and_by_name_where_they_score_the_same()
+    public void Only_models_ready_to_be_used_are_ranked_best_first_and_by_name_where_they_score_the_same()
     {
-        var state = new PointingModelState { Models = [Scored("B", 0, "Unchecked"), Scored("C", 82), Scored("A", 0, "Suspect"), Scored("D", 95)] };
+        var state = new PointingModelState
+        {
+            Models = [Scored("B", 0, "Unchecked"), Scored("E", 82), Scored("C", 82), Scored("A", 0, "Suspect"), Scored("D", 95)],
+        };
 
-        PointingCardView.Ranked(state).Select(m => m.Name).ShouldBe(["D", "C", "A", "B"]);
+        PointingCardView.Ranked(state).Select(m => m.Name).ShouldBe(["D", "C", "E"]);
     }
 
     [Fact]
@@ -256,27 +259,8 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("Score 0 of 100, do not use: there is no fit yet.");
         page.ShouldContain("class=\"pm-history pm-top\" open");
         page.ShouldContain("Top models");
-        page.ShouldContain("In use");
-        page.ShouldNotContain("pm-use-model", Case.Sensitive, "the only model is the one in use");
-    }
-
-    [Fact]
-    public async Task Another_model_can_be_picked_from_the_top_models()
-    {
-        Switch(true);
-
-        var page = await PolarPage(connected: async () =>
-        {
-            var service = _h.Slots[1].Mount.PointingModel!;
-            service.CreateModel("Esprit", "Esprit 100");
-            await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
-        });
-
-        var top = page[page.IndexOf("class=\"pm-history pm-top\"", StringComparison.Ordinal)..];
-        top = top[..top.IndexOf("</details>", top.IndexOf("</table>", StringComparison.Ordinal), StringComparison.Ordinal)];
-        System.Text.RegularExpressions.Regex.Matches(top, "class=\"[^\"]*pm-use-model").Count.ShouldBe(1);
-        top.ShouldContain("Esprit 100");
-        top.ShouldContain("Model 1a");
+        page.ShouldContain("No model is ready yet.");
+        page.ShouldNotContain("class=\"pm-scores\"", Case.Sensitive, "a model that is not ready is not ranked");
     }
 
     [Fact]
@@ -305,11 +289,10 @@ public sealed class PointingModelCardTests : IDisposable
     // ---- The page ---------------------------------------------------------------------------------------
 
     // The pointing model has a tab of its own; the Polar tab is asked for by name.
-    private async Task<string> PolarPage(string tab = "points", Func<Task>? connected = null)
+    private async Task<string> PolarPage(string tab = "points")
     {
         _h.Configure(1);
         _h.Slots[1].Connect(1);
-        if (connected is not null) await connected();
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,

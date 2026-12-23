@@ -561,7 +561,7 @@ So that models can be compared, each has a score of 1 to 100, and 0 for one that
 - **Which series.** The latest sync series of the model with at least 3 predictions, so that neither a new series nor the choice of model moves the score.
 - The score is logged (`score|…`) when the model in use, its score or the reason changes.
 
-The break points are a choice, not a derivation; they are not settings.
+The break points are a choice, not a derivation; they are not settings. **Top models** heads the card front and lists only models scoring 1 or more.
 
 ## 13. Showing the model works
 
