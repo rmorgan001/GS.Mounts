@@ -73,3 +73,12 @@ it armed, what held it off, what it warned and did, and why.
    program.
 5. With the Simulator as PHD2's mount and its camera simulator's polar error set to 10′, azimuth should read
    about 10′.
+
+## GS Server import
+
+Do this with the clutches loose enough to stop it by hand, or be ready at the power switch.
+
+1. Import from GSServer on the real mount's slot and read the preview before applying: latitude, park positions and
+   the selected park position.
+2. Apply, then park at each imported position in turn: the mount points where GS Server parked it.
+3. With "Park at horizon" on in GS Server, the imported horizon limit parks there and does not just stop.
