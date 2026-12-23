@@ -29,7 +29,7 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>PHD2's event server: guide steps for the chart, and dithering.</summary>
 public sealed class Phd2Tests : IDisposable
 {
-    private sealed class FakePhd : IDisposable
+    internal sealed class FakePhd : IDisposable
     {
         private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
         private readonly CancellationTokenSource _closing = new();

@@ -1230,7 +1230,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, Guiding-Ausgabe aus</value></data>
   <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, guidend</value></data>
   <data name="PecSourceSimulator" xml:space="preserve"><value>Fehler des Simulators</value></data>
-  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Einen Stern mit PHD2 im Loop verfolgen, Guiding-Ausgabe aus: seine Drift ist der Fehler der Schnecke. Am besten für die erste Kurve.</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Auf einem Stern mit PHD2 guiden, Guiding-Ausgabe aus: seine Drift ist der Fehler der Schnecke. Am besten für die erste Kurve.</value></data>
   <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Normal guiden: die Bewegung der Montierung wird zu dem addiert, was PHD2 noch sieht.</value></data>
   <data name="PecSourceTipSimulator" xml:space="preserve"><value>Der eingebaute Schneckenfehler des Simulators, wie eine Guiding-Kamera ihn sähe. Größe im Setup einstellen.</value></data>
   <data name="PecCycles" xml:space="preserve"><value>Schneckenumdrehungen</value></data>
@@ -1346,7 +1346,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>{0} wird synchronisiert: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>So wird synchronisiert</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Die zu synchronisierende Kurve unter Kurven wählen. Die Schaltfläche wirkt auf sie.</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Plots-Reiter verbinden und einen Stern im Loop mit ausgeschalteter Guiding-Ausgabe verfolgen, oder guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Einen Stern mit Sternzeit-Rate nachführen. Für PHD2 im Plots-Reiter verbinden und auf einem Stern mit ausgeschalteter Guiding-Ausgabe guiden, oder wie gewohnt guiden und PHD2, guidend wählen. Beim Simulator Fehler des Simulators wählen.</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>Unter Aufzeichnung diese Quelle wählen. Die Synchronisierung verwendet sie wie eine Aufzeichnung.</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>Eine halbe Umdrehung (schneller) oder eine Umdrehung (sicherer) wählen: eine Umdrehung bei einer Kurve, die fast nur eine glatte Welle ist, oder wenn eine halbe Umdrehung mehrere Lagen meldet. Kurve synchronisieren drücken.</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>Bis zum Ende nicht schwenken, die Nachführung nicht stoppen und die Montierung nicht berühren. Der Fortschrittsbalken zeigt den Stand; Stopp beendet ohne Änderung.</value></data>

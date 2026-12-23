@@ -25,9 +25,14 @@ Added by the owner while it was built (2026-12-08):
 - Phase is the right ascension motor's step count modulo the worm's steps (from the mount: `:s` or the advanced
   set's `X000E`, or from a worm period set in the card's settings). Slews keep it; a power cycle or a slipped clutch
   loses it unless the step count is kept by parking.
+- A sync, or a position set, rewrites the step count without moving the worm. The difference is added up
+  (`PecSettings.StepOffset`) and taken off the count wherever the phase is worked out. It starts again at nothing with
+  a new lineage or an auto home. A sync during a capture ends it.
 - A capture gathers (time, worm turns, error) samples. The error is west positive: how far the axis is ahead of where
   tracking should have it.
-  - PHD2, guide output off: PHD2's right ascension distance, in arcseconds.
+  - PHD2, guide output off: PHD2's right ascension distance, in arcseconds, turned to west positive (PHD2's is
+    positive where it would pulse west, so the mount is east of where it should be) and divided by the cosine of the
+    declination, to make it an angle of the axis. PHD2 is not used further than 70° from the celestial equator.
   - PHD2, guiding: that, less how far the motor itself has been moved ahead of pure sidereal tracking.
   - Simulator: its own periodic error (`periodicErrorArcseconds`, ±10″ by default, with 1/3 and 1/8 at 2× and 3×),
     plus the motor's own lead, seeing and a slow drift.
@@ -44,8 +49,9 @@ Added by the owner while it was built (2026-12-08):
 
 ## Limits
 
-- PHD2's right ascension sign is taken as west positive. If playback makes it worse, "Reverse PHD2's right ascension"
-  is on the card's back.
+- PHD2's right ascension sign was read from its source and has not been checked on a mount. If playback makes it
+  worse, "Reverse PHD2's right ascension" is on the card's back.
+- A new capture or a resync puts the phase shift back to 0.
 - The EQMOD file's motor column is written from this server's step count; a curve read into EQMOD or PEMPro may need its
   phase shifted there, as PEMPro offers.
 - PEC needs an equatorial mount.

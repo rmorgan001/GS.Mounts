@@ -51,6 +51,12 @@ public sealed record PecSettings
     /// </summary>
     public string Lineage { get; init; } = "";
 
+    /// <summary>
+    /// How far syncs, and other rewritings of the step count, have moved the count of the right ascension motor without
+    /// the worm moving. Taken off the count wherever the worm's phase is worked out. Kept by the server.
+    /// </summary>
+    public long StepOffset { get; init; }
+
     /// <summary>Playback starts by itself when the mount connects, if a model is chosen.</summary>
     public bool PlayOnConnect { get; init; }
 }

@@ -485,7 +485,7 @@
                         <p><small>@Text["PecNeedsNothing"]</small></p>
                     </fieldset>
                     <div class="row">
-                        <button type="button" @onclick="() => Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model } })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
+                        <button type="button" @onclick="() => Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model, Lineage = s.Pec.Lineage, StepOffset = s.Pec.StepOffset } })" title="@Text["HintDefaults"]">@Text["ResetToDefaults"]</button>
                     </div>
                 </div>
             }

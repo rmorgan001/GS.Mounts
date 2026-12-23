@@ -325,10 +325,45 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         _lostToFault = false;
         StartWatchdog(_connection.Mount);
         Interlocked.Exchange(ref _connectedSince, services.Time.GetUtcNow().UtcDateTime.Ticks);
+        // After the position set at connect, which is not a count moved from under the worm.
+        WatchStepCount(_connection.Mount.Layer);
         // Whatever was saved while the mount was opening.
         _connection.Apply();
         // Started now, and not when its tab is first drawn, so that a curve can play by itself on connecting.
         if (services.Settings.GetSlot(slot).ShowPecTab) _ = Pec;
+    }
+
+    private readonly Lock _stepGate = new();
+    private Task _stepOffsetSaved = Task.CompletedTask;
+
+    // PEC works the worm's phase out from the step count, which a sync rewrites without the worm moving. Counted here, and
+    // not by the PEC engine, so that a sync made while PEC is not running is not missed.
+    private void WatchStepCount(PointingLayer layer)
+    {
+        layer.CounterWritten += (_, write) =>
+        {
+            if (write.Axis == Core.Domain.Axis.Axis1)
+                SaveStepOffset(offset => offset + write.StepsAfter - write.StepsBefore);
+        };
+        // An auto home sets the count afresh, from the home sensor.
+        layer.AutoHomeCompleted += (_, _) => SaveStepOffset(_ => 0);
+    }
+
+    // Saved off the writing thread, which may hold the layer's locks, and in the order the counts were written.
+    private void SaveStepOffset(Func<long, long> change)
+    {
+        lock (_stepGate)
+            _stepOffsetSaved = _stepOffsetSaved.ContinueWith(_ =>
+            {
+                try
+                {
+                    services.Settings.UpdateSlot(slot, s => s with { Pec = s.Pec with { StepOffset = change(s.Pec.StepOffset) } });
+                }
+                catch (Exception e)
+                {
+                    Log(MonitorType.Warning, $"PEC: a change to the step count could not be kept: {e.Message}");
+                }
+            }, TaskScheduler.Default);
     }
 
     // The settings that say whether calls are recorded, and whether the programs behind them are looked up.

@@ -255,6 +255,89 @@ public sealed class PecResyncEngineTests : IDisposable
         pec.Read().OutOfSync.ShouldBeFalse();
     }
 
+    // ---- A sync rewrites the step count: the worm has not moved ------------------------------------------
+
+    // Syncs a little east or west, by a part of the 30 second worm: 0.125 degrees of the axis is one turn of it.
+    private static void SyncAlong(MountSession session, double wormTurns) => session.Command(layer =>
+    {
+        var there = session.Mount.State.Current.RaDec;
+        layer.SyncToCoordinates(there with
+        {
+            RightAscensionHours = (there.RightAscensionHours + wormTurns * 30 * 15.041 / 3600 / 15 + 24) % 24
+        });
+    });
+
+    // Worm turns, either way round.
+    private static double Apart(double a, double b) => Math.Abs((a - b + 1.5) % 1 - 0.5);
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_sync_leaves_the_worm_where_it_is()
+    {
+        var pec = ConnectAndTrack(out var session);
+        var before = pec.Read().Phase!.Value;
+
+        SyncAlong(session, 0.4);
+        Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != 0, "the sync to be counted");
+        session.Command(layer => layer.Tracking = true);
+
+        // A second or two of tracking moves the worm a tenth of a turn at most; the sync alone would have moved it 0.4.
+        Apart(pec.Read().Phase!.Value, before).ShouldBeLessThan(0.2);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_sync_during_a_capture_ends_it()
+    {
+        var pec = ConnectAndTrack(out var session);
+        pec.StartCapture(PecSource.Simulator, 1);
+
+        SyncAlong(session, 0.4);
+
+        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end", 60);
+        pec.Read().Capture.Stage.ShouldBe(PecCaptureStage.Failed);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_new_curve_is_played_where_it_was_captured_whatever_shift_the_last_one_had()
+    {
+        var pec = ConnectAndTrack(out _);
+        pec.SetPhaseShift(40);
+
+        Capture(pec);
+
+        _h.Settings.GetSlot(1).Pec.PhaseShiftDegrees.ShouldBe(0);
+    }
+
+    // PHD2's distance is positive where it would pulse west, so the mount is behind: east. It is measured on the sky,
+    // where the axis turns through more the nearer the pole.
+    [Theory]
+    [Trait("Category", "Slow")]
+    [InlineData(0, 1.0)]
+    [InlineData(60, 2.0)]
+    public void A_PHD2_error_is_taken_as_east_of_where_the_axis_should_be_and_in_axis_seconds(double declination, double factor)
+    {
+        using var phd = new Phd2Tests.FakePhd();
+        var pec = ConnectAndTrack(out var session);
+        session.Command(layer =>
+        {
+            var there = session.Mount.State.Current.RaDec;
+            layer.SlewToCoordinates(new EquatorialCoordinates((there.RightAscensionHours + 22) % 24, declination));
+        });
+        _ = session.Phd.Connect(new GS.Mounts.Abstractions.Settings.PhdSettings { Host = "127.0.0.1", Port = phd.Port });
+        Wait(() => session.Phd.Read().Link == PhdLink.Connected, "PHD2");
+        pec.StartCapture(PecSource.PhdUnguided, 1);
+        Thread.Sleep(1500);
+
+        phd.Send("""{"Event":"GuideStep","RADistanceRaw":1.0,"DECDistanceRaw":0.0}""");
+
+        Wait(() => pec.Read().Capture.Samples.Count > 0, "the step to be taken");
+        // One pixel of 2 seconds of arc.
+        pec.Read().Capture.Samples[0].ErrorArcseconds.ShouldBe(-2 * factor, 0.02);
+        pec.StopCapture();
+    }
+
     private static void AutoHome(MountSession session)
     {
         var mount = session.Mount;

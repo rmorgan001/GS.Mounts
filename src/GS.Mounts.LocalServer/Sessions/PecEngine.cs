@@ -95,6 +95,9 @@ public sealed class PecEngine : IDisposable
         _timer = new Timer(_ => Tick(), null, Every, Every);
     }
 
+    /// <summary>The furthest from the celestial equator that PHD2 is used as a source: beyond it, it sees too little of the worm.</summary>
+    public const double HighestPhdDeclination = 70;
+
     private string? Folder => _services.PecFolder is { } root
         ? Path.Combine(root, Infrastructure.Logging.LogFiles.FolderOf(_slot))
         : null;
@@ -113,7 +116,7 @@ public sealed class PecEngine : IDisposable
             var playback = _playback?.State ?? default;
             double? phase = null;
             if (_mount is { } mount && _worm is { } worm)
-                phase = TryPhase(mount, worm.StepsPerCycle);
+                phase = TryPhase(mount, worm.StepsPerCycle, Settings.StepOffset);
             var models = _models.Values.OrderByDescending(m => m.CreatedUtc)
                 .Select(m => new PecModelSummary(m.Name, m.CreatedUtc, m.Source, m.Cycles, m.PeakToPeak(),
                     m.ResidualRmsArcseconds))
@@ -239,6 +242,10 @@ public sealed class PecEngine : IDisposable
                 case PecSource.PhdUnguided or PecSource.PhdGuided
                     when _session.Phd.Read().Link != PhdLink.Connected:
                     throw new InvalidOperationException("Connect to PHD2 first, on the Charts tab");
+                case PecSource.PhdUnguided or PecSource.PhdGuided
+                    when Math.Abs(mount.State.Current.RaDec.DeclinationDegrees) > HighestPhdDeclination:
+                    throw new InvalidOperationException(
+                        $"Track a star within {HighestPhdDeclination}° of the celestial equator: nearer the pole PHD2 sees too little of the worm");
             }
             if (resyncOf is not null && _models.GetValueOrDefault(resyncOf) is { StepsPerWormCycle: > 0 } curve
                 && Math.Abs(curve.StepsPerWormCycle - worm.StepsPerCycle) > 1)
@@ -248,7 +255,7 @@ public sealed class PecEngine : IDisposable
             _capture = new Capture(source, cycles, worm.Period, worm.StepsPerCycle, Base(mount, snapshot),
                 _services.Time.GetTimestamp(), LastPhd()) { Tonight = tonight, Turns = turns, ResyncOf = resyncOf };
             _captureState = new PecCaptureState(PecCaptureStage.Capturing, source, cycles, 0, 0, [],
-                WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, worm.StepsPerCycle), null, null)
+                WormPhaseTracker.Cycles(snapshot.Axis1.Steps, Settings.StepOffset, worm.StepsPerCycle), null, null)
             {
                 TargetTurns = turns, ResyncOf = resyncOf
             };
@@ -451,7 +458,8 @@ public sealed class PecEngine : IDisposable
             // A model made from time alone is played from steps here.
             if (model.StepsPerWormCycle <= 0) model = model with { StepsPerWormCycle = worm.StepsPerCycle };
             var pec = Settings;
-            _playback = new PecPlaybackController(new SessionMount(_session, mount), model, _services.Time)
+            _playback = new PecPlaybackController(
+                new SessionMount(_session, mount, () => Settings.StepOffset), model, _services.Time)
             {
                 Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees
             };
@@ -562,7 +570,7 @@ public sealed class PecEngine : IDisposable
             // Not parked, the step count may have started afresh: it counts from something new until an auto home. A
             // slot that has none yet is given one, so that no curve is made without a lineage to compare.
             if (mount is not null && (!_session.ConnectedAtPark || Settings.Lineage.Length == 0))
-                Settle(s => s with { Lineage = NewRun() });
+                Settle(s => s with { Lineage = NewRun(), StepOffset = 0 });
             ResetTrace();
             if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
             stop = _playback is not null;
@@ -615,7 +623,7 @@ public sealed class PecEngine : IDisposable
             _lastReSyncs = reSyncs;
             _madeNow.Clear();
             var lineage = NewRun();
-            Settle(s => s with { Lineage = lineage });
+            Settle(s => s with { Lineage = lineage, StepOffset = 0 });
             Log(MonitorType.Warning, "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm");
             if (_capture is not null) End(PecCaptureStage.Failed, "ReSync moved the step count during the capture", null);
             if (_playback is not null)
@@ -624,6 +632,14 @@ public sealed class PecEngine : IDisposable
                 Log(MonitorType.Warning, "PEC playback stopped: ReSync moved the step count from under the curve playing");
             }
         }
+        // A sync rewrote the step count: what is being gathered, or drawn, no longer runs on from where it started.
+        var offset = Settings.StepOffset;
+        if (_capture is { } broken && broken.Base.Offset != offset)
+        {
+            End(PecCaptureStage.Failed, "A sync moved the step count during the capture", null);
+            Log(MonitorType.Warning, "PEC capture ended: a sync moved the step count during it");
+        }
+        if (_traceBase is { } drawn && drawn.Offset != offset) _traceBase = null;
         if (_capture is { } capture) Gather(mount, snapshot, capture);
         Trace(mount, snapshot);
         return (stop, start);
@@ -659,14 +675,14 @@ public sealed class PecEngine : IDisposable
             }
             default:
             {
-                var sign = Settings.ReversePhd ? -1 : 1;
+                var declination = snapshot.RaDec.DeclinationDegrees;
                 foreach (var step in _session.Phd.Read().Steps.Where(s => s.Number > capture.LastPhd))
                 {
                     capture.LastPhd = step.Number;
                     if (step.Utc < capture.Base.Utc) continue;
                     var at = Interpolate(capture.Positions, step.Utc, capture.Base);
                     if (at is null) continue;
-                    var seen = sign * step.RaArcseconds;
+                    var seen = PhdError(step.RaArcseconds, declination);
                     // Guiding, the star stays put while the mount's own movement takes the error out: the error is
                     // what is left less what the mount was moved.
                     var error = capture.Source == PecSource.PhdGuided ? seen - at.Value.Ahead : seen;
@@ -705,7 +721,8 @@ public sealed class PecEngine : IDisposable
             Write(model);
             _models[name] = model;
             _madeNow.Add(name);
-            Settle(s => s with { Model = name });
+            // A shift chosen for another curve has nothing to do with this one, which was made where the worm is.
+            Settle(s => s with { Model = name, PhaseShiftDegrees = 0 });
             End(PecCaptureStage.Done, null, name);
             // Started once the look that finished the capture has let go of the engine.
             if (capture.Tonight) _playWhenFree = 1;
@@ -746,7 +763,8 @@ public sealed class PecEngine : IDisposable
             _models[name] = moved;
             // In step with the worm again, for this connection and, the mount parked, the next.
             _madeNow.Add(name);
-            Settle(s => s with { Model = name });
+            // The resync has found where the curve goes: a shift made to get by until now would move it off again.
+            Settle(s => s with { Model = name, PhaseShiftDegrees = 0 });
             End(PecCaptureStage.Done, null, name);
             _playWhenFree = 1;
             Log($"PEC curve {name} resynced: moved {(found.ShiftDegrees > 180 ? found.ShiftDegrees - 360 : found.ShiftDegrees):+0.0;-0.0;0.0} degrees along the worm, explaining {found.Explained:P0} of the errors at {found.Gain:0.00} times its size");
@@ -796,12 +814,12 @@ public sealed class PecEngine : IDisposable
                 simulated.PeriodicErrorArcseconds(WormPhaseTracker.Wrap(at.Cycles)) + at.Ahead + Gaussian(0.4), true);
             return;
         }
-        var sign = Settings.ReversePhd ? -1 : 1;
         foreach (var step in _session.Phd.Read().Steps.Where(s => s.Number > _lastPhdNumber))
         {
             _lastPhdNumber = step.Number;
             if (step.Utc >= _traceBase.Utc)
-                Add(Seconds(step.Utc, _traceBase), at.Cycles, sign * step.RaArcseconds, false);
+                Add(Seconds(step.Utc, _traceBase), at.Cycles,
+                    PhdError(step.RaArcseconds, snapshot.RaDec.DeclinationDegrees), false);
         }
 
         // The error of the Simulator is measured from the start, so it is moved to meet the last; PHD2's is its own.
@@ -888,11 +906,11 @@ public sealed class PecEngine : IDisposable
         return _worm;
     }
 
-    private static double? TryPhase(ActiveMount mount, double stepsPerCycle)
+    private static double? TryPhase(ActiveMount mount, double stepsPerCycle, long offset)
     {
         try
         {
-            return WormPhaseTracker.Phase(mount.State.Current.Axis1.Steps, 0, stepsPerCycle);
+            return WormPhaseTracker.Phase(mount.State.Current.Axis1.Steps, offset, stepsPerCycle);
         }
         catch (PositionStaleException)
         {
@@ -909,20 +927,28 @@ public sealed class PecEngine : IDisposable
             throw new InvalidOperationException("A capture needs the sidereal tracking rate");
     }
 
+    // PHD2's right ascension distance is positive where it would pulse west: the mount is behind, which is east. It is an
+    // angle on the sky, and the axis turns through more to move a star that far the nearer the pole.
+    private double PhdError(double arcseconds, double declination) => (Settings.ReversePhd ? 1 : -1) * arcseconds
+        / Math.Cos(Math.Min(Math.Abs(declination), HighestPhdDeclination) * Math.PI / 180);
+
     // ---- Where the axis is ----------------------------------------------------------------------------------
 
     /// <summary>Where a capture or trace started.</summary>
-    private sealed record Baseline(DateTime Utc, double Degrees, double Cycles, double StepsPerCycle, int West);
+    private sealed record Baseline(DateTime Utc, double Degrees, double Cycles, double StepsPerCycle, int West, long Offset);
 
     /// <summary>The axis at a moment: its worm turns and how far the motor has it ahead of pure sidereal tracking.</summary>
     private readonly record struct Position(DateTime Utc, double Cycles, double Ahead);
 
-    private Baseline Base(ActiveMount mount, MountSnapshot snapshot, double? stepsPerCycle = null) =>
-        new(snapshot.SampleUtc, snapshot.Axis1.Degrees,
-            WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, stepsPerCycle ?? _worm!.Value.StepsPerCycle),
-            stepsPerCycle ?? _worm!.Value.StepsPerCycle,
+    private Baseline Base(ActiveMount mount, MountSnapshot snapshot, double? stepsPerCycle = null)
+    {
+        var offset = Settings.StepOffset;
+        var worm = stepsPerCycle ?? _worm!.Value.StepsPerCycle;
+        return new(snapshot.SampleUtc, snapshot.Axis1.Degrees,
+            WormPhaseTracker.Cycles(snapshot.Axis1.Steps, offset, worm), worm,
             // Axis 1 turns the other way in the south.
-            mount.Options.Geometry.LatitudeDegrees < 0 ? -1 : 1);
+            mount.Options.Geometry.LatitudeDegrees < 0 ? -1 : 1, offset);
+    }
 
     private static Position Where(MountSnapshot snapshot, Baseline base_)
     {
@@ -930,7 +956,7 @@ public sealed class PecEngine : IDisposable
         var ahead = base_.West * (snapshot.Axis1.Degrees - base_.Degrees) * 3600
                     - TrackingRates.ArcsecondsPerSecond(TrackingRate.Sidereal) * seconds;
         return new Position(snapshot.SampleUtc,
-            WormPhaseTracker.Cycles(snapshot.Axis1.Steps, 0, base_.StepsPerCycle), ahead);
+            WormPhaseTracker.Cycles(snapshot.Axis1.Steps, base_.Offset, base_.StepsPerCycle), ahead);
     }
 
     // Where the axis was at a moment between two polls.
@@ -1063,7 +1089,7 @@ public sealed class PecEngine : IDisposable
     }
 
     /// <summary>The slot's mount as playback sees it.</summary>
-    private sealed class SessionMount(MountSession session, ActiveMount mount) : IPecMount
+    private sealed class SessionMount(MountSession session, ActiveMount mount, Func<long> stepOffset) : IPecMount
     {
         public long GetRaMotorSteps()
         {
@@ -1071,7 +1097,7 @@ public sealed class PecEngine : IDisposable
             // Carried on to now at the axis's rate, as the sample may be most of a poll old.
             var age = (DateTime.UtcNow - sample.SampleUtc).TotalSeconds;
             var revolution = ((IAxisActuator)mount.Driver).StepsPerRevolution(Axis.Axis1);
-            return sample.Axis1.Steps + (long)Math.Round(sample.Axis1.RateDegreesPerSecond * Math.Clamp(age, 0, 2)
+            return sample.Axis1.Steps - stepOffset() + (long)Math.Round(sample.Axis1.RateDegreesPerSecond * Math.Clamp(age, 0, 2)
                                                          / 360 * revolution);
         }
 

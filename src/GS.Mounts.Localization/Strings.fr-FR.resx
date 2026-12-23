@@ -1230,7 +1230,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, sortie de guidage coupée</value></data>
   <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, en guidage</value></data>
   <data name="PecSourceSimulator" xml:space="preserve"><value>Erreur du simulateur</value></data>
-  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Suivez une étoile avec PHD2 en boucle et sa sortie de guidage coupée : sa dérive est l'erreur de la vis. Idéal pour une première courbe.</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Guidez sur une étoile avec PHD2, sa sortie de guidage coupée : sa dérive est l'erreur de la vis. Idéal pour une première courbe.</value></data>
   <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Guidez normalement : le mouvement de la monture est ajouté à ce que PHD2 voit encore.</value></data>
   <data name="PecSourceTipSimulator" xml:space="preserve"><value>L'erreur de vis intégrée du simulateur, telle qu'une caméra de guidage la verrait. Réglez sa taille dans la configuration.</value></data>
   <data name="PecCycles" xml:space="preserve"><value>Tours de vis</value></data>
@@ -1346,7 +1346,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Resynchronisation de {0} : {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>Comment resynchroniser</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Choisissez la courbe à resynchroniser sous Courbes. C'est sur elle qu'agit le bouton.</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Tracés et bouclez sur une étoile, sortie de guidage coupée, ou guidez et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Suivez une étoile à la vitesse sidérale. Pour PHD2, connectez-le dans l'onglet Tracés et guidez sur une étoile, sortie de guidage coupée, ou guidez comme d'habitude et choisissez PHD2, en guidage. Sur le simulateur, choisissez Erreur du simulateur.</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>Sous Enregistrement, choisissez cette source. La resynchronisation l'utilise comme un enregistrement.</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>Choisissez un demi-tour, plus rapide, ou un tour, plus sûr : un tour pour une courbe qui est surtout une onde régulière, ou quand un demi-tour indique plusieurs positions possibles. Appuyez sur Resynchroniser la courbe.</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>Ne pointez pas, n'arrêtez pas le suivi et ne touchez pas la monture avant la fin. La barre de progression indique l'avancement ; Arrêt termine sans rien changer.</value></data>

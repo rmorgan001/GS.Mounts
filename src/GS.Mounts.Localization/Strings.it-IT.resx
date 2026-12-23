@@ -1230,7 +1230,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2, uscita di guida spenta</value></data>
   <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2, in guida</value></data>
   <data name="PecSourceSimulator" xml:space="preserve"><value>Errore del simulatore</value></data>
-  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Segui una stella con PHD2 in loop e l'uscita di guida spenta: la sua deriva è l'errore della vite. Ideale per una prima curva.</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>Fai la guida su una stella con PHD2 e l'uscita di guida spenta: la sua deriva è l'errore della vite. Ideale per una prima curva.</value></data>
   <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>Guida come al solito: il movimento della montatura viene sommato a ciò che PHD2 vede ancora.</value></data>
   <data name="PecSourceTipSimulator" xml:space="preserve"><value>L'errore della vite integrato nel simulatore, come lo vedrebbe una camera di guida. Impostane l'ampiezza nel Setup.</value></data>
   <data name="PecCycles" xml:space="preserve"><value>Giri della vite</value></data>
@@ -1346,7 +1346,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecResyncing" xml:space="preserve"><value>Risincronizzazione di {0}: {1} %</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>Come risincronizzare</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>Scegli in Curve la curva da risincronizzare. Il pulsante agisce su di essa.</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>Insegui una stella alla velocità siderale. Per PHD2, collegalo nella scheda Grafici e fai il loop su una stella con l'uscita di guida spenta, oppure guida e scegli PHD2, in guida. Sul simulatore, scegli Errore del simulatore.</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>Insegui una stella alla velocità siderale. Per PHD2, collegalo nella scheda Grafici e fai la guida su una stella con l'uscita di guida spenta, oppure guida come al solito e scegli PHD2, in guida. Sul simulatore, scegli Errore del simulatore.</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>In Acquisizione scegli questa sorgente. La risincronizzazione la usa come un'acquisizione.</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>Scegli mezzo giro, più rapido, o un giro, più sicuro: un giro per una curva che è quasi solo un'onda regolare, o quando mezzo giro indica più posizioni possibili. Premi Risincronizza la curva.</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>Non spostare, non fermare l'inseguimento e non toccare la montatura fino alla fine. La barra di avanzamento mostra lo stato; Stop termina senza modifiche.</value></data>

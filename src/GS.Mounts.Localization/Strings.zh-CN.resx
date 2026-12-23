@@ -1230,7 +1230,7 @@
   <data name="PecSourcePhdUnguided" xml:space="preserve"><value>PHD2（关闭导星输出）</value></data>
   <data name="PecSourcePhdGuided" xml:space="preserve"><value>PHD2（导星中）</value></data>
   <data name="PecSourceSimulator" xml:space="preserve"><value>模拟器自带误差</value></data>
-  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>PHD2 循环曝光并关闭导星输出来跟踪一颗星：星点漂移即蜗杆误差。最适合第一次采集。</value></data>
+  <data name="PecSourceTipPhdUnguided" xml:space="preserve"><value>用 PHD2 对一颗星导星并关闭导星输出：星点漂移即蜗杆误差。最适合第一次采集。</value></data>
   <data name="PecSourceTipPhdGuided" xml:space="preserve"><value>正常导星：把赤道仪被导星修正的移动量加回 PHD2 仍看到的误差。</value></data>
   <data name="PecSourceTipSimulator" xml:space="preserve"><value>模拟器内置的蜗杆误差，如同导星相机所见。在设置中调整其大小。</value></data>
   <data name="PecCycles" xml:space="preserve"><value>蜗杆圈数</value></data>
@@ -1346,7 +1346,7 @@
   <data name="PecResyncing" xml:space="preserve"><value>正在重新同步 {0}：{1}%</value></data>
   <data name="PecResyncHowTo" xml:space="preserve"><value>如何重新同步</value></data>
   <data name="PecResyncStep1" xml:space="preserve"><value>在“曲线列表”中选择要重新同步的曲线，按钮作用于该曲线。</value></data>
-  <data name="PecResyncStep2" xml:space="preserve"><value>以恒星速跟踪一颗星。使用 PHD2 时，在“曲线图”页连接 PHD2，关闭导星输出循环曝光一颗星；或正常导星并选择“PHD2（导星中）”。使用模拟器时选择“模拟器自带误差”。</value></data>
+  <data name="PecResyncStep2" xml:space="preserve"><value>以恒星速跟踪一颗星。使用 PHD2 时，在“曲线图”页连接 PHD2，关闭导星输出对一颗星导星；或正常导星并选择“PHD2（导星中）”。使用模拟器时选择“模拟器自带误差”。</value></data>
   <data name="PecResyncStep3" xml:space="preserve"><value>在“采集”中选择该来源，重新同步与采集一样使用它。</value></data>
   <data name="PecResyncStep4" xml:space="preserve"><value>选择半圈（更快）或一圈（更可靠）：曲线基本是单一平滑波形，或半圈结果提示有多个吻合位置时，请用一圈。然后按“重新同步曲线”。</value></data>
   <data name="PecResyncStep5" xml:space="preserve"><value>完成前不要转动、停止跟踪或触碰赤道仪。进度条显示进度；“停止”会结束且不做任何更改。</value></data>
