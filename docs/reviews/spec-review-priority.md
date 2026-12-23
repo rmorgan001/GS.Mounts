@@ -17,8 +17,8 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 7 | `settings.md` | Every other feature reads them | Reviewed and findings fixed 2026-12-23 |
 | 8 | `mount-import.md` | Can overwrite a mount's settings | Reviewed and findings fixed 2026-12-23 |
 | 9 | `gsserver-import.md` | Brings in settings from another program | Reviewed and findings fixed 2026-12-23 |
-| 10 | `update-check.md` | Fetches from outside | Not started |
-| 11 | `phone-alerts.md` | Sends alerts off the machine | Not started |
+| 10 | `update-check.md` | Fetches from outside | Reviewed 2026-12-23. Findings open; see below |
+| 11 | `phone-alerts.md` | Sends alerts off the machine | Reviewed 2026-12-23. Findings open; see below |
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
 | 13 | `notices.md` | Display | Not started |
 | 14 | `popout-notices.md` | Display | Not started |
@@ -26,6 +26,54 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 16 | `mount-gauges.md` | Display | Not started |
 | 17 | `new-install-defaults.md` | First-run values | Not started |
 | 18 | `panel-switches.md` | Display | Not started |
+
+## Phone alerts findings, open
+
+From the review of 2026-12-23, by a higher model, with fakes and a local listener; nothing sent to a real service.
+
+High:
+
+1. After an outage an alert still open is never sent: it is dropped (Warning after about 2.5 min, others after 1 h)
+   but counted as sent, and the next good send clears the failure notice. The spec says to drop it, so it changes too.
+2. Saving Server Settings from a tab left open turns phone alerts back to what that tab loaded, and deletes header
+   secrets added since.
+3. A redirect counts as delivered: a 301 turns the POST into a GET with no message.
+
+Medium:
+
+- A rate limit outlives its fix (a new token), for up to weeks, while **Send test** succeeds.
+- A support snapshot keeps the topic and "on", so running it sends to that user's phone. Simulate-all sends too.
+- The ntfy topic, which works as a password, is logged and exported in clear.
+- The ntfy token follows a changed server address; a redirect forwards the webhook header and message.
+- The size of a response is not limited.
+- "Cleared" can arrive before the alert it clears, and ntfy, Discord and Slack messages carry no time.
+- `park.notsaved` is in no alert group, so it is never sent.
+- Setting the PC clock back holds alerts for as long as it was set back.
+- A channel on with its secret missing says nothing until an alert is lost.
+
+Low: queued alerts are still sent after alerts are turned off; an emergency cancel is tried once; an alert raised while
+closing is not sent; a fourth Critical in a cooldown is held (not in the spec); the ntfy test goes at low priority; the
+quota notice never clears; a crash message can carry a file path.
+
+## Update check findings, open
+
+From the review of 2026-12-23, by a higher model, with a fake server and clock.
+
+High:
+
+1. Releases numbered as the release rule says (patch of two digits, 0.1.04) are not versions to the check: 0.1.3 says
+   "Up to date", and a 0.1.04 build calls itself a developer build and never checks.
+
+Medium:
+
+- A cache file with wrong content, or `"updates": null` in the settings, stops the server starting.
+- Only the newest 10 releases are read, so a full release behind 10 pre-releases is not seen.
+- Changing the update settings does nothing until the next check, and turned off, the button stays.
+- The size of a response is not limited.
+
+Low: a clock once ahead stops the daily check; a check can be 48 h late; failed checks repeat at every start; one odd
+release discards the answer; skipping a beta hides older full releases; long release text is not shortened; an
+unexpected fault ends the daily check without a log line.
 
 ## Settings findings, fixed 2026-12-23
 
