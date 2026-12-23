@@ -3048,7 +3048,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} à faire</value>
   </data>
-  <data name="PmCopyForward" xml:space="preserve"><value>Reprendre</value></data>
+  <data name="PmCopyForward" xml:space="preserve"><value>Copier dans une nouvelle</value></data>
   <data name="HintPmCopyForward" xml:space="preserve"><value>Commencer une nouvelle série avec les synchros de celle-ci</value></data>
   <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Reprendre la série {0} ({1}) dans une nouvelle série ?</value></data>
   <data name="PmCopyOnlyIf" xml:space="preserve"><value>Seulement si, depuis cette série :</value></data>
@@ -3059,7 +3059,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmCopyStepSync" xml:space="preserve"><value>Synchronisez au moins 3 fois, en des points bien écartés du ciel. Les anciennes synchros sont ajoutées dès que les nouvelles concordent avec elles.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Continuez à synchroniser pour améliorer la note.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>L’ancienne série est conservée. La série en cours est close et conservée dans l’historique.</value></data>
-  <data name="PmHelpCopyForward" xml:space="preserve"><value>« Reprendre » commence une nouvelle série avec les synchros d’une série précédente, pour que vous puissiez en ajouter. Seuls les zéros des axes peuvent différer : ils sont déduits de vos nouvelles synchros, et les anciennes sont ajoutées dès que 3 nouvelles concordent avec elles, à environ 2′. Sinon, les anciennes restent à l’écart : écartez une nouvelle synchro médiocre ou annulez la reprise. Seule une série précédente du même tube optique, avec au moins 5 synchros, peut être reprise. L’application ne peut pas voir si la monture a bougé ; des synchros rapprochées peuvent manquer un petit choc.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>« Copier dans une nouvelle » commence une nouvelle série avec les synchros d’une série précédente, pour que vous puissiez en ajouter. Seuls les zéros des axes peuvent différer : ils sont déduits de vos nouvelles synchros, et les anciennes sont ajoutées dès que 3 nouvelles concordent avec elles, à environ 2′. Sinon, les anciennes restent à l’écart : écartez une nouvelle synchro médiocre ou annulez la reprise. Seule une série précédente du même tube optique, avec au moins 5 synchros, peut être reprise. L’application ne peut pas voir si la monture a bougé ; des synchros rapprochées peuvent manquer un petit choc.</value></data>
   <data name="PmCopyWaiting" xml:space="preserve"><value>Reprise de la série du {0} : {1} nouvelles synchros sur {2} pour l’instant. Ses {3} synchros sont ajoutées dès que {2} nouvelles concordent avec elles.</value></data>
   <data name="PmCopyDisagrees" xml:space="preserve"><value>Les nouvelles synchros ne concordent pas avec la série du {0}, dont les synchros restent à l’écart. Si une nouvelle synchro était médiocre, écartez-la. Si la monture ou les vis ont bougé, annulez la reprise.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Annuler la reprise</value></data>

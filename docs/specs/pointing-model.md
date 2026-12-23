@@ -500,7 +500,7 @@ A frame starts when: the integrity state becomes Invalid (section 3); the user p
 
 **Acceptance**: two models on one slot keep separate measurements; a new frame starts with carried-forward CH and NP and shows a determined polar error once its syncs span 3 h of hour angle, with fewer syncs than without carry-forward; until then the headline says it is waiting for hour-angle spread; deleting and undoing a model restores identical results; comparing two identical models shows all differences as 0.
 
-### 11.5 Copy forward
+### 11.5 Copy to New
 
 An earlier series can be reopened as a new one and added to. The new series holds nothing until **3 new syncs agree** with the old: the old series is fitted on its own (default priors), and one offset in hour angle and one in declination are solved from what the new syncs miss by, being the only things a change of the axes' zeros alters. They agree when what is left of each is within the move limit (3 predicted standard deviations or 120″). The old syncs are then restated with that shift of the raw counts and added, marked with the series they came from; their predictions stand. Until they agree nothing is added, and the card says why.
 

@@ -183,12 +183,22 @@ public sealed class PointingModelBackTests
     {
         var page = await Drawn(State(Refractor));
         page.ShouldContain("pm-section");
-        System.Text.RegularExpressions.Regex.IsMatch(page, "<details open[^>]*>\\s*<summary[^>]*>\\s*<h3[^>]*>Models</h3>").ShouldBeTrue(page);
-        page.IndexOf("class=\"page-help\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("<details open", StringComparison.Ordinal));
+        System.Text.RegularExpressions.Regex.IsMatch(page, "<details>\\s*<summary[^>]*>\\s*<h3[^>]*>Models</h3>").ShouldBeTrue(page);
+        page.IndexOf("class=\"page-help\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("<details>", StringComparison.Ordinal));
 
         var settings = Source("PointingModelBack.razor");
-        System.Text.RegularExpressions.Regex.IsMatch(settings, "<details open>\\s*<summary><h3>@Text\\[\"PmSettingsHeading\"\\]</h3></summary>").ShouldBeTrue();
+        System.Text.RegularExpressions.Regex.IsMatch(settings, "<details>\\s*<summary><h3>@Text\\[\"PmSettingsHeading\"\\]</h3></summary>").ShouldBeTrue();
     }
+
+    // Nothing on the tab is unfolded until it is asked for. The checks still open by themselves on a warning.
+    [Theory]
+    [InlineData("PointingModelFront.razor")]
+    [InlineData("PointingTopModels.razor")]
+    [InlineData("PointingHistory.razor")]
+    [InlineData("PointingModelBack.razor")]
+    [InlineData("PointingModelList.razor")]
+    public void Every_section_starts_folded(string file) =>
+        System.Text.RegularExpressions.Regex.Matches(Source(file), "<details(?: class=\"[^\"]*\")? open>").Select(m => m.Value).ShouldBeEmpty();
 
     private static string Source(string page)
     {

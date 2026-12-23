@@ -10,6 +10,27 @@
     var todo = PointingCardView.Todo(State);
 }
 <div class="pointing-model">
+    @* What is pressed at the mount, always in the same place and never folded away. *@
+    <div class="pm-actions">
+        @if (State.NewSetupUtc is { } began)
+        {
+            <p class="pm-started" role="status">@Text[State.NewSetupForPole ? "PmStartedPole" : "PmStartedSetup", began.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)]</p>
+        }
+        <div class="pm-buttons pm-model-buttons">
+            <FieldHelp About="@Text["PmPoleAdjusted"]" Note="@Text["HintPmPoleAdjusted"]">
+                <ConfirmButton Class="pm-pole-adjusted" Label="@Text["PmPoleAdjusted"]" Question="@Text["ConfirmPmPoleAdjusted"]"
+                               Yes="@Text["PmPoleAdjusted"]" Hint="@Text["HintPmPoleAdjusted"]" Confirmed="() => PoleAdjusted.InvokeAsync()" />
+            </FieldHelp>
+            <FieldHelp About="@Text["PmNewSetup"]" Note="@Text["PmHelpButtons"]">
+                <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
+                               Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
+            </FieldHelp>
+            <FieldHelp About="@Text["PmStartTitle"]" Note="@Text["TipPmStart"]">
+                <a class="button pm-start" href="mount/@Slot/points-start" target="gs-mounts-points-start" title="@Text["TipPmStart"]"
+                   onclick="window.open(this.href, this.target, 'popup,width=480,height=820'); return false;">@Text["PmStartTitle"]</a>
+            </FieldHelp>
+        </div>
+    </div>
     @if (State.Models.Count > 0)
     {
         <PointingTopModels Models="PointingCardView.Ranked(State)" ModelId="State.ModelId" Use="SwitchModel" />
@@ -86,27 +107,27 @@
             </div>
         </div>
     }
+    @if (State.Copying is { } copying)
+    {
+        var from = copying.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+        <div class="pm-copying" role="status">
+            <p>@(copying.Disagrees ? Text["PmCopyDisagrees", from] : Text["PmCopyWaiting", from, copying.Have, copying.Needed, copying.Syncs])</p>
+            <div class="pm-buttons pm-model-buttons">
+                <FieldHelp About="@Text["PmCancelCopy"]" Note="@Text["PmHelpCopyForward"]">
+                    <ConfirmButton Class="pm-cancel-copy" Label="@Text["PmCancelCopy"]" Yes="@Text["PmCancelCopy"]" Hint="@Text["HintPmCancelCopy"]"
+                                   Question="@Text["ConfirmPmCancelCopy"]" Confirmed="() => CancelCopy.InvokeAsync()" />
+                </FieldHelp>
+            </div>
+        </div>
+    }
     @* The model in use: how it stands, in bullets, then what is still to be done, numbered. It folds like the other
        sections; the heading says there is something to do whether it is open or not. *@
     <section class="pm-result">
-        <details class="pm-history pm-selected" open>
+        <details class="pm-history pm-selected">
         <summary><h3>@Text["PmModelIs", State.ModelName]</h3>@if (todo.Count > 0)
             {
                 <span class="pm-todo-mark">@Text["PmTodoCount", todo.Count]</span>
             }</summary>
-        @if (State.Copying is { } copying)
-        {
-            var from = copying.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-            <div class="pm-copying" role="status">
-                <p>@(copying.Disagrees ? Text["PmCopyDisagrees", from] : Text["PmCopyWaiting", from, copying.Have, copying.Needed, copying.Syncs])</p>
-                <div class="pm-buttons pm-model-buttons">
-                    <FieldHelp About="@Text["PmCancelCopy"]" Note="@Text["PmHelpCopyForward"]">
-                        <ConfirmButton Class="pm-cancel-copy" Label="@Text["PmCancelCopy"]" Yes="@Text["PmCancelCopy"]" Hint="@Text["HintPmCancelCopy"]"
-                                       Question="@Text["ConfirmPmCancelCopy"]" Confirmed="() => CancelCopy.InvokeAsync()" />
-                    </FieldHelp>
-                </div>
-            </div>
-        }
         <p class="pm-heading">@Text["PmKind"]</p>
         <ul class="pm-state">
             @* Before there is a fit the lines here say all there is to say; a fit's standing is a word worth having.
@@ -207,26 +228,6 @@
         }
         </details>
     </section>
-    <div class="pm-actions">
-        @if (State.NewSetupUtc is { } began)
-        {
-            <p class="pm-started" role="status">@Text[State.NewSetupForPole ? "PmStartedPole" : "PmStartedSetup", began.ToLocalTime().ToString("T", CultureInfo.CurrentCulture)]</p>
-        }
-        <div class="pm-buttons pm-model-buttons">
-            <FieldHelp About="@Text["PmPoleAdjusted"]" Note="@Text["HintPmPoleAdjusted"]">
-                <ConfirmButton Class="pm-pole-adjusted" Label="@Text["PmPoleAdjusted"]" Question="@Text["ConfirmPmPoleAdjusted"]"
-                               Yes="@Text["PmPoleAdjusted"]" Hint="@Text["HintPmPoleAdjusted"]" Confirmed="() => PoleAdjusted.InvokeAsync()" />
-            </FieldHelp>
-            <FieldHelp About="@Text["PmNewSetup"]" Note="@Text["PmHelpButtons"]">
-                <ConfirmButton Class="pm-new-setup" Label="@Text["PmNewSetup"]" Question="@Text["ConfirmPmNewSetup"]"
-                               Yes="@Text["PmNewSetup"]" Hint="@Text["HintPmNewSetup"]" Confirmed="() => NewSetup.InvokeAsync()" />
-            </FieldHelp>
-            <FieldHelp About="@Text["PmStartTitle"]" Note="@Text["TipPmStart"]">
-                <a class="button pm-start" href="mount/@Slot/points-start" target="gs-mounts-points-start" title="@Text["TipPmStart"]"
-                   onclick="window.open(this.href, this.target, 'popup,width=480,height=820'); return false;">@Text["PmStartTitle"]</a>
-            </FieldHelp>
-        </div>
-    </div>
     @if (State.Sky.Count > 0)
     {
         <SkyPlot Points="State.Sky" Next="State.NextSync" SetIncluded="SetIncluded" />

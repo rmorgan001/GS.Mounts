@@ -3048,7 +3048,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} da fare</value>
   </data>
-  <data name="PmCopyForward" xml:space="preserve"><value>Riprendi</value></data>
+  <data name="PmCopyForward" xml:space="preserve"><value>Copia in nuova</value></data>
   <data name="HintPmCopyForward" xml:space="preserve"><value>Iniziare una nuova serie con i sync di questa</value></data>
   <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Riprendere la serie {0} ({1}) in una nuova serie?</value></data>
   <data name="PmCopyOnlyIf" xml:space="preserve"><value>Solo se, da quella serie:</value></data>
@@ -3059,7 +3059,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmCopyStepSync" xml:space="preserve"><value>Sincronizzare almeno 3 volte, in punti ben distanti del cielo. I vecchi sync si aggiungono quando i nuovi concordano con essi.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Continuare a sincronizzare per migliorare il voto.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>La vecchia serie è conservata. La serie in corso viene chiusa e conservata nella cronologia.</value></data>
-  <data name="PmHelpCopyForward" xml:space="preserve"><value>«Riprendi» inizia una nuova serie con i sync di una serie precedente, per poterne aggiungere. Possono differire solo gli zeri degli assi: si ricavano dai nuovi sync, e i vecchi si aggiungono quando 3 nuovi concordano con essi, entro circa 2′. Altrimenti i vecchi restano fuori: mettere da parte un nuovo sync scadente o annullare la ripresa. Si può riprendere solo una serie precedente dello stesso tubo ottico con almeno 5 sync. L’app non può vedere se la montatura è stata spostata; sync vicini tra loro possono non rilevare un piccolo urto.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>«Copia in nuova» inizia una nuova serie con i sync di una serie precedente, per poterne aggiungere. Possono differire solo gli zeri degli assi: si ricavano dai nuovi sync, e i vecchi si aggiungono quando 3 nuovi concordano con essi, entro circa 2′. Altrimenti i vecchi restano fuori: mettere da parte un nuovo sync scadente o annullare la ripresa. Si può riprendere solo una serie precedente dello stesso tubo ottico con almeno 5 sync. L’app non può vedere se la montatura è stata spostata; sync vicini tra loro possono non rilevare un piccolo urto.</value></data>
   <data name="PmCopyWaiting" xml:space="preserve"><value>Ripresa della serie del {0}: finora {1} nuovi sync su {2}. I suoi {3} sync si aggiungono quando {2} nuovi concordano con essi.</value></data>
   <data name="PmCopyDisagrees" xml:space="preserve"><value>I nuovi sync non concordano con la serie del {0}, i cui sync restano fuori. Se un nuovo sync era scadente, metterlo da parte. Se la montatura o le viti si sono mosse, annullare la ripresa.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Annulla ripresa</value></data>

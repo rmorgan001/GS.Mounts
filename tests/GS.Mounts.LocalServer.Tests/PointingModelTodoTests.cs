@@ -97,7 +97,7 @@ public sealed class PointingModelTodoTests
     }
 
     private const string Heading =
-        "pm-result\">\\s*<details class=\"pm-history pm-selected\" open[^>]*>\\s*<summary[^>]*><h3[^>]*>Model selected: Refractor</h3>";
+        "pm-result\">\\s*<details class=\"pm-history pm-selected\"[^>]*>\\s*<summary[^>]*><h3[^>]*>Model selected: Refractor</h3>";
 
     // Closed or open, the heading says whether there is something to do, and how much.
     [Fact]

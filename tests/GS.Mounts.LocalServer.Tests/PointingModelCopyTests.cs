@@ -45,14 +45,18 @@ public sealed class PointingModelCopyTests
     };
 
     [Fact]
-    public async Task The_history_offers_copy_forward_on_the_series_that_can_be_with_its_help()
+    public async Task The_history_offers_a_compact_copy_to_new_button_with_its_help_over_the_column()
     {
         var page = await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 });
 
         var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
         table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
         Regex.Matches(table, "class=\"pm-copy-forward\"").Count.ShouldBe(1);
-        Regex.IsMatch(table, "<button[^>]*class=\"pm-copy-forward\"[^>]*>(?:(?!</button>)[\\s\\S])*</button>\\s*<details class=\"help-tip\">").ShouldBeTrue(table);
+        Regex.IsMatch(table, "<button[^>]*class=\"pm-copy-forward\"[^>]*>\\s*Copy to New\\s*</button>").ShouldBeTrue(table);
+        // One help, over the column, so that each row is only as wide as its buttons.
+        table[..table.IndexOf("</thead>", StringComparison.Ordinal)].ShouldContain("aria-label=\"Help: Copy to New\"");
+        table[table.IndexOf("<tbody>", StringComparison.Ordinal)..].ShouldNotContain("help-tip");
+        GetSource(Path.Combine("..", "wwwroot", "app.css")).ShouldContain(".hist-frames button.pm-copy-forward { padding: .1rem .5rem; min-height: 0; font-size: .85rem; white-space: nowrap; }");
     }
 
     [Fact]
@@ -104,6 +108,8 @@ public sealed class PointingModelCopyTests
 
         page.ShouldContain($"Copying the series of {When}: 1 of 3 new syncs so far. Its 15 syncs are added once 3 new ones agree with them.");
         Regex.IsMatch(page, "<button[^>]*class=\"pm-cancel-copy\"[^>]*>(?:(?!</button>)[\\s\\S])*</button>[\\s\\S]{0,40}<details class=\"help-tip\">").ShouldBeTrue(page);
+        // Outside the section that folds, so that a copy in hand cannot be folded out of sight.
+        page.IndexOf("class=\"pm-copying\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("class=\"pm-result\"", StringComparison.Ordinal));
         PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopySyncs"]);
         page.ShouldContain("Sync 2 more times, well apart, to bring the old series forward");
         (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-cancel-copy");
@@ -121,11 +127,11 @@ public sealed class PointingModelCopyTests
     }
 
     [Theory]
-    [InlineData("En", "Copy forward")]
-    [InlineData("De", "Übernehmen")]
-    [InlineData("Fr", "Reprendre")]
-    [InlineData("It", "Riprendi")]
-    [InlineData("Zh", "沿用")]
+    [InlineData("En", "Copy to New")]
+    [InlineData("De", "In neue kopieren")]
+    [InlineData("Fr", "Copier dans une nouvelle")]
+    [InlineData("It", "Copia in nuova")]
+    [InlineData("Zh", "复制到新系列")]
     public void The_help_page_of_each_language_says_how_to_add_to_an_earlier_series(string language, string button)
     {
         var page = GetSource(Path.Combine("..", "Help", $"Help{language}.razor"));

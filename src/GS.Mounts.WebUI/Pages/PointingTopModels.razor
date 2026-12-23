@@ -5,7 +5,7 @@
 @using GS.Mounts.WebUI.ViewModels
 
 @* The models ready to be used by their scores, best first, and the way to pick one (spec section 12.6). One that scores 0 is not listed. *@
-<details class="pm-history pm-top" open>
+<details class="pm-history pm-top">
     <summary><h3>@Text["PmTopModels"]</h3></summary>
     <p>@Text["PmTopModelsNote"] <PageHelp About="@Text["PmTopModels"]" Note="@Text["PmHelpScore"]" /></p>
     @if (Models.Count == 0)

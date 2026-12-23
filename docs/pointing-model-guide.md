@@ -48,7 +48,7 @@ The **polar error** ("Polar axis 2′ east, 1′ high") appears once there is a 
 
 **Measurement Trusted** needs at least 12 syncs with the spread listed above, all six terms determined and a residual under 60″. The card is headed with the model in use: its status in bullets, then a numbered to-do list of what is still to be done, each entry with a **?**. When the model has syncs from before, the status says when the current series began and why. That part of the card is the **Model selected** section: it folds away like the others, and its heading says how many things are left to do.
 
-The card reads from the top: anything that needs your answer, then where you stand (the polar error, the syncs used and what is still needed), the **Pole adjusted** and **New sync series** buttons, and the sky plot. Below that, **The numbers**, **Checks** and **History and compare** open when you click them.
+The card reads from the top: the **Pole adjusted**, **New sync series** and **Getting started** buttons, **Top models**, anything that needs your answer, then where you stand (the polar error, the syncs used and what is still needed) and the sky plot. Every section starts folded and opens when you click its heading; **Model selected** shows there how much is still to be done, and **Checks** opens by itself when there is a warning.
 
 In the table of terms (under **The numbers**), **estimate** means the syncs don't yet pin that value down, and **carried forward** means it comes from an earlier series.
 
@@ -97,7 +97,7 @@ The card then says when the new series started, until its first sync.
 
 The **Score** column under **Sync series** rates each series on its own, so you can see which is worth copying. A dash means there is nothing to rate it by yet.
 
-A new series starts almost from nothing, so to raise a rating keep adding syncs to the one you have. To go back to an earlier one, press **Copy forward** at the end of its row under **Sync series**. A new series starts, and once 3 new syncs agree with the old series (to about 2′, after allowing for where the axes now read zero) the old syncs are added to it. Only do this if the tripod and polar adjusters have not moved and the tube assembly has not been changed or re-seated; switching the mount off is fine. If the new syncs do not agree, the old ones are left out: set aside a poor sync, or press **Cancel copy**. The old series is kept either way.
+A new series starts almost from nothing, so to raise a rating keep adding syncs to the one you have. To go back to an earlier one, press **Copy to New** at the end of its row under **Sync series**. A new series starts, and once 3 new syncs agree with the old series (to about 2′, after allowing for where the axes now read zero) the old syncs are added to it. Only do this if the tripod and polar adjusters have not moved and the tube assembly has not been changed or re-seated; switching the mount off is fine. If the new syncs do not agree, the old ones are left out: set aside a poor sync, or press **Cancel copy**. The old series is kept either way.
 
 ## Questions and warnings
 

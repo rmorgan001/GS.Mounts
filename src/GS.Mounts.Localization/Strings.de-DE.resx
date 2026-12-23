@@ -3048,7 +3048,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} zu erledigen</value>
   </data>
-  <data name="PmCopyForward" xml:space="preserve"><value>Übernehmen</value></data>
+  <data name="PmCopyForward" xml:space="preserve"><value>In neue kopieren</value></data>
   <data name="HintPmCopyForward" xml:space="preserve"><value>Eine neue Reihe mit den Syncs dieser Reihe beginnen</value></data>
   <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Reihe {0} ({1}) in eine neue Reihe übernehmen?</value></data>
   <data name="PmCopyOnlyIf" xml:space="preserve"><value>Nur wenn seit dieser Reihe:</value></data>
@@ -3059,7 +3059,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmCopyStepSync" xml:space="preserve"><value>Mindestens 3-mal synchronisieren, weit über den Himmel verteilt. Die alten Syncs kommen hinzu, sobald die neuen zu ihnen passen.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Weiter synchronisieren, um die Bewertung zu verbessern.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>Die alte Reihe bleibt erhalten. Die laufende Reihe wird beendet und im Verlauf behalten.</value></data>
-  <data name="PmHelpCopyForward" xml:space="preserve"><value>„Übernehmen“ beginnt eine neue Reihe mit den Syncs einer früheren, damit Sie weitere hinzufügen können. Nur die Nullpunkte der Achsen dürfen abweichen: Sie werden aus Ihren neuen Syncs bestimmt, und die alten kommen hinzu, sobald 3 neue auf etwa 2′ dazu passen. Passen sie nicht, bleiben die alten außen vor: Legen Sie einen schlechten neuen Sync beiseite oder brechen Sie die Übernahme ab. Übernehmen lässt sich nur eine frühere Reihe desselben Tubus mit mindestens 5 Syncs. Die App kann nicht sehen, ob die Montierung bewegt wurde; nah beieinander liegende Syncs können einen kleinen Stoß übersehen.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>„In neue kopieren“ beginnt eine neue Reihe mit den Syncs einer früheren, damit Sie weitere hinzufügen können. Nur die Nullpunkte der Achsen dürfen abweichen: Sie werden aus Ihren neuen Syncs bestimmt, und die alten kommen hinzu, sobald 3 neue auf etwa 2′ dazu passen. Passen sie nicht, bleiben die alten außen vor: Legen Sie einen schlechten neuen Sync beiseite oder brechen Sie die Übernahme ab. Übernehmen lässt sich nur eine frühere Reihe desselben Tubus mit mindestens 5 Syncs. Die App kann nicht sehen, ob die Montierung bewegt wurde; nah beieinander liegende Syncs können einen kleinen Stoß übersehen.</value></data>
   <data name="PmCopyWaiting" xml:space="preserve"><value>Die Reihe vom {0} wird übernommen: bisher {1} von {2} neuen Syncs. Ihre {3} Syncs kommen hinzu, sobald {2} neue zu ihnen passen.</value></data>
   <data name="PmCopyDisagrees" xml:space="preserve"><value>Die neuen Syncs passen nicht zur Reihe vom {0}, deren Syncs bleiben daher außen vor. War ein neuer Sync schlecht, legen Sie ihn beiseite. Wurden Montierung oder Schrauben bewegt, brechen Sie die Übernahme ab.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Übernahme abbrechen</value></data>

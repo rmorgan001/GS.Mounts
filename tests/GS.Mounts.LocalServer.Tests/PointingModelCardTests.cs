@@ -285,7 +285,7 @@ public sealed class PointingModelCardTests : IDisposable
 
         page.ShouldContain("class=\"pm-score\"");
         page.ShouldContain("Score 0 of 100, do not use: there is no fit yet.");
-        page.ShouldContain("class=\"pm-history pm-top\" open");
+        page.ShouldContain("class=\"pm-history pm-top\"");
         page.ShouldContain("Top models");
         page.ShouldContain("No model is ready yet.");
         page.ShouldNotContain("class=\"pm-scores\"", Case.Sensitive, "a model that is not ready is not ranked");
@@ -428,9 +428,9 @@ public sealed class PointingModelCardTests : IDisposable
         page.ShouldContain("pm-terms");
         page.ShouldContain("7 syncs used");
         page.ShouldContain("sky-plot");
-        // Top to bottom: where you stand, what to press, the sky, then the detail, closed until asked for.
+        // Top to bottom: what to press, the models, where you stand, the sky, then the detail, closed until asked for.
         // Getting started stands in the row with the other buttons.
-        var places = new[] { "class=\"pm-result\"", "class=\"pm-actions\"", "class=\"pm-new-setup\"", "href=\"mount/1/points-start\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"" }
+        var places = new[] { "class=\"pm-actions\"", "class=\"pm-new-setup\"", "href=\"mount/1/points-start\"", "class=\"pm-history pm-top\"", "class=\"pm-result\"", "sky-plot", "class=\"pm-numbers\"", "class=\"pm-checks\"" }
             .Select(x => page.IndexOf(x, StringComparison.Ordinal)).ToArray();
         places.ShouldAllBe(i => i >= 0);
         places.ShouldBe([.. places.Order()]);

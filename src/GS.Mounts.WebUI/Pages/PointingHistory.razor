@@ -42,7 +42,7 @@
     <h4>@Text["PmHistFrames"] <PageHelp About="@Text["PmHistFrames"]" Note="@Text["HintPmDeleteSeries"]" /></h4>
     <table class="hist-frames">
         <thead>
-            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"] <PageHelp About="@Text["PmScoreColumn"]" Note="@Text["PmHelpSeriesScore"]" /></th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th></th></tr>
+            <tr><th>@Text["PmHistFrame"]</th><th>@Text["PmHistCount"]</th><th>@Text["PmScoreColumn"] <PageHelp About="@Text["PmScoreColumn"]" Note="@Text["PmHelpSeriesScore"]" /></th><th>@Text["PmHistRms"]</th>@foreach (var n in names) { <th>@n</th> }<th><PageHelp About="@Text["PmCopyForward"]" Note="@Text["PmHelpCopyForward"]" /></th></tr>
         </thead>
         <tbody>
             @foreach (var frame in Frames)
@@ -62,12 +62,10 @@
                         {
                             var copy = frame.Id;
                             var began = frame.FirstUtc.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
-                            <FieldHelp About="@Text["PmCopyForward"]" Note="@Text["PmHelpCopyForward"]">
-                                <ConfirmButton Class="pm-copy-forward" Label="@Text["PmCopyForward"]" Yes="@Text["PmCopyForward"]" Hint="@Text["HintPmCopyForward"]"
-                                               Question="@Text["ConfirmPmCopyForward", frame.Number, began]" Confirmed="() => CopyForward.InvokeAsync(copy)">
-                                    <Details><PointingCopyRules Earlier="frame.BeforeReset" /></Details>
-                                </ConfirmButton>
-                            </FieldHelp>
+                            <ConfirmButton Class="pm-copy-forward" Label="@Text["PmCopyForward"]" Yes="@Text["PmCopyForward"]" Hint="@Text["HintPmCopyForward"]"
+                                           Question="@Text["ConfirmPmCopyForward", frame.Number, began]" Confirmed="() => CopyForward.InvokeAsync(copy)">
+                                <Details><PointingCopyRules Earlier="frame.BeforeReset" /></Details>
+                            </ConfirmButton>
                         }
                         @if (!frame.Current)
                         {

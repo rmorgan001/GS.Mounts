@@ -3048,7 +3048,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} to do</value>
   </data>
-  <data name="PmCopyForward" xml:space="preserve"><value>Copy forward</value></data>
+  <data name="PmCopyForward" xml:space="preserve"><value>Copy to New</value></data>
   <data name="HintPmCopyForward" xml:space="preserve"><value>Start a new series with this one’s syncs</value></data>
   <data name="ConfirmPmCopyForward" xml:space="preserve"><value>Copy series {0} ({1}) into a new series?</value></data>
   <data name="PmCopyOnlyIf" xml:space="preserve"><value>Only if, since that series:</value></data>
@@ -3059,7 +3059,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmCopyStepSync" xml:space="preserve"><value>Sync at least 3 times, well apart across the sky. The old syncs are added once the new ones agree with them.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Keep syncing to raise the rating.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>The old series is kept. The series taking syncs now is ended and kept in History.</value></data>
-  <data name="PmHelpCopyForward" xml:space="preserve"><value>Copy forward starts a new series with an earlier one’s syncs, so that you can add to them. Only where the axes read zero may differ: it is worked out from your new syncs, and the old ones are added once 3 new ones agree with them, to about 2′. If they do not, the old syncs are left out: set aside a poor new sync, or cancel the copy. Only an earlier series of the same tube assembly with at least 5 syncs can be copied. The app cannot see whether the mount was moved, so syncs close together may miss a small bump.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>Copy to New starts a new series with an earlier one’s syncs, so that you can add to them. Only where the axes read zero may differ: it is worked out from your new syncs, and the old ones are added once 3 new ones agree with them, to about 2′. If they do not, the old syncs are left out: set aside a poor new sync, or cancel the copy. Only an earlier series of the same tube assembly with at least 5 syncs can be copied. The app cannot see whether the mount was moved, so syncs close together may miss a small bump.</value></data>
   <data name="PmCopyWaiting" xml:space="preserve"><value>Copying the series of {0}: {1} of {2} new syncs so far. Its {3} syncs are added once {2} new ones agree with them.</value></data>
   <data name="PmCopyDisagrees" xml:space="preserve"><value>The new syncs do not agree with the series of {0}, so its syncs are left out. If one new sync was poor, set it aside. If the mount or adjusters have moved, cancel the copy.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Cancel copy</value></data>
@@ -3067,7 +3067,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Cancel the copy? The new series keeps your new syncs. The old series stays as it is.</value></data>
   <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Sync {0} more times, well apart, to bring the old series forward</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Set aside the poor sync, or cancel the copy</value></data>
-  <data name="PmSincecopyForward" xml:space="preserve"><value>an earlier series was copied forward</value></data>
+  <data name="PmSincecopyForward" xml:space="preserve"><value>an earlier series was copied into a new one</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>This series is from before a reset of the model or a change of tube assembly. Copy it only if the tube assembly on the mount is the one it was made with, seated the same way.</value></data>
   <data name="PmHelpSeriesScore" xml:space="preserve"><value>Each series rated on its own, 1 to 100, the higher the better; 0 means do not use it. A dash means there is nothing to rate it by yet: at least 3 syncs have to be checked against a prediction, which the eighth sync usually gives. It tells how well the series did when it was taken, not whether the mount has moved since.</value></data>
 </root>
