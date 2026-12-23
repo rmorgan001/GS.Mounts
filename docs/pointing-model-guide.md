@@ -95,7 +95,7 @@ The card then says when the new series started, until its first sync.
 
 ### A series started by mistake
 
-Until the new series has a score (about its eighth sync), the trash can on its row under **Sync series** takes you back to the series before. Syncs taken since move into that one. Do it only if the mount and tube assembly have not been moved and the polar axis has not been adjusted. It is there on a series you started yourself, not on one that began because the mount was switched off.
+Until the new series has a score (about its eighth sync), the trash can on its row under **Sync series** takes you back to the series before. Syncs taken since move into that one. Do it only if the mount and tube assembly have not been moved and the polar axis has not been adjusted. Going back is offered on a series you started yourself. On one with nothing to go back to, such as the one that begins after the mount was switched off, the trash can deletes the syncs in it, and is greyed while there are none.
 
 ### Adding to an earlier series
 

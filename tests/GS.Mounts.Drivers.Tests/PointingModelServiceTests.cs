@@ -1212,6 +1212,25 @@ public sealed class PointingModelServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task With_nothing_to_go_back_to_the_current_series_can_be_emptied_until_it_has_a_score()
+    {
+        Sync(-3.0, 20, false);
+        Sync(1.5, -10, false);
+        var two = await Settled();
+
+        _service.DeleteSeries(two.FrameId);
+        var emptied = await Settled();
+
+        (emptied.FrameId, emptied.Included).ShouldBe((two.FrameId, 0));
+        (await _service.Measurements()).ShouldNotContain(r => r.FrameId == two.FrameId);
+
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var scored = await Settled();
+        _service.DeleteSeries(scored.FrameId);
+        (await Settled()).Included.ShouldBe(scored.Included);
+    }
+
+    [Fact]
     public async Task Undoing_a_copy_gives_it_up_and_leaves_the_old_series_as_it_was()
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);

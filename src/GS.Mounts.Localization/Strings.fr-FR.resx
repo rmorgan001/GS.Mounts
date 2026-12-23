@@ -2970,7 +2970,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Affiche les valeurs d’un autre modèle à côté de celles du modèle utilisé. Cela ne change rien.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Supprimer la série</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Supprimer la série {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>La corbeille supprime la série : ses synchros, sa ligne ici et tout ce qui en a été repris. C’est irréversible. Sur la série en cours, elle annule plutôt son lancement : vous revenez à la série précédente, et les synchros prises depuis y passent. Elle apparaît sur une série que vous avez lancée vous-même, tant que celle-ci n’a pas de note.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>La corbeille supprime la série : ses synchros, sa ligne ici et tout ce qui en a été repris. C’est irréversible. Sur la série marquée « actuel », tant qu’elle n’a pas de note, elle annule son lancement s’il y a une série à retrouver : les synchros prises depuis y passent. S’il n’y en a pas, par exemple après l’extinction de la monture, elle supprime ses synchros, et reste grisée tant qu’il n’y en a aucune.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Supprimer la série {0} de « {1} », commencée le {2} ? Syncs : {3}. Tout ce qui en est repris disparaît aussi. Cette action est irréversible.</value></data>
   <data name="PmScore"><value>Note {0} sur 100 : les nouvelles synchronisations tombent à {1} de la prédiction.</value></data>
   <data name="PmScoreMoreSky"><value>Des synchronisations sur plus de ciel l’augmenteraient.</value></data>
@@ -3073,4 +3073,28 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Supprimer la série {0} et revenir à la série {1}</value></data>
   <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Supprimer la série {0} et revenir à la série {1} ? Ne le faites que si la monture et le tube n’ont pas bougé et que l’axe polaire n’a pas été réglé.</value></data>
   <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Supprimer la série {0} et revenir à la série {1} ? Les synchros prises depuis ({2}) passent dans la série {1}. Ne le faites que si la monture et le tube n’ont pas bougé et que l’axe polaire n’a pas été réglé.</value></data>
+  <data name="TourTopicPointsTab" xml:space="preserve"><value>Comment fonctionne l’onglet Points</value></data>
+  <data name="TourPointsCardTitle" xml:space="preserve"><value>Le modèle de pointage</value></data>
+  <data name="TourPointsCardBody" xml:space="preserve"><value>Chaque synchro envoyée par votre programme est enregistrée ici et sert à mesurer les erreurs de pointage de la monture. Dans cette version, il ne fait que mesurer : le pointage n’est pas corrigé.</value></data>
+  <data name="TourPointsFoldTitle" xml:space="preserve"><value>Ouvrir et fermer</value></data>
+  <data name="TourPointsFoldBody" xml:space="preserve"><value>Les sections sont repliées au départ : appuyez sur un titre pour l’ouvrir. Cette icône les ouvre ou les ferme toutes.</value></data>
+  <data name="TourPointsButtonsTitle" xml:space="preserve"><value>À la monture</value></data>
+  <data name="TourPointsButtonsBody" xml:space="preserve"><value>Appuyez sur « Nouvelle série de synchros » si la monture ou le trépied a été déplacé, et sur « Pôle réglé » si vous avez modifié la mise en station. « Pour commencer » ouvre les étapes dans une fenêtre à part.</value></data>
+  <data name="TourPointsTopTitle" xml:space="preserve"><value>Meilleurs modèles</value></data>
+  <data name="TourPointsTopBody" xml:space="preserve"><value>Les modèles prêts à servir, le meilleur en tête, chacun noté de 1 à 100. Choisissez le mieux noté fait pour le tube qui est sur la monture.</value></data>
+  <data name="TourPointsSelectedTitle" xml:space="preserve"><value>Modèle sélectionné</value></data>
+  <data name="TourPointsSelectedBody" xml:space="preserve"><value>Où en est le modèle utilisé, puis ce qui reste à faire. Le titre indique le nombre de choses à faire.</value></data>
+  <data name="TourPointsSkyTitle" xml:space="preserve"><value>Carte du ciel</value></data>
+  <data name="TourPointsSkyBody" xml:space="preserve"><value>Où vos synchros ont été prises. Répartissez-les dans le ciel ; l’anneau en pointillés montre un bon endroit suivant.</value></data>
+  <data name="TourPointsNumbersTitle" xml:space="preserve"><value>Les chiffres</value></data>
+  <data name="TourPointsNumbersBody" xml:space="preserve"><value>Les six termes de pointage et la certitude de chacun.</value></data>
+  <data name="TourPointsChecksTitle" xml:space="preserve"><value>Contrôles</value></data>
+  <data name="TourPointsChecksBody" xml:space="preserve"><value>La justesse des prédictions du modèle et ce qui demande un coup d’œil. S’ouvre seul en cas d’avertissement.</value></data>
+  <data name="TourPointsSeriesTitle" xml:space="preserve"><value>Historique et comparaison</value></data>
+  <data name="TourPointsSeriesBody" xml:space="preserve"><value>Chaque série avec sa note ; celle marquée « actuel » est utilisée. « Copier dans une nouvelle » complète une série antérieure. La corbeille en supprime une et, sur une série tout juste lancée, vous ramène en arrière.</value></data>
+  <data name="TourPointsBackTitle" xml:space="preserve"><value>Modèles et réglages</value></data>
+  <data name="TourPointsBackBody" xml:space="preserve"><value>Retourne la carte, pour créer, copier, exporter ou supprimer des modèles et changer les réglages communs à tous.</value></data>
+  <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Supprimer les synchros de la série {0}</value></data>
+  <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Rien à supprimer : la série {0} n’a pas de synchro.</value></data>
+  <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Supprimer les synchros ({1}) de la série {0} ? La série reste, vide. C’est irréversible.</value></data>
 </root>

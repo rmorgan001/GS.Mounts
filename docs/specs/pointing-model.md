@@ -513,7 +513,7 @@ An earlier series can be reopened as a new one and added to. The new series hold
 
 - A series begun by **New sync series**, **Pole adjusted**, **Copy to New** or an answered move keeps the frame before it (`Previous` in `frame.json`), one step only. A series with no syncs is passed over, so two presses are still one step back.
 - While the current series scores less than 1, it has a trash can: its syncs are restated into the previous frame, which takes syncs again. Copied syncs are dropped, being still in their source, and a waiting copy is given up.
-- Not offered after a lost reference (switch-off, geometry change), a reset or a change of tube assembly.
+- Not offered after a lost reference (switch-off, geometry change), a reset or a change of tube assembly. There the current series' trash can empties it (same score rule), and is greyed while it has no syncs.
 
 ## 12. User interface, server switch, phone page, logging and `gs` action
 

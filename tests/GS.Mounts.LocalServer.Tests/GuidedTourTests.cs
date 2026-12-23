@@ -327,6 +327,20 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     [Fact]
+    public void The_points_topic_goes_down_the_card_and_then_turns_it_over()
+    {
+        var topic = TourSteps.Topics.Single(t => t.Name == "PointsTab");
+
+        topic.Steps.ShouldAllBe(s => s.Page == "mount/{slot}?tab=points");
+        topic.Steps.Select(s => s.Key).ShouldBe(["PointsCard", "PointsFold", "PointsButtons", "PointsTop", "PointsSelected",
+            "PointsSky", "PointsNumbers", "PointsChecks", "PointsSeries", "PointsBack"]);
+        TourSteps.NeedsMount(topic).ShouldBeTrue();
+        // Each of the folded sections has a class of its own to be found by.
+        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        File.ReadAllText(Path.Combine(pages, "PointingHistory.razor")).ShouldContain("class=\"pm-history pm-series\"");
+    }
+
+    [Fact]
     public void The_polar_topic_lights_what_the_pole_star_clock_draws()
     {
         var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
@@ -380,7 +394,7 @@ public sealed class GuidedTourTests : IDisposable
     public void Only_the_tab_topics_need_a_connected_mount()
     {
         TourSteps.Topics.Where(TourSteps.NeedsMount).Select(t => t.Name)
-            .ShouldBe(["ChartsTab", "StatsTab", "SnapTab", "ModelTab", "PecTab", "PolarTab"]);
+            .ShouldBe(["ChartsTab", "StatsTab", "SnapTab", "ModelTab", "PecTab", "PolarTab", "PointsTab"]);
     }
 
     [Fact]

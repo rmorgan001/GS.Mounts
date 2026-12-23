@@ -369,7 +369,8 @@ public sealed class PointingModelTodoTests
         rows.Count.ShouldBe(3, table);
         System.Text.RegularExpressions.Regex.IsMatch(rows[1],
             "<button[^>]*class=\"pm-delete-series\"[^>]*aria-label=\"Delete series 1\"[^>]*>\\s*<svg[^>]*>\\s*<path").ShouldBeTrue(rows[1]);
-        rows[2].ShouldNotContain("<button");
+        // The one marked now has its can too, greyed while there is nothing in it.
+        System.Text.RegularExpressions.Regex.IsMatch(rows[2], "<button[^>]*class=\"pm-delete-series\"[^>]*disabled").ShouldBeTrue(rows[2]);
 
         // It asks first, saying which series, of which model, and how many syncs.
         var history = Source("Pages", "PointingHistory.razor");

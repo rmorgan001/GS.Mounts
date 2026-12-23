@@ -2970,7 +2970,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Zeigt die Werte eines anderen Modells neben denen des verwendeten. Es ändert nichts.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Serie löschen</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Serie {0} löschen</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Der Papierkorb löscht die Reihe: ihre Syncs, ihre Zeile hier und alles, was aus ihr übernommen wurde. Das lässt sich nicht rückgängig machen. Bei der laufenden Reihe nimmt er stattdessen den Beginn zurück: Sie kehren zur vorigen Reihe zurück, und die seither genommenen Syncs wandern dorthin. Er erscheint bei einer selbst begonnenen Reihe, bis diese eine Bewertung hat.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Der Papierkorb löscht die Reihe: ihre Syncs, ihre Zeile hier und alles, was aus ihr übernommen wurde. Das lässt sich nicht rückgängig machen. Bei der mit „aktuell“ markierten Reihe nimmt er, solange sie keine Bewertung hat, den Beginn zurück, sofern es eine Reihe davor gibt: Die seither genommenen Syncs wandern dorthin. Gibt es kein Zurück, etwa nach dem Ausschalten der Montierung, löscht er ihre Syncs und ist ausgegraut, solange sie keine hat.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Serie {0} von „{1}“, begonnen {2}, löschen? Syncs darin: {3}. Auch alles aus ihr Übernommene geht mit. Dies lässt sich nicht rückgängig machen.</value></data>
   <data name="PmScore"><value>Bewertung {0} von 100: Neue Synchronisierungen liegen innerhalb von {1} bei der Vorhersage.</value></data>
   <data name="PmScoreMoreSky"><value>Synchronisierungen über mehr Himmel würden sie erhöhen.</value></data>
@@ -3073,4 +3073,28 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Reihe {0} löschen und zu Reihe {1} zurückkehren</value></data>
   <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Reihe {0} löschen und zu Reihe {1} zurückkehren? Tun Sie das nur, wenn Montierung und Tubus nicht bewegt und die Polachse nicht verstellt wurden.</value></data>
   <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Reihe {0} löschen und zu Reihe {1} zurückkehren? Die seither genommenen Syncs ({2}) wandern in Reihe {1}. Tun Sie das nur, wenn Montierung und Tubus nicht bewegt und die Polachse nicht verstellt wurden.</value></data>
+  <data name="TourTopicPointsTab" xml:space="preserve"><value>So funktioniert die Registerkarte Punkte</value></data>
+  <data name="TourPointsCardTitle" xml:space="preserve"><value>Das Zeigmodell</value></data>
+  <data name="TourPointsCardBody" xml:space="preserve"><value>Jeder Sync, den Ihr Programm sendet, wird hier festgehalten und dient dazu, die Zeigefehler der Montierung zu messen. In dieser Version wird nur gemessen: Das Zeigen wird nicht korrigiert.</value></data>
+  <data name="TourPointsFoldTitle" xml:space="preserve"><value>Auf- und zuklappen</value></data>
+  <data name="TourPointsFoldBody" xml:space="preserve"><value>Die Abschnitte sind zunächst zugeklappt: Eine Überschrift drücken, um sie zu öffnen. Dieses Symbol öffnet oder schließt alle.</value></data>
+  <data name="TourPointsButtonsTitle" xml:space="preserve"><value>An der Montierung</value></data>
+  <data name="TourPointsButtonsBody" xml:space="preserve"><value>„Neue Sync-Reihe“ drücken, wenn Montierung oder Stativ bewegt wurden, und „Pol verstellt“, wenn die Poljustierung geändert wurde. „Erste Schritte“ öffnet die Anleitung in einem eigenen Fenster.</value></data>
+  <data name="TourPointsTopTitle" xml:space="preserve"><value>Beste Modelle</value></data>
+  <data name="TourPointsTopBody" xml:space="preserve"><value>Die einsatzbereiten Modelle, das beste zuerst, jedes mit 1 bis 100 bewertet. Wählen Sie das am höchsten bewertete für den Tubus, der auf der Montierung sitzt.</value></data>
+  <data name="TourPointsSelectedTitle" xml:space="preserve"><value>Ausgewähltes Modell</value></data>
+  <data name="TourPointsSelectedBody" xml:space="preserve"><value>Wie das verwendete Modell steht und was noch zu tun ist. Die Überschrift nennt die Zahl der offenen Punkte.</value></data>
+  <data name="TourPointsSkyTitle" xml:space="preserve"><value>Himmelskarte</value></data>
+  <data name="TourPointsSkyBody" xml:space="preserve"><value>Wo Ihre Syncs genommen wurden. Verteilen Sie sie über den Himmel; der gestrichelte Ring zeigt eine sinnvolle nächste Stelle.</value></data>
+  <data name="TourPointsNumbersTitle" xml:space="preserve"><value>Die Zahlen</value></data>
+  <data name="TourPointsNumbersBody" xml:space="preserve"><value>Die sechs Zeigeterme und wie sicher jeder ist.</value></data>
+  <data name="TourPointsChecksTitle" xml:space="preserve"><value>Prüfungen</value></data>
+  <data name="TourPointsChecksBody" xml:space="preserve"><value>Wie gut das Modell neue Syncs vorhersagt und was Aufmerksamkeit braucht. Bei einer Warnung öffnet es sich selbst.</value></data>
+  <data name="TourPointsSeriesTitle" xml:space="preserve"><value>Verlauf und Vergleich</value></data>
+  <data name="TourPointsSeriesBody" xml:space="preserve"><value>Jede Sync-Reihe mit ihrer Bewertung; die mit „aktuell“ markierte wird verwendet. „In neue kopieren“ ergänzt eine frühere. Der Papierkorb löscht eine, und bei einer eben begonnenen führt er zurück.</value></data>
+  <data name="TourPointsBackTitle" xml:space="preserve"><value>Modelle und Einstellungen</value></data>
+  <data name="TourPointsBackBody" xml:space="preserve"><value>Dreht die Karte um: Modelle anlegen, kopieren, exportieren oder löschen und die Einstellungen aller Modelle ändern.</value></data>
+  <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Die Syncs von Reihe {0} löschen</value></data>
+  <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Nichts zu löschen: Reihe {0} hat keine Syncs.</value></data>
+  <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Die Syncs ({1}) in Reihe {0} löschen? Die Reihe bleibt, leer. Das lässt sich nicht rückgängig machen.</value></data>
 </root>

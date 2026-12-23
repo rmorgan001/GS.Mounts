@@ -2970,7 +2970,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Mostra i valori di un altro modello accanto a quelli del modello in uso. Non cambia nulla.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Elimina serie</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Elimina la serie {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Il cestino elimina la serie: i suoi sync, la sua riga qui e tutto ciò che ne è stato ripreso. Non si può annullare. Sulla serie in corso ne annulla invece l’avvio: si torna alla serie precedente, e i sync presi da allora vi passano. Compare su una serie avviata da voi, finché non ha un voto.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>Il cestino elimina la serie: i suoi sync, la sua riga qui e tutto ciò che ne è stato ripreso. Non si può annullare. Sulla serie segnata «attuale», finché non ha un voto, ne annulla l’avvio se c’è una serie a cui tornare: i sync presi da allora vi passano. Se non c’è, per esempio dopo lo spegnimento della montatura, ne elimina i sync ed è in grigio finché non ce ne sono.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Eliminare la serie {0} di “{1}”, iniziata il {2}? Sync contenute: {3}. Si perde anche quanto ne viene ripreso. L’operazione non si può annullare.</value></data>
   <data name="PmScore"><value>Punteggio {0} su 100: le nuove sincronizzazioni cadono entro {1} dalla previsione.</value></data>
   <data name="PmScoreMoreSky"><value>Sincronizzazioni su più cielo lo aumenterebbero.</value></data>
@@ -3073,4 +3073,28 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Elimina la serie {0} e torna alla serie {1}</value></data>
   <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Eliminare la serie {0} e tornare alla serie {1}? Fatelo solo se montatura e tubo non sono stati mossi e l’asse polare non è stato regolato.</value></data>
   <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Eliminare la serie {0} e tornare alla serie {1}? I sync presi da allora ({2}) passano nella serie {1}. Fatelo solo se montatura e tubo non sono stati mossi e l’asse polare non è stato regolato.</value></data>
+  <data name="TourTopicPointsTab" xml:space="preserve"><value>Come funziona la scheda Punti</value></data>
+  <data name="TourPointsCardTitle" xml:space="preserve"><value>Il modello di puntamento</value></data>
+  <data name="TourPointsCardBody" xml:space="preserve"><value>Ogni sync inviata dal programma viene registrata qui e serve a misurare gli errori di puntamento della montatura. In questa versione si limita a misurare: il puntamento non viene corretto.</value></data>
+  <data name="TourPointsFoldTitle" xml:space="preserve"><value>Aprire e chiudere</value></data>
+  <data name="TourPointsFoldBody" xml:space="preserve"><value>Le sezioni sono chiuse all’inizio: premere un titolo per aprirne una. Questa icona le apre o le chiude tutte.</value></data>
+  <data name="TourPointsButtonsTitle" xml:space="preserve"><value>Alla montatura</value></data>
+  <data name="TourPointsButtonsBody" xml:space="preserve"><value>Premere «Nuova serie di sync» se la montatura o il treppiede sono stati spostati, e «Polo regolato» se è stato modificato l’allineamento polare. «Per iniziare» apre i passaggi in una finestra a parte.</value></data>
+  <data name="TourPointsTopTitle" xml:space="preserve"><value>Modelli migliori</value></data>
+  <data name="TourPointsTopBody" xml:space="preserve"><value>I modelli pronti all’uso, il migliore per primo, ciascuno valutato da 1 a 100. Scegliere quello con il punteggio più alto fatto per il tubo che è sulla montatura.</value></data>
+  <data name="TourPointsSelectedTitle" xml:space="preserve"><value>Modello selezionato</value></data>
+  <data name="TourPointsSelectedBody" xml:space="preserve"><value>Come sta il modello in uso, poi che cosa resta da fare. Il titolo dice quante cose ci sono da fare.</value></data>
+  <data name="TourPointsSkyTitle" xml:space="preserve"><value>Mappa del cielo</value></data>
+  <data name="TourPointsSkyBody" xml:space="preserve"><value>Dove sono state prese le sync. Distribuirle nel cielo; l’anello tratteggiato indica un buon punto successivo.</value></data>
+  <data name="TourPointsNumbersTitle" xml:space="preserve"><value>I numeri</value></data>
+  <data name="TourPointsNumbersBody" xml:space="preserve"><value>I sei termini di puntamento e quanto è sicuro ciascuno.</value></data>
+  <data name="TourPointsChecksTitle" xml:space="preserve"><value>Verifiche</value></data>
+  <data name="TourPointsChecksBody" xml:space="preserve"><value>Quanto bene il modello prevede le nuove sync e che cosa va controllato. Si apre da sé in caso di avviso.</value></data>
+  <data name="TourPointsSeriesTitle" xml:space="preserve"><value>Storico e confronto</value></data>
+  <data name="TourPointsSeriesBody" xml:space="preserve"><value>Ogni serie con il suo punteggio; quella segnata «attuale» è in uso. «Copia in nuova» aggiunge a una serie precedente. Il cestino ne elimina una e, su una appena avviata, riporta indietro.</value></data>
+  <data name="TourPointsBackTitle" xml:space="preserve"><value>Modelli e impostazioni</value></data>
+  <data name="TourPointsBackBody" xml:space="preserve"><value>Gira la scheda, per creare, copiare, esportare o eliminare modelli e cambiare le impostazioni comuni a tutti.</value></data>
+  <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Elimina i sync della serie {0}</value></data>
+  <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Niente da eliminare: la serie {0} non ha sync.</value></data>
+  <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Eliminare i sync ({1}) della serie {0}? La serie resta, vuota. Non si può annullare.</value></data>
 </root>

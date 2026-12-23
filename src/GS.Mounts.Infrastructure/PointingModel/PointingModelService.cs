@@ -477,7 +477,10 @@ public sealed class PointingModelService : IDisposable
     /// </summary>
     public void DeleteSeries(Guid series) => Post(() =>
     {
-        if (_model is null || _frame is null || series == _frame.FrameId) return;
+        if (_model is null || _frame is null) return;
+        // The present series is only emptied, and only while it has no score and there is nothing to undo it into.
+        var present = series == _frame.FrameId;
+        if (present && _frames.FirstOrDefault(f => f.Current) is not { UndoTo: null, Score: null or { Score: < 1 } }) return;
         var syncs = _records.Count(r => r.FrameId == series && r.Inclusion != Inclusion.Superseded);
         if (!_records.Any(r => r.FrameId == series)) return;
         if (!_storage.Remove(series))
@@ -492,6 +495,7 @@ public sealed class PointingModelService : IDisposable
         if (_beforeAutomatic?.FrameId == series) _beforeAutomatic = null;
         _carryStale = true;
         Line($"action|deleteSeries|model={Named(_model.Id)}|series={Short(series)}|syncs={syncs}");
+        if (present) ResetDerived();
         RefreshHistory();
         Refit();
         RefreshModels();

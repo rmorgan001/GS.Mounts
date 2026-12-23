@@ -115,6 +115,30 @@ public sealed class PointingModelCopyTests
         Word("PmStart6").ShouldContain(Word("PmHistCurrent"));
     }
 
+    // The series marked now always shows where the trash can is, and why it cannot be pressed when it cannot.
+    [Fact]
+    public async Task The_current_series_shows_a_trash_can_even_with_nothing_to_go_back_to()
+    {
+        async Task<string> Table(params FrameState[] frames)
+        {
+            var page = await Drawn<PointingModelFront>(new() { ["State"] = State() with { Frames = frames }, ["Slot"] = 1 });
+            var table = page[page.IndexOf("class=\"hist-frames\"", StringComparison.Ordinal)..];
+            table = table[..table.IndexOf("</table>", StringComparison.Ordinal)];
+            return table[table.LastIndexOf("<tr", StringComparison.Ordinal)..];
+        }
+
+        var empty = await Table(Series(1, false, true), Series(2, true, false) with { Syncs = 0 });
+        Regex.IsMatch(empty, "<button[^>]*class=\"pm-delete-series\"[^>]*disabled").ShouldBeTrue(empty);
+        empty.ShouldContain("Nothing to delete: series 2 has no syncs.");
+
+        var synced = await Table(Series(1, false, true), Series(2, true, false) with { Syncs = 1 });
+        synced.ShouldContain("class=\"pm-delete-series\"");
+        synced.ShouldNotContain("disabled");
+        synced.ShouldContain("Delete the syncs of series 2");
+
+        (await Table(Series(1, false, true), Series(2, true, false) with { Syncs = 9, Score = 60 })).ShouldNotContain("pm-delete-series");
+    }
+
     [Fact]
     public async Task The_dialog_gives_the_rules_and_what_to_do_to_use_the_new_series()
     {

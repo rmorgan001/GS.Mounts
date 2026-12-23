@@ -2970,7 +2970,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmHelpCompare" xml:space="preserve"><value>Shows another model’s figures beside those of the one in use. It changes nothing.</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>Delete series</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Delete series {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. On the current series it takes back starting it instead: you return to the series before, and the syncs taken since move into it. It is there on a series you started yourself, until that series has a score.</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. On the series marked “now”, while it has no score, it takes back starting it, where there is one to go back to: you return to the series before, and the syncs taken since move into it. With nothing to go back to, such as after the mount was switched off, it deletes the syncs in it, and is greyed while there are none.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Delete series {0} of “{1}”, begun {2}? Syncs in it: {3}. Anything carried forward from it goes too. This cannot be undone.</value></data>
   <data name="PmScore"><value>Score {0} of 100: new syncs land within {1} of the prediction.</value></data>
   <data name="PmScoreMoreSky"><value>Syncs over more of the sky would raise it.</value></data>
@@ -3073,4 +3073,28 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Delete series {0} and go back to series {1}</value></data>
   <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Delete series {0} and go back to series {1}? Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.</value></data>
   <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Delete series {0} and go back to series {1}? The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.</value></data>
+  <data name="TourTopicPointsTab" xml:space="preserve"><value>How the Points tab works</value></data>
+  <data name="TourPointsCardTitle" xml:space="preserve"><value>The pointing model</value></data>
+  <data name="TourPointsCardBody" xml:space="preserve"><value>Each sync your program sends is recorded here and used to measure how the mount points wrong. In this version it only measures: pointing is not corrected.</value></data>
+  <data name="TourPointsFoldTitle" xml:space="preserve"><value>Open and close</value></data>
+  <data name="TourPointsFoldBody" xml:space="preserve"><value>The sections start folded: press a heading to open one. This icon opens them all, or closes them.</value></data>
+  <data name="TourPointsButtonsTitle" xml:space="preserve"><value>At the mount</value></data>
+  <data name="TourPointsButtonsBody" xml:space="preserve"><value>Press “New sync series” if the mount or tripod has been physically moved, and “Pole adjusted” if you have changed the polar alignment. “Getting started” opens the steps in a window of its own.</value></data>
+  <data name="TourPointsTopTitle" xml:space="preserve"><value>Top models</value></data>
+  <data name="TourPointsTopBody" xml:space="preserve"><value>The models ready to be used, best first, each scored from 1 to 100. Pick the highest-scoring one made for the tube assembly that is on the mount.</value></data>
+  <data name="TourPointsSelectedTitle" xml:space="preserve"><value>Model selected</value></data>
+  <data name="TourPointsSelectedBody" xml:space="preserve"><value>How the model in use stands, then what is still to be done. The heading says how many things there are to do.</value></data>
+  <data name="TourPointsSkyTitle" xml:space="preserve"><value>Sky plot</value></data>
+  <data name="TourPointsSkyBody" xml:space="preserve"><value>Where your syncs were taken. Spread them over the sky; the dashed ring shows a useful next place.</value></data>
+  <data name="TourPointsNumbersTitle" xml:space="preserve"><value>The numbers</value></data>
+  <data name="TourPointsNumbersBody" xml:space="preserve"><value>The six pointing terms and how sure each one is.</value></data>
+  <data name="TourPointsChecksTitle" xml:space="preserve"><value>Checks</value></data>
+  <data name="TourPointsChecksBody" xml:space="preserve"><value>How well the model predicts new syncs, and anything that needs a look. It opens by itself on a warning.</value></data>
+  <data name="TourPointsSeriesTitle" xml:space="preserve"><value>History and compare</value></data>
+  <data name="TourPointsSeriesBody" xml:space="preserve"><value>Every sync series with its score; the one marked “now” is in use. “Copy to New” adds to an earlier one. The trash can deletes one, and on one you have just started it takes you back.</value></data>
+  <data name="TourPointsBackTitle" xml:space="preserve"><value>Models and settings</value></data>
+  <data name="TourPointsBackBody" xml:space="preserve"><value>Turns the card over, to make, copy, export or delete models and to change the settings every model uses.</value></data>
+  <data name="PmEmptySeriesNumber" xml:space="preserve"><value>Delete the syncs of series {0}</value></data>
+  <data name="PmEmptySeriesNothing" xml:space="preserve"><value>Nothing to delete: series {0} has no syncs.</value></data>
+  <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Delete the {1} sync(s) in series {0}? The series stays, empty. This cannot be undone.</value></data>
 </root>

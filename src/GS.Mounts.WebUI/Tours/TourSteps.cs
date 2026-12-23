@@ -233,6 +233,24 @@ public static partial class TourSteps
     ];
 
     /// <summary>
+    /// A mount's Points tab, from the top of the card down, then the button that turns it over to the models and settings.
+    /// The sections are folded, so their headings are what is lit; the sky plot is passed over until there is a sync.
+    /// </summary>
+    public static IReadOnlyList<TourStep> PointsTab { get; } =
+    [
+        new(".pointing-card", "PointsCard", "mount/{slot}?tab=points"),
+        new(".pointing-card .face.front .pm-fold-all", "PointsFold", "mount/{slot}?tab=points"),
+        new(".pointing-card .pm-actions .pm-model-buttons", "PointsButtons", "mount/{slot}?tab=points"),
+        new(".pointing-card details.pm-top", "PointsTop", "mount/{slot}?tab=points"),
+        new(".pointing-card details.pm-selected", "PointsSelected", "mount/{slot}?tab=points"),
+        new(".pointing-card .sky-plot", "PointsSky", "mount/{slot}?tab=points"),
+        new(".pointing-card details.pm-numbers", "PointsNumbers", "mount/{slot}?tab=points"),
+        new(".pointing-card details.pm-checks", "PointsChecks", "mount/{slot}?tab=points"),
+        new(".pointing-card details.pm-series", "PointsSeries", "mount/{slot}?tab=points"),
+        new(".pointing-card .tools button.turn", "PointsBack", "mount/{slot}?tab=points")
+    ];
+
+    /// <summary>
     /// A mount's Setup page: its cards, one by one, and the row of buttons that saves them. The page is the mount's own,
     /// and a step for a card that is not on it is passed over.
     /// </summary>
@@ -278,7 +296,7 @@ public static partial class TourSteps
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("PointsTab", PointsTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>

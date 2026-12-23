@@ -2970,7 +2970,7 @@
   <data name="PmHelpCompare" xml:space="preserve"><value>将另一个模型的数值与当前模型的数值并排显示，不做任何更改。</value></data>
   <data name="PmDeleteSeries" xml:space="preserve"><value>删除系列</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>删除系列 {0}</value></data>
-  <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：它的同步、此处的这一行以及从中沿用的一切。无法撤销。在当前系列上，它改为撤销开始该系列：回到前一个系列，此后进行的同步移入其中。它出现在你自己开始的系列上，直到该系列有评分为止。</value></data>
+  <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：它的同步、此处的这一行以及从中沿用的一切。无法撤销。在标有“当前”的系列上，在它有评分之前，若有可返回的系列，则撤销开始该系列：此后进行的同步移入前一个系列。若无可返回的系列（例如赤道仪关机之后），则删除其中的同步；没有同步时按钮为灰色。</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>删除“{1}”的系列 {0}（开始于 {2}）吗？同步点数：{3}。从中沿用的数值也会一并删除。此操作无法撤销。</value></data>
   <data name="PmScore"><value>评分 {0}（满分 100）：新的同步与预测相差在 {1} 以内。</value></data>
   <data name="PmScoreMoreSky"><value>在更大的天区同步可以提高评分。</value></data>
@@ -3073,4 +3073,28 @@
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}</value></data>
   <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。</value></data>
   <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？此后进行的 {2} 次同步将移入系列 {1}。仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。</value></data>
+  <data name="TourTopicPointsTab" xml:space="preserve"><value>指向点标签页如何使用</value></data>
+  <data name="TourPointsCardTitle" xml:space="preserve"><value>指向模型</value></data>
+  <data name="TourPointsCardBody" xml:space="preserve"><value>程序发来的每次同步都记录在此，用于测量赤道仪的指向误差。此版本只做测量，不修正指向。</value></data>
+  <data name="TourPointsFoldTitle" xml:space="preserve"><value>展开与折叠</value></data>
+  <data name="TourPointsFoldBody" xml:space="preserve"><value>各分区默认折叠：点按标题即可展开。此图标可全部展开或全部折叠。</value></data>
+  <data name="TourPointsButtonsTitle" xml:space="preserve"><value>在赤道仪旁</value></data>
+  <data name="TourPointsButtonsBody" xml:space="preserve"><value>赤道仪或三脚架被移动过时按“新同步系列”；调整过极轴时按“已调整极轴”。“入门步骤”在单独的窗口中显示步骤。</value></data>
+  <data name="TourPointsTopTitle" xml:space="preserve"><value>最佳模型</value></data>
+  <data name="TourPointsTopBody" xml:space="preserve"><value>可以使用的模型，最好的在前，每个按 1 到 100 评分。请为赤道仪上的镜筒选择评分最高的模型。</value></data>
+  <data name="TourPointsSelectedTitle" xml:space="preserve"><value>所选模型</value></data>
+  <data name="TourPointsSelectedBody" xml:space="preserve"><value>当前模型的状况，以及还需要做什么。标题上显示待办事项的数量。</value></data>
+  <data name="TourPointsSkyTitle" xml:space="preserve"><value>天空图</value></data>
+  <data name="TourPointsSkyBody" xml:space="preserve"><value>同步所在的位置。请分散到整个天空；虚线圆环提示下一个合适的位置。</value></data>
+  <data name="TourPointsNumbersTitle" xml:space="preserve"><value>数值</value></data>
+  <data name="TourPointsNumbersBody" xml:space="preserve"><value>六个指向项，以及每一项的可靠程度。</value></data>
+  <data name="TourPointsChecksTitle" xml:space="preserve"><value>检验</value></data>
+  <data name="TourPointsChecksBody" xml:space="preserve"><value>模型对新同步的预测有多准，以及需要注意的事项。出现警告时会自动展开。</value></data>
+  <data name="TourPointsSeriesTitle" xml:space="preserve"><value>历史与对比</value></data>
+  <data name="TourPointsSeriesBody" xml:space="preserve"><value>每个同步系列及其评分；标有“当前”的正在使用。“复制到新系列”可在早先系列上继续添加。垃圾桶删除系列；在刚开始的系列上则带你退回。</value></data>
+  <data name="TourPointsBackTitle" xml:space="preserve"><value>模型与设置</value></data>
+  <data name="TourPointsBackBody" xml:space="preserve"><value>翻转卡片，可新建、复制、导出或删除模型，以及修改所有模型共用的设置。</value></data>
+  <data name="PmEmptySeriesNumber" xml:space="preserve"><value>删除系列 {0} 的同步</value></data>
+  <data name="PmEmptySeriesNothing" xml:space="preserve"><value>没有可删除的内容：系列 {0} 还没有同步。</value></data>
+  <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>删除系列 {0} 中的 {1} 次同步？系列会保留，但为空。无法撤销。</value></data>
 </root>

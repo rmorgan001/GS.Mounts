@@ -12,7 +12,7 @@
     var from = withTerms.FirstOrDefault(f => f.Number == _from) ?? (withTerms.Count > 1 ? withTerms[^2] : null);
     var to = withTerms.FirstOrDefault(f => f.Number == _to) ?? withTerms.LastOrDefault();
 }
-<details class="pm-history">
+<details class="pm-history pm-series">
     <summary><h3>@Text["PmHistTitle"]</h3></summary>
     <h4>@Text["PmHistTerms"]</h4>
     @if (History.Count > 1)
@@ -74,6 +74,13 @@
                                            Question="@Text[frame.UndoSyncs > 0 ? "ConfirmPmUndoSeriesSyncs" : "ConfirmPmUndoSeries", frame.Number, back, frame.UndoSyncs]"
                                            Confirmed="() => UndoSeries.InvokeAsync()" />
                         }
+                        @* The series marked now always shows where the can is: to undo it, to empty it, or greyed with the reason. *@
+                        @if (frame.Current && frame.UndoTo is null && frame.Score is not > 0)
+                        {
+                            var emptied = frame.Id;
+                            <ConfirmButton Class="pm-delete-series" Icon="trash" Label="@NowLabel(frame)" Yes="@Text["PmDeleteSeries"]" Hint="@NowLabel(frame)" Disabled="@(frame.Syncs == 0)"
+                                           Question="@Text["ConfirmPmEmptySeries", frame.Number, frame.Syncs]" Confirmed="() => DeleteSeries.InvokeAsync(emptied)" />
+                        }
                         @if (!frame.Current)
                             {
                                 <ConfirmButton Class="pm-delete-series" Icon="trash" Label="@Text["PmDeleteSeriesNumber", frame.Number]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmDeleteSeriesNumber", frame.Number]"
@@ -122,6 +129,8 @@
 </details>
 
 @code {
+    private string NowLabel(FrameState frame) => Text[frame.Syncs > 0 ? "PmEmptySeriesNumber" : "PmEmptySeriesNothing", frame.Number];
+
     // Everything about the table in one place: its score, and what the buttons on a row do.
     private string SeriesHelp => string.Join("\n\n", Text["PmHelpSeriesScore"].Value, Text["PmHelpCopyForward"].Value, Text["HintPmDeleteSeries"].Value);
 
