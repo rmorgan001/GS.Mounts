@@ -77,7 +77,8 @@ Each trial starts an axis from a stop, waits 3.5 s (10 s at half sidereal, or as
 the speed afterwards.
 Wrong means more than 0.05 % from the commanded speed, from a fit whose standard error is no more than 0.01 %. The speed
 before the action is judged too, where there is time to measure it, so that an axis wrong from the start shows as such:
-the summary gives it as so many wrong of so many judged, or `not measured`.
+the summary gives it as so many wrong of so many judged, or `not measured`. That look lasts only a few seconds and
+scatters more, so there wrong means more than 0.1 %.
 A wrong axis is then stopped, started again and measured.
 
 | Group | Conditions | What is done to the running axis |

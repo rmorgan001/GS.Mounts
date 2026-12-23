@@ -39,8 +39,11 @@ $TravelReturnDegrees = 15.0
 $FastestMultiple = 8
 # The faults seen are 0.17 % and 0.29 %; good trials were within 0.003 %.
 $WrongBeyondPercent = 0.05
+# The short look before an action scatters by nearly that on a good mount, so it is allowed twice as much: still well
+# under the faults.
+$WrongBeforeBeyondPercent = 0.1
 # A fitted speed is judged only when its standard error is this small. After an action the window is long and a fifth
-# of the limit is asked; the short window before one allows half.
+# of the limit is asked; the short window before one allows half the limit.
 $MostUncertainPercent = $WrongBeyondPercent / 5
 $MostUncertainBeforePercent = $WrongBeyondPercent / 2
 # A finished run brings back an axis further than this from where it started.
@@ -425,12 +428,13 @@ function Invoke-GoTo($mount, [double] $degrees) {
 }
 
 # A measured speed against what was commanded: its error and uncertainty in percent, and what that makes it.
-function Get-Verdict($measured, [double] $commanded, [double] $mostUncertain = $MostUncertainPercent) {
+function Get-Verdict($measured, [double] $commanded, [double] $mostUncertain = $MostUncertainPercent,
+    [double] $wrongBeyond = $WrongBeyondPercent) {
     if ($null -eq $measured.StandardError) { return [pscustomobject]@{ Error = $null; Uncertainty = $null; Result = 'unmeasured' } }
     $percent = ($measured.Speed / $commanded - 1) * 100
     $uncertainty = [Math]::Abs($measured.StandardError / $commanded) * 100
     $result = if ($uncertainty -gt $mostUncertain) { 'unmeasured' }
-    elseif ([Math]::Abs($percent) -gt $WrongBeyondPercent) { 'WRONG' }
+    elseif ([Math]::Abs($percent) -gt $wrongBeyond) { 'WRONG' }
     else { 'ok' }
     [pscustomobject]@{ Error = $percent; Uncertainty = $uncertainty; Result = $result }
 }
@@ -473,7 +477,7 @@ function Invoke-Trial($mount, $condition, [double] $MeasureSeconds = 10, [double
     $after = Measure-Speed $mount $axis $MeasureSeconds
     $commanded = $condition.Expect * $sidereal
     $verdict = Get-Verdict $after $commanded
-    $beforeVerdict = $before ? (Get-Verdict $before ($condition.Start * $sidereal) $MostUncertainBeforePercent) : $null
+    $beforeVerdict = $before ? (Get-Verdict $before ($condition.Start * $sidereal) $MostUncertainBeforePercent $WrongBeforeBeyondPercent) : $null
 
     $repair = $null; $repairVerdict = $null
     if ($verdict.Result -eq 'WRONG') {
@@ -532,6 +536,7 @@ function Write-Summary([string] $path, $mount, $trials, [System.Collections.IDic
     $lines.Add('a looser fit is unmeasured. A trial already wrong before its action cannot be put down to the action. Fast and')
     $lines.Add('slow give how many of the wrong ran that way and the range of their errors. Repaired is right again after a stop')
     $lines.Add('and a start. Wrong before the action is out of the trials whose speed could be judged then.')
+    $lines.Add("The short look before the action is judged against $WrongBeforeBeyondPercent %, as it scatters more than the long one.")
     $lines.Add('')
     $lines.Add('| Condition | Tried | Wrong | Wrong before the action | Fast, % | Slow, % | Unmeasured | Repaired |')
     $lines.Add('|---|---|---|---|---|---|---|---|')

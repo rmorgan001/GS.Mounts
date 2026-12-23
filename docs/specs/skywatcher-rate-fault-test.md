@@ -46,6 +46,9 @@ Speed comes only from the controller: the axis counts and the controller's own m
 reply, fitted over the window. A trial is wrong when the speed differs from the commanded one by more than 0.05%
 (the faults are 0.17% and 0.29%; good trials today were within 0.003%).
 
+The speed just before the action comes from a much shorter window, and is wrong only beyond 0.1% (2026-12-23: on a good
+mount that window read up to 0.08% slow).
+
 ## Conditions
 
 Each is repeated (10 times unless asked otherwise), in a shuffled order so that none is tied to a time of the run.

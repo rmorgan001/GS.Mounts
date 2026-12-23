@@ -555,6 +555,17 @@ Test 'an axis a hair behind its start is not shown with two signs' {
     Assert-Equal (Get-Whereabouts $mount) 'axis 1 +0.00 degrees, axis 2 +0.00 degrees from where the run started'
 }
 
+Test 'the short look before the action allows a good axis its scatter' {
+    $s = New-StandIn
+    # 0.075 % slow: more than the long measurement allows, less than the short look can tell apart from scatter.
+    $s.State.StartFactor = 0.99925
+    $folder = Invoke-Run $s 'scatter' @{ Groups = 'control' }
+    $trial = Get-Trials $folder
+    Assert-Equal $trial.BeforeResult 'ok'
+    Assert-Equal $trial.Result 'WRONG'
+    if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'before the action is judged against 0\.1 %') { throw 'not said' }
+}
+
 Remove-Item $out -Recurse -Force -ErrorAction SilentlyContinue
 
 # ---- results
