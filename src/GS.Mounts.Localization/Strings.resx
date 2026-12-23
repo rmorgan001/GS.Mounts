@@ -109,6 +109,7 @@
   <data name="Setup" xml:space="preserve"><value>Setup</value></data>
   <data name="SetupAsked" xml:space="preserve"><value>Opened by an ASCOM application — Save to return</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Done. You can close this page.</value></data>
+  <data name="SetupNextConnection" xml:space="preserve"><value>Takes effect when the mount next connects: {0}</value></data>
   <data name="Saved" xml:space="preserve"><value>Saved. Site, limits, poll intervals, guide rates and control apply now; other changes when the mount next connects.</value></data>
   <data name="DisconnectToChange" xml:space="preserve"><value>Disconnect GS Mount {0} to change its driver or connection</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Allow raw commands</value></data>

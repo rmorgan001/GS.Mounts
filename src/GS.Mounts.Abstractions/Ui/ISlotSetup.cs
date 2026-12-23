@@ -55,6 +55,9 @@ public interface ISlotSetup
     /// </summary>
     void Save(int slot, Func<SlotSettings, SlotSettings> change);
 
+    /// <summary>False when a save is held in memory only and lost when the server closes.</summary>
+    bool SavesAreKept => true;
+
     /// <summary>Says something the setup page did, as <see cref="IMountPanel.Announce"/> does.</summary>
     void Announce(int slot, GS.Mounts.Core.Domain.MountAnnouncement what) { }
 }

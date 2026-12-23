@@ -117,10 +117,13 @@ public sealed class GamepadController(
         // A button is one action's: the one that had it is left without, and the page says so.
         LostButton = settings.Server.GamepadButtons.Where(m => m.Value == button && m.Key != action.ToString())
             .Select(m => Enum.TryParse<GamepadAction>(m.Key, out var lost) ? lost : (GamepadAction?)null).FirstOrDefault();
-        var map = settings.Server.GamepadButtons.Where(m => m.Value != button && m.Key != action.ToString())
-            .ToDictionary(m => m.Key, m => m.Value);
-        map[action.ToString()] = button;
-        settings.UpdateServer(settings.Server with { GamepadButtons = map });
+        settings.UpdateServer(saved =>
+        {
+            var map = saved.GamepadButtons.Where(m => m.Value != button && m.Key != action.ToString())
+                .ToDictionary(m => m.Key, m => m.Value);
+            map[action.ToString()] = button;
+            return saved with { GamepadButtons = map };
+        });
         GS.Mounts.Abstractions.Monitoring.UiLog.Write(monitor, 0, "GamepadLearned", $"{action}|{button}");
         Learning = null;
     }

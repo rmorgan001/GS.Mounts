@@ -75,7 +75,7 @@ public sealed class PhoneSetup(
         var oldPhone = settings.Server.PhoneAlerts;
         var before = oldPhone.Webhook.HeaderNames;
         // Checked and saved first: a refused setting leaves the secrets as they were.
-        settings.UpdateServer(settings.Server with { PhoneAlerts = phone });
+        settings.UpdateServer(s => s with { PhoneAlerts = phone });
         foreach (var (name, value) in typed) secrets.Set(name, value);
         foreach (var name in before.Except(phone.Webhook.HeaderNames)) secrets.Set(SecretNames.Header(name), null);
         // The settings and which secrets were typed, by name: a secret's value is never logged.

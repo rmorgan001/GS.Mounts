@@ -45,19 +45,19 @@ public sealed class GamepadViewModel(
 
     public void SetOn(bool on)
     {
-        settings.UpdateServer(settings.Server with { GamepadOn = on });
+        settings.UpdateServer(s => s with { GamepadOn = on });
         Note("GamepadOn", on ? "on" : "off");
     }
 
     public void ChooseMount(int mount)
     {
-        settings.UpdateServer(settings.Server with { GamepadMount = mount });
+        settings.UpdateServer(s => s with { GamepadMount = mount });
         Note("GamepadMount", mount.ToString(System.Globalization.CultureInfo.InvariantCulture));
     }
 
     public void ChooseDevice(string? device)
     {
-        settings.UpdateServer(settings.Server with { GamepadDevice = string.IsNullOrEmpty(device) ? null : device });
+        settings.UpdateServer(s => s with { GamepadDevice = string.IsNullOrEmpty(device) ? null : device });
         Note("GamepadDevice", string.IsNullOrEmpty(device) ? "any" : device);
     }
 
@@ -78,9 +78,9 @@ public sealed class GamepadViewModel(
 
     public void Clear(GamepadAction action)
     {
-        settings.UpdateServer(settings.Server with
+        settings.UpdateServer(s => s with
         {
-            GamepadButtons = settings.Server.GamepadButtons.Where(m => m.Key != action.ToString())
+            GamepadButtons = s.GamepadButtons.Where(m => m.Key != action.ToString())
                 .ToDictionary(m => m.Key, m => m.Value)
         });
         Note("GamepadClear", action.ToString());
@@ -89,7 +89,7 @@ public sealed class GamepadViewModel(
     /// <summary>Puts the usual mapping back.</summary>
     public void ResetButtons()
     {
-        settings.UpdateServer(settings.Server with { GamepadButtons = GamepadDefaults.Buttons() });
+        settings.UpdateServer(s => s with { GamepadButtons = GamepadDefaults.Buttons() });
         Note("GamepadResetButtons");
     }
 }

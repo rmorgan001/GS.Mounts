@@ -109,6 +109,7 @@
   <data name="Setup" xml:space="preserve"><value>Einrichtung</value></data>
   <data name="SetupAsked" xml:space="preserve"><value>Von einer ASCOM-Anwendung geöffnet – zum Zurückkehren speichern</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Fertig. Sie können diese Seite schließen.</value></data>
+  <data name="SetupNextConnection" xml:space="preserve"><value>Wirkt erst beim nächsten Verbinden der Montierung: {0}</value></data>
   <data name="Saved" xml:space="preserve"><value>Gespeichert. Standort, Grenzwerte, Abfrageintervalle, Korrekturraten und Steuerung gelten sofort; andere Änderungen beim nächsten Verbinden.</value></data>
   <data name="DisconnectToChange" xml:space="preserve"><value>GS Mount {0} trennen, um Treiber oder Verbindung zu ändern</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Rohbefehle erlauben</value></data>

@@ -41,6 +41,8 @@ public sealed class SlotSetup(
 
     public void Announce(int slot, MountAnnouncement what) => slots[slot].Announce(what);
 
+    public bool SavesAreKept => !settings.IsReadOnly;
+
     public void Save(int slot, Func<SlotSettings, SlotSettings> change)
     {
         SlotSettings? before = null, after = null;

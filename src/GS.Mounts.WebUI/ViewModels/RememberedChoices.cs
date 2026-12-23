@@ -29,7 +29,7 @@ public static class RememberedChoices
     {
         var server = settings.Server;
         if (server.GpsPort == port && server.GpsBaud == baud && server.GpsTimeout == seconds) return;
-        settings.UpdateServer(server with { GpsPort = port, GpsBaud = baud, GpsTimeout = seconds });
+        settings.UpdateServer(s => s with { GpsPort = port, GpsBaud = baud, GpsTimeout = seconds });
         UiLog.Write(monitor, 0, "RememberGpsPort", $"{port}|{baud}|{seconds}");
     }
 
@@ -38,7 +38,7 @@ public static class RememberedChoices
     {
         var server = settings.Server;
         if (server.CdcAddress == address && server.CdcPort == port) return;
-        settings.UpdateServer(server with { CdcAddress = address, CdcPort = port });
+        settings.UpdateServer(s => s with { CdcAddress = address, CdcPort = port });
         UiLog.Write(monitor, 0, "RememberCdcAddress", $"{address}:{port}");
     }
 }

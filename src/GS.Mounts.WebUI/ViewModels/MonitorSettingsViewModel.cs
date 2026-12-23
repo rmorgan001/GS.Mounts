@@ -87,7 +87,23 @@ public sealed class MonitorSettingsViewModel : ObservableObject
         (StartMonitor, LogMonitor, LogSession, LiveToFile) =
             (logging.StartMonitor, logging.LogMonitor, logging.LogSession, logging.LiveToFile);
         ErrorMessage = null;
+        _loaded = _setup.Get();
+        _asShown = Typed(_loaded);
     }
+
+    // The settings as they were read, and what saving the page untouched would have made of them.
+    private ServerSettings? _loaded, _asShown;
+
+    // Laid over the settings, of which these are one part.
+    private ServerSettings Typed(ServerSettings on) => on with
+    {
+        Logging = new MonitorSettings
+        {
+            Devices = [.. _devices.Order()], Categories = [.. _categories.Order()],
+            Types = [.. _types.Order()], StartMonitor = StartMonitor, LogMonitor = LogMonitor, LiveToFile = LiveToFile,
+            LogSession = LogSession
+        }
+    };
 
     /// <summary>
     /// Ticks what the session log takes: information, warnings and errors, from every device and category that anything
@@ -123,8 +139,7 @@ public sealed class MonitorSettingsViewModel : ObservableObject
     {
         try
         {
-            var settings = _setup.Get();
-            _setup.Save(settings with { Logging = change(settings.Logging) });
+            _setup.Save(latest => latest with { Logging = change(latest.Logging) });
             (StartMonitor, LiveToFile) = (_setup.Get().Logging.StartMonitor, _setup.Get().Logging.LiveToFile);
             ErrorMessage = null;
         }
@@ -139,16 +154,9 @@ public sealed class MonitorSettingsViewModel : ObservableObject
     {
         try
         {
-            // Laid over the settings as they are now, of which these are one part.
-            _setup.Save(_setup.Get() with
-            {
-                Logging = new MonitorSettings
-                {
-                    Devices = [.. _devices.Order()], Categories = [.. _categories.Order()],
-                    Types = [.. _types.Order()], StartMonitor = StartMonitor, LogMonitor = LogMonitor, LiveToFile = LiveToFile,
-                    LogSession = LogSession
-                }
-            });
+            _setup.Save(latest => ThreeWay.Same(latest, _loaded) || _asShown is null
+                ? Typed(latest)
+                : ThreeWay.Merge(_asShown, Typed(_loaded!), latest));
             Load();
             return true;
         }

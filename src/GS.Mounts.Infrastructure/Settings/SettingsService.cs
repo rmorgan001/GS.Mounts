@@ -200,6 +200,20 @@ public sealed class SettingsService : ISettingsService
         ServerChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <inheritdoc />
+    public ServerSettings UpdateServer(Func<ServerSettings, ServerSettings> change)
+    {
+        ServerSettings next;
+        lock (_gate)
+        {
+            next = change(Server);
+            SettingsValidator.Validate(next);
+            _store.Save(_store.Value with { Server = SettingsJson.Copy(next) });
+        }
+        ServerChanged?.Invoke(this, EventArgs.Empty);
+        return next;
+    }
+
     // Called with _gate held. What was saved, and why it is no longer marked parked if it was.
     private (SlotSettings Saved, string? Forgotten) Store(SlotSettings settings)
     {

@@ -153,10 +153,14 @@ public sealed class ServerSetup(
         UiLog.Write(monitor, 0, "SetPin", string.IsNullOrEmpty(value) ? "cleared" : "set");
     }
 
-    public void Save(ServerSettings next)
+    public void Save(ServerSettings next) => Save(_ => next);
+
+    public bool SavesAreKept => !settings.IsReadOnly;
+
+    public void Save(Func<ServerSettings, ServerSettings> change)
     {
         var before = settings.Server;
-        settings.UpdateServer(next);
+        var next = settings.UpdateServer(saved => change(before = saved));
         // The names of the settings that changed, not their values.
         if (UiLog.Changed(before, next) is { Length: > 0 } changed) UiLog.Write(monitor, 0, "SaveServerSettings", changed);
     }

@@ -45,6 +45,15 @@ public interface ISettingsService
     /// <exception cref="SettingsException">The settings cannot be accepted or written.</exception>
     void UpdateServer(ServerSettings settings);
 
+    /// <summary>Changes the server settings in one step, so that a change made at the same moment is not lost.</summary>
+    /// <exception cref="SettingsException">They would not be usable, or cannot be written.</exception>
+    ServerSettings UpdateServer(Func<ServerSettings, ServerSettings> change)
+    {
+        var next = change(Server);
+        UpdateServer(next);
+        return next;
+    }
+
     /// <summary>What the user should know about the file as it was read, or null.</summary>
     string? Warning { get; }
 

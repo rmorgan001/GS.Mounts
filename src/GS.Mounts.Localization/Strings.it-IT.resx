@@ -109,6 +109,7 @@
   <data name="Setup" xml:space="preserve"><value>Configurazione</value></data>
   <data name="SetupAsked" xml:space="preserve"><value>Aperta da un’applicazione ASCOM — salva per tornare</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Fatto. Puoi chiudere questa pagina.</value></data>
+  <data name="SetupNextConnection" xml:space="preserve"><value>Ha effetto alla prossima connessione della montatura: {0}</value></data>
   <data name="Saved" xml:space="preserve"><value>Salvato. Sito, limiti, intervalli, velocità di guida e controllo valgono subito; il resto alla prossima connessione.</value></data>
   <data name="DisconnectToChange" xml:space="preserve"><value>Disconnetti GS Mount {0} per cambiare driver o collegamento</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Consenti comandi grezzi</value></data>

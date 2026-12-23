@@ -109,6 +109,7 @@
   <data name="Setup" xml:space="preserve"><value>Configuration</value></data>
   <data name="SetupAsked" xml:space="preserve"><value>Ouvert par une application ASCOM — enregistrez pour revenir</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>Terminé. Vous pouvez fermer cette page.</value></data>
+  <data name="SetupNextConnection" xml:space="preserve"><value>Prend effet à la prochaine connexion de la monture : {0}</value></data>
   <data name="Saved" xml:space="preserve"><value>Enregistré. Le site, les limites, les intervalles, les vitesses de guidage et le contrôle s’appliquent tout de suite ; le reste à la prochaine connexion.</value></data>
   <data name="DisconnectToChange" xml:space="preserve"><value>Déconnectez GS Mount {0} pour changer de pilote ou de liaison</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>Autoriser les commandes brutes</value></data>

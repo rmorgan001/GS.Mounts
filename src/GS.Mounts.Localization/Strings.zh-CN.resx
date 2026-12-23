@@ -109,6 +109,7 @@
   <data name="Setup" xml:space="preserve"><value>设置</value></data>
   <data name="SetupAsked" xml:space="preserve"><value>由 ASCOM 应用打开——保存后返回</value></data>
   <data name="SetupAnswered" xml:space="preserve"><value>完成。可以关闭此页面。</value></data>
+  <data name="SetupNextConnection" xml:space="preserve"><value>赤道仪下次连接时生效：{0}</value></data>
   <data name="Saved" xml:space="preserve"><value>已保存。观测地点、限位、轮询间隔、导星速率和控制方式立即生效；其他更改在下次连接时生效。</value></data>
   <data name="DisconnectToChange" xml:space="preserve"><value>断开GS Mount {0} 后才能更改驱动或连接</value></data>
   <data name="AllowRaw" xml:space="preserve"><value>允许原始指令</value></data>

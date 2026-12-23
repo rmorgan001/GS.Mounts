@@ -302,34 +302,66 @@ public sealed class ServerSettingsViewModel : ObservableObject
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
         LogRetentionDays = saved.LogRetentionDays.ToString(CultureInfo.CurrentCulture);
         ErrorMessage = null;
+        _loaded = saved;
+        _asShown = Typed(saved);
     }
+
+    // The saved settings, which hold more than this page edits, with the page's boxes laid over them.
+    private ServerSettings Typed(ServerSettings on)
+    {
+        static int Whole(string text, string what) =>
+            int.TryParse(text, NumberStyles.Integer, CultureInfo.CurrentCulture, out var value)
+                ? value
+                : throw new FormatException($"{what} must be a whole number");
+        var port = Whole(Port, "The web port");
+        var pitch = Whole(BeepFrequency, "The beep's pitch");
+        var length = Whole(BeepDuration, "The beep's length");
+        var days = Whole(LogRetentionDays, "The days logs are kept");
+        var httpsPort = Whole(HttpsPort, "The secure port");
+        var pin = NewPin.Trim();
+        return on with
+        {
+            LanEnabled = LanEnabled,
+            // What the validator asks for: that a PIN has been set. The PIN itself is kept with the secrets.
+            AccessCodeHash = pin.Length > 0
+                ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(pin)))
+                : on.AccessCodeHash ?? (_setup.PinSet ? "set" : null),
+            Language = Language,
+            ToastWarnings = ToastWarnings,
+            NotifyErrors = NotifyErrors,
+            Updates = on.Updates with { CheckDaily = CheckUpdates, IncludePreReleases = IncludePreReleases },
+            OpenOnStartup = OpenOnStartup,
+            StartWithWindows = StartWithWindows,
+            OpenOnFirstConnect = OpenOnFirstConnect,
+            KestrelPort = port,
+            HttpsEnabled = HttpsEnabled,
+            HttpsPort = httpsPort,
+            CertificateFile = string.IsNullOrWhiteSpace(CertificateFile) ? null : CertificateFile.Trim(),
+            VoiceOn = VoiceOn,
+            GuidedTours = GuidedTours,
+            TourVoice = TourVoice ?? "",
+            WizardGuide = WizardGuide,
+            PointingModel = PointingModel,
+            AllowBeeps = AllowBeeps,
+            BeepFrequency = pitch,
+            BeepDuration = length,
+            LogRetentionDays = days
+        };
+    }
+
+    // The settings as they were read, and what saving the page untouched would have made of them.
+    private ServerSettings? _loaded, _asShown;
 
     /// <summary>Saves them. False, with a message, if a value cannot be used.</summary>
     public bool Save()
     {
-        if (!int.TryParse(Port, NumberStyles.Integer, CultureInfo.CurrentCulture, out var port))
+        try
         {
-            ErrorMessage = "The web port must be a whole number";
-            return false;
+            _ = Typed(_setup.Get());
         }
-        if (!int.TryParse(BeepFrequency, NumberStyles.Integer, CultureInfo.CurrentCulture, out var pitch))
+        catch (FormatException e)
         {
-            ErrorMessage = "The beep's pitch must be a whole number";
-            return false;
-        }
-        if (!int.TryParse(BeepDuration, NumberStyles.Integer, CultureInfo.CurrentCulture, out var length))
-        {
-            ErrorMessage = "The beep's length must be a whole number";
-            return false;
-        }
-        if (!int.TryParse(LogRetentionDays, NumberStyles.Integer, CultureInfo.CurrentCulture, out var days))
-        {
-            ErrorMessage = "The days logs are kept must be a whole number";
-            return false;
-        }
-        if (!int.TryParse(HttpsPort, NumberStyles.Integer, CultureInfo.CurrentCulture, out var httpsPort))
-        {
-            ErrorMessage = "The secure port must be a whole number";
+            ErrorMessage = e.Message;
             return false;
         }
         var pin = NewPin.Trim();
@@ -348,35 +380,13 @@ public sealed class ServerSettingsViewModel : ObservableObject
             if (pin.Length > 0) _setup.SetPin(pin);
             if (NewCertificatePassword.Length > 0) _setup.SetCertificatePassword(NewCertificatePassword);
             // Laid over the saved settings, which hold more than this page edits.
-            _setup.Save(_setup.Get() with
-            {
-                LanEnabled = LanEnabled,
-                // What the validator asks for: that a PIN has been set. The PIN itself is kept with the secrets.
-                AccessCodeHash = pin.Length > 0
-                    ? Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(pin)))
-                    : _setup.Get().AccessCodeHash ?? (_setup.PinSet ? "set" : null),
-                Language = Language,
-                ToastWarnings = ToastWarnings,
-                NotifyErrors = NotifyErrors,
-                Updates = _setup.Get().Updates with { CheckDaily = CheckUpdates, IncludePreReleases = IncludePreReleases },
-                OpenOnStartup = OpenOnStartup,
-                StartWithWindows = StartWithWindows,
-                OpenOnFirstConnect = OpenOnFirstConnect,
-                KestrelPort = port,
-                HttpsEnabled = HttpsEnabled,
-                HttpsPort = httpsPort,
-                CertificateFile = string.IsNullOrWhiteSpace(CertificateFile) ? null : CertificateFile.Trim(),
-                VoiceOn = VoiceOn,
-                GuidedTours = GuidedTours,
-                TourVoice = TourVoice ?? "",
-                WizardGuide = WizardGuide,
-                PointingModel = PointingModel,
-                AllowBeeps = AllowBeeps,
-                BeepFrequency = pitch,
-                BeepDuration = length,
-                LogRetentionDays = days
-            });
+            _setup.Save(latest => ThreeWay.Same(latest, _loaded) || _asShown is null
+                ? Typed(latest)
+                : ThreeWay.Merge(_asShown, Typed(_loaded!), latest));
             Load();
+            if (!_setup.SavesAreKept)
+                ErrorMessage = "This is not written to disk and is lost when the server closes: see the warning on " +
+                               "the Overview page";
             return true;
         }
         catch (Exception e)

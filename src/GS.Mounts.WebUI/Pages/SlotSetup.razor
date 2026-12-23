@@ -30,6 +30,12 @@ else
         {
             <Notice Class="message ok" Dismissed="@(() => _saved = false)">@Text["Saved"]</Notice>
         }
+        @if (_view.WaitingForConnection.Count > 0)
+        {
+            <Notice About="@(string.Join(',', _view.WaitingForConnection))">
+                @Text["SetupNextConnection", string.Join(", ", _view.WaitingForConnection.Select(key => Text[key].Value))]
+            </Notice>
+        }
         @if (_view.Connected)
         {
             <Notice>@Text["DisconnectToChange", Slot]</Notice>

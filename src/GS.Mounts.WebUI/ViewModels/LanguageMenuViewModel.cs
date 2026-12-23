@@ -36,7 +36,7 @@ public sealed class LanguageMenuViewModel(IServerSetup setup)
     public bool Choose(string language)
     {
         if (language == Current) return false;
-        setup.Save(setup.Get() with { Language = language });
+        setup.Save(saved => saved with { Language = language });
         return true;
     }
 }

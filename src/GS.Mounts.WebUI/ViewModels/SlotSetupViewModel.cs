@@ -672,6 +672,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         if (fix.ElevationM is { } elevation) Elevation = Text(elevation);
     }
 
+    /// <summary>What the last save changed that a connected mount does not take up yet, by resource key.</summary>
+    public IReadOnlyList<string> WaitingForConnection { get; private set; } = [];
+
     /// <summary>Reads the saved settings, discarding edits.</summary>
     public void Load()
     {
@@ -768,6 +771,43 @@ public sealed class SlotSetupViewModel : ObservableObject
             Fields[field.Key] = node is null ? ShownDefault(field) : AsShown(field, node);
         }
         ErrorMessage = _portsProblem;
+        _loaded = s;
+        try
+        {
+            _asShown = Edited(s);
+        }
+        catch (Exception e) when (e is FormatException or ArgumentException or OverflowException)
+        {
+            _asShown = null;
+        }
+    }
+
+    // The slot as it was read, and what saving the page untouched would have made of it.
+    private SlotSettings? _loaded, _asShown;
+
+    // What another page or the mount has saved since stays, unless this page changed it too.
+    private SlotSettings Laid(SlotSettings latest)
+    {
+        // A slot not yet set up is offered a driver and a name that a comparison would take for saved ones.
+        if (_loaded is not { IsConfigured: true } loaded || _asShown is not { } shown || ThreeWay.Same(latest, loaded))
+            return Edited(latest);
+        var typed = Edited(loaded);
+        var next = ThreeWay.Merge(shown, typed, latest, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
+            nameof(SlotSettings.AxisTravel), nameof(SlotSettings.GuideRates));
+        // One driver's settings mean nothing to another.
+        if (typed.DriverId != shown.DriverId) return next with { DriverSettings = typed.DriverSettings };
+        return latest.DriverId != shown.DriverId ? next with { DriverSettings = latest.DriverSettings } : next;
+    }
+
+    // What is read once, at the connection.
+    private static IEnumerable<string> Waiting(SlotSettings before, SlotSettings after)
+    {
+        if (before.GotoPrecisionDegrees != after.GotoPrecisionDegrees) yield return "GotoPrecision";
+        if (before.MinPulseRaMs != after.MinPulseRaMs) yield return "MinPulseRa";
+        if (before.MinPulseDecMs != after.MinPulseDecMs) yield return "MinPulseDec";
+        if (before.RaTrackingOffset != after.RaTrackingOffset) yield return "RaTrackingOffset";
+        if (before.AltAzIntervalMs != after.AltAzIntervalMs) yield return "AltAzInterval";
+        if (!ThreeWay.Same(before.Can, after.Can)) yield return "CanSection";
     }
 
     /// <summary>The health thresholds that can be chosen.</summary>
@@ -850,8 +890,14 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         try
         {
-            _setup.Save(Slot, Edited);
+            WaitingForConnection = [];
+            var before = _setup.Get(Slot);
+            _setup.Save(Slot, Laid);
+            if (_setup.IsConnected(Slot)) WaitingForConnection = [.. Waiting(before, _setup.Get(Slot))];
             Load();
+            if (!_setup.SavesAreKept)
+                ErrorMessage = "This is not written to disk and is lost when the server closes: see the warning on " +
+                               "the Overview page";
             _setup.Announce(Slot, MountAnnouncement.SettingsSaved);
             return true;
         }

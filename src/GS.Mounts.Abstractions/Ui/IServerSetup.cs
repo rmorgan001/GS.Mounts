@@ -77,6 +77,12 @@ public sealed record RegistrationReport(
 /// <summary>What the server settings page reads and saves.</summary>
 public interface IServerSetup
 {
+    /// <summary>Changes the saved settings in one step, so that a change made at the same moment is not lost.</summary>
+    void Save(Func<ServerSettings, ServerSettings> change) => Save(change(Get()));
+
+    /// <summary>False when a save is held in memory only and lost when the server closes.</summary>
+    bool SavesAreKept => true;
+
     /// <summary>The saved settings.</summary>
     ServerSettings Get();
 
