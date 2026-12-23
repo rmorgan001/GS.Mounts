@@ -42,14 +42,16 @@
     <ProjectReference Include="..\GS.Mounts.Localization\GS.Mounts.Localization.csproj" />
     <ProjectReference Include="..\GS.Mounts.WebUI\GS.Mounts.WebUI.csproj" />
   </ItemGroup>
+  <!-- What the server says to the desktop window: one file, compiled into both. -->
+  <ItemGroup>
+    <Compile Include="..\GS.Mounts.Desktop\ServerWindow.cs" Link="Hosting\ServerWindow.cs" />
+  </ItemGroup>
   <!--
     In a debug build the desktop window is built first and copied beside the server, as an install lays them out, so
     the tray opens the window. A release build leaves it to the publish steps.
   -->
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <ProjectReference Include="..\GS.Mounts.Desktop\GS.Mounts.Desktop.csproj" ReferenceOutputAssembly="false" />
-    <!-- What the server says to the window, one file for both. -->
-    <Compile Include="..\GS.Mounts.Desktop\ServerWindow.cs" Link="Hosting\ServerWindow.cs" />
   </ItemGroup>
   <Target Name="_CopyDesktopWindow" AfterTargets="Build" Condition="'$(Configuration)' == 'Debug'">
     <ItemGroup>

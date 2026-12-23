@@ -84,6 +84,16 @@ public sealed class DesktopCloseTests
         Source("GS.Mounts.Desktop", "SingleInstance.cs").ShouldContain("ServerWindow.PipeName");
     }
 
+    // The server project has parts for Debug builds only; a release build needs this file just as much.
+    [Fact]
+    public void The_shared_file_is_compiled_into_the_server_in_every_configuration()
+    {
+        var shared = System.Xml.Linq.XDocument.Parse(Source("GS.Mounts.LocalServer", "GS.Mounts.LocalServer.csproj"))
+            .Descendants("Compile").Single(c => c.Attribute("Include")!.Value.EndsWith("ServerWindow.cs", StringComparison.Ordinal));
+
+        shared.AncestorsAndSelf().Select(e => e.Attribute("Condition")?.Value).ShouldAllBe(c => c == null);
+    }
+
     private static string Source(params string[] path)
     {
         var root = AppContext.BaseDirectory;
