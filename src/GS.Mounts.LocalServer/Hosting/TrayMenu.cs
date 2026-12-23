@@ -64,6 +64,13 @@ public sealed class TrayMenu(
         lifetime.RequestShutdown();
     }
 
+    /// <summary>Exits because another program asked: nobody may be there to answer, so the mounts are stopped and nothing is asked.</summary>
+    public void CloseAsked()
+    {
+        slots.EmergencyStopAll();
+        lifetime.RequestShutdown();
+    }
+
     /// <summary>The menu's words for the alerts, with how many are open.</summary>
     public string AlertsEntry => TrayText.AlertsEntry(alerts?.All().Count(a => a.Unread) ?? 0);
 

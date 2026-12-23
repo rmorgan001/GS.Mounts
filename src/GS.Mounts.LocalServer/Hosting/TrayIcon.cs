@@ -265,6 +265,7 @@ internal sealed class TrayIcon : IDisposable
             SynchronizationContext.SetSynchronizationContext(new WindowsFormsSynchronizationContext());
             _context = SynchronizationContext.Current;
             _ready.Set();
+            Application.AddMessageFilter(new CloseRequests(actions.CloseAsked));
             Application.Run();
             icon.Visible = false;
         }

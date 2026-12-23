@@ -121,4 +121,33 @@ public sealed class StopConfirmTests : IDisposable
         _asked.ShouldHaveSingleItem().ShouldContain("exit", Case.Insensitive);
         _lifetime.ShutdownRequested.IsSet.ShouldBeTrue();
     }
+
+    // Nobody is there to answer when another program asks for the close, so it is not asked: the mounts stop and the server ends.
+    [Fact]
+    public void A_close_asked_for_by_another_program_stops_the_mounts_and_shuts_down_without_asking()
+    {
+        _h.Slots[1].Connect(1);
+        _h.Slots[1].Command(layer => layer.MoveAxis(Axis.Axis1, 1));
+
+        Menu().CloseAsked();
+
+        _asked.ShouldBeEmpty();
+        _h.Slots[1].Mount.Layer.Slewing.ShouldBeFalse();
+        _lifetime.ShutdownRequested.IsSet.ShouldBeTrue();
+    }
+
+    // taskkill and the like post WM_CLOSE to the program's windows; a tray program has no window of its own to close.
+    [Theory]
+    [InlineData(0x0010, true)] // WM_CLOSE
+    [InlineData(0x0201, false)] // a left button press
+    public void The_tray_thread_takes_a_close_message_as_a_request_to_shut_down(int message, bool taken)
+    {
+        var asked = 0;
+        var filter = new CloseRequests(() => asked++);
+        var sent = System.Windows.Forms.Message.Create(0, message, 0, 0);
+
+        filter.PreFilterMessage(ref sent).ShouldBe(taken);
+
+        asked.ShouldBe(taken ? 1 : 0);
+    }
 }
