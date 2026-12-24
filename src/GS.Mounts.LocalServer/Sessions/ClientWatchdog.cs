@@ -62,6 +62,8 @@ public sealed class ClientWatchdog : IDisposable
     // moment it last acted was for, so that it acts once until something newer happens.
     private long _ui;
     private long _kept; // Keep going, which counts whether or not the web pages do
+    private long _setGoing; // the last command from the web pages that set the mount going
+    private long _armedAgain; // when the web pages armed it again after it had acted; counts whatever the setting
     private long _warnedAt;
     private long _unparked;
     private long _restarted;
@@ -183,7 +185,12 @@ public sealed class ClientWatchdog : IDisposable
     /// <summary>Someone used the web pages: a command, or Keep going. Counts as a client being there.</summary>
     public void UiTouched()
     {
-        if (_settings().On) Volatile.Write(ref _ui, _ticks());
+        var settings = _settings();
+        if (!settings.On) return;
+        var now = _ticks();
+        Volatile.Write(ref _ui, now);
+        // Where this arms it again after it has acted, it stays armed if the pages are later made not to count.
+        if (settings.UiCountsAsPresence) ArmAgain(now);
     }
 
     /// <summary>Keep going was pressed: someone says they are there, whether or not using the web pages counts.</summary>
@@ -193,6 +200,30 @@ public sealed class ClientWatchdog : IDisposable
         Volatile.Write(ref _kept, _ticks());
         _log("Watchdog: Keep going was pressed");
     }
+
+    /// <summary>
+    /// A command from the web pages has set the mount going: tracking turned on, a slew, a move. Once the watchdog has
+    /// acted that is the owner's plain wish, as Keep going is, and it arms the watchdog again from now whether or
+    /// not using the web pages counts.
+    /// </summary>
+    public void SetGoing()
+    {
+        if (!_settings().On) return;
+        var now = _ticks();
+        Volatile.Write(ref _setGoing, now);
+        ArmAgain(now);
+    }
+
+    // Only while it has acted and nothing but the pages has been heard since: before it acts, and once a client
+    // calls or Keep going is pressed, the pages count or not as the setting says.
+    private void ArmAgain(long now)
+    {
+        var acted = Volatile.Read(ref _actedFor);
+        if (acted >= 0 && (Heard() ?? 0) <= acted) Volatile.Write(ref _armedAgain, now);
+    }
+
+    /// <summary>The clock timestamp of the last command from the web pages that set the mount going, or 0.</summary>
+    public long LastSetGoing => Volatile.Read(ref _setGoing);
 
     /// <summary>The clock timestamp of the last use of the web pages, or 0.</summary>
     public long LastUiTouch => Volatile.Read(ref _ui);
@@ -266,6 +297,7 @@ public sealed class ClientWatchdog : IDisposable
             : reference == Volatile.Read(ref _kept) ? "Keep going"
             : reference == Volatile.Read(ref _unparked) ? "the mount being unparked"
             : reference == Volatile.Read(ref _restarted) ? "the mount being connected, or the computer waking"
+            : reference == Volatile.Read(ref _setGoing) ? "a command from the web pages that set the mount going"
             : "a use of the web pages";
         var seconds = (_ticks() - reference) / _perSecond;
         return $"{what}, {(seconds < 60 ? $"{seconds} s" : $"{seconds / 60} min")} ago";
@@ -538,14 +570,22 @@ public sealed class ClientWatchdog : IDisposable
         settings.GoneMinutes is not null && _clients.AnyCall && !_target.Parked
         && (_target.Tracking || _target.Moving) && _target.Hold == WatchdogHold.None;
 
-    // The newest sign that someone is there: a client's call, the web pages if they count, the last unpark or wake.
+    // The newest sign that someone is there: a client's call, the web pages if they count or have armed it again
+    // after it acted, the last unpark or wake.
     private long? Reference(WatchdogSettings settings)
+    {
+        var newest = Math.Max(Heard() ?? 0, Volatile.Read(ref _armedAgain));
+        if (settings.UiCountsAsPresence) newest = Math.Max(newest, Volatile.Read(ref _ui));
+        return newest > 0 ? newest : null;
+    }
+
+    // The newest sign other than a use of the web pages: a client's call, Keep going, the last unpark or wake.
+    private long? Heard()
     {
         // A call that is still running is a client there, however long it takes.
         if (_clients.AnyInCall) return _ticks();
         var newest = Math.Max(_clients.NewestCall ?? 0, Math.Max(Volatile.Read(ref _unparked), Volatile.Read(ref _restarted)));
         newest = Math.Max(newest, Volatile.Read(ref _kept));
-        if (settings.UiCountsAsPresence) newest = Math.Max(newest, Volatile.Read(ref _ui));
         return newest > 0 ? newest : null;
     }
 

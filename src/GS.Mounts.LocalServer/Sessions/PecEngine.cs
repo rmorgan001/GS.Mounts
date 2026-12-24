@@ -612,10 +612,6 @@ public sealed class PecEngine : IDisposable
             _watching = false;
             _lastHome = mount?.Layer.AutoHomeOutcome;
             _lastReSyncs = mount?.Layer.ReSyncCount ?? 0;
-            // Not parked, the step count may have started afresh: it counts from something new until an auto home. A
-            // slot that has none yet is given one, so that no curve is made without a lineage to compare.
-            if (mount is not null && (!_session.ConnectedAtPark || Settings.Lineage.Length == 0))
-                Settle(s => s with { Lineage = NewRun(), StepOffset = 0 });
             ResetTrace();
             if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
             stop = _playback is not null;
@@ -648,18 +644,15 @@ public sealed class PecEngine : IDisposable
         {
             return (stop, start);
         }
+        // What the step count counts from is kept by the session, which hears of each of these as it happens, with or
+        // without this engine: here is only what they mean for what is being made or played.
         // An auto home sets the step count from the home sensor: it now counts from the sensor's place.
         if (mount.Layer.AutoHomeOutcome is { End: AutoHomeEnd.Succeeded } home && !ReferenceEquals(home, _lastHome))
         {
             _lastHome = home;
-            var lineage = SensorPlace();
+            var lineage = SensorPlace(_services.Settings.GetSlot(_slot));
             // The counters were set afresh: what was made or resynced this connection counted from before.
             _madeNow.Clear();
-            if (Settings.Lineage != lineage)
-            {
-                Settle(s => s with { Lineage = lineage });
-                Log("PEC: auto home set the step count from the home sensor; curves made after an auto home are in step again");
-            }
             // A curve playing that does not count from the sensor is now out of step with the worm.
             if (_playback is { } playing && playing.Model.Lineage != lineage)
             {
@@ -673,9 +666,6 @@ public sealed class PecEngine : IDisposable
         {
             _lastReSyncs = reSyncs;
             _madeNow.Clear();
-            var lineage = NewRun();
-            Settle(s => s with { Lineage = lineage, StepOffset = 0 });
-            Log(MonitorType.Warning, "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm");
             if (_capture is not null) End(PecCaptureStage.Failed, "ReSync moved the step count during the capture", null);
             if (_playback is not null)
             {
@@ -925,16 +915,17 @@ public sealed class PecEngine : IDisposable
         return lineage.Length == 0 ? !_session.ConnectedAtPark : lineage != Settings.Lineage;
     }
 
-    /// <summary>What a step count set by an auto home counts from: the home sensor, at the place saved for it.</summary>
-    private static string NewRun() => "run:" + Guid.NewGuid().ToString("N")[..12];
+    /// <summary>What a step count that started afresh counts from: something new each time.</summary>
+    internal static string NewRun() => "run:" + Guid.NewGuid().ToString("N")[..12];
 
+    /// <summary>What a step count set by an auto home counts from: the home sensor, at the place saved for it.</summary>
     public const string SensorLineage = "sensor:";
 
     /// <summary>What an imported curve's step count counted from: unknown here.</summary>
     public const string ImportedLineage = "imported";
 
     // The sensor's saved place is part of it: moved, the counters it sets mean something else.
-    private string SensorPlace() => _services.Settings.GetSlot(_slot).AutoHomeSensor is { } at
+    internal static string SensorPlace(SlotSettings slot) => slot.AutoHomeSensor is { } at
         ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{SensorLineage}{at.Axis1Degrees:0.####},{at.Axis2Degrees:0.####}")
         : SensorLineage + "90,90";
 

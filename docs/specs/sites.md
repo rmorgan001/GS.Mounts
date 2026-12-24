@@ -34,6 +34,8 @@ Owner's instructions, 2026-11-27. Implement as follows.
 
 **Across the equator** (added Dec 23, from the review): park and home positions are axis angles, so each slot records which hemisphere they were made for (`Park.South`). However its site came to move, a slot whose resolved latitude is now on the other side has them turned when it next connects, with an alert; a connected mount keeps its hemisphere until then. The wizard records it at Finish, imports clear it, and the server records it at start for a file that does not say.
 
+**A mount that connects parked** (added Dec 24, from the review): it has not moved, and the turned angles of its park position are another pose, so nothing is turned at connecting. Its counters are set to the angles it was parked at, an alert says the turn waits, and the positions (park and home) are turned and saved when it is unparked, once; a mount left parked is treated the same at each connection until then. A mount whose driver starts it at home is no longer parked at connecting, and is turned there. The alert says "were turned" only once the turn is saved; a turn that cannot be saved is said so, the positions stay as they were, and it is tried again at the next connection. A home position now applies to a connected mount when it is saved, as a park position does.
+
 ## Delete a site in use
 - RefuseIfInUse (default): fail and list slots. DetachSlotsToCustom: copy values into each linked slot as Custom,
   then delete. UI offers both.

@@ -315,6 +315,18 @@ Test 'a mount that falls silent ends the run, is told to stop, and keeps what wa
     if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'stopped early') { throw 'summary does not say so' }
 }
 
+Test 'a trace that can no longer be written does not keep the axes from being stopped' {
+    $s = New-StandIn
+    $inner = $s.Transceive
+    $sent = @{ Count = 0 }
+    # The run's own trace is closed under it at the fortieth command, as a full disk or a folder gone would do.
+    $s.Transceive = { param([string] $command) if (++$sent.Count -eq 40) { $trace.Dispose() }; & $inner $command }
+    $folder = Join-Path $out 'notrace'
+    Assert-Throws { Invoke-Run $s 'notrace' @{ Groups = 'control'; Repeats = 5 } 3> $null } 'closed'
+    foreach ($want in ':K1', ':K2') { if ($s.State.Received -cnotcontains $want) { throw "never sent $want" } }
+    if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'stopped early') { throw 'summary does not say so' }
+}
+
 Test 'too few readings are unmeasured, not ok' {
     $s, $mount = New-Ready
     $slow = New-Mount { param($c) Start-Sleep -Milliseconds 300; & $s.Transceive $c }.GetNewClosure()

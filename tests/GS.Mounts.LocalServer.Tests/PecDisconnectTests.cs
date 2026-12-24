@@ -13,6 +13,12 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text;
+using GS.Mounts.Abstractions.Drivers;
+using GS.Mounts.Abstractions.Link;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Timing;
+using GS.Mounts.Drivers.SkyWatcher;
 using GS.Mounts.Drivers.Tests.SkyWatcher;
 using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
@@ -23,13 +29,15 @@ namespace GS.Mounts.LocalServer.Tests;
 public sealed class PecDisconnectTests : IDisposable
 {
     private readonly SessionHarness _h = new();
+    private readonly FakeSkyWatcher _fake = new();
+    private readonly Listening _line;
     private readonly SlotManager _slots;
 
-    public PecDisconnectTests() =>
-        _slots = new SlotManager(_h.Services with
-        {
-            Drivers = [.. _h.Services.Drivers, new FakeSkyWatcherFactory(new FakeSkyWatcher())]
-        });
+    public PecDisconnectTests()
+    {
+        _line = new Listening(_fake);
+        _slots = new SlotManager(_h.Services with { Drivers = [.. _h.Services.Drivers, new Factory(_line)] });
+    }
 
     public void Dispose()
     {
@@ -40,23 +48,62 @@ public sealed class PecDisconnectTests : IDisposable
     [Fact]
     public void A_mount_that_has_gone_before_PEC_asks_about_its_worm_is_not_warned_about()
     {
-        _h.Settings.Save(SessionHarness.Simulated(6) with { DriverId = "SkyWatcher", ShowPecTab = true });
-        var before = _h.Settings.GetSlot(6).Pec.Lineage;
+        // The tab is off, so that PEC starts when it is asked for below and not at the connection.
+        _h.Settings.Save(SessionHarness.Simulated(6) with { DriverId = "SkyWatcher", ShowPecTab = false });
+        var session = _slots[6];
+        session.Connect(1);
         var gone = new ManualResetEventSlim();
-        // PEC saves a new lineage between taking the mount and asking it about its worm: disconnect just then.
-        _h.Settings.SlotChanged += (_, slot) =>
+        // PEC has taken the mount and asks what it is, the controller's voltage with the rest: the mount goes just
+        // then, and what comes back down the line is not an answer.
+        _line.Asked = text =>
         {
-            if (slot != 6 || gone.IsSet || _h.Settings.GetSlot(6).Pec.Lineage == before) return;
-            _slots[6].Disconnect(1);
+            if (gone.IsSet || !text.StartsWith(":q1", StringComparison.Ordinal)) return;
+            _ = session.DisconnectAsync(1);
+            SpinWait.SpinUntil(() => !session.IsOpen, TimeSpan.FromSeconds(10));
+            _fake.Override[":q1"] = "=ZZZZZZ";
             gone.Set();
         };
 
-        _slots[6].Connect(1);
-        _ = _slots[6].Pec;
+        _ = session.Pec;
 
         gone.Wait(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        session.Disconnect(1);
         // Waits for the look that was under way: the state is read under the same lock.
-        _ = _slots[6].Pec.Read();
+        _ = session.Pec.Read();
         _h.Monitor.Entries.Where(e => e.Message.StartsWith("PEC")).ShouldBeEmpty();
+    }
+
+    // The fake controller, with word of what is about to reach it.
+    private sealed class Listening(FakeSkyWatcher mount) : ITransport
+    {
+        /// <summary>Called with each command before the controller has it.</summary>
+        public Action<string>? Asked { get; set; }
+
+        public bool IsOpen => mount.IsOpen;
+        public string Description => mount.Description;
+        public string? ExclusiveKey => mount.ExclusiveKey;
+        public int BytesToRead => mount.BytesToRead;
+        public void Open() => mount.Open();
+        public void Close() => mount.Close();
+        public void Dispose() => mount.Dispose();
+        public void DiscardInput() => mount.DiscardInput();
+        public int Read(Span<byte> buffer, TimeSpan timeout) => mount.Read(buffer, timeout);
+
+        public void Write(ReadOnlySpan<byte> data)
+        {
+            Asked?.Invoke(Encoding.ASCII.GetString(data).TrimEnd('\r'));
+            mount.Write(data);
+        }
+    }
+
+    private sealed class Factory(ITransport line) : IMountDriverFactory
+    {
+        private readonly SkyWatcherDriverFactory _real = new();
+        public string DriverId => _real.DriverId;
+        public IDriverSettingsDescriptor Settings => _real.Settings;
+        public void Validate(SlotSettings slot) => _real.Validate(slot);
+
+        public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter) =>
+            _real.Create(slot, clock, waiter) with { Transport = line };
     }
 }

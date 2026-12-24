@@ -376,4 +376,51 @@ public sealed class WatchdogPageTests : IDisposable
         line.ActingInSeconds.ShouldBeNull();
         GC.KeepAlive(telescope);
     }
+
+    // Only a command that sets the mount going is told to the watchdog as that: reading the page, a stop and
+    // tracking turned off are not.
+    [Fact]
+    public void The_panel_tells_the_watchdog_of_a_command_that_sets_the_mount_going()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, UiCountsAsPresence = false } });
+        var telescope = new Com.Telescope1(new Com.ComContext(
+            new Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
+        if (telescope.AtPark) telescope.Unpark();
+        var panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory());
+        var watchdog = _h.Session(1).Watchdog.ShouldNotBeNull();
+
+        long Told()
+        {
+            var at = watchdog.LastSetGoing;
+            Thread.Sleep(2);
+            return at;
+        }
+
+        panel.Read();
+        panel.SetTracking(false);
+        panel.MoveAxis(Axis.Axis1, 0);
+        panel.Abort();
+        panel.KeepGoing();
+        Told().ShouldBe(0);
+
+        panel.SetTracking(true);
+        var tracking = Told();
+        tracking.ShouldBeGreaterThan(0);
+
+        panel.MoveAxis(Axis.Axis1, 0.5);
+        var moving = Told();
+        moving.ShouldBeGreaterThan(tracking);
+        panel.MoveAxis(Axis.Axis1, 0);
+        Told().ShouldBe(moving);
+
+        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 1) % 24, 40));
+        var slewing = Told();
+        slewing.ShouldBeGreaterThan(moving);
+        panel.Abort();
+        panel.Read();
+        Told().ShouldBe(slewing);
+        GC.KeepAlive(telescope);
+    }
 }

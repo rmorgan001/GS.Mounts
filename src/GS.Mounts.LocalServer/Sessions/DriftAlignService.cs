@@ -142,7 +142,9 @@ public sealed class DriftAlignService : IDisposable
     private string? _detail, _alert;
     private DriftTargetState? _target;
     private readonly List<DriftSample> _samples = [];
-    private DriftFit? _fit, _previous;
+    private DriftFit? _fit;
+    // The measurement before this one, as the error it stood for at the hour angle its own star had.
+    private PolarReading? _previous;
     private double? _error;
     private NudgeAdvice? _advice;
     private DriftPhdLink _link;
@@ -659,7 +661,11 @@ public sealed class DriftAlignService : IDisposable
         var altitude = stage == DriftStage.Altitude;
         var hours = Middle(info, star, fit);
         var shows = PolarError.Shows(altitude, hours);
-        var error = PolarError.FromDrift(fit.SlopeArcsecondsPerMinute, shows);
+        // The error with its sign, at this measurement's own hour angle: the figure shown is its size, and the advice
+        // compares it with the last one's. Slopes are not compared, for a star further round the sky drifts at another
+        // rate under the same error.
+        var reading = PolarError.Signed(fit, altitude, hours);
+        var error = Math.Abs(reading.Arcminutes);
         // A line through scatter with no trend says little, but a mount that is aligned has none: it counts as under a
         // limit when even a slope as steep as the noise allows would be.
         var upper = PolarError.FromDrift(Math.Abs(fit.SlopeArcsecondsPerMinute) + 2 * fit.SlopeStandardError, shows);
@@ -677,8 +683,8 @@ public sealed class DriftAlignService : IDisposable
         NudgeAdvice? advice;
         lock (_gate)
         {
-            advice = _previous is { } before ? PolarError.Compare(before, fit) : null;
-            (_fit, _error, _advice, _previous) = (fit, error, advice, fit);
+            advice = _previous is { } before ? PolarError.Compare(before, reading) : null;
+            (_fit, _error, _advice, _previous) = (fit, error, advice, reading);
             _refraction = altitude ? refraction : null;
             _baseTurn = !altitude && latitude > 0.05 ? error / latitude : null;
             _note = fit.Noisy && !reference ? DriftNote.Noisy

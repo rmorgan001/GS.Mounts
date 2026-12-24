@@ -5,7 +5,7 @@ pointing model's. Nine reviewers each took one area of them, on the code at `75f
 also looked at the easter eggs, which have no spec. They read the code and ran probe tests on the simulator and fakes;
 no mount, serial port, browser, phone, PHD2 or outside service was used, and the probes were thrown away.
 
-**Nothing below is fixed.** "Run" means a probe test showed it; "read" means from the code. Every area's other fixes
+The five high findings were fixed on 2026-12-24; see "What was done" at the end. The medium and low ones are open. "Run" means a probe test showed it; "read" means from the code. Every area's other fixes
 were judged sound. None of this is new in 0.1.7: the code reviewed is the code of 0.1.6 with that day's later fixes.
 
 ## High
@@ -127,6 +127,31 @@ Told in a line each; the reviewers' reasons are not kept here.
   of Stop defeats "never throws".
 - **Easter eggs.** A key event with no key throws on every page. Cloud Busters stays open over Back and Forward. All
   egg text is English only.
+
+## What was done, 2026-12-24
+
+Each fix has tests that failed before it. Simulator, fakes and the stand-in only; nothing tried on a mount or with PHD2.
+
+1. **Parked across the equator.** The turned angles are another pose, and a parked mount has not moved, so the turn is
+   not made at connect: the mount is taken to stand where it was parked, the alert says the positions are turned when
+   it is unparked, and they are turned and saved then, once. The old code also wrote the mirror pose into the counters
+   at connect, which the review had not seen. A mount that starts at home is turned at connect. A turn that cannot be
+   saved is said so. A saved home position now applies to a connected mount at once, as a park position did.
+   Left: a parked fork with no park position chosen is still taken to stand at the new hemisphere's default.
+2. **Watchdog.** Tracking on, a GoTo, a move, a flip, Find home or an unpark from the pages arms the watchdog again
+   after it has acted, whether or not the pages count, with the whole wait from that command. A page merely open or
+   used for anything else still does not count when the box is unticked. Before the watchdog has acted, nothing is
+   changed. Left: the box ticked and unticked again with no page use between goes back to "acted".
+3. **Drift advice.** Each measurement is turned into a signed error at its own star's hour angle at the middle of its
+   own run, with its standard error scaled the same way, and the advice compares those. The card's error is the same
+   figure. A cut of a tenth is only just outside the noise of a three-minute run.
+4. **PEC lineage.** The session, not the engine, renews the lineage: at a connection not at park, an auto home and a
+   ReSync (the third was not in the finding). The engine no longer saves it. The pointing layer has a new `ReSynced`
+   event for this.
+5. **Rate fault test.** A trace that cannot be written is let go of before the stop, with a warning.
+
+**Decided by the owner, 2026-12-24:** Comet Sweeper covering the phone's Stop and direction pad is to stay as it is.
+The moon story was written anew, with nothing taken from the film, and its words are bright green.
 
 ## Not covered
 

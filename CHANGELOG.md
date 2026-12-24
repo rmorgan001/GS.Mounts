@@ -8,6 +8,14 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **A site moved across the equator, with the mount parked:** the mount was told it stood in the mirror image of where it was parked, and was said to have had its park and home positions turned when they had not been saved. It is now taken to stand where it was parked, and the positions are turned when it is unparked.
+- **Client watchdog, with "Using the web pages counts" unticked:** after it had stopped or warned once, it never watched again when the mount was set going from the pages, and its bar went on saying it had stopped tracking. Turning tracking on, a GoTo, a move or an unpark from the pages now arms it again, with the whole wait and the warning first.
+- **Drift alignment:** the advice after **Measure again** compared how fast the star drifted, which changes with where the star is, so an unchanged error could read as "turn the other way". It now compares the errors themselves.
+- **PEC:** with the PEC tab off, a connection that was not parked, an auto home or a ReSync did not mark older curves as out of step, so one could later play at the wrong place on the worm with no warning. They are marked whether the tab is on or off.
+- **Rate fault test script:** when its trace file could no longer be written, the stop at the end was not sent. It is sent without the trace.
+
 ## [0.1.7] - 2026-12-24
 
 ### Fixed
