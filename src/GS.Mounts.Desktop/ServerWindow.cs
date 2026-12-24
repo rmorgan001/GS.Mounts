@@ -64,4 +64,7 @@ internal static class ServerWindow
             .SelectMany(n => n.GetIPProperties().UnicastAddresses)
             .Any(a => a.Address.Equals(address));
     }
+
+    /// <summary>Whether a page of the server is its Notices page, which a pop-out shows in the main window.</summary>
+    public static bool IsNotices(Uri page) => page.AbsolutePath.TrimEnd('/') == "/notices";
 }

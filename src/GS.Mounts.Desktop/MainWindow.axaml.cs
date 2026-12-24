@@ -397,10 +397,18 @@ public partial class MainWindow : Window
     private void OpenChild(Uri uri)
     {
         Log.Write($"Pop-out requested: {ServerAddress.DescribePage(uri)} ({_children.Count} open)");
-        var window = new PopOutWindow(uri, GuardNavigation, _children.Count) { Icon = Icon };
+        var window = new PopOutWindow(uri, GuardNavigation, _children.Count, FromPopOut) { Icon = Icon };
         window.Closed += (_, _) => _children.Remove(window);
         _children.Add(window);
         window.Show(this);
+    }
+
+    // A pop-out has no window that opened it, as a browser's has, so what it asks for is opened here.
+    private void FromPopOut(Uri? page)
+    {
+        if (page is null || !IsServer(page)) GuardNavigation(page, () => { });
+        else if (ServerWindow.IsNotices(page)) Show(page.AbsoluteUri);
+        else OpenChild(page);
     }
 
     private void CloseChildren()

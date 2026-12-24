@@ -32,7 +32,8 @@ internal sealed class PopOutWindow : Window
     /// <param name="page">The page to show.</param>
     /// <param name="guard">Decides about a link: the page is passed, and an action that blocks it.</param>
     /// <param name="others">How many pop-outs are open already, so that this one is set a little apart.</param>
-    public PopOutWindow(Uri page, Action<Uri?, Action> guard, int others)
+    /// <param name="asked">Opens a page that this one asks for in a window of its own.</param>
+    public PopOutWindow(Uri page, Action<Uri?, Action> guard, int others, Action<Uri?> asked)
     {
         Title = " GreenSwamp Mounts";
         Width = 900;
@@ -89,7 +90,7 @@ internal sealed class PopOutWindow : Window
         _web.NewWindowRequested += (_, e) =>
         {
             e.Handled = true;
-            guard(e.Request, () => { });
+            asked(e.Request);
         };
         Opened += (_, _) =>
         {
