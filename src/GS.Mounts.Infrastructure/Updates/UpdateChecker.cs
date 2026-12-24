@@ -44,6 +44,18 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     private const string CacheName = "update-check.json";
     // Far more than a hundred releases need, and little enough to hold.
     private const int MostAnswer = 5_000_000, MostNotes = 20_000, MostName = 200;
+    // A thousand releases, a hundred to the page, and no more moves of the address than GitHub would ever make.
+    private const int MostPages = 10, MostRedirects = 5;
+
+    // Where an answer says the next hundred releases are: <address>; rel="next".
+    private static readonly Regex NextPage = new(
+        """<([^<>]+)>\s*;\s*rel\s*=\s*"?next"?(?=\s*(,|;|\z))""", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+
+    /// <summary>
+    /// The client the checker asks with. It follows no redirect itself: the checker follows those that stay with
+    /// GitHub, which a client that followed them all would not let it see.
+    /// </summary>
+    public static HttpClient NewClient() => new(new SocketsHttpHandler { AllowAutoRedirect = false });
 
     // A tag that is a version: three or four numbers, with an optional leading v, pre-release label and metadata, and
     // nothing round it. NuGet's own reading alone also takes "2026", "1.2" and a tag with spaces round it.
@@ -79,7 +91,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     private volatile bool _disposed;
 
     /// <summary>Makes the checker; nothing is asked until <see cref="CheckAsync"/> or <see cref="Start"/>.</summary>
-    /// <param name="http">The client, which the caller owns.</param>
+    /// <param name="http">The client, which the caller owns: one from <see cref="NewClient"/>.</param>
     /// <param name="settings">The settings as they stand.</param>
     /// <param name="running">The running version: its informational version, build metadata allowed.</param>
     /// <param name="developer">A developer build: Debug, or with a debugger attached. It never checks.</param>
@@ -96,8 +108,10 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         _http = http;
         _settings = settings;
         _running = running.Split('+')[0];
-        // NuGet's own reading, which takes 0.1.04 and 1.2.3.4 as releases here have been numbered.
-        _runningVersion = NuGetVersion.TryParse(_running, out var parsed) ? parsed : null;
+        // NuGet's own reading, which takes 0.1.04 and 1.2.3.4 as releases here have been numbered, of what has the
+        // form of a release's tag without the v: alone it also reads "2026" and "1.2", which would be asked about
+        // and found up to date for ever, and a version with a space round it, which cannot be sent as the User-Agent.
+        _runningVersion = VersionTag.IsMatch(_running) && NuGetVersion.TryParse(_running, out var parsed) ? parsed : null;
         _developer = developer || _running.EndsWith("-dev", StringComparison.OrdinalIgnoreCase);
         _folder = folder;
         _clock = clock;
@@ -255,45 +269,60 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         var watch = Stopwatch.StartNew();
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
         timeout.CancelAfter(Timeout);
-        using var request = new HttpRequestMessage(HttpMethod.Get, Endpoint);
-        request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-        request.Headers.UserAgent.Add(new ProductInfoHeaderValue("GS.Mounts", _running));
-        if (_cache.ETag is { Length: > 0 } etag && EntityTagHeaderValue.TryParse(etag, out var tag))
-            request.Headers.IfNoneMatch.Add(tag);
-
-        HttpResponseMessage response;
-        try
+        var asked = _cache.LastAsked;
+        var releases = new List<UpdateRelease>();
+        string? etag = null;
+        var address = new Uri(Endpoint);
+        // Of the last answer, for the log.
+        var (status, remaining) = (0, "");
+        // A page at a time, the newest hundred first, for as long as GitHub says there is another.
+        for (var page = 1;; page++)
         {
-            response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token)
-                .ConfigureAwait(false);
-        }
-        catch (OperationCanceledException) when (!token.IsCancellationRequested)
-        {
-            Failed("timeout", watch, null);
-            return;
-        }
-        catch (HttpRequestException ex)
-        {
-            Failed(ex.Message, watch, null);
-            return;
-        }
-
-        using (response)
-        {
-            _cache.LastAsked = now;
-            if (response.StatusCode == HttpStatusCode.NotModified)
+            HttpResponseMessage response;
+            try
             {
-                _cache.LastChecked = now;
+                response = await Get(address, first: page == 1, timeout.Token).ConfigureAwait(false);
             }
-            else if (response.StatusCode == HttpStatusCode.OK)
+            catch (OperationCanceledException) when (!token.IsCancellationRequested)
             {
+                // Not reached, though an earlier page was: it is tried again at the next look.
+                _cache.LastAsked = asked;
+                Failed("timeout", watch, null);
+                return;
+            }
+            catch (HttpRequestException ex)
+            {
+                _cache.LastAsked = asked;
+                Failed(ex.Message, watch, null);
+                return;
+            }
+
+            using (response)
+            {
+                _cache.LastAsked = now;
+                (status, remaining) = ((int)response.StatusCode, Remaining(response));
+                if (page == 1 && response.StatusCode == HttpStatusCode.NotModified)
+                {
+                    _cache.LastChecked = now;
+                    break;
+                }
+                if ((int)response.StatusCode is >= 300 and < 400)
+                {
+                    // To somewhere that is not GitHub, or one move after another: not followed.
+                    Failed("redirected to another address", watch, response);
+                    return;
+                }
+                if (response.StatusCode != HttpStatusCode.OK)
+                {
+                    Failed(((int)response.StatusCode).ToString(), watch, response);
+                    return;
+                }
                 try
                 {
                     await response.Content.LoadIntoBufferAsync(MostAnswer, timeout.Token).ConfigureAwait(false);
                     var json = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
-                    _cache.Releases = Parse(json);
-                    _cache.ETag = response.Headers.ETag?.ToString();
-                    _cache.LastChecked = now;
+                    releases.AddRange(Parse(json));
+                    if (page == 1) etag = response.Headers.ETag?.ToString();
                 }
                 catch (Exception ex) when (ex is JsonException or InvalidOperationException or HttpRequestException
                                                or IOException)
@@ -306,19 +335,69 @@ public sealed class UpdateChecker : IUpdates, IDisposable
                     Failed("timeout", watch, response);
                     return;
                 }
-            }
-            else
-            {
-                Failed(((int)response.StatusCode).ToString(), watch, response);
-                return;
-            }
 
-            State.LastChecked = _cache.LastChecked;
-            Save();
-            Recompute(setResult: true);
-            _log($"Update check: {State.LastResult}, HTTP {(int)response.StatusCode}, {watch.ElapsedMilliseconds} ms{Remaining(response)}");
-            State.Raise();
+                if (!Next(response, out var next))
+                {
+                    Failed("the next page is at another address", watch, response);
+                    return;
+                }
+                if (next is null || page == MostPages)
+                {
+                    if (next is not null) _log($"Update check: more than {MostPages} pages of releases; the rest are not read");
+                    _cache.Releases = releases;
+                    // The first page unchanged would not say that a later one is: several pages are asked for whole.
+                    _cache.ETag = page == 1 ? etag : null;
+                    _cache.LastChecked = now;
+                    break;
+                }
+                address = next;
+            }
         }
+
+        State.LastChecked = _cache.LastChecked;
+        Save();
+        Recompute(setResult: true);
+        _log($"Update check: {State.LastResult}, HTTP {status}, {watch.ElapsedMilliseconds} ms{remaining}");
+        State.Raise();
+    }
+
+    // GitHub's own, over https: the only addresses a redirect or a next page is followed to.
+    private static bool GitHubs(Uri? address) =>
+        address is { IsAbsoluteUri: true, IsDefaultPort: true, UserInfo: "" } && address.Scheme == Uri.UriSchemeHttps
+        && (address.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase)
+            || address.Host.Equals("github.com", StringComparison.OrdinalIgnoreCase));
+
+    // Asks, and follows the address where GitHub has moved a renamed repository to. An answer that is still a
+    // redirect was not followed: it led elsewhere, or there was no end to them.
+    private async Task<HttpResponseMessage> Get(Uri address, bool first, CancellationToken token)
+    {
+        for (var moves = 0;; moves++)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, address);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+            request.Headers.UserAgent.Add(new ProductInfoHeaderValue("GS.Mounts", _running));
+            if (first && _cache.ETag is { Length: > 0 } etag && EntityTagHeaderValue.TryParse(etag, out var tag))
+                request.Headers.IfNoneMatch.Add(tag);
+            var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token)
+                .ConfigureAwait(false);
+            if (response.StatusCode is not (HttpStatusCode.MovedPermanently or HttpStatusCode.Found
+                    or HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect)
+                || moves == MostRedirects || response.Headers.Location is not { } to)
+                return response;
+            if (!to.IsAbsoluteUri) to = new Uri(address, to);
+            if (!GitHubs(to)) return response;
+            response.Dispose();
+            address = to;
+        }
+    }
+
+    // The next page an answer names, or null for none. False if it names one that is not GitHub's.
+    private static bool Next(HttpResponseMessage response, out Uri? next)
+    {
+        next = null;
+        if (!response.Headers.TryGetValues("Link", out var links)) return true;
+        if (NextPage.Match(string.Join(", ", links)) is not { Success: true } match) return true;
+        return Uri.TryCreate(match.Groups[1].Value.Trim(), UriKind.Absolute, out next) && GitHubs(next);
     }
 
     private void Failed(string why, Stopwatch watch, HttpResponseMessage? response)

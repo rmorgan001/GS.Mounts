@@ -21,13 +21,14 @@ server.
 
 | Item | Rule |
 |---|---|
-| Endpoint | `GET https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100` (held in a constant in the build) |
+| Endpoint | `GET https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100` (held in a constant in the build), and the pages after it that the answer's `Link: …; rel="next"` header names, ten pages (1,000 releases) at most |
+| Other addresses | A redirect (301, 302, 307, 308) or a next page is followed only over `https` to `api.github.com` or `github.com`, five redirects at most; GitHub redirects a renamed repository. Anything else is a failed check, and nothing is sent there |
 | Headers | `Accept: application/vnd.github+json`, `User-Agent: GS.Mounts/<version>`, `If-None-Match: <cached ETag>`; no token |
 | Which releases count | Published, not draft. Pre-releases only when "Include pre-releases" is on |
 | Pre-release | A release GitHub flags as a pre-release, or one whose version has a pre-release label (`1.5.0-beta.2`). The flag is what counts here: every tagged build has a plain number and is flagged |
 | Version of a release | Its tag: an optional leading `v`, then three numbers `X.Y.Z`, optionally a fourth, optionally a pre-release label and build metadata, with nothing before or after (`1.4.0`, `v1.5.0-beta.2`, `0.1.04`, `1.2.3.4`). Leading zeros are read (`0.1.04` is 0.1.4) |
 | Tags that do not parse | Ignored, with a log line: `latest-nightly`, `v2026`, `2026.12`, `v1`, `vv0.1.8`, `v0.1.8-`, a tag with a space in or round it |
-| Running version | `AssemblyInformationalVersion` of the GS.Mounts host, build metadata (`+sha`) dropped |
+| Running version | `AssemblyInformationalVersion` of the GS.Mounts host, build metadata (`+sha`) dropped. It is held to the form of a tag without the `v`; one that is not (`2026`, `1.2`, a space round it) is logged, and nothing is ever asked |
 | "Newer" | The highest counted release whose SemVer is greater than the running version and which was not skipped; pre-release ordering per SemVer (`1.5.0-beta.2` < `1.5.0`) |
 | Release page link | The release's `html_url`, when it is `https`, on `github.com` and under this repository (`/rmorgan001/GS.Mounts/`, case ignored); otherwise no link is shown |
 | Installer name (for the popover) | The first asset ending in `.exe`; shown as text only, never downloaded |
@@ -43,7 +44,9 @@ GS.Mounts calls GitHub at most once every 24 hours: 30 s after startup if a day 
 2. Skip if the check is turned off in Settings, or if GitHub answered less than 24 hours ago; in that case use the
    cached result.
 3. Call the endpoint with a 10 s timeout and the cached ETag.
-4. `304 Not Modified`: reuse the cached release list. `200`: parse, cache the list, the ETag and the time.
+4. `304 Not Modified`: reuse the cached release list. `200`: parse, follow to the next page while there is one, then
+   cache the list, the ETag and the time. A list of more than one page is cached without its ETag and asked for
+   whole the next day, since the first page unchanged would not say that a later one is.
 5. Of the counted releases newer than the running version, pick the newest that was not skipped.
 6. Publish the result to the UI.
 
@@ -166,6 +169,17 @@ Use a test repository or a mocked endpoint so tags can be created freely.
   or 1.0.0.
 - A cache file from which an entry had to be dropped forgets its ETag and is fetched afresh.
 - The release page is made a link only when it is under this repository on GitHub.
+
+## Changed after the low findings of 2026-12-24
+
+- Pages after the first hundred releases are read (`Link`, `rel="next"`), up to ten. GitHub lists releases newest
+  first in practice, though its API reference does not promise an order; as every build here is flagged a pre-release,
+  a full release more than a hundred releases back was not seen by an install with pre-releases off. Reading every
+  page also means the order no longer matters, up to a thousand releases. All pages share the one 10 s limit.
+- The checker's client follows no redirect by itself; the checker follows one only to GitHub over https. Before, a
+  redirect was followed to any https host, with the User-Agent and ETag.
+- The running version is held to the form of a tag. Before, a build numbered `2026` or `1.2` asked every day and was
+  always told it was up to date, and a version with a space round it made every check throw.
 
 ## Rulings and changes made while building
 
