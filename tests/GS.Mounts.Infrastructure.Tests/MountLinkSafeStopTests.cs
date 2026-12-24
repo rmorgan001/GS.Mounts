@@ -189,7 +189,7 @@ public sealed class MountLinkSafeStopTests : IDisposable
         Wait(() => _mount.Written.Count(w => w.Text == "stop") >= sent + 3);
         var question = Request("question", RequestKind.Query, Lane.Normal);
         _link.Submit(question);
-        await question.Done.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        Wait(() => question.Done.Task.IsCompleted);
 
         Volatile.Write(ref back, true);
 
@@ -244,7 +244,9 @@ public sealed class MountLinkSafeStopTests : IDisposable
 
         _link.Submit(Request("stop", RequestKind.Stop));
 
-        await question.Done.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        // Not Task.WaitAsync: its timer can be handled before the answer is when the thread pool is busy. No time limit
+        // is needed: a question not cut short for the stop goes unanswered, which the checks below see.
+        Wait(() => question.Done.Task.IsCompleted);
         LinkHarness.Text(await question.Done.Task).ShouldBe("123456");
         _mount.Written.Select(w => w.Text).ShouldBe(["question", "stop", "question"]);
     }
