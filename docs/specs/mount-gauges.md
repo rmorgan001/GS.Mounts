@@ -18,7 +18,12 @@ says.
 - **Limit headroom**, a dial in the Gauges card: the nearest limit and its distance, green from 15°,
   amber from 5°, red under 5°.
 - **Supply voltage**, on the bottom line, where the mount reports it: red with a notice under 11.0 V (readings under
-  6 V are not taken for a 12 V supply) or once the controller has reported a low supply.
+  6 V are not taken for a 12 V supply) or once the controller has reported a low supply. The controller's report
+  stands through one asking at least (the supply is asked every 10 s) and ends when the voltage next reads 11.0 V or
+  more: whether the controller's own flag goes out again is not documented, so it is not waited for, and a flag left
+  on raises nothing more until it has gone out and come back. A controller that gives no voltage is believed until
+  its flag goes out. The notice stays in the list; the red and the health colour go. A voltage that cannot be read
+  shows no figure and ends nothing: "low" stays if the supply was low when last read.
 - **PEC worm ring**, on the PEC tab: the worm's place, playback, the loaded curve; grey and "likely out of sync" when
   the curve is out of step with the worm, as `pec.md` judges it.
 

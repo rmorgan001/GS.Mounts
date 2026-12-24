@@ -159,7 +159,7 @@ public sealed class AlertWatcher : IDisposable
             now[AlertCatalog.Motion(slot)] = new(AlertSeverity.Error, slot, "Mount",
                 $"{name}: {string.Join(", and ", wrong)}.");
 
-        // The controller's own report outlasts the dip, and so does the alert.
+        // The controller's own report outlasts the dip, and so does the alert, until the supply is read as good again.
         if (mount.Supply is { Low: true } supply)
             now[AlertCatalog.Voltage(slot)] = new(AlertSeverity.Warning, slot, "Mount", supply.ReportedLow
                 ? $"{name} has reported a low supply voltage; it may stall or reset."

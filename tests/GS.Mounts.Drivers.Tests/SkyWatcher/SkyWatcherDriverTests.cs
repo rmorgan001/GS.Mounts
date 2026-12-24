@@ -166,6 +166,89 @@ public sealed class SkyWatcherDriverTests : IDisposable
         driver.ReadMountInformation().LowVoltageError.ShouldBe(false);
     }
 
+    // The flag is seen once and the supply then reads well: the report ends, though the mount's information keeps it.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_reported_low_supply_stands_until_the_voltage_reads_well(bool advanced)
+    {
+        var driver = Started(s => s["advancedCommandSet"] = advanced);
+        _mount.Axis1.Voltage = 1250;
+        driver.ReadSupply().ShouldBe(new SupplyReading(12.5, false));
+
+        _mount.Axis1.LowVoltage = true;
+        driver.GetAxisStatus(Axis.Axis1);
+        _mount.Axis1.LowVoltage = false;
+        driver.GetAxisStatus(Axis.Axis1);
+
+        // Told once at least, whatever the voltage reads, so that a dip between two askings is heard of.
+        driver.ReadSupply().ShouldBe(new SupplyReading(12.5, true));
+        driver.ReadSupply().ShouldBe(new SupplyReading(12.5, false));
+        driver.ReadMountInformation().LowVoltageError.ShouldBe(true);
+    }
+
+    // Nobody documents whether the controller's flag goes out: one that stays on must not keep the report standing.
+    [Fact]
+    public void A_flag_the_controller_keeps_up_does_not_outlast_a_supply_that_reads_well()
+    {
+        var driver = Started();
+        _mount.Axis1.Voltage = 1250;
+        _mount.Axis2.LowVoltage = true;
+
+        driver.GetAxisStatus(Axis.Axis2);
+        driver.ReadSupply().ReportedLow.ShouldBeTrue();
+        driver.GetAxisStatus(Axis.Axis2);
+        driver.ReadSupply().ReportedLow.ShouldBeFalse();
+        driver.GetAxisStatus(Axis.Axis2);
+        driver.ReadSupply().ReportedLow.ShouldBeFalse();
+
+        // Gone out and come back, it is a new report.
+        _mount.Axis2.LowVoltage = false;
+        driver.GetAxisStatus(Axis.Axis2);
+        driver.ReadSupply().ReportedLow.ShouldBeFalse();
+        _mount.Axis2.LowVoltage = true;
+        driver.GetAxisStatus(Axis.Axis2);
+        driver.ReadSupply().ReportedLow.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_reported_low_supply_stands_while_the_voltage_reads_low_or_cannot_be_read()
+    {
+        var driver = Started();
+        _mount.Axis1.Voltage = 1050;
+        _mount.Axis1.LowVoltage = true;
+        driver.GetAxisStatus(Axis.Axis1);
+        _mount.Axis1.LowVoltage = false;
+
+        driver.ReadSupply().ShouldBe(new SupplyReading(10.5, true));
+        driver.ReadSupply().ShouldBe(new SupplyReading(10.5, true));
+        // A controller that has given a voltage and now gives none has not said that the supply is good.
+        _mount.Override[":q1"] = "!1";
+        driver.ReadSupply().ShouldBe(new SupplyReading(null, true));
+        // 11.0 V is the limit: under it is low.
+        _mount.Axis1.Voltage = 1099;
+        driver.ReadSupply().ReportedLow.ShouldBeTrue();
+        _mount.Axis1.Voltage = 1100;
+        driver.ReadSupply().ShouldBe(new SupplyReading(11.0, false));
+    }
+
+    // With no voltage to go by, the flag is all there is.
+    [Fact]
+    public void A_controller_that_gives_no_voltage_reports_low_until_its_flag_goes_out()
+    {
+        _mount.Axis1.Voltage = 0;
+        var driver = Started();
+        _mount.Axis1.LowVoltage = true;
+
+        driver.GetAxisStatus(Axis.Axis1);
+        driver.ReadSupply().ShouldBe(new SupplyReading(null, true));
+        driver.GetAxisStatus(Axis.Axis1);
+        driver.ReadSupply().ShouldBe(new SupplyReading(null, true));
+        _mount.Axis1.LowVoltage = false;
+        driver.GetAxisStatus(Axis.Axis1);
+        driver.ReadSupply().ShouldBe(new SupplyReading(null, false));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
