@@ -1,7 +1,8 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 // Cloud Busters: double-click the little crescent moon at the top left, and the telescope fires photons at the clouds,
 // moths and porch lights that mean to spoil the night. It opens under the top bar, so that STOP ALL stays in reach,
-// and behind dialogs and pop-up notices. In English only, for fun. Nothing here talks to the server or a mount.
+// and behind dialogs and pop-up notices. For a computer, with a mouse and keyboard: a phone or tablet gets no game.
+// In English only, for fun. Nothing here talks to the server or a mount.
 (function () {
     // The game is played on a board of this size, drawn as large as the space allows.
     var WIDE = 800, HIGH = 600;
@@ -12,7 +13,7 @@
     var box = null, canvas, draw, game, held = {}, frame = 0, last = 0, colours;
 
     var style = [
-        '.busters { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); outline: none; touch-action: none; }',
+        '.busters { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); outline: none; }',
         ':root[data-theme="day"] .busters { --moon: #e8e6df; --mare: #9aa4a6; --green: #52b788; --yellow: #f2c84b; --red: #ef6461; }',
         '.busters canvas { display: block; width: 100%; height: 100%; }',
         '.busters .bb-hud { position: absolute; top: 8px; left: 12px; right: 56px; display: flex; gap: 1.5rem; }',
@@ -73,7 +74,7 @@
         g.x = Math.max(28, Math.min(WIDE - 28, g.x + move * 360 * t));
         g.hit = Math.max(0, g.hit - t);
         g.reload -= t;
-        if ((held[' '] || held.touch) && g.reload <= 0) {
+        if (held[' '] && g.reload <= 0) {
             g.shots.push({ x: g.x, y: SHIP - 30 });
             g.reload = 0.35;
         }
@@ -215,7 +216,7 @@
         say('wave', 'Wave ' + game.wave);
         say('lives', 'Scopes ' + Math.max(game.lives, 0));
         say('best', 'Best ' + Math.max(best(), game.score));
-        say('message', game.over ? 'THE OVERCAST WINS\nEnter or tap to play again' : game.paused ? 'PAUSED' : '');
+        say('message', game.over ? 'THE OVERCAST WINS\nEnter to play again' : game.paused ? 'PAUSED' : '');
     }
 
     function loop(now) {
@@ -251,7 +252,7 @@
         box.innerHTML = '<canvas></canvas><div class="bb-hud"><strong>CLOUD BUSTERS</strong><span class="bb-score"></span>'
             + '<span class="bb-wave"></span><span class="bb-lives"></span><span class="bb-best"></span></div>'
             + '<div class="bb-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
-            + '<p class="bb-hint">\u2190 \u2192 or A D move \u00b7 Space fire \u00b7 P pause \u00b7 Esc close \u00b7 touch: drag and hold</p>';
+            + '<p class="bb-hint">\u2190 \u2192 or A D move \u00b7 Space fire \u00b7 P pause \u00b7 Esc close</p>';
         document.body.appendChild(box);
         canvas = box.querySelector('canvas');
         draw = canvas.getContext('2d');
@@ -268,22 +269,7 @@
         words();
         box.focus();
 
-        canvas.addEventListener('pointerdown', function (e) {
-            if (game.over) { newGame(); return; }
-            held.touch = true;
-            follow(e);
-        });
-        canvas.addEventListener('pointermove', function (e) { if (held.touch) follow(e); });
-        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (end) {
-            canvas.addEventListener(end, function () { held.touch = false; });
-        });
         frame = requestAnimationFrame(loop);
-    }
-
-    function follow(e) {
-        var area = canvas.getBoundingClientRect();
-        var s = Math.min(area.width / WIDE, area.height / HIGH);
-        game.x = Math.max(28, Math.min(WIDE - 28, (e.clientX - area.left - (area.width - WIDE * s) / 2) / s));
     }
 
     function close() {
@@ -300,6 +286,7 @@
 
     document.addEventListener('dblclick', function (e) {
         if (box || !e.target.closest || !e.target.closest('header .brand-mark')) return;
+        if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
         getSelection().removeAllRanges();
         open();
     });
