@@ -3246,6 +3246,7 @@
   <data name="PageNoticesCard" xml:space="preserve"><value>通知</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>本赤道仪的页面和独立窗口上，角标和弹出消息显示哪些通知（任何赤道仪的通知）。“通知”页面和菜单计数保留全部通知。</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>安全停止，例如到达限位或转动超时。不勾选时，它们不在本赤道仪的页面上显示，也不弹出。</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>未勾选“严重”：本赤道仪的页面和独立窗口将不会为安全停止或赤道仪可能仍在转动的情况显示角标或弹出消息。“通知”页面和菜单仍会显示。</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>某项功能失败，例如转动或连接失败。</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>功能降级或操作被拒绝。只有在服务器设置中同时勾选“以弹出消息显示警告”时才会弹出。</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>值得知道的事项。计入角标，从不弹出。</value></data>

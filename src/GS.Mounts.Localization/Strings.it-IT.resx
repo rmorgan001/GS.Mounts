@@ -3246,6 +3246,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notifiche</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Quali notifiche compaiono nel contatore e nei messaggi delle pagine e delle finestre di questa montatura, di qualunque montatura siano. La pagina Notifiche e il contatore del menu le tengono tutte.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Un arresto di sicurezza, come un limite raggiunto o un puntamento scaduto. Se tolta la spunta, non compaiono nelle pagine di questa montatura.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critico non è spuntato: le pagine e le finestre di questa montatura non mostreranno né contatore né messaggio per un arresto di sicurezza, o per una montatura che forse si muove ancora. La pagina Notifiche e il menu le mostrano comunque.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Qualcosa è fallito, come un puntamento o una connessione.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Qualcosa funziona in modo ridotto o un’azione è stata rifiutata. Compaiono come messaggio solo se nelle impostazioni del server è spuntato anche «Mostra gli avvertimenti come messaggi».</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Utile da sapere. Contano nel contatore; non compaiono mai come messaggio.</value></data>

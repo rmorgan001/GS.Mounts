@@ -417,6 +417,11 @@ else
                 <FieldHelp About="@Text["AlertCritical"]" Note="@Text["TipNoticeCritical"]">
                     <label class="check"><input type="checkbox" name="noticeCritical" @bind="_view.NoticeCritical" /> @Text["AlertCritical"]</label>
                 </FieldHelp>
+                @* The tick is the owner's to take off; what then goes unseen on these pages is said. *@
+                @if (!_view.NoticeCritical)
+                {
+                    <p class="limit-warning notice-critical-off" role="note">@Text["PageNoticesCriticalOff"]</p>
+                }
                 <FieldHelp About="@Text["AlertError"]" Note="@Text["TipNoticeError"]">
                     <label class="check"><input type="checkbox" name="noticeError" @bind="_view.NoticeError" /> @Text["AlertError"]</label>
                 </FieldHelp>
