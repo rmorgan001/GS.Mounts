@@ -264,6 +264,7 @@ public static partial class TourSteps
         new("[data-card=\"can\"]", "SetupCan", "mount/{slot}/setup"),
         new("[data-card=\"prompts\"]", "SetupPrompts", "mount/{slot}/setup"),
         new("[data-card=\"tabs\"]", "SetupTabs", "mount/{slot}/setup"),
+        new("[data-card=\"notices\"]", "SetupNotices", "mount/{slot}/setup"),
         new("[data-card=\"voice\"]", "SetupVoice", "mount/{slot}/setup"),
         new("[data-card=\"limits\"]", "SetupLimits", "mount/{slot}/setup"),
         new("[data-card=\"rates\"]", "SetupRates", "mount/{slot}/setup"),

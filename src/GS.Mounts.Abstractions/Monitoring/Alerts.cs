@@ -90,7 +90,8 @@ public sealed record Alert(
 
 /// <summary>What the owner has chosen about alerts, as the pages need it.</summary>
 /// <param name="ToastWarnings">Warnings show as messages in the corner.</param>
-public sealed record AlertPreferences(Func<bool> ToastWarnings);
+/// <param name="OnMountPage">What shows on the pages of the mount in a slot, or null for everything.</param>
+public sealed record AlertPreferences(Func<bool> ToastWarnings, Func<int, Settings.PageNoticeSettings>? OnMountPage = null);
 
 /// <summary>The alerts of this run.</summary>
 public interface IAlertService

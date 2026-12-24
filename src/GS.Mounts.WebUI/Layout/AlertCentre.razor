@@ -4,6 +4,8 @@
 @inject IServiceProvider Services
 @inject NavigationManager Navigation
 @using GS.Mounts.Abstractions.Monitoring
+@using GS.Mounts.Abstractions.Settings
+@using Microsoft.AspNetCore.Components.Routing
 @using GS.Mounts.WebUI.ViewModels
 
 @* The badge, which goes to the Notices page, and the messages in the corner, on every page. A pop-out's button is
@@ -79,6 +81,8 @@
         if (_alerts is null) return;
         _view = new AlertsViewModel(_alerts);
         _toasts = new ToastsViewModel(_alerts);
+        ChooseLevels();
+        Navigation.LocationChanged += OnMoved;
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -90,11 +94,29 @@
 
     private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(Look);
 
+    private void OnMoved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(Look);
+
+    // A mount's own pages show the levels ticked in its setup; every other page shows them all.
+    private void ChooseLevels()
+    {
+        if (_toasts is null || _view is null) return;
+        Func<AlertSeverity, bool> shows = _ => true;
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Split('/');
+        if (path is ["mount", var number, ..] && int.TryParse(number, out var slot) && slot is >= 1 and <= SlotSettings.SlotCount
+            && (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.OnMountPage is { } chosen)
+        {
+            var levels = chosen(slot);
+            shows = levels.Shows;
+        }
+        _view.Shows = _toasts.Shows = shows;
+    }
+
     // Drawn again only when what shows has changed.
     private void Look()
     {
         if (_toasts is null || _view is null || _closed.IsCancellationRequested) return;
         _toasts.Warnings = (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ToastWarnings() == true;
+        ChooseLevels();
         _toasts.Refresh();
         var now = $"{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
                   + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"));
@@ -127,6 +149,7 @@
     public void Dispose()
     {
         _closed.Cancel();
+        Navigation.LocationChanged -= OnMoved;
         if (_alerts is not null) _alerts.Changed -= OnChanged;
     }
 }

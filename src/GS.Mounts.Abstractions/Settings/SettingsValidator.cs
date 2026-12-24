@@ -305,6 +305,7 @@ public static class SettingsValidator
         else
             foreach (var problem in Check(slot.Health))
                 yield return problem;
+        if (slot.PageNotices is null) yield return new("pageNotices", "Which notices the mount's pages show is missing");
         if (slot.Watchdog is null) yield return new("watchdog", "The watchdog settings are missing");
         else
         {

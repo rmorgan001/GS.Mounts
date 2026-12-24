@@ -536,6 +536,18 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     public bool ShowPointsTab { get; set; } = true;
 
+    /// <summary>Critical notices show on this mount's pages.</summary>
+    public bool NoticeCritical { get; set; } = true;
+
+    /// <summary>Errors show on this mount's pages.</summary>
+    public bool NoticeError { get; set; } = true;
+
+    /// <summary>Warnings show on this mount's pages.</summary>
+    public bool NoticeWarning { get; set; }
+
+    /// <summary>Information shows on this mount's pages.</summary>
+    public bool NoticeInfo { get; set; }
+
     // Guiding and go to figures.
     public string MinPulseRa { get; set; } = "";
     public string MinPulseDec { get; set; } = "";
@@ -894,6 +906,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         (ShowChartsTab, ShowSnapTab, ShowModelTab, ShowStatsTab) = (s.ShowChartsTab, s.ShowSnapTab, s.ShowModelTab, s.ShowStatsTab);
         (ShowPecTab, ShowPolarTab) = (s.ShowPecTab, s.ShowPolarTab);
         ShowPointsTab = s.ShowPointsTab;
+        (NoticeCritical, NoticeError, NoticeWarning, NoticeInfo) =
+            (s.PageNotices.Critical, s.PageNotices.Error, s.PageNotices.Warning, s.PageNotices.Info);
         foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
         // An earlier build kept the simulator's own switches with its driver settings; what was switched off shows here.
         if (s.DriverSettings["capabilities"] is JsonObject old)
@@ -1160,6 +1174,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowPecTab = ShowPecTab,
             ShowPolarTab = ShowPolarTab,
             ShowPointsTab = ShowPointsTab,
+            PageNotices = new PageNoticeSettings { Critical = NoticeCritical, Error = NoticeError, Warning = NoticeWarning, Info = NoticeInfo },
             AltAzIntervalMs = Whole(AltAzInterval, "Altazimuth update interval"),
             MinPulseRaMs = Whole(MinPulseRa, "Least right ascension pulse"),
             MinPulseDecMs = Whole(MinPulseDec, "Least declination pulse"),

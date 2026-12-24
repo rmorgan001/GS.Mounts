@@ -316,6 +316,9 @@ public sealed record SlotSettings
     /// <summary>The Points tab, the pointing model, is shown on the mount's pages while the server's pointing model switch is on.</summary>
     public bool ShowPointsTab { get; init; } = true;
 
+    /// <summary>Which notices show on this mount's own pages.</summary>
+    public PageNoticeSettings PageNotices { get; init; } = new();
+
     /// <summary>The spiral search's steps and limits.</summary>
     public SpiralSettings Spiral { get; init; } = new();
 

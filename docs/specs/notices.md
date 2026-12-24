@@ -121,6 +121,14 @@ Server                                              [Mark read]
   never do.
 - The tray menu entry reads Notices, with the unread count.
 
+## On a mount's pages
+
+Owner, 2026-12-24. Each mount has a tick for each level, on its Setup tab. On that mount's pages and pop-out windows
+the badge and the corner messages show only the ticked levels, for notices from any mount and the server. Critical and
+Error are ticked to start with. The ticks only hide: warnings still pop up only with the server setting on, and Info
+never pops up. The Notices page, the menu count, the menu dots and the tray are unchanged, so on a mount's page the
+badge's total can be less than the menu's.
+
 ## Saving
 
 - `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 red (Error or Critical) and the last 99

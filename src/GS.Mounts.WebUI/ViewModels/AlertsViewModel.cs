@@ -110,14 +110,17 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>Those not yet read, of the slot chosen or of all with none: the number on the Unread button.</summary>
     public int UnreadHere => alerts.All().Count(a => a.Unread && InSlot(a, Slot));
 
+    /// <summary>Which levels the counts below take in: every one, unless the page is a mount's own.</summary>
+    public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
+
     /// <summary>Unread errors and critical notices: the red badge.</summary>
-    public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error);
+    public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error && Shows(a.Severity));
 
     /// <summary>Unread warnings: the amber badge.</summary>
-    public int Warnings => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Warning);
+    public int Warnings => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Warning && Shows(a.Severity));
 
     /// <summary>Unread information: the plain badge.</summary>
-    public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info);
+    public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info && Shows(a.Severity));
 
     /// <summary>
     /// The unread errors and critical notices (red) and the unread warnings (amber) of each mount, and of the server
@@ -287,11 +290,16 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
     /// <summary>Show warnings too.</summary>
     public bool Warnings { get; set; }
 
+    /// <summary>Which levels the page in view shows. A message of another level is kept for a page that does.</summary>
+    public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
+
+    private IEnumerable<Toast> Here => _toasts.Where(t => Shows(t.Alert.Severity));
+
     /// <summary>The messages to show, newest first.</summary>
-    public IReadOnlyList<Toast> Shown => [.. Enumerable.Reverse(_toasts).Take(Most)];
+    public IReadOnlyList<Toast> Shown => [.. Here.Reverse().Take(Most)];
 
     /// <summary>How many more wait behind those shown.</summary>
-    public int More => Math.Max(0, _toasts.Count - Most);
+    public int More => Math.Max(0, Here.Count() - Most);
 
     /// <summary>Takes up new alerts, and drops messages whose time or reason has passed.</summary>
     public void Refresh()

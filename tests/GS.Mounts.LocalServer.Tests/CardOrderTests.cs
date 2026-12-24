@@ -45,7 +45,7 @@ public sealed class CardOrderTests : IDisposable
 
         var cards = Regex.Matches(page, "<section[^>]*data-card=\"([a-z]+)\"").Select(m => m.Groups[1].Value);
         // Park is under the prompts and keys.
-        cards.ShouldBe(["mount", "advanced", "site", "telescope", "can", "prompts", "park", "tabs", "voice", "limits", "rates", "moverates", "pulserates", "health", "watchdog"]);
+        cards.ShouldBe(["mount", "advanced", "site", "telescope", "can", "prompts", "park", "tabs", "notices", "voice", "limits", "rates", "moverates", "pulserates", "health", "watchdog"]);
     }
 
     [Fact]

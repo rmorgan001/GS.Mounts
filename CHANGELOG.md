@@ -8,6 +8,12 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Added
+
+- **Notices on this mount’s pages**, on each mount’s Setup tab: tick which levels show in the badge and the corner
+  messages there. Critical and Error are ticked to start with, so warnings and information no longer show on mount pages
+  until you tick them. The Notices page keeps everything.
+
 ### Removed
 
 - **Delete all points** in Server Settings. Remove a model or a sync series on the Points tab instead.

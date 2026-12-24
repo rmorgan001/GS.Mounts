@@ -410,6 +410,23 @@ else
                 }
             </section>
 
+            <section data-card="notices">
+                <h3>@Text["PageNoticesCard"]</h3>
+                <p class="note">@Text["PageNoticesNote"]</p>
+                <FieldHelp About="@Text["AlertCritical"]" Note="@Text["TipNoticeCritical"]">
+                    <label class="check"><input type="checkbox" name="noticeCritical" @bind="_view.NoticeCritical" /> @Text["AlertCritical"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["AlertError"]" Note="@Text["TipNoticeError"]">
+                    <label class="check"><input type="checkbox" name="noticeError" @bind="_view.NoticeError" /> @Text["AlertError"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["AlertWarning"]" Note="@Text["TipNoticeWarning"]">
+                    <label class="check"><input type="checkbox" name="noticeWarning" @bind="_view.NoticeWarning" /> @Text["AlertWarning"]</label>
+                </FieldHelp>
+                <FieldHelp About="@Text["AlertInfo"]" Note="@Text["TipNoticeInfo"]">
+                    <label class="check"><input type="checkbox" name="noticeInfo" @bind="_view.NoticeInfo" /> @Text["AlertInfo"]</label>
+                </FieldHelp>
+            </section>
+
             <section data-card="voice">
                 <h3>@Text["Voice"]</h3>
                 <FieldHelp About="@(Text["VoiceAnnouncements"])" Note="@Text["TipVoiceAnnouncements"]">
