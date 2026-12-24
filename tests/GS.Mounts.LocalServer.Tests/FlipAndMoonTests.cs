@@ -297,4 +297,17 @@ public sealed class FlipAndMoonTests : IDisposable
 
         (await Page("/mount/1")).ShouldNotContain(" offline\"");
     }
+
+    // A button that names the state ("Sound on" while it plays) reads as what pressing it would do, and so backwards.
+    [Theory]
+    [InlineData("moon.js")]
+    [InlineData("busters.js")]
+    [InlineData("sweeper.js")]
+    public async Task The_sound_button_of_an_easter_egg_says_what_pressing_it_does(string script)
+    {
+        var code = await Served(c => c.GetStringAsync("/_content/GS.Mounts.WebUI/" + script));
+
+        code.ShouldContain("sound.muted() ? 'Unmute' : 'Mute'");
+        code.ShouldNotContain("'Sound on'");
+    }
 }

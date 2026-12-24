@@ -147,7 +147,7 @@
     }
 
     function label() {
-        if (sound) story.querySelector('.ms-sound').textContent = sound.muted() ? 'Sound off' : 'Sound on';
+        if (sound) story.querySelector('.ms-sound').textContent = sound.muted() ? 'Unmute' : 'Mute';
     }
 
     function close() {

@@ -211,7 +211,7 @@
     }
 
     function words() {
-        if (sound) say('sound', sound.muted() ? 'Sound off' : 'Sound on');
+        if (sound) say('sound', sound.muted() ? 'Unmute' : 'Mute');
         say('score', 'Score ' + game.score);
         say('wave', 'Wave ' + game.wave);
         say('lives', 'Saucers ' + Math.max(game.lives, 0));
