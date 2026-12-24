@@ -61,8 +61,10 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
    *Passed on mount 6, 2026-12-23, with Cartes du Ciel: told at once that it had exited and left the mount tracking,
    warned 3 minutes after its last call, parked 2 minutes later.*
 4. The same, but press **Keep going** when warned: no park then, and the wait starts again.
+   *Passed on mount 6, 2026-12-23: no park, and the next warning came 3 minutes later.*
 5. While the watchdog is parking, press **Stop**: the mount stops, the notice says the park was stopped, and there
    is no "could not park".
+   *Passed on mount 6, 2026-12-23: stopped 3 seconds into the park, said so, and no "could not park".*
 6. With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
    warning reaches the phone.
 7. With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
