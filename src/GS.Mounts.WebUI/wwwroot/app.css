@@ -950,6 +950,8 @@ main > .mount-page > .cards.dash > section { align-self: stretch; }
 .flip-card .tools button.turn { padding: 4px; border-radius: var(--radius-sm); color: var(--green); }
 .flip-card .tools .icon { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .flip-card .flip { position: relative; flex: 1; min-height: 0; perspective: 1600px; }
+/* The perspective would have a dialog centre on the card, which can be far longer than the window. */
+.flip-card .flip:has(.confirm-backdrop:not(.closed)) { perspective: none; }
 .flip-card .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; transition: transform .5s ease, visibility .5s; }
 .flip-card .face.front { display: flex; flex-direction: column; gap: 8px; overflow: auto; }
 .flip-card .face.back { transform: rotateY(180deg); visibility: hidden; overflow: auto; padding-right: 4px; }
@@ -1463,6 +1465,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pm-scores tr.current { font-weight: 600; }
 .pm-scores th:nth-child(2), .pm-scores td:nth-child(2) { text-align: left; }
 .pointing-card table.pm-scores button.pm-use-model { padding: 2px 8px; }
+.pm-scores .setting-help { justify-content: flex-end; }
+.pm-scores .setting-help > :first-child { flex: none; }
+.pm-scores .setting-help > details.help-tip { margin-bottom: 0; }
 .hist-frames, .hist-compare { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 .hist-frames th, .hist-frames td, .hist-compare th, .hist-compare td { padding: 2px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 .hist-compare th:first-child, .hist-frames th:first-child, .hist-frames td:first-child { text-align: left; }
@@ -1527,9 +1532,9 @@ svg.wizard-home .tube { stroke: var(--green); stroke-width: 12; }
 .pointing-card .face:not(:has(details[open] > summary > h3)) .pm-fold-all .collapse-all { display: none; }
 .pm-fold-all.cards-all.setup-all { position: relative; margin: 4px 0; }
 /* A drop-down is as wide as what is in it. */
-/* The trash can at the end of each earlier series' row. */
+/* The trash can at the end of a series' row: the one that deletes it, or the one that undoes the series marked now. */
 .pointing-card table.hist-frames :is(button.pm-delete-series, button.pm-undo-series) { padding: 2px 5px; color: var(--red); }
-.pm-delete-series .icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hist-frames :is(.pm-delete-series, .pm-undo-series) .icon { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
 .pointing-card.pointing-card label:not(.check) > select { width: auto; flex: 0 0 auto; max-width: 100%; }
 .sky-plot .frame { fill: none; stroke: var(--line-strong); stroke-width: .8; }

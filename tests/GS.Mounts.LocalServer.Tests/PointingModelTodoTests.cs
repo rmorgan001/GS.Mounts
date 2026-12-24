@@ -215,6 +215,11 @@ public sealed class PointingModelTodoTests
         top.ShouldNotContain("Just begun");
         top.IndexOf("Good one", StringComparison.Ordinal).ShouldBeLessThan(top.IndexOf("Fair one", StringComparison.Ordinal));
         System.Text.RegularExpressions.Regex.Matches(top, "class=\"[^\"]*pm-use-model").Count.ShouldBe(2);
+        // The help's wrapper stretches what it holds: in this table the button keeps its own width.
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "GS.Mounts.sln"))) folder = folder.Parent;
+        File.ReadAllText(Path.Combine(folder!.FullName, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"))
+            .ShouldContain(".pm-scores .setting-help > :first-child { flex: none; }");
         page.ShouldNotContain("No model is ready yet.");
         // It heads the card.
         from.ShouldBeLessThan(page.IndexOf("class=\"pm-result\"", StringComparison.Ordinal));

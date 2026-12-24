@@ -10,6 +10,9 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- The trash can that undoes the current sync series could not be seen on the Points tab.
+- The **Use** button in Top models no longer stretches across its column.
+- A question asked on a long card, such as **New sync series** on the Points tab, appears in the middle of the window rather than of the card.
 - **Model scores** are harder to win: syncs the model had to set aside, what the fit leaves over, and syncs in fewer than 12 places now all take the score down, and syncing one star again no longer raises it.
 - **Model scores:** syncs sent in the wrong coordinates stay unusable after you move on; a reset or a change of tube assembly starts the score again; a few syncs on one patch no longer take a good score away; and a model waiting for its position to be confirmed stays in Top models, marked so.
 - **Copy to New** needs its 3 new syncs at least 15° apart, notices a polar axis that has moved, and no longer lets a series from another tube assembly affect the copy.

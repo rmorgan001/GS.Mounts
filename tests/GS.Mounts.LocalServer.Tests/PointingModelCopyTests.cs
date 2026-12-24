@@ -161,6 +161,17 @@ public sealed class PointingModelCopyTests
         words.ShouldContain("The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.");
         (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-undo-series");
         GetSource("PointingHistory.razor").ShouldContain("Confirmed=\"() => UndoSeries.InvokeAsync()\"");
+        // An icon with no size of its own is drawn as nothing in a button: both cans are sized by one rule.
+        GetSource(Path.Combine("..", "wwwroot", "app.css"))
+            .ShouldContain(".hist-frames :is(.pm-delete-series, .pm-undo-series) .icon { width: 14px; height: 14px;");
+    }
+
+    // A card's perspective makes a dialog inside it centre on the card: on a card longer than the window, out of sight.
+    [Fact]
+    public void A_dialog_opened_on_a_flip_card_is_centred_on_the_window()
+    {
+        GetSource(Path.Combine("..", "wwwroot", "app.css"))
+            .ShouldContain(".flip-card .flip:has(.confirm-backdrop:not(.closed)) { perspective: none; }");
     }
 
     // The help and the steps name what is on the card now, by the names each language's card uses.
