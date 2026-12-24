@@ -300,6 +300,7 @@ else
                                    inputmode="decimal" placeholder="-1.5" /></label>
                     </FieldHelp>
                     <p class="equals">@_view.LongitudeAlso</p>
+                    <LongitudeHint Longitude="@_view.Longitude" />
                     <FieldHelp About="@(Text["Elevation"])" Note="@Text["TipElevation"]">
                         <label>@Text["Elevation"] <input @bind="_view.Elevation" /></label>
                     </FieldHelp>

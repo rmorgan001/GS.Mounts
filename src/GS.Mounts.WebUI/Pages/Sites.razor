@@ -82,6 +82,7 @@
                                inputmode="decimal" placeholder="-1.5" /></label>
                 </FieldHelp>
                 <p class="equals">@_view.LongitudeAlso</p>
+                <LongitudeHint Longitude="@_view.Longitude" />
                 <p class="fault">@Fault(nameof(SiteInput.LongitudeDeg))</p>
                 @if (_view.MapUrl is { } map)
                 {

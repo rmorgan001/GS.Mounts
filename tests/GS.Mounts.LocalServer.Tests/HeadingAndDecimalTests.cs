@@ -19,7 +19,13 @@ using System.Net.Sockets;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.LocalServer.Web;
+using LongitudeHint = GS.Mounts.WebUI.Pages.LongitudeHint;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -67,6 +73,42 @@ public sealed class HeadingAndDecimalTests : IDisposable
         view.TidyCoordinates();
 
         view.Latitude.ShouldBe(typed);
+    }
+
+    // A longitude with its sign the wrong way round is asked about wherever one is typed, as in the wizard.
+    [Theory]
+    [InlineData("90", -6, "-90.0")]
+    [InlineData("90 E", -6, "-90.0")]
+    [InlineData("-90", -6, null)]
+    [InlineData("", -6, null)]
+    public async Task A_longitude_that_looks_reversed_is_asked_about(string typed, int offset, string? meant)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+
+        var hint = await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<LongitudeHint>(ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                ["Longitude"] = typed, ["UtcOffset"] = TimeSpan.FromHours(offset)
+            }))).ToHtmlString());
+
+        if (meant is null) hint.Trim().ShouldBeEmpty();
+        else hint.ShouldContain(meant);
+    }
+
+    [Theory]
+    [InlineData("Sites.razor")]
+    [InlineData("SlotSetup.razor")]
+    public void The_pages_where_a_longitude_is_typed_ask(string page)
+    {
+        var folder = new DirectoryInfo(AppContext.BaseDirectory);
+        while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "GS.Mounts.sln"))) folder = folder.Parent;
+
+        File.ReadAllText(Path.Combine(folder!.FullName, "src", "GS.Mounts.WebUI", "Pages", page))
+            .ShouldContain("<LongitudeHint Longitude=\"@_view.Longitude\" />");
     }
 
     [Fact]

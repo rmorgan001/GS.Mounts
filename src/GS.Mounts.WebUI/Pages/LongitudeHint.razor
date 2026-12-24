@@ -1,0 +1,22 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+@using GS.Mounts.Core.Domain
+@using GS.Mounts.WebUI.ViewModels.Wizard
+
+@* West longitudes are negative: a sign the wrong way round shows against this computer's time zone, as in the wizard. *@
+@if (CoordinateText.TryParse(Longitude, CoordinateAxis.Longitude, CultureInfo.CurrentCulture, out var degrees)
+     && WizardRules.SuggestedLongitude(degrees, UtcOffset) is { } meant)
+{
+    <p role="status">@Text["WizardDidYouMean", meant.ToString("0.0", CultureInfo.CurrentCulture)]</p>
+}
+
+@code {
+    /// <summary>The longitude as typed.</summary>
+    [Parameter, EditorRequired]
+    public string Longitude { get; set; } = "";
+
+    /// <summary>The computer's time zone, without summer time.</summary>
+    [Parameter]
+    public TimeSpan UtcOffset { get; set; } = TimeZoneInfo.Local.BaseUtcOffset;
+}

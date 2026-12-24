@@ -42,6 +42,15 @@ Owner's instructions, 2026-11-27. Implement as follows.
   client's write) keeps the site's profile in its own values while it stays within about 100 m (added Dec 24). Moved
   further, its horizon is flat.
 
+## What a page says
+Added Dec 24, from the review.
+- A deleted site is no longer a pointing model's default site: the model shows none. Its number stays in the model's file
+  and is never given out again.
+- The Sites page shows what is wrong with sites.json, as the Overview page does: that changes are not being saved, or how
+  many entries cannot be used and are left in the file.
+- Where a longitude is typed (the wizard, the Sites page, a mount's own site), one whose sign looks reversed against the
+  computer's time zone is asked about. It is a question only; a distant observatory is saved as typed.
+
 ## ASCOM SiteLatitude / SiteLongitude / SiteElevation setters
 - Per-slot setting allowClientSiteChanges (default true).
 - Client set on a Linked slot: slot becomes Custom (site values + the change); the shared site is never modified by
@@ -56,7 +65,8 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Slot setup: site picker (list + "Custom"), custom fields, "Save as new site".
 
 ## GSServer import (14.1.3)
-- Site group: link to an existing site matching within 0.000001 deg and 1 m, else create "Imported from GSServer"
+- Site group: link to an existing site matching within 0.000001 deg, 1 m and half a degree
+  Celsius (so that the temperature imported is not lost to another site's), else create "Imported from GSServer"
   (numbered if the name exists).
 
 ## Tests
