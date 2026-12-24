@@ -1,8 +1,10 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
-// Comet Sweeper: tap five times on the little crescent moon at the top left of a phone or tablet, and a small saucer
-// breaks up the comets before they break it. Made to be played beside a telescope: no sound, red at night, and lifting
-// the thumb stops everything. It opens under the top bar, so that STOP ALL stays in reach, and behind dialogs and pop-up
-// notices. A computer has Cloud Busters instead. In English only, for fun. Nothing here talks to the server or a mount.
+// Comet Sweeper: a small saucer breaks up the comets before they break it. On the phone's hand control, hold the View
+// button for five seconds and the game is listed in that menu, and hold it again to take it off; on the program's pages, tap five times on the little
+// crescent moon at the top left of a phone or tablet. Made to be played beside a telescope: no sound, red at night, and lifting
+// the thumb stops everything. On the program's pages it opens under the top bar, so that STOP ALL stays in reach. On the
+// phone's hand control it has the whole screen, Stop included, and puts itself away when the mount needs its owner.
+// On the program's pages a computer has Cloud Busters instead. In English only, for fun. Nothing here talks to the server or a mount.
 (function () {
     var BEST = 'gsm-sweeper-best';
     // Comets by size, 1 to 3: how wide, and what breaking one is worth.
@@ -11,6 +13,10 @@
     var box = null, canvas, draw, game, colours, frame = 0, last = 0, wide = 0, high = 0;
     // The thumb on the screen: where it came down, and where it is now.
     var thumb = null;
+    // The hand control: how long its View button is held before the game is listed, and where that is remembered.
+    var HOLD = 5000, SHOWN = 'gsm-sweeper-shown';
+    // Where it was opened, and how much trouble the hand control was showing then.
+    var from = '', trouble = 0;
 
     var style = [
         '.sweeper { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; overflow: hidden; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }',
@@ -205,8 +211,19 @@
                     : 'Touch and drag to fly\nThe saucer fires by itself\nLift your thumb to pause');
     }
 
+    function troubles() {
+        return document.querySelectorAll('.hc-message.bad, .hc-state.bad').length;
+    }
+
+    // A question, a warning, a lost link or new trouble on the hand control, or another screen, has the game put away.
+    function needed() {
+        return location.href !== from || troubles() > trouble
+            || !!document.querySelector('.hc-sheet, .hc-emergency, .hc-watchdog, #hc-lost:not([hidden])');
+    }
+
     function loop(now) {
         if (!box) return;
+        if (needed()) { close(); return; }
         // A long gap, as when the phone was asleep, is not played through.
         var t = Math.min((now - (last || now)) / 1000, 0.05);
         last = now;
@@ -267,6 +284,17 @@
             + '<span class="cs-wave"></span><span class="cs-lives"></span><span class="cs-best"></span></div>'
             + '<div class="cs-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>';
         document.body.appendChild(box);
+        // The hand control has colours of its own, and a red mode: the game takes them, and the whole screen.
+        var hand = document.querySelector('.hc-page');
+        if (hand) {
+            var its = getComputedStyle(hand);
+            box.style.top = '0';
+            [['moon', 'fg'], ['mare', 'dim'], ['green', 'warn'], ['yellow', 'fg']].forEach(function (pair) {
+                box.style.setProperty('--' + pair[0], its.getPropertyValue('--' + pair[1]).trim());
+            });
+        }
+        from = location.href;
+        trouble = troubles();
         canvas = box.querySelector('canvas');
         draw = canvas.getContext('2d');
         // The theme's colours, so that a night screen stays red.
@@ -311,6 +339,10 @@
     // anywhere else, such as on the top bar, puts the game away and does its own work.
     document.addEventListener('click', function (e) {
         var taps = count(e);
+        if (!box && e.target.closest('.hc-game')) {
+            open();
+            return;
+        }
         if (!box) {
             if (taps !== 5 || matchMedia('(hover: hover) and (pointer: fine)').matches) return;
             open();
@@ -324,6 +356,59 @@
     }, true);
 
     window.addEventListener('resize', function () { if (box) fit(); });
+
+    // ---- The hand control's View button, held down -----------------------------------------------------
+
+    var holding = 0, start = null, swallow = null;
+
+    function list(on) {
+        document.documentElement.classList.toggle('hc-game-shown', on);
+    }
+
+    function letGo() {
+        clearTimeout(holding);
+        holding = 0;
+    }
+
+    document.addEventListener('pointerdown', function (e) {
+        var button = e.target.closest && e.target.closest('.hc-view-open');
+        letGo();
+        swallow = null;
+        if (!button) return;
+        start = e;
+        holding = setTimeout(function () {
+            holding = 0;
+            var on = !document.documentElement.classList.contains('hc-game-shown');
+            list(on);
+            // Listed, once asked for, for as long as the program stays open on this phone.
+            try {
+                if (on) sessionStorage.setItem(SHOWN, '1');
+                else sessionStorage.removeItem(SHOWN);
+            } catch (ignored) { /* no storage: until the page is loaded again */ }
+            // The menu is opened by the button's own click, which a long press does not always give.
+            if (!button.parentElement.open) button.click();
+            // Where lifting the finger does give one, it must not shut the menu again.
+            swallow = button;
+        }, HOLD);
+    }, true);
+    document.addEventListener('pointerup', letGo, true);
+    document.addEventListener('pointercancel', letGo, true);
+    document.addEventListener('pointermove', function (e) {
+        if (holding && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) > 30) letGo();
+    }, true);
+    // On the window, so that the page's own menu never hears of the click.
+    window.addEventListener('click', function (e) {
+        if (swallow && swallow.contains(e.target)) {
+            e.stopPropagation();
+            e.preventDefault();
+        }
+        swallow = null;
+    }, true);
+    window.addEventListener('contextmenu', function (e) {
+        if (e.target.closest && e.target.closest('.hc-view-open')) e.preventDefault();
+    }, true);
+    try { if (sessionStorage.getItem(SHOWN)) list(true); } catch (ignored) { /* no storage */ }
+
     // A thumb on a phone needs more than the little crescent to aim at, and quick taps must not zoom the page.
     addStyle('sweeper-mark-style', '@media (hover: none), (pointer: coarse) { header .brand-mark { position: relative; touch-action: manipulation; } header .brand-mark::after { content: ""; position: absolute; inset: -10px -6px -10px -10px; } }');
 })();

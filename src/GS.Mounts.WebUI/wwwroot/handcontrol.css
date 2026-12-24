@@ -385,3 +385,7 @@ html.hc-red .hc-readings .hc-reading { border-bottom-color:#2a0000; }
 .hc-list-bar { justify-content:space-between; margin-bottom:8px; }
 .hc-list-bar h1 { margin:0; flex:1 1 auto; min-width:0; }
 .hc-list-bar + .hc-list { margin-top:0; }
+
+/* The game in the View menu: listed only once the View button has been held for five seconds. */
+.hc-view-menu button.hc-game { display:none; }
+html.hc-game-shown .hc-view-menu button.hc-game { display:block; }

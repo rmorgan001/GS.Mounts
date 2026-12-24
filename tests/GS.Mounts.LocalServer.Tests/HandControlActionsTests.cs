@@ -46,6 +46,15 @@ public sealed class HandControlActionsTests : IDisposable
         page.ShouldContain("hc-home-open");
     }
 
+    // Listed by the script only once the View button has been held: the page has it ready.
+    [Fact]
+    public async Task The_hand_control_view_menu_holds_the_game()
+    {
+        var page = await Get("/hc/1");
+
+        page.ShouldContain("class=\"hc-game\"");
+    }
+
     [Fact]
     public async Task The_actions_page_has_the_same_view_button_with_home_first()
     {
