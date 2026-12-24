@@ -32,8 +32,10 @@ public enum LinkEvent
     LaneSlow,
     /// <summary>A slow lane returned to normal.</summary>
     LaneRecovered,
-    /// <summary>The transport could not be reopened; the bytes hold the reason as text.</summary>
+    /// <summary>The line could not be got back and the mount is given up; the bytes hold the reason as text.</summary>
     ReopenFailed,
+    /// <summary>One try at reopening the line failed and another follows; the bytes hold the reason as text.</summary>
+    ReopenAttempt,
     /// <summary>A state listener threw; the bytes hold the reason as text.</summary>
     ListenerFailed,
     /// <summary>One round of stopping a mount over a failing line; the bytes say how it went.</summary>

@@ -262,7 +262,7 @@ public sealed class ClientWatchdog : IDisposable
         if (_clients.AnyInCall) return "a call that is still running";
         var what =
             reference == _clients.NewestCall
-                ? $"a call by {NameOf(_clients.Snapshot().OrderByDescending(c => c.LastCallTicks).Select(c => c.Client).FirstOrDefault())}"
+                ? $"a call by {NameOf(_clients.NewestClient)}"
             : reference == Volatile.Read(ref _kept) ? "Keep going"
             : reference == Volatile.Read(ref _unparked) ? "the mount being unparked"
             : reference == Volatile.Read(ref _restarted) ? "the mount being connected, or the computer waking"

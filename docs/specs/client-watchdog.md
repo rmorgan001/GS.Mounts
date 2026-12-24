@@ -19,7 +19,7 @@ At an unattended or remote scope, nobody is there when NINA or PHD2 hangs, crash
 **Behavior.** With `WatchProcesses` on, a client whose program has exited is treated as gone within about a second, not after the MoveAxis timeout or the gone-time:
 
 - If it owned a moving axis, that axis is stopped at once, as when an owner disconnects, raising `slot{n}.watchdog.moveaxis` (Critical) worded "NINA exited".
-- Its entry is dropped, so its last call, and any call that was in progress when it died, no longer count as activity.
+- Its entry is dropped, so a call that was in progress when it died no longer counts as activity. The wait still runs from the last call it made, and the log names the program as that last sign.
 - An Info alert `slot{n}.watchdog.exited` names the program.
 - If the mount is left tracking or moving (not parked), a Warning `slot{n}.watchdog.exitedtracking` also says so, in the **Faults** phone group (the owner's choice, Dec 22). Rule 2 counts any client's call, so another program that keeps calling would hide this one; nothing is done to the mount, since that program may be at work.
 - It is **not** a disconnect: the mount stays connected and tracking, and Rule 2 still parks it after the gone-time. Closing the mount belongs to a client's own disconnect, and a crash is not one.

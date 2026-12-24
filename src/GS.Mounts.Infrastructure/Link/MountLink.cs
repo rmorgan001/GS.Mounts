@@ -550,7 +550,8 @@ public sealed class MountLink : IMountLink, IDisposable
             if (_options.Safety is not null && !_atRest) StopUntilConfirmed(e.Message);
             // Said why before it is said to be given up, so that whoever sees that can read this.
             _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
-                _clock.GetTimestamp(), TimeSpan.Zero, System.Text.Encoding.UTF8.GetBytes(e.Message)));
+                _clock.GetTimestamp(), TimeSpan.Zero,
+                System.Text.Encoding.UTF8.GetBytes($"Gave up the connection: {e.Message}")));
             lock (_intake) SetState(LinkState.Disconnected);
             FailQueued("not connected: " + e.Message);
             _claim?.Dispose();
@@ -613,7 +614,7 @@ public sealed class MountLink : IMountLink, IDisposable
             }
             catch (Exception e) when (attempt < _options.ReopenAttempts && !_stopping)
             {
-                _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenFailed, 0, RequestKind.Stop, ReplyStatus.NoReply,
+                _log.Add(new LinkLogEntry(_slot, LinkEvent.ReopenAttempt, 0, RequestKind.Stop, ReplyStatus.NoReply,
                     _clock.GetTimestamp(), TimeSpan.Zero,
                     System.Text.Encoding.UTF8.GetBytes($"attempt {attempt} of {_options.ReopenAttempts}: {e.Message}")));
                 Thread.Sleep(wait);

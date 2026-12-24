@@ -465,6 +465,7 @@ public sealed class MonitorTests : IDisposable
     [InlineData(LinkEvent.LaneSlow, ReplyStatus.Ok, MonitorType.Warning)]
     [InlineData(LinkEvent.LaneRecovered, ReplyStatus.Ok, MonitorType.Information)]
     [InlineData(LinkEvent.ReopenFailed, ReplyStatus.NoReply, MonitorType.Error)]
+    [InlineData(LinkEvent.ReopenAttempt, ReplyStatus.NoReply, MonitorType.Warning)]
     public void Link_problems_are_warnings_or_errors(LinkEvent kind, ReplyStatus status, MonitorType type) =>
         Traffic(Everything, Entry(kind, status: status)).ShouldHaveSingleItem().Type.ShouldBe(type);
 

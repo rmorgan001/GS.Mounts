@@ -31,6 +31,17 @@ public sealed class TransportTests : IDisposable
 
     private int MountPort => ((IPEndPoint)_mount.Client.LocalEndPoint!).Port;
 
+    // What an unplugged adapter leads to: the words go into the log and onto the Notices page.
+    [Fact]
+    public void A_serial_port_that_is_not_there_says_so_in_words()
+    {
+        using var port = new SerialTransport("COM251", 9600);
+
+        var missing = Should.Throw<FileNotFoundException>(port.Open);
+
+        missing.Message.ShouldBe("COM251 is not there (is the cable unplugged?)");
+    }
+
     private UdpTransport Open()
     {
         var transport = new UdpTransport("127.0.0.1", MountPort);

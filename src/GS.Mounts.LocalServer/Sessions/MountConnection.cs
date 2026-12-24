@@ -171,7 +171,12 @@ internal sealed class MountConnection : IDisposable
         driver.Attach(link, settings, _services.Clock);
         using (var timeout = new CancellationTokenSource(InitializeTimeout)) driver.Initialize(timeout.Token);
         // Stops are only queued: a request answered after them shows that they have gone.
-        _teardown.Push(() => Attempt("sending the last stops", () => driver.GetAxisStatus(Axis.Axis1)));
+        // Not over a line that has been given up: nothing can be sent on it, and that it was lost has been said.
+        _teardown.Push(() =>
+        {
+            if (link.State != LinkState.Disconnected)
+                Attempt("sending the last stops", () => driver.GetAxisStatus(Axis.Axis1));
+        });
 
         var state = new MountStateService(driver, link, _services.Clock, _services.Waiter, _services.Celestial,
             new MountStateOptions

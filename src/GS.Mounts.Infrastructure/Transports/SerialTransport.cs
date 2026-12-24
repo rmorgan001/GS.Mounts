@@ -55,7 +55,18 @@ public sealed class SerialTransport : ITransport
     public int BytesToRead => _port.IsOpen ? _port.BytesToRead : 0;
 
     /// <inheritdoc />
-    public void Open() => _port.Open();
+    public void Open()
+    {
+        try
+        {
+            _port.Open();
+        }
+        catch (FileNotFoundException e)
+        {
+            // Windows says it "could not find file 'COM3'", which tells nobody what to look at.
+            throw new FileNotFoundException($"{PortName} is not there (is the cable unplugged?)", e.FileName, e);
+        }
+    }
 
     /// <inheritdoc />
     public void Close()

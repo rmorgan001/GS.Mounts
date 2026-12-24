@@ -37,6 +37,7 @@ public sealed class ConnectionRegistry
     // What each COM client last did. Written on every call, so read and written without a lock.
     private readonly ConcurrentDictionary<long, Entry> _calls = new();
     private long _newest;
+    private long _newestClient;
     private int _any;
     private volatile bool _enabled = true;
 
@@ -99,6 +100,9 @@ public sealed class ConnectionRegistry
     /// <summary>The clock timestamp of the latest call by any client, or null.</summary>
     public long? NewestCall => AnyCall ? Volatile.Read(ref _newest) : null;
 
+    /// <summary>The client that made the latest call, whether or not it is still here.</summary>
+    public long NewestClient => Volatile.Read(ref _newestClient);
+
     /// <summary>A call by some client is running now.</summary>
     public bool AnyInCall => _calls.Values.Any(entry => Volatile.Read(ref entry.InCall) > 0);
 
@@ -118,7 +122,7 @@ public sealed class ConnectionRegistry
     public void Touch(long client, long ticks)
     {
         if (!Wanted(client)) return;
-        Stamp(Of(client), ticks);
+        Stamp(client, Of(client), ticks);
     }
 
     /// <summary>A client's call begins.</summary>
@@ -127,14 +131,14 @@ public sealed class ConnectionRegistry
         if (!Wanted(client)) return;
         var entry = Of(client);
         Interlocked.Increment(ref entry.InCall);
-        Stamp(entry, ticks);
+        Stamp(client, entry, ticks);
     }
 
     /// <summary>A client's call is over, however it ended.</summary>
     public void Leave(long client, long ticks)
     {
         if (!Wanted(client) || !_calls.TryGetValue(client, out var entry)) return;
-        Stamp(entry, ticks);
+        Stamp(client, entry, ticks);
         Interlocked.Decrement(ref entry.InCall);
     }
 
@@ -151,10 +155,14 @@ public sealed class ConnectionRegistry
 
     private Entry Of(long client) => _calls.TryGetValue(client, out var known) ? known : _calls.GetOrAdd(client, _ => new Entry());
 
-    private void Stamp(Entry entry, long ticks)
+    private void Stamp(long client, Entry entry, long ticks)
     {
         Volatile.Write(ref entry.Last, ticks);
-        if (ticks > Volatile.Read(ref _newest)) Volatile.Write(ref _newest, ticks);
+        if (ticks > Volatile.Read(ref _newest))
+        {
+            Volatile.Write(ref _newest, ticks);
+            Volatile.Write(ref _newestClient, client);
+        }
         Volatile.Write(ref _any, 1);
     }
 

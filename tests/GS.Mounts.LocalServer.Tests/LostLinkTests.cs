@@ -46,6 +46,9 @@ public sealed class LostLinkTests : IDisposable
 
         SessionHarness.Until(() => !session.IsOpen, "the slot to disconnect", 30);
         session.IsConnected(1).ShouldBeFalse();
+        // Nothing can be sent over a link that has been given up, and that it was lost has been said.
+        Thread.Sleep(500);
+        _h.Monitor.Entries.ShouldNotContain(e => e.Message.Contains("sending the last stops"));
         session.IsConnected(2).ShouldBeFalse();
         Should.Throw<MountNotConnectedException>(() => _ = session.Mount);
 

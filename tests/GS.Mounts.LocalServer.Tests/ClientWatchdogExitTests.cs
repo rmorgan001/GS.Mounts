@@ -78,6 +78,24 @@ public sealed class ClientWatchdogExitTests : IDisposable
         _r.Open(AlertCatalog.WatchdogMoveAxis(1)).ShouldBeEmpty();
     }
 
+    // The wait still runs from the last call of a program that has gone: the log names it, not "client 7" or "client 0".
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_last_sign_still_names_a_program_that_has_left(bool exited)
+    {
+        Client(7);
+        _r.Target.Tracking = true;
+        _r.Pass(2);
+
+        if (exited) _r.Processes.Exit(4321);
+        else _r.Clients.Remove(7);
+        _r.Pass(26 * Minute);
+
+        _r.Log.ShouldContain(line => line.StartsWith("Watchdog: warning:", StringComparison.Ordinal)
+                                     && line.Contains("a call by NINA", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void An_exit_is_said_once()
     {

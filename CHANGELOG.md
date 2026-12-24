@@ -37,6 +37,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- Pulling a mount’s cable raises fewer notices, in plain words: the tries at reopening the port are only logged.
 - **Settings:** an out-of-date “parked” flag is no longer trusted; a missing settings file is recovered from its backup; saving from one browser tab no longer undoes changes made in another.
 - **GS Server import:** park positions could be mirrored; **Park at horizon** and custom gearing were lost; installs in some folders were not found.
 - **Mount import:** park positions are turned to suit the mount they are imported to, the preview shows everything that changes, and an import can be undone.

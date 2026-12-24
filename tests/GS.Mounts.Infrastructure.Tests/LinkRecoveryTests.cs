@@ -101,7 +101,9 @@ public sealed class LinkRecoveryTests
         h.Send(h.Request("j\r", RequestKind.Poll));
 
         Wait(() => h.Transport.Opens == 3 && h.Link.State == LinkState.Connected);
-        h.Log.Entries.Count(e => e.Event == LinkEvent.ReopenFailed).ShouldBe(1);
+        // A try that failed is not the mount given up: it is written as a try.
+        h.Log.Entries.Count(e => e.Event == LinkEvent.ReopenAttempt).ShouldBe(1);
+        h.Log.Entries.ShouldNotContain(e => e.Event == LinkEvent.ReopenFailed);
     }
 
     [Fact]
@@ -115,7 +117,9 @@ public sealed class LinkRecoveryTests
 
         Wait(() => h.Link.State == LinkState.Disconnected);
         h.Transport.Opens.ShouldBe(4);
-        h.Log.Entries.Count(e => e.Event == LinkEvent.ReopenFailed).ShouldBe(3);
+        h.Log.Entries.Count(e => e.Event == LinkEvent.ReopenAttempt).ShouldBe(2);
+        var given = h.Log.Entries.Where(e => e.Event == LinkEvent.ReopenFailed).ShouldHaveSingleItem();
+        System.Text.Encoding.UTF8.GetString(given.Bytes).ShouldStartWith("Gave up the connection: ");
     }
 
     [Fact]
