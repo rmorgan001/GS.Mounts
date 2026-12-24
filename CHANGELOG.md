@@ -10,7 +10,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Added
 
-- **Notices on this mount’s pages**, on each mount’s Setup tab: tick which levels show in the badge and the corner
+- A **Notices** card on each mount’s Setup tab: tick which levels show in the badge and the corner
   messages there. Critical and Error are ticked to start with, so warnings and information no longer show on mount pages
   until you tick them. The Notices page keeps everything.
 

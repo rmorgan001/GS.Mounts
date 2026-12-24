@@ -2784,7 +2784,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Ob vor dem Parken oder der Suche nach Home nachgefragt wird, ob beim Verbinden nach der Home-Position gefragt wird, ob die Richtungstasten während einer Zielfahrt gesperrt sind, und wie oft die Alt-Az-Position aktualisiert wird.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Sichtbare Reiter</value></data>
   <data name="TourSetupTabsBody" xml:space="preserve"><value>Wählen Sie, welche Reiter die Seite dieser Montierung zeigt: Plots, Snap, 3D, Statistik, PEC, Polar und Punkte. Auf derselben Karte erlauben Sie auch Telefonen und Tablets, diese Montierung zu nutzen.</value></data>
-  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Meldungen auf den Seiten dieser Montierung</value></data>
+  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Meldungen</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>Haken Sie an, welche Stufen im Zähler und in den Einblendungen auf den Seiten dieser Montierung erscheinen. Zu Beginn sind Kritisch und Fehler angehakt. Die Seite „Meldungen“ behält alle.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Sprache</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Schaltet gesprochene Ansagen für diese Montierung ein, mit dem Wort vor jeder Ansage, den Arten von Ansagen sowie der Stimme und ihrer Lautstärke. „Stimme testen“ spricht ein Beispiel.</value></data>
@@ -3224,7 +3224,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} ist bereits eingerichtet. Sie beginnen die Einrichtung von vorn. Der Assistent startet mit den jetzigen Einstellungen, und nichts ändert sich, bevor Sie Fertigstellen drücken.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Neu beginnen</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Andere Montierung wählen</value></data>
-  <data name="PageNoticesCard" xml:space="preserve"><value>Meldungen auf den Seiten dieser Montierung</value></data>
+  <data name="PageNoticesCard" xml:space="preserve"><value>Meldungen</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Welche Meldungen auf den Seiten und in den eigenen Fenstern dieser Montierung im Zähler und in den Einblendungen erscheinen, von jeder Montierung. Die Seite „Meldungen“ und der Zähler im Menü behalten alle.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Ein Sicherheitsstopp, etwa eine erreichte Grenze oder ein abgelaufener Schwenk. Ohne Haken erscheinen sie auf den Seiten dieser Montierung nicht.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Etwas ist gescheitert, etwa ein Schwenk oder eine Verbindung.</value></data>

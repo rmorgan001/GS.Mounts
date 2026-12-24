@@ -2784,7 +2784,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Whether to ask before parking or finding home, whether to ask about the home position when connecting, whether the direction keys stop working during a go to, and how often the altazimuth position updates.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Visible tabs</value></data>
   <data name="TourSetupTabsBody" xml:space="preserve"><value>Choose which tabs this mount’s page shows: Plots, Snap, 3D, Stats, PEC, Polar and Points. The same card lets phones and tablets use this mount.</value></data>
-  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Notices on this mount’s pages</value></data>
+  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Notices</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>Tick which levels of notice show in the badge and the corner messages on this mount’s pages. Critical and Error are ticked to start with. The Notices page keeps them all.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voice</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Turns spoken announcements on for this mount, with the words to say before each one, which kinds of announcement to make, and the voice and its volume. “Test voice” says a sample.</value></data>
@@ -3224,7 +3224,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} is already set up. You are about to start its setup over. The wizard begins with its present settings, and nothing changes until you press Finish.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Start over</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Choose another mount</value></data>
-  <data name="PageNoticesCard" xml:space="preserve"><value>Notices on this mount’s pages</value></data>
+  <data name="PageNoticesCard" xml:space="preserve"><value>Notices</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Which notices show in the badge and the corner messages on this mount’s pages and pop-out windows, from any mount. The Notices page and the menu count keep them all.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>A safety stop, such as a limit reached or a slew that timed out. Unticked, these do not show or pop up on this mount’s pages.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Something failed, such as a slew or a connection.</value></data>

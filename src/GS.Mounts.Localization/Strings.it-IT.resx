@@ -2784,7 +2784,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>Se chiedere conferma prima di parcheggiare o cercare la posizione iniziale, se chiedere della posizione iniziale al collegamento, se i tasti direzionali si disattivano durante un puntamento, e ogni quanto si aggiorna la posizione altazimutale.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Schede visibili</value></data>
   <data name="TourSetupTabsBody" xml:space="preserve"><value>Scegli quali schede mostra la pagina di questa montatura: Grafici, Snap, 3D, Statistiche, PEC, Polare e Punti. La stessa scheda permette a telefoni e tablet di usare questa montatura.</value></data>
-  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Notifiche nelle pagine di questa montatura</value></data>
+  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Notifiche</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>Spuntate i livelli mostrati dal contatore e dai messaggi nelle pagine di questa montatura. All’inizio sono spuntati Critico ed Errore. La pagina Notifiche le tiene tutte.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voce</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Attiva gli annunci vocali per questa montatura, con le parole da dire prima di ciascuno, quali tipi di annuncio fare, la voce e il suo volume. «Prova la voce» pronuncia un esempio.</value></data>
@@ -3224,7 +3224,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} è già configurata. State per ricominciarne la configurazione. La procedura parte dalle impostazioni attuali e nulla cambia finché non premete Fine.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Ricomincia</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Scegli un’altra montatura</value></data>
-  <data name="PageNoticesCard" xml:space="preserve"><value>Notifiche nelle pagine di questa montatura</value></data>
+  <data name="PageNoticesCard" xml:space="preserve"><value>Notifiche</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Quali notifiche compaiono nel contatore e nei messaggi delle pagine e delle finestre di questa montatura, di qualunque montatura siano. La pagina Notifiche e il contatore del menu le tengono tutte.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Un arresto di sicurezza, come un limite raggiunto o un puntamento scaduto. Se tolta la spunta, non compaiono nelle pagine di questa montatura.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Qualcosa è fallito, come un puntamento o una connessione.</value></data>

@@ -2784,7 +2784,7 @@
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>停放或寻找原点之前是否询问、连接时是否询问原点位置、转到目标期间是否禁用方向键，以及地平坐标位置的更新间隔。</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>可见标签页</value></data>
   <data name="TourSetupTabsBody" xml:space="preserve"><value>选择这台赤道仪的页面显示哪些标签页：曲线图、Snap、3D、统计、PEC、极轴和指向点。同一张卡片还可允许手机和平板使用这台赤道仪。</value></data>
-  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>本赤道仪页面上的通知</value></data>
+  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>通知</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>勾选本赤道仪页面上的角标和弹出消息要显示的通知级别。初始勾选“严重”和“错误”。“通知”页面保留全部通知。</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>语音</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>为这台赤道仪开启语音播报，可设置每条播报前的前缀、要播报的类型，以及声音和音量。“试听语音”会朗读一个示例。</value></data>
@@ -3224,7 +3224,7 @@
   <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} 已经设置过。您即将重新开始设置它。向导以其当前设置为起点，按“完成”之前不会有任何改动。</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>重新设置</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>选择其他赤道仪</value></data>
-  <data name="PageNoticesCard" xml:space="preserve"><value>本赤道仪页面上的通知</value></data>
+  <data name="PageNoticesCard" xml:space="preserve"><value>通知</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>本赤道仪的页面和独立窗口上，角标和弹出消息显示哪些通知（任何赤道仪的通知）。“通知”页面和菜单计数保留全部通知。</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>安全停止，例如到达限位或转动超时。不勾选时，它们不在本赤道仪的页面上显示，也不弹出。</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>某项功能失败，例如转动或连接失败。</value></data>

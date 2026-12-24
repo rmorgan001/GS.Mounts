@@ -2784,7 +2784,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSetupPromptsBody" xml:space="preserve"><value>S’il faut demander avant de garer ou de chercher le point d’origine, s’il faut interroger sur la position d’origine à la connexion, si les touches de direction sont désactivées pendant un pointage, et la fréquence de mise à jour de la position alt-az.</value></data>
   <data name="TourSetupTabsTitle" xml:space="preserve"><value>Onglets visibles</value></data>
   <data name="TourSetupTabsBody" xml:space="preserve"><value>Choisissez les onglets que la page de cette monture affiche : Tracés, Snap, 3D, Statistiques, PEC, Polaire et Points. La même carte permet aux téléphones et tablettes d’utiliser cette monture.</value></data>
-  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Notifications sur les pages de cette monture</value></data>
+  <data name="TourSetupNoticesTitle" xml:space="preserve"><value>Notifications</value></data>
   <data name="TourSetupNoticesBody" xml:space="preserve"><value>Cochez les niveaux montrés par le compteur et les messages sur les pages de cette monture. Critique et Erreur sont cochés au départ. La page Notifications les garde toutes.</value></data>
   <data name="TourSetupVoiceTitle" xml:space="preserve"><value>Voix</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Active les annonces vocales pour cette monture, avec le préfixe de chaque annonce, les types d’annonces à faire, la voix et son volume. « Tester la voix » dit un exemple.</value></data>
@@ -3224,7 +3224,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="WizardStartOverWarning" xml:space="preserve"><value>{0} est déjà configurée. Vous allez recommencer sa configuration. L’assistant part de ses réglages actuels, et rien ne change tant que vous n’appuyez pas sur Terminer.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Recommencer</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Choisir une autre monture</value></data>
-  <data name="PageNoticesCard" xml:space="preserve"><value>Notifications sur les pages de cette monture</value></data>
+  <data name="PageNoticesCard" xml:space="preserve"><value>Notifications</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Les notifications montrées par le compteur et les messages sur les pages et fenêtres de cette monture, quelle que soit la monture concernée. La page Notifications et le compteur du menu les gardent toutes.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Un arrêt de sécurité, comme une limite atteinte ou un pointage expiré. Décochées, elles ne s’affichent pas sur les pages de cette monture.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Quelque chose a échoué, comme un pointage ou une connexion.</value></data>
