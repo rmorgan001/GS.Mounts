@@ -15,6 +15,25 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment:** the advice after **Measure again** compared how fast the star drifted, which changes with where the star is, so an unchanged error could read as "turn the other way". It now compares the errors themselves.
 - **PEC:** with the PEC tab off, a connection that was not parked, an auto home or a ReSync did not mark older curves as out of step, so one could later play at the wrong place on the worm with no warning. They are marked whether the tab is on or off.
 - **Rate fault test script:** when its trace file could no longer be written, the stop at the end was not sent. It is sent without the trace.
+- **Importing park positions** from GS Server, another mount or a file now leaves every saved park and home position right for the mount's hemisphere, the mount's own included, and a site changed across the equator afterwards is followed at the next connection.
+- **Setup wizard:** run on a mount whose site had moved across the equator since it last connected, it now turns the park and home positions. Before, it marked them as already turned.
+- **Parked flag:** a mount whose settings file loses the park position it was parked at is no longer taken to be parked, so connecting cannot write a default park position into it. The same when an upgrade of the settings file fails and a backup is used.
+- **Client watchdog:** its stop of a silent program's move no longer cuts short a move of an axis to an angle that another program starts just afterwards.
+- **Client watchdog:** while it is parking the mount the bar says so, not "armed". **Keep going** pressed during the park does not call the park off, and afterwards the bar still says the watchdog parked the mount.
+- **Phone hand control:** at an hour angle limit south of the equator, the button that would go further is the one greyed, so the way back is always there.
+- **Phone hand control:** the "Disconnected" banner clears by itself when the connection returns after a short Wi-Fi drop, without the page being loaded again.
+- **Phone hand control:** on the main page a Stop button stays on top while the park position list or a question is open.
+- **PEC:** renaming the curve that is playing no longer shifts the correction along the worm. This affected curves imported from EQMOD or PEMPro.
+- **PEC:** playback and capture are refused while the mount is training its own PPEC, and a program can no longer switch the mount's PPEC or its training on while the server's PEC is playing or capturing.
+- **PEC:** importing a mount's settings file no longer brings back an old step count, which could make a curve play at the wrong place on the worm.
+- **Drift alignment:** while the card measures again, and after a stage fails or is stopped, it says "last measured" with no advice, where it used to show the old error and "keep turning" as if current.
+- **Drift alignment:** if PHD2 is closed or restarted while a measurement is paused, the card says the connection was lost, reconnects and measures again. Before, it stayed on "start it again".
+- **Drift alignment:** an error too small to tell from zero is said to be as near as the measurement can tell. Before, the card could say to keep turning.
+- **Supply voltage:** a low supply warning no longer keeps a mount's health amber for the rest of the connection. It clears once the supply reads 11 V or more again, and the notice stays in the list.
+- **Phone alerts:** after a network outage the alerts that were waiting arrive as one summary, not dozens of separate messages, and a "still happening" reminder no longer queues beside an alert that has not yet arrived.
+- **Phone alerts:** a push service that keeps answering "too many requests" is left alone for at least a minute, and longer each time up to an hour. A nonsense "try again at" time can no longer block a channel for more than an hour or make **Send test** fail the page.
+- **Updates:** skipping an update hides only that version. If an older release is still newer than yours it is offered, and a skipped pre-release no longer hides a full release. Several skipped versions are remembered.
+- **Updates:** release tags that are not version numbers are no longer offered, a damaged saved list is fetched afresh, and **Open release page** is shown only for pages of the GS.Mounts repository.
 
 ## [0.1.7] - 2026-12-24
 

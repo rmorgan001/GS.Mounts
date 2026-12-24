@@ -5,7 +5,7 @@ pointing model's. Nine reviewers each took one area of them, on the code at `75f
 also looked at the easter eggs, which have no spec. They read the code and ran probe tests on the simulator and fakes;
 no mount, serial port, browser, phone, PHD2 or outside service was used, and the probes were thrown away.
 
-The five high findings were fixed on 2026-12-24; see "What was done" at the end. The medium and low ones are open. "Run" means a probe test showed it; "read" means from the code. Every area's other fixes
+The high and medium findings were fixed on 2026-12-24; see "What was done" and "The medium findings" at the end. The low ones are open but for those named there. "Run" means a probe test showed it; "read" means from the code. Every area's other fixes
 were judged sound. None of this is new in 0.1.7: the code reviewed is the code of 0.1.6 with that day's later fixes.
 
 ## High
@@ -149,6 +149,52 @@ Each fix has tests that failed before it. Simulator, fakes and the stand-in only
    ReSync (the third was not in the finding). The engine no longer saves it. The pointing layer has a new `ReSynced`
    event for this.
 5. **Rate fault test.** A trace that cannot be written is let go of before the stop, with a warning.
+
+## The medium findings, fixed 2026-12-24
+
+Each has a test that failed first unless said. Simulator, fakes, fixture files and local listeners only.
+
+- **Park positions and the hemisphere.** Both imports now record the hemisphere the positions were turned for and turn
+  the mount's own kept positions and home with them; a source that still owed a turn is read as it would park once
+  turned. A parked target that owes a turn refuses an import of park positions until it is unparked. The wizard starts
+  from the hemisphere `Park.South` records, follows a site moved while it is open, and turns a custom home on import.
+  A slot parked at a position that loading removed is no longer taken to be parked, and neither is one read from a
+  backup after a failed upgrade. Left: a fork's park position at the old default home is turned, not moved to the new.
+- **Client watchdog.** A move of an axis to an angle counts as the axis taken over. A new state says the watchdog is
+  parking, stopping tracking or raising its alert while it does so; a **Keep going** then is logged as too late and
+  does not end the park. Left: the help pages do not mention the new wording.
+- **Phone hand control.** The mount now says which way axis 1 turns to go further past a limit, and the page greys the
+  button with that sign: tested at latitudes 51.5 and -35 with each reversal. Found on the way and **not changed**:
+  south of the equator W moves the scope east unless Flip E/W or Reverse E/W is on. The ping is numbered and given up
+  after 3 s, checked with a stub in Node only. A second Stop floats above the main page's sheets, checked on a static
+  mock in headless Chrome no narrower than 500 px. Neither of the last two was seen on a phone.
+- **PEC.** One routine prepares a curve for playback, used by Select, SetPlayback and Rename. PPEC on or training
+  refuses playback, capture, resync and play on connect; the driver API a COM client reaches could switch PPEC on under
+  a playing curve, and now asks first. Raw commands still pass no rule. A settings file imported onto a slot keeps the
+  slot's own lineage and step offset.
+- **Polar tab.** The error and advice are published only while they stand; after Measure again, a failure or Stop the
+  card says "last measured". A lost PHD2 is reconnected to from a paused stage too. An error within twice its own
+  standard error gives "as near as this measurement can tell", which also takes the place of "no clear change" when
+  both readings are inside the noise.
+- **Mount health.** A low supply report ends when the voltage next reads 11.0 V or more, whatever the controller's
+  flag says: whether that flag is kept until power-off is not in the command document and needs a mount to settle.
+  End-to-end tests now show Amber for a moving axis, a mount left stopped after a serial fault and a low supply, and
+  Red for a limit with nothing to stop the mount; each was checked to fail with the behaviour broken.
+- **Phone alerts.** More than three messages that waited through an outage go as one summary; news of an alert not yet
+  delivered takes the place of its waiting message. A rate limit holds a channel for at least a minute, doubling to an
+  hour. A reset time is capped at an hour and read for Pushover only, so a Pushover over its monthly allowance is now
+  tried hourly.
+- **Update check.** A skip hides exactly that version and several are kept; a release is a pre-release if GitHub flags
+  it or its number has a label. A tag must be three or four numbers. A cache that lost an entry forgets its ETag. The
+  release link must be of this repository. **To know:** installs of 0.1.4 to 0.1.7 have the old code, and with
+  pre-releases off, the default, they are offered nothing while every release is flagged pre-release on GitHub.
+- **Cloud Busters.** Space and Enter go to a control the keyboard was moved to since the game opened, and the game is
+  put away, as a click there does. Read only; not tried in a browser. The game still covers the page's Abort buttons,
+  as Comet Sweeper covers Stop.
+
+Low findings fixed along the way: the wizard's import leaving a custom home unturned, the "low" mark lost with an
+unreadable voltage, the uncapped reset time and Send test faulting, the cache keeping its ETag, the release link, and a
+key event with no key. A test of the PEC auto home that asked for tracking a moment too soon was put right.
 
 **Decided by the owner, 2026-12-24:** Comet Sweeper covering the phone's Stop and direction pad is to stay as it is.
 The moon story was written anew, with nothing taken from the film, and its words are bright green.
