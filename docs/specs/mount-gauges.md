@@ -20,7 +20,7 @@ says.
 - **Supply voltage**, on the bottom line, where the mount reports it: red with a notice under 11.0 V (readings under
   6 V are not taken for a 12 V supply) or once the controller has reported a low supply.
 - **PEC worm ring**, on the PEC tab: the worm's place, playback, the loaded curve; grey and "likely out of sync" when
-  the mount was not parked as it connected.
+  the curve is out of step with the worm, as `pec.md` judges it.
 
 UTC and the coordinate system moved from the coordinates bar to the bottom line.
 
@@ -28,4 +28,7 @@ UTC and the coordinate system moved from the coordinates bar to the bottom line.
 
 - An ST4 autoguider bypasses the program, so long ST4 pulses can read as a wrong speed.
 - Altazimuth tracking speeds vary with the target, so only movement while stopped is judged there.
+- The speed dials judge speed, not direction: an axis turning the wrong way at the tracking speed is not flagged.
+  Which way is right depends on the hemisphere, the pier side and the rate offsets, and a wrong guess would raise false
+  alarms, to a phone too.
 - The 11.0 V threshold is fixed.
