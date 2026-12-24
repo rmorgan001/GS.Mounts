@@ -32,6 +32,8 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
    *Passed on mount 6, 2026-12-23: stopped 0.15° past the hour-angle limit, tracking switched off.*
 3. Turn the phone's Wi-Fi off while holding a direction: the mount stops and a red banner shows within a few seconds,
    on the hand control and on the Actions page.
+   *Not run, 2026-12-23: reaching for the Wi-Fi switch lifts the finger first, which stops the mount for that
+   reason. The Wi-Fi has to go away without the phone being touched, such as by unplugging the router.*
 4. With network access on, change the PIN on the computer: the phone goes back to the keypad.
 
 ## PEC playback and resync
