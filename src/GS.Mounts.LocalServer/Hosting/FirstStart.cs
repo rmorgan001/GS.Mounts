@@ -50,8 +50,8 @@ internal static class FirstStart
     {
         try
         {
-            // Kennedy Space Center, 28°36′30.2″N 80°36′15.6″W.
-            var site = sites.Create(new SiteInput("Launch Complex 39", 28.608389, -80.604333, 3));
+            var site = sites.Create(new SiteInput(
+                ExampleSite.Name, ExampleSite.LatitudeDeg, ExampleSite.LongitudeDeg, ExampleSite.ElevationM));
             settings.UpdateSlot(1, slot => slot with
             {
                 DriverId = new SimulatorDriverFactory().DriverId,

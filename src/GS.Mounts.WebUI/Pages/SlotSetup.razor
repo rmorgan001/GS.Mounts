@@ -225,6 +225,10 @@ else
                         </select>
                     </label>
                 </FieldHelp>
+                @if (_view.ExampleSiteRemoved)
+                {
+                    <p role="status">@Text["ExampleSiteRemoved"]</p>
+                }
                 @if (_view.IsLinked)
                 {
                     @if (_view.Chosen is { } linked)

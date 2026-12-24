@@ -405,8 +405,20 @@ public sealed class SetupWizardViewModel : ObservableObject
                     Horizon = before.LimitActions.Horizon, HorizonPark = before.LimitActions.HorizonPark
                 }
             };
+        // The example site goes when a real mount takes the simulator's place, and comes back with the simulator.
+        var saved = _setup.Get(Draft.Slot);
+        if (ExampleSite.IsStillOn(saved, _sites))
+        {
+            if (ExampleSite.IsReal(driver) && next.Site == saved.Site) next = next with { Site = null };
+            else if (driver == ExampleSite.SimulatorDriver && next.Site is null) next = next with { Site = saved.Site };
+        }
         Answer(d => d with { Settings = next, Left = left, HomeConfirmed = false });
     }
+
+    /// <summary>The example site was taken away from a real mount, and none has been chosen in its place.</summary>
+    public bool ExampleSiteRemoved =>
+        Draft.Settings.Site is null && ExampleSite.IsReal(Draft.Settings.DriverId)
+        && ExampleSite.IsStillOn(_setup.Get(Draft.Slot), _sites);
 
     /// <summary>The steps a revolution saved in place of the mount's own, or null.</summary>
     public (long Axis1, long Axis2)? CustomGearing

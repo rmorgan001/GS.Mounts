@@ -272,7 +272,49 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Told of each refusal or failure as it happens.</summary>
     public Action<string>? Failed { get; init; }
 
-    public string DriverId { get; set; } = "";
+    public string DriverId
+    {
+        get => _driver;
+        set
+        {
+            if (value == _driver) return;
+            _driver = value;
+            FollowExampleSite();
+        }
+    }
+
+    private string _driver = "";
+    private bool _exampleRemoved;
+
+    /// <summary>The example site was taken away from a real mount, and none has been chosen in its place.</summary>
+    public bool ExampleSiteRemoved => _exampleRemoved && _choice.Length == 0 && Latitude.Trim().Length == 0;
+
+    // The example site is there to try the simulator: it goes when a real mount is chosen in its place, unless the
+    // site has been changed on this page, and comes back with the simulator.
+    private void FollowExampleSite()
+    {
+        var saved = _setup.Get(Slot);
+        if (_sites is null || !ExampleSite.IsStillOn(saved, _sites)) return;
+        if (ExampleSite.IsReal(_driver) && SiteBoxes == _shownSite)
+        {
+            _choice = "";
+            Show(null, null);
+            _exampleRemoved = true;
+        }
+        else if (_driver == ExampleSite.SimulatorDriver && ExampleSiteRemoved)
+        {
+            ShowSite(saved.Site);
+            _exampleRemoved = false;
+        }
+    }
+
+    private void ShowSite(SlotSite? site)
+    {
+        _choice = site is { Mode: SiteMode.Linked, SiteId: { } linked }
+            ? linked.ToString(CultureInfo.InvariantCulture)
+            : "";
+        Show(site?.Custom?.ToObservingSite(), site?.Custom?.Name);
+    }
     public string DisplayName { get; set; } = "";
     public string ActiveIntervalMs { get; set; } = "";
     public string IdleIntervalMs { get; set; } = "";
@@ -682,16 +724,15 @@ public sealed class SlotSetupViewModel : ObservableObject
         Connected = _setup.IsConnected(Slot);
         _firmware = Connected ? _setup.Firmware(Slot) : null;
         // A slot not yet set up is offered the simulator and a name; neither is saved until asked.
-        DriverId = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
+        // Not through the property: what is saved is shown as it is.
+        _driver = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
+        _exampleRemoved = false;
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
         ReconnectAttempts = Text(s.ReconnectAttempts);
         PositionJumpAllowance = Text(s.PositionJumpAllowanceDegrees);
-        _choice = s.Site is { Mode: SiteMode.Linked, SiteId: { } linked }
-            ? linked.ToString(CultureInfo.InvariantCulture)
-            : "";
-        Show(s.Site?.Custom?.ToObservingSite(), s.Site?.Custom?.Name);
+        ShowSite(s.Site);
         AllowClientSiteChanges = s.AllowClientSiteChanges;
         _shownSite = SiteBoxes;
         EquatorialSystem = s.EquatorialSystem;

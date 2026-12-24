@@ -284,6 +284,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SiteGone" xml:space="preserve"><value>Sito {0} (non esiste più)</value></data>
   <data name="SiteName" xml:space="preserve"><value>Nome del sito</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>Salva come nuovo sito</value></data>
+  <data name="ExampleSiteRemoved" xml:space="preserve"><value>Il sito di esempio è stato rimosso: serviva a provare il simulatore. Scegliere dove si trova questa montatura.</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Consenti alle applicazioni di cambiare il sito</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora personalizzato</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Impostazioni del driver {0}</value></data>

@@ -284,6 +284,7 @@ Stop the mounts and exit?</value></data>
   <data name="SiteGone" xml:space="preserve"><value>Site {0} (no longer exists)</value></data>
   <data name="SiteName" xml:space="preserve"><value>Site name</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>Save as new site</value></data>
+  <data name="ExampleSiteRemoved" xml:space="preserve"><value>The example site was removed: it was for trying the simulator. Choose where this mount stands.</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Let applications change the site</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site changed by {0}; now custom</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>

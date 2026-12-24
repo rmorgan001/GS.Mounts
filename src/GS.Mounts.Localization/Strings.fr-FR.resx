@@ -284,6 +284,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SiteGone" xml:space="preserve"><value>Site {0} (n’existe plus)</value></data>
   <data name="SiteName" xml:space="preserve"><value>Nom du site</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>Enregistrer comme nouveau site</value></data>
+  <data name="ExampleSiteRemoved" xml:space="preserve"><value>Le site d’exemple a été retiré : il servait à essayer le simulateur. Choisissez où se trouve cette monture.</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Laisser les applications modifier le site</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site modifié par {0} ; maintenant personnalisé</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Réglages du pilote {0}</value></data>

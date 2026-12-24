@@ -13,6 +13,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Sites across the equator:** park and home positions now follow a site that moves to the other hemisphere, however it was changed.
 - **Two open Sites pages:** saving one no longer puts back what the other had changed. Only the boxes changed on a page are written.
 - **Pole-star clock site:** a site deleted in another window can no longer be linked to a mount, and a mount whose site is gone no longer shows the first saved site as its own.
+- **Example site:** choosing a real mount in place of the simulator now removes the example site, in the wizard and on Setup, so you choose your own before connecting.
 
 ## [0.1.4] - 2026-12-23
 
