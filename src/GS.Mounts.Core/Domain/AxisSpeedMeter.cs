@@ -47,6 +47,9 @@ public sealed class AxisSpeedMeter
     private static readonly TimeSpan PulseHold = TimeSpan.FromSeconds(3);
     // Readings further apart than this say nothing of what happened between.
     private static readonly TimeSpan Gap = TimeSpan.FromSeconds(2);
+    // A sample put out again, after a poll that failed, keeps its time but for what setting the clock's anchor afresh
+    // moves it by. Polls are never this close together.
+    private static readonly TimeSpan SameSample = TimeSpan.FromMilliseconds(5);
     // Below this, in arcseconds a second, an axis is still; a tenth of sidereal.
     private const double Still = 1.5;
 
@@ -99,7 +102,8 @@ public sealed class AxisSpeedMeter
             }
 
             var at = s.SampleUtc;
-            if (_readings.Count > 0 && (at <= _readings.Last().At || at - _readings.Last().At > Gap))
+            if (_readings.Count > 0 && (at - _readings.Last().At).Duration() < SameSample) return;
+            if (_readings.Count > 0 && (at < _readings.Last().At || at - _readings.Last().At > Gap))
             {
                 _readings.Clear();
                 _first.Reset();

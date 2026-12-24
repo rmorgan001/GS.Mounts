@@ -50,6 +50,45 @@ public class AxisSpeedMeterTests
         dec.Wrong.ShouldBeFalse();
     }
 
+    // A poll that fails puts out the last sample again, with its time, give or take what setting the clock's anchor
+    // afresh moves it by.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-200)]
+    [InlineData(200)]
+    public void A_sample_put_out_again_does_not_start_the_measurement_over(long shiftTicks)
+    {
+        var meter = new AxisSpeedMeter();
+        MountSnapshot At(double t) =>
+            Snapshot(Start.AddSeconds(t), 180 * t / 3600, 0, tracking: false, SlewState.None, pulsing: false);
+
+        var seen = new List<AxisMotion>();
+        var last = At(0);
+        for (var i = 0; i <= 80; i++)
+        {
+            var now = i % 8 == 7 ? last with { SampleUtc = last.SampleUtc.AddTicks(shiftTicks) } : At(i * .25);
+            meter.Add(now, Sidereal, altAz: false);
+            if (i % 8 != 7) last = now;
+            seen.Add(meter.Latest.Axis1.Motion);
+        }
+
+        // It goes red, and stays red through every lost poll after.
+        var red = seen.IndexOf(AxisMotion.Unexpected);
+        red.ShouldBeInRange(0, 20);
+        seen.Skip(red).ShouldAllBe(m => m == AxisMotion.Unexpected);
+    }
+
+    [Fact]
+    public void A_clock_put_back_starts_the_measurement_over()
+    {
+        var meter = new AxisSpeedMeter();
+        Run(5, 3600, meter: meter).Axis1.Wrong.ShouldBeTrue();
+
+        meter.Add(Snapshot(Start.AddSeconds(-60), 0, 0, false, SlewState.None, false), Sidereal, altAz: false);
+
+        meter.Latest.Axis1.ShouldBe(new AxisReading(null, AxisMotion.Stopped));
+    }
+
     [Theory]
     [InlineData(0, 0, AxisMotion.OffRate)]
     [InlineData(Sidereal, 100, AxisMotion.Tracking)]
