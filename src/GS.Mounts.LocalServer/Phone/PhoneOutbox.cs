@@ -27,6 +27,9 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
     private static readonly TimeSpan CancelFor = TimeSpan.FromHours(3);
     // More than this many held by a service that refused more go as one.
     private const int Held = 3;
+    // A service that says "too many" is left alone for at least this long, twice as long each time it says so again.
+    private static readonly TimeSpan LeastBlock = TimeSpan.FromMinutes(1);
+    private static readonly TimeSpan MostBlock = TimeSpan.FromHours(1);
 
     private sealed class Item
     {
@@ -50,6 +53,8 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
     private readonly HashSet<long> _over = [];
     private readonly List<Stopping> _cancels = [];
     private DateTime _blocked;
+    // How many times in a row the service has said "too many".
+    private int _limited;
     // The latest time seen, to notice the clock being set back.
     private DateTime _seen;
     private bool _paused;
@@ -98,6 +103,15 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         lock (_gate)
         {
             var now = Clock();
+            // More news of an alert whose message is still waiting takes its place: one alert, one message.
+            if (alert.AlertId > 0 && alert.Event != PhoneEvent.Cleared
+                && _queue.FirstOrDefault(i => i.Alert.Event != PhoneEvent.Cleared && i.Ids.Count == 1
+                                              && i.Ids.Contains(alert.AlertId)) is { } waiting)
+            {
+                // Still the first that is heard of it, if the one waiting was.
+                waiting.Alert = waiting.Alert.Event == PhoneEvent.Raised ? alert with { Event = PhoneEvent.Raised } : alert;
+                return;
+            }
             _queue.Add(new Item
             {
                 Alert = alert, Posted = now, Due = joins ? now + Join : now, Joins = joins, Ids = [alert.AlertId]
@@ -122,6 +136,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         lock (_gate)
         {
             _blocked = default;
+            _limited = 0;
             Release(Clock());
         }
     }
@@ -144,7 +159,8 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         lock (_gate)
         {
             _paused = false;
-            Summarise(Clock(), 1, "while asleep");
+            var now = Clock();
+            Summarise(now, i => now - i.Posted > Stale, 1, "while asleep");
         }
     }
 
@@ -224,7 +240,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         if (_blocked != default)
         {
             _blocked = default;
-            Summarise(now, Held + 1, "held back");
+            Summarise(now, i => now - i.Posted > Stale, Held + 1, "held back");
         }
         var item = _queue.FirstOrDefault(i => i.Due <= now && !Behind(i));
         if (item is null) return null;
@@ -247,13 +263,16 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         item.Alert.Event == PhoneEvent.Cleared
         && _queue.Any(o => o.Alert.Event != PhoneEvent.Cleared && o.Ids.Overlaps(item.Ids));
 
-    // What is old by now goes as one message, if there are enough of them.
-    private void Summarise(DateTime now, int least, string why)
+    // Those of the waiting messages go as one, if there are enough of them. Called under the lock.
+    private void Summarise(DateTime now, Func<Item, bool> which, int least, string why)
     {
-        var old = _queue.Where(i => now - i.Posted > Stale).ToList();
-        if (old.Count < least) return;
+        var old = _queue.Where(which).OrderBy(i => i.Posted).ToList();
+        // Of an alert told of more than once, the newest word only; that it is over is still said, after it.
+        var told = old.Where((item, at) => item.Alert.Event == PhoneEvent.Cleared || !old.Skip(at + 1).Any(later =>
+            later.Alert.Event != PhoneEvent.Cleared && later.Ids.IsSupersetOf(item.Ids))).ToList();
+        if (told.Count < least) return;
         _queue.RemoveAll(old.Contains);
-        var summary = Merge(old, null, $"GS.Mounts · {old.Count} alerts {why}", m => $"{m.Title}: {m.Message}");
+        var summary = Merge(told, null, $"GS.Mounts · {told.Count} alerts {why}", m => $"{m.Title}: {m.Message}");
         _queue.Add(new Item { Alert = summary, Posted = now, Due = now, Ids = [.. old.SelectMany(i => i.Ids)] });
     }
 
@@ -272,9 +291,10 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         return _seen = now;
     }
 
-    // What is waiting after a failure is tried now.
+    // What is waiting after a failure is tried now: as one message if much has piled up, as after sleep.
     private void Release(DateTime now)
     {
+        Summarise(now, i => i.Tries > 0, Held + 1, "delayed");
         foreach (var item in _queue.Where(i => i.Tries > 0)) item.Due = now;
     }
 
@@ -339,6 +359,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                             _receipts[item.Alert.AlertId] = result.Receipt;
                         }
                     }
+                    _limited = 0;
                     Release(Clock());
                 }
                 break;
@@ -349,10 +370,12 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                 Failed(result, raise: true);
                 lock (_gate)
                 {
-                    // At least a moment ahead: a time already past would send the same message again at once, for ever.
-                    _blocked = result.NotBeforeUtc is { } until && until > now + TimeSpan.FromSeconds(1)
-                        ? until
-                        : result.NotBeforeUtc is null ? now + TimeSpan.FromMinutes(10) : now + TimeSpan.FromSeconds(1);
+                    // Never sooner than a minute, and twice as long each time in a row, up to an hour: a time already
+                    // past, or one that the service does not keep to, would send the same message again and again.
+                    var least = now + TimeSpan.FromTicks(Math.Min(
+                        MostBlock.Ticks, LeastBlock.Ticks << Math.Min(_limited++, 10)));
+                    var until = result.NotBeforeUtc ?? now + TimeSpan.FromMinutes(10);
+                    _blocked = until > least ? until : least;
                     _queue.Insert(0, item);
                 }
                 break;

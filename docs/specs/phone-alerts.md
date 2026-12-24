@@ -187,9 +187,15 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
   still open (Warning or worse) is tried every 2 min for the first hour and every 10 min after it, until it gets
   through; once the alert is over, Critical and Error messages are given up an hour after it, others at once, and no
   "cleared" goes for a message never sent. One that is late says when it happened, and a "cleared" never goes before
-  the message it clears. A message that gets through releases those waiting. Nothing queued survives a restart. 4xx
-  and redirects are not retried or followed. A 429 stops that channel until its reset time (a Retry-After counts for
-  an hour at most) or until **Send test** gets through; more than three messages held this way go as one.
+  the message it clears. A message that gets through releases those waiting: up to three go separately, more go as
+  one ("GS.Mounts · 39 alerts delayed"), each alert told once with its newest words, and a "cleared" after its alert.
+  More news of an alert whose message is still waiting (a "still happening", or a rise in severity) takes that
+  message's place and is not queued beside it (Dec 24). Nothing queued survives a restart. 4xx and redirects are not
+  retried or followed.
+- A 429 stops that channel until its reset time or until **Send test** gets through; more than three messages held
+  this way go as one. The wait is an hour at most, whether from Retry-After or from Pushover's `X-Limit-App-Reset`
+  (read from Pushover only; a value that is no time counts as none), and a minute at least, doubling with each 429
+  in a row (1, 2, 4 … 60 min) until a send or **Send test** gets through (Dec 24).
 - A channel switched off drops what is waiting for it. A clock set back does not stretch waits or cooldowns.
 - A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
@@ -243,3 +249,6 @@ network cable out during a Critical alert, which arrives with its original time 
 - `fault.Park` is a limit's park, so it is in Limit hit. There is no Park failed group.
 - The webhook URL is a secret, not a setting.
 - A missing secret refuses a save from the card only, never a load or import.
+- Dec 24: after an outage what piled up goes as one message, not each by itself; a reminder replaces the waiting
+  message of its alert; a 429 always holds the channel for at least a minute and backs off; a reset time is capped at
+  an hour; **Send test** reports a channel that faults and does not fail the page.
