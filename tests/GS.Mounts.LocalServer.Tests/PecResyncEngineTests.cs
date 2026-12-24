@@ -382,5 +382,7 @@ public sealed class PecResyncEngineTests : IDisposable
         session.Command(layer => _ = layer.AutoHome());
         Wait(() => mount.Layer.AutoHomeOutcome is { End: AutoHomeEnd.Succeeded } done
                                    && !ReferenceEquals(done, before), "the auto home to succeed", 60);
+        // The outcome is given a moment before the motion is over, and tracking is refused until it is.
+        Wait(() => mount.Layer.SlewState == SlewState.None, "the auto home's motion to end", 20);
     }
 }
