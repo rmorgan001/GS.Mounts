@@ -146,6 +146,50 @@ public sealed class HealthEndToEndTests : IDisposable
         health.Overall.ShouldBe(OverallHealth.Amber);
     }
 
+    // A nudge from the hand control clears the mount's own fault, but the mount it leaves is still not tracking.
+    [Fact]
+    public void A_nudge_does_not_end_a_serial_fault_that_left_the_mount_stopped()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault(
+            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+
+        session.Command(layer => layer.MoveAxis(Axis.Axis1, 0.01));
+        session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+
+        session.Mount.Layer.Fault.ShouldBeNull();
+        session.Mount.Link.State.ShouldBe(LinkState.Connected);
+        session.Mount.Layer.Tracking.ShouldBeFalse();
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+
+        // Tracking again is what the fault took away.
+        session.Command(layer => layer.Tracking = true);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeTrue();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Ok);
+    }
+
+    [Fact]
+    public void A_serial_fault_ends_once_the_mount_is_parked()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault(
+            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+
+        session.Command(layer => layer.Park());
+        SessionHarness.Until(() => session.Mount.Layer.AtPark, "the mount to be parked", 60);
+
+        SessionHarness.Until(() => Looked(key) is { Resolved: true }, "the fault to end once parked");
+    }
+
     // The controller's flag is seen once and the supply then reads well: the notice stays, the colour does not.
     [Fact]
     [Trait("Category", "Slow")]

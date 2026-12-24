@@ -109,18 +109,19 @@ public sealed class AlertWatcher : IDisposable
                 _sites.WarningIsError ? AlertSeverity.Error : AlertSeverity.Warning, null, "Settings", sites);
     }
 
-    // A mount's fault alerts clear only when it is seen to have recovered: the link's own once it answers again, and
-    // the others once the mount has no fault and is at rest where it was told to be, tracking or parked. A park a
-    // limit starts is therefore watched to its end.
+    // A mount's fault alerts clear only when it is seen to have recovered: once the mount has no fault and is at rest
+    // where it was told to be, tracking or parked. A park a limit starts is therefore watched to its end. The link's
+    // own fault is no different, but that the link must be answering too: the fault left a tracking mount stopped,
+    // and a nudge from the hand control, which clears the mount's fault, does not set it tracking again.
     private void ResolveFaults(int slot, ActiveMount mount)
     {
         if (mount.Layer.Fault is not null || mount.Layer.Slewing) return;
-        var recovered = mount.Layer.Tracking || mount.Layer.AtPark;
+        if (!mount.Layer.Tracking && !mount.Layer.AtPark) return;
         var linked = mount.Link.State == LinkState.Connected;
         var prefix = AlertCatalog.FaultPrefix(slot);
         foreach (var alert in _alerts.All().Where(a => a.Slot == slot && !a.Resolved
                                                        && a.Key.StartsWith(prefix, StringComparison.Ordinal)))
-            if (alert.Key == FaultKey(slot, nameof(FaultKind.Link)) ? linked : recovered)
+            if (linked || alert.Key != FaultKey(slot, nameof(FaultKind.Link)))
                 _alerts.Resolve(alert.Key);
     }
 
