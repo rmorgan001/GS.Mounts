@@ -22,6 +22,9 @@ namespace GS.Mounts.Infrastructure.Astrometry;
 /// <summary><see cref="ICelestialTransform"/> using the ASCOM library's SOFA-based transform.</summary>
 public sealed class AscomCelestialTransform : ICelestialTransform
 {
+    // The library takes no site lower than this. A few places are, and so little height changes no result here.
+    private const double LowestElevation = -300;
+
     // The library does not promise thread safety, and conversions are rare, so they take turns.
     private readonly Lock _gate = new();
 
@@ -50,7 +53,7 @@ public sealed class AscomCelestialTransform : ICelestialTransform
             {
                 SiteLatitude = site.LatitudeDegrees,
                 SiteLongitude = site.LongitudeDegrees,
-                SiteElevation = site.ElevationMetres,
+                SiteElevation = Math.Max(site.ElevationMetres, LowestElevation),
                 SiteTemperature = site.TemperatureC,
                 Refraction = refraction,
                 JulianDateUTC = julianDate

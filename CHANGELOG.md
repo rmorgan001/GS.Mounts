@@ -8,6 +8,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **Low sites:** a site between 300 and 500 m below sea level no longer makes coordinate conversions fail.
+
 ## [0.1.5] - 2026-12-24
 
 ### Fixed

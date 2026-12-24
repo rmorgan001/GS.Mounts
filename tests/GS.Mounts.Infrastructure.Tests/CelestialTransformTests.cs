@@ -73,6 +73,19 @@ public sealed class CelestialTransformTests
         results.ShouldAllBe(r => r == expected);
     }
 
+    // A site may be lower than the library takes: the Dead Sea shore is about 430 m below the sea.
+    [Fact]
+    public void A_site_below_the_librarys_range_is_converted()
+    {
+        var transform = new AscomCelestialTransform();
+        var shore = new ObservingSite(31.5, 35.5, -430);
+
+        var there = transform.J2000ToTopocentric(J2000, shore, Date, refraction: true);
+        var back = transform.TopocentricToJ2000(there, shore, Date, refraction: true);
+
+        back.DeclinationDegrees.ShouldBe(J2000.DeclinationDegrees, Arcsecond);
+    }
+
     // The pointing model lifts a target by what this conversion adds: it must go up, by about what the sky does.
     [Fact]
     public void Refraction_lifts_a_star_towards_the_zenith()
