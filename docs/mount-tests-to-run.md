@@ -58,7 +58,7 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 3. Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager: a warning
    about 3 minutes later, a park at about 5. A program that is still running and asking for the position counts as
    present however idle it is, so leaving it connected never parks the mount.
-4. The same, but press **Keep going** at 27 minutes: no park.
+4. The same, but press **Keep going** when warned: no park then, and the wait starts again.
 5. While the watchdog is parking, press **Stop**: the mount stops, the notice says the park was stopped, and there
    is no "could not park".
 6. With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
