@@ -76,10 +76,14 @@ appears.
   than 20 degrees from there; trials alternate direction or return to hold to that, and a run that cannot stops.
 - Without the GoTo group nothing moves faster than 8 times sidereal.
 - Ctrl+C, an error reply, a silent mount or an axis outside its bound stops both axes.
-- A stop counts only when the axis says it is still. Until then it is repeated, with the stop-at-once command too, for
-  up to a minute, and the program says that the mount may still be moving.
+- The stop that ends a run counts only when the axis says it is still and its counts read the same twice running: one
+  reply may be a damaged one, or another question's. Until then it is repeated, with the stop-at-once command too,
+  for up to a minute, and the program says that the mount may still be moving. Warnings that the session makes into
+  errors do not end it.
 - A reply that is not whole is not taken. A long measurement makes an axis come back sooner, and one that does not
-  come back ends the run. It refuses while pPEC is on or cannot be read.
+  come back ends the run. It refuses while pPEC is on or cannot be read: only the refusal `!0`, an unknown command,
+  is taken as a mount with no such question.
+- A summary that cannot be written is said, and the trace and the port are closed all the same.
 - It refuses a mount that does not report the advanced command set.
 
 ## What it writes
