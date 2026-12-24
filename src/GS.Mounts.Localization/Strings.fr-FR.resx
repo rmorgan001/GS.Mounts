@@ -1886,6 +1886,12 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PinLockedOut" xml:space="preserve">
     <value>Bloqués pour codes PIN erronés : {0}</value>
   </data>
+  <data name="PinLockedOutAll" xml:space="preserve">
+    <value>Tout téléphone pas encore admis est bloqué pour codes PIN erronés.</value>
+  </data>
+  <data name="PinLockedOutClear" xml:space="preserve">
+    <value>Saisissez de nouveau le code PIN dans les paramètres du serveur et enregistrez pour les admettre.</value>
+  </data>
   <data name="HcIdle" xml:space="preserve">
     <value>Au repos</value>
   </data>

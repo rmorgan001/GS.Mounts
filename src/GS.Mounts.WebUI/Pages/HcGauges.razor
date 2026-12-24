@@ -21,11 +21,14 @@
 else
 {
     <div class="hc-page hc-actions hc-gauges">
+        <div id="hc-lost" hidden>@Text["HcLost"]</div>
         <div class="hc-bar">
             <h1>@Text["Gauges"] <small>@Text["Mount", Slot]</small></h1>
             <HcViewMenu Current="gauges" Home="() => Go(null)" Model='() => Overlay("model")' Polar='() => Overlay("polar")'
                         Actions='() => Go("actions")' Gauges="() => { }" Settings='() => Go("settings")' />
         </div>
+        @* Never disabled, and stops as it is touched: whatever page the phone is on, the mount can be stopped from it. *@
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="StopNow">@Text["Stop"]</button>
         <div class="cards dash hc-gauges-wrap">
             <GaugesCard Slot="Slot" State="_view.State" />
         </div>
@@ -37,6 +40,7 @@ else
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
     private readonly CancellationTokenSource _closed = new();
     private MountDashboardViewModel? _view;
+    private DotNetObjectReference<HcGauges>? _self;
 
     [Parameter]
     public int Slot { get; set; }
@@ -60,14 +64,29 @@ else
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (!firstRender || _view is null) return;
+        _ = KeepCurrent(_closed.Token);
         try
         {
+            // Says on the page when the server can no longer be reached, and makes Stop act as it is touched.
+            _self = DotNetObjectReference.Create(this);
+            await Page.InvokeVoidAsync("gsmHc.watch", _self);
         }
         catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException)
         {
-            // The page has gone.
+            // The page has gone, or is only being drawn.
         }
-        _ = KeepCurrent(_closed.Token);
+    }
+
+    /// <summary>False when this phone may no longer use the mount.</summary>
+    [JSInvokable]
+    public bool Ping() => Allowed();
+
+    /// <summary>Stop, called by the page's script as the button is touched.</summary>
+    [JSInvokable]
+    public void StopNow()
+    {
+        if (_view is not { } view || !Allowed()) return;
+        _ = Task.Run(() => view.AbortCommand.Execute(null));
     }
 
     private async Task KeepCurrent(CancellationToken closed)
@@ -103,6 +122,7 @@ else
     public ValueTask DisposeAsync()
     {
         _closed.Cancel();
+        _self?.Dispose();
         _view?.Dispose();
         return ValueTask.CompletedTask;
     }

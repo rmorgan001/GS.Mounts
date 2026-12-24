@@ -454,9 +454,11 @@ public sealed class MountPanel(
 
     public (string Name, string Contents) PointingExportModel(Guid id)
     {
+        // Found first: asking for a model that is not there is not someone at the pages.
+        var exported = session.ActiveOrNull?.PointingModel?.Export(id).GetAwaiter().GetResult()
+                       ?? throw new KeyNotFoundException("There is no such pointing model");
         Ui("PointingExportModel");
-        return session.ActiveOrNull?.PointingModel?.Export(id).GetAwaiter().GetResult()
-               ?? throw new KeyNotFoundException("There is no such pointing model");
+        return exported;
     }
 
     public void PointingCopyForward(Guid series)
@@ -593,8 +595,10 @@ public sealed class MountPanel(
 
     public (string FileName, string Contents) ExportPecModel(string name, bool pemPro)
     {
+        // Found first: asking for a model that is not there is not someone at the pages, to the log or to the watchdog.
+        var exported = session.Pec.Export(name, pemPro);
         Ui("ExportPecModel", $"{name}|{(pemPro ? "PEMPro" : "Json")}");
-        return session.Pec.Export(name, pemPro);
+        return exported;
     }
 
     public string ImportPecModel(string contents, string fileName)

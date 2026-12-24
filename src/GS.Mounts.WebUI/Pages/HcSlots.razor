@@ -39,6 +39,7 @@
 
 @code {
     private IReadOnlyList<SlotOverview> _slots = [];
+    private bool _revoked;
 
     private void OpenSettings() => Navigation.NavigateTo($"hc/{_slots[0].Slot}/settings", forceLoad: true);
 
@@ -46,8 +47,9 @@
     {
         var settings = Services.GetService(typeof(GS.Mounts.Abstractions.Settings.ISettingsService)) as GS.Mounts.Abstractions.Settings.ISettingsService;
         var configured = Directory.Overview().Where(o => o.DriverId is not null).ToList();
-        // A phone is listed the mounts whose setup lets phones in, and no others.
-        var listed = PhoneAccess.Listed(Origin.FromNetwork, settings, configured.Select(o => o.Slot));
+        // A phone is listed the mounts whose setup lets phones in, and no others; one that is no longer let in, none.
+        _revoked = Origin.Revoked;
+        var listed = _revoked ? [] : PhoneAccess.Listed(Origin.FromNetwork, settings, configured.Select(o => o.Slot));
         _slots = [.. configured.Where(o => listed.Contains(o.Slot))];
         // One mount is the only choice.
         if (_slots.Count == 1) Navigation.NavigateTo($"hc/{_slots[0].Slot}", replace: true);
@@ -55,6 +57,8 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        // Asked for again from the server, which shows the keypad to a phone whose PIN has been changed.
+        if (firstRender && _revoked) Navigation.NavigateTo("hc?choose", forceLoad: true);
         if (!firstRender || _slots.Count < 2) return;
         try
         {

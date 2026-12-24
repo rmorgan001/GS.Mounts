@@ -1886,6 +1886,12 @@
   <data name="PinLockedOut" xml:space="preserve">
     <value>因 PIN 错误被锁定：{0}</value>
   </data>
+  <data name="PinLockedOutAll" xml:space="preserve">
+    <value>因 PIN 错误，所有尚未获准的手机均被锁定。</value>
+  </data>
+  <data name="PinLockedOutClear" xml:space="preserve">
+    <value>在服务器设置中重新输入 PIN 并保存即可解除锁定。</value>
+  </data>
   <data name="HcIdle" xml:space="preserve">
     <value>空闲</value>
   </data>

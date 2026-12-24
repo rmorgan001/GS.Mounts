@@ -213,8 +213,12 @@ public sealed class LanGuardTests
     public void The_pages_scripts_and_styles_need_no_PIN_because_they_hold_nothing()
     {
         Run("/_framework/blazor.web.js").Reached.ShouldBeTrue();
-        Run("/css/site.css").Reached.ShouldBeTrue();
-        Run("/hc.js").Reached.ShouldBeTrue();
+        Run("/_content/GS.Mounts.WebUI/app.css").Reached.ShouldBeTrue();
+        Run("/_content/GS.Mounts.WebUI/handcontrol.js").Reached.ShouldBeTrue();
+        Run("/_content/GS.Mounts.WebUI/fonts/barlow-400-latin.woff2").Reached.ShouldBeTrue();
+        // Where they are kept says what they are, not how a name ends (HandControlGuardTests walks every route).
+        Run("/css/site.css").Reached.ShouldBeFalse();
+        Run("/hc.js").Reached.ShouldBeFalse();
     }
 
     [Fact]

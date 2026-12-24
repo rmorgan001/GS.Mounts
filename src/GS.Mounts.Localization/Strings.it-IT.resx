@@ -1886,6 +1886,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PinLockedOut" xml:space="preserve">
     <value>Bloccati per PIN errati: {0}</value>
   </data>
+  <data name="PinLockedOutAll" xml:space="preserve">
+    <value>Ogni telefono non ancora ammesso è bloccato per PIN errati.</value>
+  </data>
+  <data name="PinLockedOutClear" xml:space="preserve">
+    <value>Inserire di nuovo il PIN nelle impostazioni del server e salvare per riammetterli.</value>
+  </data>
   <data name="HcIdle" xml:space="preserve">
     <value>Fermo</value>
   </data>

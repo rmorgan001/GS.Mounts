@@ -48,9 +48,15 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
 
     /// <summary>
     /// Wrong PINs from all addresses together within a day before no PIN is taken for a day, or until the PIN is
-    /// changed: the guess too slow for the five-minute count. Phones already let in are not affected.
+    /// typed again at the server: the guess too slow for the five-minute count. Phones already let in are not affected.
     /// </summary>
     public const int DayAttempts = 100;
+
+    /// <summary>
+    /// Wrong PINs from one address within a day before that address is shut out for a day, or until the PIN is typed
+    /// again at the server: one device that keeps guessing shuts itself out long before it shuts out every phone.
+    /// </summary>
+    public const int AddressDayAttempts = 20;
 
     /// <summary>How long an address is shut out.</summary>
     public static readonly TimeSpan LockOut = TimeSpan.FromMinutes(5);
@@ -67,6 +73,7 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
     private DateTimeOffset? _networkUntil;
     private readonly Queue<DateTimeOffset> _today = [];
     private DateTimeOffset? _dayUntil;
+    private readonly Dictionary<string, (Queue<DateTimeOffset> Wrong, DateTimeOffset? Until)> _addressDays = [];
 
     /// <inheritdoc />
     public string Stamp => Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(secrets.Get(SecretNames.AccessKey) ?? "")))[..16];
@@ -80,7 +87,24 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
         get
         {
             var now = time.GetUtcNow();
-            lock (_gate) return [.. _tries.Where(t => t.Value.Until > now).Select(t => t.Key)];
+            lock (_gate)
+            {
+                return
+                [
+                    .. _tries.Where(t => t.Value.Until > now).Select(t => t.Key)
+                        .Union(_addressDays.Where(d => d.Value.Until > now).Select(d => d.Key))
+                ];
+            }
+        }
+    }
+
+    /// <summary>Whether no PIN is taken from any address now: too many wrong ones came from all of them together.</summary>
+    public bool AllLockedOut
+    {
+        get
+        {
+            var now = time.GetUtcNow();
+            lock (_gate) return _networkUntil > now || _dayUntil > now;
         }
     }
 
@@ -100,6 +124,7 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
             _networkUntil = null;
             _today.Clear();
             _dayUntil = null;
+            _addressDays.Clear();
         }
     }
 
@@ -110,6 +135,7 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
         lock (_gate)
         {
             if (_networkUntil > now || _dayUntil > now) return PinResult.LockedOut;
+            if (_addressDays.TryGetValue(address, out var own) && own.Until > now) return PinResult.LockedOut;
             var (wrong, until) = _tries.GetValueOrDefault(address);
             if (until > now) return PinResult.LockedOut;
             if (until is not null) wrong = 0;
@@ -118,6 +144,7 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
                     Encoding.UTF8.GetBytes(pin), Encoding.UTF8.GetBytes(right)))
             {
                 _tries.Remove(address);
+                _addressDays.Remove(address);
                 return PinResult.Ok;
             }
             wrong++;
@@ -129,8 +156,25 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
             {
                 _dayUntil = now + TimeSpan.FromDays(1);
                 _today.Clear();
-                log?.Invoke($"Hand control: {DayAttempts} wrong PINs within a day; no PIN is taken for a day, or until it is changed");
+                log?.Invoke($"Hand control: {DayAttempts} wrong PINs within a day; no PIN is taken for a day, or until the PIN is typed again in Server Settings");
                 return PinResult.LockedOut;
+            }
+            // The address's own day: it is shut out long before its guesses alone could shut out every phone.
+            var mine = _addressDays.GetValueOrDefault(address).Wrong ?? new Queue<DateTimeOffset>();
+            mine.Enqueue(now);
+            while (now - mine.Peek() > TimeSpan.FromDays(1)) mine.Dequeue();
+            if (mine.Count >= AddressDayAttempts)
+            {
+                _addressDays[address] = ([], now + TimeSpan.FromDays(1));
+                log?.Invoke($"Hand control: {address} entered {AddressDayAttempts} wrong PINs within a day and is shut out for a day, or until the PIN is typed again in Server Settings");
+                return PinResult.LockedOut;
+            }
+            _addressDays[address] = (mine, null);
+            // Addresses that have had a quiet day are forgotten.
+            if (_addressDays.Count > 256)
+            {
+                foreach (var quiet in _addressDays.Where(d => !(d.Value.Until > now) && d.Value.Wrong.All(at => now - at > TimeSpan.FromDays(1))).Select(d => d.Key).ToList())
+                    _addressDays.Remove(quiet);
             }
             while (_wrongs.Count > 0 && now - _wrongs.Peek() > LockOut) _wrongs.Dequeue();
             if (_wrongs.Count >= NetworkAttempts)

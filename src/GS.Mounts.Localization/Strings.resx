@@ -1886,6 +1886,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="PinLockedOut" xml:space="preserve">
     <value>Shut out for wrong PINs: {0}</value>
   </data>
+  <data name="PinLockedOutAll" xml:space="preserve">
+    <value>Every phone not yet let in is shut out for wrong PINs.</value>
+  </data>
+  <data name="PinLockedOutClear" xml:space="preserve">
+    <value>Type the PIN again in Server Settings and save to let them in.</value>
+  </data>
   <data name="HcIdle" xml:space="preserve">
     <value>Idle</value>
   </data>

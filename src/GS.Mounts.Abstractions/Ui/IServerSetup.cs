@@ -119,6 +119,12 @@ public interface IServerSetup
     /// <summary>The addresses that are shut out of the hand control pages now, for entering wrong PINs.</summary>
     IReadOnlyList<string> LockedOut => [];
 
+    /// <summary>
+    /// Whether no PIN is taken from any address now, for wrong PINs from all of them together: phones already let in
+    /// are not affected. Setting the PIN, to the same one or another, ends it.
+    /// </summary>
+    bool AllLockedOut => false;
+
     /// <summary>The clock now.</summary>
     ClockStatus Clock();
 

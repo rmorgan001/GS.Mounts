@@ -89,4 +89,50 @@ public sealed class EmergencyPromptTests
         _time.Advance(TimeSpan.FromSeconds(11));
         prompt.Confirm().ShouldBeFalse();
     }
+
+    // A finger coming down for one of its buttons just as it goes lands on the pad beneath.
+    [Fact]
+    public void The_pad_beneath_is_quiet_while_it_is_on_show_and_for_a_moment_after_it_has_gone_by_itself()
+    {
+        var prompt = new EmergencyPrompt(_time);
+        prompt.PadQuiet.ShouldBeFalse();
+        prompt.Open();
+        prompt.PadQuiet.ShouldBeTrue();
+
+        _time.Advance(EmergencyPrompt.Timeout + TimeSpan.FromMilliseconds(100));
+        prompt.IsOpen.ShouldBeFalse();
+        prompt.PadQuiet.ShouldBeTrue();
+        _time.Advance(EmergencyPrompt.Quiet - TimeSpan.FromMilliseconds(50));
+        prompt.PadQuiet.ShouldBeTrue();
+
+        _time.Advance(TimeSpan.FromMilliseconds(100));
+        prompt.PadQuiet.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Shut_by_one_of_its_own_buttons_the_pad_is_the_pad_again_at_once()
+    {
+        var prompt = new EmergencyPrompt(_time);
+        prompt.Open();
+        prompt.Cancel();
+        prompt.PadQuiet.ShouldBeFalse();
+
+        prompt.Open();
+        prompt.Confirm().ShouldBeTrue();
+        prompt.PadQuiet.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Opened_again_and_shut_by_its_button_an_earlier_going_by_itself_is_forgotten()
+    {
+        var prompt = new EmergencyPrompt(_time);
+        prompt.Open();
+        _time.Advance(TimeSpan.FromSeconds(11));
+        prompt.PadQuiet.ShouldBeTrue();
+
+        prompt.Open();
+        prompt.Cancel();
+
+        prompt.PadQuiet.ShouldBeFalse();
+    }
 }

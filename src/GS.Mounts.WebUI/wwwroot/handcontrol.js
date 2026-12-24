@@ -130,6 +130,10 @@
                 buzz(60);
                 call(b.getAttribute('data-hc-now'));
             });
+            // Pressed from a keyboard there is no touch: the press itself is the only thing to act on.
+            b.addEventListener('click', function (e) {
+                if (e.detail === 0) call(b.getAttribute('data-hc-now'));
+            });
         });
         root.querySelectorAll('[data-hc-hold]').forEach(function (b) {
             // Apart from the other flag, so that a button may have both.
@@ -258,11 +262,12 @@
             });
             startPing();
         },
-        // For a page that moves the mount by buttons of its own: only the watch on the server.
+        // For a page with no pad: the watch on the server, and its Stop, which acts as it is touched.
         watch: function (reference) {
             dotnet = reference;
             lost = false;
             banner(false);
+            bindActions(document);
             window.addEventListener('offline', failed);
             startPing();
         },
