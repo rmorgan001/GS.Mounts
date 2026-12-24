@@ -57,11 +57,13 @@ public sealed class SettingsStorageTests : IDisposable
     private static Task Hold(string file, FileShare share, int milliseconds)
     {
         var held = new FileStream(file, FileMode.Open, FileAccess.Read, share);
-        return Task.Run(async () =>
+        // Let go on a thread of its own: the store waits about a second, and the thread pool, busy with other tests, can
+        // be longer than that in getting round to it.
+        return Task.Factory.StartNew(() =>
         {
-            await Task.Delay(milliseconds);
-            await held.DisposeAsync();
-        });
+            Thread.Sleep(milliseconds);
+            held.Dispose();
+        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
     }
 
     [Fact]
