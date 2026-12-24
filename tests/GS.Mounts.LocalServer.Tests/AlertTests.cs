@@ -57,6 +57,10 @@ public sealed class AlertTests : IDisposable
 
     private void Later(double seconds = 1) => _time.Now += TimeSpan.FromSeconds(seconds);
 
+    // Something that happened and is over: what the oldest-goes-first rule takes. A condition still so is kept.
+    private Alert Happened(string key, AlertSeverity severity = AlertSeverity.Error, int? slot = 1) =>
+        _alerts.Raise(key, severity, slot, "Mount", "m", lasting: false);
+
     // ---- The service ------------------------------------------------------------------------------------
 
     [Fact]
@@ -151,13 +155,13 @@ public sealed class AlertTests : IDisposable
     public void The_last_ninety_nine_red_and_ninety_nine_amber_are_kept_and_the_oldest_of_each_goes_first()
     {
         var oldestRed = Raise("red old", AlertSeverity.Error);
-        var oldestAmber = Raise("amber old", AlertSeverity.Warning);
+        var oldestAmber = Happened("amber old", AlertSeverity.Warning);
         _alerts.Resolve("red old");
         for (var i = 0; i < AlertService.KeptEach; i++)
         {
             Later(0.01);
-            Raise($"r{i}", AlertSeverity.Critical);
-            Raise($"a{i}", AlertSeverity.Warning);
+            Happened($"r{i}", AlertSeverity.Critical);
+            Happened($"a{i}", AlertSeverity.Warning);
         }
 
         var all = _alerts.All();
@@ -422,7 +426,7 @@ public sealed class AlertTests : IDisposable
         for (var i = 0; i < 120; i++)
         {
             Later(0.01);
-            Raise($"n{i}", AlertSeverity.Warning, slot: 1);
+            Happened($"n{i}", AlertSeverity.Warning, slot: 1);
         }
         var view = new AlertsViewModel(_alerts);
 
@@ -476,9 +480,9 @@ public sealed class AlertTests : IDisposable
         for (var i = 0; i < AlertLimit.Each + 5; i++)
         {
             Later(0.01);
-            Raise($"one{i}", AlertSeverity.Error, slot: 1);
-            Raise($"two{i}", AlertSeverity.Error, slot: 2);
-            Raise($"srv{i}", AlertSeverity.Warning, slot: null);
+            Happened($"one{i}", AlertSeverity.Error, slot: 1);
+            Happened($"two{i}", AlertSeverity.Error, slot: 2);
+            Happened($"srv{i}", AlertSeverity.Warning, slot: null);
         }
 
         var view = new AlertsViewModel(_alerts);
@@ -689,6 +693,26 @@ public sealed class AlertTests : IDisposable
         button.ShouldNotContain("aria-expanded");
     }
 
+    // Each mount chooses the levels its pages show, so the window that opened a pop-out may have no badge while the
+    // pop-out has one: the script must not look for it. Read, not run: there is no browser here.
+    [Fact]
+    public async Task The_script_sends_the_opening_window_to_notices_whether_or_not_it_has_a_badge()
+    {
+        var script = await Page("/_content/GS.Mounts.WebUI/theme.js");
+
+        var show = Regex.Match(script, @"window\.gsmShowNotices = function \(\) \{(.*?)\n    \};", RegexOptions.Singleline)
+            .Groups[1].Value;
+        show.ShouldNotBeEmpty();
+        show.ShouldNotContain("alert-badge");
+        show.ShouldNotContain(".click()");
+        show.ShouldContain("new URL('notices', document.baseURI)");
+        show.ShouldContain("navigateTo(notices.href)");
+        show.ShouldContain("location.assign(notices.href)");
+        // A pop-out asked by a pop-out of its own is not a main window, and opens one.
+        show.ShouldContain(".alert-centre:not(.floating)");
+        script.ShouldContain("main.gsmShowNotices && main.gsmShowNotices()");
+    }
+
     [Fact]
     public async Task The_main_window_s_notice_button_goes_to_the_notices_page_and_opens_no_panel()
     {
@@ -862,6 +886,11 @@ public sealed class AlertTests : IDisposable
     [Theory]
     [InlineData("/notices?slot=7")]
     [InlineData("/notices?slot=-1")]
+    [InlineData("/notices?slot=abc")]
+    [InlineData("/notices?slot=")]
+    [InlineData("/notices?slot=1.5")]
+    [InlineData("/notices?slot=-2147483648")]
+    [InlineData("/notices?slot=99999999999999999999")]
     public async Task An_address_naming_no_mount_opens_the_tab_with_the_worst(string path)
     {
         Raise("a", AlertSeverity.Error, slot: 3, message: "three broke");
@@ -869,6 +898,88 @@ public sealed class AlertTests : IDisposable
         var page = await Page(path);
 
         Regex.Match(page, "<button[^>]*data-tab=\"3\"[^>]*>").Value.ShouldContain("aria-selected=\"true\"");
+    }
+
+    // With no notice anywhere a tab is still chosen, so that the buttons never act on every mount at once.
+    [Theory]
+    [InlineData("/notices?slot=abc")]
+    [InlineData("/notices?slot=-2147483648")]
+    public async Task An_address_naming_no_mount_opens_the_first_mount_when_nothing_is_unread(string path)
+    {
+        var page = await Page(path);
+
+        Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>").Value.ShouldContain("aria-selected=\"true\"");
+    }
+
+    // A notice's link to the logs, mistyped or cut short, opens the Logs page all the same.
+    [Theory]
+    [InlineData("/logs?at=2026-11-28T12:00:00Z&session=1&slot=abc")]
+    [InlineData("/logs?at=2026-11-28T12:00:00Z&session=yes&slot=1")]
+    [InlineData("/logs?at=2026-11-28T12:00:00Z&session=1&slot=-2147483648")]
+    [InlineData("/logs?at=never&session=1&slot=99")]
+    public async Task The_logs_page_opens_whatever_its_address_names(string path)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "gsm-notice-logs-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var monitor = new MountMonitor(root, _h.Clock, new MonitorSettings());
+            var page = await Page(path, new LogSource(monitor, root));
+
+            page.ShouldContain("Live view");
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("3", 3)]
+    [InlineData("0", 0)]
+    [InlineData("6", 6)]
+    [InlineData("7", null)]
+    [InlineData("-1", null)]
+    [InlineData("-2147483648", null)]
+    [InlineData("abc", null)]
+    [InlineData(" 3", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void The_mount_an_address_names_is_a_slot_or_the_server_or_none(string? text, int? slot) =>
+        AlertsViewModel.SlotNamed(text).ShouldBe(slot);
+
+    // A notice that comes between the list being drawn and the click has not been seen.
+    [Fact]
+    public void Mark_all_read_leaves_a_notice_that_came_after_the_list_was_drawn()
+    {
+        Raise("a", slot: 1);
+        Raise("b", AlertSeverity.Warning, slot: 1);
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        _ = view.Groups; // drawn
+        Later();
+        Raise("late", AlertSeverity.Critical, slot: 1);
+
+        view.AcknowledgeAll();
+
+        _alerts.All().Where(a => a.Unread).Select(a => a.Key).ShouldBe(["late"]);
+        // Drawn with the rest, the next click takes it.
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(3);
+        view.AcknowledgeAll();
+        _alerts.All().ShouldNotContain(a => a.Unread);
+    }
+
+    // A filter changed since the drawing is the filter the click goes by.
+    [Fact]
+    public void Mark_all_read_goes_by_a_filter_changed_since_the_list_was_drawn()
+    {
+        Raise("a", slot: 1);
+        Raise("b", AlertSeverity.Warning, slot: 1);
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        _ = view.Groups;
+
+        view.Severity = AlertSeverity.Warning;
+        view.AcknowledgeAll();
+
+        _alerts.All().Where(a => a.Unread).Select(a => a.Key).ShouldBe(["a"]);
     }
 
     // The button takes away what is read and over, on the tab chosen: not a condition still going on.

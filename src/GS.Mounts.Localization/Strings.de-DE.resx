@@ -1073,7 +1073,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>keine aktiven Meldungen</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>{0:0.#}° bis zu einer Grenze</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>Grenze erreicht</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>Grenze erreicht, nichts stoppt die Montierung</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>Grenze erreicht, die Nachführung wird dort nicht gestoppt</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>keine Grenze aktiv</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>vollständig eingerichtet</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>eine Einstellung wurde auf den Standard zurückgesetzt</value></data>
@@ -3247,6 +3247,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Meldungen</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Welche Meldungen auf den Seiten und in den eigenen Fenstern dieser Montierung im Zähler und in den Einblendungen erscheinen, von jeder Montierung. Die Seite „Meldungen“ und der Zähler im Menü behalten alle.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Ein Sicherheitsstopp, etwa eine erreichte Grenze oder ein abgelaufener Schwenk. Ohne Haken erscheinen sie auf den Seiten dieser Montierung nicht.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Kritisch ist nicht angehakt: Die Seiten und eigenen Fenster dieser Montierung zeigen dann weder Zähler noch Einblendung für einen Sicherheitsstopp oder für eine Montierung, die sich vielleicht noch bewegt. Die Seite „Meldungen“ und das Menü zeigen sie weiterhin.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Etwas ist gescheitert, etwa ein Schwenk oder eine Verbindung.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Etwas ist eingeschränkt, oder eine Aktion wurde abgewiesen. Eingeblendet werden sie nur, wenn in den Servereinstellungen auch „Warnungen als Einblendung zeigen“ angehakt ist.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Gut zu wissen. Sie zählen im Zähler und werden nie eingeblendet.</value></data>

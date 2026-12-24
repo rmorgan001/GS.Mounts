@@ -128,6 +128,49 @@ public sealed class LimitMarginTests
         h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(4, 0.1);
     }
 
+    // Past two limits, the deeper one with nothing done at it: what the other does is still done.
+    [Fact]
+    public void Past_two_limits_tracking_is_stopped_if_either_stops_it()
+    {
+        using var h = OnTheMeridian();
+        h.Layer.Tracking = false;
+
+        // Ten degrees past the hour angle limits, two under the horizon.
+        Reconfigure(h, o => HourAngle(o, -10) with
+        {
+            MeridianAction = LimitAction.Nothing, HorizonAction = LimitAction.StopTracking,
+            MinimumAltitudeDegrees = Altitude(h) + 2
+        });
+
+        var deeper = h.Layer.Headroom(h.Position()).ShouldNotBeNull();
+        deeper.Kind.ShouldBeOneOf(LimitKind.HourAngleEast, LimitKind.HourAngleWest);
+        (deeper.Degrees < -5, deeper.Acts).ShouldBe((true, false));
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBeLessThan(0);
+        h.Layer.TrackingStopsAtLimitReached(h.Position()).ShouldBeTrue();
+
+        // With nothing done at the horizon either, it is not.
+        Reconfigure(h, o => o with { HorizonAction = LimitAction.Nothing });
+        h.Layer.TrackingStopsAtLimitReached(h.Position()).ShouldBeFalse();
+
+        // And the horizon alone, with something done there, stops it.
+        Reconfigure(h, o => HourAngle(o, 90) with { HorizonAction = LimitAction.Park });
+        h.Layer.TrackingStopsAtLimitReached(h.Position()).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Short_of_every_limit_nothing_is_said_of_stopping()
+    {
+        using var h = OnTheMeridian();
+        Reconfigure(h, o => HourAngle(o, 20) with
+        {
+            MeridianAction = LimitAction.Nothing, HorizonAction = LimitAction.Nothing,
+            MinimumAltitudeDegrees = Altitude(h) - 2
+        });
+
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBeGreaterThan(0);
+        h.Layer.TrackingStopsAtLimitReached(h.Position()).ShouldBeTrue();
+    }
+
     [Fact]
     public void With_limits_off_there_is_no_distance_to_tell()
     {

@@ -1073,7 +1073,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>no active alerts</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>{0:0.#}° from a limit</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>limit reached</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limit reached, nothing will stop the mount</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limit reached, tracking is not stopped there</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>no limit applies</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>set up completely</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>a setting was reset to its default</value></data>
@@ -3247,6 +3247,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notices</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Which notices show in the badge and the corner messages on this mount’s pages and pop-out windows, from any mount. The Notices page and the menu count keep them all.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>A safety stop, such as a limit reached or a slew that timed out. Unticked, these do not show or pop up on this mount’s pages.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critical is unticked: this mount’s pages and pop-out windows will show no badge and no corner message for a safety stop, or for a mount that may still be moving. The Notices page and the menu still show them.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Something failed, such as a slew or a connection.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Something is degraded, or an action was refused. They pop up only if “Show warnings as pop-up messages” is also ticked in Server Settings.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Worth knowing. Counted on the badge; these never pop up.</value></data>

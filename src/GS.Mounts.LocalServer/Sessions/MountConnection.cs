@@ -387,20 +387,7 @@ internal sealed class MountConnection : IDisposable
         if (driver is ISupplyVoltage supply)
         {
             var asking = _services.Time.CreateTimer(
-                _ => Attempt("asking the supply voltage", () =>
-                {
-                    if (link.State != LinkState.Connected) return;
-                    try
-                    {
-                        mount.Supply = supply.ReadSupply();
-                        mount.SupplyUnread = false;
-                    }
-                    catch
-                    {
-                        mount.SupplyUnread = true;
-                        throw;
-                    }
-                }),
+                _ => Attempt("asking the supply voltage", () => AskSupply(mount, supply, link.State)),
                 null, TimeSpan.Zero, SupplyEvery);
             // Taken down first: it asks the mount things.
             _teardown.Push(asking.Dispose);
@@ -413,6 +400,29 @@ internal sealed class MountConnection : IDisposable
             if (_services.KeepAwake?.Hold($"GreenSwamp Mounts: {SlotLabel.ChooserName(_slot)} is connected") is { } held)
                 _teardown.Push(held.Dispose);
         });
+    }
+
+    /// <summary>
+    /// Asks the supply of a mount whose link is answering well. A link that is not is left alone, and the figure last
+    /// read is then no longer the voltage now, as after an asking that failed.
+    /// </summary>
+    internal static void AskSupply(ActiveMount mount, ISupplyVoltage supply, LinkState link)
+    {
+        if (link != LinkState.Connected)
+        {
+            mount.SupplyUnread = true;
+            return;
+        }
+        try
+        {
+            mount.Supply = supply.ReadSupply();
+            mount.SupplyUnread = false;
+        }
+        catch
+        {
+            mount.SupplyUnread = true;
+            throw;
+        }
     }
 
     /// <summary>The pointing model of this mount, or null while the server's switch is off.</summary>

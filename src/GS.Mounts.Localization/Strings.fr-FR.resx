@@ -1073,7 +1073,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>aucune alerte active</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>à {0:0.#}° d’une limite</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>limite atteinte</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limite atteinte, rien n’arrêtera la monture</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limite atteinte, le suivi n’y est pas arrêté</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>aucune limite applicable</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>configuration complète</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>un réglage a été remis à sa valeur par défaut</value></data>
@@ -3247,6 +3247,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notifications</value></data>
   <data name="PageNoticesNote" xml:space="preserve"><value>Les notifications montrées par le compteur et les messages sur les pages et fenêtres de cette monture, quelle que soit la monture concernée. La page Notifications et le compteur du menu les gardent toutes.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Un arrêt de sécurité, comme une limite atteinte ou un pointage expiré. Décochées, elles ne s’affichent pas sur les pages de cette monture.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critique est décoché : les pages et fenêtres de cette monture n’afficheront ni compteur ni message pour un arrêt de sécurité, ou pour une monture qui bouge peut-être encore. La page Notifications et le menu les montrent toujours.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Quelque chose a échoué, comme un pointage ou une connexion.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Un fonctionnement est dégradé ou une action a été refusée. Elles ne surgissent que si « Afficher les avertissements en messages » est aussi coché dans les paramètres du serveur.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Bon à savoir. Comptées par le compteur ; elles ne surgissent jamais.</value></data>

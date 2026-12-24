@@ -19,7 +19,8 @@ using GS.Mounts.Abstractions.Monitoring;
 namespace GS.Mounts.Infrastructure.Alerts;
 
 /// <summary>
-/// Holds, for each mount and the server, the last 99 red and the last 99 amber alerts (and 99 Info), the oldest of a colour going first, keeps them in a file from one run to the next, and logs each new one raised. Every
+/// Holds, for each mount and the server, the last 99 red and the last 99 amber alerts (and 99 Info), the oldest of a colour going first
+/// but for a condition that is still so, keeps them in a file from one run to the next, and logs each new one raised. Every
 /// error logged by anything else becomes an alert too, once <see cref="LogError"/> is given the monitor's errors.
 /// </summary>
 public sealed partial class AlertService : IAlertService, IDisposable
@@ -368,13 +369,16 @@ public sealed partial class AlertService : IAlertService, IDisposable
         a => a.Quiet && a.Key.StartsWith(PageKey, StringComparison.Ordinal) && SameFailure(a, slot, message, now));
 
     // Called with _gate held. First in, first out within each colour of each mount (and the server): the oldest
-    // raised goes, whatever its state.
+    // raised goes, read or not. A condition that is still so is passed over, for it may be colouring the mount's
+    // health and nothing would raise it again; so is the newest, which is why trimming was asked. A colour holding
+    // that many conditions still so is therefore longer than its limit until they end.
     private void Trim()
     {
         foreach (var colour in _alerts.GroupBy(a => (a.Slot ?? 0, a.Severity switch { >= AlertSeverity.Error => 2, AlertSeverity.Warning => 1, _ => 0 }))
                      .Where(g => g.Count() > KeptEach))
         {
-            var over = colour.Take(colour.Count() - KeptEach).ToHashSet();
+            var over = colour.SkipLast(1).Where(a => !a.Lasting || a.Resolved).Take(colour.Count() - KeptEach)
+                .ToHashSet();
             _alerts.RemoveAll(over.Contains);
         }
     }
