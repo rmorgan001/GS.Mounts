@@ -24,11 +24,12 @@ server.
 | Endpoint | `GET https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100` (held in a constant in the build) |
 | Headers | `Accept: application/vnd.github+json`, `User-Agent: GS.Mounts/<version>`, `If-None-Match: <cached ETag>`; no token |
 | Which releases count | Published, not draft. Pre-releases only when "Include pre-releases" is on |
-| Version of a release | Its tag with a leading `v` removed, parsed as SemVer 2.0 (`1.4.0`, `1.5.0-beta.2`) |
-| Tags that do not parse | Ignored, with a log line |
+| Pre-release | A release GitHub flags as a pre-release, or one whose version has a pre-release label (`1.5.0-beta.2`). The flag is what counts here: every tagged build has a plain number and is flagged |
+| Version of a release | Its tag: an optional leading `v`, then three numbers `X.Y.Z`, optionally a fourth, optionally a pre-release label and build metadata, with nothing before or after (`1.4.0`, `v1.5.0-beta.2`, `0.1.04`, `1.2.3.4`). Leading zeros are read (`0.1.04` is 0.1.4) |
+| Tags that do not parse | Ignored, with a log line: `latest-nightly`, `v2026`, `2026.12`, `v1`, `vv0.1.8`, `v0.1.8-`, a tag with a space in or round it |
 | Running version | `AssemblyInformationalVersion` of the GS.Mounts host, build metadata (`+sha`) dropped |
-| "Newer" | The highest counted release whose SemVer is greater than the running version; pre-release ordering per SemVer (`1.5.0-beta.2` < `1.5.0`) |
-| Release page link | The release's `html_url` |
+| "Newer" | The highest counted release whose SemVer is greater than the running version and which was not skipped; pre-release ordering per SemVer (`1.5.0-beta.2` < `1.5.0`) |
+| Release page link | The release's `html_url`, when it is `https`, on `github.com` and under this repository (`/rmorgan001/GS.Mounts/`, case ignored); otherwise no link is shown |
 | Installer name (for the popover) | The first asset ending in `.exe`; shown as text only, never downloaded |
 
 A developer build skips the check entirely, so debugging in Visual Studio never shows the button (see Rulings).
@@ -43,7 +44,7 @@ GS.Mounts calls GitHub at most once every 24 hours: 30 s after startup if a day 
    cached result.
 3. Call the endpoint with a 10 s timeout and the cached ETag.
 4. `304 Not Modified`: reuse the cached release list. `200`: parse, cache the list, the ETag and the time.
-5. Pick the newest counted release and compare it with the running version.
+5. Of the counted releases newer than the running version, pick the newest that was not skipped.
 6. Publish the result to the UI.
 
 **Failures** (no network, DNS, timeout, 403/429 rate limit, bad JSON): log one line at Information level, keep any cached
@@ -53,8 +54,12 @@ it is tried again at the next hourly look.
 **Rate limits:** unauthenticated GitHub API calls allow 60 per hour per IP address. At most one call a day keeps GS.Mounts far
 below that. ETags save bandwidth but not quota: without a token a 304 still counts.
 
-**Cache:** a small JSON file beside the other settings (`update-check.json`): last check time, ETag, the release list it saw,
-and the skipped version. Written atomically (temp file and rename).
+**Cache:** a small JSON file beside the other settings (`update-check.json`): last check time, ETag, the release list it saw
+(each with whether it is a pre-release), and the skipped versions. Written atomically (temp file and rename). A file
+written by an earlier version is read: its one skipped version is kept, and a version with a pre-release label is a
+pre-release whatever the file says. If any release in the file cannot be read, it is dropped, the ETag and the time of
+the last check are forgotten, and the list is asked for afresh at the next check, since a list with a piece missing is
+not the list the ETag names.
 
 ## The Overview page
 
@@ -81,8 +86,11 @@ sits between them:
   - The installer file name, if an `.exe` asset exists.
   - Buttons: **Open release page** (opens `html_url` in a new browser tab), **Skip this version**, **Close**.
 - "Check for updates" ignores the once-a-day limit, runs the check at once and updates the button.
-- **Skip this version** hides the button until a release newer than the skipped one appears. Saved in the cache file, so it
-  survives restarts.
+- **Skip this version** skips exactly that version, and no other. The newest remaining release that is newer than the
+  running version and allowed by "Include pre-releases" is then offered, whether it is older or newer than the skipped
+  one; so a skipped pre-release never hides an older full release, with "Include pre-releases" on or off. If nothing
+  remains, the button is hidden until a release that was not skipped appears. Each version skipped stays skipped until
+  **Clear**. Saved in the cache file, so it survives restarts.
 - Mounts running: the popover adds one line, "Park and disconnect all mounts before installing", when any slot has a connected
   client.
 - The phone pages (`/hc`) never show it.
@@ -95,15 +103,16 @@ A small "Updates" group in Server Settings, stored in the existing settings JSON
 |---|---|---|
 | Check for updates daily | On | Off = no network call at all, button never shown |
 | Include pre-releases | Off | On = betas and release candidates count as newer |
-| Skipped version | (none) | Shown read-only with a Clear button |
+| Skipped version | (none) | Shown read-only with a Clear button; when several were skipped, all of them (`0.1.8, 0.1.7`), and Clear clears them all |
 | Last checked | none | Time and result ("Up to date", "1.5.0 available", "Failed: timeout") |
 
 ## Implementation notes
 
 - `UpdateCheckService`: waits 30 s, checks if 24 hours have passed since the last answer, then looks again every hour; exposes `CheckNowAsync()` for the Overview button.
 - HTTP: an `HttpClient` with a 10 s timeout and the headers above. No token is stored or sent.
-- Versions: NuGet.Versioning (`NuGetVersion`, which orders pre-releases correctly and also reads 0.1.04 and 1.2.3.4). The
-  running version is parsed once at startup.
+- Versions: NuGet.Versioning (`NuGetVersion`, which orders pre-releases correctly and also reads 0.1.04 and 1.2.3.4). A
+  tag is first held to the form in the table above, since `NuGetVersion` alone also reads `2026`, `1.2` and a tag with
+  spaces round it. The running version is parsed once at startup.
 - State: an `UpdateState` (Status, LatestVersion, IsPreRelease, PublishedAt, HtmlUrl, Notes, InstallerName, LastChecked,
   LastError) with a `Changed` event; the Overview subscribes, so every open page updates when a check finishes.
 - Release notes are rendered as plain text only, never as HTML, since release text comes from the network.
@@ -123,6 +132,9 @@ Use a test repository or a mocked endpoint so tags can be created freely.
 - [ ] Draft release 1.7.0 exists: ignored.
 - [ ] Tag `latest-nightly` (not SemVer): ignored, one log line.
 - [ ] Skip 1.5.0: gone, still gone after restart. Publish 1.5.1: it returns.
+- [ ] Running 0.1.6, pre-releases on, 0.1.8 flagged pre-release and 0.1.7 full: 0.1.8 is offered. Skip it: 0.1.7 is
+  offered, and still is with pre-releases off. Skip that too: nothing, and 0.1.8 does not come back.
+- [ ] Tags `v2026`, `2026.12`, `v1`: ignored, one log line each.
 - [ ] Network unplugged at startup: nothing, no error in the UI, one log line, mounts connect normally.
 - [ ] Endpoint returns 403 rate limited: same as no network.
 - [ ] Restart three times in one day: only the first startup calls GitHub. Leave it running 25 hours: exactly one more check runs.
@@ -142,6 +154,18 @@ Use a test repository or a mocked endpoint so tags can be created freely.
 - A skipped pre-release does not hide an older full release.
 - A cache or settings file with wrong content is set aside; release names are cut to 200 characters and notes to 1,500
   shown.
+
+## Changed after the fix reviews of 2026-12-24
+
+- A release is a pre-release if GitHub flags it or its version has a label. Before, a skipped release was judged by its
+  version text alone, so skipping a flagged pre-release with a plain number (as every build here is) hid older full
+  releases.
+- Skipping applies to exactly the version skipped, and every skipped version is kept, not only the last. Before, only
+  the single newest release was ever considered, so a skipped newest release left an older one unoffered.
+- A tag is a version only with at least three numbers. Before, `v2026` or `v1` was offered to every install as 2026.0.0
+  or 1.0.0.
+- A cache file from which an entry had to be dropped forgets its ETag and is fetched afresh.
+- The release page is made a link only when it is under this repository on GitHub.
 
 ## Rulings and changes made while building
 
