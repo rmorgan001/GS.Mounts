@@ -11,6 +11,8 @@
     var KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'd', ' ', 'p', 'm', 'Enter', 'Escape'];
 
     var box = null, canvas, draw, game, held = {}, frame = 0, last = 0, colours, sound = null;
+    // Where it was opened, and the best score: read when the game opens and when it is beaten, not at every frame.
+    var from = '', record = 0;
 
     // Heard through eggsound.js, where that is loaded.
     function play(what, after, n) { if (sound) sound.play(what, after, n); }
@@ -32,6 +34,7 @@
 
     function keepBest(score) {
         try { if (score > best()) localStorage.setItem(BEST, score); } catch (e) { /* no storage: no best score */ }
+        record = Math.max(record, score);
     }
 
     // ---- A game ----------------------------------------------------------------------------------------
@@ -233,12 +236,14 @@
         say('score', 'Score ' + game.score);
         say('wave', 'Wave ' + game.wave);
         say('lives', 'Scopes ' + Math.max(game.lives, 0));
-        say('best', 'Best ' + Math.max(best(), game.score));
+        say('best', 'Best ' + Math.max(record, game.score));
         say('message', game.over ? 'THE OVERCAST WINS\nEnter to play again' : game.paused ? 'PAUSED' : '');
     }
 
     function loop(now) {
         if (!box) return;
+        // Another page shown underneath, as by the browser's Back, has the game put away.
+        if (location.href !== from) { close(); return; }
         // A dialog over the game stops it. A long gap, as when the window was out of sight, is not played through.
         var t = Math.min((now - (last || now)) / 1000, 0.05);
         last = now;
@@ -288,6 +293,8 @@
         box.querySelector('.bb-sound').addEventListener('click', quieten);
         held = {};
         last = 0;
+        from = location.href;
+        record = best();
         newGame();
         words();
         box.focus();

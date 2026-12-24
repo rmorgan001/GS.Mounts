@@ -218,14 +218,18 @@
     }
 
     // A piece too long to hand the browser at once: its notes, and how loud it is beside the games.
-    function piece(made, gain) {
+    // The notes are made the first time they are asked for, not when the page loads.
+    function piece(make, gain) {
+        var made = null;
+        function get() { return made || (made = make()); }
         var play = function (ctx, to, at) {
             var out = level(ctx, to, gain);
-            made.notes.forEach(function (note) { sing(ctx, out, note, at); });
-            return made.lasts;
+            get().notes.forEach(function (note) { sing(ctx, out, note, at); });
+            return get().lasts;
         };
-        play.notes = made.notes;
-        play.lasts = made.lasts;
+        Object.defineProperty(play, 'notes', { get: function () { return get().notes; } });
+        Object.defineProperty(play, 'lasts', { get: function () { return get().lasts; } });
+        play.long = true;
         play.gain = gain;
         return play;
     }
@@ -273,7 +277,7 @@
             }
         },
         story: {
-            valkyries: piece(ride(), 2.15)
+            valkyries: piece(ride, 2.15)
         },
         sweeper: {
             fire: function (ctx, out, at) {
@@ -370,17 +374,21 @@
         document.addEventListener('visibilitychange', seen);
         ready();
 
-        // The long piece's notes that are about to be heard.
+        // The long piece's notes that are about to be heard. Muted, its place is kept and no note is made, so that
+        // unmuting carries on from where the piece would have been; a note whose moment has gone is not made late.
         function feed() {
             while (long && long.next < long.notes.length && long.from + long.notes[long.next].at < ctx.currentTime + 1.5) {
-                sing(ctx, long.to, long.notes[long.next++], long.from);
+                var note = long.notes[long.next++];
+                if (!silent && long.from + note.at >= ctx.currentTime - 0.05) sing(ctx, long.to, note, long.from);
             }
         }
 
         function play(name, after, n) {
-            if (silent || !ready()) return;
-            var at = ctx.currentTime + 0.01 + (after || 0), sound = SOUNDS[game][name];
-            if (!sound.notes) {
+            var sound = SOUNDS[game][name];
+            // Muted, a game's sound is not made at all. The long piece is still begun, to keep its place.
+            if ((silent && !sound.long) || !ready()) return;
+            var at = ctx.currentTime + 0.01 + (after || 0);
+            if (!sound.long) {
                 until = at + sound(ctx, out, at, n || 0);
                 return;
             }

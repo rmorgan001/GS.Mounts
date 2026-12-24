@@ -48,6 +48,8 @@ $MostUncertainPercent = $WrongBeyondPercent / 5
 $MostUncertainBeforePercent = $WrongBeyondPercent / 2
 # A finished run brings back an axis further than this from where it started.
 $HomeWithinDegrees = 0.05
+# An axis is still when two readings of its counts differ by no more than this.
+$StillWithinCounts = 2
 
 # ---- Talking to the controller --------------------------------------------------------------------------------
 
@@ -131,9 +133,14 @@ function Get-Identity($mount) {
                 $first
             })
     }
-    # A mount without the question refuses it. Silence or a broken reply leaves pPEC unknown, which stops the run.
+    # A mount without the question refuses it with !0, an unknown command. Any other refusal (the motor running, not
+    # energised, asleep), silence or a broken reply leaves pPEC unknown, which stops the run.
     $capabilities = try { Send-Mount $mount 'q1010000' }
-    catch { if ("$_" -notmatch 'refused') { throw } $null }
+    catch {
+        if ("$_" -match 'refused .* with !0$') { $null }
+        elseif ("$_" -match 'refused') { throw "Whether pPEC is on cannot be told, so nothing is run: $_" }
+        else { throw }
+    }
     [pscustomobject]@{
         Version      = $version
         Firmware     = '{0}.{1:D2}' -f $major, $minor
@@ -154,7 +161,7 @@ function Format-Rate([double] $countsPerSecond) {
 # ---- Measuring ------------------------------------------------------------------------------------------------
 
 # Both axes' counts and the controller's microsecond clock, in one reply.
-function Read-Sample($mount) {
+function Read-Sample($mount, [switch] $AnyWhere) {
     $data = Send-Mount $mount 'X10F00000000'
     if ($data.Length -ne 32) { throw "The position reply '$data' is not 32 digits" }
     $sample = [pscustomobject]@{
@@ -162,7 +169,7 @@ function Read-Sample($mount) {
         Axis2  = [Convert]::ToInt32($data.Substring(8, 8), 16)
         Micros = [Convert]::ToUInt64($data.Substring(16, 16), 16)
     }
-    if ($mount.Origin) { Assert-InBounds $mount $sample }
+    if ($mount.Origin -and -not $AnyWhere) { Assert-InBounds $mount $sample }
     $sample
 }
 
@@ -259,10 +266,16 @@ function Stop-Axis($mount, [int] $axis, [double] $Timeout = 10) {
     }
 }
 
-# Stops both axes, and does not take the mount's word for it: it goes on until each axis says it is still, over a line
-# that may go quiet and come back. Never throws: it is what is done when something else has. Gives whether both said so.
+# Stops both axes, and does not take the mount's word for it: it goes on until each axis says it is still and its
+# counts are the same on two readings in a row, over a line that may go quiet and come back. One reply that says
+# stopped may be a damaged one, or the late answer to another question. Never throws: it is what is done when
+# something else has. Gives whether both were seen to stop.
 function Stop-All($mount, [double] $Timeout = 60, [double] $Grace = 3) {
+    # A session set to make every warning an error must not end the stopping at its first warning.
+    $WarningPreference = 'Continue'
     $left = [Collections.Generic.List[int]]::new([int[]](1, 2))
+    # Where each axis was when it last said it had stopped.
+    $stoppedAt = @{}
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $atOnce = $false
     while ($true) {
@@ -275,19 +288,29 @@ function Stop-All($mount, [double] $Timeout = 60, [double] $Grace = 3) {
         $round = [Diagnostics.Stopwatch]::StartNew()
         do {
             foreach ($axis in @($left)) {
-                try { if (-not (Get-Running $mount $axis)) { [void] $left.Remove($axis) } } catch { }
+                try {
+                    if (Get-Running $mount $axis) { $stoppedAt.Remove($axis); continue }
+                    # Read wherever the axis is: one beyond its bound has to be seen to stop as well.
+                    $sample = Read-Sample $mount -AnyWhere
+                    $at = $axis -eq 1 ? $sample.Axis1 : $sample.Axis2
+                    if ($stoppedAt.ContainsKey($axis) -and [Math]::Abs($at - $stoppedAt[$axis]) -le $StillWithinCounts) {
+                        [void] $left.Remove($axis)
+                    }
+                    else { $stoppedAt[$axis] = $at }
+                }
+                catch { $stoppedAt.Remove($axis) }
             }
             if (-not $left.Count) { return $true }
             Start-Sleep -Milliseconds 100
         } while ($round.Elapsed.TotalSeconds -lt $Grace)
         if ($watch.Elapsed.TotalSeconds -ge $Timeout) { break }
         if (-not $atOnce) {
-            Write-Warning 'The mount has not said that it stopped. Still trying: if it is moving, switch it off now.'
+            Write-Warning 'The mount has not been seen to stop. Still trying: if it is moving, switch it off now.'
         }
         $atOnce = $true
     }
     foreach ($axis in $left) {
-        Write-Warning "AXIS $axis MAY STILL BE MOVING: the mount has not said it stopped. Switch the mount off."
+        Write-Warning "AXIS $axis MAY STILL BE MOVING: it has not been seen to stop. Switch the mount off."
     }
     $false
 }
@@ -600,6 +623,8 @@ if ($LoadOnly) { return }
 if (-not $MountIsClear) {
     throw 'This moves the mount. Put it at home, check both axes can turn 20 degrees each way, stay with it, and add -MountIsClear.'
 }
+# A session set to make every warning an error must not have a warning end the run, least of all while it is stopping.
+$WarningPreference = 'Continue'
 $known = @(Get-Conditions | ForEach-Object Group | Select-Object -Unique)
 $asked = @($Groups | ForEach-Object { $_ -split ',' } | ForEach-Object Trim | Where-Object { $_ })
 if (-not $asked) { $asked = @($known | Where-Object { $_ -ne 'goto' -or $IncludeGoTo }) }
@@ -679,11 +704,24 @@ finally {
         }
         $still = Stop-All $mount -Timeout (60 * $Pace) -Grace (3 * $Pace)
         $leftAt = Get-Whereabouts $mount
-        if (-not $still) { $leftAt += '. THE MOUNT DID NOT SAY IT STOPPED: an axis may still be moving' }
-        Write-Host "Left at: $leftAt"
+        if (-not $still) { $leftAt += '. THE MOUNT WAS NOT SEEN TO STOP: an axis may still be moving' }
     }
-    Write-Summary (Join-Path $OutDir 'summary.md') $mount $trials $settings $outcome $leftAt
-    try { $trace.Dispose() } catch { }
-    if ($serial) { $serial.Dispose() }
-    Write-Host "Outcome: $outcome. Summary: $(Join-Path $OutDir 'summary.md')"
+    # Whatever goes wrong in saying how it ended, the trace and the port are closed.
+    $summary = Join-Path $OutDir 'summary.md'
+    try {
+        if ($moving) { Write-Host "Left at: $leftAt" }
+        try {
+            Write-Summary $summary $mount $trials $settings $outcome $leftAt
+            $summary = "Summary: $summary"
+        }
+        catch {
+            $summary = "The summary could not be written ($($_.Exception.Message)); the trials are in $OutDir"
+            Write-Warning $summary
+        }
+    }
+    finally {
+        try { $trace.Dispose() } catch { }
+        if ($serial) { try { $serial.Dispose() } catch { } }
+        Write-Host "Outcome: $outcome. $summary"
+    }
 }
