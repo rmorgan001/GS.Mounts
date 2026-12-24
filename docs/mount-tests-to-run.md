@@ -29,6 +29,7 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 1. Hold a direction, then tap **Stop** with another finger: it stops at once. With tracking on it then asks about
    tracking; with tracking off it does not. *Passed on mount 6, 2026-12-23.*
 2. Hold a direction into an east or west limit until the button greys, then lift: the mount is stopped.
+   *Passed on mount 6, 2026-12-23: stopped 0.15° past the hour-angle limit, tracking switched off.*
 3. Turn the phone's Wi-Fi off while holding a direction: the mount stops and a red banner shows within a few seconds,
    on the hand control and on the Actions page.
 4. With network access on, change the PIN on the computer: the phone goes back to the keypad.
