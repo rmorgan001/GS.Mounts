@@ -372,6 +372,124 @@ public sealed class DriftAlignTests : IDisposable
         Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.TurnOtherWay }, "the third report");
     }
 
+    // From the review of 2026-12-24: the knob is at the place, but the seeing keeps the stage from being done.
+    [Fact]
+    public void An_error_the_noise_hides_after_a_knob_is_not_told_to_keep_turning()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(-0.02, noise: 1.5);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: not null }, "the second report");
+
+        Service.Read().Note.ShouldBe(DriftNote.Noisy, "not done: the noise could hide more than the target");
+        Service.Read().Advice.ShouldBe(NudgeAdvice.AsNearAsMeasured);
+    }
+
+    // From the review of 2026-12-24: the knob has been turned, so the figure and the advice are of a pole that is no longer there.
+    [Fact]
+    public void While_it_measures_again_the_last_error_is_said_as_the_last_one_and_no_way_to_turn_is_given()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+        var error = Service.Read().ErrorArcminutes!.Value;
+        Service.Read().LastErrorArcminutes.ShouldBeNull("the error shown is the present one");
+
+        Service.MeasureAgain();
+
+        // At once, not when PHD2 has found its star again.
+        var state = Service.Read();
+        (state.ErrorArcminutes, state.Advice, state.BaseTurnArcminutes).ShouldBe((null, null, null));
+        state.LastErrorArcminutes.ShouldBe(error);
+        WaitFor(DriftPhase.Measuring);
+        state = Service.Read();
+        (state.ErrorArcminutes, state.Advice, state.LastErrorArcminutes).ShouldBe((null, null, error));
+
+        // It is still what the next one is compared with.
+        Feed(3);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.TurnOtherWay }, "the third report");
+        Service.Read().LastErrorArcminutes.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stage_that_fails_leaves_no_error_or_advice_standing_as_the_present_one(bool measuringAgain)
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+        var error = Service.Read().ErrorArcminutes!.Value;
+        if (measuringAgain)
+        {
+            Service.MeasureAgain();
+            WaitFor(DriftPhase.Measuring);
+        }
+
+        _mount.Mount = _mount.Mount! with { Tracking = false };
+
+        WaitFor(DriftPhase.Failed);
+        var state = Service.Read();
+        state.Note.ShouldBe(DriftNote.MountChanged);
+        (state.ErrorArcminutes, state.Advice, state.BaseTurnArcminutes).ShouldBe((null, null, null));
+        state.LastErrorArcminutes.ShouldBe(error);
+        Ended();
+
+        // The mount has moved: the next stage starts with nothing to compare with.
+        _mount.Mount = _mount.Mount! with { Tracking = true };
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Read().LastErrorArcminutes.ShouldBeNull();
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+        Feed(3);
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().Advice.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_stage_stopped_while_the_knob_is_turned_leaves_no_advice_standing()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+        var error = Service.Read().ErrorArcminutes!.Value;
+
+        Service.Stop();
+        Ended();
+
+        var state = Service.Read();
+        (state.Phase, state.ErrorArcminutes, state.Advice, state.LastErrorArcminutes).ShouldBe((DriftPhase.Idle, null, null, error));
+    }
+
+    [Fact]
+    public void A_stage_that_is_done_keeps_its_error_as_the_present_one()
+    {
+        Measuring();
+        Feed(0.1);
+        WaitFor(DriftPhase.Done);
+        Ended();
+
+        Service.Read().ErrorArcminutes.ShouldNotBeNull();
+        Service.Read().LastErrorArcminutes.ShouldBeNull();
+    }
+
     [Fact]
     public void Measure_again_does_nothing_unless_the_stage_is_waiting_for_it()
     {
@@ -693,6 +811,66 @@ public sealed class DriftAlignTests : IDisposable
         _world.Guides.Count.ShouldBe(2);
         first.Disposed.ShouldBeTrue();
         _world.Made().Skip(6).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
+    }
+
+    // From the review of 2026-12-24: PHD2 closed by its owner says it has stopped guiding first, and then its socket goes.
+    [Theory]
+    [InlineData("stopped")]
+    [InlineData("star")]
+    [InlineData("frames")]
+    public void PHD2_closed_while_the_measurement_is_paused_is_reconnected_to_and_the_measurement_goes_on(string paused)
+    {
+        if (paused == "frames") _fast = _fast with { NoFramesLimit = TimeSpan.FromMilliseconds(150) };
+        Measuring();
+        Feed(1, minutes: 1);
+        var first = Guide;
+        if (paused != "frames")
+            first.Say(new PhdEvent(paused == "stopped" ? PhdEventKind.GuidingStopped : PhdEventKind.StarLost, ""));
+        WaitFor(DriftPhase.Paused);
+        Service.Read().Note.ShouldBe(paused switch
+        {
+            "stopped" => DriftNote.GuidingStopped, "star" => DriftNote.StarLost, _ => DriftNote.NoFrames
+        });
+        _world.AppState = "Stopped";
+        _world.Refuse = true;
+        var attempts = _world.ConnectAttempts;
+
+        first.Drop();
+
+        Until(() => Service.Read() is { Note: DriftNote.ConnectionLost, Phd: DriftPhdLink.Off }, "PHD2 said to be gone");
+        Service.Read().Phase.ShouldBe(DriftPhase.Paused);
+        Until(() => _world.ConnectAttempts > attempts + 1, "tries at reconnecting");
+
+        _world.Refuse = false;
+        Until(() => Service.Read() is { Phase: DriftPhase.Measuring, Phd: DriftPhdLink.Guiding }, "the reconnect");
+        first.Disposed.ShouldBeTrue();
+        Service.Read().Samples.ShouldBeEmpty("the gap would bend the line");
+        _world.Made().TakeLast(4).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
+
+        Feed(0.1);
+        WaitFor(DriftPhase.Done);
+        Ended();
+        _world.DecMode.ShouldBe("Auto");
+        _owed.Mode.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_stop_after_PHD2_was_closed_while_paused_puts_the_guide_mode_back_when_it_is_there_again()
+    {
+        Measuring();
+        Guide.Say(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+        WaitFor(DriftPhase.Paused);
+        _world.Refuse = true;
+        Guide.Drop();
+        Until(() => Service.Read().Note == DriftNote.ConnectionLost, "PHD2 said to be gone");
+        _owed.Mode.ShouldBe("Auto", "still owed while PHD2 is away");
+
+        _world.Refuse = false;
+        Service.Stop();
+        Ended();
+
+        _world.DecMode.ShouldBe("Auto");
+        _owed.Mode.ShouldBeNull();
     }
 
     [Fact]

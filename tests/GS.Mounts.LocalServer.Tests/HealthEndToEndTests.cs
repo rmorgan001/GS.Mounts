@@ -1,0 +1,234 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Health;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Drivers.Tests.SkyWatcher;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Health;
+using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>
+/// A mount's colour, from the mount to the health service through the watcher of alerts and what health reads of a
+/// slot: nothing between them is stood in for (docs/specs/mount-health.md).
+/// </summary>
+public sealed class HealthEndToEndTests : IDisposable
+{
+    private const int SkyWatcherSlot = 6;
+
+    private readonly SessionHarness _h = new();
+    private readonly FakeSkyWatcher _mount = new();
+    private readonly AlertService _alerts;
+    private readonly SlotManager _slots;
+    private readonly AlertWatcher _watcher;
+
+    public HealthEndToEndTests()
+    {
+        _alerts = new AlertService(_h.Monitor);
+        _slots = new SlotManager(_h.Services with
+        {
+            Alerts = _alerts, Drivers = [.. _h.Services.Drivers, new FakeSkyWatcherFactory(_mount)]
+        });
+        _h.Settings.Save(SessionHarness.Simulated(SkyWatcherSlot) with { DriverId = "SkyWatcher" });
+        _watcher = new AlertWatcher(_slots, _h.Settings, _h.Sites, _alerts);
+    }
+
+    public void Dispose()
+    {
+        _watcher.Dispose();
+        _slots.Dispose();
+        _alerts.Dispose();
+        _h.Dispose();
+    }
+
+    // The watcher looks, then health is found afresh, as each does once a second in the server.
+    private MountHealth Health(int slot)
+    {
+        _watcher.Look();
+        return ((MountHealthService)_slots[slot].Health).Evaluate();
+    }
+
+    private static HealthCheckResult Check(MountHealth health, string name) => health.Checks.Single(c => c.Name == name);
+
+    private Alert? Of(string key) => _alerts.All().SingleOrDefault(a => a.Key == key);
+
+    private Alert? Looked(string key)
+    {
+        _watcher.Look();
+        return Of(key);
+    }
+
+    // A colour is held for a while after what it was for is over, so the wait is for what is shown.
+    private void UntilShown(int slot, OverallHealth colour, string what) =>
+        SessionHarness.Until(() => Health(slot).Overall == colour, what, 60);
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void An_axis_moving_while_the_mount_says_it_is_still_turns_health_amber()
+    {
+        _slots[SkyWatcherSlot].Connect(MountPanel.Client);
+        UntilShown(SkyWatcherSlot, OverallHealth.Green, "a connected mount to be green");
+
+        // The declination axis creeps, a quarter of a degree a second, with nothing asked of it.
+        using var stop = new CancellationTokenSource();
+        var creeping = new Thread(() =>
+        {
+            while (!stop.IsCancellationRequested)
+            {
+                _mount.Axis2.Position += 125;
+                Thread.Sleep(20);
+            }
+        });
+        creeping.Start();
+        try
+        {
+            SessionHarness.Until(() => Looked(AlertCatalog.Motion(SkyWatcherSlot)) is { Resolved: false },
+                "the notice of the motion", 30);
+
+            var health = Health(SkyWatcherSlot);
+            health.Overall.ShouldBe(OverallHealth.Amber);
+            Check(health, HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+            Check(health, HealthCheckNames.Alerts).Explanation.ShouldContain("declination axis is moving");
+
+            // A condition is not ended by being read. The check is asked, for the colour is held a while anyway.
+            _alerts.AcknowledgeAll();
+            Check(Health(SkyWatcherSlot), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+        }
+        finally
+        {
+            stop.Cancel();
+            creeping.Join();
+        }
+    }
+
+    [Fact]
+    public void A_serial_fault_that_leaves_the_mount_stopped_keeps_health_amber_after_the_link_is_back()
+    {
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        UntilShown(1, OverallHealth.Green, "a tracking mount to be green");
+
+        // As the connection reports it once the port has been reopened.
+        session.Mount.Layer.ReportFault(
+            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+
+        var health = Health(1);
+        session.Mount.Link.State.ShouldBe(LinkState.Connected);
+        session.Mount.Layer.Tracking.ShouldBeFalse();
+        Of(AlertWatcher.FaultKey(1, nameof(FaultKind.Link))).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        Check(health, HealthCheckNames.Link).Status.ShouldBe(HealthStatus.Ok);
+        Check(health, HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+        health.Overall.ShouldBe(OverallHealth.Amber);
+
+        // Mark all read: the mount is still stopped, and so still amber.
+        _alerts.AcknowledgeAll();
+        health = Health(1);
+        Check(health, HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+        health.Overall.ShouldBe(OverallHealth.Amber);
+    }
+
+    // The controller's flag is seen once and the supply then reads well: the notice stays, the colour does not.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_low_supply_turns_health_amber_and_green_again_once_the_supply_reads_well()
+    {
+        var key = AlertCatalog.Voltage(SkyWatcherSlot);
+        _mount.Axis1.Voltage = 1250;
+        _mount.Axis1.LowVoltage = true;
+        _slots[SkyWatcherSlot].Connect(MountPanel.Client);
+
+        SessionHarness.Until(() => Looked(key) is { Resolved: false }, "the notice of the supply", 30);
+        var health = Health(SkyWatcherSlot);
+        health.Overall.ShouldBe(OverallHealth.Amber);
+        Check(health, HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+        Check(health, HealthCheckNames.Alerts).Explanation.ShouldContain("low supply voltage");
+
+        // Reading it does not end it: the supply has not been seen to be good.
+        _alerts.AcknowledgeAll();
+        Check(Health(SkyWatcherSlot), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+
+        _mount.Axis1.LowVoltage = false;
+
+        // The supply is asked every ten seconds.
+        SessionHarness.Until(() => Looked(key) is { Resolved: true }, "the supply to be found good", 40);
+        Check(Health(SkyWatcherSlot), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Ok);
+        // The notice is kept: it says what happened.
+        Of(key).ShouldNotBeNull().Message.ShouldContain("low supply voltage");
+        UntilShown(SkyWatcherSlot, OverallHealth.Green, "green once the supply is good");
+    }
+
+    // A supply that is still low is not ended by the controller's flag going out.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_supply_that_still_reads_low_stays_amber()
+    {
+        var key = AlertCatalog.Voltage(SkyWatcherSlot);
+        _mount.Axis1.Voltage = 1050;
+        _mount.Axis1.LowVoltage = true;
+        _slots[SkyWatcherSlot].Connect(MountPanel.Client);
+        SessionHarness.Until(() => Looked(key) is { Resolved: false }, "the notice of the supply", 30);
+
+        _mount.Axis1.LowVoltage = false;
+        var supply = _slots[SkyWatcherSlot].Mount.Supply;
+        SessionHarness.Until(() => !ReferenceEquals(_slots[SkyWatcherSlot].Mount.Supply, supply), "the supply to be asked again", 40);
+        supply = _slots[SkyWatcherSlot].Mount.Supply;
+        SessionHarness.Until(() => !ReferenceEquals(_slots[SkyWatcherSlot].Mount.Supply, supply), "the supply to be asked again", 40);
+
+        var health = Health(SkyWatcherSlot);
+        Of(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        Check(health, HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+        health.Overall.ShouldBe(OverallHealth.Amber);
+    }
+
+    [Fact]
+    public void A_limit_reached_with_nothing_to_be_done_there_is_red_and_says_nothing_will_stop_the_mount()
+    {
+        // The simulator starts at the pole, 30 degrees up at this site: under a horizon limit of 45.
+        _h.Configure(1, s => s with
+        {
+            Site = new ObservingSite(30, 0, 0), Limits = new LimitSettings(45, 20, 20),
+            LimitActions = new LimitActionSettings { Horizon = LimitAction.Nothing }
+        });
+        _slots[1].Connect(MountPanel.Client);
+        SessionHarness.Until(() => Check(Health(1), HealthCheckNames.Limits).Value is not null, "the limit to be measured");
+
+        var health = Health(1);
+        var limits = Check(health, HealthCheckNames.Limits);
+        limits.Status.ShouldBe(HealthStatus.Error);
+        limits.Explanation.ShouldBe("limit reached, nothing will stop the mount");
+        health.Overall.ShouldBe(OverallHealth.Red);
+        health.Reason.ShouldContain("nothing will stop the mount");
+    }
+
+    // The same limit with the mount stopped there says so, not that nothing will.
+    [Fact]
+    public void A_limit_reached_that_stops_the_mount_does_not_say_nothing_will()
+    {
+        _h.Configure(1, s => s with { Site = new ObservingSite(30, 0, 0), Limits = new LimitSettings(45, 20, 20) });
+        _slots[1].Connect(MountPanel.Client);
+        SessionHarness.Until(() => Check(Health(1), HealthCheckNames.Limits).Value is not null, "the limit to be measured");
+
+        var limits = Check(Health(1), HealthCheckNames.Limits);
+        limits.Status.ShouldBe(HealthStatus.Error);
+        limits.Explanation.ShouldBe("limit reached");
+    }
+}

@@ -170,11 +170,29 @@ public sealed class DriftMathTests
     public void A_drift_that_changed_sign_says_the_knob_has_gone_past(double before, double after) =>
         PolarError.Compare(Slope(before, 0.05), Slope(after, 0.05)).ShouldBe(NudgeAdvice.Overshot);
 
+    // Until the review of 2026-12-24 this asserted "keep turning" for the first and "no clear change" for the second.
     [Fact]
-    public void A_sign_inside_the_noise_is_not_a_change_of_sign()
+    public void A_sign_inside_the_noise_is_not_a_change_of_sign_and_not_a_reason_to_turn_on()
     {
-        PolarError.Compare(Slope(2, 0.2), Slope(-0.1, 0.2)).ShouldBe(NudgeAdvice.KeepTurning);
-        PolarError.Compare(Slope(0.1, 0.2), Slope(-0.1, 0.2)).ShouldBe(NudgeAdvice.Unclear);
+        PolarError.Compare(Slope(2, 0.2), Slope(-0.1, 0.2)).ShouldBe(NudgeAdvice.AsNearAsMeasured);
+        PolarError.Compare(Slope(0.1, 0.2), Slope(-0.1, 0.2)).ShouldBe(NudgeAdvice.AsNearAsMeasured);
+    }
+
+    // The review's case: past zero by one and a half of its own standard errors. The knob is at the place or just past it.
+    [Theory]
+    [InlineData(2, -0.3, 0.2)]
+    [InlineData(2, 0.3, 0.2)]
+    [InlineData(-2, 0.05, 0.05)]
+    [InlineData(8, 3, 2)]
+    public void An_error_that_cannot_be_told_from_none_never_says_keep_turning(double before, double after, double standardError) =>
+        PolarError.Compare(Slope(before, 0.2), Slope(after, standardError)).ShouldBe(NudgeAdvice.AsNearAsMeasured);
+
+    // Just outside its own noise on either side, the old answers stand.
+    [Fact]
+    public void An_error_just_outside_its_own_noise_is_still_told_as_before()
+    {
+        PolarError.Compare(Slope(2, 0.2), Slope(0.5, 0.2)).ShouldBe(NudgeAdvice.KeepTurning);
+        PolarError.Compare(Slope(2, 0.2), Slope(-0.5, 0.2)).ShouldBe(NudgeAdvice.Overshot);
     }
 
     [Fact]

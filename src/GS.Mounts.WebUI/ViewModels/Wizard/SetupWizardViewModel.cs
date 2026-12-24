@@ -51,7 +51,8 @@ public sealed class SetupWizardViewModel : ObservableObject
         // A draft begun before the slot was changed elsewhere would put the old settings back.
         _kept = drafts.Get(slot) is { } kept && kept.Basis == WizardRules.Fingerprint(setup.Get(slot)) ? kept : null;
         Draft = WizardRules.Start(slot, setup.Get(slot), utcNow());
-        Draft = Draft with { ParkLatitude = sites.Resolve(Draft.Settings.Site)?.LatitudeDegrees };
+        // A site moved across the equator since the mount last connected has left a turn owed, which is made here.
+        Draft = Moved(Draft);
         Connection = new ConnectionEntry(setup.SerialPorts, () => Draft.Settings.Transport);
         Connection.Show(Draft.Settings.Transport);
     }
@@ -74,7 +75,7 @@ public sealed class SetupWizardViewModel : ObservableObject
         if (_kept is null) return;
         // Some time on, or parked, the mount may no longer be at home. A refresh straight after keeps the tick.
         var moved = _utcNow() - _kept.SavedUtc > StillAtHome || _setup.Get(_kept.Slot).Park.AtPark;
-        (Draft, _kept) = (moved ? _kept with { HomeConfirmed = false } : _kept, null);
+        (Draft, _kept) = (Moved(moved ? _kept with { HomeConfirmed = false } : _kept), null);
         Step = Math.Clamp(Draft.Step, 1, Draft.HomeConfirmed ? Steps : 3);
         Connection.Show(Draft.Settings.Transport);
         Changed();
@@ -102,11 +103,16 @@ public sealed class SetupWizardViewModel : ObservableObject
     // Park positions follow the site as it is chosen, so that what the steps show is what is saved.
     private WizardDraft Moved(WizardDraft draft)
     {
-        if (_sites.Resolve(draft.Settings.Site)?.LatitudeDegrees is not { } latitude
-            || draft.ParkLatitude == latitude)
-            return draft;
-        if (draft.ParkLatitude is not { } was) return draft with { ParkLatitude = latitude };
-        SlotSettings There(SlotSettings slot) => WizardRules.Move(slot, was, latitude, Mirrored(slot.DriverId));
+        if (_sites.Resolve(draft.Settings.Site)?.LatitudeDegrees is not { } latitude) return draft;
+        var south = latitude < 0;
+        if (draft.ParkLatitude == latitude && draft.Settings.Park.South == south) return draft;
+        // Until the draft has followed a site, the slot's own note of the hemisphere says what its positions are for.
+        var was = draft.ParkLatitude ?? WizardRules.MadeFor(draft.Settings.Park.South, latitude);
+        SlotSettings There(SlotSettings slot)
+        {
+            var moved = WizardRules.Move(slot, was, latitude, Mirrored(slot.DriverId));
+            return moved with { Park = moved.Park with { South = south } };
+        }
         return draft with
         {
             ParkLatitude = latitude, Settings = There(draft.Settings),
@@ -180,6 +186,8 @@ public sealed class SetupWizardViewModel : ObservableObject
             }
             // The browser's Back can pass step 2 by without its new site being saved.
             if (!KeepSite()) return false;
+            // A saved site edited elsewhere since the last answer has moved the mount too.
+            Draft = Moved(Draft);
             _setup.Save(Draft.Slot, latest => WizardRules.ApplyTo(Draft, latest, Latitude));
             Done = true;
             NotKept = !_setup.SavesAreKept;
@@ -227,7 +235,7 @@ public sealed class SetupWizardViewModel : ObservableObject
             if (!latest.IsConfigured) return [];
             List<string> notes = [];
             var next = WizardRules.ApplyTo(Draft, latest, Latitude);
-            if (_sites.Resolve(latest.Site)?.LatitudeDegrees is { } was && was < 0 != Latitude < 0
+            if ((latest.Park.South ?? _sites.Resolve(latest.Site)?.LatitudeDegrees < 0) is { } was && was != Latitude < 0
                 && WizardRules.ModeOf(next) != AlignmentMode.AltAz && latest.Park.Positions.Count > 0)
                 notes.Add("The park positions are turned for the other hemisphere: check each one before leaving " +
                           "the mount to park there");
@@ -499,12 +507,16 @@ public sealed class SetupWizardViewModel : ObservableObject
                 && _sites.GetAll().FirstOrDefault(s => SamePlace(s, CustomSite.From(place))) is { } known)
                 filled = filled with { Site = SlotSite.LinkedTo(known.Id) };
             var latitude = _sites.Resolve(filled.Site)?.LatitudeDegrees;
-            // What was imported is already for its own site; the positions that were here before move to it.
-            if (latitude is { } now && Draft.ParkLatitude is { } was && now != was)
+            // What was imported is already for its own site; the positions that were here before move to it, unless
+            // the import turned them itself, which its note of the hemisphere shows.
+            if (latitude is { } now && filled.Park.South == before.Park.South
+                && (Draft.ParkLatitude ?? WizardRules.MadeFor(before.Park.South, now)) is var was && now != was)
             {
-                var moved = WizardRules.Move(before, was, now, Mirrored(before.DriverId)).Park.Positions;
+                var there = WizardRules.Move(before, was, now, Mirrored(before.DriverId));
+                var moved = there.Park.Positions;
                 filled = filled with
                 {
+                    HomePosition = filled.HomePosition == before.HomePosition ? there.HomePosition : filled.HomePosition,
                     Park = filled.Park with
                     {
                         Positions =

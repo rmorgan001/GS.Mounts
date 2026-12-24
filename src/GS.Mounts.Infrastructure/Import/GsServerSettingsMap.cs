@@ -247,13 +247,16 @@ internal static class GsServerSettingsMap
         var mode = values.Mode;
 
         var mirrored = values.NorthernDeclinationMirrored;
-        SlotSettings Apply(SlotSettings slot)
+        SlotSettings Apply(SlotSettings target)
         {
             // Axis angles depend on the hemisphere the mount will be used in, and on how it counts.
-            var geometry = new AxisGeometry(new GeometryOptions(mode, slot.Site?.Custom?.LatitudeDeg ?? latitude)
+            var stands = target.Site?.Custom?.LatitudeDeg ?? latitude;
+            var geometry = new AxisGeometry(new GeometryOptions(mode, stands)
             {
                 NorthernDeclinationMirrored = mirrored
             });
+            // One note of the hemisphere serves everything saved, so the mount's own are made to go with these.
+            var slot = HemisphereTurn.Follow(target, stands, mirrored);
             ParkPosition[] imported =
                 [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X!.Value, p.Y!.Value)))];
             // A position GSServer does not have is the mount's own, and stays.
@@ -266,7 +269,6 @@ internal static class GsServerSettingsMap
             {
                 Park = slot.Park with
                 {
-                    South = null,
                     Positions = positions,
                     Name = imported.Any(p => p.Name == selected) ? selected : slot.Park.Name
                 }

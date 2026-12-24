@@ -177,8 +177,17 @@ public sealed record DriftState
     /// <summary>The line through them, once there are enough.</summary>
     public DriftFit? Fit { get; init; }
 
-    /// <summary>Arc minutes of error, from the last fit.</summary>
+    /// <summary>
+    /// Arc minutes of error, from the measurement that stands now: null while another is being made, and once the
+    /// stage has been stopped or has failed.
+    /// </summary>
     public double? ErrorArcminutes { get; init; }
+
+    /// <summary>
+    /// What the last measurement gave, in arc minutes, when it no longer stands as the present error: a knob has been
+    /// turned since, or the stage ended without being done. Never given with advice to turn.
+    /// </summary>
+    public double? LastErrorArcminutes { get; init; }
 
     /// <summary>Which way to turn, after a knob was turned and the stage measured again.</summary>
     public NudgeAdvice? Advice { get; init; }

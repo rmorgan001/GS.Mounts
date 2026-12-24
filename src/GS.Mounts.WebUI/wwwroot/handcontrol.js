@@ -186,24 +186,38 @@
     }
 
     // The server is asked after once a second, so that a connection that has gone is seen when nothing is held. A ping
-    // with no answer is as good as a failed one: a Wi-Fi that has silently gone fails nothing for half a minute.
-    var asked = 0;
+    // with no answer is as good as a failed one: a Wi-Fi that has silently gone fails nothing for half a minute. Such a
+    // ping is given up after 3 s and another is sent, since the answer to one written to a dead socket may never come,
+    // nor a refusal of it: only a later ping that is answered can say that the server is back. The pings are numbered,
+    // so that a late answer to one given up is not taken for the answer to the one now waited for.
+    var PING_WAIT = 3000;
+    var asked = 0;      // when the ping now waited for was sent; 0 when none is
+    var pingNumber = 0; // the ping now waited for
     function startPing() {
         clearInterval(ping);
         asked = 0;
+        pingNumber++;
         ping = setInterval(function () {
             if (!dotnet) return;
+            // Nothing stays held while the server is not known to be there.
+            if (lost && held.size > 0) releaseAll(false);
             if (asked) {
-                if (Date.now() - asked > 3000) failed();
-                return;
+                if (Date.now() - asked <= PING_WAIT) return;
+                failed();
             }
             asked = Date.now();
+            var mine = ++pingNumber;
             dotnet.invokeMethodAsync('Ping').then(function (ok) {
+                if (mine !== pingNumber) return;
                 asked = 0;
                 // The mount has been switched off for phones, or the PIN changed: back to the list.
                 if (ok === false) { releaseAll(false); location.replace('/hc?choose'); return; }
                 if (lost) { lost = false; banner(false); }
-            }).catch(function () { asked = 0; failed(); });
+            }).catch(function () {
+                if (mine !== pingNumber) return;
+                asked = 0;
+                failed();
+            });
         }, 1000);
     }
 
@@ -256,6 +270,7 @@
             letSleep();
             releaseAll(false);
             clearInterval(ping);
+            pingNumber++;
             dotnet = null;
         },
         get: setting,

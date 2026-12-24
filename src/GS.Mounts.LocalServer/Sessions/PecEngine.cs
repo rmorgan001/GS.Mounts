@@ -185,7 +185,8 @@ public sealed class PecEngine : IDisposable
             if (_playback is not null) return new PecStatus(true, true);
             Load();
             var chosen = _models.ContainsKey(Settings.Model);
-            var ownOn = _mount?.Driver is IPPec { CanPPec: true, PPecOn: true };
+            var own = _mount is { } connected ? PPecInTheWay(connected) : null;
+            var ownOn = own is not null;
             var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null && chosen && !ownOn;
             var why = ready || _mount is null ? PecWhy.None
                 : _unavailable is not null ? PecWhy.Unavailable
@@ -193,7 +194,7 @@ public sealed class PecEngine : IDisposable
                 : !chosen ? PecWhy.NoCurve
                 : ownOn ? PecWhy.Unavailable
                 : PecWhy.None;
-            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable ?? (ownOn ? PPecFirst : null));
+            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable ?? own);
         }
     }
 
@@ -326,9 +327,7 @@ public sealed class PecEngine : IDisposable
                 if (OutOfSync(model.Name)) why = "is probably out of step with the worm";
                 else if (model.StepsPerWormCycle > 0 && _worm is { } worm
                          && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1) why = "was made for another worm";
-                else playback.Model = model.StepsPerWormCycle <= 0 && _worm is { } own
-                    ? model with { StepsPerWormCycle = own.StepsPerCycle }
-                    : model;
+                else playback.Model = ForPlayback(model);
             }
         }
         if (why is null) return;
@@ -356,7 +355,8 @@ public sealed class PecEngine : IDisposable
             if (string.Equals(Settings.Model, model.Name, StringComparison.OrdinalIgnoreCase))
             {
                 Settle(s => s with { Model = clean });
-                if (_playback is { } playback) playback.Model = renamed;
+                // The same curve under its new name: it goes on from the worm's phase as before.
+                if (_playback is { } playback) playback.Model = ForPlayback(renamed);
             }
         }
     }
@@ -495,8 +495,7 @@ public sealed class PecEngine : IDisposable
             if (model.StepsPerWormCycle > 0 && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1)
                 throw new InvalidOperationException(
                     $"The model was made for a worm of {model.StepsPerWormCycle:0} steps; this mount's has {worm.StepsPerCycle:0}");
-            // A model made from time alone is played from steps here.
-            if (model.StepsPerWormCycle <= 0) model = model with { StepsPerWormCycle = worm.StepsPerCycle };
+            model = ForPlayback(model);
             var pec = Settings;
             _playback = new PecPlaybackController(
                 new SessionMount(_session, mount, () => Settings.StepOffset), model, _services.Time)
@@ -565,6 +564,17 @@ public sealed class PecEngine : IDisposable
         // A playback stopped because its mount has gone leaves nothing to send to.
         if (reissue && mount is not null && ReferenceEquals(mount, _session.ActiveOrNull)) Reissue(mount);
     }
+
+    // A curve as playback is given it, whenever it is given one: a curve with no steps of its own (an EQMOD or PEMPro
+    // file, or one made from time alone) is played from this mount's worm, never from a clock, which would start its
+    // phase again at nothing. Called with the lock held, the worm known.
+    private PecModel ForPlayback(PecModel model) => model.StepsPerWormCycle > 0
+        ? model
+        : model with
+        {
+            StepsPerWormCycle = (_worm ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known"))
+                .StepsPerCycle
+        };
 
     // The tracking the mount should have, sent again after the correction was switched.
     private void Reissue(ActiveMount mount) => Attempt("sending the tracking again", mount.Layer.ReissueRates);
@@ -979,9 +989,21 @@ public sealed class PecEngine : IDisposable
 
     private const string PPecFirst = "Turn the mount's PPEC off first: with both on, the same error is corrected twice";
 
+    private const string PPecTrainingFirst =
+        "Stop the mount's PPEC training first, or wait for it to finish: the mount is learning the same error";
+
+    // Why the mount's own PPEC keeps the server's playback or capture from starting, or null: it is on, or the mount is
+    // training it, which the controller goes on doing from one connection to the next.
+    private static string? PPecInTheWay(ActiveMount mount) => mount.Driver switch
+    {
+        IPPec { CanPPec: true, PPecOn: true } => PPecFirst,
+        IPPec { CanPPec: true, PPecTraining: true } => PPecTrainingFirst,
+        _ => null
+    };
+
     private static void RequireNoPPec(ActiveMount mount)
     {
-        if (mount.Driver is IPPec { CanPPec: true, PPecOn: true }) throw new InvalidOperationException(PPecFirst);
+        if (PPecInTheWay(mount) is { } why) throw new InvalidOperationException(why);
     }
 
     private static void RequireTracking(ActiveMount mount)

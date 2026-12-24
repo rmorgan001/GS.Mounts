@@ -2664,6 +2664,7 @@
   <data name="DriftStatusDone" xml:space="preserve"><value>完成</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>上次误差 {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}误差 {1}′</value></data>
+  <data name="DriftReadoutLast" xml:space="preserve"><value>{0}上次测得 {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>开始一个阶段以测量其误差。</value></data>
   <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>继续朝这个方向转</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>向另一个方向转</value></data>
@@ -3079,6 +3080,15 @@
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>看门狗于 {0} 分钟前操作失败：请检查赤道仪</value>
   </data>
+  <data name="WatchdogStateActingPark" xml:space="preserve">
+    <value>看门狗正在停放赤道仪</value>
+  </data>
+  <data name="WatchdogStateActingStopTracking" xml:space="preserve">
+    <value>看门狗正在停止跟踪</value>
+  </data>
+  <data name="WatchdogStateActingAlertOnly" xml:space="preserve">
+    <value>看门狗正在发出警报</value>
+  </data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} 项待办</value>
   </data>
@@ -3153,6 +3163,7 @@
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>已经转过头了：往回转一点</value></data>
+  <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>已到本次测量能分辨的极限：重新测量，或就此停止</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度。</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请重新开始该阶段。</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 有一段时间没有发送数据。请检查它是否仍在导星；恢复后测量会继续。</value></data>

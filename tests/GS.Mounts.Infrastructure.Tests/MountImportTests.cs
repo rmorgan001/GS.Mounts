@@ -397,10 +397,122 @@ public sealed class MountImportTests : IDisposable
 
         Import.Apply(PreviewOf(), [ImportGroup.Park]);
 
-        // What was noted of the old positions does not apply to the imported ones.
-        _settings.GetSlot(1).Park.South.ShouldBeNull();
+        // With no site of its own the positions are for the source's, and the mount's own are turned to go with them.
+        _settings.GetSlot(1).Park.South.ShouldBe(false);
         _settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Shed", "Roof"]);
+        Position("Shed").ShouldBe(new AxisPosition(179, 2));
+        Position("Roof").ShouldBe(new AxisPosition(10, 20));
         _settings.GetSlot(1).Park.Name.ShouldBe("Roof");
+    }
+
+    // The slot as its next connection would leave it at a latitude.
+    private SlotSettings Connected(double latitude) => HemisphereTurn.Follow(_settings.GetSlot(1), latitude, false);
+
+    private void TargetWithItsOwn(double latitude) => Change(1, s => s with
+    {
+        Site = new ObservingSite(latitude, 0, 0),
+        HomePosition = new AxisPosition(30, 40),
+        Park = new ParkSettings
+        {
+            Positions = [new ParkPosition("Own", new AxisPosition(10, 20))], Name = "Own", South = latitude < 0
+        }
+    });
+
+    [Fact]
+    public void A_site_and_park_positions_imported_together_across_the_equator_turn_the_mounts_own_positions()
+    {
+        Target();
+        Source();
+        Stands(2, -33);
+        TargetWithItsOwn(51.5);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Site, ImportGroup.Park]);
+
+        var slot = _settings.GetSlot(1);
+        // Nothing is left for the connection to do.
+        HemisphereTurn.Follow(slot, -33, false).ShouldBeSameAs(slot);
+        slot.Park.South.ShouldBe(true);
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(170, 20)), ("Roof", new AxisPosition(10, 20))]);
+        slot.HomePosition.ShouldBe(new AxisPosition(150, 40));
+    }
+
+    [Fact]
+    public void Park_positions_imported_before_the_site_follow_it_across_the_equator()
+    {
+        Target();
+        Source();
+        Stands(2, -33);
+        TargetWithItsOwn(51.5);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+        Position("Roof").ShouldBe(new AxisPosition(170, 20));
+        Import.Apply(PreviewOf(), [ImportGroup.Site]);
+
+        var slot = Connected(-33);
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(170, 20)), ("Roof", new AxisPosition(10, 20))]);
+        slot.HomePosition.ShouldBe(new AxisPosition(150, 40));
+    }
+
+    [Fact]
+    public void A_site_changed_after_an_import_of_park_positions_is_followed()
+    {
+        Target();
+        Source();
+        Stands(1, 51.5);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+        Stands(1, -33);
+
+        Connected(-33).Park.Positions.Single().Position.ShouldBe(new AxisPosition(170, 20));
+    }
+
+    [Fact]
+    public void Park_positions_are_imported_with_a_turn_the_mount_already_owed()
+    {
+        Target();
+        Source();
+        TargetWithItsOwn(51.5);
+        // Moved south since its positions were made, and not connected since.
+        Stands(1, -33);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        var slot = Connected(-33);
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(170, 20)), ("Roof", new AxisPosition(170, 20))]);
+        slot.HomePosition.ShouldBe(new AxisPosition(150, 40));
+    }
+
+    [Fact]
+    public void A_source_that_still_owes_a_turn_is_read_as_it_would_park_once_turned()
+    {
+        Target();
+        Source();
+        // The source's positions were made in the north; it has moved south and not connected since.
+        Change(2, s => s with { Site = new ObservingSite(-33, 0, 0), Park = s.Park with { South = false } });
+        Stands(1, -33);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        Position("Roof").ShouldBe(new AxisPosition(170, 20));
+    }
+
+    [Fact]
+    public void A_parked_mount_that_owes_a_turn_is_unparked_before_park_positions_are_imported()
+    {
+        Target();
+        Source();
+        TargetWithItsOwn(51.5);
+        Stands(1, -33);
+        Change(1, s => s with { Park = s.Park with { AtPark = true } });
+
+        Should.Throw<SettingsException>(() => Import.Apply(PreviewOf(), [ImportGroup.Park]))
+            .Message.ShouldContain("Unpark");
+
+        _settings.GetSlot(1).Park.South.ShouldBe(false);
+        Position("Own").ShouldBe(new AxisPosition(10, 20));
     }
 
     [Fact]
@@ -575,6 +687,44 @@ public sealed class MountImportTests : IDisposable
         now.SyncLimitDegrees.ShouldBe(30);
         now.DisplayName.ShouldBe("Renamed");
         _log.ShouldContain(l => l.StartsWith("Undone"));
+    }
+
+    // What the step count counts from is the mount's as it stands: neither an import nor its undo puts back an older one.
+    [Fact]
+    public void Neither_an_import_nor_its_undo_touches_what_the_step_count_counts_from()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Pec = s.Pec with { Lineage = "run:source", StepOffset = 7 } });
+        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:before", StepOffset = 100 } });
+
+        var (import, preview) = Applied(All.ToArray());
+
+        var pec = _settings.GetSlot(1).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:before", 100L));
+        // Since the import: a sync, and a connection that was not parked.
+        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:after", StepOffset = 2500 } });
+
+        import.Undo(preview);
+
+        pec = _settings.GetSlot(1).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:after", 2500L));
+    }
+
+    [Fact]
+    public void A_file_s_step_count_is_not_imported()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Pec = s.Pec with { Lineage = "run:file", StepOffset = 7 } });
+        var file = _files.ExportSlot(2);
+        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:now", StepOffset = 2500 } });
+        var import = Import;
+
+        import.Apply(import.PreviewFile(1, "mount.json", file), All);
+
+        var pec = _settings.GetSlot(1).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:now", 2500L));
     }
 
     [Fact]

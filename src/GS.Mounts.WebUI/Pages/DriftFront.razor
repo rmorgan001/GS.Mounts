@@ -49,6 +49,11 @@
             }
         </p>
     }
+    else if (State.LastErrorArcminutes is { } last)
+    {
+        @* Of the pole before the knob was turned, or of a stage that has ended: said as the last, with no way to turn. *@
+        <p class="drift-readout">@Text["DriftReadoutLast", stageName, DriftCardView.Arcminutes(last)]</p>
+    }
     else
     {
         <p class="drift-readout">@Text["DriftReadoutNone"]</p>

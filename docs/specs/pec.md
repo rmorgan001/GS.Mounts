@@ -52,7 +52,17 @@ Added by the owner while it was built (2026-12-08):
   included, which asks first.
 - A curve chosen while another plays is checked as it would be before playing; one that is out of step or made for
   another worm stops playback instead.
+- A curve that has no steps of its own (an EQMOD or PEMPro file, or one made from time alone) is played from this
+  mount's worm steps, however playback comes by it: started, chosen while another plays, or renamed while it plays.
+  Renaming the curve that is playing leaves its phase where it was. (Changed 2026-12-24: until then a rename put such
+  a curve on a clock, and its phase jumped.)
 - The server's playback or capture and the mount's own PPEC are never both on: each is refused while the other is.
+  The mount training its PPEC counts as its PPEC being on: playback, a capture, a resync and "play on connect" are
+  refused while it trains, as the controller goes on training from one connection to the next, and the refusal says
+  whether the PPEC is on or being trained. A program that switches PPEC or its training on through the Sky-Watcher
+  driver's own API (the mount API's `Extension`) is refused under a curve or a capture as the hand control is; off is
+  always allowed. Raw commands (`SendRaw`) pass no such rule. (Changed 2026-12-24: until then training did not keep a
+  curve or a capture from starting, and the driver's API passed no rule.)
 - The live figure has a steady drift taken out. While playing, the card shows beside it the figure measured at this
   connection's last capture or resync.
 - Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.
@@ -85,5 +95,11 @@ Added by the owner while it was built (2026-12-08):
   connection's lineage; the other two are saved in turn with the syncs, a moment after they happen. (Changed
   2026-12-24: until then the PEC engine kept the lineage, and missed all three while its tab had been off since the
   server started.)
+- The lineage and the step offset say how the mount stands now, and are no one's choice: nothing that brings settings
+  in changes them. A mount's settings file read onto a slot (`ISettingsFiles.ImportSlot`) keeps that slot's own,
+  whichever mount the file was written from; the import from another mount or a file (mount-import.md) and its Undo
+  take nothing of PEC; Reset to defaults keeps them. (Changed 2026-12-24: until then a mount's file brought back the
+  lineage and offset it was written with, and a curve of that lineage counted as in step at a phase off by the syncs
+  made since.)
 - So a curve captured after an auto home comes back in step after any later start, parked or not, at the next auto
   home, with no resync. An auto home stops a curve playing that does not count from the sensor.

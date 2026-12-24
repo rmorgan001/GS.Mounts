@@ -100,8 +100,10 @@ public sealed class MountPanel(
             mount is null || snapshot is null
                 ? null
                 : mount.Layer.Meridian(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
-            // No figure is shown that has not been read: the controller's own report of a low supply still is.
-            mount?.Supply is { } last && (stale || mount.SupplyUnread) ? last with { Volts = null } : mount?.Supply,
+            // No figure is shown that has not been read: that the supply was low when last read still is.
+            mount?.Supply is { } last && (stale || mount.SupplyUnread)
+                ? last with { Volts = null, ReportedLow = last.Low }
+                : mount?.Supply,
             // Held long enough that a short pulse is seen by a page that draws five times a second.
             mount?.Layer.Guiding(TimeSpan.FromMilliseconds(600)),
             mount is null || snapshot is null || stale

@@ -77,27 +77,46 @@ public sealed class HandStatusTests
         HandStatus.HeadroomDistance(new LimitHeadroom(LimitKind.Horizon, -3, true)).ShouldBe("0.0°");
     }
 
+    // The W button of the pad is axis 1, sign +1; the E button is sign -1.
+    private const int West = 1, East = -1;
+
     [Fact]
     public void A_limit_that_has_not_been_reached_blocks_nothing()
     {
-        var far = new LimitHeadroom(LimitKind.HourAngleEast, 3.5, true);
+        var far = new LimitHeadroom(LimitKind.HourAngleEast, 3.5, true, -1);
 
         HandStatus.LimitReached(far).ShouldBeNull();
-        HandStatus.EastBlocked(far).ShouldBeFalse();
-        HandStatus.WestBlocked(far).ShouldBeFalse();
+        HandStatus.PadBlocked(East, false, false, far).ShouldBeFalse();
+        HandStatus.PadBlocked(West, false, false, far).ShouldBeFalse();
     }
 
-    [Fact]
-    public void A_limit_that_is_reached_and_acts_is_named_and_blocks_its_own_direction()
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void A_limit_that_is_reached_and_acts_blocks_the_button_that_turns_the_axis_further_into_it(int into)
     {
-        var east = new LimitHeadroom(LimitKind.HourAngleEast, 0, true);
-        var west = new LimitHeadroom(LimitKind.HourAngleWest, -0.2, true);
+        // The name of the limit is not what decides: south of the equator the east limit is where the west one is in the north.
+        foreach (var kind in new[] { LimitKind.HourAngleEast, LimitKind.HourAngleWest })
+        {
+            var reached = new LimitHeadroom(kind, -0.2, true, into);
 
-        HandStatus.LimitReached(east).ShouldBe(LimitKind.HourAngleEast);
-        HandStatus.EastBlocked(east).ShouldBeTrue();
-        HandStatus.WestBlocked(east).ShouldBeFalse();
-        HandStatus.WestBlocked(west).ShouldBeTrue();
-        HandStatus.EastBlocked(west).ShouldBeFalse();
+            HandStatus.LimitReached(reached).ShouldBe(kind);
+            HandStatus.PadBlocked(into, false, false, reached).ShouldBeTrue();
+            HandStatus.PadBlocked(-into, false, false, reached).ShouldBeFalse();
+        }
+    }
+
+    [Theory]
+    [InlineData(false, false, West)]
+    [InlineData(true, false, East)]
+    [InlineData(false, true, East)]
+    [InlineData(true, true, West)]
+    public void Each_reversal_turns_which_button_is_blocked_and_both_together_turn_it_back(bool reversed, bool flipped, int blocked)
+    {
+        var reached = new LimitHeadroom(LimitKind.HourAngleWest, 0, true, 1);
+
+        HandStatus.PadBlocked(blocked, reversed, flipped, reached).ShouldBeTrue();
+        HandStatus.PadBlocked(-blocked, reversed, flipped, reached).ShouldBeFalse();
     }
 
     [Theory]
@@ -109,18 +128,19 @@ public sealed class HandStatusTests
         var reached = new LimitHeadroom(kind, 0, true);
 
         HandStatus.LimitReached(reached).ShouldBe(kind);
-        HandStatus.EastBlocked(reached).ShouldBeFalse();
-        HandStatus.WestBlocked(reached).ShouldBeFalse();
+        HandStatus.PadBlocked(East, false, false, reached).ShouldBeFalse();
+        HandStatus.PadBlocked(West, false, false, reached).ShouldBeFalse();
     }
 
     [Fact]
     public void A_limit_that_does_nothing_there_blocks_nothing_and_is_not_shown()
     {
-        var silent = new LimitHeadroom(LimitKind.HourAngleWest, -1, false);
+        var silent = new LimitHeadroom(LimitKind.HourAngleWest, -1, false, 1);
 
         HandStatus.LimitReached(silent).ShouldBeNull();
-        HandStatus.WestBlocked(silent).ShouldBeFalse();
+        HandStatus.PadBlocked(West, false, false, silent).ShouldBeFalse();
         HandStatus.LimitReached(null).ShouldBeNull();
+        HandStatus.PadBlocked(West, false, false, null).ShouldBeFalse();
     }
 
     // ---- Guiding -----------------------------------------------------------------------------------------

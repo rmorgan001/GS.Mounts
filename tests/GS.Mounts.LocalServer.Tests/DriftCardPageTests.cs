@@ -111,6 +111,28 @@ public sealed class DriftCardPageTests
         (await Front(state with { ErrorArcminutes = 9 })).ShouldContain("turn the other way");
     }
 
+    // From the review of 2026-12-24.
+    [Theory]
+    [InlineData(DriftPhase.Measuring)]
+    [InlineData(DriftPhase.Settling)]
+    [InlineData(DriftPhase.Failed)]
+    [InlineData(DriftPhase.Idle)]
+    public async Task An_error_that_no_longer_stands_is_said_as_the_last_measured_and_never_with_a_way_to_turn(DriftPhase phase)
+    {
+        var page = await Front(new DriftState
+        {
+            Stage = DriftStage.Azimuth, Phase = phase, LastErrorArcminutes = 1.5,
+            Azimuth = new DriftStageState(DriftStatus.Adjusting, 1.5)
+        });
+
+        page.ShouldContain("Azimuth: last measured 1.5′");
+        page.ShouldNotContain("Azimuth: error");
+        page.ShouldNotContain("keep turning");
+        page.ShouldNotContain("drift-readout ok", Case.Sensitive, "under the target, but not the present error: not green");
+        page.ShouldNotContain("<p class=\"drift-readout\">Start a stage");
+        page.ShouldNotContain("At the mount’s base");
+    }
+
     [Fact]
     public void The_readout_is_green_only_when_refraction_could_not_put_it_over_the_target() =>
         DriftCardView.UnderTarget(new DriftState { ErrorArcminutes = 0.5, RefractionArcminutes = 3 }, new DriftSettings())

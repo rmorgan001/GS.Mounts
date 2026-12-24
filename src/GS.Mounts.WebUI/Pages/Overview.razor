@@ -65,7 +65,7 @@
         @{ var (notes, more) = GS.Mounts.Abstractions.Updates.ReleaseNotes.Plain(release.Notes); }
         @* Only ever text: the notes come from the network. *@
         <p class="notes">@notes</p>
-        @if (more && ReleasePage(release) is { } releasePage)
+        @if (more && release.Page() is { } releasePage)
         {
             <a href="@releasePage" target="_blank" rel="noopener noreferrer" title="@Text["TipUpdatesOpenRelease"]">@Text["UpdatesMore"]</a>
         }
@@ -74,7 +74,7 @@
             <p class="park-first" role="status">@Text["UpdatesParkFirst"]</p>
         }
         <div class="buttons">
-            @if (ReleasePage(release) is { } open)
+            @if (release.Page() is { } open)
             {
                 <a class="action-button open-release" href="@open" target="_blank" rel="noopener noreferrer"
                    title="@Text["TipUpdatesOpenRelease"]">@Text["UpdatesOpenRelease"]</a>
@@ -202,13 +202,6 @@
         var (key, args) = PointingCardView.ReasonKey(state);
         return Text[key, args];
     }
-
-    // The release's page on GitHub; anything else the network might have sent is not made a link.
-    private static string? ReleasePage(GS.Mounts.Abstractions.Updates.UpdateRelease release) =>
-        Uri.TryCreate(release.HtmlUrl, UriKind.Absolute, out var page) && page.Scheme == Uri.UriSchemeHttps
-        && page.Host is "github.com" or "www.github.com"
-            ? page.AbsoluteUri
-            : null;
 
     private string PackageTip => string.Join('\n', new[]
     {

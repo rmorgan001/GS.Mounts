@@ -688,6 +688,28 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
     }
 
+    // A move of an axis to an angle (the mount API's AxisGoTo) has no rate: it is a move begun since all the same.
+    [Fact]
+    public async Task A_move_to_an_angle_begun_just_after_the_stop_is_not_halted()
+    {
+        var telescope = Connect();
+        Unparked(telescope);
+        telescope.Tracking = true;
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+
+        var stopping = Target().StopAxisAsync(Axis.Axis1);
+        Wait(() => Rate == 0, "the first stop");
+        Session.Mount.State.Refresh();
+        var from = Session.Mount.State.Read().Axis1.Degrees;
+        var moving = Session.Command(layer => layer.MoveAxisTo(Axis.Axis1, from + 30));
+
+        (await stopping).ShouldBeTrue();
+        moving.IsCanceled.ShouldBeFalse("the watchdog's stop ended a move begun after it");
+        await moving.WaitAsync(TimeSpan.FromSeconds(60));
+        Session.Mount.State.Refresh();
+        Session.Mount.State.Read().Axis1.Degrees.ShouldBe(from + 30, 0.5);
+    }
+
     // What became of the mount of a lost client, and why, is what is looked for afterwards.
     [Fact]
     public void Closing_the_mount_of_a_lost_client_says_why_it_was_not_kept()

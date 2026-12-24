@@ -30,10 +30,10 @@ else
     var parking = snap is { Slew: SlewState.Park };
     var stale = state.Stale;
     var padBlocked = !_ready || !connected || slewing || parked;
-    // Reversed, on the page or in the mount's setup, the other button is the one that goes further past the limit.
-    var turned = _reverseEw ^ _view.FlipEastWest;
-    var westGreyed = turned ? HandStatus.EastBlocked(state.Headroom) : HandStatus.WestBlocked(state.Headroom);
-    var eastGreyed = turned ? HandStatus.WestBlocked(state.Headroom) : HandStatus.EastBlocked(state.Headroom);
+    // At an hour angle limit the button that would turn axis 1 further past it is greyed: which one depends on the
+    // hemisphere and on both reversals, so it is worked out from the buttons' own signs (W is +1, E is -1).
+    var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom);
+    var eastGreyed = HandStatus.PadBlocked(-1, _reverseEw, _view.FlipEastWest, state.Headroom);
     var guiding = HandStatus.Guiding(state.Guiding);
     // The pole-star clock is on show whether or not a mount is connected; turning the mount to its home is for an equatorial one that is.
     var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
@@ -201,6 +201,13 @@ else
                 <button type="button" class="hc-everything" title="@Text["HcStopAndTrackingOff"]" @onclick="ConfirmEmergency">@Text["HcStopAndTrackingOff"]</button>
                 <button type="button" class="hc-cancel" title="@Text["HintHcKeepTracking"]" @onclick="_prompt.Cancel">@Text["HcKeepTracking"]</button>
             </div>
+        }
+
+        @* A sheet or a question covers the page, and the park picker covers the Stop above: a Stop stays on top of them,
+           as on the Actions page. It too stops as it is touched and is never greyed. *@
+        @if (_picking || _confirm != PhoneAction.None || _notice is not null || _askRotate && polar)
+        {
+            <button type="button" title="@Text["HintHcStop"]" class="hc-stop hc-stop-over" data-hc-now="StopNow">@Text["Stop"]</button>
         }
 
         @if (_notice is not null)

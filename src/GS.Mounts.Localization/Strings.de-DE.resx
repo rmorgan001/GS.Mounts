@@ -2664,6 +2664,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Fertig</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Letzter Fehler {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: Fehler {1}′</value></data>
+  <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: zuletzt gemessen {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Eine Stufe starten, um ihren Fehler zu messen.</value></data>
   <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>weiter in diese Richtung drehen</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>in die andere Richtung drehen</value></data>
@@ -3079,6 +3080,15 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Überwachung vor {0} min fehlgeschlagen: Montierung prüfen</value>
   </data>
+  <data name="WatchdogStateActingPark" xml:space="preserve">
+    <value>Überwachung parkt die Montierung</value>
+  </data>
+  <data name="WatchdogStateActingStopTracking" xml:space="preserve">
+    <value>Überwachung stoppt die Nachführung</value>
+  </data>
+  <data name="WatchdogStateActingAlertOnly" xml:space="preserve">
+    <value>Überwachung gibt eine Meldung aus</value>
+  </data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} zu erledigen</value>
   </data>
@@ -3153,6 +3163,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Points {2} drücken.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>Sie sind darüber hinaus: ein Stück zurückdrehen</value></data>
+  <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>so nah, wie diese Messung es erkennen lässt: erneut messen oder hier aufhören</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Starten Sie die Stufe neu.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 hat eine Weile nichts gesendet. Prüfen Sie, ob es noch nachführt; dann geht die Messung weiter.</value></data>

@@ -112,6 +112,29 @@ public sealed class SettingsFilesTests : IDisposable
         _settings.GetSlot(1).Park.AtPark.ShouldBe(now);
     }
 
+    // The review of 2026-12-24: what the step count counts from, and how far syncs have moved it, say how the mount
+    // stands now. A file's are from when it was written, and would put an old curve in step at the wrong phase.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void What_the_step_count_counts_from_stays_as_it_is(int target)
+    {
+        _settings.UpdateSlot(1, Mount(1) with
+        {
+            Pec = new PecSettings { Model = "Mine", Gain = 0.8, Lineage = "run:file", StepOffset = 100 }
+        });
+        var file = Files.ExportSlot(1);
+        // Since the file was written: syncs, and a connection that was not parked.
+        _settings.UpdateSlot(target, s => s with { Pec = s.Pec with { Lineage = "run:now", StepOffset = 2500, Gain = 1 } });
+
+        Files.ImportSlot(target, file);
+
+        var pec = _settings.GetSlot(target).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:now", 2500L));
+        // The choices are the file's.
+        (pec.Model, pec.Gain).ShouldBe(("Mine", 0.8));
+    }
+
     private int Roof() => _sites.Create(new SiteInput("Observatory", -33.5, 151.25, 42, 20)).Id;
 
     [Fact]

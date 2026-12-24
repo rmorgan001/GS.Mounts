@@ -2664,6 +2664,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Fatto</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Ultimo errore {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: errore {1}′</value></data>
+  <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: ultima misura {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Avvia una fase per misurarne l’errore.</value></data>
   <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>continua a girare in questo verso</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>gira nell’altro verso</value></data>
@@ -3079,6 +3080,15 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Sorveglianza fallita {0} min fa: controllare la montatura</value>
   </data>
+  <data name="WatchdogStateActingPark" xml:space="preserve">
+    <value>La sorveglianza sta parcheggiando la montatura</value>
+  </data>
+  <data name="WatchdogStateActingStopTracking" xml:space="preserve">
+    <value>La sorveglianza sta arrestando l’inseguimento</value>
+  </data>
+  <data name="WatchdogStateActingAlertOnly" xml:space="preserve">
+    <value>La sorveglianza sta emettendo un avviso</value>
+  </data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} da fare</value>
   </data>
@@ -3153,6 +3163,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Points.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>siete andati oltre: tornate indietro un poco</value></data>
+  <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>più vicino di così questa misura non sa dire: misura di nuovo, oppure fermati qui</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>A questa latitudine una stella così alta è troppo vicina al meridiano per mostrare l’errore in altezza. Abbassate l’altezza del bersaglio sul retro della scheda.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Riavviate la fase.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 non invia nulla da un po’. Controllate che stia ancora guidando; allora la misura riprende.</value></data>

@@ -37,6 +37,10 @@ stages. This note records what each stage built, the rulings made on the way, an
   hidden, blur, pagehide, `pointercancel` and lost capture release in the browser; a dropped circuit releases on the
   server (`ConnectionWatch.Lost`) and the page shows a red banner saying that moves by hand stop but a slew, park or tracking
   carries on, found by a one-second ping (unanswered for 3 s counts) and by any failed call. The Actions page shows it too. Stop acts on pointer down, not on release.
+  A ping unanswered for 3 s is given up and another is sent, so that the banner goes when the server answers again, with
+  no reload: the answer to a ping written to a dead socket may never come. The pings are numbered, and a late answer to
+  one given up is ignored. While the banner is up, anything pressed is let go within a second. (2026-12-24; before, no
+  new ping was sent while one was unanswered, and the page could stay lost until reloaded.)
 - **Rulings.**
   - The park picker's choice sets the mount's chosen park position (`ChoosePark`) before parking, because the panel has
     no "park at this position once". The spec wanted it remembered per device only.
@@ -99,9 +103,17 @@ stages. This note records what each stage built, the rulings made on the way, an
   *Ruling:* another phone's page is not told directly; the mount has stopped, a heartbeat does not start a move again, and
   its status shows the mount's own state.
 - **Limit-blocked buttons.** When the nearest limit is reached and acts, the page names it under the pad ("Flip angle E limit
-  reached"). The E or W button is disabled and outlined red for a hour-angle limit, which has one direction. *Ruling:* the
+  reached"). The E or W button is disabled and outlined red for a hour-angle limit, which has one direction: the button
+  disabled is the one that would turn axis 1 further past the limit, and the other, the way back, is left. Which that is
+  comes from the mount (`LimitHeadroom.Axis1Into`, the way axis 1 turns into the limit) and from the button's own sign
+  with Reverse E/W and the setup's Flip E/W (`HandStatus.PadBlocked`), not from the limit's name: south of the equator
+  the east limit is where the west one is in the north. (2026-12-24; before, the south greyed the way back.) *Ruling:* the
   horizon and axis-travel limits have no one direction in what the mount reports, so they are named but no button is disabled
   (the mount layer still stops the axis there).
+- **Stop over a sheet.** While the park picker or a question (park, unpark, tracking, connect, disconnect, switch mount,
+  turn RA to home, a notice) is open on the main page, a second Stop is shown at the top right, above it, as on the
+  Actions page: the park picker covers the Stop at the bottom. It acts on pointer down and is never disabled.
+  (2026-12-24.) Not covered: the full-screen offer to turn tracking off, shown after a Stop.
 - **Guiding active** banner whenever a pulse guide is in progress, and the status shows the client count with "guiding".
 - **Slew started by** the client most recently heard from (or "a client"), under the pad, while a GoTo that a phone did not
   ask for runs; what the page still held is let go of (the mount layer ended the move, the page's dead-man has nothing left).

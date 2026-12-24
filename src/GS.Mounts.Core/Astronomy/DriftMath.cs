@@ -80,7 +80,9 @@ public enum NudgeAdvice
     /// <summary>The error changed sign: the knob has gone past, and is to be turned back a little.</summary>
     Overshot,
     /// <summary>The change is too small to tell from the noise.</summary>
-    Unclear
+    Unclear,
+    /// <summary>The error now cannot be told from none: the knob is where it should be, as near as this measurement can tell.</summary>
+    AsNearAsMeasured
 }
 
 /// <summary>
@@ -153,13 +155,16 @@ public static class PolarError
     /// Compares a measurement with the one before a knob was turned, as errors and not as slopes: the same error
     /// drifts a star at another rate when its hour angle is another. A change inside twice the two errors' combined
     /// standard error is too small to tell. An error that has changed sign, by more than its own noise, has gone past.
+    /// An error inside twice its own standard error cannot be told from none, whichever side of none it reads: that is
+    /// no reason to turn on, however much smaller than the last it is.
     /// </summary>
     public static NudgeAdvice Compare(PolarReading before, PolarReading after)
     {
         var (was, now) = (before.Arcminutes, after.Arcminutes);
         if (!double.IsFinite(was) || !double.IsFinite(now)) return NudgeAdvice.Unclear;
+        if (Math.Abs(now) <= 2 * after.StandardError) return NudgeAdvice.AsNearAsMeasured;
         var noise = 2 * Math.Sqrt(before.StandardError * before.StandardError + after.StandardError * after.StandardError);
-        if (was * now < 0 && Math.Abs(now) > 2 * after.StandardError && Math.Abs(now - was) > noise)
+        if (was * now < 0 && Math.Abs(now - was) > noise)
             return NudgeAdvice.Overshot;
         var change = Math.Abs(now) - Math.Abs(was);
         return Math.Abs(change) <= noise ? NudgeAdvice.Unclear

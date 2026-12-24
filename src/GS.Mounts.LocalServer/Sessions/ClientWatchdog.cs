@@ -73,6 +73,7 @@ public sealed class ClientWatchdog : IDisposable
     private (WatchdogState State, WatchdogHold Hold)? _noted;
     private string? _notedSettings;
     private bool _acting;
+    private GoneAction _actingAs; // what it is doing while _acting, whatever the settings have been changed to since
     private bool _warned;
     private volatile bool _ended;
 
@@ -198,8 +199,28 @@ public sealed class ClientWatchdog : IDisposable
     {
         if (!_settings().On) return;
         Volatile.Write(ref _kept, _ticks());
-        _log("Watchdog: Keep going was pressed");
+        // Too late for what it is doing now: that is not ended here, and what it did is still told afterwards.
+        _log(Acting is { } doing
+            ? $"Watchdog: Keep going was pressed while it was {Doing(doing)}: it carries on"
+              + (doing == GoneAction.Park ? "; only Stop ends its park" : "")
+            : "Watchdog: Keep going was pressed");
     }
+
+    // What its own action under way is, or null when none is.
+    private GoneAction? Acting
+    {
+        get
+        {
+            lock (_gate) return _acting ? _actingAs : null;
+        }
+    }
+
+    private static string Doing(GoneAction action) => action switch
+    {
+        GoneAction.Park => "parking the mount",
+        GoneAction.StopTracking => "stopping tracking",
+        _ => "raising an alert"
+    };
 
     /// <summary>
     /// A command from the web pages has set the mount going: tracking turned on, a slew, a move. Once the watchdog has
@@ -257,6 +278,8 @@ public sealed class ClientWatchdog : IDisposable
     private (WatchdogState State, WatchdogHold Hold, int Minutes) Look(WatchdogSettings settings)
     {
         if (!settings.On) return (WatchdogState.Off, WatchdogHold.None, 0);
+        // Its own park is under way: the mount is slewing, which is not the watchdog armed and waiting.
+        if (Acting is not null) return (WatchdogState.Acting, WatchdogHold.None, 0);
         if (_done is { } done && (Reference(settings) ?? 0) <= Volatile.Read(ref _actedFor))
             return (done.What, WatchdogHold.None, (int)((_ticks() - done.At) / _perSecond / 60));
         if (settings.GoneMinutes is not { } gone) return (WatchdogState.MovesOnly, WatchdogHold.None, 0);
@@ -283,6 +306,7 @@ public sealed class ClientWatchdog : IDisposable
             _ => "a drift alignment is running"
         },
         WatchdogState.Armed => "it is armed",
+        WatchdogState.Acting => "it is acting",
         _ => "it has already acted"
     };
 
@@ -387,6 +411,9 @@ public sealed class ClientWatchdog : IDisposable
             if (left > 0 && left <= Math.Max(settings.WarnMinutes, 0) * 60.0) acting = TimeSpan.FromSeconds(left);
         }
         var (state, hold, minutes) = Look(settings);
+        // While it acts there is no countdown and nothing to wait for: the action is the one under way.
+        if (state == WatchdogState.Acting)
+            return new WatchdogStatus(ago, null, Acting ?? ActionFor(settings), state);
         return new WatchdogStatus(ago, acting, ActionFor(settings), state, hold, minutes,
             state == WatchdogState.Armed && acting is null ? DueWhileQuiet(settings, now) : null);
     }
@@ -591,6 +618,9 @@ public sealed class ClientWatchdog : IDisposable
 
     private void CheckGone(WatchdogSettings settings, long now)
     {
+        // Its own park is under way: a sign of someone now does not end it, so the warning is not cleared as if it
+        // had been heeded. It is cleared when the action is done.
+        if (Acting is not null) return;
         if (!Armed(settings) || Reference(settings) is not { } reference)
         {
             ClearWarning(Describe());
@@ -669,12 +699,13 @@ public sealed class ClientWatchdog : IDisposable
 
     private void Act(WatchdogSettings settings, long reference, double elapsed)
     {
+        var action = ActionFor(settings);
         lock (_gate)
         {
             if (_acting) return;
             _acting = true;
+            _actingAs = action;
         }
-        var action = ActionFor(settings);
         var minutes = (int)(elapsed / 60);
         _log($"Watchdog: acting: {Verb(action)}"
              + (action == GoneAction.Park ? $" at {settings.ParkName ?? "the chosen position"}" : "")
@@ -701,7 +732,9 @@ public sealed class ClientWatchdog : IDisposable
                     did = await ParkOrStopAsync(name, quiet, parkName).ConfigureAwait(false);
                     break;
             }
-            Volatile.Write(ref _actedFor, reference);
+            // Keep going, or a use of the pages, that came while it acted did not end the action: it is acted for
+            // too, so that the bar goes on to say what the watchdog did. A park that was stopped is not this.
+            Volatile.Write(ref _actedFor, did is null ? reference : Math.Max(reference, SinceActing()));
             if (did is { } done && !_ended)
             {
                 _done = new Done(done, _ticks());
@@ -729,6 +762,13 @@ public sealed class ClientWatchdog : IDisposable
         {
             lock (_gate) _acting = false;
         }
+    }
+
+    // The newest Keep going or use of the pages, as far as they count: what may have come while it acted.
+    private long SinceActing()
+    {
+        var newest = Math.Max(Volatile.Read(ref _kept), Volatile.Read(ref _armedAgain));
+        return _settings().UiCountsAsPresence ? Math.Max(newest, Volatile.Read(ref _ui)) : newest;
     }
 
     // What came of it, for the state line: tracking stopped, or failed.

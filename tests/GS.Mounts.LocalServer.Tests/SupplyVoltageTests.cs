@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Drivers.SkyWatcher;
@@ -61,5 +62,22 @@ public sealed class SupplyVoltageTests : IDisposable
 
         _mount.Silent.Clear();
         SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 12.5, TimeSpan.FromSeconds(40)).ShouldBeTrue();
+    }
+
+    // A supply last read as low is still said to have been, when it can no longer be read.
+    [Fact]
+    public void A_low_supply_that_can_no_longer_be_read_is_still_marked_low()
+    {
+        _mount.Axis1.Voltage = 1050;
+        _slots[6].Connect(1);
+        var panel = new SlotDirectory(_slots, _h.Settings).Panel(6);
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 10.5, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        panel.Read().Supply.ShouldBe(new SupplyReading(10.5, false));
+
+        _mount.Silent.Add(":q1030000");
+
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts is null, TimeSpan.FromSeconds(40)).ShouldBeTrue();
+        var unread = panel.Read().Supply.ShouldNotBeNull();
+        (unread.Volts, unread.Low).ShouldBe((null, true));
     }
 }

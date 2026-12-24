@@ -241,6 +241,8 @@ internal sealed class JsonStore<T> where T : class
         {
             var source = FromBackup();
             Failed = true;
+            // As old as any other backup: the file itself may say something later.
+            Recovered = source is not null;
             Abandon($"{_name}.json could not be brought up to date. {e.Message}. "
                     + (source is null ? "Defaults are used" : $"The contents of {source} are used")
                     + ", and changes won't be saved.");

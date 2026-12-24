@@ -332,20 +332,53 @@ public sealed class GsServerImportTests : IDisposable
         Preview(text => Added(text, "St4Guiderate", "3")).Report.Unmapped.ShouldContain("SkyTelescope.St4Guiderate");
     }
 
-    // Turned for the mount as it is now: what was noted of its old positions no longer applies to these.
+    // Everything saved is for one hemisphere after an import: the mount's own positions are turned to go with it.
     [Fact]
-    public void Imported_park_positions_are_not_taken_to_be_for_the_old_hemisphere()
+    public void An_import_across_the_equator_turns_the_mounts_own_positions_and_notes_the_hemisphere()
     {
         _settings.UpdateSlot(1, new SlotSettings
         {
-            Slot = 1, DriverId = "SkyWatcher", Park = new ParkSettings { South = true }
+            Slot = 1, DriverId = "SkyWatcher", Site = new ObservingSite(-20, 0, 0),
+            HomePosition = new AxisPosition(30, 40),
+            Park = new ParkSettings { South = true, Positions = [new ParkPosition("Own", new AxisPosition(10, 20))] }
         });
         var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
         Put("1.0.0.0", change: text => With(text, "Latitude", "33.5"));
 
         import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Site, ImportGroup.Park]);
 
-        _settings.GetSlot(1).Park.South.ShouldBeNull();
+        var saved = _settings.GetSlot(1);
+        // Nothing is left for the connection to do.
+        HemisphereTurn.Follow(saved, 33.5, true).ShouldBeSameAs(saved);
+        saved.Park.South.ShouldBe(false);
+        var own = HemisphereTurn.Move(
+            new SlotSettings { Slot = 1, HomePosition = new AxisPosition(30, 40),
+                Park = new ParkSettings { Positions = [new ParkPosition("Own", new AxisPosition(10, 20))] } },
+            -20, 33.5, true);
+        saved.Park.Positions.Single(p => p.Name == "Own").Position.ShouldBe(own.Park.Positions[0].Position);
+        saved.Park.Positions.Single(p => p.Name == "Own").Position.ShouldNotBe(new AxisPosition(10, 20));
+        saved.HomePosition.ShouldBe(own.HomePosition);
+        saved.Park.Positions.Single(p => p.Name == "Roof").Position.ShouldBe(new AxisPosition(60, 110));
+    }
+
+    [Fact]
+    public void A_site_imported_after_the_park_positions_is_followed_across_the_equator()
+    {
+        _settings.UpdateSlot(1, new SlotSettings
+        {
+            Slot = 1, DriverId = "SkyWatcher", Site = new ObservingSite(33.5, 0, 0)
+        });
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
+        Put("1.0.0.0");
+
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Park]);
+        var north = _settings.GetSlot(1).Park.Positions.Single(p => p.Name == "Roof").Position;
+        north.ShouldBe(new AxisPosition(60, 110));
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Site]);
+
+        // What importing both at once gives.
+        HemisphereTurn.Follow(_settings.GetSlot(1), -33.5, true).Park.Positions.Single(p => p.Name == "Roof").Position
+            .ShouldBe(new AxisPosition(120, 70));
     }
 
     [Fact]
