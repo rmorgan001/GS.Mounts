@@ -35,11 +35,14 @@ group by one line. Keys in no group are never sent.
 | Group | Catalog keys | Severity | Default |
 | --- | --- | --- | --- |
 | Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On; can be unticked per channel (Dec 17) |
-| Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved` | Critical / Error | On |
+| Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved`; the client watchdog's `slot{n}.watchdog.moveaxis`, `.watchdog.gone`, `.watchdog.failed` (Critical), `.watchdog.warn`, `.watchdog.exitedtracking` (Warning) | Critical / Error / Warning | On |
 | Link lost | `slot{n}.link`, `slot{n}.fault.Link`, `slot{n}.connect` | Error | On |
 | Park done | `slot{n}.park.done` (new), Info, raised quiet when a park completes | Info | Off |
 | Low voltage | `slot{n}.voltage` | Warning | On |
 | Server | `server.emergencyStop`, `server.sleep`, `server.clock` | Warning | Off |
+
+The client watchdog's keys are in Faults (docs/specs/client-watchdog.md); `slot{n}.watchdog.exited` (Info) is in no
+group and is never sent.
 
 `slot{n}.fault.Park` is raised only when a limit starts a park ("A limit was reached; parking at …"), so it belongs to
 Limit hit.
