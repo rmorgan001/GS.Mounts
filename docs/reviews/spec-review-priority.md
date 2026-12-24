@@ -22,10 +22,52 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
 | 13 | `notices.md` | Display | Not started |
 | 14 | `popout-notices.md` | Display | Not started |
-| 15 | `sites.md` | Saved places | Not started |
+| 15 | `sites.md` | Saved places | Reviewed 2026-12-23. Findings open; see below |
 | 16 | `mount-gauges.md` | Display | Not started |
-| 17 | `new-install-defaults.md` | First-run values | Not started |
+| 17 | `new-install-defaults.md` | First-run values | Reviewed 2026-12-23. Findings open; see below |
 | 18 | `panel-switches.md` | Display | Not started |
+
+## Sites findings, open
+
+From the review of 2026-12-23, by a higher model, on a scratch copy. Nothing tried in a browser or on a mount.
+"Run" means a probe test showed it; "read" means from the code.
+
+Medium:
+
+1. Park and home positions do not follow a site moved across the equator, except in the wizard and the imports: a park
+   comes out as the mirror-image pose (`SitesViewModel.cs:235`, `SlotSetupViewModel.cs:970`, `PolarTabViewModel.cs:83`,
+   `TelescopeComBase.cs:591`). Run for the Sites page and Setup.
+2. Two open Sites pages: the later Save writes every field, putting back what the other changed
+   (`SitesViewModel.cs:233`). Run.
+3. The pole-star clock's site dropdown can save a link to a site deleted meanwhile, and the mount cannot then connect;
+   with a missing site it shows the first one as the mount's (`PolarTabViewModel.cs:78`). The save run, the display read.
+
+Low:
+
+4. An elevation from -500 to -300 m is accepted and the ASCOM transform refuses it (`SiteManager.cs:196`). Run.
+5. A mount detached from its site loses the horizon profile. Read.
+6. A client writing the same place rounded detaches the mount from its site. Read.
+7. Deleting a site ignores pointing models that name it. Read.
+8. A read-only sites file saves only in memory and the Sites page does not say; a dropped entry is only logged. Read.
+9. The GS Server import also matches temperature; the longitude "did you mean" check is only in the wizard. Read.
+
+## New install defaults findings, open
+
+From the review of 2026-12-23, by a higher model. No high findings; first-start values match the spec.
+
+Medium:
+
+1. Mount 1 changed from the simulator to a real mount keeps the example site in Florida, unmarked, with no warning in
+   many time zones; on Setup the "Park Home" position also survives a change of mount type (`FirstStart.cs:54`,
+   `WizardRules.cs:203`). Run at the wizard-rules level; Setup read.
+2. A mount set up on the Setup page with the horizon box blank has no horizon limit; the wizard gives 0°
+   (`PointingOptionsFactory.cs:59`, `SlotSetupViewModel.cs:924`). Run for the first-start slot.
+
+Low:
+
+3. A first start that fails half way is never completed. Run, with a contrived trigger.
+4. The installer's language is not carried to the pages (recorded in PROGRESS.md as a choice; not in the spec). Read.
+5. The spec does not say the first-run state of newer features. None looked unsafe.
 
 ## Phone alerts findings, fixed 2026-12-23
 
