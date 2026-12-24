@@ -26,12 +26,11 @@
         '.sweeper { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; overflow: hidden; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }',
         ':root[data-theme="day"] .sweeper { --moon: #e8e6df; --mare: #9aa4a6; --green: #52b788; --yellow: #f2c84b; --red: #ef6461; }',
         '.sweeper canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }',
-        '.sweeper .cs-hud { position: absolute; top: 10px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 0 1rem; pointer-events: none; }',
+        '.sweeper .cs-hud { position: absolute; top: 10px; left: 12px; right: 150px; display: flex; flex-wrap: wrap; gap: 0 1rem; pointer-events: none; }',
         '.sweeper .cs-hud strong { flex-basis: 100%; }',
         '.sweeper .cs-message { position: absolute; top: 62%; left: 12px; right: 12px; text-align: center; font-size: 1.15rem; white-space: pre-line; pointer-events: none; }',
         '.sweeper button { position: absolute; top: 8px; right: 8px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.3rem; line-height: 1; padding: .5rem .8rem; }',
-        '.sweeper button.cs-sound { right: 60px; font-size: .8rem; padding: .75rem .6rem; }',
-        '.sweeper .cs-hud strong { padding-right: 90px; }'
+        '.sweeper button.cs-sound { right: 60px; font-size: .8rem; padding: .75rem .6rem; }'
     ].join('\n');
 
     function best() {
