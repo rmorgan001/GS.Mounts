@@ -372,6 +372,23 @@ public sealed class DriftAlignTests : IDisposable
         Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.TurnOtherWay }, "the third report");
     }
 
+    // From the review of 2026-12-24: the knob is at the place, but the seeing keeps the stage from being done.
+    [Fact]
+    public void An_error_the_noise_hides_after_a_knob_is_not_told_to_keep_turning()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(-0.02, noise: 1.5);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: not null }, "the second report");
+
+        Service.Read().Note.ShouldBe(DriftNote.Noisy, "not done: the noise could hide more than the target");
+        Service.Read().Advice.ShouldBe(NudgeAdvice.AsNearAsMeasured);
+    }
+
     [Fact]
     public void Measure_again_does_nothing_unless_the_stage_is_waiting_for_it()
     {

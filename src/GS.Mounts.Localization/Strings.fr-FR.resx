@@ -3153,6 +3153,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0} et {1}. Appuyez ensuite sur {2} dans l’onglet Points.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La vérification compare la vitesse de dérive de l’étoile, pas son sens, et avec une seule étoile elle ne teste qu’une partie de l’erreur. Un accord est bon signe, pas une preuve.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>vous avez dépassé : revenez un peu en arrière</value></data>
+  <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>aussi près que cette mesure permet de le dire : mesurez de nouveau, ou arrêtez-vous là</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>À cette latitude, une étoile aussi haute est trop près du méridien pour montrer l’erreur en hauteur. Abaissez la hauteur visée au dos de la carte.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>La monture a pointé ailleurs, s’est retournée, a bougé ou a arrêté le suivi : la mesure est terminée. Relancez l’étape.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 n’envoie plus rien depuis un moment. Vérifiez qu’il guide toujours ; la mesure reprendra alors.</value></data>
