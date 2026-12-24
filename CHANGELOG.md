@@ -34,6 +34,39 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Phone alerts:** a push service that keeps answering "too many requests" is left alone for at least a minute, and longer each time up to an hour. A nonsense "try again at" time can no longer block a channel for more than an hour or make **Send test** fail the page.
 - **Updates:** skipping an update hides only that version. If an older release is still newer than yours it is offered, and a skipped pre-release no longer hides a full release. Several skipped versions are remembered.
 - **Updates:** release tags that are not version numbers are no longer offered, a damaged saved list is fetched afresh, and **Open release page** is shown only for pages of the GS.Mounts repository.
+- **Setup:** changing a mount's type also removes the axis travel made for the old type, and the dialog says so. A real mount chosen in the simulator's place is offered the 0° horizon limit even when the simulator had other limits saved.
+- **Fork mounts:** a park position at home stays at home when the site moves to another latitude, on either side of the equator, and a parked fork is taken to stand where it was parked.
+- **Settings:** stopping a manual move or sending a guide pulse from a client program is no longer held up for up to a second while another program holds the settings file.
+- **Client watchdog:** if a program such as NINA crashes while another stays connected, you are always told that it exited and that the mount is still tracking. A program closed in the normal way is no longer sometimes reported as having exited unexpectedly.
+- **Client watchdog:** its stop of a manual move no longer turns tracking off on a mount that is tracking fast (large rate offsets, or an alt-az mount near the zenith).
+- **Client watchdog:** a phone hand control page left open no longer counts as someone being there when it restores its move rate by itself.
+- **Phone hand control:** a phone on the network without the PIN can no longer download a PEC curve whose name ends like a script or data file, and such requests no longer count as someone being at the pages.
+- **Phone hand control:** after the PIN is changed, a phone's open page can no longer open the park picker, choose a park position or list the mounts.
+- **Phone hand control:** Stop on the Actions page stops as it is touched, not when the finger lifts. The Gauges and Settings pages now have a Stop and the "Disconnected" banner, and the banner is no longer hidden behind a full-screen sheet.
+- **Phone hand control:** while "tracking off too?" is offered after a Stop, a plain Stop stays on top, and the direction pad ignores a touch for a moment after the offer closes by itself.
+- **Phone hand control:** Park, Unpark and Tracking no longer delay Stop while they wait for the mount.
+- **Phone PIN:** one device entering wrong PINs is shut out for a day after twenty, long before it can shut out every phone, and a web page of another site can no longer use up the wrong-PIN count. The Overview and Server Settings say when new phones are shut out, and that typing the PIN again lets them in.
+- **PEC:** "play on connect" no longer starts a curve that explains less than half of the errors it was made from, or any curve while the PEC tab is switched off. The button still plays it.
+- **PEC:** a sync during a capture always ends the capture, and playback keeps the worm's phase through a sync. After a half-turn resync the "without this correction" figure is a whole worm turn's; it used to read low.
+- **Drift alignment:** the card says when the sky has carried the altitude star too near the meridian to trust its figure, gives no advice from it, and takes a fresh star on **Measure again**.
+- **Drift alignment:** stopping or cancelling a stage at the slew question, or a "not calibrated" refusal, no longer ends PHD2's guiding. If PHD2's connection drops while the slew question waits, it is reconnected before the mount moves.
+- **Drift alignment:** a stage ended because the mount moved always says so, and a stage cannot start while PHD2's Dec guide mode is being put back.
+- **Drift alignment:** with a sloping horizon profile the altitude star really stands the set height above the horizon, and Auto takes the other side when the first has no usable star.
+- **Drift alignment:** the mount's site cannot be changed from any page while a drift alignment is running. The card's help and tour explain "last measured" and "as near as this measurement can tell".
+- **Mount health:** after a serial fault a mount stays Amber until it is tracking again or parked; a nudge from the hand control no longer turns it Green.
+- **Mount health:** at a limit set to "Do nothing", health says "limit reached, tracking is not stopped there", and only when no limit the mount has passed will stop it.
+- **Mount health:** a command that is retried and lost counts as one link error, not one for each try, and a reply that comes late because a Stop was put first counts as none.
+- **Supply voltage:** an old figure is no longer shown as current while the link to the mount is poor.
+- **Notices:** a notice of something still going on is no longer dropped from the list when 99 later notices arrive, so the mount's health keeps its colour.
+- **Notices:** a Notices or Logs address with a mistyped mount number opens the page, not an error. **Mark all read** no longer marks a notice that arrived in the instant before the click.
+- **Notices:** the notice button in a pop-out window takes the main window to Notices even when the main window shows no badge of its own. Setup cautions, while Critical is unticked for a mount, that safety stops will not show on that mount's pages.
+- **Phone alerts:** a "cleared" message is no longer sent for an alert your phone never received, and at shutdown it can no longer arrive before its alert.
+- **Phone alerts:** a serious alert that ended during a long network outage is still delivered if the network returns within an hour of it ending. The summary sent after an outage gives the right number of alerts and says when each one happened.
+- **Phone alerts:** saving the card from a tab left open no longer deletes a webhook header added in another tab. A saved ntfy access token can no longer be sent, even for an instant, to a server it was not made for.
+- **Phone alerts:** a Pushover account over its monthly allowance is not retried every hour; the server waits for the reset, or for a successful **Send test**.
+- **Support packages** no longer carry the ntfy topic in logs or settings copies written by an earlier version.
+- **Updates:** a full release is found even when more than a hundred pre-releases have been published since, a redirect is followed only to GitHub itself, and a build with an unusual version number no longer asks about updates.
+- **Rate fault test script:** the final stop counts an axis as stopped only when it says so and its position reads the same twice running. It keeps stopping the mount when the PowerShell session turns warnings into errors, still closes its trace and the serial port when the summary cannot be written, and refuses to run when the mount refuses the pPEC question with anything but "unknown command".
 
 ## [0.1.7] - 2026-12-24
 
