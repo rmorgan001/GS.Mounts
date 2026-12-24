@@ -10,6 +10,54 @@ Brought up to date on 2026-12-24 at `75f64d5`, from the commit log, `reviews/spe
 `mount-tests-to-run.md`: see the next section. Entries further down that it changed say so with that date. The rest
 were not looked at again, and nothing was run for this update.
 
+Brought up to date again late on 2026-12-24 at `a094a57`, for the reviews of the fixes and what was done about them:
+see "Fix reviews" below.
+
+## Fix reviews, 2026-12-24
+
+- **Releases.** 0.1.7 is published as a pre-release. 0.1.8 holds everything in this section. Work goes through pull
+  requests again (#92 on).
+- **Reviewed.** The fixes that followed the spec reviews, and the easter eggs, by nine reviewers at `75f64d5`. The
+  record is `reviews/2026-12-24-fix-reviews.md`: 5 high, the medium and the low findings, and what was done about each.
+- **Fixed.** The high findings (#95), the medium (#96) and the low (#97). Each fix has a test that failed first unless
+  the record says it was checked by reading or a stub. **None of it has been tried on a mount, a phone, in a browser or
+  with PHD2**, and the German, French, Italian and Chinese of the new words is unchecked.
+- **Decided by the owner, and so not open:**
+  - Comet Sweeper covers the phone's Stop and direction pad, and Cloud Busters the page's Abort buttons.
+  - The moon story was rewritten and is bright green. The easter eggs are not listed in `CHANGELOG.md`.
+  - Drift alignment on a star that shows too little of the error gives its warning and carries on: a figure under the
+    target still ends the stage as Done.
+  - Installs of 0.1.4 to 0.1.7 with pre-releases off, the default, are offered no update while every release is
+    flagged a pre-release on GitHub.
+  - South of the equator the phone's W button moves the scope east unless Flip E/W or Reverse E/W is on.
+  - After a site saved across the equator the pole clock shows the new site's name over the old latitude until the
+    next connection.
+  - Setup's notices card cautions while Critical is unticked. One device is shut out for a day after 20 wrong PINs.
+- **Left as it is, by the record's account:**
+  - Settings: the parked flag is kept when only one side has an adapter identity and the port text matches. A fork that
+    owed a turn across the equator before 0.1.8 has no latitude recorded and is still guessed at.
+  - Client watchdog: **Keep going** on a phone page whose PIN was changed has no check; the page is sent away within a
+    second.
+  - Phone PIN: the 100-a-day limit stands, its counts are in memory, and typing the same PIN again asks every phone
+    again.
+  - PEC: raw commands pass no PPEC rule; a training begun outside the server does not stop a playing curve; the Reset
+    to defaults button's click is not driven by a test.
+  - Drift alignment: PHD2 lost while acquiring or settling ends the stage; the plot stays after Stop; `DriftPanelTests`
+    still try localhost:4400.
+  - Mount health: whether the controller keeps its low-voltage flag until power-off is not known.
+  - Update check: GitHub's ordering of releases was not confirmed from its documentation.
+  - Rate fault script: outside the final stop a status reply is matched by length only, and motion under about 20
+    counts a second is below what its two reads can see.
+- **To see on screen or on a mount**, beside `mount-tests-to-run.md`:
+  - Phone: Stop on touch on the Actions, Gauges and Settings pages; the "Disconnected" banner clearing by itself and
+    showing above a full-screen sheet; the floating Stop over the park list, a question and the tracking offer; the
+    button greyed at an hour angle limit south of the equator.
+  - Browser: the pop-out's notice button; Space and Enter in Cloud Busters; both games closing on Back.
+  - Mount and PHD2: drift alignment takes its "has the mount moved" baseline when the slew ends, so a position that
+    lags the end of the slew by over 1° would end the stage wrongly; a parked mount's turn across the equator waiting
+    for unpark; a fork's home park position after a change of latitude; the watchdog's stop of a manual move while
+    tracking fast.
+
 ## Changed 2026-12-20 to 2026-12-24
 
 - **Releases.** 0.1.4, 0.1.5 and 0.1.6 are published as pre-releases. Versions are written without leading zeros
@@ -17,7 +65,8 @@ were not looked at again, and nothing was run for this update.
 - **Built.** The pointing model (the Points tab; `specs/pointing-model.md`, `pointing-model-guide.md`), health episodes
   and **Last Captured** on the Overview, a Notices tab for each mount and a Notices card on Setup, the watchdog's state
   bar and log lines, the drift alignment card's changes, network access for the phone pages behind a PIN, and the easter
-  eggs (Cloud Busters, Comet Sweeper and the moon story, with sounds). The easter eggs have no spec and no review.
+  eggs (Cloud Busters, Comet Sweeper and the moon story, with sounds). The easter eggs have no spec; they were reviewed
+  later that day.
 - **Spec reviews.** Every spec in `docs/specs/` has been reviewed and its findings dealt with; the pointing model twice.
   `reviews/spec-review-priority.md` has each finding. Left open there, by the reviews' own account:
   - PEC: engine errors are English only.
@@ -35,7 +84,8 @@ were not looked at again, and nothing was run for this update.
   - Rate fault test: its fixes were run against a stand-in only, and `stash@{1}` is left as it is.
   - Notices: the pop-out's notice button fix has not been tried in the desktop window.
   - Setup wizard and settings: the limits and the trade-off written under their findings.
-- **Reviews not made.** The fixes that followed the spec reviews have not been reviewed, but for the pointing model's.
+- ~~**Reviews not made.** The fixes that followed the spec reviews have not been reviewed, but for the pointing model's.~~
+  Reviewed and fixed on 2026-12-24; see "Fix reviews" above.
 - **On the mount.** `mount-tests-to-run.md` is the list. Passed on mount 6 on 2026-12-23: Stop and the limit stop from a
   phone, the watchdog's warning, park, **Keep going** and Stop during its park (with Cartes du Ciel), and parked across
   a restart at home. Health colours after a pulled cable were seen in part. Not run: the sync run and the direction to
