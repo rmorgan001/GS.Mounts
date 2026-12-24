@@ -1,6 +1,7 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
-// The sounds of the two games behind the little crescent: busters.js and sweeper.js. The browser makes them all, so there
-// are no sound files. Silenced by the button in either game, and that is remembered. Nothing here talks to the server.
+// The sounds of the easter eggs: the two games behind the little crescent (busters.js and sweeper.js) and the music of
+// the story behind the moon (moon.js). The browser makes them all, so there are no sound files. Silenced by the button
+// in any of them, and that is remembered. Nothing here talks to the server.
 (function () {
     'use strict';
     var QUIET = 'gsm-eggs-muted';
@@ -64,6 +65,22 @@
         return t - at;
     }
 
+    function brass(level) {
+        return function (ctx, out, f, at, length) {
+            [-6, 6].forEach(function (detune) {
+                tone(ctx, out, { type: 'sawtooth', from: f, detune: detune, at: at, length: length * 0.98, level: level, attack: 0.05, release: 0.12, cut: Math.min(f * 6, 5000), sag: 0.8 });
+            });
+        };
+    }
+
+    function strings(level) {
+        return function (ctx, out, f, at, length) {
+            [-9, 0, 9].forEach(function (detune) {
+                tone(ctx, out, { type: 'sawtooth', from: f, detune: detune, at: at, length: length * 1.05, level: level, attack: 0.18, release: 0.3, cut: Math.min(f * 3.5, 3200) });
+            });
+        };
+    }
+
     // Each makes its sound from a moment on and says how long it lasts.
     var SOUNDS = {
         busters: {
@@ -98,6 +115,19 @@
                 tone(ctx, out, { type: 'square', from: hz(['E3', 'D3', 'C3', 'B2'][n % 4]), at: at, length: 0.1, level: 0.22, cut: 700 });
                 return 0.1;
             }
+        },
+        story: {
+        // Holst, The Planets (the composition is public domain).
+        jupiter: function (ctx, to, at) {
+            var beat = 0.72, t = at, out = ctx.createGain();
+            // As loud as the games are.
+            out.gain.value = 2.4;
+            out.connect(to);
+            var melody = 'E4:0.5 G4:0.5 A4:1.5 C5:0.5 B4:0.75 G4:0.25 C5:0.5 D5:0.5 C5:1 B4:1 A4:0.5 B4:0.5 A4:1 G4:1 E4:2 E4:0.5 G4:0.5 A4:1.5 C5:0.5 B4:0.75 G4:0.25 C5:0.5 D5:0.5 E5:1 E5:1 E5:0.5 D5:0.5 C5:1 D5:1 C5:3';
+            tune(ctx, out, t, beat, '-:1 A2+E3:3 C3+G3:2 G2+D3:1 F2+C3:2 G2+D3:1 C3+G3:3 A2+E3:3 C3+G3:3 C3+G3:1 F2+C3:1 G2+D3:1 C3+E3+G3:3', strings(0.028));
+            tune(ctx, out, t, beat, melody, brass(0.04));
+            return tune(ctx, out, t, beat, melody, strings(0.035));
+        }
         },
         sweeper: {
             fire: function (ctx, out, at) {
@@ -147,6 +177,7 @@
 
     function open(game) {
         var ctx = null, out = null, drone = null, silent = muted(), humming = false, closed = false;
+        var held = false, until = 0;
 
         // Made, and woken, only from a click or a touch, as browsers ask. Where there is no sound to be had, none is.
         function ready() {
@@ -161,7 +192,7 @@
                     out.connect(limit);
                     limit.connect(ctx.destination);
                 }
-                if (ctx.state === 'suspended' && !document.hidden) ctx.resume();
+                if (ctx.state === 'suspended' && !document.hidden && !held) ctx.resume();
                 return true;
             } catch (e) {
                 return false;
@@ -187,16 +218,30 @@
         function seen() {
             if (!ctx || closed) return;
             if (document.hidden) ctx.suspend();
-            else ctx.resume();
+            else if (!held) ctx.resume();
         }
 
         document.addEventListener('visibilitychange', seen);
         ready();
 
+        function play(name, after, n) {
+            if (silent || !ready()) return;
+            var at = ctx.currentTime + 0.01 + (after || 0);
+            until = at + SOUNDS[game][name](ctx, out, at, n || 0);
+        }
+
         return {
-            play: function (name, after, n) {
-                if (silent || !ready()) return;
-                SOUNDS[game][name](ctx, out, ctx.currentTime + 0.01 + (after || 0), n || 0);
+            play: play,
+            // Plays it again once the last has ended and so many seconds have gone by.
+            again: function (name, rest) {
+                if (ctx && !held && ctx.currentTime >= until + rest) play(name);
+            },
+            // Stops where it is, to carry on from there.
+            hold: function (on) {
+                held = on;
+                if (!ctx || closed) return;
+                if (on) ctx.suspend();
+                else ready();
             },
             hum: function (on) {
                 if (on === humming || !ready()) return;

@@ -4,7 +4,9 @@
 // for fun.
 (function () {
     var SPEED = 45;   // pixels a second; bigger is faster
-    var story = null, area = null, from = '', watch = 0;
+    var story = null, area = null, from = '', watch = 0, sound = null;
+    // Seconds of quiet before the music starts over.
+    var REST = 3;
 
     var words = `
 <h1>GREEN SWAMP MOUNTS</h1>
@@ -63,6 +65,7 @@
 .moon-story .words p { text-align: justify; margin: 0 0 1.2em; }
 @keyframes moon-story-up { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--tall) * 1.8)); } }
 .moon-story button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid #555; color: #ccc; text-shadow: 0 0 4px #000; border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }
+.moon-story button.ms-sound { right: 56px; font-size: 12px; padding: .42rem .6rem; }
 .moon-story .hint { position: absolute; right: 12px; bottom: 8px; margin: 0; color: #ccc; text-shadow: 0 0 4px #000; font-size: 13px; }
 `;
 
@@ -108,8 +111,10 @@
 
     // The moon gone, as when the mount connects or another page is shown, takes its story with it.
     function keep() {
-        if (!area.isConnected || !area.matches('.cards.dash.offline') || location.href !== from) close();
-        else place();
+        if (!area.isConnected || !area.matches('.cards.dash.offline') || location.href !== from) { close(); return; }
+        place();
+        // Music for as long as the story climbs.
+        if (sound) sound.again('jupiter', REST);
     }
 
     function open(moon) {
@@ -126,17 +131,29 @@
         story.innerHTML = '<div class="shade"></div><canvas></canvas>'
             + '<div class="view"><div class="floor"><div class="words">' + words + '</div></div></div>'
             + '<button type="button" aria-label="Close" title="Close">\u00d7</button>'
+            + '<button type="button" class="ms-sound" title="Turn the music on or off"></button>'
             + '<p class="hint">Click to pause \u00b7 Esc to close</p>';
         document.body.appendChild(story);
         area = moon;
         from = location.href;
         place();
+        // Holst's Jupiter, through eggsound.js where that is loaded.
+        sound = window.GsmSound ? window.GsmSound.open('story') : null;
+        story.querySelector('.ms-sound').hidden = !sound;
+        if (sound) sound.play('jupiter');
+        label();
         watch = setInterval(keep, 200);
         story.querySelector('button').focus({ preventScroll: true });
     }
 
+    function label() {
+        if (sound) story.querySelector('.ms-sound').textContent = sound.muted() ? 'Sound off' : 'Sound on';
+    }
+
     function close() {
         if (!story) return;
+        if (sound) sound.close();
+        sound = null;
         clearInterval(watch);
         run = 0;
         story.remove();
@@ -164,9 +181,16 @@
             return;
         }
         if (clicks > 5) return;
+        if (story.contains(e.target) && e.target.closest('.ms-sound')) {
+            if (sound) sound.mute(!sound.muted());
+            label();
+            return;
+        }
         if (!story.contains(e.target) || e.target.closest('button')) { close(); return; }
         var climbing = story.querySelector('.words');
-        climbing.style.animationPlayState = climbing.style.animationPlayState === 'paused' ? 'running' : 'paused';
+        var paused = climbing.style.animationPlayState !== 'paused';
+        climbing.style.animationPlayState = paused ? 'paused' : 'running';
+        if (sound) sound.hold(paused);
     }, true);
 
     // A dialog over the story has Escape first.
