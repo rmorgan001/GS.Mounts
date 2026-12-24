@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -293,6 +293,141 @@ public sealed class WizardReviewTests
         view.Notes.ShouldBeEmpty();
         view.Finish().ShouldBeTrue(view.ErrorMessage);
         Saved.Park.Positions.Single().Position.ShouldBe(new AxisPosition(10, 20));
+    }
+
+    // ---- The review of the fixes, 24 December 2026: a turn already owed --------------------------------------
+
+    private static readonly AxisPosition ShedTurned = new(170, 160);
+
+    [Fact]
+    public void A_turn_owed_when_the_wizard_opens_is_made_and_said()
+    {
+        // Its site was moved south elsewhere, and it has not connected since.
+        Configured(s => s with
+        {
+            Site = new ObservingSite(-33, 151, 30), HomePosition = new AxisPosition(30, 40),
+            Park = s.Park with { South = false }
+        });
+        var view = View();
+        Onwards(view, 5);
+        view.Notes.ShouldContain(n => n.Contains("turned"));
+
+        view.Finish().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+        Saved.HomePosition.ShouldBe(new AxisPosition(150, 140));
+    }
+
+    [Fact]
+    public void Positions_already_right_for_the_site_are_left()
+    {
+        Configured(s => s with { Site = new ObservingSite(-33, 151, 30), Park = s.Park with { South = true } });
+        var view = View();
+        Onwards(view, 5);
+        view.Notes.ShouldBeEmpty();
+
+        view.Finish().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Single().Position.ShouldBe(new AxisPosition(10, 20));
+    }
+
+    [Fact]
+    public void A_mount_with_no_site_is_turned_when_given_one_in_the_other_hemisphere()
+    {
+        Configured(s => s with { Site = null, Park = s.Park with { South = false } });
+        var view = View();
+        Stands(view, -33);
+
+        Finishes(view);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+    }
+
+    [Fact]
+    public void A_linked_site_moved_across_the_equator_while_the_wizard_is_open_is_followed()
+    {
+        var site = _sites.Create(new SiteInput("Backyard", 28.5, -81.4, 30, 20));
+        Configured(s => s with { Site = SlotSite.LinkedTo(site.Id), Park = s.Park with { South = false } });
+        var view = View();
+        Onwards(view, 5);
+        _sites.All[0] = site with { LatitudeDeg = -28.5 };
+
+        view.Finish().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+    }
+
+    [Fact]
+    public void A_site_imported_across_the_equator_turns_the_home_position_too()
+    {
+        _import = new Filling(s => s with { Site = new ObservingSite(-33, 151, 30) }, ImportGroup.Site);
+        Configured(s => s with { HomePosition = new AxisPosition(30, 40), Park = s.Park with { South = false } });
+        var view = View();
+
+        view.Import(Source);
+        Finishes(view);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+        Saved.HomePosition.ShouldBe(new AxisPosition(150, 140));
+    }
+
+    [Fact]
+    public void A_site_imported_for_a_mount_that_had_none_turns_positions_made_for_the_other_hemisphere()
+    {
+        _import = new Filling(s => s with { Site = new ObservingSite(-33, 151, 30) }, ImportGroup.Site);
+        Configured(s => s with { Site = null, Park = s.Park with { South = false } });
+        var view = View();
+
+        view.Import(Source);
+        view.Answer(d => d with { ThisMountOnly = true });
+        Finishes(view);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+    }
+
+    [Fact]
+    public void A_draft_taken_up_again_follows_a_saved_site_moved_across_the_equator_meanwhile()
+    {
+        var site = _sites.Create(new SiteInput("Backyard", 28.5, -81.4, 30, 20));
+        Configured(s => s with { Site = SlotSite.LinkedTo(site.Id), Park = s.Park with { South = false } });
+        Onwards(View(), 4);
+        _sites.All[0] = site with { LatitudeDeg = -28.5 };
+        var view = View();
+
+        view.CanContinueDraft.ShouldBeTrue();
+        view.ContinueDraft();
+
+        view.Draft.Settings.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+    }
+
+    [Fact]
+    public void What_an_import_has_already_turned_is_not_turned_again()
+    {
+        // As the import gives it: the mount's own turned for the site that came with the positions.
+        _import = new Filling(s => s with
+        {
+            Site = new ObservingSite(-33, 151, 30), HomePosition = new AxisPosition(150, 140),
+            Park = s.Park with
+            {
+                South = true, Positions = [new("Shed", ShedTurned), new("Roof", new(60, 70))]
+            }
+        }, ImportGroup.Site, ImportGroup.Park);
+        Configured(s => s with { HomePosition = new AxisPosition(30, 40), Park = s.Park with { South = false } });
+        var view = View();
+
+        view.Import(Source);
+        Finishes(view);
+
+        Saved.Park.South.ShouldBe(true);
+        Saved.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Shed", ShedTurned), ("Roof", new AxisPosition(60, 70))]);
+        Saved.HomePosition.ShouldBe(new AxisPosition(150, 140));
     }
 
     // ---- Limits ------------------------------------------------------------------------------------------
