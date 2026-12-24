@@ -136,6 +136,10 @@ Error are ticked to start with. The ticks only hide: warnings still pop up only 
 never pops up. The Notices page, the menu count, the menu dots and the tray are unchanged, so on a mount's page the
 badge's total can be less than the menu's.
 
+While Critical is unticked the card says so (2026-12-24): that mount's pages and pop-outs will show no badge and no
+corner message for a safety stop or a mount that may still be moving, and the Notices page and the menu still show
+them. The tick is still the owner's to take off.
+
 ## Saving
 
 - `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 red (Error or Critical) and the last 99
