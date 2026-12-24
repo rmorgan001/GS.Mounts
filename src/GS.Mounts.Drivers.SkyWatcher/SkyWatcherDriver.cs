@@ -55,6 +55,12 @@ public sealed class SkyWatcherDriver
     private readonly ControllerStatus[] _status = new ControllerStatus[2];
     // Kept once a status has said it: a dip in the supply is over long before anyone looks.
     private volatile bool _lowVoltage;
+    // A status has said it since the supply was last asked.
+    private volatile bool _lowVoltageSeen;
+    // The supply as it was at the last asking: whether a status had said it was low, whether that report still
+    // stands, and whether the controller has given a voltage at all.
+    private readonly Lock _supply = new();
+    private bool _lowVoltageBefore, _lowVoltageStands, _voltageGiven;
     private readonly double[] _rateDegrees = new double[2];
     // The requests of each axis's last start for a pulse, which the mount may not have taken.
     private readonly MountRequest[]?[] _pulseStarts = new MountRequest[]?[2];
@@ -194,6 +200,8 @@ public sealed class SkyWatcherDriver
     public void Initialize(CancellationToken cancellationToken)
     {
         _lowVoltage = false;
+        _lowVoltageSeen = false;
+        lock (_supply) (_lowVoltageBefore, _lowVoltageStands, _voltageGiven) = (false, false, false);
         _bothAxesRefused = false;
         ResetPollReads();
         foreach (var axis in Axes) ReadVersion(axis, cancellationToken);
@@ -906,7 +914,25 @@ public sealed class SkyWatcherDriver
         }
     }
 
-    public SupplyReading ReadSupply() => new(ControllerVoltage(), _lowVoltage);
+    // Nobody documents whether the controller's flag goes out when the supply recovers or stays until power-off, so
+    // it is not waited for. A report begins when the flag is first seen, or seen again after an asking without it,
+    // and stands for one asking at least; it ends when the voltage reads at or above the low limit. A controller
+    // that gives no voltage has only its flag to go by. A voltage that cannot be read throws and changes nothing.
+    public SupplyReading ReadSupply()
+    {
+        var volts = ControllerVoltage();
+        lock (_supply)
+        {
+            var seen = _lowVoltageSeen;
+            _lowVoltageSeen = false;
+            if (volts is not null) _voltageGiven = true;
+            if (seen && !_lowVoltageBefore) _lowVoltageStands = true;
+            else if (volts is >= SupplyReading.LowVolts || (volts is null && !_voltageGiven && !seen))
+                _lowVoltageStands = false;
+            _lowVoltageBefore = seen;
+            return new(volts, _lowVoltageStands);
+        }
+    }
 
     // :qx030000 on axis 1, in hundredths of a volt. A controller without it refuses, or answers nothing but zero.
     private double? ControllerVoltage()
@@ -951,7 +977,7 @@ public sealed class SkyWatcherDriver
     {
         if (data.Length != 3) throw new FormatException($"A status is three digits: '{data}'");
         int a = HexDigit(data[0]), b = HexDigit(data[1]), c = HexDigit(data[2]);
-        if ((c & 4) != 0) _lowVoltage = true;
+        if ((c & 4) != 0) _lowVoltage = _lowVoltageSeen = true;
         return new ControllerStatus(
             Running: (b & 1) != 0, Goto: (a & 1) == 0, Backward: (a & 2) != 0, HighSpeed: (a & 4) != 0, Initialised: (c & 1) != 0);
     }
@@ -962,7 +988,7 @@ public sealed class SkyWatcherDriver
     {
         var bits = (int)SkyWatcherProtocol.ParseHex32(data);
         var running = (bits & 1) != 0;
-        if ((bits & 0x400) != 0) _lowVoltage = true;
+        if ((bits & 0x400) != 0) _lowVoltage = _lowVoltageSeen = true;
         return previous with { Running = running, Goto = running && previous.Goto, Initialised = (bits & 0x40) != 0 };
     }
 

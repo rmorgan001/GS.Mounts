@@ -127,7 +127,7 @@ the catalog.
 | **(call)** PHD2 not connected, snap port failure | Amber | Condition |
 | Link lost, degraded, connect failed | None | Condition |
 | Serial fault (`fault.Link`): stays until the mount is told otherwise, after the link is back | Amber | Condition |
-| Low supply voltage, an axis moving or not as the mount says (`voltage`, `motion`) | Amber | Condition |
+| Low supply voltage, an axis moving or not as the mount says (`voltage`, `motion`). The voltage's ends when the supply next reads 11.0 V or more (`mount-gauges.md`), not at disconnecting only | Amber | Condition |
 | **(call)** Position out of date | None | Condition |
 | Late replies, resyncs, timeouts (nothing raises it yet) | None | Event |
 | Poll rate below target, adapter not found (nothing raises them yet) | None | Condition |
