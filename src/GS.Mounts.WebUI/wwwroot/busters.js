@@ -1,5 +1,5 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
-// Cloud Busters: double-click the little crescent moon at the top left, and the telescope fires photons at the clouds,
+// Cloud Busters: click five times on the little crescent moon at the top left, and the telescope fires photons at the clouds,
 // moths and porch lights that mean to spoil the night. It opens under the top bar, so that STOP ALL stays in reach,
 // and behind dialogs and pop-up notices. For a computer, with a mouse and keyboard: a phone or tablet gets no game.
 // In English only, for fun. Nothing here talks to the server or a mount.
@@ -276,6 +276,7 @@
         if (!box) return;
         keepBest(game.score);
         cancelAnimationFrame(frame);
+        run = 0;
         box.remove();
         box = null;
     }
@@ -284,16 +285,31 @@
         return e.key.length === 1 ? e.key.toLowerCase() : e.key;
     }
 
-    document.addEventListener('dblclick', function (e) {
-        if (box || !e.target.closest || !e.target.closest('header .brand-mark')) return;
-        if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-        getSelection().removeAllRanges();
-        open();
-    });
+    // How many clicks have come in a row at one spot, each soon after the one before it, the first of them on the crescent.
+    var run = 0, latest = null;
+    function count(e) {
+        var more = run && e.timeStamp - latest.timeStamp < 600
+            && Math.hypot(e.clientX - latest.clientX, e.clientY - latest.clientY) < 30;
+        run = more ? run + 1 : e.target.closest && e.target.closest('header .brand-mark') ? 1 : 0;
+        latest = e;
+        return run;
+    }
 
-    // A click anywhere else, such as on the top bar, puts the game away and does its own work.
+    // The fifth click on the crescent opens the game, and any more in the same run are not for it. After that a click
+    // anywhere else, such as on the top bar, puts the game away and does its own work.
     document.addEventListener('click', function (e) {
-        if (box && (!box.contains(e.target) || e.target.closest('button'))) close();
+        var clicks = count(e);
+        if (!box) {
+            if (clicks !== 5 || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            getSelection().removeAllRanges();
+            open();
+            return;
+        }
+        if (clicks > 5) return;
+        if (box && (!box.contains(e.target) || e.target.closest('button'))) {
+            close();
+            run = clicks;
+        }
     }, true);
 
     // The game takes its keys before the page does, so that Space does not press a button left behind it.

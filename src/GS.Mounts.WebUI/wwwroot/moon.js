@@ -1,5 +1,5 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
-// Double-click the moon that a mount not connected shows, and a story climbs away into the stars, in the moon's own
+// Click five times on the moon that a mount not connected shows, and a story climbs away into the stars, in the moon's own
 // space, over the moon itself: the rest of the page stays as it was. Connecting the mount or leaving the page puts it away. In English only,
 // for fun.
 (function () {
@@ -138,19 +138,32 @@
     function close() {
         if (!story) return;
         clearInterval(watch);
+        run = 0;
         story.remove();
         story = area = null;
     }
 
-    document.addEventListener('dblclick', function (e) {
-        if (story || !onMoon(e)) return;
-        getSelection().removeAllRanges();
-        open(e.target);
-    });
+    // How many clicks have come in a row at one spot, each soon after the one before it, the first of them on the moon.
+    var run = 0, latest = null;
+    function count(e) {
+        var more = run && e.timeStamp - latest.timeStamp < 600
+            && Math.hypot(e.clientX - latest.clientX, e.clientY - latest.clientY) < 30;
+        run = more ? run + 1 : onMoon(e) ? 1 : 0;
+        latest = e;
+        return run;
+    }
 
-    // A click in the story pauses it; one anywhere else, such as on the top bar, puts it away and does its own work.
+    // The fifth click on the moon opens the story, and any more in the same run are not for it. After that a click in the
+    // story pauses it; one anywhere else, such as on the top bar, puts it away and does its own work.
     document.addEventListener('click', function (e) {
-        if (!story) return;
+        var clicks = count(e);
+        if (!story) {
+            if (clicks !== 5 || !onMoon(e)) return;
+            getSelection().removeAllRanges();
+            open(e.target);
+            return;
+        }
+        if (clicks > 5) return;
         if (!story.contains(e.target) || e.target.closest('button')) { close(); return; }
         var climbing = story.querySelector('.words');
         climbing.style.animationPlayState = climbing.style.animationPlayState === 'paused' ? 'running' : 'paused';
