@@ -310,4 +310,20 @@ public sealed class FlipAndMoonTests : IDisposable
         code.ShouldContain("sound.muted() ? 'Unmute' : 'Mute'");
         code.ShouldNotContain("'Sound on'");
     }
+
+    [Fact]
+    public async Task The_story_behind_the_moon_plays_the_Valkyries_and_brings_Pip_along()
+    {
+        var story = await Served(c => c.GetStringAsync("/_content/GS.Mounts.WebUI/moon.js"));
+        var sounds = await Served(c => c.GetStringAsync("/_content/GS.Mounts.WebUI/eggsound.js"));
+
+        story.ShouldContain("sound.play('valkyries')");
+        story.ShouldContain("sound.again('valkyries', REST)");
+        story.ShouldContain("window.GsmPip.join(story)");
+        sounds.ShouldContain("valkyries:");
+        sounds.ShouldNotContain("jupiter");
+        // Thousands of notes: they are given to the browser a little ahead of being heard, not all at once.
+        sounds.ShouldContain("feeder = setInterval(feed");
+        sounds.ShouldContain("clearInterval(feeder)");
+    }
 }

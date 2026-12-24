@@ -133,6 +133,7 @@ public sealed class WebUiTests : IDisposable
     [InlineData("/_content/GS.Mounts.WebUI/busters.js")]
     [InlineData("/_content/GS.Mounts.WebUI/eggsound.js")]
     [InlineData("/_content/GS.Mounts.WebUI/sweeper.js")]
+    [InlineData("/_content/GS.Mounts.WebUI/pip.js")]
     public async Task Serves_its_own_scripts_and_styles(string path)
     {
         await using var host = await Start(FreePort());
@@ -155,6 +156,7 @@ public sealed class WebUiTests : IDisposable
         page.ShouldContain("_content/GS.Mounts.WebUI/busters.js");
         page.ShouldContain("_content/GS.Mounts.WebUI/eggsound.js");
         page.ShouldContain("_content/GS.Mounts.WebUI/sweeper.js");
+        page.ShouldContain("_content/GS.Mounts.WebUI/pip.js");
     }
 
     // No access from the network unless it is asked for, which is a later phase.

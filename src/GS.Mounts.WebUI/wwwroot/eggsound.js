@@ -65,20 +65,176 @@
         return t - at;
     }
 
-    function brass(level) {
-        return function (ctx, out, f, at, length) {
-            [-6, 6].forEach(function (detune) {
-                tone(ctx, out, { type: 'sawtooth', from: f, detune: detune, at: at, length: length * 0.98, level: level, attack: 0.05, release: 0.12, cut: Math.min(f * 6, 5000), sag: 0.8 });
+    // ---- The story's music: Wagner's Ride of the Valkyries (the composition is public domain), arranged here ------------
+
+    var BEAT = 0.66; // one dotted quarter of the 9/8 bar
+
+    // The notes of the whole ride, in the order they sound, and how long it lasts.
+    function ride() {
+        var notes = [], bar = 0;
+
+        function add(beat, kind, f, beats, level) { notes.push({ at: beat * BEAT, kind: kind, f: f, len: beats * BEAT, level: level }); }
+
+        // "note:beats" words from a beat on.
+        function line(from, words, kind, level, shift) {
+            var b = from;
+            words.trim().split(/\s+/).forEach(function (word) {
+                var parts = word.split(':'), length = Number(parts[1]);
+                add(b, kind, hz(parts[0]) * Math.pow(2, (shift || 0) / 12), length, level);
+                b += length;
             });
+        }
+
+        // The four bars of the theme; the first note leads in from the bar before.
+        function figure(a, b) { return a + ':.5 ' + b + ':.1667 ' + a + ':.3333 '; }
+        var MINOR = 'F#3:.3333 ' + figure('B3', 'F#3') + 'D4:1 B3:1 ' + figure('D4', 'B3') + 'F#4:1 D4:1 ' + figure('F#4', 'D4') + 'A4:1 A3:1 ' + figure('D4', 'A3') + 'F#4:2';
+        var MAJOR = 'A3:.3333 ' + figure('D4', 'A3') + 'F#4:1 D4:1 ' + figure('F#4', 'D4') + 'A4:1 F#4:1 ' + figure('A4', 'F#4') + 'C#5:1 C#4:1 ' + figure('F#4', 'C#4') + 'A4:2';
+        var GLORY = 'F#3:.3333 ' + figure('B3', 'F#3') + 'D#4:1 B3:1 ' + figure('D#4', 'B3') + 'F#4:1 D#4:1 ' + figure('F#4', 'D#4') + 'B4:1 B3:1 ' + figure('D#4', 'B3') + 'F#4:2';
+
+        var CHORD = {
+            Bm: ['B2', 'D3', 'F#3'], B: ['B2', 'D#3', 'F#3'], D: ['D3', 'F#3', 'A3'], A: ['A2', 'C#3', 'E3'],
+            'F#m': ['F#2', 'A2', 'C#3'], G: ['G2', 'B2', 'D3'], 'F#': ['F#2', 'A#2', 'C#3'], E: ['E3', 'G#3', 'B3']
         };
+
+        function pad(at, chord, level) {
+            CHORD[chord].forEach(function (n) { add(at * 3, 'pad', hz(n), 3, level); });
+        }
+        // The horses: long, short, short, three times a bar.
+        function gallop(at, chord, level) {
+            var f = hz(CHORD[chord][0]);
+            for (var i = 0; i < 3; i++) {
+                add(at * 3 + i, 'low', f, 0.42, level);
+                add(at * 3 + i + 0.5, 'low', f, 0.15, level * 0.7);
+                add(at * 3 + i + 0.6667, 'low', f, 0.3, level * 0.85);
+            }
+        }
+        // The wind: strings rushing up through the chord, once a beat.
+        function rush(at, chord, level) {
+            var up = CHORD[chord].map(hz);
+            for (var i = 0; i < 3; i++)
+                for (var k = 0; k < 6; k++) add(at * 3 + i + k / 6, 'run', up[k % 3] * (k < 3 ? 4 : 8), 0.2, level * (0.5 + k / 10));
+        }
+        function trill(at, note, level) {
+            for (var k = 0; k < 24; k++) add(at * 3 + k / 8, 'flute', hz(note) * (k % 2 ? Math.pow(2, 1 / 12) : 1), 0.14, level);
+        }
+        function crash(beat, level) { add(beat, 'crash', 0, 2.5, level); add(beat, 'drum', hz('B1'), 1, level); }
+
+        function theme(tune, chords, o) {
+            var from = bar * 3 - 0.3333;
+            line(Math.max(from, 0), tune, 'horn', o.level, o.shift);
+            if (o.low) line(Math.max(from, 0), tune, 'horn', o.level * 0.7, (o.shift || 0) - 12);
+            if (o.high) line(Math.max(from, 0), tune, 'trumpet', o.level * 0.55, (o.shift || 0) + 12);
+            chords.forEach(function (chord, i) {
+                pad(bar + i, chord, o.level * 0.45);
+                gallop(bar + i, chord, o.level * 1.1);
+                rush(bar + i, chord, o.level * 0.35);
+            });
+            if (o.crash) crash(bar * 3, o.level * 6);
+            bar += chords.length;
+        }
+        // The riders' call: a shout that leaps, answered higher.
+        function cries(chords, calls, level) {
+            chords.forEach(function (chord, i) {
+                pad(bar + i, chord, level * 0.6);
+                rush(bar + i, chord, level * 0.4);
+                if (i % 2 === 0) gallop(bar + i, chord, level);
+            });
+            calls.forEach(function (call, i) {
+                line((bar + i * 2) * 3, call[0] + ':.5 ' + call[0] + ':.1667 ' + call[0] + ':.3333 ' + call[1] + ':2', 'trumpet', level, 0);
+                line((bar + i * 2 + 1) * 3, call[1] + ':.5 ' + call[0] + ':.1667 ' + call[1] + ':.3333 ' + call[2] + ':2', 'horn', level, 0);
+            });
+            bar += chords.length;
+        }
+        function storm(bars, level) {
+            for (var i = 0; i < bars; i++) {
+                var grow = level * (0.45 + 0.55 * i / bars), chord = i % 4 < 2 ? 'Bm' : 'F#m';
+                trill(bar + i, i % 2 ? 'B5' : 'F#5', grow * 0.5);
+                rush(bar + i, chord, grow * 0.45);
+                if (i >= 2) { gallop(bar + i, chord, grow); pad(bar + i, chord, grow * 0.4); }
+            }
+            bar += bars;
+        }
+
+        var BM = ['Bm', 'Bm', 'D', 'D'], DM = ['D', 'D', 'A', 'F#m'], FSM = ['F#m', 'F#m', 'A', 'A'], BMAJ = ['B', 'B', 'B', 'B'];
+
+        storm(8, 0.05);
+        theme(MINOR, BM, { level: 0.045 });
+        theme(MAJOR, DM, { level: 0.048 });
+        theme(MINOR, BM, { level: 0.055, low: true, crash: true });
+        theme(MAJOR, DM, { level: 0.055, low: true });
+        cries(['Bm', 'Bm', 'D', 'D', 'G', 'G', 'F#', 'F#'], [['F#4', 'B4', 'D5'], ['A4', 'D5', 'F#5'], ['B4', 'D5', 'G5'], ['A#4', 'C#5', 'F#5']], 0.045);
+        theme(MINOR, FSM, { level: 0.05, shift: -5, low: true });
+        theme(MINOR, FSM, { level: 0.045, shift: 7 });
+        storm(8, 0.045);
+        theme(MINOR, BM, { level: 0.035 });
+        theme(MAJOR, DM, { level: 0.042 });
+        cries(['D', 'D', 'G', 'G', 'Bm', 'Bm', 'F#', 'F#'], [['A4', 'D5', 'F#5'], ['B4', 'D5', 'G5'], ['F#4', 'B4', 'D5'], ['A#4', 'C#5', 'F#5']], 0.05);
+        storm(8, 0.06);
+        theme(MINOR, BM, { level: 0.058, low: true, crash: true });
+        theme(MAJOR, DM, { level: 0.058, low: true, high: true });
+        theme(GLORY, BMAJ, { level: 0.06, low: true, crash: true });
+        theme(GLORY, BMAJ, { level: 0.058, low: true, high: true });
+        cries(['B', 'B', 'E', 'E', 'B', 'B', 'F#', 'F#'], [['F#4', 'B4', 'D#5'], ['G#4', 'B4', 'E5'], ['B4', 'D#5', 'F#5'], ['A#4', 'C#5', 'F#5']], 0.05);
+        theme(GLORY, BMAJ, { level: 0.065, low: true, high: true, crash: true });
+
+        // The end: the wind falls away down the scale, then three blows and the long last chord.
+        var down = ['B5', 'A#5', 'G#5', 'F#5', 'E5', 'D#5', 'C#5', 'B4', 'A#4', 'G#4', 'F#4', 'E4', 'D#4', 'C#4', 'B3', 'A#3', 'G#3', 'F#3'];
+        for (var i = 0; i < 36; i++) add(bar * 3 + i / 6, 'run', hz(down[i % down.length]), 0.2, 0.03);
+        pad(bar, 'B', 0.03);
+        pad(bar + 1, 'F#', 0.03);
+        gallop(bar, 'B', 0.06);
+        gallop(bar + 1, 'F#', 0.07);
+        bar += 2;
+        [0, 1, 2].forEach(function (k) {
+            crash(bar * 3 + k, 0.35);
+            ['B2', 'F#3', 'B3', 'D#4', 'F#4', 'B4'].forEach(function (n) { add(bar * 3 + k, 'horn', hz(n), 0.6, 0.04); });
+        });
+        bar += 1;
+        crash(bar * 3, 0.45);
+        ['B1', 'B2', 'F#3', 'B3', 'D#4', 'F#4', 'B4'].forEach(function (n) { add(bar * 3, 'horn', hz(n), 7, 0.04); });
+        for (var r = 0; r < 42; r++) add(bar * 3 + r / 6, 'drum', hz('B1'), 0.2, 0.12 + r / 300);
+        bar += 3;
+
+        notes.sort(function (a, b) { return a.at - b.at; });
+        return { notes: notes, lasts: bar * 3 * BEAT };
     }
 
-    function strings(level) {
-        return function (ctx, out, f, at, length) {
-            [-9, 0, 9].forEach(function (detune) {
-                tone(ctx, out, { type: 'sawtooth', from: f, detune: detune, at: at, length: length * 1.05, level: level, attack: 0.18, release: 0.3, cut: Math.min(f * 3.5, 3200) });
+    // One note of it, on its instrument.
+    function sing(ctx, out, note, from) {
+        var at = from + note.at, f = note.f, v = note.level;
+        function saws(detunes, o) {
+            detunes.forEach(function (detune) {
+                tone(ctx, out, { type: o.type || 'sawtooth', from: f, detune: detune, at: at, length: o.length, level: o.level, attack: o.attack, release: o.release, cut: o.cut, sag: 0.85 });
             });
+        }
+        if (note.kind === 'horn') saws([-7, 7], { length: note.len * 0.96, level: v, attack: 0.03, release: 0.09, cut: Math.min(f * 6, 4200) });
+        else if (note.kind === 'trumpet') saws([-4, 4], { type: 'square', length: note.len * 0.95, level: v * 0.6, attack: 0.02, release: 0.08, cut: Math.min(f * 5, 5200) });
+        else if (note.kind === 'pad') saws([-10, 10], { length: note.len, level: v * 0.7, attack: 0.15, release: 0.25, cut: Math.min(f * 4, 2200) });
+        else if (note.kind === 'low') saws([0], { length: note.len, level: v, attack: 0.012, release: 0.05, cut: 900 });
+        else if (note.kind === 'run') saws([0], { length: note.len, level: v * 0.75, attack: 0.01, release: 0.08, cut: 5000 });
+        else if (note.kind === 'flute') saws([0], { type: 'triangle', length: note.len, level: v, attack: 0.01, release: 0.04 });
+        else if (note.kind === 'drum') tone(ctx, out, { from: f * 1.6, to: f, at: at, length: Math.min(note.len, 0.5), level: v, release: 0.2 });
+        else noise(ctx, out, { at: at, length: 2, kind: 'highpass', cut: 5000, level: v * 0.5, fall: 3 });
+    }
+
+    // A piece too long to hand the browser at once: its notes, and how loud it is beside the games.
+    function piece(made, gain) {
+        var play = function (ctx, to, at) {
+            var out = level(ctx, to, gain);
+            made.notes.forEach(function (note) { sing(ctx, out, note, at); });
+            return made.lasts;
         };
+        play.notes = made.notes;
+        play.lasts = made.lasts;
+        play.gain = gain;
+        return play;
+    }
+
+    function level(ctx, to, gain) {
+        var out = ctx.createGain();
+        out.gain.value = gain;
+        out.connect(to);
+        return out;
     }
 
     // Each makes its sound from a moment on and says how long it lasts.
@@ -117,17 +273,7 @@
             }
         },
         story: {
-        // Holst, The Planets (the composition is public domain).
-        jupiter: function (ctx, to, at) {
-            var beat = 0.72, t = at, out = ctx.createGain();
-            // As loud as the games are.
-            out.gain.value = 2.4;
-            out.connect(to);
-            var melody = 'E4:0.5 G4:0.5 A4:1.5 C5:0.5 B4:0.75 G4:0.25 C5:0.5 D5:0.5 C5:1 B4:1 A4:0.5 B4:0.5 A4:1 G4:1 E4:2 E4:0.5 G4:0.5 A4:1.5 C5:0.5 B4:0.75 G4:0.25 C5:0.5 D5:0.5 E5:1 E5:1 E5:0.5 D5:0.5 C5:1 D5:1 C5:3';
-            tune(ctx, out, t, beat, '-:1 A2+E3:3 C3+G3:2 G2+D3:1 F2+C3:2 G2+D3:1 C3+G3:3 A2+E3:3 C3+G3:3 C3+G3:1 F2+C3:1 G2+D3:1 C3+E3+G3:3', strings(0.028));
-            tune(ctx, out, t, beat, melody, brass(0.04));
-            return tune(ctx, out, t, beat, melody, strings(0.035));
-        }
+            valkyries: piece(ride(), 2.15)
         },
         sweeper: {
             fire: function (ctx, out, at) {
@@ -177,7 +323,7 @@
 
     function open(game) {
         var ctx = null, out = null, drone = null, silent = muted(), humming = false, closed = false;
-        var held = false, until = 0;
+        var held = false, until = 0, long = null, feeder = 0;
 
         // Made, and woken, only from a click or a touch, as browsers ask. Where there is no sound to be had, none is.
         function ready() {
@@ -224,10 +370,24 @@
         document.addEventListener('visibilitychange', seen);
         ready();
 
+        // The long piece's notes that are about to be heard.
+        function feed() {
+            while (long && long.next < long.notes.length && long.from + long.notes[long.next].at < ctx.currentTime + 1.5) {
+                sing(ctx, long.to, long.notes[long.next++], long.from);
+            }
+        }
+
         function play(name, after, n) {
             if (silent || !ready()) return;
-            var at = ctx.currentTime + 0.01 + (after || 0);
-            until = at + SOUNDS[game][name](ctx, out, at, n || 0);
+            var at = ctx.currentTime + 0.01 + (after || 0), sound = SOUNDS[game][name];
+            if (!sound.notes) {
+                until = at + sound(ctx, out, at, n || 0);
+                return;
+            }
+            long = { notes: sound.notes, next: 0, from: at, to: level(ctx, out, sound.gain) };
+            until = at + sound.lasts;
+            feed();
+            if (!feeder) feeder = setInterval(feed, 200);
         }
 
         return {
@@ -259,6 +419,7 @@
             close: function () {
                 if (closed) return;
                 closed = true;
+                clearInterval(feeder);
                 document.removeEventListener('visibilitychange', seen);
                 if (ctx) ctx.close();
             }

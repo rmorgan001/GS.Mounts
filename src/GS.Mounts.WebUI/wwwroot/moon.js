@@ -55,6 +55,7 @@
 :root[data-theme="dusk"] .moon-story, :root[data-theme="night"] .moon-story { --ink: var(--yellow); --star: var(--moon); }
 .moon-story .shade { position: absolute; inset: 0; background-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .55) 80%, transparent 100%); }
 .moon-story canvas { position: absolute; inset: 0; }
+.moon-story canvas.pip { width: 100%; height: 100%; pointer-events: none; }
 .moon-story .view { position: absolute; inset: 0; perspective: 350px; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
 .moon-story .floor { position: absolute; bottom: 0; left: 50%; width: min(92%, 720px); height: 180%; transform: translateX(-50%) rotateX(25deg); transform-origin: 50% 100%; }
 .moon-story .words { position: absolute; top: 100%; width: 100%; color: var(--ink); opacity: .9; text-shadow: 0 0 4px #000, 0 0 10px #000; font-size: clamp(15px, 4.6cqw, 40px); font-weight: 700; line-height: 1.5; animation: moon-story-up linear infinite; }
@@ -114,7 +115,7 @@
         if (!area.isConnected || !area.matches('.cards.dash.offline') || location.href !== from) { close(); return; }
         place();
         // Music for as long as the story climbs.
-        if (sound) sound.again('jupiter', REST);
+        if (sound) sound.again('valkyries', REST);
     }
 
     function open(moon) {
@@ -137,10 +138,12 @@
         area = moon;
         from = location.href;
         place();
-        // Holst's Jupiter, through eggsound.js where that is loaded.
+        // Pip flies round the words, where pip.js is loaded.
+        if (window.GsmPip) window.GsmPip.join(story);
+        // Wagner's Ride of the Valkyries, through eggsound.js where that is loaded.
         sound = window.GsmSound ? window.GsmSound.open('story') : null;
         story.querySelector('.ms-sound').hidden = !sound;
-        if (sound) sound.play('jupiter');
+        if (sound) sound.play('valkyries');
         label();
         watch = setInterval(keep, 200);
         story.querySelector('button').focus({ preventScroll: true });
