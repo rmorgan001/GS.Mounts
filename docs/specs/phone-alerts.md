@@ -185,10 +185,13 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
 - A bounded queue (500, oldest Info dropped first) and one sender per channel, so a slow server holds up only itself.
 - Network errors, timeouts and HTTP 5xx retry after 5 s, 30 s and 2 min. After the third, a message whose alert is
   still open (Warning or worse) is tried every 2 min for the first hour and every 10 min after it, until it gets
-  through; once the alert is over, Critical and Error messages are given up an hour after it, others at once, and no
-  "cleared" goes for a message never sent. One that is late says when it happened, and a "cleared" never goes before
+  through; once the alert is over, Critical and Error messages are given up an hour after it ended (not an hour
+  after they were queued), others at once, and no "cleared" goes for a message never sent, whether it was given up
+  or refused by the service. One that is late says when it happened, and a "cleared" never goes before
   the message it clears. A message that gets through releases those waiting: up to three go separately, more go as
-  one ("GS.Mounts · 39 alerts delayed"), each alert told once with its newest words, and a "cleared" after its alert.
+  one ("GS.Mounts · 39 alerts delayed"), each alert told once with its newest words on a line that starts with its
+  time ("At 02:14: …"), and a "cleared" after its alert. A summary that fails and is joined to a later one counts for
+  the alerts it told of.
   More news of an alert whose message is still waiting (a "still happening", or a rise in severity) takes that
   message's place and is not queued beside it (Dec 24). Nothing queued survives a restart. 4xx and redirects are not
   retried or followed.
@@ -200,8 +203,8 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
 - A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
   never sent to the phone.
-- On shutdown, up to 3 s for queued Critical messages. Sending pauses through Windows sleep; on waking, alerts older
-  than 15 min go as one summary.
+- On shutdown, up to 3 s for queued Critical messages: the alerts together, then any "cleared" whose alert got
+  through. Sending pauses through Windows sleep; on waking, alerts older than 15 min go as one summary.
 - Messages carry the mount name, alert text and details only, never the site's coordinates or file paths.
 
 ## Where the pieces go
