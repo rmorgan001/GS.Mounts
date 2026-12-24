@@ -348,6 +348,10 @@ public sealed class PointingLayer : IDisposable
 
     private bool MovingByCommand => _moveRates[0] != 0 || _moveRates[1] != 0;
 
+    // Tracking with nothing moving it by command, as the watch over the limits has it: only then does the allowance past an
+    // hour angle limit apply, and the horizon not count on the rising side.
+    private bool TrackingByItself => _tracking && !MovingByCommand;
+
     // ---- State -------------------------------------------------------------------------------------------
 
     // The last reading of a tracking mount was past a limit. Written with _apply held.
@@ -365,9 +369,9 @@ public sealed class PointingLayer : IDisposable
         !_options.LimitsOn || _parking.AtPark
             ? null
             : LimitExcess.Margin(
-                _geometry, measured, _options.MinimumAltitudeDegrees, _tracking,
+                _geometry, measured, _options.MinimumAltitudeDegrees, TrackingByItself,
                 // Tracking is let past an hour angle limit by the allowance chosen; a move by command is not.
-                _tracking && !MovingByCommand && _options.MeridianAction != LimitAction.Nothing
+                TrackingByItself && _options.MeridianAction != LimitAction.Nothing
                     ? _options.TrackingLimitDegrees : 0);
 
     /// <summary>The hour angle limits and how near tracking is to them; null for a mount that has none.</summary>
@@ -409,8 +413,8 @@ public sealed class PointingLayer : IDisposable
     public LimitHeadroom? Headroom(AxisPosition measured)
     {
         if (_parking.AtPark
-            || LimitExcess.Nearest(_geometry, measured, _options.MinimumAltitudeDegrees, _tracking,
-                _tracking && _options.LimitsOn && _options.MeridianAction != LimitAction.Nothing
+            || LimitExcess.Nearest(_geometry, measured, _options.MinimumAltitudeDegrees, TrackingByItself,
+                TrackingByItself && _options.LimitsOn && _options.MeridianAction != LimitAction.Nothing
                     ? _options.TrackingLimitDegrees
                     : 0) is not var (kind, degrees))
             return null;

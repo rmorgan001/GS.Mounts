@@ -74,6 +74,21 @@ public sealed class LimitMarginTests
         h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(3, 0.3);
     }
 
+    // A hand move is stopped at the limit itself, tracking on or not: the dial must not promise it the allowance.
+    [Fact]
+    public void A_hand_move_has_no_allowance_though_tracking_is_on()
+    {
+        using var h = OnTheMeridian();
+        Reconfigure(h, o => HourAngle(o, 3) with { TrackingLimitDegrees = 10, MeridianAction = LimitAction.StopTracking });
+        h.Layer.Tracking = true;
+        h.Layer.Headroom(h.Position()).ShouldNotBeNull().Degrees.ShouldBe(13, 0.3);
+
+        h.Layer.MoveAxis(Axis.Axis2, 0.001);
+
+        h.Layer.Headroom(h.Position()).ShouldNotBeNull().Degrees.ShouldBe(3, 0.3);
+        h.Layer.LimitMargin(h.Position()).ShouldNotBeNull().ShouldBe(3, 0.3);
+    }
+
     [Fact]
     public void A_limit_passed_leaves_nothing()
     {
