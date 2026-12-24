@@ -844,6 +844,7 @@ public sealed class MountPanel(
     {
         Ui("ClickTrackingCommand", $"{on}");
         Command(layer => layer.Tracking = on);
+        if (on) SetGoing();
     }
 
     public void SetTrackingRate(TrackingRate rate)
@@ -857,6 +858,7 @@ public sealed class MountPanel(
         // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.
         Ui("AcceptRaGoToDialog", Invariant($"to|{target.RightAscensionHours}|{target.DeclinationDegrees}"), direct: true);
         Command(layer => _ = layer.SlewToCoordinatesAsync(target));
+        SetGoing();
     }
 
     public void Sync(EquatorialCoordinates position)
@@ -870,6 +872,7 @@ public sealed class MountPanel(
         // The direction buttons move the angle as the model and the sky have it, not as the mount counts it.
         Command(layer => layer.MoveAxis(axis,
             axis == Axis.Axis2 && layer.DeclinationMirrored ? -degreesPerSecond : degreesPerSecond));
+        if (degreesPerSecond != 0) SetGoing();
     }
 
     public void Abort()
@@ -891,6 +894,7 @@ public sealed class MountPanel(
     {
         Ui("AcceptFlipDialogCommand");
         Command(layer => layer.SideOfPier = layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East);
+        SetGoing();
     }
 
     public MountInformation ReadMountInformation()
@@ -915,6 +919,7 @@ public sealed class MountPanel(
     {
         Ui("ClickPark", "True", direct: true);
         Command(layer => layer.Unpark());
+        SetGoing();
     }
 
     public void SetPark()
@@ -946,6 +951,7 @@ public sealed class MountPanel(
     {
         Ui("AcceptHomeDialogCmd");
         Command(layer => _ = layer.FindHome());
+        SetGoing();
     }
 
     public void AutoHome(int maximumDegrees = 100, int declinationOffsetDegrees = 0)
@@ -977,6 +983,10 @@ public sealed class MountPanel(
     }
 
     private void Command(Action<PointingLayer> command) => session.Command(command);
+
+    // The command just given set the mount going: tracking turned on, a slew, a move, an unpark. To the watchdog
+    // that is more than a use of the pages: after it has acted it is armed again, whether or not the pages count.
+    private void SetGoing() => session.Watchdog?.SetGoing();
 
     /// <summary>
     /// What the user did on the dashboard, as GSServer's window writes it: device Ui, category Interface. A command
