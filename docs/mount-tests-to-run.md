@@ -26,7 +26,8 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 
 ## Hand control, on a real phone
 
-1. Hold a direction, then tap **Stop** with another finger: it stops at once, and asks about tracking after.
+1. Hold a direction, then tap **Stop** with another finger: it stops at once. With tracking on it then asks about
+   tracking; with tracking off it does not. *Passed on mount 6, 2026-12-23.*
 2. Hold a direction into an east or west limit until the button greys, then lift: the mount is stopped.
 3. Turn the phone's Wi-Fi off while holding a direction: the mount stops and a red banner shows within a few seconds,
    on the hand control and on the Actions page.
