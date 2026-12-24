@@ -178,6 +178,11 @@ The card saves only what was changed on it. A saved ntfy token is not sent to a 
 topic is left out of the log and of support packages, in which the alerts are also switched off; a run with every mount
 simulated, or on a support package, sends no alert but the test. File paths in an alert's text are not sent.
 
+A support package is cleared again as it is made (Dec 24): the logs it takes may have been written by a version that
+still logged the topic, so each `set_` line of a setting that holds a secret loses its value and the topic (of six
+characters or more) is taken out wherever it stands; and the settings copy, which is the last one if no new copy
+could be made, is cleared and switched off once more, or left out if it cannot be read.
+
 ## Failure handling and safety
 
 No mount, poll, pulse-guide or command thread ever waits on the network.
