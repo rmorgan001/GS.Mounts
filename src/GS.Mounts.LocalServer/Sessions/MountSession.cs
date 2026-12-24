@@ -312,6 +312,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             var opened = MountConnection.Open(slot, services, Lost);
             // Before the connection is seen, so that PEC never reads the last connection's answer for this one.
             ConnectedAtPark = opened.Mount.Layer.AtPark;
+            // Also before it is seen: a curve is never held against what the last connection's step count counted from.
+            StartStepCount(ConnectedAtPark);
             _connection = opened;
         }
         finally
@@ -330,30 +332,71 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     }
 
     private readonly Lock _stepGate = new();
-    private Task _stepOffsetSaved = Task.CompletedTask;
+    private Task _stepCountSaved = Task.CompletedTask;
 
-    // PEC works the worm's phase out from the step count, which a sync rewrites without the worm moving. Counted here, and
-    // not by the PEC engine, so that a sync made while PEC is not running is not missed.
+    // What the step count counts from (PecSettings.Lineage) and how far syncs have moved it (PecSettings.StepOffset) are
+    // kept here, and not by the PEC engine, so that nothing is missed while PEC is not running: with its tab off there
+    // may be no engine. These are all that renew the lineage: a connection that is not parked, an auto home and a ReSync.
+
+    // Not parked, the step count may have started afresh: it counts from something new until an auto home. A slot that
+    // has no lineage yet is given one, so that no curve is made without one to compare.
+    private void StartStepCount(bool atPark)
+    {
+        Task saved;
+        lock (_stepGate) saved = _stepCountSaved;
+        // What the last connection left to be saved comes first.
+        saved.Wait(TimeSpan.FromSeconds(5));
+        try
+        {
+            if (atPark && services.Settings.GetSlot(slot).Pec.Lineage.Length != 0) return;
+            services.Settings.UpdateSlot(slot,
+                s => s with { Pec = s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 } });
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Warning, $"PEC: a change to the step count could not be kept: {e.Message}");
+        }
+    }
+
+    // PEC works the worm's phase out from the step count, which a sync rewrites without the worm moving.
     private void WatchStepCount(PointingLayer layer)
     {
         layer.CounterWritten += (_, write) =>
         {
             if (write.Axis == Core.Domain.Axis.Axis1)
-                SaveStepOffset(offset => offset + write.StepsAfter - write.StepsBefore);
+                SaveStepCount(s => s.Pec with { StepOffset = s.Pec.StepOffset + write.StepsAfter - write.StepsBefore });
         };
-        // An auto home sets the count afresh, from the home sensor.
-        layer.AutoHomeCompleted += (_, _) => SaveStepOffset(_ => 0);
+        // An auto home sets the count afresh, from the home sensor: it now counts from the sensor's place.
+        layer.AutoHomeCompleted += (_, _) =>
+        {
+            var before = "";
+            SaveStepCount(s =>
+            {
+                before = s.Pec.Lineage;
+                return s.Pec with { Lineage = PecEngine.SensorPlace(s), StepOffset = 0 };
+            }, saved =>
+            {
+                if (saved.Lineage != before)
+                    Log("PEC: auto home set the step count from the home sensor; curves made after an auto home are in step again");
+            });
+        };
+        // A ReSync sets the count to Home's or a park position's, as if the mount had started there.
+        layer.ReSynced += (_, _) => SaveStepCount(
+            s => s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 },
+            _ => Log(MonitorType.Warning,
+                "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm"));
     }
 
     // Saved off the writing thread, which may hold the layer's locks, and in the order the counts were written.
-    private void SaveStepOffset(Func<long, long> change)
+    private void SaveStepCount(Func<SlotSettings, PecSettings> change, Action<PecSettings>? then = null)
     {
         lock (_stepGate)
-            _stepOffsetSaved = _stepOffsetSaved.ContinueWith(_ =>
+            _stepCountSaved = _stepCountSaved.ContinueWith(_ =>
             {
                 try
                 {
-                    services.Settings.UpdateSlot(slot, s => s with { Pec = s.Pec with { StepOffset = change(s.Pec.StepOffset) } });
+                    var saved = services.Settings.UpdateSlot(slot, s => s with { Pec = change(s) });
+                    then?.Invoke(saved.Pec);
                 }
                 catch (Exception e)
                 {
@@ -659,7 +702,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         closing.Wait(ConnectTimeout);
         // A step count changed as the mount closed, or just before, is written before the program may end.
         Task counted;
-        lock (_stepGate) counted = _stepOffsetSaved;
+        lock (_stepGate) counted = _stepCountSaved;
         counted.Wait(TimeSpan.FromSeconds(5));
     }
 

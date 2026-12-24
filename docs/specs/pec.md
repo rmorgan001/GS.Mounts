@@ -27,7 +27,7 @@ Added by the owner while it was built (2026-12-08):
   loses it unless the step count is kept by parking.
 - A sync, or a position set, rewrites the step count without moving the worm. The difference is added up
   (`PecSettings.StepOffset`) and taken off the count wherever the phase is worked out. It starts again at nothing with
-  a new lineage or an auto home. A sync during a capture ends it.
+  a new lineage or an auto home, with the PEC tab on or off. A sync during a capture ends it.
 - A capture gathers (time, worm turns, error) samples. The error is west positive: how far the axis is ahead of where
   tracking should have it.
   - PHD2, guide output off: PHD2's right ascension distance, in arcseconds, turned to west positive (PHD2's is
@@ -78,5 +78,12 @@ Added by the owner while it was built (2026-12-08):
   a successful auto home, kept through parked sessions, and a new name whenever the mount connects without being
   parked. Each curve keeps the same (`PecModel.Lineage`) from its capture or resync; "imported" for an imported one.
   A curve is in step while the two agree. A curve from before this was kept falls back to whether the mount was parked.
+- Three things renew the slot's lineage, and nothing else: a connection made with the mount not parked (or a slot that
+  has none yet), a successful auto home, and a ReSync of the axes. The session keeps it, with the step offset, as each
+  happens, whether or not the PEC tab is on: a curve is not taken as in step because PEC was off when the count started
+  afresh. The first is saved before the connection is seen, so "play on connect" never plays against the last
+  connection's lineage; the other two are saved in turn with the syncs, a moment after they happen. (Changed
+  2026-12-24: until then the PEC engine kept the lineage, and missed all three while its tab had been off since the
+  server started.)
 - So a curve captured after an auto home comes back in step after any later start, parked or not, at the next auto
   home, with no resync. An auto home stops a curve playing that does not count from the sensor.
