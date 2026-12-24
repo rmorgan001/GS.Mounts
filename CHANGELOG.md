@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-23
+
 ### New
 
 - **Points tab (pointing model):** records each sync and measures your mount’s pointing errors, including polar alignment. This version measures only; it does not correct pointing. Turn it on with **Pointing model** in Server Settings.
