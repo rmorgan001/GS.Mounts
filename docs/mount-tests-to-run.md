@@ -74,6 +74,8 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
    says what it did and how long ago. The mount's health turns amber until the alert is read.
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
+*Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
+page also connected the mount stayed connected and tracking, and the watchdog stayed armed.*
 
 If any of these goes wrong, send the mount's session log for that night: the lines starting `Watchdog:` say when
 it armed, what held it off, what it warned and did, and why.
