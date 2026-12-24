@@ -866,6 +866,11 @@ public sealed class AlertTests : IDisposable
     [Theory]
     [InlineData("/notices?slot=7")]
     [InlineData("/notices?slot=-1")]
+    [InlineData("/notices?slot=abc")]
+    [InlineData("/notices?slot=")]
+    [InlineData("/notices?slot=1.5")]
+    [InlineData("/notices?slot=-2147483648")]
+    [InlineData("/notices?slot=99999999999999999999")]
     public async Task An_address_naming_no_mount_opens_the_tab_with_the_worst(string path)
     {
         Raise("a", AlertSeverity.Error, slot: 3, message: "three broke");
@@ -873,6 +878,88 @@ public sealed class AlertTests : IDisposable
         var page = await Page(path);
 
         Regex.Match(page, "<button[^>]*data-tab=\"3\"[^>]*>").Value.ShouldContain("aria-selected=\"true\"");
+    }
+
+    // With no notice anywhere a tab is still chosen, so that the buttons never act on every mount at once.
+    [Theory]
+    [InlineData("/notices?slot=abc")]
+    [InlineData("/notices?slot=-2147483648")]
+    public async Task An_address_naming_no_mount_opens_the_first_mount_when_nothing_is_unread(string path)
+    {
+        var page = await Page(path);
+
+        Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>").Value.ShouldContain("aria-selected=\"true\"");
+    }
+
+    // A notice's link to the logs, mistyped or cut short, opens the Logs page all the same.
+    [Theory]
+    [InlineData("/logs?at=2026-11-28T12:00:00Z&session=1&slot=abc")]
+    [InlineData("/logs?at=2026-11-28T12:00:00Z&session=yes&slot=1")]
+    [InlineData("/logs?at=2026-11-28T12:00:00Z&session=1&slot=-2147483648")]
+    [InlineData("/logs?at=never&session=1&slot=99")]
+    public async Task The_logs_page_opens_whatever_its_address_names(string path)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "gsm-notice-logs-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            using var monitor = new MountMonitor(root, _h.Clock, new MonitorSettings());
+            var page = await Page(path, new LogSource(monitor, root));
+
+            page.ShouldContain("Live view");
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Theory]
+    [InlineData("3", 3)]
+    [InlineData("0", 0)]
+    [InlineData("6", 6)]
+    [InlineData("7", null)]
+    [InlineData("-1", null)]
+    [InlineData("-2147483648", null)]
+    [InlineData("abc", null)]
+    [InlineData(" 3", null)]
+    [InlineData("", null)]
+    [InlineData(null, null)]
+    public void The_mount_an_address_names_is_a_slot_or_the_server_or_none(string? text, int? slot) =>
+        AlertsViewModel.SlotNamed(text).ShouldBe(slot);
+
+    // A notice that comes between the list being drawn and the click has not been seen.
+    [Fact]
+    public void Mark_all_read_leaves_a_notice_that_came_after_the_list_was_drawn()
+    {
+        Raise("a", slot: 1);
+        Raise("b", AlertSeverity.Warning, slot: 1);
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        _ = view.Groups; // drawn
+        Later();
+        Raise("late", AlertSeverity.Critical, slot: 1);
+
+        view.AcknowledgeAll();
+
+        _alerts.All().Where(a => a.Unread).Select(a => a.Key).ShouldBe(["late"]);
+        // Drawn with the rest, the next click takes it.
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(3);
+        view.AcknowledgeAll();
+        _alerts.All().ShouldNotContain(a => a.Unread);
+    }
+
+    // A filter changed since the drawing is the filter the click goes by.
+    [Fact]
+    public void Mark_all_read_goes_by_a_filter_changed_since_the_list_was_drawn()
+    {
+        Raise("a", slot: 1);
+        Raise("b", AlertSeverity.Warning, slot: 1);
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        _ = view.Groups;
+
+        view.Severity = AlertSeverity.Warning;
+        view.AcknowledgeAll();
+
+        _alerts.All().Where(a => a.Unread).Select(a => a.Key).ShouldBe(["a"]);
     }
 
     // The button takes away what is read and over, on the tab chosen: not a condition still going on.

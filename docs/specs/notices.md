@@ -82,7 +82,8 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 - **Remove read** removes notices that are read and over (events, and ended conditions). A read condition still
   present stays.
 - **Mark all read** takes what the tab's filters show, past the first page too, and leaves what the search box or the
-  severity list hides (2026-12-24).
+  severity list hides (2026-12-24). It takes what they showed when the list was last drawn: a notice that comes between
+  the drawing and the click is left unread, and still gets its corner message.
 - Opening the page marks nothing read.
 
 ## Screens
@@ -108,7 +109,8 @@ Server                                              [Mark read]
 - **Tabs** (owner, 2026-12-21): the Notices page has one tab for each mount and one for the server, in place of the
   mount filter and the groups. A tab shows one circle with how many unread notices it holds, in the colour of the most
   serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most red, then
-  amber, then information, else on Mount 1 (or on the mount the address names). Mark all read,
+  amber, then information, else on Mount 1 (or on the mount the address names; an address whose `slot` is not a mount or the server names none,
+  here and on the Logs page). Mark all read,
   Remove read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
   export file is named for it. The header badge (and the "more" button of the corner messages) goes to the Notices
   page (owner, 2026-12-21); the slide-over panel is gone.

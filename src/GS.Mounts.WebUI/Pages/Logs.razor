@@ -188,22 +188,25 @@
     [SupplyParameterFromQuery(Name = "at")]
     public string? At { get; set; }
 
-    /// <summary>Open the session log for that time, as a notice's link asks.</summary>
+    /// <summary>Open the session log for that time, as a notice's link asks with 1.</summary>
     [SupplyParameterFromQuery(Name = "session")]
-    public int? Session { get; set; }
+    public string? Session { get; set; }
 
-    /// <summary>Whose session log, as a notice's link says: a mount's slot, or 0 for the server.</summary>
+    /// <summary>
+    /// Whose session log, as a notice's link says: a mount's slot, or 0 for the server. Taken as text, like the one
+    /// above: an address typed by hand may hold anything, and what is not a mount or the server names none.
+    /// </summary>
     [SupplyParameterFromQuery(Name = "slot")]
-    public int? Slot { get; set; }
+    public string? Slot { get; set; }
 
     private (string? At, bool Session, int? Slot)? _looked;
 
     protected override void OnParametersSet()
     {
-        var looking = (At, Session == 1, Slot);
+        var looking = (At, Session == "1", AlertsViewModel.SlotNamed(Slot));
         if (_view is null || looking == _looked) return;
         _looked = looking;
-        _view.Follow(At, looking.Item2, Slot);
+        _view.Follow(At, looking.Item2, looking.Item3);
     }
 
     protected override void OnInitialized()
