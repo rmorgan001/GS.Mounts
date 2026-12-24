@@ -129,8 +129,8 @@ public sealed class PhoneSetup : IPhoneSetup
         var before = oldPhone.Webhook.HeaderNames;
         // A token is for the server it was made on, and is not to be given to another.
         static string Server(PhoneAlertSettings of) => of.Ntfy.Server.Trim().TrimEnd('/');
-        if (secrets.Names.Contains(SecretNames.NtfyToken) && !typed.ContainsKey(SecretNames.NtfyToken)
-            && !Server(oldPhone).Equals(Server(phone), StringComparison.OrdinalIgnoreCase))
+        var moved = !Server(oldPhone).Equals(Server(phone), StringComparison.OrdinalIgnoreCase);
+        if (moved && secrets.Names.Contains(SecretNames.NtfyToken) && !typed.ContainsKey(SecretNames.NtfyToken))
             throw new SettingsException(
                 "The ntfy server has changed: type the access token for it, or remove the saved one");
 
@@ -138,8 +138,20 @@ public sealed class PhoneSetup : IPhoneSetup
         _saving = true;
         try
         {
-            // Checked and saved first: a refused setting leaves the secrets as they were.
-            settings.UpdateServer(s => s with { PhoneAlerts = phone });
+            // The old server's token goes before the new server is saved: a message sent between the two would
+            // otherwise carry it there. Its place is taken below by the one typed, or by none.
+            var old = moved ? secrets.Get(SecretNames.NtfyToken) : null;
+            if (old is not null) secrets.Set(SecretNames.NtfyToken, null);
+            try
+            {
+                // Checked and saved before the rest: a refused setting leaves the secrets as they were.
+                settings.UpdateServer(s => s with { PhoneAlerts = phone });
+            }
+            catch when (old is not null)
+            {
+                secrets.Set(SecretNames.NtfyToken, old);
+                throw;
+            }
             foreach (var (name, value) in typed) secrets.Set(name, value);
             foreach (var name in before.Except(phone.Webhook.HeaderNames)) secrets.Set(SecretNames.Header(name), null);
         }

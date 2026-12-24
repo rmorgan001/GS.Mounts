@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.IO.Compression;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -156,7 +157,9 @@ public sealed partial class SnapshotService : IDisposable
 
     /// <summary>
     /// Zips the newest copy, the saved notices, the last two days of logs and the newest account of the computer into
-    /// the root. Returns the zip's path.
+    /// the root. Returns the zip's path. The copy is cleared again as it is packaged, and the logs are cleared of the
+    /// ntfy topic and of any secret among the settings they begin with: either may have been written by an earlier
+    /// version that left them in.
     /// </summary>
     /// <param name="logFolder">The folder of the logs.</param>
     /// <exception cref="IOException">There is nothing to package, or the zip cannot be written.</exception>
@@ -174,16 +177,21 @@ public sealed partial class SnapshotService : IDisposable
             {
                 using (var zip = ZipFile.Open(temporary, ZipArchiveMode.Create))
                 {
-                    foreach (var file in Directory.GetFiles(Latest)) Add(zip, file, "LatestSettings");
+                    // The topic as it is now, and as the copy has it, which may be an older one.
+                    var topics = new HashSet<string>(StringComparer.Ordinal);
+                    var settings = Path.Combine(_data, "settings.json");
+                    if (File.Exists(settings))
+                        Attempt("reading the settings", () => Topics(JsonNode.Parse(File.ReadAllText(settings)), topics));
+                    foreach (var file in Directory.GetFiles(Latest, "*.json")) AddCopy(zip, file, topics);
                     var notices = Path.Combine(_data, "notices.json");
-                    if (File.Exists(notices)) Add(zip, notices, "Notices");
+                    if (File.Exists(notices)) Add(zip, notices, "Notices", topics);
                     var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
                     if (Directory.Exists(logFolder))
                         foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt", SearchOption.AllDirectories))
                             if (File.GetLastWriteTimeUtc(file) >= since)
-                                Add(zip, file, "Logs");
+                                Add(zip, file, "Logs", topics);
                     if (EnvironmentFiles(logFolder).FirstOrDefault() is { } computer)
-                        Add(zip, computer, "Environment");
+                        Add(zip, computer, "Environment", topics);
                 }
                 File.Move(temporary, path);
             }
@@ -222,12 +230,72 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    // A log may still be being written.
-    private static void Add(ZipArchive zip, string file, string folder)
+    // The shortest topic looked for in the text of a log: a shorter one would be found in ordinary words.
+    private const int ShortestTopic = 6;
+
+    // A log may still be being written. Its text goes line by line, cleared of what is not to leave the computer.
+    private static void Add(ZipArchive zip, string file, string folder, IReadOnlyCollection<string> topics)
     {
         using var from = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        using var reader = new StreamReader(from, Encoding.UTF8);
         using var to = zip.CreateEntry($"{folder}/{Path.GetFileName(file)}").Open();
-        from.CopyTo(to);
+        using var writer = new StreamWriter(to, new UTF8Encoding(false)) { NewLine = "\r\n" };
+        while (reader.ReadLine() is { } line) writer.WriteLine(Cleared(line, topics));
+    }
+
+    // A setting that holds a secret is logged without its value since the log began leaving it out; a log written
+    // before that has it, as time|ID|slot|device|category|type|thread|set_Name|value. The topic goes wherever it is.
+    private static string Cleared(string line, IReadOnlyCollection<string> topics)
+    {
+        if (line.Contains("|set_", StringComparison.Ordinal) && line.Split('|', 9) is { Length: 9 } parts
+            && parts[7].StartsWith("set_", StringComparison.Ordinal)
+            && parts[7][4..].Split('.').Any(SettingsLines.IsSecret))
+        {
+            parts[8] = "";
+            line = string.Join('|', parts);
+        }
+        foreach (var topic in topics) line = line.Replace(topic, "…", StringComparison.Ordinal);
+        return line;
+    }
+
+    // The copy may have been made by an earlier version, which left more in it, if no new one could be made.
+    private void AddCopy(ZipArchive zip, string file, HashSet<string> topics)
+    {
+        JsonObject root;
+        try
+        {
+            root = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
+                   ?? throw new JsonException("The file does not hold an object");
+            Topics(root, topics);
+            Strip(root);
+        }
+        catch (Exception e) when (e is JsonException or ArgumentException or IOException)
+        {
+            // As when the copy is made: what cannot be read cannot be cleared, so it is left out.
+            _log(true, $"Support package: {Path.GetFileName(file)} is left out, as it cannot be read: {e.Message}");
+            return;
+        }
+        using var to = zip.CreateEntry($"LatestSettings/{Path.GetFileName(file)}").Open();
+        using var writer = new StreamWriter(to, new UTF8Encoding(false));
+        writer.Write(root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    // Every topic the settings hold, to be looked for in the logs.
+    private static void Topics(JsonNode? node, HashSet<string> topics)
+    {
+        switch (node)
+        {
+            case JsonObject o:
+                foreach (var (name, value) in o)
+                    if (name.Equals("topic", StringComparison.OrdinalIgnoreCase) && value is JsonValue text
+                        && text.TryGetValue(out string? topic) && topic.Trim().Length >= ShortestTopic)
+                        topics.Add(topic.Trim());
+                    else Topics(value, topics);
+                break;
+            case JsonArray a:
+                foreach (var item in a) Topics(item, topics);
+                break;
+        }
     }
 
     private void Fill(string folder, string trigger)

@@ -16,6 +16,8 @@ public abstract class HttpSender(
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
     // The longest a service's own "wait this long" is taken for.
     private static readonly TimeSpan LongestWait = TimeSpan.FromHours(1);
+    // Pushover's allowance is by the month: the second it names for its return is believed up to this far ahead.
+    private static readonly TimeSpan LongestReset = TimeSpan.FromDays(32);
     // No answer that is read needs more.
     private const int MostAnswer = 64 * 1024;
 
@@ -103,8 +105,9 @@ public abstract class HttpSender(
         }
     }
 
-    // Pushover names the second its allowance comes back; others may say how long to wait. Neither is taken for
-    // more than an hour ahead, and a second that is no time at all counts as none given.
+    // Pushover names the second its month's allowance comes back, which is waited for: trying every hour until then
+    // would only be refused. Others may say how long to wait, which is not taken for more than an hour. A second
+    // further off than any month is taken for an hour too, and one that is no time at all counts as none given.
     private DateTime Reset(HttpResponseMessage answer)
     {
         var now = _time.GetUtcNow().UtcDateTime;
@@ -114,7 +117,7 @@ public abstract class HttpSender(
             && second >= 0 && second <= DateTimeOffset.MaxValue.ToUnixTimeSeconds())
         {
             var reset = DateTimeOffset.FromUnixTimeSeconds(second).UtcDateTime;
-            return reset < latest ? reset : latest;
+            return reset - now <= LongestReset ? reset : latest;
         }
         var wait = answer.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(10);
         return wait < LongestWait ? now + wait : latest;

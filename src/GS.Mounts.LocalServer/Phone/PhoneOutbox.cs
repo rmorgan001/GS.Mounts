@@ -41,6 +41,10 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         public bool Joins;
         // The alerts it tells of.
         public required HashSet<long> Ids;
+        // How many messages it stands for.
+        public int Told = 1;
+        // Made of what waited too long, a line for each with its time.
+        public bool Summary;
     }
 
     private sealed record Stopping(string Receipt, DateTime Since, DateTime Due);
@@ -50,7 +54,12 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
     private readonly CancellationTokenSource _stop = new();
     private readonly List<Item> _queue = [];
     private readonly Dictionary<long, string> _receipts = [];
-    private readonly HashSet<long> _over = [];
+    // The alerts that are over, and when each ended.
+    private readonly Dictionary<long, DateTime> _over = [];
+    // The alerts that something got through about.
+    private readonly HashSet<long> _told = [];
+    // Those whose message was refused or given up, and nothing got through about: no "cleared" goes for them.
+    private readonly HashSet<long> _untold = [];
     private readonly List<Stopping> _cancels = [];
     private DateTime _blocked;
     // How many times in a row the service has said "too many".
@@ -103,6 +112,8 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         lock (_gate)
         {
             var now = Clock();
+            // Nobody is told that something is over which they were never told of.
+            if (alert.Event == PhoneEvent.Cleared && _untold.Contains(alert.AlertId)) return;
             // More news of an alert whose message is still waiting takes its place: one alert, one message.
             if (alert.AlertId > 0 && alert.Event != PhoneEvent.Cleared
                 && _queue.FirstOrDefault(i => i.Alert.Event != PhoneEvent.Cleared && i.Ids.Count == 1
@@ -125,7 +136,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
     {
         lock (_gate)
         {
-            if (alertId <= 0 || !_over.Add(alertId)) return;
+            if (alertId <= 0 || !_over.TryAdd(alertId, Clock())) return;
             if (_receipts.Remove(alertId, out var receipt)) Cancelling(receipt);
         }
     }
@@ -207,9 +218,25 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
             _queue.Clear();
             sending = _sending;
         }
-        var all = Task.WhenAll([sending, .. critical.Select(Send)]);
-        await Task.WhenAny(all, Task.Delay(wait)).ConfigureAwait(false);
+        await Task.WhenAny(InOrder(), Task.Delay(wait)).ConfigureAwait(false);
         await _stop.CancelAsync().ConfigureAwait(false);
+        return;
+
+        // What happened goes first, all at once; that something is over goes after it, and only if it got through.
+        async Task InOrder()
+        {
+            await Task.WhenAll([sending, .. critical.Where(i => i.Alert.Event != PhoneEvent.Cleared).Select(Send)])
+                .ConfigureAwait(false);
+            foreach (var cleared in critical.Where(i => i.Alert.Event == PhoneEvent.Cleared))
+            {
+                lock (_gate)
+                {
+                    // One that failed is back in the queue; one that was refused is noted.
+                    if (Behind(cleared) || cleared.Ids.Overlaps(_untold)) continue;
+                }
+                await Send(cleared).ConfigureAwait(false);
+            }
+        }
     }
 
     /// <inheritdoc />
@@ -253,8 +280,9 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         with.Insert(0, item);
         var mount = item.Alert.Mount ?? "GS.Mounts";
         item.Alert = Merge(with, item.Alert.Slot, $"{mount} · {with.Count} alerts",
-            m => $"{m.Title.Replace(mount + " · ", "")}: {m.Message}");
+            i => $"{i.Alert.Title.Replace(mount + " · ", "")}: {i.Alert.Message}");
         foreach (var other in with.Skip(1)) item.Ids.UnionWith(other.Ids);
+        item.Told = with.Count;
         return item;
     }
 
@@ -272,8 +300,15 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
             later.Alert.Event != PhoneEvent.Cleared && later.Ids.IsSupersetOf(item.Ids))).ToList();
         if (told.Count < least) return;
         _queue.RemoveAll(old.Contains);
-        var summary = Merge(told, null, $"GS.Mounts · {told.Count} alerts {why}", m => $"{m.Title}: {m.Message}");
-        _queue.Add(new Item { Alert = summary, Posted = now, Due = now, Ids = [.. old.SelectMany(i => i.Ids)] });
+        // A summary that did not get through is in it line by line, and counts for as many as it told of.
+        var count = told.Sum(i => i.Told);
+        var summary = Merge(told, null, $"GS.Mounts · {count} alerts {why}",
+            i => i.Summary ? i.Alert.Message : $"At {When(i.Alert, now)}: {i.Alert.Title}: {i.Alert.Message}");
+        _queue.Add(new Item
+        {
+            Alert = summary with { Count = count }, Posted = now, Due = now, Ids = [.. old.SelectMany(i => i.Ids)],
+            Told = count, Summary = true
+        });
     }
 
     // A clock set back would leave every time kept here hours ahead. Called under the lock.
@@ -287,6 +322,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
             for (var i = 0; i < _cancels.Count; i++)
                 _cancels[i] = _cancels[i] with { Since = _cancels[i].Since - back, Due = _cancels[i].Due - back };
             if (_blocked != default) _blocked -= back;
+            foreach (var id in _over.Keys.ToList()) _over[id] -= back;
         }
         return _seen = now;
     }
@@ -306,7 +342,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
 
     // One message of several, as severe as the worst.
     private static OutgoingAlert Merge(
-        List<Item> items, int? slot, string title, Func<OutgoingAlert, string> line)
+        List<Item> items, int? slot, string title, Func<Item, string> line)
     {
         // A message that something is over does not stand for one that something has happened.
         var worst = items.Select(i => i.Alert).OrderBy(a => a.Event == PhoneEvent.Cleared)
@@ -314,7 +350,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         return worst with
         {
             Slot = slot, Mount = slot is null ? null : worst.Mount, Title = title,
-            Message = string.Join('\n', items.Select(i => line(i.Alert))), Details = null, Count = items.Count,
+            Message = string.Join('\n', items.Select(line)), Details = null, Count = items.Count,
             FirstUtc = items.Min(i => i.Alert.FirstUtc), LastUtc = items.Max(i => i.Alert.LastUtc)
         };
     }
@@ -351,7 +387,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                 {
                     if (result.Receipt is not null)
                     {
-                        if (_over.Contains(item.Alert.AlertId)) Cancelling(result.Receipt);
+                        if (_over.ContainsKey(item.Alert.AlertId)) Cancelling(result.Receipt);
                         else
                         {
                             // An earlier emergency for the alert would otherwise ring on until it expires.
@@ -359,12 +395,18 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                             _receipts[item.Alert.AlertId] = result.Receipt;
                         }
                     }
+                    if (item.Alert.Event != PhoneEvent.Cleared)
+                    {
+                        _told.UnionWith(item.Ids);
+                        _untold.ExceptWith(item.Ids);
+                    }
                     _limited = 0;
                     Release(Clock());
                 }
                 break;
             case SendOutcome.Refused:
                 Failed(result, raise: true);
+                lock (_gate) Untold(item);
                 break;
             case SendOutcome.RateLimited:
                 Failed(result, raise: true);
@@ -386,8 +428,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                     now = Clock();
                     if (item.Tries > Waits.Length && !Kept(item, now))
                     {
-                        // Nobody is told that something is over which they were never told of.
-                        _queue.RemoveAll(i => i.Alert.Event == PhoneEvent.Cleared && i.Ids.Overlaps(item.Ids));
+                        Untold(item);
                         break;
                     }
                     item.Due = now + (item.Tries <= Waits.Length ? Waits[item.Tries - 1]
@@ -399,23 +440,35 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         }
     }
 
+    // A message that will not be sent: nobody is told that something is over which they were never told of, whether
+    // that word is waiting now or comes later. Called under the lock.
+    private void Untold(Item item)
+    {
+        if (item.Alert.Event == PhoneEvent.Cleared) return;
+        var never = item.Ids.Where(id => id > 0 && !_told.Contains(id)).ToHashSet();
+        _untold.UnionWith(never);
+        _queue.RemoveAll(i => i.Alert.Event == PhoneEvent.Cleared && i.Ids.Overlaps(never));
+    }
+
     // Whether a message that keeps failing is still worth trying: for as long as its alert is open, unless it only
-    // informs; once the alert is over, only what matters and only for an hour. Called under the lock.
+    // informs; once the alert is over, only what matters and only for an hour after it. Called under the lock.
     private bool Kept(Item item, DateTime now) =>
-        item.Ids.All(_over.Contains)
-            ? item.Alert.Severity >= AlertSeverity.Error && now - item.Posted < GiveUp
+        item.Ids.All(_over.ContainsKey)
+            ? item.Alert.Severity >= AlertSeverity.Error && now - item.Ids.Max(id => _over[id]) < GiveUp
             : item.Alert.Severity >= AlertSeverity.Warning;
 
-    // The message as it goes now: one that is late says when it happened.
+    // The message as it goes now: one that is late says when it happened. A summary says so line by line.
     private OutgoingAlert Dated(Item item)
     {
         var now = Now;
-        if (now - item.Posted <= Late) return item.Alert;
-        var at = item.Alert.LastUtc.ToLocalTime();
-        var when = at.ToString(now - item.Alert.LastUtc > TimeSpan.FromHours(20) ? "d MMM HH:mm" : "HH:mm",
-            CultureInfo.CurrentCulture);
-        return item.Alert with { Message = $"At {when}: {item.Alert.Message}" };
+        if (item.Summary || now - item.Posted <= Late) return item.Alert;
+        return item.Alert with { Message = $"At {When(item.Alert, now)}: {item.Alert.Message}" };
     }
+
+    // When it happened, by this computer's clock; with the day, if that is not plain.
+    private static string When(OutgoingAlert alert, DateTime now) =>
+        alert.LastUtc.ToLocalTime().ToString(
+            now - alert.LastUtc > TimeSpan.FromHours(20) ? "d MMM HH:mm" : "HH:mm", CultureInfo.CurrentCulture);
 
     private void Failed(SendResult result, bool raise)
     {

@@ -113,12 +113,24 @@ public sealed class SettingsFiles(
         // Who may reach this server is not taken from a file.
         read = read with { AccessCodeHash = now.AccessCodeHash, LanEnabled = now.LanEnabled };
         Require(SettingsValidator.Check(read));
-        settings.UpdateServer(read);
+        // The saved token is for the server it was made for, and is not sent to another. It goes before the new
+        // server is saved: a message sent between the two would otherwise carry it there.
+        var token = secrets is not null && !string.Equals(read.PhoneAlerts?.Ntfy?.Server, now.PhoneAlerts?.Ntfy?.Server,
+            StringComparison.OrdinalIgnoreCase)
+            ? secrets.Get(SecretNames.NtfyToken)
+            : null;
+        if (token is not null) secrets!.Set(SecretNames.NtfyToken, null);
+        try
+        {
+            settings.UpdateServer(read);
+        }
+        catch when (token is not null)
+        {
+            // A file that is refused changes nothing.
+            secrets!.Set(SecretNames.NtfyToken, token);
+            throw;
+        }
         UiLog.Write(monitor, 0, "ImportServerFile");
-        // The saved token is for the server it was made for, and is not sent to another.
-        if (secrets is not null && !string.Equals(read.PhoneAlerts?.Ntfy?.Server, now.PhoneAlerts?.Ntfy?.Server,
-                StringComparison.OrdinalIgnoreCase))
-            secrets.Set(SecretNames.NtfyToken, null);
     }
 
     // As loading the settings file does, before the driver's version is stamped on what is saved.

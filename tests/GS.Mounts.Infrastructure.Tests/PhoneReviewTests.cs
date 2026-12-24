@@ -181,6 +181,33 @@ public sealed class PhoneReviewTests
     }
 
     [Theory]
+    [InlineData(3)]
+    [InlineData(20)]
+    [InlineData(31)]
+    public async Task Pushover_s_month_is_waited_out_and_not_tried_every_hour(int days)
+    {
+        var reset = DateTimeOffset.UtcNow.AddDays(days).ToUnixTimeSeconds();
+        _http.Answer = Limited(reset.ToString());
+
+        var result = await new PushoverSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.Outcome.ShouldBe(SendOutcome.RateLimited);
+        result.NotBeforeUtc.ShouldBe(DateTimeOffset.FromUnixTimeSeconds(reset).UtcDateTime);
+    }
+
+    [Fact]
+    public async Task A_reset_time_past_any_month_is_not_taken_at_its_word()
+    {
+        _http.Answer = Limited(DateTimeOffset.UtcNow.AddDays(33).ToUnixTimeSeconds().ToString());
+
+        var result = await new PushoverSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.NotBeforeUtc!.Value.ShouldBeLessThan(DateTime.UtcNow.AddHours(1.1));
+    }
+
+    [Theory]
     [InlineData("99999999999999999")]
     [InlineData("-99999999999999999")]
     [InlineData("soon")]
@@ -235,5 +262,79 @@ public sealed class PhoneReviewTests
         var text = File.ReadAllText(Path.Combine(made, "settings.json"));
         text.ShouldNotContain("gsm-quiet-topic");
         System.Text.Json.Nodes.JsonNode.Parse(text)!["server"]!["phoneAlerts"]!["on"]!.GetValue<bool>().ShouldBeFalse();
+    }
+
+    private const string WithTopic = """
+        { "schemaVersion": 3, "server": { "phoneAlerts":
+          { "on": true, "ntfy": { "on": true, "server": "https://ntfy.sh", "topic": "gsm-quiet-topic" } } },
+          "slots": [] }
+        """;
+
+    private static string Packaged(string zip, string entry)
+    {
+        using var read = System.IO.Compression.ZipFile.OpenRead(zip);
+        using var reader = new StreamReader(read.GetEntry(entry)!.Open());
+        return reader.ReadToEnd();
+    }
+
+    [Fact]
+    public void A_support_package_leaves_the_topic_out_of_logs_written_before_it_was_left_out()
+    {
+        using var data = new TempDirectory();
+        using var root = new TempDirectory();
+        using var logs = new TempDirectory();
+        File.WriteAllText(data.File("settings.json"), WithTopic);
+        // As a build from before the fix began its log, and went on.
+        File.WriteAllLines(logs.File("GSSessionLog2026-12-23-10.txt"),
+        [
+            "2026-12-23 10:00:00.000|00001|0|Server|Server|Information|1|set_PhoneAlerts.Ntfy.Server|https://ntfy.sh",
+            "2026-12-23 10:00:00.000|00002|0|Server|Server|Information|1|set_PhoneAlerts.Ntfy.Topic|gsm-older-topic",
+            "2026-12-23 10:00:00.000|00003|0|Server|Server|Information|1|set_Lan.AccessToken|tk_abc|def",
+            "2026-12-23 10:00:01.000|00004|0|Server|Server|Error|1|Send|https://ntfy.sh/gsm-quiet-topic said no",
+            "2026-12-23 10:00:02.000|00005|1|Telescope|Mount|Information|1|set_Tracking|True"
+        ]);
+        using var service = new SnapshotService(
+            data.Path, root.Path, new SnapshotEnvironment("1", "w", "n", () => null), (_, _) => { });
+
+        var text = Packaged(service.Package(logs.Path), "Logs/GSSessionLog2026-12-23-10.txt");
+
+        text.ShouldNotContain("gsm-older-topic");
+        text.ShouldNotContain("gsm-quiet-topic");
+        text.ShouldNotContain("tk_abc");
+        text.ShouldNotContain("def");
+        var lines = text.Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToList();
+        lines.Count.ShouldBe(5);
+        lines[0].ShouldEndWith("|set_PhoneAlerts.Ntfy.Server|https://ntfy.sh");
+        lines[1].ShouldEndWith("|set_PhoneAlerts.Ntfy.Topic|");
+        lines[3].ShouldEndWith(" said no");
+        lines[4].ShouldEndWith("|set_Tracking|True");
+    }
+
+    [Fact]
+    public void A_support_package_does_not_take_an_old_copy_of_the_settings_as_it_is()
+    {
+        using var data = new TempDirectory();
+        using var root = new TempDirectory();
+        using var logs = new TempDirectory();
+        // A copy made by a build from before the fix, and no new one can be made.
+        Directory.CreateDirectory(Path.Combine(root.Path, "LatestSettings"));
+        File.WriteAllText(Path.Combine(root.Path, "LatestSettings", "settings.json"), WithTopic.Replace(
+            "\"phoneAlerts\"", "\"accessCodeHash\": \"HASH\", \"phoneAlerts\""));
+        File.WriteAllText(Path.Combine(root.Path, "LatestSettings", "sites.json"), "not json: gsm-quiet-topic");
+        File.WriteAllText(Path.Combine(root.Path, "BackupSettings"), "in the way");
+        var failed = new List<string>();
+        using var service = new SnapshotService(
+            data.Path, root.Path, new SnapshotEnvironment("1", "w", "n", () => null),
+            (bad, said) => { if (bad) failed.Add(said); });
+
+        var zip = service.Package(logs.Path);
+
+        failed.ShouldContain(f => f.Contains("Snapshot (support) failed"));
+        var text = Packaged(zip, "LatestSettings/settings.json");
+        text.ShouldNotContain("gsm-quiet-topic");
+        text.ShouldNotContain("HASH");
+        System.Text.Json.Nodes.JsonNode.Parse(text)!["server"]!["phoneAlerts"]!["on"]!.GetValue<bool>().ShouldBeFalse();
+        using var read = System.IO.Compression.ZipFile.OpenRead(zip);
+        read.GetEntry("LatestSettings/sites.json").ShouldBeNull("what cannot be read cannot be cleared");
     }
 }

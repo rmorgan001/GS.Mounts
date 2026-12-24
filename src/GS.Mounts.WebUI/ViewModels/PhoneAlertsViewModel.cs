@@ -230,7 +230,17 @@ public sealed class PhoneAlertsViewModel : ObservableObject
         try
         {
             // Only what was changed here: another tab may have saved since this one was filled.
-            var settings = ThreeWay.Merge(_shown, Shown(retry, expire, cooldown), _setup.Get());
+            var (shown, now) = (Shown(retry, expire, cooldown), _setup.Get());
+            var settings = ThreeWay.Merge(_shown, shown, now);
+            // A list is otherwise taken whole, which would drop a header another tab added, and its saved value.
+            settings = settings with
+            {
+                Webhook = settings.Webhook with
+                {
+                    HeaderNames = ThreeWay.Elements(
+                        _shown.Webhook.HeaderNames, shown.Webhook.HeaderNames, now.Webhook.HeaderNames)
+                }
+            };
             _setup.Save(settings, typed);
         }
         catch (Exception e) when (e is SettingsException or IOException or UnauthorizedAccessException

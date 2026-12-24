@@ -160,6 +160,32 @@ public sealed class ClientWatchdogExitTests : IDisposable
     }
 
     [Fact]
+    public async Task That_warning_reaches_the_phone_as_a_fault()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+        var warning = _r.Open(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
+        // As saved by default, with one channel on.
+        var settings = new PhoneAlertSettings { On = true, Ntfy = new NtfyChannel(true, Topic: "t") };
+        var rules = new Phone.PhoneRules(() => settings, _ => true, g => g.ToString(), 0);
+        var time = new ManualTime();
+        var sender = new FakeSender();
+        var box = new Phone.PhoneOutbox(sender, new Infrastructure.Alerts.AlertService(new RecordingMonitor()), time);
+
+        foreach (var send in rules.Pass([warning], time.Now.UtcDateTime)) box.Post(send.Alert);
+        time.Pass(TimeSpan.FromSeconds(3));
+        await box.PumpAsync();
+
+        var sent = sender.Sent.ShouldHaveSingleItem();
+        (sent.Event, sent.Group, sent.Severity).ShouldBe((PhoneEvent.Raised, AlertGroup.Faults, AlertSeverity.Warning));
+        sent.Title.ShouldBe("GS Mount 1 · Faults");
+        sent.Message.ShouldContain("NINA exited");
+    }
+
+    [Fact]
     public void With_no_other_program_left_the_warning_does_not_speak_of_one()
     {
         Client(7);
