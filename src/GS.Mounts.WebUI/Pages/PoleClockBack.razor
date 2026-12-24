@@ -56,8 +56,8 @@
     <FieldHelp About="@Text["PoleClockSite"]" Note="@Text["TipPoleClockSite"]">
         <label>@Text["PoleClockSite"]
             <select name="poleSite" disabled="@SiteLocked" @onchange="e => SiteChosen?.Invoke(int.TryParse(e.Value?.ToString(), out var id) ? id : null)">
-                @* The mount's own values, or none yet: kept unless a saved site is picked. *@
-                @if (Site?.Mode != SiteMode.Linked)
+                @* The mount's own values, none yet, or a site since deleted: kept unless a saved site is picked. *@
+                @if (Site?.Mode != SiteMode.Linked || Sites.All(s => s.Id != Site.SiteId))
                 {
                     <option value="" selected="@(Chosen is null)">@(Site?.Custom is { } own ? Text["PoleClockOwnSite", own.Name ?? ""].Value.TrimEnd(' ', ':') : "—")</option>
                 }

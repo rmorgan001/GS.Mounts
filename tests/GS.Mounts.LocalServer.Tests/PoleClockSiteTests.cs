@@ -114,6 +114,32 @@ public sealed class PoleClockSiteTests : IDisposable
         _h.Settings.GetSlot(1).Site.ShouldBe(own);
     }
 
+    // Another window can delete a site after it was picked here, or the one the mount is linked to.
+    [Fact]
+    public void A_site_deleted_since_it_was_picked_is_not_linked()
+    {
+        _h.Configure(1, s => s with { Site = SlotSite.LinkedTo(_garden.Id) });
+        var view = new PolarTabViewModel(new Web.SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1, _h.Sites);
+        view.OpenPoleClock();
+        view.SiteDraft = _hilltop.Id;
+        _h.Sites.Delete(_hilltop.Id);
+
+        view.SavePoleClock().ShouldBeFalse();
+
+        view.PoleClockError.ShouldNotBeNull().ShouldContain("deleted");
+        _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(_garden.Id));
+        view.SiteDraft.ShouldBeNull();
+        view.SavePoleClock().ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_mount_whose_site_is_gone_does_not_show_another_as_its_own()
+    {
+        var dropdown = Dropdown(await Back(SlotSite.LinkedTo(999)));
+
+        dropdown.ShouldContain("<option value selected>");
+    }
+
     // A site's name is as long as it is: the box is as wide as what it offers.
     [Fact]
     public void The_dropdowns_on_the_polar_cards_fit_what_they_offer()

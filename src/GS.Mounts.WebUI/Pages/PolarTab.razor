@@ -104,6 +104,6 @@ else if (_view is not null)
     protected override void OnParametersSet()
     {
         if (_view is null && Services.GetService(typeof(ISlotSetup)) is ISlotSetup setup)
-            _view = new PolarTabViewModel(setup, Slot);
+            _view = new PolarTabViewModel(setup, Slot, SiteBook);
     }
 }

@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.WebUI.ViewModels;
@@ -22,7 +23,7 @@ namespace GS.Mounts.WebUI.ViewModels;
 /// A slot's Polar tab: what is saved for each of its two cards, and the copy that is being changed while a card is
 /// turned over. Save writes the copy; Cancel drops it.
 /// </summary>
-public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
+public sealed class PolarTabViewModel(ISlotSetup setup, int slot, ISiteManager? sites = null)
 {
     /// <summary>The saved settings of the pole-star clock.</summary>
     public PoleClockSettings PoleClock => setup.Get(slot).Polar.PoleClock;
@@ -75,13 +76,21 @@ public sealed class PolarTabViewModel(ISlotSetup setup, int slot)
     public void OpenDrift() => DriftDraft = Drift;
 
     /// <summary>Saves the pole-star clock's copy, if it is being changed.</summary>
-    public bool SavePoleClock() =>
-        PoleClockDraft is { } draft
-        && Write(s => s with
+    public bool SavePoleClock()
+    {
+        if (PoleClockDraft is not { } draft) return false;
+        // Another window may have deleted it since it was picked: a mount linked to it could not connect.
+        if (SiteDraft is { } picked && sites is not null && sites.Get(picked) is null)
+        {
+            (PoleClockError, SiteDraft) = ("That site has been deleted: pick another", null);
+            return false;
+        }
+        return Write(s => s with
         {
             Polar = s.Polar with { PoleClock = draft },
             Site = SiteDraft is { } site ? SlotSite.LinkedTo(site) : s.Site
         }, e => PoleClockError = e, () => (PoleClockDraft, SiteDraft) = (null, null));
+    }
 
     /// <summary>Saves the drift alignment's copy, if it is being changed.</summary>
     public bool SaveDrift() =>
