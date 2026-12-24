@@ -635,7 +635,7 @@
     // What the curve is and where it counts from are kept; how it is made and played goes back.
     private Task Defaults()
     {
-        Save(s => s with { Pec = new PecSettings { Model = s.Pec.Model }.WithStepCountOf(s.Pec) });
+        Save(s => s with { Pec = PecSettings.Defaults(s.Pec) });
         return Task.CompletedTask;
     }
 

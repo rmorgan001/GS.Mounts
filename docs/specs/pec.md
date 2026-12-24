@@ -18,7 +18,8 @@ Added by the owner while it was built (2026-12-08):
 - Tonight's PEC: one button captures one worm turn, saves it as "Tonight …", chooses it and starts playing it.
 - A Simulator worm period (Setup, Advanced; 0 keeps its 431 s worm, otherwise 20 to 1200 s), to try it all in minutes.
 - The PEC tab is switched on in Setup with the other tabs, and is off to start with. Off, the Actions card has no PEC
-  button, nothing is captured or played, and a curve playing stops.
+  button, nothing is captured or played, and a curve playing stops. "Play on connect" starts nothing while the tab is
+  off. (Changed 2026-12-24: until then a tab switched off after it had been on left "play on connect" working.)
 
 ## How it works
 
@@ -28,6 +29,11 @@ Added by the owner while it was built (2026-12-08):
 - A sync, or a position set, rewrites the step count without moving the worm. The difference is added up
   (`PecSettings.StepOffset`) and taken off the count wherever the phase is worked out. It starts again at nothing with
   a new lineage or an auto home, with the PEC tab on or off. A sync during a capture ends it.
+- The offset is saved a moment after the count is written, and the position read is as old as the last poll, so for a
+  moment one is from before the sync and the other from after. The engine hears of each write of axis 1's count from
+  the pointing layer as it is made. A capture ends on the write or on the saved offset, whichever it sees first; until
+  then a sync of the turns wanted or more passed for those turns made. Playback carries the worm on from where it last
+  knew it to be, for 5 s at most, until the offset is saved and the position has been read again. (Added 2026-12-24.)
 - A capture gathers (time, worm turns, error) samples. The error is west positive: how far the axis is ahead of where
   tracking should have it.
   - PHD2, guide output off: PHD2's right ascension distance, in arcseconds, turned to west positive (PHD2's is
@@ -40,7 +46,10 @@ Added by the owner while it was built (2026-12-08):
   turning the PEC tab off.
 - A capture that is refused changes nothing: a curve playing keeps playing.
 - A curve from Tonight's PEC that accounts for less than half of what was measured (`PecModel.Explained`) is kept and
-  chosen but not played; the card says so. (Added 2026-12-23.)
+  chosen but not played; the card says so. (Added 2026-12-23.) The share is kept with the curve, so no such curve,
+  from Tonight's PEC or a capture, is started by "play on connect" at any later connection either: the session log
+  says why. The owner can still play it with the button. A curve read from a file has nothing left over to judge by
+  and is not held back. (Changed 2026-12-24: until then the rule held only for the moment after the capture.)
 - The fit is one ordinary least squares solution of c0 + m·t + Σ (aₙ sin nθ + bₙ cos nθ), n = 1 to 5 by default, with a
   small Gaussian elimination solver and one 3.5σ clipping pass. The drift (step A of the blueprint) is fitted with the
   harmonics rather than before them, so that a single turn is not bent by it.
@@ -64,7 +73,9 @@ Added by the owner while it was built (2026-12-08):
   always allowed. Raw commands (`SendRaw`) pass no such rule. (Changed 2026-12-24: until then training did not keep a
   curve or a capture from starting, and the driver's API passed no rule.)
 - The live figure has a steady drift taken out. While playing, the card shows beside it the figure measured at this
-  connection's last capture or resync.
+  connection's last capture or resync. After a resync over less than a whole turn that figure is a whole turn's: the
+  curve at the size the resync found, with what it left unexplained (`PecResync.WholeTurnRms`). (Changed 2026-12-24:
+  half a wave measured by itself read low, most of it passing for offset and drift.)
 - Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.
 
 ## Limits

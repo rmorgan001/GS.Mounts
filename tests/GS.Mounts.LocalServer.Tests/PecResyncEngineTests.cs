@@ -118,6 +118,9 @@ public sealed class PecResyncEngineTests : IDisposable
         ended.Stage.ShouldBe(PecCaptureStage.Done, ended.Message);
         ended.ResyncOf.ShouldBe(name);
         ended.Resync.ShouldNotBeNull().Good.ShouldBeTrue();
+        // The figure from before is a whole worm turn's, though half a turn was measured: 10, 3.3 and 1.25 seconds of
+        // arc at one, two and three times the worm's frequency are 7.5 RMS.
+        pec.Read().BeforeRmsArcseconds.ShouldNotBeNull().ShouldBeInRange(6.0, 9.5);
         Quiet(pec);
         var after = pec.Read();
         after.OutOfSync.ShouldBeFalse();
@@ -312,14 +315,26 @@ public sealed class PecResyncEngineTests : IDisposable
     public void A_sync_leaves_the_worm_where_it_is()
     {
         var pec = ConnectAndTrack(out var session);
-        var before = pec.Read().Phase!.Value;
+        // What playback corrects by is read, not only what the card draws.
+        pec.Select(pec.Import(PecReviewTests.Curve("first"), "first.json"));
+        pec.SetPlayback(true, evenIfOutOfSync: true);
+        Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
+        Thread.Sleep(600);
+        var before = pec.Read();
+        var since = DateTime.UtcNow;
 
         SyncAlong(session, 0.4);
         Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != 0, "the sync to be counted");
-        session.Command(layer => layer.Tracking = true);
+        // A poll of the mount and a look of playback's, so that both have seen the sync.
+        Thread.Sleep(600);
 
-        // A second or two of tracking moves the worm a tenth of a turn at most; the sync alone would have moved it 0.4.
-        Apart(pec.Read().Phase!.Value, before).ShouldBeLessThan(0.2);
+        // The worm turns once in 30 seconds, so it has moved by the time gone and no more; the sync alone was 0.4 of a turn.
+        var after = pec.Read();
+        var turned = (DateTime.UtcNow - since).TotalSeconds / 30;
+        Apart(after.Playback.Phase!.Value, before.Playback.Phase!.Value).ShouldBeLessThan(turned + 0.03);
+        Apart(after.Phase!.Value, before.Phase!.Value).ShouldBeLessThan(turned + 0.03);
+        after.Playback.Running.ShouldBeTrue();
+        pec.SetPlayback(false);
     }
 
     [Fact]
@@ -327,12 +342,24 @@ public sealed class PecResyncEngineTests : IDisposable
     public void A_sync_during_a_capture_ends_it()
     {
         var pec = ConnectAndTrack(out var session);
-        pec.StartCapture(PecSource.Simulator, 1);
+        PecCaptureState ended;
+        var tries = 0;
+        do
+        {
+            pec.StartCapture(PecSource.Simulator, 1);
 
-        SyncAlong(session, 0.4);
+            SyncAlong(session, 0.4);
 
-        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end", 60);
-        pec.Read().Capture.Stage.ShouldBe(PecCaptureStage.Failed);
+            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end", 60);
+            ended = pec.Read().Capture;
+            // A sync stops tracking for a moment, and a look that falls in that moment ends the capture for that: tried
+            // again, for a look that comes after it.
+        } while (ended.Message == "Tracking stopped during the capture" && ++tries < 8);
+        ended.Stage.ShouldBe(PecCaptureStage.Failed);
+        // Ended by the sync, and not by anything else that ends a capture.
+        ended.Message.ShouldBe("A sync moved the step count during the capture");
+        _h.Monitor.Entries.ShouldContain(e => e.Message == "PEC capture ended: a sync moved the step count during it");
+        pec.Read().Models.ShouldBeEmpty();
     }
 
     [Fact]
@@ -372,6 +399,61 @@ public sealed class PecResyncEngineTests : IDisposable
         Wait(() => pec.Read().Capture.Samples.Count > 0, "the step to be taken");
         // One pixel of 2 seconds of arc.
         pec.Read().Capture.Samples[0].ErrorArcseconds.ShouldBe(-2 * factor, 0.02);
+        pec.StopCapture();
+    }
+
+    // "Reverse PHD2's right ascension" turns the same error the other way.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void Reversing_PHD2s_right_ascension_takes_its_error_as_west()
+    {
+        using var phd = new Phd2Tests.FakePhd();
+        var pec = ConnectAndTrack(out var session);
+        _h.Settings.UpdateSlot(1, s => s with { Pec = s.Pec with { ReversePhd = true } });
+        session.Command(layer =>
+        {
+            var there = session.Mount.State.Current.RaDec;
+            layer.SlewToCoordinates(new EquatorialCoordinates((there.RightAscensionHours + 22) % 24, 0));
+        });
+        _ = session.Phd.Connect(new GS.Mounts.Abstractions.Settings.PhdSettings { Host = "127.0.0.1", Port = phd.Port });
+        Wait(() => session.Phd.Read().Link == PhdLink.Connected, "PHD2");
+        pec.StartCapture(PecSource.PhdUnguided, 1);
+        Thread.Sleep(1500);
+
+        phd.Send("""{"Event":"GuideStep","RADistanceRaw":1.0,"DECDistanceRaw":0.0}""");
+
+        Wait(() => pec.Read().Capture.Samples.Count > 0, "the step to be taken");
+        pec.Read().Capture.Samples[0].ErrorArcseconds.ShouldBe(2, 0.02);
+        pec.StopCapture();
+    }
+
+    // Guiding, the star stays where it is because the mount was moved: a mount guided west to hold it would have been
+    // east of where it should be by as much, which is an error below nothing.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_guided_capture_takes_what_the_mount_was_moved_west_off_the_error()
+    {
+        using var phd = new Phd2Tests.FakePhd();
+        var pec = ConnectAndTrack(out var session);
+        session.Command(layer =>
+        {
+            var there = session.Mount.State.Current.RaDec;
+            layer.SlewToCoordinates(new EquatorialCoordinates((there.RightAscensionHours + 22) % 24, 0));
+        });
+        _ = session.Phd.Connect(new GS.Mounts.Abstractions.Settings.PhdSettings { Host = "127.0.0.1", Port = phd.Port });
+        Wait(() => session.Phd.Read().Link == PhdLink.Connected, "PHD2");
+        pec.StartCapture(PecSource.PhdGuided, 1);
+        Thread.Sleep(700);
+
+        // A second west at half the sidereal rate: 7.5 seconds of arc.
+        session.Command(layer => layer.PulseGuide(GuideDirection.West, 1000, 0.5 * 15.041 / 3600));
+        Thread.Sleep(2000);
+        phd.Send("""{"Event":"GuideStep","RADistanceRaw":0.0,"DECDistanceRaw":0.0}""");
+
+        Wait(() => pec.Read().Capture.Samples.Count > 0, "the step to be taken");
+        var capture = pec.Read().Capture;
+        capture.Message.ShouldBeNull();
+        capture.Samples[0].ErrorArcseconds.ShouldBe(-7.5, 1.0);
         pec.StopCapture();
     }
 

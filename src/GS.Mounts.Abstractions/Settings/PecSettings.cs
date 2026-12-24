@@ -68,4 +68,12 @@ public sealed record PecSettings
     /// <param name="standing">The slot's settings as they are saved now.</param>
     public PecSettings WithStepCountOf(PecSettings standing) =>
         this with { Lineage = standing.Lineage, StepOffset = standing.StepOffset };
+
+    /// <summary>
+    /// What Reset to defaults saves: how a curve is made and played goes back, while the curve chosen and what the step
+    /// count counts from are kept.
+    /// </summary>
+    /// <param name="standing">The slot's settings as they are saved now.</param>
+    public static PecSettings Defaults(PecSettings standing) =>
+        new PecSettings { Model = standing.Model }.WithStepCountOf(standing);
 }
