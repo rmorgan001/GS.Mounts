@@ -152,13 +152,13 @@ public sealed class SiteHorizonTests : IDisposable
     }
 
     [Fact]
-    public void Deleting_the_site_for_a_slot_leaves_it_with_a_flat_horizon()
+    public void Deleting_the_site_for_a_slot_leaves_it_with_the_horizon_of_the_spot()
     {
         var id = _h.Sites.Create(new SiteInput("Roof", 51.5, -1.25, 100, Horizon: [new(90, 20)])).Id;
         _h.Settings.UpdateSlot(1, s => s with { Site = SlotSite.LinkedTo(id) });
 
         _h.Sites.Delete(id, SiteDeleteMode.DetachSlotsToCustom);
 
-        _h.Sites.HorizonAltitude(_h.Settings.GetSlot(1).Site, 90).ShouldBe(0);
+        _h.Sites.HorizonAltitude(_h.Settings.GetSlot(1).Site, 90).ShouldBe(20);
     }
 }

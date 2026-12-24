@@ -590,17 +590,16 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
             throw new System.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is under API control");
         Session.RequireNotHeld();
         // Laid over the site as it is when saved, so that another value written meanwhile stays.
-        Context.Settings.UpdateSlot(Slot, s => s with { Site = SlotSite.Of(change(Present(s))) });
+        Context.Settings.UpdateSlot(Slot, s =>
+        {
+            var was = Present(s);
+            // The horizon belongs to the spot: it stays unless the client has moved the mount.
+            return s with { Site = SlotSite.Of(change(was).WithHorizonOf(was)) };
+        });
         if (slot.Site?.Mode == SiteMode.Linked) Session.SiteChangedBy = $"ASCOM client {InstanceId}";
 
-        CustomSite Present(SlotSettings of) => CustomSite.From(
-            Context.Sites?.Resolve(of.Site) ?? mount.Options.Site,
-            of.Site switch
-            {
-                { Mode: SiteMode.Linked, SiteId: { } id } => Context.Sites?.Get(id)?.Name,
-                { Custom: { } own } => own.Name,
-                _ => null
-            });
+        CustomSite Present(SlotSettings of) =>
+            Context.Sites?.OwnCopy(of.Site) ?? of.Site?.Custom ?? CustomSite.From(mount.Options.Site);
     }
 
     private void Unsettable<T>(string property, T value) =>

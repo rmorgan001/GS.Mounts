@@ -302,7 +302,7 @@ public sealed class SetupWizardViewModel : ObservableObject
         try
         {
             var made = _sites.Create(new SiteInput(
-                own.Name!.Trim(), own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC));
+                own.Name!.Trim(), own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC, own.Horizon));
             Change(s => s with { Site = SlotSite.LinkedTo(made.Id) });
             return true;
         }
@@ -597,7 +597,7 @@ public sealed class SetupWizardViewModel : ObservableObject
                 Name = name.Trim().Length == 0 ? null : name.Trim(),
                 LatitudeDeg = north, LongitudeDeg = east, ElevationM = height,
                 TemperatureC = _temperature ?? ObservingSite.UsualTemperatureC
-            };
+            }.WithHorizonOf(_sites.OwnCopy(_setup.Get(Draft.Slot).Site));
         }
         Change(s => s with { Site = own is null ? null : SlotSite.Of(own) });
     }

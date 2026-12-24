@@ -104,9 +104,12 @@ public sealed class SiteManager : ISiteManager
 
     /// <inheritdoc />
     public double HorizonAltitude(SlotSite? setting, double azimuthDegrees) =>
-        setting is { Mode: SiteMode.Linked, SiteId: { } id }
-            ? HorizonProfile.AltitudeAt(Get(id)?.Horizon, azimuthDegrees)
-            : 0;
+        HorizonProfile.AltitudeAt(setting switch
+        {
+            { Mode: SiteMode.Linked, SiteId: { } id } => Get(id)?.Horizon,
+            { Mode: SiteMode.Custom } => setting.Custom?.Horizon,
+            _ => null
+        }, azimuthDegrees);
 
     /// <inheritdoc />
     public IReadOnlyList<int> SlotsUsing(int id) =>
@@ -167,7 +170,7 @@ public sealed class SiteManager : ISiteManager
             var site = Existing(id);
             var users = SlotsUsing(id);
             if (users.Count > 0 && mode == SiteDeleteMode.RefuseIfInUse) throw new SiteInUseException(users);
-            var copy = SlotSite.Of(CustomSite.From(site.ToObservingSite(), site.Name));
+            var copy = SlotSite.Of(CustomSite.From(site.ToObservingSite(), site.Name) with { Horizon = site.Horizon });
             // The slots first: if the site then cannot be removed, they stand where they stood.
             foreach (var slot in users)
                 _settings.UpdateSlot(slot, s => s.Site == SlotSite.LinkedTo(id) ? s with { Site = copy } : s);

@@ -55,6 +55,18 @@ public static class SettingsValidator
     private static bool CanBeParkedAt(AxisPosition at) =>
         at.Axis1Degrees is >= -360 and <= 360 && at.Axis2Degrees is >= -360 and <= 360;
 
+    private static bool IsProfile(IReadOnlyList<HorizonPoint> points)
+    {
+        try
+        {
+            return points.All(p => p is not null) && HorizonProfile.Tidy(points).SequenceEqual(points);
+        }
+        catch (ArgumentException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>The slowest and fastest serial speeds taken.</summary>
     private const int LeastBaud = 1200, MostBaud = 921600;
 
@@ -239,6 +251,8 @@ public static class SettingsValidator
                 yield return new("site", "Temperature must be -50 to 60 degrees Celsius");
             else if (own.Name is { Length: > 64 })
                 yield return new("site", "A site's name is at most 64 characters");
+            else if (own.Horizon is { } horizon && !IsProfile(horizon))
+                yield return new("site.custom.horizon", "The horizon's points cannot be used");
         }
         if (slot.Limits is { } limits)
         {

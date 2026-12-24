@@ -52,6 +52,24 @@ public sealed record CustomSite
     public double TemperatureC { get; init; } = ObservingSite.UsualTemperatureC;
 
     /// <summary>
+    /// What stands above the horizon there, carried from a saved site the slot no longer uses, or null for a flat
+    /// horizon.
+    /// </summary>
+    public IReadOnlyList<HorizonPoint>? Horizon { get; init; }
+
+    /// <summary>
+    /// These values with the horizon of where the slot stood before, if it is still the same spot: within about 100 m.
+    /// </summary>
+    public CustomSite WithHorizonOf(CustomSite? before) => this with
+    {
+        Horizon = before is { Horizon: { } seen }
+                  && Math.Abs(LatitudeDeg - before.LatitudeDeg) < 0.001
+                  && Math.Abs(Math.IEEERemainder(LongitudeDeg - before.LongitudeDeg, 360)) < 0.001
+            ? seen
+            : null
+    };
+
+    /// <summary>
     /// The same place to within what writing it with fewer figures loses: about 30 m on the ground, and 1 m of height.
     /// </summary>
     public bool IsRoundingOf(CustomSite other) =>

@@ -182,7 +182,7 @@
             <li>If <strong>Let applications change the site</strong> is ticked and an ASCOM application writes a
                 different site, the mount gets its own copy. Saved sites are never changed by applications.</li>
             <li>The coordinates in the table, and <strong>Show on Google Maps</strong> in the form, open the place in Google Maps in a new tab. Nothing is sent to Google until you click.</li>
-            <li>A saved site can have a <strong>horizon</strong>: how high trees, buildings or hills stand in each direction, as a table of azimuth and altitude points with a plot, or read from and written to a plain text file of azimuth and altitude lines. The drift alignment uses it to choose the east or west star. A mount with its own custom values has a flat horizon.</li>
+            <li>A saved site can have a <strong>horizon</strong>: how high trees, buildings or hills stand in each direction, as a table of azimuth and altitude points with a plot, or read from and written to a plain text file of azimuth and altitude lines. The drift alignment uses it to choose the east or west star. A mount with its own custom values has a flat horizon, unless it has stayed where its saved site was: it then keeps that site’s horizon.</li>
         </ul>
         <p class="note">A change to a site on the other side of the equator applies when the mount next connects.</p>
     </section>

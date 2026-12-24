@@ -143,6 +143,30 @@ public sealed class SettingsFilesTests : IDisposable
     }
 
     [Fact]
+    public void A_site_unknown_here_brings_its_horizon()
+    {
+        var id = _sites.Create(new SiteInput("Observatory", -33.5, 151.25, 42, Horizon: [new(90, 20)])).Id;
+        _settings.UpdateSlot(1, Mount(1) with { Site = SlotSite.LinkedTo(id) });
+        var file = Files.ExportSlot(1).Replace("\"savedSite\": \"Observatory\"", "\"savedSite\": \"Elsewhere\"");
+
+        Files.ImportSlot(2, file);
+
+        _sites.HorizonAltitude(_settings.GetSlot(2).Site, 90).ShouldBe(20);
+    }
+
+    // A horizon that cannot be used goes alone: the place stays.
+    [Fact]
+    public void A_horizon_that_cannot_be_used_is_named_apart_from_the_site()
+    {
+        var slot = Mount(1) with
+        {
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 48, LongitudeDeg = 11, Horizon = [new(90, 120)] })
+        };
+
+        SettingsValidator.Check(slot).ShouldHaveSingleItem().Path.ShouldBe("site.custom.horizon");
+    }
+
+    [Fact]
     public void Nothing_is_imported_into_a_connected_mount()
     {
         _settings.UpdateSlot(1, Mount(1));

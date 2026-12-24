@@ -927,8 +927,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         {
             if (_sites is null) throw new InvalidOperationException("There are no saved sites here");
             var own = OwnSite() ?? throw new FormatException("A latitude and longitude are needed");
+            var seen = own.WithHorizonOf(_sites.OwnCopy(_setup.Get(Slot).Site)).Horizon;
             var made = _sites.Create(new SiteInput(
-                SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC));
+                SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC, seen));
             _choice = made.Id.ToString(CultureInfo.InvariantCulture);
             if (Save()) return true;
             // The slot would not take it, so there is nothing to keep it for.
@@ -975,7 +976,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
-            : OwnSite() is { } own ? SlotSite.Of(own) : null;
+            : OwnSite() is { } own ? SlotSite.Of(own.WithHorizonOf(_sites?.OwnCopy(latest.Site))) : null;
 
         var altitude = Optional(MinimumAltitude, "Horizon limit");
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");

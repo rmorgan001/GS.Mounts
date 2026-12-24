@@ -47,7 +47,10 @@ public sealed class SettingsFiles(
         if (saved.Site is { Mode: SiteMode.Linked, SiteId: { } id } && sites?.Resolve(saved.Site) is { } place)
         {
             named = sites.Get(id)?.Name;
-            saved = saved with { Site = place };
+            saved = saved with
+            {
+                Site = SlotSite.Of(CustomSite.From(place) with { Horizon = sites.Get(id)?.Horizon })
+            };
         }
         var file = new JsonObject
         {

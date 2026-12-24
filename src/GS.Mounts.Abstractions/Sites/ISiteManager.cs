@@ -117,4 +117,15 @@ public interface ISiteManager
 
     /// <summary>The place a slot's setting stands for, or null if it has none or its site is gone.</summary>
     ObservingSite? Resolve(SlotSite? setting);
+
+    /// <summary>
+    /// A slot's site as values of its own, with the name and horizon it has, or null if there is no site.
+    /// </summary>
+    CustomSite? OwnCopy(SlotSite? setting) => setting switch
+    {
+        { Mode: SiteMode.Linked, SiteId: { } id } when Get(id) is { } site =>
+            CustomSite.From(site.ToObservingSite(), site.Name) with { Horizon = site.Horizon },
+        { Mode: SiteMode.Custom } => setting.Custom,
+        _ => null
+    };
 }

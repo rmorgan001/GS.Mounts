@@ -38,6 +38,10 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - RefuseIfInUse (default): fail and list slots. DetachSlotsToCustom: copy values into each linked slot as Custom,
   then delete. UI offers both.
 
+- The horizon profile goes with the spot: a slot that stops using a saved site (deleted, its own values chosen, or a
+  client's write) keeps the site's profile in its own values while it stays within about 100 m (added Dec 24). Moved
+  further, its horizon is flat.
+
 ## ASCOM SiteLatitude / SiteLongitude / SiteElevation setters
 - Per-slot setting allowClientSiteChanges (default true).
 - Client set on a Linked slot: slot becomes Custom (site values + the change); the shared site is never modified by
