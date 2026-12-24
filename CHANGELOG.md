@@ -11,6 +11,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **Sites across the equator:** park and home positions now follow a site that moves to the other hemisphere, however it was changed.
+- **Two open Sites pages:** saving one no longer puts back what the other had changed. Only the boxes changed on a page are written.
 
 ## [0.1.4] - 2026-12-23
 

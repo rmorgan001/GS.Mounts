@@ -38,6 +38,9 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
     private readonly Dictionary<string, string> _errors = [];
     private int? _editing;
 
+    // The site as it was when the form opened on it.
+    private Site? _opened;
+
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
 
     public IReadOnlyList<SiteRow> Rows =>
@@ -187,6 +190,7 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
     {
         var s = sites.Get(id) ?? throw new InvalidOperationException($"There is no site {id}");
         Open(id, s.Name, Number(s.LatitudeDeg), Number(s.LongitudeDeg), Number(s.ElevationM));
+        _opened = s;
         Horizon.Clear();
         Horizon.AddRange((s.Horizon ?? []).Select(p => new HorizonRow
         {
@@ -232,7 +236,7 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
         {
             var input = new SiteInput(Name, latitude, longitude, elevation, Celsius, horizon);
             // A field that could not be read is not a number, so the manager refuses it along with any other fault.
-            if (_editing is { } id) sites.Update(id, input);
+            if (_editing is { } id) sites.Update(id, OverWhatIsSaved(input));
             else sites.Create(input);
             Editing = false;
             return true;
@@ -274,10 +278,30 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
         InUse = null;
     });
 
+    // Only what was changed here is written: another page may have saved the rest since this one opened the site.
+    private SiteInput OverWhatIsSaved(SiteInput typed)
+    {
+        if (_opened is not { } was || sites.Get(was.Id) is not { } now) return typed;
+        var horizonUntouched = Horizon.Select(r => (r.Azimuth, r.Altitude)).SequenceEqual(
+            (was.Horizon ?? []).Select(p => (Number(p.AzimuthDegrees), Number(p.AltitudeDegrees))));
+        return typed with
+        {
+            Name = Name == was.Name ? now.Name : typed.Name,
+            LatitudeDeg = Latitude == Number(was.LatitudeDeg) ? now.LatitudeDeg : typed.LatitudeDeg,
+            LongitudeDeg = Longitude == Number(was.LongitudeDeg) ? now.LongitudeDeg : typed.LongitudeDeg,
+            ElevationM = Elevation == Number(was.ElevationM) ? now.ElevationM : typed.ElevationM,
+            TemperatureC = Temperature == ViewModels.Temperature.Show(was.TemperatureC, _fahrenheit)
+                ? now.TemperatureC
+                : typed.TemperatureC,
+            // None leaves the saved profile as it is.
+            Horizon = horizonUntouched ? null : typed.Horizon
+        };
+    }
+
     private void Open(int? id, string name, string latitude, string longitude, string elevation)
     {
         Cancel();
-        _editing = id;
+        (_editing, _opened) = (id, null);
         (Name, Latitude, Longitude, Elevation, Editing) = (name, latitude, longitude, elevation, true);
     }
 
