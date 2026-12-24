@@ -52,6 +52,10 @@ Added by the owner while it was built (2026-12-08):
   included, which asks first.
 - A curve chosen while another plays is checked as it would be before playing; one that is out of step or made for
   another worm stops playback instead.
+- A curve that has no steps of its own (an EQMOD or PEMPro file, or one made from time alone) is played from this
+  mount's worm steps, however playback comes by it: started, chosen while another plays, or renamed while it plays.
+  Renaming the curve that is playing leaves its phase where it was. (Changed 2026-12-24: until then a rename put such
+  a curve on a clock, and its phase jumped.)
 - The server's playback or capture and the mount's own PPEC are never both on: each is refused while the other is.
 - The live figure has a steady drift taken out. While playing, the card shows beside it the figure measured at this
   connection's last capture or resync.

@@ -326,9 +326,7 @@ public sealed class PecEngine : IDisposable
                 if (OutOfSync(model.Name)) why = "is probably out of step with the worm";
                 else if (model.StepsPerWormCycle > 0 && _worm is { } worm
                          && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1) why = "was made for another worm";
-                else playback.Model = model.StepsPerWormCycle <= 0 && _worm is { } own
-                    ? model with { StepsPerWormCycle = own.StepsPerCycle }
-                    : model;
+                else playback.Model = ForPlayback(model);
             }
         }
         if (why is null) return;
@@ -356,7 +354,8 @@ public sealed class PecEngine : IDisposable
             if (string.Equals(Settings.Model, model.Name, StringComparison.OrdinalIgnoreCase))
             {
                 Settle(s => s with { Model = clean });
-                if (_playback is { } playback) playback.Model = renamed;
+                // The same curve under its new name: it goes on from the worm's phase as before.
+                if (_playback is { } playback) playback.Model = ForPlayback(renamed);
             }
         }
     }
@@ -495,8 +494,7 @@ public sealed class PecEngine : IDisposable
             if (model.StepsPerWormCycle > 0 && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1)
                 throw new InvalidOperationException(
                     $"The model was made for a worm of {model.StepsPerWormCycle:0} steps; this mount's has {worm.StepsPerCycle:0}");
-            // A model made from time alone is played from steps here.
-            if (model.StepsPerWormCycle <= 0) model = model with { StepsPerWormCycle = worm.StepsPerCycle };
+            model = ForPlayback(model);
             var pec = Settings;
             _playback = new PecPlaybackController(
                 new SessionMount(_session, mount, () => Settings.StepOffset), model, _services.Time)
@@ -565,6 +563,17 @@ public sealed class PecEngine : IDisposable
         // A playback stopped because its mount has gone leaves nothing to send to.
         if (reissue && mount is not null && ReferenceEquals(mount, _session.ActiveOrNull)) Reissue(mount);
     }
+
+    // A curve as playback is given it, whenever it is given one: a curve with no steps of its own (an EQMOD or PEMPro
+    // file, or one made from time alone) is played from this mount's worm, never from a clock, which would start its
+    // phase again at nothing. Called with the lock held, the worm known.
+    private PecModel ForPlayback(PecModel model) => model.StepsPerWormCycle > 0
+        ? model
+        : model with
+        {
+            StepsPerWormCycle = (_worm ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known"))
+                .StepsPerCycle
+        };
 
     // The tracking the mount should have, sent again after the correction was switched.
     private void Reissue(ActiveMount mount) => Attempt("sending the tracking again", mount.Layer.ReissueRates);

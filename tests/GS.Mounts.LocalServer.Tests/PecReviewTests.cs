@@ -184,6 +184,35 @@ public sealed class PecReviewTests : IDisposable
         PecDrawing.Rms([new(0, 0, 1), new(1, 0, -1), new(2, 0, -1), new(3, 0, 1)]).ShouldBe(1, 1e-9);
     }
 
+    // The review of 2026-12-24: a curve with no steps of its own (every EQMOD or PEMPro file) is given the worm's when
+    // it is played. Renamed while playing, it was put back without them, and played from a clock from then on.
+    [Fact]
+    public void Renaming_the_curve_that_is_playing_leaves_it_at_the_worms_phase()
+    {
+        var pec = ConnectAndTrack(out _);
+        var name = Playing(pec);
+        // Long enough that time since playback started and the worm's own phase have parted.
+        Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
+        Thread.Sleep(2000);
+        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase before the rename", 5);
+
+        pec.Rename(name, "renamed");
+        Thread.Sleep(1000);
+
+        pec.Read().Selected!.Name.ShouldBe("renamed");
+        pec.Read().Playback.Running.ShouldBeTrue();
+        // Looked at more than once, as the two phases are read a moment apart on a busy computer.
+        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the rename", 5);
+    }
+
+    // How far playback's phase is from the worm's, in turns, the shorter way round.
+    private static double Apart(PecEngine pec)
+    {
+        var read = pec.Read();
+        var apart = Math.Abs(read.Playback.Phase!.Value - read.Phase!.Value);
+        return Math.Min(apart, 1 - apart);
+    }
+
     [Fact]
     public void The_card_asks_before_putting_the_settings_back_and_shows_the_figure_from_before()
     {
