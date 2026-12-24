@@ -141,27 +141,27 @@ internal sealed class MountConnection : IDisposable
                       ?? throw new SlotNotConfiguredException(
                           $"{SlotLabel.ChooserName(_slot)} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
 
-        // Park and home positions made for the other side of the equator are turned before they are used, however the
-        // site came to be moved. A connected mount keeps its hemisphere, so this is the place.
-        var latitude = _services.Sites.Resolve(settings.Site)!.Value.LatitudeDegrees;
-        var mirrored = factory.NorthernDeclinationMirrored;
-        var followed = HemisphereTurn.Follow(settings, latitude, mirrored);
-        if (followed.Park.South != settings.Park.South)
-        {
-            Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored));
-            if (settings.Park.South is not null && (settings.Park.Positions.Count > 0 || settings.HomePosition is not null))
-                Warn(AlertCatalog.SiteHemisphere(_slot),
-                    $"The site is now {(latitude < 0 ? "south" : "north")} of the equator: the park and home positions " +
-                    "were turned to match. Check them before parking");
-            settings = followed;
-        }
-
         // A mount switched on afresh stands at home, whatever was saved of its being parked.
         if (factory.StartsAtHome && settings.Park.AtPark)
         {
             Save(slot => slot with { Park = slot.Park with { AtPark = false } });
             settings = settings with { Park = settings.Park with { AtPark = false } };
         }
+
+        // Park and home positions made for the other side of the equator are turned before they are used, however the
+        // site came to be moved. A connected mount keeps its hemisphere, so this is the place.
+        var latitude = _services.Sites.Resolve(settings.Site)!.Value.LatitudeDegrees;
+        var mirrored = factory.NorthernDeclinationMirrored;
+        var followed = HemisphereTurn.Follow(settings, latitude, mirrored);
+        // A parked mount has not moved: it stands at the angles it was parked at, which the turn makes another pose. It
+        // is taken to be there, and its positions are turned when it is unparked.
+        if (settings.Park.AtPark && Chosen(followed) != Chosen(settings))
+            Warn(AlertCatalog.SiteHemisphere(_slot),
+                $"The site is now {Side(latitude)} of the equator, and the mount is parked at a position made for the " +
+                "other side. It is taken to stand where it was parked; the park and home positions are turned to " +
+                "match when the mount is unparked");
+        else if (FollowHemisphere(latitude, mirrored))
+            settings = followed;
         var device = factory.Create(settings, _services.Clock, _services.Waiter);
         var driver = device.Driver as IAxisMountDriver
                      ?? throw new NotSupportedException("Mounts that take coordinates are not supported yet");
@@ -267,7 +267,11 @@ internal sealed class MountConnection : IDisposable
             _records.Server("set_AtPark", $"{parked}");
             // The next connection goes by what is saved, so a record that is wrong has to be heard of.
             if (Save(slot => slot with { Park = slot.Park with { AtPark = parked } }))
+            {
                 _services.Alerts?.Resolve(AlertCatalog.ParkNotSaved(_slot));
+                // A turn across the equator that waited for the mount to be unparked. Saving it applies it.
+                if (!parked) FollowHemisphere(latitude, mirrored);
+            }
             else
                 Alert(AlertCatalog.ParkNotSaved(_slot), AlertSeverity.Error, "Settings",
                     parked
@@ -574,6 +578,8 @@ internal sealed class MountConnection : IDisposable
                     UpperLimitYDegrees = saved.Geometry.UpperLimitYDegrees
                 },
                 ParkPosition = saved.ParkPosition,
+                // Turned with the park positions when a mount parked across the equator is unparked.
+                HomePosition = saved.HomePosition,
                 TrackAfterUnpark = saved.TrackAfterUnpark,
                 MinimumAltitudeDegrees = saved.MinimumAltitudeDegrees,
                 SyncLimitDegrees = saved.SyncLimitDegrees,
@@ -609,6 +615,36 @@ internal sealed class MountConnection : IDisposable
         // A poor link is no longer a condition once there is none.
         _services.Alerts?.Resolve(AlertCatalog.LinkDegraded(_slot));
         while (_teardown.TryPop(out var step)) Attempt("disconnecting", step);
+    }
+
+    private static string Side(double latitude) => latitude < 0 ? "south" : "north";
+
+    // The angles of the park position in force, or null for the mount type's own.
+    private static AxisPosition? Chosen(SlotSettings slot) =>
+        slot.Park.Positions.FirstOrDefault(p => p.Name == slot.Park.Name)?.Position;
+
+    // Saves the slot's positions as right for the hemisphere of a latitude, turned if they were made for the other.
+    // True if they are saved so; nothing is said to be turned that was not saved.
+    private bool FollowHemisphere(double latitude, bool mirrored)
+    {
+        var before = _services.Settings.GetSlot(_slot);
+        if (before.Park.South == latitude < 0) return true;
+        // With no hemisphere noted, or nothing saved, there was nothing to turn.
+        var turned = before.Park.South is not null && (before.Park.Positions.Count > 0 || before.HomePosition is not null);
+        if (Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored)))
+        {
+            if (turned)
+                Warn(AlertCatalog.SiteHemisphere(_slot),
+                    $"The site is now {Side(latitude)} of the equator: the park and home positions " +
+                    "were turned to match. Check them before parking");
+            return true;
+        }
+        if (turned)
+            Warn(AlertCatalog.SiteHemisphere(_slot),
+                $"The site is now {Side(latitude)} of the equator, but the turned park and home positions could not " +
+                "be saved: they are still as made for the other side. Do not park or go home until they are saved, " +
+                "which is tried again when the mount next connects");
+        return false;
     }
 
     private static SlotSettings WithPark(SlotSettings slot, AxisPosition position)

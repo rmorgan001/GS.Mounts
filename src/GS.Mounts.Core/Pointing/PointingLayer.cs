@@ -299,7 +299,8 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>
     /// Takes up a changed site, limits or guide rates. They apply at once if the mount is at rest or tracking, and
-    /// otherwise when its motion has ended. The mount's type and its home and park positions are not changed.
+    /// otherwise when its motion has ended. The mount's type is not changed; a new home or park position is where the
+    /// mount next goes, and moves nothing.
     /// </summary>
     public void Reconfigure(PointingOptions options)
     {
