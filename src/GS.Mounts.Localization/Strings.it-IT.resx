@@ -3168,6 +3168,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Riavviate la fase.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 non invia nulla da un po’. Controllate che stia ancora guidando; allora la misura riprende.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Il cielo si è spostato da quando è stata scelta la stella: eccone una nuova.</value></data>
+  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà di questo errore: ciò che resta dell’altro errore è ingrandito in questa cifra. Non girate nessuna manopola in base ad essa: «Misura di nuovo» punta una nuova stella.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>Alla base della montatura sono {0}′ di azimut.</value></data>
   <data name="DriftRefraction" xml:space="preserve"><value>La sola rifrazione qui può valere circa {0}′, e l’app non sa ancora in quale verso. Un valore di circa {0}′ o meno è il meglio che si possa misurare così, quindi l’altezza potrebbe non indicare mai Fatto: premete allora Ferma.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>L’azimut non è Fatto, quindi il suo errore si mescola a questo valore. Fate prima l’azimut e ricontrollatelo dopo.</value></data>

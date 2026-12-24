@@ -77,6 +77,8 @@ public static class DriftCardView
     /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
         state.ErrorArcminutes is { } error
+        // A figure from a star that shows too little of the error is not to be trusted, however small it reads.
+        && state.Note != DriftNote.StarShowsTooLittle
         && error + (state.RefractionArcminutes ?? 0) < settings.TargetAccuracyArcminutes;
 
     /// <summary>
@@ -113,5 +115,6 @@ public static class DriftCardView
     public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
 
     /// <summary>A note that the person can act on at once, and so is shown as a warning rather than as information.</summary>
-    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved);
+    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved
+        or DriftNote.StarShowsTooLittle);
 }

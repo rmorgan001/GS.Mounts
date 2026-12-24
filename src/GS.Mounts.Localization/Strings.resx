@@ -3168,6 +3168,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Start the stage again.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 has sent nothing for a while. Check that it is still guiding; the measurement goes on when it does.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>The sky has moved on since that star was chosen, so here is a fresh one.</value></data>
+  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn a knob by it: Measure again slews to a fresh star.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>At the mount’s base that is {0}′ of azimuth.</value></data>
   <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimuth is not Done, so its error is mixed into this figure. Do azimuth first, and check it again afterwards.</value></data>
