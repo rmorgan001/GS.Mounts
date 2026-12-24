@@ -9,7 +9,7 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | --- | --- | --- | --- |
 | – | `pec.md` | Changes the tracking rate | Reviewed 2026-12-22. Fixed but for English-only engine errors; see below |
 | 1 | `client-watchdog.md` | Parks or stops the mount by itself | Reviewed 2026-12-22. Dealt with; a hung program and a server crash not covered |
-| 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed 2026-12-22. Dealt with 2026-12-23; see below |
+| 2 | `pointing-model.md` | New code, about to be used on a real mount | Reviewed again 2026-12-24; findings open, see below |
 | 3 | `hand-control-mobile.md` | Moves the mount from a phone | Reviewed 2026-12-23. Fixed 2026-12-23; see below |
 | 4 | `mount-health.md` | Alerts on, and may act on, a failing mount | Reviewed 2026-12-23. Findings dealt with; see below |
 | 5 | `polar-tab.md` | Tells the owner which way to turn the adjusters | Reviewed 2026-12-23. Findings fixed; see below |
@@ -348,6 +348,39 @@ From the review of 2026-12-22, by reading the code and fitting made-up syncs. No
 12. *Fixed 2026-12-23.* A refraction failure reached only the log. The card now says how many syncs were used without it.
 
 The review judged that the raw frame does stay true through a sync write. That is from the code, not from a mount.
+
+## Pointing model findings, second review
+
+From a review of 2026-12-24 by a higher model, of the code at 0ef9358, mostly of what was built after the first review.
+Run with probe tests on the simulated mount unless marked "read". All open. The raw frame, equations, signs and storage
+held up, as did an ordinary undo and copy, and the southern polar error.
+
+High:
+
+1. The score rates bad models highly. It uses only the last 10 misses of syncs still in the fit, times coverage, so
+   syncs set aside, the fit's residual and the number of syncs do not count; re-syncing one target raises it.
+2. Syncs sent in the wrong coordinates count as good once their series is not the current one: the model scores again,
+   appears in Top models and can be copied.
+3. Copying tube A's series back after a series with tube B fits A's syncs with B's cone error, and can score 100.
+4. **New sync series** in one model ends the running series of the others, with no undo there; in one case the trash
+   can goes back past a series to an older one.
+
+Medium:
+
+5. **Copy to New** accepts a pole that has moved by much more than a small bump when the 3 new syncs are close together.
+6. Copy a series, delete the original, then undo the copy: the copied syncs are gone.
+7. Switching to another model and back clears Suspect with no new sync.
+8. Top models can steer away from the right model: the one in use drops off after a reconnect, a reset model keeps its
+   score, and a narrow new series hides a good older one.
+
+Low:
+
+9. Undoing a series begun by "Moved" sets the position to Valid over a later doubt.
+10. After a crash cuts the points log's last line short, the next good sync is lost with it.
+11. The undo dialog's count leaves out syncs waiting to be confirmed.
+
+Not looked at: a browser or two open pages, a real mount, a full restart, import from another computer, permanent-pier
+sessions.
 
 ## Hand control findings
 
