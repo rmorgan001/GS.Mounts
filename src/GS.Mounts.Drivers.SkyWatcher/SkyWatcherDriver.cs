@@ -170,6 +170,9 @@ public sealed class SkyWatcherDriver
     /// <inheritdoc />
     public bool PPecTraining => _pPecTraining;
 
+    /// <inheritdoc />
+    public Action? ClientSwitchingOn { get; set; }
+
     // A digit of the capabilities (:qx010000): A, B, C, D, E, F, the bits as the command list gives them.
     private bool Capable(int digit, int mask) =>
         _capabilityBits[0] is { } bits && bits.Length > digit && (HexDigit(bits[digit]) & mask) != 0;

@@ -57,6 +57,12 @@ Added by the owner while it was built (2026-12-08):
   Renaming the curve that is playing leaves its phase where it was. (Changed 2026-12-24: until then a rename put such
   a curve on a clock, and its phase jumped.)
 - The server's playback or capture and the mount's own PPEC are never both on: each is refused while the other is.
+  The mount training its PPEC counts as its PPEC being on: playback, a capture, a resync and "play on connect" are
+  refused while it trains, as the controller goes on training from one connection to the next, and the refusal says
+  whether the PPEC is on or being trained. A program that switches PPEC or its training on through the Sky-Watcher
+  driver's own API (the mount API's `Extension`) is refused under a curve or a capture as the hand control is; off is
+  always allowed. Raw commands (`SendRaw`) pass no such rule. (Changed 2026-12-24: until then training did not keep a
+  curve or a capture from starting, and the driver's API passed no rule.)
 - The live figure has a steady drift taken out. While playing, the card shows beside it the figure measured at this
   connection's last capture or resync.
 - Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.

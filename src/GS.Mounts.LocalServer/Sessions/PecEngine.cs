@@ -185,7 +185,8 @@ public sealed class PecEngine : IDisposable
             if (_playback is not null) return new PecStatus(true, true);
             Load();
             var chosen = _models.ContainsKey(Settings.Model);
-            var ownOn = _mount?.Driver is IPPec { CanPPec: true, PPecOn: true };
+            var own = _mount is { } connected ? PPecInTheWay(connected) : null;
+            var ownOn = own is not null;
             var ready = _mount is not null && _worm is not null && _unavailable is null && _capture is null && chosen && !ownOn;
             var why = ready || _mount is null ? PecWhy.None
                 : _unavailable is not null ? PecWhy.Unavailable
@@ -193,7 +194,7 @@ public sealed class PecEngine : IDisposable
                 : !chosen ? PecWhy.NoCurve
                 : ownOn ? PecWhy.Unavailable
                 : PecWhy.None;
-            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable ?? (ownOn ? PPecFirst : null));
+            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable ?? own);
         }
     }
 
@@ -988,9 +989,21 @@ public sealed class PecEngine : IDisposable
 
     private const string PPecFirst = "Turn the mount's PPEC off first: with both on, the same error is corrected twice";
 
+    private const string PPecTrainingFirst =
+        "Stop the mount's PPEC training first, or wait for it to finish: the mount is learning the same error";
+
+    // Why the mount's own PPEC keeps the server's playback or capture from starting, or null: it is on, or the mount is
+    // training it, which the controller goes on doing from one connection to the next.
+    private static string? PPecInTheWay(ActiveMount mount) => mount.Driver switch
+    {
+        IPPec { CanPPec: true, PPecOn: true } => PPecFirst,
+        IPPec { CanPPec: true, PPecTraining: true } => PPecTrainingFirst,
+        _ => null
+    };
+
     private static void RequireNoPPec(ActiveMount mount)
     {
-        if (mount.Driver is IPPec { CanPPec: true, PPecOn: true }) throw new InvalidOperationException(PPecFirst);
+        if (PPecInTheWay(mount) is { } why) throw new InvalidOperationException(why);
     }
 
     private static void RequireTracking(ActiveMount mount)

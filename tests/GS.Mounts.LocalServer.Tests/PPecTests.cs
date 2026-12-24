@@ -80,6 +80,96 @@ public sealed class PPecTests : IDisposable
         Should.Throw<InvalidOperationException>(() => panel.SetPPec(true)).Message.ShouldContain("PEC");
     }
 
+    // The review of 2026-12-24: the controller goes on training across connections, and a curve or a capture could start
+    // under it.
+    [Fact]
+    public void A_curve_is_not_played_nor_a_capture_started_while_the_mount_is_training_its_own()
+    {
+        Connected(Training);
+        var pec = _slots[6].Pec;
+        pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
+        SessionHarness.Until(() => pec.Read().Available, "the engine to see the mount", 15);
+
+        Should.Throw<InvalidOperationException>(() => pec.SetPlayback(true, true)).Message.ShouldContain("PPEC training");
+        Should.Throw<InvalidOperationException>(() => pec.StartCapture(PecSource.Simulator, 1))
+            .Message.ShouldContain("PPEC training");
+
+        pec.IsPlaying.ShouldBeFalse();
+        var status = pec.Status();
+        status.Ready.ShouldBeFalse();
+        status.Unavailable.ShouldNotBeNull().ShouldContain("PPEC training");
+    }
+
+    // On, the refusal says so, and not that it is training.
+    [Fact]
+    public void The_refusal_says_whether_the_mounts_own_correction_is_on_or_being_trained()
+    {
+        Connected("2E6000");
+        var pec = _slots[6].Pec;
+        pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
+
+        var why = Should.Throw<InvalidOperationException>(() => pec.SetPlayback(true, true)).Message;
+
+        why.ShouldContain("PPEC off");
+        why.ShouldNotContain("training");
+    }
+
+    [Fact]
+    public void Play_on_connect_does_not_start_a_curve_while_the_mount_is_training_its_own()
+    {
+        _mount.Axis1.Capabilities = _mount.Axis2.Capabilities = Training;
+        // Parked, with a curve that counts from what the slot's step count does: it would play by itself.
+        _h.Settings.Save(SessionHarness.Simulated(6) with
+        {
+            DriverId = "SkyWatcher", ShowPecTab = true,
+            Park = new Abstractions.Settings.ParkSettings { AtPark = true },
+            Pec = new Abstractions.Settings.PecSettings { Model = "kept", Lineage = "run:kept", PlayOnConnect = true }
+        });
+        var folder = Path.Combine(_h.Services.PecFolder!, Infrastructure.Logging.LogFiles.FolderOf(6));
+        Directory.CreateDirectory(folder);
+        var json = new System.Text.Json.JsonSerializerOptions(System.Text.Json.JsonSerializerOptions.Web);
+        var curve = System.Text.Json.JsonSerializer.Deserialize<Core.Pec.PecModel>(PecReviewTests.Curve("kept"), json)!
+            with { Lineage = "run:kept" };
+        File.WriteAllText(Path.Combine(folder, "kept.json"), System.Text.Json.JsonSerializer.Serialize(curve, json));
+
+        _slots[6].Connect(1);
+
+        SessionHarness.Until(
+            () => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC: starting PEC playback on connecting")),
+            "playback to be refused", 15);
+        _h.Monitor.Entries.Single(e => e.Message.StartsWith("PEC: starting PEC playback on connecting"))
+            .Message.ShouldContain("PPEC training");
+        _slots[6].Pec.IsPlaying.ShouldBeFalse();
+        _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC playback started"));
+    }
+
+    // The driver's own API, which a program reaches through the mount API, is held to the same rule as the hand control.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_program_does_not_switch_the_mounts_own_on_or_train_it_under_a_playing_curve(bool training)
+    {
+        Connected();
+        var pec = _slots[6].Pec;
+        pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
+        SessionHarness.Until(() => pec.Read().Available, "the engine to see the mount", 15);
+        pec.SetPlayback(true, true);
+        var api = (Api.Contracts.ISkyWatcherApi)_slots[6].Mount.Driver.Extension!;
+
+        Should.Throw<InvalidOperationException>(() =>
+        {
+            if (training) api.SetPPecTraining(true);
+            else api.SetPPec(true);
+        }).Message.ShouldContain("PEC");
+
+        Sent().ShouldBeEmpty();
+        pec.IsPlaying.ShouldBeTrue();
+        // Off is always allowed.
+        api.SetPPec(false);
+        api.SetPPecTraining(false);
+        Sent().ShouldBe(["3", "1"]);
+    }
+
     // The :W commands sent to the RA axis for PPEC: 0 and 1 train and stop, 2 and 3 switch on and off.
     private List<string> Sent()
     {

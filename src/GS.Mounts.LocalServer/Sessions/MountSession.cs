@@ -314,6 +314,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             ConnectedAtPark = opened.Mount.Layer.AtPark;
             // Also before it is seen: a curve is never held against what the last connection's step count counted from.
             StartStepCount(ConnectedAtPark);
+            // A program that reaches the driver's own API is held to what the hand control is.
+            if (opened.Mount.Driver is IPPec own) own.ClientSwitchingOn = RequireNoSoftwarePec;
             _connection = opened;
         }
         finally
