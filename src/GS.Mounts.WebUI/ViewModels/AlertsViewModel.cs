@@ -123,18 +123,19 @@ public sealed class AlertsViewModel(IAlertService alerts)
     public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info && Shows(a.Severity));
 
     /// <summary>
-    /// The unread errors and critical notices (red) and the unread warnings (amber) of each mount, and of the server
+    /// The unread errors and critical notices (red), warnings (amber) and information of each mount, and of the server
     /// with 0: the numbers on the tabs, in one pass.
     /// </summary>
-    public IReadOnlyDictionary<int, (int Red, int Amber)> TabCounts()
+    public IReadOnlyDictionary<int, (int Red, int Amber, int Info)> TabCounts()
     {
-        var counts = new Dictionary<int, (int Red, int Amber)>();
+        var counts = new Dictionary<int, (int Red, int Amber, int Info)>();
         foreach (var a in alerts.All().Where(a => a.Unread))
         {
-            var (red, amber) = counts.GetValueOrDefault(a.Slot ?? 0);
+            var (red, amber, info) = counts.GetValueOrDefault(a.Slot ?? 0);
             if (a.Severity >= AlertSeverity.Error) red++;
             else if (a.Severity == AlertSeverity.Warning) amber++;
-            counts[a.Slot ?? 0] = (red, amber);
+            else info++;
+            counts[a.Slot ?? 0] = (red, amber, info);
         }
         return counts;
     }
@@ -159,11 +160,14 @@ public sealed class AlertsViewModel(IAlertService alerts)
         alerts.Acknowledge(id);
     }
 
-    /// <summary>Marks read every notice, or those of the slot chosen.</summary>
+    /// <summary>
+    /// Marks read every notice the filters show, drawn yet or not: one the search box or the severity list hides has not
+    /// been seen.
+    /// </summary>
     public void AcknowledgeAll()
     {
-        Keep(a => InSlot(a, Slot));
-        alerts.AcknowledgeAll(Slot);
+        Keep(Passes);
+        alerts.AcknowledgeAll(Slot, Passes);
     }
 
     private void Keep(Func<Alert, bool> which)

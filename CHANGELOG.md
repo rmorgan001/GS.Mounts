@@ -14,12 +14,22 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
   messages there. Critical and Error are ticked to start with, so warnings and information no longer show on mount pages
   until you tick them. The Notices page keeps everything.
 
+### Changed
+
+- Each tab of the Notices page shows one count of its unread notices, in the colour of the most serious, in place of a
+  red and an amber count.
+
 ### Removed
 
 - **Delete all points** in Server Settings. Remove a model or a sync series on the Points tab instead.
 
 ### Fixed
 
+- An axis-speed dial no longer starts over when a poll is lost, so a creeping axis is flagged on a poor link too.
+- The PEC worm ring stays grey while a curve that is likely out of step plays.
+- In the desktop window, a pop-out's notice button shows the Notices page in the main window; its other links open too.
+- A notice's "Session log at that time" opens the log of its own mount, or of the server.
+- **Mark all read** leaves the notices the search box or the severity list hides.
 - **Low sites:** a site between 300 and 500 m below sea level no longer makes coordinate conversions fail.
 - **Programs that write the site:** one that writes the same place back with fewer figures no longer cuts the mount loose from its saved site.
 - **Horizon profile:** a mount that stops using a saved site but stays where it was now keeps the site’s horizon, so drift alignment still passes over blocked stars.

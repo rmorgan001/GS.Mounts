@@ -738,7 +738,7 @@ public sealed class AlertTests : IDisposable
                  })
             page.ShouldContain(words);
         // Its logs link opens the session log at that time (the & is written as the page's markup has it).
-        Regex.IsMatch(page, "href=\"logs\\?at=2026-11-28T12:00:00Z(&amp;|&#x26;|&)session=1\"").ShouldBeTrue();
+        Regex.IsMatch(page, "href=\"logs\\?at=2026-11-28T12:00:00Z(&amp;|&#x26;|&)session=1(&amp;|&#x26;|&)slot=3\"").ShouldBeTrue();
         page.ShouldNotContain("seen already");
         page.ShouldNotContain("Every state");
     }
@@ -782,6 +782,45 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
+    public async Task A_tab_with_only_information_has_a_plain_count_and_is_the_one_opened_on()
+    {
+        _alerts.Note("info", AlertSeverity.Info, 4, "Server", "for your information");
+
+        var page = await Page("/notices");
+
+        var four = Regex.Match(page, "<button[^>]*data-tab=\"4\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
+        four.ShouldContain("aria-selected=\"true\"");
+        Regex.IsMatch(four, "class=\"tab-count info\"[^>]*>\\s*1\\s*<").ShouldBeTrue(four);
+        four.ShouldNotContain(" empty");
+    }
+
+    [Fact]
+    public void Mark_all_read_leaves_what_the_search_and_the_severity_list_hide()
+    {
+        Raise("a", AlertSeverity.Critical, slot: 1, message: "limit reached");
+        Raise("b", AlertSeverity.Error, slot: 1, message: "voltage low");
+        Raise("c", AlertSeverity.Error, slot: 1, message: "slew failed");
+        Raise("d", AlertSeverity.Warning, slot: 1, message: "voltage sagging");
+        var view = new AlertsViewModel(_alerts) { Slot = 1, Search = "voltage", Severity = AlertSeverity.Error };
+
+        view.AcknowledgeAll();
+
+        _alerts.All().Where(a => a.Unread).Select(a => a.Key).Order().ShouldBe(["a", "c", "d"]);
+    }
+
+    // The page says how many there are beyond those drawn, and "all" takes them.
+    [Fact]
+    public void Mark_all_read_takes_those_past_the_first_page_too()
+    {
+        for (var i = 0; i < AlertsViewModel.PageSize + 5; i++) Raise($"k{i}", slot: 1);
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+
+        view.AcknowledgeAll();
+
+        view.UnreadHere.ShouldBe(0);
+    }
+
+    [Fact]
     public void A_mount_s_red_and_amber_counts_are_its_unread_errors_and_warnings()
     {
         Raise("e1", AlertSeverity.Error, slot: 2);
@@ -820,7 +859,7 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public async Task The_notices_page_has_a_tab_for_each_mount_and_the_server_with_red_and_amber_counts()
+    public async Task The_notices_page_has_a_tab_for_each_mount_and_the_server_with_one_count()
     {
         Raise("a", AlertSeverity.Error, slot: 3, message: "three broke");
         Raise("b", AlertSeverity.Warning, slot: 3, message: "three careful");
@@ -833,11 +872,13 @@ public sealed class AlertTests : IDisposable
         page.ShouldContain("data-tab=\"0\"");
         var three = Regex.Match(page, "<button[^>]*data-tab=\"3\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
         three.ShouldContain("aria-selected=\"true\"");
-        Regex.IsMatch(three, "class=\"tab-red\"[^>]*>\\s*1\\s*<").ShouldBeTrue(three);
-        Regex.IsMatch(three, "class=\"tab-amber\"[^>]*>\\s*1\\s*<").ShouldBeTrue(three);
+        // One circle, with all that is unread, in the colour of the worst.
+        Regex.Matches(three, "<span class=\"tab-count").Count.ShouldBe(1, three);
+        Regex.IsMatch(three, "class=\"tab-count red\"[^>]*>\\s*2\\s*<").ShouldBeTrue(three);
+        var four = Regex.Match(page, "<button[^>]*data-tab=\"4\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
+        Regex.IsMatch(four, "class=\"tab-count amber\"[^>]*>\\s*1\\s*<").ShouldBeTrue(four);
         var one = Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
-        one.ShouldNotContain("tab-red");
-        one.ShouldNotContain("tab-amber");
+        one.ShouldNotContain("tab-count");
         // "Mount 1" without the GS, to keep the tabs small: the tooltip has the whole name.
         Regex.Replace(one, "title=\"[^\"]*\"", "").ShouldNotContain("GS");
         Regex.IsMatch(one, ">\\s*Mount 1\\s*<").ShouldBeTrue(one);

@@ -1118,9 +1118,10 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .notice-panel { border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--panel); padding: 12px; margin-top: -1px; }
 .notice-slot-tab { flex: 1 1 0; min-width: 5rem; justify-content: center; display: inline-flex; align-items: center; gap: 6px; margin-bottom: -1px; padding: .35rem .8rem; border-bottom: 1px solid var(--line-strong); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: transparent; color: var(--mare); }
 .notice-slot-tab[aria-selected="true"] { background: var(--panel); color: var(--moon); font-weight: 600; border-color: var(--line-strong); border-top: 2px solid var(--green); border-bottom-color: var(--panel); }
-.notice-slot-tab .tab-red, .notice-slot-tab .tab-amber { min-width: 1.25rem; padding: 0 .35rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-align: center; line-height: 1.25rem; }
-.notice-slot-tab .tab-red { background: #e5534b; color: #fff; }
-.notice-slot-tab .tab-amber { background: #e0a526; color: #1b1b1b; }
+.notice-slot-tab .tab-count { min-width: 1.25rem; padding: 0 .35rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-align: center; line-height: 1.25rem; }
+.notice-slot-tab .tab-count.red { background: var(--red); color: var(--red-ink); }
+.notice-slot-tab .tab-count.amber { background: var(--yellow); color: var(--sky); }
+.notice-slot-tab .tab-count.info { background: var(--mare); color: var(--sky); }
 .notice-count { position: absolute; left: 12px; top: -7px; min-width: 1.5em; box-sizing: border-box; padding: 0 .35em; border-radius: 999px; font-size: .65rem; font-weight: 700; line-height: 1.5em; text-align: center; }
 .alerts-page { max-width: none; width: 100%; }
 .notice-search { min-width: 12rem; }

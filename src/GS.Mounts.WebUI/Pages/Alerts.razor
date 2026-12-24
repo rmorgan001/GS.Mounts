@@ -25,18 +25,15 @@
             }
             @foreach (var slot in Tabs)
             {
-                var (red, amber) = counts.GetValueOrDefault(slot);
-                <button type="button" role="tab" class="notice-slot-tab@(red + amber == 0 ? " empty" : "")" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
-                        title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (red + amber == 0 ? "" : $": {Text["ColourRed"]} {red}, {Text["ColourAmber"]} {amber}"))"
+                var (red, amber, info) = counts.GetValueOrDefault(slot);
+                var unread = red + amber + info;
+                <button type="button" role="tab" class="notice-slot-tab@(unread == 0 ? " empty" : "")" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
+                        title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (unread == 0 ? "" : $": {Text["AlertTabUnread", unread]}"))"
                         @onclick="() => _view.Slot = slot">
                     @ShortName(slot)
-                    @if (red > 0)
+                    @if (unread > 0)
                     {
-                        <span class="tab-red" title="@($"{Text["ColourRed"]} {red}")">@red</span>
-                    }
-                    @if (amber > 0)
-                    {
-                        <span class="tab-amber" title="@($"{Text["ColourAmber"]} {amber}")">@amber</span>
+                        <span class="tab-count @(red > 0 ? "red" : amber > 0 ? "amber" : "info")">@unread</span>
                     }
                 </button>
             }
@@ -96,11 +93,11 @@
     {
         if (_view is null || OfSlot == _named) return;
         _named = OfSlot;
-        // With none named, the tab with the most red, then amber, unread; else the first mount.
+        // With none named, the tab with the most red, then amber, then information, unread; else the first mount.
         var counts = _view.TabCounts();
-        _view.Slot = OfSlot ?? Tabs.Select(s => (Slot: s, counts.GetValueOrDefault(s).Red, counts.GetValueOrDefault(s).Amber))
-            .Where(t => t.Red + t.Amber > 0).OrderByDescending(t => t.Red).ThenByDescending(t => t.Amber)
-            .Select(t => t.Slot).FirstOrDefault(1);
+        _view.Slot = OfSlot ?? Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
+            .Where(t => t.Counts != default).OrderByDescending(t => t.Counts.Red).ThenByDescending(t => t.Counts.Amber)
+            .ThenByDescending(t => t.Counts.Info).Select(t => t.Slot).FirstOrDefault(1);
     }
 
     protected override void OnAfterRender(bool firstRender)
