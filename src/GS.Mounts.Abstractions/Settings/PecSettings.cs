@@ -59,4 +59,13 @@ public sealed record PecSettings
 
     /// <summary>Playback starts by itself when the mount connects, if a model is chosen.</summary>
     public bool PlayOnConnect { get; init; }
+
+    /// <summary>
+    /// These settings, counting from what the mount's step count counts from now. <see cref="Lineage"/> and
+    /// <see cref="StepOffset"/> say how the mount stands, and are no one's choice: settings from a file, from another
+    /// mount or from the defaults take the slot's own as they are, or a curve would be held in step at the wrong phase.
+    /// </summary>
+    /// <param name="standing">The slot's settings as they are saved now.</param>
+    public PecSettings WithStepCountOf(PecSettings standing) =>
+        this with { Lineage = standing.Lineage, StepOffset = standing.StepOffset };
 }

@@ -577,6 +577,44 @@ public sealed class MountImportTests : IDisposable
         _log.ShouldContain(l => l.StartsWith("Undone"));
     }
 
+    // What the step count counts from is the mount's as it stands: neither an import nor its undo puts back an older one.
+    [Fact]
+    public void Neither_an_import_nor_its_undo_touches_what_the_step_count_counts_from()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Pec = s.Pec with { Lineage = "run:source", StepOffset = 7 } });
+        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:before", StepOffset = 100 } });
+
+        var (import, preview) = Applied(All.ToArray());
+
+        var pec = _settings.GetSlot(1).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:before", 100L));
+        // Since the import: a sync, and a connection that was not parked.
+        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:after", StepOffset = 2500 } });
+
+        import.Undo(preview);
+
+        pec = _settings.GetSlot(1).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:after", 2500L));
+    }
+
+    [Fact]
+    public void A_file_s_step_count_is_not_imported()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Pec = s.Pec with { Lineage = "run:file", StepOffset = 7 } });
+        var file = _files.ExportSlot(2);
+        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:now", StepOffset = 2500 } });
+        var import = Import;
+
+        import.Apply(import.PreviewFile(1, "mount.json", file), All);
+
+        var pec = _settings.GetSlot(1).Pec;
+        (pec.Lineage, pec.StepOffset).ShouldBe(("run:now", 2500L));
+    }
+
     [Fact]
     public void An_import_is_not_undone_over_a_later_change_to_what_it_set()
     {

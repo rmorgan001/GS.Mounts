@@ -95,5 +95,11 @@ Added by the owner while it was built (2026-12-08):
   connection's lineage; the other two are saved in turn with the syncs, a moment after they happen. (Changed
   2026-12-24: until then the PEC engine kept the lineage, and missed all three while its tab had been off since the
   server started.)
+- The lineage and the step offset say how the mount stands now, and are no one's choice: nothing that brings settings
+  in changes them. A mount's settings file read onto a slot (`ISettingsFiles.ImportSlot`) keeps that slot's own,
+  whichever mount the file was written from; the import from another mount or a file (mount-import.md) and its Undo
+  take nothing of PEC; Reset to defaults keeps them. (Changed 2026-12-24: until then a mount's file brought back the
+  lineage and offset it was written with, and a curve of that lineage counted as in step at a phase off by the syncs
+  made since.)
 - So a curve captured after an auto home comes back in step after any later start, parked or not, at the next auto
   home, with no resync. An auto home stops a curve playing that does not count from the sensor.
