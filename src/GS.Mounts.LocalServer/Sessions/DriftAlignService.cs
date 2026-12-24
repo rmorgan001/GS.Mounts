@@ -145,8 +145,11 @@ public sealed class DriftAlignService : IDisposable
     private DriftFit? _fit;
     // The measurement before this one, as the error it stood for at the hour angle its own star had.
     private PolarReading? _previous;
+    // The error and the advice that stand now: of the pole as it is, not as it was before a knob was turned.
     private double? _error;
     private NudgeAdvice? _advice;
+    // What the last measurement gave, once it no longer stands.
+    private double? _last;
     private DriftPhdLink _link;
     private DriftStageState _azimuth = DriftStageState.None, _altitude = DriftStageState.None;
     private DriftPhase _resumeTo;
@@ -212,7 +215,7 @@ public sealed class DriftAlignService : IDisposable
             return new DriftState
             {
                 Stage = _stage, Phase = _phase, Note = _note, Detail = _detail, PhdMessage = _alert, Target = _target,
-                Samples = [.. _samples], Fit = _fit, ErrorArcminutes = _error, Advice = _advice,
+                Samples = [.. _samples], Fit = _fit, ErrorArcminutes = _error, LastErrorArcminutes = _last, Advice = _advice,
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
                 Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
                 RefractionArcminutes = _refraction, BaseTurnArcminutes = _baseTurn,
@@ -267,7 +270,7 @@ public sealed class DriftAlignService : IDisposable
             _stopping = false;
             _stage = stage;
             (_phase, _note, _detail, _alert) = (DriftPhase.Preparing, DriftNote.None, null, null);
-            (_target, _fit, _previous, _error, _advice, _start) = (null, null, null, null, null, null);
+            (_target, _fit, _previous, _error, _last, _advice, _start) = (null, null, null, null, null, null, null);
             (_refraction, _baseTurn, _baseline) = (null, null, null);
             _samples.Clear();
             _running = _settings();
@@ -293,10 +296,14 @@ public sealed class DriftAlignService : IDisposable
         lock (_gate)
         {
             adjusted = _phase == DriftPhase.Adjusting && _again is { Task.IsCompleted: false };
-            if (adjusted) _again!.TrySetResult();
+            if (!adjusted) return;
+            // The knob has been turned: the figure and the way to turn are of the pole as it was. The reading itself is
+            // kept, for the next one to be compared with.
+            Retire();
+            _again!.TrySetResult();
         }
         // Outside the lock: the listener may take its own.
-        if (adjusted) PoleAdjusted?.Invoke();
+        PoleAdjusted?.Invoke();
     }
 
     /// <summary>
@@ -684,7 +691,7 @@ public sealed class DriftAlignService : IDisposable
         lock (_gate)
         {
             advice = _previous is { } before ? PolarError.Compare(before, reading) : null;
-            (_fit, _error, _advice, _previous) = (fit, error, advice, reading);
+            (_fit, _error, _last, _advice, _previous) = (fit, error, null, advice, reading);
             _refraction = altitude ? refraction : null;
             _baseTurn = !altitude && latitude > 0.05 ? error / latitude : null;
             _note = fit.Noisy && !reference ? DriftNote.Noisy
@@ -827,6 +834,7 @@ public sealed class DriftAlignService : IDisposable
             {
                 _phase = DriftPhase.Idle;
                 _note = DriftNote.None;
+                Retire();
                 if (_stage is { } stage && StageState(stage).Status != DriftStatus.Done)
                     Set(stage, new DriftStageState(DriftStatus.NotStarted, StageState(stage).ErrorArcminutes));
                 Log($"Drift {_stage}: stopped");
@@ -1028,6 +1036,14 @@ public sealed class DriftAlignService : IDisposable
         else _altitude = state;
     }
 
+    // Called with _gate held: the error shown is no longer the present one. It is kept to be said as the last
+    // measured, with no way to turn.
+    private void Retire()
+    {
+        if (_error is { } error) _last = error;
+        (_error, _advice, _refraction, _baseTurn) = (null, null, null, null);
+    }
+
     private bool Failed(DriftNote note)
     {
         Fail(note, null);
@@ -1046,6 +1062,10 @@ public sealed class DriftAlignService : IDisposable
         {
             if (_phase == DriftPhase.Failed) return;
             (_phase, _note, _detail) = (DriftPhase.Failed, note, string.IsNullOrEmpty(detail) ? null : detail);
+            // Whatever ended it, and a mount that moved most of all, the last figure is not the present one, and the
+            // next stage, which starts afresh, is not to be advised against it.
+            Retire();
+            _previous = null;
             // At once, not when PHD2 has been put back: the stage is not measuring.
             if (_stage is { } stage) Set(stage, new DriftStageState(DriftStatus.NotStarted, StageState(stage).ErrorArcminutes));
         }

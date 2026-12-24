@@ -57,7 +57,7 @@ The card runs a two-stage drift alignment: azimuth from a star near the meridian
 Front
 • Two stage panels, Azimuth and Altitude, each with a status (Not started / Measuring / Adjusting / Done) and the last error in arcminutes.
 • A live drift plot: Dec offset (arcsec) against time for the current measurement, with the fitted line and its slope in arcsec/min.
-• A large error readout, e.g. “Azimuth error 6.4′ — keep turning this way”, coloured green under the target accuracy.
+• A large error readout, e.g. “Azimuth error 6.4′ — keep turning this way”, coloured green under the target accuracy. The error and the way to turn are shown only while they stand: from the press of Measure again until the next report, and after the stage is stopped or fails, the readout says “Azimuth: last measured 6.4′” with no way to turn and no green. The last reading is still what the next measurement of the same run is compared with; a stage that failed or was stopped starts afresh, with nothing to compare with.
 • Buttons: Start azimuth, Start altitude, Measure again, Stop. PHD2 link state (connected / guiding / star lost) in the card header.
 Workflow, per stage
 1.  Slew: pick a target (azimuth: hour angle 0, Dec 0 ± the back’s tolerance; altitude: near Dec 0, low in the east or west, at the target height above that side’s local horizon). Show it and ask the user to confirm the slew.

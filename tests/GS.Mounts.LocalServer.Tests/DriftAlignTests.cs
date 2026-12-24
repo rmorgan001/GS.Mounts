@@ -389,6 +389,107 @@ public sealed class DriftAlignTests : IDisposable
         Service.Read().Advice.ShouldBe(NudgeAdvice.AsNearAsMeasured);
     }
 
+    // From the review of 2026-12-24: the knob has been turned, so the figure and the advice are of a pole that is no longer there.
+    [Fact]
+    public void While_it_measures_again_the_last_error_is_said_as_the_last_one_and_no_way_to_turn_is_given()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+        var error = Service.Read().ErrorArcminutes!.Value;
+        Service.Read().LastErrorArcminutes.ShouldBeNull("the error shown is the present one");
+
+        Service.MeasureAgain();
+
+        // At once, not when PHD2 has found its star again.
+        var state = Service.Read();
+        (state.ErrorArcminutes, state.Advice, state.BaseTurnArcminutes).ShouldBe((null, null, null));
+        state.LastErrorArcminutes.ShouldBe(error);
+        WaitFor(DriftPhase.Measuring);
+        state = Service.Read();
+        (state.ErrorArcminutes, state.Advice, state.LastErrorArcminutes).ShouldBe((null, null, error));
+
+        // It is still what the next one is compared with.
+        Feed(3);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.TurnOtherWay }, "the third report");
+        Service.Read().LastErrorArcminutes.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stage_that_fails_leaves_no_error_or_advice_standing_as_the_present_one(bool measuringAgain)
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+        var error = Service.Read().ErrorArcminutes!.Value;
+        if (measuringAgain)
+        {
+            Service.MeasureAgain();
+            WaitFor(DriftPhase.Measuring);
+        }
+
+        _mount.Mount = _mount.Mount! with { Tracking = false };
+
+        WaitFor(DriftPhase.Failed);
+        var state = Service.Read();
+        state.Note.ShouldBe(DriftNote.MountChanged);
+        (state.ErrorArcminutes, state.Advice, state.BaseTurnArcminutes).ShouldBe((null, null, null));
+        state.LastErrorArcminutes.ShouldBe(error);
+        Ended();
+
+        // The mount has moved: the next stage starts with nothing to compare with.
+        _mount.Mount = _mount.Mount! with { Tracking = true };
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Read().LastErrorArcminutes.ShouldBeNull();
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+        Feed(3);
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().Advice.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_stage_stopped_while_the_knob_is_turned_leaves_no_advice_standing()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning }, "the second report");
+        var error = Service.Read().ErrorArcminutes!.Value;
+
+        Service.Stop();
+        Ended();
+
+        var state = Service.Read();
+        (state.Phase, state.ErrorArcminutes, state.Advice, state.LastErrorArcminutes).ShouldBe((DriftPhase.Idle, null, null, error));
+    }
+
+    [Fact]
+    public void A_stage_that_is_done_keeps_its_error_as_the_present_one()
+    {
+        Measuring();
+        Feed(0.1);
+        WaitFor(DriftPhase.Done);
+        Ended();
+
+        Service.Read().ErrorArcminutes.ShouldNotBeNull();
+        Service.Read().LastErrorArcminutes.ShouldBeNull();
+    }
+
     [Fact]
     public void Measure_again_does_nothing_unless_the_stage_is_waiting_for_it()
     {

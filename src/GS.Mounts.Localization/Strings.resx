@@ -2664,6 +2664,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Done</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Last error {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: error {1}′</value></data>
+  <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: last measured {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Start a stage to measure its error.</value></data>
   <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>keep turning this way</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>turn the other way</value></data>
