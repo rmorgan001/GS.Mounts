@@ -582,6 +582,47 @@ public sealed class PhoneReviewTests : IDisposable
     }
 
     [Fact]
+    public void A_page_left_open_does_not_drop_a_header_added_since()
+    {
+        var old = View();
+        var view = View();
+        (view.On, view.WebhookOn, view.WebhookUrl) = (true, true, "https://hook.test/x");
+        view.AddHeader();
+        (view.Headers[0].Name, view.Headers[0].Value) = ("X-Api-Key", "secret");
+        view.Save().ShouldBeTrue();
+        old.AddHeader();
+        (old.Headers[0].Name, old.Headers[0].Value) = ("X-Other", "other");
+
+        old.Save().ShouldBeTrue(old.ErrorMessage);
+
+        _h.Settings.Server.PhoneAlerts.Webhook.HeaderNames.ShouldBe(["X-Api-Key", "X-Other"]);
+        _secrets.Get(SecretNames.Header("X-Api-Key")).ShouldBe("secret");
+        _secrets.Get(SecretNames.Header("X-Other")).ShouldBe("other");
+    }
+
+    [Fact]
+    public void A_header_removed_on_a_page_left_open_goes_and_one_added_since_stays()
+    {
+        var first = View();
+        (first.On, first.WebhookOn, first.WebhookUrl) = (true, true, "https://hook.test/x");
+        first.AddHeader();
+        (first.Headers[0].Name, first.Headers[0].Value) = ("X-Old", "old");
+        first.Save().ShouldBeTrue();
+        var stale = View();
+        var view = View();
+        view.AddHeader();
+        (view.Headers[1].Name, view.Headers[1].Value) = ("X-Api-Key", "secret");
+        view.Save().ShouldBeTrue();
+        stale.RemoveHeader(stale.Headers[0]);
+
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        _h.Settings.Server.PhoneAlerts.Webhook.HeaderNames.ShouldBe(["X-Api-Key"]);
+        _secrets.Get(SecretNames.Header("X-Api-Key")).ShouldBe("secret");
+        _secrets.Get(SecretNames.Header("X-Old")).ShouldBeNull();
+    }
+
+    [Fact]
     public void A_token_does_not_follow_to_another_ntfy_server()
     {
         var view = View();
