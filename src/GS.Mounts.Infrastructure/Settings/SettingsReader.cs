@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -89,6 +89,9 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             ? drivers.FirstOrDefault(d => d.DriverId == name)
             : null;
 
+    private static string? Text(JsonNode? node) =>
+        node is JsonValue value && value.TryGetValue(out string? text) ? text : null;
+
     private static int? Whole(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue(out int number) ? number : null;
 
@@ -112,7 +115,20 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             messages.Add($"{name} driverSettings: {SettingsJson.Show(node["driverSettings"])} -> {{}}");
             node.Remove("driverSettings");
         }
+        var parkedAt = (node["park"] as JsonObject)?["name"];
+        var wasSaved = Text(parkedAt) is { } at && (node["park"] as JsonObject)?["positions"] is JsonArray positions
+                       && positions.Any(p => Text((p as JsonObject)?["name"]) == at);
         var slot = Usable(node, name, SettingsValidator.Check, () => new SlotSettings { Slot = number }, messages);
+        // Parked at a position that reading has taken away: connecting would write the mount type's default park
+        // position into a mount that stands somewhere else.
+        if (slot.Park.AtPark && (parkedAt is not null && slot.Park.Name is null
+                                 || wasSaved && slot.Park.Positions.All(p => p.Name != slot.Park.Name)))
+        {
+            messages.Add($"{name} is no longer taken to be parked: the park position it was parked at, "
+                         + $"{SettingsJson.Show(parkedAt)}, could not be read and is gone. Check where the mount "
+                         + "stands before moving it.");
+            slot = slot with { Park = slot.Park with { AtPark = false } };
+        }
         // Allowed, but parking would go to the mount type's own position with nothing said.
         if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && park.Positions.All(p => p.Name != chosen))
             messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at its mount "

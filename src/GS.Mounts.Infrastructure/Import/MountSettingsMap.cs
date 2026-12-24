@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -34,14 +34,17 @@ internal static class MountSettingsMap
     /// <param name="from">The mount copied from, its site as values.</param>
     /// <param name="sameDriver">Both mounts use the same driver, so that its options mean the same.</param>
     /// <param name="turn">A position of the source's, as the given slot's axes would be driven to it.</param>
+    /// <param name="settle">
+    /// The given slot with its own park and home positions for the hemisphere <paramref name="turn"/> turns to.
+    /// </param>
     /// <param name="holds">Whether the source says anything of a setting, by its name in a file.</param>
     public static IEnumerable<Func<ImportItem?>> From(
         SlotSettings from, bool sameDriver, Func<SlotSettings, AxisPosition, AxisPosition> turn,
-        Func<string, bool> holds)
+        Func<SlotSettings, SlotSettings> settle, Func<string, bool> holds)
     {
         var items = new List<(string Setting, Func<ImportItem?> Item)>
         {
-            ("site", () => Site(from)), ("park", () => Park(from, turn)), ("autoHomeSensor", () => AutoHome(from)),
+            ("site", () => Site(from)), ("park", () => Park(from, turn, settle)), ("autoHomeSensor", () => AutoHome(from)),
             ("guideRates", () => GuideRates(from)), ("guidePulses", () => GuidePulses(from)),
             ("moveRates", () => MoveRates(from)), ("transport", () => Connection(from)), ("limits", () => Limits(from)),
             ("syncLimitDegrees", () => SyncLimit(from)), ("noSyncPastMeridian", () => SyncPastMeridian(from)),
@@ -68,7 +71,8 @@ internal static class MountSettingsMap
             ]);
     }
 
-    private static ImportItem? Park(SlotSettings from, Func<SlotSettings, AxisPosition, AxisPosition> turn)
+    private static ImportItem? Park(
+        SlotSettings from, Func<SlotSettings, AxisPosition, AxisPosition> turn, Func<SlotSettings, SlotSettings> settle)
     {
         var positions = from.Park.Positions;
         if (positions.Count == 0) return null;
@@ -76,17 +80,18 @@ internal static class MountSettingsMap
             throw new RejectedValueException("Park positions: two positions have the same name");
         var selected = positions.Any(p => p.Name == from.Park.Name) ? from.Park.Name : null;
         return new ImportItem(ImportGroup.Park,
-            slot =>
+            target =>
             {
-                ParkPosition[] imported = [.. positions.Select(p => p with { Position = turn(slot, p.Position) })];
+                ParkPosition[] imported = [.. positions.Select(p => p with { Position = turn(target, p.Position) })];
+                // One note of the hemisphere serves everything saved, so the mount's own are made to go with these.
+                var slot = settle(target);
                 // A position the source does not have is this mount's own, and stays.
                 ParkPosition[] merged =
                 [
                     .. slot.Park.Positions.Select(own => imported.FirstOrDefault(p => p.Name == own.Name) ?? own),
                     .. imported.Where(p => slot.Park.Positions.All(own => own.Name != p.Name))
                 ];
-                // Turned for the mount as it is now: which hemisphere that is, is noted when it next connects.
-                return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name, South = null } };
+                return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name } };
             },
             [
                 ("Park position", s => s.Park.Name ?? NotSet),

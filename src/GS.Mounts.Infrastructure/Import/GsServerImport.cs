@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -116,7 +116,10 @@ public sealed class GsServerImport(
         var newer = DriverOf(from) is { } schema && Version(from) > schema.SettingsVersion;
         var entries = MountSettingsMap.From(
             from, from.DriverId == own.DriverId && own.IsConfigured && !newer,
-            (slot, position) => Turned(from, slot, position), holds);
+            (slot, position) => Turned(from, slot, position),
+            slot => HemisphereTurn.Follow(
+                slot, Latitude(slot, from), DriverOf(slot)?.NorthernDeclinationMirrored == true),
+            holds);
         var (kept, groups, rejected, notes) = Prepare(
             own, entries, origin, (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
         if (!own.IsConfigured) notes.Add("This mount has no driver yet; choose one before importing its settings");
@@ -139,14 +142,27 @@ public sealed class GsServerImport(
                 out var mode))
             mode = AlignmentMode.GermanPolar;
         if (mode == AlignmentMode.AltAz) return position;
-        AxisGeometry At(SlotSettings slot, SlotSettings other) => new(new GeometryOptions(
-            mode, slot.Site?.Custom?.LatitudeDeg ?? other.Site?.Custom?.LatitudeDeg ?? 0)
+        AxisGeometry At(SlotSettings slot, double latitude) => new(new GeometryOptions(mode, latitude)
         {
             NorthernDeclinationMirrored = DriverOf(slot)?.NorthernDeclinationMirrored == true
         });
-        var turned = At(onto, from).AppToMount(At(from, onto).AppFromMount(position));
+        var turned = At(onto, Latitude(onto, from)).AppToMount(At(from, MadeFor(from, onto)).AppFromMount(position));
         static double Within(double degrees) => degrees > 360 ? degrees - 360 : degrees < -360 ? degrees + 360 : degrees;
         return new(Within(turned.Axis1Degrees), Within(turned.Axis2Degrees));
+    }
+
+    // Where a slot stands; with no site of its own, where the other does.
+    private static double Latitude(SlotSettings slot, SlotSettings other) =>
+        slot.Site?.Custom?.LatitudeDeg ?? other.Site?.Custom?.LatitudeDeg ?? 0;
+
+    // A latitude in the hemisphere the source's positions were made for, which is not where it stands now if it has
+    // crossed the equator and not connected since.
+    private static double MadeFor(SlotSettings from, SlotSettings onto)
+    {
+        var latitude = Latitude(from, onto);
+        if (from.Park.South is not { } south || south == latitude < 0) return latitude;
+        var size = Math.Max(Math.Abs(latitude), 1);
+        return south ? -size : size;
     }
 
     // What the preview's tables do not show by themselves.
@@ -488,11 +504,16 @@ public sealed class GsServerImport(
         foreach (var note in report.Notes) Log(slot, $"{origin} import note: {note}");
     }
 
-    // A linked site as values, so that it can be compared and the mount's positions turned for it.
-    private SlotSettings Resolved(SlotSettings slot) =>
-        slot.Site is { Mode: SiteMode.Linked } && sites?.Resolve(slot.Site) is { } place
-            ? slot with { Site = place }
+    // A linked site as values, so that it can be compared and the mount's positions turned for it. Positions whose
+    // hemisphere is not noted were made for the site as it is, which is noted before an import can change the site.
+    private SlotSettings Resolved(SlotSettings slot)
+    {
+        if (slot.Site is { Mode: SiteMode.Linked } && sites?.Resolve(slot.Site) is { } place)
+            slot = slot with { Site = place };
+        return slot.Park.South is null && slot.Site?.Custom is { } stands
+            ? slot with { Park = slot.Park with { South = stands.LatitudeDeg < 0 } }
             : slot;
+    }
 
     private string Described(SlotSite? site) => site switch
     {

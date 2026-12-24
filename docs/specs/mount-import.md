@@ -45,6 +45,12 @@ Not taken: the name, driver, voice, 3D view, charts, snap, PHD2, health threshol
 - Park positions are turned for the target: a position is read as where the source's mount stands (its hemisphere and
   its driver's way of counting) and written as what drives the target there. The preview says when that changes them.
   Home sensor positions are copied as they are.
+- Added 2026-12-24, from the review of the fixes: the hemisphere the imported positions were turned for is recorded
+  (`Park.South`: the target's site, the one imported with them, or the source's if the target has none). The
+  target's own park positions and home position that were made for the other hemisphere are turned to it in the same
+  save, so a site imported with the positions, after them, or changed later is followed (sites.md). A source that has
+  crossed the equator and not connected since is read as it will park once turned. A parked target that owes a turn
+  is unparked first, as for any change of its park position.
 - Two park positions of one name are not imported.
 - The preview and log show everything a group changes, the limit actions' park positions and tracking limit included.
 - What a file does not hold is not offered. What the source leaves unset is named, and the target keeps its own.

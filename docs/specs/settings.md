@@ -37,6 +37,9 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   be read is never written over: defaults, read-only.
 - A slot is not taken to be parked when its file came from a backup or a newer version, or when its driver, mount
   type or connection (address, port or adapter; not speed) is changed. Both are said.
+- Added 2026-12-24, from the review of the fixes: the same when an upgrade fails and a backup is used in the file's
+  place, and when loading removes the position a slot is parked at (or cannot read its name): the slot is no longer
+  taken to be parked, and the log says so. A slot parked at one position stays parked when another is removed.
 - A park or unpark that cannot be saved raises an alert until a later one is saved.
 - Park and home angles are within 360 degrees; a park position needs its angles; baud is 1200 to 921600. A chosen
   park name that is not saved is allowed and said at load.

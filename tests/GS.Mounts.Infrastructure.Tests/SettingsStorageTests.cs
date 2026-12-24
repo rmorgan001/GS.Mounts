@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -148,6 +148,69 @@ public sealed class SettingsStorageTests : IDisposable
         settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
         settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
         settings.Warning.ShouldNotBeNull().ShouldContain("parked");
+    }
+
+    private sealed class Step(int from, Action<System.Text.Json.Nodes.JsonObject> apply) : ISettingsMigration
+    {
+        public int From => from;
+        public void Apply(System.Text.Json.Nodes.JsonObject root) => apply(root);
+    }
+
+    [Fact]
+    public void A_failed_upgrade_that_falls_back_to_the_backup_does_not_mark_a_mount_parked()
+    {
+        SaveTwice(Parked());
+        // The file says it was unparked since the backup was made, and cannot be brought up to date.
+        File.WriteAllText(FilePath, File.ReadAllText(FilePath)
+            .Replace("\"atPark\": true", "\"atPark\": false")
+            .Replace("\"schemaVersion\": 3", "\"poison\": 1, \"schemaVersion\": 3"));
+        File.ReadAllText(FilePath).ShouldContain("\"atPark\": false");
+        File.ReadAllText(FilePath).ShouldContain("poison");
+
+        var settings = new SettingsService(_folder.Path, [], 4,
+        [
+            new Step(3, root =>
+            {
+                if (root.ContainsKey("poison")) throw new InvalidOperationException("poisoned");
+            })
+        ]);
+
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+        settings.Warning.ShouldNotBeNull().ShouldContain("parked");
+    }
+
+    [Fact]
+    public void A_mount_parked_at_a_position_that_loading_removes_is_no_longer_taken_to_be_parked()
+    {
+        SaveTwice(Parked());
+        File.WriteAllText(FilePath, File.ReadAllText(FilePath).Replace("\"axis1Degrees\": 60", "\"axis1Degrees\": 400"));
+        File.ReadAllText(FilePath).ShouldContain("400");
+
+        var settings = Open();
+
+        settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 ") && m.Contains("parked") && m.Contains("Roof"));
+        settings.ResetSlots.ShouldContain(1);
+    }
+
+    [Fact]
+    public void A_mount_parked_at_one_position_stays_parked_when_loading_removes_another()
+    {
+        var parked = Parked();
+        SaveTwice(parked with
+        {
+            Park = parked.Park with { Positions = [.. parked.Park.Positions, new ParkPosition("Low", new AxisPosition(11, 12))] }
+        });
+        File.WriteAllText(FilePath, File.ReadAllText(FilePath).Replace("\"axis1Degrees\": 11", "\"axis1Degrees\": 400"));
+        File.ReadAllText(FilePath).ShouldContain("400");
+
+        var settings = Open();
+
+        settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Roof"]);
+        settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
     }
 
     [Fact]

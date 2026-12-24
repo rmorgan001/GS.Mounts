@@ -65,6 +65,17 @@ public static class WizardRules
     public static SlotSettings Move(SlotSettings draft, double from, double to, bool mirrored) =>
         HemisphereTurn.Move(draft, from, to, mirrored);
 
+    /// <summary>
+    /// A latitude in the hemisphere a slot's park and home positions were made for: the site's own, unless the slot
+    /// notes the other hemisphere, when it is the same distance the other side of the equator.
+    /// </summary>
+    public static double MadeFor(bool? south, double latitude)
+    {
+        if (south is not { } was || was == latitude < 0) return latitude;
+        var size = Math.Max(Math.Abs(latitude), 1);
+        return was ? -size : size;
+    }
+
     // What a slot leaves unsaid, said as the steps show it, so that Finish saves what was on the screen.
     private static SlotSettings Shown(SlotSettings slot)
     {
