@@ -392,11 +392,13 @@ public sealed class MountImportTests : IDisposable
         Source();
         Change(1, s => s with { Park = new ParkSettings
         {
-            Positions = [new ParkPosition("Shed", new AxisPosition(1, 2))], Name = "Shed"
+            Positions = [new ParkPosition("Shed", new AxisPosition(1, 2))], Name = "Shed", South = true
         } });
 
         Import.Apply(PreviewOf(), [ImportGroup.Park]);
 
+        // What was noted of the old positions does not apply to the imported ones.
+        _settings.GetSlot(1).Park.South.ShouldBeNull();
         _settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Shed", "Roof"]);
         _settings.GetSlot(1).Park.Name.ShouldBe("Roof");
     }

@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -61,41 +61,9 @@ public static class WizardRules
             ? park
             : park with { Name = park.Positions.Any(p => p.Name == "Home") ? "Home" : park.Positions[0].Name };
 
-    /// <summary>
-    /// A draft moved to another latitude: what was at home stays at home, and across the equator the other positions
-    /// are turned so that the mount stands as it did against the pole.
-    /// </summary>
-    public static SlotSettings Move(SlotSettings draft, double from, double to, bool mirrored)
-    {
-        var mode = ModeOf(draft);
-        if (mode == AlignmentMode.AltAz || from == to) return draft;
-        AxisGeometry At(double latitude) =>
-            new(new GeometryOptions(mode, latitude) { NorthernDeclinationMirrored = mirrored });
-        var (before, after) = (At(from), At(to));
-        var across = from < 0 != to < 0;
-        static double Within(double a) => a > 360 ? a - 360 : a < -360 ? a + 360 : a;
-        AxisPosition Turned(AxisPosition p)
-        {
-            if (!across) return p;
-            var turned = after.AppToMount(before.AppFromMount(p));
-            return new(Within(turned.Axis1Degrees), Within(turned.Axis2Degrees));
-        }
-        AxisPosition? home = draft.HomePosition is null ? DefaultPositions.Home(before) : null;
-        bool AtHome(AxisPosition p) => home is { } was && Math.Abs(p.Axis1Degrees - was.Axis1Degrees) < 0.01
-                                       && Math.Abs(p.Axis2Degrees - was.Axis2Degrees) < 0.01;
-        return draft with
-        {
-            Park = draft.Park with
-            {
-                Positions =
-                [
-                    .. draft.Park.Positions.Select(p =>
-                        p with { Position = AtHome(p.Position) ? DefaultPositions.Home(after) : Turned(p.Position) })
-                ]
-            },
-            HomePosition = draft.HomePosition is { } own ? Turned(own) : null
-        };
-    }
+    /// <summary>See <see cref="HemisphereTurn.Move"/>.</summary>
+    public static SlotSettings Move(SlotSettings draft, double from, double to, bool mirrored) =>
+        HemisphereTurn.Move(draft, from, to, mirrored);
 
     // What a slot leaves unsaid, said as the steps show it, so that Finish saves what was on the screen.
     private static SlotSettings Shown(SlotSettings slot)
@@ -172,7 +140,7 @@ public static class WizardRules
         if (next.Watchdog.ParkName is { } watched && park.Positions.All(p => p.Name != watched))
             next = next with { Watchdog = next.Watchdog with { ParkName = null } };
         // The mount is taken to stand at home, not where it was last parked.
-        return next with { Park = park with { AtPark = false } };
+        return next with { Park = park with { AtPark = false, South = latitude < 0 } };
     }
 
     // What an import put in the draft beyond the settings the wizard asks for.
@@ -229,12 +197,8 @@ public static class WizardRules
         };
     }
 
-    /// <summary>The alignment a slot's driver settings name; German equatorial when they name none.</summary>
-    public static AlignmentMode ModeOf(SlotSettings slot) =>
-        slot.DriverSettings["mountType"] is JsonValue value && value.TryGetValue<string>(out var name)
-        && Enum.TryParse<AlignmentMode>(name, true, out var mode)
-            ? mode
-            : AlignmentMode.GermanPolar;
+    /// <summary>See <see cref="HemisphereTurn.ModeOf"/>.</summary>
+    public static AlignmentMode ModeOf(SlotSettings slot) => HemisphereTurn.ModeOf(slot);
 
     /// <summary>
     /// The longitude meant when its sign disagrees with the computer's time zone by more than three hours, or null.

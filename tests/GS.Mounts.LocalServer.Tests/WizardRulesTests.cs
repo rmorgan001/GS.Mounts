@@ -47,6 +47,17 @@ public sealed class WizardRulesTests
         (draft.Slot, draft.Step, draft.SavedUtc).ShouldBe((2, 1, Now));
     }
 
+    // Its positions are made for the site chosen, so the next connection must not turn them again.
+    [Theory]
+    [InlineData(28.5, false)]
+    [InlineData(-33, true)]
+    public void Finish_notes_which_hemisphere_the_positions_are_for(double latitude, bool south)
+    {
+        var saved = Saved();
+
+        WizardRules.ApplyTo(WizardRules.Start(2, saved, Now), saved, latitude).Park.South.ShouldBe(south);
+    }
+
     [Fact]
     public void Finish_sets_half_sidereal_guide_rates_and_is_not_parked()
     {

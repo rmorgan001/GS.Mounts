@@ -85,7 +85,8 @@ internal static class MountSettingsMap
                     .. slot.Park.Positions.Select(own => imported.FirstOrDefault(p => p.Name == own.Name) ?? own),
                     .. imported.Where(p => slot.Park.Positions.All(own => own.Name != p.Name))
                 ];
-                return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name } };
+                // Turned for the mount as it is now: which hemisphere that is, is noted when it next connects.
+                return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name, South = null } };
             },
             [
                 ("Park position", s => s.Park.Name ?? NotSet),

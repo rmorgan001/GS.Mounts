@@ -50,6 +50,11 @@ public sealed record ParkSettings
 
     /// <summary>Start tracking when an equatorial mount is unparked.</summary>
     public bool TrackAfterUnpark { get; init; } = true;
+
+    /// <summary>
+    /// South of the equator when the positions and the home position were made; null when that is not yet known.
+    /// </summary>
+    public bool? South { get; init; }
 }
 
 /// <summary>Limits enforced by the pointing layer.</summary>

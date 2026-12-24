@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -17,6 +17,7 @@ using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Infrastructure.Settings;
@@ -65,6 +66,7 @@ public sealed class ServerData : IDisposable
         if (simulateAll) settings.ChangeInMemory(Simulated);
         // Before anything listens: it is how the installation starts, not a change to take a snapshot of.
         if (first && !settings.IsReadOnly && !sites.IsReadOnly) FirstStart.Create(settings, sites);
+        if (!settings.IsReadOnly) NoteHemispheres(settings, sites);
         if (taking is not null)
         {
             settings.SlotChanged += (_, _) => taking.Saved();
@@ -72,6 +74,26 @@ public sealed class ServerData : IDisposable
             sites.Changed += (_, _) => taking.Saved();
         }
         return new ServerData(settings, sites, taking);
+    }
+
+    // The hemisphere each mount's positions were made for, from a file that does not yet say: noted before a site can be
+    // changed, so that a move across the equator is known for what it is.
+    private static void NoteHemispheres(ISettingsService settings, ISiteManager sites)
+    {
+        for (var slot = 1; slot <= SlotSettings.SlotCount; slot++)
+        {
+            var own = settings.GetSlot(slot);
+            if (!own.IsConfigured || own.Park.South is not null || sites.Resolve(own.Site) is not { } site) continue;
+            try
+            {
+                settings.UpdateSlot(slot, s => s with { Park = s.Park with { South = site.LatitudeDegrees < 0 } });
+            }
+            catch (SettingsException e)
+            {
+                // Noted at the next connection instead.
+                System.Diagnostics.Trace.TraceWarning("Slot {0}'s hemisphere was not noted: {1}", slot, e.Message);
+            }
+        }
     }
 
     /// <summary>

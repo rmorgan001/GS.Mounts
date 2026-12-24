@@ -1,4 +1,4 @@
-/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+﻿/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published
@@ -266,6 +266,7 @@ internal static class GsServerSettingsMap
             {
                 Park = slot.Park with
                 {
+                    South = null,
                     Positions = positions,
                     Name = imported.Any(p => p.Name == selected) ? selected : slot.Park.Name
                 }

@@ -135,6 +135,21 @@ internal sealed class MountConnection : IDisposable
                       ?? throw new SlotNotConfiguredException(
                           $"{SlotLabel.ChooserName(_slot)} uses driver {settings.DriverId}, which is not installed \u2014 open Setup");
 
+        // Park and home positions made for the other side of the equator are turned before they are used, however the
+        // site came to be moved. A connected mount keeps its hemisphere, so this is the place.
+        var latitude = _services.Sites.Resolve(settings.Site)!.Value.LatitudeDegrees;
+        var mirrored = factory.NorthernDeclinationMirrored;
+        var followed = HemisphereTurn.Follow(settings, latitude, mirrored);
+        if (followed.Park.South != settings.Park.South)
+        {
+            Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored));
+            if (settings.Park.South is not null && (settings.Park.Positions.Count > 0 || settings.HomePosition is not null))
+                Warn(AlertCatalog.SiteHemisphere(_slot),
+                    $"The site is now {(latitude < 0 ? "south" : "north")} of the equator: the park and home positions " +
+                    "were turned to match. Check them before parking");
+            settings = followed;
+        }
+
         // A mount switched on afresh stands at home, whatever was saved of its being parked.
         if (factory.StartsAtHome && settings.Park.AtPark)
         {

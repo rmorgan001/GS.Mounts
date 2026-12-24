@@ -332,6 +332,22 @@ public sealed class GsServerImportTests : IDisposable
         Preview(text => Added(text, "St4Guiderate", "3")).Report.Unmapped.ShouldContain("SkyTelescope.St4Guiderate");
     }
 
+    // Turned for the mount as it is now: what was noted of its old positions no longer applies to these.
+    [Fact]
+    public void Imported_park_positions_are_not_taken_to_be_for_the_old_hemisphere()
+    {
+        _settings.UpdateSlot(1, new SlotSettings
+        {
+            Slot = 1, DriverId = "SkyWatcher", Park = new ParkSettings { South = true }
+        });
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
+        Put("1.0.0.0", change: text => With(text, "Latitude", "33.5"));
+
+        import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Site, ImportGroup.Park]);
+
+        _settings.GetSlot(1).Park.South.ShouldBeNull();
+    }
+
     [Fact]
     public void Park_positions_are_turned_for_a_mount_whose_declination_axis_is_mirrored()
     {

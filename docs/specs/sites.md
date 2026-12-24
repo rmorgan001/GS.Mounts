@@ -31,6 +31,8 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Linked -> Custom pre-fills from the site. "Save as new site" creates a site from custom values and links the slot.
 - siteId not found: warning on Overview; slot cannot connect until a site is chosen.
 
+**Across the equator** (added Dec 23, from the review): park and home positions are axis angles, so each slot records which hemisphere they were made for (`Park.South`). However its site came to move, a slot whose resolved latitude is now on the other side has them turned when it next connects, with an alert; a connected mount keeps its hemisphere until then. The wizard records it at Finish, imports clear it, and the server records it at start for a file that does not say.
+
 ## Delete a site in use
 - RefuseIfInUse (default): fail and list slots. DetachSlotsToCustom: copy values into each linked slot as Custom,
   then delete. UI offers both.
