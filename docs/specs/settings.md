@@ -34,9 +34,14 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - A missing file with a settings.json.bak beside it is recovered from the backup, with a warning. The same for
   sites.json.
 - A file another program holds is tried again for about a second, when read and when written. A backup that cannot
-  be read is never written over: defaults, read-only.
+  be read is never written over: defaults, read-only. Saves still happen one at a time and in order, but reading the
+  settings does not wait for a save that is waiting for the file (added Dec 24, second review): until it is written,
+  readers are given what was saved before.
 - A slot is not taken to be parked when its file came from a backup or a newer version, or when its driver, mount
-  type or connection (address, port or adapter; not speed) is changed. Both are said.
+  type or connection (address, port or adapter; not speed) is changed. Both are said. Two adapters are compared by
+  their identity, whatever the port; where only one side names an adapter (a port first typed or imported by name
+  and later chosen from the list, or the other way round) the port's name is all there is to go by, and the slot
+  stays parked if that is the same.
 - Added 2026-12-24, from the review of the fixes: the same when an upgrade fails and a backup is used in the file's
   place, and when loading removes the position a slot is parked at (or cannot read its name): the slot is no longer
   taken to be parked, and the log says so. A slot parked at one position stays parked when another is removed.

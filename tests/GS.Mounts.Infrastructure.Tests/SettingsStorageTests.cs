@@ -224,7 +224,9 @@ public sealed class SettingsStorageTests : IDisposable
     public static TheoryData<string, bool> Changes => new()
     {
         { "driver", false }, { "mount type", false }, { "port", false }, { "network", false },
-        { "speed", true }, { "name", true }, { "same adapter, another port", true }
+        { "speed", true }, { "name", true }, { "same adapter, another port", true },
+        // With an adapter's identity on one side only there is the port's name to go by, and that has not changed.
+        { "the port's adapter now named", true }
     };
 
     [Theory]
@@ -251,10 +253,36 @@ public sealed class SettingsStorageTests : IDisposable
             },
             "speed" => s with { Transport = s.Transport! with { Baud = 9600 } },
             "name" => s with { DisplayName = "Shed" },
+            "the port's adapter now named" => s with { Transport = s.Transport! with { Usb = adapter } },
             _ => s with { Transport = s.Transport! with { FallbackPort = "COM9" } }
         });
 
         settings.GetSlot(1).Park.AtPark.ShouldBe(stillParked);
         told.ShouldBe(stillParked ? [] : [1]);
+    }
+
+    // Another program holds the file, and the save waits for it: nobody reading the settings waits with it.
+    [Fact]
+    public async Task Reading_does_not_wait_for_a_save_that_is_waiting_for_the_file()
+    {
+        var settings = Open();
+        settings.Save(Parked());
+        Task save;
+        using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            save = Task.Run(() => settings.UpdateSlot(1, s => s with { DisplayName = "Shed" }));
+            await Task.Delay(250);
+            save.IsCompleted.ShouldBeFalse();
+
+            var read = Task.Run(() => (settings.GetSlot(1).DisplayName, settings.Server.KestrelPort));
+            (await Task.WhenAny(read, Task.Delay(400))).ShouldBe(read, "a reader waited for the save");
+            // Not saved yet, so not yet so.
+            (await read).DisplayName.ShouldNotBe("Shed");
+            save.IsCompleted.ShouldBeFalse();
+        }
+
+        await save.WaitAsync(TimeSpan.FromSeconds(5));
+        settings.GetSlot(1).DisplayName.ShouldBe("Shed");
+        Open().GetSlot(1).DisplayName.ShouldBe("Shed");
     }
 }

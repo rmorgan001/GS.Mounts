@@ -32,8 +32,13 @@ public sealed class SettingsService : ISettingsService
     /// <summary>The schema version this build writes.</summary>
     public const int CurrentVersion = 3;
 
-    // One lock for reading and changing, so that changes happen one at a time.
+    // Changes happen one at a time, in the order they were asked for: held for the whole of a save, the wait for a
+    // file another program holds included.
     private readonly Lock _gate = new();
+    // Held to read what is saved, and by a save only while it reads and replaces it, never while it writes the file: a
+    // command that looks at a setting first (a client's MoveAxis or PulseGuide) is not kept waiting by a held file.
+    // Taken inside _gate, never the other way round.
+    private readonly Lock _read = new();
     private readonly IReadOnlyList<IDriverSettingsSchema> _drivers;
     private readonly JsonStore<SettingsData> _store;
     private Func<int, bool> _isRunning = _ => false;
@@ -63,8 +68,11 @@ public sealed class SettingsService : ISettingsService
         lock (_gate)
         {
             if (!_store.IsReadOnly) throw new InvalidOperationException("These settings are saved to a file");
-            var slots = new SortedDictionary<int, SlotSettings>(
-                _store.Value.Slots.ToDictionary(s => s.Key, s => change(SettingsJson.Copy(s.Value))));
+            SortedDictionary<int, SlotSettings> slots;
+            lock (_read)
+                slots = new SortedDictionary<int, SlotSettings>(
+                    _store.Value.Slots.ToDictionary(s => s.Key, s => SettingsJson.Copy(s.Value)));
+            foreach (var slot in slots.Keys.ToList()) slots[slot] = change(slots[slot]);
             _store.Save(_store.Value with { Slots = slots });
         }
     }
@@ -77,7 +85,7 @@ public sealed class SettingsService : ISettingsService
         _drivers = drivers;
         _store = new JsonStore<SettingsData>(
             directory, "settings", currentVersion, steps, new SettingsData(new ServerSettings(), []),
-            new SettingsReader(drivers).Read, Write, upgrading, memoryOnly);
+            new SettingsReader(drivers).Read, Write, upgrading, memoryOnly, _read);
         if (_store.Recovered || _store.Newer) ForgetOldParks();
     }
 
@@ -132,7 +140,7 @@ public sealed class SettingsService : ISettingsService
     /// <inheritdoc />
     public ServerSettings Server
     {
-        get { lock (_gate) return SettingsJson.Copy(_store.Value.Server); }
+        get { lock (_read) return SettingsJson.Copy(_store.Value.Server); }
     }
 
     /// <inheritdoc />
@@ -150,7 +158,7 @@ public sealed class SettingsService : ISettingsService
     /// <inheritdoc />
     public SlotSettings GetSlot(int slot)
     {
-        lock (_gate)
+        lock (_read)
             return _store.Value.Slots.TryGetValue(slot, out var stored)
                 ? SettingsJson.Copy(stored)
                 : new SlotSettings { Slot = slot };
@@ -255,7 +263,9 @@ public sealed class SettingsService : ISettingsService
         return SameDevice(saved.Transport, next.Transport) ? null : "its connection has changed";
     }
 
-    // The speed does not change which mount is there, nor does a new port for the same adapter.
+    // The speed does not change which mount is there, nor does a new port for the same adapter. With an adapter named
+    // on one side only, the port's name is all there is to go by: a port typed or imported by name and later chosen
+    // from the list gains the identity of the adapter on it, and is the same mount.
     private static bool SameDevice(TransportSettings? was, TransportSettings? now)
     {
         if (was is null || now is null) return was is null && now is null;
