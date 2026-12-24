@@ -2242,12 +2242,6 @@
   <data name="HintWizardGuide" xml:space="preserve"><value>在设置向导的每一步显示一张简短卡片，说明该步骤要做什么。需要先开启“导览”</value></data>
   <data name="PointingModel" xml:space="preserve"><value>指向模型</value></data>
   <data name="HintPointingModel" xml:space="preserve"><value>记录每台已连接赤道仪的每次同步，并据此拟合赤道仪自身的指向误差（极轴对准、视准差、轴不垂直、指标差）。它只做测量：不会移动赤道仪，也不会改变其指向。关闭时不记录任何内容，也不运行额外的线程</value></data>
-  <data name="DeleteAllPoints" xml:space="preserve"><value>删除所有点</value></data>
-  <data name="HintDeleteAllPoints" xml:space="preserve"><value>把每台赤道仪的指向模型文件移到 deleted 文件夹，模型从零重新开始。不会销毁任何内容，文件仍保留在那里。</value></data>
-  <data name="ConfirmDeleteAllPoints" xml:space="preserve"><value>把每台赤道仪的指向模型文件移到 deleted 文件夹吗？每个模型都将从零重新开始。</value></data>
-  <data name="PointsDeleted" xml:space="preserve"><value>已把 {0} 台赤道仪的指向模型文件移到 deleted 文件夹。</value></data>
-  <data name="NoPointsToDelete" xml:space="preserve"><value>没有需要移动的指向模型文件。</value></data>
-  <data name="DeleteAllPointsFailed" xml:space="preserve"><value>并非所有指向模型文件都能移动：{0}</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>知道了</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>隐藏指引</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>赤道仪与连接</value></data>

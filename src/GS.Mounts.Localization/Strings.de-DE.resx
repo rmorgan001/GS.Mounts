@@ -2242,12 +2242,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Zeigt bei jedem Schritt des Einrichtungsassistenten eine kurze Karte, die sagt, was dort zu tun ist. Sie setzt eingeschaltete „Geführte Rundgänge“ voraus</value></data>
   <data name="PointingModel" xml:space="preserve"><value>Zeigmodell</value></data>
   <data name="HintPointingModel" xml:space="preserve"><value>Zeichnet jede Synchronisierung jeder verbundenen Montierung auf und bestimmt daraus die eigenen Zeigefehler der Montierung (Polausrichtung, Konus, Achsenschiefe, Indexfehler). Es misst nur: Es bewegt keine Montierung und ändert nicht, wohin sie zeigt. Ausgeschaltet wird nichts aufgezeichnet und kein zusätzlicher Thread läuft</value></data>
-  <data name="DeleteAllPoints" xml:space="preserve"><value>Alle Punkte löschen</value></data>
-  <data name="HintDeleteAllPoints" xml:space="preserve"><value>Verschiebt die Zeigemodell-Dateien jeder Montierung in den Ordner „deleted“, sodass die Modelle bei null beginnen. Nichts wird zerstört; die Dateien bleiben dort.</value></data>
-  <data name="ConfirmDeleteAllPoints" xml:space="preserve"><value>Die Zeigemodell-Dateien jeder Montierung in den Ordner „deleted“ verschieben? Jedes Modell beginnt bei null.</value></data>
-  <data name="PointsDeleted" xml:space="preserve"><value>Die Zeigemodell-Dateien von {0} Montierung(en) wurden in den Ordner „deleted“ verschoben.</value></data>
-  <data name="NoPointsToDelete" xml:space="preserve"><value>Es gab keine Zeigemodell-Dateien zu verschieben.</value></data>
-  <data name="DeleteAllPointsFailed" xml:space="preserve"><value>Nicht alle Zeigemodell-Dateien konnten verschoben werden: {0}</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Verstanden</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>Hilfe ausblenden</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Montierung und Verbindung</value></data>

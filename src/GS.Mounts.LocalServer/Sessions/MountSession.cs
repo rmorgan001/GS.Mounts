@@ -149,12 +149,6 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             reading.HourAngleRadians, reading.SlopeArcsecondsPerMinute, reading.SlopeStandardError,
             reading.RefractionRateArcsecondsPerMinute));
 
-    /// <summary>Stops the pointing model of the open connection, if any, so that its files can be moved.</summary>
-    internal void StopPointingModel() => _connection?.StopPointingModel();
-
-    /// <summary>Starts the pointing model again, from nothing, if the switch is on and a connection is open.</summary>
-    internal void RestartPointingModel() => _connection?.Apply();
-
     internal void PoleAdjusted() => ActiveOrNull?.PointingModel?.PoleAdjusted();
 
     // PHD2's event server for the instance, which listens on 4400 + instance - 1.

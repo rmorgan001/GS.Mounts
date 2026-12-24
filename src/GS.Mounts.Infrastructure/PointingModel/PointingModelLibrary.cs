@@ -356,7 +356,7 @@ public sealed class PointingModelLibrary
             var name = Path.GetFileName(folder);
             if (name.Length < StampFormat.Length || !DateTimeOffset.TryParseExact(name[..StampFormat.Length], StampFormat, CultureInfo.InvariantCulture,
                     DateTimeStyles.AssumeUniversal, out var when)) continue;
-            // Delete all points keeps whole mount folders under deleted\: those are not this library's to remove.
+            // An earlier build could put whole mount folders under deleted\: those are not this library's to remove.
             if (name.Length == StampFormat.Length) continue;
             if (_time.GetUtcNow() - when > KeepDeleted)
             {

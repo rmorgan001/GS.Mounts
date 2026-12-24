@@ -149,14 +149,6 @@
             <FieldHelp About="@(Text["PointingModel"])" Note="@Text["HintPointingModel"]">
                 <label class="check"><input type="checkbox" name="PointingModel" @bind="_view.PointingModel" /> @Text["PointingModel"]</label>
             </FieldHelp>
-            <FieldHelp About="@(Text["DeleteAllPoints"])" Note="@Text["HintDeleteAllPoints"]">
-                <ConfirmButton Class="delete-all-points" Label="@Text["DeleteAllPoints"]" Question="@Text["ConfirmDeleteAllPoints"]"
-                               Yes="@Text["DeleteAllPoints"]" Hint="@Text["HintDeleteAllPoints"]" Confirmed="DeleteAllPoints" />
-            </FieldHelp>
-            @if (_pointsDeleted is { } deleted)
-            {
-                <Notice Class="message ok" Dismissed="@(() => _pointsDeleted = null)">@deleted</Notice>
-            }
             @if (_voices.Count > 0)
             {
                 <FieldHelp About="@(Text["TourVoice"])" Note="@Text["HintTourVoice"]">
@@ -308,7 +300,6 @@
     private bool _gamepad;
     private bool _packing;
     private string? _packageMade;
-    private string? _pointsDeleted;
     private string? _packageError;
     private SettingsFileViewModel? _file;
     private bool _saved;
@@ -379,20 +370,6 @@
     {
         _done = null;
         await Away(_view!.OpenRegistration);
-    }
-
-    private async Task DeleteAllPoints()
-    {
-        if (Services.GetService(typeof(ISlotDirectory)) is not ISlotDirectory slots) return;
-        try
-        {
-            var moved = await Task.Run(slots.DeletePointingModels);
-            _pointsDeleted = moved == 0 ? Text["NoPointsToDelete"] : Text["PointsDeleted", moved];
-        }
-        catch (Exception e)
-        {
-            _packageError = Text["DeleteAllPointsFailed", e.Message];
-        }
     }
 
     private Task ShowRegistration() => Away(_view!.ShowRegistration);

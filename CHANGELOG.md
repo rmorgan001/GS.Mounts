@@ -8,6 +8,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Removed
+
+- **Delete all points** in Server Settings. Remove a model or a sync series on the Points tab instead.
+
 ### Fixed
 
 - **Low sites:** a site between 300 and 500 m below sea level no longer makes coordinate conversions fail.

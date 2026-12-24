@@ -144,8 +144,6 @@ The back of the card has two halves, **Models** and **Settings for every model**
 
 The settings below the models control how syncs are weighted and set aside, refraction, and what "trusted" requires. Each has a hint. The defaults are a sensible start, and **Reset to defaults** at the foot brings them back; press **Save settings** to keep that.
 
-**Delete all points**, in Server Settings, moves every mount's model files to a `deleted` folder so that all models start again.
-
 ## If something looks wrong
 
 Send the mount's session log for that night, from `Documents\GS.Mounts\Mount1Logs` (the number is the mount's). Lines containing `PointingModel|` record each sync, each exclusion, each fit and each new series (the log calls it a frame).

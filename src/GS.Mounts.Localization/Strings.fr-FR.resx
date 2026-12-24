@@ -2242,12 +2242,6 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HintWizardGuide" xml:space="preserve"><value>Affiche une courte carte à chaque étape de l’assistant de configuration pour dire quoi y faire. Elle nécessite que « Visites guidées » soit activé</value></data>
   <data name="PointingModel" xml:space="preserve"><value>Modèle de pointage</value></data>
   <data name="HintPointingModel" xml:space="preserve"><value>Enregistre chaque synchronisation de chaque monture connectée et en déduit les erreurs de pointage propres à la monture (mise en station, collimation, non-perpendicularité, index). Il ne fait que mesurer : il ne déplace jamais une monture et ne change pas où elle pointe. Désactivé, rien n’est enregistré et aucun fil d’exécution supplémentaire ne tourne</value></data>
-  <data name="DeleteAllPoints" xml:space="preserve"><value>Supprimer tous les points</value></data>
-  <data name="HintDeleteAllPoints" xml:space="preserve"><value>Déplace les fichiers du modèle de pointage de chaque monture dans le dossier « deleted » : les modèles repartent de zéro. Rien n’est détruit ; les fichiers y restent.</value></data>
-  <data name="ConfirmDeleteAllPoints" xml:space="preserve"><value>Déplacer les fichiers du modèle de pointage de chaque monture dans le dossier « deleted » ? Chaque modèle repart de zéro.</value></data>
-  <data name="PointsDeleted" xml:space="preserve"><value>Les fichiers du modèle de pointage de {0} monture(s) ont été déplacés dans le dossier « deleted ».</value></data>
-  <data name="NoPointsToDelete" xml:space="preserve"><value>Il n’y avait aucun fichier de modèle de pointage à déplacer.</value></data>
-  <data name="DeleteAllPointsFailed" xml:space="preserve"><value>Les fichiers du modèle de pointage n’ont pas tous pu être déplacés : {0}</value></data>
   <data name="TourCoachGotIt" xml:space="preserve"><value>Compris</value></data>
   <data name="TourCoachHide" xml:space="preserve"><value>Masquer le guide</value></data>
   <data name="TourWizardCoachConnectionTitle" xml:space="preserve"><value>Monture et liaison</value></data>
