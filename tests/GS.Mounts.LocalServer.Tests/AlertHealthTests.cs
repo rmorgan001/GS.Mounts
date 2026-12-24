@@ -71,6 +71,46 @@ public sealed class AlertHealthTests : IDisposable
         Impact().ShouldBe(HealthImpact.None);
     }
 
+    // The oldest of a colour goes as a new one comes, but not a condition that is still so (docs/specs/notices.md).
+    [Fact]
+    public void A_condition_still_present_is_not_pushed_out_by_later_notices()
+    {
+        Raise(AlertCatalog.Motion(1));
+        for (var i = 0; i < AlertLimit.Each; i++)
+        {
+            Later(TimeSpan.FromSeconds(1));
+            _alerts.Raise(AlertCatalog.Log(1, "Move", $"failure {(char)('a' + i % 26)}{(char)('a' + i / 26)}"),
+                AlertSeverity.Error, 1, "Log", "failed");
+        }
+
+        _alerts.All().ShouldContain(a => a.Key == AlertCatalog.Motion(1) && !a.Resolved);
+        Later(TimeSpan.FromHours(1));
+        Impact().ShouldBe(HealthImpact.Amber);
+        // Room is made from what is over: the oldest event went in its place.
+        _alerts.All().Count(a => a.Slot == 1).ShouldBe(AlertLimit.Each);
+
+        // Once ended it takes its turn like any other.
+        _alerts.Resolve(AlertCatalog.Motion(1));
+        _alerts.Raise(AlertCatalog.Log(1, "Move", "one more"), AlertSeverity.Error, 1, "Log", "failed");
+        _alerts.All().ShouldNotContain(a => a.Key == AlertCatalog.Motion(1));
+        _alerts.All().Count(a => a.Slot == 1).ShouldBe(AlertLimit.Each);
+    }
+
+    // Nothing that is still so is dropped to keep the number: the list is then longer than its limit.
+    [Fact]
+    public void Conditions_all_still_present_are_all_kept_past_the_limit()
+    {
+        for (var i = 0; i < AlertLimit.Each + 3; i++)
+        {
+            Raise(AlertCatalog.Phd(1), severity: AlertSeverity.Warning);
+            // Read, so that the next is listed anew while this one goes on.
+            Read();
+            Later(TimeSpan.FromSeconds(1));
+        }
+
+        _alerts.All().Count(a => a.Key == AlertCatalog.Phd(1) && !a.Resolved).ShouldBe(AlertLimit.Each + 3);
+    }
+
     [Fact]
     public void A_condition_colours_until_resolved_read_or_not()
     {

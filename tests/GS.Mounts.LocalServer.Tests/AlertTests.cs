@@ -57,6 +57,10 @@ public sealed class AlertTests : IDisposable
 
     private void Later(double seconds = 1) => _time.Now += TimeSpan.FromSeconds(seconds);
 
+    // Something that happened and is over: what the oldest-goes-first rule takes. A condition still so is kept.
+    private Alert Happened(string key, AlertSeverity severity = AlertSeverity.Error, int? slot = 1) =>
+        _alerts.Raise(key, severity, slot, "Mount", "m", lasting: false);
+
     // ---- The service ------------------------------------------------------------------------------------
 
     [Fact]
@@ -151,13 +155,13 @@ public sealed class AlertTests : IDisposable
     public void The_last_ninety_nine_red_and_ninety_nine_amber_are_kept_and_the_oldest_of_each_goes_first()
     {
         var oldestRed = Raise("red old", AlertSeverity.Error);
-        var oldestAmber = Raise("amber old", AlertSeverity.Warning);
+        var oldestAmber = Happened("amber old", AlertSeverity.Warning);
         _alerts.Resolve("red old");
         for (var i = 0; i < AlertService.KeptEach; i++)
         {
             Later(0.01);
-            Raise($"r{i}", AlertSeverity.Critical);
-            Raise($"a{i}", AlertSeverity.Warning);
+            Happened($"r{i}", AlertSeverity.Critical);
+            Happened($"a{i}", AlertSeverity.Warning);
         }
 
         var all = _alerts.All();
@@ -422,7 +426,7 @@ public sealed class AlertTests : IDisposable
         for (var i = 0; i < 120; i++)
         {
             Later(0.01);
-            Raise($"n{i}", AlertSeverity.Warning, slot: 1);
+            Happened($"n{i}", AlertSeverity.Warning, slot: 1);
         }
         var view = new AlertsViewModel(_alerts);
 
@@ -476,9 +480,9 @@ public sealed class AlertTests : IDisposable
         for (var i = 0; i < AlertLimit.Each + 5; i++)
         {
             Later(0.01);
-            Raise($"one{i}", AlertSeverity.Error, slot: 1);
-            Raise($"two{i}", AlertSeverity.Error, slot: 2);
-            Raise($"srv{i}", AlertSeverity.Warning, slot: null);
+            Happened($"one{i}", AlertSeverity.Error, slot: 1);
+            Happened($"two{i}", AlertSeverity.Error, slot: 2);
+            Happened($"srv{i}", AlertSeverity.Warning, slot: null);
         }
 
         var view = new AlertsViewModel(_alerts);

@@ -141,7 +141,7 @@ public sealed class NoticeServiceTests : IDisposable
     }
 
     [Fact]
-    public void Trimming_takes_the_oldest_of_a_colour_whatever_its_state()
+    public void Trimming_takes_the_oldest_of_a_colour_that_is_over_unread_or_not()
     {
         Raise("unread-ended");
         _alerts.Resolve("unread-ended");
