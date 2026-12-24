@@ -145,6 +145,8 @@ public sealed class ServerSetup(
 
     public IReadOnlyList<string> LockedOut => pin?.LockedOut ?? [];
 
+    public bool AllLockedOut => pin?.AllLockedOut ?? false;
+
     public void SetPin(string? value)
     {
         if (pin is null) throw new NotSupportedException("This server has no PIN");

@@ -32,7 +32,9 @@ stages. This note records what each stage built, the rulings made on the way, an
   posted by a page of another site (its `Origin` is not this server's address) is refused with 403 and counted against
   nobody, so a web page open on the server computer or on the network cannot use up the hundred. Typing the PIN in
   Server Settings and saving, the same one or a new one, clears every lock (and asks every phone again); the Overview
-  and Server Settings list the addresses shut out, for five minutes or for a day. The counts are kept in memory: a
+  and Server Settings list the addresses shut out, for five minutes or for a day, or say that every phone not yet let
+  in is shut out, and in both cases say how they are let in again. The keypad says "Try again later", no longer
+  "Wait 5 minutes". The counts are kept in memory: a
   restart of the server clears them. A changed PIN also sends a page already open back to the keypad within a second;
   a phone's page that never said which PIN it was let in by (started without what the server sent with the page) is
   treated as one let in by an old PIN. A request from this computer

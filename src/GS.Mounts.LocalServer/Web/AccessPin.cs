@@ -98,6 +98,16 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
         }
     }
 
+    /// <summary>Whether no PIN is taken from any address now: too many wrong ones came from all of them together.</summary>
+    public bool AllLockedOut
+    {
+        get
+        {
+            var now = time.GetUtcNow();
+            lock (_gate) return _networkUntil > now || _dayUntil > now;
+        }
+    }
+
     /// <summary>Whether a PIN is three digits.</summary>
     public static bool IsValid(string? pin) => SettingsValidator.IsPin(pin);
 

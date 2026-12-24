@@ -277,6 +277,58 @@ public sealed class HandControlGuardTests : IDisposable
         _pin.Enter("10.0.0.7", "123").ShouldBe(PinResult.Ok);
     }
 
+    // The owner is told at the server computer, and told how to let phones in again.
+    [Fact]
+    public async Task The_server_computer_says_when_every_new_phone_is_shut_out_and_how_to_let_them_in()
+    {
+        var setup = new ServerSetup(_h.Settings, _h.Clock, 5050, pin: _pin, network: true);
+        async Task<(string Overview, string Settings)> Pages()
+        {
+            await using var host = await WebUiHost.StartAsync(
+                TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+                setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), settings: _h.Settings, access: _pin, server: setup);
+            using var client = new HttpClient { BaseAddress = host.Address };
+            return (WebUtility.HtmlDecode(await client.GetStringAsync("")), WebUtility.HtmlDecode(await client.GetStringAsync("settings")));
+        }
+        const string all = "Every phone not yet let in is shut out for wrong PINs.";
+        const string how = "Type the PIN again in Server Settings and save to let them in.";
+
+        var quiet = await Pages();
+        quiet.Overview.ShouldNotContain(all);
+        quiet.Overview.ShouldNotContain(how);
+        setup.AllLockedOut.ShouldBeFalse();
+
+        foreach (var device in Enumerable.Range(1, 5)) GuessFrom($"10.0.1.{device}", 4);
+        setup.AllLockedOut.ShouldBeTrue();
+        var locked = await Pages();
+
+        locked.Overview.ShouldContain(all);
+        locked.Overview.ShouldContain(how);
+        locked.Settings.ShouldContain(all);
+        locked.Settings.ShouldContain(how);
+
+        setup.SetPin("123");
+        setup.AllLockedOut.ShouldBeFalse();
+        (await Pages()).Overview.ShouldNotContain(all);
+    }
+
+    [Fact]
+    public async Task One_address_shut_out_is_named_with_how_to_let_it_in()
+    {
+        var setup = new ServerSetup(_h.Settings, _h.Clock, 5050, pin: _pin, network: true);
+        GuessFrom("10.0.0.66", 4);
+        await using var host = await WebUiHost.StartAsync(
+            TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), settings: _h.Settings, access: _pin, server: setup);
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync(""));
+
+        page.ShouldContain("Shut out for wrong PINs: 10.0.0.66");
+        page.ShouldContain("Type the PIN again in Server Settings and save to let them in.");
+        page.ShouldNotContain("Every phone not yet let in");
+    }
+
     [Theory]
     [InlineData("http://evil.example")]
     [InlineData("https://192.168.1.20:5050")]

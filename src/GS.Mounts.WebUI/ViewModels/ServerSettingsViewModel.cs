@@ -74,6 +74,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>The addresses shut out of the hand control pages for wrong PINs.</summary>
     public IReadOnlyList<string> LockedOut => _setup.LockedOut;
 
+    /// <summary>No PIN is taken from any address now, for wrong PINs from all of them together.</summary>
+    public bool AllLockedOut => _setup.AllLockedOut;
+
     /// <summary>The network switch saved is not the one in use.</summary>
     /// <summary>Whether the secure pages are served with network access.</summary>
     public bool HttpsEnabled { get; set; } = true;

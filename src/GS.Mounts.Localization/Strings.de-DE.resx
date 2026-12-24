@@ -1885,6 +1885,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PinLockedOut" xml:space="preserve">
     <value>Wegen falscher PINs gesperrt: {0}</value>
   </data>
+  <data name="PinLockedOutAll" xml:space="preserve">
+    <value>Jedes noch nicht zugelassene Telefon ist wegen falscher PINs gesperrt.</value>
+  </data>
+  <data name="PinLockedOutClear" xml:space="preserve">
+    <value>Die PIN in den Servereinstellungen erneut eingeben und speichern, um sie wieder zuzulassen.</value>
+  </data>
   <data name="HcIdle" xml:space="preserve">
     <value>Bereit</value>
   </data>

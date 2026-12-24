@@ -102,9 +102,14 @@
                     <span class="hint">@Text["CertificatePasswordSet"]</span>
                 }
             </FieldHelp>
-            @if (_view.LockedOut is { Count: > 0 } locked)
+            @* Who is shut out for wrong PINs, and how they are let in again: by typing the PIN in the box above. *@
+            @if (_view.AllLockedOut)
             {
-                <Notice>@Text["PinLockedOut", string.Join(", ", locked)]</Notice>
+                <Notice Role="alert">@Text["PinLockedOutAll"] @Text["PinLockedOutClear"]</Notice>
+            }
+            else if (_view.LockedOut is { Count: > 0 } locked)
+            {
+                <Notice>@Text["PinLockedOut", string.Join(", ", locked)] @Text["PinLockedOutClear"]</Notice>
             }
             <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
                 <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>
