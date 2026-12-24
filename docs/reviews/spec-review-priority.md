@@ -20,11 +20,11 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 10 | `update-check.md` | Fetches from outside | Reviewed and findings fixed 2026-12-23 |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Reviewed and findings fixed 2026-12-23 |
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
-| 13 | `notices.md` | Display | Reviewed 2026-12-24. Medium findings fixed, low ones open; see below |
-| 14 | `popout-notices.md` | Display | Reviewed 2026-12-24. Medium findings fixed, low ones open; see below |
-| 15 | `sites.md` | Saved places | Reviewed 2026-12-23. Medium findings fixed, low ones open; see below |
-| 16 | `mount-gauges.md` | Display | Reviewed 2026-12-24. Medium findings fixed, low ones open; see below |
-| 17 | `new-install-defaults.md` | First-run values | Reviewed 2026-12-23. Medium findings fixed, low ones open; see below |
+| 13 | `notices.md` | Display | Reviewed 2026-12-24. Findings dealt with 2026-12-24; see below |
+| 14 | `popout-notices.md` | Display | Reviewed 2026-12-24. Findings dealt with 2026-12-24; see below |
+| 15 | `sites.md` | Saved places | Reviewed 2026-12-23. Findings dealt with 2026-12-24; see below |
+| 16 | `mount-gauges.md` | Display | Reviewed 2026-12-24. Findings dealt with 2026-12-24; see below |
+| 17 | `new-install-defaults.md` | First-run values | Reviewed 2026-12-23. Findings dealt with 2026-12-24; see below |
 | 18 | `panel-switches.md` | Display | Reviewed 2026-12-24. No fault found |
 
 ## Notices findings
@@ -40,14 +40,16 @@ Medium, fixed 2026-12-24:
 3. **Mark all read** also marks notices hidden by the search box or severity filter, or beyond the first 50. Run.
    Now it leaves the hidden ones; those past the first 50 it still takes, as the page says how many there are.
 
-Low, open (5 is closed by the one count a tab now shows, and the second tooltip of 6 is put right):
+Low, dealt with 2026-12-24 (5 was already closed by the one count a tab now shows):
 
-4. A notice raised again as Warning keeps the Error level it had while unread. Run.
-5. The page can open on "No notices" while the menu counts unread Info. Read.
-6. The tooltips of **Remove read** and **Mark all read** say the wrong thing, in all five languages. Read.
-7. `/notices?slot=7` selects no tab. Read.
+4. A notice raised again as Warning keeps the Error level it had while unread. **Decided: no change**, and `notices.md`
+   now says why. Lowering it would hide a failure nobody had seen, and listing it anew would send a phone a false
+   "cleared".
+5. The page can open on "No notices" while the menu counts unread Info.
+6. The tooltips of **Remove read** and **Mark all read** say the wrong thing, in all five languages. Fixed, with tests.
+7. `/notices?slot=7` selects no tab. Fixed, with tests.
 
-Also: `popout-notices.md` is out of date; the badge now goes to the Notices page, as `notices.md` decided.
+`popout-notices.md` is brought up to date.
 
 ## Mount gauges and panel switches findings
 
@@ -60,14 +62,16 @@ Medium, fixed 2026-12-24, with tests:
    poll republishes the last sample time, and the meter clears on a time that is not later. Run.
 2. The PEC worm ring is not grey while a curve marked out of sync plays after "Use anyway". Run at the engine.
 
-Low, open:
+Low, dealt with 2026-12-24, with tests:
 
-3. Limit headroom reads wrong during a hand move with tracking on; the mount is still stopped correctly. Run.
-4. The supply voltage keeps its last figure when a read fails. Read.
-5. The speed dials judge speed, not direction. Run.
-6. A dial with no measurement still shows a state word. Run.
+3. Limit headroom reads wrong during a hand move with tracking on; the mount is still stopped correctly. Fixed.
+4. The supply voltage keeps its last figure when a read fails. No figure is shown until it is read again; a low
+   voltage warning already raised stays.
+5. The speed dials judge speed, not direction. **Decided: no change**, and `mount-gauges.md` now says so. Which way is
+   right depends on the hemisphere, the pier side and the rate offsets, and a wrong guess would raise false alarms.
+6. A dial with no measurement still shows a state word. Fixed.
 
-Also: `mount-gauges.md` says the ring greys when not "parked as it connected"; the code follows `pec.md` instead.
+`mount-gauges.md` now greys the ring as `pec.md` says, which the code already did.
 
 ## Sites findings
 
@@ -89,11 +93,13 @@ Low, fixed 2026-12-24, with tests:
    was a choice recorded in the Polar plan and Help, both now changed.
 6. A client writing the same place rounded detached the mount from its site. Within about 30 m nothing changes.
 
-Low, open:
+Low, fixed 2026-12-24, with tests:
 
-7. Deleting a site ignores pointing models that name it. Read.
-8. A read-only sites file saves only in memory and the Sites page does not say; a dropped entry is only logged. Read.
-9. The GS Server import also matches temperature; the longitude "did you mean" check is only in the wizard. Read.
+7. Deleting a site ignores pointing models that name it. A deleted site is no longer a model's default.
+8. A read-only sites file saves only in memory and the Sites page does not say; a dropped entry is only logged. The
+   page shows what is wrong with the file, and counts the entries it cannot use.
+9. The GS Server import also matches temperature; the longitude "did you mean" check is only in the wizard. The
+   temperature match is meant, and `sites.md` now says so. The longitude check is on the Sites and Setup pages too.
 
 ## New install defaults findings
 
@@ -106,11 +112,13 @@ Medium, fixed 2026-12-23:
 2. A mount set up on the Setup page had no horizon limit; the wizard gives 0°. Setup now offers 0° for a mount being set
    up. Mounts already set up are left as they are.
 
-Low, open:
+Low, dealt with 2026-12-24:
 
-3. A first start that fails half way is never completed. Run, with a contrived trigger.
-4. The installer's language is not carried to the pages (recorded in PROGRESS.md as a choice; not in the spec). Read.
-5. The spec does not say the first-run state of newer features. None looked unsafe.
+3. A first start that fails half way is never completed. It is finished at the next start, with tests.
+4. The installer's language is not carried to the pages. **Decided: no change** (setup never writes settings), and
+   the spec now says so.
+5. The spec does not say the first-run state of newer features. It does now.
+
 Low, fixed 2026-12-24:
 
 6. On Setup the first start's "Park Home" position survived a change of mount type (part of finding 1). A real mount
