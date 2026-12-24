@@ -50,6 +50,9 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Polar mode with PolarMode "Left": park positions and limits are not imported; a note says why.
 - Park positions are merged: positions only the slot has are kept, same names are replaced. A list with a nameless,
   duplicate or out-of-range (-360..360) position is rejected whole.
+- Added 2026-12-24, from the review of the fixes: the hemisphere the positions were turned for is recorded
+  (`Park.South`), and the slot's own park and home positions made for the other hemisphere are turned to it in the
+  same save (mount-import.md, sites.md).
 - Horizon: HzLimitTracking / HzLimitPark / HzLimitSlewing give the altitude and what is done there (park at
   ParkHzLimitName if GSServer has it, else stop tracking). Meridian: LimitPark / LimitTracking / ParkLimitName /
   AxisTrackingLimit likewise. A limit GSServer has switched off leaves the slot's own, with a note.
