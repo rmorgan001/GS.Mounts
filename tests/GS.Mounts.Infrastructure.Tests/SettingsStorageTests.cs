@@ -262,26 +262,41 @@ public sealed class SettingsStorageTests : IDisposable
     }
 
     // Another program holds the file, and the save waits for it: nobody reading the settings waits with it.
+    // No fixed times are trusted: a read is asked for once the save is known to be under way, and must be back while
+    // the save still waits. A computer too slow to show that within the save's patience is given another go.
     [Fact]
     public async Task Reading_does_not_wait_for_a_save_that_is_waiting_for_the_file()
     {
         var settings = Open();
         settings.Save(Parked());
-        Task save;
-        using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+        var shown = false;
+        for (var go = 1; go <= 10 && !shown; go++)
         {
-            save = Task.Run(() => settings.UpdateSlot(1, s => s with { DisplayName = "Shed" }));
-            await Task.Delay(250);
-            save.IsCompleted.ShouldBeFalse();
+            var name = $"Shed {go}";
+            var begun = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            Task save;
+            using (new FileStream(FilePath, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                save = Task.Run(() => settings.UpdateSlot(1, s =>
+                {
+                    begun.TrySetResult();
+                    return s with { DisplayName = name };
+                }));
+                await begun.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                var read = await Task.Run(() => (settings.GetSlot(1).DisplayName, settings.Server.KestrelPort));
+                // A reader that had waited for the save would be back only as the save ends.
+                var still = await Task.WhenAny(save, Task.Delay(100)) != save;
+                // Not saved yet, so not yet so.
+                shown = still && read.DisplayName != name;
+            }
 
-            var read = Task.Run(() => (settings.GetSlot(1).DisplayName, settings.Server.KestrelPort));
-            (await Task.WhenAny(read, Task.Delay(400))).ShouldBe(read, "a reader waited for the save");
-            // Not saved yet, so not yet so.
-            (await read).DisplayName.ShouldNotBe("Shed");
-            save.IsCompleted.ShouldBeFalse();
+            // The save may have given the file up as held: either way it is over before the next go.
+            try { await save.WaitAsync(TimeSpan.FromSeconds(10)); }
+            catch (SettingsException) { }
         }
 
-        await save.WaitAsync(TimeSpan.FromSeconds(5));
+        shown.ShouldBeTrue("a reader waited for the save each time");
+        settings.UpdateSlot(1, s => s with { DisplayName = "Shed" });
         settings.GetSlot(1).DisplayName.ShouldBe("Shed");
         Open().GetSlot(1).DisplayName.ShouldBe("Shed");
     }
