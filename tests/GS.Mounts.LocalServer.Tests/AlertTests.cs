@@ -926,6 +926,9 @@ public sealed class AlertTests : IDisposable
 
         var steps = WebUI.Tours.TourSteps.Notices;
         steps.Select(x => x.Key).Take(3).ShouldBe(["NoticesBadge", "NoticesGroup", "NoticesTabs"]);
+        // The card on a mount's setup that says which levels its pages show.
+        steps.Single(x => x.Key == "NoticesMount").ShouldSatisfyAllConditions(
+            x => x.Page.ShouldBe("mount/{slot}/setup"), x => x.Selector.ShouldBe("[data-card=\"notices\"]"));
         // Each part the tour points at on this page is there to point at.
         foreach (var step in steps.Where(x => x.Page == "notices" && x.Selector.Length > 0))
         {

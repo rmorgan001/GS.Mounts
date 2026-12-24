@@ -113,6 +113,8 @@
                 monture peuvent la lire mais pas la commander. <strong>API uniquement</strong> : les applications ASCOM
                 ne peuvent pas la déplacer. <strong>Partagé</strong> : les deux le peuvent. Ces pages peuvent toujours
                 commander la monture.</dd>
+            <dt>Notifications</dt>
+            <dd>Une case par niveau de notification. Sur les pages et fenêtres de cette monture, le compteur et les messages ne montrent que les niveaux cochés, quelle que soit la monture. <strong>Critique</strong> et <strong>Erreur</strong> sont cochés au départ. La page Notifications les garde toutes ; voir <a href="help#notices">Notifications</a>.</dd>
             <dt>Voix</dt>
             <dd>La façon dont la monture est annoncée. Avec <strong>Annonces vocales</strong> coché (décoché au départ),
                 l’ordinateur serveur dit ce que fait cette monture : parc, suivi et sa vitesse, pointages, côté du
@@ -582,7 +584,7 @@
             <dt>sur les pages d’une monture</dt>
             <dd>L’onglet de configuration de chaque monture a la carte <strong>Notifications</strong>, avec une case par niveau. Sur les pages et fenêtres de cette monture, le compteur et les messages ne montrent que les niveaux cochés, quelle que soit la monture concernée. <strong>Critique</strong> et <strong>Erreur</strong> sont cochés au départ. Les avertissements ne surgissent que si la case des paramètres du serveur est cochée aussi, et les informations jamais. La page Notifications, le compteur et les points du menu gardent tout : le menu peut donc afficher un nombre plus grand que le compteur.</dd>
             <dt>Menu et compteur</dt>
-            <dd><strong>Notifications</strong> dans le menu indique combien ne sont pas lues, dans la couleur de la plus grave. En haut de chaque page, elles sont comptées par niveau : erreurs et critiques en rouge, avertissements en ambre, informations en gris ; un clic mène à la page des notifications. Dans une fenêtre séparée, comme la raquette, il affiche la page des notifications dans la fenêtre qui l’a ouverte ou, à défaut, l’ouvre dans une nouvelle fenêtre.</dd>
+            <dd><strong>Notifications</strong> dans le menu indique combien ne sont pas lues, dans la couleur de la plus grave. En haut de chaque page, elles sont comptées par niveau : erreurs et critiques en rouge, avertissements en ambre, informations en gris (les pages d’une monture ne comptent que les niveaux cochés dans sa configuration) ; un clic mène à la page des notifications. Dans une fenêtre séparée, comme la raquette, il affiche la page des notifications dans la fenêtre qui l’a ouverte ou, à défaut, l’ouvre dans une nouvelle fenêtre.</dd>
             <dt>Messages à l’écran</dt>
             <dd>Les notifications critiques restent jusqu’à leur fermeture, les erreurs 15 secondes. Les avertissements ne s’affichent que si la case est cochée dans les <strong>Paramètres</strong>. Les informations et les actions refusées sur une page n’en affichent aucun.</dd>
             <dt>Page des notifications</dt>

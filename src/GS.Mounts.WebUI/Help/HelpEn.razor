@@ -107,6 +107,8 @@
             <dd><strong>ASCOM only</strong> (the setting for a new mount): scripts using the mount API can read the
                 mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
                 <strong>Shared</strong>: both may. These pages can always command the mount.</dd>
+            <dt>Notices</dt>
+            <dd>A tick for each level of notice. On this mount’s pages and pop-out windows, the badge and the corner messages show only the ticked ones, from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. The Notices page keeps them all; see <a href="help#notices">Notices</a>.</dd>
             <dt>Voice</dt>
             <dd>How the mount is announced. With <strong>Voice announcements</strong>
                 ticked (off to start with) the server's computer says what this mount does: parking, tracking and its
@@ -557,7 +559,7 @@
             <dt>on a mount’s pages</dt>
             <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge.</dd>
             <dt>Menu and badge</dt>
-            <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page shows them by level: errors and critical ones in red, warnings in amber, information in grey; a click goes to the Notices page. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
+            <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page shows them by level: errors and critical ones in red, warnings in amber, information in grey (a mount’s own pages count only the levels ticked on its Setup tab); a click goes to the Notices page. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
             <dt>Pop-up messages</dt>
             <dd>Critical notices stay until closed and errors for 15 seconds. Warnings show only if ticked under <strong>Settings</strong>. Information, and an action refused on a page, make none.</dd>
             <dt>Notices page</dt>

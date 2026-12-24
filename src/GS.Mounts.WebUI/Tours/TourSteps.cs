@@ -115,6 +115,7 @@ public static partial class TourSteps
         new(".alerts-page a.export", "NoticesExport", "notices"),
         new(".notice-log-path", "NoticesLogs", "notices"),
         new("[data-card=\"alerts\"]", "NoticesDelivery", "settings"),
+        new("[data-card=\"notices\"]", "NoticesMount", "mount/{slot}/setup"),
         new("", "NoticesTray", "settings", Assets + "images/tray-menu.jpg")
     ];
 

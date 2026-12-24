@@ -1381,7 +1381,7 @@
   <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时视图,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。顶部的“实时视图”用于开启实时视图，“实时视图写入文件”会把它显示的内容写入实时视图日志文件。监视器用于选择记录的内容，以及是否保存监视日志。</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。每台赤道仪和服务器各有一个标签页，其上的圆点统计未读通知，颜色取其中最严重的级别。未读显示尚未标为已读的通知；全部也显示已读的。点击一条通知即可标为已读：它会变暗并留在列表中，直到您按移除已读。列表可限定为某种严重程度。全部标为已读、移除已读和导出 CSV 都只针对当前标签页；全部标为已读不处理被搜索框或严重程度列表隐藏的通知。通知的链接会打开当时的会话日志。搜索会把列表缩小到包含你所输入词的通知。每个标签页只保留最近 99 条红色和 99 条黄色通知；新通知到来时最旧的会被移除。</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。每台赤道仪和服务器各有一个标签页，其上的圆点统计未读通知，颜色取其中最严重的级别。未读显示尚未标为已读的通知；全部也显示已读的。点击一条通知即可标为已读：它会变暗并留在列表中，直到您按移除已读。列表可限定为某种严重程度。全部标为已读、移除已读和导出 CSV 都只针对当前标签页；全部标为已读不处理被搜索框或严重程度列表隐藏的通知。通知的链接会打开当时的会话日志。搜索会把列表缩小到包含你所输入词的通知。每个标签页只保留最近 99 条红色和 99 条黄色通知；新通知到来时最旧的会被移除。赤道仪页面显示哪些级别，在其设置页的“通知”卡片上选择。</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>此站点的名称。它会显示在列表中,以及赤道仪选择站点的地方。</value></data>
@@ -2374,7 +2374,7 @@
   <data name="TourLogSupportBody" xml:space="preserve"><value>“创建支持包”（在“设置”页、托盘的“技术支持”菜单和帮助中）会在这些文件夹旁生成 zip 文件：设置的最新副本、最近两天的日志，以及一个描述这台电脑的文件。求助时请发送它。它包含您的站点位置。</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>通知如何工作</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>通知徽标</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>服务器注意到情况时，顶部栏会出现徽标，并按类别显示数量：红色表示错误，琥珀色表示警告，第三种颜色表示信息。单击它可转到通知页面。没有可报告的内容时不会有徽标，此步骤会被跳过。</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>服务器注意到情况时，顶部栏会出现徽标，并按类别显示数量：红色表示错误，琥珀色表示警告，第三种颜色表示信息。单击它可转到通知页面。没有可报告的内容时不会有徽标，此步骤会被跳过。在赤道仪自己的页面上，只统计其设置页中勾选的级别。</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>未读与全部</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>“未读”显示此标签页中您尚未标为已读的通知及其数量。“全部”也显示您已读过的通知。标为已读的通知会变暗并留在“未读”中，直到您按“移除已读”。</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>搜索并缩小列表</value></data>
@@ -3230,4 +3230,6 @@
   <data name="TipNoticeError" xml:space="preserve"><value>某项功能失败，例如转动或连接失败。</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>功能降级或操作被拒绝。只有在服务器设置中同时勾选“以弹出消息显示警告”时才会弹出。</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>值得知道的事项。计入角标，从不弹出。</value></data>
+  <data name="TourNoticesMountTitle" xml:space="preserve"><value>赤道仪页面上的通知</value></data>
+  <data name="TourNoticesMountBody" xml:space="preserve"><value>每台赤道仪的设置页有“通知”卡片，每个级别一个复选框。在该赤道仪的页面和独立窗口上，角标和弹出消息只显示勾选的级别（任何赤道仪的通知）。初始勾选“严重”和“错误”。</value></data>
 </root>

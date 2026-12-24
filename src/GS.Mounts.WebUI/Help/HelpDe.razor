@@ -113,6 +113,8 @@
                 dürfen die Montierung lesen, aber nicht steuern. <strong>Nur API</strong>: ASCOM-Anwendungen können sie
                 nicht bewegen. <strong>Gemeinsam</strong>: beide dürfen. Diese Seiten können die Montierung immer
                 steuern.</dd>
+            <dt>Meldungen</dt>
+            <dd>Ein Haken je Meldungsstufe. Auf den Seiten und in den eigenen Fenstern dieser Montierung zeigen Zähler und Einblendungen nur die angehakten, von jeder Montierung. Zu Beginn sind <strong>Kritisch</strong> und <strong>Fehler</strong> angehakt. Die Seite „Meldungen“ behält alle; siehe <a href="help#notices">Meldungen</a>.</dd>
             <dt>Stimme</dt>
             <dd>Wie die Montierung angesagt wird. Ist <strong>Sprachansagen</strong> angehakt (anfangs aus), sagt der
                 Servercomputer, was diese Montierung tut: Parken, Nachführung und deren Rate, Schwenks, Säulenseite,
@@ -586,7 +588,7 @@
             <dt>auf den Seiten einer Montierung</dt>
             <dd>Der Reiter „Einrichtung“ jeder Montierung hat die Karte <strong>Meldungen</strong> mit einem Haken je Stufe. Auf den Seiten und in den eigenen Fenstern dieser Montierung zeigen Zähler und Einblendungen nur die angehakten Stufen, egal von welcher Montierung. Zu Beginn sind <strong>Kritisch</strong> und <strong>Fehler</strong> angehakt. Warnungen werden nur eingeblendet, wenn auch der Haken in den Servereinstellungen gesetzt ist; Informationen werden nie eingeblendet. Die Seite „Meldungen“, der Zähler im Menü und die Punkte im Menü behalten alles; das Menü kann daher eine höhere Zahl zeigen als der Zähler.</dd>
             <dt>Menü und Zähler</dt>
-            <dd><strong>Meldungen</strong> im Menü zeigt, wie viele ungelesen sind, in der Farbe der schwersten davon. Oben auf jeder Seite stehen sie nach Stufe: Fehler und kritische rot, Warnungen gelb, Informationen grau; ein Klick führt zur Meldungsseite. In einem eigenen Fenster, etwa der Handsteuerung, zeigt der Klick die Meldungsseite im Fenster, das dieses geöffnet hat, oder öffnet sie, wenn es keines gibt, in einem neuen Fenster.</dd>
+            <dd><strong>Meldungen</strong> im Menü zeigt, wie viele ungelesen sind, in der Farbe der schwersten davon. Oben auf jeder Seite stehen sie nach Stufe: Fehler und kritische rot, Warnungen gelb, Informationen grau (die Seiten einer Montierung zählen nur die Stufen, die in ihrem Reiter „Einrichtung“ angehakt sind); ein Klick führt zur Meldungsseite. In einem eigenen Fenster, etwa der Handsteuerung, zeigt der Klick die Meldungsseite im Fenster, das dieses geöffnet hat, oder öffnet sie, wenn es keines gibt, in einem neuen Fenster.</dd>
             <dt>Einblendungen</dt>
             <dd>Kritische Meldungen bleiben bis zum Schließen, Fehler 15 Sekunden. Warnungen erscheinen nur, wenn unter <strong>Einstellungen</strong> angehakt. Informationen und auf einer Seite abgewiesene Aktionen blenden nichts ein.</dd>
             <dt>Meldungsseite</dt>
