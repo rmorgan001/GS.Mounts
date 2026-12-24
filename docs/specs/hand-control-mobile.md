@@ -91,7 +91,7 @@ stages. This note records what each stage built, the rulings made on the way, an
 ## Stage 3 (built)
 
 - **Stop and tracking off.** Stop acts the moment the finger goes down (Space or Esc on a keyboard the same) and
-  leaves tracking as it was. If the mount was tracking or moving, a full-screen red dialog then offers *Stop and tracking
+  leaves tracking as it was. If tracking was on, a full-screen red dialog then offers *Stop and tracking
   off* and *Keep tracking*. It closes itself after 10 s (`EmergencyPrompt`). *Stop and tracking off* does the mount's own
   emergency stop (tracking off, moves and pulses not yet sent given up), lets go of what the page holds, and the status
   reads **Emergency stop** in red until tracking is turned on again. The log says which device and address

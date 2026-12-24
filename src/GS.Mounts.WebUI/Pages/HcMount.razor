@@ -401,7 +401,7 @@ else
     public async Task StopNow()
     {
         if (_view is null || _session is null || !Allowed()) return;
-        var offer = _view.State.Snapshot is { Tracking: true } or { Slew: not SlewState.None };
+        var offer = HandStatus.OffersTrackingOff(_view.State.Snapshot);
         await _session.Stop();
         if (offer) _prompt.Open();
         await InvokeAsync(StateHasChanged);

@@ -55,6 +55,12 @@ public static class HandStatus
     /// <summary>Whether the West button is blocked: the mount is at its west hour-angle limit.</summary>
     public static bool WestBlocked(LimitHeadroom? headroom) => LimitReached(headroom) == LimitKind.HourAngleWest;
 
+    /// <summary>
+    /// Whether a Stop is followed by the offer to turn tracking off too: only while tracking is on, which it reads as
+    /// during an equatorial GoTo. A move by hand with tracking off leaves nothing to keep or turn off.
+    /// </summary>
+    public static bool OffersTrackingOff(MountSnapshot? snapshot) => snapshot is { Tracking: true };
+
     /// <summary>Whether a guider is pulsing the mount now.</summary>
     public static bool Guiding(GuideActivity? activity) => activity is { North: true } or { South: true } or { East: true } or { West: true };
 

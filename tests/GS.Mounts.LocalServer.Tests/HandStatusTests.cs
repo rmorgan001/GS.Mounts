@@ -48,6 +48,26 @@ public sealed class HandStatusTests
         HcShownItems.All.ShouldBe(new[] { "Ra", "Dec", "Az", "Alt", "PierSide", "Axis1", "Axis2", "Clients", "Headroom", "Tracking" });
     }
 
+    // The question says tracking is as it was and offers "Keep tracking": with tracking off there is neither.
+    [Theory]
+    [InlineData(false, SlewState.None, false)]
+    [InlineData(false, SlewState.MoveAxis, false)]
+    [InlineData(false, SlewState.Park, false)]
+    [InlineData(true, SlewState.None, true)]
+    [InlineData(true, SlewState.MoveAxis, true)]
+    [InlineData(true, SlewState.RaDec, true)]
+    public void Tracking_off_is_offered_after_a_stop_only_while_there_is_tracking_to_turn_off(
+        bool tracking, SlewState slew, bool offered)
+    {
+        var snapshot = new MountSnapshot(
+            1, 0, 0, new DateTime(2026, 12, 23, 0, 0, 0, DateTimeKind.Utc), default, default, new(5.5, -5.25),
+            new(123.5, 45), 6.75, PierSide.West, tracking, TrackingRate.Sidereal, 0, 0, slew, false, true, true,
+            false, LinkState.Connected, null);
+
+        HandStatus.OffersTrackingOff(snapshot).ShouldBe(offered);
+        HandStatus.OffersTrackingOff(null).ShouldBeFalse();
+    }
+
     [Fact]
     public void No_headroom_is_not_coloured_and_a_distance_is_written_as_the_dial_writes_it()
     {
