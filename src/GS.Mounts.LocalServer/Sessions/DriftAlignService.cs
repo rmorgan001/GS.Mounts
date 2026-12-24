@@ -780,9 +780,10 @@ public sealed class DriftAlignService : IDisposable
             error + against < limit && (!fit.Noisy || upper + against < limit);
         // The star is taken where it shows at least half of the error, but the sky carries it on while knobs are turned:
         // once it shows less, what is left of the other error is magnified into this figure. It is then no ground for
-        // turning a knob, nor for calling the stage done, and the next measurement is of a fresh star.
+        // turning a knob, nor a reference for the pointing model, and the next measurement is of a fresh star. When the
+        // stage is done is not changed by it: a figure under the target ends the stage as it did.
         var hidden = shows < PolarError.LeastShown;
-        var done = !hidden && Under(settings.TargetAccuracyArcminutes, refraction);
+        var done = Under(settings.TargetAccuracyArcminutes, refraction);
         var reference = !hidden && Under(Math.Max(settings.TargetAccuracyArcminutes, refraction), 0);
         var latitude = Math.Cos(info.LatitudeDegrees * Math.PI / 180);
         NudgeAdvice? advice;

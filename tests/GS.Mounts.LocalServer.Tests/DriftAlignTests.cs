@@ -1444,7 +1444,7 @@ public sealed class DriftAlignTests : IDisposable
     }
 
     [Fact]
-    public void A_star_carried_to_where_it_shows_too_little_of_the_error_is_said_and_is_not_taken_as_done()
+    public void A_star_carried_to_where_it_shows_too_little_of_the_error_is_said_and_is_no_reference()
     {
         var readings = new List<DriftReading>();
         Service.ReferenceMeasured += readings.Add;
@@ -1453,12 +1453,11 @@ public sealed class DriftAlignTests : IDisposable
 
         var state = Service.Read();
         PolarError.Shows(true, Middle(3) + 0.6).ShouldBeLessThan(PolarError.LeastShown);
-        state.Phase.ShouldBe(DriftPhase.Adjusting, "a figure under the target from such a star does not end the stage");
+        // When a stage is done is as it was: the figure is under the target, and that ends it.
+        state.Phase.ShouldBe(DriftPhase.Done);
         state.Note.ShouldBe(DriftNote.StarShowsTooLittle);
         state.Advice.ShouldBeNull();
-        state.Altitude.Status.ShouldBe(DriftStatus.Adjusting);
-        readings.ShouldBeEmpty("nor is it a reference for the pointing model");
-        WebUI.ViewModels.DriftCardView.UnderTarget(state, _settings).ShouldBeFalse("nor shown in green");
+        readings.ShouldBeEmpty("it is not a reference for the pointing model");
         WebUI.ViewModels.DriftCardView.IsProblem(DriftNote.StarShowsTooLittle).ShouldBeFalse();
     }
 

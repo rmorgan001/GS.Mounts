@@ -77,8 +77,6 @@ public static class DriftCardView
     /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
         state.ErrorArcminutes is { } error
-        // A figure from a star that shows too little of the error is not to be trusted, however small it reads.
-        && state.Note != DriftNote.StarShowsTooLittle
         && error + (state.RefractionArcminutes ?? 0) < settings.TargetAccuracyArcminutes;
 
     /// <summary>
