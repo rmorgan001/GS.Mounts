@@ -44,7 +44,12 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 
 ## Health colours
 
-- Pull the USB cable while tracking and put it back: the dot goes Red, then stays Amber until tracking is switched on.
+- Pull the USB cable while tracking, leave it out for a full minute, put it back and connect: the dot goes Red, and
+  stays Red until the critical notice is marked read, then turns green about 30 seconds later. Then read Axis 1 on the
+  mount's page: it shows whether the mount went on tracking while the cable was out (about 0.25° further) or not.
+  *Run on mount 6, 2026-12-23, out about 20 seconds: Red, then green once read. It came back reading exactly home,
+  where about 0.14° of tracking was expected, so whether the mount kept tracking is not known. Amber after a recovery
+  was not seen: a cable pulled by hand is out too long for the line to be recovered.*
 
 ## Client watchdog
 
