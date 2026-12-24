@@ -1073,7 +1073,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>aucune alerte active</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>à {0:0.#}° d’une limite</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>limite atteinte</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limite atteinte, rien n’arrêtera la monture</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limite atteinte, le suivi n’y est pas arrêté</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>aucune limite applicable</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>configuration complète</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>un réglage a été remis à sa valeur par défaut</value></data>

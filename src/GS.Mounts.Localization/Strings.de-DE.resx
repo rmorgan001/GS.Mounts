@@ -1073,7 +1073,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>keine aktiven Meldungen</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>{0:0.#}° bis zu einer Grenze</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>Grenze erreicht</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>Grenze erreicht, nichts stoppt die Montierung</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>Grenze erreicht, die Nachführung wird dort nicht gestoppt</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>keine Grenze aktiv</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>vollständig eingerichtet</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>eine Einstellung wurde auf den Standard zurückgesetzt</value></data>

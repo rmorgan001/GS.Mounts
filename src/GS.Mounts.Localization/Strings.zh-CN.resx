@@ -1073,7 +1073,7 @@
   <data name="HealthAlertsNone" xml:space="preserve"><value>没有活动的警报</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>距限位 {0:0.#}°</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>已到达限位</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>已到达限位，不会有任何东西停止赤道仪</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>已到达限位，跟踪不会在此停止</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>没有适用的限位</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>设置完整</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>某项设置已重置为默认值</value></data>

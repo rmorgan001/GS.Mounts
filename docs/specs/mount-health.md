@@ -88,8 +88,10 @@ How the figures are taken **(call)** unless stated:
   pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
   command of a group counts as waiting.
 - **Guiding:** a pulse in the last 60 s. Pulse accuracy covers accepted pulses of the last 5 minutes, absolute error.
-- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is A limit reached that has its action set to Nothing is said as "limit reached, nothing will stop the mount".
-  parked.
+- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is parked.
+  A limit reached with its action set to Nothing is said as "limit reached, tracking is not stopped there" (2026-12-24;
+  it was "nothing will stop the mount", but a move by hand is stopped at a limit whatever is chosen). Past two limits it
+  is said only if nothing is done at either: what one of them does is still done.
 - **Configuration:** adapter means the saved serial port is present on the computer. A reset value is remembered
   against its slot from loading until that slot is next saved. Invalid settings are Red.
 - **Clock:** unknown when the Windows Time service is stopped or set not to synchronise. Read every 60 s, off the

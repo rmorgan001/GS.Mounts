@@ -244,7 +244,7 @@ public sealed class HealthEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void A_limit_reached_with_nothing_to_be_done_there_is_red_and_says_nothing_will_stop_the_mount()
+    public void A_limit_reached_with_nothing_to_be_done_there_is_red_and_says_tracking_is_not_stopped_there()
     {
         // The simulator starts at the pole, 30 degrees up at this site: under a horizon limit of 45.
         _h.Configure(1, s => s with
@@ -258,14 +258,14 @@ public sealed class HealthEndToEndTests : IDisposable
         var health = Health(1);
         var limits = Check(health, HealthCheckNames.Limits);
         limits.Status.ShouldBe(HealthStatus.Error);
-        limits.Explanation.ShouldBe("limit reached, nothing will stop the mount");
+        limits.Explanation.ShouldBe("limit reached, tracking is not stopped there");
         health.Overall.ShouldBe(OverallHealth.Red);
-        health.Reason.ShouldContain("nothing will stop the mount");
+        health.Reason.ShouldContain("tracking is not stopped there");
     }
 
-    // The same limit with the mount stopped there says so, not that nothing will.
+    // The same limit with something done there does not say so.
     [Fact]
-    public void A_limit_reached_that_stops_the_mount_does_not_say_nothing_will()
+    public void A_limit_reached_that_stops_tracking_does_not_say_it_is_not_stopped()
     {
         _h.Configure(1, s => s with { Site = new ObservingSite(30, 0, 0), Limits = new LimitSettings(45, 20, 20) });
         _slots[1].Connect(MountPanel.Client);

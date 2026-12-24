@@ -1073,7 +1073,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HealthAlertsNone" xml:space="preserve"><value>nessun avviso attivo</value></data>
   <data name="HealthLimits" xml:space="preserve"><value>a {0:0.#}° da un limite</value></data>
   <data name="HealthLimitsReached" xml:space="preserve"><value>limite raggiunto</value></data>
-  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limite raggiunto, nulla fermerà la montatura</value></data>
+  <data name="HealthLimitsReachedNoStop" xml:space="preserve"><value>limite raggiunto, l’inseguimento non viene fermato lì</value></data>
   <data name="HealthLimitsNone" xml:space="preserve"><value>nessun limite applicato</value></data>
   <data name="HealthConfigurationNone" xml:space="preserve"><value>configurazione completa</value></data>
   <data name="HealthConfigurationResetToDefault" xml:space="preserve"><value>un’impostazione è stata riportata al valore predefinito</value></data>
