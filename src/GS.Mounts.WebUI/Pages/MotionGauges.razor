@@ -7,8 +7,10 @@
 @foreach (var (key, speed) in new[] { ("RaSpeed", State.Speed1), ("DecSpeed", State.Speed2) })
 {
     var name = Text["Gauge" + key].Value;
-    var motion = speed is null ? "" : Text["Motion" + speed.Motion].Value;
-    <figure class="gauge @(State.Stale ? "stale" : "") @(speed is null ? "" : "motion-" + speed.Motion.ToString().ToLowerInvariant())" data-gauge="@key">
+    // A dial that has measured nothing yet says nothing of what the axis is doing.
+    var measured = speed?.DegreesPerSecond is not null;
+    var motion = measured ? Text["Motion" + speed!.Motion].Value : "";
+    <figure class="gauge @(State.Stale ? "stale" : "") @(measured ? "motion-" + speed!.Motion.ToString().ToLowerInvariant() : "")" data-gauge="@key">
         <svg viewBox="-50 -50 100 79" role="img" aria-label="@($"{name} {Multiple(speed)} {motion}")">
             <path class="dial" d="M-40 0A40 40 0 0 1 40 0" />
             <text class="side" x="-34" y="9" text-anchor="middle">0</text>

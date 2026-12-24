@@ -1,7 +1,14 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Net;
 using System.Text.RegularExpressions;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Pages;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -26,6 +33,35 @@ public sealed class GaugesWindowTests : IDisposable
 
     private static string Card(string page) =>
         Regex.Match(page, "<section class=\"gauges-card\"[^>]*>(.*?)</section>", RegexOptions.Singleline).Groups[1].Value;
+
+    // Just connected, there is no speed yet: the dial must not say what the axis is doing.
+    [Fact]
+    public async Task A_speed_dial_that_has_measured_nothing_names_no_state()
+    {
+        _h.Configure(1);
+        _h.Slots[1].Connect(1);
+        var state = new SlotDirectory(_h.Slots, _h.Settings).Panel(1).Read() with
+        {
+            Speed1 = new AxisReading(null, AxisMotion.Tracking), Speed2 = new AxisReading(0.004178, AxisMotion.Tracking)
+        };
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+
+        var page = WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<MotionGauges>(ParameterView.FromDictionary(new Dictionary<string, object?>
+            {
+                ["State"] = state
+            }))).ToHtmlString()));
+
+        string Dial(string name) => Regex.Match(page, $"<figure[^>]*data-gauge=\"{name}\".*?</figure>", RegexOptions.Singleline).Value;
+        Dial("RaSpeed").ShouldNotContain("motion-tracking");
+        Dial("RaSpeed").ShouldContain("<span class=\"motion\"></span>");
+        Dial("DecSpeed").ShouldContain("motion-tracking");
+        Dial("DecSpeed").ShouldContain("<span class=\"motion\">Tracking</span>");
+    }
 
     [Fact]
     public async Task The_card_has_an_icon_at_the_top_that_opens_the_window()
