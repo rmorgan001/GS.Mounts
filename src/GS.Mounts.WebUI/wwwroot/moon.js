@@ -1,9 +1,10 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
-// Double-click the moon that a mount not connected shows, and a story climbs away into the stars. It opens under the
-// top bar, so that STOP ALL stays in reach, and behind dialogs and pop-up notices. In English only, for fun.
+// Double-click the moon that a mount not connected shows, and a story climbs away into the stars, in the moon's own
+// space: the rest of the page stays as it was. Connecting the mount or leaving the page puts it away. In English only,
+// for fun.
 (function () {
     var SPEED = 45;   // pixels a second; bigger is faster
-    var story = null;
+    var story = null, area = null, from = '', watch = 0;
 
     var words = `
 <h1>GREEN SWAMP MOUNTS</h1>
@@ -47,18 +48,18 @@
 
     // Gold on black with white stars, but the theme's own colour where the screen must not spoil night vision.
     var style = `
-.moon-story { --ink: #ffd54a; --star: #ffffff; position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; overflow: hidden; background: #000; perspective: 350px; cursor: pointer; font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; }
+.moon-story { --ink: #ffd54a; --star: #ffffff; position: absolute; z-index: 44; overflow: hidden; background: #000; border-radius: var(--radius); container-type: size; perspective: 350px; cursor: pointer; font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; }
 :root[data-theme="dusk"] .moon-story, :root[data-theme="night"] .moon-story { --ink: var(--yellow); --star: var(--moon); }
 .moon-story canvas { position: absolute; inset: 0; }
-.moon-story .floor { position: absolute; bottom: 0; left: 50%; width: min(92vw, 720px); height: 180vh; transform: translateX(-50%) rotateX(25deg); transform-origin: 50% 100%; }
-.moon-story .words { position: absolute; top: 100%; width: 100%; color: var(--ink); opacity: .38; font-size: clamp(22px, 4.6vw, 40px); font-weight: 700; line-height: 1.5; animation: moon-story-up linear infinite; }
+.moon-story .floor { position: absolute; bottom: 0; left: 50%; width: min(92%, 720px); height: 180%; transform: translateX(-50%) rotateX(25deg); transform-origin: 50% 100%; }
+.moon-story .words { position: absolute; top: 100%; width: 100%; color: var(--ink); opacity: .55; font-size: clamp(15px, 4.6cqw, 40px); font-weight: 700; line-height: 1.5; animation: moon-story-up linear infinite; }
 .moon-story .words * { color: inherit; font-family: inherit; text-transform: none; }
 .moon-story .words h1, .moon-story .words h2 { text-align: center; margin: 0 0 .3em; font-size: 1.6em; letter-spacing: .08em; }
 .moon-story .words h2 { margin-bottom: 1.2em; font-size: 1.4em; }
 .moon-story .words h3 { text-align: center; margin: 0 0 .2em; font-size: 1.15em; letter-spacing: .06em; }
 .moon-story .words p { text-align: justify; margin: 0 0 1.2em; }
-@keyframes moon-story-up { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 180vh)); } }
-.moon-story .fade { position: absolute; inset: 0 0 auto 0; height: 45vh; background: linear-gradient(#000 25%, transparent); }
+@keyframes moon-story-up { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--tall) * 1.8)); } }
+.moon-story .fade { position: absolute; inset: 0 0 auto 0; height: 45%; background: linear-gradient(#000 25%, transparent); }
 .moon-story button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid #555; color: #999; border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }
 .moon-story .hint { position: absolute; right: 12px; bottom: 8px; margin: 0; color: #777; font-size: 13px; }
 `;
@@ -84,7 +85,30 @@
         }
     }
 
-    function open() {
+    // Over the moon's space, wherever the page has put it. Drawn again only when its size has changed.
+    function place() {
+        var at = area.getBoundingClientRect();
+        story.style.left = at.left + scrollX + 'px';
+        story.style.top = at.top + scrollY + 'px';
+        var size = at.width + 'x' + at.height;
+        if (story.dataset.size === size) return;
+        story.dataset.size = size;
+        story.style.width = at.width + 'px';
+        story.style.height = at.height + 'px';
+        story.style.setProperty('--tall', at.height + 'px');
+        stars(story.querySelector('canvas'));
+        var climbing = story.querySelector('.words');
+        // The same speed however long the story is.
+        climbing.style.animationDuration = (climbing.offsetHeight + 1.8 * at.height) / SPEED + 's';
+    }
+
+    // The moon gone, as when the mount connects or another page is shown, takes its story with it.
+    function keep() {
+        if (!area.isConnected || !area.matches('.cards.dash.offline') || location.href !== from) close();
+        else place();
+    }
+
+    function open(moon) {
         if (!document.getElementById('moon-story-style')) {
             var sheet = document.createElement('style');
             sheet.id = 'moon-story-style';
@@ -99,23 +123,24 @@
             + '<div class="fade"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
             + '<p class="hint">Click to pause \u00b7 Esc to close</p>';
         document.body.appendChild(story);
-        stars(story.querySelector('canvas'));
-        var climbing = story.querySelector('.words');
-        // The same speed however long the story is.
-        climbing.style.animationDuration = (climbing.offsetHeight + 1.8 * innerHeight) / SPEED + 's';
-        story.querySelector('button').focus();
+        area = moon;
+        from = location.href;
+        place();
+        watch = setInterval(keep, 200);
+        story.querySelector('button').focus({ preventScroll: true });
     }
 
     function close() {
         if (!story) return;
+        clearInterval(watch);
         story.remove();
-        story = null;
+        story = area = null;
     }
 
     document.addEventListener('dblclick', function (e) {
         if (story || !onMoon(e)) return;
         getSelection().removeAllRanges();
-        open();
+        open(e.target);
     });
 
     // A click in the story pauses it; one anywhere else, such as on the top bar, puts it away and does its own work.
