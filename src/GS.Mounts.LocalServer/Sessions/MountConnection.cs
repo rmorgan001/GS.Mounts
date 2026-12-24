@@ -45,6 +45,12 @@ public sealed record ActiveMount(
     /// <summary>The supply as last asked, or null for a mount that reports none.</summary>
     public SupplyReading? Supply { get; set; }
 
+    /// <summary>
+    /// The last asking got no answer: <see cref="Supply"/> still stands for a warning, but its figure is not the voltage
+    /// now.
+    /// </summary>
+    public bool SupplyUnread { get; set; }
+
     /// <summary>The site, limits and other choices in use.</summary>
     public PointingOptions Options => Layer.Options;
 
@@ -379,7 +385,17 @@ internal sealed class MountConnection : IDisposable
             var asking = _services.Time.CreateTimer(
                 _ => Attempt("asking the supply voltage", () =>
                 {
-                    if (link.State == LinkState.Connected) mount.Supply = supply.ReadSupply();
+                    if (link.State != LinkState.Connected) return;
+                    try
+                    {
+                        mount.Supply = supply.ReadSupply();
+                        mount.SupplyUnread = false;
+                    }
+                    catch
+                    {
+                        mount.SupplyUnread = true;
+                        throw;
+                    }
                 }),
                 null, TimeSpan.Zero, SupplyEvery);
             // Taken down first: it asks the mount things.
