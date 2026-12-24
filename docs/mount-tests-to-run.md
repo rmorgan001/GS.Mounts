@@ -91,6 +91,8 @@ Do this with the clutches loose enough to stop it by hand, or be ready at the po
 
 1. Park, close the server, switch the mount off and on, start and connect: it is taken to be at the park position,
    and a go to lands where it should.
+   *Run on mount 6, 2026-12-23, parked at home: it came back as parked, and after Unpark, a move and Park it returned
+   to the same place. No go to was tried. A power-up also assumes home, so run this again parked away from home.*
 2. While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
 
 ## Import from another mount
