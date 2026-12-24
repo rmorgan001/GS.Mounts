@@ -22,7 +22,8 @@ A pop-out's controls must stay in view, and the notices show in the main window.
   3D view, snap ports and help.
 - The badge and its counts stay in the pop-out. Clicking it sends the window that opened the pop-out to the Notices
   page: since `notices.md` took the panel away, the badge has none to open, so "not wanted: moving the main window"
-  above no longer holds.
+  above no longer holds. It does so whether or not that window shows a badge of its own (2026-12-24): each mount
+  chooses which levels its pages show, so a mount's page may have no badge while a pop-out has one.
 - The corner messages stay in the pop-out. Their "more" button does what the badge does.
 
 ## Constraints and what is left to the builder

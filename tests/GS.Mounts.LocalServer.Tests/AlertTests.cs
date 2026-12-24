@@ -693,6 +693,26 @@ public sealed class AlertTests : IDisposable
         button.ShouldNotContain("aria-expanded");
     }
 
+    // Each mount chooses the levels its pages show, so the window that opened a pop-out may have no badge while the
+    // pop-out has one: the script must not look for it. Read, not run: there is no browser here.
+    [Fact]
+    public async Task The_script_sends_the_opening_window_to_notices_whether_or_not_it_has_a_badge()
+    {
+        var script = await Page("/_content/GS.Mounts.WebUI/theme.js");
+
+        var show = Regex.Match(script, @"window\.gsmShowNotices = function \(\) \{(.*?)\n    \};", RegexOptions.Singleline)
+            .Groups[1].Value;
+        show.ShouldNotBeEmpty();
+        show.ShouldNotContain("alert-badge");
+        show.ShouldNotContain(".click()");
+        show.ShouldContain("new URL('notices', document.baseURI)");
+        show.ShouldContain("navigateTo(notices.href)");
+        show.ShouldContain("location.assign(notices.href)");
+        // A pop-out asked by a pop-out of its own is not a main window, and opens one.
+        show.ShouldContain(".alert-centre:not(.floating)");
+        script.ShouldContain("main.gsmShowNotices && main.gsmShowNotices()");
+    }
+
     [Fact]
     public async Task The_main_window_s_notice_button_goes_to_the_notices_page_and_opens_no_panel()
     {
