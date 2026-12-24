@@ -215,6 +215,10 @@ public sealed class AxisGeometry(GeometryOptions options)
             : (x + options.HourAngleLimitEastDegrees, 180 + options.HourAngleLimitWestDegrees - x);
     }
 
+    // The way axis 1 of a German mount turns to go further past an hour angle limit: +1 as its angle grows, -1 as it
+    // falls. The western limit is at the top of the axis's travel in the north and at the bottom of it in the south.
+    internal int Axis1IntoHourAngleLimit(bool west) => west != South ? 1 : -1;
+
     /// <summary>True when mount angles are within the travel of a fork mount.</summary>
     public bool IsWithinAxisLimits(AxisPosition mount) =>
         Math.Abs(mount.Axis1Degrees) <= options.AxisLimitXDegrees + LimitTolerance

@@ -426,7 +426,10 @@ public sealed class PointingLayer : IDisposable
                     : 0) is not var (kind, degrees))
             return null;
         var action = kind == LimitKind.Horizon ? _options.HorizonAction : _options.MeridianAction;
-        return new LimitHeadroom(kind, degrees, _options.LimitsOn && action != LimitAction.Nothing);
+        var into = kind is LimitKind.HourAngleEast or LimitKind.HourAngleWest
+            ? _geometry.Axis1IntoHourAngleLimit(kind == LimitKind.HourAngleWest)
+            : 0;
+        return new LimitHeadroom(kind, degrees, _options.LimitsOn && action != LimitAction.Nothing, into);
     }
 
     /// <summary>Where home is, in mount angles.</summary>

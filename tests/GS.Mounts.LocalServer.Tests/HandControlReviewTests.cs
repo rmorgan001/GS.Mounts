@@ -162,11 +162,12 @@ public sealed class HandControlReviewTests
     {
         var page = Page("HcMount.razor");
 
-        page.ShouldContain("var turned = _reverseEw ^ _view.FlipEastWest;");
-        page.ShouldContain("var westGreyed = turned ? HandStatus.EastBlocked(state.Headroom) : HandStatus.WestBlocked(state.Headroom);");
-        page.ShouldContain("var eastGreyed = turned ? HandStatus.WestBlocked(state.Headroom) : HandStatus.EastBlocked(state.Headroom);");
-        page.ShouldContain("disabled=\"@(padBlocked || westGreyed)\">W<");
-        page.ShouldContain("disabled=\"@(padBlocked || eastGreyed)\">E<");
+        // Which button it is, is decided and tested apart from the page (HandControlLimitTests, HandStatusTests): here only
+        // that each button asks with its own sign and is greyed by its own answer.
+        page.ShouldContain("var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom);");
+        page.ShouldContain("var eastGreyed = HandStatus.PadBlocked(-1, _reverseEw, _view.FlipEastWest, state.Headroom);");
+        page.ShouldContain("data-axis=\"1\" data-sign=\"1\" disabled=\"@(padBlocked || westGreyed)\">W<");
+        page.ShouldContain("data-axis=\"1\" data-sign=\"-1\" disabled=\"@(padBlocked || eastGreyed)\">E<");
     }
 
     [Fact]
@@ -175,6 +176,14 @@ public sealed class HandControlReviewTests
         var hand = Page("HcMount.razor");
         System.Text.RegularExpressions.Regex.Match(hand, "class=\"hc-stop\"[^>]*>").Value.ShouldNotContain("disabled");
 
+        // Over a sheet or a question there is a second Stop on top, on the main page as on the Actions page; on the main
+        // page it too stops as it is touched.
+        hand.ShouldContain("@if (_picking || _confirm != PhoneAction.None || _notice is not null || _askRotate && polar)");
+        var over = System.Text.RegularExpressions.Regex.Match(hand, "class=\"hc-stop hc-stop-over\"[^>]*>").Value;
+        over.ShouldContain("data-hc-now=\"StopNow\"");
+        over.ShouldNotContain("disabled");
+        // Every sheet of the main page is one of those four.
+        System.Text.RegularExpressions.Regex.Matches(hand, "class=\"hc-sheet").Count.ShouldBe(4);
         Page("HcActions.razor").ShouldContain("class=\"hc-stop hc-stop-over\"");
         Web("handcontrol.css").ShouldContain(".hc-stop.hc-stop-over { position:fixed;");
     }
@@ -185,7 +194,12 @@ public sealed class HandControlReviewTests
         var script = Web("handcontrol.js");
         script.ShouldContain("watch: function (reference)");
         // A ping with no answer is as good as a failed one.
-        script.ShouldContain("Date.now() - asked > 3000");
+        script.ShouldContain("if (Date.now() - asked <= PING_WAIT) return;");
+        // It is then given up and another is sent, and a late answer to it is not taken for the new one's.
+        script.ShouldContain("var mine = ++pingNumber;");
+        script.ShouldContain("if (mine !== pingNumber) return;");
+        // Nothing stays held while the server is not known to be there.
+        script.ShouldContain("if (lost && held.size > 0) releaseAll(false);");
         var actions = Page("HcActions.razor");
         actions.ShouldContain("gsmHc.watch");
         actions.ShouldContain("public bool Ping()");
