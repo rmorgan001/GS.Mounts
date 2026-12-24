@@ -96,8 +96,11 @@ public sealed class CircuitOrigin
     /// <summary>The PIN in force when the first page came.</summary>
     public string? PinStamp { get; set; }
 
-    /// <summary>A phone that was let in by a PIN that has since been changed.</summary>
-    public bool Revoked => PhoneAccess.IsPhone(FromNetwork) && Pin is not null && PinStamp is not null && Pin.Stamp != PinStamp;
+    /// <summary>
+    /// A phone that was let in by a PIN that has since been changed, or whose circuit never said which PIN it was let
+    /// in by: a page started without what the server sent with it is not taken on trust.
+    /// </summary>
+    public bool Revoked => PhoneAccess.IsPhone(FromNetwork) && Pin is not null && (PinStamp is null || Pin.Stamp != PinStamp);
 
     /// <summary>The device and address, as the log says who did something.</summary>
     public string Who => $"{Device ?? "device"} {Address ?? "unknown"}";

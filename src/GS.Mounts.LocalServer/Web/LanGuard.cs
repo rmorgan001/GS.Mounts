@@ -22,8 +22,9 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>
 /// What a phone or tablet on the network may reach. This computer is let through as it always was. From the network
 /// only the hand control pages and the circuit behind them are served, and only to a device that has entered the PIN:
-/// every other page is not there. Scripts and styles hold nothing, so they are served without it, and so the PIN
-/// keypad can be a page of its own.
+/// every other page is not there. The pages' own files (scripts, styles, pictures) hold nothing, so they are served
+/// without it, and so the PIN keypad can be a page of its own. They are told by where they are kept, never by how a
+/// name ends: a route of the application may end in anything.
 /// </summary>
 public sealed class LanGuard(
     AccessPin pin, Func<bool> lanEnabled, Func<int, bool> phoneAccess, Func<int?>? httpsPort = null,
@@ -35,8 +36,8 @@ public sealed class LanGuard(
     /// <summary>The path the local authority's certificate is given at, to be trusted by a phone.</summary>
     public const string AuthorityPath = "/ca.crt";
 
-    private static readonly string[] Files =
-        [".js", ".css", ".ico", ".png", ".svg", ".jpg", ".woff", ".woff2", ".map", ".wasm", ".dll", ".json", ".webmanifest", ".dat", ".blat"];
+    /// <summary>What a phone reads to put the hand control on its home screen: public, it holds no setting.</summary>
+    public const string ManifestPath = "/hc.webmanifest";
 
     /// <summary>Lets a request through, answers it, or turns it away.</summary>
     public async Task Check(HttpContext context, Func<Task> next)
@@ -72,7 +73,9 @@ public sealed class LanGuard(
         }
         if (IsStatic(path))
         {
-            await next().ConfigureAwait(false);
+            // Read, never written to.
+            if (context.Request.Method == HttpMethods.Get || context.Request.Method == HttpMethods.Head) await next().ConfigureAwait(false);
+            else context.Response.StatusCode = StatusCodes.Status404NotFound;
             return;
         }
         var handControl = path == "/hc" || path.StartsWith("/hc/", StringComparison.Ordinal);
@@ -117,6 +120,13 @@ public sealed class LanGuard(
 
     private async Task Enter(HttpContext context)
     {
+        // The keypad posts to the address it came from. A page of another site, open in a browser on this network or
+        // on this computer, says so in its origin: its guesses are not taken, and are counted against nobody.
+        if (!OriginGuard.IsOwn(context.Request))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return;
+        }
         string? entered = null;
         if (context.Request.HasFormContentType && context.Request.ContentLength is <= 64)
         {
@@ -165,8 +175,9 @@ public sealed class LanGuard(
     private static bool IsThisComputer(IPAddress? address) =>
         address is null || IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address);
 
+    // Where the pages' own files are kept, and the one file beside them. Nothing the application answers itself is here.
     private static bool IsStatic(string path) =>
         path.StartsWith("/_framework/", StringComparison.Ordinal)
         || path.StartsWith("/_content/", StringComparison.Ordinal)
-        || Files.Any(extension => path.EndsWith(extension, StringComparison.OrdinalIgnoreCase));
+        || path == ManifestPath;
 }

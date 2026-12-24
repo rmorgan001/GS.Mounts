@@ -24,20 +24,37 @@ public sealed class EmergencyPrompt(TimeProvider time)
     /// <summary>How long it waits before it cancels itself.</summary>
     public static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// How long the pad beneath takes no press after it has gone by itself: a finger coming down for one of its
+    /// buttons just as it goes would otherwise land on whatever is under it.
+    /// </summary>
+    public static readonly TimeSpan Quiet = TimeSpan.FromMilliseconds(750);
+
     private long? _opened;
+    private long? _wentByItself;
 
     /// <summary>Whether it is on show.</summary>
     public bool IsOpen
     {
         get
         {
-            if (_opened is { } at && time.GetElapsedTime(at) > Timeout) _opened = null;
+            if (_opened is { } at && time.GetElapsedTime(at) > Timeout)
+            {
+                _opened = null;
+                _wentByItself = time.GetTimestamp();
+            }
             return _opened is not null;
         }
     }
 
+    /// <summary>
+    /// Whether the pad beneath is to take no press: while it is on show, and for a moment after it has gone by itself.
+    /// Shut by one of its own buttons, the finger that shut it has been lifted, and the pad is the pad again at once.
+    /// </summary>
+    public bool PadQuiet => IsOpen || (_wentByItself is { } at && time.GetElapsedTime(at) <= Quiet);
+
     /// <summary>Opens it, or starts its ten seconds again.</summary>
-    public void Open() => _opened = time.GetTimestamp();
+    public void Open() => (_opened, _wentByItself) = (time.GetTimestamp(), null);
 
     /// <summary>Shuts it without stopping anything.</summary>
     public void Cancel() => _opened = null;

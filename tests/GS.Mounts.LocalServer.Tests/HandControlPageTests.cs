@@ -1,0 +1,737 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Collections.Concurrent;
+using System.Reflection;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI;
+using GS.Mounts.WebUI.Pages;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
+using Microsoft.JSInterop;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+#pragma warning disable BL0006 // The test renderer is a renderer.
+
+/// <summary>
+/// The phone's pages, run as a page is and over the simulator: drawn, their buttons pressed and what the page's script
+/// calls called, and then read as they stand. What they do is tested here, not how their source reads.
+/// </summary>
+public sealed class HandControlPageTests : IDisposable
+{
+    private sealed class Secrets : ISecretStore
+    {
+        private readonly Dictionary<string, string> _all = [];
+        public string? Get(string name) => _all.GetValueOrDefault(name);
+        public void Set(string name, string? value)
+        {
+            if (string.IsNullOrEmpty(value)) _all.Remove(name);
+            else _all[name] = value;
+        }
+        public IReadOnlyCollection<string> Names => [.. _all.Keys];
+        public string? Problem => null;
+    }
+
+    // The page's script: what it is asked to do is kept, and what it has stored is given back.
+    private sealed class Script : IJSRuntime
+    {
+        public ConcurrentQueue<string> Calls { get; } = new();
+        public ConcurrentDictionary<string, string> Stored { get; } = new();
+
+        public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args)
+        {
+            Calls.Enqueue(identifier);
+            if (identifier == "gsmHc.get" && args is [string key, ..] && Stored.TryGetValue(key, out var kept) && kept is T value)
+                return ValueTask.FromResult(value);
+            return ValueTask.FromResult(default(T)!);
+        }
+
+        public ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken token, object?[]? args) => InvokeAsync<T>(identifier, args);
+    }
+
+    private sealed class Addresses : NavigationManager
+    {
+        public ConcurrentQueue<(string To, bool Reload)> Went { get; } = new();
+        public Addresses() => Initialize("http://192.168.1.20:5050/", "http://192.168.1.20:5050/hc/1");
+        protected override void NavigateToCore(string uri, NavigationOptions options) => Went.Enqueue((uri, options.ForceLoad));
+    }
+
+    /// <summary>The mount's panel with some of its commands held up, refused or kept count of.</summary>
+    public class Wrapped : DispatchProxy
+    {
+        public object Inner { get; set; } = null!;
+        public ConcurrentQueue<string> Calls { get; } = new();
+        public ConcurrentDictionary<string, ManualResetEventSlim> Held { get; } = new();
+        public ConcurrentDictionary<string, Exception> Refused { get; } = new();
+        public ConcurrentDictionary<string, Func<object?[]?, object?>> Instead { get; } = new();
+
+        protected override object? Invoke(MethodInfo? method, object?[]? args)
+        {
+            var name = method!.Name;
+            Calls.Enqueue(args is [bool flag] ? $"{name}({flag})" : name);
+            if (Held.TryGetValue(name, out var gate)) gate.Wait(TimeSpan.FromSeconds(30));
+            if (Refused.TryGetValue(name, out var refusal)) throw refusal;
+            if (Instead.TryGetValue(name, out var instead)) return instead(args);
+            try
+            {
+                return method.Invoke(Inner, args);
+            }
+            catch (TargetInvocationException e) when (e.InnerException is not null)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+                throw;
+            }
+        }
+    }
+
+    private readonly SessionHarness _h = new();
+    private readonly RecordingMonitor _log = new();
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 24, 21, 0, 0, TimeSpan.Zero));
+    private readonly AccessPin _pin;
+    private readonly Script _script = new();
+    private readonly Addresses _addresses = new();
+    private readonly CircuitOrigin _origin;
+    private readonly Wrapped _panel;
+    private readonly TestRenderer _page;
+
+    public HandControlPageTests()
+    {
+        _pin = new AccessPin(new Secrets(), _time);
+        _pin.Set("123");
+        _h.Configure(1, s => s with
+        {
+            PhoneAccess = true,
+            Park = s.Park with { Positions = [new ParkPosition("Cover", new AxisPosition(10, 20)), new ParkPosition("Flat", new AxisPosition(45, 80))] }
+        });
+        // A phone, let in by the PIN as it is now.
+        _origin = new CircuitOrigin { FromNetwork = true, Address = "192.168.1.77", Device = "iPhone", Pin = _pin, PinStamp = _pin.Stamp };
+        var real = new SlotDirectory(_h.Slots, _h.Settings, monitor: _log);
+        var panel = DispatchProxy.Create<IMountPanel, Wrapped>();
+        _panel = (Wrapped)(object)panel;
+        _panel.Inner = real.PhonePanel(1);
+        var directory = DispatchProxy.Create<ISlotDirectory, Wrapped>();
+        var wrapped = (Wrapped)(object)directory;
+        wrapped.Inner = real;
+        wrapped.Instead[nameof(ISlotDirectory.PhonePanel)] = _ => panel;
+        _page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(_script).AddSingleton<NavigationManager>(_addresses).AddSingleton(directory)
+            .AddSingleton<ISettingsService>(_h.Settings).AddSingleton<TimeProvider>(_time).AddSingleton(_origin)
+            .AddSingleton<ConnectionWatch>().BuildServiceProvider());
+    }
+
+    public void Dispose()
+    {
+        foreach (var gate in _panel.Held.Values) gate.Set();
+        _page.Dispose();
+        _h.Dispose();
+    }
+
+    private IMountPanel Real => (IMountPanel)_panel.Inner;
+
+    private void Connect(bool tracking = false)
+    {
+        Real.Connect();
+        if (tracking) Real.SetTracking(true);
+    }
+
+    private async Task<T> Open<T>() where T : IComponent
+    {
+        await _page.Show(builder =>
+        {
+            builder.OpenComponent<T>(0);
+            if (typeof(T) != typeof(HcSlots)) builder.AddComponentParameter(1, "Slot", 1);
+            builder.CloseComponent();
+        });
+        return await _page.Find<T>();
+    }
+
+    private async Task<IReadOnlyList<TestRenderer.Element>> Elements() => (await _page.Read()).Elements;
+
+    private async Task<string> Html() => System.Net.WebUtility.HtmlDecode((await _page.Read()).Html);
+
+    // The page draws itself again four times a second: what is waited for is on it soon.
+    private async Task Until(Func<IReadOnlyList<TestRenderer.Element>, bool> seen, string what)
+    {
+        for (var i = 0; i < 200; i++)
+        {
+            if (seen(await Elements())) return;
+            await Task.Delay(50);
+        }
+        _page.Failures.ShouldBeEmpty();
+        throw new TimeoutException($"Waited for {what}: {await Html()}");
+    }
+
+    // Done on the page's own thread, as a call from its script is.
+    private Task Call(Func<Task> act) => _page.Dispatcher.InvokeAsync(act);
+
+    private Task Call(Action act) => _page.Dispatcher.InvokeAsync(act);
+
+    // In time: a page that is held up by a command does not answer. Asked from another thread, since the page's own
+    // would do the work there and then, and the wait would be the test's.
+    private static async Task Promptly(Func<Task> act, string what)
+    {
+        var task = Task.Run(act);
+        (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(3)))).ShouldBe(task, $"{what} was held up");
+        await task;
+    }
+
+    private static bool Pad(IReadOnlyList<TestRenderer.Element> page, bool usable) =>
+        page.Where(e => e["data-axis"] is not null).ToList() is { Count: 4 } pad && pad.All(b => b.Attributes.ContainsKey("disabled") != usable);
+
+    private IEnumerable<string> Clicks => _log.Records.Where(r => r.Device == MonitorDevice.Ui).Select(r => r.Method + " " + r.Message);
+
+    private Task ChangePin() => Call(() => _pin.Set("456"));
+
+    // ---- The pad waits for its rate (the earlier review's 4) --------------------------------------------------
+
+    [Fact]
+    public async Task The_pad_cannot_be_pressed_until_the_rate_chosen_on_this_phone_has_been_read()
+    {
+        Connect();
+        // The script is slow to say what rate was kept.
+        var asked = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var slow = new SlowRate(_script, asked.Task);
+        using var page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(slow).AddSingleton<NavigationManager>(_addresses)
+            .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
+            .AddSingleton<ISettingsService>(_h.Settings).AddSingleton(_origin).AddSingleton<ConnectionWatch>().BuildServiceProvider());
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<HcMount>(0);
+            builder.AddComponentParameter(1, "Slot", 1);
+            builder.CloseComponent();
+        });
+        await slow.Asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.Delay(600);
+
+        Pad((await page.Read()).Elements, usable: false).ShouldBeTrue();
+
+        asked.SetResult("3");
+        for (var i = 0; i < 100 && !Pad((await page.Read()).Elements, usable: true); i++) await Task.Delay(50);
+        var drawn = await page.Read();
+        Pad(drawn.Elements, usable: true).ShouldBeTrue();
+        // And the rate it then moves at is the one that was kept.
+        drawn.Elements.Single(e => e.Name == "option" && e.Attributes.ContainsKey("selected"))["value"].ShouldBe("3");
+        page.Failures.ShouldBeEmpty();
+    }
+
+    private sealed class SlowRate(IJSRuntime inner, Task<string?> rate) : IJSRuntime
+    {
+        public TaskCompletionSource Asked { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args)
+        {
+            if (identifier == "gsmHc.get" && args is [string key, ..] && key.StartsWith("gs-hc-rate-n-", StringComparison.Ordinal))
+            {
+                Asked.TrySetResult();
+                return new ValueTask<T>(Wait<T>());
+            }
+            return inner.InvokeAsync<T>(identifier, args);
+        }
+
+        private async Task<T> Wait<T>() => (T)(object)(await rate)!;
+
+        public ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken token, object?[]? args) => InvokeAsync<T>(identifier, args);
+    }
+
+    // ---- Stop is always there, and acts as it is touched (the earlier review's 10; this one's 4 and 6) ---------
+
+    private static List<TestRenderer.Element> Stops(IReadOnlyList<TestRenderer.Element> page) => [.. page.Where(e => e.Is("hc-stop"))];
+
+    private static void ActsAsTouched(TestRenderer.Element stop)
+    {
+        stop["data-hc-now"].ShouldBe("StopNow");
+        // Not on release, and never greyed.
+        stop.Handlers.ShouldNotContainKey("onclick");
+        stop.Attributes.ShouldNotContainKey("disabled");
+    }
+
+    [Fact]
+    public async Task On_the_main_page_Stop_acts_as_it_is_touched_and_stops_the_mount_whatever_it_is_doing()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        ActsAsTouched(Stops(await Elements()).ShouldHaveSingleItem());
+        await Call(page.StopNow);
+
+        Clicks.ShouldContain(c => c.Contains("ClickStopCommand"));
+    }
+
+    // The earlier review's 1: the mount is stopped, and only then is tracking off offered, and only while there is tracking.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Stop_stops_at_once_and_then_offers_tracking_off_only_if_the_mount_was_tracking(bool tracking)
+    {
+        Connect(tracking);
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        _panel.Calls.Clear();
+
+        await Call(page.StopNow);
+
+        // Stopped by the time the call is back, with nothing asked first.
+        _panel.Calls.ShouldContain("Abort");
+        _panel.Calls.ShouldNotContain("EmergencyStop");
+        (await Elements()).Any(e => e.Is("hc-emergency")).ShouldBe(tracking);
+        Real.Read().Snapshot!.Tracking.ShouldBe(tracking);
+    }
+
+    // A button drawn after the first (Park comes back after Unpark, a Stop over a sheet) is bound by the script again.
+    [Fact]
+    public async Task The_main_page_has_its_script_bind_the_buttons_after_each_drawing()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        while (_script.Calls.TryDequeue(out _)) { }
+
+        await Call(page.ParkTap);
+
+        for (var i = 0; i < 100 && !_script.Calls.Contains("gsmHc.bind"); i++) await Task.Delay(20);
+        _script.Calls.ShouldContain("gsmHc.bind");
+    }
+
+    [Theory]
+    [InlineData("park")]
+    [InlineData("picker")]
+    [InlineData("tracking")]
+    [InlineData("connect")]
+    public async Task Over_every_sheet_and_question_of_the_main_page_a_Stop_stays_on_top(string what)
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        switch (what)
+        {
+            case "park": await Call(page.ParkHold); break;
+            case "picker": await Call(page.ParkTap); break;
+            case "tracking": await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
+            default: await _page.Fire((await Elements()).First(e => e.Is("hc-connect"))); break;
+        }
+
+        var drawn = await Elements();
+        drawn.ShouldContain(e => e.Is("hc-sheet"));
+        var over = Stops(drawn).Where(s => s.Is("hc-stop-over")).ShouldHaveSingleItem();
+        ActsAsTouched(over);
+    }
+
+    [Theory]
+    [InlineData(typeof(HcActions))]
+    [InlineData(typeof(HcGauges))]
+    [InlineData(typeof(HcSettings))]
+    public async Task On_the_other_pages_of_a_mount_Stop_acts_as_it_is_touched_too_and_the_server_is_watched(Type page)
+    {
+        Connect();
+        await _page.Show(builder =>
+        {
+            builder.OpenComponent(0, page);
+            builder.AddComponentParameter(1, "Slot", 1);
+            builder.CloseComponent();
+        });
+        var drawn = await Elements();
+
+        ActsAsTouched(Stops(drawn).ShouldHaveSingleItem());
+        // The banner that says the server is lost is on the page, hidden until the script shows it.
+        var banner = drawn.Single(e => e["id"] == "hc-lost");
+        banner.Attributes.ShouldContainKey("hidden");
+        banner.Inner.ShouldContain("Disconnected.");
+        // The script watches the server and binds the Stop.
+        for (var i = 0; i < 100 && !_script.Calls.Contains("gsmHc.watch"); i++) await Task.Delay(20);
+        _script.Calls.ShouldContain("gsmHc.watch");
+
+        var component = (await _page.Read()).Components.Single(c => c.GetType() == page);
+        var ping = page.GetMethod("Ping")!;
+        var stop = page.GetMethod("StopNow")!;
+        ping.GetCustomAttribute<JSInvokableAttribute>().ShouldNotBeNull();
+        stop.GetCustomAttribute<JSInvokableAttribute>().ShouldNotBeNull();
+        (await _page.Dispatcher.InvokeAsync(() => (bool)ping.Invoke(component, null)!)).ShouldBeTrue();
+        await Call(() => { stop.Invoke(component, null); });
+        SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
+
+        // A phone that is no longer let in is told so, and its Stop does nothing.
+        var before = Clicks.Count();
+        await ChangePin();
+        (await _page.Dispatcher.InvokeAsync(() => (bool)ping.Invoke(component, null)!)).ShouldBeFalse();
+        await Call(() => { stop.Invoke(component, null); });
+        await Task.Delay(200);
+        Clicks.Count().ShouldBe(before);
+    }
+
+    [Fact]
+    public async Task On_the_Actions_page_a_Stop_stays_on_top_of_a_sheet_and_acts_as_it_is_touched()
+    {
+        Connect();
+        await Open<HcActions>();
+
+        await _page.Fire((await Elements()).First(e => e.Is("hc-act-goto")));
+        await Until(all => all.Any(e => e.Is("hc-goto")), "the GoTo sheet");
+
+        ActsAsTouched(Stops(await Elements()).Single(s => s.Is("hc-stop-over")));
+        // Buttons drawn after the first are bound by the script again.
+        for (var i = 0; i < 100 && !_script.Calls.Contains("gsmHc.bind"); i++) await Task.Delay(20);
+        _script.Calls.ShouldContain("gsmHc.bind");
+    }
+
+    // ---- The offer to turn tracking off (this review's 6) ----------------------------------------------------
+
+    [Fact]
+    public async Task While_tracking_off_is_offered_a_plain_Stop_stays_on_top_and_the_pad_beneath_takes_no_touch()
+    {
+        Connect(tracking: true);
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        await Call(page.StopNow);
+        var drawn = await Elements();
+
+        drawn.ShouldContain(e => e.Is("hc-emergency"));
+        ActsAsTouched(Stops(drawn).Where(s => s.Is("hc-stop-over")).ShouldHaveSingleItem());
+        Pad(drawn, usable: false).ShouldBeTrue();
+        // Stop again, by the one on top: it stops again and tracking is left alone.
+        var stops = Clicks.Count(c => c.Contains("ClickStopCommand"));
+        await Call(page.StopNow);
+        Clicks.Count(c => c.Contains("ClickStopCommand")).ShouldBe(stops + 1);
+        Clicks.ShouldNotContain(c => c.Contains("ClickTrackingCommand False"));
+    }
+
+    [Fact]
+    public async Task When_the_offer_goes_by_itself_the_pad_beneath_stays_dead_for_a_moment()
+    {
+        Connect(tracking: true);
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.StopNow);
+
+        // Ten seconds with no answer: the offer goes.
+        _time.Advance(TimeSpan.FromSeconds(10.1));
+        await Until(all => !all.Any(e => e.Is("hc-emergency")), "the offer to go");
+        var gone = await Elements();
+
+        // A finger coming down for the offer lands on the pad: the pad is greyed, and a press that got through is refused.
+        Pad(gone, usable: false).ShouldBeTrue();
+        _panel.Calls.Clear();
+        await Call(() => page.Hold(1, 1));
+        await Task.Delay(100);
+        _panel.Calls.ShouldNotContain("MoveAxis");
+
+        // A moment later the pad is the pad again.
+        _time.Advance(TimeSpan.FromSeconds(1));
+        await Until(all => Pad(all, usable: true), "the pad to come back");
+        await Call(() => page.Hold(1, 1));
+        SessionHarness.Until(() => _panel.Calls.Contains("MoveAxis"), "the move");
+        await Call(page.ReleaseAll);
+    }
+
+    [Fact]
+    public async Task An_offer_closed_by_its_own_button_leaves_the_pad_usable_at_once()
+    {
+        Connect(tracking: true);
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.StopNow);
+
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-cancel")));
+
+        await Until(all => !all.Any(e => e.Is("hc-emergency")) && Pad(all, usable: true), "the pad at once");
+    }
+
+    // ---- A phone no longer let in (the earlier review's 8; this review's 3) ----------------------------------
+
+    [Fact]
+    public async Task The_main_page_tells_its_script_when_the_phone_is_no_longer_let_in_and_takes_no_press()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        (await _page.Dispatcher.InvokeAsync(page.Ping)).ShouldBeTrue();
+
+        await ChangePin();
+        _panel.Calls.Clear();
+
+        (await _page.Dispatcher.InvokeAsync(page.Ping)).ShouldBeFalse();
+        await Call(() => page.Hold(1, 1));
+        await Call(page.StopNow);
+        await Call(page.ParkHold);
+        await Task.Delay(200);
+        _panel.Calls.ShouldNotContain("MoveAxis");
+        _panel.Calls.ShouldNotContain("Abort");
+        (await Elements()).ShouldNotContain(e => e.Is("hc-sheet"));
+    }
+
+    [Theory]
+    [InlineData(typeof(HcMount))]
+    [InlineData(typeof(HcActions))]
+    [InlineData(typeof(HcGauges))]
+    [InlineData(typeof(HcSettings))]
+    public async Task No_page_of_a_mount_is_drawn_for_a_phone_that_is_not_let_in(Type page)
+    {
+        Connect();
+        await ChangePin();
+
+        await _page.Show(builder =>
+        {
+            builder.OpenComponent(0, page);
+            builder.AddComponentParameter(1, "Slot", 1);
+            builder.CloseComponent();
+        });
+
+        var drawn = await Elements();
+        drawn.ShouldNotContain(e => e.Is("hc-stop") || e.Is("hc-pad") || e.Is("hc-statusbar"));
+        (await Html()).ShouldContain("No such mount");
+    }
+
+    [Fact]
+    public async Task The_park_picker_does_not_open_for_a_phone_that_is_no_longer_let_in()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await ChangePin();
+
+        await Call(page.ParkTap);
+
+        (await Elements()).ShouldNotContain(e => e.Is("hc-sheet"));
+    }
+
+    [Fact]
+    public async Task A_park_position_picked_after_the_PIN_changed_is_not_chosen()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.ParkTap);
+        var flat = (await Elements()).Single(e => e.Name == "button" && e["title"] == "Flat");
+        await ChangePin();
+
+        await _page.Fire(flat);
+        await Task.Delay(300);
+
+        _panel.Calls.ShouldNotContain("ChoosePark");
+        _h.Settings.GetSlot(1).Park.Name.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_park_position_picked_by_a_phone_that_is_let_in_is_chosen()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.ParkTap);
+
+        await _page.Fire((await Elements()).Single(e => e.Name == "button" && e["title"] == "Flat"));
+
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Flat", "the park position");
+        (await Elements()).ShouldNotContain(e => e.Is("hc-sheet"));
+    }
+
+    [Fact]
+    public async Task The_list_of_mounts_names_none_to_a_phone_that_is_no_longer_let_in()
+    {
+        _h.Configure(2, s => s with { PhoneAccess = true });
+        await Open<HcSlots>();
+        (await Elements()).Count(e => e.Name == "a" && e["href"]?.StartsWith("hc/", StringComparison.Ordinal) == true).ShouldBe(2);
+        await _page.Show(_ => { });
+        await ChangePin();
+
+        await Open<HcSlots>();
+
+        var drawn = await Html();
+        (await Elements()).ShouldNotContain(e => e.Name == "a");
+        drawn.ShouldNotContain("Simulator");
+        // It is sent to ask again, where the server shows the keypad.
+        for (var i = 0; i < 100 && _addresses.Went.IsEmpty; i++) await Task.Delay(20);
+        _addresses.Went.ShouldContain(("hc?choose", true));
+    }
+
+    // ---- A slow command (this review's 7) ------------------------------------------------------------------
+
+    private async Task Confirm()
+    {
+        var yes = (await Elements()).Single(e => e.Is("hc-yes"));
+        await Promptly(() => _page.Fire(yes), "The answer to the question");
+    }
+
+    [Theory]
+    [InlineData("Park")]
+    [InlineData("Unpark")]
+    [InlineData("SetTracking")]
+    public async Task While_a_command_waits_for_the_mount_Stop_and_the_watch_on_the_server_are_not_held_up(string command)
+    {
+        Connect();
+        if (command == "Unpark")
+        {
+            Real.Park();
+            SessionHarness.Until(() => Real.Read().Snapshot is { AtPark: true }, "parked");
+        }
+        var page = await Open<HcMount>();
+        await Until(all => all.Any(e => e.Is("hc-park") && !e.Attributes.ContainsKey("disabled")), "the page");
+        using var gate = new ManualResetEventSlim();
+        _panel.Held[command] = gate;
+
+        switch (command)
+        {
+            case "Park": await Call(page.ParkHold); break;
+            case "Unpark": await _page.Fire((await Elements()).Single(e => e.Is("hc-park"))); break;
+            default: await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
+        }
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith(command, StringComparison.Ordinal)), "the command to be given");
+
+        // The command has not come back, and the page answers all the same.
+        var answered = false;
+        await Promptly(async () => answered = await _page.Dispatcher.InvokeAsync(page.Ping), "The watch on the server");
+        answered.ShouldBeTrue();
+        await Promptly(() => Call(page.StopNow), "Stop");
+        await Promptly(() => Call(() => page.Release(1)), "Letting go");
+        Clicks.ShouldContain(c => c.Contains("ClickStopCommand"));
+
+        gate.Set();
+    }
+
+    [Fact]
+    public async Task What_was_confirmed_is_what_is_done_whatever_has_changed_meanwhile()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        // Tracking is off, so the question is whether to turn it on; another client turns it on before the answer.
+        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        Real.SetTracking(true);
+        SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: true }, "tracking on");
+        _panel.Calls.Clear();
+        await Confirm();
+
+        SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith("SetTracking", StringComparison.Ordinal)), "the command");
+        _panel.Calls.Where(c => c.StartsWith("SetTracking", StringComparison.Ordinal)).ShouldBe(["SetTracking(True)"]);
+    }
+
+    // The earlier review's 5: tracking the way that was asked, both ways.
+    [Fact]
+    public async Task Tracking_off_that_was_confirmed_is_tracking_off_though_it_went_off_meanwhile()
+    {
+        Connect(tracking: true);
+        await Open<HcMount>();
+        await Until(all => Pad(all, usable: true) && all.Any(e => e["title"] == "Tracking" && e["aria-pressed"] == "true"), "tracking shown");
+
+        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        Real.SetTracking(false);
+        SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: false }, "tracking off");
+        _panel.Calls.Clear();
+        await Confirm();
+
+        SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith("SetTracking", StringComparison.Ordinal)), "the command");
+        _panel.Calls.Where(c => c.StartsWith("SetTracking", StringComparison.Ordinal)).ShouldBe(["SetTracking(False)"]);
+    }
+
+    // And the mount's own PEC on the Actions page: which way is settled when the question is put.
+    [Fact]
+    public async Task On_the_Actions_page_the_PEC_of_the_mount_is_switched_the_way_that_was_asked()
+    {
+        Connect();
+        var on = false;
+        _panel.Instead[nameof(IMountPanel.Read)] = _ =>
+        {
+            var state = Real.Read();
+            return state.Snapshot is null ? state : state with { PPec = new PPecState(on, false) };
+        };
+        _panel.Instead[nameof(IMountPanel.SetPPec)] = _ => null;
+        await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-ppec") && !e.Attributes.ContainsKey("disabled")), "the PEC button");
+
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-ppec")));
+        // Another client switches it on before the answer.
+        on = true;
+        await Until(all => all.Any(e => e.Is("hc-act-ppec") && e["aria-pressed"] == "true"), "it shown on");
+        await Confirm();
+
+        SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith("SetPPec", StringComparison.Ordinal)), "the command");
+        _panel.Calls.Where(c => c.StartsWith("SetPPec", StringComparison.Ordinal)).ShouldBe(["SetPPec(True)"]);
+    }
+
+    [Fact]
+    public async Task A_command_the_mount_refuses_is_still_told_on_the_page()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        _panel.Refused["Park"] = new InvalidOperationException("The mount will not park now");
+
+        await Call(page.ParkHold);
+        await Confirm();
+
+        await Until(all => all.Any(e => e.Is("hc-message") && e.Inner.Contains("The mount will not park now")), "the refusal");
+    }
+
+    [Fact]
+    public async Task A_command_confirmed_after_the_PIN_changed_is_not_given()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.ParkHold);
+        await ChangePin();
+        _panel.Calls.Clear();
+
+        await Confirm();
+        await Task.Delay(300);
+
+        _panel.Calls.ShouldNotContain("Park");
+    }
+
+    // ---- At a limit (the earlier review's 6) -----------------------------------------------------------------
+
+    [Theory]
+    [InlineData(1, false, "w")]
+    [InlineData(-1, false, "e")]
+    [InlineData(1, true, "e")]
+    public async Task At_an_hour_angle_limit_the_button_that_goes_further_is_greyed_and_the_way_back_is_left(
+        int into, bool reversed, string greyed)
+    {
+        Connect();
+        if (reversed) _script.Stored["gs-hc-rev-ew"] = "1";
+        // The mount says it is at a limit that axis 1 turns into this way.
+        _panel.Instead[nameof(IMountPanel.Read)] = _ =>
+        {
+            var state = Real.Read();
+            return state.Snapshot is null ? state : state with { Headroom = AtLimit(into) };
+        };
+        await Open<HcMount>();
+        await Until(all => all.Any(e => e["data-axis"] == "2" && !e.Attributes.ContainsKey("disabled")), "the pad");
+
+        var drawn = await Elements();
+        var west = drawn.Single(e => e["data-axis"] == "1" && e["data-sign"] == "1");
+        var east = drawn.Single(e => e["data-axis"] == "1" && e["data-sign"] == "-1");
+
+        (greyed == "w" ? west : east).Attributes.ShouldContainKey("disabled");
+        (greyed == "w" ? west : east).Is("hc-blocked").ShouldBeTrue();
+        (greyed == "w" ? east : west).Attributes.ShouldNotContainKey("disabled");
+        // North and south have nothing to do with it.
+        drawn.Where(e => e["data-axis"] == "2").ShouldAllBe(e => !e.Attributes.ContainsKey("disabled"));
+    }
+
+    private static LimitHeadroom AtLimit(int into) => new(LimitKind.HourAngleEast, 0, true, into);
+}

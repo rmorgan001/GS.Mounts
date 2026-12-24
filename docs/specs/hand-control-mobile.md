@@ -11,7 +11,12 @@ stages. This note records what each stage built, the rulings made on the way, an
 - **What the network reaches.** `LanGuard` is the first thing in the pipeline. This computer is never asked for
   anything. From the network only these are served: `/hc` and `/hc/{slot}`, the Blazor circuit (`/_blazor`), the
   framework's and the pages' scripts and styles (they hold nothing), and `POST /hc/pin`. Every other page, including
-  the full user interface, answers 404. Without the cookie `/hc` shows the PIN keypad (a page of its own, so it needs
+  the full user interface, answers 404. The scripts and styles are told by where they are kept (`/_framework/`,
+  `/_content/`, and `/hc.webmanifest` beside them), read by GET or HEAD only, and never by how a name ends: until
+  2026-12-24 any address ending `.js`, `.json`, `.dat` and the like was let through, so `/export/pec/1/x.json` reached
+  the application with no PIN. A test asks for every route the server has from the network, with and without the PIN.
+  An export that finds nothing to export writes no line to the log and is not told to the client watchdog as someone
+  at the pages. Without the cookie `/hc` shows the PIN keypad (a page of its own, so it needs
   nothing the PIN guards) and `/_blazor` answers 401, so a circuit cannot be opened and Hold, Release, Stop and Park
   cannot be called.
 - **PIN.** Three digits, kept with the other secrets (DPAPI). A right PIN is answered with an HttpOnly,
@@ -21,7 +26,16 @@ stages. This note records what each stage built, the rulings made on the way, an
   minutes shut the whole network out for five minutes, so that rotating addresses cannot walk through all 1000 PINs.
   Since 2026-12-23 a hundred wrong PINs within a
   day, however slowly, stop any PIN being taken for a day or until it is changed; guessing is slowed to days, not ruled
-  out. A changed PIN also sends a page already open back to the keypad within a second. A request from this computer
+  out. Since 2026-12-24 twenty wrong PINs from one address within a day shut that address out for a day, and what it
+  sends meanwhile is not counted: one device that keeps guessing shuts itself out long before it can shut out every
+  phone, and the hundred is left as the backstop against many addresses. A right PIN clears the address's count. A PIN
+  posted by a page of another site (its `Origin` is not this server's address) is refused with 403 and counted against
+  nobody, so a web page open on the server computer or on the network cannot use up the hundred. Typing the PIN in
+  Server Settings and saving, the same one or a new one, clears every lock (and asks every phone again); the Overview
+  and Server Settings list the addresses shut out, for five minutes or for a day. The counts are kept in memory: a
+  restart of the server clears them. A changed PIN also sends a page already open back to the keypad within a second;
+  a phone's page that never said which PIN it was let in by (started without what the server sent with the page) is
+  treated as one let in by an old PIN. A request from this computer
   under a name that is not its own (another site's, pointed here) is treated as from the network.
   `ServerSettings.AccessCodeHash` is kept as the marker the validator asks for (a hash of the PIN typed); the PIN
   itself lives in the secret store.
@@ -36,7 +50,10 @@ stages. This note records what each stage built, the rulings made on the way, an
   `HandControlSession` lets go of an axis that has been quiet for 300 ms and logs "HandControlHeartbeatLost". Page
   hidden, blur, pagehide, `pointercancel` and lost capture release in the browser; a dropped circuit releases on the
   server (`ConnectionWatch.Lost`) and the page shows a red banner saying that moves by hand stop but a slew, park or tracking
-  carries on, found by a one-second ping (unanswered for 3 s counts) and by any failed call. The Actions page shows it too. Stop acts on pointer down, not on release.
+  carries on, found by a one-second ping (unanswered for 3 s counts) and by any failed call. The Actions, Gauges and Settings
+  pages show it too, each with a Stop of its own (2026-12-24; before, Gauges and Settings had neither). It is drawn above
+  every sheet, question and the offer to turn tracking off, and under nothing but the Stop that floats over a sheet.
+  Stop acts on pointer down, not on release, on every page (2026-12-24; before, on the Actions page it acted on release).
   A ping unanswered for 3 s is given up and another is sent, so that the banner goes when the server answers again, with
   no reload: the answer to a ping written to a dead socket may never come. The pings are numbered, and a late answer to
   one given up is ignored. While the banner is up, anything pressed is let go within a second. (2026-12-24; before, no
@@ -61,8 +78,15 @@ stages. This note records what each stage built, the rulings made on the way, an
   the same rule inside the circuit (`PhoneAccess`): where the circuit's first page came from is seen while it is drawn
   and carried to the circuit; a circuit whose origin was never seen is taken for a phone's. A phone's circuit can open
   `hc` pages only.
-- **Limit:** a doctored browser that keeps a page open can still send the page's other commands (Tracking, Unpark, the
-  park picker) for the second or so before its ping is answered false; Hold and Park (hold) are refused at once.
+- Every command of the pages (Hold, Stop, Park, the park picker and its choice, the answer to a question, the Actions)
+  looks again at whether the phone is still let in, and is refused at once when it is not; the list of mounts names
+  none to it and asks the server again, which shows the keypad. (2026-12-24; before, the park picker and the list did
+  not look.) **Limit:** the watchdog's Keep going button in the status bar does not look; the page is sent away within
+  a second all the same.
+- Park, Unpark, tracking, Connect, Disconnect, the park picker's choice and every command of the Actions page wait for
+  the mount away from the page's own thread, so that Stop, a button let go and the ping are never held up behind one.
+  What a command is refused for is shown when the page is next drawn, within a quarter of a second. (2026-12-24;
+  before, Park, Unpark and tracking held the page up while they waited.)
 
 ## Stage 2: HTTPS on the LAN (built)
 
@@ -113,7 +137,11 @@ stages. This note records what each stage built, the rulings made on the way, an
 - **Stop over a sheet.** While the park picker or a question (park, unpark, tracking, connect, disconnect, switch mount,
   turn RA to home, a notice) is open on the main page, a second Stop is shown at the top right, above it, as on the
   Actions page: the park picker covers the Stop at the bottom. It acts on pointer down and is never disabled.
-  (2026-12-24.) Not covered: the full-screen offer to turn tracking off, shown after a Stop.
+  (2026-12-24.) It is shown over the full-screen offer to turn tracking off too, so that a plain Stop is one touch
+  away if another client starts a slew while the offer is up. The pad under the offer is disabled while it is shown and
+  for three quarters of a second after it has gone by itself (`EmergencyPrompt.PadQuiet`), and a press in that time is
+  refused by the server too: a finger coming down for the offer just as it goes does not move the mount. Closed by one
+  of its own buttons, the pad is usable at once.
 - **Guiding active** banner whenever a pulse guide is in progress, and the status shows the client count with "guiding".
 - **Slew started by** the client most recently heard from (or "a client"), under the pad, while a GoTo that a phone did not
   ask for runs; what the page still held is let go of (the mount layer ended the move, the page's dead-man has nothing left).

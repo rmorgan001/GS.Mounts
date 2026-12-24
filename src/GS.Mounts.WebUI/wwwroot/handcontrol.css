@@ -63,7 +63,10 @@ html.hc-red .hc-stop { background:#2a0000 !important; color:#d02020; }
 .hc-emergency .hc-cancel { min-height:72px; margin-top:48px; }
 html.hc-red .hc-emergency { background:#180000; color:#a01010; }
 
-#hc-lost { position:fixed; left:0; right:0; top:0; z-index:5; padding:12px; text-align:center; background:var(--bad); color:#0a0a0a; font-weight:700; }
+/* That the server is lost is told over every sheet and question (the full-screen ones are 40, a question 60 and 70) and over
+   the offer to turn tracking off (50). Only the Stop that floats over a sheet (75) is above it, and the words keep clear of it. */
+#hc-lost { position:fixed; left:0; right:0; top:0; z-index:72; padding:12px; text-align:center; background:var(--bad); color:#0a0a0a; font-weight:700; }
+#hc-lost:has(~ .hc-stop-over) { padding-right:116px; }
 .hc-sheet { position:fixed; left:0; right:0; bottom:0; z-index:4; background:#0c0c0c; border-top:1px solid var(--edge); padding:12px; display:flex; flex-direction:column; gap:8px; }
 html.hc-red .hc-sheet { background:#080000; }
 .hc-sheet button { min-height:56px; text-align:left; padding:0 14px; }

@@ -52,6 +52,13 @@ public sealed class WebUiHost : IAsyncDisposable
     /// <summary>The secure address on this computer, or null when the secure pages are not served.</summary>
     public Uri? HttpsAddress { get; }
 
+    /// <summary>Every route the server answers, as its pattern: for the tests of what the network may reach.</summary>
+    internal IReadOnlyList<string> Routes =>
+    [
+        .. _app.Services.GetRequiredService<Microsoft.AspNetCore.Routing.EndpointDataSource>().Endpoints
+            .OfType<Microsoft.AspNetCore.Routing.RouteEndpoint>().Select(e => e.RoutePattern.RawText ?? "")
+    ];
+
     /// <exception cref="IOException">The port is in use.</exception>
     public static async Task<WebUiHost> StartAsync(
         int port, ISlotDirectory slots, IMonitor monitor, CircuitTracker circuits, ISlotSetup? setup = null,

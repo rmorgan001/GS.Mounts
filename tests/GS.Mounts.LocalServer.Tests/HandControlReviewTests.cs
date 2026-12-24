@@ -23,7 +23,11 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
-/// <summary>What the review of the hand control of 2026-12-23 found, findings 4 and 6 to 11.</summary>
+/// <summary>
+/// What the review of the hand control of 2026-12-23 found, findings 4 and 6 to 11: the guard and the PIN here, and what
+/// the pages do in <see cref="HandControlPageTests"/>, where they are run. The page's script and its styles cannot be run
+/// here, so the last tests read them.
+/// </summary>
 public sealed class HandControlReviewTests
 {
     private sealed class Secrets : ISecretStore
@@ -104,14 +108,6 @@ public sealed class HandControlReviewTests
         here.Revoked.ShouldBeFalse();
     }
 
-    [Theory]
-    [InlineData("HcMount.razor")]
-    [InlineData("HcActions.razor")]
-    [InlineData("HcGauges.razor")]
-    [InlineData("HcSettings.razor")]
-    public void Every_phone_page_looks_at_whether_it_is_still_let_in(string page) =>
-        Page(page).ShouldContain("!Origin.Revoked && PhoneAccess.MountAllowed(");
-
     // ---- 9: many addresses, each a few tries --------------------------------------------------------------------
 
     [Fact]
@@ -145,51 +141,39 @@ public sealed class HandControlReviewTests
         _pin.Enter("10.9.9.9", "456").ShouldBe(PinResult.Ok);
     }
 
-    // ---- 4, 6, 10, 11: the pages themselves ----------------------------------------------------------------------
+    // ---- 4, 6: the script and the styles, which are read and not run ---------------------------------------------
 
-    [Fact]
-    public void The_pad_waits_for_the_chosen_rate_before_it_can_be_pressed()
+    // Layers of the phone's pages, by the number each is given in the styles.
+    private static int Layer(string selector)
     {
-        var page = Page("HcMount.razor");
-
-        page.ShouldContain("var padBlocked = !_ready || !connected || slewing || parked;");
-        var rate = page.IndexOf("SetRate();\n", page.IndexOf("gs-hc-rate-n-", StringComparison.Ordinal), StringComparison.Ordinal);
-        page.IndexOf("_ready = true;", StringComparison.Ordinal).ShouldBeGreaterThan(rate);
+        var rule = Web("handcontrol.css").Split('\n').Last(line => line.StartsWith(selector + " {", StringComparison.Ordinal));
+        return int.Parse(System.Text.RegularExpressions.Regex.Match(rule, @"z-index:(\d+)").Groups[1].Value);
     }
 
     [Fact]
-    public void At_a_limit_it_is_the_button_that_would_go_further_that_greys_however_the_buttons_are_turned()
+    public void The_Stop_over_a_sheet_floats_above_every_sheet_and_question_and_the_offer_of_tracking_off()
     {
-        var page = Page("HcMount.razor");
-
-        // Which button it is, is decided and tested apart from the page (HandControlLimitTests, HandStatusTests): here only
-        // that each button asks with its own sign and is greyed by its own answer.
-        page.ShouldContain("var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom);");
-        page.ShouldContain("var eastGreyed = HandStatus.PadBlocked(-1, _reverseEw, _view.FlipEastWest, state.Headroom);");
-        page.ShouldContain("data-axis=\"1\" data-sign=\"1\" disabled=\"@(padBlocked || westGreyed)\">W<");
-        page.ShouldContain("data-axis=\"1\" data-sign=\"-1\" disabled=\"@(padBlocked || eastGreyed)\">E<");
-    }
-
-    [Fact]
-    public void Stop_is_never_greyed_and_no_sheet_hides_it()
-    {
-        var hand = Page("HcMount.razor");
-        System.Text.RegularExpressions.Regex.Match(hand, "class=\"hc-stop\"[^>]*>").Value.ShouldNotContain("disabled");
-
-        // Over a sheet or a question there is a second Stop on top, on the main page as on the Actions page; on the main
-        // page it too stops as it is touched.
-        hand.ShouldContain("@if (_picking || _confirm != PhoneAction.None || _notice is not null || _askRotate && polar)");
-        var over = System.Text.RegularExpressions.Regex.Match(hand, "class=\"hc-stop hc-stop-over\"[^>]*>").Value;
-        over.ShouldContain("data-hc-now=\"StopNow\"");
-        over.ShouldNotContain("disabled");
-        // Every sheet of the main page is one of those four.
-        System.Text.RegularExpressions.Regex.Matches(hand, "class=\"hc-sheet").Count.ShouldBe(4);
-        Page("HcActions.razor").ShouldContain("class=\"hc-stop hc-stop-over\"");
         Web("handcontrol.css").ShouldContain(".hc-stop.hc-stop-over { position:fixed;");
+        var stop = Layer(".hc-stop.hc-stop-over");
+
+        foreach (var under in new[] { ".hc-sheet", ".hc-sheet.hc-form", ".hc-sheet[role=alertdialog]", ".hc-sheet.hc-ask", ".hc-emergency" })
+            stop.ShouldBeGreaterThan(Layer(under), under);
     }
 
     [Fact]
-    public void Losing_the_server_is_told_on_every_page_that_moves_the_mount_and_says_what_it_means()
+    public void That_the_server_is_lost_is_told_above_every_sheet_and_under_the_Stop_alone()
+    {
+        var lost = Layer("#hc-lost");
+
+        foreach (var under in new[] { ".hc-sheet", ".hc-sheet.hc-form", ".hc-sheet[role=alertdialog]", ".hc-sheet.hc-ask", ".hc-emergency", ".hc-mounts-list", ".hc-view-menu" })
+            lost.ShouldBeGreaterThan(Layer(under), under);
+        lost.ShouldBeLessThan(Layer(".hc-stop.hc-stop-over"));
+        // Its words keep clear of the Stop that floats over its corner.
+        Web("handcontrol.css").ShouldContain("#hc-lost:has(~ .hc-stop-over) { padding-right:");
+    }
+
+    [Fact]
+    public void The_script_finds_a_lost_server_by_a_ping_that_is_given_up_and_sent_again()
     {
         var script = Web("handcontrol.js");
         script.ShouldContain("watch: function (reference)");
@@ -200,9 +184,9 @@ public sealed class HandControlReviewTests
         script.ShouldContain("if (mine !== pingNumber) return;");
         // Nothing stays held while the server is not known to be there.
         script.ShouldContain("if (lost && held.size > 0) releaseAll(false);");
-        var actions = Page("HcActions.razor");
-        actions.ShouldContain("gsmHc.watch");
-        actions.ShouldContain("public bool Ping()");
+        // A page with no pad has its Stop bound by the watch, to act as it is touched.
+        var watch = script[script.IndexOf("watch: function (reference)", StringComparison.Ordinal)..];
+        watch[..watch.IndexOf("dispose:", StringComparison.Ordinal)].ShouldContain("bindActions(document);");
 
         var words = Text("GS.Mounts.Localization", "Strings.resx");
         words.ShouldContain("Disconnected. Moves by hand stop; a slew, park or tracking carries on.");
@@ -214,8 +198,6 @@ public sealed class HandControlReviewTests
         while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
         return File.ReadAllText(Path.Combine([root, "src", .. path])).Replace("\r\n", "\n");
     }
-
-    private static string Page(string name) => Text("GS.Mounts.WebUI", "Pages", name);
 
     private static string Web(string name) => Text("GS.Mounts.WebUI", "wwwroot", name);
 }

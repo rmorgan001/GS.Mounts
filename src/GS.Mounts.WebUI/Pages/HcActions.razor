@@ -42,8 +42,9 @@ else
             <HcViewMenu Current="actions" Home="() => Go(null)" Model='() => Go("model")' Polar='() => Go("polar")' Actions="() => { }" Gauges='() => Go("gauges")' Settings='() => Go("settings")' />
         </div>
 
-        @* Never disabled: whoever connected the mount, it can be stopped from here. *@
-        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" @onclick="StopNow">@Text["Stop"]</button>
+        @* Never disabled: whoever connected the mount, it can be stopped from here. It stops as it is touched, not when
+           the finger is lifted, as on the main page. *@
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="StopNow">@Text["Stop"]</button>
 
         <div class="hc-actions-list">
             <button type="button" class="hc-act-goto" disabled="@(!connected || !can!.CanSlewAsync && !can.CanSync)" title="@Text["HintGoTo"]" @onclick="OpenGoTo">@Text["GoTo"]</button>
@@ -71,7 +72,7 @@ else
         @* A sheet or a question covers the page: Stop stays on top of it. *@
         @if (_view.GoToOpen || _spiral || _view.AutoHomeOpen || _view.ReSyncOpen || _view.MountInfo is not null || _question is not null)
         {
-            <button type="button" title="@Text["HintHcStop"]" class="hc-stop hc-stop-over" @onclick="StopNow">@Text["Stop"]</button>
+            <button type="button" title="@Text["HintHcStop"]" class="hc-stop hc-stop-over" data-hc-now="StopNow">@Text["Stop"]</button>
         }
 
         @if (_view.GoToOpen && can is not null)
@@ -256,11 +257,18 @@ else
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (!firstRender || _view is null) return;
+        if (_view is null) return;
+        if (!firstRender)
+        {
+            // A sheet brings a Stop of its own on top: it is bound as it is drawn. Bound ones are left alone.
+            try { await Page.InvokeVoidAsync("gsmHc.bind"); }
+            catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException) { }
+            return;
+        }
         _ = KeepCurrent(_closed.Token);
         try
         {
-            // Says on the page when the server can no longer be reached.
+            // Says on the page when the server can no longer be reached, and makes Stop act as it is touched.
             _self = DotNetObjectReference.Create(this);
             await Page.InvokeVoidAsync("gsmHc.watch", _self);
         }
@@ -373,10 +381,12 @@ else
 
     // ---- What the page's buttons do ---------------------------------------------------------------------------
 
-    private void StopNow()
+    /// <summary>Stop, called by the page's script as the button is touched.</summary>
+    [JSInvokable]
+    public void StopNow()
     {
-        if (_view is null || !Allowed()) return;
-        _ = Task.Run(() => _view.AbortCommand.Execute(null));
+        if (_view is not { } view || !Allowed()) return;
+        _ = Task.Run(() => view.AbortCommand.Execute(null));
     }
 
     private void OpenGoTo()
