@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.8] - 2026-12-24
+
 ### Fixed
 
 - **A site moved across the equator, with the mount parked:** the mount was told it stood in the mirror image of where it was parked, and was said to have had its park and home positions turned when they had not been saved. It is now taken to stand where it was parked, and the positions are turned when it is unparked.
