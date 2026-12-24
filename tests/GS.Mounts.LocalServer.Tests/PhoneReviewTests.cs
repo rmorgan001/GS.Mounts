@@ -640,6 +640,39 @@ public sealed class PhoneReviewTests : IDisposable
     }
 
     [Fact]
+    public void The_old_token_is_gone_before_the_new_server_is_saved()
+    {
+        var view = View();
+        (view.On, view.NtfyOn, view.NtfyTopic, view.NtfyToken) = (true, true, "gsm-abcdefghijkl", "tk_old");
+        view.Save().ShouldBeTrue();
+        // What a message sent at that moment would carry, and where to.
+        var seen = new List<(string Server, string? Token)>();
+        _h.Settings.ServerChanged += (_, _) =>
+            seen.Add((_h.Settings.Server.PhoneAlerts.Ntfy.Server, _secrets.Get(SecretNames.NtfyToken)));
+        (view.NtfyServer, view.NtfyToken) = ("https://ntfy.example.org", "tk_new");
+
+        view.Save().ShouldBeTrue();
+
+        seen.ShouldNotBeEmpty();
+        seen.ShouldNotContain(("https://ntfy.example.org", "tk_old"));
+        _secrets.Get(SecretNames.NtfyToken).ShouldBe("tk_new");
+    }
+
+    [Fact]
+    public void A_refused_save_of_another_server_leaves_the_token_as_it_was()
+    {
+        var view = View();
+        (view.On, view.NtfyOn, view.NtfyTopic, view.NtfyToken) = (true, true, "gsm-abcdefghijkl", "tk_old");
+        view.Save().ShouldBeTrue();
+        (view.NtfyServer, view.NtfyToken) = ("not an address", "tk_new");
+
+        view.Save().ShouldBeFalse();
+
+        _h.Settings.Server.PhoneAlerts.Ntfy.Server.ShouldBe("https://ntfy.sh");
+        _secrets.Get(SecretNames.NtfyToken).ShouldBe("tk_old");
+    }
+
+    [Fact]
     public void A_channel_on_with_no_saved_secret_is_said_at_once()
     {
         _h.Settings.UpdateServer(s => s with
