@@ -83,7 +83,9 @@ How the figures are taken **(call)** unless stated:
   (2026-12-23), so that a link slow from the start is not taken as normal for itself. A link whose normal is slower
   has its round-trip factors raised in Setup.
 - **Link figures:** kept in one-second buckets for 300 s, with a request count. p95 comes from the round trips in
-  that time. Existing all-time statistics are unchanged.
+  that time. Existing all-time statistics are unchanged. A request that fails is one failure there however many times
+  it was tried, and the late reply to a read that was given up so that a Stop need not wait is none (2026-12-24); the
+  all-time statistics still count every attempt.
 - **Poll** (owner, 2026-11-30, in place of "exchange"): the longest whole poll of the same five minutes, as a
   pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
   command of a group counts as waiting.

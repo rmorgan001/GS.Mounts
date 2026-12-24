@@ -63,7 +63,12 @@ public sealed class MountLink : IMountLink, IDisposable
     // Set except while the link is recovering.
     private readonly ManualResetEventSlim _recovered = new(true);
     private bool _expressSlow, _normalSlow;
-    private (long Seq, RequestKind Kind, long Ticks) _lastTimedOut;
+    // GivenUp: the wait was ended for a stop, which says nothing of the line.
+    private (long Seq, RequestKind Kind, long Ticks, bool GivenUp) _lastTimedOut;
+    // The requests whose lost reply, drained line and late reply the five-minute window has counted. Health reads a
+    // failed request there once, whatever its attempts (mount-health.md); the lanes' own totals count every attempt.
+    // Used on the link thread alone.
+    private long _timeoutCounted, _resyncCounted, _lateCounted;
     // Set from a failed exchange until one comes through with nothing behind its reply. Link thread only.
     private bool _suspect;
 
@@ -363,7 +368,7 @@ public sealed class MountLink : IMountLink, IDisposable
                 abandoned = true;
                 // Its reply may yet come.
                 _suspect = true;
-                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks);
+                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks, true);
                 return new MountResponse(request.Seq, ReplyStatus.NoReply, reply.Raw, "given up for a stop");
             }
             if (reply.Status == ReplyStatus.Ok && LatencyBook.IsRead(request) && request.FirstByteTicks > request.SendEndTicks)
@@ -371,14 +376,14 @@ public sealed class MountLink : IMountLink, IDisposable
             if (reply.Status is ReplyStatus.NoReply or ReplyStatus.Partial)
             {
                 statistics.Timeout();
-                _window.Timeout();
-                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks);
+                if (FirstOf(ref _timeoutCounted, request.Seq)) _window.Timeout();
+                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks, false);
             }
             if (reply.Status is not (ReplyStatus.Ok or ReplyStatus.DeviceError) || reply.Flagged)
             {
                 _suspect = true;
                 statistics.Resync();
-                _window.Resync();
+                if (FirstOf(ref _resyncCounted, request.Seq)) _window.Resync();
                 Drain(Min(request.GapTimeout * 2, _options.MaximumQuiet));
             }
             // Pulses and stops are not held up; the line stays suspect until another request has checked it.
@@ -397,7 +402,7 @@ public sealed class MountLink : IMountLink, IDisposable
             // Transports and their drivers throw many types; none may end the link thread.
             _suspect = true;
             statistics.Resync();
-            _window.Resync();
+            if (FirstOf(ref _resyncCounted, request.Seq)) _window.Resync();
             return new MountResponse(request.Seq, ReplyStatus.NoReply, [], e.Message);
         }
     }
@@ -417,9 +422,13 @@ public sealed class MountLink : IMountLink, IDisposable
     {
         var now = _clock.GetTimestamp();
         statistics.Resync();
-        _window.Resync();
         statistics.LateReply();
-        _window.LateReply();
+        // The reply to a read given up for a stop was not late by the line's doing.
+        if (!_lastTimedOut.GivenUp && FirstOf(ref _lateCounted, request.Seq))
+        {
+            _window.Resync();
+            _window.LateReply();
+        }
         _log.Add(new LinkLogEntry(_slot, LinkEvent.LateReply, request.Seq, request.Kind, ReplyStatus.Overrun, now,
             _clock.GetElapsedTime(request.SendStartTicks, now), bytes));
         _lastTimedOut = default;
@@ -431,18 +440,29 @@ public sealed class MountLink : IMountLink, IDisposable
         if (_transport.BytesToRead <= 0) return;
         var bytes = Drain(TimeSpan.Zero);
         var now = _clock.GetTimestamp();
-        var (seq, kind, ticks) = _lastTimedOut;
+        var (seq, kind, ticks, givenUp) = _lastTimedOut;
         statistics.Resync();
-        _window.Resync();
+        // Bytes nobody asked for are counted each time. A late reply is counted once for its request, and not at all
+        // when the wait for it was given up for a stop.
+        var counted = seq == 0 || (!givenUp && FirstOf(ref _lateCounted, seq));
+        if (counted) _window.Resync();
         if (seq != 0)
         {
             _latency.Clear();
             statistics.LateReply();
-            _window.LateReply();
+            if (counted) _window.LateReply();
         }
         _log.Add(new LinkLogEntry(_slot, seq == 0 ? LinkEvent.Drained : LinkEvent.LateReply, seq, kind,
             ReplyStatus.NoReply, now, seq == 0 ? TimeSpan.Zero : _clock.GetElapsedTime(ticks, now), bytes));
         _lastTimedOut = default;
+    }
+
+    // True the first time a request is counted for something; its later attempts are the same failure.
+    private static bool FirstOf(ref long counted, long seq)
+    {
+        if (counted == seq) return false;
+        counted = seq;
+        return true;
     }
 
     /// <summary>Reads and discards until the line has been silent for <paramref name="quiet"/>.</summary>
