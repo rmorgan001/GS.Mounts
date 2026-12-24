@@ -40,6 +40,8 @@ file, so neither the files, their backups, nor a damaged one put aside. Then:
   when there is no data folder.
 - A data folder given on the command line that has neither file is a first start for that folder.
 - A failure to save is not a reason not to start.
+- A first start cut short, after the site was saved and before the mount (added Dec 24), is finished at the next start:
+  there is no `settings.*` file, `sites.json` is the only sites file, and it holds the launch site and no other.
 - `docs/specs/settings.md` ("Missing file: all slots unconfigured") is brought up to date.
 
 ## Making mount 1 a real mount
@@ -57,3 +59,24 @@ Added 2026-12-23, from the review:
 - The same holds when the mount type of any mount set up is changed on the Setup page (added Dec 24). A dialog asks
   first and lists what changes with it; the page then says so until Save, and choosing the saved type again keeps the
   positions.
+
+## What newer features do at first
+Added 2026-12-24, from the review. These are the general defaults, so they hold for a mount set up later too.
+
+| Feature | At first |
+|---|---|
+| Client watchdog | off, its MoveAxis time limit included. Turned on: park after 30 minutes unused, with a warning 5 minutes before; client programs watched; use of the screens counts |
+| Phone alerts | off |
+| Update check | once a day, releases only |
+| Pointing model | off for the server; the Points tab is shown and says so |
+| PEC | tab not shown, no curve chosen, nothing played on connect |
+| Other tabs | Plots, Snap, 3D, Stats, Polar and Points shown |
+| Notices on a mount's pages | critical and errors |
+| Gamepad | off |
+| Other computers and phones | no access over the network, and no hand control for any mount |
+| Guided tours and the wizard's guide | on |
+| Voice | the server's voice on; a mount's off, but for mount 1 above |
+| Logging | session log on, kept 7 days |
+
+**Language.** The pages start in English, or in the language of `/lang` for that run, until Server settings says
+otherwise. The language chosen in setup is not saved: setup never writes settings.

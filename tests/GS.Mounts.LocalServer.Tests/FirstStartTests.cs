@@ -97,6 +97,35 @@ public sealed class FirstStartTests : IDisposable
         NothingWasSetUp(data);
     }
 
+    // The site is saved first and the mount after it: a start cut short between leaves only the site.
+    [Fact]
+    public void A_first_start_cut_short_is_finished_at_the_next()
+    {
+        int id;
+        using (var data = Open()) id = data.Sites.GetAll().ShouldHaveSingleItem().Id;
+        foreach (var file in Directory.GetFiles(_folder, "settings.*")) File.Delete(file);
+
+        using var again = Open();
+
+        again.Settings.GetSlot(1).DisplayName.ShouldBe("My-Sim");
+        again.Sites.GetAll().ShouldHaveSingleItem().Id.ShouldBe(id);
+        again.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(id));
+    }
+
+    [Fact]
+    public void A_folder_with_the_owners_own_site_and_no_settings_is_left_alone()
+    {
+        using (var data = Open()) data.Sites.Update(data.Sites.GetAll()[0].Id, new("Back garden", 51.5, -0.12, 40));
+        foreach (var file in Directory.GetFiles(_folder, "settings.*")) File.Delete(file);
+        foreach (var file in Directory.GetFiles(_folder, "sites.*.bak")) File.Delete(file);
+        File.Delete(File_("sites.json.bak"));
+
+        using var again = Open();
+
+        again.Settings.GetSlot(1).IsConfigured.ShouldBeFalse();
+        again.Sites.GetAll().ShouldHaveSingleItem().Name.ShouldBe("Back garden");
+    }
+
     [Fact]
     public void A_damaged_settings_file_is_not_a_first_start()
     {

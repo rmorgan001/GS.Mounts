@@ -27,8 +27,9 @@ internal static class FirstStart
     private const string Park = "Park Home";
 
     /// <summary>
-    /// The folder has never held settings or sites: not the files, nor a backup or a damaged one put aside, which
-    /// may be all that loading leaves. Asked before either is opened.
+    /// The folder has never held settings: not the file, nor a backup or a damaged one put aside, which may be all that
+    /// loading leaves. Of the sites it holds at most sites.json itself, as a first start cut short leaves it. Asked before
+    /// either is opened.
     /// </summary>
     public static bool Is(string folder)
     {
@@ -36,7 +37,8 @@ internal static class FirstStart
         {
             return !Directory.Exists(folder)
                    || (!Directory.EnumerateFiles(folder, "settings.*").Any()
-                       && !Directory.EnumerateFiles(folder, "sites.*").Any());
+                       && Directory.EnumerateFiles(folder, "sites.*").All(f =>
+                           Path.GetFileName(f).Equals("sites.json", StringComparison.OrdinalIgnoreCase)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -45,13 +47,23 @@ internal static class FirstStart
         }
     }
 
+    private static bool IsExample(Site site) =>
+        site.Name == ExampleSite.Name && site.LatitudeDeg == ExampleSite.LatitudeDeg
+        && site.LongitudeDeg == ExampleSite.LongitudeDeg && site.ElevationM == ExampleSite.ElevationM;
+
     /// <summary>Saves the launch site, and mount 1 as a simulator that stands there.</summary>
-    public static void Create(ISettingsService settings, ISiteManager sites)
+    /// <param name="settings">The slots.</param>
+    /// <param name="sites">The sites.</param>
+    /// <param name="hadSites">There was a sites file already: it is finished only if it holds the launch site alone.</param>
+    public static void Create(ISettingsService settings, ISiteManager sites, bool hadSites)
     {
         try
         {
-            var site = sites.Create(new SiteInput(
-                ExampleSite.Name, ExampleSite.LatitudeDeg, ExampleSite.LongitudeDeg, ExampleSite.ElevationM));
+            var site = !hadSites
+                ? sites.Create(new SiteInput(
+                    ExampleSite.Name, ExampleSite.LatitudeDeg, ExampleSite.LongitudeDeg, ExampleSite.ElevationM))
+                : sites.GetAll() is [var only] && IsExample(only) ? only : null;
+            if (site is null) return;
             settings.UpdateSlot(1, slot => slot with
             {
                 DriverId = new SimulatorDriverFactory().DriverId,
