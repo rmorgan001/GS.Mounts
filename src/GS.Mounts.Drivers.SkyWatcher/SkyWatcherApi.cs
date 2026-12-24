@@ -55,10 +55,19 @@ public sealed class SkyWatcherApi(SkyWatcherDriver driver) : ISkyWatcherApi
     public bool PPecOn => driver.PPecOn;
 
     /// <inheritdoc />
-    public void SetPPec(bool on) => driver.SetPPec(on);
+    public void SetPPec(bool on)
+    {
+        // Off is always allowed; on, the server may be correcting the same error itself.
+        if (on) driver.ClientSwitchingOn?.Invoke();
+        driver.SetPPec(on);
+    }
 
     /// <inheritdoc />
-    public void SetPPecTraining(bool on) => driver.SetPPecTraining(on);
+    public void SetPPecTraining(bool on)
+    {
+        if (on) driver.ClientSwitchingOn?.Invoke();
+        driver.SetPPecTraining(on);
+    }
 
     /// <inheritdoc />
     public void SetEncoders(int axis, bool on) => driver.SetEncoders(ToAxis(axis), on);

@@ -27,7 +27,8 @@ since this replaces it; positions and limits are blocked between different kinds
 | Limits | Horizon and hour angle limits, largest sync, axis travel, and what happens at a limit |
 | Driver | The driver's options, only when both mounts use the same driver; never its kind of mount or settings version |
 
-Not taken: the name, driver, voice, 3D view, charts, snap, PHD2, health thresholds, poll intervals, control mode.
+Not taken: the name, driver, voice, 3D view, charts, snap, PHD2, health thresholds, poll intervals, control mode, and
+anything of PEC, its step count's lineage and offset included (pec.md). Undo puts back only what the import set.
 
 ## Rules
 

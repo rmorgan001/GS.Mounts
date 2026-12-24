@@ -71,8 +71,7 @@ public sealed class SettingsFiles(
         if (isConnected(slot))
             throw new SettingsException($"Disconnect {SlotLabel.ChooserName(slot)} to import its settings");
         var read = ReadSlot(slot, json);
-        // Whether the mount is parked is where it is now, not something a file can say.
-        settings.UpdateSlot(slot, now => read with { Park = read.Park with { AtPark = now.Park.AtPark } });
+        settings.UpdateSlot(slot, now => AsItStands(read, now));
         UiLog.Write(monitor, slot, "ImportSlotFile");
     }
 
@@ -97,6 +96,14 @@ public sealed class SettingsFiles(
             throw new SettingsException($"The file's driver, {read.DriverId}, is not installed");
         return read with { Site = Linked(read.Site, SavedSite(file)) };
     }
+
+    // How the mount stands now is not something a file can say, whichever mount the file was written from: whether it
+    // is parked, and what its step count counts from, which PEC holds its curves against.
+    private static SlotSettings AsItStands(SlotSettings read, SlotSettings now) => read with
+    {
+        Park = read.Park with { AtPark = now.Park.AtPark },
+        Pec = (read.Pec ?? new PecSettings()).WithStepCountOf(now.Pec)
+    };
 
     public void ImportServer(string json)
     {

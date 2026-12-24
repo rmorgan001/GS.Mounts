@@ -35,4 +35,10 @@ public interface IPPec
 
     /// <summary>Asks the mount whether it is still training.</summary>
     bool ReadPPecTraining();
+
+    /// <summary>
+    /// Called before a program switches the correction or a training on through the driver's own API, which does not
+    /// pass the server's rules by itself: it throws when that is not allowed now. Set by whoever holds the connection.
+    /// </summary>
+    Action? ClientSwitchingOn { get; set; }
 }
