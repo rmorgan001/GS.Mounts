@@ -27,13 +27,17 @@ public static class OriginGuard
     /// <summary>Answers 403 to a request whose origin is not this server's own address.</summary>
     public static Task Check(HttpContext context, Func<Task> next)
     {
-        if (context.Request.Headers.TryGetValue("Origin", out var origin) && !IsOwn(context.Request, origin.ToString()))
+        if (!IsOwn(context.Request))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return Task.CompletedTask;
         }
         return next();
     }
+
+    /// <summary>Whether a request is from a page of this server, or from no page at all.</summary>
+    internal static bool IsOwn(HttpRequest request) =>
+        !request.Headers.TryGetValue("Origin", out var origin) || IsOwn(request, origin.ToString());
 
     // The origin of a page of this server is the address the request was made to.
     private static bool IsOwn(HttpRequest request, string origin) =>

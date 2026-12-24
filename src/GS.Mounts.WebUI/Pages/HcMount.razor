@@ -29,7 +29,10 @@ else
     var parked = snap is { AtPark: true };
     var parking = snap is { Slew: SlewState.Park };
     var stale = state.Stale;
-    var padBlocked = !_ready || !connected || slewing || parked;
+    // The offer to turn tracking off covers the pad, and goes by itself: the pad takes no press while it is there, nor
+    // for a moment after it has gone, so that a finger coming down for the offer does not move the mount.
+    var offer = _prompt.IsOpen;
+    var padBlocked = !_ready || !connected || slewing || parked || _prompt.PadQuiet;
     // At an hour angle limit the button that would turn axis 1 further past it is greyed: which one depends on the
     // hemisphere and on both reversals, so it is worked out from the buttons' own signs (W is +1, E is -1).
     var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom);
@@ -193,7 +196,7 @@ else
         @* Phone and desktop status and the mount's messages, at the bottom of every page of the phone. *@
         <HcStatusBar View="_view" Emergency="@(_session?.Emergency == true)" Extra="@_rotateError" ExtraCleared="() => _rotateError = null" />
 
-        @if (_prompt.IsOpen)
+        @if (offer)
         {
             <div class="hc-emergency" role="alertdialog" aria-modal="true" aria-label="@Text["HcStopTitle"]">
                 <h1>@Text["HcStopTitle"]</h1>
@@ -203,9 +206,9 @@ else
             </div>
         }
 
-        @* A sheet or a question covers the page, and the park picker covers the Stop above: a Stop stays on top of them,
-           as on the Actions page. It too stops as it is touched and is never greyed. *@
-        @if (_picking || _confirm != PhoneAction.None || _notice is not null || _askRotate && polar)
+        @* A sheet or a question covers the page, and the park picker and the offer to turn tracking off cover the Stop
+           above: a Stop stays on top of them, as on the Actions page. It too stops as it is touched and is never greyed. *@
+        @if (offer || _picking || _confirm != PhoneAction.None || _notice is not null || _askRotate && polar)
         {
             <button type="button" title="@Text["HintHcStop"]" class="hc-stop hc-stop-over" data-hc-now="StopNow">@Text["Stop"]</button>
         }
@@ -285,7 +288,8 @@ else
     private MountDashboardViewModel? _view;
     private HandControlSession? _session;
     private DotNetObjectReference<HcMount>? _self;
-    private readonly EmergencyPrompt _prompt = new(TimeProvider.System);
+    // The system's clock, unless the host has one of its own.
+    private EmergencyPrompt _prompt = new(TimeProvider.System);
     // The move rate chosen, 1 to 10; 0 until one is, when the rate the old Center button had is used.
     private int _rate;
     // The readings switched off on the Settings page, kept on the phone.
@@ -304,6 +308,11 @@ else
 
     [Parameter]
     public int Slot { get; set; }
+
+    protected override void OnInitialized()
+    {
+        if (Services.GetService(typeof(TimeProvider)) is TimeProvider time) _prompt = new EmergencyPrompt(time);
+    }
 
     protected override void OnParametersSet()
     {
@@ -392,7 +401,8 @@ else
     // ---- What the page's script calls ------------------------------------------------------------------------
 
     [JSInvokable]
-    public Task Hold(int axis, int sign) => _session is null || !Allowed() ? Task.CompletedTask : _session.Hold(ToAxis(axis), sign);
+    public Task Hold(int axis, int sign) =>
+        _session is null || !Allowed() || _prompt.PadQuiet ? Task.CompletedTask : _session.Hold(ToAxis(axis), sign);
 
     [JSInvokable]
     public void Heartbeat(int axis) => _session?.Heartbeat(ToAxis(axis));
@@ -436,6 +446,7 @@ else
     [JSInvokable]
     public async Task ParkTap()
     {
+        if (!Allowed()) return;
         _picking = true;
         await InvokeAsync(StateHasChanged);
     }
@@ -463,15 +474,24 @@ else
                 _panel?.NoteView("HandControlSlot", _switchTo.ToString());
                 Navigation.NavigateTo($"hc/{_switchTo}", forceLoad: true);
                 break;
-            // Both wait for the mount, so they run away from the dispatcher that handles the page's clicks.
-            case PhoneAction.Connect: _ = Task.Run(() => _view.ConnectCommand.Execute(null)); break;
-            case PhoneAction.Disconnect: _ = Task.Run(() => _view.DisconnectCommand.Execute(null)); break;
-            case PhoneAction.Park: _view.ParkCommand.Execute(null); break;
-            case PhoneAction.Unpark: _view.UnparkCommand.Execute(null); break;
+            // All of them wait for the mount, so they run away from the dispatcher that handles the page's clicks: Stop,
+            // a button let go and the watch on the server are not held up behind one. What a command is refused for is
+            // kept by the page's model and shown when the page is next drawn, within a quarter of a second.
+            case PhoneAction.Connect: Away(view => view.ConnectCommand.Execute(null)); break;
+            case PhoneAction.Disconnect: Away(view => view.DisconnectCommand.Execute(null)); break;
+            case PhoneAction.Park: Away(view => view.ParkCommand.Execute(null)); break;
+            case PhoneAction.Unpark: Away(view => view.UnparkCommand.Execute(null)); break;
             // The way that was asked, not a flip of whatever is there now.
-            case PhoneAction.TrackingOn: _view.SetTracking(true); break;
-            case PhoneAction.TrackingOff: _view.SetTracking(false); break;
+            case PhoneAction.TrackingOn: Away(view => view.SetTracking(true)); break;
+            case PhoneAction.TrackingOff: Away(view => view.SetTracking(false)); break;
         }
+    }
+
+    // On the mount this page was showing when it was asked, should the page have moved on since.
+    private void Away(Action<MountDashboardViewModel> command)
+    {
+        if (_view is not { } view) return;
+        _ = Task.Run(() => command(view));
     }
 
     private static Axis ToAxis(int axis) => axis == 1 ? Axis.Axis1 : Axis.Axis2;
@@ -493,15 +513,19 @@ else
     {
         if (!int.TryParse(e.Value?.ToString(), out var number)) return;
         _rate = Math.Clamp(number, 1, MaxRates);
-        SetRate();
+        SetRate(chosen: true);
         await Page.InvokeVoidAsync("gsmHc.set", $"gs-hc-rate-n-{Slot}", _rate.ToString());
     }
 
-    private void SetRate()
+    // Only a rate someone picks is noted as chosen. The page's own setting of it, as it opens and each time it reads
+    // the mount, is not a use of the page: the client watchdog would take it for someone there.
+    private void SetRate(bool chosen = false)
     {
         if (_view is null) return;
         // With no rates to choose from, the old Center speed: 16 times sidereal.
-        _view.MoveRate = RateCount == 0 ? 16 * SiderealDegreesPerSecond : _view.MoveRates[RateNumber - 1];
+        var rate = RateCount == 0 ? 16 * SiderealDegreesPerSecond : _view.MoveRates[RateNumber - 1];
+        if (chosen) _view.MoveRate = rate;
+        else _view.RestoreMoveRate(rate);
     }
 
     // The distance and which limit it is; two dashes when there is none to say.
@@ -608,10 +632,11 @@ else
         await Page.InvokeVoidAsync("gsmHc.set", northSouth ? "gs-hc-rev-ns" : "gs-hc-rev-ew", (northSouth ? _reverseNs : _reverseEw) ? "1" : "0");
     }
 
+    // The choice is the mount's own, kept in its settings: not for a phone that is no longer let in.
     private void Pick(string name)
     {
-        _view?.ChoosePark(name);
         _picking = false;
+        if (Allowed()) Away(view => view.ChoosePark(name));
     }
 
     private string ParkLabel() => _view?.ParkName is { Length: > 0 } name ? name : Text["HcDefault"].Value;

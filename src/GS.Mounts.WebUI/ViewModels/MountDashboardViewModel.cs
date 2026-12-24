@@ -321,6 +321,13 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         }
     }
 
+    /// <summary>
+    /// Takes a rate for the direction buttons without saying it or noting it as chosen: for a page that sets, by
+    /// itself, the rate it shows, as it opens and each time it reads the mount. Nobody did that, and the client
+    /// watchdog must not take it for someone's use of the page. A rate someone picks is <see cref="MoveRate"/>.
+    /// </summary>
+    public void RestoreMoveRate(double degreesPerSecond) => _chosen = degreesPerSecond;
+
     // The rate's place in the list, from 1, which is the hand control's speed in the log.
     private int Speed
     {

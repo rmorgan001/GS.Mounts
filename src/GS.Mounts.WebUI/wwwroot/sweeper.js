@@ -15,8 +15,10 @@
     var thumb = null;
     // The hand control: how long its View button is held before the game is listed, and where that is remembered.
     var HOLD = 5000, SHOWN = 'gsm-sweeper-shown';
-    // Where it was opened, and how much trouble the hand control was showing then.
-    var from = '', trouble = 0;
+    // Where it was opened, and what trouble the hand control was showing then and still is.
+    var from = '', trouble = [];
+    // The best score: read when the game opens and when it is beaten, not at every frame.
+    var record = 0;
     var sound = null;
 
     // Heard through eggsound.js, where that is loaded.
@@ -39,6 +41,7 @@
 
     function keepBest(score) {
         try { if (score > best()) localStorage.setItem(BEST, score); } catch (e) { /* no storage: no best score */ }
+        record = Math.max(record, score);
     }
 
     // ---- A game ----------------------------------------------------------------------------------------
@@ -215,7 +218,7 @@
         say('score', 'Score ' + game.score);
         say('wave', 'Wave ' + game.wave);
         say('lives', 'Saucers ' + Math.max(game.lives, 0));
-        say('best', 'Best ' + Math.max(best(), game.score));
+        say('best', 'Best ' + Math.max(record, game.score));
         say('message', game.over ? 'THE COMETS WIN\nTouch to play again'
             : thumb ? ''
                 : game.begun ? 'PAUSED\nTouch to carry on'
@@ -223,12 +226,23 @@
     }
 
     function troubles() {
-        return document.querySelectorAll('.hc-message.bad, .hc-state.bad').length;
+        return Array.prototype.map.call(document.querySelectorAll('.hc-message.bad, .hc-state.bad'), function (said) {
+            return said.textContent.trim();
+        });
+    }
+
+    // Whether the hand control shows trouble it was not showing before. What has cleared is forgotten, so that the
+    // same trouble coming back is new again.
+    function worse() {
+        var now = troubles();
+        var isNew = now.some(function (said) { return trouble.indexOf(said) < 0; });
+        trouble = trouble.filter(function (said) { return now.indexOf(said) >= 0; });
+        return isNew;
     }
 
     // A question, a warning, a lost link or new trouble on the hand control, or another screen, has the game put away.
     function needed() {
-        return location.href !== from || troubles() > trouble
+        return location.href !== from || worse()
             || !!document.querySelector('.hc-sheet, .hc-emergency, .hc-watchdog, #hc-lost:not([hidden])');
     }
 
@@ -249,9 +263,15 @@
 
     // ---- The thumb -------------------------------------------------------------------------------------
 
+    // Whether the thumb that came down is still there: its drag is held for as long as it is.
+    function there() {
+        try { return canvas.hasPointerCapture(thumb.id); } catch (ignored) { return false; }
+    }
+
     function down(e) {
         e.preventDefault();
-        if (thumb) return;
+        // A second finger is not the thumb. A thumb whose lift was never heard of gives way to the next touch.
+        if (thumb && e.pointerId !== thumb.id && there()) return;
         if (game.over) newGame();
         if (sound) sound.wake();
         game.begun = true;
@@ -322,6 +342,7 @@
         canvas.addEventListener('pointermove', move);
         canvas.addEventListener('pointerup', lift);
         canvas.addEventListener('pointercancel', lift);
+        canvas.addEventListener('lostpointercapture', lift);
         fit();
         sound = window.GsmSound ? window.GsmSound.open('sweeper') : null;
         var quiet = box.querySelector('.cs-sound');
@@ -333,6 +354,7 @@
         });
         thumb = null;
         last = 0;
+        record = best();
         newGame();
         words();
         frame = requestAnimationFrame(loop);

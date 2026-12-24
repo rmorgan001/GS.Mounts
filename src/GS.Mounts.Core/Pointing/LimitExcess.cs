@@ -66,6 +66,18 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
     }
 
     /// <summary>
+    /// Which limits are reached, as <see cref="Margin"/> counts them: the meridian's (the hour angle limit with its
+    /// allowance used up, or an axis limit) and the horizon's. The two have their own choice of what is done there.
+    /// </summary>
+    public static (bool Meridian, bool Horizon) Reached(
+        AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking, double allowance = 0)
+    {
+        var (hourAngle, horizon, axis) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
+        // A limit that does not apply is null, and is not reached.
+        return (hourAngle >= allowance || axis >= 0, horizon >= 0);
+    }
+
+    /// <summary>
     /// The limit nearest a mount, of those that apply, and how far off it is; null if none applies. The arguments are
     /// those of <see cref="Measure"/>.
     /// </summary>

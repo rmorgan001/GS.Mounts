@@ -115,15 +115,155 @@ public sealed class PhoneReviewTests : IDisposable
         var box = Box();
         Down();
         box.Post(Message(severity: AlertSeverity.Critical));
-        await Pass(box, TimeSpan.FromSeconds(1));
+        // Tried once and failed: it waits five seconds for its next try.
+        await Pass(box, TimeSpan.FromSeconds(3));
+        _sender.Sent.Count.ShouldBe(1);
         box.Over(1);
         box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Cleared));
         var delivered = Up();
 
         await Pass(box, TimeSpan.FromSeconds(3));
+        delivered.ShouldBeEmpty("the cleared is due, but its alert has not got through");
         await Minutes(box, 3);
 
         delivered.Select(a => a.Event).ShouldBe([PhoneEvent.Raised, PhoneEvent.Cleared]);
+    }
+
+    [Fact]
+    public async Task Cleared_does_not_overtake_its_alert_on_the_way_down()
+    {
+        var box = Box(_webhook);
+        var arrived = new List<PhoneEvent>();
+        _webhook.Answer = async a =>
+        {
+            if (a.Event == PhoneEvent.Raised) await Task.Delay(300);
+            lock (arrived) arrived.Add(a.Event);
+            return new SendResult(SendOutcome.Sent);
+        };
+        box.Post(Message(severity: AlertSeverity.Critical));
+        box.Over(1);
+        box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Cleared));
+
+        await box.StopAsync(TimeSpan.FromSeconds(10));
+
+        arrived.ShouldBe([PhoneEvent.Raised, PhoneEvent.Cleared]);
+    }
+
+    [Fact]
+    public async Task No_cleared_on_the_way_down_for_an_alert_that_did_not_get_through()
+    {
+        var box = Box(_webhook);
+        _webhook.Answer = a => Says(a.Event == PhoneEvent.Raised ? SendOutcome.Retry : SendOutcome.Sent);
+        box.Post(Message(severity: AlertSeverity.Critical));
+        box.Over(1);
+        box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Cleared));
+
+        await box.StopAsync(TimeSpan.FromSeconds(10));
+
+        _webhook.Sent.ShouldHaveSingleItem().Event.ShouldBe(PhoneEvent.Raised);
+    }
+
+    [Fact]
+    public async Task No_cleared_for_an_alert_that_the_service_refused()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.Refused);
+        box.Post(Message(severity: AlertSeverity.Critical));
+        await Pass(box, TimeSpan.FromSeconds(3));
+        var delivered = Up();
+        box.Over(1);
+        box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Cleared));
+
+        await Minutes(box, 3);
+
+        delivered.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_cleared_still_goes_for_an_alert_told_of_whose_reminder_was_refused()
+    {
+        var box = Box();
+        var delivered = Up();
+        box.Post(Message(severity: AlertSeverity.Critical));
+        await Pass(box, TimeSpan.FromSeconds(3));
+        _sender.Answer = _ => Says(SendOutcome.Refused);
+        box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Repeated));
+        await Pass(box, TimeSpan.FromSeconds(3));
+        delivered = Up();
+        box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Cleared));
+
+        await Pass(box, TimeSpan.FromSeconds(3));
+
+        delivered.ShouldHaveSingleItem().Event.ShouldBe(PhoneEvent.Cleared);
+    }
+
+    [Fact]
+    public async Task An_alert_that_ends_after_a_long_outage_is_still_told_for_an_hour_after_it()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(severity: AlertSeverity.Critical));
+        await Minutes(box, 90);
+        box.Over(1);
+        await Minutes(box, 11);
+        var delivered = Up();
+
+        await Minutes(box, 60);
+
+        delivered.ShouldHaveSingleItem().Message.ShouldContain("message 1");
+    }
+
+    [Fact]
+    public async Task An_alert_that_ended_is_given_up_an_hour_after_it_ended()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(severity: AlertSeverity.Critical));
+        await Minutes(box, 90);
+        box.Over(1);
+        await Minutes(box, 75);
+        var delivered = Up();
+
+        await Minutes(box, 60);
+
+        delivered.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_summary_that_failed_is_counted_by_its_alerts_in_the_next_and_each_line_says_when()
+    {
+        var box = Box(_webhook);
+        var all = false;
+        var delivered = new List<OutgoingAlert>();
+        _webhook.Answer = a =>
+        {
+            if (a.Message == "message 10") all = true;
+            if (!all && a.Message != "message 6") return Says(SendOutcome.Retry);
+            delivered.Add(a);
+            return Says(SendOutcome.Sent);
+        };
+        var happened = _time.Now.UtcDateTime;
+        for (var id = 1; id <= 5; id++) box.Post(Message(id, AlertSeverity.Critical));
+        await Minutes(box, 10);
+        // Gets through: the five go as one summary, which fails.
+        box.Post(Message(6, AlertSeverity.Critical));
+        await Pass(box, TimeSpan.FromSeconds(1));
+        for (var id = 7; id <= 9; id++) box.Post(Message(id, AlertSeverity.Critical));
+        await Pass(box, TimeSpan.FromSeconds(1));
+        box.Post(Message(10, AlertSeverity.Critical));
+
+        await Pass(box, TimeSpan.FromSeconds(1));
+        await Minutes(box, 3);
+
+        delivered.Count.ShouldBe(3);
+        var summary = delivered[2];
+        summary.Title.ShouldContain("8 alerts");
+        summary.Count.ShouldBe(8);
+        var lines = summary.Message.Split('\n');
+        lines.Length.ShouldBe(8);
+        foreach (var id in new[] { 1, 2, 3, 4, 5, 7, 8, 9 }) lines.ShouldContain(l => l.EndsWith($"message {id}"));
+        lines.ShouldAllBe(l => l.StartsWith("At "));
+        lines.ShouldContain(l => l.StartsWith($"At {happened.ToLocalTime():HH:mm}: ") && l.EndsWith("message 1"));
     }
 
     [Fact]
@@ -442,6 +582,47 @@ public sealed class PhoneReviewTests : IDisposable
     }
 
     [Fact]
+    public void A_page_left_open_does_not_drop_a_header_added_since()
+    {
+        var old = View();
+        var view = View();
+        (view.On, view.WebhookOn, view.WebhookUrl) = (true, true, "https://hook.test/x");
+        view.AddHeader();
+        (view.Headers[0].Name, view.Headers[0].Value) = ("X-Api-Key", "secret");
+        view.Save().ShouldBeTrue();
+        old.AddHeader();
+        (old.Headers[0].Name, old.Headers[0].Value) = ("X-Other", "other");
+
+        old.Save().ShouldBeTrue(old.ErrorMessage);
+
+        _h.Settings.Server.PhoneAlerts.Webhook.HeaderNames.ShouldBe(["X-Api-Key", "X-Other"]);
+        _secrets.Get(SecretNames.Header("X-Api-Key")).ShouldBe("secret");
+        _secrets.Get(SecretNames.Header("X-Other")).ShouldBe("other");
+    }
+
+    [Fact]
+    public void A_header_removed_on_a_page_left_open_goes_and_one_added_since_stays()
+    {
+        var first = View();
+        (first.On, first.WebhookOn, first.WebhookUrl) = (true, true, "https://hook.test/x");
+        first.AddHeader();
+        (first.Headers[0].Name, first.Headers[0].Value) = ("X-Old", "old");
+        first.Save().ShouldBeTrue();
+        var stale = View();
+        var view = View();
+        view.AddHeader();
+        (view.Headers[1].Name, view.Headers[1].Value) = ("X-Api-Key", "secret");
+        view.Save().ShouldBeTrue();
+        stale.RemoveHeader(stale.Headers[0]);
+
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        _h.Settings.Server.PhoneAlerts.Webhook.HeaderNames.ShouldBe(["X-Api-Key"]);
+        _secrets.Get(SecretNames.Header("X-Api-Key")).ShouldBe("secret");
+        _secrets.Get(SecretNames.Header("X-Old")).ShouldBeNull();
+    }
+
+    [Fact]
     public void A_token_does_not_follow_to_another_ntfy_server()
     {
         var view = View();
@@ -456,6 +637,39 @@ public sealed class PhoneReviewTests : IDisposable
         view.NtfyToken = "tk_new";
         view.Save().ShouldBeTrue();
         _secrets.Get(SecretNames.NtfyToken).ShouldBe("tk_new");
+    }
+
+    [Fact]
+    public void The_old_token_is_gone_before_the_new_server_is_saved()
+    {
+        var view = View();
+        (view.On, view.NtfyOn, view.NtfyTopic, view.NtfyToken) = (true, true, "gsm-abcdefghijkl", "tk_old");
+        view.Save().ShouldBeTrue();
+        // What a message sent at that moment would carry, and where to.
+        var seen = new List<(string Server, string? Token)>();
+        _h.Settings.ServerChanged += (_, _) =>
+            seen.Add((_h.Settings.Server.PhoneAlerts.Ntfy.Server, _secrets.Get(SecretNames.NtfyToken)));
+        (view.NtfyServer, view.NtfyToken) = ("https://ntfy.example.org", "tk_new");
+
+        view.Save().ShouldBeTrue();
+
+        seen.ShouldNotBeEmpty();
+        seen.ShouldNotContain(("https://ntfy.example.org", "tk_old"));
+        _secrets.Get(SecretNames.NtfyToken).ShouldBe("tk_new");
+    }
+
+    [Fact]
+    public void A_refused_save_of_another_server_leaves_the_token_as_it_was()
+    {
+        var view = View();
+        (view.On, view.NtfyOn, view.NtfyTopic, view.NtfyToken) = (true, true, "gsm-abcdefghijkl", "tk_old");
+        view.Save().ShouldBeTrue();
+        (view.NtfyServer, view.NtfyToken) = ("not an address", "tk_new");
+
+        view.Save().ShouldBeFalse();
+
+        _h.Settings.Server.PhoneAlerts.Ntfy.Server.ShouldBe("https://ntfy.sh");
+        _secrets.Get(SecretNames.NtfyToken).ShouldBe("tk_old");
     }
 
     [Fact]

@@ -136,6 +136,21 @@ public sealed class MountPageNoticesTests : IDisposable
         Regex.Match(await Get("/notices?slot=0"), "class=\"goto-logs\" href=\"([^\"]*)\"").Groups[1].Value.ShouldEndWith("&session=1&slot=0");
     }
 
+    // The tick may be taken off; the card then says what will not be shown here, and where it still is.
+    [Fact]
+    public async Task Setup_cautions_while_critical_is_unticked_and_not_otherwise()
+    {
+        (await Get("/mount/1/setup")).ShouldNotContain("notice-critical-off");
+
+        Choose(1, new PageNoticeSettings { Critical = false });
+
+        var caution = Regex.Match(await Get("/mount/1/setup"), "<p[^>]*notice-critical-off[^>]*>(.*?)</p>").Groups[1].Value;
+        caution.ShouldContain("no badge and no corner message for a safety stop");
+        caution.ShouldContain("The Notices page and the menu still show them");
+        // Another mount's card is not cautioned.
+        (await Get("/mount/2/setup")).ShouldNotContain("notice-critical-off");
+    }
+
     [Fact]
     public async Task Setup_offers_every_level_and_keeps_the_ticks()
     {

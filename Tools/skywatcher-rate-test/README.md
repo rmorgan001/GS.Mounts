@@ -22,7 +22,8 @@ motor controller over the serial port.
 - **Nothing else using the port.** Close or disconnect GS Mounts, GSServer, EQMOD, the SynScan app and so on.
 - **Nothing else driving the motors.** Unplug the hand controller, any ST4 guide cable and any Wi-Fi dongle.
 - **pPEC off.** The mount's own periodic error correction changes the speed by design; the program refuses to run while
-  it is on or training, or if it cannot tell. It stays on in the mount until software or the hand controller turns it off.
+  it is on or training, or if it cannot tell: a mount that answers the question with any refusal but `!0` (it has no
+  such question) is not run. It stays on in the mount until software or the hand controller turns it off.
 
 ## Before every run: this moves the mount
 
@@ -33,8 +34,8 @@ motor controller over the serial port.
   everything at 20.
 - Nothing moves faster than 8 times sidereal, except the short GoTos of the optional `goto` group.
 - **Stay with the mount. Ctrl+C stops both axes.** The program keeps telling the mount to stop, for up to a minute,
-  until the mount says it has. If it says it is still trying or that an axis may still be moving, or the cable comes
-  out, switch the mount off.
+  until each axis says it has and its position reads the same twice running. If it says it is still trying or that an
+  axis may still be moving, or the cable comes out, switch the mount off.
 - **The mount does not stop by itself.** If the window is closed, the program disappears, or the computer sleeps or
   restarts, an axis can keep turning: switch the mount off. Do not close the window to stop a run, and stop the computer
   sleeping before a long one.

@@ -160,6 +160,32 @@ public sealed class ClientWatchdogExitTests : IDisposable
     }
 
     [Fact]
+    public async Task That_warning_reaches_the_phone_as_a_fault()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+        var warning = _r.Open(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
+        // As saved by default, with one channel on.
+        var settings = new PhoneAlertSettings { On = true, Ntfy = new NtfyChannel(true, Topic: "t") };
+        var rules = new Phone.PhoneRules(() => settings, _ => true, g => g.ToString(), 0);
+        var time = new ManualTime();
+        var sender = new FakeSender();
+        var box = new Phone.PhoneOutbox(sender, new Infrastructure.Alerts.AlertService(new RecordingMonitor()), time);
+
+        foreach (var send in rules.Pass([warning], time.Now.UtcDateTime)) box.Post(send.Alert);
+        time.Pass(TimeSpan.FromSeconds(3));
+        await box.PumpAsync();
+
+        var sent = sender.Sent.ShouldHaveSingleItem();
+        (sent.Event, sent.Group, sent.Severity).ShouldBe((PhoneEvent.Raised, AlertGroup.Faults, AlertSeverity.Warning));
+        sent.Title.ShouldBe("GS Mount 1 · Faults");
+        sent.Message.ShouldContain("NINA exited");
+    }
+
+    [Fact]
     public void With_no_other_program_left_the_warning_does_not_speak_of_one()
     {
         Client(7);
@@ -206,6 +232,195 @@ public sealed class ClientWatchdogExitTests : IDisposable
         _r.Pass(3);
 
         Exited.ShouldBeEmpty();
+    }
+
+    private IReadOnlyList<Alert> LeftGoing => _r.Open(AlertCatalog.WatchdogExitedTracking(1));
+
+    // What the session does when a client's object is released without a disconnect.
+    private void Lose(long client)
+    {
+        _r.Dog.ClientLost(client);
+        _r.Clients.Remove(client);
+    }
+
+    // The other program goes on calling, so the gone rule never acts.
+    private void OtherCallsFor(long client, int seconds)
+    {
+        for (var i = 0; i < seconds; i++)
+        {
+            _r.Call(client);
+            _r.Pass(1);
+        }
+    }
+
+    // Windows may run a dead program's objects down before the next check: the exit is said all the same.
+    [Fact]
+    public void A_program_whose_client_is_released_before_the_next_check_is_still_said_to_have_exited()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+        OtherCallsFor(8, 5);
+
+        Exited.ShouldHaveSingleItem().Message.ShouldContain("NINA");
+        var warning = LeftGoing.ShouldHaveSingleItem();
+        warning.Count.ShouldBe(1);
+        warning.Message.ShouldContain("NINA exited and the mount is still tracking");
+        warning.Message.ShouldContain("not parked while another program keeps calling");
+        _r.Target.Calls.ShouldBeEmpty("it only tells: the other program may be at work");
+    }
+
+    [Fact]
+    public void A_released_client_of_an_exited_program_has_its_axis_stopped_as_exited()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        Moves(7);
+        _r.Target.Moving = true;
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+
+        _r.Target.Calls.ShouldBe(["stop Axis1"]);
+        _r.Open(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA exited");
+        Exited.ShouldHaveSingleItem().Message.ShouldContain("the axis it was moving is being stopped");
+        LeftGoing.ShouldBeEmpty("a move that is being stopped is not the mount left moving");
+    }
+
+    [Fact]
+    public void An_exit_the_check_has_told_of_is_not_told_again_when_the_client_is_released()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+        _r.Processes.Exit(4321);
+        _r.Pass(1);
+
+        Lose(7);
+        OtherCallsFor(8, 3);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_program_with_two_clients_released_one_after_the_other_is_told_of_once()
+    {
+        Client(7);
+        Client(9);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+        Lose(9);
+        OtherCallsFor(8, 3);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
+    }
+
+    // A client can be lost while its program lives: an object the program let go of without disconnecting.
+    [Fact]
+    public void A_released_client_whose_program_still_runs_has_not_exited()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+
+        Lose(7);
+        OtherCallsFor(8, 3);
+
+        Exited.ShouldBeEmpty();
+        LeftGoing.ShouldBeEmpty();
+    }
+
+    // The last client: the mount is kept open, still tracking, for the gone rule to park.
+    [Fact]
+    public void A_released_last_client_of_an_exited_program_leaves_a_warning_when_the_mount_is_kept_going()
+    {
+        Client(7);
+        _r.Target.Tracking = true;
+        _r.Dog.WouldAct().ShouldBeTrue();
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+
+        Exited.ShouldHaveSingleItem();
+        LeftGoing.ShouldHaveSingleItem().Message.ShouldNotContain("another program");
+    }
+
+    // The last client, and nothing for the gone rule to do: the session closes the mount, which is then not tracking.
+    [Fact]
+    public void A_released_last_client_of_an_exited_program_leaves_no_warning_when_the_mount_will_be_closed()
+    {
+        _r.Settings = new WatchdogSettings { On = true, GoneMinutes = null };
+        Client(7);
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+
+        Exited.ShouldHaveSingleItem();
+        LeftGoing.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_released_client_says_nothing_of_its_program_when_programs_are_not_watched()
+    {
+        _r.Settings = new WatchdogSettings { On = true, WatchProcesses = false };
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+
+        Exited.ShouldBeEmpty();
+        LeftGoing.ShouldBeEmpty();
+        _r.Processes.IsRunningCalls.ShouldBe(0);
+    }
+
+    // NINA is closed: it disconnects, then exits. The check had read "connected" just before, and asks whether the
+    // program runs just after.
+    [Fact]
+    public void A_program_that_disconnects_and_exits_in_the_middle_of_a_check_has_closed_not_crashed()
+    {
+        Client(7);
+        Client(8, pid: 99, name: "PHD2");
+        _r.Target.Tracking = true;
+        _r.Processes.OnAsked = asked =>
+        {
+            if (asked.Pid != 4321) return;
+            _r.Clients.Remove(7);
+            _r.Processes.Exit(4321);
+        };
+
+        OtherCallsFor(8, 3);
+
+        Exited.ShouldBeEmpty();
+        LeftGoing.ShouldBeEmpty();
+    }
+
+    // Of two clients of a program that has gone, one had disconnected: the other is still the program's exit.
+    [Fact]
+    public void A_program_that_exits_with_one_client_still_connected_has_exited()
+    {
+        Client(7);
+        Client(9);
+        _r.Processes.OnAsked = _ =>
+        {
+            _r.Clients.Remove(7);
+            _r.Processes.Exit(4321);
+        };
+
+        _r.Pass(1);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        _r.Clients.Snapshot().ShouldBeEmpty();
     }
 
     [Fact]

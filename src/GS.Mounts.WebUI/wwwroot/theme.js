@@ -242,11 +242,15 @@
         }).catch(function () { /* refused by the browser */ });
     };
 
-    // Opens this window's notices panel for a pop-out of it, or leaves it open. False if there is none to open.
+    // Sends this window to its Notices page for a pop-out of it. False if this is not a main window. It does not go by
+    // this window's own badge: each mount chooses which levels its pages show, so the window may have none while the
+    // pop-out has one.
     window.gsmShowNotices = function () {
-        var badge = document.querySelector('.alert-centre:not(.floating) .alert-badge');
-        if (!badge) return false;
-        if (badge.getAttribute('aria-expanded') !== 'true') badge.click();
+        if (!document.querySelector('.alert-centre:not(.floating)')) return false;
+        var notices = new URL('notices', document.baseURI);
+        if (location.pathname === notices.pathname) return true;
+        if (window.Blazor && window.Blazor.navigateTo) window.Blazor.navigateTo(notices.href);
+        else location.assign(notices.href);
         return true;
     };
 

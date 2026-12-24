@@ -83,13 +83,17 @@ How the figures are taken **(call)** unless stated:
   (2026-12-23), so that a link slow from the start is not taken as normal for itself. A link whose normal is slower
   has its round-trip factors raised in Setup.
 - **Link figures:** kept in one-second buckets for 300 s, with a request count. p95 comes from the round trips in
-  that time. Existing all-time statistics are unchanged.
+  that time. Existing all-time statistics are unchanged. A request that fails is one failure there however many times
+  it was tried, and the late reply to a read that was given up so that a Stop need not wait is none (2026-12-24); the
+  all-time statistics still count every attempt.
 - **Poll** (owner, 2026-11-30, in place of "exchange"): the longest whole poll of the same five minutes, as a
   pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
   command of a group counts as waiting.
 - **Guiding:** a pulse in the last 60 s. Pulse accuracy covers accepted pulses of the last 5 minutes, absolute error.
-- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is A limit reached that has its action set to Nothing is said as "limit reached, nothing will stop the mount".
-  parked.
+- **Limits:** the least angle to any limit in force. A tracking mount has its tracking allowance past an hour angle limit. Unknown when limits are off, none applies, or the mount is parked.
+  A limit reached with its action set to Nothing is said as "limit reached, tracking is not stopped there" (2026-12-24;
+  it was "nothing will stop the mount", but a move by hand is stopped at a limit whatever is chosen). Past two limits it
+  is said only if nothing is done at either: what one of them does is still done.
 - **Configuration:** adapter means the saved serial port is present on the computer. A reset value is remembered
   against its slot from loading until that slot is next saved. Invalid settings are Red.
 - **Clock:** unknown when the Windows Time service is stopped or set not to synchronise. Read every 60 s, off the
@@ -126,7 +130,7 @@ the catalog.
 | Site changed by a client | Amber | Event, until acknowledged |
 | **(call)** PHD2 not connected, snap port failure | Amber | Condition |
 | Link lost, degraded, connect failed | None | Condition |
-| Serial fault (`fault.Link`): stays until the mount is told otherwise, after the link is back | Amber | Condition |
+| Serial fault (`fault.Link`): stays, after the link is back, until the mount is tracking again or parked, as the other faults do. A hand move alone does not end it: the mount is still stopped (2026-12-24) | Amber | Condition |
 | Low supply voltage, an axis moving or not as the mount says (`voltage`, `motion`). The voltage's ends when the supply next reads 11.0 V or more (`mount-gauges.md`), not at disconnecting only | Amber | Condition |
 | **(call)** Position out of date | None | Condition |
 | Late replies, resyncs, timeouts (nothing raises it yet) | None | Event |

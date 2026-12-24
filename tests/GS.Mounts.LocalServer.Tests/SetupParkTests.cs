@@ -231,4 +231,58 @@ public sealed class SetupParkTests
         view.PositionsAtStake.ShouldBeEmpty();
         view.LimitsAtStake.ShouldBeFalse();
     }
+
+    // Axis travel is in axis angles too: a German mount's figures are not a fork's.
+    [Fact]
+    public void Changing_the_type_drops_the_axis_travel_made_for_the_old_one_and_says_so_first()
+    {
+        SetUp("GermanPolar");
+        _setup.Slots[1] = _setup.Slots[1] with { AxisTravel = new AxisTravelSettings(100, -10, 190) };
+        var view = View();
+        view.Axis1Travel.ShouldBe("100");
+
+        view.SetField("mountType", "Polar");
+        view.TravelAtStake.ShouldBeTrue();
+        view.AcceptType();
+
+        (view.Axis1Travel, view.Axis2Lower, view.Axis2Upper).ShouldBe(("", "", ""));
+        Saved(view).AxisTravel.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Axis_travel_alone_is_asked_about_and_comes_back_with_the_saved_type()
+    {
+        SetUp("GermanPolar");
+        _setup.Slots[1] = _setup.Slots[1] with
+        {
+            Park = new ParkSettings(), HomePosition = null, LimitActions = new LimitActionSettings(),
+            Watchdog = new WatchdogSettings(), AxisTravel = new AxisTravelSettings(100, -10, 190)
+        };
+        var view = View();
+
+        view.SetField("mountType", "Polar");
+
+        view.AskedType.ShouldBe("Polar");
+        view.AcceptType();
+        view.Axis1Travel.ShouldBeEmpty();
+
+        view.SetField("mountType", "GermanPolar");
+
+        (view.Axis1Travel, view.Axis2Lower, view.Axis2Upper).ShouldBe(("100", "-10", "190"));
+        Saved(view).AxisTravel.ShouldBe(new AxisTravelSettings(100, -10, 190));
+    }
+
+    [Fact]
+    public void Axis_travel_typed_for_the_new_type_is_kept()
+    {
+        SetUp("GermanPolar");
+        _setup.Slots[1] = _setup.Slots[1] with { AxisTravel = new AxisTravelSettings(100, -10, 190) };
+        var view = View();
+        view.SetField("mountType", "Polar");
+        view.AcceptType();
+
+        (view.Axis1Travel, view.Axis2Lower, view.Axis2Upper) = ("170", "-80", "80");
+
+        Saved(view).AxisTravel.ShouldBe(new AxisTravelSettings(170, -80, 80));
+    }
 }

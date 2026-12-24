@@ -122,6 +122,44 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
     }
 
+    // NINA crashes while PHD2 stays: Windows may release NINA's object before the watchdog's next check.
+    [Fact]
+    public void A_program_whose_client_is_released_as_it_exits_is_told_of_while_another_keeps_the_mount_tracking()
+    {
+        var table = _h.Processes;
+        table.Add(new ProcessIdentity(555, "NINA", 9));
+        table.Add(new ProcessIdentity(556, "PHD2", 9));
+        var nina = new Telescope1(new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => 555))
+        {
+            Connected = true
+        };
+        var phd = new Telescope1(new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => 556))
+        {
+            Connected = true
+        };
+        Unparked(nina);
+        nina.Tracking = true;
+        _ = phd.Tracking;
+
+        table.Exit(555);
+        Session.Release(nina.InstanceId);
+        Wait(() => !Session.Clients.Contains(nina.InstanceId), "the client to be dropped");
+        var until = DateTime.UtcNow.AddSeconds(3);
+        while (DateTime.UtcNow < until)
+        {
+            _ = phd.RightAscension;
+            Thread.Sleep(200);
+        }
+
+        Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
+        var warning = Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
+        warning.Count.ShouldBe(1);
+        warning.Message.ShouldContain("NINA exited and the mount is still tracking");
+        warning.Message.ShouldContain("another program keeps calling");
+        Session.Mount.Layer.Tracking.ShouldBeTrue();
+        GC.KeepAlive(nina);
+    }
+
     [Fact]
     public void Closing_the_mount_stops_the_lookup_of_programs()
     {
@@ -612,14 +650,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         target.MoveRate(Axis.Axis1).ShouldBe(0);
     }
 
-    [Fact]
-    public void The_target_says_when_a_PEC_capture_is_running()
-    {
-        var telescope = Connect();
-        Target().Hold.ShouldBe(WatchdogHold.None);
-        Session.PecCapturing.ShouldBeFalse();
-        GC.KeepAlive(telescope);
-    }
+    // What the target says of an auto home, a PEC capture and a drift alignment is in WatchdogHoldSessionTests.
 
     // A drift alignment that waits for a person is not one in hand: the person may have gone.
     [Theory]

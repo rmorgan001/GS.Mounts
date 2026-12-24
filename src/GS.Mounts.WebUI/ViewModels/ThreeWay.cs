@@ -40,6 +40,13 @@ internal static class ThreeWay
         Merged(JsonSerializer.SerializeToNode(shown), JsonSerializer.SerializeToNode(typed),
             JsonSerializer.SerializeToNode(now), whole).Deserialize<T>()!;
 
+    /// <summary>
+    /// A list merged by what it holds: <paramref name="now"/> without what was taken off the page since it was
+    /// loaded, and with what was added to it.
+    /// </summary>
+    public static IReadOnlyList<T> Elements<T>(IReadOnlyList<T> shown, IReadOnlyList<T> typed, IReadOnlyList<T> now) =>
+        [.. now.Except(shown.Except(typed)), .. typed.Except(shown).Except(now)];
+
     private static JsonNode? Merged(JsonNode? shown, JsonNode? typed, JsonNode? now, string[] whole)
     {
         if (JsonNode.DeepEquals(shown, typed)) return now?.DeepClone();

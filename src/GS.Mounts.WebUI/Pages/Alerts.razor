@@ -68,12 +68,16 @@
     private ILogSource? _logs;
     private AlertsViewModel? _view;
 
-    /// <summary>The mount whose notices to open on, if the address names one.</summary>
+    /// <summary>
+    /// The mount whose notices to open on, if the address names one. Taken as text: an address typed by hand may hold
+    /// anything, and what is not a mount or the server names none.
+    /// </summary>
     [SupplyParameterFromQuery(Name = "slot")]
-    private int? OfSlot { get; set; }
+    private string? OfSlot { get; set; }
 
-    // The mount the address last named: only a new one overrides the tab chosen on the page.
-    private int? _named = int.MinValue;
+    // The mount the address last named, once it has been read: only a new one overrides the tab chosen on the page.
+    private int? _named;
+    private bool _opened;
 
     // "Mount 3", or "Server": the tab is small, and its tooltip has the whole name.
     private static string ShortName(int slot) => slot == 0 ? AlertsViewModel.Label(null) : AlertsViewModel.Label(slot).Replace("GS ", "", StringComparison.Ordinal);
@@ -91,11 +95,12 @@
     // Going from one mount's notices to all of them keeps this page, with another address.
     protected override void OnParametersSet()
     {
-        if (_view is null || OfSlot == _named) return;
-        _named = OfSlot;
+        var named = AlertsViewModel.SlotNamed(OfSlot);
+        if (_view is null || (_opened && named == _named)) return;
+        (_opened, _named) = (true, named);
         // With none named, the tab with the most red, then amber, then information, unread; else the first mount.
         var counts = _view.TabCounts();
-        _view.Slot = OfSlot is { } asked && Tabs.Contains(asked) ? asked : Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
+        _view.Slot = named is { } asked ? asked : Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
             .Where(t => t.Counts != default).OrderByDescending(t => t.Counts.Red).ThenByDescending(t => t.Counts.Amber)
             .ThenByDescending(t => t.Counts.Info).Select(t => t.Slot).FirstOrDefault(1);
     }

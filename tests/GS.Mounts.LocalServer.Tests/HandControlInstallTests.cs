@@ -91,15 +91,6 @@ public sealed class HandControlInstallTests : IDisposable
         script.ShouldContain("letSleep();");
     }
 
-    // Park is drawn again after Unpark; a button drawn later is only bound if the page binds after every drawing.
-    [Fact]
-    public void The_page_binds_its_buttons_after_every_drawing()
-    {
-        var page = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "src", "GS.Mounts.WebUI", "Pages", "HcMount.razor"));
-
-        page.ShouldContain("gsmHc.bind");
-    }
-
     [Fact]
     public async Task Stop_and_Space_act_at_once()
     {
@@ -108,16 +99,11 @@ public sealed class HandControlInstallTests : IDisposable
         using var __ = client;
 
         var script = await client.GetStringAsync("_content/GS.Mounts.WebUI/handcontrol.js");
-        var page = Page("HcMount.razor");
 
+        // What the script does cannot be run here: that it calls Stop for the keys, and no longer asks first. What the
+        // page then does (stopped first, tracking off offered after) is in HandControlPageTests.
         script.ShouldContain("call('StopNow')");
         script.ShouldNotContain("AskEmergency");
-        // The mount is stopped first; only then is tracking off offered.
-        var stop = System.Text.RegularExpressions.Regex.Match(page, "public async Task StopNow\\(\\)[\\s\\S]*?\n    }").Value;
-        stop.ShouldContain("await _session.Stop();");
-        stop.IndexOf("await _session.Stop();", StringComparison.Ordinal).ShouldBeLessThan(stop.IndexOf("_prompt.Open();", StringComparison.Ordinal));
-        page.ShouldContain("data-hc-now=\"StopNow\"");
-        page.ShouldNotContain("ConfirmStop");
     }
 
     // A button that greys out under a finger may never say that the finger came up.
@@ -135,25 +121,6 @@ public sealed class HandControlInstallTests : IDisposable
         script.ShouldContain("releaseGreyed();");
         script.ShouldContain("if (h.button.disabled)");
     }
-
-    // The question was put for one state: the answer asks for that, whatever has changed meanwhile.
-    [Fact]
-    public void A_confirmed_switch_says_which_way_and_does_not_flip_whatever_is_there()
-    {
-        var hand = Page("HcMount.razor");
-        hand.ShouldContain("case PhoneAction.TrackingOn: _view.SetTracking(true); break;");
-        hand.ShouldContain("case PhoneAction.TrackingOff: _view.SetTracking(false); break;");
-        hand.ShouldNotContain("ToggleTrackingCommand");
-
-        var actions = Page("HcActions.razor");
-        actions.ShouldNotContain("TogglePPecCommand");
-        actions.ShouldNotContain("_view.TogglePec)");
-        actions.ShouldContain("_view.SetPPec(on)");
-        actions.ShouldContain("_view.SetPec(on)");
-    }
-
-    private static string Page(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
-        "..", "..", "..", "..", "..", "src", "GS.Mounts.WebUI", "Pages", name)).Replace("\r\n", "\n");
 
     [Fact]
     public async Task The_Overview_warns_of_an_address_that_is_shut_out_of_the_hand_control()

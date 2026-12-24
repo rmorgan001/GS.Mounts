@@ -317,15 +317,101 @@ public sealed class WatchdogPageTests : IDisposable
         panel.Read().Watchdog.ShouldBeNull();
     }
 
-    // A page that renews the wait by itself would hold off a park for as long as it was left open.
+    /// <summary>Notes what is asked of a panel, and passes it on.</summary>
+    public class PanelCalls : DispatchProxy
+    {
+        public IMountPanel Inner { get; set; } = null!;
+        public System.Collections.Concurrent.ConcurrentQueue<string> Asked { get; } = new();
+
+        protected override object? Invoke(MethodInfo? method, object?[]? args)
+        {
+            Asked.Enqueue(method!.Name);
+            try
+            {
+                return method.Invoke(Inner, args);
+            }
+            catch (TargetInvocationException e) when (e.InnerException is { } inner)
+            {
+                System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(inner).Throw();
+                throw;
+            }
+        }
+    }
+
+    // What the timer of a phone page does, each time it comes round. The test below holds the pages to this.
+    private static readonly string[] TimerDoes =
+        ["InvokeAsync", "Allowed", "Navigation.NavigateTo", "_view?.Refresh", "SetRate", "_session?.Update", "StateHasChanged"];
+
+    // A page that renews the wait by itself would hold off a park for as long as it was left open. Everything the
+    // phone's pages do by themselves is done here, against a real mount and its watchdog.
+    [Fact]
+    public void A_phone_page_left_open_is_not_someone_there()
+    {
+        _h.Configure(1, s => s with { PhoneAccess = true, Watchdog = new WatchdogSettings { On = true } });
+        var telescope = new Com.Telescope1(new Com.ComContext(
+            new Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock)) { Connected = true };
+        if (telescope.AtPark) telescope.Unpark();
+        telescope.Tracking = true;
+        var watchdog = _h.Session(1).Watchdog.ShouldNotBeNull();
+        var panel = DispatchProxy.Create<IMountPanel, PanelCalls>();
+        var calls = (PanelCalls)(object)panel;
+        // The phone's panel as the server makes it, with the log that a note of the hand control is written to.
+        calls.Inner = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory(), null, _h.Monitor, MountPanel.PhoneClient);
+        // As HcMount makes them; the hand control's session has a timer of its own, which runs here too.
+        var view = new MountDashboardViewModel(panel) { OneClick = false, SpeakRate = false };
+        using var hand = new HandControlSession(view, panel);
+
+        for (var round = 0; round < 20; round++)
+        {
+            // _view?.Refresh()
+            view.Refresh();
+            // SetRate(): the rate shown, which the timer sets again as the rates stand now. Here it changes every
+            // time, as it does when the page opens with another rate kept, or the rates are changed in the setup.
+            view.MoveRates.Count.ShouldBeGreaterThan(1);
+            view.RestoreMoveRate(view.MoveRates[round % view.MoveRates.Count]);
+            view.MoveRate.ShouldBe(view.MoveRates[round % view.MoveRates.Count]);
+            // _session?.Update(...)
+            hand.Update(view.State.Snapshot);
+            // The script's heartbeat, with no button held.
+            hand.Heartbeat(Axis.Axis1);
+            Thread.Sleep(25);
+        }
+
+        calls.Asked.Count(name => name == nameof(IMountPanel.Read)).ShouldBeGreaterThanOrEqualTo(20);
+        calls.Asked.ShouldNotContain(nameof(IMountPanel.KeepGoing));
+        watchdog.LastUiTouch.ShouldBe(0, $"something the page does by itself counted as its use: {string.Join(", ", calls.Asked.Distinct())}");
+        watchdog.LastSetGoing.ShouldBe(0);
+        // A rate someone picks is a use of the page, and so is any command.
+        view.MoveRate = view.MoveRates[0];
+        watchdog.LastUiTouch.ShouldBeGreaterThan(0);
+        GC.KeepAlive(telescope);
+    }
+
+    // The timers of the phone's pages do nothing but what the test above does. One that is given something more to do
+    // fails here, to be added there, where it is seen whether the watchdog takes it for someone's use of the page.
     [Theory]
-    [InlineData("HcActions.razor")]
     [InlineData("HcMount.razor")]
-    public void A_phone_page_left_open_does_not_keep_the_mount_going(string page)
+    [InlineData("HcActions.razor")]
+    [InlineData("HcGauges.razor")]
+    [InlineData("HcSettings.razor")]
+    public void The_timer_of_a_phone_page_does_only_what_is_known_not_to_count(string page)
     {
         var source = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", page));
+        var timers = System.Text.RegularExpressions.Regex.Matches(source, "new PeriodicTimer\\(");
+        timers.Count.ShouldBe(1, "a second timer is not looked at here");
+        var from = source.IndexOf("WaitForNextTickAsync(closed))", timers[0].Index, StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(0);
+        var to = source.IndexOf("catch (OperationCanceledException)", from, StringComparison.Ordinal);
+        var body = string.Join("\n", source[from..to].Split('\n').Where(line => !line.TrimStart().StartsWith("//", StringComparison.Ordinal)));
 
-        source.ShouldNotContain("KeepGoing");
+        var does = System.Text.RegularExpressions.Regex.Matches(body, @"([A-Za-z_][A-Za-z0-9_.?]*)\(")
+            .Select(call => call.Groups[1].Value).Where(name => name is not ("WaitForNextTickAsync" or "if")).Distinct();
+
+        does.ShouldBeSubsetOf(TimerDoes);
+        // A rate set as chosen is noted as someone's choice, which counts.
+        body.ShouldNotContain("chosen");
+        does.ShouldContain("_view?.Refresh");
     }
 
     [Theory]

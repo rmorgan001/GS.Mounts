@@ -68,9 +68,9 @@ internal static class SlotHealthSource
             Configuration(slot, settings, services), services.ClockSync?.SourceKnown,
             new SlotContext(slot, settings, snapshot, statistics),
             mount?.Driver is IHealthCheckProvider provider ? [provider] : [],
+            // Of every limit reached, not the deepest alone: past two, what either does is done.
             snapshot is null
-            || mount!.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees))
-                is not { Degrees: <= 0, Acts: false });
+            || mount!.Layer.TrackingStopsAtLimitReached(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)));
     }
 
     // The worst of what is wrong.

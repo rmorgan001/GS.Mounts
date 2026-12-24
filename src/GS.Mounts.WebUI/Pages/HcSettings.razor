@@ -21,11 +21,14 @@
 else
 {
     <div class="hc-page hc-actions hc-settings">
+        <div id="hc-lost" hidden>@Text["HcLost"]</div>
         <div class="hc-bar">
             <h1>@Text["Settings"] <small>@Text["Mount", Slot]</small></h1>
             <HcViewMenu Current="settings" Home="() => Go(null)" Model='() => Overlay("model")' Polar='() => Overlay("polar")'
                         Actions='() => Go("actions")' Gauges='() => Go("gauges")' Settings="() => { }" />
         </div>
+        @* Never disabled, and stops as it is touched: whatever page the phone is on, the mount can be stopped from it. *@
+        <button type="button" title="@Text["HintHcStop"]" class="hc-stop" data-hc-now="StopNow">@Text["Stop"]</button>
         <HcLinks View="_view" />
         @* Which readings the Home page shows: each is on until it is switched off, and the choice is kept on this phone. *@
         <h2 class="hc-section">@Text["HcShowOnHome"]</h2>
@@ -46,6 +49,7 @@ else
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
     private readonly CancellationTokenSource _closed = new();
     private MountDashboardViewModel? _view;
+    private DotNetObjectReference<HcSettings>? _self;
     private bool _red;
     private HashSet<string> _hidden = [];
 
@@ -75,6 +79,9 @@ else
         {
             _red = await Page.InvokeAsync<bool>("gsmHc.redOn");
             _hidden = HcShownItems.Hidden(await Page.InvokeAsync<string?>("gsmHc.get", HcShownItems.StorageKey, ""));
+            // Says on the page when the server can no longer be reached, and makes Stop act as it is touched.
+            _self = DotNetObjectReference.Create(this);
+            await Page.InvokeVoidAsync("gsmHc.watch", _self);
             StateHasChanged();
         }
         catch (Exception e) when (e is JSDisconnectedException or InvalidOperationException)
@@ -82,6 +89,18 @@ else
             // The page has gone.
         }
         _ = KeepCurrent(_closed.Token);
+    }
+
+    /// <summary>False when this phone may no longer use the mount.</summary>
+    [JSInvokable]
+    public bool Ping() => Allowed();
+
+    /// <summary>Stop, called by the page's script as the button is touched.</summary>
+    [JSInvokable]
+    public void StopNow()
+    {
+        if (_view is not { } view || !Allowed()) return;
+        _ = Task.Run(() => view.AbortCommand.Execute(null));
     }
 
     private async Task KeepCurrent(CancellationToken closed)
@@ -141,6 +160,7 @@ else
     public ValueTask DisposeAsync()
     {
         _closed.Cancel();
+        _self?.Dispose();
         _view?.Dispose();
         return ValueTask.CompletedTask;
     }

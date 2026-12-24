@@ -59,7 +59,10 @@ public enum ConfigurationFault
 /// <param name="ClockKnown">The computer's clock has a source of time.</param>
 /// <param name="Context">What a driver's checks look at.</param>
 /// <param name="Providers">The driver's checks.</param>
-/// <param name="LimitStops">The nearest limit has something done at it: false with its action Nothing.</param>
+/// <param name="LimitStops">
+/// Tracking is stopped, or the mount parked, at a limit that is reached: false when every limit reached has its action
+/// Nothing. A move by hand is stopped at a limit whatever is chosen.
+/// </param>
 public sealed record HealthInputs(
     int Slot, SlotSettings Settings, bool Configured, bool Connected, bool LostToFault, bool Held, int Clients,
     DateTime? ConnectedSinceUtc, LinkState Link, TimeSpan? SampleAge, TimeSpan PollInterval, TimeSpan StaleLimit,

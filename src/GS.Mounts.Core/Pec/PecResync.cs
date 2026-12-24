@@ -124,6 +124,22 @@ public static class PecResync
         };
     }
 
+    /// <summary>
+    /// The error a whole worm turn would show with nothing correcting it, root mean square in arcseconds: the curve at
+    /// the size the resync found, and what it left unexplained. Part of a turn measured by itself reads low, as most of
+    /// half a wave is taken for offset and drift.
+    /// </summary>
+    /// <param name="model">The curve.</param>
+    /// <param name="found">What the resync found.</param>
+    public static double WholeTurnRms(PecModel model, PecResyncResult found)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(found);
+        double curve = 0;
+        for (var n = 1; n <= model.Harmonics; n++) curve += model.Amplitude(n) * model.Amplitude(n) / 2;
+        return Math.Sqrt(found.Gain * found.Gain * curve + found.ResidualRmsArcseconds * found.ResidualRmsArcseconds);
+    }
+
     // Offset, drift and size at one place, by least squares; returns the squares left and the size.
     private static (double Squares, double Gain) Fit(
         PecModel model, List<PecSample> samples, double[] t, double[] e, double degrees)

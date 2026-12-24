@@ -82,7 +82,8 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 - **Remove read** removes notices that are read and over (events, and ended conditions). A read condition still
   present stays.
 - **Mark all read** takes what the tab's filters show, past the first page too, and leaves what the search box or the
-  severity list hides (2026-12-24).
+  severity list hides (2026-12-24). It takes what they showed when the list was last drawn: a notice that comes between
+  the drawing and the click is left unread, and still gets its corner message.
 - Opening the page marks nothing read.
 
 ## Screens
@@ -108,7 +109,8 @@ Server                                              [Mark read]
 - **Tabs** (owner, 2026-12-21): the Notices page has one tab for each mount and one for the server, in place of the
   mount filter and the groups. A tab shows one circle with how many unread notices it holds, in the colour of the most
   serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most red, then
-  amber, then information, else on Mount 1 (or on the mount the address names). Mark all read,
+  amber, then information, else on Mount 1 (or on the mount the address names; an address whose `slot` is not a mount or the server names none,
+  here and on the Logs page). Mark all read,
   Remove read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
   export file is named for it. The header badge (and the "more" button of the corner messages) goes to the Notices
   page (owner, 2026-12-21); the slide-over panel is gone.
@@ -134,10 +136,16 @@ Error are ticked to start with. The ticks only hide: warnings still pop up only 
 never pops up. The Notices page, the menu count, the menu dots and the tray are unchanged, so on a mount's page the
 badge's total can be less than the menu's.
 
+While Critical is unticked the card says so (2026-12-24): that mount's pages and pop-outs will show no badge and no
+corner message for a safety stop or a mount that may still be moving, and the Notices page and the menu still show
+them. The tick is still the owner's to take off.
+
 ## Saving
 
 - `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 red (Error or Critical) and the last 99
-  amber (Warning), and 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its colour goes first (first in, first out), whatever its state.
+  amber (Warning), and 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its colour goes first (first in, first out), read or not.
+  A condition that has not ended is passed over (2026-12-24): it may be colouring its mount's health, and nothing would
+  raise it again. So a colour holding 99 conditions that are all still present grows past 99 until they end.
 - Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
 - A damaged or unreadable file starts an empty list and raises one warning; it never stops the server.
 - At startup, saved conditions are marked ended; any still present is raised afresh. Numbering continues.

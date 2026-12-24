@@ -59,16 +59,16 @@ public sealed class AlertsViewModel(IAlertService alerts)
     private NoticeOrder _order;
 
     /// <summary>The slot to show, 0 for the server, or null for all.</summary>
-    public int? Slot { get => _slot; set { _slot = value; Limit = PageSize; } }
+    public int? Slot { get => _slot; set { _slot = value; Filtered(); } }
 
     /// <summary>The severity to show, or null for all.</summary>
-    public AlertSeverity? Severity { get => _severity; set { _severity = value; Limit = PageSize; } }
+    public AlertSeverity? Severity { get => _severity; set { _severity = value; Filtered(); } }
 
     /// <summary>Unread, or all.</summary>
-    public NoticeTab Tab { get => _tab; set { _tab = value; Limit = PageSize; } }
+    public NoticeTab Tab { get => _tab; set { _tab = value; Filtered(); } }
 
     /// <summary>Words the notice must hold, in its message, details, category or mount's name; empty for all.</summary>
-    public string Search { get => _search; set { _search = value; Limit = PageSize; } }
+    public string Search { get => _search; set { _search = value; Filtered(); } }
 
     /// <summary>The order of the list.</summary>
     public NoticeOrder Order { get => _order; set { _order = value; Limit = PageSize; } }
@@ -97,12 +97,34 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>Draws the next page.</summary>
     public void ShowMore() => Limit += PageSize;
 
-    /// <summary>The first of those shown, up to the limit, by mount in order and then the server. A mount with none is left out.</summary>
-    public IReadOnlyList<NoticeGroup> Groups =>
-    [
-        .. Shown.Take(Limit).GroupBy(a => a.Slot).OrderBy(g => g.Key ?? int.MaxValue)
-            .Select(g => new NoticeGroup(g.Key, Label(g.Key), [.. g]))
-    ];
+    // The notices that passed the filters when the list was last drawn, past the first page too; null before any
+    // drawing, and once a filter has changed since.
+    private HashSet<long>? _drawn;
+
+    // A filter changed: the first page again, and what was drawn is no longer what the filters show.
+    private void Filtered()
+    {
+        Limit = PageSize;
+        _drawn = null;
+    }
+
+    /// <summary>
+    /// The first of those shown, up to the limit, by mount in order and then the server. A mount with none is left
+    /// out. Reading this is the drawing of the list: "Mark all read" then takes what passed the filters here.
+    /// </summary>
+    public IReadOnlyList<NoticeGroup> Groups
+    {
+        get
+        {
+            var shown = Shown;
+            _drawn = [.. shown.Select(a => a.Id)];
+            return
+            [
+                .. shown.Take(Limit).GroupBy(a => a.Slot).OrderBy(g => g.Key ?? int.MaxValue)
+                    .Select(g => new NoticeGroup(g.Key, Label(g.Key), [.. g]))
+            ];
+        }
+    }
 
     /// <summary>All not yet read: the menu's number.</summary>
     public int Unread => alerts.All().Count(a => a.Unread);
@@ -161,13 +183,16 @@ public sealed class AlertsViewModel(IAlertService alerts)
     }
 
     /// <summary>
-    /// Marks read every notice the filters show, drawn yet or not: one the search box or the severity list hides has not
-    /// been seen.
+    /// Marks read every notice the filters showed when the list was last drawn, on its first page or past it: one the
+    /// search box or the severity list hides has not been seen, and nor has one that came after the drawing.
     /// </summary>
     public void AcknowledgeAll()
     {
-        Keep(Passes);
-        alerts.AcknowledgeAll(Slot, Passes);
+        // Never drawn, or the filters changed since: what they show now.
+        var seen = _drawn ?? [.. alerts.All().Where(Passes).Select(a => a.Id)];
+        bool Seen(Alert a) => seen.Contains(a.Id);
+        Keep(Seen);
+        alerts.AcknowledgeAll(Slot, Seen);
     }
 
     private void Keep(Func<Alert, bool> which)
@@ -256,6 +281,16 @@ public sealed class AlertsViewModel(IAlertService alerts)
                 .Append("\r\n");
         return csv.ToString();
     }
+
+    /// <summary>
+    /// The mount an address names, 0 for the server; null when it names none, or names nothing that is one: an
+    /// address may be typed by hand.
+    /// </summary>
+    public static int? SlotNamed(string? text) =>
+        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var slot)
+        && slot <= Abstractions.Settings.SlotSettings.SlotCount
+            ? slot
+            : null;
 
     /// <summary>"GS Mount n", or "Server".</summary>
     public static string Label(int? slot) => slot is { } n ? SlotLabel.ChooserName(n) : "Server";

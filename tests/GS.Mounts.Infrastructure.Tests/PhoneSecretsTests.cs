@@ -130,6 +130,38 @@ public sealed class PhoneSecretsTests : IDisposable
     }
 
     [Fact]
+    public void An_imported_file_s_other_server_is_never_saved_while_the_old_token_is()
+    {
+        var settings = new SettingsService(Folder);
+        var secrets = Store();
+        secrets.Set(SecretNames.NtfyToken, Token);
+        var files = new SettingsFiles(settings, [], _ => false, null, [], secrets);
+        // What a message sent at that moment would carry, and where to.
+        var seen = new List<(string Server, string? Token)>();
+        settings.ServerChanged += (_, _) =>
+            seen.Add((settings.Server.PhoneAlerts.Ntfy.Server, secrets.Get(SecretNames.NtfyToken)));
+
+        files.ImportServer(files.ExportServer().Replace("https://ntfy.sh", "https://ntfy.example.org"));
+
+        seen.ShouldNotBeEmpty();
+        seen.ShouldNotContain(("https://ntfy.example.org", Token));
+    }
+
+    [Fact]
+    public void An_imported_file_that_is_refused_leaves_the_token()
+    {
+        var settings = new SettingsService(Folder);
+        var secrets = Store();
+        secrets.Set(SecretNames.NtfyToken, Token);
+        var files = new SettingsFiles(settings, [], _ => false, null, [], secrets);
+
+        Should.Throw<SettingsException>(() =>
+            files.ImportServer(files.ExportServer().Replace("https://ntfy.sh", "not an address")));
+
+        secrets.Get(SecretNames.NtfyToken).ShouldBe(Token);
+    }
+
+    [Fact]
     public void With_no_folder_secrets_are_kept_in_memory()
     {
         var store = new DpapiSecretStore(null);

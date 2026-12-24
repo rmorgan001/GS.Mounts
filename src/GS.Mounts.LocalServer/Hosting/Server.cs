@@ -416,7 +416,8 @@ internal static class Server
                 // A mount kept for the watchdog after its client was lost is not closed by the server ending.
                 () => slots.AnyOpen);
 
-            using var http = new HttpClient();
+            // For the update check only, which follows a redirect itself and only to GitHub.
+            using var http = Infrastructure.Updates.UpdateChecker.NewClient();
             using var safety = new SafetyHandlers(events, slots, lifetime, monitor, alerts,
                 alert => phone.SendNow(alert, TimeSpan.FromSeconds(3)));
             events.Start();

@@ -5,7 +5,7 @@ pointing model's. Nine reviewers each took one area of them, on the code at `75f
 also looked at the easter eggs, which have no spec. They read the code and ran probe tests on the simulator and fakes;
 no mount, serial port, browser, phone, PHD2 or outside service was used, and the probes were thrown away.
 
-The high and medium findings were fixed on 2026-12-24; see "What was done" and "The medium findings" at the end. The low ones are open but for those named there. "Run" means a probe test showed it; "read" means from the code. Every area's other fixes
+The high and medium findings were fixed on 2026-12-24; see "What was done", "The medium findings" and "The low findings" at the end. "Run" means a probe test showed it; "read" means from the code. Every area's other fixes
 were judged sound. None of this is new in 0.1.7: the code reviewed is the code of 0.1.6 with that day's later fixes.
 
 ## High
@@ -195,6 +195,63 @@ Each has a test that failed first unless said. Simulator, fakes, fixture files a
 Low findings fixed along the way: the wizard's import leaving a custom home unturned, the "low" mark lost with an
 unreadable voltage, the uncapped reset time and Send test faulting, the cache keeping its ETag, the release link, and a
 key event with no key. A test of the PEC auto home that asked for tracking a moment too soon was put right.
+
+## The low findings, fixed 2026-12-24
+
+Seven lots, each with tests that failed first unless said. Simulator, fakes, fixture files, stub handlers and the
+script's stand-in only; nothing on a mount, a phone, in a browser or with PHD2. Translations of new words are unchecked.
+
+- **Settings, wizard, sites.** A type change on Setup drops axis travel and lists it. 0° is offered over limits with no
+  horizon. A fork's former latitude is now recorded (`ParkSettings.Latitude`, forks only), so `Follow` moves a park
+  position at home to the new home on either side of the equator; German mounts are untouched. Readers of settings no
+  longer wait for a save that waits on a held file: a client's MoveAxis and PulseGuide read settings first and could be
+  a second late. **Left as it is:** `SameDevice` with an adapter identity on one side only; dropping the flag there is
+  no safer. Left: a fork that owed a turn before this build has no latitude recorded and is still guessed at.
+- **Client watchdog.** A client removed as lost is judged at that moment, so "exited" is told whichever of the check
+  and the release comes first; it is also told for a lost last client when the mount is kept open for the gone rule. A
+  disconnect seen on a second read is not a crash. The stop's confirming read compares with where tracking would have
+  taken the axis: shown wrong before with a rate offset of 40 and with an alt-az mount at 89.5°. Found by the new page
+  test: the phone page setting its move rate counted as page use; it no longer does. Real-target tests of each hold
+  added. Dismissed: ticking and unticking "Using the web pages counts" says nothing untrue.
+- **Phone hand control.** The guard passes only `/_framework/`, `/_content/` and the manifest; a test walks every
+  mapped route from the network. A phone with no PIN stamp is revoked. Park picker and mount list check revocation.
+  Stop on Actions acts on pointer-down; Gauges and Settings have a Stop and the banner; the banner is above the sheets;
+  a Stop floats over the tracking offer and the pad is quiet for 750 ms after the offer closes by itself. Park, Unpark
+  and Tracking run off the page's dispatcher. Twenty wrong PINs from one address shut that address out for a day; a PIN
+  post from another origin is refused and not counted. The script and styles were changed by reading only. **The
+  owner's:** the 100-a-day limit, the figure 20, counts kept in memory, and that typing the PIN again asks every phone
+  again. Left: the watchdog's Keep going on a revoked page.
+- **PEC.** A poor curve and a hidden tab both stop "play on connect"; this holds for every captured curve, not only
+  Tonight's. A capture ends on the counter write itself (real: a 1.3-turn sync went to the fitter when the offset was
+  saved late). Playback carries the worm on through a sync for up to 5 s. The half-turn "before" figure is a whole
+  turn's. Tests tightened and added as the finding listed; the Reset button's click itself is still not driven.
+- **Polar tab.** A star showing under 0.5 at the middle of its measurement gets a note, gives no advice and is no
+  reference, and Measure again takes a fresh star. **Decided by the owner:** the warning is given and the stage carries
+  on, so a figure under the target from such a star still ends it as Done. A stage undoes only what it did to PHD2.
+  Phase writes are refused after a failure. A late reconnection is closed. Start is refused while the Dec mode is put
+  back. The star is placed again until the horizon agrees. The move baseline is taken when the slew ends: **watch on a
+  mount** that a position lagging the end of the slew by over 1° does not end the stage. The site is not saved while a
+  stage runs. A socket lost at the slew question is reconnected before the slew. Left: a socket lost while acquiring or
+  settling ends the stage; the plot stays after Stop; after a cross-hemisphere site save the clock shows the new name
+  over the old latitude until the next connection; `DriftPanelTests` still try localhost:4400.
+- **Health, gauges, notices.** `fault.Link` ends as the other faults do. An unresolved condition is never trimmed, so
+  a colour's list may pass 99. A link not Connected marks the supply unread. `slot` and `session` are read as text and
+  the sentinel is gone. Mark all read marks what was drawn. The limit wording looks at every limit reached. The link
+  window counts a failed request once. The pop-out script navigates the opener itself: read and run in Node, not in a
+  browser. A caution shows while Critical is unticked: an addition to the owner's card. A default-threshold test runs
+  on a controlled clock.
+- **Phone alerts, update check.** Shutdown sends alerts, then each "cleared" whose alert got through; a refused raise
+  is recorded. Give-up is an hour after the alert ended. Header names merge by element. The old token goes before a
+  new server is saved. Packages are scrubbed line by line; a topic under six characters is not searched for in free
+  text. Pushover's reset within 32 days is waited for, which undoes the hourly retry of the medium fix. The update
+  check follows `rel="next"` to 10 pages and redirects only to GitHub, and holds the running version to the tag form.
+  GitHub's ordering of releases was not confirmed from its documentation; the paging removes the dependence on it.
+- **Rate fault script.** Stop-All wants "stopped" and two agreeing position reads; warnings cannot throw; the summary
+  is guarded; only `!0` means no pPEC question. Stand-in suite only. Left: outside Stop-All a status reply is still
+  matched by length, and motion under about 20 counts a second is below what the two reads can see.
+- **Easter eggs.** Cloud Busters closes on an address change; Comet Sweeper handles a lost pointer and compares
+  troubles by their text; best scores are read once; muted, the story schedules nothing and unmutes in place; the note
+  list is built on first use. Node stubs and reading only.
 
 **Decided by the owner, 2026-12-24:** Comet Sweeper covering the phone's Stop and direction pad is to stay as it is.
 The moon story was written anew, with nothing taken from the film, and its words are bright green.

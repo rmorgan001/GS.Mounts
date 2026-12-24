@@ -528,6 +528,220 @@ public sealed class UpdateReviewTests : IDisposable
         (release.Page() is not null).ShouldBe(linked);
     }
 
+    // ---- The low findings of the fix review of 24 December ---------------------------------------------------
+
+    [Theory]
+    [InlineData(" 0.1.3")]
+    [InlineData("0.1.3 ")]
+    [InlineData("2026")]
+    [InlineData("1.2")]
+    [InlineData("v0.1.3")]
+    public async Task A_running_version_that_is_not_three_numbers_never_asks_and_does_not_throw(string running)
+    {
+        _github.Releases(Release("v0.2.0"));
+        var checker = Checker(running);
+
+        await checker.CheckNowAsync();
+
+        checker.State.Enabled.ShouldBeFalse();
+        checker.State.Available.ShouldBeNull();
+        _github.Requests.ShouldBe(0);
+        _log.ShouldContain(l => l.Contains("is not a version"));
+    }
+
+    private const string Second = "https://api.github.com/repositories/1/releases?per_page=100&page=2";
+
+    // A page of releases, which may say where the next page is.
+    private static HttpResponseMessage Page(string? next, params object[] releases)
+    {
+        var answer = new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(JsonSerializer.Serialize(releases))
+        };
+        answer.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"abc\"");
+        if (next is not null) answer.Headers.TryAddWithoutValidation("Link", $"<{next}>; rel=\"next\", <{next}>; rel=\"last\"");
+        return answer;
+    }
+
+    private static object[] Hundred() => [.. Enumerable.Range(1, 100).Select(n => Release($"v0.3.{n}", pre: true))];
+
+    [Fact]
+    public async Task A_full_release_behind_more_than_a_hundred_pre_releases_is_found()
+    {
+        var asked = new List<string>();
+        _github.Answer = request =>
+        {
+            asked.Add(request.RequestUri!.AbsoluteUri);
+            request.Headers.UserAgent.ToString().ShouldStartWith("GS.Mounts/");
+            return request.RequestUri.AbsoluteUri == Second ? Page(null, Release("v0.2.0")) : Page(Second, Hundred());
+        };
+        var checker = Checker("0.1.6");
+
+        await checker.CheckAsync(false);
+
+        asked.ShouldBe([UpdateChecker.Endpoint, Second]);
+        checker.State.Available!.Version.ShouldBe("0.2.0");
+    }
+
+    [Fact]
+    public async Task A_list_of_several_pages_is_asked_for_whole_the_next_day()
+    {
+        var tags = new List<bool>();
+        _github.Answer = request =>
+        {
+            tags.Add(request.Headers.IfNoneMatch.Count > 0);
+            return request.RequestUri!.AbsoluteUri == Second ? Page(null, Release("v0.2.0")) : Page(Second, Hundred());
+        };
+        var checker = Checker("0.1.6");
+        await checker.CheckAsync(false);
+
+        await checker.CheckAsync(true);
+
+        // The first page unchanged would not say that the second is.
+        tags.ShouldBe([false, false, false, false]);
+    }
+
+    [Fact]
+    public async Task Pages_without_end_are_not_followed_without_end()
+    {
+        var page = 1;
+        _github.Answer = _ => Page($"https://api.github.com/repositories/1/releases?per_page=100&page={++page}",
+            Release($"v0.3.{page}", pre: true));
+        var checker = Checker("0.1.6");
+        _saved = _saved with { IncludePreReleases = true };
+
+        await checker.CheckAsync(false);
+
+        _github.Requests.ShouldBe(10);
+        checker.State.Available.ShouldNotBeNull();
+    }
+
+    [Theory]
+    [InlineData("https://evil.example/repositories/1/releases?page=2")]
+    [InlineData("http://api.github.com/repositories/1/releases?page=2")]
+    [InlineData("https://api.github.com.evil.example/releases?page=2")]
+    [InlineData("https://api.github.com@evil.example/releases?page=2")]
+    [InlineData("https://api.github.com:8443/releases?page=2")]
+    public async Task A_next_page_that_is_not_GitHub_s_is_not_asked_for(string next)
+    {
+        _github.Releases(Release("v0.2.0"));
+        var checker = Checker("0.1.6");
+        await checker.CheckAsync(false);
+        _github.Answer = _ => Page(next, Release("v0.9.0"));
+
+        await checker.CheckAsync(true);
+
+        _github.Requests.ShouldBe(2);
+        checker.State.Outcome.ShouldBe(UpdateOutcome.Failed);
+        checker.State.Available!.Version.ShouldBe("0.2.0", "what was known is still shown");
+    }
+
+    private static HttpResponseMessage Moved(HttpStatusCode status, string to)
+    {
+        var answer = new HttpResponseMessage(status);
+        answer.Headers.TryAddWithoutValidation("Location", to);
+        return answer;
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.MovedPermanently, "https://api.github.com/repositories/123/releases?per_page=100")]
+    [InlineData(HttpStatusCode.TemporaryRedirect, "https://api.github.com/repositories/123/releases?per_page=100")]
+    [InlineData(HttpStatusCode.Found, "/repositories/123/releases?per_page=100")]
+    [InlineData(HttpStatusCode.PermanentRedirect, "https://github.com/repositories/123/releases?per_page=100")]
+    public async Task A_repository_that_GitHub_has_moved_is_followed(HttpStatusCode status, string to)
+    {
+        var asked = new List<string>();
+        _github.Answer = request =>
+        {
+            asked.Add(request.RequestUri!.AbsoluteUri);
+            request.Headers.UserAgent.ToString().ShouldStartWith("GS.Mounts/");
+            return asked.Count == 1 ? Moved(status, to) : Page(null, Release("v0.2.0"));
+        };
+        var checker = Checker("0.1.6");
+
+        await checker.CheckAsync(false);
+
+        asked.Count.ShouldBe(2);
+        new Uri(asked[1]).Host.ShouldEndWith("github.com");
+        asked[1].ShouldEndWith("/repositories/123/releases?per_page=100");
+        checker.State.Available!.Version.ShouldBe("0.2.0");
+    }
+
+    [Theory]
+    [InlineData("https://evil.example/repos/rmorgan001/GS.Mounts/releases")]
+    [InlineData("http://api.github.com/repositories/123/releases")]
+    [InlineData("https://api.github.com.evil.example/releases")]
+    [InlineData("https://api.github.com@evil.example/releases")]
+    [InlineData("https://raw.githubusercontent.com/x/y/z")]
+    [InlineData("//evil.example/releases")]
+    public async Task A_redirect_to_anywhere_but_GitHub_is_a_failed_check_and_is_not_followed(string to)
+    {
+        _github.Releases(Release("v0.2.0"));
+        var checker = Checker("0.1.6");
+        await checker.CheckAsync(false);
+        var asked = new List<string>();
+        _github.Answer = request =>
+        {
+            asked.Add(request.RequestUri!.AbsoluteUri);
+            return asked.Count == 1 ? Moved(HttpStatusCode.Found, to) : Page(null, Release("v0.9.0"));
+        };
+
+        await checker.CheckAsync(true);
+
+        asked.ShouldBe([UpdateChecker.Endpoint]);
+        checker.State.Outcome.ShouldBe(UpdateOutcome.Failed);
+        checker.State.Available!.Version.ShouldBe("0.2.0", "what was known is still shown");
+    }
+
+    [Fact]
+    public async Task Redirects_without_end_are_not_followed_without_end()
+    {
+        _github.Answer = _ => Moved(HttpStatusCode.Found, UpdateChecker.Endpoint);
+        var checker = Checker("0.1.6");
+
+        await checker.CheckAsync(false);
+
+        _github.Requests.ShouldBeLessThanOrEqualTo(6);
+        checker.State.Outcome.ShouldBe(UpdateOutcome.Failed);
+    }
+
+    [Fact]
+    public async Task The_client_the_checker_is_given_follows_no_redirect_itself()
+    {
+        // A listener of this computer only: nothing leaves it.
+        var listener = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var met = 0;
+        var serving = Task.Run(async () =>
+        {
+            try
+            {
+                while (true)
+                {
+                    using var client = await listener.AcceptTcpClientAsync();
+                    var first = Interlocked.Increment(ref met) == 1;
+                    var stream = client.GetStream();
+                    _ = await stream.ReadAsync(new byte[8192]);
+                    await stream.WriteAsync(System.Text.Encoding.ASCII.GetBytes(first
+                        ? $"HTTP/1.1 302 Found\r\nLocation: http://127.0.0.1:{port}/b\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                        : "HTTP/1.1 200 OK\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"));
+                }
+            }
+            catch (Exception e) when (e is System.Net.Sockets.SocketException or ObjectDisposedException or IOException)
+            {
+            }
+        });
+        using var http = UpdateChecker.NewClient();
+
+        using var answer = await http.GetAsync($"http://127.0.0.1:{port}/a");
+
+        answer.StatusCode.ShouldBe(HttpStatusCode.Found);
+        Volatile.Read(ref met).ShouldBe(1);
+        listener.Stop();
+        await serving;
+    }
+
     [Fact]
     public void The_releases_are_asked_of_the_repository_whose_pages_are_linked() =>
         UpdateChecker.Endpoint.ShouldBe($"https://api.github.com/repos/{UpdateRelease.Repository}/releases?per_page=100");

@@ -381,6 +381,25 @@ public sealed class PointingLayer : IDisposable
                 TrackingByItself && _options.MeridianAction != LimitAction.Nothing
                     ? _options.TrackingLimitDegrees : 0);
 
+    /// <summary>
+    /// Whether tracking is stopped, or the mount parked, at a limit this position has reached: false only when every
+    /// limit reached has nothing done at it. Past two limits, what either does is done; and true where
+    /// <see cref="LimitMargin"/> has no limit reached. A move by command is stopped at a limit whatever is chosen:
+    /// this is of tracking.
+    /// </summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public bool TrackingStopsAtLimitReached(AxisPosition measured)
+    {
+        if (!_options.LimitsOn || _parking.AtPark) return true;
+        // As LimitMargin measures, so that the two never disagree on what is reached.
+        var (meridian, horizon) = LimitExcess.Reached(
+            _geometry, measured, _options.MinimumAltitudeDegrees, TrackingByItself,
+            TrackingByItself && _options.MeridianAction != LimitAction.Nothing ? _options.TrackingLimitDegrees : 0);
+        if (!meridian && !horizon) return true;
+        return (meridian && _options.MeridianAction != LimitAction.Nothing)
+               || (horizon && _options.HorizonAction != LimitAction.Nothing);
+    }
+
     /// <summary>The hour angle limits and how near tracking is to them; null for a mount that has none.</summary>
     /// <param name="measured">A position already measured: the mount is asked nothing.</param>
     public MeridianReading? Meridian(AxisPosition measured)

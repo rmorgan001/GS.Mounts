@@ -146,6 +146,50 @@ public sealed class HealthEndToEndTests : IDisposable
         health.Overall.ShouldBe(OverallHealth.Amber);
     }
 
+    // A nudge from the hand control clears the mount's own fault, but the mount it leaves is still not tracking.
+    [Fact]
+    public void A_nudge_does_not_end_a_serial_fault_that_left_the_mount_stopped()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault(
+            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+
+        session.Command(layer => layer.MoveAxis(Axis.Axis1, 0.01));
+        session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+
+        session.Mount.Layer.Fault.ShouldBeNull();
+        session.Mount.Link.State.ShouldBe(LinkState.Connected);
+        session.Mount.Layer.Tracking.ShouldBeFalse();
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Warning);
+
+        // Tracking again is what the fault took away.
+        session.Command(layer => layer.Tracking = true);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeTrue();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Ok);
+    }
+
+    [Fact]
+    public void A_serial_fault_ends_once_the_mount_is_parked()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault(
+            "Serial fault: the mount was stopped and the connection reopened", FaultKind.Link);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+
+        session.Command(layer => layer.Park());
+        SessionHarness.Until(() => session.Mount.Layer.AtPark, "the mount to be parked", 60);
+
+        SessionHarness.Until(() => Looked(key) is { Resolved: true }, "the fault to end once parked");
+    }
+
     // The controller's flag is seen once and the supply then reads well: the notice stays, the colour does not.
     [Fact]
     [Trait("Category", "Slow")]
@@ -200,7 +244,7 @@ public sealed class HealthEndToEndTests : IDisposable
     }
 
     [Fact]
-    public void A_limit_reached_with_nothing_to_be_done_there_is_red_and_says_nothing_will_stop_the_mount()
+    public void A_limit_reached_with_nothing_to_be_done_there_is_red_and_says_tracking_is_not_stopped_there()
     {
         // The simulator starts at the pole, 30 degrees up at this site: under a horizon limit of 45.
         _h.Configure(1, s => s with
@@ -214,14 +258,14 @@ public sealed class HealthEndToEndTests : IDisposable
         var health = Health(1);
         var limits = Check(health, HealthCheckNames.Limits);
         limits.Status.ShouldBe(HealthStatus.Error);
-        limits.Explanation.ShouldBe("limit reached, nothing will stop the mount");
+        limits.Explanation.ShouldBe("limit reached, tracking is not stopped there");
         health.Overall.ShouldBe(OverallHealth.Red);
-        health.Reason.ShouldContain("nothing will stop the mount");
+        health.Reason.ShouldContain("tracking is not stopped there");
     }
 
-    // The same limit with the mount stopped there says so, not that nothing will.
+    // The same limit with something done there does not say so.
     [Fact]
-    public void A_limit_reached_that_stops_the_mount_does_not_say_nothing_will()
+    public void A_limit_reached_that_stops_tracking_does_not_say_it_is_not_stopped()
     {
         _h.Configure(1, s => s with { Site = new ObservingSite(30, 0, 0), Limits = new LimitSettings(45, 20, 20) });
         _slots[1].Connect(MountPanel.Client);

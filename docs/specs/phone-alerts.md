@@ -35,11 +35,14 @@ group by one line. Keys in no group are never sent.
 | Group | Catalog keys | Severity | Default |
 | --- | --- | --- | --- |
 | Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On; can be unticked per channel (Dec 17) |
-| Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved` | Critical / Error | On |
+| Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved`; the client watchdog's `slot{n}.watchdog.moveaxis`, `.watchdog.gone`, `.watchdog.failed` (Critical), `.watchdog.warn`, `.watchdog.exitedtracking` (Warning) | Critical / Error / Warning | On |
 | Link lost | `slot{n}.link`, `slot{n}.fault.Link`, `slot{n}.connect` | Error | On |
 | Park done | `slot{n}.park.done` (new), Info, raised quiet when a park completes | Info | Off |
 | Low voltage | `slot{n}.voltage` | Warning | On |
 | Server | `server.emergencyStop`, `server.sleep`, `server.clock` | Warning | Off |
+
+The client watchdog's keys are in Faults (docs/specs/client-watchdog.md); `slot{n}.watchdog.exited` (Info) is in no
+group and is never sent.
 
 `slot{n}.fault.Park` is raised only when a limit starts a park ("A limit was reached; parking at …"), so it belongs to
 Limit hit.
@@ -174,9 +177,17 @@ Validation: URLs, the topic's characters, retry ≥ 30, expire ≤ 10,800. Savin
 secret missing is refused, naming the field. A missing or unreadable `secrets.dat`, or an imported settings file, never
 stops the settings loading: the channel is left unable to send and says so, on the card and as a notice.
 
-The card saves only what was changed on it. A saved ntfy token is not sent to a changed server: it is typed again. The
+The card saves only what was changed on it; the webhook's header names are merged one by one, so a header added in
+another tab, and its saved value, survive a save from a page left open (Dec 24). A saved ntfy token is not sent to a
+changed server: it is typed again, and the old one is removed before the changed server is saved, by the card or by
+an import, and put back if the save is refused (Dec 24). The
 topic is left out of the log and of support packages, in which the alerts are also switched off; a run with every mount
 simulated, or on a support package, sends no alert but the test. File paths in an alert's text are not sent.
+
+A support package is cleared again as it is made (Dec 24): the logs it takes may have been written by a version that
+still logged the topic, so each `set_` line of a setting that holds a secret loses its value and the topic (of six
+characters or more) is taken out wherever it stands; and the settings copy, which is the last one if no new copy
+could be made, is cleared and switched off once more, or left out if it cannot be read.
 
 ## Failure handling and safety
 
@@ -185,23 +196,28 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
 - A bounded queue (500, oldest Info dropped first) and one sender per channel, so a slow server holds up only itself.
 - Network errors, timeouts and HTTP 5xx retry after 5 s, 30 s and 2 min. After the third, a message whose alert is
   still open (Warning or worse) is tried every 2 min for the first hour and every 10 min after it, until it gets
-  through; once the alert is over, Critical and Error messages are given up an hour after it, others at once, and no
-  "cleared" goes for a message never sent. One that is late says when it happened, and a "cleared" never goes before
+  through; once the alert is over, Critical and Error messages are given up an hour after it ended (not an hour
+  after they were queued), others at once, and no "cleared" goes for a message never sent, whether it was given up
+  or refused by the service. One that is late says when it happened, and a "cleared" never goes before
   the message it clears. A message that gets through releases those waiting: up to three go separately, more go as
-  one ("GS.Mounts · 39 alerts delayed"), each alert told once with its newest words, and a "cleared" after its alert.
+  one ("GS.Mounts · 39 alerts delayed"), each alert told once with its newest words on a line that starts with its
+  time ("At 02:14: …"), and a "cleared" after its alert. A summary that fails and is joined to a later one counts for
+  the alerts it told of.
   More news of an alert whose message is still waiting (a "still happening", or a rise in severity) takes that
   message's place and is not queued beside it (Dec 24). Nothing queued survives a restart. 4xx and redirects are not
   retried or followed.
 - A 429 stops that channel until its reset time or until **Send test** gets through; more than three messages held
-  this way go as one. The wait is an hour at most, whether from Retry-After or from Pushover's `X-Limit-App-Reset`
-  (read from Pushover only; a value that is no time counts as none), and a minute at least, doubling with each 429
-  in a row (1, 2, 4 … 60 min) until a send or **Send test** gets through (Dec 24).
+  this way go as one. A Retry-After is taken for an hour at most. Pushover's `X-Limit-App-Reset` (read from Pushover
+  only; a value that is no time counts as none) is the return of the month's allowance and is waited for when it is
+  within 32 days, since hourly tries against a spent allowance would only be refused; one further off is taken for
+  an hour. The wait is a minute at least, doubling with each 429 in a row (1, 2, 4 … 60 min) until a send or
+  **Send test** gets through (Dec 24).
 - A channel switched off drops what is waiting for it. A clock set back does not stretch waits or cooldowns.
 - A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
   never sent to the phone.
-- On shutdown, up to 3 s for queued Critical messages. Sending pauses through Windows sleep; on waking, alerts older
-  than 15 min go as one summary.
+- On shutdown, up to 3 s for queued Critical messages: the alerts together, then any "cleared" whose alert got
+  through. Sending pauses through Windows sleep; on waking, alerts older than 15 min go as one summary.
 - Messages carry the mount name, alert text and details only, never the site's coordinates or file paths.
 
 ## Where the pieces go
@@ -250,5 +266,5 @@ network cable out during a Critical alert, which arrives with its original time 
 - The webhook URL is a secret, not a setting.
 - A missing secret refuses a save from the card only, never a load or import.
 - Dec 24: after an outage what piled up goes as one message, not each by itself; a reminder replaces the waiting
-  message of its alert; a 429 always holds the channel for at least a minute and backs off; a reset time is capped at
-  an hour; **Send test** reports a channel that faults and does not fail the page.
+  message of its alert; a 429 always holds the channel for at least a minute and backs off; a Retry-After is capped at
+  an hour, and so is a Pushover reset time more than 32 days off (a nearer one is waited for); **Send test** reports a channel that faults and does not fail the page.

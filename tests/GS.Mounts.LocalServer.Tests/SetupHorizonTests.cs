@@ -97,4 +97,33 @@ public sealed class SetupHorizonTests
 
         Saved(1, view).ShouldBeNull();
     }
+
+    // Limits saved with no horizon, as changing only an hour angle on Setup leaves them.
+    [Fact]
+    public void A_real_mount_in_the_simulators_place_is_offered_the_horizon_though_other_limits_are_saved()
+    {
+        Simulated(new LimitSettings(-90, 20, 15));
+        var view = View(1);
+        view.MinimumAltitude.ShouldBeEmpty();
+
+        view.DriverId = "SkyWatcher";
+
+        view.MinimumAltitude.ShouldBe("0");
+        Saved(1, view).ShouldBe(new LimitSettings(0, 20, 15));
+    }
+
+    [Fact]
+    public void Offered_so_it_can_be_taken_off_and_goes_when_the_simulator_is_chosen_again()
+    {
+        Simulated(new LimitSettings(-90, 20, 15));
+        var view = View(1);
+        view.DriverId = "SkyWatcher";
+        view.DriverId = "Simulator";
+        view.MinimumAltitude.ShouldBeEmpty();
+
+        view.DriverId = "SkyWatcher";
+        view.MinimumAltitude = "";
+
+        Saved(1, view).ShouldBe(new LimitSettings(-90, 20, 15));
+    }
 }
