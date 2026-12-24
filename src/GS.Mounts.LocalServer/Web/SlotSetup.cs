@@ -53,6 +53,9 @@ public sealed class SlotSetup(
             if (next.IsConfigured && drivers.All(d => d.DriverId != next.DriverId))
                 throw new SettingsException($"Driver {next.DriverId} is not installed");
             ParkGuard.RequireStill(slots[slot], latest.Park, next.Park);
+            // The drift alignment works its star out from the site: it is not changed under a stage, whichever page asks.
+            if (next.Site != latest.Site && slots[slot].DriftRunning)
+                throw new SettingsException("The site cannot be changed while a drift alignment runs: stop it first");
             (before, after) = (latest, next);
             return next;
         });

@@ -103,7 +103,12 @@ public enum DriftNote
     /// <summary>PHD2 has sent no frames for a while.</summary>
     NoFrames,
     /// <summary>The target has moved on with the sky since it was worked out, so there is a fresh one.</summary>
-    TargetMoved
+    TargetMoved,
+    /// <summary>
+    /// The sky has carried the star to where it shows less than half of the error measured: the figure is not to be
+    /// acted on, and measuring again takes a fresh star.
+    /// </summary>
+    StarShowsTooLittle
 }
 
 /// <summary>A stage's standing, as the two panels show it.</summary>

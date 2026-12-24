@@ -249,7 +249,9 @@ public sealed class MountPanel(
     public void StartDrift(DriftStage stage)
     {
         Ui("StartDrift", stage.ToString());
-        session.Drift.Start(stage);
+        // Refused for a moment while a guide mode owed is put back; said, as the button looks free.
+        if (!session.Drift.Start(stage) && session.Drift.Restoring)
+            throw new InvalidOperationException("PHD2's declination guide mode is being put back: start the stage again in a moment");
     }
 
     public void ConfirmDriftSlew()

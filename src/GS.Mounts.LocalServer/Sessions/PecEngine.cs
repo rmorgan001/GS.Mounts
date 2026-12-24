@@ -83,6 +83,11 @@ public sealed class PecEngine : IDisposable
     private int _playWhenFree;
     // The error measured at the last capture, to hold the live figure against.
     private double? _beforeRms;
+    // Writes of axis 1's step count heard from the mount being looked at, and when the last was: a sync is known of at
+    // once, though the offset it changes is saved a moment later and the position read is as old as the last poll.
+    private ActiveMount? _heard;
+    private long _counterWrites;
+    private long _counterWrittenTicks;
 
     // The live trace, for watching playback work.
     private readonly Queue<PecSample> _trace = new();
@@ -498,7 +503,7 @@ public sealed class PecEngine : IDisposable
             model = ForPlayback(model);
             var pec = Settings;
             _playback = new PecPlaybackController(
-                new SessionMount(_session, mount, () => Settings.StepOffset), model, _services.Time)
+                new SessionMount(_session, mount, () => Settings.StepOffset, StepCountSettled), model, _services.Time)
             {
                 Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees,
                 Report = (message, warning) => Log(warning ? MonitorType.Warning : MonitorType.Information, message)
@@ -546,6 +551,7 @@ public sealed class PecEngine : IDisposable
             _disposed = true;
         }
         _timer.Dispose();
+        lock (_gate) Hear(null);
         // The connection is going: nothing more is asked of its tracking.
         StopPlayback(reissue: false);
     }
@@ -614,6 +620,7 @@ public sealed class PecEngine : IDisposable
         {
             // A new connection: its worm is learned afresh, and what belonged to the last one ends.
             _mount = mount;
+            Hear(mount);
             _worm = null;
             (_wormReported, _wormSource) = (null, PecWormSource.Unknown);
             _unavailable = null;
@@ -628,13 +635,26 @@ public sealed class PecEngine : IDisposable
             if (mount is not null)
             {
                 Worm(mount);
-                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
+                // With its tab off nothing is played unasked, though the engine lives on from when the tab was on.
+                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 }
+                        && _services.Settings.GetSlot(_slot).ShowPecTab;
                 if (start && OutOfSync(Settings.Model))
                 {
                     // Not played by itself: the owner is asked on the PEC tab or the Actions card.
                     start = false;
                     Log(MonitorType.Warning,
                         "PEC playback not started on connecting: the mount was not parked, so the curve is probably out of step");
+                }
+                else if (start)
+                {
+                    Load();
+                    // A curve judged poor when it was made is as poor at every connection after: the owner may still play it.
+                    if (_models.GetValueOrDefault(Settings.Model) is { } chosen && Poor(chosen))
+                    {
+                        start = false;
+                        Log(MonitorType.Warning, string.Create(CultureInfo.InvariantCulture,
+                            $"PEC playback not started on connecting: {chosen.Name} explains only {chosen.Explained * 100:0}% of the errors it was made from. Capture again, or start playback if it looks right."));
+                    }
                 }
             }
         }
@@ -683,14 +703,17 @@ public sealed class PecEngine : IDisposable
                 Log(MonitorType.Warning, "PEC playback stopped: ReSync moved the step count from under the curve playing");
             }
         }
-        // A sync rewrote the step count: what is being gathered, or drawn, no longer runs on from where it started.
+        // A sync rewrote the step count: what is being gathered, or drawn, no longer runs on from where it started. The
+        // write is heard of as it is made, and the offset is saved a moment after: whichever is seen first ends it, or
+        // the sync's size would be taken for worm turns made.
         var offset = Settings.StepOffset;
-        if (_capture is { } broken && broken.Base.Offset != offset)
+        var writes = Interlocked.Read(ref _counterWrites);
+        if (_capture is { } broken && (broken.Base.Offset != offset || broken.Base.Writes != writes))
         {
             End(PecCaptureStage.Failed, "A sync moved the step count during the capture", null);
             Log(MonitorType.Warning, "PEC capture ended: a sync moved the step count during it");
         }
-        if (_traceBase is { } drawn && drawn.Offset != offset) _traceBase = null;
+        if (_traceBase is { } drawn && (drawn.Offset != offset || drawn.Writes != writes)) _traceBase = null;
         if (_capture is { } capture) Gather(mount, snapshot, capture);
         Trace(mount, snapshot);
         return (stop, start);
@@ -775,7 +798,7 @@ public sealed class PecEngine : IDisposable
             _beforeRms = PecDrawing.Rms(capture.Samples);
             // A shift chosen for another curve has nothing to do with this one, which was made where the worm is.
             Settle(s => s with { Model = name, PhaseShiftDegrees = 0 });
-            var poor = capture.Tonight && model.Explained < PecResyncResult.LeastExplained;
+            var poor = capture.Tonight && Poor(model);
             End(PecCaptureStage.Done, poor
                 ? string.Create(CultureInfo.InvariantCulture,
                     $"Kept, but not played: the curve explains only {model.Explained * 100:0}% of the errors. Capture again, or start playback if it looks right.")
@@ -819,7 +842,8 @@ public sealed class PecEngine : IDisposable
             var before = model with { Name = Unique(Clean(name + " before resync")) };
             Write(before);
             _models[before.Name] = before;
-            _beforeRms = PecDrawing.Rms(capture.Samples);
+            // Part of a turn measured by itself reads low: the figure to hold the live one against is a whole turn's.
+            _beforeRms = capture.Turns < 1 ? PecResync.WholeTurnRms(model, found) : PecDrawing.Rms(capture.Samples);
             Write(moved);
             _models[name] = moved;
             // In step with the worm again, for this connection and, the mount parked, the next.
@@ -904,6 +928,32 @@ public sealed class PecEngine : IDisposable
             if (_trace.Count > TraceKept) _trace.Dequeue();
         }
     }
+
+    // A curve that accounts for less than half of what it was made from: kept and chosen, never started unasked. The
+    // share is the curve's own, so it is known at every later connection; a curve brought in from a file has nothing
+    // left over to judge by, and is not poor.
+    private static bool Poor(PecModel model) => model.Explained < PecResyncResult.LeastExplained;
+
+    // The step count's writes are listened for on the mount looked at, and on no other. Called with the lock held.
+    private void Hear(ActiveMount? mount)
+    {
+        if (_heard is { } old) old.Layer.CounterWritten -= OnCounterWritten;
+        _heard = mount;
+        if (mount is not null) mount.Layer.CounterWritten += OnCounterWritten;
+    }
+
+    // Raised on the writing thread, which may hold the layer's locks: nothing is waited for here.
+    private void OnCounterWritten(object? sender, CounterWrite write)
+    {
+        if (write.Axis != Axis.Axis1) return;
+        Interlocked.Exchange(ref _counterWrittenTicks, DateTime.UtcNow.Ticks);
+        Interlocked.Increment(ref _counterWrites);
+    }
+
+    // Whether a position read at a moment and the offset saved now belong together: every write of the step count has
+    // had its offset saved, and the position was read after the last of them.
+    private bool StepCountSettled(DateTime sampleUtc) =>
+        sampleUtc.Ticks > Interlocked.Read(ref _counterWrittenTicks) && _session.StepCountSaved;
 
     private void ResetTrace()
     {
@@ -1023,7 +1073,8 @@ public sealed class PecEngine : IDisposable
     // ---- Where the axis is ----------------------------------------------------------------------------------
 
     /// <summary>Where a capture or trace started.</summary>
-    private sealed record Baseline(DateTime Utc, double Degrees, double Cycles, double StepsPerCycle, int West, long Offset);
+    private sealed record Baseline(
+        DateTime Utc, double Degrees, double Cycles, double StepsPerCycle, int West, long Offset, long Writes);
 
     /// <summary>The axis at a moment: its worm turns and how far the motor has it ahead of pure sidereal tracking.</summary>
     private readonly record struct Position(DateTime Utc, double Cycles, double Ahead);
@@ -1035,7 +1086,7 @@ public sealed class PecEngine : IDisposable
         return new(snapshot.SampleUtc, snapshot.Axis1.Degrees,
             WormPhaseTracker.Cycles(snapshot.Axis1.Steps, offset, worm), worm,
             // Axis 1 turns the other way in the south.
-            mount.Options.Geometry.LatitudeDegrees < 0 ? -1 : 1, offset);
+            mount.Options.Geometry.LatitudeDegrees < 0 ? -1 : 1, offset, Interlocked.Read(ref _counterWrites));
     }
 
     private static Position Where(MountSnapshot snapshot, Baseline base_)
@@ -1177,17 +1228,33 @@ public sealed class PecEngine : IDisposable
     }
 
     /// <summary>The slot's mount as playback sees it.</summary>
-    private sealed class SessionMount(MountSession session, ActiveMount mount, Func<long> stepOffset) : IPecMount
+    private sealed class SessionMount(
+        MountSession session, ActiveMount mount, Func<long> stepOffset, Func<DateTime, bool> settled) : IPecMount
     {
+        /// <summary>The longest the last steps known are carried on for while a sync's offset is not yet saved.</summary>
+        private static readonly TimeSpan LongestCarried = TimeSpan.FromSeconds(5);
+
+        // The steps last worked out from a position and an offset that belonged together. Playback's looks alone use it.
+        private (long Steps, DateTime Utc)? _last;
+
         public long GetRaMotorSteps()
         {
             var sample = mount.State.Current;
-            // Carried on to now at the axis's rate, as the sample may be most of a poll old.
-            var age = (DateTime.UtcNow - sample.SampleUtc).TotalSeconds;
+            var now = DateTime.UtcNow;
             var revolution = ((IAxisActuator)mount.Driver).StepsPerRevolution(Axis.Axis1);
-            return sample.Axis1.Steps - stepOffset() + (long)Math.Round(sample.Axis1.RateDegreesPerSecond * Math.Clamp(age, 0, 2)
-                                                         / 360 * revolution);
+            // A sync rewrites the step count without moving the worm. Until its offset is saved and the position has been
+            // read again, one is from before it and the other from after, and the phase would be out by the sync's size:
+            // the worm is taken to have gone on from where it was last known to be.
+            if (_last is { } last && now - last.Utc < LongestCarried && !settled(sample.SampleUtc))
+                return last.Steps + Carried(sample, (now - last.Utc).TotalSeconds, LongestCarried.TotalSeconds, revolution);
+            // Carried on to now at the axis's rate, as the sample may be most of a poll old.
+            var steps = sample.Axis1.Steps - stepOffset() + Carried(sample, (now - sample.SampleUtc).TotalSeconds, 2, revolution);
+            _last = (steps, now);
+            return steps;
         }
+
+        private static long Carried(MountSnapshot sample, double seconds, double most, double revolution) =>
+            (long)Math.Round(sample.Axis1.RateDegreesPerSecond * Math.Clamp(seconds, 0, most) / 360 * revolution);
 
         public void SetRaRateOffsetArcsecPerSec(double arcsecPerSec)
         {

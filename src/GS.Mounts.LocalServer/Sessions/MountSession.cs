@@ -389,6 +389,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm"));
     }
 
+    /// <summary>Every write of the step count heard of so far has had its lineage or offset saved.</summary>
+    internal bool StepCountSaved
+    {
+        get { lock (_stepGate) return _stepCountSaved.IsCompleted; }
+    }
+
     // Saved off the writing thread, which may hold the layer's locks, and in the order the counts were written.
     private void SaveStepCount(Func<SlotSettings, PecSettings> change, Action<PecSettings>? then = null)
     {

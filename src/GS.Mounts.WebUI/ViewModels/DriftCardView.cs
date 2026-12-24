@@ -113,5 +113,6 @@ public static class DriftCardView
     public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
 
     /// <summary>A note that the person can act on at once, and so is shown as a warning rather than as information.</summary>
-    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved);
+    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved
+        or DriftNote.StarShowsTooLittle);
 }
