@@ -14,14 +14,18 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Health;
+using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Health;
+using GS.Mounts.Infrastructure.Link;
+using GS.Mounts.Infrastructure.State;
 using GS.Mounts.LocalServer.Health;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -106,6 +110,71 @@ public sealed class SlotHealthTests : IDisposable
         Check(health, HealthCheckNames.Limits).Value.ShouldNotBeNull();
         Check(health, HealthCheckNames.PollRate).Value.ShouldNotBeNull();
         Check(health, HealthCheckNames.RoundTrip).Value.ShouldNotBeNull();
+    }
+
+    // The test above widens the thresholds, so this one holds the defaults to a simulated mount that answers on time.
+    // Everything that does not depend on this computer's speed is read from the connected simulator as the server
+    // reads it; the timings are those of a mount polled when asked and answering as its transport expects, counted by
+    // the link's own five-minute window on a clock the test moves.
+    [Fact]
+    public void A_simulator_answering_on_time_is_green_on_the_default_thresholds()
+    {
+        var services = _h.Services with { Alerts = _alerts };
+        _h.Settings.GetSlot(1).Health.ShouldBe(new HealthSettings());
+        Session.Connect(1);
+        SessionHarness.Until(() => SlotHealthSource.Read(Session, services).LimitMargin is not null, "a position");
+
+        var time = new FakeTimeProvider(DateTimeOffset.UtcNow);
+        var connected = time.GetUtcNow().UtcDateTime;
+        var window = new LinkWindowRecorder(time.GetTimestamp, time.TimestampFrequency);
+        HealthInputs OnTime()
+        {
+            var read = SlotHealthSource.Read(Session, services);
+            var interval = read.PollInterval.TotalMilliseconds;
+            return read with
+            {
+                // A computer busy with other tests can miss replies enough to call the link poor.
+                Link = Core.Domain.LinkState.Connected,
+                ConnectedSinceUtc = connected, SampleAge = read.PollInterval / 2,
+                Polls = new PollTiming(interval, interval), Window = window.Snapshot(read.Window!.ExpectedRoundTrip)
+            };
+        }
+        using var health = new MountHealthService(1, OnTime, time, services.HealthText);
+
+        // Past the 30 s a better colour waits, and past the ten minutes in which the usual round trip is found.
+        var worst = new SortedDictionary<string, string>();
+        MountHealth found = null!;
+        for (var second = 0; second < 11 * 60; second++)
+        {
+            var read = SlotHealthSource.Read(Session, services);
+            var trip = read.Window!.ExpectedRoundTrip;
+            for (var poll = 0; poll < (int)(1000 / read.PollInterval.TotalMilliseconds); poll++)
+            {
+                // A poll of two questions, one for each axis.
+                for (var question = 0; question < 2; question++)
+                {
+                    window.Request(Lane.Normal, null);
+                    window.RoundTrip(trip);
+                }
+                window.Poll(trip * 2);
+            }
+            time.Advance(TimeSpan.FromSeconds(1));
+            found = health.Evaluate();
+            foreach (var c in found.Checks.Where(c => c.Status is HealthStatus.Warning or HealthStatus.Error))
+                worst[c.Name] = $"{c.Status} {c.Value:0.#} {c.Unit} at {second} s";
+        }
+
+        worst.ShouldBeEmpty();
+        found.Overall.ShouldBe(OverallHealth.Green);
+        health.History.ShouldAllBe(h => h.Overall == OverallHealth.Green);
+        found.Checks.Select(c => c.Name).Order().ShouldBe(HealthCheckNames.All.Order());
+        // Each of the timed checks read a figure, and so was judged by its default.
+        foreach (var name in new[]
+                 {
+                     HealthCheckNames.Freshness, HealthCheckNames.PollRate, HealthCheckNames.RoundTrip,
+                     HealthCheckNames.LinkErrors, HealthCheckNames.Limits
+                 })
+            (name, Check(found, name).Status, Check(found, name).Value is not null).ShouldBe((name, HealthStatus.Ok, true));
     }
 
     [Fact]
