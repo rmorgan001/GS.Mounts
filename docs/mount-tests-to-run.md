@@ -55,7 +55,9 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 
 1. Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
 2. Start a move from NINA and suspend its process: the axis stops at the timeout.
-3. Leave the mount tracking with NINA connected but idle: a warning at 25 minutes, a park at 30.
+3. Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager: a warning
+   about 3 minutes later, a park at about 5. A program that is still running and asking for the position counts as
+   present however idle it is, so leaving it connected never parks the mount.
 4. The same, but press **Keep going** at 27 minutes: no park.
 5. While the watchdog is parking, press **Stop**: the mount stops, the notice says the park was stopped, and there
    is no "could not park".
