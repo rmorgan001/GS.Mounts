@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-12-24
+
 ### Fixed
 
 - The trash can that undoes the current sync series could not be seen on the Points tab.
