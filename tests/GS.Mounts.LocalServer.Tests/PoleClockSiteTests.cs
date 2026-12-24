@@ -114,6 +114,61 @@ public sealed class PoleClockSiteTests : IDisposable
         _h.Settings.GetSlot(1).Site.ShouldBe(own);
     }
 
+    // A stand-in for PHD2 that takes the connection and says nothing, on a port of another instance than the first, so
+    // that a PHD2 running on this computer is never reached. The stage waits on it, and so is running.
+    private static System.Net.Sockets.TcpListener SilentPhd(out int instance)
+    {
+        for (instance = 60; instance <= 100; instance++)
+        {
+            var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 4400 + instance - 1);
+            try
+            {
+                listener.Start();
+                return listener;
+            }
+            catch (System.Net.Sockets.SocketException)
+            {
+                // In use: the next.
+            }
+        }
+        throw new InvalidOperationException("No port free for the stand-in");
+    }
+
+    // The dropdown is locked on the page; the save is refused where it is made, for a page drawn before the stage
+    // started, another window, and Setup.
+    [Fact]
+    public void The_site_is_not_saved_while_a_drift_alignment_runs_whichever_page_asks()
+    {
+        using var phd = SilentPhd(out var instance);
+        _h.Configure(1, s => s with
+        {
+            Site = SlotSite.LinkedTo(_garden.Id),
+            Polar = s.Polar with { Drift = s.Polar.Drift with { Phd2Host = "127.0.0.1", Phd2Instance = instance } }
+        });
+        var session = _h.Session();
+        session.Connect(1);
+        session.Command(layer => layer.Tracking = true);
+        var view = View();
+        view.OpenPoleClock();
+        view.SiteDraft = _hilltop.Id;
+        session.Drift.Start(GS.Mounts.Abstractions.Ui.DriftStage.Azimuth).ShouldBeTrue();
+        session.DriftRunning.ShouldBeTrue();
+
+        view.SavePoleClock().ShouldBeFalse();
+
+        view.PoleClockError.ShouldNotBeNull().ShouldContain("drift alignment");
+        _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(_garden.Id));
+        // The clock's own settings, with the site left alone, are still saved while it runs.
+        var setup = new Web.SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers);
+        setup.Save(1, s => s with { Polar = s.Polar with { PoleClock = s.Polar.PoleClock with { RaHomeToleranceDegrees = 2 } } });
+        Should.Throw<SettingsException>(() => setup.Save(1, s => s with { Site = SlotSite.LinkedTo(_hilltop.Id) }));
+
+        session.Drift.Stop();
+        SessionHarness.Until(() => !session.DriftRunning, "the stage to end");
+        view.SavePoleClock().ShouldBeTrue();
+        _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(_hilltop.Id));
+    }
+
     // Another window can delete a site after it was picked here, or the one the mount is linked to.
     [Fact]
     public void A_site_deleted_since_it_was_picked_is_not_linked()
