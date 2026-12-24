@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-24
+
 ### Added
 
 - A **Notices** card on each mount’s Setup tab: tick which levels show in the badge and the corner
