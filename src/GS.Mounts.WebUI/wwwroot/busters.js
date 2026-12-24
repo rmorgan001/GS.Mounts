@@ -256,6 +256,7 @@
     }
 
     function open() {
+        atOpen = document.activeElement;
         if (!document.getElementById('busters-style')) {
             var sheet = document.createElement('style');
             sheet.id = 'busters-style';
@@ -313,8 +314,18 @@
         box = null;
     }
 
+    // Some key events, such as a browser's own when it fills a box in, carry no key.
     function name(e) {
-        return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+        var key = e.key || '';
+        return key.length === 1 ? key.toLowerCase() : key;
+    }
+
+    // What had the keyboard when the game opened, and whether an element is a control outside the game that the keyboard
+    // has been moved to since: such as STOP ALL, reached with Tab.
+    var atOpen = null;
+    function aside(target) {
+        return target && target !== atOpen && target !== document.body && !box.contains(target)
+            && target.closest && target.closest('button, a[href], input, select, textarea, [role="button"]');
     }
 
     // How many clicks have come in a row at one spot, each soon after the one before it, the first of them on the crescent.
@@ -349,6 +360,9 @@
         var key = name(e);
         if (!box || KEYS.indexOf(key) < 0 || e.ctrlKey || e.altKey || e.metaKey) return;
         if (e.target.closest && e.target.closest('.confirm-backdrop')) return;
+        // A control the keyboard was moved to is meant: the game is put away and the key does its work there, as a
+        // click there would.
+        if ((key === ' ' || key === 'Enter') && aside(e.target)) { close(); return; }
         e.preventDefault();
         e.stopPropagation();
         if (key === 'Escape') { close(); return; }
