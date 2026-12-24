@@ -177,7 +177,10 @@ Validation: URLs, the topic's characters, retry ≥ 30, expire ≤ 10,800. Savin
 secret missing is refused, naming the field. A missing or unreadable `secrets.dat`, or an imported settings file, never
 stops the settings loading: the channel is left unable to send and says so, on the card and as a notice.
 
-The card saves only what was changed on it. A saved ntfy token is not sent to a changed server: it is typed again. The
+The card saves only what was changed on it; the webhook's header names are merged one by one, so a header added in
+another tab, and its saved value, survive a save from a page left open (Dec 24). A saved ntfy token is not sent to a
+changed server: it is typed again, and the old one is removed before the changed server is saved, by the card or by
+an import, and put back if the save is refused (Dec 24). The
 topic is left out of the log and of support packages, in which the alerts are also switched off; a run with every mount
 simulated, or on a support package, sends no alert but the test. File paths in an alert's text are not sent.
 
