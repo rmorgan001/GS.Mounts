@@ -582,8 +582,10 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         if (!slot.AllowClientSiteChanges)
             throw new ASCOM.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} does not let clients change its site");
         var before = Present(slot);
-        // Applications often write the site as they connect; what is there already changes nothing.
-        if (change(before) == before) return;
+        // Applications often write the site as they connect; what is there already changes nothing. Nor, for a saved
+        // site, does the same place with fewer figures: the link is worth more than the difference.
+        var after = change(before);
+        if (after == before || slot.Site?.Mode == SiteMode.Linked && after.IsRoundingOf(before)) return;
         if (slot.ControlMode == ControlMode.ApiExclusive)
             throw new System.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is under API control");
         Session.RequireNotHeld();

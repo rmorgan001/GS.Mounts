@@ -43,6 +43,8 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Client set on a Linked slot: slot becomes Custom (site values + the change); the shared site is never modified by
   a client; dashboard shows "Site changed by <client>; now custom".
 - allowClientSiteChanges false: setters throw InvalidOperationException.
+- On a Linked slot, a write within what rounding loses (0.0003 deg, about 30 m, and 1 m of elevation) changes
+  nothing, and the link stays (added Dec 24). A slot's own values take exactly what is written.
 
 ## UI
 - /sites page (SitesViewModel): table Id, Name, coordinates, elevation, slots using it; Add, Edit, Delete.

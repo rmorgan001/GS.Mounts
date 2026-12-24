@@ -11,6 +11,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **Low sites:** a site between 300 and 500 m below sea level no longer makes coordinate conversions fail.
+- **Programs that write the site:** one that writes the same place back with fewer figures no longer cuts the mount loose from its saved site.
 
 ## [0.1.5] - 2026-12-24
 

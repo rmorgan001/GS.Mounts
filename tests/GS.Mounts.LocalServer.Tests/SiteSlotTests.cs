@@ -180,6 +180,47 @@ public sealed class SiteSlotTests : IDisposable
         _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(id));
     }
 
+    // A program that keeps fewer figures writes a slightly different number for the same place.
+    [Fact]
+    public void A_client_writing_the_same_place_rounded_leaves_the_link_alone()
+    {
+        var id = _h.Sites.Create(new SiteInput("Dome", 48.13724, 11.575549, 519.4)).Id;
+        Link(1, id);
+        var telescope = Telescope();
+
+        telescope.SiteLatitude = 48.137;
+        telescope.SiteLongitude = 11.5755;
+        telescope.SiteElevation = 519;
+
+        _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(id));
+        Directory.Panel(1).Read().SiteChangedBy.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(48.1377, 519.4)]
+    [InlineData(48.13724, 521)]
+    public void A_client_writing_more_than_rounding_away_gets_its_own_copy(double latitude, double elevation)
+    {
+        var id = _h.Sites.Create(new SiteInput("Dome", 48.13724, 11.575549, 519.4)).Id;
+        Link(1, id);
+        var telescope = Telescope();
+
+        telescope.SiteLatitude = latitude;
+        telescope.SiteElevation = elevation;
+
+        _h.Settings.GetSlot(1).Site!.Mode.ShouldBe(SiteMode.Custom);
+    }
+
+    [Fact]
+    public void A_slots_own_site_takes_exactly_what_a_client_writes()
+    {
+        var telescope = Telescope();
+
+        telescope.SiteLatitude = 51.5001;
+
+        telescope.SiteLatitude.ShouldBe(51.5001);
+    }
+
     [Fact]
     public void A_client_is_refused_where_the_slot_does_not_allow_it()
     {

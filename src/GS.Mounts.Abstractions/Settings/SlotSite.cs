@@ -51,6 +51,16 @@ public sealed record CustomSite
     /// <summary>Usual temperature in degrees Celsius.</summary>
     public double TemperatureC { get; init; } = ObservingSite.UsualTemperatureC;
 
+    /// <summary>
+    /// The same place to within what writing it with fewer figures loses: about 30 m on the ground, and 1 m of height.
+    /// </summary>
+    public bool IsRoundingOf(CustomSite other) =>
+        Math.Abs(LatitudeDeg - other.LatitudeDeg) < 0.0003
+        && Math.Abs(Math.IEEERemainder(LongitudeDeg - other.LongitudeDeg, 360)) < 0.0003
+        && Math.Abs(ElevationM - other.ElevationM) < 1
+        && this with { LatitudeDeg = 0, LongitudeDeg = 0, ElevationM = 0 }
+        == other with { LatitudeDeg = 0, LongitudeDeg = 0, ElevationM = 0 };
+
     /// <summary>The site as the sky calculations use it.</summary>
     public ObservingSite ToObservingSite() => new(LatitudeDeg, LongitudeDeg, ElevationM, TemperatureC);
 
