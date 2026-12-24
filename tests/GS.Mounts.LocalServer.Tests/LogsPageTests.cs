@@ -174,6 +174,34 @@ public sealed class LogsPageTests : IDisposable
         view.File.ShouldBeEmpty();
     }
 
+    // Each mount, and the server, has a session log of its own, and a notice is about one of them.
+    [Fact]
+    public void A_notices_link_opens_the_session_log_of_its_own_mount()
+    {
+        Write();
+        var then = new DateTime(2026, 1, 1, 12, 0, 0, DateTimeKind.Utc);
+        void Keep(int slot, string message, DateTime written)
+        {
+            var path = Path.Combine(_folder, $"GSSessionLog{slot}-2026-01-01-00.txt");
+            File.WriteAllLines(path, [LogFiles.Line(new MonitorEntry(
+                then, 0, 1, slot, MonitorDevice.Server, MonitorCategory.Server, MonitorType.Information, 1, "M", message))]);
+            File.SetLastWriteTimeUtc(path, written);
+        }
+        Keep(2, "of mount 2", then);
+        Keep(0, "of the server", then.AddHours(1));
+        var view = new LogsViewModel(Source);
+
+        view.Follow("2026-01-01T12:00:00Z", session: true, slot: 2);
+        view.Entries.Select(e => e.Message).ShouldBe(["of mount 2"]);
+
+        view.Follow("2026-01-01T12:00:00Z", session: true, slot: 0);
+        view.Entries.Select(e => e.Message).ShouldBe(["of the server"]);
+
+        // None of this mount's: the live monitor, not another's log.
+        view.Follow("2026-01-01T12:00:00Z", session: true, slot: 3);
+        view.File.ShouldBeEmpty();
+    }
+
     [Fact]
     public void Coming_back_to_the_page_without_a_time_shows_the_live_monitor_again()
     {

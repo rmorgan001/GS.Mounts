@@ -84,12 +84,14 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     /// <summary>
     /// Looks at a time: the live monitor if it holds entries from then, else the newest session log that does. With
     /// <paramref name="session"/>, a session log that holds it comes first, and the live monitor only if none does.
+    /// With <paramref name="slot"/> (0 for the server), a log holds it only if it has an entry of that slot.
     /// </summary>
-    public void LookAt(DateTime utc, bool session = false)
+    public void LookAt(DateTime utc, bool session = false, int? slot = null)
     {
         Around = utc;
         File = "";
-        bool Holds(IEnumerable<MonitorEntry> entries) => entries.Any(e => (e.Utc - utc).Duration() <= Window);
+        bool Holds(IEnumerable<MonitorEntry> entries) =>
+            entries.Any(e => (slot is null || e.Slot == slot) && (e.Utc - utc).Duration() <= Window);
         try
         {
             if (session)
@@ -109,12 +111,12 @@ public sealed class LogsViewModel(ILogSource source) : ObservableObject
     /// <summary>
     /// Looks at the time a link gives, as <see cref="LookAt"/>; without one, goes back to all of the live monitor.
     /// </summary>
-    public void Follow(string? at, bool session = false)
+    public void Follow(string? at, bool session = false, int? slot = null)
     {
         if (DateTime.TryParse(at, CultureInfo.InvariantCulture,
                 DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var utc))
         {
-            LookAt(utc, session);
+            LookAt(utc, session, slot);
             return;
         }
         Around = null;

@@ -127,6 +127,16 @@ public sealed class MountPageNoticesTests : IDisposable
     }
 
     [Fact]
+    public async Task A_notices_link_to_the_session_log_says_which_mount_it_is_about()
+    {
+        _alerts.Raise("a", AlertSeverity.Error, 2, "Mount", "of mount 2");
+        _alerts.Raise("b", AlertSeverity.Error, null, "Server", "of the server");
+
+        Regex.Match(await Get("/notices?slot=2"), "class=\"goto-logs\" href=\"([^\"]*)\"").Groups[1].Value.ShouldEndWith("&session=1&slot=2");
+        Regex.Match(await Get("/notices?slot=0"), "class=\"goto-logs\" href=\"([^\"]*)\"").Groups[1].Value.ShouldEndWith("&session=1&slot=0");
+    }
+
+    [Fact]
     public async Task Setup_offers_every_level_and_keeps_the_ticks()
     {
         var page = await Get("/mount/1/setup");

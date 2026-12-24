@@ -72,7 +72,7 @@
                         <p class="alert-details">@details</p>
                     }
                     <div class="alert-actions">
-                        <a class="goto-logs" href="@($"logs?at={alert.LastUtc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)}Z&session=1")">@Text["AlertGoToLogs"]</a>
+                        <a class="goto-logs" href="@($"logs?at={alert.LastUtc.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture)}Z&session=1&slot={alert.Slot ?? 0}")">@Text["AlertGoToLogs"]</a>
                     </div>
                 </li>
             }
