@@ -75,7 +75,9 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 
 - **Unread** is any notice not marked read, whether or not its condition has ended. "Acknowledge" is renamed
   **Mark read**.
-- A repeat of an unread notice counts up. Once a notice is marked read, the same thing happening again is listed
+- A repeat of an unread notice counts up, and keeps the worst level it has reached until it is read: a lower level
+  would hide a failure nobody has seen, and listing it anew would end the first one while its condition goes on, which
+  tells a phone that it has cleared. Once a notice is marked read, the same thing happening again is listed
   as a new, unread notice (owner, 2026-12-05).
 - **Remove read** removes notices that are read and over (events, and ended conditions). A read condition still
   present stays.

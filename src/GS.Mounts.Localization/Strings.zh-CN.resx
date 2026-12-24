@@ -718,7 +718,7 @@
   <data name="HintOpenNotices" xml:space="preserve"><value>打开全部通知</value></data>
   <data name="HintUnread" xml:space="preserve"><value>显示未读通知</value></data>
   <data name="HintAllNotices" xml:space="preserve"><value>显示所有通知</value></data>
-  <data name="HintClearResolved" xml:space="preserve"><value>从列表中移除已解决的通知</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>移除此标签页上已读且已结束的通知</value></data>
   <data name="HintAck" xml:space="preserve"><value>点击将此通知标为已读</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>确定执行</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>关闭且不执行任何操作</value></data>

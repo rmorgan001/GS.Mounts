@@ -718,7 +718,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>Alle Meldungen öffnen</value></data>
   <data name="HintUnread" xml:space="preserve"><value>Ungelesene Meldungen zeigen</value></data>
   <data name="HintAllNotices" xml:space="preserve"><value>Alle Meldungen zeigen</value></data>
-  <data name="HintClearResolved" xml:space="preserve"><value>Erledigte Meldungen aus der Liste entfernen</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>Die gelesenen und erledigten Meldungen dieses Reiters entfernen</value></data>
   <data name="HintAck" xml:space="preserve"><value>Anklicken, um diese Meldung als gelesen zu markieren</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Ja, ausführen</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Schließen, ohne etwas zu tun</value></data>

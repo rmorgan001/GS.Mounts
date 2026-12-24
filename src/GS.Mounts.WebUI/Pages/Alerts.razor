@@ -95,7 +95,7 @@
         _named = OfSlot;
         // With none named, the tab with the most red, then amber, then information, unread; else the first mount.
         var counts = _view.TabCounts();
-        _view.Slot = OfSlot ?? Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
+        _view.Slot = OfSlot is { } asked && Tabs.Contains(asked) ? asked : Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
             .Where(t => t.Counts != default).OrderByDescending(t => t.Counts.Red).ThenByDescending(t => t.Counts.Amber)
             .ThenByDescending(t => t.Counts.Info).Select(t => t.Slot).FirstOrDefault(1);
     }

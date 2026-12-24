@@ -858,6 +858,29 @@ public sealed class AlertTests : IDisposable
         _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("two");
     }
 
+    // An address naming a mount there is not, as a hand-typed one can, still opens on a tab.
+    [Theory]
+    [InlineData("/notices?slot=7")]
+    [InlineData("/notices?slot=-1")]
+    public async Task An_address_naming_no_mount_opens_the_tab_with_the_worst(string path)
+    {
+        Raise("a", AlertSeverity.Error, slot: 3, message: "three broke");
+
+        var page = await Page(path);
+
+        Regex.Match(page, "<button[^>]*data-tab=\"3\"[^>]*>").Value.ShouldContain("aria-selected=\"true\"");
+    }
+
+    // The button takes away what is read and over, on the tab chosen: not a condition still going on.
+    [Fact]
+    public async Task The_remove_read_button_says_what_it_removes()
+    {
+        var page = await Page("/notices");
+
+        Regex.Match(page, "<button[^>]*class=\"clear-read\"[^>]*>").Value
+            .ShouldContain("Remove the notices on this tab that you have read and that are over");
+    }
+
     [Fact]
     public async Task The_notices_page_has_a_tab_for_each_mount_and_the_server_with_one_count()
     {

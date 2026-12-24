@@ -718,7 +718,7 @@ Stop the mounts and exit?</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>Open all the notices</value></data>
   <data name="HintUnread" xml:space="preserve"><value>Show the notices not yet read</value></data>
   <data name="HintAllNotices" xml:space="preserve"><value>Show every notice</value></data>
-  <data name="HintClearResolved" xml:space="preserve"><value>Remove the resolved notices from the list</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>Remove the notices on this tab that you have read and that are over</value></data>
   <data name="HintAck" xml:space="preserve"><value>Click to mark this notice read</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Yes, do it</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Close without doing anything</value></data>

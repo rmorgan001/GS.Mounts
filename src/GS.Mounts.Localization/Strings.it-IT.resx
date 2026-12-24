@@ -718,7 +718,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>Apri tutti gli avvisi</value></data>
   <data name="HintUnread" xml:space="preserve"><value>Mostra gli avvisi non letti</value></data>
   <data name="HintAllNotices" xml:space="preserve"><value>Mostra tutti gli avvisi</value></data>
-  <data name="HintClearResolved" xml:space="preserve"><value>Rimuovi dall’elenco gli avvisi risolti</value></data>
+  <data name="HintClearResolved" xml:space="preserve"><value>Rimuovi gli avvisi di questa scheda già letti e conclusi</value></data>
   <data name="HintAck" xml:space="preserve"><value>Fai clic per segnare questo avviso come letto</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Sì, procedi</value></data>
   <data name="HintConfirmNo" xml:space="preserve"><value>Chiudi senza fare nulla</value></data>

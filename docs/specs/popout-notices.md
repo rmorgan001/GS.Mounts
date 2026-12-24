@@ -20,22 +20,20 @@ A pop-out's controls must stay in view, and the notices show in the main window.
 
 - Applies to every window with the floating notice button (`HelpLayout`): hand control, actions, coordinates, charts,
   3D view, snap ports and help.
-- The badge and its counts stay in the pop-out. Clicking it no longer opens a panel there. It opens the panel in the
-  window that opened the pop-out, or leaves it open if it already is.
+- The badge and its counts stay in the pop-out. Clicking it sends the window that opened the pop-out to the Notices
+  page: since `notices.md` took the panel away, the badge has none to open, so "not wanted: moving the main window"
+  above no longer holds.
 - The corner messages stay in the pop-out. Their "more" button does what the badge does.
-- With no main window to use (closed, gone to another site, or the pop-out's address opened directly), the Notices page
-  opens in a full-size window. Further clicks reuse that window.
-- The main window is asked to come to the front. A browser may refuse, leaving it behind the pop-out.
 
 ## Constraints and what is left to the builder
 
 - A new window must be opened directly from the click in the browser, not after a trip to the server, or the browser may
   block it as a pop-up. So the click is expected to be handled in script (`theme.js`).
-- How the pop-out tells the main window to open its panel is the builder's choice.
+- How the pop-out tells the main window is the builder's choice.
 - The help's Notices section says what a pop-out's button does, in all five languages.
 
 ## Checks
 
-- Automated: a pop-out's button no longer draws its own panel; the main window's still does.
-- In a real browser: panel opens in the main window; the pop-out is unchanged; the fallback with the main window closed;
+- Automated: a pop-out's button is handled in script, so that no window it opens is blocked.
+- In a real browser: the Notices page shows in the main window; the pop-out is unchanged; the fallback with the main window closed;
   whether the main window comes to the front.
