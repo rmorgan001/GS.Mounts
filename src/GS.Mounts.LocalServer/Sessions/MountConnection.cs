@@ -155,11 +155,28 @@ internal sealed class MountConnection : IDisposable
         var followed = HemisphereTurn.Follow(settings, latitude, mirrored);
         // A parked mount has not moved: it stands at the angles it was parked at, which the turn makes another pose. It
         // is taken to be there, and its positions are turned when it is unparked.
+        AxisPosition? stands = null;
         if (settings.Park.AtPark && Chosen(followed) != Chosen(settings))
             Warn(AlertCatalog.SiteHemisphere(_slot),
-                $"The site is now {Side(latitude)} of the equator, and the mount is parked at a position made for the " +
-                "other side. It is taken to stand where it was parked; the park and home positions are turned to " +
-                "match when the mount is unparked");
+                settings.Park.South == followed.Park.South
+                    ? "The site's latitude has changed, and the mount is parked at the home position of the old one. " +
+                      "It is taken to stand where it was parked; the park position goes to the home of the new " +
+                      "latitude when the mount is unparked"
+                    : $"The site is now {Side(latitude)} of the equator, and the mount is parked at a position made " +
+                      "for the other side. It is taken to stand where it was parked; the park and home positions are " +
+                      "turned to match when the mount is unparked");
+        // A fork parked with no position chosen stands at its usual park position, which is level toward the equator
+        // at the latitude it was parked at.
+        else if (settings.Park.AtPark && Chosen(settings) is null && HemisphereTurn.MadeAt(settings) is { } made
+                 && made != latitude)
+        {
+            stands = DefaultPositions.Park(new AxisGeometry(
+                new GeometryOptions(AlignmentMode.Polar, made) { NorthernDeclinationMirrored = mirrored }));
+            Warn(AlertCatalog.SiteHemisphere(_slot),
+                "The site has moved, and the mount is parked at the usual park position of the old latitude. It is " +
+                "taken to stand where it was parked; the positions follow the new latitude when the mount is " +
+                "unparked");
+        }
         else if (FollowHemisphere(latitude, mirrored))
             settings = followed;
         var device = factory.Create(settings, _services.Clock, _services.Waiter);
@@ -211,6 +228,7 @@ internal sealed class MountConnection : IDisposable
         var options = PointingOptionsFactory.From(
             settings, driver.Alignment, driver.Capabilities.Mount, driver.Capabilities.Speed,
             driver.Capabilities.NorthernDeclinationMirrored);
+        if (stands is { } parkedAt) options = options with { ParkPosition = parkedAt };
 
         PointingLayer? layer = null;
         PulseWorker Worker(Axis axis)
@@ -266,11 +284,13 @@ internal sealed class MountConnection : IDisposable
         {
             _records.Server("set_AtPark", $"{parked}");
             // The next connection goes by what is saved, so a record that is wrong has to be heard of.
-            if (Save(slot => slot with { Park = slot.Park with { AtPark = parked } }))
+            if (Save(slot => ParkedAs(slot, parked, _requested?.Site.LatitudeDegrees ?? latitude, mirrored)))
             {
                 _services.Alerts?.Resolve(AlertCatalog.ParkNotSaved(_slot));
-                // A turn across the equator that waited for the mount to be unparked. Saving it applies it.
-                if (!parked) FollowHemisphere(latitude, mirrored);
+                // A turn across the equator, or a fork's move to another latitude, that waited for the mount to be
+                // unparked. Saving it applies it. The latitude is the one in use, which a site saved since may have
+                // changed.
+                if (!parked) FollowHemisphere(_requested?.Site.LatitudeDegrees ?? latitude, mirrored);
             }
             else
                 Alert(AlertCatalog.ParkNotSaved(_slot), AlertSeverity.Error, "Settings",
@@ -611,6 +631,10 @@ internal sealed class MountConnection : IDisposable
             if (next == now) return;
             _requested = next;
             Mount.Layer.Reconfigure(next);
+            // A fork's park position at home goes with the latitude, as its home does. A parked mount's waits until it
+            // is unparked.
+            if (site.LatitudeDegrees != now.Site.LatitudeDegrees && !Mount.Layer.AtPark && !Mount.Layer.Slewing)
+                FollowHemisphere(site.LatitudeDegrees, now.Geometry.NorthernDeclinationMirrored);
         }
     });
 
@@ -629,6 +653,18 @@ internal sealed class MountConnection : IDisposable
 
     private static string Side(double latitude) => latitude < 0 ? "south" : "north";
 
+    // The slot as parked or not. A fork parked with no position chosen stands at the usual park position of the
+    // latitude in use, so that is the latitude noted: the next connection takes the mount to stand there. A park
+    // position at home that is not the one parked at goes home with it.
+    private static SlotSettings ParkedAs(SlotSettings slot, bool parked, double latitude, bool mirrored)
+    {
+        var next = slot with { Park = slot.Park with { AtPark = parked } };
+        return parked && Chosen(slot) is null && HemisphereTurn.ModeOf(slot) == AlignmentMode.Polar
+               && slot.Park.South == latitude < 0
+            ? HemisphereTurn.Follow(next, latitude, mirrored)
+            : next;
+    }
+
     // The angles of the park position in force, or null for the mount type's own.
     private static AxisPosition? Chosen(SlotSettings slot) =>
         slot.Park.Positions.FirstOrDefault(p => p.Name == slot.Park.Name)?.Position;
@@ -638,9 +674,11 @@ internal sealed class MountConnection : IDisposable
     private bool FollowHemisphere(double latitude, bool mirrored)
     {
         var before = _services.Settings.GetSlot(_slot);
-        if (before.Park.South == latitude < 0) return true;
-        // With no hemisphere noted, or nothing saved, there was nothing to turn.
-        var turned = before.Park.South is not null && (before.Park.Positions.Count > 0 || before.HomePosition is not null);
+        if (!HemisphereTurn.Owed(before, latitude)) return true;
+        // With no hemisphere noted, or nothing saved, there was nothing to turn. A fork that has only moved on its own
+        // side of the equator has nothing turned: its park position at home, if it has one, goes home with it.
+        var turned = before.Park.South is { } south && south != latitude < 0
+                     && (before.Park.Positions.Count > 0 || before.HomePosition is not null);
         if (Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored)))
         {
             if (turned)

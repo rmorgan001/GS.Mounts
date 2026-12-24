@@ -289,6 +289,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Montierungstyp ändern? Damit ändern sich andere Einstellungen automatisch:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park- und Home-Positionen werden entfernt: Sie wurden für den bisherigen Typ gemacht.</value></data>
   <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung, und der Watchdog parkt an der üblichen Parkposition.</value></data>
+  <data name="MountTypeTravel" xml:space="preserve"><value>Der Achsbereich wird entfernt: Seine Werte wurden für den bisherigen Typ gemacht.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>Die Montierung gilt nicht mehr als geparkt.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Gespeichert wird erst mit Speichern. Wählen Sie wieder den bisherigen Typ, um alles zurückzuholen.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Typ ändern</value></data>

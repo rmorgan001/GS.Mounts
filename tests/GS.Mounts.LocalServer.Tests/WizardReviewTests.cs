@@ -267,6 +267,37 @@ public sealed class WizardReviewTests
         Saved.Park.Positions.Single().Position.ShouldBe(Home(20));
     }
 
+    // The site was changed outside the wizard, and the mount has not connected since.
+    [Fact]
+    public void A_forks_home_park_position_follows_a_site_changed_before_the_wizard_was_opened()
+    {
+        AxisPosition Home(double latitude) =>
+            DefaultPositions.Home(new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, latitude)));
+        Configured(s => s with
+        {
+            Site = new ObservingSite(20, 0, 0),
+            Park = new ParkSettings
+            {
+                Positions = [new("Home", Home(51.5))], Name = "Home", South = false, Latitude = 51.5
+            }
+        }, "Polar");
+
+        Finishes(View());
+
+        Saved.Park.Positions.Single().Position.ShouldBe(Home(20));
+        Saved.Park.Latitude.ShouldBe(20);
+    }
+
+    [Fact]
+    public void A_German_mount_has_no_latitude_noted_by_the_wizard()
+    {
+        Configured();
+
+        Finishes(View());
+
+        (Saved.Park.South, Saved.Park.Latitude).ShouldBe((false, null));
+    }
+
     [Fact]
     public void A_move_across_the_equator_turns_the_park_positions_and_says_so()
     {

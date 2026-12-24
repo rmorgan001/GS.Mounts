@@ -106,8 +106,9 @@ public sealed class SetupWizardViewModel : ObservableObject
         if (_sites.Resolve(draft.Settings.Site)?.LatitudeDegrees is not { } latitude) return draft;
         var south = latitude < 0;
         if (draft.ParkLatitude == latitude && draft.Settings.Park.South == south) return draft;
-        // Until the draft has followed a site, the slot's own note of the hemisphere says what its positions are for.
-        var was = draft.ParkLatitude ?? WizardRules.MadeFor(draft.Settings.Park.South, latitude);
+        // Until the draft has followed a site, the slot's own note of the hemisphere, and a fork's of its latitude,
+        // says what its positions are for.
+        var was = draft.ParkLatitude ?? WizardRules.MadeFor(draft.Settings, latitude);
         SlotSettings There(SlotSettings slot)
         {
             var moved = WizardRules.Move(slot, was, latitude, Mirrored(slot.DriverId));
@@ -510,7 +511,7 @@ public sealed class SetupWizardViewModel : ObservableObject
             // What was imported is already for its own site; the positions that were here before move to it, unless
             // the import turned them itself, which its note of the hemisphere shows.
             if (latitude is { } now && filled.Park.South == before.Park.South
-                && (Draft.ParkLatitude ?? WizardRules.MadeFor(before.Park.South, now)) is var was && now != was)
+                && (Draft.ParkLatitude ?? WizardRules.MadeFor(before, now)) is var was && now != was)
             {
                 var there = WizardRules.Move(before, was, now, Mirrored(before.DriverId));
                 var moved = there.Park.Positions;

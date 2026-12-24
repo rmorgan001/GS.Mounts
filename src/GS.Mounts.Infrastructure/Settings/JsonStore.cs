@@ -33,7 +33,9 @@ internal sealed record StoreContent<T>(T Value, IReadOnlyList<string> Messages, 
 /// <summary>
 /// One versioned JSON file: loaded and migrated at start, recovered if damaged, never overwritten when a newer
 /// version wrote it, and written whole and atomically with the previous file kept. Fields this build does not know
-/// stay in the file. Not safe for use by several threads: the owner serialises its calls.
+/// stay in the file. Not safe for use by several threads: the owner serialises its calls. An owner whose readers
+/// must not wait for a file that another program holds gives a lock for them: it is held while the content is read
+/// for writing and while it is replaced, and not while the file is written.
 /// <para>
 /// Two kinds of backup are kept (spec section 14.1.2): <c>name.json.bak</c> is the file as it was before the last
 /// save, and is what a damaged file is recovered from; <c>name.vN.bak</c> is the file as it was before an upgrade
@@ -64,6 +66,7 @@ internal sealed class JsonStore<T> where T : class
     private JsonObject _root = [];
     // A backup was there and another program would not let it be read.
     private bool _blocked;
+    private readonly Lock _reading;
 
     /// <summary>Loads the file, if there is one.</summary>
     /// <param name="folder">Its folder, created if needed; null reads nothing and writes nothing.</param>
@@ -75,11 +78,13 @@ internal sealed class JsonStore<T> where T : class
     /// <param name="write">Lays content over a file's object, giving the object to write.</param>
     /// <param name="upgrading">Called before an upgrade changes anything.</param>
     /// <param name="memoryOnly">The files are read and never created, changed or moved.</param>
+    /// <param name="reading">The owner's lock for those who read <see cref="Value"/> while a save may be writing.</param>
     public JsonStore(
         string? folder, string name, int version, IReadOnlyList<ISettingsMigration> migrations, T empty,
         Func<JsonObject, StoreContent<T>> read, Func<JsonObject, T, JsonObject> write, Action? upgrading = null,
-        bool memoryOnly = false)
+        bool memoryOnly = false, Lock? reading = null)
     {
+        _reading = reading ?? new Lock();
         _folder = folder ?? "";
         _memoryOnly = memoryOnly || folder is null;
         _upgrading = upgrading;
@@ -129,7 +134,7 @@ internal sealed class JsonStore<T> where T : class
     public void Save(T next)
     {
         if (!IsReadOnly) Write(next);
-        Value = next;
+        lock (_reading) Value = next;
     }
 
     /// <summary>Holds content that must not be trusted as the file has it, says why, and saves it if it can.</summary>
@@ -166,8 +171,13 @@ internal sealed class JsonStore<T> where T : class
 
     private void Write(T next)
     {
-        var file = _write((JsonObject)_root.DeepClone(), next);
-        file["schemaVersion"] = _version;
+        JsonObject file;
+        // The content is read here and nowhere below: the wait for a held file is outside the readers' lock.
+        lock (_reading)
+        {
+            file = _write((JsonObject)_root.DeepClone(), next);
+            file["schemaVersion"] = _version;
+        }
         try
         {
             var temporary = _path + ".tmp";

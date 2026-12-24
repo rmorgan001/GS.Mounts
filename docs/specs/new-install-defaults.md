@@ -52,13 +52,18 @@ Added 2026-12-23, from the review:
   owner chooses their own before connecting. A site chosen or typed meanwhile is kept, and going back to the simulator
   brings the example site back.
 - A mount being set up on the Setup page (a slot with no mount yet, or a real one in the simulator's place) is offered
-  the wizard's horizon limit of 0°, which can be taken off. A mount already set up is not changed.
+  the wizard's horizon limit of 0°, which can be taken off. A mount already set up is not changed. A horizon limit
+  saved for the simulator goes with the slot; limits saved for it with no horizon (an hour angle only) are offered
+  0° like none (added Dec 24, second review).
 - A real driver chosen on the Setup page in place of the simulator does not take over the simulator's park and home
   positions, or the limits' and watchdog's choice of them (added Dec 24). They are angles made for the simulator. The
   wizard already drops them. With none saved, the mount parks at its usual park position.
 - The same holds when the mount type of any mount set up is changed on the Setup page (added Dec 24). A dialog asks
   first and lists what changes with it; the page then says so until Save, and choosing the saved type again keeps the
   positions.
+- Axis travel is in axis angles too, so it goes with the positions in both cases, and the dialog lists it (added
+  Dec 24, second review). The travel boxes empty when the type is changed and fill again with the saved type; figures
+  typed for the new type are kept.
 
 ## What newer features do at first
 Added 2026-12-24, from the review. These are the general defaults, so they hold for a mount set up later too.

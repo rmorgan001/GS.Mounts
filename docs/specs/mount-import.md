@@ -52,6 +52,8 @@ anything of PEC, its step count's lineage and offset included (pec.md). Undo put
   save, so a site imported with the positions, after them, or changed later is followed (sites.md). A source that has
   crossed the equator and not connected since is read as it will park once turned. A parked target that owes a turn
   is unparked first, as for any change of its park position.
+- Added 2026-12-24, second review: a fork's own park position at home goes to the home of the new latitude in that
+  save, by the latitude recorded for it (`Park.Latitude`, sites.md), and the new latitude is recorded.
 - Two park positions of one name are not imported.
 - The preview and log show everything a group changes, the limit actions' park positions and tracking limit included.
 - What a file does not hold is not offered. What the source leaves unset is named, and the target keeps its own.

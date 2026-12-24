@@ -322,7 +322,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     private void FollowHorizon()
     {
         var saved = _setup.Get(Slot);
-        if (saved.Limits is not null || saved.DriverId != ExampleSite.SimulatorDriver) return;
+        // A horizon limit of the simulator's own goes with the slot; limits saved without one are offered it too.
+        if (saved.Limits is { MinimumAltitudeDegrees: > NoAltitudeLimit }
+            || saved.DriverId != ExampleSite.SimulatorDriver) return;
         if (SettingUp(saved, _driver) && MinimumAltitude == _shownAltitude) MinimumAltitude = HorizonOffered;
         else if (!SettingUp(saved, _driver) && MinimumAltitude == HorizonOffered) MinimumAltitude = _shownAltitude;
     }
@@ -365,6 +367,9 @@ public sealed class SlotSetupViewModel : ObservableObject
                                      || saved.LimitActions is { Horizon: LimitAction.Park, HorizonPark: not null }
                                      || saved.Watchdog.ParkName is not null);
 
+    /// <summary>Axis travel of the mount's own would go too: its figures are axis angles.</summary>
+    public bool TravelAtStake => _setup.Get(Slot).AxisTravel is not null;
+
     /// <summary>The mount is parked, and would no longer be marked so.</summary>
     public bool ParkedAtStake => _setup.Get(Slot).Park.AtPark;
 
@@ -390,14 +395,16 @@ public sealed class SlotSetupViewModel : ObservableObject
     {
         var saved = _setup.Get(Slot);
         return !_positionsSetAside && saved.DriverId is not null && ModeNamed(type) != HemisphereTurn.ModeOf(saved)
-               && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null || saved.Park.AtPark);
+               && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null || saved.Park.AtPark
+                   || saved.AxisTravel is not null);
     }
 
     // The mount type as the page has it; one that says nothing is German equatorial.
     private AlignmentMode ShownMode => ModeNamed(Fields.GetValueOrDefault(MountTypeKey));
 
     // Park and home positions are axis angles, and those saved for one kind of mount point elsewhere on another: a
-    // real mount does not take over the simulator's, nor one type of mount another's. The wizard has the same rule.
+    // real mount does not take over the simulator's, nor one type of mount another's. Axis travel is in axis angles
+    // too. The wizard has the same rule.
     private bool DropsPositions(SlotSettings saved) =>
         saved.DriverId is not null && _driver.Length > 0
         && (saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver)
@@ -410,9 +417,10 @@ public sealed class SlotSetupViewModel : ObservableObject
         var actions = slot.LimitActions;
         return slot with
         {
-            Park = slot.Park with { Positions = [], Name = null, South = null },
+            Park = slot.Park with { Positions = [], Name = null, South = null, Latitude = null },
             HomePosition = null,
             AutoHomeSensor = null,
+            AxisTravel = null,
             LimitActions = actions with
             {
                 Meridian = NotPark(actions.Meridian), MeridianPark = null,
@@ -436,7 +444,13 @@ public sealed class SlotSetupViewModel : ObservableObject
         (MeridianAction, MeridianPark) = (shown.LimitActions.Meridian, shown.LimitActions.MeridianPark ?? "");
         (HorizonAction, HorizonPark) = (shown.LimitActions.Horizon, shown.LimitActions.HorizonPark ?? "");
         WatchdogPark = shown.Watchdog.ParkName ?? "";
+        // Travel typed meanwhile is for the mount as it is chosen now, and stays.
+        var (was, now) = (Travel(aside ? saved.AxisTravel : null), Travel(shown.AxisTravel));
+        if ((Axis1Travel, Axis2Lower, Axis2Upper) == was) (Axis1Travel, Axis2Lower, Axis2Upper) = now;
     }
+
+    private static (string, string, string) Travel(AxisTravelSettings? travel) =>
+        (Text(travel?.Axis1Degrees), Text(travel?.Axis2LowerDegrees), Text(travel?.Axis2UpperDegrees));
 
     private void ShowSite(SlotSite? site)
     {
