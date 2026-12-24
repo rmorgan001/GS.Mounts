@@ -124,7 +124,10 @@ public enum WatchdogState
     DidAlert,
 
     /// <summary>A park or a stop of tracking did not complete.</summary>
-    Failed
+    Failed,
+
+    /// <summary>Its own park, or stop of tracking, is under way.</summary>
+    Acting
 }
 
 /// <summary>What the watchdog waits for before it counts a client as gone.</summary>

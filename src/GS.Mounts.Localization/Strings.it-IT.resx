@@ -3079,6 +3079,15 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Sorveglianza fallita {0} min fa: controllare la montatura</value>
   </data>
+  <data name="WatchdogStateActingPark" xml:space="preserve">
+    <value>La sorveglianza sta parcheggiando la montatura</value>
+  </data>
+  <data name="WatchdogStateActingStopTracking" xml:space="preserve">
+    <value>La sorveglianza sta arrestando l’inseguimento</value>
+  </data>
+  <data name="WatchdogStateActingAlertOnly" xml:space="preserve">
+    <value>La sorveglianza sta emettendo un avviso</value>
+  </data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} da fare</value>
   </data>

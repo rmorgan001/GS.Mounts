@@ -34,7 +34,7 @@
         }
         @if (watching.ActingInSeconds is null && watching.State != WatchdogState.Off)
         {
-            var armed = watching.State == WatchdogState.Armed;
+            var armed = WatchdogText.IsArmed(watching);
             <span class="watchdog-state@(armed ? " watchdog-armed" : "")" data-watchdog="state">@if (armed) {<MenuIcon Name="shield" />}@WatchdogText.Of(Text, watching)</span>
         }
         @if (watching.ActingInSeconds is { } left)

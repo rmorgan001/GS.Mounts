@@ -3079,6 +3079,15 @@
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>看门狗于 {0} 分钟前操作失败：请检查赤道仪</value>
   </data>
+  <data name="WatchdogStateActingPark" xml:space="preserve">
+    <value>看门狗正在停放赤道仪</value>
+  </data>
+  <data name="WatchdogStateActingStopTracking" xml:space="preserve">
+    <value>看门狗正在停止跟踪</value>
+  </data>
+  <data name="WatchdogStateActingAlertOnly" xml:space="preserve">
+    <value>看门狗正在发出警报</value>
+  </data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} 项待办</value>
   </data>
