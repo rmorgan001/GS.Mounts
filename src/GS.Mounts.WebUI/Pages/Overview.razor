@@ -87,6 +87,7 @@
 @{
     var pointing = _view!.Slots.Any(s => s.Pointing is { Enabled: true });
 }
+<div class="overview-scroll">
 <table class="overview">
     <thead>
         <tr>
@@ -137,8 +138,16 @@
                     }
                 </td>
                 <td>
-                    <GS.Mounts.WebUI.Layout.SlotName Slot="slot.Slot" Row="slot" Copy="true" ShowDetails="false"
-                                                     Href="@($"mount/{slot.Slot}")" />
+                    <span class="overview-mount">
+                        <GS.Mounts.WebUI.Layout.SlotName Slot="slot.Slot" Row="slot" Copy="true" ShowDetails="false"
+                                                         Href="@($"mount/{slot.Slot}")" />
+                        @if (slot.Watchdog is { } watching && WatchdogText.IsArmed(watching))
+                        {
+                            var says = WatchdogText.Of(Text, watching);
+                            <span class="watchdog-shield @(watching.ActingInSeconds is null ? "" : "acting")" data-watchdog="shield"
+                                  role="img" title="@says" aria-label="@says"><GS.Mounts.WebUI.Layout.MenuIcon Name="shield" /></span>
+                        }
+                    </span>
                 </td>
                 <td>@Details(slot)</td>
                 <td>@slot.ComClients</td>
@@ -157,6 +166,7 @@
         }
     </tbody>
 </table>
+</div>
 @if (_locked.Count > 0)
 {
     @* Addresses that have entered the wrong PIN too often; the codes for a phone are on the mount's setup page. *@

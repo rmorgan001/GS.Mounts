@@ -109,12 +109,13 @@ public sealed class MountPanel(
             Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null));
     }
 
-    private static WatchdogLine? Watching(WatchdogStatus? status, bool connected) =>
+    internal static WatchdogLine? Watching(WatchdogStatus? status, bool connected) =>
         status is null || !connected || status.State == WatchdogState.Off
             ? null
             : new WatchdogLine(status.Clients,
                 status.ActingIn is { } left ? (int)Math.Ceiling(left.TotalSeconds) : null, status.Action,
-                status.State, status.Hold, status.Minutes);
+                status.State, status.Hold, status.Minutes,
+                status.DueIn is { } due ? DateTime.Now + due : null);
 
     /// <summary>Someone is here: the client watchdog starts its wait again.</summary>
     public void KeepGoing()

@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Net;
 using System.Reflection;
 using GS.Mounts.Abstractions.Ui;
@@ -142,7 +143,7 @@ public sealed class WatchdogPageTests : IDisposable
     }
 
     [Theory]
-    [InlineData(WatchdogState.Armed, WatchdogHold.None, 30, "parks after 30 min with no client")]
+    [InlineData(WatchdogState.Armed, WatchdogHold.None, 30, "Watchdog armed · parks after 30 min of quiet")]
     [InlineData(WatchdogState.NoClient, WatchdogHold.None, 0, "no client has called")]
     [InlineData(WatchdogState.Parked, WatchdogHold.None, 0, "the mount is parked")]
     [InlineData(WatchdogState.NotTracking, WatchdogHold.None, 0, "not tracking")]
@@ -158,6 +159,73 @@ public sealed class WatchdogPageTests : IDisposable
 
         drawn.ShouldContain("data-watchdog=\"state\"");
         drawn.ShouldContain(says);
+    }
+
+    [Theory]
+    [InlineData(GoneAction.Park, "Watchdog armed · parks at ")]
+    [InlineData(GoneAction.StopTracking, "Watchdog armed · stops tracking at ")]
+    [InlineData(GoneAction.AlertOnly, "Watchdog armed · raises an alert at ")]
+    public async Task Armed_and_quiet_the_state_bar_has_a_shield_and_the_time(GoneAction action, string says)
+    {
+        var at = new DateTime(2026, 12, 23, 20, 27, 0);
+
+        var drawn = await StateBar(new WatchdogLine([], null, action, WatchdogState.Armed, Minutes: 30, ActsAt: at));
+
+        drawn.ShouldContain("watchdog-armed");
+        drawn.ShouldContain("icon shield");
+        drawn.ShouldContain(says + at.ToString("t", CultureInfo.CurrentCulture));
+    }
+
+    [Fact]
+    public async Task Not_armed_the_state_bar_has_no_shield()
+    {
+        var drawn = await StateBar(new WatchdogLine([], null, GoneAction.Park, WatchdogState.NotTracking));
+
+        drawn.ShouldNotContain("watchdog-armed");
+        drawn.ShouldNotContain("icon shield");
+    }
+
+    [Theory]
+    [InlineData(WatchdogState.Armed, true)]
+    [InlineData(WatchdogState.NotTracking, false)]
+    public async Task The_phone_has_the_shield_while_armed(WatchdogState state, bool shown)
+    {
+        var drawn = await PhoneBar(new WatchdogLine([], null, GoneAction.Park, state, Minutes: 30));
+
+        drawn.Contains("data-watchdog=\"armed\"", StringComparison.Ordinal).ShouldBe(shown);
+        drawn.Contains("icon shield", StringComparison.Ordinal).ShouldBe(shown);
+    }
+
+    [Fact]
+    public async Task The_overview_has_a_shield_beside_a_mount_the_watchdog_is_armed_on()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true } });
+        var telescope = new Com.Telescope1(new Com.ComContext(
+            new Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock)) { Connected = true };
+        (await Get("/")).ShouldNotContain("data-watchdog=\"shield\"");
+
+        if (telescope.AtPark) telescope.Unpark();
+        telescope.Tracking = true;
+        var page = await Get("/");
+        for (var i = 0; i < 50 && !page.Contains("data-watchdog=\"shield\"", StringComparison.Ordinal); i++)
+        {
+            await Task.Delay(100);
+            page = await Get("/");
+        }
+
+        page.ShouldContain("data-watchdog=\"shield\"");
+        page.ShouldContain("Watchdog armed");
+        GC.KeepAlive(telescope);
+    }
+
+    private async Task<string> Get(string path)
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor,
+            new CircuitTracker(_h.Clock), setup: Setup);
+        using var client = new HttpClient { BaseAddress = host.Address };
+        return WebUtility.HtmlDecode(await client.GetStringAsync(path));
     }
 
     private async Task<string> StateBar(WatchdogLine line)
@@ -249,9 +317,17 @@ public sealed class WatchdogPageTests : IDisposable
     [InlineData(null, false)]
     public async Task The_phone_shows_the_countdown_with_Keep_going(int? actingIn, bool shown)
     {
+        var drawn = await PhoneBar(new WatchdogLine([], actingIn, GoneAction.Park));
+
+        drawn.Contains("class=\"watchdog-keep\"", StringComparison.Ordinal).ShouldBe(shown);
+        drawn.Contains("Parking in 4:12", StringComparison.Ordinal).ShouldBe(shown);
+    }
+
+    private async Task<string> PhoneBar(WatchdogLine line)
+    {
         var panel = DispatchProxy.Create<IMountPanel, Warned>();
         ((Warned)(object)panel).State = new SlotDirectory(_h.Slots, _h.Settings).Panel(1).Read()
-            with { Watchdog = new WatchdogLine([], actingIn, GoneAction.Park) };
+            with { Watchdog = line };
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddLocalization();
@@ -260,9 +336,7 @@ public sealed class WatchdogPageTests : IDisposable
 
         var drawn = await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<HcStatusBar>(
             ParameterView.FromDictionary(new Dictionary<string, object?> { ["View"] = new MountDashboardViewModel(panel) }))).ToHtmlString());
-
-        drawn.Contains("class=\"watchdog-keep\"", StringComparison.Ordinal).ShouldBe(shown);
-        drawn.Contains("Parking in 4:12", StringComparison.Ordinal).ShouldBe(shown);
+        return WebUtility.HtmlDecode(drawn);
     }
 
     /// <summary>A panel that reads as it is told to and does nothing else.</summary>

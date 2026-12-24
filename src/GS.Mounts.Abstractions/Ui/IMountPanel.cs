@@ -85,8 +85,10 @@ public sealed record MountPanelState(
 /// <param name="State">What its wait for an absent client is doing, or what it last did.</param>
 /// <param name="Hold">What holds it off, when the state is held.</param>
 /// <param name="Minutes">The gone-time when armed; how long ago it acted when it has.</param>
+/// <param name="ActsAt">The computer's time it will act, while armed with no program calling; otherwise null.</param>
 public sealed record WatchdogLine(IReadOnlyList<WatchdogClient> Clients, int? ActingInSeconds, GoneAction Action,
-    WatchdogState State = WatchdogState.Off, WatchdogHold Hold = WatchdogHold.None, int Minutes = 0);
+    WatchdogState State = WatchdogState.Off, WatchdogHold Hold = WatchdogHold.None, int Minutes = 0,
+    DateTime? ActsAt = null);
 
 /// <summary>What the watchdog's wait for an absent client is doing, or what it last did.</summary>
 public enum WatchdogState

@@ -3015,14 +3015,23 @@ A change takes effect when the server restarts.</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>No park position is saved, so tracking is stopped instead. Save one to have the mount parked.</value>
   </data>
+  <data name="WatchdogArmedAtPark" xml:space="preserve">
+    <value>Watchdog armed · parks at {0}</value>
+  </data>
+  <data name="WatchdogArmedAtStopTracking" xml:space="preserve">
+    <value>Watchdog armed · stops tracking at {0}</value>
+  </data>
+  <data name="WatchdogArmedAtAlertOnly" xml:space="preserve">
+    <value>Watchdog armed · raises an alert at {0}</value>
+  </data>
   <data name="WatchdogStateArmedPark" xml:space="preserve">
-    <value>Watchdog: parks after {0} min with no client</value>
+    <value>Watchdog armed · parks after {0} min of quiet</value>
   </data>
   <data name="WatchdogStateArmedStopTracking" xml:space="preserve">
-    <value>Watchdog: stops tracking after {0} min with no client</value>
+    <value>Watchdog armed · stops tracking after {0} min of quiet</value>
   </data>
   <data name="WatchdogStateArmedAlertOnly" xml:space="preserve">
-    <value>Watchdog: raises an alert after {0} min with no client</value>
+    <value>Watchdog armed · raises an alert after {0} min of quiet</value>
   </data>
   <data name="WatchdogStateMovesOnly" xml:space="preserve">
     <value>Watchdog: watching MoveAxis only</value>

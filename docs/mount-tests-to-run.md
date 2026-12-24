@@ -70,7 +70,7 @@ Saved 2026-12-22 to do later; kept up to date as changes are made. These need th
 7. With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
    phone before it parks.
 
-8. During test 3, watch the bar under the mount's name: it says the watchdog is armed, then counts down, then
+8. During test 3, watch the bar under the mount's name: an amber shield says the watchdog is armed, then counts down in red, then
    says what it did and how long ago. The mount's health turns amber until the alert is read.
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).

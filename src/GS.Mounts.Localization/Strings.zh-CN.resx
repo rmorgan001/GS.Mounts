@@ -3015,14 +3015,23 @@
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>未保存任何停放位置，因此改为停止跟踪。保存一个停放位置后赤道仪才会停放。</value>
   </data>
+  <data name="WatchdogArmedAtPark" xml:space="preserve">
+    <value>看门狗已启用 · {0} 停放</value>
+  </data>
+  <data name="WatchdogArmedAtStopTracking" xml:space="preserve">
+    <value>看门狗已启用 · {0} 停止跟踪</value>
+  </data>
+  <data name="WatchdogArmedAtAlertOnly" xml:space="preserve">
+    <value>看门狗已启用 · {0} 发出警报</value>
+  </data>
   <data name="WatchdogStateArmedPark" xml:space="preserve">
-    <value>看门狗：{0} 分钟无客户端后停放</value>
+    <value>看门狗已启用 · 静默 {0} 分钟后停放</value>
   </data>
   <data name="WatchdogStateArmedStopTracking" xml:space="preserve">
-    <value>看门狗：{0} 分钟无客户端后停止跟踪</value>
+    <value>看门狗已启用 · 静默 {0} 分钟后停止跟踪</value>
   </data>
   <data name="WatchdogStateArmedAlertOnly" xml:space="preserve">
-    <value>看门狗：{0} 分钟无客户端后发出警报</value>
+    <value>看门狗已启用 · 静默 {0} 分钟后发出警报</value>
   </data>
   <data name="WatchdogStateMovesOnly" xml:space="preserve">
     <value>看门狗：仅监视 MoveAxis</value>

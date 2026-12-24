@@ -92,6 +92,7 @@ public sealed class SlotDirectory(
             mount?.Layer.Fault, slot.ControlMode, health, session.OpenAlerts, polls?.AchievedMs, polls?.TargetMs,
             pollStatus, session.ComClientCount, session.Episodes,
             // Only while a model runs: reading it builds the whole card's state.
-            mount?.PointingModel is null ? null : Panel(session.Slot).ReadPointingModel());
+            mount?.PointingModel is null ? null : Panel(session.Slot).ReadPointingModel(),
+            MountPanel.Watching(session.Watchdog?.Status(), mount is not null));
     }
 }

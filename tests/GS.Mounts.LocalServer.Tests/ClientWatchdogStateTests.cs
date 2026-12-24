@@ -71,6 +71,49 @@ public sealed class ClientWatchdogStateTests : IDisposable
         _r.Dog.WouldAct().ShouldBeFalse();
     }
 
+    // A program that has stopped calling: the time it will act no longer moves, so it can be shown.
+    [Fact]
+    public void Armed_and_quiet_it_says_how_long_until_it_acts()
+    {
+        _r.Pass(4 * Minute);
+
+        var status = _r.Dog.Status();
+
+        status.State.ShouldBe(WatchdogState.Armed);
+        status.DueIn.ShouldNotBeNull().TotalSeconds.ShouldBe(26 * Minute, 1);
+    }
+
+    // While a program keeps asking, the time moves on with every call: there is none to show.
+    [Fact]
+    public void While_a_program_is_calling_it_says_no_time()
+    {
+        _r.Pass(4 * Minute);
+        _r.Call(7);
+        _r.Pass(2);
+
+        _r.Dog.Status().DueIn.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Once_the_warning_is_up_only_the_countdown_is_given()
+    {
+        _r.Pass(26 * Minute);
+
+        var status = _r.Dog.Status();
+
+        status.ActingIn.ShouldNotBeNull();
+        status.DueIn.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Not_armed_it_says_no_time()
+    {
+        _r.Target.Tracking = false;
+        _r.Pass(4 * Minute);
+
+        _r.Dog.Status().DueIn.ShouldBeNull();
+    }
+
     [Fact]
     public void With_no_park_position_saved_it_stops_tracking_instead()
     {

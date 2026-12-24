@@ -28,8 +28,10 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="State">What its wait for an absent client is doing, or what it last did.</param>
 /// <param name="Hold">What holds it off, when the state is held.</param>
 /// <param name="Minutes">The gone-time when armed; how long ago it acted when it has.</param>
+/// <param name="DueIn">How long until it acts, while armed with no program calling and no warning yet; otherwise null.</param>
 public sealed record WatchdogStatus(IReadOnlyList<WatchdogClient> Clients, TimeSpan? ActingIn, GoneAction Action,
-    WatchdogState State = WatchdogState.Off, WatchdogHold Hold = WatchdogHold.None, int Minutes = 0);
+    WatchdogState State = WatchdogState.Off, WatchdogHold Hold = WatchdogHold.None, int Minutes = 0,
+    TimeSpan? DueIn = null);
 
 /// <summary>
 /// Watches the clients of one slot for an unattended mount (docs/specs/client-watchdog.md). It checks once a second
@@ -353,7 +355,25 @@ public sealed class ClientWatchdog : IDisposable
             if (left > 0 && left <= Math.Max(settings.WarnMinutes, 0) * 60.0) acting = TimeSpan.FromSeconds(left);
         }
         var (state, hold, minutes) = Look(settings);
-        return new WatchdogStatus(ago, acting, ActionFor(settings), state, hold, minutes);
+        return new WatchdogStatus(ago, acting, ActionFor(settings), state, hold, minutes,
+            state == WatchdogState.Armed && acting is null ? DueWhileQuiet(settings, now) : null);
+    }
+
+    // A program that asks every second or so moves the time on with every call: there is none worth giving until it
+    // has been quiet this long.
+    private const double CallingSeconds = 10;
+
+    private TimeSpan? DueWhileQuiet(WatchdogSettings settings, long now)
+    {
+        if (_clients.AnyInCall || (_clients.NewestCall is { } call && (now - call) / _perSecond < CallingSeconds))
+            return null;
+        if (Reference(settings) is not { } reference) return null;
+        // A warning not yet given still has to run in full.
+        var gone = reference + (long)(settings.GoneMinutes!.Value * 60.0 * _perSecond);
+        var due = Volatile.Read(ref _warned)
+            ? DueAt(settings, reference)
+            : Math.Max(gone, now + (long)(Math.Max(settings.WarnMinutes, 0) * 60.0 * _perSecond));
+        return TimeSpan.FromSeconds(Math.Max(0, (due - now) / (double)_perSecond));
     }
 
     /// <summary>The computer has woken: every timer starts again from now.</summary>

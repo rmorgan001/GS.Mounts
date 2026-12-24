@@ -91,7 +91,7 @@ The first four are in the phone alerts' **Faults** group (my call), so they reac
 
 **Health:** `moveaxis`, `warn`, `gone` and `exitedtracking` colour the mount amber and `failed` red; `exited` colours nothing. The Critical ones colour until read.
 
-**Status line:** on the slot's state bar, the clients ("Clients: 2 s ago, 1 s ago") and what the watchdog is doing: armed with what it will do and after how long, held off and by what, why it is not armed, or what it did and how long ago. While the warning is open it is "Parking in 4:12" with a **Keep going** button that counts as web UI activity.
+**Status line:** on the slot's state bar, the clients ("Clients: 2 s ago, 1 s ago") and what the watchdog is doing: armed with what it will do and after how long, held off and by what, why it is not armed, or what it did and how long ago. Armed, it is an amber shield with the computer's time it will act ("Watchdog armed · parks at 20:27"), or, while a program has called in the last 10 seconds, how long a quiet it waits for; the same shield is on the phone's hand control and beside the mount on the Overview (the owner's choice, Dec 23). While the warning is open it is "Parking in 4:12" with a **Keep going** button that counts as web UI activity.
 
 ## Approaches
 

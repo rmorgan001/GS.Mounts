@@ -3015,14 +3015,23 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>Keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Speichern Sie eine, damit die Montierung geparkt wird.</value>
   </data>
+  <data name="WatchdogArmedAtPark" xml:space="preserve">
+    <value>Überwachung aktiv · parkt um {0}</value>
+  </data>
+  <data name="WatchdogArmedAtStopTracking" xml:space="preserve">
+    <value>Überwachung aktiv · stoppt die Nachführung um {0}</value>
+  </data>
+  <data name="WatchdogArmedAtAlertOnly" xml:space="preserve">
+    <value>Überwachung aktiv · meldet um {0}</value>
+  </data>
   <data name="WatchdogStateArmedPark" xml:space="preserve">
-    <value>Überwachung: parkt nach {0} min ohne Client</value>
+    <value>Überwachung aktiv · parkt nach {0} min Ruhe</value>
   </data>
   <data name="WatchdogStateArmedStopTracking" xml:space="preserve">
-    <value>Überwachung: stoppt die Nachführung nach {0} min ohne Client</value>
+    <value>Überwachung aktiv · stoppt die Nachführung nach {0} min Ruhe</value>
   </data>
   <data name="WatchdogStateArmedAlertOnly" xml:space="preserve">
-    <value>Überwachung: meldet nach {0} min ohne Client</value>
+    <value>Überwachung aktiv · meldet nach {0} min Ruhe</value>
   </data>
   <data name="WatchdogStateMovesOnly" xml:space="preserve">
     <value>Überwachung: nur MoveAxis</value>

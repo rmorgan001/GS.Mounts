@@ -2,6 +2,7 @@
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.ViewModels
+@using GS.Mounts.WebUI.Layout
 
 @* The bottom of every phone page, and the only place the mount's state and its messages are shown: the state in large letters, and under
    it, only while there is something to say, a fault, a refused command, a limit reached or how to connect. *@
@@ -13,12 +14,17 @@
 <section class="hc-statusbar" aria-label="@Text["Status"]">
     <div class="@StateClass(trouble, state.Stale)" role="status">@word</div>
     @* The client watchdog is about to act: the phone says so, and only a press here holds it off. *@
-    @if (state.Watchdog is { ActingInSeconds: { } left } watching)
+    @if (state.Watchdog is { ActingInSeconds: not null } watching)
     {
         <div class="hc-message bad hc-watchdog" role="status">
-            <span>@Text["WatchdogActing" + watching.Action, $"{left / 60}:{left % 60:00}"]</span>
+            <span class="watchdog-acting"><MenuIcon Name="shield" />@WatchdogText.Of(Text, watching)</span>
             <button type="button" class="watchdog-keep" title="@Text["HintWatchdogKeepGoing"]" @onclick="View.KeepGoing">@Text["WatchdogKeepGoing"]</button>
         </div>
+    }
+    @* Armed, so the owner holding the phone knows the mount will act by itself. *@
+    @if (state.Watchdog is { ActingInSeconds: null, State: Abstractions.Ui.WatchdogState.Armed } armed)
+    {
+        <div class="watchdog-armed hc-armed" data-watchdog="armed"><MenuIcon Name="shield" />@WatchdogText.Of(Text, armed)</div>
     }
     @if (messages.Count > 0)
     {

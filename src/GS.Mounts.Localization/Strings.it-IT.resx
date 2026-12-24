@@ -3015,14 +3015,23 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
     <value>Nessuna posizione di parcheggio salvata: viene invece arrestato l’inseguimento. Salvarne una perché la montatura venga parcheggiata.</value>
   </data>
+  <data name="WatchdogArmedAtPark" xml:space="preserve">
+    <value>Sorveglianza attiva · parcheggia alle {0}</value>
+  </data>
+  <data name="WatchdogArmedAtStopTracking" xml:space="preserve">
+    <value>Sorveglianza attiva · arresta l’inseguimento alle {0}</value>
+  </data>
+  <data name="WatchdogArmedAtAlertOnly" xml:space="preserve">
+    <value>Sorveglianza attiva · avvisa alle {0}</value>
+  </data>
   <data name="WatchdogStateArmedPark" xml:space="preserve">
-    <value>Sorveglianza: parcheggia dopo {0} min senza client</value>
+    <value>Sorveglianza attiva · parcheggia dopo {0} min di silenzio</value>
   </data>
   <data name="WatchdogStateArmedStopTracking" xml:space="preserve">
-    <value>Sorveglianza: arresta l’inseguimento dopo {0} min senza client</value>
+    <value>Sorveglianza attiva · arresta l’inseguimento dopo {0} min di silenzio</value>
   </data>
   <data name="WatchdogStateArmedAlertOnly" xml:space="preserve">
-    <value>Sorveglianza: avvisa dopo {0} min senza client</value>
+    <value>Sorveglianza attiva · avvisa dopo {0} min di silenzio</value>
   </data>
   <data name="WatchdogStateMovesOnly" xml:space="preserve">
     <value>Sorveglianza: solo MoveAxis</value>

@@ -544,7 +544,19 @@ tr.level-Error td, tr.level-Warning td { color: var(--red); }
 .cp-state .refused .pulse-light { border-color: var(--yellow); }
 .cp-state .refused .pulse-light.lit { border-color: var(--red); background: var(--red); color: var(--red-ink); }
 .cp-state .watchdog-clients, .cp-state .watchdog-state { color: var(--mare); font-variant-numeric: tabular-nums; }
-.cp-state .watchdog-acting { color: var(--yellow); font-weight: 600; font-variant-numeric: tabular-nums; }
+.cp-state .watchdog-acting { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The watchdog armed, and about to act: a shield, so that it is seen without reading. */
+.watchdog-armed, .cp-state .watchdog-state.watchdog-armed { display: inline-flex; align-items: center; gap: .35rem; padding: .08rem .65rem; border: 1px solid var(--yellow); border-radius: 999px; color: var(--yellow); font-weight: 600; font-variant-numeric: tabular-nums; }
+.watchdog-acting { display: inline-flex; align-items: center; gap: .35rem; color: var(--red); }
+.watchdog-armed .icon, .watchdog-acting .icon, .watchdog-shield .icon { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hc-armed { justify-content: center; margin: .25rem auto; }
+.overview-mount { display: inline-flex; align-items: center; gap: .6rem; }
+.watchdog-shield { display: inline-flex; color: var(--yellow); }
+.watchdog-shield.acting { color: var(--red); }
+.watchdog-shield .icon { width: 22px; height: 22px; }
+/* The overview's table uses the whole window, and scrolls by itself where it is narrow. */
+main:has(> .overview-scroll) { max-width: none; }
+.overview-scroll { overflow-x: auto; }
 .cp-state .watchdog-keep { padding: .08rem .75rem; border-radius: 999px; font-size: .8rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 

@@ -11,6 +11,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### New
 
 - **Points tab (pointing model):** records each sync and measures your mount’s pointing errors, including polar alignment. This version measures only; it does not correct pointing. Turn it on with **Pointing model** in Server Settings.
+- **Watchdog at a glance:** an amber shield shows when the client watchdog is armed, and the time it will act, on the mount’s page, the phone’s hand control and the Overview.
 - **Polar tab:** a pole-star clock (also on the phone) and a drift alignment run through PHD2.
 - **Guided tours:** a **Tour** button on the pages and tabs, which can read aloud. Turn them off in Server Settings.
 - **Phone hand control:** new Actions, Settings and Gauges pages, a View menu and a status bar.
@@ -22,6 +23,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Changed
 
+- The Overview table uses the whole width of the window.
 - The **Charts** tab is now **Plots**, and the **3D Model** tab is now **3D**.
 - **Notices** has a tab for each mount, search and ordering. A click marks a notice read; read notices stay until you remove them.
 - **Logs** page: tick-box filters, and a **Live view to file** separate from the Monitor log.
