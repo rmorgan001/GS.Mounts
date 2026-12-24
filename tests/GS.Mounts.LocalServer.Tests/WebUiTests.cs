@@ -131,6 +131,7 @@ public sealed class WebUiTests : IDisposable
     [InlineData("/_content/GS.Mounts.WebUI/theme.js")]
     [InlineData("/_content/GS.Mounts.WebUI/moon.js")]
     [InlineData("/_content/GS.Mounts.WebUI/busters.js")]
+    [InlineData("/_content/GS.Mounts.WebUI/eggsound.js")]
     [InlineData("/_content/GS.Mounts.WebUI/sweeper.js")]
     public async Task Serves_its_own_scripts_and_styles(string path)
     {
@@ -152,6 +153,7 @@ public sealed class WebUiTests : IDisposable
         var page = await client.GetStringAsync("/");
         page.ShouldContain("_content/GS.Mounts.WebUI/moon.js");
         page.ShouldContain("_content/GS.Mounts.WebUI/busters.js");
+        page.ShouldContain("_content/GS.Mounts.WebUI/eggsound.js");
         page.ShouldContain("_content/GS.Mounts.WebUI/sweeper.js");
     }
 

@@ -1,8 +1,8 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 // Comet Sweeper: a small saucer breaks up the comets before they break it. On the phone's hand control, hold the View
 // button for five seconds and the game is listed in that menu, and hold it again to take it off; on the program's pages, tap five times on the little
-// crescent moon at the top left of a phone or tablet. Made to be played beside a telescope: no sound, red at night, and lifting
-// the thumb stops everything. On the program's pages it opens under the top bar, so that STOP ALL stays in reach. On the
+// crescent moon at the top left of a phone or tablet. Made to be played beside a telescope: quiet sounds with a button to silence
+// them, red at night, and lifting the thumb stops everything. On the program's pages it opens under the top bar, so that STOP ALL stays in reach. On the
 // phone's hand control it has the whole screen, Stop included, and puts itself away when the mount needs its owner.
 // On the program's pages a computer has Cloud Busters instead. In English only, for fun. Nothing here talks to the server or a mount.
 (function () {
@@ -17,6 +17,10 @@
     var HOLD = 5000, SHOWN = 'gsm-sweeper-shown';
     // Where it was opened, and how much trouble the hand control was showing then.
     var from = '', trouble = 0;
+    var sound = null;
+
+    // Heard through eggsound.js, where that is loaded.
+    function play(what, after) { if (sound) sound.play(what, after); }
 
     var style = [
         '.sweeper { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; overflow: hidden; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }',
@@ -25,7 +29,9 @@
         '.sweeper .cs-hud { position: absolute; top: 10px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 0 1rem; pointer-events: none; }',
         '.sweeper .cs-hud strong { flex-basis: 100%; }',
         '.sweeper .cs-message { position: absolute; top: 62%; left: 12px; right: 12px; text-align: center; font-size: 1.15rem; white-space: pre-line; pointer-events: none; }',
-        '.sweeper button { position: absolute; top: 8px; right: 8px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.3rem; line-height: 1; padding: .5rem .8rem; }'
+        '.sweeper button { position: absolute; top: 8px; right: 8px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.3rem; line-height: 1; padding: .5rem .8rem; }',
+        '.sweeper button.cs-sound { right: 60px; font-size: .8rem; padding: .75rem .6rem; }',
+        '.sweeper .cs-hud strong { padding-right: 90px; }'
     ].join('\n');
 
     function best() {
@@ -105,6 +111,7 @@
         if (g.reload <= 0) {
             g.shots.push({ x: s.x, y: s.y, vx: Math.cos(s.heading) * 420, vy: Math.sin(s.heading) * 420, left: 0.8 });
             g.reload = 0.35;
+            play('fire');
         }
         g.comets.forEach(function (c) { drift(c, t); });
 
@@ -116,6 +123,7 @@
             var at = g.comets.findIndex(function (c) { return near(p, c, SIZE[c.size]); });
             if (at < 0) return true;
             var c = g.comets.splice(at, 1)[0];
+            play('comet' + c.size);
             g.score += WORTH[c.size];
             if (c.size > 1)
                 for (var i = 0; i < 2; i++) broken.push(comet(c.x, c.y, c.size - 1, Math.random() * Math.PI * 2));
@@ -125,14 +133,17 @@
 
         if (!g.safe && g.comets.some(function (c) { return near(s, c, SIZE[c.size] + 9); })) {
             g.lives--;
+            play('hit');
             if (g.lives > 0) newSaucer();
             else {
                 g.over = true;
+                play('over', 0.6);
                 keepBest(g.score);
             }
         }
         if (!g.over && !g.comets.length) {
             g.wave++;
+            play('wave');
             newWave();
         }
     }
@@ -201,6 +212,7 @@
     }
 
     function words() {
+        if (sound) say('sound', sound.muted() ? 'Sound off' : 'Sound on');
         say('score', 'Score ' + game.score);
         say('wave', 'Wave ' + game.wave);
         say('lives', 'Saucers ' + Math.max(game.lives, 0));
@@ -228,7 +240,9 @@
         var t = Math.min((now - (last || now)) / 1000, 0.05);
         last = now;
         // Time passes only under a thumb, and not while a dialog is over the game.
-        if (thumb && !game.over && !document.querySelector('.confirm-backdrop:not(.closed)')) step(t);
+        var flying = !!thumb && !game.over && !document.querySelector('.confirm-backdrop:not(.closed)');
+        if (flying) step(t);
+        if (sound) sound.hum(flying && !game.over && !sound.muted());
         paint();
         words();
         frame = requestAnimationFrame(loop);
@@ -240,6 +254,7 @@
         e.preventDefault();
         if (thumb) return;
         if (game.over) newGame();
+        if (sound) sound.wake();
         game.begun = true;
         thumb = { id: e.pointerId, fromX: e.clientX, fromY: e.clientY, x: e.clientX, y: e.clientY };
         // The drag is still ours when the thumb strays over the top bar.
@@ -282,7 +297,8 @@
         box.setAttribute('aria-label', 'Comet Sweeper');
         box.innerHTML = '<canvas></canvas><div class="cs-hud"><strong>COMET SWEEPER</strong><span class="cs-score"></span>'
             + '<span class="cs-wave"></span><span class="cs-lives"></span><span class="cs-best"></span></div>'
-            + '<div class="cs-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>';
+            + '<div class="cs-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
+            + '<button type="button" class="cs-sound" title="Turn the game\u2019s sounds on or off"></button>';
         document.body.appendChild(box);
         // The hand control has colours of its own, and a red mode: the game takes them, and the whole screen.
         var hand = document.querySelector('.hc-page');
@@ -308,6 +324,14 @@
         canvas.addEventListener('pointerup', lift);
         canvas.addEventListener('pointercancel', lift);
         fit();
+        sound = window.GsmSound ? window.GsmSound.open('sweeper') : null;
+        var quiet = box.querySelector('.cs-sound');
+        quiet.hidden = !sound;
+        quiet.addEventListener('click', function () {
+            if (!sound) return;
+            sound.mute(!sound.muted());
+            words();
+        });
         thumb = null;
         last = 0;
         newGame();
@@ -317,6 +341,8 @@
 
     function close() {
         if (!box) return;
+        if (sound) sound.close();
+        sound = null;
         keepBest(game.score);
         cancelAnimationFrame(frame);
         run = 0;
@@ -349,7 +375,7 @@
             return;
         }
         if (taps > 5 && e.target.closest('header .brand-mark')) return;
-        if (!box.contains(e.target) || e.target.closest('button')) {
+        if (!box.contains(e.target) || e.target.closest('button:not(.cs-sound)')) {
             close();
             run = taps;
         }

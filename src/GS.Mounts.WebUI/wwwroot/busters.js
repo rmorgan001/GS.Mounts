@@ -8,18 +8,22 @@
     var WIDE = 800, HIGH = 600;
     var SHIP = 560, GROUND = 525;
     var BEST = 'gsm-busters-best';
-    var KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'd', ' ', 'p', 'Enter', 'Escape'];
+    var KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'd', ' ', 'p', 'm', 'Enter', 'Escape'];
 
-    var box = null, canvas, draw, game, held = {}, frame = 0, last = 0, colours;
+    var box = null, canvas, draw, game, held = {}, frame = 0, last = 0, colours, sound = null;
+
+    // Heard through eggsound.js, where that is loaded.
+    function play(what, after, n) { if (sound) sound.play(what, after, n); }
 
     var style = [
         '.busters { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); outline: none; }',
         ':root[data-theme="day"] .busters { --moon: #e8e6df; --mare: #9aa4a6; --green: #52b788; --yellow: #f2c84b; --red: #ef6461; }',
         '.busters canvas { display: block; width: 100%; height: 100%; }',
-        '.busters .bb-hud { position: absolute; top: 8px; left: 12px; right: 56px; display: flex; gap: 1.5rem; }',
+        '.busters .bb-hud { position: absolute; top: 8px; left: 12px; right: 160px; display: flex; gap: 1.5rem; }',
         '.busters .bb-message { position: absolute; top: 45%; left: 0; right: 0; text-align: center; font-size: 1.6rem; white-space: pre-line; pointer-events: none; }',
         '.busters .bb-hint { position: absolute; left: 12px; bottom: 6px; margin: 0; color: var(--mare); font-size: 12px; }',
-        '.busters button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }'
+        '.busters button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }',
+        '.busters button.bb-sound { right: 56px; font-size: 12px; padding: .42rem .6rem; }'
     ].join('\n');
 
     function best() {
@@ -33,7 +37,7 @@
     // ---- A game ----------------------------------------------------------------------------------------
 
     function newGame() {
-        game = { score: 0, lives: 3, wave: 1, x: WIDE / 2, reload: 0, shots: [], drops: [], over: false, paused: false, hit: 0 };
+        game = { score: 0, lives: 3, wave: 1, x: WIDE / 2, reload: 0, shots: [], drops: [], over: false, paused: false, hit: 0, beat: 0, note: 0 };
         newWave();
     }
 
@@ -77,6 +81,7 @@
         if (held[' '] && g.reload <= 0) {
             g.shots.push({ x: g.x, y: SHIP - 30 });
             g.reload = 0.35;
+            play('fire');
         }
 
         // The weather marches: faster as it thins out and with each wave, and lower at each side of the sky.
@@ -89,6 +94,13 @@
         if (edge) {
             g.way = -g.way;
             g.foes.forEach(function (f) { f.y += 18; });
+        }
+
+        // The march quickens as the sky thins out and with each wave.
+        g.beat -= t;
+        if (g.beat <= 0) {
+            play('march', 0, g.note++);
+            g.beat = Math.max(0.16, 0.14 + 0.48 * g.foes.length / 45 - (g.wave - 1) * 0.03);
         }
 
         g.rain -= t;
@@ -106,6 +118,7 @@
             var at = g.foes.findIndex(function (f) { return Math.abs(f.x - s.x) < 20 && Math.abs(f.y - s.y) < 15; });
             if (at < 0) return true;
             g.score += { lamp: 30, moth: 20, cloud: 10 }[g.foes[at].kind];
+            play(g.foes[at].kind);
             g.foes.splice(at, 1);
             return false;
         });
@@ -116,14 +129,18 @@
             if (g.hit > 0 || Math.abs(d.x - g.x) > 22 || d.y < SHIP - 25 || d.y > SHIP + 18) return true;
             g.lives--;
             g.hit = 1.5;
+            play('hit');
             return false;
         });
 
         if (g.lives <= 0 || g.foes.some(function (f) { return f.y >= GROUND - 20; })) {
             g.over = true;
+            // After the thud, if it was a drop that ended it.
+            play('over', g.hit > 0 ? 0.45 : 0);
             keepBest(g.score);
         } else if (!g.foes.length) {
             g.wave++;
+            play('wave');
             newWave();
         }
     }
@@ -212,6 +229,7 @@
     }
 
     function words() {
+        if (sound) say('sound', sound.muted() ? 'Sound off' : 'Sound on');
         say('score', 'Score ' + game.score);
         say('wave', 'Wave ' + game.wave);
         say('lives', 'Scopes ' + Math.max(game.lives, 0));
@@ -252,7 +270,8 @@
         box.innerHTML = '<canvas></canvas><div class="bb-hud"><strong>CLOUD BUSTERS</strong><span class="bb-score"></span>'
             + '<span class="bb-wave"></span><span class="bb-lives"></span><span class="bb-best"></span></div>'
             + '<div class="bb-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
-            + '<p class="bb-hint">\u2190 \u2192 or A D move \u00b7 Space fire \u00b7 P pause \u00b7 Esc close</p>';
+            + '<button type="button" class="bb-sound" title="Turn the game\u2019s sounds on or off (M)"></button>'
+            + '<p class="bb-hint">\u2190 \u2192 or A D move \u00b7 Space fire \u00b7 P pause \u00b7 M sound \u00b7 Esc close</p>';
         document.body.appendChild(box);
         canvas = box.querySelector('canvas');
         draw = canvas.getContext('2d');
@@ -263,6 +282,9 @@
             colours[name] = theme.getPropertyValue('--' + name).trim();
         });
         fit();
+        sound = window.GsmSound ? window.GsmSound.open('busters') : null;
+        box.querySelector('.bb-sound').hidden = !sound;
+        box.querySelector('.bb-sound').addEventListener('click', quieten);
         held = {};
         last = 0;
         newGame();
@@ -272,8 +294,18 @@
         frame = requestAnimationFrame(loop);
     }
 
+    function quieten() {
+        if (!sound) return;
+        sound.mute(!sound.muted());
+        // The keys stay the game's, and Space does not press the button.
+        box.focus();
+        words();
+    }
+
     function close() {
         if (!box) return;
+        if (sound) sound.close();
+        sound = null;
         keepBest(game.score);
         cancelAnimationFrame(frame);
         run = 0;
@@ -306,7 +338,7 @@
             return;
         }
         if (clicks > 5 && e.target.closest('header .brand-mark')) return;
-        if (box && (!box.contains(e.target) || e.target.closest('button'))) {
+        if (box && (!box.contains(e.target) || e.target.closest('button:not(.bb-sound)'))) {
             close();
             run = clicks;
         }
@@ -321,6 +353,7 @@
         e.stopPropagation();
         if (key === 'Escape') { close(); return; }
         if (key === 'p') { if (!e.repeat) game.paused = !game.paused; }
+        else if (key === 'm') { if (!e.repeat) quieten(); }
         else if (key === 'Enter') { if (game.over) newGame(); }
         else held[key] = true;
         words();
