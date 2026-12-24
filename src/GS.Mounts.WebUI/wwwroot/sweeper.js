@@ -1,0 +1,329 @@
+// Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+// Comet Sweeper: tap five times on the little crescent moon at the top left of a phone or tablet, and a small saucer
+// breaks up the comets before they break it. Made to be played beside a telescope: no sound, red at night, and lifting
+// the thumb stops everything. It opens under the top bar, so that STOP ALL stays in reach, and behind dialogs and pop-up
+// notices. A computer has Cloud Busters instead. In English only, for fun. Nothing here talks to the server or a mount.
+(function () {
+    var BEST = 'gsm-sweeper-best';
+    // Comets by size, 1 to 3: how wide, and what breaking one is worth.
+    var SIZE = [0, 12, 22, 34], WORTH = [0, 100, 50, 20];
+
+    var box = null, canvas, draw, game, colours, frame = 0, last = 0, wide = 0, high = 0;
+    // The thumb on the screen: where it came down, and where it is now.
+    var thumb = null;
+
+    var style = [
+        '.sweeper { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; overflow: hidden; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }',
+        ':root[data-theme="day"] .sweeper { --moon: #e8e6df; --mare: #9aa4a6; --green: #52b788; --yellow: #f2c84b; --red: #ef6461; }',
+        '.sweeper canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }',
+        '.sweeper .cs-hud { position: absolute; top: 10px; left: 12px; right: 56px; display: flex; flex-wrap: wrap; gap: 0 1rem; pointer-events: none; }',
+        '.sweeper .cs-hud strong { flex-basis: 100%; }',
+        '.sweeper .cs-message { position: absolute; top: 62%; left: 12px; right: 12px; text-align: center; font-size: 1.15rem; white-space: pre-line; pointer-events: none; }',
+        '.sweeper button { position: absolute; top: 8px; right: 8px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.3rem; line-height: 1; padding: .5rem .8rem; }'
+    ].join('\n');
+
+    function best() {
+        try { return +localStorage.getItem(BEST) || 0; } catch (e) { return 0; }
+    }
+
+    function keepBest(score) {
+        try { if (score > best()) localStorage.setItem(BEST, score); } catch (e) { /* no storage: no best score */ }
+    }
+
+    // ---- A game ----------------------------------------------------------------------------------------
+
+    function newGame() {
+        game = { score: 0, lives: 3, wave: 1, shots: [], comets: [], reload: 0, over: false, begun: false };
+        newSaucer();
+        game.safe = 0;
+        newWave();
+    }
+
+    function newSaucer() {
+        game.saucer = { x: wide / 2, y: high / 2, vx: 0, vy: 0, heading: -Math.PI / 2 };
+        game.safe = 2.5;
+    }
+
+    function comet(x, y, size, way) {
+        var speed = (20 + Math.random() * 30 + game.wave * 4) * (4 - size) * 0.7;
+        var shape = [];
+        for (var i = 0; i < 9; i++) shape.push(0.7 + Math.random() * 0.4);
+        return { x: x, y: y, size: size, vx: Math.cos(way) * speed, vy: Math.sin(way) * speed, shape: shape };
+    }
+
+    // New comets come in from the edges, heading roughly for the saucer.
+    function newWave() {
+        game.shots = [];
+        for (var i = 0; i < Math.min(2 + game.wave, 8); i++) {
+            var across = Math.random() < 0.5;
+            var x = across ? Math.random() * wide : (Math.random() < 0.5 ? 0 : wide);
+            var y = across ? (Math.random() < 0.5 ? 0 : high) : Math.random() * high;
+            var way = Math.atan2(game.saucer.y - y, game.saucer.x - x) + (Math.random() - 0.5) * 0.9;
+            game.comets.push(comet(x, y, 3, way));
+        }
+    }
+
+    // What leaves one side comes back at the other.
+    function drift(p, t) {
+        p.x = (p.x + p.vx * t + wide) % wide;
+        p.y = (p.y + p.vy * t + high) % high;
+    }
+
+    function near(a, b, within) {
+        return Math.hypot(a.x - b.x, a.y - b.y) < within;
+    }
+
+    function steer(t) {
+        var s = game.saucer;
+        var dx = thumb.x - thumb.fromX, dy = thumb.y - thumb.fromY;
+        var pull = Math.hypot(dx, dy);
+        // A small drag turns the saucer; a longer one flies it too.
+        if (pull > 6) s.heading = Math.atan2(dy, dx);
+        if (pull > 30) {
+            var push = Math.min((pull - 30) / 50, 1) * 260;
+            s.vx += Math.cos(s.heading) * push * t;
+            s.vy += Math.sin(s.heading) * push * t;
+        }
+        var slow = Math.pow(0.6, t), fast = Math.hypot(s.vx, s.vy);
+        if (fast > 220) slow *= 220 / fast;
+        s.vx *= slow;
+        s.vy *= slow;
+        drift(s, t);
+    }
+
+    function step(t) {
+        var g = game, s = g.saucer;
+        steer(t);
+        g.safe = Math.max(0, g.safe - t);
+        g.reload -= t;
+        if (g.reload <= 0) {
+            g.shots.push({ x: s.x, y: s.y, vx: Math.cos(s.heading) * 420, vy: Math.sin(s.heading) * 420, left: 0.8 });
+            g.reload = 0.35;
+        }
+        g.comets.forEach(function (c) { drift(c, t); });
+
+        var broken = [];
+        g.shots = g.shots.filter(function (p) {
+            drift(p, t);
+            p.left -= t;
+            if (p.left <= 0) return false;
+            var at = g.comets.findIndex(function (c) { return near(p, c, SIZE[c.size]); });
+            if (at < 0) return true;
+            var c = g.comets.splice(at, 1)[0];
+            g.score += WORTH[c.size];
+            if (c.size > 1)
+                for (var i = 0; i < 2; i++) broken.push(comet(c.x, c.y, c.size - 1, Math.random() * Math.PI * 2));
+            return false;
+        });
+        g.comets = g.comets.concat(broken);
+
+        if (!g.safe && g.comets.some(function (c) { return near(s, c, SIZE[c.size] + 9); })) {
+            g.lives--;
+            if (g.lives > 0) newSaucer();
+            else {
+                g.over = true;
+                keepBest(g.score);
+            }
+        }
+        if (!g.over && !g.comets.length) {
+            g.wave++;
+            newWave();
+        }
+    }
+
+    // ---- Drawing ---------------------------------------------------------------------------------------
+
+    function line(points, colour) {
+        draw.strokeStyle = colour;
+        draw.lineWidth = 2;
+        draw.beginPath();
+        points.forEach(function (p, i) { draw[i ? 'lineTo' : 'moveTo'](p[0], p[1]); });
+        draw.stroke();
+    }
+
+    function paintComet(c) {
+        var r = SIZE[c.size], fast = Math.hypot(c.vx, c.vy) || 1;
+        var ux = c.vx / fast, uy = c.vy / fast;
+        // Its tail streams out behind.
+        draw.globalAlpha = 0.45;
+        [-0.6, 0, 0.6].forEach(function (side) {
+            var x = c.x - uy * r * side, y = c.y + ux * r * side;
+            var long = r * (side ? 1.8 : 2.6);
+            line([[x - ux * r * 0.9, y - uy * r * 0.9], [x - ux * long, y - uy * long]], colours.mare);
+        });
+        draw.globalAlpha = 1;
+        var points = c.shape.map(function (bump, i) {
+            var a = i / c.shape.length * Math.PI * 2;
+            return [c.x + Math.cos(a) * r * bump, c.y + Math.sin(a) * r * bump];
+        });
+        points.push(points[0]);
+        line(points, colours.moon);
+    }
+
+    function paintSaucer() {
+        var s = game.saucer;
+        // Fades in and out while nothing can harm it: no flashing.
+        draw.globalAlpha = game.safe ? 0.55 + 0.35 * Math.sin(game.safe * 6) : 1;
+        draw.fillStyle = colours.green;
+        draw.beginPath();
+        draw.ellipse(s.x, s.y + 2, 14, 5.5, 0, 0, Math.PI * 2);
+        draw.fill();
+        draw.fillStyle = colours.moon;
+        draw.beginPath();
+        draw.arc(s.x, s.y - 1, 6, Math.PI, 0);
+        draw.fill();
+        // The little barrel shows which way it fires.
+        line([[s.x + Math.cos(s.heading) * 14, s.y + Math.sin(s.heading) * 14],
+            [s.x + Math.cos(s.heading) * 21, s.y + Math.sin(s.heading) * 21]], colours.yellow);
+        draw.globalAlpha = 1;
+    }
+
+    function paint() {
+        draw.setTransform(1, 0, 0, 1, 0, 0);
+        draw.clearRect(0, 0, canvas.width, canvas.height);
+        draw.setTransform(canvas.width / wide, 0, 0, canvas.height / high, 0, 0);
+        game.comets.forEach(paintComet);
+        draw.fillStyle = colours.yellow;
+        game.shots.forEach(function (p) { draw.fillRect(p.x - 2, p.y - 2, 4, 4); });
+        if (!game.over) paintSaucer();
+    }
+
+    // Only what has changed is written, so that the words are not redrawn sixty times a second.
+    function say(part, words) {
+        var at = box.querySelector('.cs-' + part);
+        if (at.textContent !== words) at.textContent = words;
+    }
+
+    function words() {
+        say('score', 'Score ' + game.score);
+        say('wave', 'Wave ' + game.wave);
+        say('lives', 'Saucers ' + Math.max(game.lives, 0));
+        say('best', 'Best ' + Math.max(best(), game.score));
+        say('message', game.over ? 'THE COMETS WIN\nTouch to play again'
+            : thumb ? ''
+                : game.begun ? 'PAUSED\nTouch to carry on'
+                    : 'Touch and drag to fly\nThe saucer fires by itself\nLift your thumb to pause');
+    }
+
+    function loop(now) {
+        if (!box) return;
+        // A long gap, as when the phone was asleep, is not played through.
+        var t = Math.min((now - (last || now)) / 1000, 0.05);
+        last = now;
+        // Time passes only under a thumb, and not while a dialog is over the game.
+        if (thumb && !game.over && !document.querySelector('.confirm-backdrop:not(.closed)')) step(t);
+        paint();
+        words();
+        frame = requestAnimationFrame(loop);
+    }
+
+    // ---- The thumb -------------------------------------------------------------------------------------
+
+    function down(e) {
+        e.preventDefault();
+        if (thumb) return;
+        if (game.over) newGame();
+        game.begun = true;
+        thumb = { id: e.pointerId, fromX: e.clientX, fromY: e.clientY, x: e.clientX, y: e.clientY };
+        // The drag is still ours when the thumb strays over the top bar.
+        try { canvas.setPointerCapture(e.pointerId); } catch (ignored) { /* no such pointer to hold */ }
+    }
+
+    function move(e) {
+        if (!thumb || e.pointerId !== thumb.id) return;
+        thumb.x = e.clientX;
+        thumb.y = e.clientY;
+    }
+
+    function lift(e) {
+        if (thumb && e.pointerId === thumb.id) thumb = null;
+    }
+
+    // ---- Opening and closing ---------------------------------------------------------------------------
+
+    function fit() {
+        var sharp = window.devicePixelRatio || 1;
+        wide = canvas.clientWidth || 1;
+        high = canvas.clientHeight || 1;
+        canvas.width = Math.round(wide * sharp);
+        canvas.height = Math.round(high * sharp);
+    }
+
+    function addStyle(id, css) {
+        if (document.getElementById(id)) return;
+        var sheet = document.createElement('style');
+        sheet.id = id;
+        sheet.textContent = css;
+        document.head.appendChild(sheet);
+    }
+
+    function open() {
+        addStyle('sweeper-style', style);
+        box = document.createElement('div');
+        box.className = 'sweeper';
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-label', 'Comet Sweeper');
+        box.innerHTML = '<canvas></canvas><div class="cs-hud"><strong>COMET SWEEPER</strong><span class="cs-score"></span>'
+            + '<span class="cs-wave"></span><span class="cs-lives"></span><span class="cs-best"></span></div>'
+            + '<div class="cs-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>';
+        document.body.appendChild(box);
+        canvas = box.querySelector('canvas');
+        draw = canvas.getContext('2d');
+        // The theme's colours, so that a night screen stays red.
+        var theme = getComputedStyle(box);
+        colours = {};
+        ['moon', 'mare', 'green', 'yellow'].forEach(function (name) {
+            colours[name] = theme.getPropertyValue('--' + name).trim();
+        });
+        canvas.addEventListener('pointerdown', down);
+        canvas.addEventListener('pointermove', move);
+        canvas.addEventListener('pointerup', lift);
+        canvas.addEventListener('pointercancel', lift);
+        fit();
+        thumb = null;
+        last = 0;
+        newGame();
+        words();
+        frame = requestAnimationFrame(loop);
+    }
+
+    function close() {
+        if (!box) return;
+        keepBest(game.score);
+        cancelAnimationFrame(frame);
+        run = 0;
+        thumb = null;
+        box.remove();
+        box = null;
+    }
+
+    // How many taps have come in a row at one spot, each soon after the one before it, the first of them on the crescent.
+    var run = 0, latest = null;
+    function count(e) {
+        var more = run && e.timeStamp - latest.timeStamp < 600
+            && Math.hypot(e.clientX - latest.clientX, e.clientY - latest.clientY) < 30;
+        run = more ? run + 1 : e.target.closest && e.target.closest('header .brand-mark') ? 1 : 0;
+        latest = e;
+        return run;
+    }
+
+    // The fifth tap on the crescent opens the game, and any more in the same run are not for it. After that a tap
+    // anywhere else, such as on the top bar, puts the game away and does its own work.
+    document.addEventListener('click', function (e) {
+        var taps = count(e);
+        if (!box) {
+            if (taps !== 5 || matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            open();
+            return;
+        }
+        if (taps > 5 && e.target.closest('header .brand-mark')) return;
+        if (!box.contains(e.target) || e.target.closest('button')) {
+            close();
+            run = taps;
+        }
+    }, true);
+
+    window.addEventListener('resize', function () { if (box) fit(); });
+    // A thumb on a phone needs more than the little crescent to aim at, and quick taps must not zoom the page.
+    addStyle('sweeper-mark-style', '@media (hover: none), (pointer: coarse) { header .brand-mark { position: relative; touch-action: manipulation; } header .brand-mark::after { content: ""; position: absolute; inset: -10px -6px -10px -10px; } }');
+})();
