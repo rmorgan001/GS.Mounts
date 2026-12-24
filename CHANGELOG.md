@@ -8,6 +8,17 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **Notices page:** an address that names no mount now opens a tab, and **Remove read** says what it removes.
+- **Limit headroom** no longer counts the tracking allowance while you move the mount by hand.
+- **Supply voltage:** a figure that can no longer be read is not shown. A low-voltage warning already raised stays.
+- **Axis-speed dials:** one that has measured nothing yet no longer says what the axis is doing.
+- **Deleting a site** also takes it off the pointing models that had it as their default site.
+- **Sites page:** it now says when something is wrong with the sites file, and how many saved sites cannot be used.
+- **Longitude:** the wizard’s “did you mean” question is now asked on the Sites and Setup pages too.
+- **First start:** one that was cut short is finished at the next start.
+
 ## [0.1.6] - 2026-12-24
 
 ### Added
