@@ -2664,6 +2664,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Done</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Last error {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: error {1}′</value></data>
+  <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: last measured {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Start a stage to measure its error.</value></data>
   <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>keep turning this way</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>turn the other way</value></data>
@@ -3162,6 +3163,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}. Then press {2} on the Points tab.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>The check compares how fast the star drifts, not which way, and with one star it tests only part of the error. Agreement is a good sign, not proof.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>you have gone past: turn back a little</value></data>
+  <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>as near as this measurement can tell: measure again, or stop here</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Start the stage again.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 has sent nothing for a while. Check that it is still guiding; the measurement goes on when it does.</value></data>
