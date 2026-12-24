@@ -22,7 +22,7 @@
         </div>
     }
     @* Armed, so the owner holding the phone knows the mount will act by itself. *@
-    @if (state.Watchdog is { ActingInSeconds: null, State: Abstractions.Ui.WatchdogState.Armed } armed)
+    @if (state.Watchdog is { ActingInSeconds: null, State: Abstractions.Ui.WatchdogState.Armed or Abstractions.Ui.WatchdogState.Acting } armed)
     {
         <div class="watchdog-armed hc-armed" data-watchdog="armed"><MenuIcon Name="shield" />@WatchdogText.Of(Text, armed)</div>
     }

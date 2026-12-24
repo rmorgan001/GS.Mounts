@@ -250,4 +250,119 @@ public sealed class ClientWatchdogStateTests : IDisposable
 
         Line("Watchdog: stopping axis 1:").ShouldContain("client 7 made no call for 10 s");
     }
+
+    // A park takes minutes. Its task is the test's to end, and the mount slews meanwhile.
+    private TaskCompletionSource<bool> AParkThatTakesTime()
+    {
+        var park = new TaskCompletionSource<bool>();
+        _r.Target.OnPark = () =>
+        {
+            _r.Target.Tracking = false;
+            _r.Target.Moving = true;
+            return park.Task;
+        };
+        return park;
+    }
+
+    private void Arrive(TaskCompletionSource<bool> park)
+    {
+        _r.Target.Moving = false;
+        _r.Target.Parked = true;
+        park.SetResult(true);
+        SessionHarness.Until(() => Logged("Watchdog: done: parked") == 1, "the park to be told of");
+    }
+
+    [Fact]
+    public void While_its_own_park_runs_the_bar_says_it_is_parking()
+    {
+        var park = AParkThatTakesTime();
+
+        _r.Pass(31 * Minute);
+
+        var status = _r.Dog.Status();
+        status.State.ShouldBe(WatchdogState.Acting);
+        status.Action.ShouldBe(GoneAction.Park);
+        status.ActingIn.ShouldBeNull();
+        status.DueIn.ShouldBeNull();
+        _r.Dog.Describe().ShouldBe("it is acting");
+
+        Arrive(park);
+        _r.Pass(2 * Minute);
+
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidPark);
+    }
+
+    // Probe B of the review: the bar went to "armed, parks in 30 min" while the mount slewed to park.
+    [Fact]
+    public void Keep_going_pressed_while_it_parks_does_not_end_the_park_and_the_bar_goes_on_saying_so()
+    {
+        var park = AParkThatTakesTime();
+        _r.Pass(31 * Minute);
+
+        _r.Dog.KeepGoing();
+        _r.Pass(5);
+
+        var status = _r.Dog.Status();
+        status.State.ShouldBe(WatchdogState.Acting);
+        status.DueIn.ShouldBeNull();
+        status.ActingIn.ShouldBeNull();
+        _r.Target.Calls.ShouldBe(["park"]);
+        Line("Watchdog: Keep going was pressed").ShouldContain("it carries on");
+        Logged("Watchdog: warning cleared").ShouldBe(0);
+
+        // Afterwards it is the watchdog that parked the mount, and the bar says so.
+        Arrive(park);
+        _r.Pass(2 * Minute);
+
+        var after = _r.Dog.Status();
+        after.State.ShouldBe(WatchdogState.DidPark);
+        after.Minutes.ShouldBe(2);
+        Line("Watchdog: warning cleared").ShouldContain("it has acted");
+    }
+
+    [Fact]
+    public void A_use_of_the_pages_while_it_parks_does_not_hide_that_it_parked_the_mount()
+    {
+        var park = AParkThatTakesTime();
+        _r.Pass(31 * Minute);
+
+        _r.Dog.UiTouched();
+        _r.Dog.SetGoing();
+        _r.Pass(5);
+
+        _r.Dog.Status().State.ShouldBe(WatchdogState.Acting);
+
+        Arrive(park);
+        _r.Pass(2 * Minute);
+
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidPark);
+    }
+
+    // The settings may change while it parks: the bar says what it is doing, not what it would do next time.
+    [Fact]
+    public void The_bar_says_what_it_is_doing_whatever_the_setting_is_changed_to_meanwhile()
+    {
+        var park = AParkThatTakesTime();
+        _r.Pass(31 * Minute);
+
+        _r.Settings = new WatchdogSettings { On = true, GoneAction = GoneAction.StopTracking };
+
+        _r.Dog.Status().Action.ShouldBe(GoneAction.Park);
+        Arrive(park);
+    }
+
+    // Someone who comes after the park has ended is there: the bar goes back to why it is not armed.
+    [Fact]
+    public void Keep_going_after_the_park_has_ended_still_counts()
+    {
+        var park = AParkThatTakesTime();
+        _r.Pass(31 * Minute);
+        Arrive(park);
+        _r.Pass(Minute);
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidPark);
+
+        _r.Dog.KeepGoing();
+
+        _r.Dog.Status().State.ShouldBe(WatchdogState.Parked);
+    }
 }

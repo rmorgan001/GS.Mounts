@@ -176,6 +176,21 @@ public sealed class WatchdogPageTests : IDisposable
         drawn.ShouldContain(says + at.ToString("t", CultureInfo.CurrentCulture));
     }
 
+    // While its own park or stop runs, the bar says so, with the shield and no Keep going: only Stop ends a park.
+    [Theory]
+    [InlineData(GoneAction.Park, "Watchdog is parking the mount")]
+    [InlineData(GoneAction.StopTracking, "Watchdog is stopping tracking")]
+    [InlineData(GoneAction.AlertOnly, "Watchdog is raising an alert")]
+    public async Task While_it_acts_the_state_bar_says_what_it_is_doing(GoneAction action, string says)
+    {
+        var drawn = await StateBar(new WatchdogLine([], null, action, WatchdogState.Acting));
+
+        drawn.ShouldContain(says);
+        drawn.ShouldContain("watchdog-armed");
+        drawn.ShouldContain("icon shield");
+        drawn.ShouldNotContain("watchdog-keep");
+    }
+
     [Fact]
     public async Task Not_armed_the_state_bar_has_no_shield()
     {
@@ -187,6 +202,7 @@ public sealed class WatchdogPageTests : IDisposable
 
     [Theory]
     [InlineData(WatchdogState.Armed, true)]
+    [InlineData(WatchdogState.Acting, true)]
     [InlineData(WatchdogState.NotTracking, false)]
     public async Task The_phone_has_the_shield_while_armed(WatchdogState state, bool shown)
     {

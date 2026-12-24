@@ -3079,6 +3079,15 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WatchdogStateFailed" xml:space="preserve">
     <value>Überwachung vor {0} min fehlgeschlagen: Montierung prüfen</value>
   </data>
+  <data name="WatchdogStateActingPark" xml:space="preserve">
+    <value>Überwachung parkt die Montierung</value>
+  </data>
+  <data name="WatchdogStateActingStopTracking" xml:space="preserve">
+    <value>Überwachung stoppt die Nachführung</value>
+  </data>
+  <data name="WatchdogStateActingAlertOnly" xml:space="preserve">
+    <value>Überwachung gibt eine Meldung aus</value>
+  </data>
   <data name="PmTodoCount" xml:space="preserve">
     <value>{0} zu erledigen</value>
   </data>

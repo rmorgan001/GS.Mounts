@@ -23,9 +23,10 @@ namespace GS.Mounts.WebUI.Pages;
 /// <summary>What the watchdog says of itself, the same on every page that says it.</summary>
 public static class WatchdogText
 {
-    /// <summary>Armed: it will act if nothing comes, or it is counting down to it.</summary>
+    /// <summary>Armed: it will act if nothing comes, it is counting down to it, or it is acting now.</summary>
     public static bool IsArmed(WatchdogLine? watching) =>
-        watching is { } line && (line.ActingInSeconds is not null || line.State == WatchdogState.Armed);
+        watching is { } line
+        && (line.ActingInSeconds is not null || line.State is WatchdogState.Armed or WatchdogState.Acting);
 
     /// <summary>The line for what it is doing now.</summary>
     public static string Of(IStringLocalizer<Strings> text, WatchdogLine watching) => watching switch
@@ -34,6 +35,7 @@ public static class WatchdogText
         { State: WatchdogState.Armed, ActsAt: { } at } =>
             text["WatchdogArmedAt" + watching.Action, at.ToString("t", CultureInfo.CurrentCulture)],
         { State: WatchdogState.Armed } => text["WatchdogStateArmed" + watching.Action, watching.Minutes],
+        { State: WatchdogState.Acting } => text["WatchdogStateActing" + watching.Action],
         { State: WatchdogState.Held } => text["WatchdogStateHeld" + watching.Hold],
         _ => text["WatchdogState" + watching.State, watching.Minutes]
     };
