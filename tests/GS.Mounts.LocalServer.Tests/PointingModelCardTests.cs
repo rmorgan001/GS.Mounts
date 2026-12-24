@@ -205,6 +205,28 @@ public sealed class PointingModelCardTests : IDisposable
 
     // ---- What the server gives it -----------------------------------------------------------------------
 
+    // Deleting a site leaves its number on the models that named it: the card must not go on showing it.
+    [Fact]
+    public async Task A_deleted_site_is_no_longer_a_models_default_site()
+    {
+        Switch(true);
+        _h.Slots[1].Connect(1);
+        var service = _h.Slots[1].Mount.PointingModel!;
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        var site = _h.Sites.Create(new("Dark field", 40, -3, 600));
+        var panel = new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites).Panel(1);
+        panel.PointingNewModel("Refractor", "80 mm");
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        var model = panel.ReadPointingModel().Models.Single(m => m.Name == "Refractor").Id;
+        panel.PointingSetModelSite(model, site.Id);
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        panel.ReadPointingModel().Models.Single(m => m.Id == model).DefaultSiteId.ShouldBe(site.Id);
+
+        _h.Sites.Delete(site.Id);
+
+        panel.ReadPointingModel().Models.Single(m => m.Id == model).DefaultSiteId.ShouldBeNull();
+    }
+
     [Fact]
     public void With_the_switch_off_the_panel_gives_no_model()
     {

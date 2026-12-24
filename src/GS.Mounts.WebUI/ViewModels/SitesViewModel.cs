@@ -43,6 +43,9 @@ public sealed class SitesViewModel(ISiteManager sites) : ObservableObject
 
     private static CultureInfo Culture => CultureInfo.CurrentCulture;
 
+    /// <summary>What is wrong with the sites file, such as that changes are not being saved; null when nothing is.</summary>
+    public string? Warning => sites.Warning;
+
     public IReadOnlyList<SiteRow> Rows =>
     [
         .. sites.GetAll().Select(s => new SiteRow(

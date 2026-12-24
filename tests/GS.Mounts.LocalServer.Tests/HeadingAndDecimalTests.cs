@@ -70,6 +70,26 @@ public sealed class HeadingAndDecimalTests : IDisposable
     }
 
     [Fact]
+    public async Task The_sites_page_says_what_is_wrong_with_the_sites_file()
+    {
+        var folder = Path.GetDirectoryName(_h.SettingsFile)!;
+        _h.Sites.Create(new("Garden", 51.5, -0.12, 40));
+        var file = Path.Combine(folder, "sites.json");
+        File.WriteAllText(file, System.Text.RegularExpressions.Regex.Replace(
+            File.ReadAllText(file), "(\"latitudeDeg\":\\s*)51\\.5", "${1}151.5"));
+
+        var view = new SitesViewModel(new GS.Mounts.Infrastructure.Sites.SiteManager(folder, _h.Settings));
+
+        view.Warning.ShouldNotBeNull().ShouldContain("cannot be used");
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            sites: new GS.Mounts.Infrastructure.Sites.SiteManager(folder, _h.Settings));
+        using var client = new HttpClient { BaseAddress = host.Address };
+        (await client.GetStringAsync("/sites")).ShouldContain("cannot be used");
+    }
+
+    [Fact]
     public void The_sites_form_does_the_same()
     {
         var view = new SitesViewModel(_h.Sites);

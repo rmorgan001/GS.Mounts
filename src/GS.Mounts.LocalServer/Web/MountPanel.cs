@@ -280,6 +280,9 @@ public sealed class MountPanel(
         return new PolarErrorState(told[4], told[5]);
     }
 
+    // A site since deleted is no longer a model's: its number stays in the model's file and is never given out again.
+    private int? StillSaved(int? siteId) => siteId is { } id && sites?.Get(id) is null ? null : siteId;
+
     private static PointingModelEntry Entry(
         GS.Mounts.Infrastructure.PointingModel.PointingModelInfo model, GS.Mounts.Infrastructure.PointingModel.ModelSummary? summary, string[] names,
         bool southern)
@@ -342,7 +345,8 @@ public sealed class MountPanel(
             ModelName = result.Models.FirstOrDefault(m => m.Id == result.ModelId)?.Name ?? "",
             ModelMeasurements = result.Measurements,
             // Another model is told as of the hemisphere it was last used in.
-            Models = [.. result.Models.Select(m => Entry(m, result.Summaries.GetValueOrDefault(m.Id), names, m.Fingerprint?.Southern ?? southern))],
+            Models = [.. result.Models.Select(m => Entry(m, result.Summaries.GetValueOrDefault(m.Id), names, m.Fingerprint?.Southern ?? southern)
+                with { DefaultSiteId = StillSaved(m.DefaultSiteId) })],
             DeletedModels = [.. result.DeletedModels.Select(d => new DeletedModelState(d.Model.Id, d.Model.Name, d.DeletedUtc, d.Measurements))],
             CarriedTerms = result.Carried is { } carried ? [.. new[] { carried.Ch is null ? null : "CH", carried.Np is null ? null : "NP" }.OfType<string>()] : [],
             CarriedSetups = result.Carried?.Frames ?? 0,

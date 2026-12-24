@@ -9,6 +9,10 @@
 <h2 class="full-page">@Text["Sites"]</h2>
 @if (_view is not null)
 {
+    @if (_view.Warning is { } warning)
+    {
+        <Notice Role="status" About="@(warning)">@warning</Notice>
+    }
     @if (_view.ErrorMessage is { } error)
     {
         <Notice Role="alert" Dismissed="@(_view.ClearError)" About="@(error)">@error</Notice>

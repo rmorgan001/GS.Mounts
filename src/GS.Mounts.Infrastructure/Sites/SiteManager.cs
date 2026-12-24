@@ -79,7 +79,18 @@ public sealed class SiteManager : ISiteManager
     public bool IsReadOnly => _store.IsReadOnly;
 
     /// <inheritdoc />
-    public string? Warning => _store.Warning;
+    public string? Warning
+    {
+        get
+        {
+            var unusable = _store.Value.Unusable.Count;
+            var left = unusable == 0
+                ? null
+                : $"{(unusable == 1 ? "1 site" : $"{unusable} sites")} in sites.json cannot be used and "
+                  + $"{(unusable == 1 ? "is" : "are")} left in the file. The log says why.";
+            return _store.Warning is { } file ? left is null ? file : $"{file} {left}" : left;
+        }
+    }
 
     /// <inheritdoc />
     public bool WarningIsError => _store.Failed;

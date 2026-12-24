@@ -138,6 +138,7 @@ public sealed class SiteManagerTests : IDisposable
 
         again.GetAll().ShouldBeEmpty();
         again.LoadMessages.ShouldContain(m => m.Contains("120"));
+        again.Warning.ShouldNotBeNull().ShouldContain("1 site in sites.json cannot be used");
         made.Id.ShouldBe(1);
     }
 
