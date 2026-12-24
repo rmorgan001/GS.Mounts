@@ -20,26 +20,27 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 10 | `update-check.md` | Fetches from outside | Reviewed and findings fixed 2026-12-23 |
 | 11 | `phone-alerts.md` | Sends alerts off the machine | Reviewed and findings fixed 2026-12-23 |
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
-| 13 | `notices.md` | Display | Reviewed 2026-12-24. Findings open; see below |
-| 14 | `popout-notices.md` | Display | Reviewed 2026-12-24. Findings open; see below |
+| 13 | `notices.md` | Display | Reviewed 2026-12-24. Medium findings fixed, low ones open; see below |
+| 14 | `popout-notices.md` | Display | Reviewed 2026-12-24. Medium findings fixed, low ones open; see below |
 | 15 | `sites.md` | Saved places | Reviewed 2026-12-23. Medium findings fixed, low ones open; see below |
-| 16 | `mount-gauges.md` | Display | Reviewed 2026-12-24. Findings open; see below |
+| 16 | `mount-gauges.md` | Display | Reviewed 2026-12-24. Medium findings fixed, low ones open; see below |
 | 17 | `new-install-defaults.md` | First-run values | Reviewed 2026-12-23. Medium findings fixed, low ones open; see below |
 | 18 | `panel-switches.md` | Display | Reviewed 2026-12-24. No fault found |
 
 ## Notices findings
 
-From the review of 2026-12-24, by a higher model, of `notices.md` and `popout-notices.md`, on a scratch copy. All open.
-No high findings. "Run" means a probe test showed it; "read" means from the code.
+From the review of 2026-12-24, by a higher model, of `notices.md` and `popout-notices.md`, on a scratch copy.
+No high findings. The medium ones are fixed, with tests (the pop-out one not tried in the desktop window). "Run" means a probe test showed it; "read" means from the code.
 
-Medium:
+Medium, fixed 2026-12-24:
 
 1. In the desktop window, a pop-out's notice badge and "more" button do nothing: the pop-out drops the request for a
    server page. Read; not tried in the desktop window.
 2. "Session log at that time" can open another mount's log: the link carries no mount. Run.
 3. **Mark all read** also marks notices hidden by the search box or severity filter, or beyond the first 50. Run.
+   Now it leaves the hidden ones; those past the first 50 it still takes, as the page says how many there are.
 
-Low:
+Low, open (5 is closed by the one count a tab now shows, and the second tooltip of 6 is put right):
 
 4. A notice raised again as Warning keeps the Error level it had while unread. Run.
 5. The page can open on "No notices" while the menu counts unread Info. Read.
@@ -50,16 +51,16 @@ Also: `popout-notices.md` is out of date; the badge now goes to the Notices page
 
 ## Mount gauges and panel switches findings
 
-From the review of 2026-12-24, by a higher model, on the simulator and fakes. All open. No high findings, and no fault
+From the review of 2026-12-24, by a higher model, on the simulator and fakes. No high findings, and no fault
 in the panel switches. No browser, no mount.
 
-Medium:
+Medium, fixed 2026-12-24, with tests:
 
 1. One lost poll resets the axis-speed dial, so on a link losing 1 poll in 8 a creeping axis is never flagged. A failed
    poll republishes the last sample time, and the meter clears on a time that is not later. Run.
 2. The PEC worm ring is not grey while a curve marked out of sync plays after "Use anyway". Run at the engine.
 
-Low:
+Low, open:
 
 3. Limit headroom reads wrong during a hand move with tracking on; the mount is still stopped correctly. Run.
 4. The supply voltage keeps its last figure when a read fails. Read.
