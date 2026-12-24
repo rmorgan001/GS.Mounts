@@ -305,7 +305,7 @@
             open();
             return;
         }
-        if (clicks > 5) return;
+        if (clicks > 5 && e.target.closest('header .brand-mark')) return;
         if (box && (!box.contains(e.target) || e.target.closest('button'))) {
             close();
             run = clicks;
