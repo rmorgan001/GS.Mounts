@@ -1,0 +1,134 @@
+// Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+// Double-click the moon that a mount not connected shows, and a story climbs away into the stars. It opens under the
+// top bar, so that STOP ALL stays in reach, and behind dialogs and pop-up notices. In English only, for fun.
+(function () {
+    var SPEED = 45;   // pixels a second; bigger is faster
+    var story = null;
+
+    var words = `
+<h1>GREEN SWAMP MOUNTS</h1>
+<h2>EPISODE ONE<br>A NEW SCOPE</h2>
+<p>It is a time of clouds. The Grand Overcast, ruler of all bad weather, has built the GLARE: a floodlight as big as a moon, bright enough to wash every star out of the sky.</p>
+<p>A few brave stargazers have stolen its plans. Their leader, Lyra, keeper of the old star charts, hid them inside a little hand controller and dropped it, moments before the fog took her....</p>
+<h2>THE SWAMP</h2>
+<p>Far out in the green swamp lived Pip, a small white telescope on a second-hand mount. Pip swept dew off the porch, counted frogs, and longed to see something farther away than the neighbor's shed.</p>
+<p>One night the hand controller landed in the reeds with a splash. It beeped twice, lit its red buttons and played a shaky message: "Help us, Pip. You're the only scope still polar aligned."</p>
+<h2>THE OLD REFRACTOR</h2>
+<p>Pip carried the message to Bramwell, an ancient brass refractor who lived alone at the far end of the boardwalk. Some said he was odd. Some said he had once seen the Horsehead with his own lens.</p>
+<p>"There is a way of looking," said Bramwell softly, "that the Glare cannot touch. Let your eye adjust. Be patient. And never, ever trip over your own power cable."</p>
+<h2>THE STAR PARTY</h2>
+<p>To reach the Glare they needed a ride. At a crowded star party, among squabbling eyepieces and a suspicious pair of binoculars, they found Dusty, a battered old Dobsonian with a dented tube and a very high opinion of himself.</p>
+<p>His partner was Mopsy, a large orange cat who slept on the warm battery and spoke only in complaints. "She's not pretty," said Dusty, slapping his rusty wagon, "but she's made it up Kettle Hill in under twelve minutes."</p>
+<h2>INSIDE THE GLARE</h2>
+<p>The wagon rattled straight into the white blaze. Pip could see nothing at all. Then the hand controller chirped, the mount slewed, and there in a dark corner sat Lyra, her charts across her knees.</p>
+<p>"Aren't you a little short for a rescue telescope?" she asked. There was no time to answer. Fog was pouring down the corridors, and Dusty was arguing with a door.</p>
+<p>Bramwell stayed behind to hold it back. "Go!" he cried, as the mist closed over his brass. "A fogged lens clears, Pip. A wasted night does not!" And then he was gone.</p>
+<h2>THE LAST SHOT</h2>
+<p>The plans showed one weakness: a tiny off switch, no wider than a moth, at the end of a long narrow trench. To hit it, a telescope would have to track it perfectly for one full minute.</p>
+<p>Bigger scopes tried first. One drifted. One was bumped. One forgot to remove its lens cap, which nobody has mentioned since.</p>
+<p>Then Pip went in. The wind rose and the dew crept down. Three wicked moths dropped in close behind, until Dusty came roaring back out of the dark with Mopsy on the roof, yowling, and scattered them.</p>
+<p>"Trust your tracking, Pip," whispered a voice like old brass. Pip switched off the hand controller, took a long steady breath, and held the switch dead center. Ten seconds. Thirty. Sixty. CLICK.</p>
+<h2>THE DARK RETURNS</h2>
+<p>The Glare flickered, hummed and went out. Ten thousand stars came back at once, and across the swamp every porch, frog and telescope looked up.</p>
+<p>Lyra hung a medal around Pip's tube. Dusty pretended not to care. Mopsy sat on the medal. And the Grand Overcast, grumbling behind the horizon, began to plan his return....</p>
+<h2>PIP'S FRIENDS<br>More from Green Swamp</h2>
+<h3>GS Server</h3>
+<p>The ASCOM driver for SkyWatcher and Orion mounts: GoTo, tracking, guiding, PEC, park positions, gamepad control and a built-in simulator.</p>
+<h3>Point3DNina</h3>
+<p>A live 3D model of your telescope and mount inside NINA's Imaging tab.</p>
+<h3>Point3DWeb</h3>
+<p>Live 3D models of up to four mounts in any web browser, on Windows, Linux or macOS.</p>
+<h3>Point3D</h3>
+<p>A 3D model in a Windows program, showing where a German equatorial mount is pointing.</p>
+<h3>Log Analysis</h3>
+<p>A companion website for looking into your logs after a night out.</p>
+<h2>greenswamp.org<br>CLEAR SKIES</h2>
+`;
+
+    // Gold on black with white stars, but the theme's own colour where the screen must not spoil night vision.
+    var style = `
+.moon-story { --ink: #ffd54a; --star: #ffffff; position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; overflow: hidden; background: #000; perspective: 350px; cursor: pointer; font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; }
+:root[data-theme="dusk"] .moon-story, :root[data-theme="night"] .moon-story { --ink: var(--yellow); --star: var(--moon); }
+.moon-story canvas { position: absolute; inset: 0; }
+.moon-story .floor { position: absolute; bottom: 0; left: 50%; width: min(92vw, 720px); height: 180vh; transform: translateX(-50%) rotateX(25deg); transform-origin: 50% 100%; }
+.moon-story .words { position: absolute; top: 100%; width: 100%; color: var(--ink); opacity: .38; font-size: clamp(22px, 4.6vw, 40px); font-weight: 700; line-height: 1.5; animation: moon-story-up linear infinite; }
+.moon-story .words * { color: inherit; font-family: inherit; text-transform: none; }
+.moon-story .words h1, .moon-story .words h2 { text-align: center; margin: 0 0 .3em; font-size: 1.6em; letter-spacing: .08em; }
+.moon-story .words h2 { margin-bottom: 1.2em; font-size: 1.4em; }
+.moon-story .words h3 { text-align: center; margin: 0 0 .2em; font-size: 1.15em; letter-spacing: .06em; }
+.moon-story .words p { text-align: justify; margin: 0 0 1.2em; }
+@keyframes moon-story-up { from { transform: translateY(0); } to { transform: translateY(calc(-100% - 180vh)); } }
+.moon-story .fade { position: absolute; inset: 0 0 auto 0; height: 45vh; background: linear-gradient(#000 25%, transparent); }
+.moon-story button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid #555; color: #999; border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }
+.moon-story .hint { position: absolute; right: 12px; bottom: 8px; margin: 0; color: #777; font-size: 13px; }
+`;
+
+    // The round moon drawn in the middle of the area, not the area round it.
+    function onMoon(e) {
+        var area = e.target;
+        if (!area.matches || !area.matches('.cards.dash.offline')) return false;
+        var box = area.getBoundingClientRect();
+        var fromMiddle = Math.hypot(e.clientX - (box.left + box.width / 2), e.clientY - (box.top + box.height / 2));
+        return fromMiddle <= Math.min(box.width, box.height) / 2;
+    }
+
+    function stars(canvas) {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+        var g = canvas.getContext('2d');
+        g.fillStyle = getComputedStyle(story).getPropertyValue('--star').trim();
+        for (var i = 0; i < canvas.width * canvas.height / 2500; i++) {
+            g.globalAlpha = (Math.random() * 0.8 + 0.2) * 0.35;
+            var size = Math.random() < 0.97 ? 1 : 2;
+            g.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, size, size);
+        }
+    }
+
+    function open() {
+        if (!document.getElementById('moon-story-style')) {
+            var sheet = document.createElement('style');
+            sheet.id = 'moon-story-style';
+            sheet.textContent = style;
+            document.head.appendChild(sheet);
+        }
+        story = document.createElement('div');
+        story.className = 'moon-story';
+        story.setAttribute('role', 'dialog');
+        story.setAttribute('aria-label', 'Green Swamp Mounts');
+        story.innerHTML = '<canvas></canvas><div class="floor"><div class="words">' + words + '</div></div>'
+            + '<div class="fade"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
+            + '<p class="hint">Click to pause \u00b7 Esc to close</p>';
+        document.body.appendChild(story);
+        stars(story.querySelector('canvas'));
+        var climbing = story.querySelector('.words');
+        // The same speed however long the story is.
+        climbing.style.animationDuration = (climbing.offsetHeight + 1.8 * innerHeight) / SPEED + 's';
+        story.querySelector('button').focus();
+    }
+
+    function close() {
+        if (!story) return;
+        story.remove();
+        story = null;
+    }
+
+    document.addEventListener('dblclick', function (e) {
+        if (story || !onMoon(e)) return;
+        getSelection().removeAllRanges();
+        open();
+    });
+
+    // A click in the story pauses it; one anywhere else, such as on the top bar, puts it away and does its own work.
+    document.addEventListener('click', function (e) {
+        if (!story) return;
+        if (!story.contains(e.target) || e.target.closest('button')) { close(); return; }
+        var climbing = story.querySelector('.words');
+        climbing.style.animationPlayState = climbing.style.animationPlayState === 'paused' ? 'running' : 'paused';
+    }, true);
+
+    // A dialog over the story has Escape first.
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !story || (e.target.closest && e.target.closest('.confirm-backdrop'))) return;
+        close();
+    });
+})();
