@@ -1118,4 +1118,101 @@ public sealed class DriftAlignTests : IDisposable
         _world.Guides.Count.ShouldBeGreaterThanOrEqualTo(3);
         _world.Guides.SkipLast(1).ShouldAllBe(g => g.Disposed);
     }
+
+    // ---- From the review of 2026-12-24: the advice is drawn from the errors, not from the slopes ------------
+
+    // The drift an altitude error of these arc minutes gives the star in the middle of a run that ends now.
+    private double DriftOf(double errorArcminutes, double minutes = 3)
+    {
+        var hours = _mount.Mount!.SiderealHours - minutes / 2 / 60 * 1.0027379 - Service.Read().Target!.Target.RightAscensionHours;
+        hours = ((hours + 12) % 24 + 24) % 24 - 12;
+        return errorArcminutes * PolarError.Shows(true, hours) / PolarError.ArcminutesPerDrift;
+    }
+
+    private void Carry(double hours) => _mount.Mount = _mount.Mount! with { SiderealHours = _mount.Mount!.SiderealHours + hours };
+
+    // One measurement of the altitude star carried nine degrees, then another of a fresh one, with these errors; a negative one drifts the other way.
+    private void AcrossAFreshStar(double latitude, AltitudeSide side, double before, double after, double sign = 1)
+    {
+        _mount.Mount = _mount.Mount! with { LatitudeDegrees = latitude };
+        _settings = _settings with { Side = side, AltitudeTargetDegrees = 20 };
+        MeasuringAltitude();
+        Carry(0.6);
+        Feed(sign * DriftOf(before), noise: 0.2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().ErrorArcminutes!.Value.ShouldBe(before, 0.05);
+
+        Carry(0.1);
+        Service.MeasureAgain();
+        Until(() => Service.Read() is { Phase: DriftPhase.AwaitingConfirm, Note: DriftNote.TargetMoved }, "the question");
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+        _mount.Slews.Count.ShouldBe(2);
+        Feed(sign * DriftOf(after), noise: 0.2);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: not null }, "the second report");
+        Service.Read().ErrorArcminutes!.Value.ShouldBe(Math.Abs(after), 0.05);
+    }
+
+    // The star carried west shows less or more of the same error than the fresh one does: its slope differs, the error does not.
+    [Theory]
+    [InlineData(51.5, AltitudeSide.East, 1)]
+    [InlineData(51.5, AltitudeSide.East, -1)]
+    [InlineData(51.5, AltitudeSide.West, 1)]
+    [InlineData(-51.5, AltitudeSide.East, 1)]
+    [InlineData(-51.5, AltitudeSide.West, -1)]
+    public void An_error_that_has_not_changed_gives_no_advice_to_turn_though_the_fresh_star_drifts_at_another_rate(
+        double latitude, AltitudeSide side, double sign)
+    {
+        AcrossAFreshStar(latitude, side, 8, 8, sign);
+
+        Service.Read().Advice.ShouldBe(NudgeAdvice.Unclear);
+    }
+
+    // In the east the fresh star shows more of the error, so a turn that cut it by a tenth leaves the slope as it was.
+    [Fact]
+    public void A_turn_that_cut_the_error_by_a_tenth_says_keep_turning_across_a_fresh_star()
+    {
+        AcrossAFreshStar(51.5, AltitudeSide.East, 8, 7.2);
+
+        Service.Read().Advice.ShouldBe(NudgeAdvice.KeepTurning);
+    }
+
+    // In the west the fresh star shows less of it, which would hide a turn the wrong way.
+    [Theory]
+    [InlineData(51.5)]
+    [InlineData(-51.5)]
+    public void A_wrong_turn_on_a_west_star_is_not_hidden_by_the_fresh_star(double latitude)
+    {
+        AcrossAFreshStar(latitude, AltitudeSide.West, 8, 8.8);
+
+        Service.Read().Advice.ShouldBe(NudgeAdvice.TurnOtherWay);
+    }
+
+    [Fact]
+    public void A_drift_the_other_way_on_the_fresh_star_still_says_the_knob_has_gone_past()
+    {
+        AcrossAFreshStar(51.5, AltitudeSide.East, 8, -3);
+
+        Service.Read().Advice.ShouldBe(NudgeAdvice.Overshot);
+    }
+
+    // The same star, kept, shows less of the error as it climbs: that is not a turn of the knob either.
+    [Fact]
+    public void An_unchanged_error_on_one_star_carried_for_a_while_gives_no_clear_change()
+    {
+        _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20 };
+        MeasuringAltitude();
+        Feed(DriftOf(8), noise: 0.1);
+        WaitFor(DriftPhase.Adjusting);
+
+        Carry(0.5);
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+        _mount.Slews.Count.ShouldBe(1, "the star is kept");
+        Feed(DriftOf(8), noise: 0.1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: not null }, "the second report");
+
+        Service.Read().Advice.ShouldBe(NudgeAdvice.Unclear);
+        Service.Read().ErrorArcminutes!.Value.ShouldBe(8, 0.05);
+    }
 }

@@ -106,7 +106,53 @@ public sealed class DriftMathTests
     public void Each_error_shows_by_the_hour_angle(bool altitude, double hourAngle, double shows) =>
         PolarError.Shows(altitude, hourAngle).ShouldBe(shows, 1e-5);
 
-    private static DriftFit Slope(double slope, double standardError) => new(20, slope, 0, 0.9, standardError, 3);
+    // A measurement of a star that shows all of the error: the slope, as the error it stands for.
+    private static PolarReading Slope(double slope, double standardError) =>
+        PolarError.Signed(new DriftFit(20, slope, 0, 0.9, standardError, 3), false, 0);
+
+    private static DriftFit Fit(double slope, double standardError) => new(20, slope, 0, 0.9, standardError, 3);
+
+    [Fact]
+    public void A_measurement_is_the_error_at_its_own_hour_angle_with_its_noise_scaled_the_same()
+    {
+        var east = PolarError.Signed(Fit(2, 0.05), true, -4);
+        east.Arcminutes.ShouldBe(-3.81 * 2 / Math.Sin(Math.PI / 3), 1e-9);
+        east.StandardError.ShouldBe(3.81 * 0.05 / Math.Sin(Math.PI / 3), 1e-9);
+        Math.Abs(east.Arcminutes).ShouldBe(PolarError.FromDrift(2, PolarError.Shows(true, -4)), 1e-9);
+
+        var south = PolarError.Signed(Fit(-2, 0.05), false, 1);
+        south.Arcminutes.ShouldBe(-3.81 * 2 / Math.Cos(Math.PI / 12), 1e-9);
+        south.StandardError.ShouldBe(3.81 * 0.05 / Math.Cos(Math.PI / 12), 1e-9);
+    }
+
+    // The same error drifts a star faster the more of it the star shows: that is not a turn of the knob.
+    [Theory]
+    [InlineData(true, -3.2, -3.78)]
+    [InlineData(true, 4.4, 3.78)]
+    [InlineData(true, -3.8, -3.3)]
+    [InlineData(false, 0.6, 0.02)]
+    public void One_error_measured_at_two_hour_angles_is_no_change(bool altitude, double first, double second)
+    {
+        DriftFit Of(double hours) => Fit(8 * PolarError.Shows(altitude, hours) / 3.81, 0.02);
+        Math.Abs(Of(first).SlopeArcsecondsPerMinute - Of(second).SlopeArcsecondsPerMinute).ShouldBeGreaterThan(0.01);
+
+        PolarError.Compare(PolarError.Signed(Of(first), altitude, first), PolarError.Signed(Of(second), altitude, second))
+            .ShouldBe(NudgeAdvice.Unclear);
+    }
+
+    // An altitude star on the other side of the meridian drifts the other way under the same error.
+    [Fact]
+    public void A_star_on_the_other_side_of_the_meridian_has_not_gone_past()
+    {
+        var east = PolarError.Signed(Fit(-1.8, 0.02), true, -3.78);
+        var west = PolarError.Signed(Fit(1.8, 0.02), true, 3.78);
+
+        PolarError.Compare(east, west).ShouldBe(NudgeAdvice.Unclear);
+    }
+
+    [Fact]
+    public void A_star_that_shows_none_of_the_error_gives_no_advice() =>
+        PolarError.Compare(PolarError.Signed(Fit(2, 0.05), true, 0), Slope(1, 0.05)).ShouldBe(NudgeAdvice.Unclear);
 
     [Fact]
     public void A_drift_that_got_smaller_says_keep_turning()

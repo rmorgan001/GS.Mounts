@@ -70,18 +70,26 @@ public sealed record DriftFit(
     }
 }
 
-/// <summary>Which way the drift changed when a knob was turned.</summary>
+/// <summary>Which way the error changed when a knob was turned.</summary>
 public enum NudgeAdvice
 {
-    /// <summary>The drift got smaller: the knob is being turned the right way.</summary>
+    /// <summary>The error got smaller: the knob is being turned the right way.</summary>
     KeepTurning,
-    /// <summary>The drift got larger: the knob is being turned the wrong way.</summary>
+    /// <summary>The error got larger: the knob is being turned the wrong way.</summary>
     TurnOtherWay,
-    /// <summary>The drift changed sign: the knob has gone past, and is to be turned back a little.</summary>
+    /// <summary>The error changed sign: the knob has gone past, and is to be turned back a little.</summary>
     Overshot,
     /// <summary>The change is too small to tell from the noise.</summary>
     Unclear
 }
+
+/// <summary>
+/// The error one measurement stands for. Its sign is that of the drift, which depends on the camera, so only a change
+/// of sign between two measurements counts.
+/// </summary>
+/// <param name="Arcminutes">The error, signed.</param>
+/// <param name="StandardError">How far it is likely to be out, in arc minutes.</param>
+public readonly record struct PolarReading(double Arcminutes, double StandardError);
 
 /// <summary>The polar alignment error a drift in declination stands for, and what to do about it.</summary>
 public static class PolarError
@@ -122,15 +130,36 @@ public static class PolarError
         shows <= 1e-6 ? double.PositiveInfinity : ArcminutesPerDrift * Math.Abs(driftArcsecondsPerMinute) / shows;
 
     /// <summary>
-    /// Compares a measurement with the one before a knob was turned. A change inside twice the two slopes' combined
-    /// standard error is too small to tell. A drift that has changed sign, by more than its own noise, has gone past.
+    /// A measurement as the error it stands for, with the sign of its drift kept: the slope and its standard error,
+    /// each divided by how much of the error the star showed at the hour angle it had in the middle of that
+    /// measurement. Two measurements of one error then agree, though one star was further round the sky than the other.
     /// </summary>
-    public static NudgeAdvice Compare(DriftFit before, DriftFit after)
+    /// <param name="fit">The measurement's line.</param>
+    /// <param name="altitude">The altitude error; else the azimuth error.</param>
+    /// <param name="hourAngleHours">The star's hour angle in the middle of the measurement.</param>
+    public static PolarReading Signed(DriftFit fit, bool altitude, double hourAngleHours)
     {
-        var (was, now) = (before.SlopeArcsecondsPerMinute, after.SlopeArcsecondsPerMinute);
-        var noise = 2 * Math.Sqrt(before.SlopeStandardError * before.SlopeStandardError
-                                  + after.SlopeStandardError * after.SlopeStandardError);
-        if (was * now < 0 && Math.Abs(now) > 2 * after.SlopeStandardError && Math.Abs(now - was) > noise)
+        var h = hourAngleHours * Math.PI / 12;
+        // Signed, so that a star taken on the other side of the meridian, whose drift runs the other way, reads the same.
+        var shows = altitude ? Math.Sin(h) : Math.Cos(h);
+        return Math.Abs(shows) <= 1e-6
+            ? new PolarReading(double.PositiveInfinity, double.PositiveInfinity)
+            : new PolarReading(
+                ArcminutesPerDrift * fit.SlopeArcsecondsPerMinute / shows,
+                ArcminutesPerDrift * fit.SlopeStandardError / Math.Abs(shows));
+    }
+
+    /// <summary>
+    /// Compares a measurement with the one before a knob was turned, as errors and not as slopes: the same error
+    /// drifts a star at another rate when its hour angle is another. A change inside twice the two errors' combined
+    /// standard error is too small to tell. An error that has changed sign, by more than its own noise, has gone past.
+    /// </summary>
+    public static NudgeAdvice Compare(PolarReading before, PolarReading after)
+    {
+        var (was, now) = (before.Arcminutes, after.Arcminutes);
+        if (!double.IsFinite(was) || !double.IsFinite(now)) return NudgeAdvice.Unclear;
+        var noise = 2 * Math.Sqrt(before.StandardError * before.StandardError + after.StandardError * after.StandardError);
+        if (was * now < 0 && Math.Abs(now) > 2 * after.StandardError && Math.Abs(now - was) > noise)
             return NudgeAdvice.Overshot;
         var change = Math.Abs(now) - Math.Abs(was);
         return Math.Abs(change) <= noise ? NudgeAdvice.Unclear
