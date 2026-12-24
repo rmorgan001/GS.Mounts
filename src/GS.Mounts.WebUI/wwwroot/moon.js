@@ -1,6 +1,6 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 // Double-click the moon that a mount not connected shows, and a story climbs away into the stars, in the moon's own
-// space: the rest of the page stays as it was. Connecting the mount or leaving the page puts it away. In English only,
+// space, over the moon itself: the rest of the page stays as it was. Connecting the mount or leaving the page puts it away. In English only,
 // for fun.
 (function () {
     var SPEED = 45;   // pixels a second; bigger is faster
@@ -46,22 +46,24 @@
 <h2>greenswamp.org<br>CLEAR SKIES</h2>
 `;
 
-    // Gold on black with white stars, but the theme's own colour where the screen must not spoil night vision.
+    // Gold over the moon, its disc dimmed and the letters edged in black so that they read; white stars round it. The theme's own
+    // colour where the screen must not spoil night vision.
     var style = `
-.moon-story { --ink: #ffd54a; --star: #ffffff; position: absolute; z-index: 44; overflow: hidden; background: #000; border-radius: var(--radius); container-type: size; perspective: 350px; cursor: pointer; font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; }
+.moon-story { --ink: #ffd54a; --star: #ffffff; position: absolute; z-index: 44; overflow: hidden; container-type: size; cursor: pointer; font-family: "Franklin Gothic Medium", "Arial Narrow", Arial, sans-serif; }
 :root[data-theme="dusk"] .moon-story, :root[data-theme="night"] .moon-story { --ink: var(--yellow); --star: var(--moon); }
+.moon-story .shade { position: absolute; inset: 0; background-image: radial-gradient(circle closest-side, rgba(0, 0, 0, .55) 80%, transparent 100%); }
 .moon-story canvas { position: absolute; inset: 0; }
+.moon-story .view { position: absolute; inset: 0; perspective: 350px; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
 .moon-story .floor { position: absolute; bottom: 0; left: 50%; width: min(92%, 720px); height: 180%; transform: translateX(-50%) rotateX(25deg); transform-origin: 50% 100%; }
-.moon-story .words { position: absolute; top: 100%; width: 100%; color: var(--ink); opacity: .55; font-size: clamp(15px, 4.6cqw, 40px); font-weight: 700; line-height: 1.5; animation: moon-story-up linear infinite; }
+.moon-story .words { position: absolute; top: 100%; width: 100%; color: var(--ink); opacity: .9; text-shadow: 0 0 4px #000, 0 0 10px #000; font-size: clamp(15px, 4.6cqw, 40px); font-weight: 700; line-height: 1.5; animation: moon-story-up linear infinite; }
 .moon-story .words * { color: inherit; font-family: inherit; text-transform: none; }
 .moon-story .words h1, .moon-story .words h2 { text-align: center; margin: 0 0 .3em; font-size: 1.6em; letter-spacing: .08em; }
 .moon-story .words h2 { margin-bottom: 1.2em; font-size: 1.4em; }
 .moon-story .words h3 { text-align: center; margin: 0 0 .2em; font-size: 1.15em; letter-spacing: .06em; }
 .moon-story .words p { text-align: justify; margin: 0 0 1.2em; }
 @keyframes moon-story-up { from { transform: translateY(0); } to { transform: translateY(calc(-100% - var(--tall) * 1.8)); } }
-.moon-story .fade { position: absolute; inset: 0 0 auto 0; height: 45%; background: linear-gradient(#000 25%, transparent); }
-.moon-story button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid #555; color: #999; border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }
-.moon-story .hint { position: absolute; right: 12px; bottom: 8px; margin: 0; color: #777; font-size: 13px; }
+.moon-story button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid #555; color: #ccc; text-shadow: 0 0 4px #000; border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }
+.moon-story .hint { position: absolute; right: 12px; bottom: 8px; margin: 0; color: #ccc; text-shadow: 0 0 4px #000; font-size: 13px; }
 `;
 
     // The round moon drawn in the middle of the area, not the area round it.
@@ -81,7 +83,9 @@
         for (var i = 0; i < canvas.width * canvas.height / 2500; i++) {
             g.globalAlpha = (Math.random() * 0.8 + 0.2) * 0.35;
             var size = Math.random() < 0.97 ? 1 : 2;
-            g.fillRect(Math.random() * canvas.width, Math.random() * canvas.height, size, size);
+            var x = Math.random() * canvas.width, y = Math.random() * canvas.height;
+            if (Math.hypot(x - canvas.width / 2, y - canvas.height / 2) > Math.min(canvas.width, canvas.height) / 2)
+                g.fillRect(x, y, size, size);
         }
     }
 
@@ -119,8 +123,9 @@
         story.className = 'moon-story';
         story.setAttribute('role', 'dialog');
         story.setAttribute('aria-label', 'Green Swamp Mounts');
-        story.innerHTML = '<canvas></canvas><div class="floor"><div class="words">' + words + '</div></div>'
-            + '<div class="fade"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
+        story.innerHTML = '<div class="shade"></div><canvas></canvas>'
+            + '<div class="view"><div class="floor"><div class="words">' + words + '</div></div></div>'
+            + '<button type="button" aria-label="Close" title="Close">\u00d7</button>'
             + '<p class="hint">Click to pause \u00b7 Esc to close</p>';
         document.body.appendChild(story);
         area = moon;
