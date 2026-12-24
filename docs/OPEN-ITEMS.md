@@ -6,6 +6,45 @@ What is known and not done, to look at later. Written 2026-11-30 at `967ea82`; t
 **Checked** says an item was looked at again on 2026-11-30 and still holds. Items without it are carried over from
 2026-11-28 and have not been looked at since. Items not named under 2026-12-06 have not been looked at since.
 
+Brought up to date on 2026-12-24 at `75f64d5`, from the commit log, `reviews/spec-review-priority.md` and
+`mount-tests-to-run.md`: see the next section. Entries further down that it changed say so with that date. The rest
+were not looked at again, and nothing was run for this update.
+
+## Changed 2026-12-20 to 2026-12-24
+
+- **Releases.** 0.1.4, 0.1.5 and 0.1.6 are published as pre-releases. Versions are written without leading zeros
+  (`CHANGELOG.md` says why). Since #91 the work has been committed straight to `main`, with no pull requests.
+- **Built.** The pointing model (the Points tab; `specs/pointing-model.md`, `pointing-model-guide.md`), health episodes
+  and **Last Captured** on the Overview, a Notices tab for each mount and a Notices card on Setup, the watchdog's state
+  bar and log lines, the drift alignment card's changes, network access for the phone pages behind a PIN, and the easter
+  eggs (Cloud Busters, Comet Sweeper and the moon story, with sounds). The easter eggs have no spec and no review.
+- **Spec reviews.** Every spec in `docs/specs/` has been reviewed and its findings dealt with; the pointing model twice.
+  `reviews/spec-review-priority.md` has each finding. Left open there, by the reviews' own account:
+  - PEC: engine errors are English only.
+  - Client watchdog: a program that hangs without exiting is not caught, and a server that crashes is not covered.
+  - Pointing model: syncs in the wrong kind of coordinates taken close together cannot be told apart; the 15″ floor and
+    the factor of 2 in the polar figure's ± are a judgement; the drift check compares sizes only. The second review did
+    not look at a browser, two open pages, a real mount, a full restart, an import from another computer or
+    permanent-pier sessions.
+  - Phone alerts: emergency receipts are lost at a restart; the topic is still in exported settings; nothing was sent
+    to a real service.
+  - Hand control: a PIN of three digits is slowed, not strengthened.
+  - Mount health: the spec and the code differ on a stopped Windows Time service; a fault turning Red after **Clear** in
+    the same run is not counted; pulse latency has no limit in milliseconds.
+  - Polar tab: altitude refraction is reported, not removed; nothing tried with PHD2 or on a mount.
+  - Rate fault test: its fixes were run against a stand-in only, and `stash@{1}` is left as it is.
+  - Notices: the pop-out's notice button fix has not been tried in the desktop window.
+  - Setup wizard and settings: the limits and the trade-off written under their findings.
+- **Reviews not made.** The fixes that followed the spec reviews have not been reviewed, but for the pointing model's.
+- **On the mount.** `mount-tests-to-run.md` is the list. Passed on mount 6 on 2026-12-23: Stop and the limit stop from a
+  phone, the watchdog's warning, park, **Keep going** and Stop during its park (with Cartes du Ciel), and parked across
+  a restart at home. Health colours after a pulled cable were seen in part. Not run: the sync run and the direction to
+  move for the pointing model, PEC with PHD2 and PEC playback, the phone's Wi-Fi loss and PIN change, the watchdog with
+  NINA ended or suspended and its phone warnings, drift alignment with PHD2, both imports, and a restart parked away
+  from home.
+- **Performance.** The Load test on the N100 has not been run (the owner, 2026-12-24). The server has gone on changing
+  since the instrumentation was built, so its figures will be of the build that is run.
+
 ## Changed on 2026-12-06
 
 - The Sky-Watcher driver exists (see `SKYWATCHER-DRIVER.md`) and is tested against a protocol-level fake controller
@@ -80,7 +119,8 @@ has a test.
 
 ## Phone pages, View menu and connection (2026-12-20)
 
-Branch `hand-control-actions-page`; checked with headless-Chrome screenshots and tests, not yet seen on a phone. Every phone page
+Merged as #91 on 2026-12-20; checked with headless-Chrome screenshots and tests. On 2026-12-23 Stop and the limit stop were
+tried from a phone on mount 6 and passed; the other pages have no recorded check on a phone. Every phone page
 has a **View** menu (three bars): Home, 3D model, Polar, Gauges, Actions, Settings. A status bar at the bottom of every page holds
 the state word and all messages (Not connected, faults, limit, guiding). Pages: `HcActions` (`/hc/{slot}/actions`: GoTo, Spiral
 search, Flip SoP, Find home, Auto home, ReSync, Mount info, PEC and PPEC on/off, Stop; each that moves the mount asks first),
@@ -90,8 +130,8 @@ equal columns, and the pad takes the height left so the bar always fits. The han
 *Differences from the desktop:* the spiral has no map or camera calculator and Auto home no sensor positions; PPEC Training is not
 on the phone. *Connection:* the phone connects as a client of its own (`MountPanel.PhoneClient`), apart from the desktop's; each sees
 the mount only once it has connected itself (a program such as CdC still shows on the desktop). Per mount, **Speak while using phone**
-(`VoiceWhenPhoneOnly`, on by default) off keeps the server's voice quiet while the phone is connected and the desktop is not. Not
-tried against a real mount from a phone.
+(`VoiceWhenPhoneOnly`, on by default) off keeps the server's voice quiet while the phone is connected and the desktop is not.
+The Actions, Settings and Gauges pages have not been tried against a real mount from a phone.
 
 ## Phone hand control banner (2026-12-19)
 
@@ -115,7 +155,7 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
   per-user registration that was removed afterwards): 0 errors, 0 issues, with the five `gs.*` actions in
   `SupportedActions`. The run rewrote the `lineage` line of `%ProgramData%\GreenSwampMounts\settings.json` and changed
   `settings.json.bak` and `notices.json` (the last not looked at).
-- **Not done.** The Load test on the N100 (step 6), including ten action calls a second leaving the dispatch figures
+- **Not done** (still so on 2026-12-24). The Load test on the N100 (step 6), including ten action calls a second leaving the dispatch figures
   unchanged (`GS_LOAD_ACTIONS=1`). The `Summary` pulse part and the `Health|` lines have not been seen in a real session log with a connected mount; only
   the process line has (a simulated run on 2026-12-19).
 - **Held back until a Load test scenario fails** (not built): letting `PulseGuide` hand its job over without waiting on
@@ -140,7 +180,7 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
 
 | Item | Checked |
 |---|---|
-| Sky-Watcher on a real mount, reported by the owner on 2026-12-09: an EQ6 Pro over USB passed ConformU and GS.TestHarness, and Cartes du Ciel connected to it. **Not yet used under the night sky.** Which build was used, and which of the checks in `SKYWATCHER-REAL-MOUNT-TESTS.md` these cover, was not recorded. The Celestron project is empty. (Rewritten 2026-12-09.) | Yes |
+| Sky-Watcher on a real mount, reported by the owner on 2026-12-09: an EQ6 Pro over USB passed ConformU and GS.TestHarness, and Cartes du Ciel connected to it. **Not yet used under the night sky.** Which build was used, and which of the checks in `SKYWATCHER-REAL-MOUNT-TESTS.md` these cover, was not recorded. The Celestron project is empty. (Rewritten 2026-12-09.) On 2026-12-23 some of `mount-tests-to-run.md` passed on mount 6; see the top of this file. | Yes |
 | The installer is built, installed silently and uninstalled by CI. It has **not been run by hand** on a desktop. | Yes |
 | The COM test scripts (`tests/Test-Com.ps1`) are not run by CI, and have not run since the site properties became writable and the names changed. | CI part |
 | Self-elevation, and elevated with non-elevated clients, are untested on the present server. | |
@@ -167,9 +207,9 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
 
 | Item | What is left |
 |---|---|
-| Alerts nothing raises | Repeated device errors, adapter not found, low voltage, poll rate below target and link errors are in the catalogue only. No driver adds health checks. |
+| Alerts nothing raises | Repeated device errors, adapter not found, low voltage, poll rate below target and link errors are in the catalogue only. No driver adds health checks. (2026-12-24: the review of 2026-12-23 had low supply voltage colour health Amber; the others were not looked at again.) |
 | Pulse latency | Can show Amber now and then while guiding, when a pulse waits behind a poll and another pulse. |
-| Round-trip baseline | 50 ms is assumed for every transport until measured, so a slower one may colour for its first 10 minutes. |
+| Round-trip baseline | 50 ms is assumed for every transport until measured, so a slower one may colour for its first 10 minutes. Since 2026-12-23 a link slow from the start cannot be learned as slower than that 50 ms. |
 | Wording | The dialog's units ("per 100", "deg", "ms") and the alerts check's text are not translated. |
 | Setup | A data freshness Red age below its Amber age is accepted. The narrowed thresholds table has not been looked at again. |
 | Help | Does not say that after a failed connection a mount stays Red until a connection succeeds, a disconnect from these pages, or a restart. |
@@ -202,7 +242,8 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
   search, hand control rate, PPEC training and limit messages are built.
 - Spiral search: step sizes, limits and camera figures are remembered now, and so are the GPS port, speed and wait.
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
-- Network (LAN) access is off and not implemented.
+- Network (LAN) access is built for the phone pages only, behind a PIN (`LanGuard`, `AccessPin`); every other page is
+  not served to the network. (Changed 2026-12-24; it was "off and not implemented".)
 
 ## Documents
 
