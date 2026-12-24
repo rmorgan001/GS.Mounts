@@ -111,10 +111,19 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
     });
 
     // The axis has been given something else to do since the watchdog's stop.
-    private bool TakenOver(Axis axis) =>
-        mount.Layer.MoveRate(axis) != 0
-        || mount.Layer.SlewState is SlewState.RaDec or SlewState.AltAz or SlewState.Park or SlewState.Home
-            or SlewState.HandPad;
+    private bool TakenOver(Axis axis)
+    {
+        if (mount.Layer.MoveRate(axis) != 0) return true;
+        return mount.Layer.SlewState switch
+        {
+            SlewState.RaDec or SlewState.AltAz or SlewState.Park or SlewState.Home or SlewState.HandPad => true,
+            // With no rate on either axis it is a move of an axis to an angle, which has none. With a rate on the
+            // other axis it is that axis's move, and says nothing of this one.
+            SlewState.MoveAxis => mount.Layer.MoveRate(Axis.Axis1) == 0 && mount.Layer.MoveRate(Axis.Axis2) == 0,
+            // None and Settling: nothing new has the axis.
+            _ => false
+        };
+    }
 
     /// <inheritdoc/>
     public void StopAll() => mount.Layer.EmergencyStop();
