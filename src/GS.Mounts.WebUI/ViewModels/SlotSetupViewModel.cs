@@ -280,6 +280,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             if (value == _driver) return;
             _driver = value;
             FollowExampleSite();
+            FollowHorizon();
         }
     }
 
@@ -306,6 +307,23 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowSite(saved.Site);
             _exampleRemoved = false;
         }
+    }
+
+    // Setting up a mount: the slot has none yet, or has the simulator and is given a real one.
+    private static bool SettingUp(SlotSettings saved, string driver) =>
+        driver.Length > 0
+        && (saved.DriverId is null
+            || saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(driver));
+
+    // The horizon is the wizard's limit for a mount being set up, shown so that it can be taken off.
+    private const string HorizonOffered = "0";
+
+    private void FollowHorizon()
+    {
+        var saved = _setup.Get(Slot);
+        if (saved.Limits is not null || saved.DriverId != ExampleSite.SimulatorDriver) return;
+        if (SettingUp(saved, _driver) && MinimumAltitude == _shownAltitude) MinimumAltitude = HorizonOffered;
+        else if (!SettingUp(saved, _driver) && MinimumAltitude == HorizonOffered) MinimumAltitude = _shownAltitude;
     }
 
     private void ShowSite(SlotSite? site)
@@ -740,6 +758,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         // -90 degrees is no horizon limit, shown as none chosen.
         MinimumAltitude = _shownAltitude =
             limits.MinimumAltitudeDegrees <= NoAltitudeLimit ? "" : Text(limits.MinimumAltitudeDegrees);
+        // A slot not yet set up starts with the wizard's limit.
+        if (s.Limits is null && s.DriverId is null) MinimumAltitude = _shownAltitude = HorizonOffered;
         HourAngleEast = _shownEast = Text(limits.HourAngleLimitEastDegrees);
         HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
@@ -961,7 +981,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");
         var west = Optional(HourAngleWest, "Flip Angle West of meridian");
         // Defaults left on show are not choices.
-        var untouched = latest.Limits is null && MinimumAltitude == _shownAltitude
+        var untouched = latest.Limits is null && !SettingUp(latest, DriverId) && MinimumAltitude == _shownAltitude
                         && HourAngleEast == _shownEast && HourAngleWest == _shownWest;
         var unchosen = new LimitSettings();
         var limits = untouched || (altitude is null && east is null && west is null)

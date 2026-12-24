@@ -22,27 +22,25 @@ Status: **Not started**, **In progress**, **Reviewed** (findings open), **Done**
 | 12 | `setup-wizard.md` | Changes a mount's setup; built since it was listed | Reviewed and findings fixed 2026-12-23 |
 | 13 | `notices.md` | Display | Not started |
 | 14 | `popout-notices.md` | Display | Not started |
-| 15 | `sites.md` | Saved places | Reviewed 2026-12-23. Findings open; see below |
+| 15 | `sites.md` | Saved places | Reviewed 2026-12-23. Medium findings fixed, low ones open; see below |
 | 16 | `mount-gauges.md` | Display | Not started |
-| 17 | `new-install-defaults.md` | First-run values | Reviewed 2026-12-23. Findings open; see below |
+| 17 | `new-install-defaults.md` | First-run values | Reviewed 2026-12-23. Medium findings fixed, low ones open; see below |
 | 18 | `panel-switches.md` | Display | Not started |
 
-## Sites findings, open
+## Sites findings
 
-From the review of 2026-12-23, by a higher model, on a scratch copy. Nothing tried in a browser or on a mount.
-"Run" means a probe test showed it; "read" means from the code.
+From the review of 2026-12-23, by a higher model, on a scratch copy. The three medium ones are fixed, with tests; none
+tried in a browser or on a mount. "Run" means a probe test showed it; "read" means from the code.
 
-Medium:
+Medium, fixed 2026-12-23:
 
-1. Park and home positions do not follow a site moved across the equator, except in the wizard and the imports: a park
-   comes out as the mirror-image pose (`SitesViewModel.cs:235`, `SlotSetupViewModel.cs:970`, `PolarTabViewModel.cs:83`,
-   `TelescopeComBase.cs:591`). Run for the Sites page and Setup.
-2. Two open Sites pages: the later Save writes every field, putting back what the other changed
-   (`SitesViewModel.cs:233`). Run.
-3. The pole-star clock's site dropdown can save a link to a site deleted meanwhile, and the mount cannot then connect;
-   with a missing site it shows the first one as the mount's (`PolarTabViewModel.cs:78`). The save run, the display read.
+1. Park and home positions did not follow a site moved across the equator, except in the wizard and the imports. They
+   are now turned when the mount next connects, with an alert.
+2. Two open Sites pages: the later Save put back what the other had changed. Only what was changed on a page is written.
+3. The pole-star clock could link a site deleted meanwhile, and showed the first site as a mount's when its own was
+   gone.
 
-Low:
+Low, open:
 
 4. An elevation from -500 to -300 m is accepted and the ASCOM transform refuses it (`SiteManager.cs:196`). Run.
 5. A mount detached from its site loses the horizon profile. Read.
@@ -51,23 +49,23 @@ Low:
 8. A read-only sites file saves only in memory and the Sites page does not say; a dropped entry is only logged. Read.
 9. The GS Server import also matches temperature; the longitude "did you mean" check is only in the wizard. Read.
 
-## New install defaults findings, open
+## New install defaults findings
 
 From the review of 2026-12-23, by a higher model. No high findings; first-start values match the spec.
 
-Medium:
+Medium, fixed 2026-12-23:
 
-1. Mount 1 changed from the simulator to a real mount keeps the example site in Florida, unmarked, with no warning in
-   many time zones; on Setup the "Park Home" position also survives a change of mount type (`FirstStart.cs:54`,
-   `WizardRules.cs:203`). Run at the wizard-rules level; Setup read.
-2. A mount set up on the Setup page with the horizon box blank has no horizon limit; the wizard gives 0°
-   (`PointingOptionsFactory.cs:59`, `SlotSetupViewModel.cs:924`). Run for the first-start slot.
+1. Mount 1 changed from the simulator to a real mount kept the example site in Florida. The wizard and Setup now take it
+   away, and say so.
+2. A mount set up on the Setup page had no horizon limit; the wizard gives 0°. Setup now offers 0° for a mount being set
+   up. Mounts already set up are left as they are.
 
-Low:
+Low, open:
 
 3. A first start that fails half way is never completed. Run, with a contrived trigger.
 4. The installer's language is not carried to the pages (recorded in PROGRESS.md as a choice; not in the spec). Read.
 5. The spec does not say the first-run state of newer features. None looked unsafe.
+6. On Setup the first start's "Park Home" position survives a change of mount type (part of finding 1). Read.
 
 ## Phone alerts findings, fixed 2026-12-23
 

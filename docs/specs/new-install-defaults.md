@@ -41,3 +41,13 @@ file, so neither the files, their backups, nor a damaged one put aside. Then:
 - A data folder given on the command line that has neither file is a first start for that folder.
 - A failure to save is not a reason not to start.
 - `docs/specs/settings.md` ("Missing file: all slots unconfigured") is brought up to date.
+
+## Making mount 1 a real mount
+
+Added 2026-12-23, from the review:
+
+- Choosing a real driver in place of the simulator, in the wizard or on Setup, takes the example site away, so that the
+  owner chooses their own before connecting. A site chosen or typed meanwhile is kept, and going back to the simulator
+  brings the example site back.
+- A mount being set up on the Setup page (a slot with no mount yet, or a real one in the simulator's place) is offered
+  the wizard's horizon limit of 0°, which can be taken off. A mount already set up is not changed.
