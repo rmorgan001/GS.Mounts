@@ -63,13 +63,43 @@ public sealed class SlotHealthTests : IDisposable
     [Fact]
     public void A_connected_simulator_has_every_check_and_comes_to_green()
     {
+        // This is about every check being there and reading something, not about how fast this computer is: one busy
+        // with other tests polls a 20 ms mount late, is rightly amber, and then needs 30 clean seconds for green.
+        // HealthChecks' own tests judge the limits.
+        _h.Configure(1, s => s with
+        {
+            Health = new HealthSettings
+            {
+                FreshnessAmberIntervals = 500, FreshnessRedSeconds = 60,
+                PollRateAmberPercent = 2, PollRateRedPercent = 1,
+                RoundTripAmberFactor = 1000, RoundTripRedFactor = 2000,
+                LinkErrorsAmber = 50, LinkErrorsRed = 100
+            }
+        });
         Session.Connect(1);
 
         MountHealth health = null!;
-        SessionHarness.Until(
-            () => (health = Evaluate()).Overall == OverallHealth.Green
-                  && Check(health, HealthCheckNames.PollRate).Value is not null,
-            "green with the polls measured", 60);
+        // What held it back, for the message if it never comes.
+        var seen = new SortedDictionary<string, string>();
+        try
+        {
+            SessionHarness.Until(
+                () =>
+                {
+                    health = Evaluate();
+                    foreach (var c in health.Checks.Where(c => c.Status is HealthStatus.Warning or HealthStatus.Error))
+                        seen[c.Name] = $"{c.Status} {c.Value:0.#} {c.Unit}";
+                    return health.Overall == OverallHealth.Green
+                           && Check(health, HealthCheckNames.PollRate).Value is not null;
+                },
+                "green with the polls measured", 60);
+        }
+        catch (TimeoutException e)
+        {
+            throw new TimeoutException(
+                $"{e.Message}: {health.Overall}, {health.Reason}; held back by "
+                + string.Join(", ", seen.Select(x => $"{x.Key} {x.Value}")));
+        }
 
         health.Checks.Select(c => c.Name).Order().ShouldBe(HealthCheckNames.All.Order());
         health.Reason.ShouldBe("OK \u00b7 1 client");
