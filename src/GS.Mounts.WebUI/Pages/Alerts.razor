@@ -73,7 +73,7 @@
     private int? OfSlot { get; set; }
 
     // The mount the address last named: only a new one overrides the tab chosen on the page.
-    private int? _named = -1;
+    private int? _named = int.MinValue;
 
     // "Mount 3", or "Server": the tab is small, and its tooltip has the whole name.
     private static string ShortName(int slot) => slot == 0 ? AlertsViewModel.Label(null) : AlertsViewModel.Label(slot).Replace("GS ", "", StringComparison.Ordinal);
