@@ -73,6 +73,18 @@ public sealed class PecReviewTests : IDisposable
         return name;
     }
 
+    // The worm ring greys on this: agreeing to play such a curve does not put it in step.
+    [Fact]
+    public void A_curve_played_though_out_of_step_is_still_said_to_be_out_of_step()
+    {
+        var pec = ConnectAndTrack(out _);
+
+        Playing(pec);
+
+        pec.Read().OutOfSync.ShouldBeTrue();
+        pec.Read().HomeWouldSync.ShouldBeFalse("an auto home is not offered while a curve plays");
+    }
+
     // 1: Reset to defaults, or anything else that saves the settings, reaches the curve that is playing.
     [Fact]
     public void A_saved_gain_reaches_the_curve_that_is_playing()

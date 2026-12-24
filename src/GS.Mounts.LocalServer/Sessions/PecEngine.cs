@@ -130,7 +130,7 @@ public sealed class PecEngine : IDisposable
             {
                 Trace = [.. _trace],
                 Watching = _watching,
-                OutOfSync = selected is not null && _playback is null && OutOfSync(selected.Name),
+                OutOfSync = selected is not null && OutOfSync(selected.Name),
                 SensorTied = selected?.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal) == true,
                 MountData = _mount is { } connected ? DataOf(connected) : null,
                 BeforeRmsArcseconds = _beforeRms,
