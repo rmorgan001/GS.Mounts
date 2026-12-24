@@ -935,7 +935,8 @@ public sealed class DriftAlignService : IDisposable
         Log($"Drift {_stage}: resumed");
     }
 
-    // The connection to PHD2 closed. If it is the one in use and the stage was measuring, wait, reconnect, and carry on.
+    // The connection to PHD2 closed. If it is the one in use and the stage was measuring, waiting for the knob, or
+    // paused for the star, the guiding or the frames, wait, reconnect, and carry on.
     private void Lost(IPhdGuide gone)
     {
         CancellationToken token;
@@ -943,8 +944,17 @@ public sealed class DriftAlignService : IDisposable
         {
             if (!ReferenceEquals(_client, gone) || _stopping || _disposed || _cts is null) return;
             _link = DriftPhdLink.Off;
-            if (_phase is not (DriftPhase.Measuring or DriftPhase.Adjusting)) return;
-            Pause(DriftNote.ConnectionLost);
+            if (_phase == DriftPhase.Paused)
+            {
+                // Each connection is lost once, so a pause for this one's loss is not met here.
+                if (_note == DriftNote.ConnectionLost) return;
+                // Paused already, for something PHD2 said before it went: "start it again" can no longer be done there,
+                // so the pause becomes one for the connection, and where to go on from is kept.
+                Log($"Drift {_stage}: paused, {DriftNote.ConnectionLost}");
+                _note = DriftNote.ConnectionLost;
+            }
+            else if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
+            else return;
             token = _cts.Token;
         }
         _ = Task.Run(() => Recover(gone, token), CancellationToken.None);

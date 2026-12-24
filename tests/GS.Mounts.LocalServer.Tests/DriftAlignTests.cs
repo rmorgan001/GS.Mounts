@@ -712,6 +712,66 @@ public sealed class DriftAlignTests : IDisposable
         _world.Made().Skip(6).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
     }
 
+    // From the review of 2026-12-24: PHD2 closed by its owner says it has stopped guiding first, and then its socket goes.
+    [Theory]
+    [InlineData("stopped")]
+    [InlineData("star")]
+    [InlineData("frames")]
+    public void PHD2_closed_while_the_measurement_is_paused_is_reconnected_to_and_the_measurement_goes_on(string paused)
+    {
+        if (paused == "frames") _fast = _fast with { NoFramesLimit = TimeSpan.FromMilliseconds(150) };
+        Measuring();
+        Feed(1, minutes: 1);
+        var first = Guide;
+        if (paused != "frames")
+            first.Say(new PhdEvent(paused == "stopped" ? PhdEventKind.GuidingStopped : PhdEventKind.StarLost, ""));
+        WaitFor(DriftPhase.Paused);
+        Service.Read().Note.ShouldBe(paused switch
+        {
+            "stopped" => DriftNote.GuidingStopped, "star" => DriftNote.StarLost, _ => DriftNote.NoFrames
+        });
+        _world.AppState = "Stopped";
+        _world.Refuse = true;
+        var attempts = _world.ConnectAttempts;
+
+        first.Drop();
+
+        Until(() => Service.Read() is { Note: DriftNote.ConnectionLost, Phd: DriftPhdLink.Off }, "PHD2 said to be gone");
+        Service.Read().Phase.ShouldBe(DriftPhase.Paused);
+        Until(() => _world.ConnectAttempts > attempts + 1, "tries at reconnecting");
+
+        _world.Refuse = false;
+        Until(() => Service.Read() is { Phase: DriftPhase.Measuring, Phd: DriftPhdLink.Guiding }, "the reconnect");
+        first.Disposed.ShouldBeTrue();
+        Service.Read().Samples.ShouldBeEmpty("the gap would bend the line");
+        _world.Made().TakeLast(4).ShouldBe(["set_dec:Off", "loop", "find_star", "guide:1.5:10:60"]);
+
+        Feed(0.1);
+        WaitFor(DriftPhase.Done);
+        Ended();
+        _world.DecMode.ShouldBe("Auto");
+        _owed.Mode.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_stop_after_PHD2_was_closed_while_paused_puts_the_guide_mode_back_when_it_is_there_again()
+    {
+        Measuring();
+        Guide.Say(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+        WaitFor(DriftPhase.Paused);
+        _world.Refuse = true;
+        Guide.Drop();
+        Until(() => Service.Read().Note == DriftNote.ConnectionLost, "PHD2 said to be gone");
+        _owed.Mode.ShouldBe("Auto", "still owed while PHD2 is away");
+
+        _world.Refuse = false;
+        Service.Stop();
+        Ended();
+
+        _world.DecMode.ShouldBe("Auto");
+        _owed.Mode.ShouldBeNull();
+    }
+
     [Fact]
     public void A_stop_with_the_connection_gone_still_puts_the_guide_mode_back()
     {
