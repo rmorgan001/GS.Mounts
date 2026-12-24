@@ -311,4 +311,224 @@ public sealed class UpdateReviewTests : IDisposable
 
         Until(() => _github.Requests == 1);
     }
+
+    // The fix reviews of 2026-12-24. Releases here are tagged with a plain number and flagged pre-release by GitHub.
+
+    [Fact]
+    public async Task A_skipped_pre_release_with_a_plain_number_does_not_hide_an_older_full_release()
+    {
+        _saved = new UpdateSettings { IncludePreReleases = true };
+        _github.Releases(Release("v0.1.8", pre: true), Release("v0.1.7"));
+        var checker = Checker("0.1.6");
+        await checker.CheckAsync(false);
+        checker.State.Available!.Version.ShouldBe("0.1.8");
+
+        checker.Skip();
+        checker.State.Available!.Version.ShouldBe("0.1.7");
+
+        _saved = new UpdateSettings();
+        await checker.SettingsChangedAsync();
+        checker.State.Available!.Version.ShouldBe("0.1.7");
+        checker.State.LastResult.ShouldBe("0.1.7 available");
+    }
+
+    [Fact]
+    public async Task Skipping_the_newest_pre_release_offers_the_one_before_it()
+    {
+        _saved = new UpdateSettings { IncludePreReleases = true };
+        _github.Releases(Release("v0.1.8", pre: true), Release("v0.1.7", pre: true), Release("v0.1.6", pre: true));
+        var checker = Checker("0.1.6");
+        await checker.CheckAsync(false);
+
+        checker.Skip();
+
+        checker.State.Available!.Version.ShouldBe("0.1.7");
+    }
+
+    [Fact]
+    public async Task Each_skipped_version_stays_skipped_across_restarts_until_cleared()
+    {
+        _saved = new UpdateSettings { IncludePreReleases = true };
+        _github.Releases(Release("v0.1.8", pre: true), Release("v0.1.7"));
+        var checker = Checker("0.1.6");
+        await checker.CheckAsync(false);
+        checker.Skip();
+        checker.Skip();
+
+        // The second skip does not bring the first one back.
+        checker.State.Available.ShouldBeNull();
+        (checker.State.Outcome, checker.State.Detail).ShouldBe((UpdateOutcome.Skipped, "0.1.8"));
+        checker.State.Skipped.ShouldBe("0.1.8, 0.1.7");
+
+        var restarted = Checker("0.1.6");
+        await restarted.CheckAsync(false);
+        restarted.State.Available.ShouldBeNull();
+        restarted.State.Skipped.ShouldBe("0.1.8, 0.1.7");
+
+        _github.Releases(Release("v0.1.9", pre: true), Release("v0.1.8", pre: true), Release("v0.1.7"));
+        await restarted.CheckAsync(true);
+        restarted.State.Available!.Version.ShouldBe("0.1.9");
+
+        restarted.ClearSkip();
+        restarted.State.Skipped.ShouldBeNull();
+        _github.Releases(Release("v0.1.8", pre: true), Release("v0.1.7"));
+        await restarted.CheckAsync(true);
+        restarted.State.Available!.Version.ShouldBe("0.1.8");
+    }
+
+    [Fact]
+    public async Task A_cache_file_of_an_earlier_version_is_still_read()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "update-check.json"), $$"""
+            { "LastChecked": "{{Noon:O}}", "LastAsked": "{{Noon:O}}", "ETag": "\"abc\"", "Skipped": "0.1.8",
+              "Releases": [
+                { "Tag": "v0.1.9-beta.1", "Version": "0.1.9-beta.1", "HtmlUrl": "", "Name": "", "Notes": "" },
+                { "Tag": "v0.1.8", "Version": "0.1.8", "IsPreRelease": true, "HtmlUrl": "", "Name": "", "Notes": "" },
+                { "Tag": "v0.1.7", "Version": "0.1.7", "IsPreRelease": false, "HtmlUrl": "", "Name": "", "Notes": "" } ] }
+            """);
+        var checker = Checker("0.1.6");
+
+        await checker.CheckAsync(false);
+
+        // The label makes 0.1.9-beta.1 a pre-release though the file does not say so, and 0.1.8 is still skipped.
+        _github.Requests.ShouldBe(0);
+        checker.State.Skipped.ShouldBe("0.1.8");
+        checker.State.Available!.Version.ShouldBe("0.1.7");
+
+        _saved = new UpdateSettings { IncludePreReleases = true };
+        await checker.SettingsChangedAsync();
+        checker.State.Available!.Version.ShouldBe("0.1.9-beta.1");
+        checker.State.Available.IsPreRelease.ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("v2026")]
+    [InlineData("2026.12")]
+    [InlineData("v1")]
+    [InlineData(" 0.1.9 ")]
+    [InlineData("v0.1.9 ")]
+    [InlineData("v0.1.9\n")]
+    [InlineData("v 0.1.9")]
+    [InlineData("latest-nightly")]
+    [InlineData("vv0.1.9")]
+    [InlineData("v0.1.9-")]
+    [InlineData("v0.1.9+")]
+    [InlineData("v0.1.9.0.0")]
+    [InlineData("v0.1.x")]
+    [InlineData("v0.1.٩")]
+    [InlineData("")]
+    public async Task A_tag_that_is_not_a_version_is_ignored(string tag)
+    {
+        _github.Releases(Release(tag), Release("v0.1.7"));
+        var checker = Checker("0.1.6");
+
+        await checker.CheckAsync(false);
+
+        checker.State.Available!.Version.ShouldBe("0.1.7");
+        _log.ShouldContain(l => l.Contains("is not a version"));
+    }
+
+    [Theory]
+    [InlineData("v0.1.8", "0.1.8", false)]
+    [InlineData("V0.1.8", "0.1.8", false)]
+    [InlineData("0.1.8", "0.1.8", false)]
+    [InlineData("v0.1.08", "0.1.8", false)]
+    [InlineData("v0.1.8.1", "0.1.8.1", false)]
+    [InlineData("v0.1.8-beta.1", "0.1.8-beta.1", true)]
+    [InlineData("v0.1.8-rc-1+08c82fc", "0.1.8-rc-1", true)]
+    [InlineData("v0.1.8+08c82fc", "0.1.8", false)]
+    public async Task A_tag_of_three_or_four_numbers_is_a_version(string tag, string found, bool pre)
+    {
+        _saved = new UpdateSettings { IncludePreReleases = true };
+        _github.Releases(Release(tag), Release("v0.1.7"));
+        var checker = Checker("0.1.6");
+
+        await checker.CheckAsync(false);
+
+        checker.State.Available!.Version.ShouldBe(found);
+        checker.State.Available.IsPreRelease.ShouldBe(pre);
+    }
+
+    [Theory]
+    [InlineData("""{ "Tag": "v0.2.0", "Version": "bad" }""")]
+    [InlineData("""{ "Tag": "v2026", "Version": "2026.0.0" }""")]
+    [InlineData("""null""")]
+    public async Task A_cache_file_that_lost_an_entry_is_not_trusted_to_be_the_whole_list(string entry)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(Path.Combine(_folder, "update-check.json"),
+            $$"""{ "LastChecked": "{{Noon:O}}", "LastAsked": "{{Noon:O}}", "ETag": "\"abc\"", "Releases": [ {{entry}} ] }""");
+        _github.Answer = request =>
+        {
+            if (request.Headers.IfNoneMatch.Count > 0) return new HttpResponseMessage(HttpStatusCode.NotModified);
+            var answer = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(new[] { Release("v0.2.0") }))
+            };
+            answer.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"abc\"");
+            return answer;
+        };
+        var checker = Checker("0.1.6");
+
+        // Not forced: the list is asked for again though a day has not passed.
+        await checker.CheckAsync(false);
+
+        _github.Requests.ShouldBe(1);
+        checker.State.Available!.Version.ShouldBe("0.2.0");
+    }
+
+    [Fact]
+    public async Task A_whole_cache_file_keeps_its_etag_and_is_not_asked_for_again_within_the_day()
+    {
+        _github.Answer = _ =>
+        {
+            var answer = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(JsonSerializer.Serialize(new[] { Release("v0.2.0") }))
+            };
+            answer.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue("\"abc\"");
+            return answer;
+        };
+        await Checker("0.1.6").CheckAsync(false);
+        var sent = "";
+        _github.Answer = request =>
+        {
+            sent = request.Headers.IfNoneMatch.ToString();
+            return new HttpResponseMessage(HttpStatusCode.NotModified);
+        };
+
+        var restarted = Checker("0.1.6");
+        await restarted.CheckAsync(false);
+        _github.Requests.ShouldBe(1);
+        await restarted.CheckAsync(true);
+
+        sent.ShouldBe("\"abc\"");
+        restarted.State.Available!.Version.ShouldBe("0.2.0");
+    }
+
+    [Theory]
+    [InlineData("https://github.com/rmorgan001/GS.Mounts/releases/tag/v0.1.8", true)]
+    [InlineData("https://www.github.com/RMorgan001/gs.mounts/releases/tag/v0.1.8", true)]
+    [InlineData("https://github.com/someone-else/GS.Mounts/releases/tag/v0.1.8", false)]
+    [InlineData("https://github.com/rmorgan001/GS.Mounts.Evil/releases/tag/v0.1.8", false)]
+    [InlineData("https://github.com/rmorgan001/GS.Mounts", false)]
+    [InlineData("https://github.com/rmorgan001/GS.Mounts/../../someone-else/x/releases", false)]
+    [InlineData("https://github.com/rmorgan001/GS.Mounts/%2e%2e/%2e%2e/someone-else/x", false)]
+    [InlineData("https://github.com/login?return_to=/rmorgan001/GS.Mounts/", false)]
+    [InlineData("https://github.com.evil.example/rmorgan001/GS.Mounts/releases", false)]
+    [InlineData("https://github.com@evil.example/rmorgan001/GS.Mounts/releases", false)]
+    [InlineData("http://github.com/rmorgan001/GS.Mounts/releases/tag/v0.1.8", false)]
+    [InlineData("javascript:alert(1)", false)]
+    [InlineData("", false)]
+    public void Only_a_page_of_this_repository_is_made_a_link(string url, bool linked)
+    {
+        var release = new UpdateRelease("v0.1.8", "0.1.8", true, null, url, "", "", null);
+
+        (release.Page() is not null).ShouldBe(linked);
+    }
+
+    [Fact]
+    public void The_releases_are_asked_of_the_repository_whose_pages_are_linked() =>
+        UpdateChecker.Endpoint.ShouldBe($"https://api.github.com/repos/{UpdateRelease.Repository}/releases?per_page=100");
 }

@@ -18,6 +18,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Updates;
 using NuGet.Versioning;
@@ -31,7 +32,7 @@ namespace GS.Mounts.Infrastructure.Updates;
 public sealed class UpdateChecker : IUpdates, IDisposable
 {
     /// <summary>Where the releases are.</summary>
-    public const string Endpoint = "https://api.github.com/repos/rmorgan001/GS.Mounts/releases?per_page=100";
+    public const string Endpoint = "https://api.github.com/repos/" + UpdateRelease.Repository + "/releases?per_page=100";
 
     private static readonly TimeSpan StartDelay = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan Day = TimeSpan.FromHours(24);
@@ -44,6 +45,11 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     // Far more than a hundred releases need, and little enough to hold.
     private const int MostAnswer = 5_000_000, MostNotes = 20_000, MostName = 200;
 
+    // A tag that is a version: three or four numbers, with an optional leading v, pre-release label and metadata, and
+    // nothing round it. NuGet's own reading alone also takes "2026", "1.2" and a tag with spaces round it.
+    private static readonly Regex VersionTag = new(
+        @"\A[vV]?[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?\z", RegexOptions.CultureInvariant);
+
     private sealed class Cache
     {
         public DateTimeOffset? LastChecked { get; set; }
@@ -51,7 +57,10 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         public DateTimeOffset? LastAsked { get; set; }
         public string? ETag { get; set; }
         public List<UpdateRelease> Releases { get; set; } = [];
+        // The version skipped last, which is all that earlier versions wrote and read.
         public string? Skipped { get; set; }
+        // Every version skipped: each hides itself and no other.
+        public List<string>? SkippedVersions { get; set; }
     }
 
     private readonly HttpClient _http;
@@ -99,7 +108,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
             log($"Update check: the running version '{_running}' is not a version, so releases cannot be compared with it");
         State.Running = _running;
         State.DeveloperBuild = _developer;
-        State.Skipped = _cache.Skipped;
+        State.Skipped = SkippedText();
         State.LastChecked = _cache.LastChecked;
         Recompute(setResult: false);
     }
@@ -205,7 +214,9 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         if (State.Available is not { } available) return;
         UiLog.Write(_monitor, 0, "SkipUpdate", available.Version);
         _cache.Skipped = available.Version;
-        State.Skipped = available.Version;
+        _cache.SkippedVersions ??= [];
+        if (!_cache.SkippedVersions.Contains(available.Version)) _cache.SkippedVersions.Add(available.Version);
+        State.Skipped = SkippedText();
         Save();
         Recompute(setResult: true);
         State.Raise();
@@ -216,6 +227,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     {
         UiLog.Write(_monitor, 0, "ClearSkippedUpdate");
         _cache.Skipped = null;
+        _cache.SkippedVersions = null;
         State.Skipped = null;
         Save();
         Recompute(setResult: true);
@@ -351,8 +363,7 @@ public sealed class UpdateChecker : IUpdates, IDisposable
     {
         if (item.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True) return null;
         var tag = item.GetProperty("tag_name").GetString() ?? "";
-        var text = tag.Length > 0 && (tag[0] == 'v' || tag[0] == 'V') ? tag[1..] : tag;
-        if (!NuGetVersion.TryParse(text, out var version))
+        if (Read(tag) is not { } version)
         {
             _log($"Update check: the release tag '{Cut(tag, MostName)}' is not a version and is ignored");
             return null;
@@ -378,6 +389,14 @@ public sealed class UpdateChecker : IUpdates, IDisposable
             installer);
     }
 
+    // The version a tag gives, or null when the tag is not a version.
+    private static NuGetVersion? Read(string? tag) =>
+        tag is not null && VersionTag.IsMatch(tag) && NuGetVersion.TryParse(tag.TrimStart('v', 'V'), out var version)
+            ? version
+            : null;
+
+    private string? SkippedText() => _cache.SkippedVersions is { Count: > 0 } all ? string.Join(", ", all) : null;
+
     private static string Cut(string text, int most) => text.Length <= most ? text : text[..most];
 
     // Works out what is available from the cached releases, the settings and the skipped version.
@@ -390,24 +409,26 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         if (State.Enabled && _runningVersion is not null)
         {
             var include = _settings().IncludePreReleases;
-            var newest = _cache.Releases
+            // Every release that is newer than this one and counts, the newest first.
+            var newer = _cache.Releases
                 .Where(r => include || !r.IsPreRelease)
                 .Select(r => (Release: r, Version: NuGetVersion.Parse(r.Version)))
+                .Where(r => VersionComparer.VersionRelease.Compare(r.Version, _runningVersion) > 0)
                 .OrderByDescending(r => r.Version, VersionComparer.VersionRelease)
-                .FirstOrDefault();
-            if (newest.Release is not null && VersionComparer.VersionRelease.Compare(newest.Version, _runningVersion) > 0)
+                .ToList();
+            var skipped = (_cache.SkippedVersions ?? [])
+                .Select(s => NuGetVersion.TryParse(s, out var version) ? version : null)
+                .Where(v => v is not null)
+                .ToList();
+            // A skipped version hides itself only: the newest that was not skipped is offered, older or not.
+            var offered = newer.FirstOrDefault(r => !skipped.Any(s => VersionComparer.VersionRelease.Equals(s, r.Version)));
+            if (offered.Release is not null)
             {
-                var skipped = _cache.Skipped is { } s && NuGetVersion.TryParse(s, out var sv) ? sv : null;
-                // A pre-release skipped hides pre-releases, not an older full release that was never offered.
-                if (skipped is not null && VersionComparer.VersionRelease.Compare(newest.Version, skipped) <= 0
-                    && (!skipped.IsPrerelease || newest.Release.IsPreRelease))
-                    (result, outcome, detail) = ($"{newest.Release.Version} skipped", UpdateOutcome.Skipped, newest.Release.Version);
-                else
-                {
-                    available = newest.Release;
-                    (result, outcome, detail) = ($"{newest.Release.Version} available", UpdateOutcome.Available, newest.Release.Version);
-                }
+                available = offered.Release;
+                (result, outcome, detail) = ($"{available.Version} available", UpdateOutcome.Available, available.Version);
             }
+            else if (newer.Count > 0)
+                (result, outcome, detail) = ($"{newer[0].Release.Version} skipped", UpdateOutcome.Skipped, newer[0].Release.Version);
             else (result, outcome, detail) = ("Up to date", UpdateOutcome.UpToDate, "");
         }
         State.Available = available;
@@ -420,10 +441,21 @@ public sealed class UpdateChecker : IUpdates, IDisposable
         try
         {
             var path = Path.Combine(_folder, CacheName);
-            if (File.Exists(path))
-                _cache = JsonSerializer.Deserialize<Cache>(File.ReadAllText(path)) ?? new Cache();
-            // Whatever is in it that could not have been written by this is left out.
-            _cache.Releases = [.. (_cache.Releases ?? []).Where(r => r is not null && NuGetVersion.TryParse(r.Version, out _))];
+            if (!File.Exists(path)) return;
+            _cache = JsonSerializer.Deserialize<Cache>(File.ReadAllText(path)) ?? new Cache();
+            // Whatever is in it that could not have been written by this is left out. A label in the version makes a
+            // pre-release, whatever the file says.
+            var kept = (_cache.Releases ?? [])
+                .Where(r => r is not null && Read(r.Tag) is not null && NuGetVersion.TryParse(r.Version, out _))
+                .Select(r => NuGetVersion.Parse(r.Version).IsPrerelease && !r.IsPreRelease ? r with { IsPreRelease = true } : r)
+                .ToList();
+            // A list that lost anything is not the list the ETag names: it is asked for afresh, and at once.
+            if (_cache.Releases is null || kept.Count != _cache.Releases.Count)
+                (_cache.ETag, _cache.LastAsked, _cache.LastChecked) = (null, null, null);
+            _cache.Releases = kept;
+            // A file of an earlier version has only the one skipped version.
+            _cache.SkippedVersions = [.. (_cache.SkippedVersions ?? []).Where(s => s is not null)];
+            if (_cache.Skipped is { } last && !_cache.SkippedVersions.Contains(last)) _cache.SkippedVersions.Add(last);
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
         {
