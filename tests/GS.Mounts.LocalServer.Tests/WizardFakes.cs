@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
@@ -30,9 +31,12 @@ internal sealed class WizardSetup : ISlotSetup
     public string? Refusal { get; set; }
     public int Saves { get; private set; }
 
+    /// <summary>The boxes both drivers have on their pages.</summary>
+    public IReadOnlyList<DriverSettingField> Fields { get; set; } = [];
+
     public IReadOnlyList<DriverChoice> Drivers =>
-        [new("Simulator", "Simulator", [], UsesPort: false),
-         new("SkyWatcher", "SkyWatcher", [], NorthernDeclinationMirrored: true)];
+        [new("Simulator", "Simulator", Fields, UsesPort: false),
+         new("SkyWatcher", "SkyWatcher", Fields, NorthernDeclinationMirrored: true)];
     public bool SavesAreKept { get; set; } = true;
     public IReadOnlyList<SerialPortChoice> SerialPorts() => Ports;
     public SlotSettings Get(int slot) => Slots[slot];

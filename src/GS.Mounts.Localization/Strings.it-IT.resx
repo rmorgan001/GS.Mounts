@@ -285,6 +285,14 @@ Fermare le montature e uscire?</value></data>
   <data name="SiteName" xml:space="preserve"><value>Nome del sito</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>Salva come nuovo sito</value></data>
   <data name="ExampleSiteRemoved" xml:space="preserve"><value>Il sito di esempio è stato rimosso: serviva a provare il simulatore. Scegliere dove si trova questa montatura.</value></data>
+  <data name="SetupPositionsDropped" xml:space="preserve"><value>Il salvataggio rimuove le posizioni di parcheggio e iniziale di questa montatura: erano state create per la montatura com’era configurata prima. Scegli di nuovo quella configurazione per conservarle.</value></data>
+  <data name="ConfirmMountType" xml:space="preserve"><value>Cambiare il tipo di montatura? Con esso cambiano automaticamente altre impostazioni:</value></data>
+  <data name="MountTypePositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il tipo precedente.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento, e il watchdog parcheggia nella posizione di parcheggio consueta.</value></data>
+  <data name="MountTypeParked" xml:space="preserve"><value>La montatura non risulta più parcheggiata.</value></data>
+  <data name="MountTypeNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il tipo precedente per ripristinare tutto.</value></data>
+  <data name="ChangeMountType" xml:space="preserve"><value>Cambia tipo</value></data>
+  <data name="HintChangeMountType" xml:space="preserve"><value>Usa il nuovo tipo di montatura, con queste modifiche</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Consenti alle applicazioni di cambiare il sito</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora personalizzato</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Impostazioni del driver {0}</value></data>

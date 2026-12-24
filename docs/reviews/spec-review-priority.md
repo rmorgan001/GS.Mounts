@@ -72,8 +72,8 @@ Low, open:
 Low, fixed 2026-12-24:
 
 6. On Setup the first start's "Park Home" position survived a change of mount type (part of finding 1). A real mount
-   put in the simulator's place now takes none of its positions. Changing the type of a mount already set up on Setup
-   still keeps its positions; the wizard drops them.
+   put in the simulator's place now takes none of its positions, and changing the type of any mount set up there drops
+   them too, with a note before Save.
 
 ## Phone alerts findings, fixed 2026-12-23
 

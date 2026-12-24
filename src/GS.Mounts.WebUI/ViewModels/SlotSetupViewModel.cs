@@ -327,12 +327,81 @@ public sealed class SlotSetupViewModel : ObservableObject
         else if (!SettingUp(saved, _driver) && MinimumAltitude == HorizonOffered) MinimumAltitude = _shownAltitude;
     }
 
-    private bool _positionsSetAside;
+    private bool _positionsSetAside, _positionsLost;
 
-    // Positions saved on the simulator are angles for it. A real mount does not take them over, and they come back with
-    // the simulator.
-    private bool ReplacesSimulator(SlotSettings saved) =>
-        saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver);
+    /// <summary>
+    /// Saving removes the mount's park and home positions: they were made for the mount as it was set up before.
+    /// </summary>
+    public bool PositionsDropped => _positionsLost;
+
+    /// <summary>
+    /// Takes a value typed or chosen in one of the driver's boxes. A mount type that would change other settings with
+    /// it is held in <see cref="AskedType"/> until agreed to.
+    /// </summary>
+    public void SetField(string key, string value)
+    {
+        if (key == MountTypeKey && WouldChangeOthers(value))
+        {
+            AskedType = value;
+            return;
+        }
+
+        Fields[key] = value;
+        FollowPositions();
+    }
+
+    /// <summary>The mount type chosen and waiting to be agreed to, or null.</summary>
+    public string? AskedType { get; private set; }
+
+    /// <summary>The park positions the asked type would remove.</summary>
+    public IReadOnlyList<string> PositionsAtStake => [.. _setup.Get(Slot).Park.Positions.Select(p => p.Name)];
+
+    /// <summary>A home position of the mount's own would go too.</summary>
+    public bool HomeAtStake => _setup.Get(Slot).HomePosition is not null;
+
+    /// <summary>A limit or the watchdog parks at one of them.</summary>
+    public bool LimitsAtStake => _setup.Get(Slot) is var saved
+                                 && (saved.LimitActions is { Meridian: LimitAction.Park, MeridianPark: not null }
+                                     || saved.LimitActions is { Horizon: LimitAction.Park, HorizonPark: not null }
+                                     || saved.Watchdog.ParkName is not null);
+
+    /// <summary>The mount is parked, and would no longer be marked so.</summary>
+    public bool ParkedAtStake => _setup.Get(Slot).Park.AtPark;
+
+    /// <summary>Uses the asked mount type.</summary>
+    public void AcceptType()
+    {
+        if (AskedType is not { } type) return;
+        AskedType = null;
+        Fields[MountTypeKey] = type;
+        FollowPositions();
+    }
+
+    /// <summary>Leaves the mount type as it was.</summary>
+    public void CancelType() => AskedType = null;
+
+    private const string MountTypeKey = "mountType";
+
+    private static AlignmentMode ModeNamed(string? name) =>
+        Enum.TryParse<AlignmentMode>(name, true, out var mode) ? mode : AlignmentMode.GermanPolar;
+
+    // Only the step away from the saved type is asked about: after it there is nothing more to lose.
+    private bool WouldChangeOthers(string type)
+    {
+        var saved = _setup.Get(Slot);
+        return !_positionsSetAside && saved.DriverId is not null && ModeNamed(type) != HemisphereTurn.ModeOf(saved)
+               && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null || saved.Park.AtPark);
+    }
+
+    // The mount type as the page has it; one that says nothing is German equatorial.
+    private AlignmentMode ShownMode => ModeNamed(Fields.GetValueOrDefault(MountTypeKey));
+
+    // Park and home positions are axis angles, and those saved for one kind of mount point elsewhere on another: a
+    // real mount does not take over the simulator's, nor one type of mount another's. The wizard has the same rule.
+    private bool DropsPositions(SlotSettings saved) =>
+        saved.DriverId is not null && _driver.Length > 0
+        && (saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver)
+            || ShownMode != HemisphereTurn.ModeOf(saved));
 
     private static SlotSettings WithoutPositions(SlotSettings slot)
     {
@@ -357,9 +426,10 @@ public sealed class SlotSetupViewModel : ObservableObject
     private void FollowPositions()
     {
         var saved = _setup.Get(Slot);
-        var aside = ReplacesSimulator(saved);
+        var aside = DropsPositions(saved);
         if (aside == _positionsSetAside) return;
         _positionsSetAside = aside;
+        _positionsLost = aside && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null);
         var shown = aside ? WithoutPositions(saved) : saved;
         ParkNames = [.. shown.Park.Positions.Select(p => p.Name)];
         ParkName = _shownPark = shown.Park.Name ?? "";
@@ -788,7 +858,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         // Not through the property: what is saved is shown as it is.
         _driver = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
         _exampleRemoved = false;
-        _positionsSetAside = false;
+        _positionsSetAside = _positionsLost = false;
+        AskedType = null;
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
@@ -1018,7 +1089,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     // The boxes laid over the settings as they are now: the mount may have parked since the page was opened.
     private SlotSettings Edited(SlotSettings latest)
     {
-        if (ReplacesSimulator(latest)) latest = WithoutPositions(latest);
+        if (DropsPositions(latest)) latest = WithoutPositions(latest);
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
             : OwnSite() is { } own ? SlotSite.Of(own.WithHorizonOf(_sites?.OwnCopy(latest.Site))) : null;

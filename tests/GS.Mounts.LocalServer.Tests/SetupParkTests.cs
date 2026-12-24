@@ -1,3 +1,4 @@
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.WebUI.ViewModels;
@@ -19,12 +20,20 @@ public sealed class SetupParkTests
         Name = "Park Home"
     };
 
-    public SetupParkTests() => _setup.Slots[1] = new SlotSettings
+    public SetupParkTests()
     {
-        Slot = 1, DriverId = "Simulator", Park = Positions, HomePosition = new AxisPosition(91, 90),
-        LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Flats" },
-        Watchdog = new WatchdogSettings { ParkName = "Flats" }
-    };
+        _setup.Fields =
+        [
+            new("mountType", SettingFieldType.Choice, "SkyWatcherMountType",
+                Choices: Enum.GetNames<AlignmentMode>(), OnPage: true)
+        ];
+        _setup.Slots[1] = new SlotSettings
+        {
+            Slot = 1, DriverId = "Simulator", Park = Positions, HomePosition = new AxisPosition(91, 90),
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Flats" },
+            Watchdog = new WatchdogSettings { ParkName = "Flats" }
+        };
+    }
 
     private SlotSetupViewModel View() => new(_setup, 1, new WizardSites());
 
@@ -91,5 +100,135 @@ public sealed class SetupParkTests
 
         saved.Park.Positions.ShouldBe(Positions.Positions);
         saved.HomePosition.ShouldBe(new AxisPosition(91, 90));
+    }
+
+    private void SetUp(string mountType) => _setup.Slots[1] = _setup.Slots[1] with
+    {
+        DriverId = "SkyWatcher", DriverSettings = new() { ["mountType"] = mountType }
+    };
+
+    [Fact]
+    public void Changing_the_type_of_a_set_up_mount_drops_its_positions_and_says_so_first()
+    {
+        SetUp("GermanPolar");
+        var view = View();
+        view.PositionsDropped.ShouldBeFalse();
+
+        view.SetField("mountType", "AltAz");
+
+        // Asked first, with nothing changed yet.
+        view.AskedType.ShouldBe("AltAz");
+        view.Fields["mountType"].ShouldBe("GermanPolar");
+        view.PositionsAtStake.ShouldBe(["Park Home", "Flats"]);
+        view.LimitsAtStake.ShouldBeTrue();
+        view.ParkedAtStake.ShouldBeFalse();
+        view.ParkNames.ShouldBe(["Park Home", "Flats"]);
+
+        view.AcceptType();
+
+        view.AskedType.ShouldBeNull();
+        view.PositionsDropped.ShouldBeTrue();
+        view.ParkNames.ShouldBeEmpty();
+        var saved = Saved(view);
+        saved.Park.Positions.ShouldBeEmpty();
+        saved.HomePosition.ShouldBeNull();
+        (saved.LimitActions.Meridian, saved.LimitActions.MeridianPark).ShouldBe((LimitAction.StopTracking, null));
+        saved.Watchdog.ParkName.ShouldBeNull();
+        ((string?)saved.DriverSettings["mountType"]).ShouldBe("AltAz");
+        SettingsValidator.Check(saved).ShouldBeEmpty();
+        view.PositionsDropped.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Choosing_the_saved_type_again_keeps_them()
+    {
+        SetUp("GermanPolar");
+        var view = View();
+        view.SetField("mountType", "Polar");
+        view.AcceptType();
+
+        view.SetField("mountType", "GermanPolar");
+        view.AskedType.ShouldBeNull();
+
+        view.PositionsDropped.ShouldBeFalse();
+        view.ParkNames.ShouldBe(["Park Home", "Flats"]);
+        var saved = Saved(view);
+        saved.Park.Positions.ShouldBe(Positions.Positions);
+        saved.LimitActions.MeridianPark.ShouldBe("Flats");
+    }
+
+    [Fact]
+    public void A_real_mount_in_the_simulators_place_says_so_too()
+    {
+        var view = View();
+
+        view.DriverId = "SkyWatcher";
+
+        view.PositionsDropped.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void With_no_positions_there_is_nothing_to_say()
+    {
+        SetUp("GermanPolar");
+        _setup.Slots[1] = _setup.Slots[1] with
+        {
+            Park = new ParkSettings(), HomePosition = null, LimitActions = new LimitActionSettings(),
+            Watchdog = new WatchdogSettings()
+        };
+        var view = View();
+
+        view.SetField("mountType", "AltAz");
+
+        view.AskedType.ShouldBeNull();
+        view.Fields["mountType"].ShouldBe("AltAz");
+        view.PositionsDropped.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Cancel_leaves_the_type_and_the_positions()
+    {
+        SetUp("GermanPolar");
+        var view = View();
+        view.SetField("mountType", "AltAz");
+
+        view.CancelType();
+
+        view.AskedType.ShouldBeNull();
+        view.Fields["mountType"].ShouldBe("GermanPolar");
+        Saved(view).Park.Positions.ShouldBe(Positions.Positions);
+    }
+
+    [Fact]
+    public void Having_said_yes_it_does_not_ask_again()
+    {
+        SetUp("GermanPolar");
+        var view = View();
+        view.SetField("mountType", "AltAz");
+        view.AcceptType();
+
+        view.SetField("mountType", "Polar");
+
+        view.AskedType.ShouldBeNull();
+        view.Fields["mountType"].ShouldBe("Polar");
+    }
+
+    [Fact]
+    public void A_parked_mount_with_nothing_else_to_lose_is_still_asked()
+    {
+        SetUp("GermanPolar");
+        _setup.Slots[1] = _setup.Slots[1] with
+        {
+            Park = new ParkSettings { AtPark = true }, HomePosition = null, LimitActions = new LimitActionSettings(),
+            Watchdog = new WatchdogSettings()
+        };
+        var view = View();
+
+        view.SetField("mountType", "AltAz");
+
+        view.AskedType.ShouldBe("AltAz");
+        view.ParkedAtStake.ShouldBeTrue();
+        view.PositionsAtStake.ShouldBeEmpty();
+        view.LimitsAtStake.ShouldBeFalse();
     }
 }

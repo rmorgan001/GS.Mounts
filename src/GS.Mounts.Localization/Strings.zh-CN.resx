@@ -285,6 +285,14 @@
   <data name="SiteName" xml:space="preserve"><value>地点名称</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>保存为新地点</value></data>
   <data name="ExampleSiteRemoved" xml:space="preserve"><value>示例地点已移除：它仅用于试用模拟器。请选择此赤道仪所在的地点。</value></data>
+  <data name="SetupPositionsDropped" xml:space="preserve"><value>保存后将删除此赤道仪的停放位置和原点位置：它们是按之前的赤道仪设置记录的。改回原来的设置即可保留。</value></data>
+  <data name="ConfirmMountType" xml:space="preserve"><value>要更改赤道仪类型吗？其他设置会随之自动更改：</value></data>
+  <data name="MountTypePositions" xml:space="preserve"><value>停放位置和原点位置将被删除：它们是按原来的类型记录的。</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪，看门狗则停放到常用停放位置。</value></data>
+  <data name="MountTypeParked" xml:space="preserve"><value>赤道仪不再标记为已停放。</value></data>
+  <data name="MountTypeNotSaved" xml:space="preserve"><value>按“保存”之前不会保存任何内容。改回原来的类型即可恢复。</value></data>
+  <data name="ChangeMountType" xml:space="preserve"><value>更改类型</value></data>
+  <data name="HintChangeMountType" xml:space="preserve"><value>使用新的赤道仪类型并应用这些更改</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>允许应用程序更改地点</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为自定义</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>

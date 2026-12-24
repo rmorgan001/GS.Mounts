@@ -54,3 +54,6 @@ Added 2026-12-23, from the review:
 - A real driver chosen on the Setup page in place of the simulator does not take over the simulator's park and home
   positions, or the limits' and watchdog's choice of them (added Dec 24). They are angles made for the simulator. The
   wizard already drops them. With none saved, the mount parks at its usual park position.
+- The same holds when the mount type of any mount set up is changed on the Setup page (added Dec 24). A dialog asks
+  first and lists what changes with it; the page then says so until Save, and choosing the saved type again keeps the
+  positions.

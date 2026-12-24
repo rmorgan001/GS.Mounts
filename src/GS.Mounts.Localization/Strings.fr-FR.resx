@@ -285,6 +285,14 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SiteName" xml:space="preserve"><value>Nom du site</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>Enregistrer comme nouveau site</value></data>
   <data name="ExampleSiteRemoved" xml:space="preserve"><value>Le site d’exemple a été retiré : il servait à essayer le simulateur. Choisissez où se trouve cette monture.</value></data>
+  <data name="SetupPositionsDropped" xml:space="preserve"><value>L’enregistrement supprime les positions de parking et d’origine de cette monture : elles ont été faites pour la monture telle qu’elle était configurée. Rechoisissez cette configuration pour les conserver.</value></data>
+  <data name="ConfirmMountType" xml:space="preserve"><value>Changer le type de monture ? D’autres réglages changent automatiquement avec lui :</value></data>
+  <data name="MountTypePositions" xml:space="preserve"><value>Les positions de parking et d’origine sont supprimées : elles ont été faites pour l’ancien type.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Une limite qui parquait à l’une d’elles arrête le suivi à la place, et le chien de garde parque à la position de parking habituelle.</value></data>
+  <data name="MountTypeParked" xml:space="preserve"><value>La monture n’est plus marquée comme parquée.</value></data>
+  <data name="MountTypeNotSaved" xml:space="preserve"><value>Rien n’est enregistré avant d’appuyer sur Enregistrer. Rechoisissez l’ancien type pour tout rétablir.</value></data>
+  <data name="ChangeMountType" xml:space="preserve"><value>Changer le type</value></data>
+  <data name="HintChangeMountType" xml:space="preserve"><value>Utiliser le nouveau type de monture, avec ces changements</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Laisser les applications modifier le site</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site modifié par {0} ; maintenant personnalisé</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Réglages du pilote {0}</value></data>

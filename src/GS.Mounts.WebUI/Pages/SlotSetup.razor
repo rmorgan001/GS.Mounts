@@ -41,6 +41,36 @@ else
             <Notice>@Text["DisconnectToChange", Slot]</Notice>
         }
 
+        @if (_view.AskedType is not null)
+        {
+            <div class="confirm-backdrop" @onkeydown="TypeKey" @onkeydown:stopPropagation="true">
+                <div class="confirm" role="alertdialog" aria-modal="true" aria-label="@Text["ConfirmMountType"]">
+                    <p>@Text["ConfirmMountType"]</p>
+                    <div class="confirm-details">
+                        <ul>
+                            @if (_view.PositionsAtStake is var names && (names.Count > 0 || _view.HomeAtStake))
+                            {
+                                <li>@Text["MountTypePositions"] @string.Join(", ", names)</li>
+                            }
+                            @if (_view.LimitsAtStake)
+                            {
+                                <li>@Text["MountTypeLimits"]</li>
+                            }
+                            @if (_view.ParkedAtStake)
+                            {
+                                <li>@Text["MountTypeParked"]</li>
+                            }
+                        </ul>
+                        <p>@Text["MountTypeNotSaved"]</p>
+                    </div>
+                    <div class="row">
+                        <button type="button" class="stop" @onclick="_view.AcceptType" title="@Text["HintChangeMountType"]">@Text["ChangeMountType"]</button>
+                        <button type="button" @ref="_keepType" @onclick="_view.CancelType" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
+                    </div>
+                </div>
+            </div>
+        }
+
         <div class="cards-all setup-all">
             <button type="button" class="expand-all" title="@Text["ExpandAll"]" aria-label="@Text["ExpandAll"]" onclick="gsmCards.setAll('setup', false)"><MenuIcon Name="expand-all" /></button>
             <button type="button" class="collapse-all" title="@Text["CollapseAll"]" aria-label="@Text["CollapseAll"]" onclick="gsmCards.setAll('setup', true)"><MenuIcon Name="collapse-all" /></button>
@@ -136,6 +166,10 @@ else
                     <FieldHelp @key="field.Key" About="@(Text[field.LabelResourceKey])" Note="@Text["Tip" + field.LabelResourceKey]">
                         @Editor(field)
                     </FieldHelp>
+                }
+                @if (_view.PositionsDropped)
+                {
+                    <p role="status">@Text["SetupPositionsDropped"]</p>
                 }
                 <FieldHelp About="@(Text["Control"])" Note="@Text["TipControl"]">
                     <label>@Text["Control"]
@@ -792,8 +826,8 @@ else
             <label>@Text[field.LabelResourceKey]
                 @if (field.Type is SettingFieldType.Boolean or SettingFieldType.Choice)
                 {
-                    <select name="@field.Key" value="@view.Fields[field.Key]" disabled="@(view.Connected && field.LockedWhileConnected)"
-                            @onchange="e => view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty">
+                    <select name="@field.Key" disabled="@(view.Connected && field.LockedWhileConnected)"
+                            @bind:get="view.Fields[field.Key]" @bind:set="value => view.SetField(field.Key, value ?? string.Empty)">
                         @if (field.Default is null)
                         {
                             <option value="">@Text["Default"]</option>
@@ -807,7 +841,7 @@ else
                 else
                 {
                     <input value="@view.Fields[field.Key]" disabled="@(view.Connected && field.LockedWhileConnected)"
-                           @onchange="e => view.Fields[field.Key] = e.Value?.ToString() ?? string.Empty" />
+                           @onchange="e => view.SetField(field.Key, e.Value?.ToString() ?? string.Empty)" />
                 }
             </label>
     };
@@ -909,6 +943,22 @@ else
     }
 
     // Only a page in a browser counts; the one drawn on the server first never closes properly.
+    private ElementReference _keepType;
+    private string? _askedShown;
+
+    // A change that removes things is asked about, so the keyboard starts on the way out.
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_view?.AskedType == _askedShown) return;
+        _askedShown = _view?.AskedType;
+        if (_askedShown is not null) await _keepType.FocusAsync();
+    }
+
+    private void TypeKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _view?.CancelType();
+    }
+
     protected override void OnAfterRender(bool firstRender)
     {
         if (!firstRender) return;

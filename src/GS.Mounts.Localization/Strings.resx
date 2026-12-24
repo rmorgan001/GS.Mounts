@@ -285,6 +285,14 @@ Stop the mounts and exit?</value></data>
   <data name="SiteName" xml:space="preserve"><value>Site name</value></data>
   <data name="SaveAsNewSite" xml:space="preserve"><value>Save as new site</value></data>
   <data name="ExampleSiteRemoved" xml:space="preserve"><value>The example site was removed: it was for trying the simulator. Choose where this mount stands.</value></data>
+  <data name="SetupPositionsDropped" xml:space="preserve"><value>Saving removes this mount’s park and home positions: they were made for the mount as it was set up before. Choose that again to keep them.</value></data>
+  <data name="ConfirmMountType" xml:space="preserve"><value>Change the mount type? Other settings change automatically with it:</value></data>
+  <data name="MountTypePositions" xml:space="preserve"><value>Park and home positions are removed: they were made for the old type.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead, and the watchdog parks at the usual park position.</value></data>
+  <data name="MountTypeParked" xml:space="preserve"><value>The mount is no longer marked parked.</value></data>
+  <data name="MountTypeNotSaved" xml:space="preserve"><value>Nothing is saved until you press Save. Choosing the old type again puts these back.</value></data>
+  <data name="ChangeMountType" xml:space="preserve"><value>Change the type</value></data>
+  <data name="HintChangeMountType" xml:space="preserve"><value>Use the new mount type, with these changes</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Let applications change the site</value></data>
   <data name="SiteChangedBy" xml:space="preserve"><value>Site changed by {0}; now custom</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>
