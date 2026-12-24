@@ -670,14 +670,20 @@ finally {
     # First of all, and only for a mount this run has set moving.
     $leftAt = $null
     if ($moving) {
-        $trace.WriteLine("# $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') stopping both axes")
+        # A trace that can no longer be written (a full disk, a folder gone) must not keep the stop from being sent,
+        # nor each reply to it from being read: the stop goes on without the trace.
+        try { $trace.WriteLine("# $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') stopping both axes") }
+        catch {
+            $mount.Trace = $null
+            Write-Warning "The trace can no longer be written ($($_.Exception.Message)). Stopping the mount without it."
+        }
         $still = Stop-All $mount -Timeout (60 * $Pace) -Grace (3 * $Pace)
         $leftAt = Get-Whereabouts $mount
         if (-not $still) { $leftAt += '. THE MOUNT DID NOT SAY IT STOPPED: an axis may still be moving' }
         Write-Host "Left at: $leftAt"
     }
     Write-Summary (Join-Path $OutDir 'summary.md') $mount $trials $settings $outcome $leftAt
-    $trace.Dispose()
+    try { $trace.Dispose() } catch { }
     if ($serial) { $serial.Dispose() }
     Write-Host "Outcome: $outcome. Summary: $(Join-Path $OutDir 'summary.md')"
 }
