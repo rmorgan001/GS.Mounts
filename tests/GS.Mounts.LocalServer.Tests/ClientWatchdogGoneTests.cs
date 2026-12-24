@@ -165,7 +165,7 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     }
 
     [Fact]
-    public void Auto_home_PEC_capture_or_a_spiral_search_holds_it_off()
+    public void Auto_home_a_PEC_capture_or_a_drift_alignment_holds_it_off_and_the_whole_warning_follows()
     {
         _r.Target.Busy = true;
         _r.Pass(60 * Minute);

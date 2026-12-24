@@ -133,7 +133,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 _drift = new DriftAlignService(
                     slot, () => services.Settings.GetSlot(slot).Polar.Drift, new SessionDriftMount(
                         this, az => services.Sites.HorizonAltitude(services.Settings.GetSlot(slot).Site, az)),
-                    ConnectPhd2, services.Monitor, services.Time, note: new DecModeFile(
+                    services.ConnectPhd ?? ConnectPhd2, services.Monitor, services.Time, note: new DecModeFile(
                         services.DriftFolder is { } folder ? Path.Combine(folder, $"dec-mode{slot}.txt") : null));
                 // What the drift alignment learns goes to the pointing model, while there is one (spec section 6.5).
                 _drift.ReferenceMeasured += DriftMeasured;
@@ -548,7 +548,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private Task DisconnectAsync(long client, bool lost) => Enqueue(client, () =>
     {
         // Before it is forgotten: whatever axis it was moving is stopped now, not at a timeout.
-        _watchdog?.ClientGone(client);
+        // A lost client may be one whose program has exited: the watchdog says so now, while it still knows it.
+        if (lost) _watchdog?.ClientLost(client);
+        else _watchdog?.ClientGone(client);
         ActingClient = client;
         _clients.Remove(client);
         // The owner has done with it: no longer a fault but a choice.

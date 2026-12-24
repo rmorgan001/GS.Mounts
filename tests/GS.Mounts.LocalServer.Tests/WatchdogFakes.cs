@@ -148,9 +148,13 @@ internal sealed class FakeProcessTable : IProcessTable
         return _running.GetValueOrDefault(pid);
     }
 
+    /// <summary>What happens between the watchdog's asking whether a program runs and its being answered.</summary>
+    public Action<ProcessIdentity>? OnAsked { get; set; }
+
     public bool IsRunning(ProcessIdentity identity)
     {
         IsRunningCalls++;
+        OnAsked?.Invoke(identity);
         if (Throw) throw new InvalidOperationException("table down");
         return _running.TryGetValue(identity.Pid, out var now) && now.StartTicks == identity.StartTicks;
     }

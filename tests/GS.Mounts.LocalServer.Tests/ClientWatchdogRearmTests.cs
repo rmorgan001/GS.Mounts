@@ -249,6 +249,38 @@ public sealed class ClientWatchdogRearmTests : IDisposable
         _r.Open(AlertCatalog.WatchdogGone(1)).Single().Count.ShouldBe(2);
     }
 
+    // The box ticked and unticked with no use of the pages between: nobody came, so it is as it was. An alert only
+    // leaves the mount tracking, and what the bar says of it is true at each step.
+    [Fact]
+    public void Ticking_and_unticking_the_box_with_no_use_of_the_pages_between_arms_nothing()
+    {
+        _r.Settings = NotCounting(GoneAction.AlertOnly);
+        _r.Pass(31 * Minute);
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidAlert);
+        // A use of the pages that sets nothing going, while they do not count.
+        _r.Dog.UiTouched();
+        _r.Pass(1 * Minute);
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidAlert);
+
+        // Ticked: that use counts now, and the bar says armed, which it is: the wait runs from that use.
+        _r.Settings = _r.Settings with { UiCountsAsPresence = true };
+        var ticked = _r.Dog.Status();
+        ticked.State.ShouldBe(WatchdogState.Armed);
+        ticked.DueIn.ShouldNotBeNull().TotalSeconds.ShouldBe(29 * Minute, 2);
+        _r.Pass(10);
+
+        // Unticked: it has acted, as before, and does nothing more until someone comes.
+        _r.Settings = _r.Settings with { UiCountsAsPresence = false };
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidAlert);
+        _r.Pass(120 * Minute);
+
+        _r.Dog.Status().State.ShouldBe(WatchdogState.DidAlert);
+        Warning.ShouldBeFalse();
+        _r.Alerts.All().Single(a => a.Key == AlertCatalog.WatchdogGone(1)).Count.ShouldBe(1);
+        _r.Target.Tracking.ShouldBeTrue();
+        _r.Target.Calls.ShouldBeEmpty();
+    }
+
     [Fact]
     public void With_the_pages_counting_it_is_armed_again_as_before()
     {

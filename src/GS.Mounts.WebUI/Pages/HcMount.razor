@@ -493,15 +493,19 @@ else
     {
         if (!int.TryParse(e.Value?.ToString(), out var number)) return;
         _rate = Math.Clamp(number, 1, MaxRates);
-        SetRate();
+        SetRate(chosen: true);
         await Page.InvokeVoidAsync("gsmHc.set", $"gs-hc-rate-n-{Slot}", _rate.ToString());
     }
 
-    private void SetRate()
+    // Only a rate someone picks is noted as chosen. The page's own setting of it, as it opens and each time it reads
+    // the mount, is not a use of the page: the client watchdog would take it for someone there.
+    private void SetRate(bool chosen = false)
     {
         if (_view is null) return;
         // With no rates to choose from, the old Center speed: 16 times sidereal.
-        _view.MoveRate = RateCount == 0 ? 16 * SiderealDegreesPerSecond : _view.MoveRates[RateNumber - 1];
+        var rate = RateCount == 0 ? 16 * SiderealDegreesPerSecond : _view.MoveRates[RateNumber - 1];
+        if (chosen) _view.MoveRate = rate;
+        else _view.RestoreMoveRate(rate);
     }
 
     // The distance and which limit it is; two dashes when there is none to say.

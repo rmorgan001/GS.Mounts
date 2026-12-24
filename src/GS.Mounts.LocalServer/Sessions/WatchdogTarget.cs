@@ -26,7 +26,9 @@ namespace GS.Mounts.LocalServer.Sessions;
 public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func<string, AxisPosition?>? positions = null)
     : IWatchdogTarget
 {
-    // An axis moved less than this between two reads half a second apart has stopped; sidereal rate is 0.002.
+    // An axis that between two reads half a second apart is within this of where tracking alone would have taken it
+    // is no longer moving by command. Tracking is not always slow: with rate offsets, or on an altazimuth mount
+    // near the zenith, the axis turns at many times the sidereal rate.
     private const double StillDegrees = 0.02;
     private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(500);
     private static readonly TimeSpan LongestPark = TimeSpan.FromMinutes(15);
@@ -103,12 +105,24 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
             }
             await Task.Delay(Between).ConfigureAwait(false);
             var first = Degrees(axis);
+            // The rate the axis should have now that the move is over: tracking's, or none. Read at both ends, as
+            // an altazimuth mount's changes.
+            var before = TrackingRate(axis);
+            var began = System.Diagnostics.Stopwatch.GetTimestamp();
             await Task.Delay(Between).ConfigureAwait(false);
             if (sent && TakenOver(axis)) return true;
-            if (mount.Layer.MoveRate(axis) == 0 && Math.Abs(Degrees(axis) - first) < StillDegrees) return true;
+            if (mount.Layer.MoveRate(axis) != 0) continue;
+            var moved = Degrees(axis) - first;
+            var seconds = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalSeconds;
+            var after = TrackingRate(axis);
+            var (least, most) = (Math.Min(before, after) * seconds, Math.Max(before, after) * seconds);
+            if (moved > least - StillDegrees && moved < most + StillDegrees) return true;
         }
         return false;
     });
+
+    // What tracking asks of the axis, in degrees a second; 0 when the mount is not tracking.
+    private double TrackingRate(Axis axis) => mount.Layer.Tracking ? mount.Layer.DesiredRate(axis) : 0;
 
     // The axis has been given something else to do since the watchdog's stop.
     private bool TakenOver(Axis axis)

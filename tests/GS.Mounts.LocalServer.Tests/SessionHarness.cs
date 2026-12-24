@@ -87,6 +87,13 @@ public sealed class SessionHarness : IDisposable
 
     /// <summary>The programs the sessions see: none but those a test adds.</summary>
     internal FakeProcessTable Processes { get; } = new();
+
+    /// <summary>
+    /// What a drift alignment reaches for PHD2 when a test sets it. Until then it is PHD2's own event server, as
+    /// before.
+    /// </summary>
+    public Func<DriftSettings, CancellationToken, Task<Infrastructure.Phd.IPhdGuide>>? Phd { get; set; }
+
     public SlotManager Slots { get; }
     public Infrastructure.Sites.SiteManager Sites { get; }
 
@@ -98,6 +105,14 @@ public sealed class SessionHarness : IDisposable
     public Infrastructure.Alerts.AlertService? Alerts { get; }
 
     public SessionHarness(bool withAlerts, params Abstractions.Drivers.IMountDriverFactory[] more)
+        : this(withAlerts, false, more)
+    {
+    }
+
+    /// <param name="withAlerts">The sessions raise alerts.</param>
+    /// <param name="phd">Drift alignments reach <see cref="Phd"/> and never PHD2 itself.</param>
+    /// <param name="more">Drivers besides the simulator.</param>
+    public SessionHarness(bool withAlerts, bool phd, params Abstractions.Drivers.IMountDriverFactory[] more)
     {
         if (withAlerts) Alerts = new Infrastructure.Alerts.AlertService(Monitor);
         _waiter = new HighResolutionWaiter(Clock);
@@ -113,6 +128,7 @@ public sealed class SessionHarness : IDisposable
             PecFolder = Path.Combine(_folder, "Pec"), PointingModelFolder = Path.Combine(_folder, "PointingModels"),
             Alerts = Alerts, Processes = Processes
         };
+        if (phd) Services = Services with { ConnectPhd = (settings, token) => Phd!(settings, token) };
         Slots = new SlotManager(Services);
         Configure(1);
     }
