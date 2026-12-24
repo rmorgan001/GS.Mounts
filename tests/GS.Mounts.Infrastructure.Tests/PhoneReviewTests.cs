@@ -181,6 +181,33 @@ public sealed class PhoneReviewTests
     }
 
     [Theory]
+    [InlineData(3)]
+    [InlineData(20)]
+    [InlineData(31)]
+    public async Task Pushover_s_month_is_waited_out_and_not_tried_every_hour(int days)
+    {
+        var reset = DateTimeOffset.UtcNow.AddDays(days).ToUnixTimeSeconds();
+        _http.Answer = Limited(reset.ToString());
+
+        var result = await new PushoverSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.Outcome.ShouldBe(SendOutcome.RateLimited);
+        result.NotBeforeUtc.ShouldBe(DateTimeOffset.FromUnixTimeSeconds(reset).UtcDateTime);
+    }
+
+    [Fact]
+    public async Task A_reset_time_past_any_month_is_not_taken_at_its_word()
+    {
+        _http.Answer = Limited(DateTimeOffset.UtcNow.AddDays(33).ToUnixTimeSeconds().ToString());
+
+        var result = await new PushoverSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.NotBeforeUtc!.Value.ShouldBeLessThan(DateTime.UtcNow.AddHours(1.1));
+    }
+
+    [Theory]
     [InlineData("99999999999999999")]
     [InlineData("-99999999999999999")]
     [InlineData("soon")]

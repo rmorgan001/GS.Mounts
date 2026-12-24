@@ -204,9 +204,11 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
   message's place and is not queued beside it (Dec 24). Nothing queued survives a restart. 4xx and redirects are not
   retried or followed.
 - A 429 stops that channel until its reset time or until **Send test** gets through; more than three messages held
-  this way go as one. The wait is an hour at most, whether from Retry-After or from Pushover's `X-Limit-App-Reset`
-  (read from Pushover only; a value that is no time counts as none), and a minute at least, doubling with each 429
-  in a row (1, 2, 4 … 60 min) until a send or **Send test** gets through (Dec 24).
+  this way go as one. A Retry-After is taken for an hour at most. Pushover's `X-Limit-App-Reset` (read from Pushover
+  only; a value that is no time counts as none) is the return of the month's allowance and is waited for when it is
+  within 32 days, since hourly tries against a spent allowance would only be refused; one further off is taken for
+  an hour. The wait is a minute at least, doubling with each 429 in a row (1, 2, 4 … 60 min) until a send or
+  **Send test** gets through (Dec 24).
 - A channel switched off drops what is waiting for it. A clock set back does not stretch waits or cooldowns.
 - A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
@@ -261,5 +263,5 @@ network cable out during a Critical alert, which arrives with its original time 
 - The webhook URL is a secret, not a setting.
 - A missing secret refuses a save from the card only, never a load or import.
 - Dec 24: after an outage what piled up goes as one message, not each by itself; a reminder replaces the waiting
-  message of its alert; a 429 always holds the channel for at least a minute and backs off; a reset time is capped at
-  an hour; **Send test** reports a channel that faults and does not fail the page.
+  message of its alert; a 429 always holds the channel for at least a minute and backs off; a Retry-After is capped at
+  an hour, and so is a Pushover reset time more than 32 days off (a nearer one is waited for); **Send test** reports a channel that faults and does not fail the page.
