@@ -160,6 +160,52 @@ public sealed class PhoneReviewTests
         result.NotBeforeUtc!.Value.ShouldBeLessThan(DateTime.UtcNow.AddHours(1.1));
     }
 
+    private Func<HttpResponseMessage> Limited(string? reset, TimeSpan? retryAfter = null) => () =>
+    {
+        var answer = new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("{}") };
+        if (reset is not null) answer.Headers.TryAddWithoutValidation("X-Limit-App-Reset", reset);
+        if (retryAfter is { } wait) answer.Headers.RetryAfter = new(wait);
+        return answer;
+    };
+
+    [Fact]
+    public async Task A_reset_time_years_away_is_not_taken_at_its_word()
+    {
+        _http.Answer = Limited(new DateTimeOffset(2100, 1, 1, 0, 0, 0, TimeSpan.Zero).ToUnixTimeSeconds().ToString());
+
+        var result = await new PushoverSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.Outcome.ShouldBe(SendOutcome.RateLimited);
+        result.NotBeforeUtc!.Value.ShouldBeLessThan(DateTime.UtcNow.AddHours(1.1));
+    }
+
+    [Theory]
+    [InlineData("99999999999999999")]
+    [InlineData("-99999999999999999")]
+    [InlineData("soon")]
+    public async Task A_reset_time_that_cannot_be_read_counts_as_none(string reset)
+    {
+        _http.Answer = Limited(reset, TimeSpan.FromMinutes(3));
+
+        var result = await new PushoverSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.Outcome.ShouldBe(SendOutcome.RateLimited);
+        result.NotBeforeUtc!.Value.ShouldBeInRange(DateTime.UtcNow.AddMinutes(2.5), DateTime.UtcNow.AddMinutes(3.5));
+    }
+
+    [Fact]
+    public async Task Only_Pushover_is_asked_for_its_reset_time()
+    {
+        _http.Answer = Limited(DateTimeOffset.UtcNow.AddMinutes(40).ToUnixTimeSeconds().ToString(), TimeSpan.FromMinutes(3));
+
+        var result = await new WebhookSender(new HttpClient(_http), () => _settings, _secrets)
+            .SendAsync(Alert(), default);
+
+        result.NotBeforeUtc!.Value.ShouldBeLessThan(DateTime.UtcNow.AddMinutes(3.5));
+    }
+
     [Fact]
     public void The_ntfy_topic_is_not_written_to_the_log()
     {

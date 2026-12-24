@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Diagnostics;
 using System.Globalization;
 using System.Resources;
 using GS.Mounts.Abstractions.Monitoring;
@@ -161,9 +162,19 @@ public sealed class PhoneSetup : IPhoneSetup
         UiLog.Write(monitor, 0, "TestPhoneAlert", channel.ToString());
         var now = DateTime.UtcNow;
         var words = Words.GetString("PhoneTestMessage", CultureInfo.CurrentUICulture) ?? "Phone alerts work";
-        var result = await senders.Single(s => s.Channel == channel).SendAsync(
-            new OutgoingAlert(PhoneEvent.Test, null, AlertCatalog.Phone("test"), AlertSeverity.Info, null, null,
-                "GS.Mounts", words, null, 1, now, now, 0), token).ConfigureAwait(false);
+        SendResult result;
+        try
+        {
+            result = await senders.Single(s => s.Channel == channel).SendAsync(
+                new OutgoingAlert(PhoneEvent.Test, null, AlertCatalog.Phone("test"), AlertSeverity.Info, null, null,
+                    "GS.Mounts", words, null, 1, now, now, 0), token).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Said on the card, as the queue says it; the exception's text may hold an address with a token in it.
+            Trace.TraceError("Phone test to {0} failed: {1}", channel, e.GetType().Name);
+            result = new SendResult(SendOutcome.Retry, $"{channel} could not be used");
+        }
         if (result.Outcome != SendOutcome.Sent) return result.Problem ?? result.Outcome.ToString();
         works?.Invoke(channel);
         return null;

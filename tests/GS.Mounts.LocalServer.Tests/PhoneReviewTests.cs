@@ -286,6 +286,132 @@ public sealed class PhoneReviewTests : IDisposable
         PhoneRules.Staged(saved, staged: false).On.ShouldBeTrue();
     }
 
+    // ---- The fix review of 24 December (docs/reviews/2026-12-24-fix-reviews.md) ----------------------------
+
+    [Fact]
+    public async Task What_waited_through_an_outage_does_not_arrive_as_forty_messages()
+    {
+        var box = Box();
+        Down();
+        for (var id = 1; id <= 40; id++)
+        {
+            box.Post(Message(id, AlertSeverity.Critical));
+            await Minutes(box, 10);
+        }
+        var delivered = Up();
+
+        await Pass(box, TimeSpan.FromMinutes(10));
+
+        delivered.Count.ShouldBeLessThanOrEqualTo(2, "the one that got through, and the rest as one");
+        var said = string.Join('\n', delivered.Select(d => d.Message)).Split('\n');
+        for (var id = 1; id <= 40; id++) said.ShouldContain(l => l.EndsWith($"message {id}"), $"alert {id} is told of");
+        delivered.ShouldAllBe(d => d.Severity == AlertSeverity.Critical);
+    }
+
+    [Fact]
+    public async Task A_reminder_of_an_alert_not_yet_heard_of_takes_the_place_of_the_one_waiting()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(1, AlertSeverity.Critical));
+        for (var i = 0; i < 5; i++)
+        {
+            await Minutes(box, 10);
+            box.Post(Message(1, AlertSeverity.Critical, PhoneEvent.Repeated) with { Message = $"still happening {i}" });
+        }
+        await Minutes(box, 3);
+        var delivered = Up();
+
+        await Pass(box, TimeSpan.FromMinutes(10));
+
+        var one = delivered.ShouldHaveSingleItem();
+        one.Message.ShouldContain("still happening 4");
+        one.Event.ShouldBe(PhoneEvent.Raised, "it is the first that is heard of it");
+    }
+
+    [Fact]
+    public async Task The_summary_after_an_outage_tells_each_alert_once_and_keeps_cleared_behind_it()
+    {
+        var box = Box();
+        Down();
+        for (var id = 1; id <= 6; id++) box.Post(Message(id, AlertSeverity.Critical));
+        await Minutes(box, 10);
+        box.Post(Message(2, AlertSeverity.Info, PhoneEvent.Cleared) with { Message = "cleared 2" });
+        await Minutes(box, 10);
+        var delivered = Up();
+
+        await Pass(box, TimeSpan.FromMinutes(10));
+        await Pass(box, TimeSpan.FromSeconds(3));
+
+        var told = delivered.FindIndex(d => d.Message.Contains("message 2"));
+        var cleared = delivered.FindIndex(d => d.Message.Contains("cleared 2"));
+        told.ShouldBeGreaterThanOrEqualTo(0);
+        cleared.ShouldBeGreaterThan(told);
+        delivered.Count.ShouldBeLessThanOrEqualTo(3);
+    }
+
+    [Fact]
+    public async Task A_rate_limit_whose_time_is_past_is_not_tried_every_second()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime.AddHours(-1));
+        box.Post(Message(severity: AlertSeverity.Critical));
+
+        for (var i = 0; i < 600; i++) await Pass(box, TimeSpan.FromSeconds(1));
+
+        // Held a minute, then two, then four.
+        _sender.Sent.Count.ShouldBe(4);
+    }
+
+    [Fact]
+    public async Task Rate_limits_one_after_another_wait_longer_each_time_up_to_an_hour()
+    {
+        var box = Box();
+        var tries = new List<DateTime>();
+        _sender.Answer = _ =>
+        {
+            tries.Add(_time.Now.UtcDateTime);
+            return Says(SendOutcome.RateLimited, _time.Now.UtcDateTime);
+        };
+        box.Post(Message(severity: AlertSeverity.Critical));
+
+        await Minutes(box, 6 * 60);
+
+        var waits = tries.Zip(tries.Skip(1), (a, b) => (b - a).TotalMinutes).ToList();
+        waits.Take(7).ShouldBe([1, 2, 4, 8, 16, 32, 60]);
+        waits.Skip(7).ShouldAllBe(w => w == 60);
+    }
+
+    [Fact]
+    public async Task A_send_that_gets_through_ends_the_longer_waits()
+    {
+        var box = Box();
+        _sender.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime);
+        box.Post(Message(1, AlertSeverity.Critical));
+        await Minutes(box, 20);
+        Up();
+        await Minutes(box, 60);
+        var before = _sender.Sent.Count;
+        _sender.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime);
+        box.Post(Message(2, AlertSeverity.Critical));
+
+        await Pass(box, TimeSpan.FromSeconds(3));
+        await Pass(box, TimeSpan.FromSeconds(61));
+
+        (_sender.Sent.Count - before).ShouldBe(2, "the first wait is a minute again");
+    }
+
+    [Fact]
+    public async Task A_test_whose_channel_faults_says_so_and_does_not_throw()
+    {
+        var setup = Setup();
+        _sender.Answer = _ => throw new ArgumentOutOfRangeException("seconds");
+
+        var problem = await setup.TestAsync(ChannelSet.Ntfy, default);
+
+        problem.ShouldNotBeNullOrEmpty();
+    }
+
     // ---- The card ----------------------------------------------------------------------------------------
 
     private PhoneSetup Setup(Action<ChannelSet>? works = null, IAlertService? alerts = null) => new(

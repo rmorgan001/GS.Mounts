@@ -103,15 +103,21 @@ public abstract class HttpSender(
         }
     }
 
-    // Pushover names the second its allowance comes back; others may say how long to wait.
+    // Pushover names the second its allowance comes back; others may say how long to wait. Neither is taken for
+    // more than an hour ahead, and a second that is no time at all counts as none given.
     private DateTime Reset(HttpResponseMessage answer)
     {
         var now = _time.GetUtcNow().UtcDateTime;
-        if (answer.Headers.TryGetValues("X-Limit-App-Reset", out var values)
-            && long.TryParse(values.First(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var second))
-            return DateTimeOffset.FromUnixTimeSeconds(second).UtcDateTime;
+        var latest = now + LongestWait;
+        if (Channel == ChannelSet.Pushover && answer.Headers.TryGetValues("X-Limit-App-Reset", out var values)
+            && long.TryParse(values.First(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var second)
+            && second >= 0 && second <= DateTimeOffset.MaxValue.ToUnixTimeSeconds())
+        {
+            var reset = DateTimeOffset.FromUnixTimeSeconds(second).UtcDateTime;
+            return reset < latest ? reset : latest;
+        }
         var wait = answer.Headers.RetryAfter?.Delta ?? TimeSpan.FromMinutes(10);
-        return now + (wait < LongestWait ? wait : LongestWait);
+        return wait < LongestWait ? now + wait : latest;
     }
 
     /// <summary>The message with its details, the text of both.</summary>
