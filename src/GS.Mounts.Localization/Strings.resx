@@ -289,6 +289,7 @@ Stop the mounts and exit?</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Change the mount type? Other settings change automatically with it:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park and home positions are removed: they were made for the old type.</value></data>
   <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead, and the watchdog parks at the usual park position.</value></data>
+  <data name="MountTypeTravel" xml:space="preserve"><value>The axis travel is removed: its figures were made for the old type.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>The mount is no longer marked parked.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Nothing is saved until you press Save. Choosing the old type again puts these back.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Change the type</value></data>

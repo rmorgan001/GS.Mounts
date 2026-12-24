@@ -289,6 +289,7 @@
   <data name="ConfirmMountType" xml:space="preserve"><value>要更改赤道仪类型吗？其他设置会随之自动更改：</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>停放位置和原点位置将被删除：它们是按原来的类型记录的。</value></data>
   <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪，看门狗则停放到常用停放位置。</value></data>
+  <data name="MountTypeTravel" xml:space="preserve"><value>轴行程将被删除：其数值是按原来的类型设置的。</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>赤道仪不再标记为已停放。</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>按“保存”之前不会保存任何内容。改回原来的类型即可恢复。</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>更改类型</value></data>

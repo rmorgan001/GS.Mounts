@@ -56,6 +56,10 @@ else
                             {
                                 <li>@Text["MountTypeLimits"]</li>
                             }
+                            @if (_view.TravelAtStake)
+                            {
+                                <li>@Text["MountTypeTravel"]</li>
+                            }
                             @if (_view.ParkedAtStake)
                             {
                                 <li>@Text["MountTypeParked"]</li>
