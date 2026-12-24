@@ -291,6 +291,12 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public event EventHandler? AutoHomeCompleted;
 
+    /// <summary>
+    /// A ReSync set the position counters to Home's or a park position's. Raised from the thread doing it, which holds a
+    /// lock, so a handler must only queue it.
+    /// </summary>
+    public event EventHandler? ReSynced;
+
     /// <summary>Motion was stopped by a limit or a failure. The argument describes it.</summary>
     public event EventHandler<string>? Faulted;
 
@@ -1602,6 +1608,8 @@ public sealed class PointingLayer : IDisposable
                 var shown = _geometry.MountToApp(at);
                 Note("ReSyncAxes", $"{what}|{shown.Axis1Degrees}|{shown.Axis2Degrees}");
                 SetPosition(at);
+                // Before the count that PEC watches: whoever keeps what the step count counts from has heard by then.
+                ReSynced?.Invoke(this, EventArgs.Empty);
                 Interlocked.Increment(ref _reSyncs);
             }
             finally
