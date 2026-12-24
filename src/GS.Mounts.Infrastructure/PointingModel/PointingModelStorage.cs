@@ -134,14 +134,27 @@ public sealed class PointingModelStorage
             Directory.CreateDirectory(_folder);
             foreach (var (path, waiting) in _pending.ToList())
             {
+                // A crash can leave the last line cut short: what follows starts on a line of its own, so it is not lost with it.
+                var torn = CutShort(path);
                 using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
                 using var writer = new StreamWriter(stream);
+                if (torn) writer.WriteLine();
                 foreach (var line in waiting) writer.WriteLine(line);
                 writer.Flush();
                 stream.Flush(flushToDisk: true);
                 _pending.Remove(path);
             }
         });
+    }
+
+    // The file ends part way through a line.
+    private static bool CutShort(string path)
+    {
+        if (!File.Exists(path)) return false;
+        using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        if (stream.Length == 0) return false;
+        stream.Seek(-1, SeekOrigin.End);
+        return stream.ReadByte() != '\n';
     }
 
     /// <summary>

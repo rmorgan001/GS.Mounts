@@ -90,6 +90,50 @@ public sealed class ModelScoringTests
         Score(Misses(10), coverage: new(20, 0, -30, 75, 2)).Coverage.ShouldBe(0.7, 1e-9);
     }
 
+    // Places far apart, each leaving this much over.
+    private static List<FitLeftover> Left(double size, int places = 16) =>
+        Enumerable.Range(0, places).Select(i => new FitLeftover(i * 0.3, 0.1 * (i % 3), size, 0)).ToList();
+
+    private static ModelScore Judged(IReadOnlyList<FitLeftover> left, int setAside = 0) =>
+        ModelScoring.Evaluate(Wide, BothSides, Misses(10), new MeasurementTrustSettings(), evidence: new ModelEvidence(left, setAside));
+
+    [Fact]
+    public void A_fit_that_leaves_more_than_the_latest_predictions_missed_is_scored_by_what_it_leaves()
+    {
+        var result = Judged(Left(180));
+
+        result.Score.ShouldBe(40);
+        result.RmsArcsec.ShouldNotBeNull().ShouldBe(180, 1e-9);
+    }
+
+    [Fact]
+    public void Syncs_in_fewer_than_twelve_places_scale_the_score_down_and_repeats_add_none()
+    {
+        Judged(Left(10, 6)).ShouldSatisfyAllConditions(r => r.Score.ShouldBe(50), r => r.Places.ShouldBe(6));
+        Judged([.. Left(10, 6), .. Enumerable.Repeat(Left(10, 1)[0], 30)]).ShouldSatisfyAllConditions(
+            r => r.Score.ShouldBe(50), r => r.Places.ShouldBe(6));
+        Judged(Left(10, 12)).Score.ShouldBe(100);
+    }
+
+    [Fact]
+    public void One_place_synced_again_and_again_does_not_water_down_what_the_others_leave()
+    {
+        var spot = new FitLeftover(2.7, 1.2, 0, 0);
+
+        var result = Judged([.. Left(180, 6), .. Enumerable.Repeat(spot, 60)]);
+
+        result.Places.ShouldBe(7);
+        result.RmsArcsec.ShouldNotBeNull().ShouldBe(Math.Sqrt(6 * 180.0 * 180 / 7), 1e-9);
+    }
+
+    [Fact]
+    public void Syncs_the_model_had_to_set_aside_take_the_score_down_by_twice_their_share()
+    {
+        Judged(Left(10, 18), setAside: 2).ShouldSatisfyAllConditions(r => r.Score.ShouldBe(80), r => r.SetAside.ShouldBe(2));
+        Judged(Left(10, 16), setAside: 16).ShouldSatisfyAllConditions(
+            r => r.Score.ShouldBe(0), r => r.Reason.ShouldBe(ModelScoreReason.Inaccurate));
+    }
+
     [Fact]
     public void A_model_that_should_not_be_used_scores_nothing_and_says_why()
     {

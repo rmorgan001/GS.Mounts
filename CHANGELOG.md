@@ -10,6 +10,11 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- **Model scores** are harder to win: syncs the model had to set aside, what the fit leaves over, and syncs in fewer than 12 places now all take the score down, and syncing one star again no longer raises it.
+- **Model scores:** syncs sent in the wrong coordinates stay unusable after you move on; a reset or a change of tube assembly starts the score again; a few syncs on one patch no longer take a good score away; and a model waiting for its position to be confirmed stays in Top models, marked so.
+- **Copy to New** needs its 3 new syncs at least 15° apart, notices a polar axis that has moved, and no longer lets a series from another tube assembly affect the copy.
+- **Sync series:** one started from another model can be taken back, the trash can no longer skips a series, and undoing a copy whose source was deleted keeps the copied syncs.
+- **Pointing model:** switching models no longer clears a Suspect warning, and a sync after a crash is no longer lost with the line the crash cut short.
 - **Notices page:** an address that names no mount now opens a tab, and **Remove read** says what it removes.
 - **Limit headroom** no longer counts the tracking allowance while you move the mount by hand.
 - **Supply voltage:** a figure that can no longer be read is not shown. A low-voltage warning already raised stays.

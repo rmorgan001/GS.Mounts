@@ -165,6 +165,9 @@ public static class PointingCardView
     public static bool AssumesSmallCone(PointingModelState state) =>
         state.Terms.Count > 3 && !state.Terms[2].Determined && !state.Terms[3].Determined && !state.CarriedTerms.Contains("CH");
 
+    /// <summary>Syncs in fewer places than this take something off a score (spec section 12.6).</summary>
+    public const int FullScorePlaces = 12;
+
     /// <summary>The models ready to be used, those that score 1 or more, best first.</summary>
     public static IReadOnlyList<PointingModelEntry> Ranked(PointingModelState state) =>
         [.. state.Models.Where(m => m.Score.Score > 0).OrderByDescending(m => m.Score.Score).ThenBy(m => m.Name, StringComparer.CurrentCulture)];

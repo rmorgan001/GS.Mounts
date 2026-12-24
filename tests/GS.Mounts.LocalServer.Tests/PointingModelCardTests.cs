@@ -491,6 +491,71 @@ public sealed class PointingModelCardTests : IDisposable
         GC.KeepAlive(telescope);
     }
 
+    [Fact]
+    public async Task The_card_says_what_would_raise_a_score_and_when_it_is_not_yet_to_be_relied_on()
+    {
+        Switch(true);
+        _h.Configure(1);
+        var telescope = new GS.Mounts.LocalServer.Com.Telescope1(new GS.Mounts.LocalServer.Com.ComContext(
+            new GS.Mounts.LocalServer.Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
+        telescope.Tracking = true;
+        for (var i = 0; i < 9; i++)
+        {
+            var (hours, degrees) = ((telescope.SiderealTime + 22 + i * 0.5) % 24, 20 + i * 5);
+            telescope.SlewToCoordinates(hours, degrees);
+            telescope.SyncToCoordinates(hours, degrees);
+        }
+
+        var service = _h.Slots[1].Mount.PointingModel!;
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        var sound = await Page();
+        service.PositionJumped(new GS.Mounts.Core.Domain.AxisPosition(10, 10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        var doubted = await Page();
+
+        sound.ShouldContain("Syncs in more places would raise it.");
+        sound.ShouldContain("class=\"pm-scores\"");
+        sound.ShouldNotContain("position to be confirmed");
+        doubted.ShouldContain("Do not rely on it until 2 syncs confirm");
+        doubted.ShouldContain("class=\"pm-scores\"", Case.Sensitive, "a model waiting to be confirmed stays in the running");
+        doubted.ShouldContain("position to be confirmed");
+        GC.KeepAlive(telescope);
+
+        async Task<string> Page()
+        {
+            var port = TestPort.Next();
+            await using var host = await WebUiHost.StartAsync(
+                port, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites), _h.Monitor,
+                new CircuitTracker(_h.Clock), setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+            using var client = new HttpClient { BaseAddress = host.Address };
+            return System.Net.WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1?tab=points"));
+        }
+    }
+
+    [Fact]
+    public async Task A_series_started_from_another_model_offers_the_way_back_without_a_number()
+    {
+        Switch(true);
+        _h.Configure(1);
+        var telescope = new GS.Mounts.LocalServer.Com.Telescope1(new GS.Mounts.LocalServer.Com.ComContext(
+            new GS.Mounts.LocalServer.Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
+        telescope.Tracking = true;
+        telescope.SyncToCoordinates(telescope.RightAscension + 0.001, telescope.Declination - 1);
+        var service = _h.Slots[1].Mount.PointingModel!;
+        service.CreateModel("Other", "");
+        service.NewSetup();
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+
+        var page = await PolarPage();
+
+        page.ShouldContain("Delete series 1 and go back to the series before");
+        GC.KeepAlive(telescope);
+    }
+
     // ---- Polar Trusted -----------------------------------------------------------------------------------
 
     [Fact]

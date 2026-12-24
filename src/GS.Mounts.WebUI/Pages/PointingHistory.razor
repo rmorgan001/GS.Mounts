@@ -80,8 +80,11 @@
                             }
                             @if (frame.UndoTo is { } back)
                         {
-                            <ConfirmButton Class="pm-undo-series" Icon="trash" Label="@Text["PmUndoSeriesNumber", frame.Number, back]" Yes="@Text["PmDeleteSeries"]" Hint="@Text["PmUndoSeriesNumber", frame.Number, back]"
-                                           Question="@Text[frame.UndoSyncs > 0 ? "ConfirmPmUndoSeriesSyncs" : "ConfirmPmUndoSeries", frame.Number, back, frame.UndoSyncs]"
+                            @* 0: the series before has no syncs in this model, and so no number here. *@
+                            var goBack = Text[back > 0 ? "PmUndoSeriesNumber" : "PmUndoSeriesBefore", frame.Number, back].Value;
+                            var question = (back > 0 ? "ConfirmPmUndoSeries" : "ConfirmPmUndoSeriesBefore") + (frame.UndoSyncs > 0 ? "Syncs" : "");
+                            <ConfirmButton Class="pm-undo-series" Icon="trash" Label="@goBack" Yes="@Text["PmDeleteSeries"]" Hint="@goBack"
+                                           Question="@Text[question, frame.Number, back, frame.UndoSyncs]"
                                            Confirmed="() => UndoSeries.InvokeAsync()" />
                         }
                         @* The series marked now always shows where the can is: to undo it, to empty it, or greyed with the reason. *@

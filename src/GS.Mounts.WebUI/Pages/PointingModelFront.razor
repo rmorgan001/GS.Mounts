@@ -170,6 +170,18 @@
                         {
                             @(" ")@Text["PmScoreMoreSky"]
                         }
+                        @if (score.Places < PointingCardView.FullScorePlaces)
+                        {
+                            @(" ")@Text["PmScoreMoreSyncs"]
+                        }
+                        @if (score.SetAside > 0)
+                        {
+                            @(" ")@Text["PmScoreSetAsideNote", score.SetAside]
+                        }
+                        @if (score.Unconfirmed)
+                        {
+                            @(" ")@Text["PmScoreUnconfirmed"]
+                        }
                     }
                     else
                     {

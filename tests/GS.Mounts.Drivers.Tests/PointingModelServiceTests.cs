@@ -896,9 +896,10 @@ public sealed class PointingModelServiceTests : IDisposable
         // A new series has nothing to judge yet: the model keeps the score of the latest series that can be judged, and says so.
         fresh.Summaries[first].Score.Score.ShouldBe(100);
         fresh.Summaries[first].FromEarlierSeries.ShouldBeTrue();
-        // A position in doubt is about the model in use, whatever it has scored.
-        doubtful.Summaries[first].Score.ShouldSatisfyAllConditions(
-            s => s.Score.ShouldBe(0), s => s.Reason.ShouldBe(ModelScoreReason.Reference));
+        // A position in doubt, as after every connect, does not take the model out of the running: it is marked instead.
+        doubtful.Summaries[first].Score.Score.ShouldBe(100);
+        doubtful.Summaries[first].Unconfirmed.ShouldBeTrue();
+        fresh.Summaries[first].Unconfirmed.ShouldBeFalse();
         // Picking a model, or putting it aside, does not change what it scores.
         other.Summaries[first].Score.Score.ShouldBe(100);
         other.Summaries[other.ModelId].Score.Reason.ShouldBe(ModelScoreReason.TooFewSyncs);
@@ -1528,6 +1529,270 @@ public sealed class PointingModelServiceTests : IDisposable
 
         _service.SetModelSite(model, null);
         (await Settled()).Models.Single().DefaultSiteId.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Syncs_in_the_wrong_coordinates_stay_unusable_after_their_series_is_left()
+    {
+        var wrong = await SyncedAs(EquatorialSystem.J2000, minutes: 120);
+        _service.NewSetup();
+        var left = await Settled();
+
+        var series = left.Frames.Single(f => f.FrameId == wrong.FrameId);
+        series.Score.ShouldNotBeNull().Reason.ShouldBe(ModelScoreReason.Coordinates);
+        series.CanCopy.ShouldBeFalse();
+        left.Carried.ShouldBeNull();   // what it found of the tube assembly is no better
+        left.Summaries[left.ModelId].Score.ShouldSatisfyAllConditions(
+            s => s.Score.ShouldBe(0), s => s.Reason.ShouldBe(ModelScoreReason.Coordinates));
+    }
+
+    [Fact]
+    public async Task Going_back_to_an_earlier_tube_assembly_by_copying_takes_nothing_from_the_one_in_between()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var tubeA = await Settled();
+        Errors.ConeArcseconds = 1000;
+        _hidden[0] = 0.4;
+        foreach (var (hours, dec, flipped) in Targets.Take(2)) Sync(hours + 0.3, dec, flipped);
+        (await Settled()).Move.Prompt.ShouldBeTrue();
+        _service.AnswerMove(true);
+        _service.KeepModel();
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        await Settled();
+
+        _service.CopyForward(tubeA.FrameId);
+        Errors.ConeArcseconds = 110;
+        _hidden[0] = 0.1;
+        Sync(-3.0, 40, false);
+        Sync(2.0, 10, false);
+        var waiting = await Settled();
+        Sync(1.0, 30, true);
+        var copied = await Settled();
+        _service.NewSetup();
+        var next = await Settled();
+
+        waiting.Carried.ShouldBeNull();
+        copied.Copying.ShouldBeNull();
+        copied.Carried.ShouldBeNull();
+        copied.Fit.ShouldNotBeNull().Terms[2].ShouldBe(110, 60);
+        // What the next series carries is what tube A, back again, was found to have.
+        next.Carried.ShouldNotBeNull().Ch.ShouldNotBeNull().ValueArcsec.ShouldBe(110, 60);
+    }
+
+    [Fact]
+    public async Task A_series_started_from_another_model_can_be_taken_back_and_no_series_is_skipped()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.PoleAdjusted();
+        foreach (var (hours, dec, flipped) in Targets.Take(12)) Sync(hours, dec, flipped);
+        var second = await Settled();
+        _service.CreateModel("Other", "");
+        _service.NewSetup();
+        var other = await Settled();
+        _service.SelectModel(first.ModelId);
+        var back = await Settled();
+
+        // The other model has nothing in the series before, so there is no number to give it.
+        UndoOf(other).ShouldBe((0, 0));
+        UndoOf(back).ShouldBe((2, 0));
+        _service.UndoSeries();
+        (await Settled()).FrameId.ShouldBe(second.FrameId);
+    }
+
+    [Fact]
+    public async Task The_model_that_started_a_series_can_take_it_back_though_it_has_no_syncs_before_it()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.CreateModel("Other", "");
+        _service.NewSetup();
+        await Settled();
+        _service.UndoSeries();
+
+        (await Settled()).FrameId.ShouldBe(first.FrameId);
+    }
+
+    [Fact]
+    public async Task New_syncs_close_together_do_not_count_towards_a_copy()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        await Settled();
+        _service.CopyForward(first.FrameId);
+        Sync(1.0, 30, false);
+        Sync(1.1, 33, false);
+        Sync(1.25, 30, false);
+        var close = await Settled();
+
+        close.Copying.ShouldNotBeNull().Have.ShouldBe(1);
+        close.Included.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task A_copy_is_refused_when_the_pole_has_been_moved()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        await Settled();
+        Errors.PolarAzimuthArcseconds += 300;
+        _service.CopyForward(first.FrameId);
+        Sync(1.0, 30, false);
+        Sync(2.4, 40, false);
+        Sync(1.7, 10, false);
+        var moved = await Settled();
+
+        moved.Copying.ShouldNotBeNull().Disagrees.ShouldBeTrue();
+        moved.Included.ShouldBe(3);
+    }
+
+    // Three syncs as rough as two minutes of arc cannot show a pole a few minutes out: the copy is not refused on their noise.
+    [Fact]
+    public async Task Syncs_too_rough_to_show_a_moved_pole_do_not_refuse_a_copy_for_one()
+    {
+        _service.Configure(o => o with { DefaultSigmaArcsec = 120 });
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _service.NewSetup();
+        await Settled();
+        Errors.PolarAzimuthArcseconds += 300;
+        _service.CopyForward(first.FrameId);
+        Sync(1.0, 30, false);
+        Sync(2.4, 40, false);
+        Sync(1.7, 10, false);
+        var copied = await Settled();
+
+        copied.Copying.ShouldBeNull();
+        copied.Included.ShouldBe(19);
+    }
+
+    [Fact]
+    public async Task Undoing_a_copy_whose_source_is_deleted_keeps_the_copied_syncs()
+    {
+        foreach (var (hours, dec, flipped) in Targets.Take(7)) Sync(hours, dec, flipped);
+        var source = await Settled();
+        _service.NewSetup();
+        Sync(3.2, 15, false);
+        var between = await Settled();
+        _service.CopyForward(source.FrameId);
+        Sync(-3.0, 40, false);
+        Sync(2.0, 10, false);
+        Sync(1.0, 30, true);
+        var copied = await Settled();
+        copied.Copying.ShouldBeNull();
+        _service.DeleteSeries(source.FrameId);
+        await Settled();
+
+        _service.UndoSeries();
+        var undone = await Settled();
+
+        undone.FrameId.ShouldBe(between.FrameId);
+        undone.Included.ShouldBe(4);
+        (await _service.Measurements()).Count(r => r.CopiedFrom is not null && r.Inclusion == Inclusion.Included).ShouldBe(7);
+        undone.Frames.Single(f => f.FrameId == copied.FrameId).Included.ShouldBe(7);
+    }
+
+    [Fact]
+    public async Task A_suspect_model_is_still_suspect_after_another_was_chosen_in_between()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        Errors.ConeArcseconds = 700;
+        _h.Clock.Advance(700);
+        Sync(-1.2, 8, false);
+        _h.Clock.Advance(700);
+        Sync(1.7, 52, true);
+        _h.Clock.Advance(700);
+        Sync(2.2, 28, false);
+        var suspect = await Settled();
+        _service.CreateModel("Other", "");
+        var other = await Settled();
+        _service.SelectModel(first.ModelId);
+        var back = await Settled();
+
+        suspect.Suspect.ShouldNotBe(SuspectReason.None);
+        other.Summaries[first.ModelId].Score.Score.ShouldBe(0);
+        back.Suspect.ShouldBe(suspect.Suspect);
+        back.Summaries[first.ModelId].Score.Score.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task A_model_that_was_reset_no_longer_scores_on_what_it_had()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        await Settled();
+        _service.ResetModel();
+        var reset = await Settled();
+
+        reset.Summaries[reset.ModelId].Score.Score.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task After_a_change_of_tube_assembly_only_a_model_that_is_kept_loses_its_score(bool kept)
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var first = await Settled();
+        _hidden[0] = 0.4;
+        Errors.ConeArcseconds = 1000;
+        foreach (var (hours, dec, flipped) in Targets.Take(2)) Sync(hours + 0.3, dec, flipped);
+        await Settled();
+        _service.AnswerMove(true);
+        if (kept) _service.KeepModel();
+        else _service.CreateModel("Other", "");
+        var after = await Settled();
+
+        after.Summaries[first.ModelId].Score.Score.ShouldBe(kept ? 0 : 100);
+    }
+
+    [Fact]
+    public async Task A_new_series_on_one_patch_of_sky_does_not_take_the_score_from_a_full_one()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        var full = await Settled();
+        _service.NewSetup();
+        for (var i = 0; i < 10; i++)
+        {
+            _h.Clock.Advance(700);
+            Sync(-2 + i * 0.2, 41 + i % 2 * 1.5, false);
+        }
+
+        var patch = await Settled();
+
+        var summary = patch.Summaries[full.ModelId];
+        summary.Score.Score.ShouldBe(100);
+        summary.FromEarlierSeries.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Undoing_an_answered_move_keeps_a_doubt_that_came_later()
+    {
+        await AfterAClutchSlip();
+        _service.AnswerMove(false);
+        await Settled();
+        _service.PositionJumped(_h.Position());
+        await Settled();
+
+        _service.UndoSeries();
+
+        (await Settled()).Integrity.ShouldBe(FrameIntegrity.Uncertain);
+    }
+
+    [Fact]
+    public async Task The_undo_count_includes_syncs_waiting_to_be_confirmed()
+    {
+        foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
+        await Settled();
+        _service.NewSetup();
+        await Settled();
+        _service.PositionJumped(_h.Position());
+        _h.Clock.Advance(300);
+        Sync(3.2, 15, false);
+
+        UndoOf(await Settled()).ShouldBe((1, 1));
     }
 
     private List<string> Lines()

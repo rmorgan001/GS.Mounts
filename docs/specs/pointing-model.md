@@ -501,17 +501,17 @@ A frame starts when: the integrity state becomes Invalid (section 3); the user p
 
 ### 11.5 Copy to New
 
-An earlier series can be reopened as a new one and added to. The new series holds nothing until **3 new syncs agree** with the old: the old series is fitted on its own (default priors), and one offset in hour angle and one in declination are solved from what the new syncs miss by, being the only things a change of the axes' zeros alters. They agree when what is left of each is within the move limit (3 predicted standard deviations or 120″). The old syncs are then restated with that shift of the raw counts and added, marked with the series they came from; their predictions stand. Until they agree nothing is added, and the card says why.
+An earlier series can be reopened as a new one and added to. The new series holds nothing until **3 new syncs, at least 15° apart, agree** with the old: the old series is fitted on its own (default priors), and one offset in hour angle and one in declination are solved from what the new syncs miss by, being the only things a change of the axes' zeros alters. They agree when what is left of each is within the move limit (3 predicted standard deviations or 120″), and when the changes of MA and ME, solved for beside the two offsets, come to no more than 180″ (a pole moved a few minutes of arc can otherwise leave each sync within the limit). The old syncs are then restated with that shift of the raw counts and added, marked with the series they came from; their predictions stand. Until they agree nothing is added, and the card says why.
 
-- Offered for every earlier series with a fit (5 or more syncs). One begun before the last reset or change of tube assembly is warned about in the dialog. One taken on another mount (**Use with this mount**) is not offered.
+- Offered for every earlier series with a fit (5 or more syncs) that was not sent in the other coordinates. Copying one from before the last change of tube assembly says that assembly is back: nothing is carried from the series in between, and once the copy completes they no longer rate the model. One begun before the last reset or change of tube assembly is warned about in the dialog. One taken on another mount (**Use with this mount**) is not offered.
 - Only right if the mount and polar adjusters have not moved; the dialog says so. The check cannot see a move that the new syncs do not sample.
 - The series copied from is kept. A series with a copy is no longer also used for carried CH and NP, and a series is dated by its own syncs, not its copied ones.
 - A new series, **Cancel copy** or deleting the source gives the waiting copy up.
 
 ### 11.6 Taking back a series started by hand
 
-- A series begun by **New sync series**, **Pole adjusted**, **Copy to New** or an answered move keeps the frame before it (`Previous` in `frame.json`), one step only. A series with no syncs is passed over, so two presses are still one step back.
-- While the current series scores less than 1, it has a trash can: its syncs are restated into the previous frame, which takes syncs again. Copied syncs are dropped, being still in their source, and a waiting copy is given up.
+- A series begun by **New sync series**, **Pole adjusted**, **Copy to New** or an answered move keeps the frame before it (`Previous` in `frame.json`), one step only. A series with no syncs in any model of the mount is passed over, so two presses are still one step back. The series is the mount’s: a model with no syncs in the one before still offers the way back.
+- While the current series scores less than 1, it has a trash can: its syncs are restated into the previous frame, which takes syncs again. Copied syncs are dropped, being still in their source (where the source has been deleted they are kept, as a series of their own), and a waiting copy is given up. A doubt about the reference that arose in the series being taken back stays.
 - Not offered after a lost reference (switch-off, geometry change), a reset or a change of tube assembly. There the current series' trash can empties it (same score rule), and is greyed while it has no syncs.
 
 ## 12. User interface, server switch, phone page, logging and `gs` action
@@ -569,10 +569,13 @@ A **Pointing model** switch in Server Settings, **default off**. With it off: no
 
 So that models can be compared, each has a score of 1 to 100, and 0 for one that should not be used (`ModelScoring`).
 
-- **Points from the miss.** The RMS of the on-sky prediction misses of the last 10 predicted syncs: 100 at 15″ or less, 75 at 60″, 40 at 180″, 0 at 600″ or more, straight lines between.
+- **Points from the miss.** The miss is the RMS of the on-sky prediction misses of the last 10 predicted syncs, or, where it is more, what the fit leaves over at its syncs (the mean square of each place, then over the places, so one star synced again and again weighs no more than another). 100 at 15″ or less, 75 at 60″, 40 at 180″, 0 at 600″ or more, straight lines between.
 - **Scaled by coverage.** times min(1, hour-angle span / wanted) × min(1, declination span / wanted) × (0.7 + 0.3 × min(1, syncs on the lesser pier side / wanted)), the wanted values being those of Measurement Trusted (4 h, 40°, 3).
-- **0** with no fit, fewer than 3 predictions, and, for the model in use, Suspect, wrong coordinates or a reference not confirmed.
-- **Which series.** The latest sync series of the model with at least 3 predictions, so that neither a new series nor the choice of model moves the score.
+- **Scaled by places** (syncs within 5° are one): min(1, places / 12).
+- **Scaled by syncs set aside** as gross or outliers: max(0, 1 − 2 × set aside / (set aside + fitted)).
+- **0** with no fit, fewer than 3 predictions, wrong coordinates (checked for every series, so a model keeps the finding when another series or model is in use) and, for the model in use, Suspect (kept while another model is chosen, until its series ends).
+- **Unconfirmed reference.** The model in use keeps its score and is marked as to be confirmed: every connect leaves the reference unconfirmed, and that says nothing against the model.
+- **Which series.** The latest sync series with at least 3 predictions, 6 places and a coverage factor of 0.5; failing that the latest with 3 predictions. So neither a new or one-patch series nor the choice of model moves the score. Series begun before a reset, or before a change of tube assembly the model was kept for, are not used (`RateFromUtc`).
 - The score is logged (`score|…`) when the model in use, its score or the reason changes.
 
 The break points are a choice, not a derivation; they are not settings. **Top models** heads the card front and lists only models scoring 1 or more.

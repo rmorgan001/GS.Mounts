@@ -2909,10 +2909,10 @@
   <data name="PmWorking4" xml:space="preserve"><value>将极轴调节旋钮转动已知的量，按“已调整极轴”后重新同步：极轴误差应按大致相同的量、朝正确方向变化。这是最好的测试。</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>另找一晚，在不移动任何东西的情况下，应得到大致相同的极轴误差。</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>如果状态一直可疑、很多同步被排除，或每加入同步极轴误差都跳变，则说明不正常。请发送会话日志。</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会用于新系列。仅在赤道仪或三脚架实际移动过时执行。要提高评分，请改为在当前系列中添加同步。</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>要开始新的同步系列吗？以前的同步会保留，但不会用于新系列。仅在赤道仪或三脚架实际移动过时执行。要提高评分，请改为在当前系列中添加同步。本赤道仪的每个模型都会开始新系列。</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>正在收集同步：同步数量还不足以拟合。已拟合：已有拟合结果，卡片列出可信之前还缺什么。极轴可信：极轴误差可作为测量值使用。测量可信：整个模型都可使用。存疑：有些数据不再吻合，卡片会说明原因。目标是至少 12 次同步，分布在支柱两侧，时角跨度 4 小时以上，赤纬跨度 40° 以上。</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH 和 ID：两根轴的零点误差。CH：锥差。NP：两轴不完全垂直。MA 和 ME：极轴的方位误差和高度误差。已确定：同步数据能够确定该值。估计：尚不能确定。沿用：取自以前的同步系列。</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、镜筒重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。这会在本模型中开始一个新的同步系列；以前的同步会保留，但不会用于新系列。若换用另一支镜筒，请在卡片背面新建模型。</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>新同步系列：如果赤道仪被移动或扰动过（三脚架被碰、镜筒重新安装、离合器打滑），当前系列中的同步就不再与它相符，应开始一个新系列。这会让本赤道仪的每个模型都开始一个新的同步系列；以前的同步会保留，但不会用于新系列。若换用另一支镜筒，请在卡片背面新建模型。</value></data>
   <data name="PmHelpBack" xml:space="preserve"><value>背面分为上下两部分，各自可以在标题下折叠。上半部分是本赤道仪的模型，每支镜筒一个：“保存模型”写入名称、镜筒、默认站点、备注和固定基座；选择当前模型和其他按钮立即生效。下半部分是所有模型共用的设置，决定同步点如何加权和剔除，以及达到可信需要什么条件：“保存设置”保留这些设置，默认值是不错的起点。本卡片上的任何操作都不会移动赤道仪。</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>入门步骤</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>在单独的窗口中显示如何建立模型并添加同步</value></data>
@@ -2925,7 +2925,7 @@
   <data name="PmNumbersTitle" xml:space="preserve"><value>数值</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>检验</value></data>
   <data name="PmAim" xml:space="preserve"><value>目标是至少 {0} 次同步</value></data>
-  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>极轴已调整,开始新的同步系列吗?之前的同步会保留,但不会用于新系列。仅在您改变过极轴对准时执行。</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>极轴已调整,开始新的同步系列吗?之前的同步会保留,但不会用于新系列。仅在您改变过极轴对准时执行。本赤道仪的每个模型都会开始新系列。</value></data>
   <data name="PmTurnWest" xml:space="preserve"><value>向西</value></data>
   <data name="PmTurnEast" xml:space="preserve"><value>向东</value></data>
   <data name="PmTurnUp" xml:space="preserve"><value>向上</value></data>
@@ -2989,8 +2989,16 @@
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>删除系列 {0}</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>垃圾桶删除该系列：它的同步、此处的这一行以及从中沿用的一切。无法撤销。在标有“当前”的系列上，在它有评分之前，若有可返回的系列，则撤销开始该系列：此后进行的同步移入前一个系列。若无可返回的系列（例如赤道仪关机之后），则删除其中的同步；没有同步时按钮为灰色。</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>删除“{1}”的系列 {0}（开始于 {2}）吗？同步点数：{3}。从中沿用的数值也会一并删除。此操作无法撤销。</value></data>
-  <data name="PmScore"><value>评分 {0}（满分 100）：新的同步与预测相差在 {1} 以内。</value></data>
+  <data name="PmScore"><value>评分 {0}（满分 100）：模型精度约为 {1}。</value></data>
   <data name="PmScoreMoreSky"><value>在更大的天区同步可以提高评分。</value></data>
+  <data name="PmScoreMoreSyncs"><value>在更多位置同步可以提高评分。</value></data>
+  <data name="PmScoreSetAsideNote"><value>因不吻合而搁置的同步拉低了评分：{0} 次。</value></data>
+  <data name="PmScoreUnconfirmed"><value>在 2 次同步确认赤道仪位置之前，请勿依赖它。</value></data>
+  <data name="PmToConfirm"><value>位置待确认</value></data>
+  <data name="PmCopyEveryModel"><value>本赤道仪的每个模型都会开始新系列。</value></data>
+  <data name="PmUndoSeriesBefore"><value>删除系列 {0} 并回到上一个系列</value></data>
+  <data name="ConfirmPmUndoSeriesBefore"><value>删除系列 {0} 并回到之前进行中的系列？本模型在那个系列中没有同步。仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。本赤道仪的每个模型都会一起退回。</value></data>
+  <data name="ConfirmPmUndoSeriesBeforeSyncs"><value>删除系列 {0} 并回到之前进行中的系列？此后进行的 {2} 次同步将移入该系列。仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。本赤道仪的每个模型都会一起退回。</value></data>
   <data name="PmScoreZero"><value>评分 0（满分 100），请勿使用：{0}。</value></data>
   <data name="PmScoreTooFewSyncs"><value>尚无拟合</value></data>
   <data name="PmScoreUnchecked"><value>与预测比较过的同步不足 3 次</value></data>
@@ -3000,13 +3008,13 @@
   <data name="PmScoreInaccurate"><value>新的同步偏离预测太远</value></data>
   <data name="PmScoreCoverage"><value>同步覆盖的天区太小</value></data>
   <data name="PmScoreColumn"><value>评分</value></data>
-  <data name="PmScoreWithin"><value>新同步误差</value></data>
-  <data name="PmHelpScore"><value>1 到 100，越高越好；0 表示不要使用。它反映最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。覆盖天区较少会按比例降低。 标题中的含义：“可用”，模型已有评分；“同步不足”，同步还不足以评分；“请勿使用”，评分为 0；“需检查”，同步之后赤道仪可能移动过。</value></data>
+  <data name="PmScoreWithin"><value>精度约</value></data>
+  <data name="PmHelpScore"><value>1 到 100，越高越好；0 表示不要使用。它反映最近 10 次新同步与模型预测的接近程度，或模型与其全部同步的偏差（取较大者）：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。覆盖天区较少、同步位置不足 12 处、以及因不吻合而搁置的同步都会降低评分。 标题中的含义：“可用”，模型已有评分；“同步不足”，同步还不足以评分；“请勿使用”，评分为 0；“需检查”，同步之后赤道仪可能移动过。</value></data>
   <data name="PmScoreRulesTitle"><value>评分</value></data>
   <data name="PmScoreRules"><value>每个模型的评分为 1 到 100，越高越好。0 表示不要使用。</value></data>
-  <data name="PmScoreRule1"><value>最近 10 次新同步与模型预测的接近程度：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。</value></data>
-  <data name="PmScoreRule2"><value>覆盖天区较少会降低评分：时角不足 4 小时或赤纬不足 40° 时按比例降低，只在支架一侧同步时降为十分之七（每侧需要 3 次）。模型设置可以改变这些要求。</value></data>
-  <data name="PmScoreRule3"><value>以下情况评分为 0：没有拟合、与预测比较过的同步不足 3 次、模型可疑、坐标类型错误或位置基准未确认。</value></data>
+  <data name="PmScoreRule1"><value>最近 10 次新同步与模型预测的接近程度，或模型与其全部同步的偏差（取较大者）：15″ 以内为 100，1′ 为 75，3′ 为 40，10′ 以上为 0。</value></data>
+  <data name="PmScoreRule2"><value>时角不足 4 小时或赤纬不足 40° 时按比例降低，只在支架一侧同步时降为十分之七（每侧需要 3 次）；同步位置不足 12 处时按比例降低（相距 5° 以内算一处）；因不吻合而搁置的同步：每 10 次中有 1 次扣五分之一，占一半时评分为 0。</value></data>
+  <data name="PmScoreRule3"><value>以下情况评分为 0：没有拟合、与预测比较过的同步不足 3 次、模型可疑或坐标类型错误。赤道仪位置尚未确认时（例如刚连接后），模型保留评分并标记为待确认。</value></data>
   <data name="PmScoreRule4"><value>评分只依据您自己的同步数据，因此所有数据共有的错误仍可能得高分。请比较同一镜筒和赤道仪的模型。</value></data>
   <data name="PmTopModels"><value>最佳模型</value></data>
   <data name="PmTopModelsNote"><value>请在为当前赤道仪上的镜筒建立的模型中选择评分最高的。</value></data>
@@ -3082,21 +3090,21 @@
   <data name="PmCopyRuleTube" xml:space="preserve"><value>镜筒没有更换，也没有重新安装</value></data>
   <data name="PmCopyPowerOk" xml:space="preserve"><value>赤道仪断过电没有关系。</value></data>
   <data name="PmCopyToUse" xml:space="preserve"><value>要使用新系列：</value></data>
-  <data name="PmCopyStepSync" xml:space="preserve"><value>至少同步 3 次，位置要在天空中分散开。新的同步与旧的一致后，旧的同步会加入。</value></data>
+  <data name="PmCopyStepSync" xml:space="preserve"><value>至少同步 3 次，位置要在天空中分散开（至少相距 15°）。新的同步与旧的一致后，旧的同步会加入。</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>继续同步以提高评分。</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>旧系列会保留。当前接收同步的系列将结束并保留在历史中。</value></data>
-  <data name="PmHelpCopyForward" xml:space="preserve"><value>“复制到新系列”会用早先系列的同步开始一个新系列，让你可以继续添加。只允许各轴零点不同：零点由新的同步推算，当 3 次新同步与旧数据在约 2′ 内一致时，旧同步才会加入。否则旧同步不使用：请搁置不好的新同步，或取消沿用。只能沿用同一镜筒、至少有 5 次同步的早先系列。程序无法看出赤道仪是否被移动过；彼此靠近的同步可能发现不了轻微碰动。</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>“复制到新系列”会用早先系列的同步开始一个新系列，让你可以继续添加。只允许各轴零点不同：零点由新的同步推算，当 3 次彼此相距至少 15° 的新同步与旧数据在约 2′ 内一致，并表明极轴移动不超过约 3′ 时，旧同步才会加入。否则旧同步不使用：请搁置不好的新同步，或取消沿用。只能沿用同一镜筒、至少有 5 次同步的早先系列。程序无法看出赤道仪是否被移动过，可能发现不了轻微碰动。</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>取消沿用</value></data>
   <data name="HintPmCancelCopy" xml:space="preserve"><value>保留新系列，不加入旧的同步</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>要取消沿用吗？新系列保留你的新同步。旧系列保持原样。</value></data>
-  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>再在分散的位置同步 {0} 次，以沿用旧系列</value></data>
+  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>再在相距至少 15° 的位置同步 {0} 次，以沿用旧系列</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>搁置不好的同步，或取消沿用</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>沿用了早先的系列</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>此系列早于一次模型重置或镜筒更换。仅当赤道仪上的镜筒就是当时那支、且安装方式相同时才沿用。</value></data>
-  <data name="PmHelpSeriesScore" xml:space="preserve"><value>每个系列单独评分，1 到 100，越高越好；0 表示不要使用。短横表示还无法评分：至少要有 3 次同步与预测作过比较，通常第八次同步时达到。评分说明该系列采集时的好坏，不能说明此后赤道仪是否动过。</value></data>
+  <data name="PmHelpSeriesScore" xml:space="preserve"><value>每个系列单独评分，1 到 100，越高越好；0 表示不要使用。短横表示还无法评分：至少要有 3 次同步与预测作过比较，通常第八次同步时达到。评分说明该系列采集时的好坏，不能说明此后赤道仪是否动过。同步位置不足 12 处的系列评分较低。</value></data>
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}</value></data>
-  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。</value></data>
-  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？此后进行的 {2} 次同步将移入系列 {1}。仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。</value></data>
+  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。本赤道仪的每个模型都会一起退回。</value></data>
+  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>删除系列 {0} 并回到系列 {1}？此后进行的 {2} 次同步将移入系列 {1}。仅当赤道仪和镜筒未被移动、极轴未被调整时才这样做。本赤道仪的每个模型都会一起退回。</value></data>
   <data name="TourTopicPointsTab" xml:space="preserve"><value>指向点标签页如何使用</value></data>
   <data name="TourPointsCardTitle" xml:space="preserve"><value>指向模型</value></data>
   <data name="TourPointsCardBody" xml:space="preserve"><value>程序发来的每次同步都记录在此，用于测量赤道仪的指向误差。此版本只做测量，不修正指向。</value></data>
@@ -3123,7 +3131,7 @@
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>删除系列 {0} 中的 {1} 次同步？系列会保留，但为空。无法撤销。</value></data>
   <data name="HcKeepTracking" xml:space="preserve"><value>保持跟踪</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>让跟踪保持开启</value></data>
-  <data name="PmCopyRowWaiting" xml:space="preserve"><value>复制已开始：正在等待 {0} 次新同步（目前 {1} 次）。之后会加入序列 {3} 的 {2} 次同步。</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>复制已开始：正在等待 {0} 次相距至少 15° 的新同步（目前 {1} 次）。之后会加入序列 {3} 的 {2} 次同步。</value></data>
   <data name="PmCopyRowDisagrees" xml:space="preserve"><value>复制等待中：新的同步与系列 {0} 不一致，因此不使用其同步。如果某次新同步质量差，请将其搁置。如果赤道仪或调节螺丝动过，请取消复制。</value></data>
   <data name="PmSeriesColumn" xml:space="preserve"><value>状态</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>可用</value></data>

@@ -46,7 +46,7 @@ public sealed class PointingModelCopyTests
 
     // Pressed in the table, far below the note at the top of the card: the row itself says the copy began.
     [Theory]
-    [InlineData(false, "Copy started: waiting for 3 new syncs (1 so far). Then the 12 syncs of series 2 are added.")]
+    [InlineData(false, "Copy started: waiting for 3 new syncs at least 15° apart (1 so far). Then the 12 syncs of series 2 are added.")]
     [InlineData(true, "Copy waiting: the new syncs do not agree with series 2, so its syncs are left out. If one new sync was poor, set it aside. If the mount or adjusters have moved, cancel the copy.")]
     public async Task The_row_marked_now_says_a_copy_is_waiting(bool disagrees, string words)
     {
@@ -156,7 +156,7 @@ public sealed class PointingModelCopyTests
 
         Regex.IsMatch(page, $"<button[^>]*class=\"pm-undo-series\"[^>]*aria-label=\"{label}\"|<button[^>]*aria-label=\"{label}\"[^>]*class=\"pm-undo-series\"").ShouldBeTrue(page);
         // The question is drawn when the can is pressed; what it says, and which of the two is asked, is checked here.
-        GetSource("PointingHistory.razor").ShouldContain("Question=\"@Text[frame.UndoSyncs > 0 ? \"ConfirmPmUndoSeriesSyncs\" : \"ConfirmPmUndoSeries\", frame.Number, back, frame.UndoSyncs]\"");
+        GetSource("PointingHistory.razor").ShouldContain("(back > 0 ? \"ConfirmPmUndoSeries\" : \"ConfirmPmUndoSeriesBefore\") + (frame.UndoSyncs > 0 ? \"Syncs\" : \"\")");
         var words = GetSource(Path.Combine("..", "..", "GS.Mounts.Localization", "Strings.resx"));
         words.ShouldContain("The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.");
         (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-undo-series");
@@ -218,8 +218,8 @@ public sealed class PointingModelCopyTests
         string[] said =
         [
             "Only if, since that series:", "the tripod and polar adjusters have not moved", "the tube assembly has not been changed or re-seated",
-            "Switching the mount off is fine.", "To use the new series:", "Sync at least 3 times, well apart across the sky.",
-            "Keep syncing to raise the rating.", "The old series is kept.",
+            "Switching the mount off is fine.", "To use the new series:", "Sync at least 3 times, well apart across the sky (at least 15°).",
+            "Keep syncing to raise the rating.", "The old series is kept.", "Every model of this mount starts a new series.",
         ];
         var at = said.Select(s => rules.IndexOf(s, StringComparison.Ordinal)).ToArray();
         at.ShouldAllBe(i => i >= 0, rules);
@@ -257,7 +257,7 @@ public sealed class PointingModelCopyTests
         page.ShouldNotContain("pm-copying");
         page.ShouldNotContain("new syncs so far");
         PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopySyncs"]);
-        page.ShouldContain("Sync 2 more times, well apart, to bring the old series forward");
+        page.ShouldContain("Sync 2 more times, at least 15° apart, to bring the old series forward");
         GetSource(Path.Combine("..", "wwwroot", "app.css")).ShouldContain(".hist-frames button.pm-cancel-copy { padding: .1rem .5rem;");
         (await Drawn<PointingModelFront>(new() { ["State"] = State(), ["Slot"] = 1 })).ShouldNotContain("pm-cancel-copy");
     }

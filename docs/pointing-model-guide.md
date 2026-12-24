@@ -76,15 +76,18 @@ It is **not** working if the card stays **Suspect**, the residual stays in the h
 
 Each model is scored from 1 to 100, the higher the better. **0 means do not use it.** The card gives the score of the model in use, and **Top models**, at the top of the card, ranks the models that are ready to be used (score 1 or more), with a **Use** button to pick one. A model that is not ready can still be chosen on the back of the card.
 
-- **Accuracy.** How close each new sync lands to what the model predicted before it was added, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0, and in between in proportion.
+- **Accuracy.** How close each new sync lands to what the model predicted before it was added, over the last 10, or how far the model is from all its syncs if that is more: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0, and in between in proportion.
 - **Sky covered.** The score is scaled down in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). These are the **Measurement trusted** settings, so changing them changes scores.
-- **0** with no fit, fewer than 3 syncs checked against a prediction (the eighth sync gives the third), a Suspect model, the wrong coordinates or an unconfirmed reference. The last three apply to the model in use only.
-- A model is scored on its latest sync series that has enough checks, so starting a new series or picking another model does not change it. The card says when the score is from an earlier series.
+- **Places.** Scaled down in proportion with syncs in fewer than 12 places; syncs within 5° of each other are one place, so syncing one star again adds nothing.
+- **Set aside.** Syncs the model had to set aside as not fitting take it down: 1 in 10 takes off a fifth, half of them leaves 0.
+- **0** with no fit, fewer than 3 syncs checked against a prediction (the eighth sync gives the third), a Suspect model or the wrong coordinates.
+- **To be confirmed.** While the mount’s position is unconfirmed, as after connecting, the model in use keeps its score and says it is not yet to be relied on.
+- A model is scored on its latest sync series that can be judged fairly (at least 6 places and half the sky asked for), so a few syncs on one patch do not take the score away. The card says when the score is from an earlier series. A reset, or keeping the model after a change of tube assembly, starts the score again.
 - It is judged only against your own syncs: a mistake they all share can still score well. Compare models made for the same tube assembly and mount.
 
 ## When you move something
 
-A **sync series** is the run of syncs taken without the mount or tube assembly being disturbed. Old series are kept but never mixed with new ones. To remove one, open **History and compare** and press the trash can at the end of its row under **Sync series**. It asks first and cannot be undone: what was carried forward from it goes too. The current series has no trash can.
+A **sync series** is the run of syncs taken without the mount or tube assembly being disturbed. It belongs to the mount: starting a new one, or taking one back, does so for every model of that mount. Old series are kept but never mixed with new ones. To remove one, open **History and compare** and press the trash can at the end of its row under **Sync series**. It asks first and cannot be undone: what was carried forward from it goes too. The current series has no trash can.
 
 | What you did | Press |
 | --- | --- |
@@ -101,7 +104,7 @@ Until the new series has a score (about its eighth sync), the trash can on its r
 
 The **Score** column under **Sync series** rates each series on its own, so you can see which is worth copying. A dash means there is nothing to rate it by yet.
 
-A new series starts almost from nothing, so to raise a rating keep adding syncs to the one you have. To go back to an earlier one, press **Copy to New** at the end of its row under **Sync series**. A new series starts, and once 3 new syncs agree with the old series (to about 2′, after allowing for where the axes now read zero) the old syncs are added to it. Only do this if the tripod and polar adjusters have not moved and the tube assembly has not been changed or re-seated; switching the mount off is fine. If the new syncs do not agree, the old ones are left out: set aside a poor sync, or press **Cancel copy** at the end of that old series’ row. The old series is kept either way.
+A new series starts almost from nothing, so to raise a rating keep adding syncs to the one you have. To go back to an earlier one, press **Copy to New** at the end of its row under **Sync series**. A new series starts, and once 3 new syncs, at least 15° apart, agree with the old series (to about 2′, after allowing for where the axes now read zero, and with the polar axis not seen to have moved by more than about 3′) the old syncs are added to it. Only do this if the tripod and polar adjusters have not moved and the tube assembly has not been changed or re-seated; switching the mount off is fine. If the new syncs do not agree, the old ones are left out: set aside a poor sync, or press **Cancel copy** at the end of that old series’ row. The old series is kept either way.
 
 ## Questions and warnings
 

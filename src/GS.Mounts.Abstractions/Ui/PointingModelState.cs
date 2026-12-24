@@ -126,7 +126,12 @@ public sealed record PointingSiteChoice(int Id, string Name);
 /// <param name="RmsArcsec">How close the latest syncs landed to what was predicted, or null when none were judged.</param>
 /// <param name="Coverage">What the score was scaled by for the sky the syncs cover, up to 1.</param>
 /// <param name="FromEarlierSeries">For the model in use: the score is of a series before the one it is taking syncs in.</param>
-public sealed record ModelScoreState(int Score, string Reason, double? RmsArcsec, double Coverage, bool FromEarlierSeries = false);
+/// <param name="Places">The places on the sky the judged syncs are in.</param>
+/// <param name="SetAside">The syncs the model had to set aside.</param>
+/// <param name="Unconfirmed">For the model in use: not to be relied on until syncs confirm the mount's position.</param>
+public sealed record ModelScoreState(
+    int Score, string Reason, double? RmsArcsec, double Coverage, bool FromEarlierSeries = false, int Places = 0, int SetAside = 0,
+    bool Unconfirmed = false);
 
 /// <summary>An earlier series being copied forward, waiting for new syncs that agree with it.</summary>
 /// <param name="FirstUtc">When the series copied from began.</param>

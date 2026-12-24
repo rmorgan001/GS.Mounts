@@ -72,6 +72,9 @@ public sealed record PointingModelInfo
     /// <summary>Setups that began before this give no CH or NP to later ones: set when the telescope was changed.</summary>
     public DateTimeOffset? CarryFromUtc { get; init; }
 
+    /// <summary>Series begun before this no longer count towards its score: set by a reset, or a change of tube assembly it was kept for.</summary>
+    public DateTimeOffset? RateFromUtc { get; init; }
+
     /// <summary>Series begun before this were taken on another mount and cannot be copied forward.</summary>
     public DateTimeOffset? OtherMountUtc { get; init; }
 
@@ -95,6 +98,7 @@ internal sealed record PointingModelFile
     public string Note { get; init; } = "";
     public bool PermanentPier { get; init; }
     public DateTimeOffset? CarryFromUtc { get; init; }
+    public DateTimeOffset? RateFromUtc { get; init; }
     public DateTimeOffset? OtherMountUtc { get; init; }
     public DateTimeOffset CreatedUtc { get; init; }
     public MountFingerprint? Fingerprint { get; init; }
@@ -234,6 +238,15 @@ public sealed class PointingModelLibrary
         return info;
     }
 
+    /// <summary>Stops series up to this time counting towards the score. Null when there is no such model.</summary>
+    public PointingModelInfo? RateNothingBefore(Guid id, DateTimeOffset time)
+    {
+        if (Find(id) is not { } entry) return null;
+        var info = entry.Info with { RateFromUtc = time, ModifiedUtc = _time.GetUtcNow() };
+        Write(entry.Stem, info);
+        return info;
+    }
+
     /// <summary>Series begun before this time were taken on another mount.</summary>
     public PointingModelInfo? TakenElsewhereBefore(Guid id, DateTimeOffset time)
     {
@@ -260,6 +273,7 @@ public sealed class PointingModelLibrary
         var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
         if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
         if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
+        if (entry.Info.RateFromUtc is { } rated) RateNothingBefore(copy.Id, rated);
         if (entry.Info.OtherMountUtc is { } elsewhere) TakenElsewhereBefore(copy.Id, elsewhere);
         if (entry.Info.Fingerprint is { } mount) UsedWith(copy.Id, mount);
         if (entry.Info.DefaultSiteId is { } site) AtSite(copy.Id, site);
@@ -274,7 +288,7 @@ public sealed class PointingModelLibrary
         var file = new PointingModelFile
         {
             SchemaVersion = 1, Id = info.Id, Name = info.Name, Telescope = info.Telescope, Note = info.Note,
-            PermanentPier = info.PermanentPier, CarryFromUtc = info.CarryFromUtc, OtherMountUtc = info.OtherMountUtc, CreatedUtc = info.CreatedUtc, Fingerprint = info.Fingerprint,
+            PermanentPier = info.PermanentPier, CarryFromUtc = info.CarryFromUtc, RateFromUtc = info.RateFromUtc, OtherMountUtc = info.OtherMountUtc, CreatedUtc = info.CreatedUtc, Fingerprint = info.Fingerprint,
             Measurements = [.. new PointingModelStorage(_folder) { PointsFile = entry.Stem + PointsSuffix }.LoadPoints([])],
         };
         return (entry.Stem + ".gspm.json", JsonSerializer.Serialize(file, PointingModelStorage.Json));
@@ -309,7 +323,7 @@ public sealed class PointingModelLibrary
         var info = new PointingModelInfo
         {
             Id = taken ? Guid.NewGuid() : file.Id, Name = shown, Telescope = file.Telescope, Note = file.Note,
-            PermanentPier = file.PermanentPier, CarryFromUtc = file.CarryFromUtc, OtherMountUtc = file.OtherMountUtc, CreatedUtc = file.CreatedUtc, Fingerprint = file.Fingerprint, ModifiedUtc = _time.GetUtcNow(),
+            PermanentPier = file.PermanentPier, CarryFromUtc = file.CarryFromUtc, RateFromUtc = file.RateFromUtc, OtherMountUtc = file.OtherMountUtc, CreatedUtc = file.CreatedUtc, Fingerprint = file.Fingerprint, ModifiedUtc = _time.GetUtcNow(),
         };
         Directory.CreateDirectory(_folder);
         File.WriteAllLines(Path.Combine(_folder, stem + PointsSuffix), records.Select(r => JsonSerializer.Serialize(r, PointingModelStorage.Json)));

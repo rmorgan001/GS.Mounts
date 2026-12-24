@@ -2909,10 +2909,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmWorking4" xml:space="preserve"><value>Turn a polar adjuster a known amount, press Pole adjusted and sync again: the polar error changes by about that much, the right way. This is the best test.</value></data>
   <data name="PmWorking5" xml:space="preserve"><value>Another night, with nothing moved, gives about the same polar error.</value></data>
   <data name="PmWorkingNot" xml:space="preserve"><value>It is not working if it stays Suspect, many syncs are set aside, or the polar error keeps jumping as you add syncs. Send the session log then.</value></data>
-  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Start a new sync series? Your earlier syncs are kept, but are not used in the new series. Do this if the mount or tripod has been physically moved. To raise a rating, add syncs to this series instead.</value></data>
+  <data name="ConfirmPmNewSetup" xml:space="preserve"><value>Start a new sync series? Your earlier syncs are kept, but are not used in the new series. Do this if the mount or tripod has been physically moved. To raise a rating, add syncs to this series instead. Every model of this mount starts a new series.</value></data>
   <data name="PmHelpStatus" xml:space="preserve"><value>Collecting syncs: not enough syncs for a fit yet. Fitted: there is a fit, and the card lists what is missing before it can be trusted. Polar Trusted: the polar error is good enough to use as a measurement. Measurement Trusted: the whole model is. Suspect: something no longer fits, and the card says why. Aim for at least 12 syncs, spread over both pier sides, 4 hours of hour angle and 40° of declination.</value></data>
   <data name="PmHelpTerms" xml:space="preserve"><value>IH and ID: where each axis reads zero (index errors). CH: cone error. NP: the two axes not quite at right angles. MA and ME: polar axis error, sideways and in height. Determined: the syncs pin the value down. Estimate: they do not yet. Carried forward: taken from an earlier sync series.</value></data>
-  <data name="PmHelpButtons" xml:space="preserve"><value>New sync series: if the mount has been physically moved or disturbed (tripod bumped, tube assembly re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. It starts a new series in this model; earlier syncs are kept but not used in the new series. For another tube assembly, make a new model on the back of the card.</value></data>
+  <data name="PmHelpButtons" xml:space="preserve"><value>New sync series: if the mount has been physically moved or disturbed (tripod bumped, tube assembly re-seated, clutch slipped), the syncs in the present series no longer match it, so start a new one. It starts a new series for every model of this mount; earlier syncs are kept but not used in it. For another tube assembly, make a new model on the back of the card.</value></data>
   <data name="PmHelpBack" xml:space="preserve"><value>The back has two halves, each folding away under its heading. The top half is this mount’s models, one for each tube assembly: Save model writes the name, tube assembly, default site, note and permanent pier; choosing the model in use and the other buttons act at once. The lower half is the settings for every model, saying how syncs are weighted and set aside and what trusted requires: Save settings keeps them, and the defaults are a sensible start. Nothing on this card moves the mount.</value></data>
   <data name="PmStartTitle" xml:space="preserve"><value>Getting started</value></data>
   <data name="TipPmStart" xml:space="preserve"><value>Shows the steps to make a model and add syncs, in a window of its own</value></data>
@@ -2925,7 +2925,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmNumbersTitle" xml:space="preserve"><value>The numbers</value></data>
   <data name="PmChecksTitle" xml:space="preserve"><value>Checks</value></data>
   <data name="PmAim" xml:space="preserve"><value>Aim for at least {0} syncs</value></data>
-  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Start a new sync series for an adjusted pole? Your earlier syncs are kept, but are not used in the new series. Do this only if you have changed the polar alignment.</value></data>
+  <data name="ConfirmPmPoleAdjusted" xml:space="preserve"><value>Start a new sync series for an adjusted pole? Your earlier syncs are kept, but are not used in the new series. Do this only if you have changed the polar alignment. Every model of this mount starts a new series.</value></data>
   <data name="PmTurnWest" xml:space="preserve"><value>west</value></data>
   <data name="PmTurnEast" xml:space="preserve"><value>east</value></data>
   <data name="PmTurnUp" xml:space="preserve"><value>up</value></data>
@@ -2989,8 +2989,16 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmDeleteSeriesNumber" xml:space="preserve"><value>Delete series {0}</value></data>
   <data name="HintPmDeleteSeries" xml:space="preserve"><value>The trash can deletes that series: its syncs, its row here and anything carried forward from it. It cannot be undone. On the series marked “now”, while it has no score, it takes back starting it, where there is one to go back to: you return to the series before, and the syncs taken since move into it. With nothing to go back to, such as after the mount was switched off, it deletes the syncs in it, and is greyed while there are none.</value></data>
   <data name="ConfirmPmDeleteSeries" xml:space="preserve"><value>Delete series {0} of “{1}”, begun {2}? Syncs in it: {3}. Anything carried forward from it goes too. This cannot be undone.</value></data>
-  <data name="PmScore"><value>Score {0} of 100: new syncs land within {1} of the prediction.</value></data>
+  <data name="PmScore"><value>Score {0} of 100: the model is good to about {1}.</value></data>
   <data name="PmScoreMoreSky"><value>Syncs over more of the sky would raise it.</value></data>
+  <data name="PmScoreMoreSyncs"><value>Syncs in more places would raise it.</value></data>
+  <data name="PmScoreSetAsideNote"><value>Syncs set aside as not fitting take it down: {0}.</value></data>
+  <data name="PmScoreUnconfirmed"><value>Do not rely on it until 2 syncs confirm the mount’s position.</value></data>
+  <data name="PmToConfirm"><value>position to be confirmed</value></data>
+  <data name="PmCopyEveryModel"><value>Every model of this mount starts a new series.</value></data>
+  <data name="PmUndoSeriesBefore"><value>Delete series {0} and go back to the series before</value></data>
+  <data name="ConfirmPmUndoSeriesBefore"><value>Delete series {0} and go back to the series that was running before? This model has no syncs in that one. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted. Every model of this mount goes back with it.</value></data>
+  <data name="ConfirmPmUndoSeriesBeforeSyncs"><value>Delete series {0} and go back to the series that was running before? The {2} sync(s) taken since move into it. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted. Every model of this mount goes back with it.</value></data>
   <data name="PmScoreZero"><value>Score 0 of 100, do not use: {0}.</value></data>
   <data name="PmScoreTooFewSyncs"><value>there is no fit yet</value></data>
   <data name="PmScoreUnchecked"><value>fewer than 3 syncs have been checked against a prediction</value></data>
@@ -3000,13 +3008,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmScoreInaccurate"><value>new syncs land too far from the prediction</value></data>
   <data name="PmScoreCoverage"><value>the syncs cover too little sky</value></data>
   <data name="PmScoreColumn"><value>Score</value></data>
-  <data name="PmScoreWithin"><value>New syncs land within</value></data>
-  <data name="PmHelpScore"><value>1 to 100, the higher the better; 0 means do not use. It is how close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0. Less sky covered scales it down. In the heading: Ready, the model has a score; Needs syncs, there are not yet enough to rate it; Do not use, it is rated 0; Check it, the mount may have moved since the syncs.</value></data>
+  <data name="PmScoreWithin"><value>Good to about</value></data>
+  <data name="PmHelpScore"><value>1 to 100, the higher the better; 0 means do not use. It is how close each new sync lands to what the model predicted, over the last 10, or how far the model is from all its syncs if that is more: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0. Less sky covered, syncs in fewer than 12 places and syncs set aside as not fitting each scale it down. In the heading: Ready, the model has a score; Needs syncs, there are not yet enough to rate it; Do not use, it is rated 0; Check it, the mount may have moved since the syncs.</value></data>
   <data name="PmScoreRulesTitle"><value>The score</value></data>
   <data name="PmScoreRules"><value>Each model is scored from 1 to 100, the higher the better. 0 means do not use it.</value></data>
-  <data name="PmScoreRule1"><value>How close each new sync lands to what the model predicted, over the last 10: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0.</value></data>
-  <data name="PmScoreRule2"><value>Less sky scales it down: in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each). The model’s settings change what is asked for.</value></data>
-  <data name="PmScoreRule3"><value>It is 0 with no fit, fewer than 3 syncs checked against a prediction, a suspect model, the wrong coordinates or an unconfirmed position reference.</value></data>
+  <data name="PmScoreRule1"><value>How close each new sync lands to what the model predicted, over the last 10, or how far the model is from all its syncs if that is more: 15″ or less is 100, 1′ is 75, 3′ is 40, 10′ or more is 0.</value></data>
+  <data name="PmScoreRule2"><value>It is scaled down in proportion under 4 hours of hour angle or 40° of declination, and to seven tenths with syncs on one side of the pier only (3 are wanted on each); in proportion with syncs in fewer than 12 places (syncs within 5° are one place); and for syncs set aside as not fitting: 1 in 10 takes off a fifth, half of them leaves 0.</value></data>
+  <data name="PmScoreRule3"><value>It is 0 with no fit, fewer than 3 syncs checked against a prediction, a suspect model or the wrong coordinates. While the mount’s position is unconfirmed, as after connecting, the model keeps its score and is marked as to be confirmed.</value></data>
   <data name="PmScoreRule4"><value>It is judged only against your own syncs, so a mistake shared by all of them can still score well. Compare models of the same tube assembly and mount.</value></data>
   <data name="PmTopModels"><value>Top models</value></data>
   <data name="PmTopModelsNote"><value>Pick the highest-scoring model made for the tube assembly that is on the mount.</value></data>
@@ -3082,21 +3090,21 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmCopyRuleTube" xml:space="preserve"><value>the tube assembly has not been changed or re-seated</value></data>
   <data name="PmCopyPowerOk" xml:space="preserve"><value>Switching the mount off is fine.</value></data>
   <data name="PmCopyToUse" xml:space="preserve"><value>To use the new series:</value></data>
-  <data name="PmCopyStepSync" xml:space="preserve"><value>Sync at least 3 times, well apart across the sky. The old syncs are added once the new ones agree with them.</value></data>
+  <data name="PmCopyStepSync" xml:space="preserve"><value>Sync at least 3 times, well apart across the sky (at least 15°). The old syncs are added once the new ones agree with them.</value></data>
   <data name="PmCopyStepMore" xml:space="preserve"><value>Keep syncing to raise the rating.</value></data>
   <data name="PmCopyKept" xml:space="preserve"><value>The old series is kept. The series taking syncs now is ended and kept in History.</value></data>
-  <data name="PmHelpCopyForward" xml:space="preserve"><value>Copy to New starts a new series with an earlier one’s syncs, so that you can add to them. Only where the axes read zero may differ: it is worked out from your new syncs, and the old ones are added once 3 new ones agree with them, to about 2′. If they do not, the old syncs are left out: set aside a poor new sync, or cancel the copy. Only an earlier series of the same tube assembly with at least 5 syncs can be copied. The app cannot see whether the mount was moved, so syncs close together may miss a small bump.</value></data>
+  <data name="PmHelpCopyForward" xml:space="preserve"><value>Copy to New starts a new series with an earlier one’s syncs, so that you can add to them. Only where the axes read zero may differ: it is worked out from your new syncs, and the old ones are added once 3 new ones, at least 15° apart, agree with them to about 2′ and show the polar axis has not moved more than about 3′. If they do not, the old syncs are left out: set aside a poor new sync, or cancel the copy. Only an earlier series of the same tube assembly with at least 5 syncs can be copied. The app cannot see whether the mount was moved, so it may miss a small bump.</value></data>
   <data name="PmCancelCopy" xml:space="preserve"><value>Cancel copy</value></data>
   <data name="HintPmCancelCopy" xml:space="preserve"><value>Keep the new series without the old syncs</value></data>
   <data name="ConfirmPmCancelCopy" xml:space="preserve"><value>Cancel the copy? The new series keeps your new syncs. The old series stays as it is.</value></data>
-  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Sync {0} more times, well apart, to bring the old series forward</value></data>
+  <data name="PmNeedsCopySyncs" xml:space="preserve"><value>Sync {0} more times, at least 15° apart, to bring the old series forward</value></data>
   <data name="PmNeedsCopyAgree" xml:space="preserve"><value>Set aside the poor sync, or cancel the copy</value></data>
   <data name="PmSincecopyForward" xml:space="preserve"><value>an earlier series was copied into a new one</value></data>
   <data name="PmCopyBeforeReset" xml:space="preserve"><value>This series is from before a reset of the model or a change of tube assembly. Copy it only if the tube assembly on the mount is the one it was made with, seated the same way.</value></data>
-  <data name="PmHelpSeriesScore" xml:space="preserve"><value>Each series rated on its own, 1 to 100, the higher the better; 0 means do not use it. A dash means there is nothing to rate it by yet: at least 3 syncs have to be checked against a prediction, which the eighth sync usually gives. It tells how well the series did when it was taken, not whether the mount has moved since.</value></data>
+  <data name="PmHelpSeriesScore" xml:space="preserve"><value>Each series rated on its own, 1 to 100, the higher the better; 0 means do not use it. A dash means there is nothing to rate it by yet: at least 3 syncs have to be checked against a prediction, which the eighth sync usually gives. It tells how well the series did when it was taken, not whether the mount has moved since. A series with syncs in fewer than 12 places scores less.</value></data>
   <data name="PmUndoSeriesNumber" xml:space="preserve"><value>Delete series {0} and go back to series {1}</value></data>
-  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Delete series {0} and go back to series {1}? Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.</value></data>
-  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Delete series {0} and go back to series {1}? The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted.</value></data>
+  <data name="ConfirmPmUndoSeries" xml:space="preserve"><value>Delete series {0} and go back to series {1}? Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted. Every model of this mount goes back with it.</value></data>
+  <data name="ConfirmPmUndoSeriesSyncs" xml:space="preserve"><value>Delete series {0} and go back to series {1}? The {2} sync(s) taken since move into series {1}. Only do this if the mount and tube assembly have not been moved and the polar axis has not been adjusted. Every model of this mount goes back with it.</value></data>
   <data name="TourTopicPointsTab" xml:space="preserve"><value>How the Points tab works</value></data>
   <data name="TourPointsCardTitle" xml:space="preserve"><value>The pointing model</value></data>
   <data name="TourPointsCardBody" xml:space="preserve"><value>Each sync your program sends is recorded here and used to measure how the mount points wrong. In this version it only measures: pointing is not corrected.</value></data>
@@ -3123,7 +3131,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="ConfirmPmEmptySeries" xml:space="preserve"><value>Delete the {1} sync(s) in series {0}? The series stays, empty. This cannot be undone.</value></data>
   <data name="HcKeepTracking" xml:space="preserve"><value>Keep tracking</value></data>
   <data name="HintHcKeepTracking" xml:space="preserve"><value>Leave tracking on</value></data>
-  <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copy started: waiting for {0} new syncs ({1} so far). Then the {2} syncs of series {3} are added.</value></data>
+  <data name="PmCopyRowWaiting" xml:space="preserve"><value>Copy started: waiting for {0} new syncs at least 15° apart ({1} so far). Then the {2} syncs of series {3} are added.</value></data>
   <data name="PmCopyRowDisagrees" xml:space="preserve"><value>Copy waiting: the new syncs do not agree with series {0}, so its syncs are left out. If one new sync was poor, set it aside. If the mount or adjusters have moved, cancel the copy.</value></data>
   <data name="PmSeriesColumn" xml:space="preserve"><value>Status</value></data>
   <data name="PmSeriesReady" xml:space="preserve"><value>Ready</value></data>

@@ -203,6 +203,20 @@ public sealed class PointingModelStorageTests : IDisposable
     }
 
     [Fact]
+    public void The_sync_after_a_line_cut_short_is_not_lost_with_it()
+    {
+        new PointingModelStorage(_folder).Append(Record(Guid.NewGuid()));
+        File.AppendAllText(Path.Combine(_folder, "points.jsonl"), "{\"Id\":\"3f2a");
+        var next = Record(Guid.NewGuid());
+
+        new PointingModelStorage(_folder).Append(next);
+        var back = new PointingModelStorage(_folder).LoadPoints([]);
+
+        back.Count.ShouldBe(2);
+        back[1].Id.ShouldBe(next.Id);
+    }
+
+    [Fact]
     public void A_record_with_a_number_that_is_not_finite_is_dropped()
     {
         var storage = new PointingModelStorage(_folder);

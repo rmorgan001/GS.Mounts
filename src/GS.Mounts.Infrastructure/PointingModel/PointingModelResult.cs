@@ -112,6 +112,9 @@ public sealed record ModelSummary(int Syncs, int Included, PointingFitResult? Fi
 
     /// <summary>For the model in use: its score is of a series before the one it is taking syncs in.</summary>
     public bool FromEarlierSeries { get; init; }
+
+    /// <summary>For the model in use: it is not to be relied on until syncs confirm the mount's position.</summary>
+    public bool Unconfirmed { get; init; }
 }
 
 /// <summary>What the model predicted for a sync before it was added, and what it found.</summary>

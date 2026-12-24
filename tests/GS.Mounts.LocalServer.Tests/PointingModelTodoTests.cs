@@ -298,7 +298,7 @@ public sealed class PointingModelTodoTests
 
         help.ShouldStartWith("New sync series: if the mount has been physically moved");
         help.ShouldNotContain("Pole adjusted");
-        help.ShouldContain("It starts a new series in this model");
+        help.ShouldContain("It starts a new series for every model of this mount");
     }
 
     // The folded sections look and behave as the Setup page's cards do: its heading, its marks, its two icons.

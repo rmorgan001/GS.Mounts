@@ -26,7 +26,7 @@
                     <tr @key="id" class="@(id == ModelId ? "current" : null)">
                         <td>@(i + 1)</td>
                         <td>@model.Name@(model.Telescope.Length > 0 ? " · " + model.Telescope : "")</td>
-                        <td>@model.Score.Score</td>
+                        <td>@model.Score.Score@(model.Score.Unconfirmed ? " · " + Text["PmToConfirm"].Value : "")</td>
                         <td>@(model.Score.RmsArcsec is { } rms ? PointingCardView.Angle(rms) : "—")</td>
                         <td>
                             @if (id == ModelId)
