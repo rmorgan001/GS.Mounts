@@ -130,6 +130,7 @@ public sealed class WebUiTests : IDisposable
     [InlineData("/_content/GS.Mounts.WebUI/app.css")]
     [InlineData("/_content/GS.Mounts.WebUI/theme.js")]
     [InlineData("/_content/GS.Mounts.WebUI/moon.js")]
+    [InlineData("/_content/GS.Mounts.WebUI/busters.js")]
     public async Task Serves_its_own_scripts_and_styles(string path)
     {
         await using var host = await Start(FreePort());
@@ -142,12 +143,14 @@ public sealed class WebUiTests : IDisposable
     }
 
     [Fact]
-    public async Task Every_page_loads_the_moon_s_script()
+    public async Task Every_page_loads_the_scripts_behind_the_moons()
     {
         await using var host = await Start(FreePort());
         using var client = new HttpClient { BaseAddress = host.Address };
 
-        (await client.GetStringAsync("/")).ShouldContain("_content/GS.Mounts.WebUI/moon.js");
+        var page = await client.GetStringAsync("/");
+        page.ShouldContain("_content/GS.Mounts.WebUI/moon.js");
+        page.ShouldContain("_content/GS.Mounts.WebUI/busters.js");
     }
 
     // No access from the network unless it is asked for, which is a later phase.

@@ -1,0 +1,328 @@
+// Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+// Cloud Busters: double-click the little crescent moon at the top left, and the telescope fires photons at the clouds,
+// moths and porch lights that mean to spoil the night. It opens under the top bar, so that STOP ALL stays in reach,
+// and behind dialogs and pop-up notices. In English only, for fun. Nothing here talks to the server or a mount.
+(function () {
+    // The game is played on a board of this size, drawn as large as the space allows.
+    var WIDE = 800, HIGH = 600;
+    var SHIP = 560, GROUND = 525;
+    var BEST = 'gsm-busters-best';
+    var KEYS = ['ArrowLeft', 'ArrowRight', 'a', 'd', ' ', 'p', 'Enter', 'Escape'];
+
+    var box = null, canvas, draw, game, held = {}, frame = 0, last = 0, colours;
+
+    var style = [
+        '.busters { position: fixed; top: var(--header-now, var(--header-height)); right: 0; bottom: 0; left: 0; z-index: 48; background: #000; color: var(--yellow); font-family: var(--font-code, monospace); outline: none; touch-action: none; }',
+        ':root[data-theme="day"] .busters { --moon: #e8e6df; --mare: #9aa4a6; --green: #52b788; --yellow: #f2c84b; --red: #ef6461; }',
+        '.busters canvas { display: block; width: 100%; height: 100%; }',
+        '.busters .bb-hud { position: absolute; top: 8px; left: 12px; right: 56px; display: flex; gap: 1.5rem; }',
+        '.busters .bb-message { position: absolute; top: 45%; left: 0; right: 0; text-align: center; font-size: 1.6rem; white-space: pre-line; pointer-events: none; }',
+        '.busters .bb-hint { position: absolute; left: 12px; bottom: 6px; margin: 0; color: var(--mare); font-size: 12px; }',
+        '.busters button { position: absolute; top: 8px; right: 12px; background: transparent; border: 1px solid var(--mare); color: var(--mare); border-radius: 6px; font-size: 1.1rem; line-height: 1; padding: .3rem .6rem; }'
+    ].join('\n');
+
+    function best() {
+        try { return +localStorage.getItem(BEST) || 0; } catch (e) { return 0; }
+    }
+
+    function keepBest(score) {
+        try { if (score > best()) localStorage.setItem(BEST, score); } catch (e) { /* no storage: no best score */ }
+    }
+
+    // ---- A game ----------------------------------------------------------------------------------------
+
+    function newGame() {
+        game = { score: 0, lives: 3, wave: 1, x: WIDE / 2, reload: 0, shots: [], drops: [], over: false, paused: false, hit: 0 };
+        newWave();
+    }
+
+    function newWave() {
+        var rows = ['lamp', 'moth', 'moth', 'cloud', 'cloud'];
+        var lower = Math.min(game.wave - 1, 5) * 24;
+        game.foes = [];
+        rows.forEach(function (kind, r) {
+            for (var c = 0; c < 9; c++)
+                game.foes.push({ kind: kind, x: 150 + c * 62, y: 70 + lower + r * 40 });
+        });
+        game.way = 1;
+        game.shots = [];
+        game.drops = [];
+        game.rain = 2;
+        // Dew shields: little blocks that wear away, from either side.
+        game.shields = [];
+        for (var s = 0; s < 4; s++)
+            for (var i = 0; i < 8; i++)
+                for (var j = 0; j < 4; j++)
+                    if (!(j === 3 && i > 1 && i < 6))
+                        game.shields.push({ x: 115 + s * 170 + i * 9, y: 468 + j * 9 });
+    }
+
+    function shieldHit(p) {
+        var at = game.shields.findIndex(function (b) {
+            return p.x >= b.x - 1 && p.x <= b.x + 9 && p.y >= b.y && p.y <= b.y + 9;
+        });
+        if (at < 0) return false;
+        game.shields.splice(at, 1);
+        return true;
+    }
+
+    function step(t) {
+        var g = game;
+        if (g.over || g.paused) return;
+        var move = (held.ArrowRight || held.d ? 1 : 0) - (held.ArrowLeft || held.a ? 1 : 0);
+        g.x = Math.max(28, Math.min(WIDE - 28, g.x + move * 360 * t));
+        g.hit = Math.max(0, g.hit - t);
+        g.reload -= t;
+        if ((held[' '] || held.touch) && g.reload <= 0) {
+            g.shots.push({ x: g.x, y: SHIP - 30 });
+            g.reload = 0.35;
+        }
+
+        // The weather marches: faster as it thins out and with each wave, and lower at each side of the sky.
+        var pace = (18 + (45 - g.foes.length) * 2.2 + g.wave * 8) * g.way;
+        var edge = false;
+        g.foes.forEach(function (f) {
+            f.x += pace * t;
+            if ((g.way > 0 && f.x > WIDE - 35) || (g.way < 0 && f.x < 35)) edge = true;
+        });
+        if (edge) {
+            g.way = -g.way;
+            g.foes.forEach(function (f) { f.y += 18; });
+        }
+
+        g.rain -= t;
+        if (g.rain <= 0 && g.foes.length) {
+            var from = g.foes[Math.floor(Math.random() * g.foes.length)];
+            // The lowest of that column drops it.
+            g.foes.forEach(function (f) { if (Math.abs(f.x - from.x) < 30 && f.y > from.y) from = f; });
+            g.drops.push({ x: from.x, y: from.y + 14 });
+            g.rain = Math.max(0.35, 1.3 - g.wave * 0.12);
+        }
+
+        g.shots = g.shots.filter(function (s) {
+            s.y -= 520 * t;
+            if (s.y < 30 || shieldHit(s)) return false;
+            var at = g.foes.findIndex(function (f) { return Math.abs(f.x - s.x) < 20 && Math.abs(f.y - s.y) < 15; });
+            if (at < 0) return true;
+            g.score += { lamp: 30, moth: 20, cloud: 10 }[g.foes[at].kind];
+            g.foes.splice(at, 1);
+            return false;
+        });
+
+        g.drops = g.drops.filter(function (d) {
+            d.y += (190 + g.wave * 15) * t;
+            if (d.y > HIGH || shieldHit(d)) return false;
+            if (g.hit > 0 || Math.abs(d.x - g.x) > 22 || d.y < SHIP - 25 || d.y > SHIP + 18) return true;
+            g.lives--;
+            g.hit = 1.5;
+            return false;
+        });
+
+        if (g.lives <= 0 || g.foes.some(function (f) { return f.y >= GROUND - 20; })) {
+            g.over = true;
+            keepBest(g.score);
+        } else if (!g.foes.length) {
+            g.wave++;
+            newWave();
+        }
+    }
+
+    // ---- Drawing ---------------------------------------------------------------------------------------
+
+    function circle(x, y, r) {
+        draw.beginPath();
+        draw.arc(x, y, r, 0, Math.PI * 2);
+        draw.fill();
+    }
+
+    function cloud(f) {
+        draw.fillStyle = colours.mare;
+        circle(f.x - 10, f.y + 2, 8);
+        circle(f.x, f.y - 4, 11);
+        circle(f.x + 11, f.y + 2, 8);
+        draw.fillRect(f.x - 10, f.y + 2, 21, 8);
+    }
+
+    function moth(f) {
+        var flap = Math.sin(last / 90 + f.x) * 5;
+        draw.fillStyle = colours.green;
+        [-1, 1].forEach(function (side) {
+            draw.beginPath();
+            draw.moveTo(f.x, f.y);
+            draw.lineTo(f.x + side * 18, f.y - 10 + flap);
+            draw.lineTo(f.x + side * 12, f.y + 9);
+            draw.fill();
+        });
+        draw.fillRect(f.x - 2, f.y - 9, 4, 18);
+    }
+
+    function lamp(f) {
+        draw.fillStyle = colours.yellow;
+        circle(f.x, f.y, 8);
+        draw.fillRect(f.x - 9, f.y - 14, 18, 5);
+        draw.strokeStyle = colours.yellow;
+        draw.lineWidth = 2;
+        for (var a = 0.2; a < 3; a += 0.68) {
+            draw.beginPath();
+            draw.moveTo(f.x + Math.cos(a) * 11, f.y + Math.sin(a) * 11);
+            draw.lineTo(f.x + Math.cos(a) * 17, f.y + Math.sin(a) * 17);
+            draw.stroke();
+        }
+    }
+
+    function telescope(x) {
+        // Blinks for a moment after a raindrop finds it.
+        if (game.hit > 0 && Math.floor(game.hit * 10) % 2) return;
+        draw.strokeStyle = colours.mare;
+        draw.lineWidth = 3;
+        draw.beginPath();
+        draw.moveTo(x, SHIP);
+        draw.lineTo(x - 18, SHIP + 20);
+        draw.moveTo(x, SHIP);
+        draw.lineTo(x + 18, SHIP + 20);
+        draw.moveTo(x, SHIP);
+        draw.lineTo(x, SHIP + 20);
+        draw.stroke();
+        draw.fillStyle = colours.moon;
+        draw.fillRect(x - 8, SHIP - 28, 16, 30);
+        draw.fillRect(x - 11, SHIP - 32, 22, 6);
+    }
+
+    function paint() {
+        var s = Math.min(canvas.width / WIDE, canvas.height / HIGH);
+        draw.setTransform(1, 0, 0, 1, 0, 0);
+        draw.clearRect(0, 0, canvas.width, canvas.height);
+        draw.setTransform(s, 0, 0, s, (canvas.width - WIDE * s) / 2, (canvas.height - HIGH * s) / 2);
+        var kinds = { cloud: cloud, moth: moth, lamp: lamp };
+        game.foes.forEach(function (f) { kinds[f.kind](f); });
+        draw.fillStyle = colours.green;
+        game.shields.forEach(function (b) { draw.fillRect(b.x, b.y, 8, 8); });
+        draw.fillStyle = colours.yellow;
+        game.shots.forEach(function (p) { draw.fillRect(p.x - 1.5, p.y - 8, 3, 12); });
+        draw.fillStyle = colours.moon;
+        game.drops.forEach(function (d) { circle(d.x, d.y, 3.5); });
+        telescope(game.x);
+    }
+
+    // Only what has changed is written, so that the words are not redrawn sixty times a second.
+    function say(part, words) {
+        var at = box.querySelector('.bb-' + part);
+        if (at.textContent !== words) at.textContent = words;
+    }
+
+    function words() {
+        say('score', 'Score ' + game.score);
+        say('wave', 'Wave ' + game.wave);
+        say('lives', 'Scopes ' + Math.max(game.lives, 0));
+        say('best', 'Best ' + Math.max(best(), game.score));
+        say('message', game.over ? 'THE OVERCAST WINS\nEnter or tap to play again' : game.paused ? 'PAUSED' : '');
+    }
+
+    function loop(now) {
+        if (!box) return;
+        // A dialog over the game stops it. A long gap, as when the window was out of sight, is not played through.
+        var t = Math.min((now - (last || now)) / 1000, 0.05);
+        last = now;
+        if (!document.querySelector('.confirm-backdrop:not(.closed)')) step(t);
+        paint();
+        words();
+        frame = requestAnimationFrame(loop);
+    }
+
+    // ---- Opening, closing and the player --------------------------------------------------------------
+
+    function fit() {
+        canvas.width = canvas.clientWidth;
+        canvas.height = canvas.clientHeight;
+    }
+
+    function open() {
+        if (!document.getElementById('busters-style')) {
+            var sheet = document.createElement('style');
+            sheet.id = 'busters-style';
+            sheet.textContent = style;
+            document.head.appendChild(sheet);
+        }
+        box = document.createElement('div');
+        box.className = 'busters';
+        box.tabIndex = -1;
+        box.setAttribute('role', 'dialog');
+        box.setAttribute('aria-label', 'Cloud Busters');
+        box.innerHTML = '<canvas></canvas><div class="bb-hud"><strong>CLOUD BUSTERS</strong><span class="bb-score"></span>'
+            + '<span class="bb-wave"></span><span class="bb-lives"></span><span class="bb-best"></span></div>'
+            + '<div class="bb-message"></div><button type="button" aria-label="Close" title="Close">\u00d7</button>'
+            + '<p class="bb-hint">\u2190 \u2192 or A D move \u00b7 Space fire \u00b7 P pause \u00b7 Esc close \u00b7 touch: drag and hold</p>';
+        document.body.appendChild(box);
+        canvas = box.querySelector('canvas');
+        draw = canvas.getContext('2d');
+        // The theme's colours, so that a night screen stays red.
+        var theme = getComputedStyle(box);
+        colours = {};
+        ['moon', 'mare', 'green', 'yellow'].forEach(function (name) {
+            colours[name] = theme.getPropertyValue('--' + name).trim();
+        });
+        fit();
+        held = {};
+        last = 0;
+        newGame();
+        words();
+        box.focus();
+
+        canvas.addEventListener('pointerdown', function (e) {
+            if (game.over) { newGame(); return; }
+            held.touch = true;
+            follow(e);
+        });
+        canvas.addEventListener('pointermove', function (e) { if (held.touch) follow(e); });
+        ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (end) {
+            canvas.addEventListener(end, function () { held.touch = false; });
+        });
+        frame = requestAnimationFrame(loop);
+    }
+
+    function follow(e) {
+        var area = canvas.getBoundingClientRect();
+        var s = Math.min(area.width / WIDE, area.height / HIGH);
+        game.x = Math.max(28, Math.min(WIDE - 28, (e.clientX - area.left - (area.width - WIDE * s) / 2) / s));
+    }
+
+    function close() {
+        if (!box) return;
+        keepBest(game.score);
+        cancelAnimationFrame(frame);
+        box.remove();
+        box = null;
+    }
+
+    function name(e) {
+        return e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    }
+
+    document.addEventListener('dblclick', function (e) {
+        if (box || !e.target.closest || !e.target.closest('header .brand-mark')) return;
+        getSelection().removeAllRanges();
+        open();
+    });
+
+    // A click anywhere else, such as on the top bar, puts the game away and does its own work.
+    document.addEventListener('click', function (e) {
+        if (box && (!box.contains(e.target) || e.target.closest('button'))) close();
+    }, true);
+
+    // The game takes its keys before the page does, so that Space does not press a button left behind it.
+    window.addEventListener('keydown', function (e) {
+        var key = name(e);
+        if (!box || KEYS.indexOf(key) < 0 || e.ctrlKey || e.altKey || e.metaKey) return;
+        if (e.target.closest && e.target.closest('.confirm-backdrop')) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (key === 'Escape') { close(); return; }
+        if (key === 'p') { if (!e.repeat) game.paused = !game.paused; }
+        else if (key === 'Enter') { if (game.over) newGame(); }
+        else held[key] = true;
+        words();
+    }, true);
+    window.addEventListener('keyup', function (e) { held[name(e)] = false; }, true);
+    window.addEventListener('blur', function () { held = {}; });
+    window.addEventListener('resize', function () { if (box) fit(); });
+})();
