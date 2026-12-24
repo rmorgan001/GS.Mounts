@@ -40,11 +40,15 @@ Medium, fixed 2026-12-23:
 3. The pole-star clock could link a site deleted meanwhile, and showed the first site as a mount's when its own was
    gone.
 
+Low, fixed 2026-12-24, with tests:
+
+4. An elevation from -500 to -300 m was accepted and the ASCOM transform refused it. It is converted as -300 m.
+5. A mount detached from its site lost the horizon profile. It keeps it while it stays on the spot. The old behaviour
+   was a choice recorded in the Polar plan and Help, both now changed.
+6. A client writing the same place rounded detached the mount from its site. Within about 30 m nothing changes.
+
 Low, open:
 
-4. An elevation from -500 to -300 m is accepted and the ASCOM transform refuses it (`SiteManager.cs:196`). Run.
-5. A mount detached from its site loses the horizon profile. Read.
-6. A client writing the same place rounded detaches the mount from its site. Read.
 7. Deleting a site ignores pointing models that name it. Read.
 8. A read-only sites file saves only in memory and the Sites page does not say; a dropped entry is only logged. Read.
 9. The GS Server import also matches temperature; the longitude "did you mean" check is only in the wizard. Read.
@@ -65,7 +69,11 @@ Low, open:
 3. A first start that fails half way is never completed. Run, with a contrived trigger.
 4. The installer's language is not carried to the pages (recorded in PROGRESS.md as a choice; not in the spec). Read.
 5. The spec does not say the first-run state of newer features. None looked unsafe.
-6. On Setup the first start's "Park Home" position survives a change of mount type (part of finding 1). Read.
+Low, fixed 2026-12-24:
+
+6. On Setup the first start's "Park Home" position survived a change of mount type (part of finding 1). A real mount
+   put in the simulator's place now takes none of its positions. Changing the type of a mount already set up on Setup
+   still keeps its positions; the wizard drops them.
 
 ## Phone alerts findings, fixed 2026-12-23
 

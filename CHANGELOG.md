@@ -13,6 +13,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Low sites:** a site between 300 and 500 m below sea level no longer makes coordinate conversions fail.
 - **Programs that write the site:** one that writes the same place back with fewer figures no longer cuts the mount loose from its saved site.
 - **Horizon profile:** a mount that stops using a saved site but stays where it was now keeps the site’s horizon, so drift alignment still passes over blocked stars.
+- **Park positions from the simulator:** choosing a real mount in place of the simulator on the Setup page now removes the simulator’s park and home positions, as the wizard does.
 
 ## [0.1.5] - 2026-12-24
 

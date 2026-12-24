@@ -51,3 +51,6 @@ Added 2026-12-23, from the review:
   brings the example site back.
 - A mount being set up on the Setup page (a slot with no mount yet, or a real one in the simulator's place) is offered
   the wizard's horizon limit of 0°, which can be taken off. A mount already set up is not changed.
+- A real driver chosen on the Setup page in place of the simulator does not take over the simulator's park and home
+  positions, or the limits' and watchdog's choice of them (added Dec 24). They are angles made for the simulator. The
+  wizard already drops them. With none saved, the mount parks at its usual park position.

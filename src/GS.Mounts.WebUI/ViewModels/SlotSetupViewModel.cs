@@ -281,6 +281,7 @@ public sealed class SlotSetupViewModel : ObservableObject
             _driver = value;
             FollowExampleSite();
             FollowHorizon();
+            FollowPositions();
         }
     }
 
@@ -324,6 +325,47 @@ public sealed class SlotSetupViewModel : ObservableObject
         if (saved.Limits is not null || saved.DriverId != ExampleSite.SimulatorDriver) return;
         if (SettingUp(saved, _driver) && MinimumAltitude == _shownAltitude) MinimumAltitude = HorizonOffered;
         else if (!SettingUp(saved, _driver) && MinimumAltitude == HorizonOffered) MinimumAltitude = _shownAltitude;
+    }
+
+    private bool _positionsSetAside;
+
+    // Positions saved on the simulator are angles for it. A real mount does not take them over, and they come back with
+    // the simulator.
+    private bool ReplacesSimulator(SlotSettings saved) =>
+        saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver);
+
+    private static SlotSettings WithoutPositions(SlotSettings slot)
+    {
+        static LimitAction NotPark(LimitAction action) =>
+            action == LimitAction.Park ? LimitAction.StopTracking : action;
+        var actions = slot.LimitActions;
+        return slot with
+        {
+            Park = slot.Park with { Positions = [], Name = null, South = null },
+            HomePosition = null,
+            AutoHomeSensor = null,
+            LimitActions = actions with
+            {
+                Meridian = NotPark(actions.Meridian), MeridianPark = null,
+                Horizon = NotPark(actions.Horizon), HorizonPark = null
+            },
+            Watchdog = slot.Watchdog with { ParkName = null }
+        };
+    }
+
+    // What the page shows of them is what Save will leave.
+    private void FollowPositions()
+    {
+        var saved = _setup.Get(Slot);
+        var aside = ReplacesSimulator(saved);
+        if (aside == _positionsSetAside) return;
+        _positionsSetAside = aside;
+        var shown = aside ? WithoutPositions(saved) : saved;
+        ParkNames = [.. shown.Park.Positions.Select(p => p.Name)];
+        ParkName = _shownPark = shown.Park.Name ?? "";
+        (MeridianAction, MeridianPark) = (shown.LimitActions.Meridian, shown.LimitActions.MeridianPark ?? "");
+        (HorizonAction, HorizonPark) = (shown.LimitActions.Horizon, shown.LimitActions.HorizonPark ?? "");
+        WatchdogPark = shown.Watchdog.ParkName ?? "";
     }
 
     private void ShowSite(SlotSite? site)
@@ -590,6 +632,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     public void RefreshParks()
     {
         var latest = _setup.Get(Slot);
+        if (_positionsSetAside) latest = WithoutPositions(latest);
         var park = latest.Park;
         ParkNames = [.. park.Positions.Select(p => p.Name)];
         // A position renamed or deleted: the limit's choice is as saved, which a rename has carried over.
@@ -745,6 +788,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         // Not through the property: what is saved is shown as it is.
         _driver = s.DriverId ?? (Drivers.Any(d => d.DriverId == NewSlotDriver) ? NewSlotDriver : "");
         _exampleRemoved = false;
+        _positionsSetAside = false;
         DisplayName = SlotLabel.OwnName(Slot, s.DisplayName) ?? "";
         ActiveIntervalMs = Text(s.PollIntervalActiveMs);
         IdleIntervalMs = Text(s.PollIntervalIdleMs);
@@ -974,6 +1018,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     // The boxes laid over the settings as they are now: the mount may have parked since the page was opened.
     private SlotSettings Edited(SlotSettings latest)
     {
+        if (ReplacesSimulator(latest)) latest = WithoutPositions(latest);
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
             : OwnSite() is { } own ? SlotSite.Of(own.WithHorizonOf(_sites?.OwnCopy(latest.Site))) : null;
