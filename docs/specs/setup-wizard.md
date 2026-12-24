@@ -115,6 +115,9 @@ connecting", and links to the mount's page, PHD2, guide rates, PEC, the 3D model
   elsewhere, and no connection since) is made in the draft and saved at Finish, with the same note in the summary.
   The same for a slot with no site that is given one, a saved site edited while the wizard is open or a draft is
   kept, and the home position when a site is imported. What an import has turned itself is not turned again.
+- Added 2026-12-24, second review: for a fork the wizard starts from the latitude its positions were made for
+  (`Park.Latitude`, sites.md), so a park position at home follows a site changed elsewhere, and Finish records the
+  site's latitude.
 - A watchdog park position that has gone is cleared, so the watchdog parks at the chosen one.
 - A saved site typed or imported again is linked. A box that cannot be read says so and holds step 2.
 - A draft that cannot be saved or deleted stops nothing. The last page says when nothing is written to disk.

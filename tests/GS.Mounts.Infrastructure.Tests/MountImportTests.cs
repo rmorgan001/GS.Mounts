@@ -499,6 +499,32 @@ public sealed class MountImportTests : IDisposable
         Position("Roof").ShouldBe(new AxisPosition(170, 20));
     }
 
+    // A fork's home is level toward the equator, so it depends on the latitude and not only on its side.
+    [Fact]
+    public void A_forks_own_park_position_at_home_goes_home_when_an_import_turns_it()
+    {
+        AxisPosition Home(double latitude) => Core.Pointing.DefaultPositions.Home(
+            new Core.Pointing.AxisGeometry(new Core.Pointing.GeometryOptions(AlignmentMode.Polar, latitude)));
+        Target("Polar");
+        Source(type: "Polar");
+        Stands(2, -60);
+        Change(1, s => s with
+        {
+            Site = new ObservingSite(10, 0, 0),
+            Park = new ParkSettings
+            {
+                Positions = [new ParkPosition("Home", Home(10))], Name = "Home", South = false, Latitude = 10
+            }
+        });
+        // Moved south since its positions were made, and not connected since.
+        Stands(1, -60);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        Position("Home").ShouldBe(Home(-60));
+        _settings.GetSlot(1).Park.Latitude.ShouldBe(-60);
+    }
+
     [Fact]
     public void A_parked_mount_that_owes_a_turn_is_unparked_before_park_positions_are_imported()
     {

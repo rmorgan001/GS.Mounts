@@ -77,17 +77,18 @@ public sealed class ServerData : IDisposable
         return new ServerData(settings, sites, taking);
     }
 
-    // The hemisphere each mount's positions were made for, from a file that does not yet say: noted before a site can be
-    // changed, so that a move across the equator is known for what it is.
+    // The hemisphere each mount's positions were made for, and a fork's latitude, from a file that does not yet say:
+    // noted before a site can be changed, so that a move across the equator, or of a fork, is known for what it is.
     private static void NoteHemispheres(ISettingsService settings, ISiteManager sites)
     {
         for (var slot = 1; slot <= SlotSettings.SlotCount; slot++)
         {
             var own = settings.GetSlot(slot);
-            if (!own.IsConfigured || own.Park.South is not null || sites.Resolve(own.Site) is not { } site) continue;
+            if (!own.IsConfigured || sites.Resolve(own.Site) is not { } site
+                || ReferenceEquals(HemisphereTurn.Noted(own, site.LatitudeDegrees), own)) continue;
             try
             {
-                settings.UpdateSlot(slot, s => s with { Park = s.Park with { South = site.LatitudeDegrees < 0 } });
+                settings.UpdateSlot(slot, s => HemisphereTurn.Noted(s, site.LatitudeDegrees));
             }
             catch (SettingsException e)
             {

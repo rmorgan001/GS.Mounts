@@ -21,7 +21,8 @@ namespace GS.Mounts.Abstractions.Settings;
 
 /// <summary>
 /// Park and home positions are axis angles, and mean another pose of the mount on the other side of the equator. Turned
-/// so that it stands as it did against the pole.
+/// so that it stands as it did against the pole. A fork's home is level toward the equator, so it depends on the
+/// latitude itself: the latitude a fork's positions were made for is noted too, and one at home is kept at home.
 /// </summary>
 public static class HemisphereTurn
 {
@@ -69,20 +70,62 @@ public static class HemisphereTurn
     }
 
     /// <summary>
-    /// The slot with its positions right for a latitude: turned if they were made for the other hemisphere, and noted
-    /// as made for this one.
+    /// The latitude a fork's positions were made for, if it is noted and lies on the side of the equator that is noted;
+    /// null for any other mount.
+    /// </summary>
+    public static double? MadeAt(SlotSettings slot) =>
+        ModeOf(slot) == AlignmentMode.Polar && slot.Park is { Latitude: { } at, South: { } south } && at < 0 == south
+            ? at
+            : null;
+
+    /// <summary>
+    /// A latitude to take a slot's positions as made for, when it stands at another: the one noted for a fork;
+    /// otherwise the latitude it stands at, or the same distance the other side of the equator if its positions are
+    /// noted as made there, which is all an equatorial mount's angles depend on.
+    /// </summary>
+    public static double MadeFor(SlotSettings slot, double latitude)
+    {
+        if (MadeAt(slot) is { } at) return at;
+        if (slot.Park.South is not { } was || was == latitude < 0) return latitude;
+        var size = Math.Max(Math.Abs(latitude), 1);
+        return was ? -size : size;
+    }
+
+    /// <summary>The slot's positions are not noted as made for this latitude, so <see cref="Follow"/> would change it.</summary>
+    public static bool Owed(SlotSettings slot, double latitude) =>
+        slot.Park.South != latitude < 0
+        || (ModeOf(slot) == AlignmentMode.Polar && slot.Park.Latitude != latitude);
+
+    /// <summary>
+    /// The slot with what is not yet noted of its positions taken to be as the latitude it stands at: the side of the
+    /// equator, and for a fork on that side the latitude. For a file that does not say, before a site can be changed.
+    /// </summary>
+    public static SlotSettings Noted(SlotSettings slot, double latitude)
+    {
+        var south = slot.Park.South ?? latitude < 0;
+        var at = slot.Park.Latitude
+                 ?? (ModeOf(slot) == AlignmentMode.Polar && south == latitude < 0 ? latitude : (double?)null);
+        return south == slot.Park.South && at == slot.Park.Latitude
+            ? slot
+            : slot with { Park = slot.Park with { South = south, Latitude = at } };
+    }
+
+    /// <summary>
+    /// The slot with its positions right for a latitude: turned if they were made for the other hemisphere, a fork's
+    /// park position at home moved to the home of this latitude, and all noted as made for it.
     /// </summary>
     public static SlotSettings Follow(SlotSettings slot, double latitude, bool mirrored)
     {
-        var south = latitude < 0;
-        if (slot.Park.South == south) return slot;
-        var moved = slot;
-        if (slot.Park.South is { } was)
+        if (!Owed(slot, latitude)) return slot;
+        // With no side of the equator noted there is nothing to say where they were made.
+        var moved = slot.Park.South is null ? slot : Move(slot, MadeFor(slot, latitude), latitude, mirrored);
+        return moved with
         {
-            // Only which side of the equator it was is known, which is all an equatorial mount's angles depend on.
-            var size = Math.Max(Math.Abs(latitude), 1);
-            moved = Move(slot, was ? -size : size, latitude, mirrored);
-        }
-        return moved with { Park = moved.Park with { South = south } };
+            Park = moved.Park with
+            {
+                South = latitude < 0,
+                Latitude = ModeOf(slot) == AlignmentMode.Polar ? latitude : moved.Park.Latitude
+            }
+        };
     }
 }

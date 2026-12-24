@@ -157,13 +157,8 @@ public sealed class GsServerImport(
 
     // A latitude in the hemisphere the source's positions were made for, which is not where it stands now if it has
     // crossed the equator and not connected since.
-    private static double MadeFor(SlotSettings from, SlotSettings onto)
-    {
-        var latitude = Latitude(from, onto);
-        if (from.Park.South is not { } south || south == latitude < 0) return latitude;
-        var size = Math.Max(Math.Abs(latitude), 1);
-        return south ? -size : size;
-    }
+    private static double MadeFor(SlotSettings from, SlotSettings onto) =>
+        HemisphereTurn.MadeFor(from, Latitude(from, onto));
 
     // What the preview's tables do not show by themselves.
     private void Tell(
@@ -510,9 +505,7 @@ public sealed class GsServerImport(
     {
         if (slot.Site is { Mode: SiteMode.Linked } && sites?.Resolve(slot.Site) is { } place)
             slot = slot with { Site = place };
-        return slot.Park.South is null && slot.Site?.Custom is { } stands
-            ? slot with { Park = slot.Park with { South = stands.LatitudeDeg < 0 } }
-            : slot;
+        return slot.Site?.Custom is { } stands ? HemisphereTurn.Noted(slot, stands.LatitudeDeg) : slot;
     }
 
     private string Described(SlotSite? site) => site switch

@@ -55,6 +55,12 @@ public sealed record ParkSettings
     /// South of the equator when the positions and the home position were made; null when that is not yet known.
     /// </summary>
     public bool? South { get; init; }
+
+    /// <summary>
+    /// The latitude a fork's positions were made for, which its home depends on; null when that is not yet known, and
+    /// for any other kind of mount, whose angles depend only on the side of the equator.
+    /// </summary>
+    public double? Latitude { get; init; }
 }
 
 /// <summary>Limits enforced by the pointing layer.</summary>

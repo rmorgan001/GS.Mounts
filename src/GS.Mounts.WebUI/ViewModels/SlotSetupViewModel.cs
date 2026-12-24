@@ -417,7 +417,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         var actions = slot.LimitActions;
         return slot with
         {
-            Park = slot.Park with { Positions = [], Name = null, South = null },
+            Park = slot.Park with { Positions = [], Name = null, South = null, Latitude = null },
             HomePosition = null,
             AutoHomeSensor = null,
             AxisTravel = null,
