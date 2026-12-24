@@ -49,11 +49,18 @@ public static class HandStatus
     public static string HeadroomDistance(LimitHeadroom headroom) =>
         Math.Max(0, headroom.Degrees).ToString(headroom.Degrees < 10 ? "0.0" : "0", System.Globalization.CultureInfo.InvariantCulture) + "°";
 
-    /// <summary>Whether the East button is blocked: the mount is at its east hour-angle limit.</summary>
-    public static bool EastBlocked(LimitHeadroom? headroom) => LimitReached(headroom) == LimitKind.HourAngleEast;
-
-    /// <summary>Whether the West button is blocked: the mount is at its west hour-angle limit.</summary>
-    public static bool WestBlocked(LimitHeadroom? headroom) => LimitReached(headroom) == LimitKind.HourAngleWest;
+    /// <summary>
+    /// Whether an East or West button of the phone's pad is greyed: the mount is at an hour angle limit that acts, and the
+    /// button would turn axis 1 further past it. Which way that is comes from the mount, since it differs north and south
+    /// of the equator; the buttons' names say nothing of it.
+    /// </summary>
+    /// <param name="buttonSign">The button's own sign for axis 1: +1 for W, -1 for E.</param>
+    /// <param name="reversed">The page's Reverse E/W is on.</param>
+    /// <param name="flipped">The setup's Flip E/W is on.</param>
+    /// <param name="headroom">The nearest limit.</param>
+    public static bool PadBlocked(int buttonSign, bool reversed, bool flipped, LimitHeadroom? headroom) =>
+        LimitReached(headroom) is not null && headroom!.Axis1Into != 0
+        && (reversed ^ flipped ? -buttonSign : buttonSign) == headroom.Axis1Into;
 
     /// <summary>
     /// Whether a Stop is followed by the offer to turn tracking off too: only while tracking is on, which it reads as

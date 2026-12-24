@@ -20,4 +20,9 @@ public enum LimitKind
 /// <param name="Kind">Which it is.</param>
 /// <param name="Degrees">How far it is; zero or less once reached.</param>
 /// <param name="Acts">Something is done there: limits are on and the action is not nothing.</param>
-public sealed record LimitHeadroom(LimitKind Kind, double Degrees, bool Acts);
+/// <param name="Axis1Into">
+/// The way axis 1 turns to go further past this limit: +1 as its angle grows, -1 as it falls. Zero for a limit that is
+/// not one way of axis 1. An hour angle limit named East or West is on opposite sides north and south of the equator, so
+/// its name does not say this.
+/// </param>
+public sealed record LimitHeadroom(LimitKind Kind, double Degrees, bool Acts, int Axis1Into = 0);
