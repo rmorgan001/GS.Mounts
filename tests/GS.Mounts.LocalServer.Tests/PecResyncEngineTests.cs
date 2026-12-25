@@ -66,12 +66,20 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     // Captures a worm turn of the Simulator's own error and returns the model's name.
+    // The engine looks twice a second, and a computer busy enough to miss nearly half its looks in a worm turn leaves
+    // too few samples for a curve: that says nothing of what these tests are about, and the turn is captured again.
     private static string Capture(PecEngine pec)
     {
-        pec.StartCapture(PecSource.Simulator, 1);
-        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
-            "a worm turn to be captured", 60);
-        var capture = pec.Read().Capture;
+        PecCaptureState capture;
+        var tries = 0;
+        do
+        {
+            pec.StartCapture(PecSource.Simulator, 1);
+            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+                "a worm turn to be captured", 120);
+            capture = pec.Read().Capture;
+        } while (capture.Stage == PecCaptureStage.Failed && ++tries < 4
+                 && capture.Message?.Contains("samples are needed", StringComparison.Ordinal) == true);
         capture.Stage.ShouldBe(PecCaptureStage.Done, capture.Message);
         return capture.ModelName!;
     }

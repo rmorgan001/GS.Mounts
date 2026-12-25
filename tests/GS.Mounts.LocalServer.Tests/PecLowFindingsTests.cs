@@ -288,23 +288,46 @@ public sealed class PecLowFindingsTests : IDisposable
         pec.Select(pec.Import(PecReviewTests.Curve("first"), "first.json"));
         pec.SetPlayback(true, evenIfOutOfSync: true);
         Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
-        Thread.Sleep(600);
-        var before = pec.Read().Playback.Phase!.Value;
-        var since = DateTime.UtcNow;
 
-        _door.Hold(TimeSpan.FromSeconds(2));
-        SyncAlong(session, 0.4);
-
-        // Looked at through the wait and past it: the worm turns once in 30 seconds, and the sync alone was 0.4 of a turn.
-        // What was read before is as old as playback's last look, which is late on a busy computer: a tenth of a turn,
-        // three seconds, is allowed for that, and a phase the sync had moved would still be far outside it.
+        // Playback carries the worm on for five seconds at most while an offset is not yet saved, and that is not what
+        // is tested here. The saves were once each held for two seconds: several in a row, on a busy computer, came to
+        // more than the five, and the phase then moved as it is meant to. They are now held until the test lets them go,
+        // about a second on, and a go in which this computer took three seconds or more over that is not judged: there
+        // is another.
         var worst = double.MinValue;
-        while ((DateTime.UtcNow - since).TotalSeconds < 3.5)
+        var judged = false;
+        for (var go = 1; go <= 6 && !judged; go++)
         {
-            Thread.Sleep(60);
-            var allowed = (DateTime.UtcNow - since).TotalSeconds / 30 + 0.1;
-            worst = Math.Max(worst, Apart(pec.Read().Playback.Phase!.Value, before) - allowed);
+            Thread.Sleep(600);
+            var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
+            var before = pec.Read().Playback.Phase!.Value;
+            var since = DateTime.UtcNow;
+            worst = double.MinValue;
+
+            // Looked at through the wait and past it: the worm turns once in 30 seconds, and the sync alone was 0.4 of a
+            // turn. What was read before is as old as playback's last look, which is late on a busy computer: a tenth of
+            // a turn, three seconds, is allowed for that, and a phase the sync had moved would still be far outside it.
+            void Look(double untilSeconds)
+            {
+                while ((DateTime.UtcNow - since).TotalSeconds < untilSeconds)
+                {
+                    Thread.Sleep(60);
+                    var allowed = (DateTime.UtcNow - since).TotalSeconds / 30 + 0.1;
+                    worst = Math.Max(worst, Apart(pec.Read().Playback.Phase!.Value, before) - allowed);
+                }
+            }
+
+            _door.Hold(TimeSpan.FromSeconds(60));
+            SyncAlong(session, 0.4);
+            Look(1);
+            _h.Settings.GetSlot(1).Pec.StepOffset.ShouldBe(offset, "the offset was saved while its save was held");
+            _door.Release();
+            judged = (DateTime.UtcNow - since).TotalSeconds < 3;
+            Look(3.5);
+            Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != offset, "the sync to be counted");
         }
+
+        judged.ShouldBeTrue("this computer never let the saves go in time");
         worst.ShouldBeLessThan(0, "playback's phase moved by more than the worm turned");
         _h.Settings.GetSlot(1).Pec.StepOffset.ShouldNotBe(0);
         pec.SetPlayback(false);
