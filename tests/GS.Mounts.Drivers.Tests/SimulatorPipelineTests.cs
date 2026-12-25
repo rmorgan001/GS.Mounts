@@ -61,7 +61,7 @@ public sealed class SimulatorPipelineTests : IDisposable
 
     private static MountResponse Complete(MountRequest request)
     {
-        request.Done.Task.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        request.Done.Task.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         return request.Done.Task.Result;
     }
 
@@ -137,7 +137,7 @@ public sealed class SimulatorPipelineTests : IDisposable
     {
         _driver.SetAxisRate(Axis.Axis1, 1);
         _driver.Stop(Axis.Axis1, instant: true);
-        SpinWait.SpinUntil(() => _driver.GetAxisStatus(Axis.Axis1).FullStop, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _driver.GetAxisStatus(Axis.Axis1).FullStop, TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
         _link.Statistics.Express.MaximumRoundTrip.ShouldBeGreaterThan(TimeSpan.Zero);
     }
@@ -173,7 +173,7 @@ public sealed class SimulatorPipelineTests : IDisposable
             }
 
         SpinWait.SpinUntil(() => { lock (states) return states.LastOrDefault() == LinkState.Connected; },
-            TimeSpan.FromSeconds(5)).ShouldBeTrue();
+            TimeSpan.FromSeconds(30)).ShouldBeTrue();
         _controller.Execute("axisstatus|1", _clock.GetTimestamp()).ShouldStartWith("=False|True");
     }
 

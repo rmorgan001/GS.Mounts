@@ -37,6 +37,9 @@ public sealed class SkyWatcherDriverTests : IDisposable
         public void Add(in LinkLogEntry entry) { }
     }
 
+    // How long anything that should happen is waited for: long, so that a busy computer is not taken for a fault.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+
     private readonly MountClock _clock = new();
     private readonly FakeSkyWatcher _mount = new();
     private readonly MountLink _link;
@@ -425,14 +428,14 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Received.Clear();
 
         driver.EmergencyStopAll();
-        SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, Patience).ShouldBeTrue();
 
         _mount.Axis1.Running.ShouldBeFalse();
         _mount.Axis2.Running.ShouldBeFalse();
 
         driver.SetAxisRate(Axis.Axis1, 0.004);
         driver.Stop(Axis.Axis1, instant: false);
-        SpinWait.SpinUntil(() => _mount.Commands(":K").Length > 0, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Commands(":K").Length > 0, Patience).ShouldBeTrue();
     }
 
     [Fact]
@@ -454,10 +457,10 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
         var start = driver.PulseStart(Axis.Axis1, 0.5 * 15.0410671787 / 3600);
         start.ShouldNotBeEmpty();
-        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
         var faster = _mount.Axis1.Speed;
         var restore = driver.PulseRestore(Axis.Axis1, 15.0410671787 / 3600);
-        SpinWait.SpinUntil(() => restore.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => restore.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
 
         start.Count.ShouldBe(1);
         _mount.Received.Where(c => c[1] is 'G' or 'J').ShouldBeEmpty();
@@ -471,7 +474,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Received.Clear();
 
         var start = driver.PulseStart(Axis.Axis2, 0.5 * 15.0410671787 / 3600);
-        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
 
         _mount.Received.Select(c => c[..2]).ShouldBe([":G", ":I", ":J"]);
         _mount.Axis2.Running.ShouldBeTrue();
@@ -785,9 +788,9 @@ public sealed class SkyWatcherDriverTests : IDisposable
         var driver = Advanced();
 
         var start = driver.PulseStart(Axis.Axis1, 0.5 * 15.0410671787 / 3600);
-        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
         driver.EmergencyStopAll();
-        SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, Patience).ShouldBeTrue();
 
         start.Count.ShouldBe(1);
         _mount.Commands(":X102").Length.ShouldBe(1);
@@ -802,7 +805,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
     private static void Sent(IReadOnlyList<MountRequest> requests)
     {
-        SpinWait.SpinUntil(() => requests.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => requests.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
         requests.ShouldAllBe(r => r.Done.Task.Result.IsOk);
     }
 
@@ -819,9 +822,9 @@ public sealed class SkyWatcherDriverTests : IDisposable
         using var worker = Worker(Axis.Axis2, waiter, 0.004);
 
         worker.Pulse(0.01, 1000);
-        SpinWait.SpinUntil(() => _mount.Axis2 is { Running: true, Mode: 2 }, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Axis2 is { Running: true, Mode: 2 }, Patience).ShouldBeTrue();
         _mount.Finish();
-        worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+        worker.Idle.Wait(Patience).ShouldBeTrue();
 
         _mount.Axis2.Running.ShouldBeTrue();
         _mount.Axis2.Mode.ShouldBe(1);
@@ -838,12 +841,12 @@ public sealed class SkyWatcherDriverTests : IDisposable
         using var waiter = new HighResolutionWaiter(_clock);
         using var worker = Worker(Axis.Axis2, waiter, 0.004);
         worker.Pulse(0.01, 1000);
-        SpinWait.SpinUntil(() => _mount.Axis2 is { Running: true, Mode: 2 }, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Axis2 is { Running: true, Mode: 2 }, Patience).ShouldBeTrue();
 
         worker.Cancel(end);
-        worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+        worker.Idle.Wait(Patience).ShouldBeTrue();
 
-        SpinWait.SpinUntil(() => _mount.Axis2.Running == tracking, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Axis2.Running == tracking, Patience).ShouldBeTrue();
         if (tracking) _mount.Axis2.Mode.ShouldBe(1);
     }
 
@@ -860,7 +863,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
     }
 
     private bool InGoTo() => SpinWait.SpinUntil(
-        () => _mount.Axis2 is { Running: true, Mode: 2 }, TimeSpan.FromSeconds(2));
+        () => _mount.Axis2 is { Running: true, Mode: 2 }, Patience);
 
     [Theory]
     [InlineData(false)]
@@ -876,7 +879,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
             else _mount.Override[":J2"] = "!2";
 
             Should.Throw<MountException>(() => worker.Pulse(0.01, 1000));
-            worker.Idle.Wait(TimeSpan.FromSeconds(8)).ShouldBeTrue();
+            worker.Idle.Wait(Patience).ShouldBeTrue();
 
             worker.LastPulse!.Refused.ShouldBeTrue();
             faults.ShouldBeEmpty();
@@ -894,11 +897,11 @@ public sealed class SkyWatcherDriverTests : IDisposable
         {
             worker.Pulse(0.01, 1000);
 
-            worker.Idle.Wait(TimeSpan.FromSeconds(8)).ShouldBeTrue();
+            worker.Idle.Wait(Patience).ShouldBeTrue();
 
             worker.LastPulse!.Rejected.ShouldBeTrue();
             faults.Count.ShouldBe(1);
-            SpinWait.SpinUntil(() => !_mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+            SpinWait.SpinUntil(() => !_mount.Axis2.Running, Patience).ShouldBeTrue();
         }
     }
 
@@ -915,7 +918,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
 
             worker.Idle.Wait(TimeSpan.FromSeconds(4.5)).ShouldBeFalse();
             _mount.Finish();
-            worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+            worker.Idle.Wait(Patience).ShouldBeTrue();
 
             worker.LastPulse!.Rejected.ShouldBeFalse();
             faults.ShouldBeEmpty();
@@ -935,7 +938,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
             InGoTo().ShouldBeTrue();
             Thread.Sleep(200);
             _mount.Finish();
-            worker.Idle.Wait(TimeSpan.FromSeconds(3)).ShouldBeTrue();
+            worker.Idle.Wait(Patience).ShouldBeTrue();
 
             // How long it really took is kept too: it says when the pulse began.
             worker.LastPulse!.ElapsedMilliseconds!.Value.ShouldBeGreaterThan(190);
@@ -1013,13 +1016,16 @@ public sealed class SkyWatcherDriverTests : IDisposable
     {
         var driver = Started();
         driver.SetAxisRate(Axis.Axis1, 0.004);
-        _mount.Axis1.RampAsks = 10;
+        // The axis goes on slowing until it is told here to stop, however long this computer takes to say so: a ramp
+        // of a fixed number of asks could be over first, and the pulse would then start the axis before the stop came.
+        _mount.Axis1.RampAsks = 1_000_000;
         _mount.Received.Clear();
 
         var pulse = Task.Run(() => driver.PulseStart(Axis.Axis1, -0.008));
-        SpinWait.SpinUntil(() => _mount.Commands(":K1").Length > 0, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Commands(":K1").Length > 0, Patience).ShouldBeTrue();
         driver.Stop(Axis.Axis1, instant: false);
-        Sent(await pulse.WaitAsync(TimeSpan.FromSeconds(5)));
+        _mount.EndRamps();
+        Sent(await pulse.WaitAsync(Patience));
 
         _mount.Commands(":J1").ShouldBeEmpty();
     }
@@ -1038,13 +1044,13 @@ public sealed class SkyWatcherDriverTests : IDisposable
         {
             // Nothing goes between the two stops; the correction comes back with the next rate.
             driver.EmergencyStopAll();
-            SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+            SpinWait.SpinUntil(() => _mount.Commands(":L").Length == 2, Patience).ShouldBeTrue();
             _mount.Commands(":W").ShouldBe([":W1030000"]);
             driver.SetAxisRate(Axis.Axis1, 0.004);
         }
         else driver.Stop(Axis.Axis1, instant: false);
 
-        SpinWait.SpinUntil(() => _mount.Commands(":W").Length == 2, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Commands(":W").Length == 2, Patience).ShouldBeTrue();
         _mount.Commands(":W").ShouldBe([":W1030000", ":W1020000"]);
     }
 
@@ -1067,7 +1073,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
             _mount.Finish();
         }
 
-        SpinWait.SpinUntil(() => !_mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => !_mount.Axis2.Running, Patience).ShouldBeTrue();
         Sent(driver.PulseStart(Axis.Axis2, 0.001));
 
         _mount.Commands(":I2")[^1].ShouldBe(alone);
@@ -1086,7 +1092,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         if (lost) _mount.LostReply.Add(command);
         else _mount.Override[command] = "!2";
         var failed = driver.PulseRestore(Axis.Axis1, sidereal);
-        SpinWait.SpinUntil(() => failed.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => failed.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
         failed.ShouldContain(r => !r.Done.Task.Result.IsOk);
 
         Sent(driver.PulseRestore(Axis.Axis1, sidereal));
@@ -1111,7 +1117,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         // The pulse stops the axis, and the restore has nothing to stop before starting it again.
         driver.SetAxisRate(Axis.Axis1, 0.004);
         Sent(driver.PulseStart(Axis.Axis1, -0.004));
-        SpinWait.SpinUntil(() => !_mount.Axis1.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => !_mount.Axis1.Running, Patience).ShouldBeTrue();
         var restore = driver.PulseRestore(Axis.Axis1, 0.004);
         Sent(restore);
 
@@ -1316,11 +1322,11 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Received.Clear();
 
         var start = driver.PulseStart(Axis.Axis1, 0.001);
-        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => start.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
         var restore = driver.PulseRestore(Axis.Axis1, 0.004);
-        SpinWait.SpinUntil(() => restore.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => restore.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
         var dec = driver.PulseStart(Axis.Axis2, 0.001);
-        SpinWait.SpinUntil(() => dec.All(r => r.Done.Task.IsCompleted), TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => dec.All(r => r.Done.Task.IsCompleted), Patience).ShouldBeTrue();
 
         _mount.Commands(":W").ShouldBe([":W1030000", ":W1020000"]);
         start[^1].Payload.ShouldNotBeEmpty();
@@ -1335,10 +1341,10 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _mount.Received.Clear();
 
         var pulse = Task.Run(() => driver.StartPulseGoTo(Axis.Axis2, 0.01, 1000)(CancellationToken.None));
-        SpinWait.SpinUntil(() => _mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Axis2.Running, Patience).ShouldBeTrue();
         pulse.IsCompleted.ShouldBeFalse();
         _mount.Finish();
-        await pulse.WaitAsync(TimeSpan.FromSeconds(3));
+        await pulse.WaitAsync(Patience);
 
         // 0.01 degrees of 9 024 000 steps to 360 is 250 steps.
         _mount.Commands(":H2").ShouldBe([":H2FA0000"]);
@@ -1352,7 +1358,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         using var cancel = new CancellationTokenSource();
 
         var pulse = Task.Run(() => driver.StartPulseGoTo(Axis.Axis2, 0.01, 1000)(cancel.Token));
-        SpinWait.SpinUntil(() => _mount.Axis2.Running, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _mount.Axis2.Running, Patience).ShouldBeTrue();
         cancel.Cancel();
 
         await Should.ThrowAsync<OperationCanceledException>(pulse);

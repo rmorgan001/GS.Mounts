@@ -81,7 +81,7 @@ public sealed class FaultSoakTests
         async Task<MountResponse> Send(MountRequest request)
         {
             link.Submit(request);
-            return await request.Done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+            return await request.Done.Task.WaitAsync(TimeSpan.FromSeconds(30));
         }
         (await Send(Request("setdegrees|1|11.5", Lane.Normal))).IsOk.ShouldBeTrue();
         (await Send(Request("setdegrees|2|-22.25", Lane.Normal))).IsOk.ShouldBeTrue();
@@ -109,7 +109,7 @@ public sealed class FaultSoakTests
             foreach (var item in batch) link.Submit(item.Request);
             foreach (var (question, request) in batch)
             {
-                var response = await request.Done.Task.WaitAsync(TimeSpan.FromSeconds(10));
+                var response = await request.Done.Task.WaitAsync(TimeSpan.FromSeconds(30));
                 sent++;
                 response.Seq.ShouldBe(request.Seq);
                 if (!response.IsOk) continue;

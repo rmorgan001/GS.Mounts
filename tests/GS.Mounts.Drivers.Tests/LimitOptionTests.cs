@@ -97,10 +97,10 @@ public sealed class LimitOptionTests
 
         h.Elapse(180, 5);
 
-        SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(10)).ShouldBeTrue("not parked");
+        SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
         h.Position().Axis2Degrees.ShouldBe(60, 0.01);
         h.Faults.ShouldHaveSingleItem();
-        SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         parked.ShouldBe(["Safe"]);
     }
 

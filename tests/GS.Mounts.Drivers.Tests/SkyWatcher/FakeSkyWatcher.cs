@@ -126,6 +126,19 @@ public sealed class FakeSkyWatcher : ITransport
         }
     }
 
+    /// <summary>Brings every axis that is slowing after a stop to rest, however many asks its ramp had left.</summary>
+    public void EndRamps()
+    {
+        lock (_gate)
+        {
+            foreach (var axis in _axes.Where(a => a.Ramping > 0))
+            {
+                axis.Ramping = 0;
+                axis.Running = false;
+            }
+        }
+    }
+
     public string[] Commands(string prefix)
     {
         lock (_gate) return [.. Received.Where(c => c.StartsWith(prefix, StringComparison.Ordinal))];
@@ -183,7 +196,8 @@ public sealed class FakeSkyWatcher : ITransport
                 // Both axes' counts and the clock, a thousand microseconds more with each ask.
                 var now = System.Diagnostics.Stopwatch.GetTimestamp();
                 var real = (long)((now - _askedAt) * 1e6 / System.Diagnostics.Stopwatch.Frequency);
-                _askedAt = now;
+                // A reply that repeats is an old one: the clock has not lost the time, and the next ask gains all of it.
+                if (ClockStep != 0) _askedAt = now;
                 LastClockStep = ClockStep == 0 ? 0 : ClockRealTime ? Math.Max(ClockStep, real) : ClockStep;
                 _micro += LastClockStep;
                 return "=" + Word((_axes[0].Position - 0x800000) * _axes[0].Resolution)

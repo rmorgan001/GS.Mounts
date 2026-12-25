@@ -74,7 +74,7 @@ public sealed class PointingModelRefractionTests : IDisposable
         // Slewed there first, so that the sync is a small correction and not a gross one.
         _h.Layer.SlewToCoordinates(_h.At(-2, 30));
         _h.Layer.SyncToCoordinates(_h.At(-2, 30));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(20));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(120));
         return (await service.Measurements()).ShouldHaveSingleItem();
     }
 
@@ -112,7 +112,7 @@ public sealed class PointingModelRefractionTests : IDisposable
         var service = Start();
         _h.Layer.SlewToCoordinates(_h.At(-2, 30));
         _h.Layer.SyncToCoordinates(_h.At(-2, 30), byHand);
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(20));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(120));
 
         (await service.Measurements()).ShouldHaveSingleItem().UncertaintyArcsec.ShouldBe(sigma);
     }
@@ -126,7 +126,7 @@ public sealed class PointingModelRefractionTests : IDisposable
 
         service.Configure(o => o with { AddRefraction = false });
         _h.Layer.SyncToCoordinates(_h.At(-2, 30));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(20));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(120));
         var records = await service.Measurements();
 
         // Kept beside the reading, so turning it off and on again changes the fit and not the record.

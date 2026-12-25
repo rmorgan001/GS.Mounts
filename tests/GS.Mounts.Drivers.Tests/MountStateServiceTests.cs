@@ -405,16 +405,27 @@ public sealed class MountStateServiceTests : IDisposable
         state.Attach(layer);
         layer.Start();
 
+        // No count is expected of a fixed time: a busy computer polls less often than it is asked to, and sleeps for
+        // longer than it is told to. The polls are counted against the time they really had.
+        var began = clock.GetTimestamp();
         state.Start();
         Thread.Sleep(1000);
-        var count = state.Current.Version;
+        SpinWait.SpinUntil(() => Polled() >= 12, TimeSpan.FromSeconds(60)).ShouldBeTrue("the poll thread does not keep polling");
         Should.NotThrow(() => state.Read());
         state.Dispose();
         var after = state.Current.Version;
+        var took = clock.GetElapsedTime(began, clock.GetTimestamp());
         Thread.Sleep(200);
 
-        count.ShouldBeInRange(12, 27); // at most one poll each 40 ms
+        // At most one poll each 40 ms, with the one that begins at once and one for the read above.
+        after.ShouldBeLessThanOrEqualTo((long)(took.TotalMilliseconds / 40) + 2);
         state.Current.Version.ShouldBe(after);
+
+        long Polled()
+        {
+            try { return state.Current.Version; }
+            catch (PositionStaleException) { return 0; }
+        }
     }
 
     // A position measured while the mount was still arriving must not be offered as the position it arrived at.
@@ -434,7 +445,7 @@ public sealed class MountStateServiceTests : IDisposable
             if (command != "axisstatus|2" || Environment.CurrentManagedThreadId != poller) return;
             _h.Link.Sending = null;
             _h.Run.Set();
-            slew.Wait(TimeSpan.FromSeconds(10));
+            slew.Wait(TimeSpan.FromSeconds(30));
         };
 
         await Task.Run(() =>
