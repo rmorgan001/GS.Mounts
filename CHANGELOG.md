@@ -8,6 +8,13 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **Fork mount near the equator:** a fork set up between the equator and about 10° north with a version before 0.1.10 could have its "Home" park position saved through the pole, outside the mount's travel. It is now put right the next time the mount connects, and the session log says so once. A fork parked at that position is taken to stand where it was parked, with a warning, and the position is put right when it is unparked. The same position now follows a change of the site's latitude, where before it was left behind.
+- **PEC:** when a saved curve is out of step with the worm, the PEC tab, the Actions card and the phone's Actions page now say why: the mount connected unparked, the step count jumped, a ReSync or an Auto Home set it afresh, or the curve was imported. Before, every case was put down to the mount not being parked when it connected.
+- **Drift alignment:** if the connection to PHD2 dropped just as Measure again was pressed and the mount then slewed to a fresh star, PHD2 could be set guiding during the slew. The reconnection is now ended before the slew.
+- **Mount health:** a command that lost both its tries and then had both replies arrive late was counted as two link errors. It is now one.
+
 ## [0.1.10] - 2026-12-25
 
 ### Fixed
