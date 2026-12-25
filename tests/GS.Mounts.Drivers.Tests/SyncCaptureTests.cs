@@ -214,4 +214,48 @@ public sealed class SyncCaptureTests
 
         Commands(watch: true).ShouldBeGreaterThan(Commands(watch: false));
     }
+
+    // The review of 2026-12-25: the event's add and remove were written by hand with nothing to keep two threads apart,
+    // and the PEC engine adds its handler from its timer thread while the session adds its own from the thread that
+    // connects. Of two handlers added at the same instant one was lost.
+    [Fact]
+    public void Handlers_added_and_removed_by_several_threads_at_once_are_all_kept_and_then_all_let_go()
+    {
+        using var h = new LayerHarness();
+        const int threads = 8, each = 500;
+        var (writes, calls) = (0, 0);
+        h.Layer.CounterWritten += (_, _) => writes++;
+        var handlers = new EventHandler<CounterWrite>[threads][];
+        for (var t = 0; t < threads; t++)
+        {
+            handlers[t] = new EventHandler<CounterWrite>[each];
+            for (var i = 0; i < each; i++) handlers[t][i] = (_, _) => Interlocked.Increment(ref calls);
+        }
+
+        // Every thread is let go at the same moment.
+        void Together(Action<EventHandler<CounterWrite>> change)
+        {
+            using var start = new Barrier(threads);
+            var running = Enumerable.Range(0, threads).Select(t => new Thread(() =>
+            {
+                start.SignalAndWait();
+                foreach (var handler in handlers[t]) change(handler);
+            })).ToList();
+            running.ForEach(thread => thread.Start());
+            running.ForEach(thread => thread.Join());
+        }
+
+        Together(handler => h.Layer.CounterWritten += handler);
+        h.Layer.ReSyncToHome();
+
+        writes.ShouldBeGreaterThan(0);
+        calls.ShouldBe(writes * threads * each, "a handler was lost as it was added");
+
+        Together(handler => h.Layer.CounterWritten -= handler);
+        (writes, calls) = (0, 0);
+        h.Layer.ReSyncToHome();
+
+        writes.ShouldBeGreaterThan(0);
+        calls.ShouldBe(0, "a handler was left behind as it was taken away");
+    }
 }

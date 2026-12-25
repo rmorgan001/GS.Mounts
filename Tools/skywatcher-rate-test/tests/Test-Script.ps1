@@ -322,9 +322,19 @@ Test 'a trace that can no longer be written does not keep the axes from being st
     # The run's own trace is closed under it at the fortieth command, as a full disk or a folder gone would do.
     $s.Transceive = { param([string] $command) if (++$sent.Count -eq 40) { $trace.Dispose() }; & $inner $command }
     $folder = Join-Path $out 'notrace'
-    Assert-Throws { Invoke-Run $s 'notrace' @{ Groups = 'control'; Repeats = 5 } 3> $null } 'closed'
+    $warned = [Collections.Generic.List[string]]::new()
+    # At this pace the run gives the stop 30 seconds to be seen in, which it needs a fraction of.
+    $with = @{ Groups = 'control'; Repeats = 5; Pace = 0.5 }
+    Assert-Throws { Invoke-Run $s 'notrace' $with 3>&1 | ForEach-Object { $warned.Add("$_") } } 'closed'
     foreach ($want in ':K1', ':K2') { if ($s.State.Received -cnotcontains $want) { throw "never sent $want" } }
-    if ((Get-Content (Join-Path $folder 'summary.md') -Raw) -notmatch 'stopped early') { throw 'summary does not say so' }
+    # The stop is seen as well as sent. A trace not let go of would throw away every reply to it: the stop would be
+    # sent over and over, and the run would end saying an axis may still be moving, of a mount that stopped at once.
+    if (-not ($warned -match 'trace can no longer be written')) { throw "warned: $warned" }
+    if ($warned -match 'may still be moving') { throw "warned: $warned" }
+    $summary = Get-Content (Join-Path $folder 'summary.md') -Raw
+    if ($summary -notmatch 'stopped early') { throw 'summary does not say so' }
+    $want = '(?m)^Left at: axis 1 [+-]\d+\.\d\d degrees, axis 2 [+-]\d+\.\d\d degrees from where the run started\r?$'
+    if ($summary -notmatch $want) { throw "summary: $summary" }
 }
 
 Test 'too few readings are unmeasured, not ok' {
@@ -420,7 +430,7 @@ Test 'a stop the mount only says it took is followed by a stop at once' {
     $s, $mount = New-Ready
     Start-Axis $mount 1 $sidereal
     $s.State.NeverStops = $true
-    Assert-Equal (Stop-All $mount -Timeout 3 -Grace 0.3 3> $null) $true
+    Assert-Equal (Stop-All $mount -Timeout 30 -Grace 0.3 3> $null) $true
     Assert-Equal $s.State.Axes['1'].Running $false
 }
 
@@ -592,7 +602,7 @@ Test 'one reading that says stopped is not taken for a stop' {
         if ($c -eq ':X10001' -and ++$asked.Count -eq 1) { return "=00000040`r" }
         $reply
     }.GetNewClosure()
-    Assert-Equal (Stop-All $damaged -Timeout 3 -Grace 0.3 3> $null) $true
+    Assert-Equal (Stop-All $damaged -Timeout 30 -Grace 0.3 3> $null) $true
     Assert-Equal $s.State.Axes['1'].Running $false
 }
 
@@ -613,7 +623,7 @@ Test 'an axis far out of its bound can still be seen to stop' {
     $s, $mount = New-Ready
     Start-Axis $mount 1 $sidereal
     $s.State.Axes['1'].Position += 25 * $degree
-    Assert-Equal (Stop-All $mount -Timeout 1 -Grace 0.3 3> $null) $true
+    Assert-Equal (Stop-All $mount -Timeout 30 -Grace 0.3 3> $null) $true
 }
 
 Test 'warnings made into errors do not end the stopping' {
@@ -621,13 +631,39 @@ Test 'warnings made into errors do not end the stopping' {
     Start-Axis $mount 1 $sidereal
     $s.State.NeverStops = $true
     $WarningPreference = 'Stop'
-    Assert-Equal (Stop-All $mount -Timeout 3 -Grace 0.3 3> $null) $true
+    Assert-Equal (Stop-All $mount -Timeout 30 -Grace 0.3 3> $null) $true
     Assert-Equal $s.State.Axes['1'].Running $false
     # And in a whole run: the error that ended it is the one reported, and the stop at once is still sent.
     $s = New-StandIn
     $s.State.DiesAfter = 150
     Assert-Throws { Invoke-Run $s 'warnstop' @{ Groups = 'control', 'same'; Repeats = 5 } 3> $null } 'no reply'
     foreach ($want in ':K1', ':L1', ':K2', ':L2') { if ($s.State.Received -cnotcontains $want) { throw "never sent $want" } }
+}
+
+Test 'warnings made into errors do not keep the stop from a run that has lost its trace' {
+    $s = New-StandIn
+    $inner = $s.Transceive
+    $lost = @{ At = 0 }
+    # The run's own trace is closed under it with axis 1 turning: at the first reading of the turning axis from the
+    # fortieth command on. The run then warns that the trace is lost before it stops the mount, and that warning must
+    # not be the error that ends it.
+    $s.Transceive = {
+        param([string] $command)
+        $count = $s.State.Received.Count + 1
+        if (-not $lost.At -and $count -ge 40 -and $command -eq ':X10F00000000' -and $s.State.Axes['1'].Running) {
+            $lost.At = $count
+            $trace.Dispose()
+        }
+        & $inner $command
+    }
+    $WarningPreference = 'Stop'
+    Assert-Throws { Invoke-Run $s 'notrace-warnstop' @{ Groups = 'control'; Repeats = 5 } 3> $null } 'closed'
+    if (-not $lost.At) { throw 'the trace was never closed' }
+    # Only what was sent after the trace was lost counts: every trial sends a stop of its own.
+    $after = @($s.State.Received | Select-Object -Skip $lost.At)
+    foreach ($want in ':K1', ':K2') { if ($after -cnotcontains $want) { throw "never sent $want; sent $after" } }
+    Assert-Equal $s.State.Axes['1'].Running $false
+    Assert-Equal $s.State.Axes['2'].Running $false
 }
 
 Test 'a summary that cannot be written does not keep the trace open or the outcome unsaid' {

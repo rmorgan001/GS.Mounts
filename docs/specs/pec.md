@@ -19,7 +19,8 @@ Added by the owner while it was built (2026-12-08):
 - A Simulator worm period (Setup, Advanced; 0 keeps its 431 s worm, otherwise 20 to 1200 s), to try it all in minutes.
 - The PEC tab is switched on in Setup with the other tabs, and is off to start with. Off, the Actions card has no PEC
   button, nothing is captured or played, and a curve playing stops. "Play on connect" starts nothing while the tab is
-  off. (Changed 2026-12-24: until then a tab switched off after it had been on left "play on connect" working.)
+  off, and the session log says that it was passed over. (Changed 2026-12-24: until then a tab switched off after it
+  had been on left "play on connect" working. The line in the log was added 2026-12-25.)
 
 ## How it works
 
@@ -43,7 +44,7 @@ Added by the owner while it was built (2026-12-08):
   - Simulator: its own periodic error (`periodicErrorArcseconds`, ±10″ by default, with 1/3 and 1/8 at 2× and 3×),
     plus the motor's own lead, seeing and a slow drift.
 - A slew, tracking stopping, a rate other than sidereal or a disconnection ends a capture without a model. So does
-  turning the PEC tab off.
+  turning the PEC tab off, and so does a ReSync or a jump of the step count (see the lineage, below).
 - A capture that is refused changes nothing: a curve playing keeps playing.
 - A curve from Tonight's PEC that accounts for less than half of what was measured (`PecModel.Explained`) is kept and
   chosen but not played; the card says so. (Added 2026-12-23.) The share is kept with the curve, so no such curve,
@@ -76,7 +77,10 @@ Added by the owner while it was built (2026-12-08):
   connection's last capture or resync. After a resync over less than a whole turn that figure is a whole turn's: the
   curve at the size the resync found, with what it left unexplained (`PecResync.WholeTurnRms`). (Changed 2026-12-24:
   half a wave measured by itself read low, most of it passing for offset and drift.)
-- Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.
+- Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's. File names ignore case, and so do the
+  names of models: a rename that changes only the case of a name writes the one file again under the new name.
+  (Changed 2026-12-25: until then such a rename erased the file it had just written, and the curve was gone at the
+  next start of the server.)
 
 ## Limits
 
@@ -99,13 +103,32 @@ Added by the owner while it was built (2026-12-08):
   a successful auto home, kept through parked sessions, and a new name whenever the mount connects without being
   parked. Each curve keeps the same (`PecModel.Lineage`) from its capture or resync; "imported" for an imported one.
   A curve is in step while the two agree. A curve from before this was kept falls back to whether the mount was parked.
-- Three things renew the slot's lineage, and nothing else: a connection made with the mount not parked (or a slot that
-  has none yet), a successful auto home, and a ReSync of the axes. The session keeps it, with the step offset, as each
-  happens, whether or not the PEC tab is on: a curve is not taken as in step because PEC was off when the count started
-  afresh. The first is saved before the connection is seen, so "play on connect" never plays against the last
-  connection's lineage; the other two are saved in turn with the syncs, a moment after they happen. (Changed
-  2026-12-24: until then the PEC engine kept the lineage, and missed all three while its tab had been off since the
-  server started.)
+- Four things renew the slot's lineage, and nothing else: a connection made with the mount not parked (or a slot that
+  has none yet), a successful auto home, a ReSync of the axes, and a jump of the position that no write of the step
+  count through the server explains. The session keeps it, with the step offset, as each happens, whether or not the
+  PEC tab is on: a curve is not taken as in step because PEC was off when the count started afresh. The first is saved
+  before the connection is seen, so "play on connect" never plays against the last connection's lineage; the others are
+  saved in turn with the syncs, a moment after they happen. (Changed 2026-12-24: until then the PEC engine kept the
+  lineage, and missed the first three while its tab had been off since the server started.)
+- The jump is the state poll's (`MountStateService.PositionJumped`, the rate test of pointing-model.md): a position
+  further off than the mount's rate could have taken it, by more than the position jump allowance, that three reads
+  agree on. It is how a step count that started again under a connection is known: the controller lost its power and
+  the link got over it by itself, or something wrote the counter behind the server. It is taken as a ReSync is: a new
+  lineage, the step offset at nothing, a capture or resync under way ended without a curve, a curve playing stopped,
+  and the curves made or resynced during the connection no longer taken as in step for the rest of it. The session log
+  says why.
+  - A jump of either axis counts. The poll does not say which axis jumped, and what set one counter afresh may have
+    moved the other by less than the allowance, which can be a good part of a worm turn.
+  - The server's own writes of the count (a sync, a ReSync, an auto home, the position set at connect) are not jumps:
+    the poll's check starts again at each. A sync still only adds its size to the offset.
+  - A mount slewed fast from outside the server, as with its own hand control, shows as the same jump, though its
+    count ran on with the worm: the server cannot tell the two apart, and the curves are taken as out of step.
+  - Not known of: a change smaller than the allowance, and a counter that starts again in the few polls before a sync,
+    whose write starts the poll's check again.
+
+  (Added 2026-12-25: until then such a jump renewed nothing. A curve went on playing at a phase that meant nothing,
+  a capture took the jump for worm turns made, and at later parked connections every curve of the old lineage still
+  counted as in step.)
 - The lineage and the step offset say how the mount stands now, and are no one's choice: nothing that brings settings
   in changes them. A mount's settings file read onto a slot (`ISettingsFiles.ImportSlot`) keeps that slot's own,
   whichever mount the file was written from; the import from another mount or a file (mount-import.md) and its Undo

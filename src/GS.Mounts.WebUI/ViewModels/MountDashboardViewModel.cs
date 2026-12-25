@@ -435,6 +435,33 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         _panel.EmergencyStop();
     });
 
+    /// <summary>
+    /// How many times the mount has been told to stop: read as a command is asked for, for
+    /// <see cref="UnlessStoppedSince"/>.
+    /// </summary>
+    public long Stops => _panel.Stops;
+
+    /// <summary>
+    /// Gives a command that was asked for when <see cref="Stops"/> read <paramref name="asked"/> and has waited for a
+    /// thread since, as a phone's page gives its commands away from the thread that handles its Stop. One still
+    /// waiting when the mount is stopped is not given. One that a stop overtakes on its way to the mount is stopped
+    /// again, and tracking that it turned on is turned off again, as for the direction buttons and the spiral search.
+    /// </summary>
+    public void UnlessStoppedSince(long asked, Action command)
+    {
+        if (_panel.Stops != asked) return;
+        var before = _panel.Read().Snapshot;
+        command();
+        if (_panel.Stops == asked) return;
+        Try(() =>
+        {
+            // A mount that the command disconnected has nothing left to stop.
+            if (_panel.Read().Snapshot is not { } now) return;
+            _panel.Abort();
+            if (before is { Tracking: false } && now.Tracking) _panel.SetTracking(false);
+        }, keepMessage: true);
+    }
+
     // Nothing the page has started may carry on, or start again, after a stop.
     private void ForgetMoves()
     {

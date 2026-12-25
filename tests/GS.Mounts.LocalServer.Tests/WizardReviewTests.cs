@@ -461,6 +461,36 @@ public sealed class WizardReviewTests
         Saved.HomePosition.ShouldBe(new AxisPosition(150, 140));
     }
 
+    // ---- The review of 25 December 2026: the kind of mount left behind -------------------------------------
+
+    // A German mount's positions are set aside while the draft is alt-azimuth, and come back with it. The import
+    // moves the site under them all the same.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_site_imported_across_the_equator_turns_the_positions_of_a_kind_of_mount_left_behind(bool turned)
+    {
+        // An import that brings park positions too notes the hemisphere of the kind shown itself.
+        _import = turned
+            ? new Filling(s => s with
+            {
+                Site = new ObservingSite(-33, 151, 30), Park = s.Park with { South = true }
+            }, ImportGroup.Site, ImportGroup.Park)
+            : new Filling(s => s with { Site = new ObservingSite(-33, 151, 30) }, ImportGroup.Site);
+        Configured(s => s with { HomePosition = new AxisPosition(30, 40), Park = s.Park with { South = false } });
+        var view = View();
+        view.SetAlignment(AlignmentMode.AltAz);
+
+        view.Import(Source);
+        view.SetAlignment(AlignmentMode.GermanPolar);
+
+        // What typing the same site in gives.
+        var back = view.Draft.Settings;
+        back.Park.South.ShouldBe(true);
+        back.Park.Positions.Single(p => p.Name == "Shed").Position.ShouldBe(ShedTurned);
+        back.HomePosition.ShouldBe(new AxisPosition(150, 140));
+    }
+
     // ---- Limits ------------------------------------------------------------------------------------------
 
     [Theory]

@@ -374,12 +374,15 @@
         document.addEventListener('visibilitychange', seen);
         ready();
 
-        // The long piece's notes that are about to be heard. Muted, its place is kept and no note is made, so that
-        // unmuting carries on from where the piece would have been; a note whose moment has gone is not made late.
+        // The long piece's notes that are about to be heard. Muted, its place is kept and no note is made: only the
+        // notes whose moment has gone are passed over, so that unmuting is heard at once, from where the piece would
+        // have been. A note whose moment has gone is not made late.
         function feed() {
-            while (long && long.next < long.notes.length && long.from + long.notes[long.next].at < ctx.currentTime + 1.5) {
+            if (!long) return;
+            var now = ctx.currentTime, gone = now - 0.05, to = silent ? gone : now + 1.5;
+            while (long.next < long.notes.length && long.from + long.notes[long.next].at < to) {
                 var note = long.notes[long.next++];
-                if (!silent && long.from + note.at >= ctx.currentTime - 0.05) sing(ctx, long.to, note, long.from);
+                if (!silent && long.from + note.at >= gone) sing(ctx, long.to, note, long.from);
             }
         }
 
@@ -422,7 +425,10 @@
             mute: function (on) {
                 silent = on;
                 try { localStorage.setItem(QUIET, on ? '1' : '0'); } catch (e) { /* no storage: for this game only */ }
-                if (ready()) out.gain.value = on ? 0 : 0.7;
+                if (!ready()) return;
+                out.gain.value = on ? 0 : 0.7;
+                // The long piece carries on now, not at the feeder's next turn.
+                if (!on) feed();
             },
             close: function () {
                 if (closed) return;

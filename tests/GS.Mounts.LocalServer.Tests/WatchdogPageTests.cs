@@ -24,12 +24,17 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.JSInterop;
 using SlotSetup = GS.Mounts.LocalServer.Web.SlotSetup;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
+
+#pragma warning disable BL0006 // The test renderer is a renderer.
 
 /// <summary>The Client watchdog card of a slot's setup, and the line it adds to the state bar.</summary>
 public sealed class WatchdogPageTests : IDisposable
@@ -339,58 +344,178 @@ public sealed class WatchdogPageTests : IDisposable
         }
     }
 
-    // What the timer of a phone page does, each time it comes round. The test below holds the pages to this.
-    private static readonly string[] TimerDoes =
-        ["InvokeAsync", "Allowed", "Navigation.NavigateTo", "_view?.Refresh", "SetRate", "_session?.Update", "StateHasChanged"];
+    // The page's script: it does nothing, and gives back what the phone has kept.
+    private sealed class Script : IJSRuntime
+    {
+        public Dictionary<string, string> Kept { get; } = [];
 
-    // A page that renews the wait by itself would hold off a park for as long as it was left open. Everything the
-    // phone's pages do by themselves is done here, against a real mount and its watchdog.
-    [Fact]
-    public void A_phone_page_left_open_is_not_someone_there()
+        public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args) =>
+            identifier == "gsmHc.get" && args is [string key, ..] && Kept.TryGetValue(key, out var kept)
+            && kept is T value
+                ? ValueTask.FromResult(value)
+                : ValueTask.FromResult(default(T)!);
+
+        public ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken token, object?[]? args) =>
+            InvokeAsync<T>(identifier, args);
+    }
+
+    private sealed class Addresses : NavigationManager
+    {
+        public Addresses() => Initialize("http://192.168.1.20:5050/", "http://192.168.1.20:5050/hc/1");
+
+        protected override void NavigateToCore(string uri, NavigationOptions options)
+        {
+        }
+    }
+
+    /// <summary>The server's list of mounts, which gives a phone the panel it is told to.</summary>
+    public class PhoneDirectory : DispatchProxy
+    {
+        public ISlotDirectory Inner { get; set; } = null!;
+        public IMountPanel Phone { get; set; } = null!;
+
+        protected override object? Invoke(MethodInfo? method, object?[]? args) =>
+            method!.Name == nameof(ISlotDirectory.PhonePanel) ? Phone : method.Invoke(Inner, args);
+    }
+
+    // A phone's pages of the mount, to be run as pages are: over the simulator, tracking, with a client connected and
+    // the watchdog on. What the pages ask of the mount's panel is noted.
+    private (TestRenderer Pages, PanelCalls Calls, ClientWatchdog Watchdog, Com.Telescope1 Telescope) Phone(
+        Script script)
     {
         _h.Configure(1, s => s with { PhoneAccess = true, Watchdog = new WatchdogSettings { On = true } });
+        // The phone's panel as the server makes it, with the log that a note of the hand control is written to.
+        var real = new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor);
+        var panel = DispatchProxy.Create<IMountPanel, PanelCalls>();
+        var calls = (PanelCalls)(object)panel;
+        calls.Inner = real.PhonePanel(1);
+        // The phone connected to the mount some time ago, before the program did: a connected mount is what its
+        // pages have most to do for.
+        calls.Inner.Connect();
         var telescope = new Com.Telescope1(new Com.ComContext(
             new Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
             _h.Slots, _h.Monitor, _h.Settings, _h.Clock)) { Connected = true };
         if (telescope.AtPark) telescope.Unpark();
         telescope.Tracking = true;
+        calls.Inner.Read().Snapshot.ShouldNotBeNull();
         var watchdog = _h.Session(1).Watchdog.ShouldNotBeNull();
-        var panel = DispatchProxy.Create<IMountPanel, PanelCalls>();
-        var calls = (PanelCalls)(object)panel;
-        // The phone's panel as the server makes it, with the log that a note of the hand control is written to.
-        calls.Inner = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory(), null, _h.Monitor, MountPanel.PhoneClient);
-        // As HcMount makes them; the hand control's session has a timer of its own, which runs here too.
-        var view = new MountDashboardViewModel(panel) { OneClick = false, SpeakRate = false };
-        using var hand = new HandControlSession(view, panel);
+        watchdog.LastUiTouch.ShouldBe(0);
+        var directory = DispatchProxy.Create<ISlotDirectory, PhoneDirectory>();
+        ((PhoneDirectory)(object)directory).Inner = real;
+        ((PhoneDirectory)(object)directory).Phone = panel;
+        var pages = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(script).AddSingleton<NavigationManager>(new Addresses()).AddSingleton(directory)
+            .AddSingleton<ISettingsService>(_h.Settings)
+            .AddSingleton(new CircuitOrigin { FromNetwork = true, Address = "192.168.1.77", Device = "iPhone" })
+            .AddSingleton<ConnectionWatch>().BuildServiceProvider());
+        return (pages, calls, watchdog, telescope);
+    }
 
-        for (var round = 0; round < 20; round++)
+    private static Task Open(TestRenderer pages, Type page) => pages.Show(builder =>
+    {
+        builder.OpenComponent(0, page);
+        builder.AddComponentParameter(1, "Slot", 1);
+        builder.CloseComponent();
+    });
+
+    // A page draws itself again four times a second: what is waited for is on it soon, or on a busy computer later.
+    private static async Task Drawn(
+        TestRenderer pages, Func<IReadOnlyList<TestRenderer.Element>, bool> seen, string what)
+    {
+        for (var i = 0; i < 600; i++)
         {
-            // _view?.Refresh()
-            view.Refresh();
-            // SetRate(): the rate shown, which the timer sets again as the rates stand now. Here it changes every
-            // time, as it does when the page opens with another rate kept, or the rates are changed in the setup.
-            view.MoveRates.Count.ShouldBeGreaterThan(1);
-            view.RestoreMoveRate(view.MoveRates[round % view.MoveRates.Count]);
-            view.MoveRate.ShouldBe(view.MoveRates[round % view.MoveRates.Count]);
-            // _session?.Update(...)
-            hand.Update(view.State.Snapshot);
-            // The script's heartbeat, with no button held.
-            hand.Heartbeat(Axis.Axis1);
-            Thread.Sleep(25);
+            if (seen((await pages.Read()).Elements)) return;
+            await Task.Delay(50);
         }
+        pages.Failures.ShouldBeEmpty();
+        throw new TimeoutException($"Waited for {what}: {WebUtility.HtmlDecode((await pages.Read()).Html)}");
+    }
 
-        calls.Asked.Count(name => name == nameof(IMountPanel.Read)).ShouldBeGreaterThanOrEqualTo(20);
+    // A page that renews the wait by itself would hold off a park for as long as it was left open. Each of the phone's
+    // pages of a mount is opened here as a page is, over a real mount and its watchdog, and left to its own timer.
+    [Theory]
+    [InlineData(typeof(HcMount))]
+    [InlineData(typeof(HcActions))]
+    [InlineData(typeof(HcGauges))]
+    [InlineData(typeof(HcSettings))]
+    public async Task A_phone_page_left_open_is_not_someone_there(Type page)
+    {
+        var (pages, calls, watchdog, telescope) = Phone(new Script());
+        using var closing = pages;
+
+        await Open(pages, page);
+        // The page's timer reads the mount once each time it comes round: five more reads are four whole rounds.
+        int Reads() => calls.Asked.Count(name => name == nameof(IMountPanel.Read));
+        var from = Reads();
+        SessionHarness.Until(() => Reads() >= from + 5, "the page's timer to come round");
+
+        pages.Failures.ShouldBeEmpty();
         calls.Asked.ShouldNotContain(nameof(IMountPanel.KeepGoing));
-        watchdog.LastUiTouch.ShouldBe(0, $"something the page does by itself counted as its use: {string.Join(", ", calls.Asked.Distinct())}");
+        watchdog.LastUiTouch.ShouldBe(0, ByItself(calls));
         watchdog.LastSetGoing.ShouldBe(0);
-        // A rate someone picks is a use of the page, and so is any command.
-        view.MoveRate = view.MoveRates[0];
-        watchdog.LastUiTouch.ShouldBeGreaterThan(0);
         GC.KeepAlive(telescope);
     }
 
-    // The timers of the phone's pages do nothing but what the test above does. One that is given something more to do
-    // fails here, to be added there, where it is seen whether the watchdog takes it for someone's use of the page.
+    private static string ByItself(PanelCalls calls) =>
+        $"something the page does by itself counted as its use: {string.Join(", ", calls.Asked.Distinct())}";
+
+    private static bool PadCanBePressed(IReadOnlyList<TestRenderer.Element> page) =>
+        page.Where(e => e["data-axis"] is not null).ToList() is { Count: 4 } pad
+        && pad.All(b => !b.Attributes.ContainsKey("disabled"));
+
+    private static TestRenderer.Element? RateShown(IReadOnlyList<TestRenderer.Element> page) =>
+        page.FirstOrDefault(e => e.Name == "option" && e.Attributes.ContainsKey("selected"));
+
+    // The hand control sets the rate it shows as it opens, and again each time its timer has read the mount. Its own
+    // SetRate does that, and once noted each as someone's choice. Here the page is run as a page is. It opens with a
+    // rate kept on the phone that is not the one it starts with; then the mount's rates are changed in the setup while
+    // it is open, so that the rate it shows is another one. Both times the rate it sets is a new one, and neither is
+    // anyone's use of the page.
+    [Fact]
+    public async Task The_rate_the_hand_control_sets_by_itself_is_not_someone_there()
+    {
+        var script = new Script();
+        script.Kept["gs-hc-rate-n-1"] = "3";
+        var (pages, calls, watchdog, telescope) = Phone(script);
+        using var closing = pages;
+
+        await Open(pages, typeof(HcMount));
+        // The pad can be pressed only once the page has set its rate.
+        await Drawn(pages, all => PadCanBePressed(all) && RateShown(all)?["value"] == "3",
+            "the page to open at the rate kept");
+        watchdog.LastUiTouch.ShouldBe(0, "the rate the page set as it opened counted as its use");
+
+        // Rate 3 is another rate now, and the one it was is still in the list, as rate 4.
+        _h.Settings.UpdateSlot(1, s => s with { MoveRates = [0.004, 0.01, 0.02, 0.03, 0.1, 0.25, 0.5, 1, 2, 3] });
+        // The page shows it only when its timer has read the mount and set the rate again.
+        await Drawn(pages, all => RateShown(all)?.Inner.Contains("0.02°/s", StringComparison.Ordinal) == true,
+            "the page to show the changed rate");
+        // The script's heartbeat, with no button held.
+        var hand = await pages.Find<HcMount>();
+        await pages.Dispatcher.InvokeAsync(() => hand.Heartbeat(1));
+
+        watchdog.LastUiTouch.ShouldBe(0, ByItself(calls));
+        watchdog.LastSetGoing.ShouldBe(0);
+        calls.Asked.ShouldNotContain(nameof(IMountPanel.NoteHandSpeed));
+        calls.Asked.ShouldNotContain(nameof(IMountPanel.KeepGoing));
+
+        // A rate someone picks is a use of the page.
+        var list = (await pages.Read()).Elements.Single(e => e.Name == "select" && e.Is("hc-rate-list"));
+        await pages.Fire(list, "onchange", new ChangeEventArgs { Value = "1" });
+
+        calls.Asked.ShouldContain(nameof(IMountPanel.NoteHandSpeed));
+        watchdog.LastUiTouch.ShouldBeGreaterThan(0);
+        pages.Failures.ShouldBeEmpty();
+        GC.KeepAlive(telescope);
+    }
+
+    // What the timer of a phone page does, each time it comes round. The test below holds the pages to this.
+    private static readonly string[] TimerDoes =
+        ["InvokeAsync", "Allowed", "Navigation.NavigateTo", "_view?.Refresh", "SetRate", "_session?.Update", "StateHasChanged"];
+
+    // The timers of the phone's pages do nothing but what they do in the two tests above, where the pages are run. One
+    // that is given something more to do fails here, to be seen to there: something that counts only now and then, as
+    // the hand control's setting of its rate did, may not have its moment while a page is merely left open.
     [Theory]
     [InlineData("HcMount.razor")]
     [InlineData("HcActions.razor")]
@@ -524,6 +649,69 @@ public sealed class WatchdogPageTests : IDisposable
         panel.Abort();
         panel.Read();
         Told().ShouldBe(slewing);
+        GC.KeepAlive(telescope);
+    }
+
+    // An unpark sets the mount going, and so do a flip and Find home, which are slews. A park does not.
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void The_panel_tells_the_watchdog_of_an_unpark_a_flip_and_Find_home()
+    {
+        // The limits are those a flip can be made within, an hour from the meridian.
+        _h.Configure(1, s => s with
+        {
+            Limits = new LimitSettings(-90, 45, 45),
+            Watchdog = new WatchdogSettings { On = true, UiCountsAsPresence = false }
+        });
+        var telescope = new Com.Telescope1(new Com.ComContext(
+            new Hosting.ServerLifetime(_h.Clock, false, () => false, () => null, () => { }),
+            _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
+        var panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory());
+        var watchdog = _h.Session(1).Watchdog.ShouldNotBeNull();
+
+        long Told()
+        {
+            var at = watchdog.LastSetGoing;
+            Thread.Sleep(2);
+            return at;
+        }
+
+        void Stopped() =>
+            SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "the mount to stop", 120);
+
+        if (!telescope.AtPark)
+        {
+            panel.Park();
+            SessionHarness.Until(() => panel.Read().Snapshot is { AtPark: true }, "the park", 120);
+        }
+        Told().ShouldBe(0);
+
+        panel.Unpark();
+        var unparked = Told();
+        unparked.ShouldBeGreaterThan(0);
+
+        telescope.Tracking = true;
+        telescope.SlewToCoordinates((telescope.SiderealTime + 1) % 24, 40);
+        SessionHarness.Until(
+            () => panel.Read() is { Snapshot.Slew: SlewState.None, FlipAvailable: true }, "the flip zone", 120);
+        Told().ShouldBe(unparked);
+
+        panel.FlipSideOfPier();
+        var flipping = Told();
+        flipping.ShouldBeGreaterThan(unparked);
+        panel.Abort();
+        Stopped();
+
+        panel.FindHome();
+        var homing = Told();
+        homing.ShouldBeGreaterThan(flipping);
+        panel.Abort();
+        Stopped();
+
+        panel.Park();
+        SessionHarness.Until(() => panel.Read().Snapshot is { AtPark: true }, "the park", 120);
+        Told().ShouldBe(homing);
         GC.KeepAlive(telescope);
     }
 }

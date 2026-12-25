@@ -111,17 +111,20 @@ public sealed class AlertWatcher : IDisposable
 
     // A mount's fault alerts clear only when it is seen to have recovered: once the mount has no fault and is at rest
     // where it was told to be, tracking or parked. A park a limit starts is therefore watched to its end. The link's
-    // own fault is no different, but that the link must be answering too: the fault left a tracking mount stopped,
-    // and a nudge from the hand control, which clears the mount's fault, does not set it tracking again.
+    // own fault is no different where it left a tracking mount stopped, but that the link must be answering too: a
+    // nudge from the hand control, which clears the mount's fault, does not set it tracking again. A mount that was
+    // not tracking when the link's fault came lost nothing by it, and has no tracking or park to wait for.
     private void ResolveFaults(int slot, ActiveMount mount)
     {
         if (mount.Layer.Fault is not null || mount.Layer.Slewing) return;
-        if (!mount.Layer.Tracking && !mount.Layer.AtPark) return;
-        var linked = mount.Link.State == LinkState.Connected;
+        var atRest = mount.Layer.Tracking || mount.Layer.AtPark;
+        var link = FaultKey(slot, nameof(FaultKind.Link));
+        var linkOver = mount.Link.State == LinkState.Connected && (atRest || !mount.Layer.FaultStoppedTracking);
+        if (!atRest && !linkOver) return;
         var prefix = AlertCatalog.FaultPrefix(slot);
         foreach (var alert in _alerts.All().Where(a => a.Slot == slot && !a.Resolved
                                                        && a.Key.StartsWith(prefix, StringComparison.Ordinal)))
-            if (linked || alert.Key != FaultKey(slot, nameof(FaultKind.Link)))
+            if (alert.Key == link ? linkOver : atRest)
                 _alerts.Resolve(alert.Key);
     }
 

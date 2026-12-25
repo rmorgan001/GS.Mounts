@@ -588,6 +588,11 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
         if (after == before || slot.Site?.Mode == SiteMode.Linked && after.IsRoundingOf(before)) return;
         if (slot.ControlMode == ControlMode.ApiExclusive)
             throw new System.InvalidOperationException($"{SlotLabel.ChooserName(Slot)} is under API control");
+        // The drift alignment works its star out from the site: it is not changed under a stage, whoever asks. Refused
+        // and not kept for later: the client would be told it was done, and read back the site as it was.
+        if (Session.DriftRunning)
+            throw new ASCOM.InvalidOperationException(
+                $"The site of {SlotLabel.ChooserName(Slot)} cannot be changed while a drift alignment runs");
         Session.RequireNotHeld();
         // Laid over the site as it is when saved, so that another value written meanwhile stays.
         Context.Settings.UpdateSlot(Slot, s =>

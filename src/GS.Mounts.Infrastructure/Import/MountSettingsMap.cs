@@ -35,12 +35,14 @@ internal static class MountSettingsMap
     /// <param name="sameDriver">Both mounts use the same driver, so that its options mean the same.</param>
     /// <param name="turn">A position of the source's, as the given slot's axes would be driven to it.</param>
     /// <param name="settle">
-    /// The given slot with its own park and home positions for the hemisphere <paramref name="turn"/> turns to.
+    /// The given slot as it takes positions <paramref name="turn"/> has turned, and those positions as they are saved
+    /// with it: its own and the new ones made for one latitude, which is noted.
     /// </param>
     /// <param name="holds">Whether the source says anything of a setting, by its name in a file.</param>
     public static IEnumerable<Func<ImportItem?>> From(
         SlotSettings from, bool sameDriver, Func<SlotSettings, AxisPosition, AxisPosition> turn,
-        Func<SlotSettings, SlotSettings> settle, Func<string, bool> holds)
+        Func<SlotSettings, IReadOnlyList<ParkPosition>, (SlotSettings, IReadOnlyList<ParkPosition>)> settle,
+        Func<string, bool> holds)
     {
         var items = new List<(string Setting, Func<ImportItem?> Item)>
         {
@@ -72,7 +74,8 @@ internal static class MountSettingsMap
     }
 
     private static ImportItem? Park(
-        SlotSettings from, Func<SlotSettings, AxisPosition, AxisPosition> turn, Func<SlotSettings, SlotSettings> settle)
+        SlotSettings from, Func<SlotSettings, AxisPosition, AxisPosition> turn,
+        Func<SlotSettings, IReadOnlyList<ParkPosition>, (SlotSettings, IReadOnlyList<ParkPosition>)> settle)
     {
         var positions = from.Park.Positions;
         if (positions.Count == 0) return null;
@@ -82,9 +85,10 @@ internal static class MountSettingsMap
         return new ImportItem(ImportGroup.Park,
             target =>
             {
-                ParkPosition[] imported = [.. positions.Select(p => p with { Position = turn(target, p.Position) })];
-                // One note of the hemisphere serves everything saved, so the mount's own are made to go with these.
-                var slot = settle(target);
+                // One note of the hemisphere serves everything saved, so these and the mount's own are made to go
+                // together.
+                var (slot, imported) = settle(
+                    target, [.. positions.Select(p => p with { Position = turn(target, p.Position) })]);
                 // A position the source does not have is this mount's own, and stays.
                 ParkPosition[] merged =
                 [

@@ -95,7 +95,9 @@ How the figures are taken **(call)** unless stated:
   it was "nothing will stop the mount", but a move by hand is stopped at a limit whatever is chosen). Past two limits it
   is said only if nothing is done at either: what one of them does is still done.
 - **Configuration:** adapter means the saved serial port is present on the computer. A reset value is remembered
-  against its slot from loading until that slot is next saved. Invalid settings are Red.
+  against its slot from loading until that slot is next saved by someone: what the server notes of a slot by itself
+  as it starts (the hemisphere, a fork's latitude; sites.md) does not count (added 2026-12-25, from the review).
+  Invalid settings are Red.
 - **Clock:** unknown when the Windows Time service is stopped or set not to synchronise. Read every 60 s, off the
   health thread.
 
@@ -130,7 +132,7 @@ the catalog.
 | Site changed by a client | Amber | Event, until acknowledged |
 | **(call)** PHD2 not connected, snap port failure | Amber | Condition |
 | Link lost, degraded, connect failed | None | Condition |
-| Serial fault (`fault.Link`): stays, after the link is back, until the mount is tracking again or parked, as the other faults do. A hand move alone does not end it: the mount is still stopped (2026-12-24) | Amber | Condition |
+| Serial fault (`fault.Link`): stays, after the link is back, until the mount is tracking again or parked, as the other faults do. A hand move alone does not end it: the mount is still stopped (2026-12-24). A mount that was not tracking when the fault came lost nothing by it: for that mount it ends once the link is back and the mount's own fault is cleared, by a hand move or any other command (2026-12-25) | Amber | Condition |
 | Low supply voltage, an axis moving or not as the mount says (`voltage`, `motion`). The voltage's ends when the supply next reads 11.0 V or more (`mount-gauges.md`), not at disconnecting only | Amber | Condition |
 | **(call)** Position out of date | None | Condition |
 | Late replies, resyncs, timeouts (nothing raises it yet) | None | Event |

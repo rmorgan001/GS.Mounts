@@ -8,6 +8,35 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **Importing across the equator onto a connected mount:** importing a site and park positions from a mount on the other side of the equator, while this mount was connected, made it park at the mirror image of its own park position, and then say the wrong thing about which side of the equator the site was on. An import now leaves the mount's own park and home positions as they are; they are turned, together with the imported ones, when the mount next connects.
+- **Importing park positions onto a parked fork mount:** with no park position chosen and the site moved since it was parked, the next connection took the mount to stand at the usual park position of the new latitude. It is still taken to stand where it was parked.
+- **PEC:** renaming a curve so that only the capitals in its name changed deleted its file. The curve went on working until the server was next started, and was then gone. The file is now kept, under the new name.
+- **PEC:** if the mount's controller lost its power and the connection got over it by itself, the server went on taking its PEC curves as in step with the worm, and a curve that was playing kept playing at a meaningless place. Such a jump of the position, on either axis, now stops the curve playing, ends a capture, and marks the earlier curves as out of step, as a ReSync does. A fast slew made from the mount's own hand control, behind the server, is such a jump too.
+- **PEC:** with play on connect and no page open, the session log gave the wrong reason for not playing a curve that was out of step at the first connection after the server started. It now gives the right one, and says when play on connect is passed over because the PEC tab is off.
+- **Setup wizard:** importing a site on the other side of the equator now also turns the park and home positions of a mount type or alignment you had switched away from, so they are right if you switch back.
+- **Fork mount near the equator:** between the equator and about 10° north, the usual park and home positions were the right direction reached through the pole, outside a fork's travel. They are now the ones facing the equator.
+- **Settings file:** a mount parked at a position that a damaged settings file has altered is no longer taken to be parked, so the altered angles are not written into the mount. A mount whose settings had to be changed when they were loaded keeps its warning in the health check after the server starts, until that mount's settings are saved.
+- **Importing a mount's settings file** made by an older version now records at once which hemisphere its park and home positions are for, so a site moved across the equator straight afterwards still turns them.
+- **Pointing model:** disconnecting a mount, or switching the pointing model off, could now and then show a red "Error disconnecting" notice or skip the rest of a settings change. Choosing another model at the moment the pointing model was switched off could make the server stand still for 10 seconds. A settings change made at the moment a mount was disconnected could make the pointing model start a new series at the next connection.
+- **Client watchdog:** a program with two connections to the mount that crashes while the gone time is off, or after the watchdog has already acted, is now warned of as "exited and still tracking" while the mount tracks on. Before, nothing was said until its second connection was released.
+- **Client watchdog:** its stop of a program's move no longer turns tracking off on a mount that is tracking fast (a comet or satellite rate, or an altazimuth mount near the zenith) when the computer is busy at that moment.
+- **Drift alignment:** a stage started in the moment after the last one finished or failed could lose its slew question, or slew with the card showing Idle. The Start buttons now wait until PHD2 has been put back.
+- **Drift alignment:** if PHD2's connection dropped just as a stage ended by itself, PHD2 could be left guiding with declination guiding off and nothing said on the card. It is now always put back.
+- **Drift alignment:** the mount's site no longer changes under a running stage. An ASCOM program that writes another site then is refused, and a saved site edited on the Sites page reaches that mount when the stage ends; other mounts get it at once.
+- **Drift alignment:** an altitude star that would show less than half of the error by the middle of its measurement is now refused at once with the advice to lower the height. Before, with the height in a narrow band, every measurement ended with "the star shows too little" and no advice.
+- **Drift alignment:** if PHD2 is closed and started again while a slew question waits, it is checked again before the mount moves, and the drift is read with the new profile's pixel scale.
+- **Phone alerts:** a "cleared" message no longer arrives joined to another alert ahead of its own alert, or for an alert that never reached the phone, and none is sent for an alert whose message was dropped while phone alerts or the channel were switched off.
+- **Phone alerts:** when an outage or a rate limit ends, everything that waited goes as one message if there are more than three, with each "cleared" on the line after its alert and each alert on a line with its own time.
+- **Phone alerts:** an alert that becomes more severe while its message is still waiting is sent at once.
+- **Mount health:** a serial fault on a mount that was not tracking no longer leaves health amber until tracking is turned on or the mount is parked. It ends once the link is back and the fault is cleared.
+- **Phone hand control:** a Stop touched just after confirming Park, Unpark, Tracking or an action is no longer followed by that command: it is dropped, or stopped again if it had already gone.
+- **Phone hand control:** the Reverse N/S and E/W buttons and the rate list no longer take a tap in the moment after the offer to turn tracking off goes by itself.
+- **Phone hand control:** a PIN is taken only at the server's address or the computer's own name, so a web page elsewhere that points its own name at the server cannot have PIN guesses taken and counted against a phone. A phone that reaches the server by a name the router gives it (such as `pc.lan`) is now told to use the server's address.
+- **Phone hand control:** a PIN whose saving failed half way no longer leaves phones able to get in without it, or phones let in by the old PIN still in.
+- **Phone hand control:** a phone's page can no longer make the server computer speak, or cut off what it is saying. The guided tours on the computer's own pages speak as before.
+
 ## [0.1.9] - 2026-12-25
 
 ### Fixed

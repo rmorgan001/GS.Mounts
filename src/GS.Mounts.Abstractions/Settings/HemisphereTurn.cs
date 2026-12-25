@@ -128,4 +128,20 @@ public static class HemisphereTurn
             }
         };
     }
+
+    /// <summary>
+    /// A saved slot that is given positions made for the latitude it stands at, and those positions as they are saved
+    /// with it. A turn the slot owes stays owed: its mount may be connected, and keeps its angles until it next
+    /// connects, or parked, and stands where it was parked. So its own positions and what is noted of them are left,
+    /// and the new ones are turned back to what is noted, for the turn to take them all together when it is made. With
+    /// nothing owed, or no side of the equator noted, the slot is as <see cref="Follow"/> leaves it.
+    /// </summary>
+    public static (SlotSettings Slot, IReadOnlyList<ParkPosition> Positions) Taking(
+        SlotSettings slot, IReadOnlyList<ParkPosition> positions, double latitude, bool mirrored)
+    {
+        var made = MadeFor(slot, latitude);
+        if (made == latitude) return (Follow(slot, latitude, mirrored), positions);
+        var back = Move(slot with { Park = slot.Park with { Positions = positions } }, latitude, made, mirrored);
+        return (slot, back.Park.Positions);
+    }
 }

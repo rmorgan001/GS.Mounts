@@ -189,10 +189,10 @@ public sealed class PecLowFindingsTests : IDisposable
         session.ApplySettings();
         session.Connect(1);
         session.ConnectedAtPark.ShouldBeTrue();
-        Wait(() => pec.Read().Available, "the engine to see the mount");
-        // Several looks of the engine.
-        Thread.Sleep(1700);
 
+        // The look that takes the connection says that it starts nothing, in the same breath as it decides to.
+        Wait(() => Said("PEC playback not started on connecting: the PEC tab is off") == 1,
+            "playback to be passed over");
         pec.Read().Playback.Running.ShouldBeFalse();
         Said("PEC playback started").ShouldBe(1);
     }
@@ -262,7 +262,9 @@ public sealed class PecLowFindingsTests : IDisposable
             Thread.Sleep(1200);
             var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
 
-            _door.Hold(TimeSpan.FromSeconds(3));
+            // Held until the capture has been seen to end, however late the engine's look comes: the limit is only so
+            // that nothing waits for ever.
+            _door.Hold(TimeSpan.FromSeconds(60));
             SyncAlong(session, 1.3);
             Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end");
             _h.Settings.GetSlot(1).Pec.StepOffset.ShouldBe(offset, "the capture ended before the offset was saved");

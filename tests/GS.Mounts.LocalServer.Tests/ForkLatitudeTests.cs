@@ -253,6 +253,34 @@ public sealed class ForkLatitudeTests : IDisposable
         again.Settings.GetSlot(2).Park.Latitude.ShouldBe(noted);
     }
 
+    // The mark is what the health check shows of a slot that loading changed. What the server notes of a slot by
+    // itself as it starts is not a save by anyone who has seen it.
+    [Fact]
+    public void Noting_the_latitude_as_the_server_starts_leaves_a_slot_marked_as_changed_by_loading()
+    {
+        var folder = Path.GetDirectoryName(_h.SettingsFile)!;
+        var location = new DataLocation(folder, Path.Combine(folder, "logs"), null, null);
+        _h.Settings.UpdateSlot(2, s => s with
+        {
+            DriverId = "Simulator", DriverSettings = new JsonObject { ["mountType"] = "Polar" },
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 33, LongitudeDeg = 151 }),
+            Park = s.Park with
+            {
+                Positions = [new ParkPosition("Roof", Roof)], Name = "Roof", South = false, AtPark = true
+            }
+        });
+        // Edited by hand: the position the fork is parked at can no longer be used.
+        File.WriteAllText(_h.SettingsFile,
+            File.ReadAllText(_h.SettingsFile).Replace("\"axis1Degrees\": 20", "\"axis1Degrees\": 400"));
+        File.ReadAllText(_h.SettingsFile).ShouldContain("400");
+
+        var again = ServerData.Open(location, [new SimulatorDriverFactory(), _kept]);
+
+        var slot = again.Settings.GetSlot(2);
+        (slot.Park.AtPark, slot.Park.Latitude).ShouldBe((false, 33));
+        again.Settings.ResetSlots.ShouldContain(2);
+    }
+
     [Fact]
     public void A_fork_that_owes_a_turn_has_no_latitude_noted_for_it()
     {

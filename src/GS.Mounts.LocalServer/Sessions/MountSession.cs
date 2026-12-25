@@ -138,6 +138,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 // What the drift alignment learns goes to the pointing model, while there is one (spec section 6.5).
                 _drift.ReferenceMeasured += DriftMeasured;
                 _drift.PoleAdjusted += PoleAdjusted;
+                // A site saved while the stage ran was kept from the mount until now.
+                _drift.Ended += ApplyToMount;
                 return _drift;
             }
         }
@@ -326,7 +328,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         StartWatchdog(_connection.Mount);
         Interlocked.Exchange(ref _connectedSince, services.Time.GetUtcNow().UtcDateTime.Ticks);
         // After the position set at connect, which is not a count moved from under the worm.
-        WatchStepCount(_connection.Mount.Layer);
+        WatchStepCount(_connection.Mount);
         // Whatever was saved while the mount was opening.
         _connection.Apply();
         // Started now, and not when its tab is first drawn, so that a curve can play by itself on connecting.
@@ -335,10 +337,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
 
     private readonly Lock _stepGate = new();
     private Task _stepCountSaved = Task.CompletedTask;
+    private int _stepCountJumps;
 
     // What the step count counts from (PecSettings.Lineage) and how far syncs have moved it (PecSettings.StepOffset) are
     // kept here, and not by the PEC engine, so that nothing is missed while PEC is not running: with its tab off there
-    // may be no engine. These are all that renew the lineage: a connection that is not parked, an auto home and a ReSync.
+    // may be no engine. These are all that renew the lineage: a connection that is not parked, an auto home, a ReSync,
+    // and a jump of the position that no write of the count explains.
 
     // Not parked, the step count may have started afresh: it counts from something new until an auto home. A slot that
     // has no lineage yet is given one, so that no curve is made without one to compare.
@@ -361,8 +365,9 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     }
 
     // PEC works the worm's phase out from the step count, which a sync rewrites without the worm moving.
-    private void WatchStepCount(PointingLayer layer)
+    private void WatchStepCount(ActiveMount mount)
     {
+        var layer = mount.Layer;
         layer.CounterWritten += (_, write) =>
         {
             if (write.Axis == Core.Domain.Axis.Axis1)
@@ -387,7 +392,28 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             s => s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 },
             _ => Log(MonitorType.Warning,
                 "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm"));
+        // The position jumped and stayed, with no write of the count through the server to explain it: the controller's
+        // count started again under the connection, as after a loss of power that the link got over by itself, or
+        // something else wrote it. It no longer runs on from what it was, as after a ReSync. The server's own writes
+        // are not told of as jumps. A jump of either axis counts: what set one count afresh may have moved the other by
+        // less than a jump is known by. Raised on the thread that read the position, where nothing is waited for.
+        mount.State.PositionJumped += (_, _) =>
+        {
+            // Counted before the position that shows the jump is given out, for the PEC engine to see no later than it.
+            Interlocked.Increment(ref _stepCountJumps);
+            SaveStepCount(
+                s => s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 },
+                _ => Log(MonitorType.Warning,
+                    "PEC: the mount's position jumped with no write of the step count by the server; the count is " +
+                    "taken to have started afresh, and curves made before it are out of step with the worm"));
+        };
     }
+
+    /// <summary>
+    /// How often the position has jumped with no write of the step count to explain it, on any connection: the PEC
+    /// engine ends what it is making or playing when it sees one more.
+    /// </summary>
+    internal int StepCountJumps => Volatile.Read(ref _stepCountJumps);
 
     /// <summary>Every write of the step count heard of so far has had its lineage or offset saved.</summary>
     internal bool StepCountSaved
@@ -455,7 +481,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
         if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
-        _connection?.Apply();
+        ApplyToMount();
         // PEC switched off stops a curve playing; nothing else can then switch it off.
         PecEngine? pec;
         lock (_gate) pec = _pec;
@@ -466,6 +492,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             pec?.SetWatch(false);
         }
     }
+
+    // The drift alignment works its star out from the site, so the mount's is not changed under a running stage,
+    // whoever saved another: a linked site edited on the Sites page is not this mount's alone to refuse. It is taken up
+    // when the stage has ended; everything else is taken up now.
+    private void ApplyToMount() => _connection?.Apply(keepSite: DriftRunning);
 
     /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
     public string? SiteChangedBy { get; set; }

@@ -327,12 +327,13 @@
         return key.length === 1 ? key.toLowerCase() : key;
     }
 
-    // What had the keyboard when the game opened, and whether an element is a control outside the game that the keyboard
-    // has been moved to since: such as STOP ALL, reached with Tab.
+    // What had the keyboard when the game opened, and whether the keyboard has been moved since to something outside
+    // the game: such as STOP ALL, a menu or a box to type in, reached with Tab. It goes by where the keyboard is and
+    // not by the kind of thing that has it, as a list of kinds leaves some out.
     var atOpen = null;
     function aside(target) {
-        return target && target !== atOpen && target !== document.body && !box.contains(target)
-            && target.closest && target.closest('button, a[href], input, select, textarea, [role="button"]');
+        return target && target.nodeType === 1 && target !== atOpen && target !== document.body
+            && target !== document.documentElement && !box.contains(target);
     }
 
     // How many clicks have come in a row at one spot, each soon after the one before it, the first of them on the crescent.
@@ -355,7 +356,7 @@
             open();
             return;
         }
-        if (clicks > 5 && e.target.closest('header .brand-mark')) return;
+        if (clicks > 5 && e.target.closest && e.target.closest('header .brand-mark')) return;
         if (box && (!box.contains(e.target) || e.target.closest('button:not(.bb-sound)'))) {
             close();
             run = clicks;
@@ -367,9 +368,9 @@
         var key = name(e);
         if (!box || KEYS.indexOf(key) < 0 || e.ctrlKey || e.altKey || e.metaKey) return;
         if (e.target.closest && e.target.closest('.confirm-backdrop')) return;
-        // A control the keyboard was moved to is meant: the game is put away and the key does its work there, as a
-        // click there would.
-        if ((key === ' ' || key === 'Enter') && aside(e.target)) { close(); return; }
+        // What the keyboard was moved to is meant, whichever of the game's keys it is: the game is put away and the key
+        // does its work there, as a click there would.
+        if (aside(e.target)) { close(); return; }
         e.preventDefault();
         e.stopPropagation();
         if (key === 'Escape') { close(); return; }

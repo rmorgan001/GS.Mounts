@@ -386,7 +386,7 @@
     // anywhere else, such as on the top bar, puts the game away and does its own work.
     document.addEventListener('click', function (e) {
         var taps = count(e);
-        if (!box && e.target.closest('.hc-game')) {
+        if (!box && e.target.closest && e.target.closest('.hc-game')) {
             open();
             return;
         }
@@ -395,7 +395,7 @@
             open();
             return;
         }
-        if (taps > 5 && e.target.closest('header .brand-mark')) return;
+        if (taps > 5 && e.target.closest && e.target.closest('header .brand-mark')) return;
         if (!box.contains(e.target) || e.target.closest('button:not(.cs-sound)')) {
             close();
             run = taps;

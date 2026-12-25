@@ -55,7 +55,7 @@ public static class PinPage
           var r=await fetch('/hc/pin',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'pin='+pin});
           if(r.status===204){location.reload();return}
           pin='';show();
-          note.textContent=r.status===429?'Too many tries. Try again later.':'Wrong PIN';
+          note.textContent=r.status===429?'Too many tries. Try again later.':r.status===403?'Not taken under this name: use the address of the server.':'Wrong PIN';
         }
         document.querySelectorAll('.pad button').forEach(function(b){b.addEventListener('click',function(){
           if(b.id==='clear'){pin='';note.textContent='\u00a0'}

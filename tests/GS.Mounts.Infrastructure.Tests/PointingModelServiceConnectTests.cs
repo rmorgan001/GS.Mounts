@@ -295,4 +295,67 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         await Should.ThrowAsync<ObjectDisposedException>(() => service.Export(Guid.NewGuid()));
         await Should.ThrowAsync<ObjectDisposedException>(() => service.Drain());
     }
+
+    [Fact]
+    public void A_dispose_made_from_one_of_the_services_own_events_does_not_wait_for_the_worker()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+        // Far longer than the test waits: a pass is never this wait running out.
+        service.StopWait = TimeSpan.FromMinutes(5);
+        using var disposed = new ManualResetEventSlim();
+        // The events are raised on the worker, which would be waiting for itself to end.
+        service.ModelChanged += (_, _) =>
+        {
+            service.Dispose();
+            disposed.Set();
+        };
+
+        service.CreateModel("Second", "");
+
+        disposed.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the worker waited for itself to end");
+    }
+
+    [Fact]
+    public void A_dispose_does_not_throw_while_events_are_still_coming_in()
+    {
+        // The worker let go of the queue while Dispose was still closing it, and Dispose threw. It takes events inside
+        // the queue's own add at that instant, where no signal can hold one, so it is tried many times over with many
+        // threads let go together: most runs of this test threw in some go before the fix.
+        const int goes = 60;
+        const int posters = 16;
+        // No more than this from each thread, so that what is queued is bounded however slow the computer is. Left to
+        // post until told to stop, on two processors they queued millions before the dispose, which then waited its
+        // whole ten seconds for the worker in every go.
+        const int each = 1000;
+        var limit = TimeSpan.FromSeconds(30);
+        for (var go = 0; go < goes; go++)
+        {
+            var service = Service();
+            service.Connect(_park, false);
+            using var start = new ManualResetEventSlim();
+            var posted = 0;
+            var threads = Enumerable.Range(0, posters).Select(_ => new Thread(() =>
+            {
+                start.Wait();
+                for (var i = 0; i < each; i++)
+                {
+                    service.Observe(_park);
+                    Interlocked.Increment(ref posted);
+                }
+            }) { IsBackground = true }).ToArray();
+            foreach (var thread in threads) thread.Start();
+            start.Set();
+            try
+            {
+                SpinWait.SpinUntil(() => Volatile.Read(ref posted) >= posters, limit)
+                    .ShouldBeTrue("the events did not start coming in");
+                Should.NotThrow(service.Dispose, $"go {go}");
+            }
+            finally
+            {
+                foreach (var thread in threads) thread.Join();
+            }
+        }
+    }
 }

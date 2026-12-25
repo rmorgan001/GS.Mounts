@@ -315,13 +315,15 @@ else
 
     private void No() => (_question, _do) = (null, null);
 
-    // Run away from the dispatcher that handles the page's clicks: commands wait for the mount.
+    // Run away from the dispatcher that handles the page's clicks: commands wait for the mount. A Stop touched after
+    // the answer must not be followed by what was answered: the stops are counted from here, where the answer is given.
     private void Yes()
     {
         var act = _do;
         No();
-        if (act is null || _view is null || !Allowed()) return;
-        _ = Task.Run(act);
+        if (act is null || _view is not { } view || !Allowed()) return;
+        var stops = view.Stops;
+        _ = Task.Run(() => view.UnlessStoppedSince(stops, act));
     }
 
     private void AskFlip(string flip)

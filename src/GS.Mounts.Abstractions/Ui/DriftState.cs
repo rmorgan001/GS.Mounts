@@ -224,6 +224,12 @@ public sealed record DriftState
     /// <summary>The altitude stage's panel.</summary>
     public DriftStageState Altitude { get; init; } = DriftStageState.None;
 
+    /// <summary>
+    /// The stage is done or has failed, and PHD2 is still being put back as it was: no stage starts until that is over,
+    /// which takes a moment, or some seconds when PHD2 does not answer.
+    /// </summary>
+    public bool Ending { get; init; }
+
     /// <summary>A stage is running (not idle, done or failed): the card cannot be turned over, and Start waits.</summary>
     public bool Running => Phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed);
 }

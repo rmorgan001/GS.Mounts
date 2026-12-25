@@ -202,17 +202,21 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
   the message it clears. A message that gets through releases those waiting: up to three go separately, more go as
   one ("GS.Mounts · 39 alerts delayed"), each alert told once with its newest words on a line that starts with its
   time ("At 02:14: …"), and a "cleared" after its alert. A summary that fails and is joined to a later one counts for
-  the alerts it told of.
+  the alerts it told of. What waits with them and was never tried, such as a "cleared" kept behind its alert, is
+  counted and goes in the same message; the alerts of a joined message each have their own line there (Dec 25).
   More news of an alert whose message is still waiting (a "still happening", or a rise in severity) takes that
-  message's place and is not queued beside it (Dec 24). Nothing queued survives a restart. 4xx and redirects are not
-  retried or followed.
+  message's place and is not queued beside it (Dec 24); a rise in severity is tried at once, not at the old
+  message's next try, and is joined or sent by itself as its new severity would be (Dec 25). Nothing queued
+  survives a restart. 4xx and redirects are not retried or followed.
 - A 429 stops that channel until its reset time or until **Send test** gets through; more than three messages held
-  this way go as one. A Retry-After is taken for an hour at most. Pushover's `X-Limit-App-Reset` (read from Pushover
+  this way go as one, however lately they came (Dec 25). A Retry-After is taken for an hour at most. Pushover's `X-Limit-App-Reset` (read from Pushover
   only; a value that is no time counts as none) is the return of the month's allowance and is waited for when it is
   within 32 days, since hourly tries against a spent allowance would only be refused; one further off is taken for
   an hour. The wait is a minute at least, doubling with each 429 in a row (1, 2, 4 … 60 min) until a send or
   **Send test** gets through (Dec 24).
-- A channel switched off drops what is waiting for it. A clock set back does not stretch waits or cooldowns.
+- A channel switched off drops what is waiting for it, and no "cleared" goes later for an alert dropped before
+  anything was told of it, there or from a full queue (Dec 25). A clock set back does not stretch waits or
+  cooldowns.
 - A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
   never sent to the phone.

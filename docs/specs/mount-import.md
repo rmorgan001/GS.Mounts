@@ -54,6 +54,18 @@ anything of PEC, its step count's lineage and offset included (pec.md). Undo put
   is unparked first, as for any change of its park position.
 - Added 2026-12-24, second review: a fork's own park position at home goes to the home of the new latitude in that
   save, by the latitude recorded for it (`Park.Latitude`, sites.md), and the new latitude is recorded.
+- Changed 2026-12-25, from the review of those fixes: an import onto a saved mount no longer makes a turn the mount
+  owes. The mount may be connected, and keeps its hemisphere until it next connects, or parked, and stands where it
+  was parked: with its own positions turned in the save, a connected mount parked at the mirror image of its park
+  position, and a parked fork lost the latitude it was parked at. So when the target's positions are recorded as made
+  for the other side of the equator from its site (the site imported with them counts), or a fork's for another
+  latitude, its own park and home positions and the record (`Park.South`, `Park.Latitude`) are left as they are, and
+  the imported positions are saved turned back to what is recorded. The turn is then made as for any site moved
+  across the equator, at the next connection or when a parked mount is unparked (sites.md), and takes the imported
+  positions with the mount's own. A parked target is unparked first only when the import would change its chosen
+  park position. The preview shows the positions as they are saved, and says that they are turned. With nothing
+  owed, or no hemisphere recorded, the import is as before. So is the setup wizard's draft: the wizard makes the
+  turn in its draft, and saves only with the mount disconnected (setup-wizard.md).
 - Two park positions of one name are not imported.
 - The preview and log show everything a group changes, the limit actions' park positions and tracking limit included.
 - What a file does not hold is not offered. What the source leaves unset is named, and the target keeps its own.

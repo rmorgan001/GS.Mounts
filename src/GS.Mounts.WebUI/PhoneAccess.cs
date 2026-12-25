@@ -45,7 +45,8 @@ public static class PhoneAccess
             || name.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
             || name.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase)
             || name.Equals(Environment.MachineName + ".local", StringComparison.OrdinalIgnoreCase)
-            || name.Equals(Dns.GetHostName(), StringComparison.OrdinalIgnoreCase);
+            || name.Equals(Dns.GetHostName(), StringComparison.OrdinalIgnoreCase)
+            || name.Equals(Dns.GetHostName() + ".local", StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>A short name for the device that made a request, from its user agent, for the log.</summary>

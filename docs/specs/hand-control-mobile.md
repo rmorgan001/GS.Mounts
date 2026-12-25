@@ -21,7 +21,11 @@ stages. This note records what each stage built, the rulings made on the way, an
   cannot be called.
 - **PIN.** Three digits, kept with the other secrets (DPAPI). A right PIN is answered with an HttpOnly,
   SameSite=Strict cookie (Secure over HTTPS) good for 30 days, signed with a key that is made again whenever the PIN
-  changes, so every phone is asked again. Five wrong PINs from one address shut it out for 5 minutes; every wrong PIN
+  changes, so every phone is asked again. The new key is saved before the new PIN (and in clearing, the PIN is removed
+  before the key), so that a save that fails half way leaves the old PIN with a new key, or no PIN. A PIN found with
+  no key lets no cookie in, and the log says to type the PIN again in Server Settings (2026-12-25; before, such a PIN's
+  cookies were signed with an empty key, which anyone could do, and a changed PIN whose key could not be saved left
+  the old cookies good). Five wrong PINs from one address shut it out for 5 minutes; every wrong PIN
   is logged with its address (never the PIN). **Ruling:** fifty wrong PINs from all addresses together within five
   minutes shut the whole network out for five minutes, so that rotating addresses cannot walk through all 1000 PINs.
   Since 2026-12-23 a hundred wrong PINs within a
@@ -30,7 +34,13 @@ stages. This note records what each stage built, the rulings made on the way, an
   sends meanwhile is not counted: one device that keeps guessing shuts itself out long before it can shut out every
   phone, and the hundred is left as the backstop against many addresses. A right PIN clears the address's count. A PIN
   posted by a page of another site (its `Origin` is not this server's address) is refused with 403 and counted against
-  nobody, so a web page open on the server computer or on the network cannot use up the hundred. Typing the PIN in
+  nobody, so a web page open on the server computer or on the network cannot use up the hundred. So is a PIN posted
+  under a name that is neither an address nor one of this computer's own (its name, `<name>.local`, `localhost`): a
+  page of another site that has given its own name this server's address (DNS rebinding) posts from the very name it
+  asks for, and its origin says nothing against it. A phone is given the server by its address (the links and the QR
+  codes) or by the computer's name, plain or secure, and these are taken as before; under any other name the keypad
+  is still shown, and says that the PIN is not taken under that name (2026-12-25; before, such a page's guesses were
+  taken and counted against the device it was open on, and could shut it out for a day). Typing the PIN in
   Server Settings and saving, the same one or a new one, clears every lock (and asks every phone again); the Overview
   and Server Settings list the addresses shut out, for five minutes or for a day, or say that every phone not yet let
   in is shut out, and in both cases say how they are let in again. The keypad says "Try again later", no longer
@@ -85,10 +95,23 @@ stages. This note records what each stage built, the rulings made on the way, an
   none to it and asks the server again, which shows the keypad. (2026-12-24; before, the park picker and the list did
   not look.) **Limit:** the watchdog's Keep going button in the status bar does not look; the page is sent away within
   a second all the same.
+- The guided tours' voice is the server computer's speakers, and the tour's button is on every page, the phone's too
+  (hidden, to carry a tour on). Only a page open on the server computer can have a tour spoken or stop what is being
+  said (`TourSpeech`); a phone's page, one let in by an old PIN and one whose first request was never seen cannot.
+  (2026-12-25; before, a phone's page could have the server say any words.)
 - Park, Unpark, tracking, Connect, Disconnect, the park picker's choice and every command of the Actions page wait for
   the mount away from the page's own thread, so that Stop, a button let go and the ping are never held up behind one.
   What a command is refused for is shown when the page is next drawn, within a quarter of a second. (2026-12-24;
   before, Park, Unpark and tracking held the page up while they waited.)
+- A Stop touched after an answer is not followed by what was answered. The stops the mount has been given are counted
+  where the answer is given (`MountDashboardViewModel.UnlessStoppedSince`): a command still waiting for its thread
+  when the mount is stopped, from this phone or anywhere else, is not given, and nothing is said of it. One that a
+  stop overtakes between that look and the mount is stopped again as soon as it has gone, and tracking that it turned
+  on is turned off again, as for the direction buttons. An unpark overtaken so stays unparked, stopped and not
+  tracking; what moves nothing (a sync, a park position chosen, PEC) stays done. On the Actions, Gauges and Settings
+  pages Stop itself goes to the mount from another thread, so there the stop counts from when it reaches the mount.
+  (2026-12-25; before, a park, unpark or tracking confirmed just before Stop could reach the mount after it and
+  carry on.)
 
 ## Stage 2: HTTPS on the LAN (built)
 
@@ -142,8 +165,10 @@ stages. This note records what each stage built, the rulings made on the way, an
   (2026-12-24.) It is shown over the full-screen offer to turn tracking off too, so that a plain Stop is one touch
   away if another client starts a slew while the offer is up. The pad under the offer is disabled while it is shown and
   for three quarters of a second after it has gone by itself (`EmergencyPrompt.PadQuiet`), and a press in that time is
-  refused by the server too: a finger coming down for the offer just as it goes does not move the mount. Closed by one
-  of its own buttons, the pad is usable at once.
+  refused by the server too: a finger coming down for the offer just as it goes does not move the mount. The Reverse
+  N/S and E/W buttons and the rate list wait with the pad, greyed and refused alike, as they too lie under the offer
+  and act with no question (2026-12-25; before, a tap as the offer went could reverse the pad). Closed by one of its
+  own buttons, the pad and they are usable at once.
 - **Guiding active** banner whenever a pulse guide is in progress, and the status shows the client count with "guiding".
 - **Slew started by** the client most recently heard from (or "a client"), under the pad, while a GoTo that a phone did not
   ask for runs; what the page still held is let go of (the mount layer ended the move, the page's dead-man has nothing left).

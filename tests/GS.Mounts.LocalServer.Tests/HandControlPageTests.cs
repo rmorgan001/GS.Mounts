@@ -202,6 +202,16 @@ public sealed class HandControlPageTests : IDisposable
 
     private Task ChangePin() => Call(() => _pin.Set("456"));
 
+    // The phone enters the new PIN, and its pages are let in as they were.
+    private Task EnterNewPin() => Call(() => _origin.PinStamp = _pin.Stamp);
+
+    // A command that is refused is refused before it is handed to another thread, and one that is given arrives from
+    // that thread in its own time: no wait shows that nothing is on its way. What shows it is a command given
+    // afterwards by the same way and seen to arrive, with the refused one not among what arrived before it. This says,
+    // where a page is asked, which asking it is; it goes with the work to the other thread, so that the panel can tell
+    // two calls of one name apart.
+    private static readonly AsyncLocal<string?> Asking = new();
+
     // ---- The pad waits for its rate (the earlier review's 4) --------------------------------------------------
 
     [Fact]
@@ -372,13 +382,30 @@ public sealed class HandControlPageTests : IDisposable
         await Call(() => { stop.Invoke(component, null); });
         SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
 
-        // A phone that is no longer let in is told so, and its Stop does nothing.
-        var before = Clicks.Count();
+        // A phone that is no longer let in is told so, and its Stop does nothing: when the Stop it gives once it is
+        // let in again has reached the mount, the one before has not.
+        var stops = new ConcurrentQueue<string?>();
+        _panel.Instead[nameof(IMountPanel.Abort)] = _ =>
+        {
+            stops.Enqueue(Asking.Value);
+            Real.Abort();
+            return null;
+        };
         await ChangePin();
         (await _page.Dispatcher.InvokeAsync(() => (bool)ping.Invoke(component, null)!)).ShouldBeFalse();
-        await Call(() => { stop.Invoke(component, null); });
-        await Task.Delay(200);
-        Clicks.Count().ShouldBe(before);
+        await Call(() =>
+        {
+            Asking.Value = "not let in";
+            stop.Invoke(component, null);
+        });
+        await EnterNewPin();
+        await Call(() =>
+        {
+            Asking.Value = "let in again";
+            stop.Invoke(component, null);
+        });
+        SessionHarness.Until(() => stops.Contains("let in again"), "the stop of the phone let in again");
+        stops.ShouldBe(["let in again"]);
     }
 
     [Fact]
@@ -415,7 +442,7 @@ public sealed class HandControlPageTests : IDisposable
         var stops = Clicks.Count(c => c.Contains("ClickStopCommand"));
         await Call(page.StopNow);
         Clicks.Count(c => c.Contains("ClickStopCommand")).ShouldBe(stops + 1);
-        Clicks.ShouldNotContain(c => c.Contains("ClickTrackingCommand False"));
+        Clicks.ShouldNotContain(c => c.Contains("ClickTrackingCommand|False"));
     }
 
     [Fact]
@@ -444,6 +471,50 @@ public sealed class HandControlPageTests : IDisposable
         await Call(() => page.Hold(1, 1));
         SessionHarness.Until(() => _panel.Calls.Contains("MoveAxis"), "the move");
         await Call(page.ReleaseAll);
+    }
+
+    private static string? RateShown(IReadOnlyList<TestRenderer.Element> page) =>
+        page.Single(e => e.Name == "option" && e.Attributes.ContainsKey("selected"))["value"];
+
+    // The Reverse buttons are drawn about where "Keep tracking" was, and they and the rate list act with no question.
+    [Fact]
+    public async Task When_the_offer_goes_by_itself_the_reverse_buttons_and_the_rate_list_stay_dead_for_that_moment_too()
+    {
+        Connect(tracking: true);
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        var rate = RateShown(await Elements());
+        var other = rate == "2" ? "3" : "2";
+        await Call(page.StopNow);
+
+        // Ten seconds with no answer: the offer goes.
+        _time.Advance(TimeSpan.FromSeconds(10.1));
+        await Until(all => !all.Any(e => e.Is("hc-emergency")), "the offer to go");
+        var gone = await Elements();
+
+        // Greyed, and a tap or a choice that got through all the same changes nothing, on the page or kept by the phone.
+        while (_script.Calls.TryDequeue(out _)) { }
+        foreach (var title in new[] { "Reverse N/S", "Reverse E/W" })
+        {
+            var button = gone.Single(e => e["title"] == title);
+            button.Attributes.ShouldContainKey("disabled");
+            await _page.Fire(button);
+            (await Elements()).Single(e => e["title"] == title)["aria-pressed"].ShouldBe("false", title);
+        }
+        var list = gone.Single(e => e.Is("hc-rate-list"));
+        list.Attributes.ShouldContainKey("disabled");
+        await _page.Fire(list, "onchange", new ChangeEventArgs { Value = other });
+        RateShown(await Elements()).ShouldBe(rate);
+        _script.Calls.ShouldNotContain("gsmHc.set");
+
+        // A moment later they are themselves again.
+        _time.Advance(TimeSpan.FromSeconds(1));
+        await Until(all => !all.Single(e => e["title"] == "Reverse N/S").Attributes.ContainsKey("disabled")
+                           && !all.Single(e => e.Is("hc-rate-list")).Attributes.ContainsKey("disabled"), "the buttons to come back");
+        await _page.Fire((await Elements()).Single(e => e["title"] == "Reverse N/S"));
+        (await Elements()).Single(e => e["title"] == "Reverse N/S")["aria-pressed"].ShouldBe("true");
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-rate-list")), "onchange", new ChangeEventArgs { Value = other });
+        RateShown(await Elements()).ShouldBe(other);
     }
 
     [Fact]
@@ -523,15 +594,26 @@ public sealed class HandControlPageTests : IDisposable
         Connect();
         var page = await Open<HcMount>();
         await Until(all => Pad(all, usable: true), "the pad");
+        var chosen = new ConcurrentQueue<string?>();
+        _panel.Instead[nameof(IMountPanel.ChoosePark)] = given =>
+        {
+            chosen.Enqueue((string?)given![0]);
+            Real.ChoosePark((string?)given[0]);
+            return null;
+        };
         await Call(page.ParkTap);
         var flat = (await Elements()).Single(e => e.Name == "button" && e["title"] == "Flat");
         await ChangePin();
 
         await _page.Fire(flat);
-        await Task.Delay(300);
 
-        _panel.Calls.ShouldNotContain("ChoosePark");
-        _h.Settings.GetSlot(1).Park.Name.ShouldBeNull();
+        // Let in again, it picks another: when that one has been chosen, the first has not.
+        await EnterNewPin();
+        await Call(page.ParkTap);
+        await _page.Fire((await Elements()).Single(e => e.Name == "button" && e["title"] == "Cover"));
+        SessionHarness.Until(() => chosen.Contains("Cover"), "the position picked once let in again");
+        chosen.ShouldBe(["Cover"]);
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Cover", "the park position");
     }
 
     [Fact]
@@ -698,9 +780,207 @@ public sealed class HandControlPageTests : IDisposable
         _panel.Calls.Clear();
 
         await Confirm();
-        await Task.Delay(300);
 
+        // Let in again, it asks for tracking and says yes: when that has been given, the park has not.
+        await EnterNewPin();
+        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("SetTracking(True)"), "the command confirmed once let in again");
         _panel.Calls.ShouldNotContain("Park");
+        Clicks.ShouldNotContain(c => c.Contains("ClickPark"));
+    }
+
+    // ---- A Stop touched just after an answer (the review of 2026-12-25) ---------------------------------------
+
+    // Whether the mount itself was told something by the pages and, after that, to stop.
+    private bool StoppedAfter(string told)
+    {
+        var all = Clicks.ToList();
+        var at = all.FindIndex(c => c.Contains(told));
+        return at >= 0 && all.FindLastIndex(c => c.Contains("ClickStopCommand")) > at;
+    }
+
+    [Theory]
+    [InlineData("Park", "ClickPark False")]
+    [InlineData("Unpark", "ClickPark True")]
+    [InlineData("SetTracking", "ClickTrackingCommand|True")]
+    public async Task A_command_that_a_Stop_overtakes_on_its_way_to_the_mount_is_stopped_again(string command, string told)
+    {
+        Connect();
+        if (command == "Unpark")
+        {
+            Real.Park();
+            SessionHarness.Until(() => Real.Read().Snapshot is { AtPark: true }, "parked");
+        }
+        var page = await Open<HcMount>();
+        await Until(all => all.Any(e => e.Is("hc-park") && !e.Attributes.ContainsKey("disabled")), "the page");
+        using var gate = new ManualResetEventSlim();
+        _panel.Held[command] = gate;
+        switch (command)
+        {
+            case "Park": await Call(page.ParkHold); break;
+            case "Unpark": await _page.Fire((await Elements()).Single(e => e.Is("hc-park"))); break;
+            default: await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
+        }
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith(command, StringComparison.Ordinal)), "the command on its way");
+
+        // Stop is touched while the command has looked and not yet reached the mount, which it does afterwards.
+        await Call(page.StopNow);
+        Clicks.ShouldNotContain(c => c.Contains(told));
+        gate.Set();
+
+        // It is stopped again, and tracking, which a stop leaves as it was, has not come on behind the stop.
+        SessionHarness.Until(() => StoppedAfter(told), "the command to be stopped again");
+        SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: false }, "tracking off as it was");
+    }
+
+    // A confirmed command looks at the stops, away from the page's own thread, before it is given: the first such look
+    // is held here until the gate is opened, which is a command still waiting for its thread. The event returned is set
+    // once it is held.
+    private ManualResetEventSlim HoldACommandBeforeItLooks(ManualResetEventSlim gate)
+    {
+        var waiting = new ManualResetEventSlim();
+        var held = 0;
+        _panel.Instead["get_Stops"] = _ =>
+        {
+            if (!_page.Dispatcher.CheckAccess() && Interlocked.Exchange(ref held, 1) == 0)
+            {
+                waiting.Set();
+                gate.Wait(TimeSpan.FromSeconds(30));
+            }
+            return Real.Stops;
+        };
+        return waiting;
+    }
+
+    [Fact]
+    public async Task A_command_still_waiting_when_Stop_is_touched_is_not_given_afterwards()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => all.Any(e => e.Is("hc-park") && !e.Attributes.ContainsKey("disabled")), "the page");
+        using var gate = new ManualResetEventSlim();
+        using var waiting = HoldACommandBeforeItLooks(gate);
+        await Call(page.ParkHold);
+        await Confirm();
+        SessionHarness.Until(() => waiting.IsSet, "the park to be waiting");
+
+        await Call(page.StopNow);
+        gate.Set();
+
+        // The next answer, given after the Stop, goes the same way and is given; by then the park would have been.
+        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("SetTracking(True)"), "the command asked for after the Stop");
+        _panel.Calls.ShouldNotContain("Park");
+        Clicks.ShouldNotContain(c => c.Contains("ClickPark"));
+        SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: true, AtPark: false, Slew: not SlewState.Park },
+            "tracking, and no park");
+    }
+
+    [Fact]
+    public async Task On_the_Actions_page_a_command_still_waiting_when_Stop_is_touched_is_not_given_afterwards()
+    {
+        Connect();
+        // A mount with PEC of its own, for a second command that can be told from the first.
+        _panel.Instead[nameof(IMountPanel.Read)] = _ =>
+        {
+            var state = Real.Read();
+            return state.Snapshot is null ? state : state with { PPec = new PPecState(false, false) };
+        };
+        _panel.Instead[nameof(IMountPanel.SetPPec)] = _ => null;
+        var page = await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-home") && !e.Attributes.ContainsKey("disabled"))
+                           && all.Any(e => e.Is("hc-act-ppec") && !e.Attributes.ContainsKey("disabled")), "the buttons");
+        using var gate = new ManualResetEventSlim();
+        using var waiting = HoldACommandBeforeItLooks(gate);
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-home")));
+        await Confirm();
+        SessionHarness.Until(() => waiting.IsSet, "the command to be waiting");
+
+        // This page's Stop goes to the mount from another thread: it has got there before the command is let go.
+        await Call(page.StopNow);
+        SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
+        gate.Set();
+
+        // The next answer, given after the Stop, goes the same way and is given; by then the first would have been.
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-ppec")));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("SetPPec(True)"), "the command asked for after the Stop");
+        _panel.Calls.ShouldNotContain("FindHome");
+        Clicks.ShouldNotContain(c => c.Contains("AcceptHomeDialogCmd"));
+    }
+
+    [Fact]
+    public async Task On_the_Actions_page_a_command_that_a_Stop_overtakes_is_stopped_again()
+    {
+        Connect();
+        var page = await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-home") && !e.Attributes.ContainsKey("disabled")), "the Find home button");
+        using var gate = new ManualResetEventSlim();
+        _panel.Held["FindHome"] = gate;
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-home")));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("FindHome"), "the command on its way");
+
+        // This page's Stop goes to the mount from another thread: it has got there before the command is let go.
+        await Call(page.StopNow);
+        SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
+        Clicks.ShouldNotContain(c => c.Contains("AcceptHomeDialogCmd"));
+        gate.Set();
+
+        SessionHarness.Until(() => StoppedAfter("AcceptHomeDialogCmd"), "the command to be stopped again");
+    }
+
+    // ---- The tour's voice (the review of 2026-12-25) ----------------------------------------------------------
+
+    // The speakers of the server's computer, which no test may use.
+    private sealed class Speaker : ISpeech
+    {
+        public ConcurrentQueue<string> Said { get; } = new();
+        public int Silenced { get; private set; }
+        public IReadOnlyList<string> Voices() => [];
+        public void Say(string text, string voice, int volume) => Said.Enqueue(text);
+        public void Silence() => Silenced++;
+    }
+
+    // Every page of the phone carries the tour's button, hidden, and what its script may call with it.
+    [Theory]
+    [InlineData("a phone", false)]
+    [InlineData("a phone whose PIN has changed", false)]
+    [InlineData("a page whose first request was never seen", false)]
+    [InlineData("this computer", true)]
+    public async Task Only_a_page_on_this_computer_has_the_server_speak_a_tour_or_stop_speaking(string who, bool speaks)
+    {
+        _h.Settings.Server.VoiceOn.ShouldBeTrue();
+        _origin.FromNetwork = who switch
+        {
+            "this computer" => false,
+            "a page whose first request was never seen" => null,
+            _ => true
+        };
+        if (who == "a phone whose PIN has changed") await ChangePin();
+        var speaker = new Speaker();
+        using var page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(_script).AddSingleton<NavigationManager>(_addresses)
+            .AddSingleton<ISettingsService>(_h.Settings).AddSingleton(_origin).AddSingleton<ISpeech>(speaker)
+            .BuildServiceProvider());
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<GS.Mounts.WebUI.Layout.TourButton>(0);
+            builder.AddComponentParameter(1, "Hidden", true);
+            builder.CloseComponent();
+        });
+        var button = await page.Find<GS.Mounts.WebUI.Layout.TourButton>();
+
+        // Both are done before the call is back: what the speakers were asked is all they will be.
+        await page.Dispatcher.InvokeAsync(() => button.Say("Anything a page cares to have said"));
+        await page.Dispatcher.InvokeAsync(button.Silence);
+
+        speaker.Said.ShouldBe(speaks ? ["Anything a page cares to have said"] : []);
+        speaker.Silenced.ShouldBe(speaks ? 1 : 0);
+        page.Failures.ShouldBeEmpty();
     }
 
     // ---- At a limit (the earlier review's 6) -----------------------------------------------------------------

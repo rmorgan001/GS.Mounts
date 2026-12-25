@@ -32,7 +32,9 @@ else
     // The offer to turn tracking off covers the pad, and goes by itself: the pad takes no press while it is there, nor
     // for a moment after it has gone, so that a finger coming down for the offer does not move the mount.
     var offer = _prompt.IsOpen;
-    var padBlocked = !_ready || !connected || slewing || parked || _prompt.PadQuiet;
+    // The Reverse buttons and the rate list lie under the offer as well, and act with no question: they wait with the pad.
+    var quiet = _prompt.PadQuiet;
+    var padBlocked = !_ready || !connected || slewing || parked || quiet;
     // At an hour angle limit the button that would turn axis 1 further past it is greyed: which one depends on the
     // hemisphere and on both reversals, so it is worked out from the buttons' own signs (W is +1, E is -1).
     var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom);
@@ -154,7 +156,7 @@ else
 
         @* One list of the mount's own move rates, Rate 1 to Rate 10 as its setup page has them. *@
         <div class="hc-rates" role="group" aria-label="@Text["MoveRate"]">
-            <select class="hc-rate-list" title="@Text["MoveRate"]" aria-label="@Text["MoveRate"]" disabled="@(RateCount == 0)" @onchange="RateChosen">
+            <select class="hc-rate-list" title="@Text["MoveRate"]" aria-label="@Text["MoveRate"]" disabled="@(RateCount == 0 || quiet)" @onchange="RateChosen">
                 @for (var n = 1; n <= RateCount; n++)
                 {
                     <option value="@n" selected="@(n == RateNumber)">@RateName(n)</option>
@@ -171,8 +173,8 @@ else
                 <button type="button" title="S" class="s" data-axis="2" data-sign="-1" disabled="@(padBlocked)">S</button>
             </div>
             <div class="hc-bar" style="justify-content:center;margin-top:8px">
-                <button type="button" title="@Text["HcReverseNS"]" aria-pressed="@_reverseNs.ToString().ToLowerInvariant()" @onclick="() => Reverse(true)">@Text["HcReverseNS"]</button>
-                <button type="button" title="@Text["HcReverseEW"]" aria-pressed="@_reverseEw.ToString().ToLowerInvariant()" @onclick="() => Reverse(false)">@Text["HcReverseEW"]</button>
+                <button type="button" title="@Text["HcReverseNS"]" aria-pressed="@_reverseNs.ToString().ToLowerInvariant()" disabled="@quiet" @onclick="() => Reverse(true)">@Text["HcReverseNS"]</button>
+                <button type="button" title="@Text["HcReverseEW"]" aria-pressed="@_reverseEw.ToString().ToLowerInvariant()" disabled="@quiet" @onclick="() => Reverse(false)">@Text["HcReverseEW"]</button>
             </div>
         </div>
 
@@ -487,11 +489,13 @@ else
         }
     }
 
-    // On the mount this page was showing when it was asked, should the page have moved on since.
+    // On the mount this page was showing when it was asked, should the page have moved on since. A Stop touched after
+    // the answer must not be followed by what was answered: the stops are counted from here, where the answer is given.
     private void Away(Action<MountDashboardViewModel> command)
     {
         if (_view is not { } view) return;
-        _ = Task.Run(() => command(view));
+        var stops = view.Stops;
+        _ = Task.Run(() => view.UnlessStoppedSince(stops, () => command(view)));
     }
 
     private static Axis ToAxis(int axis) => axis == 1 ? Axis.Axis1 : Axis.Axis2;
@@ -511,7 +515,8 @@ else
 
     private async Task RateChosen(ChangeEventArgs e)
     {
-        if (!int.TryParse(e.Value?.ToString(), out var number)) return;
+        // Nor does one that landed on the list choose a rate.
+        if (_prompt.PadQuiet || !int.TryParse(e.Value?.ToString(), out var number)) return;
         _rate = Math.Clamp(number, 1, MaxRates);
         SetRate(chosen: true);
         await Page.InvokeVoidAsync("gsmHc.set", $"gs-hc-rate-n-{Slot}", _rate.ToString());
@@ -627,6 +632,8 @@ else
 
     private async Task Reverse(bool northSouth)
     {
+        // A tap meant for the offer, which has just gone from over this button, reverses nothing.
+        if (_prompt.PadQuiet) return;
         if (northSouth) _reverseNs = !_reverseNs;
         else _reverseEw = !_reverseEw;
         await Page.InvokeVoidAsync("gsmHc.set", northSouth ? "gs-hc-rev-ns" : "gs-hc-rev-ew", (northSouth ? _reverseNs : _reverseEw) ? "1" : "0");

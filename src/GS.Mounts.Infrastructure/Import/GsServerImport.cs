@@ -88,13 +88,13 @@ public sealed class GsServerImport(
     public IImportPreview PreviewMount(int slot, ImportSource source) =>
         CopyMount(settings.GetSlot(slot), source);
 
-    private Mapped CopyMount(SlotSettings target, ImportSource source)
+    private Mapped CopyMount(SlotSettings target, ImportSource source, bool draft = false)
     {
         var slot = target.Slot;
         var from = source.Slot is { } n && n != slot && settings.GetSlot(n) is { IsConfigured: true } found
             ? found
             : throw new SettingsException($"{source.Path} is not a mount that is set up, so nothing is imported");
-        return Copy(target, source, SlotLabel.ChooserName(from.Slot), Resolved(from), _ => true);
+        return Copy(target, source, SlotLabel.ChooserName(from.Slot), Resolved(from), _ => true, draft);
     }
 
     public IImportPreview PreviewFile(int slot, string name, string content)
@@ -110,15 +110,15 @@ public sealed class GsServerImport(
     // Another mount's settings, or a file's, as the groups of an import. Positions and limits are for one kind of
     // mount, and the driver's options mean something only to the same driver.
     private Mapped Copy(
-        SlotSettings own, ImportSource source, string origin, SlotSettings from, Func<string, bool> holds)
+        SlotSettings own, ImportSource source, string origin, SlotSettings from, Func<string, bool> holds,
+        bool draft = false)
     {
         var number = own.Slot;
         var newer = DriverOf(from) is { } schema && Version(from) > schema.SettingsVersion;
         var entries = MountSettingsMap.From(
             from, from.DriverId == own.DriverId && own.IsConfigured && !newer,
             (slot, position) => Turned(from, slot, position),
-            slot => HemisphereTurn.Follow(
-                slot, Latitude(slot, from), DriverOf(slot)?.NorthernDeclinationMirrored == true),
+            (slot, positions) => Settled(from, slot, positions, draft),
             holds);
         var (kept, groups, rejected, notes) = Prepare(
             own, entries, origin, (group, slot, target) => BlockedCopy(group, slot, target, from, origin));
@@ -127,7 +127,7 @@ public sealed class GsServerImport(
             notes.Add($"{origin} uses a different driver, so its driver options are not imported");
         else if (newer)
             notes.Add($"{origin}'s driver options are from a newer version of the driver, so they are not imported");
-        Tell(notes, Resolved(own), from, origin, groups);
+        Tell(notes, Resolved(own), from, origin, groups, draft);
         return new Mapped(number, source, origin, groups, new ImportReport([], rejected, notes), kept, Kind(own));
     }
 
@@ -151,6 +151,18 @@ public sealed class GsServerImport(
         return new(Within(turned.Axis1Degrees), Within(turned.Axis2Degrees));
     }
 
+    // A slot as it takes positions turned for where it stands, and those positions as they are saved with it. In the
+    // setup wizard's draft a turn the slot owes is made at once; in a saved slot it stays owed, as the mount may be
+    // connected or parked.
+    private (SlotSettings, IReadOnlyList<ParkPosition>) Settled(
+        SlotSettings from, SlotSettings slot, IReadOnlyList<ParkPosition> positions, bool draft)
+    {
+        var (latitude, mirrored) = (Latitude(slot, from), DriverOf(slot)?.NorthernDeclinationMirrored == true);
+        return draft
+            ? (HemisphereTurn.Follow(slot, latitude, mirrored), positions)
+            : HemisphereTurn.Taking(slot, positions, latitude, mirrored);
+    }
+
     // Where a slot stands; with no site of its own, where the other does.
     private static double Latitude(SlotSettings slot, SlotSettings other) =>
         slot.Site?.Custom?.LatitudeDeg ?? other.Site?.Custom?.LatitudeDeg ?? 0;
@@ -163,11 +175,14 @@ public sealed class GsServerImport(
     // What the preview's tables do not show by themselves.
     private void Tell(
         List<string> notes, SlotSettings own, SlotSettings from, string origin,
-        IReadOnlyList<ImportGroupPreview> groups)
+        IReadOnlyList<ImportGroupPreview> groups, bool draft)
     {
+        // A position of the source's as it is saved on a slot.
+        AxisPosition Saved(SlotSettings onto, AxisPosition position) =>
+            Settled(from, onto, [new ParkPosition("", Turned(from, onto, position))], draft).Item2[0].Position;
         if (groups.Any(g => g is { Group: ImportGroup.Park, Blocked: null })
-            && from.Park.Positions.Any(p => Turned(from, own, p.Position) != p.Position
-                                            || Turned(from, own with { Site = from.Site }, p.Position) != p.Position))
+            && from.Park.Positions.Any(p => Saved(own, p.Position) != p.Position
+                                            || Saved(own with { Site = from.Site }, p.Position) != p.Position))
             notes.Add($"{origin}'s park positions are turned for this mount's driver or hemisphere: check each one " +
                       "before leaving the mount to park there");
 
@@ -223,7 +238,7 @@ public sealed class GsServerImport(
             .Value?.ToString()
         ?? (driver?.Settings.Fields.Any(f => f.Key == "mountType") == true ? nameof(AlignmentMode.GermanPolar) : null);
 
-    private Mapped Map(SlotSettings target, ImportSource source, GsServerConfig user)
+    private Mapped Map(SlotSettings target, ImportSource source, GsServerConfig user, bool draft = false)
     {
         var number = target.Slot;
         // Without its mount section every value would be a default, not this user's.
@@ -253,7 +268,7 @@ public sealed class GsServerImport(
             program.Program.GetValueOrDefault($"{Properties}Profiles.{mode}") ?? [],
             program.User.GetValueOrDefault($"{Sky}.{current}") ?? [],
             program.User.GetValueOrDefault(Sky) ?? []
-        ], mode) { NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true };
+        ], mode) { NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true, Draft = draft };
 
         // A fork in Left mode counts its axes the other way about, so its angles mean somewhere else here.
         var left = mode == AlignmentMode.Polar
@@ -374,8 +389,8 @@ public sealed class GsServerImport(
         SlotSettings draft, ImportSource source)
     {
         var read = source.Slot is null
-            ? Map(draft, source, GsServerConfig.Load(source.Path))
-            : CopyMount(draft, source);
+            ? Map(draft, source, GsServerConfig.Load(source.Path), draft: true)
+            : CopyMount(draft, source, draft: true);
         List<ImportGroup> chosen = [.. read.Groups.Where(g => g.Blocked is null).Select(g => g.Group)];
         var filled = read.Items.Where(i => chosen.Contains(i.Group)).OrderBy(i => i.Group)
             .Aggregate(Resolved(draft), (s, i) => i.Apply(s));

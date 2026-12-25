@@ -202,6 +202,101 @@ public sealed class HealthEndToEndTests : IDisposable
         SessionHarness.Until(() => Looked(key) is { Resolved: true }, "the fault to end once parked");
     }
 
+    private const string SerialFault = "Serial fault: the mount was stopped and the connection reopened";
+
+    // A nudge from the hand control, which clears the mount's own fault; over once the axis is at rest again.
+    private static void Nudge(MountSession session)
+    {
+        session.Command(layer => layer.MoveAxis(Axis.Axis1, 0.01));
+        session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+        SessionHarness.Until(() => !session.Mount.Layer.Slewing, "the nudge to be over");
+        session.Mount.Layer.Fault.ShouldBeNull();
+    }
+
+    // A mount left not tracking was not stopped by the fault: with the fault cleared it is as it was.
+    [Fact]
+    public void A_serial_fault_on_a_mount_that_was_not_tracking_ends_once_its_fault_is_cleared()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        (session.Mount.Layer.Tracking, session.Mount.Layer.AtPark).ShouldBe((false, false));
+        session.Mount.Layer.ReportFault(SerialFault, FaultKind.Link);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+
+        Nudge(session);
+        _alerts.AcknowledgeAll();
+
+        session.Mount.Link.State.ShouldBe(LinkState.Connected);
+        (session.Mount.Layer.Tracking, session.Mount.Layer.AtPark).ShouldBe((false, false));
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeTrue();
+        Check(Health(1), HealthCheckNames.Alerts).Status.ShouldBe(HealthStatus.Ok);
+    }
+
+    // A poor cable: the second fault finds the mount already stopped by the first, which is what took tracking away.
+    [Fact]
+    public void A_second_serial_fault_after_a_nudge_does_not_end_the_one_that_stopped_the_mount()
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault(SerialFault, FaultKind.Link);
+        Nudge(session);
+        session.Mount.Layer.ReportFault(SerialFault, FaultKind.Link);
+
+        Nudge(session);
+
+        session.Mount.Link.State.ShouldBe(LinkState.Connected);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        session.Command(layer => layer.Tracking = true);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeTrue();
+    }
+
+    // What an earlier fault took away has been put back: a later one on the mount, by then left not tracking, took
+    // nothing.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_serial_fault_long_after_one_that_stopped_the_mount_is_judged_by_itself(bool parked)
+    {
+        var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        // Unparked, the mount is left not tracking: it is the park that puts back what the fault took.
+        _h.Settings.UpdateSlot(1, s => s with { Park = s.Park with { TrackAfterUnpark = false } });
+        var session = _slots[1];
+        session.Connect(MountPanel.Client);
+        session.Command(layer => layer.Tracking = true);
+        session.Mount.Layer.ReportFault(SerialFault, FaultKind.Link);
+        Nudge(session);
+        Looked(key).ShouldNotBeNull().Resolved.ShouldBeFalse();
+        if (parked)
+        {
+            session.Command(layer => layer.Park());
+            SessionHarness.Until(() => session.Mount.Layer.AtPark, "the mount to be parked", 60);
+            SessionHarness.Until(() => Looked(key) is { Resolved: true }, "the fault to end once parked");
+            session.Command(layer => layer.Unpark());
+        }
+        else
+        {
+            session.Command(layer => layer.Tracking = true);
+            Looked(key).ShouldNotBeNull().Resolved.ShouldBeTrue();
+        }
+        session.Command(layer => layer.Tracking = false);
+        (session.Mount.Layer.Tracking, session.Mount.Layer.AtPark).ShouldBe((false, false));
+
+        // The fault that comes now has a notice of its own.
+        session.Mount.Layer.ReportFault(SerialFault, FaultKind.Link);
+        Alert Second()
+        {
+            _watcher.Look();
+            return _alerts.All().Where(a => a.Key == key).MaxBy(a => a.Id)!;
+        }
+        Second().Resolved.ShouldBeFalse();
+        Nudge(session);
+
+        Second().Resolved.ShouldBeTrue();
+    }
+
     // The controller's flag is seen once and the supply then reads well: the notice stays, the colour does not.
     [Fact]
     [Trait("Category", "Slow")]

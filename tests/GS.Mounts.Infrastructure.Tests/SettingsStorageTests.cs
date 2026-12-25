@@ -200,6 +200,45 @@ public sealed class SettingsStorageTests : IDisposable
         settings.ResetSlots.ShouldContain(1);
     }
 
+    // A number that cannot be read is dropped alone, which leaves the position at angles the mount does not stand at.
+    [Fact]
+    public void A_mount_parked_at_a_position_that_loading_alters_is_no_longer_taken_to_be_parked()
+    {
+        SaveTwice(Parked());
+        File.WriteAllText(FilePath,
+            File.ReadAllText(FilePath).Replace("\"axis1Degrees\": 60", "\"axis1Degrees\": \"sixty\""));
+        File.ReadAllText(FilePath).ShouldContain("sixty");
+
+        var settings = Open();
+
+        settings.GetSlot(1).Park.Positions.Single().ShouldBe(new ParkPosition("Roof", new AxisPosition(0, 70)));
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+        settings.LoadMessages.ShouldContain(
+            m => m.StartsWith("GS Mount 1 ") && m.Contains("parked") && m.Contains("Roof") && m.Contains("as it was"));
+        settings.ResetSlots.ShouldContain(1);
+    }
+
+    [Fact]
+    public void A_mount_stays_parked_when_loading_alters_a_position_it_is_not_parked_at()
+    {
+        var parked = Parked();
+        SaveTwice(parked with
+        {
+            Park = parked.Park with
+            {
+                Positions = [.. parked.Park.Positions, new ParkPosition("Low", new AxisPosition(11, 12))]
+            }
+        });
+        File.WriteAllText(FilePath,
+            File.ReadAllText(FilePath).Replace("\"axis1Degrees\": 11", "\"axis1Degrees\": \"eleven\""));
+        File.ReadAllText(FilePath).ShouldContain("eleven");
+
+        var settings = Open();
+
+        settings.GetSlot(1).Park.Positions.Select(p => p.Position).ShouldBe([new(60, 70), new(0, 12)]);
+        settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+    }
+
     [Fact]
     public void A_mount_parked_at_one_position_stays_parked_when_loading_removes_another()
     {

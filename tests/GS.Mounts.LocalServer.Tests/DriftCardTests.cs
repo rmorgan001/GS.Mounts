@@ -53,6 +53,18 @@ public sealed class DriftCardTests
             .ShouldBe((start, again, stop));
     }
 
+    // From the review of 2026-12-25: a press then would do nothing.
+    [Theory]
+    [InlineData(DriftPhase.Done)]
+    [InlineData(DriftPhase.Failed)]
+    public void No_stage_is_offered_while_the_last_one_is_still_putting_PHD2_back(DriftPhase phase)
+    {
+        var state = new DriftState { Phase = phase, Ending = true };
+
+        (DriftCardView.CanStart(state), DriftCardView.CanStop(state)).ShouldBe((false, false));
+        DriftCardView.CanStart(state with { Ending = false }).ShouldBeTrue();
+    }
+
     [Fact]
     public void The_question_is_shown_only_while_a_slew_waits_with_its_target()
     {

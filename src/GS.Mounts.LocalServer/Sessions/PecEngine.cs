@@ -76,11 +76,14 @@ public sealed class PecEngine : IDisposable
     // The last auto home seen to succeed on the present connection, so that each is taken up once.
     private AutoHomeOutcome? _lastHome;
     private int _lastReSyncs;
+    // The jumps of the step count that the session had counted when last looked at.
+    private int _lastJumps;
     private bool _watching;
     // Curves captured during the present connection: their phase is the mount's whether or not it was parked.
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
     // 1 when tonight's curve is made and is to start playing.
     private int _playWhenFree;
+    private long _looks;
     // The error measured at the last capture, to hold the live figure against.
     private double? _beforeRms;
     // Writes of axis 1's step count heard from the mount being looked at, and when the last was: a sync is known of at
@@ -349,11 +352,13 @@ public sealed class PecEngine : IDisposable
             var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
             var clean = Clean(newName);
             if (string.Equals(clean, model.Name, StringComparison.Ordinal)) return;
-            if (!string.Equals(clean, model.Name, StringComparison.OrdinalIgnoreCase) && _models.ContainsKey(clean))
+            var caseOnly = string.Equals(clean, model.Name, StringComparison.OrdinalIgnoreCase);
+            if (!caseOnly && _models.ContainsKey(clean))
                 throw new InvalidOperationException($"There is already a model called {clean}");
             var renamed = model with { Name = clean };
             Write(renamed);
-            Erase(model.Name);
+            // File names ignore case: a name changed only in its case is the file just written, not one to erase.
+            if (!caseOnly) Erase(model.Name);
             _models.Remove(model.Name);
             _models[clean] = renamed;
             if (_madeNow.Remove(model.Name)) _madeNow.Add(clean);
@@ -602,6 +607,7 @@ public sealed class PecEngine : IDisposable
         }
         finally
         {
+            Interlocked.Increment(ref _looks);
             _gate.Exit();
         }
         // Outside the lock: stopping waits for playback's loop, and starting takes the lock itself.
@@ -610,6 +616,12 @@ public sealed class PecEngine : IDisposable
         if (Interlocked.Exchange(ref _playWhenFree, 0) == 1)
             Attempt("starting tonight's PEC", () => SetPlayback(true));
     }
+
+    /// <summary>
+    /// The looks ended so far. They come one at a time, so the second to end after a moment began after it, and has
+    /// seen all that was so at that moment: the tests wait for that, where there is nothing else to wait for.
+    /// </summary>
+    internal long Looks => Interlocked.Read(ref _looks);
 
     // Called with the lock held: follows the connection, gathers a capture and keeps the trace.
     private (bool Stop, bool Start) Look()
@@ -629,6 +641,7 @@ public sealed class PecEngine : IDisposable
             _watching = false;
             _lastHome = mount?.Layer.AutoHomeOutcome;
             _lastReSyncs = mount?.Layer.ReSyncCount ?? 0;
+            _lastJumps = _session.StepCountJumps;
             ResetTrace();
             if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
             stop = _playback is not null;
@@ -636,8 +649,15 @@ public sealed class PecEngine : IDisposable
             {
                 Worm(mount);
                 // With its tab off nothing is played unasked, though the engine lives on from when the tab was on.
-                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 }
-                        && _services.Settings.GetSlot(_slot).ShowPecTab;
+                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
+                if (start && !_services.Settings.GetSlot(_slot).ShowPecTab)
+                {
+                    start = false;
+                    Log("PEC playback not started on connecting: the PEC tab is off");
+                }
+                // Read in before the curve is judged: one not yet read has no lineage to hold against the slot's, and
+                // would pass for in step at the first connection after the server starts.
+                if (start) Load();
                 if (start && OutOfSync(Settings.Model))
                 {
                     // Not played by itself: the owner is asked on the PEC tab or the Actions card.
@@ -647,7 +667,6 @@ public sealed class PecEngine : IDisposable
                 }
                 else if (start)
                 {
-                    Load();
                     // A curve judged poor when it was made is as poor at every connection after: the owner may still play it.
                     if (_models.GetValueOrDefault(Settings.Model) is { } chosen && Poor(chosen))
                     {
@@ -701,6 +720,23 @@ public sealed class PecEngine : IDisposable
             {
                 stop = true;
                 Log(MonitorType.Warning, "PEC playback stopped: ReSync moved the step count from under the curve playing");
+            }
+        }
+        // The count changed with no write of it through the server, as when the controller lost its power and the link
+        // got over it by itself: it no longer runs on from what it was. The session counts each such jump before the
+        // position that shows it is given out, so none is gathered or drawn across one. Asked after the position was
+        // taken, for that reason.
+        var jumps = _session.StepCountJumps;
+        if (jumps != _lastJumps)
+        {
+            _lastJumps = jumps;
+            _madeNow.Clear();
+            _traceBase = null;
+            if (_capture is not null) End(PecCaptureStage.Failed, "The step count jumped during the capture", null);
+            if (_playback is not null)
+            {
+                stop = true;
+                Log(MonitorType.Warning, "PEC playback stopped: the step count jumped from under the curve playing");
             }
         }
         // A sync rewrote the step count: what is being gathered, or drawn, no longer runs on from where it started. The
