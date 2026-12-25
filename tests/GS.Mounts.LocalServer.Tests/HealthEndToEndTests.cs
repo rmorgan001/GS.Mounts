@@ -261,6 +261,8 @@ public sealed class HealthEndToEndTests : IDisposable
     public void A_serial_fault_long_after_one_that_stopped_the_mount_is_judged_by_itself(bool parked)
     {
         var key = AlertWatcher.FaultKey(1, nameof(FaultKind.Link));
+        // Unparked, the mount is left not tracking: it is the park that puts back what the fault took.
+        _h.Settings.UpdateSlot(1, s => s with { Park = s.Park with { TrackAfterUnpark = false } });
         var session = _slots[1];
         session.Connect(MountPanel.Client);
         session.Command(layer => layer.Tracking = true);
