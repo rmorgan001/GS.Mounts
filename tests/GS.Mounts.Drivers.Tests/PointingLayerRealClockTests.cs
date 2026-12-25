@@ -94,7 +94,18 @@ public sealed class PointingLayerRealClockTests
         using var stop = new CancellationTokenSource();
         var polling = Task.Run(() =>
         {
-            while (!stop.Token.WaitHandle.WaitOne(100)) pointing.Update();
+            // As the server's poll loop: a poll the mount did not answer in time, on a computer too busy to carry the
+            // answer back, is let go and the next one asked.
+            while (!stop.Token.WaitHandle.WaitOne(100))
+            {
+                try
+                {
+                    pointing.Update();
+                }
+                catch (Abstractions.Drivers.MountException unanswered) when (unanswered.Status == Abstractions.Link.ReplyStatus.NoReply)
+                {
+                }
+            }
         });
 
         var geometry = new AxisGeometry(options.Geometry);
