@@ -105,7 +105,9 @@ public sealed class SnapTests : IDisposable
     public void A_pause_holds_before_the_next_exposure()
     {
         using var snap = Sequencer();
-        snap.Start(1, Quick(loops: 2, timer: 0.2));
+        // An exposure long enough that the pause is asked for during the first, on a computer that sets this thread
+        // aside for a while between the two calls: asked for during the second, there would be no next to hold before.
+        snap.Start(1, Quick(loops: 2, timer: 1));
         snap.Pause(1);
 
         SessionHarness.Until(() => snap.Read().Port1.Phase == SnapPhase.Paused, "the pause");

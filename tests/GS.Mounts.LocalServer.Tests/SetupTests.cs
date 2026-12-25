@@ -74,14 +74,20 @@ public sealed class SetupTests : IDisposable
     public async Task A_second_caller_joins_the_slots_session()
     {
         var first = Request(1);
-        var second = Task.Run(() => _coordinator.RequestSetup(1, TimeSpan.FromSeconds(10)));
-        await Task.Delay(100);
+        var answer = SetupResult.TimedOut;
+        var second = new Thread(() => answer = _coordinator.RequestSetup(1, TimeSpan.FromSeconds(60)));
+        second.Start();
+        // The second caller is known to be waiting inside the request, however long this computer took to start it:
+        // answered after a fixed time, a caller that had not yet asked opened a page of its own and timed out.
+        SessionHarness.Until(() => second.ThreadState.HasFlag(ThreadState.WaitSleepJoin), "the second caller to wait");
         _opened.Count.ShouldBe(1);
 
         _coordinator.Complete(1, Opened(1), SetupResult.Saved);
 
         (await first).ShouldBe(SetupResult.Saved);
-        (await second).ShouldBe(SetupResult.Saved);
+        second.Join(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        answer.ShouldBe(SetupResult.Saved);
+        _opened.Count.ShouldBe(1);
     }
 
     [Fact]
@@ -124,16 +130,23 @@ public sealed class SetupTests : IDisposable
     [Fact]
     public async Task A_page_that_comes_back_in_time_keeps_the_request_open()
     {
-        var request = Request(1);
-        _coordinator.PageOpened(1, Opened(1));
-        _coordinator.PageClosed(1, Opened(1));
-        _coordinator.PageOpened(1, Opened(1)); // a reload
+        // A longer time to come back in than the other tests use, so that a busy computer that sets this thread aside
+        // between the closing and the reopening is not taken for a page that stayed away.
+        var grace = TimeSpan.FromSeconds(2);
+        var coordinator = new SetupCoordinator((slot, session) => _opened.Enqueue((slot, session)), grace);
+        var request = Task.Factory.StartNew(
+            () => coordinator.RequestSetup(1, TimeSpan.FromSeconds(60)), CancellationToken.None,
+            TaskCreationOptions.LongRunning, TaskScheduler.Default);
+        SessionHarness.Until(() => !_opened.IsEmpty, "the page to open");
+        coordinator.PageOpened(1, Opened(1));
+        coordinator.PageClosed(1, Opened(1));
+        coordinator.PageOpened(1, Opened(1)); // a reload
 
-        await Task.Delay(500);
+        await Task.Delay(grace + TimeSpan.FromMilliseconds(500));
 
         request.IsCompleted.ShouldBeFalse();
-        _coordinator.Complete(1, Opened(1), SetupResult.Saved);
-        await request;
+        coordinator.Complete(1, Opened(1), SetupResult.Saved);
+        (await request).ShouldBe(SetupResult.Saved);
     }
 
     // SetupDialog waits, and holds up nobody else.
@@ -154,7 +167,7 @@ public sealed class SetupTests : IDisposable
 
         _coordinator.Complete(1, Opened(1), SetupResult.Cancelled);
 
-        await dialog.WaitAsync(TimeSpan.FromSeconds(5));
+        await dialog.WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     // ---- Saving ----------------------------------------------------------------------------------------
