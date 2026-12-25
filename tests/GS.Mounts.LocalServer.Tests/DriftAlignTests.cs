@@ -2204,17 +2204,31 @@ public sealed class DriftAlignTests : IDisposable
 
     // A call already on its way to PHD2 when the reconnection is ended gets there all the same, and may be acted on
     // late. So the stage waits for the reconnection to be over before it stops PHD2 for the slew: the stop comes last.
+    // The order is forced, not left to which thread is the quicker. The reconnection's call is held, and the thread
+    // of the stage that ends the reconnection is watched from the moment it does: that is the thread that would go
+    // straight on to connect again, stop PHD2 and start the slew, with no wait on the way, if the stage did not wait
+    // for the reconnection. Once it has let go of the stage's work, either the stage is waiting or all of that is
+    // done, and the call is let go only after the look that tells which.
     [Fact]
     public void A_reconnection_ended_for_a_slew_is_waited_for_so_that_PHD2_is_stopped_after_all_it_was_asked()
     {
+        var rest = Resting();
         // PHD2 has been told to guide, and guides only when the call is let go: the call is not given up.
         var hold = AtTheQuestionWithAReconnectionHeld("guide");
-        var caller = _world.GuideCaller;
+        // What ends the reconnection tells the call's caller so, on the thread that ends it.
+        using var ended = _world.GuideCaller.UnsafeRegister(_ => rest.Watch(), null);
         _mount.Slew = new TaskCompletionSource();
+        var (asked, attempts) = (_world.Made().Length, _world.ConnectAttempts);
 
         Service.Confirm();
-        // The stage has got as far as ending the reconnection, which is still in its call.
-        Until(() => caller.IsCancellationRequested, "the stage to end the reconnection");
+        Until(() => rest.Reached, "the stage to have ended the reconnection and gone as far as it can");
+
+        // The reconnection is still in its call, and the stage has done nothing since it ended it.
+        _world.GuideCaller.IsCancellationRequested.ShouldBeTrue();
+        (Service.Read().Phase, _mount.Slews.Count).ShouldBe((DriftPhase.AwaitingConfirm, 1),
+            "the mount is not slewed while the reconnection may still set PHD2 guiding");
+        (_world.Made().Length, _world.ConnectAttempts).ShouldBe((asked, attempts),
+            "PHD2 is not stopped for the slew before the reconnection is over");
         hold.SetResult();
         WaitFor(DriftPhase.Slewing);
         Until(() => Open() == 1, "the reconnection to be over");
