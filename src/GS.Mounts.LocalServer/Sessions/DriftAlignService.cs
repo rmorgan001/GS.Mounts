@@ -1236,6 +1236,11 @@ public sealed class DriftAlignService : IDisposable
                             || token.IsCancellationRequested || !ReferenceEquals(_client, gone))
                             return;
                         gone.Dispose();
+                        // What was said of the star came through the connection that went. The count of a star lost
+                        // then is ended, where only a frame ended it: one lost again before the first frame comes
+                        // through this connection has the whole of the time allowed, not what was left of the last.
+                        _lostTimer?.Dispose();
+                        _lostTimer = null;
                         Attach(client);
                         client = null; // the one in use now
                         _scale = scale;

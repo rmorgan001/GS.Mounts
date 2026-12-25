@@ -2443,6 +2443,43 @@ public sealed class DriftAlignTests : IDisposable
         MeasuresAgainOnTheSameStar(asked);
     }
 
+    // PHD2 says its star is lost, the socket drops before the limit is up, and the measurement goes on through a new
+    // connection. The count begun at the first loss went on behind it, ended only by a frame: a star lost again before
+    // the first frame after the reconnection paused the measurement when the old count ran out, here at half the time
+    // allowed.
+    [Fact]
+    public void A_star_lost_before_a_reconnection_is_not_counted_against_a_star_lost_after_it()
+    {
+        // The clock is the test's own, and the limit is an hour of it: a wait here moves the clock on by a few minutes
+        // at the very most, so only the test's own steps come near the limit. The watch on the mount and on the frames
+        // is kept out of those steps.
+        _time = new FakeTimeProvider();
+        var limit = TimeSpan.FromHours(1);
+        _fast = _fast with { StarLostLimit = limit, NoFramesLimit = limit * 10, MountCheck = limit * 10 };
+        Measuring();
+        Feed(1, minutes: 1);
+        Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
+        _time.Advance(limit / 2);
+        Service.Read().Phase.ShouldBe(DriftPhase.Measuring);
+        // The socket drops, and the reconnection is held until the pause has been seen.
+        var hold = _world.HoldConnect = new TaskCompletionSource();
+        Guide.Drop();
+        WaitFor(DriftPhase.Paused);
+        _world.HoldConnect = null;
+        hold.SetResult();
+        Until(() => Service.Read() is { Phase: DriftPhase.Measuring, Phd: DriftPhdLink.Guiding }, "the reconnection");
+
+        // The star is lost again before a frame has come, and half the limit passes: the first loss is now older than
+        // the limit, and this one is not. The clock's step makes whatever is due, on this thread, before it returns.
+        Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
+        _time.Advance(limit / 2);
+
+        (Service.Read().Phase, Service.Read().Phd).ShouldBe((DriftPhase.Measuring, DriftPhdLink.StarLost));
+        // The other half, and the star has been lost for the time allowed.
+        _time.Advance(limit / 2);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Paused, DriftNote.StarLost));
+    }
+
     // An east star shows less of the altitude error as it climbs. One taken just over the limit as it stood when chosen
     // was under it by the middle of its measurement, and so was every fresh star, which is placed at the same hour
     // angle: each round ended with the note that it showed too little, and no advice. A west star shows more as it
