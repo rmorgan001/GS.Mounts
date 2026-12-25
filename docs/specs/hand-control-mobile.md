@@ -30,7 +30,13 @@ stages. This note records what each stage built, the rulings made on the way, an
   sends meanwhile is not counted: one device that keeps guessing shuts itself out long before it can shut out every
   phone, and the hundred is left as the backstop against many addresses. A right PIN clears the address's count. A PIN
   posted by a page of another site (its `Origin` is not this server's address) is refused with 403 and counted against
-  nobody, so a web page open on the server computer or on the network cannot use up the hundred. Typing the PIN in
+  nobody, so a web page open on the server computer or on the network cannot use up the hundred. So is a PIN posted
+  under a name that is neither an address nor one of this computer's own (its name, `<name>.local`, `localhost`): a
+  page of another site that has given its own name this server's address (DNS rebinding) posts from the very name it
+  asks for, and its origin says nothing against it. A phone is given the server by its address (the links and the QR
+  codes) or by the computer's name, plain or secure, and these are taken as before; under any other name the keypad
+  is still shown, and says that the PIN is not taken under that name (2026-12-25; before, such a page's guesses were
+  taken and counted against the device it was open on, and could shut it out for a day). Typing the PIN in
   Server Settings and saving, the same one or a new one, clears every lock (and asks every phone again); the Overview
   and Server Settings list the addresses shut out, for five minutes or for a day, or say that every phone not yet let
   in is shut out, and in both cases say how they are let in again. The keypad says "Try again later", no longer
