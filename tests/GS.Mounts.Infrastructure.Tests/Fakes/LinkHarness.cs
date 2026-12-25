@@ -54,9 +54,10 @@ public sealed class LinkHarness : IDisposable
         return Result(request);
     }
 
+    // The limit is for a test that has failed: long, so that a busy computer is not taken for one.
     public static MountResponse Result(MountRequest request)
     {
-        request.Done.Task.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue($"request {request.Seq} did not complete");
+        request.Done.Task.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue($"request {request.Seq} did not complete");
         return request.Done.Task.Result;
     }
 

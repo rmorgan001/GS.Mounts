@@ -62,7 +62,7 @@ public sealed class WatchdogHoldSessionTests : IDisposable
 
     private MountSession Session => _h.Session(1);
 
-    private static void Wait(Func<bool> condition, string what, int seconds = 15) =>
+    private static void Wait(Func<bool> condition, string what, int seconds = 30) =>
         SessionHarness.Until(condition, what, seconds);
 
     private WatchdogTarget Target() => new(Session, Session.Mount);

@@ -22,6 +22,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.LocalServer.Hosting;
+using Microsoft.Extensions.Time.Testing;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -201,17 +202,24 @@ public sealed class AlertTests : IDisposable
         _h.Monitor.Entries.Single(e => e.Message.Contains("stopped")).Type.ShouldBe(MonitorType.Error);
     }
 
+    // On a clock the test moves: on the computer's own, a hundred alerts raised slowly were told of twice, and the
+    // last telling could come later than was waited for.
     [Fact]
-    public async Task Changes_are_announced_at_most_four_times_a_second_and_the_last_is_told()
+    public void Changes_are_announced_at_most_four_times_a_second_and_the_last_is_told()
     {
-        using var alerts = new AlertService(_h.Monitor);
+        var time = new FakeTimeProvider();
+        using var alerts = new AlertService(_h.Monitor, time);
         var told = 0;
         alerts.Changed += (_, _) => Interlocked.Increment(ref told);
 
         for (var i = 0; i < 100; i++) alerts.Raise($"k{i}", AlertSeverity.Error, 1, "c", "m");
         Volatile.Read(ref told).ShouldBe(1);
-        await Task.Delay(600);
+        time.Advance(AlertService.Throttle - TimeSpan.FromMilliseconds(1));
+        Volatile.Read(ref told).ShouldBe(1);
+        time.Advance(TimeSpan.FromMilliseconds(1));
 
+        Volatile.Read(ref told).ShouldBe(2);
+        time.Advance(TimeSpan.FromSeconds(5));
         Volatile.Read(ref told).ShouldBe(2);
     }
 
@@ -242,7 +250,7 @@ public sealed class AlertTests : IDisposable
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            FolderCleanUp.Delete(folder);
         }
     }
 

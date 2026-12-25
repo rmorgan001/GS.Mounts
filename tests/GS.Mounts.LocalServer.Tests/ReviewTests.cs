@@ -146,7 +146,7 @@ public sealed class ReviewTests : IDisposable
 
         public void MoveAxis(Axis axis, double degreesPerSecond)
         {
-            Answer.Wait(TimeSpan.FromSeconds(10));
+            Answer.Wait(TimeSpan.FromSeconds(60));
             Moves.Enqueue(degreesPerSecond);
         }
 
@@ -172,17 +172,17 @@ public sealed class ReviewTests : IDisposable
     }
 
     // A page handles one thing at a time: a move must not make STOP ALL wait for the mount.
+    // No time is measured: both presses are back while the mount has still answered neither, however slow the computer.
     [Fact]
     public async Task A_direction_button_does_not_wait_for_the_mount_and_keeps_its_order()
     {
         var panel = new SlowPanel();
         var view = new MountDashboardViewModel(panel);
-        var watch = System.Diagnostics.Stopwatch.StartNew();
 
         var down = view.StartMove(Axis.Axis1, 1);
         var up = view.StopMove(Axis.Axis1);
 
-        watch.Elapsed.TotalSeconds.ShouldBeLessThan(2);
+        panel.Moves.ShouldBeEmpty("a press waited for the mount's answer");
         panel.Answer.Set();
         await Task.WhenAll(down, up);
         panel.Moves.ShouldBe([1, 0]);

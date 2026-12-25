@@ -51,7 +51,7 @@ public sealed class PecLineageTests : IDisposable
 
     private PecSettings Pec(int slot) => _h.Settings.GetSlot(slot).Pec;
 
-    private static void Wait(Func<bool> condition, string what, int seconds = 15)
+    private static void Wait(Func<bool> condition, string what, int seconds = 30)
     {
         var end = DateTime.UtcNow.AddSeconds(seconds);
         while (!condition())

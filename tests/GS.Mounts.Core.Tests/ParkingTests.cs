@@ -92,7 +92,7 @@ public sealed class ParkingTests
             {
                 Calls.Add("slew");
                 Moving.Set();
-                Arrive.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+                Arrive.Wait(TimeSpan.FromSeconds(60)).ShouldBeTrue();
                 if (Fault is not null) throw Fault;
                 var target = goal.At(DateTime.UtcNow, Position, first: true)!.Value;
                 if (Arrives) Position = target;
@@ -127,7 +127,7 @@ public sealed class ParkingTests
         f.Parking.Slewing.ShouldBeTrue();
         f.Parking.AtPark.ShouldBeFalse();
         parking.IsCompleted.ShouldBeFalse();
-        f.Moving.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        f.Moving.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         f.Parking.Slewing.ShouldBeTrue();
         f.Parking.AtPark.ShouldBeFalse();
         f.Arrive.Set();

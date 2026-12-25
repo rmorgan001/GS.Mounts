@@ -24,7 +24,7 @@ namespace GS.Mounts.Drivers.Tests;
 /// <summary>An abort that returns once the axes have been told to stop, and sees to the rest by itself.</summary>
 public sealed class AbortWithoutWaitingTests
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
     // A slew at speed, held there: every wait of the layer stands until Run is set.
     private static void SlewAndHold(LayerHarness h)

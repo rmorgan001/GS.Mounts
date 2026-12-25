@@ -21,7 +21,7 @@ namespace GS.Mounts.Drivers.Tests;
 /// <summary>A stop does not wait for ever for a motion that will not end.</summary>
 public sealed class MotionEndLimitTests
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
     [Fact]
     public void The_usual_wait_for_a_motion_to_end_is_ten_seconds()

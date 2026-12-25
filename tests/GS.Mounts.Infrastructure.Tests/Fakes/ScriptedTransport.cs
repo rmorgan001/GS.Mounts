@@ -96,7 +96,8 @@ public sealed class ScriptedTransport(FakeClock clock, string? exclusiveKey = nu
             else if (step.Expected != text) _problems.Add($"expected {step.Expected} but got {text}");
         }
         if (step is null) return;
-        if (step.Gate is not null && !step.Gate.Wait(TimeSpan.FromSeconds(5))) throw new TimeoutException("gate");
+        // Every test opens its gate: the limit only ends a test that has failed, and a busy computer is given time.
+        if (step.Gate is not null && !step.Gate.Wait(TimeSpan.FromSeconds(30))) throw new TimeoutException("gate");
         if (step.Fault is not null) throw step.Fault;
         foreach (var (after, bytes) in step.Replies) Inject(after.TotalMilliseconds, Encoding.ASCII.GetString(Encoding.ASCII.GetBytes(bytes)));
     }

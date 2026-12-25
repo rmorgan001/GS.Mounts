@@ -44,7 +44,7 @@ public sealed class PulseWorkerTests : IDisposable
 
     private PulseRecord Finish()
     {
-        _worker.Idle.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        _worker.Idle.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         return _worker.LastPulse.ShouldNotBeNull();
     }
 

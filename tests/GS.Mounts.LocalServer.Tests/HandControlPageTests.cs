@@ -168,10 +168,10 @@ public sealed class HandControlPageTests : IDisposable
 
     private async Task<string> Html() => System.Net.WebUtility.HtmlDecode((await _page.Read()).Html);
 
-    // The page draws itself again four times a second: what is waited for is on it soon.
+    // The page draws itself again four times a second: what is waited for is on it soon, or on a busy computer later.
     private async Task Until(Func<IReadOnlyList<TestRenderer.Element>, bool> seen, string what)
     {
-        for (var i = 0; i < 200; i++)
+        for (var i = 0; i < 600; i++)
         {
             if (seen(await Elements())) return;
             await Task.Delay(50);
@@ -186,11 +186,12 @@ public sealed class HandControlPageTests : IDisposable
     private Task Call(Action act) => _page.Dispatcher.InvokeAsync(act);
 
     // In time: a page that is held up by a command does not answer. Asked from another thread, since the page's own
-    // would do the work there and then, and the wait would be the test's.
+    // would do the work there and then, and the wait would be the test's. A command held up is held for thirty seconds,
+    // so an answer within fifteen was not held up by it, however busy the computer.
     private static async Task Promptly(Func<Task> act, string what)
     {
         var task = Task.Run(act);
-        (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(3)))).ShouldBe(task, $"{what} was held up");
+        (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(15)))).ShouldBe(task, $"{what} was held up");
         await task;
     }
 
@@ -226,7 +227,7 @@ public sealed class HandControlPageTests : IDisposable
         Pad((await page.Read()).Elements, usable: false).ShouldBeTrue();
 
         asked.SetResult("3");
-        for (var i = 0; i < 100 && !Pad((await page.Read()).Elements, usable: true); i++) await Task.Delay(50);
+        for (var i = 0; i < 600 && !Pad((await page.Read()).Elements, usable: true); i++) await Task.Delay(50);
         var drawn = await page.Read();
         Pad(drawn.Elements, usable: true).ShouldBeTrue();
         // And the rate it then moves at is the one that was kept.
@@ -309,7 +310,7 @@ public sealed class HandControlPageTests : IDisposable
 
         await Call(page.ParkTap);
 
-        for (var i = 0; i < 100 && !_script.Calls.Contains("gsmHc.bind"); i++) await Task.Delay(20);
+        for (var i = 0; i < 1500 && !_script.Calls.Contains("gsmHc.bind"); i++) await Task.Delay(20);
         _script.Calls.ShouldContain("gsmHc.bind");
     }
 
@@ -359,7 +360,7 @@ public sealed class HandControlPageTests : IDisposable
         banner.Attributes.ShouldContainKey("hidden");
         banner.Inner.ShouldContain("Disconnected.");
         // The script watches the server and binds the Stop.
-        for (var i = 0; i < 100 && !_script.Calls.Contains("gsmHc.watch"); i++) await Task.Delay(20);
+        for (var i = 0; i < 1500 && !_script.Calls.Contains("gsmHc.watch"); i++) await Task.Delay(20);
         _script.Calls.ShouldContain("gsmHc.watch");
 
         var component = (await _page.Read()).Components.Single(c => c.GetType() == page);
@@ -391,7 +392,7 @@ public sealed class HandControlPageTests : IDisposable
 
         ActsAsTouched(Stops(await Elements()).Single(s => s.Is("hc-stop-over")));
         // Buttons drawn after the first are bound by the script again.
-        for (var i = 0; i < 100 && !_script.Calls.Contains("gsmHc.bind"); i++) await Task.Delay(20);
+        for (var i = 0; i < 1500 && !_script.Calls.Contains("gsmHc.bind"); i++) await Task.Delay(20);
         _script.Calls.ShouldContain("gsmHc.bind");
     }
 
@@ -562,7 +563,7 @@ public sealed class HandControlPageTests : IDisposable
         (await Elements()).ShouldNotContain(e => e.Name == "a");
         drawn.ShouldNotContain("Simulator");
         // It is sent to ask again, where the server shows the keypad.
-        for (var i = 0; i < 100 && _addresses.Went.IsEmpty; i++) await Task.Delay(20);
+        for (var i = 0; i < 1500 && _addresses.Went.IsEmpty; i++) await Task.Delay(20);
         _addresses.Went.ShouldContain(("hc?choose", true));
     }
 

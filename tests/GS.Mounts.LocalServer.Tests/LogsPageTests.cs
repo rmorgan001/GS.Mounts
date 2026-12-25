@@ -42,7 +42,7 @@ public sealed class LogsPageTests : IDisposable
     {
         _monitor.Dispose();
         _h.Dispose();
-        if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
+        FolderCleanUp.Delete(_folder);
     }
 
     private ILogSource Source => new LogSource(_monitor, _folder);
@@ -53,7 +53,7 @@ public sealed class LogsPageTests : IDisposable
         _monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Data, 1, "sent one", "Send");
         _monitor.Log(MonitorDevice.Telescope, MonitorCategory.Driver, MonitorType.Warning, 2, "careful | now", "Check");
         _monitor.Log(MonitorDevice.Telescope, MonitorCategory.Mount, MonitorType.Error, 1, "broken", "Fail");
-        SessionHarness.Until(() => _monitor.Recent().Count == 4, "the entries");
+        SessionHarness.Until(() => _monitor.Recent().Count == 4, "the entries", 30);
     }
 
     [Fact]

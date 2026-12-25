@@ -396,10 +396,10 @@ public sealed class SkyWatcherPositionReadTests : IDisposable
         mount.Silent.Add(silent);
 
         for (var i = 0; i < 2; i++) link.Submit(driver.BuildPoll()[0]);
-        SpinWait.SpinUntil(() => states.Contains(LinkState.SerialFault), TimeSpan.FromSeconds(5)).ShouldBeTrue();
-        SpinWait.SpinUntil(() => !mount.Axis1.Running, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => states.Contains(LinkState.SerialFault), TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => !mount.Axis1.Running, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         mount.Silent.Clear();
 
-        SpinWait.SpinUntil(() => link.State == LinkState.Connected, TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => link.State == LinkState.Connected, TimeSpan.FromSeconds(30)).ShouldBeTrue();
     }
 }

@@ -36,7 +36,8 @@ public sealed class FakeWaiter(FakeClock clock) : IHighResolutionWaiter
     {
         Targets.Enqueue(targetTimestamp);
         Waiting.Set();
-        try { Release.Wait(TimeSpan.FromSeconds(5), cancellationToken); }
+        // A held wait is ended by the test or by the cancelling: the limit is only for a test that has failed.
+        try { Release.Wait(TimeSpan.FromSeconds(30), cancellationToken); }
         catch (OperationCanceledException) { return false; }
         var now = clock.GetTimestamp();
         if (targetTimestamp > now) clock.Advance(clock.GetElapsedTime(now, targetTimestamp));

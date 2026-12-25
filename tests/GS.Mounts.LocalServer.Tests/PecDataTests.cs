@@ -38,7 +38,7 @@ public sealed class PecDataTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private static void Wait(Func<bool> condition, string what, int seconds = 15)
+    private static void Wait(Func<bool> condition, string what, int seconds = 30)
     {
         var end = DateTime.UtcNow.AddSeconds(seconds);
         while (!condition())

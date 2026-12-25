@@ -42,6 +42,12 @@ public sealed class DirectLink(VirtualController controller, FakeClock clock) : 
     /// <summary>Every command sent, in order.</summary>
     public List<string> Sent { get; } = [];
 
+    /// <summary>The commands sent so far, for a test that looks while another thread is still sending.</summary>
+    public string[] SentSoFar()
+    {
+        lock (_gate) return [.. Sent];
+    }
+
     public LinkState State { get; set; } = LinkState.Connected;
     public LinkStatistics Statistics => throw new NotSupportedException();
 
@@ -235,7 +241,7 @@ public sealed class LayerHarness : IDisposable
     }
 
     public void WaitWhileSlewing() =>
-        SpinWait.SpinUntil(() => !Layer.Slewing, TimeSpan.FromSeconds(10)).ShouldBeTrue("still slewing");
+        SpinWait.SpinUntil(() => !Layer.Slewing, TimeSpan.FromSeconds(30)).ShouldBeTrue("still slewing");
 
     /// <summary>
     /// Gives a command while a motion is held, then lets time run once the motion has ended, so that the
@@ -244,9 +250,9 @@ public sealed class LayerHarness : IDisposable
     public async Task Interrupt(Task motion, Action command)
     {
         var commanded = Task.Run(command);
-        SpinWait.SpinUntil(() => motion.IsCompleted, TimeSpan.FromSeconds(5)).ShouldBeTrue("the motion continued");
+        SpinWait.SpinUntil(() => motion.IsCompleted, TimeSpan.FromSeconds(30)).ShouldBeTrue("the motion continued");
         Run.Set();
-        await commanded.WaitAsync(TimeSpan.FromSeconds(10));
+        await commanded.WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     public void Dispose()

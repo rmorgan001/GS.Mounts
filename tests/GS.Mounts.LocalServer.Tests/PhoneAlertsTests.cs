@@ -84,20 +84,20 @@ public sealed class PhoneAlertsTests : IDisposable
     }
 
     [Fact]
-    public void Raising_alerts_does_not_wait_for_a_stuck_sender()
+    public async Task Raising_alerts_does_not_wait_for_a_stuck_sender()
     {
         var sender = new FakeSender(ChannelSet.Webhook) { Answer = _ => new TaskCompletionSource<SendResult>().Task };
         var phone = Phone(sender);
-        var watch = System.Diagnostics.Stopwatch.StartNew();
 
-        for (var i = 0; i < 50; i++)
-            _alerts.Raise(AlertCatalog.Fault(1, "Limit"), AlertSeverity.Critical, 1, "Mount", "Limit");
-
-        watch.ElapsedMilliseconds.ShouldBeLessThan(2000);
+        // The sender never answers, so whatever waited for it would never be back: the limits are only for that, and
+        // are no measure of how quick this computer is.
+        await Task.Run(() =>
+        {
+            for (var i = 0; i < 50; i++)
+                _alerts.Raise(AlertCatalog.Fault(1, "Limit"), AlertSeverity.Critical, 1, "Mount", "Limit");
+        }).WaitAsync(TimeSpan.FromSeconds(30));
         SessionHarness.Until(() => sender.Sent.Count > 0, "a try");
-        watch.Restart();
-        phone.Dispose();
-        watch.ElapsedMilliseconds.ShouldBeLessThan(6000);
+        await Task.Run(phone.Dispose).WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     [Fact]

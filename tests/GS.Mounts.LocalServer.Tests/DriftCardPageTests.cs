@@ -186,13 +186,18 @@ public sealed class DriftCardPageTests
     [Fact]
     public async Task The_server_refuses_to_turn_RA_home_while_a_drift_alignment_runs()
     {
-        using var h = new SessionHarness();
-        h.Configure(1, s => s with
+        // A PHD2 that never answers, so that the stage stays running. It is the test's own: an address on the network
+        // that was expected not to answer was reached for before, and a network that refuses it at once ends the stage.
+        using var h = new SessionHarness(withAlerts: false, phd: true)
         {
-            DriverSettings = new JsonObject { ["mountType"] = "GermanPolar" },
-            // An address that never answers, so that the stage stays running.
-            Polar = s.Polar with { Drift = s.Polar.Drift with { Phd2Host = "10.255.255.1" } }
-        });
+            Phd = (_, token) =>
+            {
+                var never = new TaskCompletionSource<GS.Mounts.Infrastructure.Phd.IPhdGuide>();
+                token.Register(() => never.TrySetCanceled(token));
+                return never.Task;
+            }
+        };
+        h.Configure(1, s => s with { DriverSettings = new JsonObject { ["mountType"] = "GermanPolar" } });
         var session = h.Slots[1];
         session.Connect(1);
         var panel = new MountPanel(session, h.Settings, new PulseHistory());

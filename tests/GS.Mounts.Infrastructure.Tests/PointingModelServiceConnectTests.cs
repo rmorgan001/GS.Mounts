@@ -166,10 +166,10 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         var first = service.Result!.FrameId;
 
         service.NewSetup();
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
         var second = service.Result!.FrameId;
         service.ConfigurationChanged();
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
 
         second.ShouldNotBe(first);
         service.Result!.FrameId.ShouldNotBe(second);
@@ -205,7 +205,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
 
         service.PositionJumped(new AxisPosition(40, 20));
         service.PositionJumped(new AxisPosition(41, 20));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
 
         Integrity(service).ShouldBe(FrameIntegrity.Uncertain);
         notices.Count(n => n.StartsWith("RateTest|")).ShouldBe(1);
@@ -219,7 +219,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
 
         service.PositionJumped(new AxisPosition(40, 20));
         service.Observe(new AxisPosition(40.01, 20));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
 
         service.Result!.Integrity.ShouldBe(FrameIntegrity.Uncertain);
     }
@@ -230,7 +230,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         var service = Service();
 
         service.PositionJumped(new AxisPosition(40, 20));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
 
         service.Result.ShouldBeNull();
     }
@@ -240,7 +240,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
     {
         var service = Service();
         service.Observe(_park);
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(5));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
 
         service.Result.ShouldBeNull();
         service.Dispose();

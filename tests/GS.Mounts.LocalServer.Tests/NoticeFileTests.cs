@@ -19,6 +19,7 @@ using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -39,20 +40,17 @@ public sealed class NoticeFileTests : IDisposable
 
     private string Saved => Path.Combine(_folder, "notices.json");
 
-    private AlertService Service() => new(_h.Monitor, file: Saved);
+    // The clock is the test's own. The save that follows a change was once waited for on the real clock by reading
+    // the file over and over: a read that had the file open as the timer came to replace it made that one save fail,
+    // and nothing saves again until the next change, so the wait ran out on a slow computer.
+    private readonly FakeTimeProvider _time = new();
 
-    // The timer's save, waited for without reading in the writer's way for long.
-    private void UntilSaved(string text) => SessionHarness.Until(() =>
-    {
-        try
-        {
-            return File.Exists(Saved) && File.ReadAllText(Saved).Contains(text);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-            return false;
-        }
-    }, "the save");
+    private AlertService Service() => new(_h.Monitor, _time, Saved);
+
+    private string? SavedText => File.Exists(Saved) ? File.ReadAllText(Saved) : null;
+
+    // The time after which a change is saved goes by: the timer's save is made before this returns.
+    private void SaveIsDue() => _time.Advance(AlertService.SaveAfter);
 
     private static Alert Raise(AlertService service, string key, AlertSeverity severity = AlertSeverity.Error,
         bool lasting = true) => service.Raise(key, severity, 1, "Mount", key, lasting: lasting);
@@ -148,7 +146,11 @@ public sealed class NoticeFileTests : IDisposable
 
         Raise(service, "a");
 
-        UntilSaved("\"Error\"");
+        // Not as the change is made, and not before the time is up.
+        _time.Advance(AlertService.SaveAfter - TimeSpan.FromMilliseconds(1));
+        SavedText.ShouldBeNull();
+        SaveIsDue();
+        SavedText.ShouldNotBeNull().ShouldContain("\"Error\"");
     }
 
     [Fact]
@@ -159,7 +161,9 @@ public sealed class NoticeFileTests : IDisposable
 
         Raise(next, "later");
 
-        UntilSaved("\"later\"");
+        SavedText.ShouldNotBeNull().ShouldNotContain("\"later\"");
+        SaveIsDue();
+        SavedText.ShouldNotBeNull().ShouldContain("\"later\"");
     }
 
     [Fact]
@@ -169,12 +173,14 @@ public sealed class NoticeFileTests : IDisposable
         using var service = Service();
         Raise(service, "a");
         // The timer's own save has to be the one that fails.
-        SessionHarness.Until(() => _h.Monitor.Entries.Any(e => e.Message.Contains("could not be written")), "the failure");
+        SaveIsDue();
+        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("could not be written"));
         Directory.Delete(Saved);
 
         Raise(service, "b");
 
-        UntilSaved("\"b\"");
+        SaveIsDue();
+        SavedText.ShouldNotBeNull().ShouldContain("\"b\"");
     }
 
     [Fact]

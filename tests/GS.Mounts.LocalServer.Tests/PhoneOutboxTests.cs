@@ -302,12 +302,14 @@ public sealed class PhoneOutboxTests
         _sender.Answer = _ => new TaskCompletionSource<SendResult>().Task;
         await using var box = Box();
         box.Start();
-        var watch = Stopwatch.StartNew();
 
         // Raise is covered where the outbox is subscribed to the alerts: PhoneAlertsTests.
-        for (var i = 0; i < 100; i++) box.Post(Message(i, AlertSeverity.Critical));
-
-        watch.ElapsedMilliseconds.ShouldBeLessThan(500);
+        // The sender never answers, so a Post that waited for it would never be back: the limit is only for that,
+        // and is no measure of how quick this computer is.
+        await Task.Run(() =>
+        {
+            for (var i = 0; i < 100; i++) box.Post(Message(i, AlertSeverity.Critical));
+        }).WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     [Fact]

@@ -110,7 +110,10 @@ public sealed class ThirdReviewTests : IDisposable
         if (how == "abort") view.AbortCommand.Execute(null);
         else _h.Slots[1].EmergencyStop();
         held.Set();
-        await Task.WhenAll(stopping, starting).WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.WhenAll(stopping, starting).WaitAsync(TimeSpan.FromSeconds(30));
+        // The first press's move has to brake, for as long as that takes here: what is looked for is that nothing
+        // starts once it has.
+        SessionHarness.Until(() => !Slewing, "the first move to stop");
         await Task.Delay(300);
 
         Slewing.ShouldBeFalse();
@@ -130,7 +133,7 @@ public sealed class ThirdReviewTests : IDisposable
         // Another page's Abort leaves tracking on, so a pulse would be accepted.
         Directory.Panel(1).Abort();
 
-        await repeating.WaitAsync(TimeSpan.FromSeconds(10));
+        await repeating.WaitAsync(TimeSpan.FromSeconds(30));
     }
 
     // ---- Parking ---------------------------------------------------------------------------------------
@@ -230,13 +233,14 @@ public sealed class ThirdReviewTests : IDisposable
         {
             if (method != "Slew") return;
             reached.Set();
-            held.Wait(TimeSpan.FromSeconds(10));
+            held.Wait(TimeSpan.FromSeconds(90));
         };
         var sending = Task.Run(view.SpiralOut);
-        reached.Wait(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        reached.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
+        // The slew is held for far longer than the drawing is given, so a slow computer is not taken for a page held up.
         var drawing = Task.Run(() => (view.SpiralStateOf(0), view.SpiralDistanceDegrees, view.SpiralPoint(1)));
-        var drawn = await Task.WhenAny(drawing, Task.Delay(2000)) == drawing;
+        var drawn = await Task.WhenAny(drawing, Task.Delay(TimeSpan.FromSeconds(30))) == drawing;
         held.Set();
         await sending;
 
@@ -309,9 +313,16 @@ public sealed class ThirdReviewTests : IDisposable
     {
         public ManualResetEventSlim Release { get; } = new();
 
+        /// <summary>It was waited on for the whole time it stays stuck: whoever asked was held up by it.</summary>
+        public volatile bool WaitedOut;
+
         public IReadOnlyList<string> Voices() => [];
 
-        public void Say(string text, string voice, int volume) => Release.Wait(TimeSpan.FromSeconds(10));
+        public void Say(string text, string voice, int volume)
+        {
+            // Once is enough to show it: the rest are not waited for as well.
+            if (!WaitedOut && !Release.Wait(TimeSpan.FromSeconds(60))) WaitedOut = true;
+        }
     }
 
     [Fact]
@@ -320,11 +331,11 @@ public sealed class ThirdReviewTests : IDisposable
         _h.Configure(1, s => s with { Voice = true });
         var speech = new Stuck();
         var voice = new VoiceAnnouncer(_h.Settings, speech, _h.Monitor);
-        var taken = Stopwatch.StartNew();
 
         for (var i = 0; i < 40; i++) voice.Say(1, MountAnnouncement.Stop);
 
-        taken.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(2));
+        // No time is measured: all forty are back while the sound system is still stuck on the first.
+        speech.WaitedOut.ShouldBeFalse("an announcement waited for the sound system");
         speech.Release.Set();
     }
 

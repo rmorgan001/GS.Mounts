@@ -37,21 +37,21 @@ public sealed class FifthReviewTests
         {
             if (!command.StartsWith("degrees|") || Interlocked.Exchange(ref held, 1) != 0) return;
             waiting.Set();
-            answer.Wait(TimeSpan.FromSeconds(10));
+            answer.Wait(TimeSpan.FromSeconds(120));
         };
         var poll = Task.Run(h.Layer.Update);
-        waiting.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        waiting.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         h.Link.Sent.Clear();
 
         var abort = Task.Run(h.Layer.AbortSlew);
         var both = SpinWait.SpinUntil(() =>
         {
-            var sent = h.Link.Sent.ToArray();
+            var sent = h.Link.SentSoFar();
             return sent.Any(c => c.StartsWith("stop|1")) && sent.Any(c => c.StartsWith("stop|2"));
-        }, TimeSpan.FromSeconds(3));
+        }, TimeSpan.FromSeconds(30));
 
         answer.Set();
-        await Task.WhenAll(poll, abort).WaitAsync(TimeSpan.FromSeconds(10));
+        await Task.WhenAll(poll, abort).WaitAsync(TimeSpan.FromSeconds(30));
         both.ShouldBeTrue("axis 2 was not told to stop while the poll waited");
     }
 

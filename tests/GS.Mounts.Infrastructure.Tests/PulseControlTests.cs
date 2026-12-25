@@ -89,14 +89,22 @@ public sealed class PulseControlTests : IDisposable
         {
             thread = Thread.CurrentThread.Name;
             reported.Set();
-            release.Wait(TimeSpan.FromSeconds(5));
+            // Held until the test lets go, well after it has given up waiting for the pulse thread.
+            release.Wait(TimeSpan.FromSeconds(120));
         };
 
         _control.Pulse(Axis.Axis1, 0.002, 10);
 
-        reported.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
-        _ra.Idle.Wait(TimeSpan.FromSeconds(2)).ShouldBeTrue("the pulse thread waited for the handler");
-        thread.ShouldNotBe("Pulse-Axis1");
-        release.Set();
+        try
+        {
+            reported.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+            // The handler is still held: a pulse thread that waited for it would not be idle, however long it is given.
+            _ra.Idle.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the pulse thread waited for the handler");
+            thread.ShouldNotBe("Pulse-Axis1");
+        }
+        finally
+        {
+            release.Set();
+        }
     }
 }

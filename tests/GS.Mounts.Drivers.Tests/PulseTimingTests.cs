@@ -72,7 +72,7 @@ public sealed class PulseTimingTests(ITestOutputHelper output)
             dec.Pulse(0.002, milliseconds + 5);
             foreach (var worker in new[] { ra, dec })
             {
-                worker.Idle.Wait(TimeSpan.FromSeconds(5)).ShouldBeTrue();
+                worker.Idle.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
                 var record = worker.LastPulse!;
                 errors.Add(record.ActualMilliseconds - record.RequestedMilliseconds);
             }

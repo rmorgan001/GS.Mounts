@@ -13,6 +13,37 @@ were not looked at again, and nothing was run for this update.
 Brought up to date again late on 2026-12-24 at `a094a57`, for the reviews of the fixes and what was done about them:
 see "Fix reviews" below.
 
+## Tests and the clock, 2026-12-25
+
+Two tests that trusted fixed times turned CI red five times on 2026-12-24 (#100, #101). The whole suite was then swept
+for the same: tests in 84 files were changed so as not to depend on how fast the computer is, and `CLAUDE.md` at the
+top of the repository now says how tests are to be written. Test code only. Each rewritten test was seen to fail with
+the behaviour it covers broken, unless only a wait's limit was lengthened.
+
+**Found in the server by the sweep, and not fixed:**
+
+- `PointingModelService.Dispose` waits 10 s for its worker and then disposes the queue under it. A worker still busy
+  throws `ObjectDisposedException` on its own thread, which ends the process. Seen as crashed test runs under very
+  heavy load; the server could meet it at a disconnect or shutdown during a long fit.
+- `MountMonitor.Dispose` waits 5 s for its below-normal-priority writer. On a saturated computer it returns with
+  entries unwritten and files open: the last log lines can be lost at shutdown.
+- `AlertService`: a timed save of `notices.json` that fails, because something holds the file at that moment, is not
+  tried again until the next change or the shutdown.
+- A GoTo to a tracking target can end "The mount did not reach the target" when the processor is starved: the slew
+  planner times each correction by the last. No race was found. Seen in tests with eight runs at once.
+- `MountSession.ConnectTimeout` of 30 s was passed three times with eight test runs at once.
+- `ReplyReader.Read` looks at its deadline before it reads, so a link thread held up for longer than the first-byte
+  wait reports no reply though the reply is in the buffer. A note; real timeouts are longer.
+
+**Tests still at risk, and why they were left:**
+
+- `PulseTimingTests.Pulses_have_the_requested_length_while_polling`: an acceptance test on real time with limits the
+  owner set (2 ms median; 5 ms at the 95th percentile, 20 ms on CI). It read 5.3 ms once with 72 runs at once.
+- `MonitorTests`: fail on a saturated computer for the `MountMonitor.Dispose` reason above. Never seen in CI.
+- The Sky-Watcher goto-pulse tests: the driver has its own 3.5 s limit on a stopwatch that a test cannot move.
+- `HealthGuidingTests` and most of `ClientWatchdogSessionTests` (Slow): end to end on real time.
+- Any test with a blocking slew can meet the starved GoTo above.
+
 ## Fix reviews, 2026-12-24
 
 - **Releases.** 0.1.7 is published as a pre-release. 0.1.8 holds everything in this section. Work goes through pull

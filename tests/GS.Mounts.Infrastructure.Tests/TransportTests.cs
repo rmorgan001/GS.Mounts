@@ -31,6 +31,10 @@ public sealed class TransportTests : IDisposable
 
     private int MountPort => ((IPEndPoint)_mount.Client.LocalEndPoint!).Port;
 
+    // How long a reply that is on its way is waited for. It comes in a moment; the wait is long so that a build
+    // computer busy with other tests, which can stop a thread for a second and more, is not taken for a silent mount.
+    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+
     // What an unplugged adapter leads to: the words go into the log and onto the Notices page.
     [Fact]
     public void A_serial_port_that_is_not_there_says_so_in_words()
@@ -68,7 +72,7 @@ public sealed class TransportTests : IDisposable
 
         transport.Write(":e1\r"u8);
         var buffer = new byte[32];
-        var count = transport.Read(buffer, TimeSpan.FromSeconds(2));
+        var count = transport.Read(buffer, Patience);
 
         (await seen).ShouldBe(":e1\r");
         Encoding.ASCII.GetString(buffer, 0, count).ShouldBe("=020883\r");
@@ -82,11 +86,12 @@ public sealed class TransportTests : IDisposable
         transport.Write(":e1\r"u8);
 
         var buffer = new byte[3];
-        var first = transport.Read(buffer, TimeSpan.FromSeconds(2));
+        var first = transport.Read(buffer, Patience);
         var text = Encoding.ASCII.GetString(buffer, 0, first);
         var rest = new byte[16];
-        text += Encoding.ASCII.GetString(rest, 0, transport.Read(rest, TimeSpan.FromSeconds(1)));
+        text += Encoding.ASCII.GetString(rest, 0, transport.Read(rest, Patience));
 
+        (await seen).ShouldBe(":e1\r");
         first.ShouldBe(3);
         text.ShouldBe(Encoding.ASCII.GetString(new byte[] { 61, 48, 50, 48, 56, 56, 51, 13 }));
     }
@@ -106,7 +111,7 @@ public sealed class TransportTests : IDisposable
         var seen = Answer("=1\r");
         transport.Write(":a1\r"u8);
         await seen;
-        SpinWait.SpinUntil(() => transport.BytesToRead > 0, TimeSpan.FromSeconds(2)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => transport.BytesToRead > 0, Patience).ShouldBeTrue();
 
         transport.DiscardInput();
 

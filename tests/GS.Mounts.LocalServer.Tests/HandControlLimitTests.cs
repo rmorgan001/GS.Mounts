@@ -83,14 +83,20 @@ public sealed class HandControlLimitTests : IDisposable
         await view.Release(Sent(button, reversed));
         SessionHarness.Until(() => !_h.Slots[1].Mount.Layer.Slewing, "the mount to stop");
 
-        var at = Headroom(view).ShouldNotBeNull();
+        // A reading too old to be used has no limit in it: on a busy computer the next one is waited for.
+        LimitHeadroom? read = null;
+        SessionHarness.Until(() => (read = Headroom(view)) is not null, "a reading of the mount at the limit", 30);
+        var at = read.ShouldNotBeNull();
         at.Kind.ShouldBeOneOf(LimitKind.HourAngleEast, LimitKind.HourAngleWest);
         HandStatus.PadBlocked(button, reversed, flipped, at).ShouldBeTrue("the button that goes further is greyed");
         HandStatus.PadBlocked(-button, reversed, flipped, at).ShouldBeFalse("the way back is left");
 
         // And the button that is left does lead away from the limit.
         await view.Press(Sent(-button, reversed));
-        SessionHarness.Until(() => Headroom(view) is not { Degrees: < 2 }, "the mount to come away from the limit", 30);
+        // Seen in a reading that can be used: one too old has no limit in it either, and was taken for the mount having
+        // come away when it had hardly begun to.
+        SessionHarness.Until(() => Headroom(view) is not { Degrees: < 2 } && view.State is { Stale: false, Snapshot: not null },
+            "the mount to come away from the limit", 30);
         await view.Release(Sent(-button, reversed));
         HandStatus.PadBlocked(button, reversed, flipped, Headroom(view)).ShouldBeFalse();
     }

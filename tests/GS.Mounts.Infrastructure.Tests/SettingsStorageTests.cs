@@ -53,19 +53,6 @@ public sealed class SettingsStorageTests : IDisposable
         settings.Save(slot);
     }
 
-    // Holds a file for a while, as an antivirus or a backup does.
-    private static Task Hold(string file, FileShare share, int milliseconds)
-    {
-        var held = new FileStream(file, FileMode.Open, FileAccess.Read, share);
-        // Let go on a thread of its own: the store waits about a second, and the thread pool, busy with other tests, can
-        // be longer than that in getting round to it.
-        return Task.Factory.StartNew(() =>
-        {
-            Thread.Sleep(milliseconds);
-            held.Dispose();
-        }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
-    }
-
     [Fact]
     public void A_missing_file_with_a_backup_is_recovered_from_it()
     {
@@ -83,43 +70,60 @@ public sealed class SettingsStorageTests : IDisposable
         settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
     }
 
+    // Held, as by an antivirus or a backup, for as long as the settings take to give it up: however long that is.
     [Fact]
-    public async Task A_backup_that_cannot_be_read_just_now_is_not_written_over()
+    public void A_backup_that_cannot_be_read_just_now_is_not_written_over()
     {
         SaveTwice(Parked());
         File.Delete(FilePath);
-        var held = Hold(Backup, FileShare.None, 6000);
-
-        var settings = Open();
+        SettingsService settings;
+        using (new FileStream(Backup, FileMode.Open, FileAccess.Read, FileShare.None))
+            settings = Open();
 
         settings.IsReadOnly.ShouldBeTrue();
-        await held;
         Open().GetSlot(1).DisplayName.ShouldBe("EQ6");
     }
 
+    // The file is let go when the settings are seen to wait for it, not after a time. They wait about a second: a
+    // computer too busy to let go within that is given another go, which a file given up at once never passes.
     [Fact]
-    public async Task A_file_held_for_a_moment_is_read_once_it_is_freed()
+    public void A_file_held_for_a_moment_is_read_once_it_is_freed()
     {
         SaveTwice(Parked());
-        var held = Hold(FilePath, FileShare.None, 300);
+        SettingsService? read = null;
+        for (var go = 1; go <= HeldFile.Goes && read is null; go++)
+        {
+            var settings = HeldFile.LetGoOnceWaitedFor(FilePath, FileShare.None, Open);
+            if (!settings.IsReadOnly) read = settings;
+        }
 
-        var settings = Open();
-
-        await held;
-        settings.IsReadOnly.ShouldBeFalse();
-        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+        read.ShouldNotBeNull("the file was given up each time");
+        read.GetSlot(1).DisplayName.ShouldBe("EQ6");
     }
 
     [Fact]
-    public async Task A_save_waits_for_another_program_to_let_go()
+    public void A_save_waits_for_another_program_to_let_go()
     {
         SaveTwice(Parked());
         var settings = Open();
-        var held = Hold(FilePath, FileShare.Read, 200);
+        var saved = false;
+        for (var go = 1; go <= HeldFile.Goes && !saved; go++)
+        {
+            saved = HeldFile.LetGoOnceWaitedFor(FilePath, FileShare.Read, () =>
+            {
+                try
+                {
+                    settings.Save(Parked() with { DisplayName = "Shed" });
+                    return true;
+                }
+                catch (SettingsException)
+                {
+                    return false;
+                }
+            });
+        }
 
-        settings.Save(Parked() with { DisplayName = "Shed" });
-
-        await held;
+        saved.ShouldBeTrue("the save gave the file up each time");
         Open().GetSlot(1).DisplayName.ShouldBe("Shed");
     }
 

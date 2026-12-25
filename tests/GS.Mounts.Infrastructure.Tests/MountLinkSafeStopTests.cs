@@ -19,16 +19,19 @@ using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.Infrastructure.Tests.Fakes;
-using GS.Mounts.Infrastructure.Timing;
 using Shouldly;
 
 namespace GS.Mounts.Infrastructure.Tests;
 
-/// <summary>What a failing link does to be sure that the mount is at rest.</summary>
+/// <summary>
+/// What a failing link does to be sure that the mount is at rest. The mount here answers at once or not at all, and the
+/// link's clock runs only while the link listens for an answer: a link whose thread a busy computer keeps from running
+/// for longer than a reply is waited for does not find a reply that has come to be late, nor a silence to be shorter.
+/// </summary>
 public sealed class MountLinkSafeStopTests : IDisposable
 {
-    /// <summary>A mount that answers by rule; null is silence.</summary>
-    private sealed class Answering : ITransport
+    /// <summary>A mount that answers by rule; null is silence. Listening to it is what makes the clock run.</summary>
+    private sealed class Answering(FakeClock clock) : ITransport
     {
         private readonly ConcurrentQueue<byte> _out = new();
         public ConcurrentQueue<(int Open, string Text)> Written { get; } = new();
@@ -57,8 +60,11 @@ public sealed class MountLinkSafeStopTests : IDisposable
 
         public int Read(Span<byte> buffer, TimeSpan timeout)
         {
+            // A silence lasts as long as it is listened for, and counts for no more than was asked.
             var watch = System.Diagnostics.Stopwatch.StartNew();
             while (_out.IsEmpty && watch.Elapsed < timeout) Thread.Sleep(1);
+            var listened = watch.Elapsed;
+            clock.Advance(listened < timeout ? listened : timeout);
             var count = 0;
             while (count < buffer.Length && _out.TryDequeue(out var b)) buffer[count++] = b;
             return count;
@@ -77,7 +83,7 @@ public sealed class MountLinkSafeStopTests : IDisposable
             LinkHarness.Text(responses[0]) == "FFFFFF" ? "the mount lost power" : null;
     }
 
-    private readonly MountClock _clock = new();
+    private readonly FakeClock _clock = new();
     private readonly RecordingLog _log = new();
     private readonly ConcurrentQueue<bool> _unconfirmed = new();
     private Answering _mount = null!;
@@ -92,12 +98,13 @@ public sealed class MountLinkSafeStopTests : IDisposable
 
     private MountLink Link(Func<string, int, string?> answer, bool safety = true)
     {
-        _mount = new Answering { Answer = answer };
+        _mount = new Answering(_clock) { Answer = answer };
         var options = new MountLinkOptions
         {
             DegradedAfter = 1, FaultAfter = 1, ReopenDelay = TimeSpan.FromMilliseconds(5),
             SafeStopDelays = [TimeSpan.Zero, TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(5)],
-            UnconfirmedStopInterval = TimeSpan.FromMilliseconds(50),
+            // No wait between the rounds, which the clock here would not see pass: each still listens for its answers.
+            UnconfirmedStopInterval = TimeSpan.Zero,
             EmergencyStop = () => _link.Submit(Request("stop", RequestKind.Stop)),
             Safety = safety ? new Safety((t, k) => Request(t, k)) : null
         };
@@ -111,14 +118,12 @@ public sealed class MountLinkSafeStopTests : IDisposable
 
     private string[] Written(int open) => [.. _mount.Written.Where(w => w.Open == open).Select(w => w.Text)];
 
+    // What is waited for comes in a moment. The limit is for a test that has failed, and is long so that a busy
+    // computer is not taken for one.
     private static void Wait(Func<bool> condition) =>
-        SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
-    public void Dispose()
-    {
-        _link.Dispose();
-        _clock.Dispose();
-    }
+    public void Dispose() => _link.Dispose();
 
     [Fact]
     public void Recovery_has_the_mount_confirm_it_is_at_rest_before_and_after_the_line_is_reopened()
@@ -206,9 +211,15 @@ public sealed class MountLinkSafeStopTests : IDisposable
 
         var watch = System.Diagnostics.Stopwatch.StartNew();
         _link.Dispose();
+        var closing = watch.Elapsed;
 
-        watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(2));
         _link.State.ShouldBe(LinkState.Disconnected);
+        // A link that had not ended goes on opening the line and sending its stops, round after round.
+        var (opens, written) = (_mount.Opens, _mount.Written.Count);
+        Thread.Sleep(300);
+        (_mount.Opens, _mount.Written.Count).ShouldBe((opens, written));
+        // A close that waited for the mount to be stopped would wait half a minute for it.
+        closing.ShouldBeLessThan(TimeSpan.FromSeconds(20));
     }
 
     [Fact]
@@ -216,18 +227,16 @@ public sealed class MountLinkSafeStopTests : IDisposable
     {
         Link((command, _) => command == "stop" ? AtRest : null, safety: false);
         // A reply so late that the stop can only finish in time by not waiting for it: the poll would be waited for
-        // half a minute, and the stop must be done within the five seconds given, however busy the computer is.
-        var poll = Request("poll", RequestKind.Poll, Lane.Normal, firstByteMs: 30000, retries: 0);
+        // ten minutes, and the stop must be done within the half minute given, however busy the computer is.
+        var poll = Request("poll", RequestKind.Poll, Lane.Normal, firstByteMs: 600000, retries: 0);
         _link.Submit(poll);
         Wait(() => !_mount.Written.IsEmpty);
 
         var stop = Request("stop", RequestKind.Stop);
-        var watch = System.Diagnostics.Stopwatch.StartNew();
         _link.Submit(stop);
 
-        await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
-        // Far short of the thirty seconds the poll would be waited for, with room for a busy build computer.
-        watch.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(10));
+        // Not Task.WaitAsync: its timer can be handled before the answer is when the thread pool is busy.
+        Wait(() => stop.Done.Task.IsCompleted);
         (await stop.Done.Task).IsOk.ShouldBeTrue();
         (await poll.Done.Task).IsOk.ShouldBeFalse();
         _link.State.ShouldBe(LinkState.Connected);
@@ -238,21 +247,23 @@ public sealed class MountLinkSafeStopTests : IDisposable
     {
         var asked = 0;
         Link((command, _) => command == "stop" ? AtRest : ++asked == 1 ? null : "=123456", safety: false);
-        var question = Request("question", RequestKind.Query, Lane.Normal, firstByteMs: 3000, retries: 0);
+        // Waited for ten minutes if it is not cut short: the stop is sent while it waits, however long the computer
+        // takes to get round to sending it.
+        var question = Request("question", RequestKind.Query, Lane.Normal, firstByteMs: 600000, retries: 0);
         _link.Submit(question);
         Wait(() => !_mount.Written.IsEmpty);
 
         _link.Submit(Request("stop", RequestKind.Stop));
 
-        // Not Task.WaitAsync: its timer can be handled before the answer is when the thread pool is busy. No time limit
-        // is needed: a question not cut short for the stop goes unanswered, which the checks below see.
+        // Not Task.WaitAsync: its timer can be handled before the answer is when the thread pool is busy. A question
+        // not cut short for the stop is not answered within the wait.
         Wait(() => question.Done.Task.IsCompleted);
         LinkHarness.Text(await question.Done.Task).ShouldBe("123456");
         _mount.Written.Select(w => w.Text).ShouldBe(["question", "stop", "question"]);
     }
 
     [Fact]
-    public async Task A_command_that_changes_the_mount_is_waited_for_whatever_is_to_be_stopped()
+    public void A_command_that_changes_the_mount_is_waited_for_whatever_is_to_be_stopped()
     {
         // Timed from the moment the set is written, which is when its wait begins: a busy computer that is slow to
         // notice the write cannot make the stop seem to have come sooner than the set's wait allowed.
@@ -268,7 +279,7 @@ public sealed class MountLinkSafeStopTests : IDisposable
         var stop = Request("stop", RequestKind.Stop);
 
         _link.Submit(stop);
-        await stop.Done.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Wait(() => stop.Done.Task.IsCompleted);
 
         written.IsRunning.ShouldBeTrue("the set was never written, so its wait was never timed");
         // The set's wait is 300 ms; a little is allowed for the timer's coarseness.

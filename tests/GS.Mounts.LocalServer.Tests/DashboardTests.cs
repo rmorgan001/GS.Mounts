@@ -111,8 +111,12 @@ public sealed class DashboardTests : IDisposable
     public void Shows_telemetry_capabilities_and_link_statistics()
     {
         var view = Connected();
-        Thread.Sleep(200);
-        view.Refresh();
+        // The figures come with the polls, whenever this computer gets to them.
+        SessionHarness.Until(() =>
+        {
+            view.Refresh();
+            return view.State is { Stale: false, Link.Normal.AverageRoundTrip.Ticks: > 0 };
+        }, "the link's figures and a fresh reading", 30);
 
         view.State.Snapshot!.AtHome.ShouldBeTrue();
         view.State.Capabilities!.CanPark.ShouldBeTrue();

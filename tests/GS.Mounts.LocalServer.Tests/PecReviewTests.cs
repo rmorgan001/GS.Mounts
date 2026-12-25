@@ -47,7 +47,7 @@ public sealed class PecReviewTests : IDisposable
         return pec;
     }
 
-    private static void Wait(Func<bool> condition, string what, int seconds = 15)
+    private static void Wait(Func<bool> condition, string what, int seconds = 30)
     {
         var end = DateTime.UtcNow.AddSeconds(seconds);
         while (!condition())
@@ -194,7 +194,7 @@ public sealed class PecReviewTests : IDisposable
         // Long enough that time since playback started and the worm's own phase have parted.
         Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
         Thread.Sleep(2000);
-        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase before the rename", 5);
+        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase before the rename");
 
         pec.Rename(name, "renamed");
         Thread.Sleep(1000);
@@ -202,7 +202,7 @@ public sealed class PecReviewTests : IDisposable
         pec.Read().Selected!.Name.ShouldBe("renamed");
         pec.Read().Playback.Running.ShouldBeTrue();
         // Looked at more than once, as the two phases are read a moment apart on a busy computer.
-        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the rename", 5);
+        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the rename");
     }
 
     // How far playback's phase is from the worm's, in turns, the shorter way round.

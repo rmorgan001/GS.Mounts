@@ -212,14 +212,14 @@ public sealed class PointingModelCardTests : IDisposable
         Switch(true);
         _h.Slots[1].Connect(1);
         var service = _h.Slots[1].Mount.PointingModel!;
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         var site = _h.Sites.Create(new("Dark field", 40, -3, 600));
         var panel = new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor, sites: _h.Sites).Panel(1);
         panel.PointingNewModel("Refractor", "80 mm");
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         var model = panel.ReadPointingModel().Models.Single(m => m.Name == "Refractor").Id;
         panel.PointingSetModelSite(model, site.Id);
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         panel.ReadPointingModel().Models.Single(m => m.Id == model).DefaultSiteId.ShouldBe(site.Id);
 
         _h.Sites.Delete(site.Id);
@@ -260,7 +260,7 @@ public sealed class PointingModelCardTests : IDisposable
         var first = service.Result!.FrameId;
 
         Panel().NewPointingSetup();
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         service.Result!.FrameId.ShouldNotBe(first);
     }
@@ -434,7 +434,7 @@ public sealed class PointingModelCardTests : IDisposable
             telescope.SyncToCoordinates(telescope.RightAscension + 0.004, telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05));
         }
         var service = _h.Slots[1].Mount.PointingModel!;
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         var model = Panel().ReadPointingModel();
         var port = TestPort.Next();
@@ -509,10 +509,10 @@ public sealed class PointingModelCardTests : IDisposable
         }
 
         var service = _h.Slots[1].Mount.PointingModel!;
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         var sound = await Page();
         service.PositionJumped(new GS.Mounts.Core.Domain.AxisPosition(10, 10));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         var doubted = await Page();
 
         sound.ShouldContain("Syncs in more places would raise it.");
@@ -548,7 +548,7 @@ public sealed class PointingModelCardTests : IDisposable
         var service = _h.Slots[1].Mount.PointingModel!;
         service.CreateModel("Other", "");
         service.NewSetup();
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         var page = await PolarPage();
 
@@ -567,10 +567,10 @@ public sealed class PointingModelCardTests : IDisposable
         var first = service.Result!.FrameId;
 
         Panel().PointingPoleAdjusted();
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         var second = service.Result!.FrameId;
         _h.Slots[1].PoleAdjusted();
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         second.ShouldNotBe(first);
         service.Result!.FrameId.ShouldNotBe(second);
@@ -586,7 +586,7 @@ public sealed class PointingModelCardTests : IDisposable
 
         Switch(true); // followed mid-session
         _h.Slots[1].DriftMeasured(reading);
-        await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         // No fit yet, so the comparison cannot be made, but the run is held for when there is.
         _h.Slots[1].Mount.PointingModel!.Result!.Polar.Missing.ShouldContain(GS.Mounts.PointingModel.Models.PolarCondition.Drift);
@@ -737,7 +737,7 @@ public sealed class PointingModelCardTests : IDisposable
         telescope.Tracking = true;
         for (var i = 0; i < 12; i++)
             telescope.SyncToCoordinates(telescope.RightAscension + 0.004, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05), -89.9, 89.9));
-        await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         var model = Panel().ReadPointingModel();
 

@@ -55,7 +55,7 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     // Looks now and then: the engine's own timer shares the lock that reading its state takes, and a tight loop of reads would starve it.
-    private static void Wait(Func<bool> condition, string what, int seconds = 15)
+    private static void Wait(Func<bool> condition, string what, int seconds = 30)
     {
         var end = DateTime.UtcNow.AddSeconds(seconds);
         while (!condition())
@@ -66,12 +66,20 @@ public sealed class PecResyncEngineTests : IDisposable
     }
 
     // Captures a worm turn of the Simulator's own error and returns the model's name.
+    // The engine looks twice a second, and a computer busy enough to miss nearly half its looks in a worm turn leaves
+    // too few samples for a curve: that says nothing of what these tests are about, and the turn is captured again.
     private static string Capture(PecEngine pec)
     {
-        pec.StartCapture(PecSource.Simulator, 1);
-        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
-            "a worm turn to be captured", 60);
-        var capture = pec.Read().Capture;
+        PecCaptureState capture;
+        var tries = 0;
+        do
+        {
+            pec.StartCapture(PecSource.Simulator, 1);
+            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+                "a worm turn to be captured", 120);
+            capture = pec.Read().Capture;
+        } while (capture.Stage == PecCaptureStage.Failed && ++tries < 4
+                 && capture.Message?.Contains("samples are needed", StringComparison.Ordinal) == true);
         capture.Stage.ShouldBe(PecCaptureStage.Done, capture.Message);
         return capture.ModelName!;
     }
@@ -241,11 +249,18 @@ public sealed class PecResyncEngineTests : IDisposable
 
         // Tracking stops: what was drawn stays as it was, and is no longer added to.
         session.Command(layer => layer.Tracking = false);
-        Thread.Sleep(1500);
+        // The engine's looks come late on a busy computer, and one may be under way as tracking stops: the line is
+        // watched until it has stayed as it was for three looks' time. A line still added to would never stay so.
         var held = pec.Read().Trace;
+        for (var go = 0;; go++)
+        {
+            Thread.Sleep(1500);
+            var now = pec.Read().Trace;
+            if (now.Count == held.Count) break;
+            go.ShouldBeLessThan(10, "the line was still added to with tracking stopped");
+            held = now;
+        }
         held.Count.ShouldBeGreaterThan(3);
-        Thread.Sleep(1500);
-        pec.Read().Trace.Count.ShouldBe(held.Count);
 
         // Tracking again: the line goes on to the right of what was drawn, not back over it.
         session.Command(layer => layer.Tracking = true);
@@ -329,10 +344,12 @@ public sealed class PecResyncEngineTests : IDisposable
         Thread.Sleep(600);
 
         // The worm turns once in 30 seconds, so it has moved by the time gone and no more; the sync alone was 0.4 of a turn.
+        // What was read before is as old as playback's last look, which is late on a busy computer: a tenth of a turn,
+        // three seconds, is allowed for that, and a phase the sync had moved would still be far outside it.
         var after = pec.Read();
         var turned = (DateTime.UtcNow - since).TotalSeconds / 30;
-        Apart(after.Playback.Phase!.Value, before.Playback.Phase!.Value).ShouldBeLessThan(turned + 0.03);
-        Apart(after.Phase!.Value, before.Phase!.Value).ShouldBeLessThan(turned + 0.03);
+        Apart(after.Playback.Phase!.Value, before.Playback.Phase!.Value).ShouldBeLessThan(turned + 0.1);
+        Apart(after.Phase!.Value, before.Phase!.Value).ShouldBeLessThan(turned + 0.1);
         after.Playback.Running.ShouldBeTrue();
         pec.SetPlayback(false);
     }
