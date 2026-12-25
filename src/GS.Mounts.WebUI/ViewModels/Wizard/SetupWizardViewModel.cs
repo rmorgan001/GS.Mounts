@@ -109,16 +109,18 @@ public sealed class SetupWizardViewModel : ObservableObject
         // Until the draft has followed a site, the slot's own note of the hemisphere, and a fork's of its latitude,
         // says what its positions are for.
         var was = draft.ParkLatitude ?? WizardRules.MadeFor(draft.Settings, latitude);
-        SlotSettings There(SlotSettings slot)
-        {
-            var moved = WizardRules.Move(slot, was, latitude, Mirrored(slot.DriverId));
-            return moved with { Park = moved.Park with { South = south } };
-        }
         return draft with
         {
-            ParkLatitude = latitude, Settings = There(draft.Settings),
-            Left = draft.Left.ToDictionary(kind => kind.Key, kind => There(kind.Value))
+            ParkLatitude = latitude, Settings = There(draft.Settings, was, latitude),
+            Left = draft.Left.ToDictionary(kind => kind.Key, kind => There(kind.Value, was, latitude))
         };
+    }
+
+    // A slot's positions moved from one latitude to another, and noted as made for it.
+    private SlotSettings There(SlotSettings slot, double was, double latitude)
+    {
+        var moved = WizardRules.Move(slot, was, latitude, Mirrored(slot.DriverId));
+        return moved with { Park = moved.Park with { South = latitude < 0 } };
     }
 
     /// <summary>What is wrong with the step shown.</summary>
@@ -508,10 +510,11 @@ public sealed class SetupWizardViewModel : ObservableObject
                 && _sites.GetAll().FirstOrDefault(s => SamePlace(s, CustomSite.From(place))) is { } known)
                 filled = filled with { Site = SlotSite.LinkedTo(known.Id) };
             var latitude = _sites.Resolve(filled.Site)?.LatitudeDegrees;
+            // The latitude the draft's positions were for until now.
+            var from = latitude is { } to ? Draft.ParkLatitude ?? WizardRules.MadeFor(before, to) : (double?)null;
             // What was imported is already for its own site; the positions that were here before move to it, unless
             // the import turned them itself, which its note of the hemisphere shows.
-            if (latitude is { } now && filled.Park.South == before.Park.South
-                && (Draft.ParkLatitude ?? WizardRules.MadeFor(before, now)) is var was && now != was)
+            if (latitude is { } now && filled.Park.South == before.Park.South && from is { } was && now != was)
             {
                 var there = WizardRules.Move(before, was, now, Mirrored(before.DriverId));
                 var moved = there.Park.Positions;
@@ -535,6 +538,10 @@ public sealed class SetupWizardViewModel : ObservableObject
             Answer(d => d with
             {
                 Settings = filled, ParkLatitude = latitude ?? d.ParkLatitude,
+                // The import knows nothing of a kind of mount left behind, whose positions move to the site too.
+                Left = latitude is { } stands && from is { } made
+                    ? d.Left.ToDictionary(kind => kind.Key, kind => There(kind.Value, made, stands))
+                    : d.Left,
                 Imported = [.. d.Imported.Union(groups).Order()],
                 ImportProblems = [.. report.Rejected, .. report.Notes]
             });

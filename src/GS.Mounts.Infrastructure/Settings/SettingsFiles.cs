@@ -71,7 +71,7 @@ public sealed class SettingsFiles(
         if (isConnected(slot))
             throw new SettingsException($"Disconnect {SlotLabel.ChooserName(slot)} to import its settings");
         var read = ReadSlot(slot, json);
-        settings.UpdateSlot(slot, now => AsItStands(read, now));
+        settings.UpdateSlot(slot, now => Noted(AsItStands(read, now)));
         UiLog.Write(monitor, slot, "ImportSlotFile");
     }
 
@@ -104,6 +104,14 @@ public sealed class SettingsFiles(
         Park = read.Park with { AtPark = now.Park.AtPark },
         Pec = (read.Pec ?? new PecSettings()).WithStepCountOf(now.Pec)
     };
+
+    // Positions in a file that does not say which side of the equator they were made for, or a fork's at which
+    // latitude, were made for the site that comes with them: noted before that site can be changed, as the server
+    // does for its own file when it starts.
+    private SlotSettings Noted(SlotSettings slot) =>
+        (sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg) is { } latitude
+            ? HemisphereTurn.Noted(slot, latitude)
+            : slot;
 
     public void ImportServer(string json)
     {

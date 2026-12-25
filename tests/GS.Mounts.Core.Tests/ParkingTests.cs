@@ -60,6 +60,29 @@ public sealed class ParkingTests
         Math.Cos((park.AzimuthDegrees - azimuth) * Math.PI / 180).ShouldBe(1, 1e-9);
     }
 
+    // Toward the equator is on the meridian, with the tube on the near side of the pole: not half a turn round and
+    // reached through the pole, which is outside a fork's travel. Near the equator it used to come out so.
+    [Theory]
+    [InlineData(60)]
+    [InlineData(14)]
+    [InlineData(10)]
+    [InlineData(5)]
+    [InlineData(1)]
+    [InlineData(0)]
+    [InlineData(-1)]
+    [InlineData(-10)]
+    [InlineData(-60)]
+    public void Fork_defaults_are_not_reached_through_the_pole(double latitude)
+    {
+        var geometry = Geometry(AlignmentMode.Polar, latitude);
+
+        foreach (var position in new[] { DefaultPositions.Home(geometry), DefaultPositions.Park(geometry) })
+        {
+            position.Axis1Degrees.ShouldBe(0, 1e-9);
+            position.Axis2Degrees.ShouldBeInRange(-90, 90);
+        }
+    }
+
     [Theory]
     [InlineData(90, 90, true)]
     [InlineData(90.1, 90, true)]

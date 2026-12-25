@@ -385,6 +385,23 @@ public sealed class MountImportTests : IDisposable
         PreviewOf().Report.Notes.ShouldContain(n => n.Contains("turned"));
     }
 
+    // The same angles as the source's would be right at the site, but the mount's own are still as made for the north.
+    [Fact]
+    public void Park_positions_saved_for_a_turn_the_mount_still_owes_are_said_to_be_turned()
+    {
+        Target();
+        Source();
+        Stands(2, -33);
+        TargetWithItsOwn(51.5);
+        Stands(1, -33);
+
+        var preview = PreviewOf();
+
+        Group(preview, ImportGroup.Park).Changes
+            .ShouldContain(c => c.Field == "Park position Roof" && c.Imported == "170, 20");
+        preview.Report.Notes.ShouldContain(n => n.Contains("turned"));
+    }
+
     [Fact]
     public void Importing_park_positions_keeps_the_mounts_other_ones()
     {
@@ -397,12 +414,14 @@ public sealed class MountImportTests : IDisposable
 
         Import.Apply(PreviewOf(), [ImportGroup.Park]);
 
-        // With no site of its own the positions are for the source's, and the mount's own are turned to go with them.
-        _settings.GetSlot(1).Park.South.ShouldBe(false);
+        // Its own are as they were noted, made for the south, and the imported one is saved to go with them.
+        _settings.GetSlot(1).Park.South.ShouldBe(true);
         _settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Shed", "Roof"]);
-        Position("Shed").ShouldBe(new AxisPosition(179, 2));
-        Position("Roof").ShouldBe(new AxisPosition(10, 20));
+        Position("Shed").ShouldBe(new AxisPosition(1, 2));
+        Position("Roof").ShouldBe(new AxisPosition(170, 20));
         _settings.GetSlot(1).Park.Name.ShouldBe("Roof");
+        // Given a site in the north, where the source's is, the connection turns them together.
+        Connected(51.5).Park.Positions.Select(p => p.Position).ShouldBe([new(179, 2), new(10, 20)]);
     }
 
     // The slot as its next connection would leave it at a latitude.
@@ -418,8 +437,9 @@ public sealed class MountImportTests : IDisposable
         }
     });
 
+    // The mount may be connected, and keeps its hemisphere until it next connects: nothing is turned under it.
     [Fact]
-    public void A_site_and_park_positions_imported_together_across_the_equator_turn_the_mounts_own_positions()
+    public void A_site_and_park_positions_imported_together_across_the_equator_leave_the_turn_to_the_connection()
     {
         Target();
         Source();
@@ -429,12 +449,35 @@ public sealed class MountImportTests : IDisposable
         Import.Apply(PreviewOf(), [ImportGroup.Site, ImportGroup.Park]);
 
         var slot = _settings.GetSlot(1);
-        // Nothing is left for the connection to do.
-        HemisphereTurn.Follow(slot, -33, false).ShouldBeSameAs(slot);
+        slot.Site!.Custom!.LatitudeDeg.ShouldBe(-33);
+        slot.Park.South.ShouldBe(false);
+        // The imported position is saved as the mount's own are noted, so that one turn serves them all.
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(10, 20)), ("Roof", new AxisPosition(170, 20))]);
+        slot.HomePosition.ShouldBe(new AxisPosition(30, 40));
+        slot = Connected(-33);
         slot.Park.South.ShouldBe(true);
         slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
             [("Own", new AxisPosition(170, 20)), ("Roof", new AxisPosition(10, 20))]);
         slot.HomePosition.ShouldBe(new AxisPosition(150, 40));
+    }
+
+    // The wizard makes the turns in its draft itself, and saves it only with the mount disconnected.
+    [Fact]
+    public void Filling_the_wizards_draft_across_the_equator_still_turns_the_mounts_own_positions()
+    {
+        Target();
+        Source();
+        Stands(2, -33);
+        TargetWithItsOwn(51.5);
+
+        var (filled, _, _) = Import.Fill(_settings.GetSlot(1), Import.Mounts(1).Single());
+
+        filled.Site!.Custom!.LatitudeDeg.ShouldBe(-33);
+        filled.Park.South.ShouldBe(true);
+        filled.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(170, 20)), ("Roof", new AxisPosition(10, 20))]);
+        filled.HomePosition.ShouldBe(new AxisPosition(150, 40));
     }
 
     [Fact]
@@ -479,7 +522,13 @@ public sealed class MountImportTests : IDisposable
 
         Import.Apply(PreviewOf(), [ImportGroup.Park]);
 
-        var slot = Connected(-33);
+        // The turn is still owed, and the imported position waits for it with the mount's own.
+        var slot = _settings.GetSlot(1);
+        slot.Park.South.ShouldBe(false);
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(10, 20)), ("Roof", new AxisPosition(10, 20))]);
+        slot.HomePosition.ShouldBe(new AxisPosition(30, 40));
+        slot = Connected(-33);
         slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
             [("Own", new AxisPosition(170, 20)), ("Roof", new AxisPosition(170, 20))]);
         slot.HomePosition.ShouldBe(new AxisPosition(150, 40));
@@ -500,11 +549,12 @@ public sealed class MountImportTests : IDisposable
     }
 
     // A fork's home is level toward the equator, so it depends on the latitude and not only on its side.
+    private static AxisPosition Home(double latitude) => Core.Pointing.DefaultPositions.Home(
+        new Core.Pointing.AxisGeometry(new Core.Pointing.GeometryOptions(AlignmentMode.Polar, latitude)));
+
     [Fact]
-    public void A_forks_own_park_position_at_home_goes_home_when_an_import_turns_it()
+    public void A_forks_own_park_position_at_home_still_goes_home_at_the_connection_after_an_import()
     {
-        AxisPosition Home(double latitude) => Core.Pointing.DefaultPositions.Home(
-            new Core.Pointing.AxisGeometry(new Core.Pointing.GeometryOptions(AlignmentMode.Polar, latitude)));
         Target("Polar");
         Source(type: "Polar");
         Stands(2, -60);
@@ -521,12 +571,65 @@ public sealed class MountImportTests : IDisposable
 
         Import.Apply(PreviewOf(), [ImportGroup.Park]);
 
-        Position("Home").ShouldBe(Home(-60));
-        _settings.GetSlot(1).Park.Latitude.ShouldBe(-60);
+        Position("Home").ShouldBe(Home(10));
+        _settings.GetSlot(1).Park.Latitude.ShouldBe(10);
+        var slot = Connected(-60);
+        slot.Park.Positions.Single(p => p.Name == "Home").Position.ShouldBe(Home(-60));
+        slot.Park.Latitude.ShouldBe(-60);
+    }
+
+    // A parked fork with no park position chosen stands at the usual one of the latitude noted, which is all that
+    // says where: the next connection takes the mount to be there.
+    [Fact]
+    public void Park_positions_imported_onto_a_parked_fork_leave_the_latitude_it_was_parked_at()
+    {
+        Target("Polar");
+        Source(type: "Polar");
+        Change(2, s => s with { Park = s.Park with { Name = null } });
+        Change(1, s => s with
+        {
+            Site = new ObservingSite(10, 0, 0),
+            Park = new ParkSettings
+            {
+                Positions = [new ParkPosition("Home", Home(10))], South = false, Latitude = 10, AtPark = true
+            }
+        });
+        // Its site has moved since it was parked, and it has not connected since.
+        Stands(1, 60);
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        var slot = _settings.GetSlot(1);
+        (slot.Park.AtPark, slot.Park.Latitude).ShouldBe((true, 10));
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Home", Home(10)), ("Roof", new AxisPosition(10, 20))]);
+        HemisphereTurn.MadeAt(slot).ShouldBe(10);
+    }
+
+    // A parked mount has not moved: its own positions are the angles it stands at until it is unparked.
+    [Fact]
+    public void Park_positions_imported_onto_a_parked_mount_that_owes_a_turn_leave_its_own_as_they_were()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Park = s.Park with { Name = null } });
+        TargetWithItsOwn(51.5);
+        Stands(1, -33);
+        Change(1, s => s with { Park = s.Park with { AtPark = true } });
+
+        Import.Apply(PreviewOf(), [ImportGroup.Park]);
+
+        var slot = _settings.GetSlot(1);
+        (slot.Park.AtPark, slot.Park.South, slot.Park.Name).ShouldBe((true, false, "Own"));
+        slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
+            [("Own", new AxisPosition(10, 20)), ("Roof", new AxisPosition(10, 20))]);
+        slot.HomePosition.ShouldBe(new AxisPosition(30, 40));
+        // Unparked, or connected with the mount switched on afresh, the turn takes them all.
+        Connected(-33).Park.Positions.Select(p => p.Position).ShouldBe([new(170, 20), new(170, 20)]);
     }
 
     [Fact]
-    public void A_parked_mount_that_owes_a_turn_is_unparked_before_park_positions_are_imported()
+    public void A_parked_mount_is_unparked_before_an_import_chooses_another_park_position()
     {
         Target();
         Source();
@@ -537,8 +640,8 @@ public sealed class MountImportTests : IDisposable
         Should.Throw<SettingsException>(() => Import.Apply(PreviewOf(), [ImportGroup.Park]))
             .Message.ShouldContain("Unpark");
 
-        _settings.GetSlot(1).Park.South.ShouldBe(false);
-        Position("Own").ShouldBe(new AxisPosition(10, 20));
+        _settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Own"]);
+        _settings.GetSlot(1).Park.Name.ShouldBe("Own");
     }
 
     [Fact]

@@ -45,6 +45,9 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - Added 2026-12-24, from the review of the fixes: the same when an upgrade fails and a backup is used in the file's
   place, and when loading removes the position a slot is parked at (or cannot read its name): the slot is no longer
   taken to be parked, and the log says so. A slot parked at one position stays parked when another is removed.
+- Added 2026-12-25, from the review of those fixes: the same when loading changes the position a slot is parked at
+  without removing it (a number in it that cannot be read is dropped alone, which leaves other angles). A slot
+  parked at one position stays parked when another is changed.
 - A park or unpark that cannot be saved raises an alert until a later one is saved.
 - A mount's settings file (`ISettingsFiles.ImportSlot`) never says how the mount stands now: whether it is parked,
   and what its step count counts from for PEC (`PecSettings.Lineage`, `StepOffset`), stay the slot's own, whichever

@@ -79,7 +79,8 @@ public sealed class ServerData : IDisposable
 
     // The hemisphere each mount's positions were made for, and a fork's latitude, from a file that does not yet say:
     // noted before a site can be changed, so that a move across the equator, or of a fork, is known for what it is.
-    private static void NoteHemispheres(ISettingsService settings, ISiteManager sites)
+    // Nobody has seen the slot for it, so one that loading changed stays marked so.
+    private static void NoteHemispheres(SettingsService settings, ISiteManager sites)
     {
         for (var slot = 1; slot <= SlotSettings.SlotCount; slot++)
         {
@@ -88,7 +89,7 @@ public sealed class ServerData : IDisposable
                 || ReferenceEquals(HemisphereTurn.Noted(own, site.LatitudeDegrees), own)) continue;
             try
             {
-                settings.UpdateSlot(slot, s => HemisphereTurn.Noted(s, site.LatitudeDegrees));
+                settings.NoteSlot(slot, s => HemisphereTurn.Noted(s, site.LatitudeDegrees));
             }
             catch (SettingsException e)
             {

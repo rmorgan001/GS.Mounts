@@ -53,6 +53,10 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Added 2026-12-24, from the review of the fixes: the hemisphere the positions were turned for is recorded
   (`Park.South`), and the slot's own park and home positions made for the other hemisphere are turned to it in the
   same save (mount-import.md, sites.md).
+- Changed 2026-12-25, from the review of those fixes: on a saved mount a turn the slot owes is left to its next
+  connection, as the mount may be connected or parked. The slot's own positions and the record stay, and the imported
+  positions are saved turned back to the hemisphere recorded, for the turn to take with them. The setup wizard's
+  draft is turned as before (mount-import.md).
 - Horizon: HzLimitTracking / HzLimitPark / HzLimitSlewing give the altitude and what is done there (park at
   ParkHzLimitName if GSServer has it, else stop tracking). Meridian: LimitPark / LimitTracking / ParkLimitName /
   AxisTrackingLimit likewise. A limit GSServer has switched off leaves the slot's own, with a note.

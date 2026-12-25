@@ -177,7 +177,15 @@ public sealed class SettingsService : ISettingsService
     }
 
     /// <inheritdoc />
-    public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change)
+    public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change) => Update(slot, change, true);
+
+    /// <summary>
+    /// Saves what the server itself notes of a slot, which nobody has seen: a slot that loading changed stays marked
+    /// so (<see cref="ResetSlots"/>).
+    /// </summary>
+    public SlotSettings NoteSlot(int slot, Func<SlotSettings, SlotSettings> change) => Update(slot, change, false);
+
+    private SlotSettings Update(int slot, Func<SlotSettings, SlotSettings> change, bool seen)
     {
         SlotSettings stored;
         string? forgotten;
@@ -185,7 +193,7 @@ public sealed class SettingsService : ISettingsService
         {
             var changed = change(GetSlot(slot));
             if (changed.Slot != slot) throw new ArgumentException("A change cannot move a slot", nameof(change));
-            (stored, forgotten) = Store(changed);
+            (stored, forgotten) = Store(changed, seen);
         }
         Announce(slot, forgotten);
         return stored;
@@ -223,7 +231,7 @@ public sealed class SettingsService : ISettingsService
     }
 
     // Called with _gate held. What was saved, and why it is no longer marked parked if it was.
-    private (SlotSettings Saved, string? Forgotten) Store(SlotSettings settings)
+    private (SlotSettings Saved, string? Forgotten) Store(SlotSettings settings, bool seen = true)
     {
         var saved = GetSlot(settings.Slot);
         // Asked before the values are checked: of a parked mount, "unpark it" says more than what is wrong with them.
@@ -249,7 +257,7 @@ public sealed class SettingsService : ISettingsService
             [settings.Slot] = SettingsJson.Copy(settings)
         };
         _store.Save(_store.Value with { Slots = slots });
-        if (wasReset) _reset.Remove(settings.Slot);
+        if (wasReset && seen) _reset.Remove(settings.Slot);
         return (settings, forgotten);
     }
 
