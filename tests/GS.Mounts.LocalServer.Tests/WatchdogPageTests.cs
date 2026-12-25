@@ -619,6 +619,8 @@ public sealed class WatchdogPageTests : IDisposable
         var panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory());
         var watchdog = _h.Session(1).Watchdog.ShouldNotBeNull();
 
+        // The stamp is read before the sleep, which only sees to it that the next command's is a later one: a slow
+        // computer lengthens it, and nothing is held to an upper limit. Each command stamps before it returns.
         long Told()
         {
             var at = watchdog.LastSetGoing;
@@ -670,6 +672,8 @@ public sealed class WatchdogPageTests : IDisposable
         var panel = new MountPanel(_h.Session(1), _h.Settings, new PulseHistory());
         var watchdog = _h.Session(1).Watchdog.ShouldNotBeNull();
 
+        // The stamp is read before the sleep, which only sees to it that the next command's is a later one: a slow
+        // computer lengthens it, and nothing is held to an upper limit. Each command stamps before it returns.
         long Told()
         {
             var at = watchdog.LastSetGoing;

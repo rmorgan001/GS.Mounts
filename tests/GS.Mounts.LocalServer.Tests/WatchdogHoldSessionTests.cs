@@ -44,7 +44,8 @@ public sealed class WatchdogHoldSessionTests : IDisposable
     {
         _lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
         _context = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock);
-        // PHD2 is never reached: the connection is still being made for as long as the test likes.
+        // PHD2 is never reached: the connection is still being made for as long as the test likes. No test waits for
+        // the delay, which has no length to race anything: it ends when the drift alignment that asked is stopped.
         _h.Phd = async (_, token) =>
         {
             await Task.Delay(Timeout.Infinite, token);

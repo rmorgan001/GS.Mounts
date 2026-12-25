@@ -68,6 +68,25 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         if (telescope.AtPark) telescope.Unpark();
     }
 
+    // The session's own watchdog stops a move whose client has not called for three seconds, which a slow computer
+    // can keep a test from doing. With two minutes allowed, a stop that comes is not that one.
+    private void AllowTwoMinutesWithoutACall() => _h.Configure(1, s => s with
+    {
+        Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 120 }
+    });
+
+    // What the watchdog says of each stop of an axis that it makes: said in the check that decides on it, before
+    // the stop is sent.
+    private IEnumerable<string> Stops => _h.Monitor.Entries.Select(e => e.Message)
+        .Where(message => message.Contains("Watchdog: stopping axis", StringComparison.Ordinal));
+
+    // Where the mount is now, by a read of it.
+    private MountSnapshot Fresh()
+    {
+        Session.Mount.State.Refresh();
+        return Session.Mount.State.Read();
+    }
+
     [Fact]
     public void A_real_programs_exit_stops_the_axis_it_was_moving_and_names_it()
     {
@@ -312,7 +331,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         // It calls for seven seconds, more than twice the time allowed without a call. On a computer that kept it
         // from calling for nearly that time the move was rightly stopped, which shows nothing: it is moved again.
         int Told() => Alerts(AlertCatalog.WatchdogMoveAxis(1)).Sum(a => a.Count);
-        var (kept, told) = (false, 0);
+        var (kept, told, rate, stops) = (false, 0, 0.0, 0);
         for (var go = 1; go <= 5 && !kept; go++)
         {
             told = Told();
@@ -325,9 +344,13 @@ public sealed class ClientWatchdogSessionTests : IDisposable
                 _ = telescope.RightAscension;
                 if (since.Elapsed > longest) longest = since.Elapsed;
                 since.Restart();
+                // Not trusted to be 300 ms: the gap it makes is measured with the call that follows it.
                 Thread.Sleep(300);
             }
 
+            // What became of the move is read before the last gap is measured: in a go that is kept it was read
+            // within a short gap of the last call, however long this thread then takes to come to the checks below.
+            (rate, stops) = (Rate, Told());
             if (since.Elapsed > longest) longest = since.Elapsed;
             kept = longest < TimeSpan.FromSeconds(2);
             // A move that was stopped is told of a second later: before the next go, so as not to be taken for its own.
@@ -335,8 +358,8 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         }
 
         kept.ShouldBeTrue("this computer never let it call often enough");
-        Rate.ShouldBe(1.0);
-        Told().ShouldBe(told);
+        rate.ShouldBe(1.0);
+        stops.ShouldBe(told);
 
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
         Rate.ShouldBe(0);
@@ -350,7 +373,9 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Unparked(mover);
         mover.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
 
-        var until = DateTime.UtcNow.AddSeconds(15);
+        // The stop is waited for, with the other client calling all the while: it comes some four seconds on, or on
+        // a busy computer later.
+        var until = DateTime.UtcNow.AddSeconds(30);
         while (Rate != 0 && DateTime.UtcNow < until)
         {
             _ = poller.RightAscension;
@@ -363,30 +388,37 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     [Fact]
     public void The_owner_disconnecting_stops_it_while_another_client_stays()
     {
+        // The time allowed without a call would stop it too: it is two minutes here, so that only the disconnect can
+        // have, however long the stop is in coming.
+        AllowTwoMinutesWithoutACall();
         var mover = Connect();
         var other = Connect();
         Unparked(mover);
         mover.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        Rate.ShouldBe(1.0);
 
         mover.Connected = false;
 
-        // Well before the timeout of 3 seconds the stop is confirmed (it takes about a second).
-        Wait(() => Rate == 0, "the axis to be stopped", seconds: 2);
+        Wait(() => Rate == 0, "the axis to be stopped");
         GC.KeepAlive(other);
     }
 
     [Fact]
     public void A_released_client_leaves_nothing_moving()
     {
+        // As above: with two minutes allowed without a call, only the release can have stopped it.
+        AllowTwoMinutesWithoutACall();
         var mover = Connect();
         var other = Connect();
         Unparked(mover);
         mover.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
 
+        Rate.ShouldBe(1.0);
+
         // What the finalizer of a client that went without disconnecting does.
         Session.Release(mover.InstanceId);
 
-        Wait(() => Rate == 0, "the axis to be stopped", seconds: 2);
+        Wait(() => Rate == 0, "the axis to be stopped");
         GC.KeepAlive(other);
     }
 
@@ -529,17 +561,39 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Wait(() => !Session.IsOpen, "the mount to close");
     }
 
+    // A move the watchdog watched would be stopped at its first check after the three seconds allowed without a
+    // call, and the watchdog says so in that check. The three seconds are waited out, a lower limit that a slow
+    // computer only lengthens, and then three more checks are waited for, however long they take: the first may
+    // have read the time before the three seconds were up, the second read it after them, and the third begins
+    // when the second is over. Nothing said of a stop by then is no stop made, and none to come.
     [Fact]
     public void A_move_by_the_pages_or_a_hand_control_is_not_watched()
     {
-        var telescope = Connect();
+        // The watchdog asks after the client's program once at each of its checks: the count of that is how many
+        // it has made.
+        var table = _h.Processes;
+        table.Add(new ProcessIdentity(555, "NINA", 9));
+        var checks = 0;
+        table.OnAsked = _ =>
+        {
+            if (OnTheWatchdogsThread) Interlocked.Increment(ref checks);
+        };
+        var asNina = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => 555);
+        var telescope = new Telescope1(asNina) { Connected = true };
         Unparked(telescope);
 
         Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0.5));
-        Thread.Sleep(7000);
+        var moved = _h.Clock.GetTimestamp();
 
+        // The client makes no call meanwhile: a call would keep a move that was watched.
+        Wait(() => _h.Clock.GetElapsedTime(moved) >= TimeSpan.FromSeconds(3), "the time allowed to run out");
+        var from = Volatile.Read(ref checks);
+        Wait(() => Volatile.Read(ref checks) >= from + 3, "the watchdog's checks");
+
+        Stops.ShouldBeEmpty();
         Rate.ShouldBe(0.5);
         Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -549,9 +603,17 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         var telescope = Connect();
         Unparked(telescope);
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        var moved = _h.Clock.GetTimestamp();
+        var watchdog = Session.Watchdog.ShouldNotBeNull();
 
-        Thread.Sleep(7000);
+        // The three seconds allowed without a call are waited out, a lower limit that a slow computer only
+        // lengthens. A check made after them would stop a move that was watched, and the watchdog says so in that
+        // check. With the watchdog off nothing asks a fake at each check, to count those of its own thread by: the
+        // check is made here, as that thread makes it, and is over when it returns.
+        Wait(() => _h.Clock.GetElapsedTime(moved) >= TimeSpan.FromSeconds(3), "the time allowed to run out");
+        watchdog.Tick();
 
+        Stops.ShouldBeEmpty();
         Rate.ShouldBe(1.0);
         Session.Clients.Snapshot().ShouldBeEmpty();
         Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
@@ -791,79 +853,118 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     }
 
     // The watchdog's stop is tried again when an axis goes on moving; a slew begun meanwhile is not that move.
+    //
+    // In the three tests below the stop is held at its first read of the position, after it has sent its first
+    // stop, until what is begun meanwhile is under way: its next look then finds that there, however late this
+    // thread is. The reads are counted: a stop that made none found no move of its own to stop, and showed nothing.
+    private sealed class HeldStop : IDisposable
+    {
+        private readonly ManualResetEventSlim _begun = new();
+        private int _reads;
+
+        /// <summary>The stop of the first axis, begun as this is made.</summary>
+        public Task<bool> Stopping { get; }
+
+        public HeldStop(ClientWatchdogSessionTests tests)
+        {
+            var target = new WatchdogTarget(tests.Session, tests.Session.Mount, read: () =>
+            {
+                Interlocked.Increment(ref _reads);
+                _begun.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("what was to be begun after the stop never was");
+                return tests.Fresh();
+            });
+            Stopping = target.StopAxisAsync(Axis.Axis1);
+        }
+
+        /// <summary>What was to be begun after the stop is under way: the stop may look.</summary>
+        public void Begun() => _begun.Set();
+
+        /// <summary>The stop read the position, and so looked for what had been begun.</summary>
+        public bool Looked => Volatile.Read(ref _reads) > 0;
+
+        public void Dispose() => _begun.Dispose();
+    }
+
+    // A go in which the park was over before the stop had looked and gone shows nothing, and is made again. The park
+    // is to one position and then to another, so that each go has some way to slew.
     [Fact]
     public async Task A_park_begun_just_after_the_stop_is_not_halted()
     {
+        AllowTwoMinutesWithoutACall();
         var telescope = Connect();
-        Unparked(telescope);
-        telescope.Tracking = true;
-        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
 
-        var stopping = Target().StopAxisAsync(Axis.Axis1);
-        Wait(() => Rate == 0, "the first stop");
-        var parking = Session.Command(layer => layer.ParkAt(new AxisPosition(20, 20)));
+        var shown = false;
+        for (var go = 1; go <= 5 && !shown; go++)
+        {
+            Unparked(telescope);
+            telescope.Tracking = true;
+            telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+            using var stop = new HeldStop(this);
+            Wait(() => Rate == 0, "the first stop");
+            var at = go % 2 == 1 ? new AxisPosition(20, 20) : new AxisPosition(0, 60);
+            var parking = Session.Command(layer => layer.ParkAt(at));
+            Wait(() => Session.Mount.Layer.SlewState == SlewState.Park || parking.IsCompleted, "the park to begin");
+            stop.Begun();
 
-        (await stopping).ShouldBeTrue();
-        await parking;
-        Session.Mount.Layer.AtPark.ShouldBeTrue();
+            (await stop.Stopping).ShouldBeTrue();
+            parking.IsCanceled.ShouldBeFalse("the watchdog's stop ended a park begun after it");
+            // Still under way when the stop had looked and gone: it was there to be halted, and was left.
+            shown = stop.Looked && !parking.IsCompleted;
+            await parking.WaitAsync(TimeSpan.FromSeconds(120));
+            Session.Mount.Layer.AtPark.ShouldBeTrue();
+        }
+
+        shown.ShouldBeTrue("the park was always over before the stop had looked for it");
     }
 
+    // A move at a rate goes on until it is stopped: it is there when the stop looks, and still there afterwards.
     [Fact]
     public async Task A_move_begun_just_after_the_stop_is_not_halted()
     {
+        AllowTwoMinutesWithoutACall();
         var telescope = Connect();
         Unparked(telescope);
         telescope.Tracking = true;
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
 
-        var stopping = Target().StopAxisAsync(Axis.Axis1);
+        using var stop = new HeldStop(this);
         Wait(() => Rate == 0, "the first stop");
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 0.5);
+        Rate.ShouldBe(0.5);
+        stop.Begun();
 
-        (await stopping).ShouldBeTrue();
+        (await stop.Stopping).ShouldBeTrue();
+        stop.Looked.ShouldBeTrue("the stop found no move of its own to stop");
         Rate.ShouldBe(0.5);
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
     }
 
     // A move of an axis to an angle (the mount API's AxisGoTo) has no rate: it is a move begun since all the same.
-    // The stop is held at its first read of the position, after it has sent its first stop, until the move is under
-    // way: its next look then finds the move there, however late this thread is. A go in which the move was over
-    // before the stop had looked and gone shows nothing, and is made again.
+    // A go in which the move was over before the stop had looked and gone shows nothing, and is made again.
     [Fact]
     public async Task A_move_to_an_angle_begun_just_after_the_stop_is_not_halted()
     {
+        AllowTwoMinutesWithoutACall();
         var telescope = Connect();
         Unparked(telescope);
-        MountSnapshot Fresh()
-        {
-            Session.Mount.State.Refresh();
-            return Session.Mount.State.Read();
-        }
 
         var shown = false;
         for (var go = 1; go <= 5 && !shown; go++)
         {
             telescope.Tracking = true;
             telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
-            using var begun = new ManualResetEventSlim();
-            var target = new WatchdogTarget(Session, Session.Mount, read: () =>
-            {
-                begun.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the move was never begun");
-                return Fresh();
-            });
-
-            var stopping = target.StopAxisAsync(Axis.Axis1);
+            using var stop = new HeldStop(this);
             Wait(() => Rate == 0, "the first stop");
             // To one side and then to the other, so that the goes do not carry the axis to a limit.
             var to = Fresh().Axis1.Degrees + (go % 2 == 1 ? 30 : -30);
             var moving = Session.Command(layer => layer.MoveAxisTo(Axis.Axis1, to));
             Wait(() => Session.Mount.Layer.SlewState == SlewState.MoveAxis || moving.IsCompleted, "the move to begin");
-            begun.Set();
+            stop.Begun();
 
-            (await stopping).ShouldBeTrue();
+            (await stop.Stopping).ShouldBeTrue();
             moving.IsCanceled.ShouldBeFalse("the watchdog's stop ended a move begun after it");
             // Still under way when the stop had looked and gone: it was there to be halted, and was left.
-            shown = !moving.IsCompleted;
+            shown = stop.Looked && !moving.IsCompleted;
             await moving.WaitAsync(TimeSpan.FromSeconds(60));
             Fresh().Axis1.Degrees.ShouldBe(to, 0.5);
         }

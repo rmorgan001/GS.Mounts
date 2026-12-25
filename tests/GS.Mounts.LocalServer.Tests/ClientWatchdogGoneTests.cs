@@ -15,6 +15,7 @@
  */
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
@@ -339,8 +340,15 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     [Fact]
     public void A_failed_park_and_the_alert_only_action_do_not_close_the_mount_themselves()
     {
+        // Each action is over when the watchdog says what it did. A close is asked for before that or not at all, so
+        // none asked for by then is none to come.
+        void Over(WatchdogState did) =>
+            SessionHarness.Until(() => _r.Dog.Status().State == did, $"the watchdog to say {did}");
+
         _r.Settings = new WatchdogSettings { On = true, GoneAction = GoneAction.AlertOnly };
         _r.Pass(31 * Minute);
+        Over(WatchdogState.DidAlert);
+        _r.Target.Closes.ShouldBe(0);
         _r.Settings = new WatchdogSettings { On = true };
         _r.Target.OnPark = () => Task.FromResult(false);
         _r.Call(1);
@@ -348,7 +356,7 @@ public sealed class ClientWatchdogGoneTests : IDisposable
         _r.Pass(31 * Minute);
 
         _r.Target.Calls.ShouldContain("stop tracking");
-        Thread.Sleep(200);
+        Over(WatchdogState.Failed);
         _r.Target.Closes.ShouldBe(0);
     }
 
