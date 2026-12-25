@@ -196,7 +196,7 @@ public sealed class MountLinkLaneTests
     }
 
     [Fact]
-    public async Task A_reservation_holds_back_a_normal_send_that_would_overrun_it()
+    public void A_reservation_holds_back_a_normal_send_that_would_overrun_it()
     {
         using var h = new LinkHarness();
         h.Transport.Expect("E1\r", (1, Ok));
@@ -205,7 +205,12 @@ public sealed class MountLinkLaneTests
         var normal = h.Request("N1\r");
         h.Link.Submit(normal);
 
-        (await Task.WhenAny(normal.Done.Task, Task.Delay(100))).ShouldNotBe(normal.Done.Task);
+        // The link asks the time each time it looks at a request it holds back, and again several times between
+        // taking one and writing it. Fifty askings after the request was queued are so either fifty looks that held it
+        // back or a request long since written: no wait of a length would tell the two apart on a slow computer.
+        var asked = h.Clock.Readings;
+        Wait(() => h.Clock.Readings >= asked + 50);
+        normal.Done.Task.IsCompleted.ShouldBeFalse();
         h.Transport.Written.ShouldBeEmpty();
         h.Send(h.Request("E1\r", lane: Lane.Express)).IsOk.ShouldBeTrue();
         reservation.Dispose();

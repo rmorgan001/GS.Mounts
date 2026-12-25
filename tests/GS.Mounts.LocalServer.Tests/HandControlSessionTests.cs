@@ -51,7 +51,11 @@ public sealed class HandControlSessionTests : IDisposable
     private double[] Moves(Axis axis) =>
         [.. _calls.Where(c => c.Method == "MoveAxis" && (Axis)c.Args[0]! == axis).Select(c => (double)c.Args[1]!)];
 
-    private static void Settle() => Thread.Sleep(300);
+    // The view sends its commands to the mount one after another, and a stop is done when the axis is at rest. A
+    // command that moves nothing, sent now and waited for, is so done after every one sent before it: a stop or a move
+    // that the session had sent would show at the mount by then. No wait of any length shows that none is on its way.
+    private static Task Sent(MountDashboardViewModel view) =>
+        view.StartMoves([]).WaitAsync(TimeSpan.FromSeconds(30));
 
     [Fact]
     public async Task Holding_a_button_moves_the_axis_and_letting_go_stops_it()
@@ -70,14 +74,15 @@ public sealed class HandControlSessionTests : IDisposable
     [Fact]
     public async Task A_button_whose_page_goes_quiet_is_let_go_after_three_hundred_milliseconds()
     {
-        var (session, _) = Open();
+        var (session, view) = Open();
         await session.Hold(Axis.Axis2, 1);
         SessionHarness.Until(() => Slewing, "the move to begin");
 
         _time.Advance(TimeSpan.FromMilliseconds(299));
         session.Sweep();
-        Settle();
+        await Sent(view);
         Slewing.ShouldBeTrue();
+        _lost.ShouldBeEmpty();
         _time.Advance(TimeSpan.FromMilliseconds(2));
         session.Sweep();
 
@@ -88,7 +93,7 @@ public sealed class HandControlSessionTests : IDisposable
     [Fact]
     public async Task A_heartbeat_every_hundred_milliseconds_keeps_the_move_going()
     {
-        var (session, _) = Open();
+        var (session, view) = Open();
         await session.Hold(Axis.Axis2, 1);
         SessionHarness.Until(() => Slewing, "the move to begin");
 
@@ -98,7 +103,7 @@ public sealed class HandControlSessionTests : IDisposable
             session.Heartbeat(Axis.Axis2);
             session.Sweep();
         }
-        Settle();
+        await Sent(view);
 
         Slewing.ShouldBeTrue();
         _lost.ShouldBeEmpty();
@@ -142,7 +147,7 @@ public sealed class HandControlSessionTests : IDisposable
     [Fact]
     public async Task A_heartbeat_after_the_dead_man_does_not_start_the_move_again()
     {
-        var (session, _) = Open();
+        var (session, view) = Open();
         await session.Hold(Axis.Axis2, 1);
         SessionHarness.Until(() => Slewing, "the move to begin");
         _time.Advance(TimeSpan.FromSeconds(1));
@@ -153,7 +158,7 @@ public sealed class HandControlSessionTests : IDisposable
         session.Heartbeat(Axis.Axis2);
         _time.Advance(TimeSpan.FromSeconds(1));
         session.Sweep();
-        Settle();
+        await Sent(view);
 
         Moves(Axis.Axis2).Length.ShouldBe(before);
         Slewing.ShouldBeFalse();
@@ -273,7 +278,7 @@ public sealed class HandControlSessionTests : IDisposable
         _time.Advance(TimeSpan.FromSeconds(1));
         session.Sweep();
         session.Heartbeat(Axis.Axis1);
-        Settle();
+        await Sent(view);
 
         _lost.ShouldBeEmpty();
         Slewing.ShouldBeFalse();
@@ -311,9 +316,10 @@ public sealed class HandControlSessionTests : IDisposable
         SessionHarness.Until(() => Tracking(other), "tracking to begin on the other");
 
         await session.EmergencyStop("here");
-        Settle();
 
-        Tracking(other).ShouldBeTrue();
+        // The stop is done when it returns, and a mount it had reached would no longer be tracking: the mount itself is
+        // asked, not what was last read of it, which is a poll behind.
+        _h.Slots[2].Mount.Layer.Tracking.ShouldBeTrue();
         other.Dispose();
     }
 
@@ -357,8 +363,9 @@ public sealed class HandControlSessionTests : IDisposable
         view.SetTracking(false);
         SessionHarness.Until(() => !Tracking(view), "tracking to end");
         view.SetTracking(false);
-        Settle();
 
+        // The command is done when it returns: the mount itself is asked, not what was last read of it.
+        _h.Slots[1].Mount.Layer.Tracking.ShouldBeFalse();
         Tracking(view).ShouldBeFalse();
     }
 

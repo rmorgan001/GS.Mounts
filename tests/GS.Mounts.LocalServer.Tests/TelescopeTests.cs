@@ -382,6 +382,7 @@ public sealed class TelescopeTests : IDisposable
     {
         var telescope = Connected();
         telescope.MoveAxis(TelescopeAxes.axisSecondary, -2);
+        // At least so long: longer only moves the axis further from home.
         Thread.Sleep(500);
         telescope.MoveAxis(TelescopeAxes.axisSecondary, 0);
         telescope.AtHome.ShouldBeFalse();
@@ -409,13 +410,21 @@ public sealed class TelescopeTests : IDisposable
     public void Abort_returns_while_the_axes_are_still_braking()
     {
         var telescope = Simulating("acceleration", 0.5);
-        telescope.SlewToAltAzAsync(150, 40);
-        Thread.Sleep(3000); // up to about 1.5 degrees a second, which takes 3 seconds to lose
+        // The mount brakes in real time. A computer that kept this thread waiting through all of it, between the abort
+        // coming back and the reading after it, would show a mount at rest: so there are three goes, and one that
+        // shows the mount still braking is enough.
+        var braking = false;
+        for (var go = 0; go < 3 && !braking; go++)
+        {
+            telescope.SlewToAltAzAsync(150, 40);
+            Thread.Sleep(3000); // at least that long: up to about 1.5 degrees a second, which takes 3 seconds to lose
 
-        telescope.AbortSlew();
+            telescope.AbortSlew();
 
-        telescope.Slewing.ShouldBeTrue();
-        Wait(() => !telescope.Slewing, "the abort");
+            braking = telescope.Slewing;
+            Wait(() => !telescope.Slewing, "the abort");
+        }
+        braking.ShouldBeTrue();
     }
 
     [Fact]

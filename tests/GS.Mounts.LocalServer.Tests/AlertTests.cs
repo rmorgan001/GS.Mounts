@@ -239,14 +239,17 @@ public sealed class AlertTests : IDisposable
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Error, 2, "Request 18 failed");
             monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 2, "only a warning");
             alerts.Raise("mine", AlertSeverity.Error, 2, "Mount", "raised on purpose");
-            SessionHarness.Until(() => alerts.All().Any(a => a.Count == 2), "the errors");
-            Thread.Sleep(400);
+            // The log hands its entries on one at a time, in the order they were logged. A third failure, logged last
+            // and seen to have arrived, shows that the warning and the alert's own entry were handed on before it: no
+            // wait of any length would show that nothing more is to come of them.
+            monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Error, 2, "Request 19 failed");
+            SessionHarness.Until(() => alerts.All().Any(a => a.Count == 3), "the errors");
 
             var all = alerts.All();
             all.Count.ShouldBe(2);
             var logged = all.Single(a => a.Category == "Log");
             (logged.Severity, logged.Slot, logged.Count, logged.Message)
-                .ShouldBe((AlertSeverity.Error, 2, 2, "Request 18 failed"));
+                .ShouldBe((AlertSeverity.Error, 2, 3, "Request 19 failed"));
         }
         finally
         {

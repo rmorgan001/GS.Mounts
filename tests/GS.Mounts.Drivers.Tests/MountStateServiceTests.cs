@@ -415,6 +415,7 @@ public sealed class MountStateServiceTests : IDisposable
         state.Dispose();
         var after = state.Current.Version;
         var took = clock.GetElapsedTime(began, clock.GetTimestamp());
+        // Disposing waited for the poll thread to end, so nothing is left to poll again: the pause decides nothing.
         Thread.Sleep(200);
 
         // At most one poll each 40 ms, with the one that begins at once and one for the read above.

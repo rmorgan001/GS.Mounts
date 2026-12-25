@@ -136,10 +136,17 @@ public sealed class ProcessSamplerTests
         reading.WorkingSetBytes.ShouldBeGreaterThan(0);
         reading.Threads.ShouldBeGreaterThan(0);
 
-        using var real = new ProcessSampler(_clock, ProcessSampler.Read, Environment.ProcessorCount,
-            interval: TimeSpan.FromMilliseconds(10)).Start();
-        Thread.Sleep(100);
+        // The sampler reads once as it is made, on this thread: any reading after that is its own thread's.
+        var readings = 0;
+        using var real = new ProcessSampler(
+            _clock, () => { Interlocked.Increment(ref readings); return ProcessSampler.Read(); },
+            Environment.ProcessorCount, interval: TimeSpan.FromMilliseconds(10));
+        Volatile.Read(ref readings).ShouldBe(1);
+        real.Start();
 
+        // Its thread reads when the computer lets it run: that is waited for, and not a length of time.
+        SpinWait.SpinUntil(() => Volatile.Read(ref readings) > 1, TimeSpan.FromSeconds(30))
+            .ShouldBeTrue("the sampler's own thread took no reading");
         real.Snapshot().WorkingSetMb.ShouldBeGreaterThan(0);
     }
 }

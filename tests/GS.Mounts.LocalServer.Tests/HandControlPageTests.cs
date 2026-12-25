@@ -232,6 +232,8 @@ public sealed class HandControlPageTests : IDisposable
             builder.CloseComponent();
         });
         await slow.Asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        // The answer is the test's to give and has not been given, so the pad cannot come to life however long is
+        // waited: the pause only gives a page that drew it too soon the time to do so.
         await Task.Delay(600);
 
         Pad((await page.Read()).Elements, usable: false).ShouldBeTrue();
@@ -462,6 +464,8 @@ public sealed class HandControlPageTests : IDisposable
         Pad(gone, usable: false).ShouldBeTrue();
         _panel.Calls.Clear();
         await Call(() => page.Hold(1, 1));
+        // A press that is refused is refused on the page's own thread, before the call above comes back: the pause
+        // decides nothing.
         await Task.Delay(100);
         _panel.Calls.ShouldNotContain("MoveAxis");
 
@@ -547,6 +551,7 @@ public sealed class HandControlPageTests : IDisposable
         await Call(() => page.Hold(1, 1));
         await Call(page.StopNow);
         await Call(page.ParkHold);
+        // Each is refused on the page's own thread, before its call above comes back: the pause decides nothing.
         await Task.Delay(200);
         _panel.Calls.ShouldNotContain("MoveAxis");
         _panel.Calls.ShouldNotContain("Abort");

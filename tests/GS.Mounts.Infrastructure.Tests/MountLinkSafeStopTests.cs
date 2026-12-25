@@ -86,8 +86,10 @@ public sealed class MountLinkSafeStopTests : IDisposable
     private readonly FakeClock _clock = new();
     private readonly RecordingLog _log = new();
     private readonly ConcurrentQueue<bool> _unconfirmed = new();
+    private readonly ConcurrentQueue<Thread> _summarised = new();
     private Answering _mount = null!;
     private MountLink _link = null!;
+    private bool _summaries;
     private long _seq;
 
     private MountRequest Request(string text, RequestKind kind, Lane lane = Lane.Express, int firstByteMs = 30,
@@ -106,7 +108,11 @@ public sealed class MountLinkSafeStopTests : IDisposable
             // No wait between the rounds, which the clock here would not see pass: each still listens for its answers.
             UnconfirmedStopInterval = TimeSpan.Zero,
             EmergencyStop = () => _link.Submit(Request("stop", RequestKind.Stop)),
-            Safety = safety ? new Safety((t, k) => Request(t, k)) : null
+            Safety = safety ? new Safety((t, k) => Request(t, k)) : null,
+            // For the test that asks for it: which thread each summary was made on. The interval never comes round on
+            // the clock here, so the link makes one only as it recovers and as it is closed.
+            SummaryInterval = _summaries ? TimeSpan.FromDays(1) : null,
+            SummaryExtra = _summaries ? () => { _summarised.Enqueue(Thread.CurrentThread); return null; } : null
         };
         _link = new MountLink(1, _mount, _clock, _log, new TransportClaims(), options);
         _link.StopConfirmationChanged += (_, doubt) => _unconfirmed.Enqueue(doubt);
@@ -205,6 +211,7 @@ public sealed class MountLinkSafeStopTests : IDisposable
     [Fact]
     public void A_link_still_trying_to_stop_can_be_closed()
     {
+        _summaries = true;
         Link((_, _) => null);
         Break();
         Wait(() => _unconfirmed.Count == 1);
@@ -214,10 +221,10 @@ public sealed class MountLinkSafeStopTests : IDisposable
         var closing = watch.Elapsed;
 
         _link.State.ShouldBe(LinkState.Disconnected);
-        // A link that had not ended goes on opening the line and sending its stops, round after round.
-        var (opens, written) = (_mount.Opens, _mount.Written.Count);
-        Thread.Sleep(300);
-        (_mount.Opens, _mount.Written.Count).ShouldBe((opens, written));
+        // A link that had not ended goes on opening the line and sending its stops, round after round. A link being
+        // closed makes its last summary, on the thread that closes it, only when its own thread has ended: so that
+        // summary shows there is nothing left to send anything, which no wait of a length would show.
+        _summarised.ShouldContain(Thread.CurrentThread);
         // A close that waited for the mount to be stopped would wait half a minute for it.
         closing.ShouldBeLessThan(TimeSpan.FromSeconds(20));
     }
