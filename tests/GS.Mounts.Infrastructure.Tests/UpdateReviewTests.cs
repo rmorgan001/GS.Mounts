@@ -75,7 +75,8 @@ public sealed class UpdateReviewTests : IDisposable
     private static void Until(Func<bool> done)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!done() && watch.Elapsed < TimeSpan.FromSeconds(5)) Thread.Sleep(10);
+        // The limit is for a test that has failed: long, so that a busy computer is not taken for one.
+        while (!done() && watch.Elapsed < TimeSpan.FromSeconds(30)) Thread.Sleep(10);
         done().ShouldBeTrue();
     }
 

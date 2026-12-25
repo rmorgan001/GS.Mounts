@@ -26,8 +26,10 @@ public sealed class LinkRecoveryTests
 {
     private const string Ok = "=000000\r";
 
+    // What is waited for comes in a moment. The limit is for a test that has failed, and is long so that a busy
+    // computer is not taken for one.
     private static void Wait(Func<bool> until) =>
-        SpinWait.SpinUntil(until, TimeSpan.FromSeconds(5)).ShouldBeTrue("not reached");
+        SpinWait.SpinUntil(until, TimeSpan.FromSeconds(30)).ShouldBeTrue("not reached");
 
     private static MountRequest Stop(LinkHarness h, int retries = 0) =>
         h.Request("stop\r", RequestKind.Stop, retries, lane: Lane.Express);

@@ -88,7 +88,7 @@ public sealed class LinkWindowCountTests
         h.Transport.Expect(":j2\r", (3, "=222222\r"));
         var poll = h.Request("P1\r", RequestKind.Poll);
         h.Link.Submit(poll);
-        SpinWait.SpinUntil(() => h.Transport.Written.Count == 1, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => h.Transport.Written.Count == 1, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         var stop = h.Request("X\r", RequestKind.Stop, lane: Lane.Express);
         h.Link.Submit(stop);
         hold.Set();

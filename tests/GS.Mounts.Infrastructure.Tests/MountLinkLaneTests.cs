@@ -26,8 +26,10 @@ public sealed class MountLinkLaneTests
 {
     private const string Ok = "=000000\r";
 
+    // What is waited for comes in a moment. The limit is for a test that has failed, and is long so that a busy
+    // computer is not taken for one.
     private static void Wait(Func<bool> condition) =>
-        SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
     [Fact]
     public void Express_goes_first_and_each_lane_keeps_its_order()
@@ -70,7 +72,7 @@ public sealed class MountLinkLaneTests
         {
             h.Clock.Advance(TimeSpan.FromMilliseconds(50));
             return stop.Done.Task.IsCompleted;
-        }, TimeSpan.FromSeconds(5)).ShouldBeTrue("the stop was never sent");
+        }, TimeSpan.FromSeconds(30)).ShouldBeTrue("the stop was never sent");
 
         h.Transport.Written.ShouldBe(["S1\r", "X\r"], "no second try of the silent request before the stop");
         LinkHarness.Result(silent).Status.ShouldBe(ReplyStatus.NoReply);

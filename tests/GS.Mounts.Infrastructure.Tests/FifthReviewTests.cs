@@ -29,8 +29,10 @@ public sealed class FifthReviewTests
 {
     private const string Ok = "=000000\r";
 
+    // What is waited for comes in a moment. The limit is for a test that has failed, and is long so that a busy
+    // computer is not taken for one.
     private static void Wait(Func<bool> until) =>
-        SpinWait.SpinUntil(until, TimeSpan.FromSeconds(5)).ShouldBeTrue("not reached");
+        SpinWait.SpinUntil(until, TimeSpan.FromSeconds(30)).ShouldBeTrue("not reached");
 
     private static MountRequest Stop(LinkHarness h) => h.Request("stop\r", RequestKind.Stop, lane: Lane.Express);
 
@@ -81,7 +83,7 @@ public sealed class FifthReviewTests
         var closing = Task.Run(h.Link.Dispose);
         await Task.Delay(100);
         held.Set();
-        await closing.WaitAsync(TimeSpan.FromSeconds(10));
+        await closing.WaitAsync(TimeSpan.FromSeconds(60));
 
         h.Transport.Written.ShouldBe(["j\r", "stop\r", "stop\r"]);
         h.Transport.Opens.ShouldBe(2);
