@@ -43,9 +43,46 @@ public sealed class NoticeFileTests : IDisposable
     // The clock is the test's own. The save that follows a change was once waited for on the real clock by reading
     // the file over and over: a read that had the file open as the timer came to replace it made that one save fail,
     // and nothing saves again until the next change, so the wait ran out on a slow computer.
-    private readonly FakeTimeProvider _time = new();
+    private readonly WatchedTime _time = new();
+
+    // The test's clock, which counts the waits begun on it: a timer made to go off once, as the closing makes one for
+    // each wait between two tries of its save. The service's own timers are made stopped and set afterwards.
+    private sealed class WatchedTime : FakeTimeProvider
+    {
+        private int _waits;
+
+        public int WaitsBegun => Volatile.Read(ref _waits);
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = base.CreateTimer(callback, state, dueTime, period);
+            // Counted once the timer is there to be set off by the clock.
+            if (dueTime != Timeout.InfiniteTimeSpan) Interlocked.Increment(ref _waits);
+            return timer;
+        }
+    }
+
+    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
 
     private AlertService Service() => new(_h.Monitor, _time, Saved);
+
+    // Closes a service whose save at closing may fail. The closing waits on the test's clock between two tries: each
+    // wait is seen begun and then ended by moving the clock, until the closing returns.
+    private void Close(AlertService service)
+    {
+        var closing = Task.Run(service.Dispose);
+        var seen = _time.WaitsBegun;
+        while (true)
+        {
+            SpinWait.SpinUntil(() => closing.IsCompleted || _time.WaitsBegun > seen, Limit)
+                .ShouldBeTrue("the closing neither returned nor waited");
+            if (_time.WaitsBegun == seen) break;
+            seen++;
+            _time.Advance(AlertService.CloseRetryAfter);
+        }
+
+        closing.Wait(Limit).ShouldBeTrue();
+    }
 
     private string? SavedText => File.Exists(Saved) ? File.ReadAllText(Saved) : null;
 
@@ -208,11 +245,10 @@ public sealed class NoticeFileTests : IDisposable
     public void A_failed_write_is_not_tried_again_after_closing()
     {
         Directory.CreateDirectory(Saved);
-        using (var service = Service())
-        {
-            Raise(service, "a");
-            SaveIsDue();
-        }
+        var service = Service();
+        Raise(service, "a");
+        SaveIsDue();
+        Close(service);
 
         Directory.Delete(Saved);
         _time.Advance(AlertService.RetryAfter + AlertService.RetryAfter);
@@ -221,20 +257,64 @@ public sealed class NoticeFileTests : IDisposable
     }
 
     [Fact]
-    public void The_save_made_at_closing_is_not_tried_again_when_it_fails()
+    public void The_save_made_at_closing_is_tried_a_few_times_and_given_up_with_one_warning()
     {
         using (var first = Service()) Raise(first, "earlier");
-        // Read from the file and not changed since: no timer was ever made, and the one save is the one at closing.
+        // Read from the file and not changed since: no timer was ever made, and the only saves are those at closing.
         var service = Service();
         File.Delete(Saved);
         Directory.CreateDirectory(Saved);
 
-        service.Dispose();
+        Close(service);
 
-        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("could not be written"));
+        // A wait between each two tries, and none after the last.
+        _time.WaitsBegun.ShouldBe(AlertService.CloseTries - 1);
+        _h.Monitor.Entries.Count(e => e.Message.Contains("could not be written")).ShouldBe(1);
+        // And not again once the closing has returned.
         Directory.Delete(Saved);
         _time.Advance(AlertService.RetryAfter + AlertService.RetryAfter);
         SavedText.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task The_save_made_at_closing_is_tried_again_until_what_holds_the_file_lets_go()
+    {
+        using (var first = Service()) Raise(first, "earlier");
+        var service = Service();
+        Raise(service, "later");
+        // Another program has the file open as the server closes, as one that copies or scans it has for a moment.
+        var held = new FileStream(Saved, FileMode.Open, FileAccess.Read, FileShare.None);
+        var closing = Task.Run(service.Dispose);
+        try
+        {
+            // Two tries fail. Each is known made by the wait that follows it, and the next is let go by the clock.
+            for (var tried = 1; tried <= 2; tried++)
+            {
+                SpinWait.SpinUntil(() => closing.IsCompleted || _time.WaitsBegun == tried, Limit)
+                    .ShouldBeTrue("the closing neither returned nor waited");
+                _time.WaitsBegun.ShouldBe(tried, "the closing gave the save up");
+                if (tried < 2) _time.Advance(AlertService.CloseRetryAfter);
+            }
+
+            held.Dispose();
+            _time.Advance(AlertService.CloseRetryAfter);
+            // The closing returns once the file is let go, at the next try.
+            await closing.WaitAsync(Limit);
+        }
+        finally
+        {
+            held.Dispose();
+            // A closing still waiting, in a test that failed, is let go by the clock: no thread is left held.
+            SpinWait.SpinUntil(() =>
+            {
+                _time.Advance(AlertService.CloseRetryAfter);
+                return closing.IsCompleted;
+            }, Limit);
+        }
+
+        SavedText.ShouldNotBeNull().ShouldContain("\"later\"");
+        _time.WaitsBegun.ShouldBe(2);
+        _h.Monitor.Entries.ShouldNotContain(e => e.Message.Contains("could not be written"));
     }
 
     [Fact]
@@ -272,13 +352,13 @@ public sealed class NoticeFileTests : IDisposable
     {
         Directory.CreateDirectory(Saved);
 
-        using (var service = Service())
-        {
-            Raise(service, "a", AlertSeverity.Warning);
-            service.Save();
-            Raise(service, "b", AlertSeverity.Warning);
-            service.Save();
-        }
+        var service = Service();
+        Raise(service, "a", AlertSeverity.Warning);
+        service.Save();
+        Raise(service, "b", AlertSeverity.Warning);
+        service.Save();
+        // And the closing, whose save fails at every try, adds none.
+        Close(service);
 
         _h.Monitor.Entries.Count(e => e.Message.Contains("notices.json")).ShouldBe(1);
         _h.Monitor.Entries.Single(e => e.Message.Contains("notices.json")).Type.ShouldBe(MonitorType.Warning);

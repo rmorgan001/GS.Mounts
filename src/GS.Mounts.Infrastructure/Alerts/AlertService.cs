@@ -49,6 +49,12 @@ public sealed partial class AlertService : IAlertService, IDisposable
     /// <summary>How long after a write that failed the file is tried again, when no change has asked for it sooner.</summary>
     public static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(10);
 
+    /// <summary>How many times in all the save made at closing is tried, when it fails.</summary>
+    public const int CloseTries = 5;
+
+    /// <summary>How long the closing waits between two tries of its save.</summary>
+    public static readonly TimeSpan CloseRetryAfter = TimeSpan.FromMilliseconds(500);
+
     private readonly IMonitor monitor;
     private readonly TimeProvider _time;
     private readonly AlertFile? _file;
@@ -215,43 +221,60 @@ public sealed partial class AlertService : IAlertService, IDisposable
         if (_file is null) return;
         lock (_writing)
         {
-            Alert[] held;
-            lock (_gate)
-            {
-                _scheduled = false;
-                _retrying = false;
-                if (!_unsaved) return;
-                _unsaved = false;
-                held = [.. _alerts];
-            }
-            try
-            {
-                _file.Write(held);
-                _complained = false;
-            }
-            catch (Exception e)
-            {
-                // Tried again at the next change, or by itself if none comes: what held the file may only have held it
-                // for a moment, and the notices are otherwise lost if the server is not shut down in order.
-                lock (_gate)
-                {
-                    _unsaved = true;
-                    if (!_disposed && !_scheduled)
-                    {
-                        SaveIn(RetryAfter);
-                        _retrying = true;
-                    }
-                }
-                if (_complained) return;
-                _complained = true;
-                // A warning only: an error would become an alert, and that a change to save.
-                monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0,
-                    $"{AlertFile.Name} could not be written: {e.Message}");
-            }
+            if (Write(again: true) is { } failure) Complain(failure);
         }
     }
 
-    /// <inheritdoc />
+    // Writes what is unsaved, with _writing held. Null when it is written or there was nothing to write, and what went
+    // wrong when not.
+    private Exception? Write(bool again)
+    {
+        Alert[] held;
+        lock (_gate)
+        {
+            _scheduled = false;
+            _retrying = false;
+            if (!_unsaved) return null;
+            _unsaved = false;
+            held = [.. _alerts];
+        }
+        try
+        {
+            _file!.Write(held);
+            _complained = false;
+            return null;
+        }
+        catch (Exception e)
+        {
+            // Tried again at the next change, or by itself if none comes: what held the file may only have held it
+            // for a moment, and the notices are otherwise lost if the server is not shut down in order.
+            lock (_gate)
+            {
+                _unsaved = true;
+                if (again && !_disposed && !_scheduled)
+                {
+                    SaveIn(RetryAfter);
+                    _retrying = true;
+                }
+            }
+            return e;
+        }
+    }
+
+    // Once for a run of writes that fail, with _writing held.
+    private void Complain(Exception failure)
+    {
+        if (_complained) return;
+        _complained = true;
+        // A warning only: an error would become an alert, and that a change to save.
+        monitor.Log(MonitorDevice.Server, MonitorCategory.Server, MonitorType.Warning, 0,
+            $"{AlertFile.Name} could not be written: {failure.Message}");
+    }
+
+    /// <summary>
+    /// Stops the timers and saves. A save that fails is tried again, <see cref="CloseTries"/> times in all with
+    /// <see cref="CloseRetryAfter"/> between: after this there is no later save to make it good.
+    /// </summary>
     public void Dispose()
     {
         lock (_gate)
@@ -261,7 +284,29 @@ public sealed partial class AlertService : IAlertService, IDisposable
             _later?.Dispose();
             _saving?.Dispose();
         }
-        Save();
+        if (_file is null) return;
+        // Another program that has the file open, to copy or to scan it, has it for a moment. Tried once, the last
+        // changes to the notices were lost to that moment.
+        for (var tried = 1; ; tried++)
+        {
+            Exception? failure;
+            lock (_writing) failure = Write(again: false);
+            if (failure is null) return;
+            if (tried == CloseTries)
+            {
+                lock (_writing) Complain(failure);
+                return;
+            }
+            Wait(CloseRetryAfter);
+        }
+    }
+
+    // On the service's clock, so that a test can move it.
+    private void Wait(TimeSpan time)
+    {
+        var due = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var timer = _time.CreateTimer(_ => due.TrySetResult(), null, time, Timeout.InfiniteTimeSpan);
+        due.Task.Wait();
     }
 
     // Before anyone listens.
