@@ -90,6 +90,8 @@ public sealed class MountLinkSafeStopTests : IDisposable
     private Answering _mount = null!;
     private MountLink _link = null!;
     private bool _summaries;
+    // How long a link being closed waits for a recovery under way; the link's own unless a test says.
+    private TimeSpan _longestRecovery = new MountLinkOptions().LongestRecovery;
     private long _seq;
 
     private MountRequest Request(string text, RequestKind kind, Lane lane = Lane.Express, int firstByteMs = 30,
@@ -107,6 +109,7 @@ public sealed class MountLinkSafeStopTests : IDisposable
             SafeStopDelays = [TimeSpan.Zero, TimeSpan.FromMilliseconds(5), TimeSpan.FromMilliseconds(5)],
             // No wait between the rounds, which the clock here would not see pass: each still listens for its answers.
             UnconfirmedStopInterval = TimeSpan.Zero,
+            LongestRecovery = _longestRecovery,
             EmergencyStop = () => _link.Submit(Request("stop", RequestKind.Stop)),
             Safety = safety ? new Safety((t, k) => Request(t, k)) : null,
             // For the test that asks for it: which thread each summary was made on. The interval never comes round on
@@ -212,21 +215,34 @@ public sealed class MountLinkSafeStopTests : IDisposable
     public void A_link_still_trying_to_stop_can_be_closed()
     {
         _summaries = true;
-        Link((_, _) => null);
+        // A close that waited for the mount to be stopped would wait as long as a recovery is waited for. That is an
+        // hour here, so that which of the two happened shows in whether the close ends at all, and not in how long
+        // it took: half a minute, the link's own wait, is no longer than a busy computer may take over the close.
+        _longestRecovery = TimeSpan.FromHours(1);
+        var stopped = false;
+        Link((_, _) => Volatile.Read(ref stopped) ? AtRest : null);
         Break();
         Wait(() => _unconfirmed.Count == 1);
+        var closing = new Thread(_link.Dispose) { IsBackground = true, Name = "Closing" };
+        try
+        {
+            closing.Start();
 
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        _link.Dispose();
-        var closing = watch.Elapsed;
-
-        _link.State.ShouldBe(LinkState.Disconnected);
-        // A link that had not ended goes on opening the line and sending its stops, round after round. A link being
-        // closed makes its last summary, on the thread that closes it, only when its own thread has ended: so that
-        // summary shows there is nothing left to send anything, which no wait of a length would show.
-        _summarised.ShouldContain(Thread.CurrentThread);
-        // A close that waited for the mount to be stopped would wait half a minute for it.
-        closing.ShouldBeLessThan(TimeSpan.FromSeconds(20));
+            // The limit is for a close that waits for the mount, and is long so that a busy computer is not taken
+            // for one.
+            closing.Join(TimeSpan.FromSeconds(30)).ShouldBeTrue("the close waited for a mount that is not stopping");
+            _link.State.ShouldBe(LinkState.Disconnected);
+            // A link that had not ended goes on opening the line and sending its stops, round after round. A link
+            // being closed makes its last summary, on the thread that closes it, only when its own thread has ended:
+            // so that summary shows there is nothing left to send anything, which no wait of a length would show.
+            _summarised.ShouldContain(closing);
+        }
+        finally
+        {
+            // A close that does wait is let go, here and when the test is cleared up: the mount stops, which ends the
+            // recovery it waits for.
+            Volatile.Write(ref stopped, true);
+        }
     }
 
     [Fact]

@@ -315,12 +315,16 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Unparked(telescope);
 
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
-        Rate.ShouldBe(1.0);
 
+        // The rate is not read here: the watchdog allows three seconds without a call, and a computer that kept this
+        // thread from running for as long would find the axis already stopped. That it was moving is in the alert,
+        // which the watchdog raises only for an axis it found moving by command, and which gives the rate.
         Wait(() => Rate == 0, "the axis to be stopped");
         // The alert follows the confirmation by two position reads, a second later.
         Wait(() => Alerts(AlertCatalog.WatchdogMoveAxis(1)).Count > 0, "the alert");
-        Alerts(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem().Message.ShouldContain($"client {telescope.InstanceId}");
+        var alert = Alerts(AlertCatalog.WatchdogMoveAxis(1)).ShouldHaveSingleItem();
+        alert.Message.ShouldContain($"client {telescope.InstanceId}");
+        alert.Message.ShouldContain("(axis 1 at 1\u00b0/s)");
     }
 
     [Fact]
