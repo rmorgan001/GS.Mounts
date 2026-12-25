@@ -31,6 +31,22 @@ public sealed class MountLinkLaneTests
     private static void Wait(Func<bool> condition) =>
         SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
+    // Opens the gate once the link has been told to end, which a request that it will not take shows. Not after a
+    // time: a link let go before it is told to end goes on to send what is still queued.
+    private static void ReleaseOnceEnding(LinkHarness h, ManualResetEventSlim hold) => new Thread(() =>
+    {
+        var limit = System.Diagnostics.Stopwatch.StartNew();
+        while (limit.Elapsed < TimeSpan.FromSeconds(30))
+        {
+            // Taken while the link still runs, and never sent: the link's thread is held at the gate.
+            var tried = h.Request("never sent\r");
+            h.Link.Submit(tried);
+            if (tried.Done.Task.IsCompleted) break;
+            Thread.Sleep(1);
+        }
+        hold.Set();
+    }).Start();
+
     [Fact]
     public void Express_goes_first_and_each_lane_keeps_its_order()
     {
@@ -289,7 +305,7 @@ public sealed class MountLinkLaneTests
         var queued = h.Request("queued\r");
         h.Link.Submit(queued);
         var stop = h.Request("stop\r", RequestKind.Stop, lane: Lane.Express);
-        var release = Task.Run(async () => { await Task.Delay(50); hold.Set(); });
+        ReleaseOnceEnding(h, hold);
 
         h.Link.EmergencyShutdown(() => h.Link.Submit(stop), TimeSpan.FromMilliseconds(500));
 
@@ -370,7 +386,7 @@ public sealed class MountLinkLaneTests
         Wait(() => h.Transport.Written.Count == 1);
         var queued = h.Request("queued\r");
         h.Link.Submit(queued);
-        var release = Task.Run(async () => { await Task.Delay(50); hold.Set(); });
+        ReleaseOnceEnding(h, hold);
 
         h.Dispose();
 
