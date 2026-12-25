@@ -8,6 +8,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **Pointing model:** disconnecting the mount, or switching the pointing model off, while it was at a calculation that had run for more than 10 seconds could end the whole server. The calculation is now left to finish, and what it was working on is saved.
+
 ## [0.1.8] - 2026-12-24
 
 ### Fixed

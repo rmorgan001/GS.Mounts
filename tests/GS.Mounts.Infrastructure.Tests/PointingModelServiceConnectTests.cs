@@ -246,4 +246,53 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         service.Dispose();
         service.Dispose();
     }
+
+    [Fact]
+    public void A_worker_still_busy_when_the_dispose_stops_waiting_finishes_what_is_queued()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+        service.StopWait = TimeSpan.Zero;
+        using var busy = new ManualResetEventSlim();
+        using var free = new ManualResetEventSlim();
+        using var last = new ManualResetEventSlim();
+        // The worker is held as a long fit would hold it, with a disconnect and one more event queued behind it.
+        service.Configure(options =>
+        {
+            busy.Set();
+            free.Wait(TimeSpan.FromSeconds(60));
+            return options;
+        });
+        busy.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the worker did not take the event that holds it");
+        service.Disconnect(orderly: true);
+        service.Configure(options =>
+        {
+            last.Set();
+            return options;
+        });
+
+        service.Dispose(); // gives up waiting at once, with the worker still held
+        Should.NotThrow(() => service.Observe(_park));
+        free.Set();
+
+        last.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the worker did not go on after the dispose");
+        SavedFlag().ShouldBe("True");
+    }
+
+    [Fact]
+    public async Task After_a_dispose_events_are_ignored_and_a_question_is_told_the_service_is_gone()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+        service.Dispose();
+
+        Should.NotThrow(() => service.Observe(_park));
+        Should.NotThrow(() => service.PositionJumped(_park));
+        Should.NotThrow(() => service.NewSetup());
+        Should.NotThrow(() => service.Disconnect(orderly: true));
+        Should.Throw<ObjectDisposedException>(() => service.Connect(_park, false));
+        await Should.ThrowAsync<ObjectDisposedException>(() => service.Measurements());
+        await Should.ThrowAsync<ObjectDisposedException>(() => service.Export(Guid.NewGuid()));
+        await Should.ThrowAsync<ObjectDisposedException>(() => service.Drain());
+    }
 }

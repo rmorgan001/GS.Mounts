@@ -75,6 +75,9 @@ public sealed class PointingModelService : IDisposable
     private volatile PointingModelResult? _result;
     private int _disposed;
 
+    /// <summary>How long <see cref="Dispose"/> waits for the worker to finish what is queued. A worker that needs longer goes on by itself.</summary>
+    internal TimeSpan StopWait { get; set; } = TimeSpan.FromSeconds(10);
+
     /// <summary>Creates the service and starts its worker.</summary>
     /// <param name="options">The mount.</param>
     /// <param name="time">Clock.</param>
@@ -507,7 +510,7 @@ public sealed class PointingModelService : IDisposable
     private async Task<T> Ask<T>(Func<T> work)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-        Post(() =>
+        PostOrGone(() =>
         {
             try
             {
@@ -786,7 +789,7 @@ public sealed class PointingModelService : IDisposable
     public async Task<IReadOnlyList<MeasurementRecord>> Measurements()
     {
         var done = new TaskCompletionSource<IReadOnlyList<MeasurementRecord>>();
-        Post(() => done.SetResult([.. _records]));
+        PostOrGone(() => done.SetResult([.. _records]));
         return await done.Task.WaitAsync(TimeSpan.FromSeconds(10));
     }
 
@@ -817,9 +820,27 @@ public sealed class PointingModelService : IDisposable
 
     private void OnSyncCaptured(object? sender, SyncCapture capture) => Post(() => OnCapture(capture));
 
-    private void Post(Action work)
+    // Whether the work was taken. Once disposed nothing more is: an event that comes late is dropped, as its sender cannot
+    // know, and the queue itself may be gone by then.
+    private bool Post(Action work)
     {
-        if (!_queue.IsAddingCompleted) _queue.Add(work);
+        if (Volatile.Read(ref _disposed) != 0) return false;
+        try
+        {
+            _queue.Add(work);
+            return true;
+        }
+        catch (InvalidOperationException)
+        {
+            // Closed, or disposed, between the look above and the add.
+            return false;
+        }
+    }
+
+    // For the calls that wait for an answer: with the service gone there will be none.
+    private void PostOrGone(Action work)
+    {
+        if (!Post(work)) throw new ObjectDisposedException(nameof(PointingModelService));
     }
 
     /// <summary>
@@ -830,7 +851,7 @@ public sealed class PointingModelService : IDisposable
     public void Connect(AxisPosition mount, bool? controllerLostPower)
     {
         var done = new TaskCompletionSource();
-        Post(() =>
+        PostOrGone(() =>
         {
             try
             {
@@ -936,7 +957,7 @@ public sealed class PointingModelService : IDisposable
     public Task Drain()
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        Post(() => _waiters.Add(done));
+        PostOrGone(() => _waiters.Add(done));
         return done.Task;
     }
 
@@ -952,21 +973,29 @@ public sealed class PointingModelService : IDisposable
 
     private void Run()
     {
-        foreach (var work in _queue.GetConsumingEnumerable())
+        try
         {
-            try
+            foreach (var work in _queue.GetConsumingEnumerable())
             {
-                work();
-            }
-            catch (Exception e)
-            {
-                Raise($"The pointing model failed on one event and went on: {e.Message}");
+                try
+                {
+                    work();
+                }
+                catch (Exception e)
+                {
+                    Raise($"The pointing model failed on one event and went on: {e.Message}");
+                }
+
+                if (_queue.Count == 0) Idle();
             }
 
-            if (_queue.Count == 0) Idle();
+            Idle();
         }
-
-        Idle();
+        finally
+        {
+            // Only here, when the worker has done with it: Dispose may have stopped waiting long before.
+            _queue.Dispose();
+        }
     }
 
     // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.
@@ -1769,13 +1798,15 @@ public sealed class PointingModelService : IDisposable
         ResultChanged?.Invoke(this, result);
     }
 
-    /// <summary>Stops the worker after it has finished what is queued, saving the frame.</summary>
+    /// <summary>
+    /// Stops the worker after it has finished what is queued, saving the frame. A worker at a fit so long that the wait for it
+    /// runs out is left to finish by itself: the queue is the worker's to let go of, never taken from under it.
+    /// </summary>
     public void Dispose()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         Detach();
         _queue.CompleteAdding();
-        _worker.Join(TimeSpan.FromSeconds(10));
-        _queue.Dispose();
+        _worker.Join(StopWait);
     }
 }
