@@ -70,6 +70,9 @@ public sealed class WatchdogStopWhileTrackingTests : IDisposable
     }
 
     // How fast the axis turns now, by two reads. At least half a second apart, so it is never less than it says.
+    // The sleep cannot fail a test on a slow computer, which only lengthens it: what this gives is then too large,
+    // and the tests hold it to a lower limit alone. It is what they take the mount to be doing before they begin,
+    // not what they show.
     private double Speed(Axis axis)
     {
         double At() => axis == Axis.Axis1 ? Fresh().Axis1.Degrees : Fresh().Axis2.Degrees;
