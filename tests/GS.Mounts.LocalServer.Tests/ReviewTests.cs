@@ -106,19 +106,26 @@ public sealed class ReviewTests : IDisposable
     {
         var name = "GreenSwampMountsTest-" + Guid.NewGuid().ToString("N");
         using var held = new ManualResetEventSlim();
+        var asking = false;
+        var asker = Thread.CurrentThread;
         var old = new Thread(() =>
         {
             using var first = SingleInstance.TryEnter(name, TimeSpan.Zero);
             held.Set();
-            Thread.Sleep(300);
+            // Kept until the new server is seen to be waiting for it, and not for a length of time. The limit is for a
+            // test that has failed, and is shorter than the new server's patience, so that the two cannot tie.
+            SpinWait.SpinUntil(
+                () => Volatile.Read(ref asking) && (asker.ThreadState & ThreadState.WaitSleepJoin) != 0,
+                TimeSpan.FromSeconds(30));
         });
         old.Start();
-        held.Wait();
+        held.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the old server did not start");
 
-        using var next = SingleInstance.TryEnter(name, TimeSpan.FromSeconds(5));
+        Volatile.Write(ref asking, true);
+        using var next = SingleInstance.TryEnter(name, TimeSpan.FromSeconds(90));
 
         next.ShouldNotBeNull();
-        old.Join();
+        old.Join(TimeSpan.FromSeconds(60)).ShouldBeTrue("the old server did not end");
     }
 
     [Fact]

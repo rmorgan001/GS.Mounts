@@ -113,7 +113,8 @@ public sealed class FourthReviewServerTests : IDisposable
 
         _h.Settings.UpdateSlot(1, s => s with { Site = new ObservingSite(-33, 0, 0) });
 
-        Thread.Sleep(200);
+        // What is saved reaches a mount at rest as it is saved, on the thread that saves it: had the site reached this
+        // one, it would show by now, and no wait is needed to see that it has not.
         session.Mount.Layer.Options.ParkPosition.ShouldBe(before);
         session.Mount.Layer.Options.Site.LatitudeDegrees.ShouldBe(51.5);
     }

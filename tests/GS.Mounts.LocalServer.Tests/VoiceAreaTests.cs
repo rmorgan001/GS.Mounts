@@ -275,15 +275,24 @@ public sealed class VoiceAreaTests : IDisposable
     public async Task A_guide_button_is_said_once_however_long_it_is_held()
     {
         _slots[1].Connect(1);
+        // A pulse is refused unless the mount tracks, and a button whose pulse is refused pulses no more.
+        _slots[1].Command(layer => layer.Tracking = true);
         _h.Settings.UpdateSlot(1, s => s with
         {
             GuidePulses = [.. Enumerable.Repeat(new GuidePulse(0.5, 20, 20), SlotSettings.MoveRateCount)]
         });
-        var view = Dashboard();
+        var (panel, meddle) = MeddledPanel.Around(Directory.Panel(1));
+        var pulses = 0;
+        meddle.Before = (method, _) =>
+        {
+            if (method == "PulseGuide") Interlocked.Increment(ref pulses);
+        };
+        var view = new MountDashboardViewModel(panel);
         view.PulseChoice = 1;
 
         var held = view.StartPulses(GuideDirection.East);
-        await Task.Delay(300);
+        // Held until a second pulse has been asked for, however long that takes here: one would be said once whatever.
+        SessionHarness.Until(() => Volatile.Read(ref pulses) >= 2, "a second pulse while the button is held");
         view.StopPulses(GuideDirection.East);
         await held;
         view.PulseOnce(GuideDirection.North);

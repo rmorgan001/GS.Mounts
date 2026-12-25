@@ -106,6 +106,8 @@ public sealed class HandControlOptionTests : IDisposable
 
         await view.Press(Up);
         await view.Release(Up);
+        // The press and the release are both done, and the mount itself is asked: a release that stopped it would show
+        // at once. The pause decides nothing.
         await Task.Delay(200);
         Slewing.ShouldBeTrue();
         view.IsLatched(Up).ShouldBeTrue();
@@ -130,6 +132,8 @@ public sealed class HandControlOptionTests : IDisposable
         Still();
         view.IsLatched(Up).ShouldBeFalse();
         view.IsLatched(Left).ShouldBeFalse();
+        // Both presses are done and the mount is at rest: a move the second had started would have kept it from
+        // coming to rest above. The pause decides nothing.
         await Task.Delay(200);
         Slewing.ShouldBeFalse();
     }

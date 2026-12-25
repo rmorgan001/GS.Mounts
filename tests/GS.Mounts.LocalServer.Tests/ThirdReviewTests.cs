@@ -114,6 +114,8 @@ public sealed class ThirdReviewTests : IDisposable
         // The first press's move has to brake, for as long as that takes here: what is looked for is that nothing
         // starts once it has.
         SessionHarness.Until(() => !Slewing, "the first move to stop");
+        // Both presses are done, and a move the second had started would have kept the mount from coming to rest
+        // above: the pause decides nothing.
         await Task.Delay(300);
 
         Slewing.ShouldBeFalse();

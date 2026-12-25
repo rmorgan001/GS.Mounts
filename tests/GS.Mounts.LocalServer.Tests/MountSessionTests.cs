@@ -213,6 +213,7 @@ public sealed class MountSessionTests : IDisposable
     {
         var session = Connected();
         session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
+        // At least so long: longer only moves the axis further from home.
         Thread.Sleep(300);
         session.Command(layer => layer.MoveAxis(Axis.Axis2, 0));
         session.Mount.State.ReadFreshPosition().Axis2Degrees.ShouldBeLessThan(89.9);
@@ -238,6 +239,7 @@ public sealed class MountSessionTests : IDisposable
         });
         var session = Connected();
         session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
+        // At least so long: longer only moves the axis further from where it began.
         Thread.Sleep(300);
         session.Command(layer => layer.MoveAxis(Axis.Axis2, 0));
         var here = session.Mount.State.Current.Axis2.Degrees;
@@ -261,6 +263,7 @@ public sealed class MountSessionTests : IDisposable
         _h.Configure(1, s => s with { DriverSettings = new() { ["latencyMilliseconds"] = latency } });
         var session = Connected();
         session.Command(layer => layer.MoveAxis(Axis.Axis2, -1));
+        // At least so long: longer only moves the axis further from where it began.
         Thread.Sleep(300);
 
         var leaving = session.Mount.State.ReadFreshPosition().Axis2Degrees;

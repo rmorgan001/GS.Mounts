@@ -72,6 +72,11 @@ public sealed class GamepadTests : IDisposable
 
     private SlewState Slew(int mount) => _h.Slots[mount].Mount.State.Read().Slew;
 
+    // The mount itself, and not what was last read of it, which is a poll behind. The pad's poll returns when the
+    // command it gave has been done, so a press that is taken has the mount moving by then, as the first test of
+    // driving shows: one that leaves it at rest was not taken, and no wait is needed to see that.
+    private bool Moving(int mount) => _h.Slots[mount].Mount.Layer.SlewState == SlewState.MoveAxis;
+
     private void Connect(int mount)
     {
         _h.Slots[mount].Connect(mount);
@@ -113,6 +118,8 @@ public sealed class GamepadTests : IDisposable
         Use(1);
 
         await Hold("Hat Right");
+        Moving(1).ShouldBeTrue("the press is done when the poll returns");
+        Moving(2).ShouldBeFalse();
         SessionHarness.Until(() => Slew(1) == SlewState.MoveAxis, "mount 1 to be moving", 20);
         Slew(2).ShouldNotBe(SlewState.MoveAxis);
 
@@ -127,12 +134,12 @@ public sealed class GamepadTests : IDisposable
 
         Use(1, on: false);
         await Hold("Hat Right");
+        Moving(1).ShouldBeFalse("the pad is off");
         await Hold();
         Use(0);
         await Hold("Hat Right");
 
-        await Task.Delay(300);
-        Slew(1).ShouldNotBe(SlewState.MoveAxis);
+        Moving(1).ShouldBeFalse("no mount is chosen");
     }
 
     [Fact]
@@ -172,14 +179,22 @@ public sealed class GamepadTests : IDisposable
         Connect(1);
         Use(1, map: m => { m[nameof(GamepadAction.Tracking)] = "Button 2"; return m; });
         var before = _h.Slots[1].Mount.State.Read().Tracking;
+        // A pad whose commands are logged as the pages' are: each time tracking is asked for is an entry, made before
+        // the poll that asked returns. Counted, they show how often the button acted, which tracking itself does not:
+        // asked for three times, it would end as it does asked for once.
+        using var controller = new GamepadController(
+            _h.Settings, new SlotDirectory(_h.Slots, _h.Settings, monitor: _h.Monitor), _pad);
 
-        await Hold("Button 2");
-        await Hold("Button 2");
-        await Hold("Button 2");
+        for (var poll = 0; poll < 3; poll++)
+        {
+            _pad.Held = ["Button 2"];
+            await controller.PollAsync();
+        }
 
+        _h.Monitor.Records
+            .Count(r => r.Device == MonitorDevice.Ui && $"{r.Method} {r.Message}".Contains("ClickTrackingCommand"))
+            .ShouldBe(1);
         SessionHarness.Until(() => _h.Slots[1].Mount.State.Read().Tracking != before, "tracking to change", 20);
-        await Task.Delay(300);
-        _h.Slots[1].Mount.State.Read().Tracking.ShouldBe(!before);
     }
 
     [Fact]
@@ -314,8 +329,7 @@ public sealed class GamepadTests : IDisposable
 
         await Hold("Hat Right");
 
-        await Task.Delay(300);
-        Slew(1).ShouldNotBe(SlewState.MoveAxis);
+        Moving(1).ShouldBeFalse();
     }
 
     [Fact]

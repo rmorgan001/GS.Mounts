@@ -39,6 +39,8 @@ public sealed class VoicePhoneTests : IDisposable
         public void Say(string text, string voice, int volume) => Said.Enqueue(text);
     }
 
+    private const string ConnectedOf3 = "3, connected", SyncedOf3 = "3, synced";
+
     private readonly Speaker _speaker = new();
     private readonly SessionHarness _h = new();
     private readonly SlotManager _slots;
@@ -70,19 +72,18 @@ public sealed class VoicePhoneTests : IDisposable
         _speaker.Said.Clear();
         _h.Settings.UpdateSlot(3, s => s with { VoiceWhenPhoneOnly = false });
         _slots[3].Announce(MountAnnouncement.Synced);
-        Thread.Sleep(500);
-        _speaker.Said.ShouldBeEmpty();
 
         // An ASCOM program being there as well makes no difference.
         _slots[3].Connect(1);
         _slots[3].Announce(MountAnnouncement.Synced);
-        Thread.Sleep(500);
-        _speaker.Said.ShouldBeEmpty();
 
         // With the desktop connected as well, it speaks again.
         _slots[3].Connect(MountPanel.Client);
         _slots[3].Announce(MountAnnouncement.Synced);
         SessionHarness.Until(() => !_speaker.Said.IsEmpty, "the announcement with the desktop there");
+        // What is said is said in the order it was asked for, so either of the two before would have been said before
+        // this one, and would be here with it. No wait of any length shows that nothing is still to come.
+        _speaker.Said.ShouldBe([SyncedOf3]);
     }
 
     // The phone opening and closing the mount is the phone in use, though it is not yet or no longer counted as a client.
@@ -93,11 +94,13 @@ public sealed class VoicePhoneTests : IDisposable
 
         _slots[3].Connect(MountPanel.PhoneClient);
         _slots[3].Disconnect(MountPanel.PhoneClient);
-        Thread.Sleep(500);
-        _speaker.Said.ShouldBeEmpty();
 
-        // The desktop's own are still said.
+        // The desktop's own are still said: its connecting, and something only it does, which tells the two apart.
         _slots[3].Connect(MountPanel.Client);
-        SessionHarness.Until(() => !_speaker.Said.IsEmpty, "the desktop's announcement");
+        _slots[3].Announce(MountAnnouncement.Synced);
+        SessionHarness.Until(() => _speaker.Said.Contains(SyncedOf3), "the desktop's announcements");
+        // What is said is said in the order it was asked for, so the phone's connecting and disconnecting would have
+        // been said before these, and would be here with them.
+        _speaker.Said.ShouldBe([ConnectedOf3, SyncedOf3]);
     }
 }

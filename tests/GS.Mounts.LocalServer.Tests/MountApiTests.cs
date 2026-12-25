@@ -127,6 +127,7 @@ public sealed class MountApiTests : IDisposable
 
         api.AxisSlew(2, -1);
         api.GetSnapshot().Slewing.ShouldBeTrue();
+        // At least so long: longer only moves the axis further from where it began.
         Thread.Sleep(300);
         api.AxisStop(2);
         api.GetSnapshot().Slewing.ShouldBeFalse();

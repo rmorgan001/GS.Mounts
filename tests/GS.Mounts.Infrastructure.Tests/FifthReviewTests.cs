@@ -71,7 +71,7 @@ public sealed class FifthReviewTests
     }
 
     [Fact]
-    public async Task Closing_during_recovery_still_stops_the_mount_over_the_reopened_line()
+    public void Closing_during_recovery_still_stops_the_mount_over_the_reopened_line()
     {
         var h = Faulting();
         h.Transport.Expect("j\r");
@@ -80,11 +80,24 @@ public sealed class FifthReviewTests
         h.Link.Submit(h.Request("j\r", RequestKind.Poll));
         Wait(() => h.Link.State == LinkState.SerialFault && h.Transport.Written.Count == 2);
 
-        var closing = Task.Run(h.Link.Dispose);
-        await Task.Delay(100);
+        Exception? failed = null;
+        var closing = new Thread(() =>
+        {
+            try { h.Link.Dispose(); }
+            catch (Exception e) { failed = e; }
+        });
+        closing.Start();
+        // The recovery is let go on when the close is seen to be waiting, and not after a time: a close that had not
+        // begun by then would find the recovery over, and nothing of closing during one would have been tried.
+        SpinWait.SpinUntil(
+            () => (closing.ThreadState & System.Threading.ThreadState.WaitSleepJoin) != 0 || !closing.IsAlive,
+            TimeSpan.FromSeconds(30));
+        var waited = closing.IsAlive;
         held.Set();
-        await closing.WaitAsync(TimeSpan.FromSeconds(60));
+        closing.Join(TimeSpan.FromSeconds(60)).ShouldBeTrue("the link did not close");
 
+        waited.ShouldBeTrue("the close did not wait for the recovery");
+        failed.ShouldBeNull();
         h.Transport.Written.ShouldBe(["j\r", "stop\r", "stop\r"]);
         h.Transport.Opens.ShouldBe(2);
         h.Dispose();
