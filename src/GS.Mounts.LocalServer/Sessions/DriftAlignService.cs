@@ -219,6 +219,12 @@ public sealed class DriftAlignService : IDisposable
     /// <summary>The person turned a knob and asked to measure again, so the pole has moved. Raised on the caller's thread.</summary>
     public event Action? PoleAdjusted;
 
+    /// <summary>
+    /// A stage has ended, however it ended, and PHD2 has been put back. Raised on the stage's own thread, before another
+    /// stage can start.
+    /// </summary>
+    public event Action? Ended;
+
     /// <summary>What the card shows.</summary>
     public DriftState Read()
     {
@@ -976,6 +982,8 @@ public sealed class DriftAlignService : IDisposable
             else if (_phase == DriftPhase.Failed && _stage is { } failed)
                 Set(failed, new DriftStageState(DriftStatus.NotStarted, StageState(failed).ErrorArcminutes));
         }
+        // Outside the lock: the listener may take its own.
+        Ended?.Invoke();
     }
 
     // A fresh connection to put PHD2 back through, or null if it cannot be had in time.
