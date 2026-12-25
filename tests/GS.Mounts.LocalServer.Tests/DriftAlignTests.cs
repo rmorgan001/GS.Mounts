@@ -1497,14 +1497,15 @@ public sealed class DriftAlignTests : IDisposable
 
     // ---- From the review of 2026-12-24: the low findings ---------------------------------------------------
 
-    // D1. Taken where it shows 0.51 of the altitude error, the star is carried nine degrees towards the meridian while
-    // a knob is turned, and then shows 0.38 of it: what is left of the azimuth error is magnified 2.4 times into the figure.
+    // D1. Taken where it shows 0.55 of the altitude error, the star is carried nine degrees towards the meridian while
+    // a knob is turned, and then shows 0.42 of it: what is left of the azimuth error is magnified 2.2 times into the figure.
+    // (Until the review of 2026-12-25 a star that showed 0.51 was taken, and these tests used one.)
     private void AnAltitudeStarCarriedTooNearTheMeridian(double arcsecPerMinute)
     {
-        _mount.Horizon = 12.3;
+        _mount.Horizon = 11.3;
         _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20, TargetAccuracyArcminutes = 6 };
         MeasuringAltitude();
-        PolarError.Shows(true, Service.Read().Target!.Target.HourAngleHours).ShouldBe(0.51, 0.005);
+        PolarError.Shows(true, Service.Read().Target!.Target.HourAngleHours).ShouldBe(0.55, 0.005);
         Carry(0.6);
         Feed(arcsecPerMinute);
         Until(() => Service.Read().Phase is DriftPhase.Adjusting or DriftPhase.Done, "the report");
@@ -1531,7 +1532,7 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void After_a_star_that_showed_too_little_measure_again_takes_a_fresh_one_and_no_advice_is_drawn_from_it()
     {
-        _mount.Horizon = 12.3;
+        _mount.Horizon = 11.3;
         _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20 };
         MeasuringAltitude();
         Feed(DriftOf(8), noise: 0.1);
@@ -1966,5 +1967,47 @@ public sealed class DriftAlignTests : IDisposable
 
         (_world.DecMode, _owed.Mode, _world.AppState).ShouldBe(("Auto", null, "Stopped"));
         _world.Made().Last(c => c.StartsWith("set_dec")).ShouldBe("set_dec:Auto");
+    }
+
+    // An east star shows less of the altitude error as it climbs. One taken just over the limit as it stood when chosen
+    // was under it by the middle of its measurement, and so was every fresh star, which is placed at the same hour
+    // angle: each round ended with the note that it showed too little, and no advice. A west star shows more as it sets.
+    [Theory]
+    [InlineData(12.3, AltitudeSide.East, false)] // shows 0.51 as it is chosen, and under 0.5 six minutes later
+    [InlineData(11.7, AltitudeSide.East, false)] // 0.536, and just under 0.5 after the longest wait
+    [InlineData(11.5, AltitudeSide.East, true)]  // 0.544, and just over 0.5 after it
+    [InlineData(12.3, AltitudeSide.West, true)]
+    public void An_altitude_star_is_taken_only_if_it_will_still_show_half_of_the_error_in_the_middle_of_its_measurement(
+        double horizon, AltitudeSide side, bool taken)
+    {
+        _mount.Horizon = horizon;
+        _settings = _settings with { Side = side, AltitudeTargetDegrees = 20 };
+
+        Service.Start(DriftStage.Altitude);
+        Until(() => Service.Read().Phase is DriftPhase.AwaitingConfirm or DriftPhase.Failed, "the star to be chosen");
+
+        var state = Service.Read();
+        (state.Phase, state.Note).ShouldBe(taken
+            ? (DriftPhase.AwaitingConfirm, DriftNote.None)
+            : (DriftPhase.Failed, DriftNote.TooNearMeridian));
+        if (!taken) _world.ConnectAttempts.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_star_that_was_taken_still_shows_enough_after_the_longest_wait_before_its_measurement()
+    {
+        _mount.Horizon = 11.5;
+        _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 20 };
+        MeasuringAltitude();
+        // The sky a question may let by before it is asked again, the longest PHD2 may settle for, and the measurement.
+        var wait = 2.0 / 15 + (_settings.SettleTimeoutSeconds + _settings.MeasurementMinutes * 60) / 3600;
+        Carry(wait);
+
+        Feed(DriftOf(8), noise: 0.1);
+        WaitFor(DriftPhase.Adjusting);
+
+        PolarError.Shows(true, Middle(3) + wait).ShouldBe(0.5, 0.01, "the star is at the edge of what is taken");
+        Service.Read().Note.ShouldBe(DriftNote.None);
+        Service.Read().ErrorArcminutes!.Value.ShouldBe(8, 0.05);
     }
 }
