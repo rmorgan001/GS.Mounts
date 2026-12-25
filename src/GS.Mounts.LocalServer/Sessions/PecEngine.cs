@@ -643,6 +643,9 @@ public sealed class PecEngine : IDisposable
                 // With its tab off nothing is played unasked, though the engine lives on from when the tab was on.
                 start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 }
                         && _services.Settings.GetSlot(_slot).ShowPecTab;
+                // Read in before the curve is judged: one not yet read has no lineage to hold against the slot's, and
+                // would pass for in step at the first connection after the server starts.
+                if (start) Load();
                 if (start && OutOfSync(Settings.Model))
                 {
                     // Not played by itself: the owner is asked on the PEC tab or the Actions card.
@@ -652,7 +655,6 @@ public sealed class PecEngine : IDisposable
                 }
                 else if (start)
                 {
-                    Load();
                     // A curve judged poor when it was made is as poor at every connection after: the owner may still play it.
                     if (_models.GetValueOrDefault(Settings.Model) is { } chosen && Poor(chosen))
                     {
