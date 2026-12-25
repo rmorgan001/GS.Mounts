@@ -9,12 +9,18 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 48 tests, 5 passed, 2 run in part, 41 not run. Test with release 0.1.12 or later.
+On 2026-12-25: 49 tests, 5 passed, 2 run in part, 42 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
 
+- [ ] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
+  Setup page and tick **Phone access**: a pop-up says network access is off; OK closes it and the tick stays. In
+  Server Settings tick **Network access**, set a PIN and save, and do not restart. Untick and tick **Phone access**
+  again: the pop-up now says to restart the server. Restart it and tick once more: no pop-up, and the code for the
+  phone shows under the box. The help has a new section, "Phones and tablets", and the tour "How to use the phone"
+  begins at network access and the restart.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it

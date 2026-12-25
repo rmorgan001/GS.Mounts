@@ -778,6 +778,9 @@ button.link { padding: 0 .2rem; border: 0; background: transparent; color: var(-
 .confirm p { margin: 0 0 1rem; font-size: .95rem; font-weight: 600; }
 .confirm .row { justify-content: flex-end; margin: 0; }
 .confirm button { min-width: 7rem; }
+/* No phone can reach the mount: something to put right, not a danger. */
+.confirm.phone-unreachable { max-width: 34rem; border-color: var(--yellow); }
+.phone-unreachable h3 { margin: 0 0 .8rem; }
 
 /* ===== Arrangement ===== */
 /* A setting with a button beside it that shows what the setting is for, over what follows. */

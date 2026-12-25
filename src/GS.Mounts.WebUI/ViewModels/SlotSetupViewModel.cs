@@ -750,6 +750,24 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Phones and tablets on the network may use this mount's hand control page.</summary>
     public bool PhoneAccess { get; set; }
 
+    /// <summary>
+    /// Why no phone could reach this mount, to be said in a pop-up as Phone access is ticked: the name of the words,
+    /// or null with nothing to say. Not saved. It goes when it is closed or the tick is taken off.
+    /// </summary>
+    public string? PhoneWarning { get; private set; }
+
+    /// <summary>Phone access was ticked or unticked on the page. The tick is kept either way.</summary>
+    /// <param name="on">Ticked.</param>
+    /// <param name="missing">What keeps a phone out as things stand (<see cref="PhoneLinks.Missing"/>), or null.</param>
+    public void TickPhoneAccess(bool on, string? missing)
+    {
+        PhoneAccess = on;
+        PhoneWarning = on ? missing : null;
+    }
+
+    /// <summary>The warning was read.</summary>
+    public void ClosePhoneWarning() => PhoneWarning = null;
+
     /// <summary>The move rate (1 up) each of the hand control's four chips moves at.</summary>
     public int HandGuide { get; set; } = 1;
 

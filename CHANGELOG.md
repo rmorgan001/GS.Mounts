@@ -8,6 +8,12 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Changed
+
+- **Phone access:** ticking Phone access on a mount's Setup page when no phone could yet reach it now raises a pop-up that says why: network access is off, network access is on but the server has not been restarted since, or this computer has no network address. Before, nothing was said and the place where the code belongs was simply empty.
+- **Help:** a new section, "Phones and tablets", says how a phone is let in: network access and a PIN in the server settings, a restart of the server, then Phone access on each mount, after which the mount's code shows on its Setup page. It also covers the secure pages, a phone shut out for wrong PINs, and why no code may show. Before, the help said only that network access was needed.
+- **Tour, "How to use the phone":** the steps are in the order they must be done. It starts at network access, the PIN and the restart, and says that nothing for the phone shows until the server has been restarted; it used to start at a mount's code, which is not there before the restart.
+
 ## [0.1.12] - 2026-12-25
 
 ### Fixed

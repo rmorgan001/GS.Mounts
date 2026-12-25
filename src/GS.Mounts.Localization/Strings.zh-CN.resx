@@ -2223,12 +2223,15 @@
   <data name="TourMountStatusBody" xml:space="preserve"><value>窗口底部显示轴角度、运动状态、时间和供电电压。</value></data>
   <data name="TourMenuPage" xml:space="preserve"><value>本页</value></data>
   <data name="TourTopicPhone" xml:space="preserve"><value>如何使用手机</value></data>
+  <data name="PhoneNeedsNetwork" xml:space="preserve"><value>目前还没有手机能访问这台赤道仪：网络访问处于关闭状态。请在服务器设置中勾选“网络访问”，设置 PIN 并保存，然后重启服务器。之后“手机访问”下方会显示供手机扫描的二维码。</value></data>
+  <data name="PhoneNeedsRestart" xml:space="preserve"><value>目前还没有手机能访问这台赤道仪：网络访问已开启，但此后服务器尚未重启。请重启服务器，之后“手机访问”下方会显示供手机扫描的二维码。</value></data>
+  <data name="PhoneNeedsAddress" xml:space="preserve"><value>没有手机能访问这台赤道仪：本机没有网络地址。请将本机连接到 Wi-Fi 或网线，之后“手机访问”下方会显示供手机扫描的二维码。</value></data>
   <data name="TourPhoneAccessTitle" xml:space="preserve"><value>手机访问</value></data>
-  <data name="TourPhoneAccessBody" xml:space="preserve"><value>每台赤道仪各自决定是否允许手机接入。在此卡片中勾选“手机访问”并保存。默认关闭，更改时赤道仪必须处于断开状态。</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>每台赤道仪各自决定是否允许手机接入。在此卡片中勾选“手机访问”并保存：服务器在开启网络访问的情况下重启之后，下方会显示供手机扫描的二维码。默认关闭，更改时赤道仪必须处于断开状态。</value></data>
   <data name="TourPhoneCodeTitle" xml:space="preserve"><value>手机和平板</value></data>
   <data name="TourPhoneCodeBody" xml:space="preserve"><value>用手机相机对准此二维码。它会打开这台赤道仪的手动控制页面并要求输入 PIN，PIN 不在二维码中。在手机上您可以手动移动赤道仪、归位停靠，并停止一切运动。</value></data>
   <data name="TourPhoneServerTitle" xml:space="preserve"><value>网络访问和手控 PIN</value></data>
-  <data name="TourPhoneServerBody" xml:space="preserve"><value>手机通过您的网络接入。勾选“网络访问”，设置三位数 PIN 并保存，然后重启服务器。手机打开此处显示的地址，输入一次 PIN 后会被记住 30 天。</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>从这里开始。手机通过您的网络接入。勾选“网络访问”，设置三位数 PIN 并保存，然后重启服务器：重启之前不会显示任何供手机使用的内容。手机打开此处显示的地址，输入一次 PIN 后会被记住 30 天。</value></data>
   <data name="TourPhoneTrustTitle" xml:space="preserve"><value>信任此服务器</value></data>
   <data name="TourPhoneTrustBody" xml:space="preserve"><value>启用安全地址后，请在每部手机打开第一个页面之前扫描一次此二维码。它会安装证书，使安全地址可以放心打开。</value></data>
   <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>手机提醒</value></data>

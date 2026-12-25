@@ -21,6 +21,7 @@
         <li><a href="help#import">Aus GSServer importieren</a></li>
         <li><a href="help#settings">Servereinstellungen und Protokolle</a></li>
         <li><a href="help#watchdog">Client-Wächter</a></li>
+        <li><a href="help#phones">Telefone und Tablets</a></li>
         <li><a href="help#phone">Telefonbenachrichtigungen</a></li>
         <li><a href="help#notices">Meldungen</a></li>
         <li><a href="help#safety">Sicherheit</a></li>
@@ -562,6 +563,27 @@
             <dd>Die Leiste unter dem Namen der Montierung zeigt, worauf der Wächter wartet, was er gerade tut, während er handelt („Überwachung parkt die Montierung“, was einige Minuten dauern kann), oder was er getan hat und vor wie langer Zeit. Zum Parken braucht es eine gespeicherte Parkposition: Ohne sie wird stattdessen die Nachführung gestoppt. Er wartet auch, während eine Drift-Einnordung schwenkt oder misst, aber nicht, während sie auf Sie wartet. Nachdem er geparkt, die Nachführung oder eine Bewegung gestoppt hat, ist der Zustand der Montierung gelb, bis Sie die Meldung auf der Seite „Meldungen“ gelesen haben; ein Fehlschlag macht ihn rot. Jedes Mal, wenn er scharf wird, abwartet, warnt oder handelt, schreibt er mit Begründung eine Zeile, die mit „Watchdog:“ beginnt, ins Sitzungsprotokoll der Montierung. Solange er aktiv ist, zeigt die Leiste ein gelbes Schild mit der Uhrzeit, zu der er handelt („parkt um 20:27“), oder, solange ein Programm noch anfragt, wie lange Ruhe er abwartet. Dasselbe Schild steht auf der Handsteuerung des Telefons und neben der Montierung auf der Übersichtsseite, und in den letzten Minuten wird es rot.</dd>
             <dt>Aus</dt>
             <dd>Bei ausgeschalteter Karte oder leerer Zeit wird nichts überwacht. Ohne die Programmprüfung wird ein abgestürztes Programm von den beiden Regeln oben erfasst, nach ihren Zeiten und nicht sofort.</dd>
+        </dl>
+    </section>
+
+    <section id="phones">
+        <h2>Telefone und Tablets</h2>
+        <p>Ein Telefon oder Tablet in Ihrem Netzwerk kann am Teleskop die Handsteuerung der Montierung sein: die Montierung bewegen, parken und alles anhalten. Sonst wird dem Netzwerk nichts von diesen Seiten gezeigt. Es ist aus, bis Sie es einschalten, in drei Schritten:</p>
+        <ol>
+            <li>Haken Sie auf der Seite <strong>Einstellungen</strong> unter Server <strong>Netzwerkzugriff</strong> an, geben Sie bei <strong>PIN für die Handsteuerung</strong> drei Ziffern ein und drücken Sie <strong>Speichern</strong>.</li>
+            <li><strong>Starten Sie den Server neu.</strong> Der Netzwerkzugriff gilt erst ab dem Start des Servers, und die Seite weist darauf hin, bis er neu gestartet wurde. Vorher wird nichts für das Telefon angezeigt. Die Windows-Firewall fragt möglicherweise einmal, ob der Server durchgelassen werden soll.</li>
+            <li>Haken Sie auf der Seite <strong>Einrichtung</strong> der Montierung in der Karte Sichtbare Reiter <strong>Zugriff per Telefon</strong> an und speichern Sie. Jede Montierung lässt Telefone selbst zu, und zum Ändern muss die Montierung getrennt sein.</li>
+        </ol>
+        <p>Unter <strong>Zugriff per Telefon</strong> erscheint dann ein Code. Richten Sie die Kamera des Telefons darauf: Er öffnet die Handsteuerung dieser Montierung und fragt nach der PIN, die nie im Code steckt. Das <strong>?</strong> neben dem Code nennt die Adresse zum Eintippen. Ein Telefon wird einmal gefragt und 30 Tage lang gemerkt; nach einer neuen PIN wird jedes Telefon erneut gefragt.</p>
+        <dl>
+            <dt>Kein Code</dt>
+            <dd>Wird Zugriff per Telefon angehakt und kein Telefon könnte die Montierung erreichen, sagt eine Warnung, was fehlt: Der Netzwerkzugriff ist aus, der Server wurde seit dem Anhaken nicht neu gestartet, oder dieser Computer hat keine Netzwerkadresse (weder WLAN noch Kabel).</dd>
+            <dt>Gesicherte Seiten (https)</dt>
+            <dd>Ist <strong>Gesicherte Seiten (https) für Telefone</strong> angehakt, ebenfalls ab dem nächsten Start, werden Telefone auf Seiten geleitet, die den Bildschirm wach halten und auf den Startbildschirm gelegt werden können. Jedem Telefon muss zuvor gesagt werden, dass es diesem Computer vertraut: Scannen Sie den Code <strong>Diesem Server vertrauen</strong> auf der Seite Einstellungen einmal, vor der ersten Seite, und installieren Sie das angebotene Zertifikat.</dd>
+            <dt>Ausgesperrt</dt>
+            <dd>Fünf falsche PINs von einem Telefon sperren es fünf Minuten lang aus, zwanzig an einem Tag einen Tag lang. Die Seite Einstellungen zeigt, wer ausgesperrt ist; geben Sie dort die PIN erneut ein und speichern Sie, um sie wieder hereinzulassen.</dd>
+            <dt>Die Adresse</dt>
+            <dd>Ein Telefon erreicht den Server über dessen Adresse, wie im Code, über den Namen dieses Computers oder über dessen <code>.local</code>-Namen. Ein Name, den der Router vergibt, wird abgewiesen.</dd>
         </dl>
     </section>
 
