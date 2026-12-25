@@ -138,10 +138,20 @@ public sealed class PointingModelLibrary
 
     private string DeletedFolder => Path.Combine(_folder, PointingModelFolders.DeletedName);
 
+    /// <summary>
+    /// The service's hold on the folder, when a service is what uses the library: nothing is read or written once
+    /// another service has taken the folder, and it is not taken in the middle of one of the calls below.
+    /// </summary>
+    internal PointingModelFolderHold? Hold { get; init; }
+
     /// <summary>Every model, oldest first.</summary>
     /// <param name="problems">What was wrong with a file that could not be read, when wanted.</param>
-    public IReadOnlyList<PointingModelInfo> List(List<string>? problems = null) =>
-        [.. Entries(problems).Select(e => e.Info).OrderBy(m => m.CreatedUtc).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)];
+    public IReadOnlyList<PointingModelInfo> List(List<string>? problems = null)
+    {
+        using var held = PointingModelFolderHold.Enter(Hold);
+        return [.. Entries(problems).Select(e => e.Info)
+            .OrderBy(m => m.CreatedUtc).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)];
+    }
 
     /// <summary>
     /// The model with this id, else the oldest. A mount with none gets a first one, which takes over the points log written before
@@ -149,6 +159,7 @@ public sealed class PointingModelLibrary
     /// </summary>
     public PointingModelInfo Active(Guid? id, List<string>? problems = null)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         var models = List(problems);
         if (models.Count > 0) return models.FirstOrDefault(m => m.Id == id) ?? models[0];
 
@@ -161,8 +172,13 @@ public sealed class PointingModelLibrary
 
     /// <summary>The name of a model's points log, within the mount's folder.</summary>
     /// <exception cref="KeyNotFoundException">There is no such model.</exception>
-    public string PointsFile(Guid id) =>
-        Find(id) is { } entry ? entry.Stem + PointsSuffix : throw new KeyNotFoundException("There is no such pointing model");
+    public string PointsFile(Guid id)
+    {
+        using var held = PointingModelFolderHold.Enter(Hold);
+        return Find(id) is { } entry
+            ? entry.Stem + PointsSuffix
+            : throw new KeyNotFoundException("There is no such pointing model");
+    }
 
     /// <summary>
     /// The name for a model that is given none: Model 1a, then 1b to 1z, then Model 2a. The first one free, counting the
@@ -170,6 +186,7 @@ public sealed class PointingModelLibrary
     /// </summary>
     public string NextName()
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         var used = List().Select(m => m.Name).Concat(Deleted().Select(d => d.Model.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         for (var number = 1; ; number++)
         {
@@ -189,6 +206,7 @@ public sealed class PointingModelLibrary
     /// <summary>Makes a model. A name that another already has gets a number.</summary>
     public PointingModelInfo Create(string name, string telescope)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         var now = _time.GetUtcNow();
         var (shown, stem) = Free(name, null);
         var info = new PointingModelInfo { Id = Guid.NewGuid(), Name = shown, Telescope = telescope.Trim(), CreatedUtc = now, ModifiedUtc = now };
@@ -199,6 +217,7 @@ public sealed class PointingModelLibrary
     /// <summary>Changes a model's name, telescope and note, renaming its files with it. Null when there is no such model.</summary>
     public PointingModelInfo? Change(Guid id, string name, string telescope, string note, bool? permanentPier = null)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var (shown, stem) = Free(name, entry.Stem);
         var info = entry.Info with { Name = shown, Telescope = telescope.Trim(), Note = note.Trim(), PermanentPier = permanentPier ?? entry.Info.PermanentPier, ModifiedUtc = _time.GetUtcNow() };
@@ -214,6 +233,7 @@ public sealed class PointingModelLibrary
     /// <summary>Sets or clears a model's default site. Null when there is no such model.</summary>
     public PointingModelInfo? AtSite(Guid id, int? siteId)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { DefaultSiteId = siteId, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
@@ -223,6 +243,7 @@ public sealed class PointingModelLibrary
     /// <summary>Records the mount a model is used with. Null when there is no such model.</summary>
     public PointingModelInfo? UsedWith(Guid id, MountFingerprint mount)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { Fingerprint = mount, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
@@ -232,6 +253,7 @@ public sealed class PointingModelLibrary
     /// <summary>Stops setups up to this time giving CH or NP to later ones. Null when there is no such model.</summary>
     public PointingModelInfo? CarryNothingBefore(Guid id, DateTimeOffset time)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { CarryFromUtc = time, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
@@ -241,6 +263,7 @@ public sealed class PointingModelLibrary
     /// <summary>Stops series up to this time counting towards the score. Null when there is no such model.</summary>
     public PointingModelInfo? RateNothingBefore(Guid id, DateTimeOffset time)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { RateFromUtc = time, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
@@ -250,6 +273,7 @@ public sealed class PointingModelLibrary
     /// <summary>Series begun before this time were taken on another mount.</summary>
     public PointingModelInfo? TakenElsewhereBefore(Guid id, DateTimeOffset time)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { OtherMountUtc = time, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
@@ -259,6 +283,7 @@ public sealed class PointingModelLibrary
     /// <summary>Keeps the series being copied forward and the one it goes into, or neither.</summary>
     public PointingModelInfo? Copying(Guid id, Guid? from, Guid? into)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info with { CopyFrom = from, CopyInto = into, ModifiedUtc = _time.GetUtcNow() };
         Write(entry.Stem, info);
@@ -268,6 +293,7 @@ public sealed class PointingModelLibrary
     /// <summary>A new model with another's details and measurements. Null when there is no such model.</summary>
     public PointingModelInfo? Copy(Guid id, string name)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var copy = Create(name, entry.Info.Telescope);
         var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
@@ -283,6 +309,7 @@ public sealed class PointingModelLibrary
     /// <summary>A model as one file to take away, or null when there is no such model.</summary>
     public (string Name, string Contents)? Export(Guid id)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info;
         var file = new PointingModelFile
@@ -300,6 +327,7 @@ public sealed class PointingModelLibrary
     /// <exception cref="InvalidDataException">The file is not a sound model; nothing was written.</exception>
     public PointingModelInfo Import(string contents)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         PointingModelFile? file;
         try
         {
@@ -334,6 +362,7 @@ public sealed class PointingModelLibrary
     /// <summary>Moves a model to deleted\, where <see cref="Undo"/> finds it for 30 days.</summary>
     public bool Delete(Guid id)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return false;
         var stamp = _time.GetUtcNow().UtcDateTime.ToString(StampFormat, CultureInfo.InvariantCulture);
         Move(_folder, entry.Stem, Path.Combine(DeletedFolder, $"{stamp}-{id:N}"), entry.Stem);
@@ -341,17 +370,21 @@ public sealed class PointingModelLibrary
     }
 
     /// <summary>The models that can still be brought back, the latest deleted first. Older ones are removed here.</summary>
-    public IReadOnlyList<DeletedPointingModel> Deleted() =>
-        [.. DeletedEntries().OrderByDescending(d => d.DeletedUtc).Select(d =>
+    public IReadOnlyList<DeletedPointingModel> Deleted()
+    {
+        using var held = PointingModelFolderHold.Enter(Hold);
+        return [.. DeletedEntries().OrderByDescending(d => d.DeletedUtc).Select(d =>
         {
             var points = Path.Combine(d.Folder, d.Stem + PointsSuffix);
             var count = File.Exists(points) ? File.ReadLines(points).Count(l => l.Length > 0 && !l.Contains("\"Changes\":\"", StringComparison.Ordinal)) : 0;
             return new DeletedPointingModel(d.Info, d.DeletedUtc, count);
         })];
+    }
 
     /// <summary>Brings a deleted model back, under a numbered name if its own has been taken since.</summary>
     public bool Undo(Guid id)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         var found = DeletedEntries().FirstOrDefault(d => d.Info.Id == id);
         if (found.Folder is null) return false;
         var (shown, stem) = Free(found.Info.Name, null);

@@ -147,6 +147,9 @@ them. The tick is still the owner's to take off.
   A condition that has not ended is passed over (2026-12-24): it may be colouring its mount's health, and nothing would
   raise it again. So a colour holding 99 conditions that are all still present grows past 99 until they end.
 - Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
+- A save that fails, as when another program has the file open, is tried again every 10 s until it is made, and one
+  warning is logged. The save at shutdown is tried five times in all, half a second apart, and one warning is logged
+  if the last of them fails.
 - A damaged or unreadable file starts an empty list and raises one warning; it never stops the server.
 - At startup, saved conditions are marked ended; any still present is raised afresh. Numbering continues.
 - Saved notices produce no corner message or Windows notification at startup.

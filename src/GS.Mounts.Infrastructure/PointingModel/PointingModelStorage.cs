@@ -55,10 +55,17 @@ public sealed class PointingModelStorage
 
     private string PointsPath => Path.Combine(_folder, PointsFile);
 
+    /// <summary>
+    /// The service's hold on the folder, when a service is what uses these files: nothing is read or written once
+    /// another service has taken the folder, and it is not taken in the middle of a read or a write.
+    /// </summary>
+    internal PointingModelFolderHold? Hold { get; init; }
+
     /// <summary>Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are unusable.</summary>
     /// <param name="problem">What was wrong with a file that could not be read, or null.</param>
     public FrameState? LoadFrame(out string? problem)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         problem = null;
         foreach (var path in new[] { FramePath, FramePath + ".bak" })
         {
@@ -102,24 +109,29 @@ public sealed class PointingModelStorage
 
     /// <summary>Writes the frame state atomically: a temporary file, then a replace that keeps the previous file as a backup.</summary>
     /// <returns>Whether it was written.</returns>
-    public bool SaveFrame(FrameState state) => Attempt(() =>
+    public bool SaveFrame(FrameState state)
     {
-        Directory.CreateDirectory(_folder);
-        var temporary = FramePath + ".tmp";
-        using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+        using var held = PointingModelFolderHold.Enter(Hold);
+        return Attempt(() =>
         {
-            JsonSerializer.Serialize(stream, state, Json);
-            stream.Flush(flushToDisk: true);
-        }
+            Directory.CreateDirectory(_folder);
+            var temporary = FramePath + ".tmp";
+            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                JsonSerializer.Serialize(stream, state, Json);
+                stream.Flush(flushToDisk: true);
+            }
 
-        if (File.Exists(FramePath)) File.Replace(temporary, FramePath, FramePath + ".bak");
-        else File.Move(temporary, FramePath);
-    });
+            if (File.Exists(FramePath)) File.Replace(temporary, FramePath, FramePath + ".bak");
+            else File.Move(temporary, FramePath);
+        });
+    }
 
     /// <summary>Appends a record to the points log, flushed. If it fails the line is kept and goes out with the next append.</summary>
     /// <returns>Whether everything pending was written.</returns>
     public bool Append(MeasurementRecord record)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         if (!Finite(record))
         {
             // Never written: a number that is not finite could not be read back.
@@ -164,6 +176,7 @@ public sealed class PointingModelStorage
     /// <returns>Whether it was written; when not, the log is as before.</returns>
     public bool Remove(Guid frame)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         var path = PointsPath;
         bool Wanted(string line)
         {
@@ -201,6 +214,7 @@ public sealed class PointingModelStorage
     /// <param name="notes">What was dropped.</param>
     public List<MeasurementRecord> LoadPoints(List<string> notes)
     {
+        using var held = PointingModelFolderHold.Enter(Hold);
         var records = new List<MeasurementRecord>();
         if (!File.Exists(PointsPath)) return records;
         var lines = File.ReadAllLines(PointsPath);
