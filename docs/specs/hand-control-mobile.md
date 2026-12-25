@@ -21,7 +21,11 @@ stages. This note records what each stage built, the rulings made on the way, an
   cannot be called.
 - **PIN.** Three digits, kept with the other secrets (DPAPI). A right PIN is answered with an HttpOnly,
   SameSite=Strict cookie (Secure over HTTPS) good for 30 days, signed with a key that is made again whenever the PIN
-  changes, so every phone is asked again. Five wrong PINs from one address shut it out for 5 minutes; every wrong PIN
+  changes, so every phone is asked again. The new key is saved before the new PIN (and in clearing, the PIN is removed
+  before the key), so that a save that fails half way leaves the old PIN with a new key, or no PIN. A PIN found with
+  no key lets no cookie in, and the log says to type the PIN again in Server Settings (2026-12-25; before, such a PIN's
+  cookies were signed with an empty key, which anyone could do, and a changed PIN whose key could not be saved left
+  the old cookies good). Five wrong PINs from one address shut it out for 5 minutes; every wrong PIN
   is logged with its address (never the PIN). **Ruling:** fifty wrong PINs from all addresses together within five
   minutes shut the whole network out for five minutes, so that rotating addresses cannot walk through all 1000 PINs.
   Since 2026-12-23 a hundred wrong PINs within a

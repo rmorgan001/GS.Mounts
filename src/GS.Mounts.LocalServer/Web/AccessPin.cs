@@ -115,8 +115,19 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
     public void Set(string? pin)
     {
         if (pin is not null && !IsValid(pin)) throw new SettingsException("The PIN is three digits");
-        secrets.Set(SecretNames.AccessPin, pin);
-        secrets.Set(SecretNames.AccessKey, pin is null ? null : Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+        // Two secrets, and the second may fail to be written. The new key goes first, and in clearing the PIN goes
+        // first: what a failure then leaves is the old PIN with a new key, or no PIN, and never a PIN that has no key
+        // or that the cookies of the PIN before it still answer for.
+        if (pin is null)
+        {
+            secrets.Set(SecretNames.AccessPin, null);
+            secrets.Set(SecretNames.AccessKey, null);
+        }
+        else
+        {
+            secrets.Set(SecretNames.AccessKey, Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)));
+            secrets.Set(SecretNames.AccessPin, pin);
+        }
         lock (_gate)
         {
             _tries.Clear();
@@ -195,25 +206,31 @@ public sealed class AccessPin(ISecretStore secrets, TimeProvider time, Action<st
     public string Cookie()
     {
         var expires = time.GetUtcNow().Add(Remembered).ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
-        return expires + "." + Sign(expires);
+        if (Key() is { } key) return expires + "." + Sign(expires, key);
+        // Nothing is signed with no key, which anyone could do as well: the cookie given lets nobody in.
+        log?.Invoke(
+            "Hand control: the PIN has no signing key, so no phone is let in; type the PIN again in Server Settings");
+        return expires + "." + Sign(expires, RandomNumberGenerator.GetBytes(32));
     }
 
     /// <summary>Whether a cookie was made by this server, for the PIN as it is now, and has not run out.</summary>
     public bool Valid(string? cookie)
     {
-        if (!IsSet || cookie is null) return false;
+        // A PIN left without its key (its secrets changed by hand, or half written) lets nobody in.
+        if (!IsSet || cookie is null || Key() is not { } key) return false;
         var dot = cookie.IndexOf('.');
         if (dot < 1) return false;
         var expires = cookie[..dot];
         return long.TryParse(expires, NumberStyles.None, CultureInfo.InvariantCulture, out var at)
                && at > time.GetUtcNow().ToUnixTimeSeconds()
                && CryptographicOperations.FixedTimeEquals(
-                   Encoding.ASCII.GetBytes(cookie[(dot + 1)..]), Encoding.ASCII.GetBytes(Sign(expires)));
+                   Encoding.ASCII.GetBytes(cookie[(dot + 1)..]), Encoding.ASCII.GetBytes(Sign(expires, key)));
     }
 
-    private string Sign(string text)
-    {
-        var key = Convert.FromBase64String(secrets.Get(SecretNames.AccessKey) ?? "");
-        return Convert.ToHexString(HMACSHA256.HashData(key, Encoding.ASCII.GetBytes(text)));
-    }
+    // The key the cookies are signed with, or null when there is none.
+    private byte[]? Key() =>
+        secrets.Get(SecretNames.AccessKey) is { Length: > 0 } kept ? Convert.FromBase64String(kept) : null;
+
+    private static string Sign(string text, byte[] key) =>
+        Convert.ToHexString(HMACSHA256.HashData(key, Encoding.ASCII.GetBytes(text)));
 }
