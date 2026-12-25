@@ -78,6 +78,97 @@ public sealed class LinkWindowCountTests
         Errors(window).ShouldBe(1);
     }
 
+    // The three below lose both attempts of one request and then have both replies come late, each by a different
+    // way in. The harness waits 100 ms for a reply to begin and drains for 40 ms after a failure, so the second attempt
+    // goes 140 ms after the first and the request has failed at 280 ms.
+
+    // The first reply is read as the second attempt's answer and refused when that attempt's own follows; the request
+    // is sent again and lost; the reply to that comes in front of the next command's and is refused there.
+    [Fact]
+    public void A_request_whose_late_replies_are_refused_in_its_own_retry_and_in_the_next_command_is_one_failure()
+    {
+        using var h = new LinkHarness();
+        h.Transport.Expect(":j1\r", (150, "=111111\r"));
+        h.Transport.Expect(":j1\r", (60, "=111111\r")); // reads the first reply; this one follows it
+        h.Transport.Expect(":j1\r", (150, "=111111\r")); // sent again, and late again
+        h.Transport.Expect(":j2\r", (60, "=222222\r")); // reads that reply; this one follows it
+        h.Transport.Expect(":j2\r", (3, "=222222\r"));
+
+        h.Send(h.Request(":j1\r", retries: 1)).Status.ShouldBe(ReplyStatus.NoReply);
+        LinkHarness.Text(h.Send(h.Request(":j2\r"))).ShouldBe("222222");
+
+        var window = h.Link.Window.ShouldNotBeNull();
+        (window.Requests, window.Timeouts, window.Resyncs, window.LateReplies).ShouldBe((2, 1, 2, 1));
+        Errors(window).ShouldBe(1);
+        // Each late reply is still in the lane's own totals.
+        h.Link.Statistics.Normal.LateReplies.ShouldBe(2);
+    }
+
+    // The first reply is found waiting before the next command is sent; the second comes in front of that command's
+    // own reply and is refused.
+    [Fact]
+    public void A_request_whose_late_replies_come_before_and_in_front_of_the_next_command_is_one_failure()
+    {
+        using var h = new LinkHarness();
+        h.Transport.Expect(":j1\r", (300, "=111111\r")); // comes at 300 ms
+        h.Transport.Expect(":j1\r", (200, "=111111\r")); // comes at 340 ms
+        h.Transport.Expect(":j2\r", (60, "=222222\r"));
+        h.Transport.Expect(":j2\r", (3, "=222222\r"));
+        h.Send(h.Request(":j1\r", retries: 1)).Status.ShouldBe(ReplyStatus.NoReply);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(50)); // 330 ms: the first has come, the second has not
+
+        LinkHarness.Text(h.Send(h.Request(":j2\r"))).ShouldBe("222222");
+
+        var window = h.Link.Window.ShouldNotBeNull();
+        (window.Requests, window.Timeouts, window.Resyncs, window.LateReplies).ShouldBe((2, 1, 2, 1));
+        Errors(window).ShouldBe(1);
+        h.Link.Statistics.Normal.LateReplies.ShouldBe(2);
+    }
+
+    // Each reply is found waiting before a later command is sent, with a command answered cleanly between them.
+    [Fact]
+    public void A_request_whose_late_replies_come_one_at_a_time_before_later_commands_is_one_failure()
+    {
+        using var h = new LinkHarness();
+        h.Transport.Expect(":j1\r", (300, "=111111\r")); // comes at 300 ms
+        h.Transport.Expect(":j1\r", (400, "=111111\r")); // comes at 540 ms
+        h.Transport.Expect(":j2\r", (3, "=222222\r"));
+        h.Transport.Expect(":a1\r", (3, "=333333\r"));
+        var lost = h.Request(":j1\r", retries: 1);
+        h.Send(lost).Status.ShouldBe(ReplyStatus.NoReply);
+        h.Clock.Advance(TimeSpan.FromMilliseconds(50)); // 330 ms: the first has come
+        LinkHarness.Text(h.Send(h.Request(":j2\r"))).ShouldBe("222222");
+        h.Clock.Advance(TimeSpan.FromMilliseconds(200)); // the second has come
+
+        LinkHarness.Text(h.Send(h.Request(":a1\r"))).ShouldBe("333333");
+
+        var window = h.Link.Window.ShouldNotBeNull();
+        (window.Requests, window.Timeouts, window.Resyncs, window.LateReplies).ShouldBe((3, 1, 2, 1));
+        Errors(window).ShouldBe(1);
+        // Both are in the lane's own totals, and the log says whose each was.
+        h.Link.Statistics.Normal.LateReplies.ShouldBe(2);
+        h.Log.Entries.Count(e => e.Event == LinkEvent.LateReply && e.Seq == lost.Seq).ShouldBe(2);
+    }
+
+    // Only the replies a request is owed are taken for its: with none owed, a command that is refused for a second
+    // reply behind its own is a failure of its own, so a line that keeps doing it is not read as one failure.
+    [Fact]
+    public void A_command_refused_when_no_late_reply_is_owed_is_a_failure_of_its_own()
+    {
+        using var h = new LinkHarness();
+        h.Transport.Expect(":j1\r", (150, "=111111\r"));
+        h.Transport.Expect(":j2\r", (60, "=222222\r")); // reads the late reply; this one follows it
+        h.Transport.Expect(":j3\r", (3, "=333333\r"), (50, "=333333\r")); // nothing is owed now
+        h.Send(h.Request(":j1\r", RequestKind.Poll)).Status.ShouldBe(ReplyStatus.NoReply);
+        h.Send(h.Request(":j2\r", RequestKind.Poll)).Status.ShouldBe(ReplyStatus.Overrun);
+
+        h.Send(h.Request(":j3\r", RequestKind.Poll)).Status.ShouldBe(ReplyStatus.Overrun);
+
+        var window = h.Link.Window.ShouldNotBeNull();
+        (window.Requests, window.Timeouts, window.Resyncs, window.LateReplies).ShouldBe((3, 1, 3, 2));
+        Errors(window).ShouldBe(2);
+    }
+
     // A poll given up so that a stop need not wait says nothing of the line, and nor does its reply when it comes.
     [Fact]
     public void The_late_reply_to_a_poll_given_up_for_a_stop_is_no_failure()
