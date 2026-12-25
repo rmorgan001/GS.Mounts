@@ -11,6 +11,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **Pointing model:** disconnecting the mount, or switching the pointing model off, while it was at a calculation that had run for more than 10 seconds could end the whole server. The calculation is now left to finish, and what it was working on is saved.
+- **Logs:** on a very busy computer the last lines of the logs, which say how the server closed, could be missing. Closing now lets the log writer run ahead of other work and waits up to 30 seconds for it, where it waited 5.
+- **Notices:** if something else had `notices.json` open at the moment the notices were saved, they were not saved again until the next notice or until the server closed, and were lost if it did not close in order. The save is now tried again every 10 seconds until it is made.
 
 ## [0.1.8] - 2026-12-24
 

@@ -46,6 +46,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
     /// <summary>How long after a change the file is written.</summary>
     public static readonly TimeSpan SaveAfter = TimeSpan.FromSeconds(1);
 
+    /// <summary>How long after a write that failed the file is tried again, when no change has asked for it sooner.</summary>
+    public static readonly TimeSpan RetryAfter = TimeSpan.FromSeconds(10);
+
     private readonly IMonitor monitor;
     private readonly TimeProvider _time;
     private readonly AlertFile? _file;
@@ -56,6 +59,8 @@ public sealed partial class AlertService : IAlertService, IDisposable
     // The timer is set for a save not yet begun. Apart from _unsaved, which also holds after loading or a failure,
     // when no timer runs.
     private bool _scheduled;
+    // The timer is set to try again a write that failed, which is later than a change is saved.
+    private bool _retrying;
     private bool _complained;
     private readonly Lock _gate = new();
     // Oldest first.
@@ -214,6 +219,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
             lock (_gate)
             {
                 _scheduled = false;
+                _retrying = false;
                 if (!_unsaved) return;
                 _unsaved = false;
                 held = [.. _alerts];
@@ -225,8 +231,17 @@ public sealed partial class AlertService : IAlertService, IDisposable
             }
             catch (Exception e)
             {
-                // Tried again at the next change.
-                lock (_gate) _unsaved = true;
+                // Tried again at the next change, or by itself if none comes: what held the file may only have held it
+                // for a moment, and the notices are otherwise lost if the server is not shut down in order.
+                lock (_gate)
+                {
+                    _unsaved = true;
+                    if (!_disposed && !_scheduled)
+                    {
+                        SaveIn(RetryAfter);
+                        _retrying = true;
+                    }
+                }
                 if (_complained) return;
                 _complained = true;
                 // A warning only: an error would become an alert, and that a change to save.
@@ -287,10 +302,18 @@ public sealed partial class AlertService : IAlertService, IDisposable
     {
         if (_file is null || _disposed) return;
         _unsaved = true;
-        if (_scheduled) return;
+        // A change is saved as soon as any other, though a write that failed is waiting to be tried again.
+        if (_scheduled && !_retrying) return;
+        _retrying = false;
+        SaveIn(SaveAfter);
+    }
+
+    // Called with _gate held.
+    private void SaveIn(TimeSpan after)
+    {
         _scheduled = true;
         _saving ??= _time.CreateTimer(_ => Save(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-        _saving.Change(SaveAfter, Timeout.InfiniteTimeSpan);
+        _saving.Change(after, Timeout.InfiniteTimeSpan);
     }
 
     private Alert Seen(Alert a) =>

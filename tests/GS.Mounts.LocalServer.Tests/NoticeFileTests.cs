@@ -184,6 +184,43 @@ public sealed class NoticeFileTests : IDisposable
     }
 
     [Fact]
+    public void A_failed_write_is_tried_again_with_no_change_to_ask_for_it()
+    {
+        Directory.CreateDirectory(Saved);
+        using var service = Service();
+        Raise(service, "a");
+        SaveIsDue();
+        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("could not be written"));
+
+        // Still in the way at the first new try, and gone by the second. Nothing changes in between.
+        _time.Advance(AlertService.RetryAfter);
+        SavedText.ShouldBeNull();
+        Directory.Delete(Saved);
+        _time.Advance(AlertService.RetryAfter - TimeSpan.FromMilliseconds(1));
+        SavedText.ShouldBeNull();
+        _time.Advance(TimeSpan.FromMilliseconds(1));
+
+        SavedText.ShouldNotBeNull().ShouldContain("\"a\"");
+        _h.Monitor.Entries.Count(e => e.Message.Contains("could not be written")).ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_failed_write_is_not_tried_again_after_closing()
+    {
+        Directory.CreateDirectory(Saved);
+        using (var service = Service())
+        {
+            Raise(service, "a");
+            SaveIsDue();
+        }
+
+        Directory.Delete(Saved);
+        _time.Advance(AlertService.RetryAfter + AlertService.RetryAfter);
+
+        SavedText.ShouldBeNull();
+    }
+
+    [Fact]
     public void Saving_at_once_writes_before_returning()
     {
         using var service = Service();
