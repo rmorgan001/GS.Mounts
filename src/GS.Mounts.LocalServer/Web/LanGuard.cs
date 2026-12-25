@@ -121,8 +121,11 @@ public sealed class LanGuard(
     private async Task Enter(HttpContext context)
     {
         // The keypad posts to the address it came from. A page of another site, open in a browser on this network or
-        // on this computer, says so in its origin: its guesses are not taken, and are counted against nobody.
-        if (!OriginGuard.IsOwn(context.Request))
+        // on this computer, says so in its origin: its guesses are not taken, and are counted against nobody. A page
+        // that has given its own name this server's address (DNS rebinding) posts to the name it came from, and its
+        // origin says nothing against it. The name does: it is neither an address nor a name of this computer, which
+        // are the ways a phone is given this server.
+        if (!OriginGuard.IsOwn(context.Request) || !GS.Mounts.WebUI.PhoneAccess.IsOwnName(context.Request.Host.Host))
         {
             context.Response.StatusCode = StatusCodes.Status403Forbidden;
             return;

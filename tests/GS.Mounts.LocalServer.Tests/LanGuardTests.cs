@@ -53,7 +53,8 @@ public sealed class LanGuardTests
 
     private (HttpContext Context, bool Reached) Run(
         string path, string address = "192.168.1.20", string method = "GET", string? cookie = null, string? pin = null,
-        bool https = false, int? httpsPort = null, string host = "192.168.1.20:5050", string? query = null)
+        bool https = false, int? httpsPort = null, string host = "192.168.1.20:5050", string? query = null,
+        string? origin = null)
     {
         var context = new DefaultHttpContext();
         context.Connection.RemoteIpAddress = IPAddress.Parse(address);
@@ -62,6 +63,7 @@ public sealed class LanGuardTests
         context.Request.IsHttps = https;
         context.Request.Host = new HostString(host);
         if (query is not null) context.Request.QueryString = new QueryString(query);
+        if (origin is not null) context.Request.Headers.Origin = origin;
         context.Response.Body = new MemoryStream();
         if (cookie is not null) context.Request.Headers.Cookie = $"{AccessPin.CookieName}={cookie}";
         if (pin is not null)
@@ -283,6 +285,69 @@ public sealed class LanGuardTests
         context.Response.StatusCode.ShouldBe(429);
         context.Response.Headers.SetCookie.ToString().ShouldBeEmpty();
         Run("/hc/pin", "192.168.1.21", "POST", pin: "123").Context.Response.StatusCode.ShouldBe(204);
+    }
+
+    // A page of another site that has given its own name this server's address (DNS rebinding) posts from a page
+    // whose origin is the very name it asks for, so the origin tells nothing: the name does.
+    [Theory]
+    [InlineData("192.168.1.77")]
+    [InlineData("127.0.0.1")]
+    public void A_PIN_posted_under_a_name_that_is_not_this_computers_is_not_taken_and_is_counted_against_nobody(string address)
+    {
+        const string Name = "evil.example:5050", Page = "http://evil.example:5050";
+
+        // More guesses than shut an address out, and then the right PIN: none of them is looked at.
+        for (var i = 0; i < AccessPin.Attempts + 1; i++)
+            Run("/hc/pin", address, "POST", pin: "000", host: Name, origin: Page).Context.Response.StatusCode.ShouldBe(403);
+        var (right, _) = Run("/hc/pin", address, "POST", pin: "123", host: Name, origin: Page);
+
+        right.Response.StatusCode.ShouldBe(403);
+        right.Response.Headers.SetCookie.ToString().ShouldBeEmpty();
+        _pin.LockedOut.ShouldBeEmpty();
+        // The device the page was open on is not shut out: at the server's own address its PIN is taken.
+        if (address != "127.0.0.1")
+            Run("/hc/pin", address, "POST", pin: "123", origin: "http://192.168.1.20:5050").Context.Response.StatusCode.ShouldBe(204);
+    }
+
+    [Fact]
+    public void A_PIN_posted_under_another_name_by_no_page_at_all_is_not_taken_either()
+    {
+        for (var i = 0; i < AccessPin.Attempts + 1; i++)
+            Run("/hc/pin", method: "POST", pin: "000", host: "evil.example:5050").Context.Response.StatusCode.ShouldBe(403);
+
+        _pin.LockedOut.ShouldBeEmpty();
+    }
+
+    // The ways a phone is given the address: the number in the link and the QR code, and the computer's own names.
+    [Theory]
+    [InlineData("192.168.1.20", false)]
+    [InlineData("192.168.1.20", true)]
+    [InlineData("{computer}", false)]
+    [InlineData("{computer}", true)]
+    [InlineData("{computer}.local", false)]
+    [InlineData("{computer}.local", true)]
+    [InlineData("{computer}.local.", false)]
+    [InlineData("{host}", false)]
+    [InlineData("{host}.local", true)]
+    public void A_PIN_posted_under_the_address_or_a_name_of_this_computer_is_taken_over_plain_and_secure_pages(
+        string name, bool https)
+    {
+        name = name.Replace("{computer}", Environment.MachineName.ToLowerInvariant()).Replace("{host}", Dns.GetHostName());
+        var host = $"{name}:{(https ? 5443 : 5050)}";
+
+        var (context, _) = Run("/hc/pin", "192.168.1.77", "POST", pin: "123", https: https, httpsPort: 5443, host: host,
+            origin: $"{(https ? "https" : "http")}://{host}");
+
+        context.Response.StatusCode.ShouldBe(204, host);
+        context.Response.Headers.SetCookie.ToString().ShouldContain(AccessPin.CookieName + "=");
+    }
+
+    [Fact]
+    public void The_keypad_tells_a_phone_whose_PIN_was_not_taken_under_the_name_it_used()
+    {
+        var page = Body(Run("/hc", host: "observatory.lan:5050").Context);
+
+        page.ShouldContain("r.status===403");
     }
 
     [Fact]

@@ -26,9 +26,18 @@ public sealed class AccessPinTests
     private sealed class Secrets : ISecretStore
     {
         private readonly Dictionary<string, string> _all = [];
+
+        /// <summary>How many more secrets can be written before writing fails; null for no end.</summary>
+        public int? WritesLeft { get; set; }
+
         public string? Get(string name) => _all.GetValueOrDefault(name);
         public void Set(string name, string? value)
         {
+            if (WritesLeft is { } left)
+            {
+                if (left == 0) throw new IOException("The secrets could not be written");
+                WritesLeft = left - 1;
+            }
             if (string.IsNullOrEmpty(value)) _all.Remove(name);
             else _all[name] = value;
         }
@@ -223,5 +232,75 @@ public sealed class AccessPinTests
         var forged = (long.Parse(cookie[..dot]) + 100000) + cookie[dot..];
 
         access.Valid(forged).ShouldBeFalse();
+    }
+
+    // ---- A PIN left without its key (the review of 2026-12-25) ------------------------------------------------
+
+    // What signing with no key at all gives, which anyone can work out.
+    private static string NoKeySignature(string expires) => Convert.ToHexString(
+        System.Security.Cryptography.HMACSHA256.HashData(Array.Empty<byte>(), System.Text.Encoding.ASCII.GetBytes(expires)));
+
+    private string SignedWithNoKey()
+    {
+        var expires = _time.GetUtcNow().AddDays(1).ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return expires + "." + NoKeySignature(expires);
+    }
+
+    [Fact]
+    public void A_PIN_that_has_no_signing_key_lets_no_cookie_in_and_the_log_says_how_to_put_it_right()
+    {
+        _secrets.Set(SecretNames.AccessPin, "123");
+        var access = Pin(null);
+        access.IsSet.ShouldBeTrue();
+
+        access.Valid(SignedWithNoKey()).ShouldBeFalse();
+        // The right PIN is still the right PIN, and the cookie given for it is not one that anyone could have made.
+        access.Enter("10.0.0.5", "123").ShouldBe(PinResult.Ok);
+        var given = access.Cookie();
+        given.Split('.')[1].ShouldNotBe(NoKeySignature(given.Split('.')[0]));
+        access.Valid(given).ShouldBeFalse();
+        _log.ShouldContain(line => line.Contains("signing key") && line.Contains("Server Settings"));
+
+        // Typing the PIN again makes the key.
+        access.Set("123");
+        access.Valid(access.Cookie()).ShouldBeTrue();
+        access.Valid(SignedWithNoKey()).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_first_PIN_that_cannot_be_wholly_saved_is_not_left_set_without_its_key()
+    {
+        var access = Pin(null);
+        _secrets.WritesLeft = 1;
+
+        Should.Throw<IOException>(() => access.Set("123"));
+
+        access.IsSet.ShouldBeFalse();
+        access.Valid(SignedWithNoKey()).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_changed_PIN_that_cannot_be_wholly_saved_does_not_leave_the_old_cookies_good()
+    {
+        var access = Pin();
+        var old = access.Cookie();
+        _secrets.WritesLeft = 1;
+
+        Should.Throw<IOException>(() => access.Set("456"));
+
+        access.Valid(old).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_PIN_that_cannot_be_wholly_cleared_is_not_left_set_without_its_key()
+    {
+        var access = Pin();
+        var old = access.Cookie();
+        _secrets.WritesLeft = 1;
+
+        Should.Throw<IOException>(() => access.Set(null));
+
+        access.IsSet.ShouldBeFalse();
+        access.Valid(old).ShouldBeFalse();
     }
 }
