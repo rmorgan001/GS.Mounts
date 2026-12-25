@@ -205,8 +205,9 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
   the alerts it told of. What waits with them and was never tried, such as a "cleared" kept behind its alert, is
   counted and goes in the same message; the alerts of a joined message each have their own line there (Dec 25).
   More news of an alert whose message is still waiting (a "still happening", or a rise in severity) takes that
-  message's place and is not queued beside it (Dec 24). Nothing queued survives a restart. 4xx and redirects are not
-  retried or followed.
+  message's place and is not queued beside it (Dec 24); a rise in severity is tried at once, not at the old
+  message's next try, and is joined or sent by itself as its new severity would be (Dec 25). Nothing queued
+  survives a restart. 4xx and redirects are not retried or followed.
 - A 429 stops that channel until its reset time or until **Send test** gets through; more than three messages held
   this way go as one, however lately they came (Dec 25). A Retry-After is taken for an hour at most. Pushover's `X-Limit-App-Reset` (read from Pushover
   only; a value that is no time counts as none) is the return of the month's allowance and is waited for when it is

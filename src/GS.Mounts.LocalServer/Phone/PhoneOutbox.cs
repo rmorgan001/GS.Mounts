@@ -121,6 +121,12 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                 && _queue.FirstOrDefault(i => i.Alert.Event != PhoneEvent.Cleared && i.Ids.Count == 1
                                               && i.Ids.Contains(alert.AlertId)) is { } waiting)
             {
+                // Worse news does not wait for the old message's next try, and is joined or not as it would be new.
+                if (alert.Severity > waiting.Alert.Severity)
+                {
+                    var due = joins && waiting.Tries == 0 ? now + Join : now;
+                    (waiting.Due, waiting.Joins) = (due < waiting.Due ? due : waiting.Due, joins);
+                }
                 // Still the first that is heard of it, if the one waiting was.
                 waiting.Alert = waiting.Alert.Event == PhoneEvent.Raised ? alert with { Event = PhoneEvent.Raised } : alert;
                 return;

@@ -833,6 +833,41 @@ public sealed class PhoneReviewTests : IDisposable
         said.FindIndex(l => l.EndsWith("cleared 1")).ShouldBeGreaterThan(told);
     }
 
+    [Fact]
+    public async Task Worse_news_of_an_alert_does_not_wait_for_the_next_try_of_the_message_it_replaces()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(1));
+        // Failing for over an hour, it is tried every ten minutes, and was a minute ago.
+        await Minutes(box, 82);
+        var delivered = Up();
+        box.Post(Message(1, AlertSeverity.Critical, PhoneEvent.Worse) with { Message = "now critical" });
+
+        await Pass(box, TimeSpan.FromSeconds(3));
+
+        var one = delivered.ShouldHaveSingleItem();
+        one.Severity.ShouldBe(AlertSeverity.Critical);
+        one.Message.ShouldEndWith("now critical");
+    }
+
+    [Fact]
+    public async Task An_alert_that_becomes_an_emergency_while_it_waits_goes_by_itself()
+    {
+        var box = Box(_pushover);
+        var delivered = Up(_pushover);
+        box.Post(Message(1));
+        box.Post(Message(2, AlertSeverity.Warning));
+        box.Post(Message(1, AlertSeverity.Critical, PhoneEvent.Worse) with { Message = "now critical" });
+
+        await Pass(box, TimeSpan.FromSeconds(3));
+
+        delivered.Count.ShouldBe(2);
+        var emergency = delivered.Single(d => d.Severity == AlertSeverity.Critical);
+        (emergency.AlertId, emergency.Message).ShouldBe((1, "now critical"));
+        delivered.ShouldContain(d => d.Message == "message 2");
+    }
+
     // ---- The card ----------------------------------------------------------------------------------------
 
     private PhoneSetup Setup(Action<ChannelSet>? works = null, IAlertService? alerts = null) => new(
