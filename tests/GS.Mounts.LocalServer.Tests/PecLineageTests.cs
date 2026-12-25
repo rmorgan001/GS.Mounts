@@ -145,10 +145,12 @@ public sealed class PecLineageTests : IDisposable
         // before it had read them itself, at the first connection after the server started with no page open.
         var session = ConnectedParkedAgainAfterAnUnparkedConnectionWithTheTabOff(playOnConnect: true);
 
-        // The look that would have started it has been and gone.
+        // The look that would have started it has been and gone: it says that it holds the curve back in the same
+        // breath as it decides to, so the line is the decision. The engine is then left to look twice more, in which a
+        // start asked for after all would be made, and nothing has started. Counting its looks does not read it.
         Wait(() => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC playback not started on connecting")),
             "playback to be held back");
-        Thread.Sleep(1200);
+        Looked(session.Pec);
         session.Pec.Read().Playback.Running.ShouldBeFalse();
         // Held back for what it is, and not refused only when the start was tried.
         _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC: starting PEC playback on connecting"));

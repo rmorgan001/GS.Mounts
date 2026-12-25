@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -63,6 +64,49 @@ public sealed class PecResyncEngineTests : IDisposable
             if (DateTime.UtcNow > end) throw new TimeoutException($"Waited for {what}");
             Thread.Sleep(100);
         }
+    }
+
+    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
+    // a time, so the second to end from now began after now.
+    private static void Looked(PecEngine pec, string what = "the engine to look")
+    {
+        var from = pec.Looks;
+        Wait(() => pec.Looks >= from + 2, what);
+    }
+
+    // The same of playback, which looks by itself. Its phase moves with the worm at every look while the mount tracks,
+    // and its looks come one at a time: the second change from now is of a look that began after now.
+    private static void PlaybackLooked(PecEngine pec)
+    {
+        for (var looks = 0; looks < 2; looks++)
+        {
+            var seen = pec.Read().Playback.Phase;
+            Wait(() => pec.Read().Playback.Phase != seen, "a look of playback's");
+        }
+    }
+
+    // The worm's phase as the card gives it, and when the position it was worked out from was measured, by the mount's
+    // clock. The card is read between two readings of the mount's position, and taken when both are the same one.
+    internal static (double Phase, long Ticks) CardPhase(PecEngine pec, MountSession session)
+    {
+        var mount = session.Mount;
+        (double Phase, long Ticks) found = default;
+        Wait(() =>
+        {
+            var position = mount.State.Current;
+            if (pec.Read().Phase is not { } phase || mount.State.Current.SampleTicks != position.SampleTicks)
+                return false;
+            found = (phase, position.SampleTicks);
+            return true;
+        }, "the card's phase of one position");
+        return found;
+    }
+
+    // How far playback's phase is from the card's, in worm turns.
+    private static double PlaybackFromCard(PecEngine pec)
+    {
+        var read = pec.Read();
+        return Apart(read.Playback.Phase!.Value, read.Phase!.Value);
     }
 
     // Captures a worm turn of the Simulator's own error and returns the model's name.
@@ -209,12 +253,24 @@ public sealed class PecResyncEngineTests : IDisposable
     public void A_capture_that_ends_without_a_curve_says_how_far_it_got()
     {
         var pec = ConnectAndTrack(out _);
-        pec.StartCapture(PecSource.Simulator, 1);
-        Thread.Sleep(2000);
+        // Five turns, so that it is nowhere near ending by itself when it is stopped.
+        pec.StartCapture(PecSource.Simulator, 5);
+        // Stopped once it has got somewhere, however late the engine's looks come.
+        Wait(() => pec.Read().Capture is { Samples.Count: >= 3, CyclesDone: > 0.02 },
+            "the capture to gather something");
+        var got = pec.Read().Capture;
         pec.StopCapture();
 
-        _h.Monitor.Entries.Select(e => e.Message)
-            .ShouldContain(m => Regex.IsMatch(m, @"^PEC capture summary: Stopped; \d+ samples, [\d.]+ of 1 turns, \d+ s$"));
+        var said = _h.Monitor.Entries.Select(e => e.Message).ToList();
+        var summary = said
+            .Select(m => Regex.Match(m, @"^PEC capture summary: Stopped; (\d+) samples, ([\d.]+) of 5 turns, \d+ s$"))
+            .SingleOrDefault(m => m.Success);
+        summary.ShouldNotBeNull(string.Join(Environment.NewLine, said));
+        // No less than it had got to when it was last read, which was somewhere.
+        int.Parse(summary.Groups[1].Value, CultureInfo.InvariantCulture)
+            .ShouldBeGreaterThanOrEqualTo(got.Samples.Count);
+        double.Parse(summary.Groups[2].Value, CultureInfo.InvariantCulture)
+            .ShouldBeGreaterThanOrEqualTo(got.CyclesDone - 0.01);
     }
 
     [Fact]
@@ -239,8 +295,11 @@ public sealed class PecResyncEngineTests : IDisposable
     public void The_live_error_is_drawn_only_while_something_runs_and_is_kept_when_tracking_stops_and_goes_on_when_it_resumes()
     {
         var pec = ConnectAndTrack(out var session);
-        // Nothing runs: nothing is recorded.
-        Thread.Sleep(1500);
+        var mount = session.Mount;
+        // Nothing runs: nothing is recorded, though the engine has looked at the mount tracking, which is when it would
+        // have been.
+        mount.State.Current.Tracking.ShouldBeTrue();
+        Looked(pec);
         pec.Read().Trace.ShouldBeEmpty();
 
         Capture(pec);
@@ -249,17 +308,14 @@ public sealed class PecResyncEngineTests : IDisposable
 
         // Tracking stops: what was drawn stays as it was, and is no longer added to.
         session.Command(layer => layer.Tracking = false);
-        // The engine's looks come late on a busy computer, and one may be under way as tracking stops: the line is
-        // watched until it has stayed as it was for three looks' time. A line still added to would never stay so.
+        Wait(() => !mount.State.Current.Tracking, "the mount to say that tracking has stopped");
+        // A look may be under way as tracking stops, and adds what it saw before. The second look to end from now began
+        // with the mount no longer tracking, so what is drawn after it is all there is to be: looks made after that,
+        // however late they come, leave it as it is. A line still added to would be longer for each of them.
+        Looked(pec);
         var held = pec.Read().Trace;
-        for (var go = 0;; go++)
-        {
-            Thread.Sleep(1500);
-            var now = pec.Read().Trace;
-            if (now.Count == held.Count) break;
-            go.ShouldBeLessThan(10, "the line was still added to with tracking stopped");
-            held = now;
-        }
+        Looked(pec);
+        pec.Read().Trace.Count.ShouldBe(held.Count, "the line was still added to with tracking stopped");
         held.Count.ShouldBeGreaterThan(3);
 
         // Tracking again: the line goes on to the right of what was drawn, not back over it.
@@ -276,8 +332,10 @@ public sealed class PecResyncEngineTests : IDisposable
     [Fact]
     public void Watching_draws_the_error_with_no_curve_playing_until_it_is_stopped()
     {
-        var pec = ConnectAndTrack(out _);
-        Thread.Sleep(1200);
+        var pec = ConnectAndTrack(out var session);
+        // Not asked to watch, the engine has looked at the mount tracking and drawn nothing.
+        session.Mount.State.Current.Tracking.ShouldBeTrue();
+        Looked(pec);
         pec.Read().Trace.ShouldBeEmpty();
 
         pec.SetWatch(true);
@@ -334,29 +392,30 @@ public sealed class PecResyncEngineTests : IDisposable
         pec.Select(pec.Import(PecReviewTests.Curve("first"), "first.json"));
         pec.SetPlayback(true, evenIfOutOfSync: true);
         Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
-        Thread.Sleep(600);
-        var before = pec.Read();
-        var since = DateTime.UtcNow;
+        Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase before the sync");
+        var before = CardPhase(pec, session);
 
         SyncAlong(session, 0.4);
         var synced = _h.Clock.GetTimestamp();
         Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != 0, "the sync to be counted");
         // Both have seen the sync: the mount has been read since it, and playback has looked since that read and since
-        // the offset was saved. Its phase moves with the worm at every look, so a phase that is not the one read after
-        // both is from a look made later still.
+        // the offset was saved.
         var mount = session.Mount;
         Wait(() => session.StepCountSaved && mount.State.Current.SampleTicks > synced, "a position of after the sync");
-        var seen = pec.Read().Playback.Phase;
-        Wait(() => pec.Read().Playback.Phase != seen, "a look of playback's after the sync");
+        PlaybackLooked(pec);
 
-        // The worm turns once in 30 seconds, so it has moved by the time gone and no more; the sync alone was 0.4 of a turn.
-        // What was read before is as old as playback's last look, which is late on a busy computer: a tenth of a turn,
-        // three seconds, is allowed for that, and a phase the sync had moved would still be far outside it.
-        var after = pec.Read();
-        var turned = (DateTime.UtcNow - since).TotalSeconds / 30;
-        Apart(after.Playback.Phase!.Value, before.Playback.Phase!.Value).ShouldBeLessThan(turned + 0.1);
-        Apart(after.Phase!.Value, before.Phase!.Value).ShouldBeLessThan(turned + 0.1);
-        after.Playback.Running.ShouldBeTrue();
+        // The worm turns once in 30 seconds. Where it has got to is worked out from when the two positions were
+        // measured, so it is known however long this computer took over the sync, and a phase that the sync had moved
+        // is 0.4 of a turn from it. A fifth of a turn is allowed for the moment the worm stands still in a sync and for
+        // what the curve playing, of 8 seconds of arc, puts it ahead or behind by.
+        var after = CardPhase(pec, session);
+        var turned = _h.Clock.GetElapsedTime(before.Ticks, after.Ticks).TotalSeconds / 30;
+        Apart(after.Phase, WormPhaseTracker.Wrap(before.Phase + turned)).ShouldBeLessThan(0.2);
+        // Playback's own phase has no time to it: it is held against the card's, which was shown to be the worm's. The
+        // two are read a moment apart on a busy computer, so they are looked at more than once, and a phase the sync
+        // had moved would never come within a fiftieth of a turn.
+        Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase after the sync");
+        pec.Read().Playback.Running.ShouldBeTrue();
         pec.SetPlayback(false);
     }
 
@@ -364,20 +423,37 @@ public sealed class PecResyncEngineTests : IDisposable
     [Trait("Category", "Slow")]
     public void A_sync_during_a_capture_ends_it()
     {
-        var pec = ConnectAndTrack(out var session);
-        PecCaptureState ended;
-        var tries = 0;
-        do
+        // The slot's saves go through a door, by which the engine is kept from looking while the sync is made.
+        using var slots = new SlotManager(_h.Services with { Settings = HeldSettings.Over(_h.Settings, out var door) });
+        var session = slots[1];
+        session.Connect(1);
+        session.Command(layer => layer.Tracking = true);
+        var mount = session.Mount;
+        var pec = session.Pec;
+        Wait(() => pec.Read().Available, "the engine to see the mount");
+        pec.StartCapture(PecSource.Simulator, 1);
+
+        // A sync stops tracking for a moment, and a look of the engine's that fell in that moment would end the capture
+        // for that and not for the sync. However long this computer takes over the sync, the engine does not look until
+        // it is over and the mount is seen to track again: the limit is only so that nothing waits for ever.
+        Task held;
+        try
         {
-            pec.StartCapture(PecSource.Simulator, 1);
-
+            held = door.HoldEngine(pec, 1, TimeSpan.FromSeconds(60));
             SyncAlong(session, 0.4);
+            Wait(() => mount.State.Current is { Tracking: true, Slew: SlewState.None },
+                "the mount to be seen tracking after the sync");
+        }
+        finally
+        {
+            door.Release();
+        }
+        Wait(() => held.IsCompleted, "the engine to be let go");
+        held.IsCompletedSuccessfully.ShouldBeTrue(held.Exception?.ToString());
 
-            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end", 60);
-            ended = pec.Read().Capture;
-            // A sync stops tracking for a moment, and a look that falls in that moment ends the capture for that: tried
-            // again, for a look that comes after it.
-        } while (ended.Message == "Tracking stopped during the capture" && ++tries < 8);
+        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+            "the capture to end", 60);
+        var ended = pec.Read().Capture;
         ended.Stage.ShouldBe(PecCaptureStage.Failed);
         // Ended by the sync, and not by anything else that ends a capture.
         ended.Message.ShouldBe("A sync moved the step count during the capture");
@@ -415,7 +491,8 @@ public sealed class PecResyncEngineTests : IDisposable
         _ = session.Phd.Connect(new GS.Mounts.Abstractions.Settings.PhdSettings { Host = "127.0.0.1", Port = phd.Port });
         Wait(() => session.Phd.Read().Link == PhdLink.Connected, "PHD2");
         pec.StartCapture(PecSource.PhdUnguided, 1);
-        Thread.Sleep(1500);
+        // The capture is gathering by the time the step comes: the engine has looked since it began.
+        Looked(pec, "the capture to be under way");
 
         phd.Send("""{"Event":"GuideStep","RADistanceRaw":1.0,"DECDistanceRaw":0.0}""");
 
@@ -441,7 +518,8 @@ public sealed class PecResyncEngineTests : IDisposable
         _ = session.Phd.Connect(new GS.Mounts.Abstractions.Settings.PhdSettings { Host = "127.0.0.1", Port = phd.Port });
         Wait(() => session.Phd.Read().Link == PhdLink.Connected, "PHD2");
         pec.StartCapture(PecSource.PhdUnguided, 1);
-        Thread.Sleep(1500);
+        // The capture is gathering by the time the step comes: the engine has looked since it began.
+        Looked(pec, "the capture to be under way");
 
         phd.Send("""{"Event":"GuideStep","RADistanceRaw":1.0,"DECDistanceRaw":0.0}""");
 
@@ -466,7 +544,8 @@ public sealed class PecResyncEngineTests : IDisposable
         _ = session.Phd.Connect(new GS.Mounts.Abstractions.Settings.PhdSettings { Host = "127.0.0.1", Port = phd.Port });
         Wait(() => session.Phd.Read().Link == PhdLink.Connected, "PHD2");
         pec.StartCapture(PecSource.PhdGuided, 1);
-        Thread.Sleep(700);
+        // The capture has gathered a position of before the pulse: the engine has looked since it began.
+        Looked(pec, "the capture to be under way");
 
         // A second west at half the sidereal rate: 7.5 seconds of arc.
         var mount = session.Mount;
