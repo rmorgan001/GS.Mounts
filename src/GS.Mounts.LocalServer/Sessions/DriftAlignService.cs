@@ -169,8 +169,10 @@ public sealed class DriftAlignService : IDisposable
     private readonly IDecModeNote? _noted;
     private string? _owed;
     private Task? _run;
-    // The reconnection to PHD2 that is under way, or the last that was.
+    // The reconnection to PHD2 that is under way, or the last that was, and what ends it alone. The stage's end ends
+    // it too.
     private Task? _recovering;
+    private CancellationTokenSource? _recoveryEnd;
     private bool _stopping, _disposed;
     // What the stage has done to PHD2, so that its end undoes that and nothing else: the guide mode turned off (or one
     // owed from an earlier run found still off), and looping or guiding started.
@@ -303,7 +305,7 @@ public sealed class DriftAlignService : IDisposable
             // would clear this one's connection and phase, and leave it slewing or waiting with nothing to stop it.
             if (_disposed || _restoring || Running) return false;
             _cts = new CancellationTokenSource();
-            _recovering = null;
+            (_recovering, _recoveryEnd) = (null, null);
             _stopping = false;
             (_modeOff, _started, _finishing, _fresh) = (false, false, false, false);
             _stage = stage;
@@ -598,6 +600,11 @@ public sealed class DriftAlignService : IDisposable
             if (Prepare(stage, settings) is not { } fresh) return null;
             (plan, why) = (fresh, DriftNote.TargetMoved);
         }
+        // A reconnection begun while the stage measured or waited for the knob is ended, and waited for, before
+        // anything moves. Left to go on, it would set PHD2 looping and guiding when it got through, after PHD2 had been
+        // stopped here, and PHD2 would guide through the slew. One that got through first has been taken up, and PHD2
+        // is stopped below like any other.
+        await EndRecovery(token).ConfigureAwait(false);
         // A connection that went while the question waited, or before it, is made again before anything moves: the
         // mount is not slewed for a measurement that PHD2 cannot make, nor with PHD2 perhaps still guiding unasked.
         if (Client is { Closed.IsCompleted: true } gone && !await Again(gone, settings, token).ConfigureAwait(false))
@@ -1110,7 +1117,6 @@ public sealed class DriftAlignService : IDisposable
     // paused for the star, the guiding or the frames, wait, reconnect, and carry on.
     private void Lost(IPhdGuide gone)
     {
-        CancellationToken token;
         lock (_gate)
         {
             if (!ReferenceEquals(_client, gone) || _stopping || _disposed || _cts is null) return;
@@ -1126,9 +1132,25 @@ public sealed class DriftAlignService : IDisposable
             }
             else if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
             else return;
-            token = _cts.Token;
+            // It belongs to the wait it was begun for: the stage ends it alone when it goes on to a slew.
+            _recoveryEnd = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+            var token = _recoveryEnd.Token;
             _recovering = Task.Run(() => Recover(gone, token), CancellationToken.None);
         }
+    }
+
+    // Ends the reconnection under way, if there is one, and waits until it is over: from then on it asks nothing more
+    // of PHD2. It ends at once, in the call it is at or between two; the stage's own end ends the wait for one that
+    // does not.
+    private async Task EndRecovery(CancellationToken token)
+    {
+        Task? recovering;
+        CancellationTokenSource? end;
+        lock (_gate) (recovering, end) = (_recovering, _recoveryEnd);
+        if (recovering is null || end is null) return;
+        end.Cancel();
+        await recovering.WaitAsync(token).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+        token.ThrowIfCancellationRequested();
     }
 
     private async Task Recover(IPhdGuide gone, CancellationToken token)
