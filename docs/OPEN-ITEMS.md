@@ -43,7 +43,8 @@ is in release 0.1.10, with nothing else.
 
 **Left by the fixes** (each is in the record): a fork saved between the equator and 10° north with the old through-
 the-pole park is not converted; `MountLink` can count one late reply twice; the on-screen "out of step" words for PEC
-give "not parked when it connected" whatever the reason; a few tests named in the record still trust the clock.
+give "not parked when it connected" whatever the reason. The tests named in the record as still trusting the clock
+were made sound afterwards: see the second pass under "Tests and the clock" below.
 
 **Not tried outside the tests:** everything. On a mount, a phone and with PHD2 the fixes are covered by the checklist
 only where it already had a test for the area.
@@ -94,6 +95,48 @@ the behaviour it covers broken, unless only a wait's limit was lengthened.
 - The Sky-Watcher goto-pulse tests: the driver has its own 3.5 s limit on a stopwatch that a test cannot move.
 - `HealthGuidingTests` and most of `ClientWatchdogSessionTests` (Slow): end to end on real time.
 - Any test with a blocking slew can meet the starved GoTo above.
+
+**Second pass, 2026-12-25 (#112).** The tests that the reviews of the review fixes named as still trusting the clock,
+and every fixed sleep left in the tests, were gone through again. Test code only: 38 test files, no product file.
+More than 50 tests now wait for the thing itself: a look of the code that is counted, a signal, or a state that could
+not be so otherwise. The sleeps that remain are polling loops with a limit, lower limits on time, or follow a state
+that already shows the decision, and each says so in a comment. Each rewritten test was seen to fail with the
+behaviour it covers broken. The changed classes pass held to two processor cores; the watchdog and PEC classes also
+on one.
+
+Found on the way:
+
+- Two watchdog tests the first sweep missed slept 7 s and then checked that nothing had been stopped
+  (`A_move_by_the_pages_or_a_hand_control_is_not_watched` and the one for a slot with the watchdog off).
+- `VoiceAreaTests.A_guide_button_is_said_once_however_long_it_is_held` never covered a held button: tracking was off,
+  so the first pulse was refused and the button never repeated. It does now.
+- `GamepadTests.A_button_pressed_once_acts_once_however_long_it_is_held` could not tell one toggle from three.
+- `PecLowFindingsTests.A_sync_of_more_than_the_turns_wanted_ends_a_capture…` failed on one starved core, on `main` as
+  well: a sync stops tracking for a moment, and on a starved computer that moment outlasted the engine's look in
+  every one of its eight goes. The test now keeps the engine from looking until the sync is over.
+
+**Still trusting the clock after the second pass.** The first five want a small change in the server, which this pass
+did not make:
+
+- `ReviewOfLimitsTests.A_stop_that_follows_the_limit_prevents_its_park` (Drivers): sleeps 500 ms, then "not parked".
+  A park that is let go leaves no trace. Wants the layer to note it, or the queued work to be something to wait for.
+- `LostLinkTests.An_ordinary_disconnection_raises_no_warning`: sleeps 300 ms, then "no warning". The work that follows
+  the link is skipped silently at a close. Wants a trace, or that work on something a test can wait for.
+- `SetupTests`, the grace period: `SetupCoordinator` waits with a real `Task.Delay`. Wants a `TimeProvider`.
+- `PecLowFindingsTests.Playback_keeps_the_worms_phase_through_a_sync_whose_offset_is_saved_late`: the 5 s for which
+  `SessionMount` carries the worm on is read from the real clock. A computer that never lets playback look twice in
+  4.5 s in eight goes fails it, with a message that says so. Wants a count of playback's looks and a settable limit.
+- Three PEC checks that nothing was played unasked rest on the line that logs the decision and two looks of the
+  engine after it. They can miss a fault but cannot fail a sound engine. Wants a count of looks wholly finished.
+- `SlotHealthTests.Evaluating_asks_the_mount_nothing`: two sleeps of 200 ms, then the count of requests is unchanged.
+  Slowness can only let it pass wrongly. Test work that was not done: a marker request through the slot's link.
+- `HealthGuidingTests.Guiding_and_stopping_do_not_turn_the_pulse_latency_check_red` was left with the pulse timing
+  test, as pulse latency in real time. That is the fixer's reading, not the owner's word.
+- Seen and not examined: `MountLinkSafeStopTests` holds a close to under 20 s of real time (the fault it rules out
+  takes 30 s); `SkyWatcherDriverTests` has a `worker.Idle.Wait` of 4.5 s that must run out; `PecDisconnectTests`
+  spins up to 10 s for a session to close and ignores whether it did; `An_ASCOM_MoveAxis_then_silence_stops_the_axis`
+  reads the rate straight after `MoveAxis` against a 3 s limit.
+- The pulse timing test's limits and the GoTo on a starved processor are as the owner left them.
 
 ## Fix reviews, 2026-12-24
 
