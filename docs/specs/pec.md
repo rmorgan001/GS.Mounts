@@ -19,7 +19,8 @@ Added by the owner while it was built (2026-12-08):
 - A Simulator worm period (Setup, Advanced; 0 keeps its 431 s worm, otherwise 20 to 1200 s), to try it all in minutes.
 - The PEC tab is switched on in Setup with the other tabs, and is off to start with. Off, the Actions card has no PEC
   button, nothing is captured or played, and a curve playing stops. "Play on connect" starts nothing while the tab is
-  off. (Changed 2026-12-24: until then a tab switched off after it had been on left "play on connect" working.)
+  off, and the session log says that it was passed over. (Changed 2026-12-24: until then a tab switched off after it
+  had been on left "play on connect" working. The line in the log was added 2026-12-25.)
 
 ## How it works
 

@@ -83,6 +83,7 @@ public sealed class PecEngine : IDisposable
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
     // 1 when tonight's curve is made and is to start playing.
     private int _playWhenFree;
+    private long _looks;
     // The error measured at the last capture, to hold the live figure against.
     private double? _beforeRms;
     // Writes of axis 1's step count heard from the mount being looked at, and when the last was: a sync is known of at
@@ -606,6 +607,7 @@ public sealed class PecEngine : IDisposable
         }
         finally
         {
+            Interlocked.Increment(ref _looks);
             _gate.Exit();
         }
         // Outside the lock: stopping waits for playback's loop, and starting takes the lock itself.
@@ -614,6 +616,12 @@ public sealed class PecEngine : IDisposable
         if (Interlocked.Exchange(ref _playWhenFree, 0) == 1)
             Attempt("starting tonight's PEC", () => SetPlayback(true));
     }
+
+    /// <summary>
+    /// The looks ended so far. They come one at a time, so the second to end after a moment began after it, and has
+    /// seen all that was so at that moment: the tests wait for that, where there is nothing else to wait for.
+    /// </summary>
+    internal long Looks => Interlocked.Read(ref _looks);
 
     // Called with the lock held: follows the connection, gathers a capture and keeps the trace.
     private (bool Stop, bool Start) Look()
@@ -641,8 +649,12 @@ public sealed class PecEngine : IDisposable
             {
                 Worm(mount);
                 // With its tab off nothing is played unasked, though the engine lives on from when the tab was on.
-                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 }
-                        && _services.Settings.GetSlot(_slot).ShowPecTab;
+                start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
+                if (start && !_services.Settings.GetSlot(_slot).ShowPecTab)
+                {
+                    start = false;
+                    Log("PEC playback not started on connecting: the PEC tab is off");
+                }
                 // Read in before the curve is judged: one not yet read has no lineage to hold against the slot's, and
                 // would pass for in step at the first connection after the server starts.
                 if (start) Load();

@@ -61,6 +61,14 @@ public sealed class PecLineageTests : IDisposable
         }
     }
 
+    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
+    // a time, so the second to end from now began after now.
+    private static void Looked(PecEngine pec)
+    {
+        var from = pec.Looks;
+        Wait(() => pec.Looks >= from + 2, "the engine to look");
+    }
+
     // A slot whose step count counts from an earlier run, with a curve made in that run chosen.
     private void Kept(int slot, string driver, bool pecTab, bool atPark = false, bool playOnConnect = false)
     {
@@ -187,8 +195,7 @@ public sealed class PecLineageTests : IDisposable
         session.ConnectedAtPark.ShouldBeTrue();
         var pec = session.Pec;
         Wait(() => pec.Read().Available, "the engine to see the mount");
-        // Several looks of the engine.
-        Thread.Sleep(1700);
+        Looked(pec);
         Pec(SkyWatcher).Lineage.ShouldBe(Old);
         Pec(SkyWatcher).StepOffset.ShouldBe(1234);
         pec.Read().OutOfSync.ShouldBeFalse();
@@ -203,7 +210,8 @@ public sealed class PecLineageTests : IDisposable
         renewed.ShouldNotBe(Old);
         Pec(SkyWatcher).StepOffset.ShouldBe(0);
         Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true));
-        Thread.Sleep(1700);
+        // Renewed once, by the session as it connected: the engine's look at the connection leaves it be.
+        Looked(pec);
         Pec(SkyWatcher).Lineage.ShouldBe(renewed);
         session.Disconnect(1);
 
@@ -211,7 +219,7 @@ public sealed class PecLineageTests : IDisposable
         _h.Settings.UpdateSlot(SkyWatcher, s => s with { Park = s.Park with { AtPark = true } });
         session.Connect(1);
         Wait(() => pec.Read().Available, "the engine to see the mount");
-        Thread.Sleep(1200);
+        Looked(pec);
         Pec(SkyWatcher).Lineage.ShouldBe(renewed);
     }
 
