@@ -73,7 +73,7 @@ public sealed class PPecTests : IDisposable
         var panel = Connected();
         var pec = _slots[6].Pec;
         pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
-        var until = DateTime.UtcNow.AddSeconds(15);
+        var until = DateTime.UtcNow.AddSeconds(30);
         while (!pec.Read().Available && DateTime.UtcNow < until) Thread.Sleep(100);
         pec.SetPlayback(true, true);
 

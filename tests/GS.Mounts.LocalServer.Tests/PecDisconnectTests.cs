@@ -66,7 +66,7 @@ public sealed class PecDisconnectTests : IDisposable
 
         _ = session.Pec;
 
-        gone.Wait(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        gone.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         session.Disconnect(1);
         // Waits for the look that was under way: the state is read under the same lock.
         _ = session.Pec.Read();

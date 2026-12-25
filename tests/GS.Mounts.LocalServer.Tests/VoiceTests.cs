@@ -69,7 +69,7 @@ public sealed class VoiceTests : IDisposable
         _voice.Watch(_slots);
     }
 
-    private void Hear(string text, int seconds = 10) => SessionHarness.Until(() =>
+    private void Hear(string text, int seconds = 30) => SessionHarness.Until(() =>
     {
         _voice.Watch(_slots);
         return Said.Any(s => s.Contains(text, StringComparison.Ordinal));

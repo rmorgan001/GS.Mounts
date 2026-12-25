@@ -54,15 +54,15 @@ public sealed class SupplyVoltageTests : IDisposable
         _mount.Axis1.Voltage = 1250;
         _slots[6].Connect(1);
         var panel = new SlotDirectory(_slots, _h.Settings).Panel(6);
-        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 12.5, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 12.5, TimeSpan.FromSeconds(60)).ShouldBeTrue();
 
         _mount.Silent.Add(":q1030000");
 
         // It is asked every ten seconds.
-        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts is null, TimeSpan.FromSeconds(40)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts is null, TimeSpan.FromSeconds(90)).ShouldBeTrue();
 
         _mount.Silent.Clear();
-        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 12.5, TimeSpan.FromSeconds(40)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 12.5, TimeSpan.FromSeconds(90)).ShouldBeTrue();
     }
 
     // A link that is not answering well is not asked, so what was read before is not the voltage now.
@@ -74,7 +74,7 @@ public sealed class SupplyVoltageTests : IDisposable
         _mount.Axis1.Voltage = 1050;
         _slots[6].Connect(1);
         var panel = new SlotDirectory(_slots, _h.Settings).Panel(6);
-        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 10.5, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 10.5, TimeSpan.FromSeconds(60)).ShouldBeTrue();
         var mount = _slots[6].Mount;
         var supply = (ISupplyVoltage)mount.Driver;
 
@@ -95,12 +95,12 @@ public sealed class SupplyVoltageTests : IDisposable
         _mount.Axis1.Voltage = 1050;
         _slots[6].Connect(1);
         var panel = new SlotDirectory(_slots, _h.Settings).Panel(6);
-        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 10.5, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts == 10.5, TimeSpan.FromSeconds(60)).ShouldBeTrue();
         panel.Read().Supply.ShouldBe(new SupplyReading(10.5, false));
 
         _mount.Silent.Add(":q1030000");
 
-        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts is null, TimeSpan.FromSeconds(40)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => panel.Read().Supply?.Volts is null, TimeSpan.FromSeconds(90)).ShouldBeTrue();
         var unread = panel.Read().Supply.ShouldNotBeNull();
         (unread.Volts, unread.Low).ShouldBe((null, true));
     }

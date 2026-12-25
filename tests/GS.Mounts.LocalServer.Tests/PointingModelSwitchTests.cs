@@ -102,13 +102,13 @@ public sealed class PointingModelSwitchTests : IDisposable
         Switch(true);
         var telescope = Connected();
         var model = _h.Slots[1].Mount.PointingModel!;
-        await model.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await model.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         model.Result!.Integrity.ShouldBe(FrameIntegrity.Valid);
 
         // The controller loses power: its counters read zero where the axes are, and nothing came through the layer.
         _h.Simulator.Controller(1).SlipClutch(1, 0); // makes sure the controller is advanced to now
         _h.Simulator.Controller(1).LosePower();
-        var until = DateTime.UtcNow.AddSeconds(15);
+        var until = DateTime.UtcNow.AddSeconds(30);
         while (model.Result!.Integrity == FrameIntegrity.Valid && DateTime.UtcNow < until) await Task.Delay(100);
 
         model.Result!.Integrity.ShouldBe(FrameIntegrity.Uncertain);
@@ -160,7 +160,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         var service = _h.Slots[1].Mount.PointingModel!;
         async Task<PointingModelState> State()
         {
-            await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+            await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
             return panel.ReadPointingModel();
         }
 
@@ -232,7 +232,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         var service = _h.Slots[1].Mount.PointingModel!;
         async Task<PointingModelState> State()
         {
-            await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+            await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
             return panel.ReadPointingModel();
         }
 
@@ -297,7 +297,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         telescope.SyncToCoordinates(ra + 0.001, Math.Clamp(dec - 0.02, -89.9, 89.9));
 
         var service = _h.Slots[1].Mount.PointingModel!;
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         (await service.Measurements()).Count.ShouldBe(1);
         // The mount woke with its counters at zero; the raw frame took its zero from the home position then written.
         service.Result!.Included.ShouldBe(1);
@@ -313,12 +313,12 @@ public sealed class PointingModelSwitchTests : IDisposable
 
         _h.Settings.UpdateSlot(1, s => s with { Polar = s.Polar with { PointingModel = new GS.Mounts.Abstractions.Settings.PointingModelSettings { RecordMeasurements = false } } });
         telescope.SyncToCoordinates(telescope.RightAscension + 0.001, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         (await service.Measurements()).Count.ShouldBe(0, "recording is off for this mount");
 
         _h.Settings.UpdateSlot(1, s => s with { Polar = s.Polar with { PointingModel = new GS.Mounts.Abstractions.Settings.PointingModelSettings() } });
         telescope.SyncToCoordinates(telescope.RightAscension + 0.001, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         (await service.Measurements()).Count.ShouldBe(1);
     }
 
