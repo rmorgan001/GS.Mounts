@@ -933,6 +933,56 @@ public sealed class HandControlPageTests : IDisposable
         SessionHarness.Until(() => StoppedAfter("AcceptHomeDialogCmd"), "the command to be stopped again");
     }
 
+    // ---- The tour's voice (the review of 2026-12-25) ----------------------------------------------------------
+
+    // The speakers of the server's computer, which no test may use.
+    private sealed class Speaker : ISpeech
+    {
+        public ConcurrentQueue<string> Said { get; } = new();
+        public int Silenced { get; private set; }
+        public IReadOnlyList<string> Voices() => [];
+        public void Say(string text, string voice, int volume) => Said.Enqueue(text);
+        public void Silence() => Silenced++;
+    }
+
+    // Every page of the phone carries the tour's button, hidden, and what its script may call with it.
+    [Theory]
+    [InlineData("a phone", false)]
+    [InlineData("a phone whose PIN has changed", false)]
+    [InlineData("a page whose first request was never seen", false)]
+    [InlineData("this computer", true)]
+    public async Task Only_a_page_on_this_computer_has_the_server_speak_a_tour_or_stop_speaking(string who, bool speaks)
+    {
+        _h.Settings.Server.VoiceOn.ShouldBeTrue();
+        _origin.FromNetwork = who switch
+        {
+            "this computer" => false,
+            "a page whose first request was never seen" => null,
+            _ => true
+        };
+        if (who == "a phone whose PIN has changed") await ChangePin();
+        var speaker = new Speaker();
+        using var page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(_script).AddSingleton<NavigationManager>(_addresses)
+            .AddSingleton<ISettingsService>(_h.Settings).AddSingleton(_origin).AddSingleton<ISpeech>(speaker)
+            .BuildServiceProvider());
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<GS.Mounts.WebUI.Layout.TourButton>(0);
+            builder.AddComponentParameter(1, "Hidden", true);
+            builder.CloseComponent();
+        });
+        var button = await page.Find<GS.Mounts.WebUI.Layout.TourButton>();
+
+        // Both are done before the call is back: what the speakers were asked is all they will be.
+        await page.Dispatcher.InvokeAsync(() => button.Say("Anything a page cares to have said"));
+        await page.Dispatcher.InvokeAsync(button.Silence);
+
+        speaker.Said.ShouldBe(speaks ? ["Anything a page cares to have said"] : []);
+        speaker.Silenced.ShouldBe(speaks ? 1 : 0);
+        page.Failures.ShouldBeEmpty();
+    }
+
     // ---- At a limit (the earlier review's 6) -----------------------------------------------------------------
 
     [Theory]

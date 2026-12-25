@@ -95,6 +95,10 @@ stages. This note records what each stage built, the rulings made on the way, an
   none to it and asks the server again, which shows the keypad. (2026-12-24; before, the park picker and the list did
   not look.) **Limit:** the watchdog's Keep going button in the status bar does not look; the page is sent away within
   a second all the same.
+- The guided tours' voice is the server computer's speakers, and the tour's button is on every page, the phone's too
+  (hidden, to carry a tour on). Only a page open on the server computer can have a tour spoken or stop what is being
+  said (`TourSpeech`); a phone's page, one let in by an old PIN and one whose first request was never seen cannot.
+  (2026-12-25; before, a phone's page could have the server say any words.)
 - Park, Unpark, tracking, Connect, Disconnect, the park picker's choice and every command of the Actions page wait for
   the mount away from the page's own thread, so that Stop, a button let go and the ping are never held up behind one.
   What a command is refused for is shown when the page is next drawn, within a quarter of a second. (2026-12-24;
