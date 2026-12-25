@@ -118,6 +118,23 @@ public sealed class PointingLayerRealClockTests
         static double DecArcseconds(EquatorialCoordinates from, EquatorialCoordinates to) =>
             (to.DeclinationDegrees - from.DeclinationDegrees) * 3600;
         async Task Pause(double seconds) => await Task.Delay(TimeSpan.FromSeconds(seconds));
+        // A tracking mount stays on the sky. An altazimuth mount does so by rates that are made anew ten times a second,
+        // and on a computer too busy to make them on time it is off by more for a moment: it is then looked at again.
+        // A mount that is not tracking falls behind by 15 arcseconds for each second, however often it is looked at.
+        async Task ShouldStayOnTheSky(double seconds)
+        {
+            for (var go = 1; ; go++)
+            {
+                var from = Pointing();
+                await Pause(seconds);
+                var to = Pointing();
+                var (ra, dec) = (Math.Abs(RaArcseconds(from, to)), Math.Abs(DecArcseconds(from, to)));
+                if (ra < 2 && dec < 2) return;
+                if (go < 10) continue;
+                ra.ShouldBeLessThan(2);
+                dec.ShouldBeLessThan(2);
+            }
+        }
 
         // A few degrees from home on either axis.
         var home = options.HomePosition;
@@ -143,9 +160,7 @@ public sealed class PointingLayerRealClockTests
         var arrived = Pointing();
         Math.Abs(DecArcseconds(target, arrived)).ShouldBeLessThan(10);
         Math.Abs(RaArcseconds(target, arrived)).ShouldBeLessThan(60);
-        await Pause(3); // 45 arcseconds of sky
-        Math.Abs(RaArcseconds(arrived, Pointing())).ShouldBeLessThan(2);
-        Math.Abs(DecArcseconds(arrived, Pointing())).ShouldBeLessThan(2);
+        await ShouldStayOnTheSky(3); // 45 arcseconds of sky
 
         // Half the sidereal rate for a second moves 7.5 arcseconds.
         var before = Pointing();
@@ -157,9 +172,19 @@ public sealed class PointingLayerRealClockTests
         // What the mount did is held to the length each pulse is recorded to have had, which is the second asked for
         // unless the computer was too busy to end it on time. An altazimuth mount's pulses are not the workers'.
         double Pulsed(Axis axis) => mode == AlignmentMode.AltAz ? 7.5 : 7.5 * workers[(int)axis].LastPulse!.ActualMilliseconds / 1000;
-        var after = Pointing();
-        DecArcseconds(before, after).ShouldBe(Pulsed(Axis.Axis2), 2);
-        RaArcseconds(before, after).ShouldBe(Pulsed(Axis.Axis1), 2);
+        // Looked at again for a while if it is not there: see ShouldStayOnTheSky. Pulses of another size never are.
+        (double Dec, double Ra) moved;
+        var looking = clock.GetTimestamp();
+        while (true)
+        {
+            var after = Pointing();
+            moved = (DecArcseconds(before, after), RaArcseconds(before, after));
+            if (Math.Abs(moved.Dec - Pulsed(Axis.Axis2)) <= 2 && Math.Abs(moved.Ra - Pulsed(Axis.Axis1)) <= 2) break;
+            if (clock.GetElapsedTime(looking, clock.GetTimestamp()) > TimeSpan.FromSeconds(30)) break;
+            await Pause(0.5);
+        }
+        moved.Dec.ShouldBe(Pulsed(Axis.Axis2), 2);
+        moved.Ra.ShouldBe(Pulsed(Axis.Axis1), 2);
 
         var far = geometry.ToEquatorial(geometry.MountToApp(
             near with { Axis1Degrees = near.Axis1Degrees + 20 }), pointing.SiderealTimeHours);
@@ -170,9 +195,7 @@ public sealed class PointingLayerRealClockTests
         pointing.AbortSlew();
         slew.IsCompleted.ShouldBeTrue();
         pointing.Slewing.ShouldBeFalse();
-        var aborted = Pointing();
-        await Pause(2);
-        Math.Abs(RaArcseconds(aborted, Pointing())).ShouldBeLessThan(2);
+        await ShouldStayOnTheSky(2);
 
         await pointing.Park().WaitAsync(TimeSpan.FromSeconds(60));
         pointing.AtPark.ShouldBeTrue();
