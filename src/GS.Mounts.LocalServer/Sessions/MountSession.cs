@@ -138,6 +138,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
                 // What the drift alignment learns goes to the pointing model, while there is one (spec section 6.5).
                 _drift.ReferenceMeasured += DriftMeasured;
                 _drift.PoleAdjusted += PoleAdjusted;
+                // A site saved while the stage ran was kept from the mount until now.
+                _drift.Ended += ApplyToMount;
                 return _drift;
             }
         }
@@ -455,7 +457,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
         if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
-        _connection?.Apply();
+        ApplyToMount();
         // PEC switched off stops a curve playing; nothing else can then switch it off.
         PecEngine? pec;
         lock (_gate) pec = _pec;
@@ -466,6 +468,11 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             pec?.SetWatch(false);
         }
     }
+
+    // The drift alignment works its star out from the site, so the mount's is not changed under a running stage,
+    // whoever saved another: a linked site edited on the Sites page is not this mount's alone to refuse. It is taken up
+    // when the stage has ended; everything else is taken up now.
+    private void ApplyToMount() => _connection?.Apply(keepSite: DriftRunning);
 
     /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
     public string? SiteChangedBy { get; set; }

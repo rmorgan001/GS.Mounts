@@ -590,7 +590,11 @@ internal sealed class MountConnection : IDisposable
     /// and poll intervals. The control mode and the raw-commands switch are read from the settings each time they
     /// matter. The coordinate system and mount type wait for the next connection.
     /// </summary>
-    public void Apply() => Attempt("applying the settings", () =>
+    /// <param name="keepSite">
+    /// The mount keeps the site it has, whatever is saved: a drift alignment is running, which works its star out from
+    /// it. The saved site is taken up by the next call without this.
+    /// </param>
+    public void Apply(bool keepSite = false) => Attempt("applying the settings", () =>
     {
         lock (_applying)
         {
@@ -618,6 +622,13 @@ internal sealed class MountConnection : IDisposable
                     "The new site is in the other hemisphere and applies when the mount next connects");
                 site = now.Site;
                 // The default park position too is worked out for the geometry in use.
+                saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities,
+                    northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
+            }
+            else if (keepSite && site != now.Site)
+            {
+                Log(MonitorType.Information, "The new site applies when the drift alignment has ended");
+                site = now.Site;
                 saved = PointingOptionsFactory.From(kept, now.Geometry.Mode, now.Capabilities,
                     northernDeclinationMirrored: now.Geometry.NorthernDeclinationMirrored);
             }

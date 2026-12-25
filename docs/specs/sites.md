@@ -27,7 +27,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - { "mode": "Linked", "siteId": 2 }  or  { "mode": "Custom", "custom": { name?, latitudeDeg, longitudeDeg,
   elevationM } }.
 - Linked: slot uses the site's current values; site updates apply live to every linked slot (after any slew in
-  progress).
+  progress, and on a mount whose drift alignment is running a stage, when the stage has ended: added Dec 25).
 - Custom: own values, same validation.
 - Linked -> Custom pre-fills from the site. "Save as new site" creates a site from custom values and links the slot.
 - siteId not found: warning on Overview; slot cannot connect until a site is chosen.
@@ -60,6 +60,8 @@ Added Dec 24, from the review.
 - Client set on a Linked slot: slot becomes Custom (site values + the change); the shared site is never modified by
   a client; dashboard shows "Site changed by <client>; now custom".
 - allowClientSiteChanges false: setters throw InvalidOperationException.
+- While a stage of the slot's drift alignment runs, a setter that would change the site throws InvalidOperationException
+  too (added Dec 25); one that writes what is there already changes nothing, as ever, and is not refused.
 - On a Linked slot, a write within what rounding loses (0.0003 deg, about 30 m, and 1 m of elevation) changes
   nothing, and the link stays (added Dec 24). A slot's own values take exactly what is written.
 

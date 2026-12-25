@@ -169,6 +169,8 @@ public sealed class DriftAlignService : IDisposable
     private readonly IDecModeNote? _noted;
     private string? _owed;
     private Task? _run;
+    // The reconnection to PHD2 that is under way, or the last that was.
+    private Task? _recovering;
     private bool _stopping, _disposed;
     // What the stage has done to PHD2, so that its end undoes that and nothing else: the guide mode turned off (or one
     // owed from an earlier run found still off), and looping or guiding started.
@@ -217,6 +219,12 @@ public sealed class DriftAlignService : IDisposable
     /// <summary>The person turned a knob and asked to measure again, so the pole has moved. Raised on the caller's thread.</summary>
     public event Action? PoleAdjusted;
 
+    /// <summary>
+    /// A stage has ended, however it ended, and PHD2 has been put back. Raised on the stage's own thread, before
+    /// another stage can start.
+    /// </summary>
+    public event Action? Ended;
+
     /// <summary>What the card shows.</summary>
     public DriftState Read()
     {
@@ -228,13 +236,17 @@ public sealed class DriftAlignService : IDisposable
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
                 Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
                 RefractionArcminutes = _refraction, BaseTurnArcminutes = _baseTurn,
-                DecModeOwed = Running ? null : _owed
+                DecModeOwed = Running ? null : _owed, Ending = Ending
             };
     }
 
     // Called with _gate held.
     private bool Running => _phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
                             || _run is { IsCompleted: false };
+
+    // Called with _gate held. A stage that is done or has failed says so at once, before it has put PHD2 back.
+    private bool Ending => _phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed
+                           && _run is { IsCompleted: false };
 
     /// <summary>
     /// Tries again to put PHD2's declination guide mode back where an earlier run could not. A mode the owner has set
@@ -273,10 +285,13 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    /// <summary>A guide mode owed from an earlier run is being put back: a stage cannot start until that is over.</summary>
-    public bool Restoring
+    /// <summary>
+    /// PHD2 is being put back as it was, by the card's button or by a stage that is done or has failed: a stage cannot
+    /// start until that is over.
+    /// </summary>
+    public bool PuttingBack
     {
-        get { lock (_gate) return _restoring; }
+        get { lock (_gate) return _restoring || Ending; }
     }
 
     /// <summary>Starts a stage: it checks PHD2 and the mount, works out the target, and asks to slew. False if one is running.</summary>
@@ -284,8 +299,11 @@ public sealed class DriftAlignService : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed || _restoring || _phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)) return false;
+            // Not while the last stage is still putting PHD2 back either, though it shows as done or failed: its end
+            // would clear this one's connection and phase, and leave it slewing or waiting with nothing to stop it.
+            if (_disposed || _restoring || Running) return false;
             _cts = new CancellationTokenSource();
+            _recovering = null;
             _stopping = false;
             (_modeOff, _started, _finishing, _fresh) = (false, false, false, false);
             _stage = stage;
@@ -454,10 +472,16 @@ public sealed class DriftAlignService : IDisposable
             };
             DriftTargetState? found = null;
             var near = false;
+            // The limit is to hold in the middle of the star's measurement, as the report asks, and not only as the
+            // star is chosen: one in the east shows less of the error as it climbs, and every fresh star is placed at
+            // the same hour angle, so one taken just over the limit would be under it at each report, for ever.
+            var later = Lead(settings);
             foreach (var side in sides)
             {
                 if (Place(info, side, settings.AltitudeTargetDegrees) is not { } placed) continue;
-                if (PolarError.Shows(true, placed.Target.HourAngleHours) < PolarError.LeastShown)
+                var hours = placed.Target.HourAngleHours;
+                var shows = Math.Min(PolarError.Shows(true, hours), PolarError.Shows(true, hours + later));
+                if (shows < PolarError.LeastShown)
                 {
                     near = true;
                     continue;
@@ -474,6 +498,13 @@ public sealed class DriftAlignService : IDisposable
         lock (_gate) _target = state;
         return new Plan(state, coordinates);
     }
+
+    // How long after a star is chosen the middle of its first measurement may come, in hours: the sky that a question
+    // may let by before it is asked again, which is allowed for the slew too and so also when no question is asked, the
+    // longest PHD2 may take to settle, and half the measurement.
+    private double Lead(DriftSettings settings) =>
+        _options.StaleQuestionDegrees / 15
+        + (settings.SettleTimeoutSeconds / 60.0 + settings.MeasurementMinutes / 2) / 60;
 
     // How near the horizon where the star stands must be to the one its height was taken above, degrees.
     private const double HorizonSettled = 0.05;
@@ -569,7 +600,8 @@ public sealed class DriftAlignService : IDisposable
         }
         // A connection that went while the question waited, or before it, is made again before anything moves: the
         // mount is not slewed for a measurement that PHD2 cannot make, nor with PHD2 perhaps still guiding unasked.
-        if (Client is { Closed.IsCompleted: true } gone) await Again(gone, settings, token).ConfigureAwait(false);
+        if (Client is { Closed.IsCompleted: true } gone && !await Again(gone, settings, token).ConfigureAwait(false))
+            return null;
         // PHD2 left guiding would send pulses through the slew.
         try
         {
@@ -584,14 +616,21 @@ public sealed class DriftAlignService : IDisposable
         return plan.Target.Target;
     }
 
-    // A fresh connection in place of one that closed before the stage had PHD2 doing anything.
-    private async Task Again(IPhdGuide gone, DriftSettings settings, CancellationToken token)
+    // A fresh connection in place of one that closed before the stage had PHD2 doing anything. False after the stage
+    // has failed, for want of what the first connection was asked for.
+    private async Task<bool> Again(IPhdGuide gone, DriftSettings settings, CancellationToken token)
     {
         Log($"Drift {_stage}: the connection to PHD2 was lost before the slew; connecting again");
-        await ConnectAsync(settings, token).ConfigureAwait(false);
+        var client = await ConnectAsync(settings, token).ConfigureAwait(false);
         gone.Notice -= Noticed;
         gone.Sample -= Sampled;
         gone.Dispose();
+        // It may be a PHD2 closed and started again: with no camera connected, or with another profile, whose pixels
+        // are another size.
+        if (!await CheckPhd(client, token).ConfigureAwait(false)) return false;
+        var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
+        lock (_gate) _scale = scale;
+        return true;
     }
 
     // The stage goes on to a phase, unless it has failed meanwhile: what the watch on the mount found is not written
@@ -886,17 +925,26 @@ public sealed class DriftAlignService : IDisposable
         IPhdGuide? client;
         string? saved;
         bool started;
+        CancellationTokenSource? cts;
+        Task? recovering;
         lock (_gate)
         {
             // Only what the stage did is undone: a PHD2 it never set looping is not stopped, and a guide mode it never
             // turned off is not set. One stopped at the slew question may have been guiding for its owner.
             (client, saved, started) = (_client, _modeOff ? _saved : null, _started);
+            (cts, recovering) = (_cts, _recovering);
             _finishing = true;
             _lostTimer?.Dispose();
             _lostTimer = null;
             _watch?.Dispose();
             _watch = null;
         }
+        // A stage that ends by itself, done or failed, has cancelled nothing, and a reconnection under way would go on:
+        // it would turn the guide mode off again and set PHD2 guiding after both were put back here, with nothing left
+        // noted as owed. So it is ended, and waited for, first. It ends at once; the limit is for one that does not.
+        cts?.Cancel();
+        if (recovering is not null)
+            await Task.WhenAny(recovering, Task.Delay(_options.RestoreTimeout)).ConfigureAwait(false);
         if (client is not null)
         {
             if (client.Closed.IsCompleted && saved is not null)
@@ -955,6 +1003,8 @@ public sealed class DriftAlignService : IDisposable
             else if (_phase == DriftPhase.Failed && _stage is { } failed)
                 Set(failed, new DriftStageState(DriftStatus.NotStarted, StageState(failed).ErrorArcminutes));
         }
+        // Outside the lock: the listener may take its own.
+        Ended?.Invoke();
     }
 
     // A fresh connection to put PHD2 back through, or null if it cannot be had in time.
@@ -1077,8 +1127,8 @@ public sealed class DriftAlignService : IDisposable
             else if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
             else return;
             token = _cts.Token;
+            _recovering = Task.Run(() => Recover(gone, token), CancellationToken.None);
         }
-        _ = Task.Run(() => Recover(gone, token), CancellationToken.None);
     }
 
     private async Task Recover(IPhdGuide gone, CancellationToken token)
@@ -1094,7 +1144,9 @@ public sealed class DriftAlignService : IDisposable
                 try
                 {
                     client = await _connect(_running, token).ConfigureAwait(false);
-                    // Whoever restarted PHD2 may have left it anywhere: ask again and guide on.
+                    // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again
+                    // and guide on.
+                    var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
                     await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
                     if (await client.GetAppStateAsync(token).ConfigureAwait(false) != "Guiding")
                     {
@@ -1115,6 +1167,7 @@ public sealed class DriftAlignService : IDisposable
                         gone.Dispose();
                         Attach(client);
                         client = null; // the one in use now
+                        _scale = scale;
                         _link = DriftPhdLink.Guiding;
                         if (_phase == DriftPhase.Paused && _note == DriftNote.ConnectionLost) Resume();
                     }
