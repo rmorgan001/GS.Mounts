@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 44 tests, 5 passed, 2 run in part, 37 not run.
+On 2026-12-25: 45 tests, 5 passed, 2 run in part, 38 not run.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -17,9 +17,14 @@ No mount is needed. A simulator slot will do.
 
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
-- [ ] **Cloud Busters, Space and Enter.** With the game open, move the keyboard to a control on the page behind it and
-  press Space or Enter: the key goes to that control and the game is put away, as a click there does.
-  *Read in the code only; never tried in a browser.*
+- [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
+  (STOP ALL, the language menu, a help "?", an unread notice, a box to type in) and press Space, Enter, an arrow or a
+  letter: the key goes to that and the game is put away, as a click there does. With the keyboard still on the game,
+  Space fires and presses nothing behind it.
+  *Tried in Node with stand-ins for the browser's objects; never tried in a browser.*
+- [ ] **The moon's story, Unmute.** On a mount not connected, click five times on the moon, press Mute, wait ten
+  seconds and press Unmute: the music is heard at once, not after a second and a half.
+  *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
 - [ ] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
   Sweeper.
 
