@@ -43,7 +43,17 @@ public sealed class ComRegistrationTests : IDisposable
     public void Dispose()
     {
         _root.Dispose();
-        Registry.CurrentUser.DeleteSubKeyTree(@"Software\GreenSwampMountsTest", throwOnMissingSubKey: false);
+        // Its own key only: the one above is shared with any other run of these tests on this computer at the same
+        // time, whose keys went with it, and is removed once nothing is left in it.
+        Registry.CurrentUser.DeleteSubKeyTree(_path, throwOnMissingSubKey: false);
+        try
+        {
+            Registry.CurrentUser.DeleteSubKey(@"Software\GreenSwampMountsTest", throwOnMissingSubKey: false);
+        }
+        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            // Another run's keys are in it, or it went as it was looked at.
+        }
     }
 
     private object? Value(string key, string? name = null)
