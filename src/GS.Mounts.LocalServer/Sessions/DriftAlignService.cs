@@ -169,6 +169,8 @@ public sealed class DriftAlignService : IDisposable
     private readonly IDecModeNote? _noted;
     private string? _owed;
     private Task? _run;
+    // The reconnection to PHD2 that is under way, or the last that was.
+    private Task? _recovering;
     private bool _stopping, _disposed;
     // What the stage has done to PHD2, so that its end undoes that and nothing else: the guide mode turned off (or one
     // owed from an earlier run found still off), and looping or guiding started.
@@ -295,6 +297,7 @@ public sealed class DriftAlignService : IDisposable
             // would clear this one's connection and phase, and leave it slewing or waiting with nothing to stop it.
             if (_disposed || _restoring || Running) return false;
             _cts = new CancellationTokenSource();
+            _recovering = null;
             _stopping = false;
             (_modeOff, _started, _finishing, _fresh) = (false, false, false, false);
             _stage = stage;
@@ -895,17 +898,26 @@ public sealed class DriftAlignService : IDisposable
         IPhdGuide? client;
         string? saved;
         bool started;
+        CancellationTokenSource? cts;
+        Task? recovering;
         lock (_gate)
         {
             // Only what the stage did is undone: a PHD2 it never set looping is not stopped, and a guide mode it never
             // turned off is not set. One stopped at the slew question may have been guiding for its owner.
             (client, saved, started) = (_client, _modeOff ? _saved : null, _started);
+            (cts, recovering) = (_cts, _recovering);
             _finishing = true;
             _lostTimer?.Dispose();
             _lostTimer = null;
             _watch?.Dispose();
             _watch = null;
         }
+        // A stage that ends by itself, done or failed, has cancelled nothing, and a reconnection under way would go on:
+        // it would turn the guide mode off again and set PHD2 guiding after both were put back here, with nothing left
+        // noted as owed. So it is ended, and waited for, first. It ends at once; the limit is for one that does not.
+        cts?.Cancel();
+        if (recovering is not null)
+            await Task.WhenAny(recovering, Task.Delay(_options.RestoreTimeout)).ConfigureAwait(false);
         if (client is not null)
         {
             if (client.Closed.IsCompleted && saved is not null)
@@ -1086,8 +1098,8 @@ public sealed class DriftAlignService : IDisposable
             else if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
             else return;
             token = _cts.Token;
+            _recovering = Task.Run(() => Recover(gone, token), CancellationToken.None);
         }
-        _ = Task.Run(() => Recover(gone, token), CancellationToken.None);
     }
 
     private async Task Recover(IPhdGuide gone, CancellationToken token)

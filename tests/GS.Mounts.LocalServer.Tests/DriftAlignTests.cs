@@ -33,8 +33,10 @@ public sealed class DriftAlignTests : IDisposable
         public double Scale = 2;
         public readonly List<string> Calls = [];
         public readonly List<FakeGuide> Guides = [];
-        public int ConnectAttempts;
+        public int ConnectAttempts, ConnectsOver;
         public bool Refuse;
+        // As the real connection does: one that is held gives up at once when its caller is cancelled.
+        public bool ConnectHeedsCancel;
         public bool RefuseRestore, SlowStop;
         public int FailFinds;
         // Held here until released, whatever the token says: a call already on its way when the stage is ended.
@@ -154,7 +156,14 @@ public sealed class DriftAlignTests : IDisposable
         public List<EquatorialCoordinates> Slews { get; } = [];
         public int Aborts;
 
-        public DriftMountInfo? Info() => Mount;
+        // Called at each look at the mount, on the thread that looks.
+        public Action? Looked { get; set; }
+
+        public DriftMountInfo? Info()
+        {
+            Looked?.Invoke();
+            return Mount;
+        }
 
         public string? Problem(EquatorialCoordinates target) => Refusal;
 
@@ -220,10 +229,25 @@ public sealed class DriftAlignTests : IDisposable
     private async Task<IPhdGuide> Connect(DriftSettings settings, CancellationToken token)
     {
         Interlocked.Increment(ref _world.ConnectAttempts);
-        if (_world.Refuse) throw new PhdException("PHD2 at localhost:4400 did not answer: refused");
-        if (_world.HoldConnect is { } hold) await hold.Task;
-        return new FakeGuide(_world);
+        try
+        {
+            if (_world.Refuse) throw new PhdException("PHD2 at localhost:4400 did not answer: refused");
+            if (_world.HoldConnect is { } hold) await (_world.ConnectHeedsCancel ? hold.Task.WaitAsync(token) : hold.Task);
+            return new FakeGuide(_world);
+        }
+        finally
+        {
+            Interlocked.Increment(ref _world.ConnectsOver);
+        }
     }
+
+    // No connection is being made, and every one that was made is closed: nothing is left that could still talk to PHD2.
+    private void AllClosed() => Until(() =>
+    {
+        lock (_world.Guides)
+            return Volatile.Read(ref _world.ConnectsOver) == Volatile.Read(ref _world.ConnectAttempts)
+                   && _world.Guides.All(g => g.Disposed);
+    }, "every connection to PHD2 to be closed");
 
     private FakeGuide Guide
     {
@@ -1665,6 +1689,9 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void A_reconnection_that_ends_after_the_stage_has_failed_is_closed_and_does_not_listen_on()
     {
+        // The stage's end waits this long for a reconnection that does not let go, as this one, held, does not. It is
+        // made short only to save the wait: the stand-in for PHD2 answers the calls that put it back whatever their limit.
+        _fast = _fast with { RestoreTimeout = TimeSpan.FromMilliseconds(100) };
         _mount.Mount = Pointing;
         Measuring();
         Feed(1, minutes: 1);
@@ -1896,5 +1923,48 @@ public sealed class DriftAlignTests : IDisposable
         Service.Start(DriftStage.Altitude).ShouldBeTrue();
         WaitFor(DriftPhase.AwaitingConfirm);
         Service.Read().Altitude.Status.ShouldBe(DriftStatus.Measuring);
+    }
+
+    // PHD2's socket dropped in the instant before the stage ended by itself. The reconnection went on after the stage
+    // had put the guide mode back, turned it off again and set PHD2 guiding, with nothing left noted as owed.
+    [Fact]
+    public void A_reconnection_under_way_when_the_stage_ends_by_itself_does_not_turn_the_guide_mode_off_again()
+    {
+        // The clock is the test's own, so that nothing looks at the mount but the stage, which is held as it does.
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        _world.ConnectHeedsCancel = true;
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        // The knob is turned, and the stage is held on its way to measuring again: it still shows as waiting.
+        var (held, go) = (new TaskCompletionSource(), new TaskCompletionSource());
+        _mount.Looked = () =>
+        {
+            if (held.TrySetResult()) go.Task.Wait();
+        };
+        Service.MeasureAgain();
+        // Waited for with the clock left alone: moved on, it would have the watch look at the mount, and be held instead.
+        SessionHarness.Until(() => held.Task.IsCompleted, "the stage to look at the mount");
+        // PHD2 goes, and the reconnection is held as it reaches for it.
+        var connect = _world.HoldConnect = new TaskCompletionSource();
+        var attempts = _world.ConnectAttempts;
+        Guide.Drop();
+        Until(() => _world.ConnectAttempts > attempts, "the reconnection to reach for PHD2");
+        Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
+        _world.HoldConnect = null;
+
+        // The stage goes on, finds PHD2 gone and ends by itself: nobody stopped it.
+        go.SetResult();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+        Service.Read().Note.ShouldBe(DriftNote.PhdFailed);
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+        // PHD2 answers the reconnection only now.
+        connect.TrySetResult();
+        AllClosed();
+
+        (_world.DecMode, _owed.Mode, _world.AppState).ShouldBe(("Auto", null, "Stopped"));
+        _world.Made().Last(c => c.StartsWith("set_dec")).ShouldBe("set_dec:Auto");
     }
 }
