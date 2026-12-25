@@ -20,11 +20,14 @@ for the same: tests in 84 files were changed so as not to depend on how fast the
 top of the repository now says how tests are to be written. Test code only. Each rewritten test was seen to fail with
 the behaviour it covers broken, unless only a wait's limit was lengthened.
 
-**Found in the server by the sweep, and not fixed:**
+**Found in the server by the sweep, and not fixed unless it says so:**
 
-- `PointingModelService.Dispose` waits 10 s for its worker and then disposes the queue under it. A worker still busy
-  throws `ObjectDisposedException` on its own thread, which ends the process. Seen as crashed test runs under very
-  heavy load; the server could meet it at a disconnect or shutdown during a long fit.
+- **Fixed (#103).** `PointingModelService.Dispose` waited 10 s for its worker and then disposed the queue under it. A
+  worker still busy threw `ObjectDisposedException` on its own thread, which ended the process: at a disconnect, or
+  the pointing model switched off, during a long fit. The worker now lets go of the queue itself when it has finished
+  what was queued. A call that comes after the dispose is dropped, where it threw before; one that waits for an answer
+  is told the service is gone. Left as it is: a worker that outlasts the wait goes on saving to the mount's folder,
+  and a reconnect in that time starts a second service on the same files.
 - `MountMonitor.Dispose` waits 5 s for its below-normal-priority writer. On a saturated computer it returns with
   entries unwritten and files open: the last log lines can be lost at shutdown.
 - `AlertService`: a timed save of `notices.json` that fails, because something holds the file at that moment, is not
