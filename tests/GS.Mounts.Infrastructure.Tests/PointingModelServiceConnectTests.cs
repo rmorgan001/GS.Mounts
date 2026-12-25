@@ -319,32 +319,41 @@ public sealed class PointingModelServiceConnectTests : IDisposable
     [Fact]
     public void A_dispose_does_not_throw_while_events_are_still_coming_in()
     {
-        // The worker let go of the queue while Dispose was still closing it, and Dispose threw. It takes an event inside
+        // The worker let go of the queue while Dispose was still closing it, and Dispose threw. It takes events inside
         // the queue's own add at that instant, where no signal can hold one, so it is tried many times over with many
-        // threads: a third to a half of the goes threw before the fix.
+        // threads let go together: most runs of this test threw in some go before the fix.
         const int goes = 60;
         const int posters = 16;
+        // No more than this from each thread, so that what is queued is bounded however slow the computer is. Left to
+        // post until told to stop, on two processors they queued millions before the dispose, which then waited its
+        // whole ten seconds for the worker in every go.
+        const int each = 1000;
+        var limit = TimeSpan.FromSeconds(30);
         for (var go = 0; go < goes; go++)
         {
             var service = Service();
             service.Connect(_park, false);
-            using var posting = new CountdownEvent(posters);
-            var stop = false;
+            using var start = new ManualResetEventSlim();
+            var posted = 0;
             var threads = Enumerable.Range(0, posters).Select(_ => new Thread(() =>
             {
-                service.Observe(_park);
-                posting.Signal();
-                while (!Volatile.Read(ref stop)) service.Observe(_park);
+                start.Wait();
+                for (var i = 0; i < each; i++)
+                {
+                    service.Observe(_park);
+                    Interlocked.Increment(ref posted);
+                }
             }) { IsBackground = true }).ToArray();
             foreach (var thread in threads) thread.Start();
-            posting.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the events did not start coming in");
+            start.Set();
             try
             {
+                SpinWait.SpinUntil(() => Volatile.Read(ref posted) >= posters, limit)
+                    .ShouldBeTrue("the events did not start coming in");
                 Should.NotThrow(service.Dispose, $"go {go}");
             }
             finally
             {
-                Volatile.Write(ref stop, true);
                 foreach (var thread in threads) thread.Join();
             }
         }
