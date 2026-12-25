@@ -90,6 +90,12 @@ public sealed record MountLinkOptions
         TimeSpan.Zero, TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(250), TimeSpan.FromMilliseconds(500)
     ];
 
+    /// <summary>
+    /// The longest a link being closed waits for a recovery under way, so that a mount being stopped over a line being
+    /// reopened is not abandoned half way.
+    /// </summary>
+    public TimeSpan LongestRecovery { get; init; } = TimeSpan.FromSeconds(30);
+
     /// <summary>The wait between rounds once the line is given up with the mount not confirmed at rest.</summary>
     public TimeSpan UnconfirmedStopInterval { get; init; } = TimeSpan.FromSeconds(5);
 

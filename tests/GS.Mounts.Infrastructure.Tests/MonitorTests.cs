@@ -44,7 +44,11 @@ public sealed class MonitorTests : IDisposable
         LogSession = true
     };
 
-    private MountMonitor Open(MonitorSettings? settings = null) => new(_folder.Path, _clock, settings ?? new());
+    // The server gives its writer half a minute to write what is queued when it closes, and then closes without it.
+    // These tests read the files as soon as the monitor is closed: here the close waits for the writer itself, however
+    // long a busy computer keeps it from its queue. The limit is for a writer that never ends.
+    private MountMonitor Open(MonitorSettings? settings = null) =>
+        new(_folder.Path, _clock, settings ?? new()) { StopWait = TimeSpan.FromMinutes(2) };
 
     private string[] Lines(string name)
     {

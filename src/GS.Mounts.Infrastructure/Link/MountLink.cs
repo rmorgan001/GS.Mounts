@@ -54,7 +54,6 @@ public sealed class MountLink : IMountLink, IDisposable
     private int _failures;
     // When each recent recovery began, for the limit on how often a line may be reopened.
     private readonly Queue<long> _recoveries = new();
-    private static readonly TimeSpan LongestRecovery = TimeSpan.FromSeconds(30);
     // The mount has said it is at rest since the recovery under way began. Link thread only.
     private bool _atRest;
     // Link thread only.
@@ -209,7 +208,7 @@ public sealed class MountLink : IMountLink, IDisposable
     public void Dispose()
     {
         // A mount being stopped over a line being reopened is not abandoned half way.
-        if (_thread != Thread.CurrentThread) _recovered.Wait(LongestRecovery);
+        if (_thread != Thread.CurrentThread) _recovered.Wait(_options.LongestRecovery);
         lock (_intake) _stopping = true;
         _wake.Set();
         if (_thread is not null && _thread != Thread.CurrentThread) _thread.Join(TimeSpan.FromSeconds(5));

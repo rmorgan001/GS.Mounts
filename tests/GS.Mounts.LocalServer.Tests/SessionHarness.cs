@@ -155,6 +155,19 @@ public sealed class SessionHarness : IDisposable
             throw new TimeoutException($"Waited for {what}");
     }
 
+    /// <summary>
+    /// Asks the mount where it is, through its link, and waits for the answers. The link sends what it is given in the
+    /// order it came, stops and pulses first: so when this is answered, everything given to the link before it has
+    /// been sent, and counted. Returns how many requests the asking was.
+    /// </summary>
+    public static int AskThrough(ActiveMount mount)
+    {
+        var asked = mount.Driver.BuildPoll();
+        mount.Link.SubmitGroup(asked);
+        Until(() => asked.All(request => request.Done.Task.IsCompleted), "the mount to answer what it was asked");
+        return asked.Count;
+    }
+
     public void Dispose()
     {
         Slots.Dispose();
