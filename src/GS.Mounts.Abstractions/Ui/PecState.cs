@@ -74,13 +74,39 @@ public sealed record PecCaptureState(
 /// <param name="Ready">A curve is chosen and the connected mount can play it.</param>
 /// <param name="Playing">Playback is on.</param>
 /// <param name="OutOfSync">
-/// The chosen curve was made before this connection and the mount was not parked when it connected: its worm phase is
-/// probably lost.
+/// The chosen curve's step count no longer counts from what the mount's does: its worm phase is probably lost.
+/// <see cref="PecStatus.OutOfSyncWhy"/> says why.
 /// </param>
 /// <param name="Why">Why playback cannot be started, when it cannot.</param>
 /// <param name="Unavailable">The words for <see cref="PecWhy.Unavailable"/>.</param>
 public readonly record struct PecStatus(
-    bool Ready, bool Playing, bool OutOfSync = false, PecWhy Why = PecWhy.None, string? Unavailable = null);
+    bool Ready, bool Playing, bool OutOfSync = false, PecWhy Why = PecWhy.None, string? Unavailable = null)
+{
+    /// <summary>Why the chosen curve is out of step, as far as is known, when it is.</summary>
+    public PecOutOfStep OutOfSyncWhy { get; init; }
+}
+
+/// <summary>Why a curve is taken as out of step with the worm, as far as the server knows.</summary>
+public enum PecOutOfStep
+{
+    /// <summary>It is in step, or there is no curve.</summary>
+    None,
+    /// <summary>The mount was not parked when it connected, so its step count may have started afresh.</summary>
+    NotParked,
+    /// <summary>The step count jumped during this connection, with no write of it through the server.</summary>
+    Jumped,
+    /// <summary>A ReSync set the step count afresh during this connection.</summary>
+    ReSync,
+    /// <summary>An auto home set the step count from the home sensor during this connection.</summary>
+    AutoHome,
+    /// <summary>The curve was imported: what its step count counted from is not known here.</summary>
+    Imported,
+    /// <summary>
+    /// The step count has started afresh since the curve was made, before this connection: what made it do so was not
+    /// kept, so no reason is given.
+    /// </summary>
+    NotKnown
+}
 
 /// <summary>Why playback cannot be started, when it cannot.</summary>
 public enum PecWhy
@@ -154,10 +180,13 @@ public sealed record PecPanelState(
     public bool Watching { get; init; }
 
     /// <summary>
-    /// The chosen curve was made before this connection, and the mount was not parked when it connected: the worm's
-    /// phase is probably not the curve's any more.
+    /// The chosen curve's step count no longer counts from what the mount's does: the worm's phase is probably not the
+    /// curve's any more.
     /// </summary>
     public bool OutOfSync { get; init; }
+
+    /// <summary>Why the chosen curve is out of step, as far as is known, when it is.</summary>
+    public PecOutOfStep OutOfSyncWhy { get; init; }
 
     /// <summary>
     /// The chosen curve was made after an auto home and the mount has a home sensor: an auto home brings it back in step

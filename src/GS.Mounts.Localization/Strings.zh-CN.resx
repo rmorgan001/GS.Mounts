@@ -1343,9 +1343,9 @@
   <data name="PecTonightStart" xml:space="preserve"><value>采集 1 圈并回放</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>请先跟踪一颗星。一圈结束后曲线保存为 Tonight 并立即回放。</value></data>
   <data name="TipPecTonight" xml:space="preserve"><value>当您还没有曲线，或已保存的曲线已不同步，并希望为今晚校正周期误差时使用。请先让赤道仪以恒星速率跟踪，并连接 PHD2（或选择模拟器作为来源）；使用非导星来源时请关闭导星修正。然后按下按钮，让赤道仪跟踪一个蜗杆周期。曲线会以带日期的 Tonight 为名保存、被选中并立即播放。下次观测时请重新采集；若要长期保存的曲线，请使用完整曲线。</value></data>
-  <data name="PecOutOfSync" xml:space="preserve"><value>赤道仪连接时未处于停放状态，此曲线很可能已与蜗杆不同步。请重新采集（今晚 PEC 最快），或在确定赤道仪未被移动时仍然使用。</value></data>
-  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>赤道仪连接时未停放，{0} 很可能与蜗杆不同步，应重新采集。仍要使用吗？</value></data>
-  <data name="PecOutOfSyncShort" xml:space="preserve"><value>赤道仪连接时未停放：PEC 曲线很可能不同步，应重新采集。仍要使用吗？</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>{0}此曲线很可能已与蜗杆不同步。请重新采集（今晚 PEC 最快），或在确定它仍然同步时仍然使用。</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>{1}{0} 很可能与蜗杆不同步，应重新采集。仍要使用吗？</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>{0}PEC 曲线很可能不同步，应重新采集。仍要使用吗？</value></data>
   <data name="PecUseAnyway" xml:space="preserve"><value>仍然使用</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>蜗杆周期（秒）</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>模拟蜗杆转一圈所需秒数，便于在几分钟内试用 PEC 采集与回放。0 保持约 431 秒的常规蜗杆；否则为 20 到 1200。下次连接时生效；以其他周期制作的曲线将不再适用。</value></data>
@@ -3260,4 +3260,10 @@
   <data name="TipNoticeInfo" xml:space="preserve"><value>值得知道的事项。计入角标，从不弹出。</value></data>
   <data name="TourNoticesMountTitle" xml:space="preserve"><value>赤道仪页面上的通知</value></data>
   <data name="TourNoticesMountBody" xml:space="preserve"><value>每台赤道仪的设置页有“通知”卡片，每个级别一个复选框。在该赤道仪的页面和独立窗口上，角标和弹出消息只显示勾选的级别（任何赤道仪的通知）。初始勾选“严重”和“错误”。</value></data>
+  <data name="PecWhyNotParked" xml:space="preserve"><value>赤道仪连接时未停放。</value></data>
+  <data name="PecWhyJumped" xml:space="preserve"><value>本次连接期间，赤道仪的步数计数发生了跳变，例如其控制器重新启动，或用它自带的手控器快速转动时。</value></data>
+  <data name="PecWhyReSync" xml:space="preserve"><value>本次连接期间，轴的重新同步（ReSync）重设了赤道仪的步数计数。</value></data>
+  <data name="PecWhyAutoHome" xml:space="preserve"><value>本次连接期间，自动归位根据归位传感器重设了赤道仪的步数计数。</value></data>
+  <data name="PecWhyImported" xml:space="preserve"><value>此曲线是导入的，因此不知道它在这根蜗杆上的起点。</value></data>
+  <data name="PecWhyNotKnown" xml:space="preserve"><value>自曲线制作以来，赤道仪的步数计数已重新开始。</value></data>
 </root>

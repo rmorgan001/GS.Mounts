@@ -178,7 +178,7 @@
                     @* Still shown when out of step: its figures and shape are what to judge by, before playing it anyway. *@
                     @if (pec.OutOfSync)
                     {
-                        <p class="pec-sync" role="alert">@Text["PecOutOfSync"]</p>
+                        <p class="pec-sync" role="alert">@PecOutOfStepText.Note(Text, pec.OutOfSyncWhy)</p>
                     }
                     var range = PecDrawing.Range(model.Points.Select(p => p.ErrorArcseconds - model.C0)
                         .Concat(Enumerable.Range(0, 72).Select(i => model.Error(i / 72.0))));
@@ -304,7 +304,7 @@
                             else if (pec.OutOfSync && model is not null)
                             {
                                 @* Asked first: the owner may know the mount was not moved, or may rather capture again. *@
-                                <ConfirmButton Class="go pec-out-of-sync" Label="@Text["PecPlaybackStart"]" Question="@Text[model.Lineage == "imported" ? "PecImportedQuestion" : "PecOutOfSyncQuestion", model.Name]"
+                                <ConfirmButton Class="go pec-out-of-sync" Label="@Text["PecPlaybackStart"]" Question="@PecOutOfStepText.Question(Text, pec.OutOfSyncWhy, model.Name)"
                                                Yes="@Text["PecUseAnyway"]" Hint="@Text["HintPecPlaybackOn"]" Disabled="@(capturing || !pec.Available)"
                                                Confirmed="() => Act(() => Panel.SetPecPlayback(true, true))" />
                             }
