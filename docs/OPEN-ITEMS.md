@@ -18,8 +18,8 @@ fixed, and release 0.1.9: see "Tests and the clock" below.
 
 ## Tests and the clock, 2026-12-25
 
-- **Releases.** 0.1.8 is published as a pre-release. 0.1.9 holds the sweep of the tests (#102) and the three fixes
-  marked below (#103, #104), and nothing else.
+- **Releases.** 0.1.8 is published as a pre-release. 0.1.9 holds the three fixes marked below (#103, #104). The
+  rest of it is test code: the serial fault test (#101) and the sweep (#102).
 - **Not tried outside the tests.** The three fixes are for a busy computer or a file held at the wrong moment, and
   each was shown by a test that failed first. None was seen on a running server.
 - **Open, for the owner to decide:** whether anything is to be done about the GoTo on a starved processor, and whether
