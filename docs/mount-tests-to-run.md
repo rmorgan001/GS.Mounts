@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 45 tests, 5 passed, 2 run in part, 38 not run.
+On 2026-12-25: 46 tests, 5 passed, 2 run in part, 39 not run.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -151,6 +151,10 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 **PEC and PPEC**
 
 - [ ] With the mount's PPEC on, **Start playback** is refused, and the other way round.
+- [ ] A PEC curve that is out of step says why (new in 0.1.11). Connect with the mount not parked and a saved curve
+  chosen: the note under the curve on the PEC tab begins "The mount was not parked when it connected." If the mount
+  has a hand control of its own, connect parked with a curve that is in step and slew fast from that hand control:
+  playback stops, and the note says the mount's step count jumped during this connection.
 
 ## 6. At the mount, under the sky
 
