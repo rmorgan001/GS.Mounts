@@ -109,9 +109,9 @@ if it were ever called before the folder is taken, which nothing does today; a l
 disposed for each PHD2 reconnection; and a look of the PEC engine that never returned would hold the count of finished
 looks back. One note was acted on: the worker that gives up its work now logs a warning, not an ordinary line.
 
-**Not part of this, and why:** the fork decision below is the owner's. The pulse timing test's limits and the GoTo on
-a starved processor are as the owner left them. Code cleanup is not a fix. Nothing here was tried on a mount, a phone
-or with PHD2.
+**Not part of this, and why:** the fork rule below was the owner's to decide, and was kept the same day. The pulse
+timing test's limits and the GoTo on a starved processor are as the owner left them. Code cleanup is not a fix.
+Nothing here was tried on a mount, a phone or with PHD2.
 
 ## Reviews of the review fixes, 2026-12-25
 
@@ -144,13 +144,14 @@ second pass under "Tests and the clock" below.
   latitude the positions were made for (home up to about 5.07° north, park up to about 10.11° north; never south). A
   position somebody chose, another kind of mount and a slot with a home of its own are left alone. It now follows a
   change of latitude, which it did not before.
-  - **For the owner to decide.** A fork *parked* at the old position is taken to stand at the angles it was parked at,
-    with an alert at each connection, and the position is put right at the unpark. The other reading is that such a
-    mount was only ever labelled through the pole and stands at the usual position, which would be put right while
-    parked. The first is the rule the server already has for a parked mount, and was kept.
+  - **Decided by the owner, 2026-12-25, and so not open.** A fork *parked* at the old position is taken to stand at
+    the angles it was parked at, with an alert at each connection, and the position is put right at the unpark. The
+    other reading is that such a mount was only ever labelled through the pole and stands at the usual position,
+    which would be put right while parked. The first is the rule the server already has for a parked mount, and its
+    fault if wrong is seen and warned of, where the other's is a silent wrong position. The owner kept the first.
   - Left: a fork parked by a version before 0.1.10 with no park position chosen stood at the old usual park, and
     nothing saved says so; since 0.1.10 it is taken to stand at the new one. It cannot be told from one parked by
-    0.1.10. The second reading above would settle it.
+    0.1.10. The second reading above would have settled it, and was not taken.
   - Left: a mount whose own counters still read the old angles makes a move of half a turn on axis 1 and nearly a
     whole turn on axis 2 at its next park. The log line and the alert say to check where the mount stands; nothing
     stops the move.
