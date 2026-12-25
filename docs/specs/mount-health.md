@@ -85,7 +85,11 @@ How the figures are taken **(call)** unless stated:
 - **Link figures:** kept in one-second buckets for 300 s, with a request count. p95 comes from the round trips in
   that time. Existing all-time statistics are unchanged. A request that fails is one failure there however many times
   it was tried, and the late reply to a read that was given up so that a Stop need not wait is none (2026-12-24); the
-  all-time statistics still count every attempt.
+  all-time statistics still count every attempt. The replies to those attempts, if they then come late, are one late
+  reply there between them, wherever each is found: waiting before a later command is sent, or in front of a later
+  command's own reply, which is refused for it (2026-12-25). The link takes what comes late for the request that last
+  went unanswered until it has seen as many late replies as that request had attempts without one; a command refused
+  for a second reply after that is counted for itself.
 - **Poll** (owner, 2026-11-30, in place of "exchange"): the longest whole poll of the same five minutes, as a
   pulse waits behind a poll under way. A driver that polls nothing is counted in mean exchanges. Only the first
   command of a group counts as waiting.

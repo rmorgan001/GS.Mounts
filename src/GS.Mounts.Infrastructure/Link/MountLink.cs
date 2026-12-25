@@ -63,8 +63,9 @@ public sealed class MountLink : IMountLink, IDisposable
     // Set except while the link is recovering.
     private readonly ManualResetEventSlim _recovered = new(true);
     private bool _expressSlow, _normalSlow;
-    // GivenUp: the wait was ended for a stop, which says nothing of the line.
-    private (long Seq, RequestKind Kind, long Ticks, bool GivenUp) _lastTimedOut;
+    // The request that last had no reply in time. GivenUp: the wait was ended for a stop, which says nothing of the
+    // line. Owed: how many of its attempts have had no reply yet; what comes late while any is owed is its reply.
+    private (long Seq, RequestKind Kind, long Ticks, bool GivenUp, int Owed) _lastTimedOut;
     // The requests whose lost reply, drained line and late reply the five-minute window has counted. Health reads a
     // failed request there once, whatever its attempts (mount-health.md); the lanes' own totals count every attempt.
     // Used on the link thread alone.
@@ -368,7 +369,7 @@ public sealed class MountLink : IMountLink, IDisposable
                 abandoned = true;
                 // Its reply may yet come.
                 _suspect = true;
-                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks, true);
+                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks, true, Owed(request));
                 return new MountResponse(request.Seq, ReplyStatus.NoReply, reply.Raw, "given up for a stop");
             }
             if (reply.Status == ReplyStatus.Ok && LatencyBook.IsRead(request) && request.FirstByteTicks > request.SendEndTicks)
@@ -377,7 +378,7 @@ public sealed class MountLink : IMountLink, IDisposable
             {
                 statistics.Timeout();
                 if (FirstOf(ref _timeoutCounted, request.Seq)) _window.Timeout();
-                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks, false);
+                _lastTimedOut = (request.Seq, request.Kind, request.SendEndTicks, false, Owed(request));
             }
             if (reply.Status is not (ReplyStatus.Ok or ReplyStatus.DeviceError) || reply.Flagged)
             {
@@ -423,15 +424,18 @@ public sealed class MountLink : IMountLink, IDisposable
         var now = _clock.GetTimestamp();
         statistics.Resync();
         statistics.LateReply();
+        // The reply that came first was late for the request that last had none, where one is still owed: it is
+        // counted for that request, once, as a drained one is, and not again for the command it came in front of.
         // The reply to a read given up for a stop was not late by the line's doing.
-        if (!_lastTimedOut.GivenUp && FirstOf(ref _lateCounted, request.Seq))
+        var late = _lastTimedOut.Seq != 0 ? _lastTimedOut.Seq : request.Seq;
+        if (!_lastTimedOut.GivenUp && FirstOf(ref _lateCounted, late))
         {
             _window.Resync();
             _window.LateReply();
         }
         _log.Add(new LinkLogEntry(_slot, LinkEvent.LateReply, request.Seq, request.Kind, ReplyStatus.Overrun, now,
             _clock.GetElapsedTime(request.SendStartTicks, now), bytes));
-        _lastTimedOut = default;
+        LateReplyCame();
         return new MountResponse(request.Seq, ReplyStatus.Overrun, bytes, "a second reply followed");
     }
 
@@ -440,7 +444,7 @@ public sealed class MountLink : IMountLink, IDisposable
         if (_transport.BytesToRead <= 0) return;
         var bytes = Drain(TimeSpan.Zero);
         var now = _clock.GetTimestamp();
-        var (seq, kind, ticks, givenUp) = _lastTimedOut;
+        var (seq, kind, ticks, givenUp, _) = _lastTimedOut;
         statistics.Resync();
         // Bytes nobody asked for are counted each time. A late reply is counted once for its request, and not at all
         // when the wait for it was given up for a stop.
@@ -454,7 +458,17 @@ public sealed class MountLink : IMountLink, IDisposable
         }
         _log.Add(new LinkLogEntry(_slot, seq == 0 ? LinkEvent.Drained : LinkEvent.LateReply, seq, kind,
             ReplyStatus.NoReply, now, seq == 0 ? TimeSpan.Zero : _clock.GetElapsedTime(ticks, now), bytes));
-        _lastTimedOut = default;
+        LateReplyCame();
+    }
+
+    // One more attempt of this request has had no reply. Another request's are waited for no longer.
+    private int Owed(MountRequest request) => _lastTimedOut.Seq == request.Seq ? _lastTimedOut.Owed + 1 : 1;
+
+    // One of the replies owed has come. A request tried twice may have another on its way: the request is remembered
+    // until none is owed, so that the next is known for its reply too. After that, what comes is nobody's.
+    private void LateReplyCame()
+    {
+        if (--_lastTimedOut.Owed <= 0) _lastTimedOut = default;
     }
 
     // True the first time a request is counted for something; its later attempts are the same failure.

@@ -315,6 +315,11 @@ sleeps in the tests: the two phone alert tests, the pole clock test, the two dri
 move begun just after the watchdog's stop, and the PEC sleeps. `docs/OPEN-ITEMS.md` lists what still trusts the clock
 ("Tests and the clock", second pass). The drift alignment re-slew above is as it was.
 
+**Afterwards, 2026-12-25 (#114):** the four faults this record names as left were fixed: the fork saved near the
+equator with the old through-the-pole position, `MountLink` counting one late reply twice, the on-screen "out of step"
+words for PEC, and the drift alignment reconnection that could guide during a re-slew. What each fix left, and one
+decision for the owner about a fork parked at the old position, is in `docs/OPEN-ITEMS.md`.
+
 ## Not covered
 
 No browser, phone, mount or PHD2. The sweep of the tests (#102) was not reviewed: it is test code that passes. Each

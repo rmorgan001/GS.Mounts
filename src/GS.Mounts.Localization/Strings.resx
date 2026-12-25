@@ -1343,9 +1343,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Capture 1 turn and play</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Track a star first. When the turn is done the curve is saved as Tonight and plays at once.</value></data>
   <data name="TipPecTonight" xml:space="preserve"><value>Use it when you have no curve yet, or the saved one is out of step, and want periodic error corrected for tonight. First get the mount tracking at the sidereal rate with PHD2 connected (or choose the Simulator as the source), and leave guiding corrections off for the unguided source. Then press the button and let the mount track for one worm turn. The curve is saved as Tonight with the date, chosen, and plays at once. Capture a new one at your next session; for a curve you can keep, use A full curve.</value></data>
-  <data name="PecOutOfSync" xml:space="preserve"><value>The mount was not parked when it connected, so this curve is probably out of step with the worm. Capture a new one (Tonight's PEC is quickest), or play it anyway if you know the mount was not moved.</value></data>
-  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>The mount was not parked when it connected, so {0} is probably out of step with the worm and should be captured again. Use it anyway?</value></data>
-  <data name="PecOutOfSyncShort" xml:space="preserve"><value>The mount was not parked when it connected: the PEC curve is probably out of step and should be captured again. Use it anyway?</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>{0} This curve is probably out of step with the worm. Capture a new one (Tonight's PEC is quickest), or play it anyway if you know it is still in step.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>{1} {0} is probably out of step with the worm and should be captured again. Use it anyway?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>{0} The PEC curve is probably out of step and should be captured again. Use it anyway?</value></data>
   <data name="PecUseAnyway" xml:space="preserve"><value>Use it anyway</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>Worm period (s)</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Seconds the simulated worm takes to turn once, so that PEC captures and playback can be tried in minutes. 0 keeps the usual worm of about 431 s; otherwise 20 to 1200. Taken up at the next connection, and a curve made with another period no longer fits.</value></data>
@@ -3260,4 +3260,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Worth knowing. Counted on the badge; these never pop up.</value></data>
   <data name="TourNoticesMountTitle" xml:space="preserve"><value>Notices on a mount’s pages</value></data>
   <data name="TourNoticesMountBody" xml:space="preserve"><value>Each mount’s Setup tab has a Notices card: a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked ones, from any mount. Critical and Error are ticked to start with.</value></data>
+  <data name="PecWhyNotParked" xml:space="preserve"><value>The mount was not parked when it connected.</value></data>
+  <data name="PecWhyJumped" xml:space="preserve"><value>The mount's step count jumped during this connection, as when its controller starts again or it is slewed fast from its own hand control.</value></data>
+  <data name="PecWhyReSync" xml:space="preserve"><value>A ReSync has set the mount's step count afresh during this connection.</value></data>
+  <data name="PecWhyAutoHome" xml:space="preserve"><value>An Auto Home has set the mount's step count from the home sensor during this connection.</value></data>
+  <data name="PecWhyImported" xml:space="preserve"><value>The curve was imported, so where it starts on this worm is not known.</value></data>
+  <data name="PecWhyNotKnown" xml:space="preserve"><value>The mount's step count has started afresh since the curve was made.</value></data>
 </root>

@@ -83,6 +83,48 @@ public sealed class ParkingTests
         }
     }
 
+    // What versions before 0.1.10 gave, kept so that a position saved then can be known: half a turn round on the first
+    // axis and past the pole on the second, as far north as about 5 degrees for home and 10 for park.
+    [Theory]
+    [InlineData(0.0, 265.0, null)]
+    [InlineData(0.5, 264.5, 269.5)]
+    [InlineData(3.0, 262.0, 267.0)]
+    [InlineData(5.0, 260.0, 265.0)]
+    [InlineData(6.0, null, 264.0)]
+    [InlineData(9.9, null, 260.1)]
+    public void The_usual_fork_positions_of_earlier_versions_were_through_the_pole_near_the_equator(
+        double latitude, double? home, double? park)
+    {
+        var geometry = Geometry(AlignmentMode.Polar, latitude);
+
+        void ShouldBe(AxisPosition? earlier, double? axis2)
+        {
+            if (axis2 is null) earlier.ShouldBeNull();
+            else ShouldBeAt(earlier.ShouldNotBeNull(), 180, axis2.Value);
+        }
+        ShouldBe(DefaultPositions.EarlierHome(geometry), home);
+        ShouldBe(DefaultPositions.EarlierPark(geometry), park);
+    }
+
+    // Further north and anywhere south of the equator they were as they are now, and so were every other mount's.
+    [Theory]
+    [InlineData(AlignmentMode.Polar, 10.5)]
+    [InlineData(AlignmentMode.Polar, 51.5)]
+    [InlineData(AlignmentMode.Polar, 90)]
+    [InlineData(AlignmentMode.Polar, -0.5)]
+    [InlineData(AlignmentMode.Polar, -5)]
+    [InlineData(AlignmentMode.Polar, -33)]
+    [InlineData(AlignmentMode.GermanPolar, 3)]
+    [InlineData(AlignmentMode.AltAz, 3)]
+    public void Elsewhere_and_for_other_mounts_earlier_versions_gave_what_this_one_does(
+        AlignmentMode mode, double latitude)
+    {
+        var geometry = Geometry(mode, latitude);
+
+        DefaultPositions.EarlierHome(geometry).ShouldBeNull();
+        DefaultPositions.EarlierPark(geometry).ShouldBeNull();
+    }
+
     [Theory]
     [InlineData(90, 90, true)]
     [InlineData(90.1, 90, true)]

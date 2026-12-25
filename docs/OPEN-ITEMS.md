@@ -41,10 +41,44 @@ is in release 0.1.10, with nothing else.
   step, as it is not told apart from a controller that started again.
 - A site and park positions imported together across the equator are turned at the next connection, not at the import.
 
-**Left by the fixes** (each is in the record): a fork saved between the equator and 10° north with the old through-
-the-pole park is not converted; `MountLink` can count one late reply twice; the on-screen "out of step" words for PEC
-give "not parked when it connected" whatever the reason. The tests named in the record as still trusting the clock
-were made sound afterwards: see the second pass under "Tests and the clock" below.
+**Left by the fixes, and fixed afterwards (#114, 2026-12-25, not yet in a release).** Four faults, each shown by a
+test that failed first. The tests named in the record as still trusting the clock were made sound as well: see the
+second pass under "Tests and the clock" below.
+
+- **A fork saved near the equator with the old through-the-pole "Home".** Put right at the next connection, with one
+  line in the session log. Known only by its angles: within 0.01° of what versions before 0.1.10 worked out for the
+  latitude the positions were made for (home up to about 5.07° north, park up to about 10.11° north; never south). A
+  position somebody chose, another kind of mount and a slot with a home of its own are left alone. It now follows a
+  change of latitude, which it did not before.
+  - **For the owner to decide.** A fork *parked* at the old position is taken to stand at the angles it was parked at,
+    with an alert at each connection, and the position is put right at the unpark. The other reading is that such a
+    mount was only ever labelled through the pole and stands at the usual position, which would be put right while
+    parked. The first is the rule the server already has for a parked mount, and was kept.
+  - Left: a fork parked by a version before 0.1.10 with no park position chosen stood at the old usual park, and
+    nothing saved says so; since 0.1.10 it is taken to stand at the new one. It cannot be told from one parked by
+    0.1.10. The second reading above would settle it.
+  - Left: a mount whose own counters still read the old angles makes a move of half a turn on axis 1 and nearly a
+    whole turn on axis 2 at its next park. The log line and the alert say to check where the mount stands; nothing
+    stops the move.
+  - Left: nothing is put right until the mount connects, so Setup and the park pages show the old angles until then.
+- **The words for a PEC curve out of step.** The tab, the Actions card and the phone's Actions page give the reason
+  that ended the curve's own step count: not parked at the connection, a jump, a ReSync, an Auto Home, or imported.
+  - Left: the reason is kept for the present connection only. At the next parked connection the words are "The
+    mount's step count has started afresh since the curve was made", which claims no reason. Keeping it would mean
+    saving it with the settings.
+  - Left: `PecResyncNote`, under every curve on the PEC tab, and the help pages still name only the unparked cause.
+  - The words in German, French, Italian and Chinese were written with the fix.
+- **A drift alignment reconnection that could guide through a slew.** It needed the connection to PHD2 to drop in the
+  instant Measure again was accepted, or as a measurement completed. A reconnection is now ended, and waited for,
+  before anything moves.
+  - Left: one of the three new tests does not catch, on every run, a version that ends the reconnection without
+    waiting for it (2 runs of 5).
+  - Seen beside it and left: Measure again on the same star with a reconnection under way ends "PHD2 refused a
+    request" where it could wait; a star-lost timer begun before a reconnection is not ended when it is taken up.
+- **`MountLink` counting one late reply twice.** The link remembers the request that had no reply until each of its
+  tries has had its late one. Left: two different requests that fail back to back can still be miscounted, as the
+  protocol gives no way to tell their replies apart; a command refused twice with nothing owed now counts as two
+  failures where it read one.
 
 **Not tried outside the tests:** everything. On a mount, a phone and with PHD2 the fixes are covered by the checklist
 only where it already had a test for the area.

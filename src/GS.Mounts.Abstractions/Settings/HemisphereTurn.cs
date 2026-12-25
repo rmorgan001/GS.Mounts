@@ -34,13 +34,57 @@ public static class HemisphereTurn
             : AlignmentMode.GermanPolar;
 
     /// <summary>
+    /// A fork's park positions that are its usual home or park as versions before 0.1.10 worked them out between the
+    /// equator and about 10 degrees north: the same place in the sky reached through the pole, which is outside a
+    /// fork's travel. Each with the usual position of now that it stands for. One is known by its angles, to a
+    /// hundredth of a degree, at the latitude the positions were made for; any other position is one somebody chose.
+    /// </summary>
+    public static IReadOnlyList<(ParkPosition Was, AxisPosition Now)> ThroughThePole(SlotSettings slot, double latitude)
+    {
+        if (ModeOf(slot) != AlignmentMode.Polar) return [];
+        var fork = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, latitude));
+        // A mount with a home of its own has no usual home for a position to be at, as when its positions are moved.
+        var home = slot.HomePosition is null ? DefaultPositions.EarlierHome(fork) : null;
+        var park = DefaultPositions.EarlierPark(fork);
+        if (home is null && park is null) return [];
+        AxisPosition? Now(AxisPosition p) =>
+            home is { } wasHome && Near(p, wasHome) ? DefaultPositions.Home(fork)
+            : park is { } wasPark && Near(p, wasPark) ? DefaultPositions.Park(fork)
+            : null;
+        return [.. slot.Park.Positions.Select(p => (Was: p, Now: Now(p.Position))).Where(p => p.Now is not null)
+            .Select(p => (p.Was, p.Now!.Value))];
+    }
+
+    /// <summary>
+    /// The slot with those positions as the usual ones of now. Whoever saves it sees first that its mount is not
+    /// parked at one of them: a parked mount stands at the angles it was parked at.
+    /// </summary>
+    public static SlotSettings OffThePole(SlotSettings slot, double latitude)
+    {
+        var found = ThroughThePole(slot, latitude);
+        if (found.Count == 0) return slot;
+        AxisPosition Now(ParkPosition p) =>
+            found.FirstOrDefault(f => ReferenceEquals(f.Was, p)) is { Was: not null } one ? one.Now : p.Position;
+        return slot with
+        {
+            Park = slot.Park with { Positions = [.. slot.Park.Positions.Select(p => p with { Position = Now(p) })] }
+        };
+    }
+
+    // The same position, as nearly as one is known for the usual one.
+    private static bool Near(AxisPosition a, AxisPosition b) =>
+        Math.Abs(a.Axis1Degrees - b.Axis1Degrees) < 0.01 && Math.Abs(a.Axis2Degrees - b.Axis2Degrees) < 0.01;
+
+    /// <summary>
     /// A slot moved to another latitude: what was at home stays at home, and across the equator the other positions are
-    /// turned.
+    /// turned. A fork's usual home or park as an earlier version worked it out is the usual one all the same, and is
+    /// put right first (<see cref="OffThePole"/>).
     /// </summary>
     public static SlotSettings Move(SlotSettings slot, double from, double to, bool mirrored)
     {
         var mode = ModeOf(slot);
         if (mode == AlignmentMode.AltAz || from == to) return slot;
+        slot = OffThePole(slot, from);
         AxisGeometry At(double latitude) =>
             new(new GeometryOptions(mode, latitude) { NorthernDeclinationMirrored = mirrored });
         var (before, after) = (At(from), At(to));
@@ -53,8 +97,7 @@ public static class HemisphereTurn
             return new(Within(turned.Axis1Degrees), Within(turned.Axis2Degrees));
         }
         AxisPosition? home = slot.HomePosition is null ? DefaultPositions.Home(before) : null;
-        bool AtHome(AxisPosition p) => home is { } was && Math.Abs(p.Axis1Degrees - was.Axis1Degrees) < 0.01
-                                       && Math.Abs(p.Axis2Degrees - was.Axis2Degrees) < 0.01;
+        bool AtHome(AxisPosition p) => home is { } was && Near(p, was);
         return slot with
         {
             Park = slot.Park with
@@ -91,8 +134,14 @@ public static class HemisphereTurn
         return was ? -size : size;
     }
 
-    /// <summary>The slot's positions are not noted as made for this latitude, so <see cref="Follow"/> would change it.</summary>
+    /// <summary>
+    /// The slot's positions are not noted as made for this latitude, or one of a fork's is still as an earlier version
+    /// worked the usual one out (<see cref="ThroughThePole"/>), so <see cref="Follow"/> would change it.
+    /// </summary>
     public static bool Owed(SlotSettings slot, double latitude) =>
+        Unnoted(slot, latitude) || ThroughThePole(slot, MadeFor(slot, latitude)).Count > 0;
+
+    private static bool Unnoted(SlotSettings slot, double latitude) =>
         slot.Park.South != latitude < 0
         || (ModeOf(slot) == AlignmentMode.Polar && slot.Park.Latitude != latitude);
 
@@ -112,35 +161,42 @@ public static class HemisphereTurn
 
     /// <summary>
     /// The slot with its positions right for a latitude: turned if they were made for the other hemisphere, a fork's
-    /// park position at home moved to the home of this latitude, and all noted as made for it.
+    /// park position at home moved to the home of this latitude, one that is still as an earlier version worked the
+    /// usual one out put right, and all noted as made for it.
     /// </summary>
     public static SlotSettings Follow(SlotSettings slot, double latitude, bool mirrored)
     {
         if (!Owed(slot, latitude)) return slot;
+        var made = MadeFor(slot, latitude);
+        var right = OffThePole(slot, made);
         // With no side of the equator noted there is nothing to say where they were made.
-        var moved = slot.Park.South is null ? slot : Move(slot, MadeFor(slot, latitude), latitude, mirrored);
-        return moved with
-        {
-            Park = moved.Park with
-            {
-                South = latitude < 0,
-                Latitude = ModeOf(slot) == AlignmentMode.Polar ? latitude : moved.Park.Latitude
-            }
-        };
+        return Marked(right.Park.South is null ? right : Move(right, made, latitude, mirrored), latitude);
     }
+
+    // The slot with its positions noted as made for a latitude.
+    private static SlotSettings Marked(SlotSettings slot, double latitude) => slot with
+    {
+        Park = slot.Park with
+        {
+            South = latitude < 0,
+            Latitude = ModeOf(slot) == AlignmentMode.Polar ? latitude : slot.Park.Latitude
+        }
+    };
 
     /// <summary>
     /// A saved slot that is given positions made for the latitude it stands at, and those positions as they are saved
     /// with it. A turn the slot owes stays owed: its mount may be connected, and keeps its angles until it next
     /// connects, or parked, and stands where it was parked. So its own positions and what is noted of them are left,
     /// and the new ones are turned back to what is noted, for the turn to take them all together when it is made. With
-    /// nothing owed, or no side of the equator noted, the slot is as <see cref="Follow"/> leaves it.
+    /// nothing owed, or no side of the equator noted, the slot is only noted as made for where it stands: a position
+    /// of its own that is still as an earlier version worked the usual one out may be the one its mount is parked at,
+    /// and is left for the connection too.
     /// </summary>
     public static (SlotSettings Slot, IReadOnlyList<ParkPosition> Positions) Taking(
         SlotSettings slot, IReadOnlyList<ParkPosition> positions, double latitude, bool mirrored)
     {
         var made = MadeFor(slot, latitude);
-        if (made == latitude) return (Follow(slot, latitude, mirrored), positions);
+        if (made == latitude) return (Unnoted(slot, latitude) ? Marked(slot, latitude) : slot, positions);
         var back = Move(slot with { Park = slot.Park with { Positions = positions } }, latitude, made, mirrored);
         return (slot, back.Park.Positions);
     }

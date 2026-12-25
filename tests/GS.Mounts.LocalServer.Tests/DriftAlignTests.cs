@@ -37,10 +37,14 @@ public sealed class DriftAlignTests : IDisposable
         public bool Refuse;
         // As the real connection does: one that is held gives up at once when its caller is cancelled.
         public bool ConnectHeedsCancel;
+        // As the real call does: a search for a star that is held gives up at once when its caller is cancelled.
+        public bool FindHeedsCancel;
         public bool RefuseRestore, SlowStop;
         public int FailFinds;
         // Held here until released, whatever the token says: a call already on its way when the stage is ended.
         public TaskCompletionSource? HoldGuide, HoldFind, HoldConnect;
+        // What the caller of the last call to guide can give it up by.
+        public CancellationToken GuideCaller;
         // The next stop, and only that one, is held until released.
         public TaskCompletionSource? HoldStop;
         // A connection that has dropped answers nothing more.
@@ -121,13 +125,15 @@ public sealed class DriftAlignTests : IDisposable
             Alive();
             _world.Call("find_star");
             if (_world.FailFinds-- > 0) throw new PhdException("no star");
-            if (_world.HoldFind is { } hold) await hold.Task;
+            if (_world.HoldFind is { } hold)
+                await (_world.FindHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
             return (100.0, 100.0);
         }
 
         public async Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds, CancellationToken cancellationToken = default)
         {
             Alive();
+            _world.GuideCaller = cancellationToken;
             _world.Call($"guide:{settlePixels}:{settleSeconds}:{timeoutSeconds}");
             if (_world.HoldGuide is { } hold) await hold.Task;
             _world.AppState = "Guiding";
@@ -2064,6 +2070,139 @@ public sealed class DriftAlignTests : IDisposable
 
         (_world.DecMode, _owed.Mode, _world.AppState).ShouldBe(("Auto", null, "Stopped"));
         _world.Made().Last(c => c.StartsWith("set_dec")).ShouldBe("set_dec:Auto");
+    }
+
+    // The stage waits for the knob, the sky has carried its star far enough for a fresh one, and PHD2's socket drops in
+    // the instant after Measure again is pressed: the reconnection is begun for a stage that is already on its way to
+    // the slew question. It is left here held as it reaches for PHD2 ("connect"), as PHD2 looks for its star ("find"),
+    // or with PHD2 told to guide in a call that is not given up ("guide"), and with the question asked.
+    private TaskCompletionSource AtTheQuestionWithAReconnectionHeld(string at)
+    {
+        // The clock is the test's own, so that nothing looks at the mount but the stage, which is held as it does.
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        (_world.ConnectHeedsCancel, _world.FindHeedsCancel) = (true, true);
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Carry(1);
+        // The knob is turned, and the stage is held on its way to the fresh star: it still shows as waiting. The limit
+        // is for a test that has failed, so that it leaves no thread held for ever: one that passes lets go long
+        // before.
+        var (held, go) = (new TaskCompletionSource(), new TaskCompletionSource());
+        _mount.Looked = () =>
+        {
+            if (held.TrySetResult()) go.Task.Wait(TimeSpan.FromSeconds(120));
+        };
+        Service.MeasureAgain();
+        // Waited for with the clock left alone: moved on, it would have the watch look at the mount, and be held.
+        SessionHarness.Until(() => held.Task.IsCompleted, "the stage to look at the mount");
+        // PHD2 is closed and started again, and the reconnection is held on its way.
+        var hold = new TaskCompletionSource();
+        if (at == "connect") _world.HoldConnect = hold;
+        else if (at == "find") _world.HoldFind = hold;
+        else _world.HoldGuide = hold;
+        var (attempts, asked) = (_world.ConnectAttempts, _world.Made().Length);
+        _world.AppState = "Stopped";
+        Guide.Drop();
+        Until(() => at == "connect"
+                ? _world.ConnectAttempts > attempts
+                : _world.Made().Skip(asked).Any(c => c.StartsWith(at)),
+            "the reconnection to be on its way");
+        Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
+        // Only that call is held: the stage's own are not.
+        (_world.HoldConnect, _world.HoldFind, _world.HoldGuide) = (null, null, null);
+
+        go.SetResult();
+        Until(() => Service.Read() is { Phase: DriftPhase.AwaitingConfirm, Note: DriftNote.TargetMoved },
+            "the question");
+        return hold;
+    }
+
+    // Connections to PHD2 that are open, with none on its way.
+    private int Open()
+    {
+        lock (_world.Guides)
+            return Volatile.Read(ref _world.ConnectsOver) == Volatile.Read(ref _world.ConnectAttempts)
+                ? _world.Guides.Count(g => !g.Disposed)
+                : -1;
+    }
+
+    // The stage went on to its slew with a connection of its own while the reconnection was still on its way. When
+    // that got through it set PHD2 looping and guiding, after PHD2 had been stopped for the slew, and PHD2 guided
+    // through it.
+    [Theory]
+    [InlineData("connect")]
+    [InlineData("find")]
+    public void A_reconnection_under_way_when_the_stage_goes_on_to_a_slew_is_ended_and_PHD2_does_not_guide_through_it(
+        string at)
+    {
+        var hold = AtTheQuestionWithAReconnectionHeld(at);
+        _mount.Slew = new TaskCompletionSource();
+
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+        // PHD2 answers the reconnection only now, with the mount on its way.
+        hold.TrySetResult();
+        // The reconnection is over: no connection is being made and none is open but the stage's own, which is held at
+        // the slew. So whatever was to be asked of PHD2 has been asked.
+        Until(() => Open() == 1, "the reconnection to be over");
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Slewing);
+        _world.AppState.ShouldBe("Stopped", "PHD2 would guide through the slew");
+        _world.Made().Last().ShouldBe("stop_capture", "nothing is asked of PHD2 once it is stopped for the slew");
+
+        // The slew over, the stage has PHD2 guide on the fresh star through its own connection, and measures.
+        _mount.Slew.SetResult();
+        WaitFor(DriftPhase.Measuring);
+        Service.Read().Phd.ShouldBe(DriftPhdLink.Guiding);
+        _mount.Slews.Count.ShouldBe(2);
+        _world.Made().Count(c => c.StartsWith("guide")).ShouldBe(2, "once for each star, and not by the reconnection");
+        Open().ShouldBe(1);
+    }
+
+    // A call already on its way to PHD2 when the reconnection is ended gets there all the same, and may be acted on
+    // late. So the stage waits for the reconnection to be over before it stops PHD2 for the slew: the stop comes last.
+    [Fact]
+    public void A_reconnection_ended_for_a_slew_is_waited_for_so_that_PHD2_is_stopped_after_all_it_was_asked()
+    {
+        // PHD2 has been told to guide, and guides only when the call is let go: the call is not given up.
+        var hold = AtTheQuestionWithAReconnectionHeld("guide");
+        var caller = _world.GuideCaller;
+        _mount.Slew = new TaskCompletionSource();
+
+        Service.Confirm();
+        // The stage has got as far as ending the reconnection, which is still in its call.
+        Until(() => caller.IsCancellationRequested, "the stage to end the reconnection");
+        hold.SetResult();
+        WaitFor(DriftPhase.Slewing);
+        Until(() => Open() == 1, "the reconnection to be over");
+
+        _world.AppState.ShouldBe("Stopped", "PHD2 would guide through the slew");
+        _world.Made().Last().ShouldBe("stop_capture");
+        _world.Guides.Count.ShouldBe(3, "the reconnection's own connection is not the one the stage goes on with");
+    }
+
+    // One that gets through while the question waits is still wanted: nothing has moved. It is taken up, and PHD2, set
+    // guiding by it, is stopped for the slew like any other.
+    [Fact]
+    public void A_reconnection_that_ends_while_the_slew_question_waits_is_taken_up_and_PHD2_is_stopped_for_the_slew()
+    {
+        var hold = AtTheQuestionWithAReconnectionHeld("connect");
+        var made = _world.Made().Length;
+
+        hold.SetResult();
+        Until(() => Service.Read().Phd == DriftPhdLink.Guiding, "the reconnection to be taken up");
+
+        Service.Read().Phase.ShouldBe(DriftPhase.AwaitingConfirm);
+        _world.Made().Skip(made).Select(c => c.Split(':')[0]).ShouldBe(["set_dec", "loop", "find_star", "guide"]);
+        Open().ShouldBe(1);
+        _mount.Slew = new TaskCompletionSource();
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+        (_world.AppState, _world.Made().Last()).ShouldBe(("Stopped", "stop_capture"));
+        _world.Guides.Count.ShouldBe(2, "the stage goes on with the connection the reconnection made");
+        _mount.Slews.Count.ShouldBe(2);
     }
 
     // An east star shows less of the altitude error as it climbs. One taken just over the limit as it stood when chosen
