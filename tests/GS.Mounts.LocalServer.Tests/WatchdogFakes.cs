@@ -128,34 +128,65 @@ internal sealed class WatchdogRig : IDisposable
     }
 }
 
-/// <summary>A process table with no real processes: what is added is running until it exits.</summary>
+/// <summary>
+/// A process table with no real processes: what is added is running until it exits. It is asked from the test's
+/// thread, the session's and the watchdog's, so what it keeps is read and written under a lock.
+/// </summary>
 internal sealed class FakeProcessTable : IProcessTable
 {
+    private readonly Lock _gate = new();
     private readonly Dictionary<int, ProcessIdentity> _running = [];
+    private int _identifyCalls;
+    private int _isRunningCalls;
+    private volatile bool _throw;
+    private Action<ProcessIdentity>? _onAsked;
 
-    public int IdentifyCalls { get; private set; }
-    public int IsRunningCalls { get; private set; }
-    public bool Throw { get; set; }
+    public int IdentifyCalls => Volatile.Read(ref _identifyCalls);
+    public int IsRunningCalls => Volatile.Read(ref _isRunningCalls);
 
-    public void Add(ProcessIdentity identity) => _running[identity.Pid] = identity;
-    public void Exit(int pid) => _running.Remove(pid);
-    public void ReplaceStart(int pid) => _running[pid] = _running[pid] with { StartTicks = _running[pid].StartTicks + 1 };
+    public bool Throw
+    {
+        get => _throw;
+        set => _throw = value;
+    }
+
+    public void Add(ProcessIdentity identity)
+    {
+        lock (_gate) _running[identity.Pid] = identity;
+    }
+
+    public void Exit(int pid)
+    {
+        lock (_gate) _running.Remove(pid);
+    }
+
+    public void ReplaceStart(int pid)
+    {
+        lock (_gate) _running[pid] = _running[pid] with { StartTicks = _running[pid].StartTicks + 1 };
+    }
 
     public ProcessIdentity? Identify(int pid)
     {
-        IdentifyCalls++;
+        Interlocked.Increment(ref _identifyCalls);
         if (Throw) throw new InvalidOperationException("table down");
-        return _running.GetValueOrDefault(pid);
+        lock (_gate) return _running.GetValueOrDefault(pid);
     }
 
-    /// <summary>What happens between the watchdog's asking whether a program runs and its being answered.</summary>
-    public Action<ProcessIdentity>? OnAsked { get; set; }
+    /// <summary>
+    /// What happens between the watchdog's asking whether a program runs and its being answered. It is called
+    /// outside the lock: a test waits in it, and changes the table from it.
+    /// </summary>
+    public Action<ProcessIdentity>? OnAsked
+    {
+        get => Volatile.Read(ref _onAsked);
+        set => Volatile.Write(ref _onAsked, value);
+    }
 
     public bool IsRunning(ProcessIdentity identity)
     {
-        IsRunningCalls++;
+        Interlocked.Increment(ref _isRunningCalls);
         OnAsked?.Invoke(identity);
         if (Throw) throw new InvalidOperationException("table down");
-        return _running.TryGetValue(identity.Pid, out var now) && now.StartTicks == identity.StartTicks;
+        lock (_gate) return _running.TryGetValue(identity.Pid, out var now) && now.StartTicks == identity.StartTicks;
     }
 }
