@@ -22,8 +22,9 @@ fixed, and release 0.1.9: see "Tests and the clock" below.
   rest of it is test code: the serial fault test (#101) and the sweep (#102).
 - **Not tried outside the tests.** The three fixes are for a busy computer or a file held at the wrong moment, and
   each was shown by a test that failed first. None was seen on a running server.
-- **Open, for the owner to decide:** whether anything is to be done about the GoTo on a starved processor, and whether
-  the pulse timing test's limits are to stay. Both are below.
+- **Decided by the owner, 2026-12-25, and so not open:** nothing is to be done about the GoTo on a starved processor,
+  and the pulse timing test keeps its limits. Both are below. To be looked at again only if either is seen on a mount
+  or in CI.
 
 Two tests that trusted fixed times turned CI red five times on 2026-12-24 (#100, #101). The whole suite was then swept
 for the same: tests in 84 files were changed so as not to depend on how fast the computer is, and `CLAUDE.md` at the
@@ -97,15 +98,9 @@ the behaviour it covers broken, unless only a wait's limit was lengthened.
   - Update check: GitHub's ordering of releases was not confirmed from its documentation.
   - Rate fault script: outside the final stop a status reply is matched by length only, and motion under about 20
     counts a second is below what its two reads can see.
-- **To see on screen or on a mount**, beside `mount-tests-to-run.md`:
-  - Phone: Stop on touch on the Actions, Gauges and Settings pages; the "Disconnected" banner clearing by itself and
-    showing above a full-screen sheet; the floating Stop over the park list, a question and the tracking offer; the
-    button greyed at an hour angle limit south of the equator.
-  - Browser: the pop-out's notice button; Space and Enter in Cloud Busters; both games closing on Back.
-  - Mount and PHD2: drift alignment takes its "has the mount moved" baseline when the slew ends, so a position that
-    lags the end of the slew by over 1° would end the stage wrongly; a parked mount's turn across the equator waiting
-    for unpark; a fork's home park position after a change of latitude; the watchdog's stop of a manual move while
-    tracking fast.
+- **To see on screen or on a mount.** The list that was here is now part of `mount-tests-to-run.md`, which on
+  2026-12-25 became one checklist of everything to try by hand, the Load test on the N100 included, in the order of
+  what is needed to hand: a browser, PHD2, the N100, a phone, the mount by day, the mount under the sky.
 
 ## Changed 2026-12-20 to 2026-12-24
 
