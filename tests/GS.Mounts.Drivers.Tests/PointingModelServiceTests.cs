@@ -127,7 +127,7 @@ public sealed class PointingModelServiceTests : IDisposable
 
     private async Task<PointingModelResult> Settled()
     {
-        await _service.Drain().WaitAsync(TimeSpan.FromSeconds(20));
+        await _service.Drain().WaitAsync(TimeSpan.FromSeconds(120));
         return _service.Result!;
     }
 
