@@ -228,13 +228,17 @@ public sealed class DriftAlignService : IDisposable
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
                 Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
                 RefractionArcminutes = _refraction, BaseTurnArcminutes = _baseTurn,
-                DecModeOwed = Running ? null : _owed
+                DecModeOwed = Running ? null : _owed, Ending = Ending
             };
     }
 
     // Called with _gate held.
     private bool Running => _phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
                             || _run is { IsCompleted: false };
+
+    // Called with _gate held. A stage that is done or has failed says so at once, before it has put PHD2 back.
+    private bool Ending => _phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed
+                           && _run is { IsCompleted: false };
 
     /// <summary>
     /// Tries again to put PHD2's declination guide mode back where an earlier run could not. A mode the owner has set
@@ -273,10 +277,13 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    /// <summary>A guide mode owed from an earlier run is being put back: a stage cannot start until that is over.</summary>
-    public bool Restoring
+    /// <summary>
+    /// PHD2 is being put back as it was, by the card's button or by a stage that is done or has failed: a stage cannot
+    /// start until that is over.
+    /// </summary>
+    public bool PuttingBack
     {
-        get { lock (_gate) return _restoring; }
+        get { lock (_gate) return _restoring || Ending; }
     }
 
     /// <summary>Starts a stage: it checks PHD2 and the mount, works out the target, and asks to slew. False if one is running.</summary>
@@ -284,7 +291,9 @@ public sealed class DriftAlignService : IDisposable
     {
         lock (_gate)
         {
-            if (_disposed || _restoring || _phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)) return false;
+            // Not while the last stage is still putting PHD2 back either, though it shows as done or failed: its end
+            // would clear this one's connection and phase, and leave it slewing or waiting with nothing to stop it.
+            if (_disposed || _restoring || Running) return false;
             _cts = new CancellationTokenSource();
             _stopping = false;
             (_modeOff, _started, _finishing, _fresh) = (false, false, false, false);

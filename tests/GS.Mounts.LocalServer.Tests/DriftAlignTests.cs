@@ -39,6 +39,8 @@ public sealed class DriftAlignTests : IDisposable
         public int FailFinds;
         // Held here until released, whatever the token says: a call already on its way when the stage is ended.
         public TaskCompletionSource? HoldGuide, HoldFind, HoldConnect;
+        // The next stop, and only that one, is held until released.
+        public TaskCompletionSource? HoldStop;
         // A connection that has dropped answers nothing more.
         public bool DeadWhenDropped;
 
@@ -133,6 +135,7 @@ public sealed class DriftAlignTests : IDisposable
         {
             Alive();
             _world.Call("stop_capture");
+            if (Interlocked.Exchange(ref _world.HoldStop, null) is { } hold) await hold.Task;
             if (_world.SlowStop) await Task.Delay(Timeout.Infinite, cancellationToken);
             _world.AppState = "Stopped";
             Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
@@ -1858,5 +1861,40 @@ public sealed class DriftAlignTests : IDisposable
         Service.Start(DriftStage.Azimuth).ShouldBeTrue();
         Service.Read().Samples.ShouldBeEmpty();
         Service.Read().Fit.ShouldBeNull();
+    }
+
+    // ---- From the review of 2026-12-25 ---------------------------------------------------------------------
+
+    // A stage that is done or has failed says so at once, while PHD2 is still being put back. One started then was
+    // wiped by the end of the last: shown as idle with its question gone or its slew going on, and never ended.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_stage_does_not_start_while_the_last_one_is_still_putting_PHD2_back(bool done)
+    {
+        Measuring();
+        var stops = _world.Made().Count(c => c == "stop_capture");
+        var hold = _world.HoldStop = new TaskCompletionSource();
+        if (done) Feed(0.3);
+        else _mount.Mount = _mount.Mount! with { Tracking = false };
+        var ended = done ? DriftPhase.Done : DriftPhase.Failed;
+        WaitFor(ended);
+        Until(() => _world.Made().Count(c => c == "stop_capture") > stops, "the stage to be stopping PHD2");
+        _mount.Mount = _mount.Mount! with { Tracking = true };
+
+        Service.Start(DriftStage.Altitude).ShouldBeFalse("PHD2 is not yet as it was");
+
+        Service.PuttingBack.ShouldBeTrue();
+        var state = Service.Read();
+        (state.Phase, state.Stage, state.Ending).ShouldBe((ended, DriftStage.Azimuth, true));
+        WebUI.ViewModels.DriftCardView.CanStart(state).ShouldBeFalse("the card offers no start that would do nothing");
+        hold.SetResult();
+        Ended();
+        state = Service.Read();
+        (state.Phase, state.Ending, Service.PuttingBack).ShouldBe((ended, false, false));
+        WebUI.ViewModels.DriftCardView.CanStart(state).ShouldBeTrue();
+        Service.Start(DriftStage.Altitude).ShouldBeTrue();
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Read().Altitude.Status.ShouldBe(DriftStatus.Measuring);
     }
 }
