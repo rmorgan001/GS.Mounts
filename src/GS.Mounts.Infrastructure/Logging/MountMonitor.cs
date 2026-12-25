@@ -45,21 +45,28 @@ public sealed class MountMonitor : IMonitor, IDisposable
 
     private sealed record ChartLines(int Slot, string Chart, IReadOnlyList<string> Lines);
 
+    // What the listeners are to be told of an item once it is in its files: a pulse, or an entry with its number.
+    private readonly record struct Told(PulseEntry? Pulse, MonitorEntry? Entry, bool Shown);
+
     private readonly ConcurrentQueue<Item> _queue = new();
     private readonly AutoResetEvent _wake = new(false);
     private readonly Queue<MonitorEntry> _recent = new();
     private readonly IMountClock _clock;
     // One session log, one error log and one monitor log for each mount, in the mount's own folder; slot 0 is the
     // server's.
-    // Writer thread only.
+    // The writer thread's, inside _files: closing takes the files over if the writer has not finished in its time.
     private readonly Dictionary<int, LogFile> _session = [];
     private readonly Dictionary<int, LogFile> _errors = [];
     private readonly Dictionary<int, LogFile> _monitors = [];
     private readonly Dictionary<int, LogFile> _live = [];
     private readonly string? _directory;
     private readonly string _stamp;
-    // One file for each slot's chart, so that recordings do not run into each other. Writer thread only.
+    // One file for each slot's chart, so that recordings do not run into each other. Inside _files, as the logs.
     private readonly Dictionary<(int Slot, string Chart), LogFile> _charts = [];
+    // Held while an item is taken from the queue and written to its files, and never while a listener is called.
+    // Whoever holds it and finds _takenOver clear may write.
+    private readonly Lock _files = new();
+    private bool _takenOver;
     private readonly Thread _writer;
     private MonitorSettings _settings;
     private long _lastId;
@@ -174,7 +181,18 @@ public sealed class MountMonitor : IMonitor, IDisposable
     /// </summary>
     internal TimeSpan StopWait { get; set; } = TimeSpan.FromSeconds(30);
 
-    /// <summary>Writes what is queued and stops the writer.</summary>
+    /// <summary>
+    /// How long <see cref="Dispose"/> goes on once that wait has run out: for the writer to end the write it is in
+    /// the middle of, and then at writing what is left itself. What is still left after that is counted in a last
+    /// line.
+    /// </summary>
+    internal TimeSpan FinishWait { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>
+    /// Writes what is queued and stops the writer. A writer that has not finished in <see cref="StopWait"/>, held by
+    /// a listener or kept from the processor, is written for: the closing thread takes the files, writes the rest
+    /// without telling the listeners, and closes them.
+    /// </summary>
     public void Dispose()
     {
         if (_stopping) return;
@@ -191,7 +209,52 @@ public sealed class MountMonitor : IMonitor, IDisposable
             // It has ended already.
         }
         _wake.Set();
-        _writer.Join(StopWait);
+        if (!_writer.Join(StopWait)) Finish();
+    }
+
+    // The writer has not written what was queued in the time it had. Left there, the lines that say how the server
+    // closed were lost without a word. The closing thread writes them, for no longer than FinishWait in all, and says
+    // in a last line how many it had no time for. The writer writes nothing once the files are taken.
+    private void Finish()
+    {
+        var began = System.Diagnostics.Stopwatch.GetTimestamp();
+        // The writer has the files for one item at a time, so this is soon had unless its write does not end.
+        if (!_files.TryEnter(FinishWait))
+        {
+            System.Diagnostics.Trace.TraceError(
+                "Monitor: {0} entries were not written, as the server closed with the log writer still at a write",
+                Volatile.Read(ref _count));
+            return;
+        }
+
+        try
+        {
+            _takenOver = true;
+            while (System.Diagnostics.Stopwatch.GetElapsedTime(began) < FinishWait && _queue.TryDequeue(out var item))
+            {
+                Interlocked.Decrement(ref _count);
+                Written(item);
+            }
+
+            var lost = Interlocked.Exchange(ref _dropped, 0);
+            while (_queue.TryDequeue(out _)) lost++;
+            if (lost > 0)
+                Written(Note(
+                    $"{lost} log entries were not written: the server closed before the log writer had finished"));
+            foreach (var file in Files()) Guard(file.Dispose);
+        }
+        finally
+        {
+            _files.Exit();
+        }
+    }
+
+    // An entry of the monitor's own, for the server's logs.
+    private Item Note(string message)
+    {
+        var now = _clock.GetTimestamp();
+        return new Item(new MonitorEntry(_clock.ToUtc(now), now, 0, 0, MonitorDevice.Server, MonitorCategory.Server,
+            MonitorType.Warning, Environment.CurrentManagedThreadId, nameof(MountMonitor), message), default, null);
     }
 
     private void Enqueue(in Item item, MonitorType type)
@@ -214,24 +277,37 @@ public sealed class MountMonitor : IMonitor, IDisposable
         {
             // Read the flag before draining, so that nothing queued before Dispose is lost.
             var last = _stopping;
-            while (_queue.TryDequeue(out var item))
+            while (true)
             {
-                Interlocked.Decrement(ref _count);
-                Guard(() => Process(item));
+                Told told;
+                // Taken and written as one: the closing thread, if it takes the files, finds each item either
+                // written or still in the queue.
+                lock (_files)
+                {
+                    if (_takenOver) return;
+                    if (!_queue.TryDequeue(out var item)) break;
+                    Interlocked.Decrement(ref _count);
+                    told = Written(item);
+                }
+                Guard(() => Tell(told));
             }
-            var dropped = Interlocked.Exchange(ref _dropped, 0);
-            if (dropped > 0)
+            Told dropped = default;
+            lock (_files)
             {
-                var now = _clock.GetTimestamp();
-                Guard(() => Route(new MonitorEntry(_clock.ToUtc(now), now, 0, 0, MonitorDevice.Server,
-                    MonitorCategory.Server, MonitorType.Warning, Environment.CurrentManagedThreadId,
-                    nameof(MountMonitor), $"{dropped} monitor entries were dropped")));
+                if (_takenOver) return;
+                var count = Interlocked.Exchange(ref _dropped, 0);
+                if (count > 0) dropped = Written(Note($"{count} monitor entries were dropped"));
+                foreach (var file in Files()) Guard(file.Flush);
             }
-            foreach (var file in Files()) Guard(file.Flush);
+            Guard(() => Tell(dropped));
             if (last) break;
             _wake.WaitOne(250);
         }
-        foreach (var file in Files()) Guard(file.Dispose);
+        lock (_files)
+        {
+            if (_takenOver) return;
+            foreach (var file in Files()) Guard(file.Dispose);
+        }
     }
 
     private List<LogFile> Files() =>
@@ -250,25 +326,53 @@ public sealed class MountMonitor : IMonitor, IDisposable
         }
     }
 
-    private void Process(in Item item)
+    // Writes an item to its files, inside _files, and says what the listeners are to be told of it. A write that
+    // fails ends the item there, with the listeners told of it only as far as it had got.
+    private Told Written(in Item item)
     {
-        if (item.Pulse is { } pulse)
+        Told told = default;
+        try
+        {
+            if (item.Pulse is { } pulse) return new Told(pulse, null, false);
+            if (item.Chart is { } chart)
+            {
+                Write(chart);
+                return default;
+            }
+            var entry = item.Entry!;
+            if (entry.Method.Length == 0) entry = MonitorLinkLog.Describe(entry, item.Link);
+            // As GSServer: the message is trimmed and otherwise written as it is, columns and further lines included.
+            Route(entry with { Message = entry.Message.Trim() }, ref told);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceError("Monitor: {0}", e.Message);
+        }
+        return told;
+    }
+
+    // The listeners, on the writer thread and outside _files: one that waits for another thread holds up no write
+    // but the writer's own next one.
+    private void Tell(in Told told)
+    {
+        if (told.Pulse is { } pulse)
         {
             PulseAdded?.Invoke(this, pulse);
             return;
         }
-        if (item.Chart is { } chart)
+        if (told.Entry is not { } entry) return;
+        if (entry.Type is MonitorType.Warning or MonitorType.Error)
+            Guard(() => Alerted?.Invoke(this, entry));
+        if (!told.Shown) return;
+        lock (_recent)
         {
-            Write(chart);
-            return;
+            if (_recent.Count == RecentCapacity) _recent.Dequeue();
+            _recent.Enqueue(entry);
         }
-        var entry = item.Entry!;
-        if (entry.Method.Length == 0) entry = MonitorLinkLog.Describe(entry, item.Link);
-        // As GSServer: the message is trimmed and otherwise written as it is, columns and further lines included.
-        Route(entry with { Message = entry.Message.Trim() });
+        EntryAdded?.Invoke(this, entry);
     }
 
-    private void Route(MonitorEntry entry)
+    private void Route(MonitorEntry entry, ref Told told)
     {
         var settings = Settings;
         var error = entry.Type == MonitorType.Error;
@@ -286,18 +390,12 @@ public sealed class MountMonitor : IMonitor, IDisposable
 
         if (error) FileOf(_errors, "GSErrorLog", entry.Slot).Write(entry);
         sessionLog?.Write(entry);
-        if (entry.Type is MonitorType.Warning or MonitorType.Error)
-            Guard(() => Alerted?.Invoke(this, entry));
+        // From here a warning or an error is told of, whatever becomes of the writes that follow.
+        told = new Told(null, entry, false);
 
         if (logged) FileOf(_monitors, "GSMonitorLog", entry.Slot).Write(entry);
         if (liveFile) FileOf(_live, "GSLiveLog", entry.Slot).Write(entry);
-        if (!shown) return;
-        lock (_recent)
-        {
-            if (_recent.Count == RecentCapacity) _recent.Dequeue();
-            _recent.Enqueue(entry);
-        }
-        EntryAdded?.Invoke(this, entry);
+        told = new Told(null, entry, shown);
     }
 
     // The mount's file of that kind: GSSessionLog1-2026-12-02-09.txt in the mount's folder.
@@ -362,7 +460,7 @@ public sealed class MountMonitor : IMonitor, IDisposable
         }
     }
 
-    /// <summary>One pipe-separated log file, created when first written. Used by the writer thread only.</summary>
+    /// <summary>One pipe-separated log file, created when first written. Used inside the monitor's _files.</summary>
     private sealed class LogFile(string? path) : IDisposable
     {
         private StreamWriter? _stream;

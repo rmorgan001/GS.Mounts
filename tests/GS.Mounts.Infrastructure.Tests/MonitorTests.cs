@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
 using System.Globalization;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
@@ -180,6 +181,98 @@ public sealed class MonitorTests : IDisposable
         await closing.WaitAsync(TimeSpan.FromSeconds(30));
 
         Lines("GSSessionLog").Select(l => l.Split('|')[^1]).ShouldBe(["one", "two"]);
+    }
+
+    // As Lines, of a file the writer may still have open.
+    private string[] Written(string name)
+    {
+        var file = Directory.GetFiles(_folder.Path, name + "*.txt", SearchOption.AllDirectories).ShouldHaveSingleItem();
+        using var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        using var reader = new StreamReader(stream);
+        return reader.ReadToEnd().Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    // A monitor whose writer is held by a listener at its first entry, as by one that waits for the thread doing the
+    // closing, with two entries queued behind it. The wait of the closing for the writer runs out at once, as it
+    // does after thirty seconds of a writer that is held.
+    private (MountMonitor Monitor, ManualResetEventSlim Free, Func<Thread> Writer, ConcurrentQueue<string> Told) Held(
+        TimeSpan finishWait)
+    {
+        var monitor = Open(Everything);
+        monitor.StopWait = TimeSpan.Zero;
+        monitor.FinishWait = finishWait;
+        Thread? writer = null;
+        var told = new ConcurrentQueue<string>();
+        var busy = new ManualResetEventSlim();
+        var free = new ManualResetEventSlim();
+        monitor.EntryAdded += (_, entry) =>
+        {
+            told.Enqueue(entry.Message);
+            if (writer is not null) return;
+            writer = Thread.CurrentThread;
+            busy.Set();
+            // With an end, so that a failed test leaves no thread held.
+            free.Wait(TimeSpan.FromSeconds(60));
+        };
+        Log(monitor, MonitorType.Information, "one");
+        busy.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the writer did not take the first entry");
+        Log(monitor, MonitorType.Information, "two");
+        Log(monitor, MonitorType.Error, "three");
+        return (monitor, free, () => writer!, told);
+    }
+
+    [Fact]
+    public void Closing_that_can_wait_no_longer_for_the_writer_writes_what_is_left_itself()
+    {
+        // Far longer than the test could take: what is left is never given up for want of time.
+        var (monitor, free, writer, told) = Held(TimeSpan.FromMinutes(10));
+
+        try
+        {
+            monitor.Dispose();
+
+            // With the writer still held: the closing thread wrote them, in order, numbered on from the writer's.
+            Written("GSSessionLog").Select(l => l.Split('|')[^1]).ShouldBe(["one", "two", "three"]);
+            Ids(Written("GSSessionLog")).ShouldBe(["00001", "00002", "00003"]);
+            Written("GSErrorLog").ShouldHaveSingleItem().ShouldEndWith("|three");
+        }
+        finally
+        {
+            free.Set();
+        }
+
+        writer().Join(TimeSpan.FromSeconds(30)).ShouldBeTrue("the writer did not end");
+        // Let go, the writer wrote nothing more, and told its listeners of nothing but the entry it had written.
+        Lines("GSSessionLog").Length.ShouldBe(3);
+        Lines("GSMonitorLog").Length.ShouldBe(3);
+        told.ShouldBe(["one"]);
+    }
+
+    [Fact]
+    public void Closing_that_has_no_time_left_to_write_says_how_many_entries_were_not_written()
+    {
+        // No time at all: the files are had at once, as the writer is held outside them, and nothing more is written.
+        var (monitor, free, writer, told) = Held(TimeSpan.Zero);
+
+        try
+        {
+            monitor.Dispose();
+
+            Written("GSSessionLog2").Select(l => l.Split('|')[^1]).ShouldBe(["one"]);
+            var last = Written("GSSessionLog0").ShouldHaveSingleItem().Split('|');
+            last[5].ShouldBe("Warning");
+            last[^1].ShouldBe("2 log entries were not written: the server closed before the log writer had finished");
+        }
+        finally
+        {
+            free.Set();
+        }
+
+        writer().Join(TimeSpan.FromSeconds(30)).ShouldBeTrue("the writer did not end");
+        Lines("GSSessionLog2").Length.ShouldBe(1);
+        Lines("GSSessionLog0").Length.ShouldBe(1);
+        Directory.GetFiles(_folder.Path, "GSErrorLog*.txt", SearchOption.AllDirectories).ShouldBeEmpty();
+        told.ShouldBe(["one"]);
     }
 
     [Fact]
