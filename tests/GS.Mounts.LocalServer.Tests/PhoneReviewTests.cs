@@ -134,9 +134,11 @@ public sealed class PhoneReviewTests : IDisposable
     {
         var box = Box(_webhook);
         var arrived = new List<PhoneEvent>();
+        // The alert is on its way until the test lets it arrive.
+        var onItsWay = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         _webhook.Answer = async a =>
         {
-            if (a.Event == PhoneEvent.Raised) await Task.Delay(300);
+            if (a.Event == PhoneEvent.Raised) await onItsWay.Task;
             lock (arrived) arrived.Add(a.Event);
             return new SendResult(SendOutcome.Sent);
         };
@@ -144,8 +146,13 @@ public sealed class PhoneReviewTests : IDisposable
         box.Over(1);
         box.Post(Message(severity: AlertSeverity.Critical, what: PhoneEvent.Cleared));
 
-        await box.StopAsync(TimeSpan.FromSeconds(10));
+        var stopping = box.StopAsync(TimeSpan.FromSeconds(30));
 
+        // Everything that goes at once is given to the sender before the stop first waits, on this thread: so it is all
+        // there by now, with no time allowed for it. That is the alert and not its "cleared", which waits for it.
+        _webhook.Sent.Select(m => m.Event).ShouldBe([PhoneEvent.Raised]);
+        onItsWay.SetResult();
+        await stopping;
         arrived.ShouldBe([PhoneEvent.Raised, PhoneEvent.Cleared]);
     }
 

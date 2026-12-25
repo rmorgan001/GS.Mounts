@@ -1,4 +1,5 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
+using System.Collections.Concurrent;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.Alerts;
@@ -17,7 +18,8 @@ public sealed class PhoneAlertsTests : IDisposable
     private readonly AlertService _alerts;
     private readonly PhoneAlertSettings _settings = new()
     {
-        On = true, Ntfy = new NtfyChannel(true, Topic: "t"), Webhook = new WebhookChannel { On = true }
+        On = true, Ntfy = new NtfyChannel(true, Topic: "t"), Pushover = new PushoverChannel(true),
+        Webhook = new WebhookChannel { On = true }
     };
 
     public PhoneAlertsTests() => _alerts = new AlertService(_h.Monitor);
@@ -103,16 +105,41 @@ public sealed class PhoneAlertsTests : IDisposable
     [Fact]
     public void Nothing_is_sent_while_the_computer_sleeps()
     {
-        var sender = new FakeSender(ChannelSet.Webhook);
+        // Pushover gives an emergency a receipt, and the receipt is cancelled when its alert is over: asleep or not, at
+        // the start of a look at what is due, before anything is sent. So a cancel that is seen is a look that has
+        // begun.
+        var cancelled = new ConcurrentQueue<string>();
+        var sender = new FakeSender(ChannelSet.Pushover)
+        {
+            Answer = a => Task.FromResult(new SendResult(SendOutcome.Sent, Receipt: a.Key)),
+            Cancels = receipt =>
+            {
+                cancelled.Enqueue(receipt);
+                return new SendResult(SendOutcome.Sent);
+            }
+        };
         var events = new Events();
         using var phone = Phone(sender, events);
+        int[] marks = [2, 3, 4];
+        foreach (var mark in marks)
+            _alerts.Raise(AlertCatalog.Link(mark), AlertSeverity.Critical, mark, "Link", "Lost");
+        SessionHarness.Until(() => sender.Sent.Count == marks.Length, "the emergencies");
+
         events.Sleep();
-        _alerts.Raise(AlertCatalog.Link(1), AlertSeverity.Error, 1, "Link", "Lost");
-        Thread.Sleep(800);
-        sender.Sent.ShouldBeEmpty();
+        _alerts.Raise(AlertCatalog.Link(1), AlertSeverity.Critical, 1, "Link", "Lost");
+        // No wait of any length shows that nothing is sent, so three looks are followed instead, each begun after the
+        // one before was seen. The alert is in the queue with the first cancel or straight after it, and so before the
+        // second look begins. That look is over when the third begins: a queue that was not asleep would have sent the
+        // alert in it.
+        foreach (var mark in marks)
+        {
+            _alerts.Resolve(AlertCatalog.Link(mark));
+            SessionHarness.Until(() => cancelled.Contains(AlertCatalog.Link(mark)), $"the cancel for mount {mark}");
+        }
+        sender.Sent.ShouldNotContain(m => m.Key == AlertCatalog.Link(1));
 
         events.Wake();
 
-        SessionHarness.Until(() => sender.Sent.Count == 1, "the message");
+        SessionHarness.Until(() => sender.Sent.Any(m => m.Key == AlertCatalog.Link(1)), "the message");
     }
 }

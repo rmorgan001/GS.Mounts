@@ -138,6 +138,7 @@ public sealed class DriftAlignTests : IDisposable
             Alive();
             _world.Call("stop_capture");
             if (Interlocked.Exchange(ref _world.HoldStop, null) is { } hold) await hold.Task;
+            // Never by itself: it ends when its caller gives it up, and so is no wait of a length.
             if (_world.SlowStop) await Task.Delay(Timeout.Infinite, cancellationToken);
             _world.AppState = "Stopped";
             Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
@@ -220,6 +221,20 @@ public sealed class DriftAlignTests : IDisposable
     // A clock the test moves, for a test of a limit short enough that a slow computer would run into it where it is not
     // meant. Null leaves the service on the computer's own clock. Read when the service is made, at its first use.
     private FakeTimeProvider? _time;
+
+    // The test's clock, which can have something happen as the service next reads it. The service reads it with its
+    // lock held as it takes a frame in, so what is done here is done, on that thread, with no other thread of the
+    // service able to get in between.
+    private sealed class WatchedTime : FakeTimeProvider
+    {
+        public Action? AtNextReading;
+
+        public override long GetTimestamp()
+        {
+            Interlocked.Exchange(ref AtNextReading, null)?.Invoke();
+            return base.GetTimestamp();
+        }
+    }
 
     private DriftAlignService Service => _service ??= new DriftAlignService(
         1, () => _settings, _mount, Connect, _log, _time, _fast, _owed);
@@ -1683,26 +1698,32 @@ public sealed class DriftAlignTests : IDisposable
     public void A_mount_that_stops_tracking_as_the_last_sample_comes_ends_the_stage_as_failed_with_no_error_given()
     {
         // The clock is the test's own: the watch looks at the mount when the test has it look, and at no other time.
-        _time = new FakeTimeProvider();
+        var time = new WatchedTime();
+        _time = time;
         _mount.Mount = Pointing;
         Measuring();
         for (var t = 0; t < 180; t += 10) Guide.Emit(new PhdSample(_clock + t, 0.1, t / 60.0 / _world.Scale));
         Service.Read().Samples.Count.ShouldBe(18, "all but the last");
-        // The last sample comes while the watch is looking, so the measurement has ended when the watch, a moment
-        // later, says what it saw: the report then finds the stage failed. (Should the report be the quicker, it is
-        // made and then failed, which leaves the same.)
-        var come = 0;
-        _mount.Looked = () =>
+        // The order is forced, not left to which thread is the quicker. A frame after the last is taken in, and as the
+        // service reads the clock for it, its lock held, the last sample comes and the watch looks at the mount: both
+        // on this thread, which may take the lock again. The measurement has then ended and its report is on the way,
+        // on a thread of its own, but cannot begin until the lock is let go, by when the stage has failed.
+        (int Samples, DriftPhase Phase)? within = null;
+        time.AtNextReading = () =>
         {
-            if (Interlocked.Exchange(ref come, 1) == 0) Guide.Emit(new PhdSample(_clock + 180, 0.1, 3 / _world.Scale));
+            Guide.Emit(new PhdSample(_clock + 180, 0.1, 3 / _world.Scale));
+            _mount.Mount = Pointing with { Tracking = false };
+            time.Advance(_fast.MountCheck);
+            var seen = Service.Read();
+            within = (seen.Samples.Count, seen.Phase);
         };
-        _mount.Mount = Pointing with { Tracking = false };
 
-        _time.Advance(_fast.MountCheck);
+        Guide.Emit(new PhdSample(_clock + 190, 0.1, 3 / _world.Scale));
         Ended();
 
+        within.ShouldBe((19, DriftPhase.Failed), "the measurement was whole, and the stage failed, in one step");
         var state = Service.Read();
-        state.Samples.Count.ShouldBe(19, "the measurement was whole");
+        state.Samples.Count.ShouldBe(19, "the frame that came after the stage had failed is not counted");
         (state.Phase, state.Note).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged));
         (state.ErrorArcminutes, state.Advice).ShouldBe((null, null));
         state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
@@ -1742,10 +1763,11 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void A_reconnection_that_ends_after_the_stage_has_failed_is_closed_and_does_not_listen_on()
     {
-        // The stage's end waits this long for a reconnection that does not let go, as this one, held, does not. It is
-        // made short only to save the wait: the stand-in for PHD2 answers the calls that put it back whatever their
-        // limit.
-        _fast = _fast with { RestoreTimeout = TimeSpan.FromMilliseconds(100) };
+        // The stage's end waits this long for a reconnection that does not let go, as this one, held, does not: here no
+        // time at all, so there is no limit that a slow computer could meet on one run and not on another. The limit is
+        // over before the wait begins and before each call that puts PHD2 back, on every run, and the stand-in for
+        // PHD2 answers those calls whatever their limit.
+        _fast = _fast with { RestoreTimeout = TimeSpan.Zero };
         _mount.Mount = Pointing;
         Measuring();
         Feed(1, minutes: 1);
