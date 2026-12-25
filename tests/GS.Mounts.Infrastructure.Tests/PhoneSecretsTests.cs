@@ -67,23 +67,21 @@ public sealed class PhoneSecretsTests : IDisposable
         File.ReadAllBytes(Path.Combine(Folder, "secrets.dat.unreadable")).ShouldBe([1, 2, 3, 4]);
     }
 
+    // The file is let go when the store is seen to wait for it, not after a time. The store waits about a second: a
+    // computer too busy to let go within that is given another go, which a file given up at once never passes.
     [Fact]
     public void A_file_that_is_busy_for_a_moment_is_read_not_taken_for_lost()
     {
         Store().Set(SecretNames.NtfyToken, Token);
         var path = Path.Combine(Folder, "secrets.dat");
-        var held = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
-        // Let go on a thread of its own, a moment after the store begins to read: the pool may be slow to start.
-        var letGo = new Thread(() =>
+        DpapiSecretStore? read = null;
+        for (var go = 1; go <= HeldFile.Goes && read is null; go++)
         {
-            Thread.Sleep(150);
-            held.Dispose();
-        });
-        letGo.Start();
+            var store = HeldFile.LetGoOnceWaitedFor(path, FileShare.None, Store);
+            if (store.Problem is null) read = store;
+        }
 
-        var read = Store();
-
-        read.Problem.ShouldBeNull();
+        read.ShouldNotBeNull("the file was taken for lost each time");
         read.Get(SecretNames.NtfyToken).ShouldBe(Token);
     }
 
