@@ -349,11 +349,13 @@ public sealed class PecEngine : IDisposable
             var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
             var clean = Clean(newName);
             if (string.Equals(clean, model.Name, StringComparison.Ordinal)) return;
-            if (!string.Equals(clean, model.Name, StringComparison.OrdinalIgnoreCase) && _models.ContainsKey(clean))
+            var caseOnly = string.Equals(clean, model.Name, StringComparison.OrdinalIgnoreCase);
+            if (!caseOnly && _models.ContainsKey(clean))
                 throw new InvalidOperationException($"There is already a model called {clean}");
             var renamed = model with { Name = clean };
             Write(renamed);
-            Erase(model.Name);
+            // File names ignore case: a name changed only in its case is the file just written, not one to erase.
+            if (!caseOnly) Erase(model.Name);
             _models.Remove(model.Name);
             _models[clean] = renamed;
             if (_madeNow.Remove(model.Name)) _madeNow.Add(clean);

@@ -76,7 +76,10 @@ Added by the owner while it was built (2026-12-08):
   connection's last capture or resync. After a resync over less than a whole turn that figure is a whole turn's: the
   curve at the size the resync found, with what it left unexplained (`PecResync.WholeTurnRms`). (Changed 2026-12-24:
   half a wave measured by itself read low, most of it passing for offset and drift.)
-- Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's.
+- Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's. File names ignore case, and so do the
+  names of models: a rename that changes only the case of a name writes the one file again under the new name.
+  (Changed 2026-12-25: until then such a rename erased the file it had just written, and the curve was gone at the
+  next start of the server.)
 
 ## Limits
 
