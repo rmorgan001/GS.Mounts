@@ -295,4 +295,58 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         await Should.ThrowAsync<ObjectDisposedException>(() => service.Export(Guid.NewGuid()));
         await Should.ThrowAsync<ObjectDisposedException>(() => service.Drain());
     }
+
+    [Fact]
+    public void A_dispose_made_from_one_of_the_services_own_events_does_not_wait_for_the_worker()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+        // Far longer than the test waits: a pass is never this wait running out.
+        service.StopWait = TimeSpan.FromMinutes(5);
+        using var disposed = new ManualResetEventSlim();
+        // The events are raised on the worker, which would be waiting for itself to end.
+        service.ModelChanged += (_, _) =>
+        {
+            service.Dispose();
+            disposed.Set();
+        };
+
+        service.CreateModel("Second", "");
+
+        disposed.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the worker waited for itself to end");
+    }
+
+    [Fact]
+    public void A_dispose_does_not_throw_while_events_are_still_coming_in()
+    {
+        // The worker let go of the queue while Dispose was still closing it, and Dispose threw. It takes an event inside
+        // the queue's own add at that instant, where no signal can hold one, so it is tried many times over with many
+        // threads: a third to a half of the goes threw before the fix.
+        const int goes = 60;
+        const int posters = 16;
+        for (var go = 0; go < goes; go++)
+        {
+            var service = Service();
+            service.Connect(_park, false);
+            using var posting = new CountdownEvent(posters);
+            var stop = false;
+            var threads = Enumerable.Range(0, posters).Select(_ => new Thread(() =>
+            {
+                service.Observe(_park);
+                posting.Signal();
+                while (!Volatile.Read(ref stop)) service.Observe(_park);
+            }) { IsBackground = true }).ToArray();
+            foreach (var thread in threads) thread.Start();
+            posting.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the events did not start coming in");
+            try
+            {
+                Should.NotThrow(service.Dispose, $"go {go}");
+            }
+            finally
+            {
+                Volatile.Write(ref stop, true);
+                foreach (var thread in threads) thread.Join();
+            }
+        }
+    }
 }

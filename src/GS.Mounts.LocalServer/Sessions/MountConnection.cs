@@ -91,6 +91,8 @@ internal sealed class MountConnection : IDisposable
     // The pointing model, while the server's switch is on (spec 12.4). Changed under _pointingGate.
     private PointingModelService? _pointing;
     private readonly Lock _pointingGate = new();
+    // The model chosen last, a Guid in its box, until it is in the settings.
+    private object? _chosenModel;
 
     private readonly MountRecords _records;
     private volatile bool _serialFault;
@@ -453,7 +455,10 @@ internal sealed class MountConnection : IDisposable
     {
         lock (_pointingGate)
         {
-            var wanted = _services.Settings.Server.PointingModel && _services.PointingModelFolder is not null && !_closing;
+            var wanted = _services.Settings.Server.PointingModel && _services.PointingModelFolder is not null;
+            // A connection being closed takes its model down itself, as left in order: a settings change still on its
+            // way neither starts one nor retires the one there is, as it would for the switch going off.
+            if (_closing) return;
             if (wanted && _pointing is null)
             {
                 var service = new PointingModelService(PointingModelSettingsMap.Apply(new PointingModelOptions
@@ -470,7 +475,7 @@ internal sealed class MountConnection : IDisposable
                 service.Detail += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
-                service.ModelChanged += (_, id) => SaveActiveModel(id);
+                service.ModelChanged += (_, id) => ModelChosen(id);
                 try
                 {
                     service.Connect(state.ReadFreshPosition(), controllerLostPower: null);
@@ -501,11 +506,29 @@ internal sealed class MountConnection : IDisposable
         }
     }
 
-    private void SaveActiveModel(Guid id)
+    // On the model's worker, which must not do the saving: a save ends in Apply, and a thread in Apply that is
+    // switching the model off holds Apply's lock while it waits for that worker to end.
+    private void ModelChosen(Guid id)
     {
+        Volatile.Write(ref _chosenModel, id);
+        ThreadPool.QueueUserWorkItem(_ => SaveChosenModel());
+    }
+
+    // Saves the model chosen last, if it still waits to be saved. Whoever closes the model does so too, once the
+    // worker has ended, so that the choice is in the settings before the closing returns, whatever the thread pool has
+    // got to. One that could not be saved is left waiting for that.
+    private void SaveChosenModel()
+    {
+        if (Volatile.Read(ref _chosenModel) is not { } chosen) return;
+        var id = (Guid)chosen;
         try
         {
-            _services.Settings.UpdateSlot(_slot, s => s with { Polar = s.Polar with { PointingModel = s.Polar.PointingModel with { ActiveModel = id } } });
+            // Looked at again inside the settings' own lock: a choice made since, or saved since by another thread,
+            // is not written over with this one.
+            _services.Settings.UpdateSlot(_slot, s => ReferenceEquals(Volatile.Read(ref _chosenModel), chosen)
+                ? s with { Polar = s.Polar with { PointingModel = s.Polar.PointingModel with { ActiveModel = id } } }
+                : s);
+            Interlocked.CompareExchange(ref _chosenModel, null, chosen);
         }
         catch (Exception e)
         {
@@ -531,6 +554,9 @@ internal sealed class MountConnection : IDisposable
         if (retire) service.Retire();
         else service.Disconnect(orderly: !_serialFault);
         service.Dispose();
+        // The worker has ended, unless the wait for it ran out, and so has told of every model chosen: the last is in
+        // the settings before this returns.
+        SaveChosenModel();
     }
 
     private static string PointingModelLine(PointingModelResult result)

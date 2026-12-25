@@ -221,6 +221,23 @@ public sealed class NoticeFileTests : IDisposable
     }
 
     [Fact]
+    public void The_save_made_at_closing_is_not_tried_again_when_it_fails()
+    {
+        using (var first = Service()) Raise(first, "earlier");
+        // Read from the file and not changed since: no timer was ever made, and the one save is the one at closing.
+        var service = Service();
+        File.Delete(Saved);
+        Directory.CreateDirectory(Saved);
+
+        service.Dispose();
+
+        _h.Monitor.Entries.ShouldContain(e => e.Message.Contains("could not be written"));
+        Directory.Delete(Saved);
+        _time.Advance(AlertService.RetryAfter + AlertService.RetryAfter);
+        SavedText.ShouldBeNull();
+    }
+
+    [Fact]
     public void Saving_at_once_writes_before_returning()
     {
         using var service = Service();
