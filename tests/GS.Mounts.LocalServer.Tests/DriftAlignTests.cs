@@ -232,7 +232,8 @@ public sealed class DriftAlignTests : IDisposable
         try
         {
             if (_world.Refuse) throw new PhdException("PHD2 at localhost:4400 did not answer: refused");
-            if (_world.HoldConnect is { } hold) await (_world.ConnectHeedsCancel ? hold.Task.WaitAsync(token) : hold.Task);
+            if (_world.HoldConnect is { } hold)
+                await (_world.ConnectHeedsCancel ? hold.Task.WaitAsync(token) : hold.Task);
             return new FakeGuide(_world);
         }
         finally
@@ -241,7 +242,7 @@ public sealed class DriftAlignTests : IDisposable
         }
     }
 
-    // No connection is being made, and every one that was made is closed: nothing is left that could still talk to PHD2.
+    // No connection is being made, and every one that was made is closed: nothing is left that could talk to PHD2.
     private void AllClosed() => Until(() =>
     {
         lock (_world.Guides)
@@ -842,15 +843,20 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void A_star_lost_only_briefly_does_not_pause()
     {
+        // The clock is the test's own, so that the star is back just inside the limit however slow the computer.
+        _time = new FakeTimeProvider();
         Measuring();
         Feed(1, minutes: 1);
         var count = Service.Read().Samples.Count;
 
         Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
+        _time.Advance(_fast.StarLostLimit - TimeSpan.FromMilliseconds(1));
+        Service.Read().Phd.ShouldBe(DriftPhdLink.StarLost);
         Guide.Emit(new PhdSample(_clock, 0, 1));
-        Thread.Sleep(400);
+        _time.Advance(_fast.StarLostLimit);
 
         Service.Read().Phase.ShouldBe(DriftPhase.Measuring);
+        // A pause, even one since ended, would have started the measurement again.
         Service.Read().Samples.Count.ShouldBe(count + 1);
     }
 
@@ -1188,13 +1194,15 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void Losing_the_star_while_a_knob_is_turned_does_not_pause_and_measure_again_finds_a_new_one()
     {
+        // The clock is the test's own: a pause for the star would be made as it is moved past the limit, and not later.
+        _time = new FakeTimeProvider();
         Measuring();
         Feed(2);
         WaitFor(DriftPhase.Adjusting);
         var made = _world.Made().Length;
 
         Guide.Say(new PhdEvent(PhdEventKind.StarLost, ""));
-        Thread.Sleep(400); // past the limit
+        _time.Advance(_fast.StarLostLimit * 2);
         Guide.Say(new PhdEvent(PhdEventKind.GuidingStopped, ""));
         Service.Read().Phase.ShouldBe(DriftPhase.Adjusting);
 
@@ -1498,7 +1506,8 @@ public sealed class DriftAlignTests : IDisposable
     // ---- From the review of 2026-12-24: the low findings ---------------------------------------------------
 
     // D1. Taken where it shows 0.55 of the altitude error, the star is carried nine degrees towards the meridian while
-    // a knob is turned, and then shows 0.42 of it: what is left of the azimuth error is magnified 2.2 times into the figure.
+    // a knob is turned, and then shows 0.42 of it: what is left of the azimuth error is magnified 2.2 times into the
+    // figure.
     // (Until the review of 2026-12-25 a star that showed 0.51 was taken, and these tests used one.)
     private void AnAltitudeStarCarriedTooNearTheMeridian(double arcsecPerMinute)
     {
@@ -1669,21 +1678,64 @@ public sealed class DriftAlignTests : IDisposable
         _world.DecMode.ShouldBe("Auto");
     }
 
+    // The measurement is over and its report on the way when the watch finds the mount not tracking: no report is made.
     [Fact]
     public void A_mount_that_stops_tracking_as_the_last_sample_comes_ends_the_stage_as_failed_with_no_error_given()
     {
+        // The clock is the test's own: the watch looks at the mount when the test has it look, and at no other time.
+        _time = new FakeTimeProvider();
         _mount.Mount = Pointing;
         Measuring();
-        Feed(1, minutes: 2.5);
+        for (var t = 0; t < 180; t += 10) Guide.Emit(new PhdSample(_clock + t, 0.1, t / 60.0 / _world.Scale));
+        Service.Read().Samples.Count.ShouldBe(18, "all but the last");
+        // The last sample comes while the watch is looking, so the measurement has ended when the watch, a moment
+        // later, says what it saw: the report then finds the stage failed. (Should the report be the quicker, it is
+        // made and then failed, which leaves the same.)
+        var come = 0;
+        _mount.Looked = () =>
+        {
+            if (Interlocked.Exchange(ref come, 1) == 0) Guide.Emit(new PhdSample(_clock + 180, 0.1, 3 / _world.Scale));
+        };
         _mount.Mount = Pointing with { Tracking = false };
-        WaitFor(DriftPhase.Failed);
 
-        // The rest of the measurement, late.
-        Feed(1);
+        _time.Advance(_fast.MountCheck);
         Ended();
 
         var state = Service.Read();
-        (state.Phase, state.Note, state.ErrorArcminutes, state.Advice).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged, null, null));
+        state.Samples.Count.ShouldBe(19, "the measurement was whole");
+        (state.Phase, state.Note).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged));
+        (state.ErrorArcminutes, state.Advice).ShouldBe((null, null));
+        state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
+    }
+
+    // The same, found while the report is being worked out: what was worked out is not published.
+    [Fact]
+    public void A_mount_that_stops_tracking_while_the_error_is_worked_out_ends_the_stage_as_failed_with_no_error_given()
+    {
+        // The clock is the test's own, so that nothing looks at the mount but the stage, which is held as it does.
+        _time = new FakeTimeProvider();
+        _mount.Mount = Pointing;
+        Measuring();
+        var (held, go) = (new TaskCompletionSource(), new TaskCompletionSource());
+        _mount.Looked = () =>
+        {
+            if (held.TrySetResult()) go.Task.Wait();
+        };
+        Feed(1);
+        // Waited for with the clock left alone: moved on, it would have the watch look at the mount, and be held.
+        SessionHarness.Until(() => held.Task.IsCompleted, "the stage to look at the mount for its report");
+        Service.Read().Phase.ShouldBe(DriftPhase.Reporting);
+
+        _mount.Mount = Pointing with { Tracking = false };
+        WaitFor(DriftPhase.Failed);
+        go.SetResult();
+        Ended();
+
+        var state = Service.Read();
+        (state.Phase, state.Note).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged));
+        (state.ErrorArcminutes, state.Advice).ShouldBe((null, null));
+        state.Fit.ShouldBeNull("nothing of the report is published");
+        state.Azimuth.ShouldBe(new DriftStageState(DriftStatus.NotStarted, null));
     }
 
     // D4. A reconnection that ends after the stage has failed is closed, not taken up.
@@ -1691,7 +1743,8 @@ public sealed class DriftAlignTests : IDisposable
     public void A_reconnection_that_ends_after_the_stage_has_failed_is_closed_and_does_not_listen_on()
     {
         // The stage's end waits this long for a reconnection that does not let go, as this one, held, does not. It is
-        // made short only to save the wait: the stand-in for PHD2 answers the calls that put it back whatever their limit.
+        // made short only to save the wait: the stand-in for PHD2 answers the calls that put it back whatever their
+        // limit.
         _fast = _fast with { RestoreTimeout = TimeSpan.FromMilliseconds(100) };
         _mount.Mount = Pointing;
         Measuring();
@@ -1753,6 +1806,28 @@ public sealed class DriftAlignTests : IDisposable
         var horizon = _mount.HorizonAt(target.Target.AzimuthDegrees);
         (target.Target.AltitudeDegrees - horizon).ShouldBeGreaterThan(19.9);
         target.HorizonDegrees!.Value.ShouldBe(horizon, 0.06);
+    }
+
+    // A tree: the horizon goes up and down as the star is moved, and placing the star never settles.
+    [Fact]
+    public void Where_the_horizon_goes_up_and_down_the_altitude_star_is_taken_above_the_highest_met()
+    {
+        _settings = _settings with { Side = AltitudeSide.East, AltitudeTargetDegrees = 10 };
+        // The horizon is at 5 degrees all round but for a tree, 15 degrees high from azimuth 105 to 115. Ten degrees
+        // above the 5 the star stands behind the tree, at azimuth 110; ten above the tree it stands clear of it, at
+        // 126, where the horizon is at 5 again; and so on, for ever.
+        _mount.HorizonAt = az => az is >= 105 and <= 115 ? 15 : 5;
+
+        Service.Start(DriftStage.Altitude);
+        Until(() => Service.Read().Phase is DriftPhase.AwaitingConfirm or DriftPhase.Failed, "the star to be chosen");
+
+        Service.Read().Phase.ShouldBe(DriftPhase.AwaitingConfirm, Service.Read().Note.ToString());
+        var target = Service.Read().Target!;
+        target.HorizonDegrees.ShouldBe(15);
+        target.Target.AltitudeDegrees.ShouldBe(25, 1e-6);
+        target.Target.AzimuthDegrees.ShouldBe(126, 0.5);
+        // Behind the tree.
+        DriftTargets.Altitude(51.5, 6.5, HorizonSide.East, 5, 10)!.Value.AzimuthDegrees.ShouldBe(110, 0.5);
     }
 
     [Fact]
@@ -1945,7 +2020,7 @@ public sealed class DriftAlignTests : IDisposable
             if (held.TrySetResult()) go.Task.Wait();
         };
         Service.MeasureAgain();
-        // Waited for with the clock left alone: moved on, it would have the watch look at the mount, and be held instead.
+        // Waited for with the clock left alone: moved on, it would have the watch look at the mount, and be held.
         SessionHarness.Until(() => held.Task.IsCompleted, "the stage to look at the mount");
         // PHD2 goes, and the reconnection is held as it reaches for it.
         var connect = _world.HoldConnect = new TaskCompletionSource();
@@ -1971,7 +2046,8 @@ public sealed class DriftAlignTests : IDisposable
 
     // An east star shows less of the altitude error as it climbs. One taken just over the limit as it stood when chosen
     // was under it by the middle of its measurement, and so was every fresh star, which is placed at the same hour
-    // angle: each round ended with the note that it showed too little, and no advice. A west star shows more as it sets.
+    // angle: each round ended with the note that it showed too little, and no advice. A west star shows more as it
+    // sets.
     [Theory]
     [InlineData(12.3, AltitudeSide.East, false)] // shows 0.51 as it is chosen, and under 0.5 six minutes later
     [InlineData(11.7, AltitudeSide.East, false)] // 0.536, and just under 0.5 after the longest wait
@@ -2026,7 +2102,7 @@ public sealed class DriftAlignTests : IDisposable
         (_world.Connected, _world.Calibrated) = (connected, false);
 
         Service.Confirm();
-        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or to measure");
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
 
         (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, note));
         Ended();
@@ -2036,7 +2112,7 @@ public sealed class DriftAlignTests : IDisposable
     }
 
     [Fact]
-    public void PHD2_started_again_with_another_pixel_scale_while_the_slew_question_waits_has_its_drift_read_by_the_new_scale()
+    public void PHD2_started_again_with_another_pixel_scale_while_the_question_waits_has_its_drift_read_by_the_new()
     {
         _world.DeadWhenDropped = true;
         Service.Start(DriftStage.Azimuth);

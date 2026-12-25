@@ -74,7 +74,7 @@ public sealed class DriftSiteTests : IDisposable
 
     // A saved site belongs to every mount linked to it, so its edit is not refused: it waits, for this mount only.
     [Fact]
-    public void A_linked_site_edited_while_a_stage_runs_reaches_that_mount_when_the_stage_has_ended_and_the_others_at_once()
+    public void A_linked_site_edited_while_a_stage_runs_reaches_that_mount_when_the_stage_ends_and_others_at_once()
     {
         var id = _h.Sites.Create(new SiteInput("Garden", 48, 11, 500)).Id;
         _h.Configure(1, s => s with { Site = SlotSite.LinkedTo(id) });
@@ -94,7 +94,8 @@ public sealed class DriftSiteTests : IDisposable
 
         session.Drift.Stop();
 
-        SessionHarness.Until(() => session.Mount.Options.Site == new ObservingSite(49, 12, 510), "the site to reach the mount");
+        var edited = new ObservingSite(49, 12, 510);
+        SessionHarness.Until(() => session.Mount.Options.Site == edited, "the site to reach the mount");
     }
 
     // Programs often write the site as they connect.
@@ -105,7 +106,8 @@ public sealed class DriftSiteTests : IDisposable
         var session = Running();
         var site = _h.Settings.GetSlot(1).Site;
 
-        Should.Throw<ASCOM.InvalidOperationException>(() => telescope.SiteLatitude = 10).Message.ShouldContain("drift alignment");
+        Should.Throw<ASCOM.InvalidOperationException>(() => telescope.SiteLatitude = 10)
+            .Message.ShouldContain("drift alignment");
         Should.Throw<ASCOM.InvalidOperationException>(() => telescope.SiteLongitude = 10);
         Should.Throw<ASCOM.InvalidOperationException>(() => telescope.SiteElevation = 10);
         Should.NotThrow(() => telescope.SiteLatitude = telescope.SiteLatitude);

@@ -62,7 +62,7 @@ public sealed record DriftPlotView(
 /// <summary>What the drift card says and allows, worked out from the state the server gives it.</summary>
 public static class DriftCardView
 {
-    /// <summary>A stage may be started: nothing is running or waiting, and the last stage has finished with PHD2.</summary>
+    /// <summary>A stage may be started: nothing is running or waiting, and the last stage has done with PHD2.</summary>
     public static bool CanStart(DriftState state) => !state.Running && !state.Ending;
 
     /// <summary>The knob has been turned and the stage can measure again.</summary>

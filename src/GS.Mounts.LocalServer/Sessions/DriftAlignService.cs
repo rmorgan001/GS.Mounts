@@ -220,8 +220,8 @@ public sealed class DriftAlignService : IDisposable
     public event Action? PoleAdjusted;
 
     /// <summary>
-    /// A stage has ended, however it ended, and PHD2 has been put back. Raised on the stage's own thread, before another
-    /// stage can start.
+    /// A stage has ended, however it ended, and PHD2 has been put back. Raised on the stage's own thread, before
+    /// another stage can start.
     /// </summary>
     public event Action? Ended;
 
@@ -472,15 +472,16 @@ public sealed class DriftAlignService : IDisposable
             };
             DriftTargetState? found = null;
             var near = false;
-            // The limit is to hold in the middle of the star's measurement, as the report asks, and not only as the star
-            // is chosen: one in the east shows less of the error as it climbs, and every fresh star is placed at the
-            // same hour angle, so one taken just over the limit would be under it at each report, for ever.
+            // The limit is to hold in the middle of the star's measurement, as the report asks, and not only as the
+            // star is chosen: one in the east shows less of the error as it climbs, and every fresh star is placed at
+            // the same hour angle, so one taken just over the limit would be under it at each report, for ever.
             var later = Lead(settings);
             foreach (var side in sides)
             {
                 if (Place(info, side, settings.AltitudeTargetDegrees) is not { } placed) continue;
                 var hours = placed.Target.HourAngleHours;
-                if (Math.Min(PolarError.Shows(true, hours), PolarError.Shows(true, hours + later)) < PolarError.LeastShown)
+                var shows = Math.Min(PolarError.Shows(true, hours), PolarError.Shows(true, hours + later));
+                if (shows < PolarError.LeastShown)
                 {
                     near = true;
                     continue;
@@ -502,7 +503,8 @@ public sealed class DriftAlignService : IDisposable
     // may let by before it is asked again, which is allowed for the slew too and so also when no question is asked, the
     // longest PHD2 may take to settle, and half the measurement.
     private double Lead(DriftSettings settings) =>
-        _options.StaleQuestionDegrees / 15 + (settings.SettleTimeoutSeconds / 60.0 + settings.MeasurementMinutes / 2) / 60;
+        _options.StaleQuestionDegrees / 15
+        + (settings.SettleTimeoutSeconds / 60.0 + settings.MeasurementMinutes / 2) / 60;
 
     // How near the horizon where the star stands must be to the one its height was taken above, degrees.
     private const double HorizonSettled = 0.05;
