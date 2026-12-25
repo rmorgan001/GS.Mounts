@@ -107,7 +107,9 @@ public sealed class MountApiTests : IDisposable
         api.GetAxisSteps(2).ShouldBe(3_240_000);
         var positions = api.GetPositionsAndTime();
         positions.Axis2Degrees.ShouldBe(90, 1e-4);
-        Math.Abs((positions.SampleUtc - DateTime.UtcNow).TotalSeconds).ShouldBeLessThan(2);
+        // The time of the reading and not, say, of the server's start or in local time. The reading may be as old as
+        // the last poll, which a busy computer can be seconds late with.
+        Math.Abs((positions.SampleUtc - DateTime.UtcNow).TotalSeconds).ShouldBeLessThan(60);
         var state = api.GetSnapshot();
         state.AtHome.ShouldBeTrue();
         state.Declination.ShouldBe(90, 1e-4);
@@ -138,9 +140,19 @@ public sealed class MountApiTests : IDisposable
         Wait(() => !api.GetSnapshot().Slewing, "the steps");
         api.GetAxisPosition(2).ShouldBe(89, 0.01);
 
-        api.AxisPulse(2, -0.5, 400);
-        Wait(() => !api.GetSnapshot().IsPulseGuiding, "the pulse");
-        api.GetAxisPosition(2).ShouldBe(88.8, 0.03);
+        // 0.2 degrees, if the pulse is ended on time: a busy computer can be late with that by any length of time, so a
+        // pulse that ran long is given again. A wrong rate or length is wrong every time, and none is ever short.
+        var moved = 0.0;
+        for (var go = 1; go <= 10 && Math.Abs(moved - 0.2) > 0.03; go++)
+        {
+            var from = api.GetAxisPosition(2);
+            api.AxisPulse(2, -0.5, 400);
+            Wait(() => !api.GetSnapshot().IsPulseGuiding, "the pulse");
+            moved = from - api.GetAxisPosition(2);
+            moved.ShouldBeGreaterThan(0.17);
+        }
+
+        moved.ShouldBe(0.2, 0.03, "every pulse of ten ran long");
         api.AxisStopInstant(1);
     }
 

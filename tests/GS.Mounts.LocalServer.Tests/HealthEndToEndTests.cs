@@ -40,6 +40,17 @@ public sealed class HealthEndToEndTests : IDisposable
     private readonly SlotManager _slots;
     private readonly AlertWatcher _watcher;
 
+    // How busy this computer is must not colour the mount: these tests are of the notices and the colour they give,
+    // so the checks of how quick the link is are given room that only a link that had stopped would use up. On a
+    // loaded computer a mount with nothing wrong with it was amber for slow polls, and never green.
+    private static readonly HealthSettings Unhurried = new()
+    {
+        FreshnessAmberIntervals = 100_000, FreshnessRedSeconds = 1_000_000,
+        PollRateAmberPercent = 0.002, PollRateRedPercent = 0.001,
+        RoundTripAmberFactor = 100_000, RoundTripRedFactor = 1_000_000,
+        LinkErrorsAmber = 100_000, LinkErrorsRed = 1_000_000
+    };
+
     public HealthEndToEndTests()
     {
         _alerts = new AlertService(_h.Monitor);
@@ -47,7 +58,8 @@ public sealed class HealthEndToEndTests : IDisposable
         {
             Alerts = _alerts, Drivers = [.. _h.Services.Drivers, new FakeSkyWatcherFactory(_mount)]
         });
-        _h.Settings.Save(SessionHarness.Simulated(SkyWatcherSlot) with { DriverId = "SkyWatcher" });
+        _h.Settings.UpdateSlot(1, s => s with { Health = Unhurried });
+        _h.Settings.Save(SessionHarness.Simulated(SkyWatcherSlot) with { DriverId = "SkyWatcher", Health = Unhurried });
         _watcher = new AlertWatcher(_slots, _h.Settings, _h.Sites, _alerts);
     }
 

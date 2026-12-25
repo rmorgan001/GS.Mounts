@@ -48,7 +48,7 @@ public sealed class DataFolderTests : IDisposable
     public void Dispose()
     {
         _h.Dispose();
-        if (Directory.Exists(_base)) Directory.Delete(_base, recursive: true);
+        FolderCleanUp.Delete(_base);
     }
 
     private DataLocation Resolve(params string[] arguments) =>

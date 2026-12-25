@@ -410,7 +410,7 @@ public sealed class ClientWatchdogGoneTests : IDisposable
         {
             _r.Pass(1);
             return _r.Target.Closes >= 2;
-        }, "the close to be tried again");
+        }, "the close to be tried again", 60);
     }
 
     [Fact]

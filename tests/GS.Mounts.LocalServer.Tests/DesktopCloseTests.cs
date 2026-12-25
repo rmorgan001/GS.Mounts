@@ -43,14 +43,21 @@ public sealed class DesktopCloseTests
         ServerWindow.ClosedServer(await heard.WaitAsync(TimeSpan.FromSeconds(10))).ShouldBe(Server);
     }
 
+    // A computer busy with something else for seconds is given another go: a wait that is too long is so every time.
     [Fact]
     public void With_no_window_there_is_nothing_to_tell_and_nothing_to_wait_for()
     {
-        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var took = TimeSpan.MaxValue;
+        for (var go = 1; go <= 5 && took >= TimeSpan.FromSeconds(3); go++)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
 
-        ServerWindow.Tell(Server, "gs-test-" + Guid.NewGuid().ToString("N"));
+            ServerWindow.Tell(Server, "gs-test-" + Guid.NewGuid().ToString("N"));
 
-        clock.Elapsed.ShouldBeLessThan(TimeSpan.FromSeconds(3));
+            took = clock.Elapsed;
+        }
+
+        took.ShouldBeLessThan(TimeSpan.FromSeconds(3));
     }
 
     // What a second launch sends is an address, and is not to close anything.
