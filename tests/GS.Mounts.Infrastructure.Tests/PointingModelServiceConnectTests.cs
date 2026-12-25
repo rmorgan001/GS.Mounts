@@ -297,6 +297,26 @@ public sealed class PointingModelServiceConnectTests : IDisposable
     }
 
     [Fact]
+    public void A_dispose_made_from_one_of_the_services_own_events_does_not_wait_for_the_worker()
+    {
+        var service = Service();
+        service.Connect(_park, false);
+        // Far longer than the test waits: a pass is never this wait running out.
+        service.StopWait = TimeSpan.FromMinutes(5);
+        using var disposed = new ManualResetEventSlim();
+        // The events are raised on the worker, which would be waiting for itself to end.
+        service.ModelChanged += (_, _) =>
+        {
+            service.Dispose();
+            disposed.Set();
+        };
+
+        service.CreateModel("Second", "");
+
+        disposed.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the worker waited for itself to end");
+    }
+
+    [Fact]
     public void A_dispose_does_not_throw_while_events_are_still_coming_in()
     {
         // The worker let go of the queue while Dispose was still closing it, and Dispose threw. It takes an event inside

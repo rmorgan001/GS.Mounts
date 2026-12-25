@@ -1801,6 +1801,7 @@ public sealed class PointingModelService : IDisposable
         if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         Detach();
         _queue.CompleteAdding();
-        _worker.Join(StopWait);
+        // Called from one of the events, which are raised on the worker, there is no one to wait for.
+        if (Thread.CurrentThread != _worker) _worker.Join(StopWait);
     }
 }

@@ -176,13 +176,15 @@ public sealed class PointingModelSwitchTests : IDisposable
         changed.Models.Select(m => m.Name).ShouldBe(["Model 1a", "Esprit on EQ6", "Spare"], ignoreOrder: true);
         changed.Models.Single(m => m.Id == changed.ModelId).Note.ShouldBe("with flattener");
         changed.Models.Single(m => m.Name == "Spare").PermanentPier.ShouldBeTrue();
-        _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel.ShouldBe(changed.ModelId);
+        // Saved off the model's worker, and so a little after the worker has done.
+        SessionHarness.Until(() => ActiveModel == changed.ModelId, "the model made to be the one saved");
 
         // Saving the card's other settings from a copy taken earlier keeps the model chosen since.
         var view = new PolarTabViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
         view.OpenPointing();
         panel.PointingSelectModel(first.ModelId);
         await State();
+        SessionHarness.Until(() => ActiveModel == first.ModelId, "the model chosen to be the one saved");
         view.SavePointing().ShouldBeTrue();
         _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel.ShouldBe(first.ModelId);
 
@@ -202,6 +204,167 @@ public sealed class PointingModelSwitchTests : IDisposable
         deleted.DeletedModels.ShouldHaveSingleItem().Name.ShouldBe("Esprit on EQ6");
         back.Models.Count.ShouldBe(3);
         back.DeletedModels.ShouldBeEmpty();
+    }
+
+    private Guid ActiveModel => _h.Settings.GetSlot(1).Polar.PointingModel.ActiveModel ?? Guid.Empty;
+
+    private static void Save(ISettingsService settings, Guid model) => settings.UpdateSlot(
+        1, s => s with { Polar = s.Polar with { PointingModel = s.Polar.PointingModel with { ActiveModel = model } } });
+
+    // Far longer than anything here is waited for: a pass is then never the wait for the worker running out.
+    private static void WaitLongForTheWorker(PointingModelService service) => typeof(PointingModelService)
+        .GetProperty("StopWait", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+        .SetValue(service, TimeSpan.FromMinutes(5));
+
+    // Queues an event that holds the service's worker, as a long fit would, from Busy until Free is set.
+    private static (ManualResetEventSlim Busy, ManualResetEventSlim Free) Hold(PointingModelService service)
+    {
+        var (busy, free) = (new ManualResetEventSlim(), new ManualResetEventSlim());
+        service.Configure(options =>
+        {
+            busy.Set();
+            free.Wait(TimeSpan.FromMinutes(2));
+            return options;
+        });
+        return (busy, free);
+    }
+
+    private static void Reached(ManualResetEventSlim signal, string what) =>
+        signal.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue($"Waited for {what}");
+
+    [Fact]
+    public async Task A_change_of_model_and_the_switch_going_off_do_not_wait_for_each_other()
+    {
+        Switch(true);
+        var telescope = Connected();
+        var panel = new MountPanel(_h.Slots[1], _h.Settings, new PulseHistory());
+        var service = _h.Slots[1].Mount.PointingModel!;
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
+        var first = panel.ReadPointingModel().ModelId;
+        panel.PointingNewModel("Second", "");
+        SessionHarness.Until(() => ActiveModel != Guid.Empty && ActiveModel != first, "the new model to be saved");
+        WaitLongForTheWorker(service);
+
+        // The worker is held, with the change of model queued behind it, until the switch-off has the lock that
+        // applying the settings takes.
+        var held = Hold(service);
+        Reached(held.Busy, "the worker to be held");
+        service.SelectModel(first);
+        var off = Task.Factory.StartNew(() => Switch(false), TaskCreationOptions.LongRunning);
+        SessionHarness.Until(() => _h.Slots[1].Mount.PointingModel is null, "the switch-off to take the model away");
+        held.Free.Set();
+
+        // The worker saved the change of model itself, which ends in that lock, while the switch-off waited for the
+        // worker with the lock held: neither went on until the wait ran out.
+        (await Task.WhenAny(off, Task.Delay(TimeSpan.FromSeconds(30)))).ShouldBe(off, "each waited for the other");
+        await off;
+        // And nothing is lost by it: the model chosen is in the settings when the switch-off returns.
+        ActiveModel.ShouldBe(first);
+        GC.KeepAlive(telescope);
+    }
+
+    // The settings, where a change made by a thread of the pool is held, when asked, before anything is saved.
+    private sealed class HeldOnThePool(ISettingsService inner) : ISettingsService
+    {
+        public volatile bool Holding;
+        public ManualResetEventSlim Held { get; } = new();
+        public ManualResetEventSlim Free { get; } = new();
+        public ManualResetEventSlim Done { get; } = new();
+
+        public ServerSettings Server => inner.Server;
+        public string? Warning => inner.Warning;
+        public bool IsReadOnly => inner.IsReadOnly;
+
+        public event EventHandler<int>? SlotChanged
+        {
+            add => inner.SlotChanged += value;
+            remove => inner.SlotChanged -= value;
+        }
+
+        public event EventHandler? ServerChanged
+        {
+            add => inner.ServerChanged += value;
+            remove => inner.ServerChanged -= value;
+        }
+
+        public SlotSettings GetSlot(int slot) => inner.GetSlot(slot);
+
+        public void UpdateSlot(int slot, SlotSettings settings) => inner.UpdateSlot(slot, settings);
+
+        public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change)
+        {
+            if (!Holding || !Thread.CurrentThread.IsThreadPoolThread) return inner.UpdateSlot(slot, change);
+            Held.Set();
+            Free.Wait(TimeSpan.FromMinutes(2));
+            try
+            {
+                return inner.UpdateSlot(slot, change);
+            }
+            finally
+            {
+                Done.Set();
+            }
+        }
+
+        public void UpdateServer(ServerSettings settings) => inner.UpdateServer(settings);
+
+        public void WatchSessions(Func<int, bool> isRunning) => inner.WatchSessions(isRunning);
+    }
+
+    [Fact]
+    public async Task A_model_chosen_as_the_switch_goes_off_is_in_the_settings_by_then_and_is_not_saved_again_later()
+    {
+        var settings = new HeldOnThePool(_h.Settings);
+        using var slots = new SlotManager(_h.Services with { Settings = settings });
+        settings.UpdateServer(settings.Server with { PointingModel = true });
+        var telescope = new Telescope1(new ComContext(_lifetime, slots, _h.Monitor, settings, _h.Clock))
+        {
+            Connected = true
+        };
+        var panel = new MountPanel(slots[1], settings, new PulseHistory());
+        var service = slots[1].Mount.PointingModel!;
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
+        var first = panel.ReadPointingModel().ModelId;
+        panel.PointingNewModel("Second", "");
+        SessionHarness.Until(() => ActiveModel != Guid.Empty && ActiveModel != first, "the new model to be saved");
+        var second = ActiveModel;
+        WaitLongForTheWorker(service);
+
+        try
+        {
+            // The worker is held twice: until the switch-off waits for it, and again after the change of model, so
+            // that it does not end, and the switch-off does not go on, before the pool's save of the choice is held
+            // on its way to the settings.
+            var before = Hold(service);
+            Reached(before.Busy, "the worker to be held");
+            service.SelectModel(first);
+            var after = Hold(service);
+            var off = Task.Factory.StartNew(
+                () => settings.UpdateServer(settings.Server with { PointingModel = false }),
+                TaskCreationOptions.LongRunning);
+            SessionHarness.Until(() => slots[1].Mount.PointingModel is null, "the switch-off to take the model away");
+            settings.Holding = true;
+            before.Free.Set();
+            Reached(after.Busy, "the worker to have changed the model");
+            Reached(settings.Held, "the choice to be on its way to the settings from the thread pool");
+            ActiveModel.ShouldBe(second);
+            after.Free.Set();
+            await off.WaitAsync(TimeSpan.FromSeconds(30));
+
+            // The switch-off saved it itself: the pool's save is still held.
+            ActiveModel.ShouldBe(first);
+
+            // The held save comes after another model is in the settings, as one chosen later would be.
+            Save(_h.Settings, second);
+            settings.Free.Set();
+            Reached(settings.Done, "the held save to be let through");
+            ActiveModel.ShouldBe(second, "a choice already saved was written again, over a later one");
+        }
+        finally
+        {
+            settings.Free.Set();
+        }
+        GC.KeepAlive(telescope);
     }
 
     // A model file holding one series: twelve syncs spread over both pier sides.
