@@ -112,7 +112,12 @@ public sealed class ReviewOfLimitsTests
 
         h.Elapse(180, 5);
 
-        Thread.Sleep(500);
+        // The park a limit asks for is made or let go on another thread, and no wait of a length shows that it was let
+        // go. The asking is over, as every look was made on this thread: so when as many have been settled as were
+        // asked for, none is still to come.
+        h.Layer.LimitParksAsked.ShouldBeGreaterThan(0, "the limit asked for no park");
+        SpinWait.SpinUntil(() => h.Layer.LimitParksSettled == h.Layer.LimitParksAsked, TimeSpan.FromSeconds(30))
+            .ShouldBeTrue("the park the limit asked for was neither made nor let go");
         h.Layer.AtPark.ShouldBeFalse();
         h.Layer.Slewing.ShouldBeFalse();
         parking.ShouldBeEmpty();

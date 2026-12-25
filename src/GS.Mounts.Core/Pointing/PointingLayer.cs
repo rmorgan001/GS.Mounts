@@ -165,6 +165,9 @@ public sealed class PointingLayer : IDisposable
     private long _halts;
     private int _stopsUnderWay;
     private long _limitHalts;
+    // The parks that limits have asked for, and those since made or let go: for a test to wait on.
+    private int _limitParksAsked;
+    private int _limitParksSettled;
     // Where the axes were at the last look, to tell what a commanded axis moved from what tracking did.
     private AxisPosition _movedFrom;
     // What the log was last told, so that only changes are noted.
@@ -286,6 +289,13 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>A limit has started a park at the named position; the owner saves it as the chosen one.</summary>
     public event EventHandler<string>? ParkingAtLimit;
+
+    /// <summary>How many parks limits have asked for. Each is made or let go away from the look that found it.
+    /// </summary>
+    internal int LimitParksAsked => Volatile.Read(ref _limitParksAsked);
+
+    /// <summary>How many of those have been made, let go or failed: all of them, once none is still to come.</summary>
+    internal int LimitParksSettled => Volatile.Read(ref _limitParksSettled);
 
     /// <summary>A park at a named position other than the chosen one has begun, so that it can be made the chosen one.</summary>
     public event EventHandler<string>? ParkingAtNamed;
@@ -620,6 +630,7 @@ public sealed class PointingLayer : IDisposable
     {
         if (Interlocked.Exchange(ref _limitPark, null) is not { } park) return;
         var halts = Interlocked.Read(ref _limitHalts);
+        Interlocked.Increment(ref _limitParksAsked);
         ThreadPool.QueueUserWorkItem(_ =>
         {
             try
@@ -642,6 +653,10 @@ public sealed class PointingLayer : IDisposable
                 string failed;
                 lock (_apply) failed = StopWithFault($"Parking at the limit failed: {e.Message}", FaultKind.Limit);
                 Report(failed);
+            }
+            finally
+            {
+                Interlocked.Increment(ref _limitParksSettled);
             }
         });
     }

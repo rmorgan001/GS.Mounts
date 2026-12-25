@@ -96,14 +96,17 @@ internal sealed class MountConnection : IDisposable
 
     private readonly MountRecords _records;
     private volatile bool _serialFault;
+    // Runs what the link's news starts, on a pool thread.
+    private readonly Action<Action> _onPool;
 
     private string? SerialPort(SlotSettings settings) =>
         settings.Transport is { Kind: TransportKind.Serial } serial ? _services.SerialPortOf(serial) : null;
 
-    private MountConnection(int slot, SessionServices services)
+    private MountConnection(int slot, SessionServices services, Action<Action> onPool)
     {
         _slot = slot;
         _services = services;
+        _onPool = onPool;
         _records = new MountRecords(services.Monitor, slot);
     }
 
@@ -113,9 +116,11 @@ internal sealed class MountConnection : IDisposable
     /// <param name="slot">Slot number.</param>
     /// <param name="services">Shared services.</param>
     /// <param name="lost">Called on a pool thread if the link gives the mount up.</param>
-    public static MountConnection Open(int slot, SessionServices services, Action<MountConnection> lost)
+    /// <param name="onPool">Runs what the link's news starts on a pool thread; the owner counts it.</param>
+    public static MountConnection Open(
+        int slot, SessionServices services, Action<MountConnection> lost, Action<Action> onPool)
     {
-        var connection = new MountConnection(slot, services);
+        var connection = new MountConnection(slot, services, onPool);
         try
         {
             connection.Build(lost);
@@ -204,7 +209,7 @@ internal sealed class MountConnection : IDisposable
                 ReplyWaitFloor = device.ReplyWaitFloor, SummaryInterval = TimeSpan.FromMinutes(1)
             });
         // Raised on the link thread.
-        link.StopConfirmationChanged += (_, unconfirmed) => ThreadPool.QueueUserWorkItem(_ =>
+        link.StopConfirmationChanged += (_, unconfirmed) => _onPool(() =>
             Attempt("noting whether the mount stopped", () => NoteStop(unconfirmed)));
         _teardown.Push(link.Dispose);
         link.Start();
@@ -338,7 +343,7 @@ internal sealed class MountConnection : IDisposable
             // On the link thread, which must not be made to wait for itself.
             // Closing disconnects the link, which is not news.
             if (_closing) return;
-            ThreadPool.QueueUserWorkItem(_ => Attempt("following the link", () =>
+            _onPool(() => Attempt("following the link", () =>
             {
                 Log(now is LinkState.Connected ? MonitorType.Information : MonitorType.Warning, $"Link {now}");
                 if (now == LinkState.SerialFault)

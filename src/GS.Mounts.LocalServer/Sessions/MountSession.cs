@@ -311,7 +311,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         _opening = true;
         try
         {
-            var opened = MountConnection.Open(slot, services, Lost);
+            var opened = MountConnection.Open(slot, services, Lost, OnPool);
             // Before the connection is seen, so that PEC never reads the last connection's answer for this one.
             ConnectedAtPark = opened.Mount.Layer.AtPark;
             // Also before it is seen: a curve is never held against what the last connection's step count counted from.
@@ -745,6 +745,31 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         Task counted;
         lock (_stepGate) counted = _stepCountSaved;
         counted.Wait(TimeSpan.FromSeconds(5));
+    }
+
+    // What the link's news starts runs on pool threads, away from the link's own.
+    private int _linkWork;
+
+    /// <summary>
+    /// How much of what the link's news started has not finished. The link's thread starts it, so once the link is
+    /// closed nothing more begins: the tests wait for none, where there is nothing else to wait for.
+    /// </summary>
+    internal int LinkWorkUnderWay => Volatile.Read(ref _linkWork);
+
+    private void OnPool(Action work)
+    {
+        Interlocked.Increment(ref _linkWork);
+        ThreadPool.QueueUserWorkItem(_ =>
+        {
+            try
+            {
+                work();
+            }
+            finally
+            {
+                Interlocked.Decrement(ref _linkWork);
+            }
+        });
     }
 
     // The link could not reopen: the slot is disconnected and clients find it so.

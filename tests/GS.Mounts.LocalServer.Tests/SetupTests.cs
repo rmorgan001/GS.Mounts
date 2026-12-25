@@ -25,6 +25,7 @@ using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -130,10 +131,11 @@ public sealed class SetupTests : IDisposable
     [Fact]
     public async Task A_page_that_comes_back_in_time_keeps_the_request_open()
     {
-        // A longer time to come back in than the other tests use, so that a busy computer that sets this thread aside
-        // between the closing and the reopening is not taken for a page that stayed away.
+        // The time to come back in is measured by a clock that the test moves, so that a busy computer that sets this
+        // thread aside between the closing and the reopening is not taken for a page that stayed away.
+        var time = new FakeTimeProvider();
         var grace = TimeSpan.FromSeconds(2);
-        var coordinator = new SetupCoordinator((slot, session) => _opened.Enqueue((slot, session)), grace);
+        var coordinator = new SetupCoordinator((slot, session) => _opened.Enqueue((slot, session)), grace, time);
         var request = Task.Factory.StartNew(
             () => coordinator.RequestSetup(1, TimeSpan.FromSeconds(60)), CancellationToken.None,
             TaskCreationOptions.LongRunning, TaskScheduler.Default);
@@ -142,10 +144,13 @@ public sealed class SetupTests : IDisposable
         coordinator.PageClosed(1, Opened(1));
         coordinator.PageOpened(1, Opened(1)); // a reload
 
-        await Task.Delay(grace + TimeSpan.FromMilliseconds(500));
+        // The time runs out, and what it does then is done on another thread: it is over when it has been counted.
+        time.Advance(grace);
+        SessionHarness.Until(() => coordinator.GracesOver == 1, "the time to come back in to run out");
 
+        // Had it ended the request, there would be none left for the page to complete.
         request.IsCompleted.ShouldBeFalse();
-        coordinator.Complete(1, Opened(1), SetupResult.Saved);
+        coordinator.Complete(1, Opened(1), SetupResult.Saved).ShouldBeTrue();
         (await request).ShouldBe(SetupResult.Saved);
     }
 

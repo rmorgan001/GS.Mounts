@@ -4,5 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="GS.Mounts.Core.Tests" />
+    <InternalsVisibleTo Include="GS.Mounts.Drivers.Tests" />
   </ItemGroup>
 </Project>
