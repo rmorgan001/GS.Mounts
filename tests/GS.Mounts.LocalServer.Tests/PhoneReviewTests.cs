@@ -682,6 +682,157 @@ public sealed class PhoneReviewTests : IDisposable
         _sender.Sent.Select(m => (m.Event, m.Key)).ShouldBe([(PhoneEvent.Raised, AlertCatalog.Link(2))]);
     }
 
+    [Fact]
+    public async Task Alerts_that_came_and_went_in_an_outage_arrive_as_one_message_with_their_cleareds()
+    {
+        var box = Box(_webhook);
+        Down(_webhook);
+        for (var id = 1; id <= 8; id++)
+        {
+            box.Post(Message(id));
+            await Minutes(box, 2);
+            box.Over(id);
+            box.Post(Cleared(id));
+            await Minutes(box, 1);
+        }
+        await Minutes(box, 6);
+        var delivered = Up(_webhook);
+
+        await Minutes(box, 3);
+
+        delivered.Count.ShouldBeLessThanOrEqualTo(3, "more than three that waited go as one");
+        var said = Lines(delivered);
+        said.Count.ShouldBe(16, "each is said once");
+        for (var id = 1; id <= 8; id++)
+        {
+            var told = said.FindIndex(l => l.EndsWith($"message {id}"));
+            told.ShouldBeGreaterThanOrEqualTo(0, $"alert {id} is told of");
+            said.FindIndex(l => l.EndsWith($"cleared {id}")).ShouldBeGreaterThan(told, $"alert {id} ends after it");
+        }
+    }
+
+    [Fact]
+    public async Task Alerts_that_came_while_a_limit_held_the_channel_go_as_one_when_it_ends()
+    {
+        var box = Box(_webhook);
+        _webhook.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime.AddMinutes(5));
+        box.Post(Message(1));
+        await Pass(box, TimeSpan.FromSeconds(1));
+        _webhook.Sent.Count.ShouldBe(1);
+        for (var id = 2; id <= 10; id++)
+        {
+            box.Post(Message(id));
+            await Pass(box, TimeSpan.FromSeconds(20));
+        }
+        _webhook.Sent.Count.ShouldBe(1, "the channel is held");
+        var delivered = Up(_webhook);
+
+        await Minutes(box, 6);
+
+        var one = delivered.ShouldHaveSingleItem();
+        one.Title.ShouldContain("10 alerts");
+        var said = one.Message.Split('\n');
+        said.ShouldAllBe(l => l.StartsWith("At "));
+        for (var id = 1; id <= 10; id++) said.ShouldContain(l => l.EndsWith($"message {id}"), $"alert {id} is told of");
+    }
+
+    [Fact]
+    public async Task Three_that_came_while_a_limit_held_the_channel_still_go_separately()
+    {
+        var box = Box(_webhook);
+        _webhook.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime.AddMinutes(5));
+        box.Post(Message(1));
+        await Pass(box, TimeSpan.FromSeconds(1));
+        box.Post(Message(2));
+        box.Post(Message(3));
+        var delivered = Up(_webhook);
+
+        await Minutes(box, 6);
+
+        delivered.Count.ShouldBe(3);
+        delivered.ShouldAllBe(d => d.Title == "GS Mount 1 · LinkLost");
+        for (var id = 1; id <= 3; id++) delivered.ShouldContain(d => d.Message.EndsWith($"message {id}"));
+    }
+
+    [Fact]
+    public async Task Each_alert_of_a_joined_message_has_its_own_time_in_a_summary()
+    {
+        var box = Box();
+        Down();
+        _time.Pass(TimeSpan.FromSeconds(59));
+        var first = _time.Now.UtcDateTime;
+        box.Post(Message(1));
+        _time.Pass(TimeSpan.FromSeconds(1.5));
+        var second = _time.Now.UtcDateTime;
+        box.Post(Message(2));
+        // The two go as one, which fails; and three more after it, each by itself.
+        await Pass(box, TimeSpan.FromSeconds(1));
+        _sender.Sent.ShouldHaveSingleItem().Title.ShouldContain("2 alerts");
+        for (var id = 3; id <= 5; id++)
+        {
+            box.Post(Message(id));
+            await Pass(box, TimeSpan.FromSeconds(3));
+        }
+        _sender.Sent.Count.ShouldBeGreaterThanOrEqualTo(4);
+        // The service is back as the sixth is tried, after whatever else was due at that moment.
+        var (up, delivered) = (false, new List<OutgoingAlert>());
+        _sender.Answer = a =>
+        {
+            if (a.Message == "message 6") up = true;
+            if (!up) return Says(SendOutcome.Retry);
+            delivered.Add(a);
+            return Says(SendOutcome.Sent);
+        };
+        box.Post(Message(6));
+
+        await Pass(box, TimeSpan.FromSeconds(3));
+        await Minutes(box, 3);
+
+        delivered.Count.ShouldBe(2);
+        var summary = delivered[1];
+        summary.Title.ShouldContain("5 alerts");
+        var said = summary.Message.Split('\n');
+        said.Length.ShouldBe(5);
+        said.ShouldAllBe(l => l.StartsWith("At "));
+        $"{second.ToLocalTime():HH:mm}".ShouldNotBe($"{first.ToLocalTime():HH:mm}");
+        said.ShouldContain(l => l.StartsWith($"At {first.ToLocalTime():HH:mm}: ") && l.EndsWith("message 1"));
+        said.ShouldContain(l => l.StartsWith($"At {second.ToLocalTime():HH:mm}: ") && l.EndsWith("message 2"));
+    }
+
+    [Fact]
+    public async Task A_cleared_comes_after_its_alert_in_a_summary_though_the_alert_is_in_a_later_one_of_waking()
+    {
+        var box = Box(_webhook);
+        // The service is back as the fifth is tried, after whatever else was due at that moment.
+        var (up, delivered) = (false, new List<OutgoingAlert>());
+        _webhook.Answer = a =>
+        {
+            if (a.Message == "message 5") up = true;
+            if (!up) return Says(SendOutcome.Retry);
+            delivered.Add(a);
+            return Says(SendOutcome.Sent);
+        };
+        box.Post(Message(1));
+        await Minutes(box, 10);
+        box.Over(1);
+        box.Post(Cleared(1));
+        await Minutes(box, 6);
+        // Asleep and awake again: the alert is old enough for the summary made on waking, its "cleared" is not.
+        box.Pause();
+        box.Resume();
+        for (var id = 2; id <= 4; id++) box.Post(Message(id));
+        await Minutes(box, 1);
+        box.Post(Message(5));
+
+        await Minutes(box, 3);
+
+        delivered.Count.ShouldBe(2);
+        var said = Lines(delivered);
+        var told = said.FindIndex(l => l.EndsWith("message 1"));
+        told.ShouldBeGreaterThanOrEqualTo(0);
+        said.FindIndex(l => l.EndsWith("cleared 1")).ShouldBeGreaterThan(told);
+    }
+
     // ---- The card ----------------------------------------------------------------------------------------
 
     private PhoneSetup Setup(Action<ChannelSet>? works = null, IAlertService? alerts = null) => new(

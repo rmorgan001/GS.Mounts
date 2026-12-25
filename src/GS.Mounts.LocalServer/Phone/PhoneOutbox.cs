@@ -45,6 +45,8 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         public int Told = 1;
         // Made of what waited too long, a line for each with its time.
         public bool Summary;
+        // The messages it was joined from, each with its own time.
+        public List<OutgoingAlert>? Parts;
     }
 
     private sealed record Stopping(string Receipt, DateTime Since, DateTime Due);
@@ -272,7 +274,8 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         if (_blocked != default)
         {
             _blocked = default;
-            Summarise(now, i => now - i.Posted > Stale, Held + 1, "held back");
+            // All that the hold kept back, whether or not it was ever tried.
+            Summarise(now, _ => true, Held + 1, "held back");
         }
         var item = _queue.FirstOrDefault(i => i.Due <= now && !Behind(i));
         if (item is null) return null;
@@ -286,6 +289,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         _queue.RemoveAll(with.Contains);
         with.Insert(0, item);
         var mount = item.Alert.Mount ?? "GS.Mounts";
+        item.Parts = [.. with.Select(i => i.Alert)];
         item.Alert = Merge(with, item.Alert.Slot, $"{mount} · {with.Count} alerts",
             i => $"{i.Alert.Title.Replace(mount + " · ", "")}: {i.Alert.Message}");
         foreach (var other in with.Skip(1)) item.Ids.UnionWith(other.Ids);
@@ -302,15 +306,24 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
     private void Summarise(DateTime now, Func<Item, bool> which, int least, string why)
     {
         var old = _queue.Where(which).OrderBy(i => i.Posted).ToList();
+        // A "cleared" comes after its alert, though that is in a summary made since.
+        foreach (var cleared in old.Where(i => i.Alert.Event == PhoneEvent.Cleared).ToList())
+        {
+            var alert = old.FindLastIndex(i => i.Alert.Event != PhoneEvent.Cleared && i.Ids.Overlaps(cleared.Ids));
+            if (alert < old.IndexOf(cleared)) continue;
+            old.Remove(cleared);
+            old.Insert(alert, cleared);
+        }
         // Of an alert told of more than once, the newest word only; that it is over is still said, after it.
         var told = old.Where((item, at) => item.Alert.Event == PhoneEvent.Cleared || !old.Skip(at + 1).Any(later =>
             later.Alert.Event != PhoneEvent.Cleared && later.Ids.IsSupersetOf(item.Ids))).ToList();
         if (told.Count < least) return;
         _queue.RemoveAll(old.Contains);
-        // A summary that did not get through is in it line by line, and counts for as many as it told of.
+        // A summary that did not get through is in it line by line, and counts for as many as it told of. A joined
+        // message is in it alert by alert.
         var count = told.Sum(i => i.Told);
-        var summary = Merge(told, null, $"GS.Mounts · {count} alerts {why}",
-            i => i.Summary ? i.Alert.Message : $"At {When(i.Alert, now)}: {i.Alert.Title}: {i.Alert.Message}");
+        var summary = Merge(told, null, $"GS.Mounts · {count} alerts {why}", i => i.Summary ? i.Alert.Message
+            : string.Join('\n', (i.Parts ?? [i.Alert]).Select(a => $"At {When(a, now)}: {a.Title}: {a.Message}")));
         _queue.Add(new Item
         {
             Alert = summary with { Count = count }, Posted = now, Due = now, Ids = [.. old.SelectMany(i => i.Ids)],
@@ -334,10 +347,13 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         return _seen = now;
     }
 
-    // What is waiting after a failure is tried now: as one message if much has piled up, as after sleep.
-    private void Release(DateTime now)
+    // What is waiting after a failure is tried now: as one message if much has piled up, as after sleep. What waits
+    // with it and was never tried is counted too: a "cleared" that waited for its alert is in the summary after it.
+    // A message that gets through with nothing failed before it, itself included, releases nothing.
+    private void Release(DateTime now, bool late = false)
     {
-        Summarise(now, i => i.Tries > 0, Held + 1, "delayed");
+        if (!late && !_queue.Any(i => i.Tries > 0)) return;
+        Summarise(now, _ => true, Held + 1, "delayed");
         foreach (var item in _queue.Where(i => i.Tries > 0)) item.Due = now;
     }
 
@@ -408,7 +424,7 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
                         _untold.ExceptWith(item.Ids);
                     }
                     _limited = 0;
-                    Release(Clock());
+                    Release(Clock(), late: item.Tries > 1);
                 }
                 break;
             case SendOutcome.Refused:
