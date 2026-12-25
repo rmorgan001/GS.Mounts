@@ -22,8 +22,8 @@ section.
 ## Reviews of the review fixes, 2026-12-25
 
 The fixes of #95 to #97, and of #103 and #104, were reviewed: 1 high, 3 medium and 40 low findings. All were dealt
-with the same day. The record, with what each fix left, is `reviews/2026-12-25-fix-reviews.md`. None of it is in a
-release yet: 0.1.9 is the last.
+with the same day (#108, #109). The record, with what each fix left, is `reviews/2026-12-25-fix-reviews.md`. All of it
+is in release 0.1.10, with nothing else.
 
 **Decided by the owner, 2026-12-25, and so not open:**
 

@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-25
+
 ### Fixed
 
 - **Importing across the equator onto a connected mount:** importing a site and park positions from a mount on the other side of the equator, while this mount was connected, made it park at the mirror image of its own park position, and then say the wrong thing about which side of the equator the site was on. An import now leaves the mount's own park and home positions as they are; they are turned, together with the imported ones, when the mount next connects.
