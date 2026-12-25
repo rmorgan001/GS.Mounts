@@ -109,9 +109,9 @@ if it were ever called before the folder is taken, which nothing does today; a l
 disposed for each PHD2 reconnection; and a look of the PEC engine that never returned would hold the count of finished
 looks back. One note was acted on: the worker that gives up its work now logs a warning, not an ordinary line.
 
-**Not part of this, and why:** the fork rule below was the owner's to decide, and was kept the same day. The pulse timing test's limits and the GoTo on
-a starved processor are as the owner left them. Code cleanup is not a fix. Nothing here was tried on a mount, a phone
-or with PHD2.
+**Not part of this, and why:** the fork rule below was the owner's to decide, and was kept the same day. The pulse
+timing test's limits and the GoTo on a starved processor are as the owner left them. Code cleanup is not a fix.
+Nothing here was tried on a mount, a phone or with PHD2.
 
 ## Reviews of the review fixes, 2026-12-25
 
