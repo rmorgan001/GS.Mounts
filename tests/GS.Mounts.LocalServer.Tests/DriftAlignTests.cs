@@ -17,6 +17,7 @@ using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Phd;
 using GS.Mounts.LocalServer.Sessions;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -204,8 +205,12 @@ public sealed class DriftAlignTests : IDisposable
 
     private DriftAlignService? _service;
 
+    // A clock the test moves, for a test of a limit short enough that a slow computer would run into it where it is not
+    // meant. Null leaves the service on the computer's own clock. Read when the service is made, at its first use.
+    private FakeTimeProvider? _time;
+
     private DriftAlignService Service => _service ??= new DriftAlignService(
-        1, () => _settings, _mount, Connect, _log, options: _fast, note: _owed);
+        1, () => _settings, _mount, Connect, _log, _time, _fast, _owed);
 
     public void Dispose() => _service?.Dispose();
 
@@ -222,10 +227,28 @@ public sealed class DriftAlignTests : IDisposable
         get { lock (_world.Guides) return _world.Guides.Last(); }
     }
 
-    private void Until(Func<bool> condition, string what) => SessionHarness.Until(condition, what, 10);
+    // Long limits: they are met only by a test that fails, and a loaded computer can be seconds late.
+    private void Until(Func<bool> condition, string what)
+    {
+        if (_time is null)
+        {
+            SessionHarness.Until(condition, what, 30);
+            return;
+        }
+
+        // The test's own clock goes on in small steps for as long as the wait lasts, and stops with it: once what is
+        // waited for is seen, at most one step more has passed.
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (waited.Elapsed > TimeSpan.FromSeconds(30)) throw new TimeoutException($"Waited for {what}");
+            _time.Advance(TimeSpan.FromMilliseconds(10));
+            Thread.Sleep(1);
+        }
+    }
 
     // The stage has ended and put PHD2 back.
-    private void Ended() => SpinWait.SpinUntil(() => Service.Finished.IsCompleted, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+    private void Ended() => SpinWait.SpinUntil(() => Service.Finished.IsCompleted, TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
     private void WaitFor(DriftPhase phase) => Until(() => Service.Read().Phase == phase, $"phase {phase}");
 
@@ -825,10 +848,15 @@ public sealed class DriftAlignTests : IDisposable
         Feed(1, minutes: 1);
         var first = Guide;
         _world.AppState = "Stopped";
+        // The reconnection is held until the pause has been seen: left to itself it comes within a few hundredths of
+        // a second, and a computer busy for that long would never see the pause at all.
+        var hold = _world.HoldConnect = new TaskCompletionSource();
 
         first.Drop();
         WaitFor(DriftPhase.Paused);
         Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
+        _world.HoldConnect = null;
+        hold.SetResult();
 
         Until(() => Service.Read().Phase == DriftPhase.Measuring, "the reconnect");
         _world.Guides.Count.ShouldBe(2);
@@ -843,7 +871,13 @@ public sealed class DriftAlignTests : IDisposable
     [InlineData("frames")]
     public void PHD2_closed_while_the_measurement_is_paused_is_reconnected_to_and_the_measurement_goes_on(string paused)
     {
-        if (paused == "frames") _fast = _fast with { NoFramesLimit = TimeSpan.FromMilliseconds(150) };
+        // The limit on frames is short, so the clock is the test's own: on the computer's, one busy for that long
+        // after the reconnection would have the measurement paused again before it was seen to go on.
+        if (paused == "frames")
+        {
+            _fast = _fast with { NoFramesLimit = TimeSpan.FromMilliseconds(150) };
+            _time = new FakeTimeProvider();
+        }
         Measuring();
         Feed(1, minutes: 1);
         var first = Guide;
@@ -1293,8 +1327,10 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void PHD2_sending_no_frames_pauses_the_stage_until_they_come()
     {
-        // Read when the service is made, which is at its first use.
+        // Read when the service is made, which is at its first use. The clock is the test's own, so that the limit is
+        // passed when the test waits for it and at no other time, however slow the computer.
         _fast = _fast with { NoFramesLimit = TimeSpan.FromMilliseconds(400) };
+        _time = new FakeTimeProvider();
         Measuring();
         Guide.Emit(new PhdSample(_clock, 0, 5));
         Service.Read().Samples.Count.ShouldBe(1);
@@ -1322,9 +1358,13 @@ public sealed class DriftAlignTests : IDisposable
         Feed(1, minutes: 1);
         _world.AppState = "Stopped";
         _world.FailFinds = 3; // every try of the first reconnection
+        // Held until the pause has been seen, which is otherwise over in a tenth of a second.
+        var hold = _world.HoldConnect = new TaskCompletionSource();
 
         Guide.Drop();
         WaitFor(DriftPhase.Paused);
+        _world.HoldConnect = null;
+        hold.SetResult();
         Until(() => Service.Read().Phase == DriftPhase.Measuring, "the second reconnection");
 
         _world.Guides.Count.ShouldBeGreaterThanOrEqualTo(3);
