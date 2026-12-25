@@ -188,7 +188,7 @@ public sealed class DriftCardPageTests
     {
         // A PHD2 that never answers, so that the stage stays running. It is the test's own: an address on the network
         // that was expected not to answer was reached for before, and a network that refuses it at once ends the stage.
-        using var h = new SessionHarness(withAlerts: false, phd: true)
+        using var h = new SessionHarness(withAlerts: false)
         {
             Phd = (_, token) =>
             {
