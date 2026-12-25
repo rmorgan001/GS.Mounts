@@ -487,6 +487,7 @@ internal sealed class MountConnection : IDisposable
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.Detail += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
+                service.WorkGivenUp += (_, text) => Log(MonitorType.Warning, $"PointingModel|{text}");
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
                 service.ModelChanged += (_, id) => ModelChosen(id);
                 try

@@ -8,6 +8,14 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **PEC:** a saved curve that is out of step with the worm is still told why at later connections: the mount connected unparked, the step count jumped, or a ReSync or an Auto Home set it afresh, each now "during an earlier connection". Before, the reason was forgotten at the next connection. The note under each curve, the PEC tour and the help now name every cause, where they named only an unparked start.
+- **Drift alignment:** pressing Measure again at the moment the connection to PHD2 dropped, or after a measurement that ended with the connection gone, ended the stage with "PHD2 refused a request". The card now shows the connection as lost, waits for PHD2, and measures when it is back. A guide star lost again straight after a reconnection now gets the full 30 seconds before the measurement pauses.
+- **Pointing model:** a mount that reconnected while its pointing model was still finishing a long fit from the last connection could have two copies of the model writing the same files, and the old one could save over the new. The old one now stops, and the session log has a warning.
+- **Shutdown:** if the server closed before the log writer had finished, the last lines of the logs were lost without a word. The closing now writes them itself, or says how many were not written. The notices are saved at shutdown even if another program has the file open for a moment.
+- **Mount link:** on a very busy computer a reply that had already arrived from the mount could be thrown away and counted as a timeout. It is now taken.
+
 ## [0.1.11] - 2026-12-25
 
 ### Fixed

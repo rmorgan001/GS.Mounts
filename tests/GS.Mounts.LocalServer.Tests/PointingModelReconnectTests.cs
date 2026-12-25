@@ -16,6 +16,7 @@
 using System.Reflection;
 using System.Text.Json;
 using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Infrastructure.PointingModel;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
@@ -110,7 +111,9 @@ public sealed class PointingModelReconnectTests : IDisposable
         // It ended at the save that was queued for it, and the log says so. Its save would have put the frame of the
         // last connection, marked as left in order, over that of the mount as connected now. The frame alone does not
         // show that: the new service saves its own again at its first read of the position.
-        _h.Monitor.Entries.Count(e => e.Message.Contains("stopped with work unsaved")).ShouldBe(1);
+        // As a warning: work was lost, and the frame is uncertain for it.
+        _h.Monitor.Entries.Count(e => e.Message.Contains("stopped with work unsaved")
+                                      && e.Type == MonitorType.Warning).ShouldBe(1);
         var saved = SavedFrame();
         saved.GetProperty("FrameId").GetGuid().ShouldBe(frame);
         saved.GetProperty("CleanExit").GetBoolean().ShouldBeFalse(

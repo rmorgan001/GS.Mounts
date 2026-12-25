@@ -138,6 +138,12 @@ public sealed class PointingModelService : IDisposable
     /// <summary>The files could not be written, three times running (spec 10.3). Raised on the worker thread.</summary>
     public event EventHandler<string>? StorageWarning;
 
+    /// <summary>
+    /// This service's worker outlasted its dispose and has stopped with work unsaved, the mount's folder being the
+    /// next connection's (spec 10.3). A warning for the log. Raised on the worker thread, after the dispose.
+    /// </summary>
+    public event EventHandler<string>? WorkGivenUp;
+
     /// <summary>Another model became the active one; the id is for the mount's settings. Raised on the worker thread.</summary>
     public event EventHandler<Guid>? ModelChanged;
 
@@ -1048,8 +1054,8 @@ public sealed class PointingModelService : IDisposable
         var gone = new ObjectDisposedException(nameof(PointingModelService));
         foreach (var waiter in _waiters) waiter.TrySetException(gone);
         _waiters.Clear();
-        Raise("The pointing model of the connection before stopped with work unsaved: "
-              + "the mount has connected again and the files are the new connection's");
+        WorkGivenUp?.Invoke(this, "The pointing model of the connection before stopped with work unsaved: "
+                                  + "the mount has connected again and the files are the new connection's");
     }
 
     // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.

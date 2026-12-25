@@ -106,6 +106,7 @@ public sealed class PointingModelTwoServicesTests : IDisposable
     public async Task A_worker_that_outlasted_its_dispose_does_not_save_its_frame_over_that_of_the_next_connection()
     {
         var notices = new List<string>();
+        var given = new List<string>();
         using var ranOn = new ManualResetEventSlim();
         // The disconnect waits behind the long fit, with its save of the frame as left in order, and one more event
         // behind that.
@@ -114,6 +115,10 @@ public sealed class PointingModelTwoServicesTests : IDisposable
             service.Notice += (_, text) =>
             {
                 lock (notices) notices.Add(text);
+            };
+            service.WorkGivenUp += (_, text) =>
+            {
+                lock (given) given.Add(text);
             };
             service.Disconnect(orderly: true);
             service.Configure(options =>
@@ -137,9 +142,11 @@ public sealed class PointingModelTwoServicesTests : IDisposable
         var saved = SavedFrame();
         saved.FrameId.ShouldBe(current, "the worker of the connection before saved its frame over the present one");
         saved.CleanExit.ShouldBeFalse();
-        // It ended at the first thing it would have written, and said so once.
+        // It ended at the first thing it would have written, and said so once: as work given up, which the server
+        // logs as a warning, and not as an ordinary line.
         ranOn.IsSet.ShouldBeFalse("the worker went on to what was queued behind the save");
-        lock (notices) notices.Count(n => n.Contains("stopped with work unsaved")).ShouldBe(1);
+        lock (given) given.Count(n => n.Contains("stopped with work unsaved")).ShouldBe(1);
+        lock (notices) notices.ShouldNotContain(n => n.Contains("stopped with work unsaved"));
         Should.NotThrow(() => first.Observe(_park));
         await Should.ThrowAsync<ObjectDisposedException>(() => first.Drain());
     }

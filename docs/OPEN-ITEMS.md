@@ -19,6 +19,100 @@ fixed, and release 0.1.9: see "Tests and the clock" below.
 Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see the next
 section.
 
+## Everything fixable fixed before the owner's tests, 2026-12-25 (#116, release 0.1.12)
+
+The owner asked for every known fault that can be fixed without a mount to be fixed, and in a published build, before
+testing by hand begins. What the fixes of #114 left, the notes of the sweep and the tests still trusting the clock
+were all gone through. Each fault was shown by a test that failed first, and each rewritten test was seen to fail with
+its behaviour broken. Release 0.1.11 was published without these: 0.1.12 is the build to test.
+
+**Fixed in the server:**
+
+- **PEC: the reason a curve is out of step lasts.** It is saved with the slot's PEC settings (`LineagesEnded`, at most
+  64, the schema still version 3), so a later connection says "during an earlier connection" or "when an earlier
+  connection was made". A curve that went out of step before 0.1.12 still reads "has started afresh since the curve
+  was made". The list belongs to the mount's step count: settings from a file, from another mount and from the
+  defaults keep the slot's own.
+- **PEC: the words that named only the unparked cause.** The note under each curve, the PEC tour and three places in
+  the help now name every cause, in five languages.
+- **Drift alignment: Measure again with the connection to PHD2 gone.** Pressed as the connection drops, or after a
+  measurement that ended with it gone, it ended the stage with "PHD2 refused a request". The card now shows the
+  connection as lost, waits for PHD2 and measures when it is back. Three ways into it were found, and a fourth fault
+  beside them: `Acquire` took its connection before it looked at the mount.
+- **Drift alignment: the star-lost timer across a reconnection.** A star lost before a reconnection was counted
+  against a star lost just after it. The timer is now ended where a reconnection is taken up.
+- **Pointing model: two services on one mount's files.** A worker still at a long fit when its connection closed went
+  on saving, and a reconnection started a second service on the same folder: the old one saved its frame over the new,
+  and a rename queued behind the fit renamed the files under it. One service at a time now holds a folder
+  (`PointingModelFolderHold`). The new connection takes it once the write under way has ended, within 10 s; the old
+  worker ends at the next thing it would read or write, and the log has a warning.
+- **The last log lines at shutdown.** When the 30 s wait for the log writer runs out, the closing thread now writes
+  what is queued itself, for at most 10 s more, and a last warning says how many entries were not written. The notice
+  of a warning is now raised after the entry's lines are written, where it was raised between two of them.
+- **The notices file at shutdown.** The save made at closing is tried five times, half a second apart, where it was
+  tried once.
+- **The link: a reply that is already waiting.** A link thread kept from running past its wait reported no reply
+  though the reply had arrived. `ReplyReader` now takes what is waiting before it gives up, without waiting longer.
+
+**Tests made sound.** Each of these was listed below as still trusting the clock.
+
+- The three PEC checks that nothing was played unasked, and `Play_on_connect_starts_nothing_with_the_PEC_tab_off`:
+  `PecEngine.LooksFinished` counts looks wholly finished, in order. A late start made on purpose passed all four
+  before and fails all four now.
+- `PecDisconnectTests`: the wait for the session to close is asserted.
+- `SlotHealthTests.Evaluating_asks_the_mount_nothing`: requests are counted between two questions put through the link
+  (`SessionHarness.AskThrough`).
+- `MountLinkSafeStopTests`: `MountLinkOptions.LongestRecovery` (30 s as before) is set to an hour, so no limit on real
+  time is needed.
+- The Sky-Watcher goto-pulse tests and the 4.5 s wait that had to run out: the driver's three limits of its own are
+  timed by the link's clock, which a test can move. On the server that clock is the counter the stopwatch read.
+- `An_ASCOM_MoveAxis_then_silence_stops_the_axis`: the read of the rate is gone, and the alert names the axis.
+- `HealthGuidingTests`: the sleep before the check is a question through the link. Its 97 ms pacing is real time by
+  intent and stays. Left: with the fault it covers put in, it fails 2 runs of 3, as it did before.
+- `MonitorTests`: the close waits two minutes for the writer, not the server's 30 s.
+- `PointingModelSwitchTests.A_mount_connected_with_the_switch_on_gets_a_model_in_its_own_folder` failed the first
+  release run of 0.1.11. It looked once for `frame.json` as the service saved it a second time, and a save puts the
+  new file in the place of the old, leaving a moment with none of the name. It now waits for the file.
+- No test opens a socket to a PHD2 on the computer, and the harness now gives every test a PHD2 that is not running
+  unless it brings a stand-in. Left: a future test of the pulse chart's connection, or of a dither on a real session,
+  could still be given the settings' own port; that wants a seam in `PhdFeed` and `MountConnection`.
+
+**Looked at and left as it is:**
+
+- `MountSession.ConnectTimeout` of 30 s. No fault was found in what happens when it runs out: the caller is told the
+  mount did not connect in time, the queued open is not withdrawn, and the mount connects when the port opens. A
+  client told so is therefore connected a little later. That agrees with ASCOM's `Connecting`, and withdrawing the
+  connect would make a retry open the mount twice.
+
+**Left by these fixes:**
+
+- PEC: a mount never parked, or slewed often from its own hand control, fills the list to 64 entries. A version before
+  0.1.12 run for a while on the same settings can leave a home-sensor count with an older reason.
+- Drift alignment: a connection that drops during a slew, or while acquiring or settling, still ends the stage "PHD2
+  refused a request". In the instants at the end of a measurement the card shows Adjusting with the PHD2 link off
+  until Measure again is pressed. A reconnection is tried for as long as the stage runs; a limit on it would be the
+  owner's to set.
+- Pointing model: when a connection takes the folder from a worker still at work, what that worker had not saved is
+  given up, and the frame comes back uncertain. If the old worker's write does not end in 10 s the mount is connected
+  without the model. `LoadFrame` sets a frame aside as corrupt on any read error, so a good one held by another
+  program is set aside and the copy beside it used.
+- Shutdown: the worst close is now about 40 s. A write by the closing thread that never returns, as to a log folder on
+  a share that has gone, would hold the server open: it needs a stuck listener as well. Entries the closing thread
+  writes raise no notice.
+- The link: a read given up for a waiting stop is still given up whatever is in the buffer. That a read with no wait
+  returns at once on the serial and network transports is from reading their code; no port was opened.
+- The translations written with these fixes have not been read by a native speaker.
+
+**Read again by a reviewer of threading, before the merge:** nothing that would stop a release. Its small notes: the
+unbounded write at closing and the frame set aside, both above; `PointingModelFolderHold.Enter` ends a worker for good
+if it were ever called before the folder is taken, which nothing does today; a linked cancellation source is not
+disposed for each PHD2 reconnection; and a look of the PEC engine that never returned would hold the count of finished
+looks back. One note was acted on: the worker that gives up its work now logs a warning, not an ordinary line.
+
+**Not part of this, and why:** the fork decision below is the owner's. The pulse timing test's limits and the GoTo on
+a starved processor are as the owner left them. Code cleanup is not a fix. Nothing here was tried on a mount, a phone
+or with PHD2.
+
 ## Reviews of the review fixes, 2026-12-25
 
 The fixes of #95 to #97, and of #103 and #104, were reviewed: 1 high, 3 medium and 40 low findings. All were dealt
@@ -63,18 +157,15 @@ second pass under "Tests and the clock" below.
   - Left: nothing is put right until the mount connects, so Setup and the park pages show the old angles until then.
 - **The words for a PEC curve out of step.** The tab, the Actions card and the phone's Actions page give the reason
   that ended the curve's own step count: not parked at the connection, a jump, a ReSync, an Auto Home, or imported.
-  - Left: the reason is kept for the present connection only. At the next parked connection the words are "The
-    mount's step count has started afresh since the curve was made", which claims no reason. Keeping it would mean
-    saving it with the settings.
-  - Left: `PecResyncNote`, under every curve on the PEC tab, and the help pages still name only the unparked cause.
+  - Fixed afterwards (0.1.12, above): the reason was kept for the present connection only, and `PecResyncNote` and
+    the help pages named only the unparked cause.
   - The words in German, French, Italian and Chinese were written with the fix.
 - **A drift alignment reconnection that could guide through a slew.** It needed the connection to PHD2 to drop in the
   instant Measure again was accepted, or as a measurement completed. A reconnection is now ended, and waited for,
   before anything moves.
-  - Left: one of the three new tests does not catch, on every run, a version that ends the reconnection without
-    waiting for it (2 runs of 5).
-  - Seen beside it and left: Measure again on the same star with a reconnection under way ends "PHD2 refused a
-    request" where it could wait; a star-lost timer begun before a reconnection is not ended when it is taken up.
+  - Fixed afterwards (0.1.12, above): one of the three new tests did not catch its fault on every run (now 25 of
+    25); Measure again on the same star with a reconnection under way ended "PHD2 refused a request"; a star-lost
+    timer begun before a reconnection was not ended when it was taken up.
 - **`MountLink` counting one late reply twice.** The link remembers the request that had no reply until each of its
   tries has had its late one. Left: two different requests that fail back to back can still be miscounted, as the
   protocol gives no way to tell their replies apart; a command refused twice with nothing owed now counts as two
@@ -104,30 +195,30 @@ the behaviour it covers broken, unless only a wait's limit was lengthened.
   worker still busy threw `ObjectDisposedException` on its own thread, which ended the process: at a disconnect, or
   the pointing model switched off, during a long fit. The worker now lets go of the queue itself when it has finished
   what was queued. A call that comes after the dispose is dropped, where it threw before; one that waits for an answer
-  is told the service is gone. Left as it is: a worker that outlasts the wait goes on saving to the mount's folder,
-  and a reconnect in that time starts a second service on the same files.
+  is told the service is gone. Fixed afterwards (0.1.12, above): a worker that outlasted the wait went on saving to
+  the mount's folder, and a reconnect in that time started a second service on the same files.
 - **Fixed (#104).** `MountMonitor.Dispose` waited 5 s for its below-normal-priority writer. On a saturated computer it
   returned with entries unwritten and files open: the last log lines could be lost at shutdown. It now puts the writer
-  at normal priority and waits 30 s. Left as it is: the wait still has an end, so that a listener waiting for the
-  closing thread cannot hold the server open, and a writer that needs longer still loses lines.
+  at normal priority and waits 30 s. Fixed afterwards (0.1.12, above): a writer that needed longer still lost lines,
+  and nothing said so.
 - **Fixed (#104).** `AlertService`: a timed save of `notices.json` that failed, because something held the file at
   that moment, was not tried again until the next change or the shutdown. It is now tried again every 10 s
   (`AlertService.RetryAfter`) until it is made; a change in that time is still saved after 1 s. One warning is logged,
-  as before. Left as it is: the save made at shutdown is tried once.
+  as before. Fixed afterwards (0.1.12, above): the save made at shutdown was tried once.
 - A GoTo to a tracking target can end "The mount did not reach the target" when the processor is starved: the slew
   planner times each correction by the last. No race was found. Seen in tests with eight runs at once.
-- `MountSession.ConnectTimeout` of 30 s was passed three times with eight test runs at once.
-- `ReplyReader.Read` looks at its deadline before it reads, so a link thread held up for longer than the first-byte
-  wait reports no reply though the reply is in the buffer. A note; real timeouts are longer.
+- `MountSession.ConnectTimeout` of 30 s was passed three times with eight test runs at once. Looked into for 0.1.12
+  (above): no fault in what happens when it runs out.
+- Fixed afterwards (0.1.12, above): `ReplyReader.Read` looked at its deadline before it read, so a link thread held
+  up for longer than the first-byte wait reported no reply though the reply was in the buffer.
 
 **Tests still at risk, and why they were left:**
 
 - `PulseTimingTests.Pulses_have_the_requested_length_while_polling`: an acceptance test on real time with limits the
   owner set (2 ms median; 5 ms at the 95th percentile, 20 ms on CI). It read 5.3 ms once with 72 runs at once.
-- `MonitorTests`: failed on a saturated computer for the `MountMonitor.Dispose` reason above. Never seen in CI. Less
-  exposed since #104; a writer kept from the queue for 30 s would still fail them.
-- The Sky-Watcher goto-pulse tests: the driver has its own 3.5 s limit on a stopwatch that a test cannot move.
-- `HealthGuidingTests` and most of `ClientWatchdogSessionTests` (Slow): end to end on real time.
+- Made sound afterwards (0.1.12, above): `MonitorTests`, the Sky-Watcher goto-pulse tests, and the sleep in
+  `HealthGuidingTests`.
+- Most of `ClientWatchdogSessionTests` (Slow), and the pacing of `HealthGuidingTests`: end to end on real time.
 - Any test with a blocking slew can meet the starved GoTo above.
 
 **Second pass, 2026-12-25 (#112).** The tests that the reviews of the review fixes named as still trusting the clock,
@@ -168,16 +259,9 @@ held to two processor cores and to one.
 
 **Still trusting the clock.**
 
-- Three PEC checks that nothing was played unasked rest on the line that logs the decision and two looks of the
-  engine after it. They can miss a fault but cannot fail a sound engine. Wants a count of looks wholly finished.
-- `SlotHealthTests.Evaluating_asks_the_mount_nothing`: two sleeps of 200 ms, then the count of requests is unchanged.
-  Slowness can only let it pass wrongly. Test work that was not done: a marker request through the slot's link.
-- `HealthGuidingTests.Guiding_and_stopping_do_not_turn_the_pulse_latency_check_red` was left with the pulse timing
-  test, as pulse latency in real time. That is the fixer's reading, not the owner's word.
-- Seen and not examined: `MountLinkSafeStopTests` holds a close to under 20 s of real time (the fault it rules out
-  takes 30 s); `SkyWatcherDriverTests` has a `worker.Idle.Wait` of 4.5 s that must run out; `PecDisconnectTests`
-  spins up to 10 s for a session to close and ignores whether it did; `An_ASCOM_MoveAxis_then_silence_stops_the_axis`
-  reads the rate straight after `MoveAxis` against a 3 s limit.
+- Made sound afterwards (0.1.12, at the top of this record): the three PEC checks that nothing was played unasked,
+  `SlotHealthTests.Evaluating_asks_the_mount_nothing`, the sleep in `HealthGuidingTests`, `MountLinkSafeStopTests`,
+  the 4.5 s wait in `SkyWatcherDriverTests`, `PecDisconnectTests` and `An_ASCOM_MoveAxis_then_silence_stops_the_axis`.
 - The pulse timing test's limits and the GoTo on a starved processor are as the owner left them.
 
 ## Fix reviews, 2026-12-24
