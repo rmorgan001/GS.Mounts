@@ -486,9 +486,11 @@ public sealed class TelescopeTests : IDisposable
         telescope.Tracking = true;
         var (ra, dec) = At(telescope, 4, 60);
         telescope.SlewToCoordinatesAsync(ra, dec);
+        // The mount refuses everything until the slew is known to have failed, however long that takes on this
+        // computer: a silence of a fixed half second could end before a slow one had given the slew up.
         var faults = _h.Simulator.Faults(1);
         faults.ErrorPercent = 100;
-        Thread.Sleep(500);
+        Wait(() => _h.Session().Mount.Layer.LastError is not null, "the slew to fail");
         faults.ErrorPercent = 0;
 
         Should.Throw<DriverException>(() => Wait(() => !telescope.Slewing, "the failure"));

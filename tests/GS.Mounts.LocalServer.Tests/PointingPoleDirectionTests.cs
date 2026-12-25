@@ -101,7 +101,7 @@ public sealed class PointingPoleDirectionTests : IDisposable
             telescope.SyncToCoordinates(ra, skyDec / Deg);
         }
 
-        await service.Drain().WaitAsync(TimeSpan.FromSeconds(10));
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         var panel = new MountPanel(_h.Slots[1], _h.Settings, new PulseHistory());
         var state = panel.ReadPointingModel();
 

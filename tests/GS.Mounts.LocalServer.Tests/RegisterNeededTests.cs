@@ -54,8 +54,18 @@ public sealed class RegisterNeededTests : IDisposable
     public void Dispose()
     {
         _root.Dispose();
-        // The whole of this class's key, so that no empty parent is left behind.
-        Registry.CurrentUser.DeleteSubKeyTree(@"Software\GreenSwampMountsNeed", throwOnMissingSubKey: false);
+        // This test's own key only: another run of the tests on this computer may be using the one beside it, and
+        // taking the whole parent away left that run writing to a key marked for deletion.
+        Registry.CurrentUser.DeleteSubKeyTree(_path, throwOnMissingSubKey: false);
+        try
+        {
+            // So that no empty parent is left behind; it stays while anything is under it.
+            Registry.CurrentUser.DeleteSubKey(@"Software\GreenSwampMountsNeed", throwOnMissingSubKey: false);
+        }
+        catch (Exception e) when (e is InvalidOperationException or IOException or UnauthorizedAccessException)
+        {
+            // Someone else's key is under it.
+        }
         _h.Dispose();
     }
 

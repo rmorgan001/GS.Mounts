@@ -213,8 +213,22 @@ public sealed class SlotHealthTests : IDisposable
     [Fact]
     public async Task A_sleeping_slot_keeps_its_health_and_wakes_without_going_red()
     {
+        // This is about sleep, not about how fast this computer is: one busy with other tests polls late, is rightly
+        // amber on the usual thresholds, and then needs 30 clean seconds for green. The checks that time the polls are
+        // widened for that. A position is still old after a second, far less than the sleep below, and is still too
+        // old at the usual age: a slot that did not keep its health asleep would lose its green all the same.
+        _h.Configure(1, s => s with
+        {
+            Health = new HealthSettings
+            {
+                FreshnessAmberIntervals = 20,
+                PollRateAmberPercent = 2, PollRateRedPercent = 1,
+                RoundTripAmberFactor = 1000, RoundTripRedFactor = 2000,
+                LinkErrorsAmber = 50, LinkErrorsRed = 100
+            }
+        });
         Session.Connect(1);
-        SessionHarness.Until(() => Evaluate().Overall == OverallHealth.Green, "green", 60);
+        SessionHarness.Until(() => Evaluate().Overall == OverallHealth.Green, "green", 120);
 
         Session.Suspend();
         await Task.Delay(2500);

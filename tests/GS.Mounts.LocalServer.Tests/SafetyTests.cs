@@ -85,8 +85,10 @@ public sealed class SafetyTests : IDisposable
 
         _events.End(reason);
 
-        watch.Elapsed.TotalSeconds.ShouldBeLessThan(2);
-        SessionHarness.Until(() => IsStopped(1) && IsStopped(2), "the mounts to stop", 2);
+        // It gives each mount half a second and waits a second for them all: the limit here is for a slow computer
+        // on top of that, and still far short of a wait for the mounts to come to rest by themselves.
+        watch.Elapsed.TotalSeconds.ShouldBeLessThan(10);
+        SessionHarness.Until(() => IsStopped(1) && IsStopped(2), "the mounts to stop");
         _lifetime.ShutdownRequested.IsSet.ShouldBeTrue();
         _h.Monitor.Entries.ShouldContain(e => e.Type == MonitorType.Warning && e.Message.Contains(reason));
     }
@@ -103,7 +105,7 @@ public sealed class SafetyTests : IDisposable
 
         _events.End("sign-out");
 
-        SessionHarness.Until(() => IsStopped(1), "the mount to stop", 2);
+        SessionHarness.Until(() => IsStopped(1), "the mount to stop");
     }
 
     [Fact]

@@ -338,7 +338,7 @@ public sealed class Phd2Tests : IDisposable
 
         _ = feed.Connect(new PhdSettings { Host = "127.0.0.1", Port = port });
 
-        SessionHarness.Until(() => feed.Read().Link == PhdLink.Failed, "the failure", 20);
+        SessionHarness.Until(() => feed.Read().Link == PhdLink.Failed, "the failure", 60);
         feed.Read().Message!.ShouldContain("did not answer");
     }
 

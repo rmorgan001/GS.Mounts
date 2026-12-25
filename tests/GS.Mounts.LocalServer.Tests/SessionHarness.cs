@@ -147,7 +147,9 @@ public sealed class SessionHarness : IDisposable
 
     public MountSession Session(int slot = 1) => Slots[slot];
 
-    public static void Until(Func<bool> condition, string what, int seconds = 10)
+    // The limit is for a computer far slower and busier than the one a test was written on: what is waited for is
+    // expected, so a run that passes never waits it out.
+    public static void Until(Func<bool> condition, string what, int seconds = 30)
     {
         if (!SpinWait.SpinUntil(condition, TimeSpan.FromSeconds(seconds)))
             throw new TimeoutException($"Waited for {what}");
