@@ -13,7 +13,17 @@ were not looked at again, and nothing was run for this update.
 Brought up to date again late on 2026-12-24 at `a094a57`, for the reviews of the fixes and what was done about them:
 see "Fix reviews" below.
 
+Brought up to date on 2026-12-25 at `c645781`, for the sweep of the tests, the three faults it found that were then
+fixed, and release 0.1.9: see "Tests and the clock" below.
+
 ## Tests and the clock, 2026-12-25
+
+- **Releases.** 0.1.8 is published as a pre-release. 0.1.9 holds the three fixes marked below (#103, #104). The
+  rest of it is test code: the serial fault test (#101) and the sweep (#102).
+- **Not tried outside the tests.** The three fixes are for a busy computer or a file held at the wrong moment, and
+  each was shown by a test that failed first. None was seen on a running server.
+- **Open, for the owner to decide:** whether anything is to be done about the GoTo on a starved processor, and whether
+  the pulse timing test's limits are to stay. Both are below.
 
 Two tests that trusted fixed times turned CI red five times on 2026-12-24 (#100, #101). The whole suite was then swept
 for the same: tests in 84 files were changed so as not to depend on how fast the computer is, and `CLAUDE.md` at the
@@ -54,8 +64,8 @@ the behaviour it covers broken, unless only a wait's limit was lengthened.
 
 ## Fix reviews, 2026-12-24
 
-- **Releases.** 0.1.7 is published as a pre-release. 0.1.8 holds everything in this section. Work goes through pull
-  requests again (#92 on).
+- **Releases.** 0.1.7 and 0.1.8 are published as pre-releases. 0.1.8 holds everything in this section. Work goes
+  through pull requests again (#92 on).
 - **Reviewed.** The fixes that followed the spec reviews, and the easter eggs, by nine reviewers at `75f64d5`. The
   record is `reviews/2026-12-24-fix-reviews.md`: 5 high, the medium and the low findings, and what was done about each.
 - **Fixed.** The high findings (#95), the medium (#96) and the low (#97). Each fix has a test that failed first unless
