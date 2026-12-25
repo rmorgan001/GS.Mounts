@@ -116,17 +116,24 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             node.Remove("driverSettings");
         }
         var parkedAt = (node["park"] as JsonObject)?["name"];
-        var wasSaved = Text(parkedAt) is { } at && (node["park"] as JsonObject)?["positions"] is JsonArray positions
-                       && positions.Any(p => Text((p as JsonObject)?["name"]) == at);
+        // The position parked at, as the file has it; reading takes out of the file's object what it cannot use.
+        JsonNode? Saved() =>
+            Text(parkedAt) is { } at && (node["park"] as JsonObject)?["positions"] is JsonArray positions
+                ? positions.FirstOrDefault(p => Text((p as JsonObject)?["name"]) == at)
+                : null;
+        var was = Saved()?.DeepClone();
         var slot = Usable(node, name, SettingsValidator.Check, () => new SlotSettings { Slot = number }, messages);
-        // Parked at a position that reading has taken away: connecting would write the mount type's default park
-        // position into a mount that stands somewhere else.
+        // Parked at a position that reading has taken away or changed (a number it could not read is dropped alone,
+        // which leaves other angles): connecting would write the mount type's default park position, or the changed
+        // one, into a mount that stands somewhere else.
         if (slot.Park.AtPark && (parkedAt is not null && slot.Park.Name is null
-                                 || wasSaved && slot.Park.Positions.All(p => p.Name != slot.Park.Name)))
+                                 || was is not null && !JsonNode.DeepEquals(was, Saved())))
         {
+            var gone = slot.Park.Positions.All(p => p.Name != slot.Park.Name);
             messages.Add($"{name} is no longer taken to be parked: the park position it was parked at, "
-                         + $"{SettingsJson.Show(parkedAt)}, could not be read and is gone. Check where the mount "
-                         + "stands before moving it.");
+                         + $"{SettingsJson.Show(parkedAt)}, could not be read and is "
+                         + (gone ? "gone" : "not as it was saved")
+                         + ". Check where the mount stands before moving it.");
             slot = slot with { Park = slot.Park with { AtPark = false } };
         }
         // Allowed, but parking would go to the mount type's own position with nothing said.
