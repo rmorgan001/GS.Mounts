@@ -646,6 +646,22 @@ public sealed class PhoneReviewTests : IDisposable
     }
 
     [Fact]
+    public async Task No_cleared_for_an_alert_pushed_out_of_a_full_queue()
+    {
+        var box = Box(_webhook);
+        box.Post(Message(1, AlertSeverity.Warning));
+        for (var id = 2; id <= 501; id++) box.Post(Message(id));
+        await box.PumpAsync();
+        _webhook.Sent.Count.ShouldBe(500);
+        box.Over(1);
+        box.Post(Cleared(1, AlertSeverity.Warning));
+
+        await box.PumpAsync();
+
+        _webhook.Sent.ShouldNotContain(m => m.AlertId == 1);
+    }
+
+    [Fact]
     public void No_cleared_for_an_alert_that_was_waiting_when_phone_alerts_were_switched_off_and_on_again()
     {
         var settings = new PhoneAlertSettings { On = true, Ntfy = new NtfyChannel(true, Topic: "t") };

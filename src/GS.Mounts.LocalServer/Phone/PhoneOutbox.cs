@@ -532,7 +532,10 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         while (_queue.Count > Most)
         {
             var lowest = _queue.Min(i => i.Alert.Severity);
-            _queue.Remove(_queue.First(i => i.Alert.Severity == lowest));
+            var dropped = _queue.First(i => i.Alert.Severity == lowest);
+            _queue.Remove(dropped);
+            // As with a channel switched off: no "cleared" later for what was never told of.
+            Untold(dropped);
         }
     }
 }
