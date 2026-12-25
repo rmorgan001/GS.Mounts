@@ -1351,7 +1351,7 @@
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>模拟蜗杆转一圈所需秒数，便于在几分钟内试用 PEC 采集与回放。0 保持约 431 秒的常规蜗杆；否则为 20 到 1200。下次连接时生效；以其他周期制作的曲线将不再适用。</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>显示用于采集和回放周期误差校正的 PEC 页，以及操作卡上的 PEC 按钮。默认关闭；关闭时正在回放的曲线会停止。</value></data>
   <data name="PecResync" xml:space="preserve"><value>重新同步</value></data>
-  <data name="PecResyncNote" xml:space="preserve"><value>通过短时间观测误差，找到所选曲线现在位于蜗杆上的位置，将其移到该处并回放。用于赤道仪未停放即启动而导致不同步的曲线。</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>通过短时间观测误差，找到所选曲线现在位于蜗杆上的位置，将其移到该处并回放。用于不同步的曲线：赤道仪未停放即启动、轴的重新同步（ReSync）或自动归位重设了步数计数、步数计数发生了跳变，或曲线是导入的。</value></data>
   <data name="PecResyncTurns" xml:space="preserve"><value>观测</value></data>
   <data name="PecHalfTurn" xml:space="preserve"><value>半圈蜗杆</value></data>
   <data name="PecOneTurn" xml:space="preserve"><value>一圈蜗杆</value></data>
@@ -2336,7 +2336,7 @@
   <data name="TourPecCurveTitle" xml:space="preserve"><value>曲线</value></data>
   <data name="TourPecCurveBody" xml:space="preserve"><value>所选曲线画在蜗杆一圈上，并给出峰峰值、残差、漂移和各次谐波的大小。点是实测值，线是据此拟合的曲线。</value></data>
   <data name="TourPecResyncTitle" xml:space="preserve"><value>重新同步</value></data>
-  <data name="TourPecResyncBody" xml:space="preserve"><value>用于因赤道仪未停靠就启动而错位的曲线。它观察半圈或一整圈的误差，找出曲线此刻在蜗杆上的位置并移到那里。“如何重新同步”列出了步骤。只有选定曲线时才有。</value></data>
+  <data name="TourPecResyncBody" xml:space="preserve"><value>用于与蜗杆错位的曲线：赤道仪未停靠就启动、步数计数被重设或发生了跳变，或曲线是导入的。它观察半圈或一整圈的误差，找出曲线此刻在蜗杆上的位置并移到那里。“如何重新同步”列出了步骤。只有选定曲线时才有。</value></data>
   <data name="TourPecPlaybackTitle" xml:space="preserve"><value>回放</value></data>
   <data name="TourPecPlaybackBody" xml:space="preserve"><value>表盘显示蜗杆所在位置。“开始回放”把曲线的修正量发送给赤道仪，旁边的标签说明它是否在修正。“增益”是发送修正量的比例，“相位偏移”使曲线相对蜗杆提前或延后。“观察”在不回放曲线时画出赤道仪的误差，便于评判效果。</value></data>
   <data name="TourPecModelsTitle" xml:space="preserve"><value>您的曲线</value></data>

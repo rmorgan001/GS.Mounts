@@ -482,6 +482,35 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         words["PecOutOfSyncQuestion"].ShouldContain("{0}");
     }
 
+    // What is said of when a curve goes out of step, under every curve, in the tour and in the help, once named the
+    // mount starting unparked and nothing else. A ReSync is spelt the same in every language, so it is what is looked
+    // for: the note and the tour's words name it or a count "set afresh", and the help names it where playback asks
+    // and where resyncing is explained.
+    [Theory]
+    [InlineData("", "En")]
+    [InlineData(".de-DE", "De")]
+    [InlineData(".fr-FR", "Fr")]
+    [InlineData(".it-IT", "It")]
+    [InlineData(".zh-CN", "Zh")]
+    public void What_is_said_of_a_curve_going_out_of_step_names_more_than_an_unparked_start(
+        string language, string help)
+    {
+        var words = XDocument.Load(Source("GS.Mounts.Localization", $"Strings{language}.resx")).Root!.Elements("data")
+            .ToDictionary(d => d.Attribute("name")!.Value, d => d.Element("value")!.Value);
+        words["PecResyncNote"].ShouldContain("ReSync");
+        words["TourPecResyncBody"].ShouldNotBe(words["PecResyncNote"]);
+        // The causes are listed after a colon, in each language's own.
+        words["TourPecResyncBody"].ShouldMatch("^[^.。]*[:：]");
+
+        var page = File.ReadAllText(Source("GS.Mounts.WebUI", "Help", $"Help{help}.razor"));
+        var pec = page[page.IndexOf("<section id=\"pec\">", StringComparison.Ordinal)..];
+        pec = pec[..pec.IndexOf("</section>", StringComparison.Ordinal)];
+        var resyncing = pec.IndexOf("id=\"pec-resync\"", StringComparison.Ordinal);
+        resyncing.ShouldBeGreaterThan(0);
+        pec[..resyncing].ShouldContain("ReSync");
+        pec[resyncing..].ShouldContain("ReSync");
+    }
+
     [Theory]
     [InlineData("PecCard.razor", "PecOutOfStepText.Note(Text, pec.OutOfSyncWhy)")]
     [InlineData("PecCard.razor", "PecOutOfStepText.Question(Text, pec.OutOfSyncWhy, model.Name)")]
