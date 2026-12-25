@@ -16,6 +16,38 @@ see "Fix reviews" below.
 Brought up to date on 2026-12-25 at `c645781`, for the sweep of the tests, the three faults it found that were then
 fixed, and release 0.1.9: see "Tests and the clock" below.
 
+Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see the next
+section.
+
+## Reviews of the review fixes, 2026-12-25
+
+The fixes of #95 to #97, and of #103 and #104, were reviewed: 1 high, 3 medium and 40 low findings. All were fixed the
+same day but the two below. The record, with what each fix left, is `reviews/2026-12-25-fix-reviews.md`. None of it is
+in a release yet: 0.1.9 is the last.
+
+**For the owner to decide:**
+
+- **Client watchdog:** after the watchdog's own park, with "Using the web pages counts" unticked, only the unpark
+  starts the wait again. Tracking turned on from the pages later brings the warning at once and a park 5 minutes
+  after. Should each such command start the whole wait?
+- **PEC:** a curve read from a file keeps the residual of its fit, so a noisy one is held back by play on connect as
+  "poor". The spec says a file's curve is not held back. Which is meant?
+
+**Changed in ways an owner may meet:**
+
+- A phone that reaches the server by a name the router gives it (such as `pc.lan`) is no longer let in by its PIN, and
+  is told to use the server's address. The address, the computer's name and its `.local` name work as before.
+- A fast slew from the mount's own hand control, behind the server, now stops PEC playback and marks the curves out of
+  step, as it is not told apart from a controller that started again.
+- A site and park positions imported together across the equator are turned at the next connection, not at the import.
+
+**Left by the fixes** (each is in the record): a fork saved between the equator and 10° north with the old through-
+the-pole park is not converted; `MountLink` can count one late reply twice; the on-screen "out of step" words for PEC
+give "not parked when it connected" whatever the reason; a few tests named in the record still trust the clock.
+
+**Not tried outside the tests:** everything. On a mount, a phone and with PHD2 the fixes are covered by the checklist
+only where it already had a test for the area.
+
 ## Tests and the clock, 2026-12-25
 
 - **Releases.** 0.1.8 is published as a pre-release. 0.1.9 holds the three fixes marked below (#103, #104). The

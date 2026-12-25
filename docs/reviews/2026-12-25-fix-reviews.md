@@ -8,8 +8,8 @@ how their threads can run into each other.
 
 They read the code and ran probe tests on the simulator, fakes and stand-ins; no mount, serial port, browser, phone,
 PHD2 or outside service was used, and the probes were thrown away. "Run" means a probe showed it; "read" means from
-the code. The high finding and the first two medium were also read against the code by the lead reviewer. **Nothing
-here has been fixed.**
+the code. The high finding and the first two medium were also read against the code by the lead reviewer. All but
+two low findings were fixed the same day: see "What was done" at the end.
 
 In all: 1 high, 3 medium and 40 low. Of the low, 14 are tests that do not test what they name or that trust the clock.
 The high finding needs an import across the equator onto a connected mount, which is rare. Every fix was judged to do
@@ -207,6 +207,104 @@ in all five files with the same placeholders, and every key the code asks for ex
 - Noticed and not probed, all older than the fixes: an auto home on a fork, or by a route that passes no sensor,
   sets the count to the home position while the lineage says a sensor; a curve with no lineage still goes by "parked
   at connect"; a failed save of a new lineage leaves the old one standing with only a log line.
+
+## What was done, 2026-12-25
+
+The high, the three medium and 38 of the 40 low findings were fixed, by eight fixers each on a copy of its own, with
+what the reviewers had seen on the way where a test could show it. Each fix has a test that was seen to fail before
+it, but where this says otherwise. Simulator, fakes and stand-ins only; nothing was tried on a mount, a phone, a
+browser or with PHD2.
+
+**Waiting for the owner, and so not changed:**
+
+- **Client watchdog:** after the watchdog's own park, with "Using the web pages counts" unticked, whether a later
+  command from the pages starts the whole wait again. Today only the unpark does.
+- **PEC:** whether a curve read from a file can be judged poor and held back by play on connect. The spec says not;
+  the code does.
+
+**High 1 and medium 1, imports.** An import onto a saved mount no longer makes a turn the mount owes. The mount's own
+park and home positions and what is noted of them are left, and the imported positions are saved turned back to what
+is noted, so that the turn at the next connection, or at the unpark, takes them all together
+(`HemisphereTurn.Taking`). With nothing owed an import is as it was. The setup wizard's draft still turns at once, as
+the wizard relies on it. A site and park positions imported together across the equator onto a mount not connected are
+now turned at the next connection, not at the import. The weak test at `MountImportTests.cs:529` is replaced: a parked
+mount that owes a turn can now take an import that leaves its chosen position alone.
+
+- Not sure of: an imported German position beyond ±180° on axis 1 can come back a whole turn away, the same pointing.
+  A fork's imported position that sits exactly at the usual home of the noted latitude goes to the new home with the
+  owed move. The GS Server path was tested connected only at the level of the map.
+
+**Medium 2 and 3, PEC.** A rename that changes only the case of the name no longer erases the file; the file takes the
+new case. A confirmed jump of the position on either axis, with no write by the server, is now the fourth thing that
+renews the lineage: the session notes a new lineage and step offset 0 whether the PEC tab is on or off, and the engine
+stops playback, ends a capture and forgets which curves were made this connection. Either axis, not the worm's alone:
+a controller that starts again restarts both counters, and the worm's may land within the half degree allowed. The
+server's own writes are not jumps.
+
+- To know: a fast slew made from the mount's own hand control, behind the server, is such a jump and marks the curves
+  out of step though the count ran on. The on-screen "out of step" words still give "not parked when it connected" as
+  the reason; the session log gives the real one.
+- Not known: whether a real Sky-Watcher's link recovers and reads a restarted count at all after a loss of power.
+
+**Low, by area:**
+
+- **Shutdown.** The pointing model's queue is closed and never disposed, so closing cannot throw. The chosen model is
+  saved off the worker, and by the closing thread before a close returns, so a change of model and the switch going
+  off no longer wait for each other; a dispose made from one of the service's own events does not wait for the worker.
+  A settings change still running as the mount disconnects no longer retires the frame. The notices test that could
+  not see its guard has a neighbour that can.
+- **Client watchdog.** A warning not given at the first release of a program with several connections is left owed,
+  and told by the next check or release if the mount is still open and going. The stop's confirming read times the
+  axis by the positions' own sample times. The weak tests are made real; the phone page tests now run the pages with
+  their own timers.
+  - Left: `A_park_begun_just_after_the_stop_is_not_halted` and `A_move_begun_just_after_the_stop_is_not_halted` have
+    the lateness weakness the move-to-an-angle test had.
+- **Park positions and settings.** The wizard's import across the equator turns the kinds of mount left behind. Noting
+  the latitude at start no longer clears a slot's "changed by loading" mark. A parked position altered by loading un-
+  parks the slot as a removed one does. A whole mount file with no `south` has it noted at the import. A fork's usual
+  park and home between the equator and about 10° north no longer come out through the pole.
+  - Left: a fork already saved in that band with the old through-the-pole position is not converted, and whether a
+    later change of latitude still knows it as "the usual one" was not checked.
+- **Drift alignment.** No stage starts while the last is still putting PHD2 back, and the Start buttons are greyed
+  then. A stage's end cancels and waits for a reconnection under way before it puts PHD2 back. An ASCOM write of
+  another site is refused while a stage runs; a linked site edited on the Sites page is kept from that mount until the
+  stage ends. An east altitude star must still show half the error after the longest wait before the middle of its
+  measurement, 10.5 minutes with the usual settings, which refuses about 1° more of target height near the limit. A
+  new connection at the slew question, or during a measurement, is checked and its pixel scale read. The weak tests
+  are made real.
+  - Left: the horizon is read from the saved site live, so during a stage it can be the edited site's. The guide mode
+    to put back is still the one read from the first connection. Whether PHD2's raw Dec distance changes sign with the
+    pier side was not looked up; by reading, the side does not change between compared measurements with usual
+    settings.
+- **Phone alerts and health.** A "cleared" waiting behind its own alert is not joined to another. Dropping the queue,
+  and a full queue pushing a message out, note the alerts as never told. When an outage or a hold ends, everything
+  waiting is counted for "more than three go as one", each "cleared" comes after its alert, and each alert of a joined
+  message has its own time. Worse news of a waiting alert is due at once. The layer remembers whether a fault stopped
+  a tracking mount, and the link's notice ends without tracking or park where it did not.
+  - To know: after a single failed try, four or more waiting messages now go as one summary once another message gets
+    through. Not fixed: `MountLink` can count one late reply twice when a request fails on two attempts, which reads
+    as 2 link errors for 1; it needs the link to know whose reply it is.
+- **Phone hand control.** A command confirmed on the phone is dropped if a stop came before it ran, and stopped again
+  if a stop overtook it on the way; this covers everything given through the same path, Disconnect and Tracking off
+  included. The Reverse buttons and the rate list are dead in the quiet moment. A PIN post is taken only under the
+  computer's address or one of its own names, and one refused is counted against nobody. A PIN found with no signing
+  key lets no cookie in, and the key is saved before the PIN. Only a page on the server computer can make it speak or
+  stop speaking. The three sleeping tests are made real.
+  - To know: a phone that reaches the server by a name the router gives it, such as `pc.lan`, is now told to use the
+    server's address.
+- **Rate fault test script.** Tests only: one fails when the lost trace is kept, one when the script's own warning
+  setting is removed, and four limits on real time are now 30 seconds. The stand-in suite gives 65 passed.
+- **Easter eggs.** Cloud Busters gives every game key to whatever the keyboard was moved to outside the game, and
+  closes. Unmute is heard at once. Checked in Node with stand-ins only.
+- **PEC.** The curves are read in before the chosen one is judged at a connection. The layer's counter-write event can
+  be subscribed to from several threads. The weak tests are made real, with a count of the engine's looks and a log
+  line for play on connect passed over with the tab off to wait on.
+
+**Seen by the fixers and left:** `PhoneAlertsTests.Nothing_is_sent_while_the_computer_sleeps` still sleeps 800 ms and
+then checks. `PoleClockSiteTests.The_site_is_not_saved_while_a_drift_alignment_runs_whichever_page_asks` rests on the
+real client's 10 second limit. Some fixed sleeps not named in the findings remain in the PEC tests. In drift
+alignment, if the stage goes on to a re-slew during a reconnection, the old reconnection can still guide during the
+slew.
 
 ## Not covered
 
