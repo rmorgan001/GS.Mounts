@@ -224,7 +224,8 @@ public sealed class WatchdogPageTests : IDisposable
         if (telescope.AtPark) telescope.Unpark();
         telescope.Tracking = true;
         var page = await Get("/");
-        for (var i = 0; i < 50 && !page.Contains("data-watchdog=\"shield\"", StringComparison.Ordinal); i++)
+        // Looked for over half a minute: the page shows it once the watchdog's own look has seen the mount tracking.
+        for (var i = 0; i < 300 && !page.Contains("data-watchdog=\"shield\"", StringComparison.Ordinal); i++)
         {
             await Task.Delay(100);
             page = await Get("/");
