@@ -323,6 +323,102 @@ public sealed class ClientWatchdogExitTests : IDisposable
         LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
     }
 
+    // A program with two telescope objects and no other program, and nothing for the gone rule to do: it is off
+    // (false), or it has acted already (true). Releasing both would close the mount.
+    private void TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(bool acted)
+    {
+        _r.Settings = new WatchdogSettings
+        {
+            On = true, GoneMinutes = acted ? 30 : null, GoneAction = GoneAction.AlertOnly
+        };
+        Client(7);
+        Client(9);
+        _r.Target.Tracking = true;
+        if (acted) _r.Pass(31 * Minute);
+        _r.Dog.WouldAct().ShouldBeFalse();
+        LeftGoing.ShouldBeEmpty();
+    }
+
+    // The first object released leaves the mount open for the second, still tracking: that is not the mount closing.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_program_with_two_clients_is_told_of_once_while_the_mount_tracks_on_for_the_second(bool acted)
+    {
+        TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(acted);
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+        _r.Pass(1);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        var warning = LeftGoing.ShouldHaveSingleItem();
+        warning.Message.ShouldContain("NINA exited and the mount is still tracking");
+        warning.Message.ShouldNotContain("another program");
+
+        // The second is released at last, and further checks follow: nothing more is said.
+        Lose(9);
+        _r.Pass(3);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
+    }
+
+    // Windows releases both at once: when the last goes the session closes the mount, and there is nothing to warn of.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_program_with_two_clients_released_together_leaves_no_warning_when_the_mount_will_be_closed(bool acted)
+    {
+        TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(acted);
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+        Lose(9);
+        _r.Pass(3);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        LeftGoing.ShouldBeEmpty();
+    }
+
+    // Of three, the second released is not the last either: the warning is still owed, and is given once.
+    [Fact]
+    public void A_program_with_three_clients_is_told_of_once_while_the_mount_tracks_on_for_the_third()
+    {
+        TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(acted: false);
+        Client(11);
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+        Lose(9);
+        LeftGoing.ShouldBeEmpty();
+        _r.Pass(1);
+        Lose(11);
+        _r.Pass(3);
+
+        Exited.ShouldHaveSingleItem().Count.ShouldBe(1);
+        LeftGoing.ShouldHaveSingleItem().Count.ShouldBe(1);
+    }
+
+    // The first released was moving an axis, which is being stopped, and nothing tracks: the mount is not left going,
+    // and the release of the second does not take the move that is ending for one.
+    [Fact]
+    public void A_program_with_two_clients_whose_move_is_being_stopped_has_not_left_the_mount_going()
+    {
+        TwoClientsOfOneProgramAndNothingForTheGoneRuleToDo(acted: false);
+        _r.Target.Tracking = false;
+        _r.Target.Moving = true;
+        Moves(7);
+
+        _r.Processes.Exit(4321);
+        Lose(7);
+        Lose(9);
+        _r.Pass(3);
+
+        _r.Target.Calls.ShouldBe(["stop Axis1"]);
+        LeftGoing.ShouldBeEmpty();
+    }
+
     // A client can be lost while its program lives: an object the program let go of without disconnecting.
     [Fact]
     public void A_released_client_whose_program_still_runs_has_not_exited()
