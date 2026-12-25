@@ -88,9 +88,13 @@ public sealed class SessionHarness : IDisposable
     /// <summary>The programs the sessions see: none but those a test adds.</summary>
     internal FakeProcessTable Processes { get; } = new();
 
+    /// <summary>What a stage is told when no test has given it a PHD2 to reach for.</summary>
+    public const string NoPhd = "The tests have no PHD2 to reach for";
+
     /// <summary>
-    /// What a drift alignment reaches for PHD2 when a test sets it. Until then it is PHD2's own event server, as
-    /// before.
+    /// What a drift alignment reaches for PHD2: a test's own stand-in for it. Until a test sets one it is a PHD2 that
+    /// is not running. PHD2's own event server is never reached for, since one may be running on the computer the
+    /// tests run on, and a stage would have it stop guiding and change its guide mode.
     /// </summary>
     public Func<DriftSettings, CancellationToken, Task<Infrastructure.Phd.IPhdGuide>>? Phd { get; set; }
 
@@ -104,15 +108,9 @@ public sealed class SessionHarness : IDisposable
     /// <summary>The alerts the sessions raise, when asked for; null otherwise.</summary>
     public Infrastructure.Alerts.AlertService? Alerts { get; }
 
-    public SessionHarness(bool withAlerts, params Abstractions.Drivers.IMountDriverFactory[] more)
-        : this(withAlerts, false, more)
-    {
-    }
-
     /// <param name="withAlerts">The sessions raise alerts.</param>
-    /// <param name="phd">Drift alignments reach <see cref="Phd"/> and never PHD2 itself.</param>
     /// <param name="more">Drivers besides the simulator.</param>
-    public SessionHarness(bool withAlerts, bool phd, params Abstractions.Drivers.IMountDriverFactory[] more)
+    public SessionHarness(bool withAlerts, params Abstractions.Drivers.IMountDriverFactory[] more)
     {
         if (withAlerts) Alerts = new Infrastructure.Alerts.AlertService(Monitor);
         _waiter = new HighResolutionWaiter(Clock);
@@ -126,9 +124,12 @@ public sealed class SessionHarness : IDisposable
             Sites = Sites, Settings = Settings, Clock = Clock, Time = Clock, Waiter = _waiter, Celestial = new SameCoordinates(),
             Monitor = Monitor, LinkLog = new NoLinkLog(), Claims = new TransportClaims(), Drivers = [Simulator, .. more],
             PecFolder = Path.Combine(_folder, "Pec"), PointingModelFolder = Path.Combine(_folder, "PointingModels"),
-            Alerts = Alerts, Processes = Processes
+            Alerts = Alerts, Processes = Processes,
+            // Always the tests' own: left out, a drift alignment would connect to PHD2's event server.
+            ConnectPhd = (settings, token) => Phd is { } phd
+                ? phd(settings, token)
+                : Task.FromException<Infrastructure.Phd.IPhdGuide>(new Infrastructure.Phd.PhdException(NoPhd))
         };
-        if (phd) Services = Services with { ConnectPhd = (settings, token) => Phd!(settings, token) };
         Slots = new SlotManager(Services);
         Configure(1);
     }
