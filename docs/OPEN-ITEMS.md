@@ -16,7 +16,7 @@ see "Fix reviews" below.
 ## Tests and the clock, 2026-12-25
 
 Two tests that trusted fixed times turned CI red five times on 2026-12-24 (#100, #101). The whole suite was then swept
-for the same: about a hundred tests in 84 files no longer depend on how fast the computer is, and `CLAUDE.md` at the
+for the same: tests in 84 files were changed so as not to depend on how fast the computer is, and `CLAUDE.md` at the
 top of the repository now says how tests are to be written. Test code only. Each rewritten test was seen to fail with
 the behaviour it covers broken, unless only a wait's limit was lengthened.
 
