@@ -115,17 +115,25 @@ Found on the way:
   well: a sync stops tracking for a moment, and on a starved computer that moment outlasted the engine's look in
   every one of its eight goes. The test now keeps the engine from looking until the sync is over.
 
-**Still trusting the clock after the second pass.** The first five want a small change in the server, which this pass
-did not make:
+**Four made sound by a small change in the server, 2026-12-25 (#113).** Each change is something for a test to wait
+on or to set, and alters nothing the server does. Each test was seen to fail with its behaviour broken, and passes
+held to two processor cores and to one.
 
-- `ReviewOfLimitsTests.A_stop_that_follows_the_limit_prevents_its_park` (Drivers): sleeps 500 ms, then "not parked".
-  A park that is let go leaves no trace. Wants the layer to note it, or the queued work to be something to wait for.
-- `LostLinkTests.An_ordinary_disconnection_raises_no_warning`: sleeps 300 ms, then "no warning". The work that follows
-  the link is skipped silently at a close. Wants a trace, or that work on something a test can wait for.
-- `SetupTests`, the grace period: `SetupCoordinator` waits with a real `Task.Delay`. Wants a `TimeProvider`.
+- `ReviewOfLimitsTests.A_stop_that_follows_the_limit_prevents_its_park`: `PointingLayer` counts the parks that limits
+  ask for and those made or let go (`LimitParksAsked`, `LimitParksSettled`). The test waits for the two to be equal.
+- `LostLinkTests.An_ordinary_disconnection_raises_no_warning`: `MountSession` counts what the link's news has started
+  on pool threads and not finished (`LinkWorkUnderWay`). The test waits for none. Left: it takes the link's thread to
+  have ended when the disconnection returns, which a close gives 5 s for; a computer stalled for longer could let a
+  fault through, but cannot fail a sound server.
+- `SetupTests.A_page_that_comes_back_in_time_keeps_the_request_open`: `SetupCoordinator` takes a `TimeProvider` and
+  counts the times to come back in that have run out (`GracesOver`). The test moves the time itself.
 - `PecLowFindingsTests.Playback_keeps_the_worms_phase_through_a_sync_whose_offset_is_saved_late`: the 5 s for which
-  `SessionMount` carries the worm on is read from the real clock. A computer that never lets playback look twice in
-  4.5 s in eight goes fails it, with a message that says so. Wants a count of playback's looks and a settable limit.
+  playback carries the worm on can be set (`PecEngine.LongestCarried`). The test makes it 30 minutes, so its eight goes
+  and its 4.5 s gate are gone. Left: the simulated mount moves in real time, and the test allows an eighth of a turn
+  (3.75 s) for the worm standing still in a sync.
+
+**Still trusting the clock.**
+
 - Three PEC checks that nothing was played unasked rest on the line that logs the decision and two looks of the
   engine after it. They can miss a fault but cannot fail a sound engine. Wants a count of looks wholly finished.
 - `SlotHealthTests.Evaluating_asks_the_mount_nothing`: two sleeps of 200 ms, then the count of requests is unchanged.

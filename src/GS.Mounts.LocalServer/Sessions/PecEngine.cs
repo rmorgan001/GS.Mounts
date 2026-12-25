@@ -508,7 +508,8 @@ public sealed class PecEngine : IDisposable
             model = ForPlayback(model);
             var pec = Settings;
             _playback = new PecPlaybackController(
-                new SessionMount(_session, mount, () => Settings.StepOffset, StepCountSettled), model, _services.Time)
+                new SessionMount(_session, mount, () => Settings.StepOffset, StepCountSettled, () => LongestCarried),
+                model, _services.Time)
             {
                 Gain = pec.Gain, PhaseShiftDegrees = pec.PhaseShiftDegrees,
                 Report = (message, warning) => Log(warning ? MonitorType.Warning : MonitorType.Information, message)
@@ -622,6 +623,12 @@ public sealed class PecEngine : IDisposable
     /// seen all that was so at that moment: the tests wait for that, where there is nothing else to wait for.
     /// </summary>
     internal long Looks => Interlocked.Read(ref _looks);
+
+    /// <summary>
+    /// The longest playback carries the worm on from where it last knew it to be, while a sync's offset is not yet
+    /// saved. A test makes it longer than any wait of its own, so that how fast the computer is decides nothing.
+    /// </summary>
+    internal TimeSpan LongestCarried { get; set; } = TimeSpan.FromSeconds(5);
 
     // Called with the lock held: follows the connection, gathers a capture and keeps the trace.
     private (bool Stop, bool Start) Look()
@@ -1265,11 +1272,9 @@ public sealed class PecEngine : IDisposable
 
     /// <summary>The slot's mount as playback sees it.</summary>
     private sealed class SessionMount(
-        MountSession session, ActiveMount mount, Func<long> stepOffset, Func<DateTime, bool> settled) : IPecMount
+        MountSession session, ActiveMount mount, Func<long> stepOffset, Func<DateTime, bool> settled,
+        Func<TimeSpan> longestCarried) : IPecMount
     {
-        /// <summary>The longest the last steps known are carried on for while a sync's offset is not yet saved.</summary>
-        private static readonly TimeSpan LongestCarried = TimeSpan.FromSeconds(5);
-
         // The steps last worked out from a position and an offset that belonged together. Playback's looks alone use it.
         private (long Steps, DateTime Utc)? _last;
 
@@ -1281,8 +1286,10 @@ public sealed class PecEngine : IDisposable
             // A sync rewrites the step count without moving the worm. Until its offset is saved and the position has been
             // read again, one is from before it and the other from after, and the phase would be out by the sync's size:
             // the worm is taken to have gone on from where it was last known to be.
-            if (_last is { } last && now - last.Utc < LongestCarried && !settled(sample.SampleUtc))
-                return last.Steps + Carried(sample, (now - last.Utc).TotalSeconds, LongestCarried.TotalSeconds, revolution);
+            // For so long at most: the longest the last steps known are carried on for.
+            var longest = longestCarried();
+            if (_last is { } last && now - last.Utc < longest && !settled(sample.SampleUtc))
+                return last.Steps + Carried(sample, (now - last.Utc).TotalSeconds, longest.TotalSeconds, revolution);
             // Carried on to now at the axis's rate, as the sample may be most of a poll old.
             var steps = sample.Axis1.Steps - stepOffset() + Carried(sample, (now - sample.SampleUtc).TotalSeconds, 2, revolution);
             _last = (steps, now);

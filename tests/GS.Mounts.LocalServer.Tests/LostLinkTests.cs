@@ -66,11 +66,16 @@ public sealed class LostLinkTests : IDisposable
     [Fact]
     public void An_ordinary_disconnection_raises_no_warning()
     {
-        _h.Session().Connect(1);
+        var session = _h.Session();
+        session.Connect(1);
 
-        _h.Session().Disconnect(1);
-        Thread.Sleep(300);
+        session.Disconnect(1);
 
+        // A warning would come from a pool thread, set going by the link's thread as the link closed, and no wait of a
+        // length shows that none is coming. The link is closed when the disconnection returns, so nothing more is set
+        // going: when none of it is under way, whatever was to be said has been said.
+        session.IsOpen.ShouldBeFalse();
+        SessionHarness.Until(() => session.LinkWorkUnderWay == 0, "what the link's news started to finish");
         _h.Monitor.Entries.ShouldNotContain(e => e.Type == MonitorType.Warning || e.Type == MonitorType.Error);
     }
 }

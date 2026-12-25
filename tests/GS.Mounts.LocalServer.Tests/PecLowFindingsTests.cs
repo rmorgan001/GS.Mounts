@@ -391,41 +391,40 @@ public sealed class PecLowFindingsTests : IDisposable
 
         // While an offset is not yet saved, playback carries the worm on from where it last knew it to be, for five
         // seconds at most: after that it takes the step count as it is, and the phase moves as it is meant to. That is
-        // not what is tested here, so playback's phase counts only when it is read within those five seconds, and a go
-        // in which this computer got no look of playback's with the save held into them is not judged: there is
-        // another. The saves are held until the test lets them go, not for a time.
-        var judged = false;
-        for (var go = 1; go <= 8 && !judged; go++)
+        // not what is tested here, and five seconds of this computer's time are not to decide anything: the carrying is
+        // given longer than any wait of the test's. The saves are held until the test lets them go, not for a time.
+        pec.LongestCarried = TimeSpan.FromMinutes(30);
+        Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase before the sync");
+        // Playback's last look before the sync begins after this moment.
+        var from = clock.GetTimestamp();
+        PlaybackLooked(pec);
+        var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
+        var before = PecResyncEngineTests.CardPhase(pec, session);
+        var worst = double.MinValue;
+
+        // Playback's phase, whenever it is read, is of a look made between that moment and the reading. The worm turns
+        // once in 30 seconds, and where it was at a moment between is known: so then is where it was from the first of
+        // those to the last, and the phase read is to be no further from that than an eighth of a turn, allowed for the
+        // moment the worm stands still in a sync and for what the curve playing puts it ahead or behind by. The sync
+        // alone is 0.4 of a turn, which is far outside it.
+        void Look()
         {
-            Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase before the sync");
-            // Playback's last look before the sync begins after this moment, and the five seconds no sooner.
-            var from = clock.GetTimestamp();
-            PlaybackLooked(pec);
-            var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
-            var before = PecResyncEngineTests.CardPhase(pec, session);
-            var worst = double.MinValue;
+            var phase = pec.Read().Playback.Phase!.Value;
+            var now = clock.GetTimestamp();
+            var earliest = -clock.GetElapsedTime(from, before.Ticks).TotalSeconds / 30;
+            var latest = clock.GetElapsedTime(before.Ticks, now).TotalSeconds / 30;
+            var middle = WormPhaseTracker.Wrap(before.Phase + (earliest + latest) / 2);
+            worst = Math.Max(worst, Apart(phase, middle) - (latest - earliest) / 2 - 0.125);
+        }
 
-            // Playback's phase, wherever in the five seconds it is read, is of a look made between the start of them
-            // and the reading. The worm turns once in 30 seconds, and where it was at a moment between is known: so
-            // then is where it was from the first of those to the last, and the phase read is to be no further from
-            // that than an eighth of a turn, allowed for the moment the worm stands still in a sync and for what the
-            // curve playing puts it ahead or behind by. The sync alone is 0.4 of a turn, which is far outside it.
-            void Look()
-            {
-                var phase = pec.Read().Playback.Phase!.Value;
-                var now = clock.GetTimestamp();
-                if (clock.GetElapsedTime(from, now).TotalSeconds >= 4.5) return;
-                var earliest = -clock.GetElapsedTime(from, before.Ticks).TotalSeconds / 30;
-                var latest = clock.GetElapsedTime(before.Ticks, now).TotalSeconds / 30;
-                var middle = WormPhaseTracker.Wrap(before.Phase + (earliest + latest) / 2);
-                worst = Math.Max(worst, Apart(phase, middle) - (latest - earliest) / 2 - 0.125);
-            }
-
-            _door.Hold(TimeSpan.FromSeconds(60));
+        // Held for longer than the waits below can take, and let go whatever comes of them.
+        _door.Hold(TimeSpan.FromMinutes(10));
+        try
+        {
             SyncAlong(session, 0.4);
             var synced = clock.GetTimestamp();
-            // The mount has been read since the sync, and playback has looked since that read: at a step count of after
-            // the sync and an offset of before it.
+            // The mount has been read since the sync, and playback has looked since that read: at a step count of
+            // after the sync and an offset of before it.
             Wait(() =>
             {
                 Look();
@@ -433,27 +432,27 @@ public sealed class PecLowFindingsTests : IDisposable
             }, "a position of after the sync");
             PlaybackLooked(pec, Look);
             Look();
-            judged = clock.GetElapsedTime(from).TotalSeconds < 4.5;
             _h.Settings.GetSlot(1).Pec.StepOffset.ShouldBe(offset, "the offset was saved while its save was held");
-
+        }
+        finally
+        {
             // Looked at as the save goes through as well, and past it.
             _door.Release();
-            var released = clock.GetTimestamp();
-            Wait(() =>
-            {
-                Look();
-                return _h.Settings.GetSlot(1).Pec.StepOffset != offset && session.StepCountSaved
-                       && mount.State.Current.SampleTicks > released;
-            }, "the sync to be counted, and a position of after that");
-            PlaybackLooked(pec, Look);
-            Look();
-            worst.ShouldBeLessThan(0, "playback's phase moved by more than the worm turned");
-            // With the offset saved, however long that took, playback is where the worm is: held against the card's
-            // phase, which is the worm's again.
-            Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase once the offset is saved");
         }
+        var released = clock.GetTimestamp();
+        Wait(() =>
+        {
+            Look();
+            return _h.Settings.GetSlot(1).Pec.StepOffset != offset && session.StepCountSaved
+                   && mount.State.Current.SampleTicks > released;
+        }, "the sync to be counted, and a position of after that");
+        PlaybackLooked(pec, Look);
+        Look();
+        worst.ShouldBeLessThan(0, "playback's phase moved by more than the worm turned");
+        // With the offset saved, however long that took, playback is where the worm is: held against the card's
+        // phase, which is the worm's again.
+        Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase once the offset is saved");
 
-        judged.ShouldBeTrue("this computer never let playback look in time with a save held");
         _h.Settings.GetSlot(1).Pec.StepOffset.ShouldNotBe(0);
         pec.SetPlayback(false);
     }

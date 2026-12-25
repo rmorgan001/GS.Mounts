@@ -23,7 +23,9 @@ namespace GS.Mounts.LocalServer.Web;
 /// </summary>
 /// <param name="open">Opens the user's browser at a slot's setup page for a session.</param>
 /// <param name="grace">How long a closed page may take to come back.</param>
-public sealed class SetupCoordinator(Action<int, Guid> open, TimeSpan grace) : ISetupCoordinator
+/// <param name="time">What the time to come back in is measured by; the computer's clock if none is given.</param>
+public sealed class SetupCoordinator(Action<int, Guid> open, TimeSpan grace, TimeProvider? time = null)
+    : ISetupCoordinator
 {
     private sealed class Session
     {
@@ -37,6 +39,10 @@ public sealed class SetupCoordinator(Action<int, Guid> open, TimeSpan grace) : I
     }
 
     private readonly Dictionary<int, Session> _sessions = [];
+    private int _gracesOver;
+
+    /// <summary>How many times to come back in have run out, whether or not one ended a request: for a test.</summary>
+    internal int GracesOver => Volatile.Read(ref _gracesOver);
 
     public SetupResult RequestSetup(int slot, TimeSpan timeout)
     {
@@ -93,14 +99,21 @@ public sealed class SetupCoordinator(Action<int, Guid> open, TimeSpan grace) : I
             if (session.Pages > 0) return;
             generation = ++session.Generation;
         }
-        _ = Task.Delay(grace).ContinueWith(_ =>
+        _ = Task.Delay(grace, time ?? TimeProvider.System).ContinueWith(_ =>
         {
-            lock (_sessions)
+            try
             {
-                if (!_sessions.TryGetValue(slot, out var session) || session.Id != sessionId
-                    || session.Generation != generation) return;
-                _sessions.Remove(slot);
-                session.Result.TrySetResult(SetupResult.BrowserClosed);
+                lock (_sessions)
+                {
+                    if (!_sessions.TryGetValue(slot, out var session) || session.Id != sessionId
+                        || session.Generation != generation) return;
+                    _sessions.Remove(slot);
+                    session.Result.TrySetResult(SetupResult.BrowserClosed);
+                }
+            }
+            finally
+            {
+                Interlocked.Increment(ref _gracesOver);
             }
         }, TaskScheduler.Default);
     }
