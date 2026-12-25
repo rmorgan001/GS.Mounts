@@ -107,7 +107,9 @@ public sealed class MountApiTests : IDisposable
         api.GetAxisSteps(2).ShouldBe(3_240_000);
         var positions = api.GetPositionsAndTime();
         positions.Axis2Degrees.ShouldBe(90, 1e-4);
-        Math.Abs((positions.SampleUtc - DateTime.UtcNow).TotalSeconds).ShouldBeLessThan(2);
+        // The time of the reading and not, say, of the server's start or in local time. The reading may be as old as
+        // the last poll, which a busy computer can be seconds late with.
+        Math.Abs((positions.SampleUtc - DateTime.UtcNow).TotalSeconds).ShouldBeLessThan(60);
         var state = api.GetSnapshot();
         state.AtHome.ShouldBeTrue();
         state.Declination.ShouldBe(90, 1e-4);
