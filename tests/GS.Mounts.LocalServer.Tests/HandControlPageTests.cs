@@ -202,6 +202,16 @@ public sealed class HandControlPageTests : IDisposable
 
     private Task ChangePin() => Call(() => _pin.Set("456"));
 
+    // The phone enters the new PIN, and its pages are let in as they were.
+    private Task EnterNewPin() => Call(() => _origin.PinStamp = _pin.Stamp);
+
+    // A command that is refused is refused before it is handed to another thread, and one that is given arrives from
+    // that thread in its own time: no wait shows that nothing is on its way. What shows it is a command given
+    // afterwards by the same way and seen to arrive, with the refused one not among what arrived before it. This says,
+    // where a page is asked, which asking it is; it goes with the work to the other thread, so that the panel can tell
+    // two calls of one name apart.
+    private static readonly AsyncLocal<string?> Asking = new();
+
     // ---- The pad waits for its rate (the earlier review's 4) --------------------------------------------------
 
     [Fact]
@@ -372,13 +382,30 @@ public sealed class HandControlPageTests : IDisposable
         await Call(() => { stop.Invoke(component, null); });
         SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
 
-        // A phone that is no longer let in is told so, and its Stop does nothing.
-        var before = Clicks.Count();
+        // A phone that is no longer let in is told so, and its Stop does nothing: when the Stop it gives once it is
+        // let in again has reached the mount, the one before has not.
+        var stops = new ConcurrentQueue<string?>();
+        _panel.Instead[nameof(IMountPanel.Abort)] = _ =>
+        {
+            stops.Enqueue(Asking.Value);
+            Real.Abort();
+            return null;
+        };
         await ChangePin();
         (await _page.Dispatcher.InvokeAsync(() => (bool)ping.Invoke(component, null)!)).ShouldBeFalse();
-        await Call(() => { stop.Invoke(component, null); });
-        await Task.Delay(200);
-        Clicks.Count().ShouldBe(before);
+        await Call(() =>
+        {
+            Asking.Value = "not let in";
+            stop.Invoke(component, null);
+        });
+        await EnterNewPin();
+        await Call(() =>
+        {
+            Asking.Value = "let in again";
+            stop.Invoke(component, null);
+        });
+        SessionHarness.Until(() => stops.Contains("let in again"), "the stop of the phone let in again");
+        stops.ShouldBe(["let in again"]);
     }
 
     [Fact]
@@ -415,7 +442,7 @@ public sealed class HandControlPageTests : IDisposable
         var stops = Clicks.Count(c => c.Contains("ClickStopCommand"));
         await Call(page.StopNow);
         Clicks.Count(c => c.Contains("ClickStopCommand")).ShouldBe(stops + 1);
-        Clicks.ShouldNotContain(c => c.Contains("ClickTrackingCommand False"));
+        Clicks.ShouldNotContain(c => c.Contains("ClickTrackingCommand|False"));
     }
 
     [Fact]
@@ -567,15 +594,26 @@ public sealed class HandControlPageTests : IDisposable
         Connect();
         var page = await Open<HcMount>();
         await Until(all => Pad(all, usable: true), "the pad");
+        var chosen = new ConcurrentQueue<string?>();
+        _panel.Instead[nameof(IMountPanel.ChoosePark)] = given =>
+        {
+            chosen.Enqueue((string?)given![0]);
+            Real.ChoosePark((string?)given[0]);
+            return null;
+        };
         await Call(page.ParkTap);
         var flat = (await Elements()).Single(e => e.Name == "button" && e["title"] == "Flat");
         await ChangePin();
 
         await _page.Fire(flat);
-        await Task.Delay(300);
 
-        _panel.Calls.ShouldNotContain("ChoosePark");
-        _h.Settings.GetSlot(1).Park.Name.ShouldBeNull();
+        // Let in again, it picks another: when that one has been chosen, the first has not.
+        await EnterNewPin();
+        await Call(page.ParkTap);
+        await _page.Fire((await Elements()).Single(e => e.Name == "button" && e["title"] == "Cover"));
+        SessionHarness.Until(() => chosen.Contains("Cover"), "the position picked once let in again");
+        chosen.ShouldBe(["Cover"]);
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Cover", "the park position");
     }
 
     [Fact]
@@ -742,9 +780,14 @@ public sealed class HandControlPageTests : IDisposable
         _panel.Calls.Clear();
 
         await Confirm();
-        await Task.Delay(300);
 
+        // Let in again, it asks for tracking and says yes: when that has been given, the park has not.
+        await EnterNewPin();
+        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("SetTracking(True)"), "the command confirmed once let in again");
         _panel.Calls.ShouldNotContain("Park");
+        Clicks.ShouldNotContain(c => c.Contains("ClickPark"));
     }
 
     // ---- At a limit (the earlier review's 6) -----------------------------------------------------------------
