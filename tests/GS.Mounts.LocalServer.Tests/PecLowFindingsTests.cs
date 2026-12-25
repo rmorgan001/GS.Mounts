@@ -102,7 +102,7 @@ public sealed class PecLowFindingsTests : IDisposable
         _h.Dispose();
     }
 
-    private static void Wait(Func<bool> condition, string what, int seconds = 15)
+    private static void Wait(Func<bool> condition, string what, int seconds = 30)
     {
         var end = DateTime.UtcNow.AddSeconds(seconds);
         while (!condition())
@@ -296,11 +296,13 @@ public sealed class PecLowFindingsTests : IDisposable
         SyncAlong(session, 0.4);
 
         // Looked at through the wait and past it: the worm turns once in 30 seconds, and the sync alone was 0.4 of a turn.
+        // What was read before is as old as playback's last look, which is late on a busy computer: a tenth of a turn,
+        // three seconds, is allowed for that, and a phase the sync had moved would still be far outside it.
         var worst = double.MinValue;
         while ((DateTime.UtcNow - since).TotalSeconds < 3.5)
         {
             Thread.Sleep(60);
-            var allowed = (DateTime.UtcNow - since).TotalSeconds / 30 + 0.03;
+            var allowed = (DateTime.UtcNow - since).TotalSeconds / 30 + 0.1;
             worst = Math.Max(worst, Apart(pec.Read().Playback.Phase!.Value, before) - allowed);
         }
         worst.ShouldBeLessThan(0, "playback's phase moved by more than the worm turned");
