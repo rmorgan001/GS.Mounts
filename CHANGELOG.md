@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.11] - 2026-12-25
+
 ### Fixed
 
 - **Fork mount near the equator:** a fork set up between the equator and about 10° north with a version before 0.1.10 could have its "Home" park position saved through the pole, outside the mount's travel. It is now put right the next time the mount connects, and the session log says so once. A fork parked at that position is taken to stand where it was parked, with a warning, and the position is put right when it is unparked. The same position now follows a change of the site's latitude, where before it was left behind.

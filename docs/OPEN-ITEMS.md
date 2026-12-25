@@ -41,7 +41,7 @@ is in release 0.1.10, with nothing else.
   step, as it is not told apart from a controller that started again.
 - A site and park positions imported together across the equator are turned at the next connection, not at the import.
 
-**Left by the fixes, and fixed afterwards (#114, 2026-12-25, not yet in a release).** Four faults, each shown by a
+**Left by the fixes, and fixed afterwards (#114, 2026-12-25, in release 0.1.11).** Four faults, each shown by a
 test that failed first. The tests named in the record as still trusting the clock were made sound as well: see the
 second pass under "Tests and the clock" below.
 
