@@ -123,6 +123,7 @@ public sealed class PointingLayer : IDisposable
     private bool _arrived;
     private volatile bool _tracking;
     private volatile string? _fault;
+    private volatile bool _faultStoppedTracking;
     private volatile Exception? _lastError;
     private readonly double[] _moveRates = new double[2];
     private readonly double[] _trackingRates = new double[2];
@@ -216,7 +217,11 @@ public sealed class PointingLayer : IDisposable
         _planner = new SlewPlanner(new OwnMotionOnly(mount), position, time, pause, options.Slew);
         _parking = new MountParking(_geometry, position, (goal, token) => _planner.Run(goal, token),
             () => ApplyTracking(false), options.AtPark);
-        _parking.ParkedChanged += (_, parked) => ParkedChanged?.Invoke(this, parked);
+        _parking.ParkedChanged += (_, parked) =>
+        {
+            if (parked) _faultStoppedTracking = false;
+            ParkedChanged?.Invoke(this, parked);
+        };
         _sync = new MountSync(_geometry, mount, position, RequireIdle, () => _tracking, ApplyTracking, pause,
             options.SyncLimitDegrees, redefine: Redefine) { NoSyncPastMeridian = options.NoSyncPastMeridian };
         _sync.Counters.Failed = axis => CounterWriteFailed?.Invoke(this, axis);
@@ -502,6 +507,12 @@ public sealed class PointingLayer : IDisposable
     public string? Fault => _fault;
 
     /// <summary>
+    /// A fault reported from outside stopped the mount while it was tracking, and it has neither tracked nor been
+    /// parked since: what the fault took away has not been put back.
+    /// </summary>
+    public bool FaultStoppedTracking => _faultStoppedTracking;
+
+    /// <summary>
     /// Why the last motion failed, or null. An asynchronous slew returns before it finishes, so this is how a
     /// failure reaches a client watching <see cref="Slewing"/>.
     /// </summary>
@@ -741,6 +752,7 @@ public sealed class PointingLayer : IDisposable
         _motion?.Cancel.Cancel();
         lock (_commands)
         {
+            if (Tracking) _faultStoppedTracking = true;
             EndMotion();
             lock (_apply) fault = StopWithFault(message, kind);
         }
@@ -911,6 +923,7 @@ public sealed class PointingLayer : IDisposable
         if (!on) TryCancelPulses();
         if (on && AltAz && _motion is null) NewTracker(null);
         Refresh();
+        if (on) _faultStoppedTracking = false;
         NoteTracking();
     });
 

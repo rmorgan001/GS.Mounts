@@ -160,7 +160,14 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
         using var slots = Connected();
         using var watcher = new AlertWatcher(slots, _h.Settings, _h.Sites, _alerts);
         var key = AlertWatcher.FaultKey(1, "Link");
-        _alerts.Raise(key, AlertSeverity.Error, 1, "Link", "serial fault");
+        var layer = slots[1].Mount.Layer;
+        // The fault stops a mount that was tracking; a nudge then clears the mount's own fault.
+        Panel(slots).SetTracking(true);
+        layer.ReportFault("serial fault", FaultKind.Link);
+        slots[1].Command(l => l.MoveAxis(Axis.Axis1, 0.01));
+        slots[1].Command(l => l.MoveAxis(Axis.Axis1, 0));
+        SessionHarness.Until(() => !layer.Slewing, "the nudge to be over");
+        layer.Fault.ShouldBeNull();
 
         watcher.Look(); // answering, but left stopped: neither tracking nor parked
         Of(key).Resolved.ShouldBeFalse();
