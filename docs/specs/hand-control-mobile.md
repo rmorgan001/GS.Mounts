@@ -142,8 +142,10 @@ stages. This note records what each stage built, the rulings made on the way, an
   (2026-12-24.) It is shown over the full-screen offer to turn tracking off too, so that a plain Stop is one touch
   away if another client starts a slew while the offer is up. The pad under the offer is disabled while it is shown and
   for three quarters of a second after it has gone by itself (`EmergencyPrompt.PadQuiet`), and a press in that time is
-  refused by the server too: a finger coming down for the offer just as it goes does not move the mount. Closed by one
-  of its own buttons, the pad is usable at once.
+  refused by the server too: a finger coming down for the offer just as it goes does not move the mount. The Reverse
+  N/S and E/W buttons and the rate list wait with the pad, greyed and refused alike, as they too lie under the offer
+  and act with no question (2026-12-25; before, a tap as the offer went could reverse the pad). Closed by one of its
+  own buttons, the pad and they are usable at once.
 - **Guiding active** banner whenever a pulse guide is in progress, and the status shows the client count with "guiding".
 - **Slew started by** the client most recently heard from (or "a client"), under the pad, while a GoTo that a phone did not
   ask for runs; what the page still held is let go of (the mount layer ended the move, the page's dead-man has nothing left).

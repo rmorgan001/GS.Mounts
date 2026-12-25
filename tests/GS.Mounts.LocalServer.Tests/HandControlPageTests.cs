@@ -446,6 +446,50 @@ public sealed class HandControlPageTests : IDisposable
         await Call(page.ReleaseAll);
     }
 
+    private static string? RateShown(IReadOnlyList<TestRenderer.Element> page) =>
+        page.Single(e => e.Name == "option" && e.Attributes.ContainsKey("selected"))["value"];
+
+    // The Reverse buttons are drawn about where "Keep tracking" was, and they and the rate list act with no question.
+    [Fact]
+    public async Task When_the_offer_goes_by_itself_the_reverse_buttons_and_the_rate_list_stay_dead_for_that_moment_too()
+    {
+        Connect(tracking: true);
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        var rate = RateShown(await Elements());
+        var other = rate == "2" ? "3" : "2";
+        await Call(page.StopNow);
+
+        // Ten seconds with no answer: the offer goes.
+        _time.Advance(TimeSpan.FromSeconds(10.1));
+        await Until(all => !all.Any(e => e.Is("hc-emergency")), "the offer to go");
+        var gone = await Elements();
+
+        // Greyed, and a tap or a choice that got through all the same changes nothing, on the page or kept by the phone.
+        while (_script.Calls.TryDequeue(out _)) { }
+        foreach (var title in new[] { "Reverse N/S", "Reverse E/W" })
+        {
+            var button = gone.Single(e => e["title"] == title);
+            button.Attributes.ShouldContainKey("disabled");
+            await _page.Fire(button);
+            (await Elements()).Single(e => e["title"] == title)["aria-pressed"].ShouldBe("false", title);
+        }
+        var list = gone.Single(e => e.Is("hc-rate-list"));
+        list.Attributes.ShouldContainKey("disabled");
+        await _page.Fire(list, "onchange", new ChangeEventArgs { Value = other });
+        RateShown(await Elements()).ShouldBe(rate);
+        _script.Calls.ShouldNotContain("gsmHc.set");
+
+        // A moment later they are themselves again.
+        _time.Advance(TimeSpan.FromSeconds(1));
+        await Until(all => !all.Single(e => e["title"] == "Reverse N/S").Attributes.ContainsKey("disabled")
+                           && !all.Single(e => e.Is("hc-rate-list")).Attributes.ContainsKey("disabled"), "the buttons to come back");
+        await _page.Fire((await Elements()).Single(e => e["title"] == "Reverse N/S"));
+        (await Elements()).Single(e => e["title"] == "Reverse N/S")["aria-pressed"].ShouldBe("true");
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-rate-list")), "onchange", new ChangeEventArgs { Value = other });
+        RateShown(await Elements()).ShouldBe(other);
+    }
+
     [Fact]
     public async Task An_offer_closed_by_its_own_button_leaves_the_pad_usable_at_once()
     {
