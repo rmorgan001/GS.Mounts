@@ -489,11 +489,13 @@ else
         }
     }
 
-    // On the mount this page was showing when it was asked, should the page have moved on since.
+    // On the mount this page was showing when it was asked, should the page have moved on since. A Stop touched after
+    // the answer must not be followed by what was answered: the stops are counted from here, where the answer is given.
     private void Away(Action<MountDashboardViewModel> command)
     {
         if (_view is not { } view) return;
-        _ = Task.Run(() => command(view));
+        var stops = view.Stops;
+        _ = Task.Run(() => view.UnlessStoppedSince(stops, () => command(view)));
     }
 
     private static Axis ToAxis(int axis) => axis == 1 ? Axis.Axis1 : Axis.Axis2;

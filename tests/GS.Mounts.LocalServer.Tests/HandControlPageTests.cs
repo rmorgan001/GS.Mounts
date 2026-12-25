@@ -790,6 +790,149 @@ public sealed class HandControlPageTests : IDisposable
         Clicks.ShouldNotContain(c => c.Contains("ClickPark"));
     }
 
+    // ---- A Stop touched just after an answer (the review of 2026-12-25) ---------------------------------------
+
+    // Whether the mount itself was told something by the pages and, after that, to stop.
+    private bool StoppedAfter(string told)
+    {
+        var all = Clicks.ToList();
+        var at = all.FindIndex(c => c.Contains(told));
+        return at >= 0 && all.FindLastIndex(c => c.Contains("ClickStopCommand")) > at;
+    }
+
+    [Theory]
+    [InlineData("Park", "ClickPark False")]
+    [InlineData("Unpark", "ClickPark True")]
+    [InlineData("SetTracking", "ClickTrackingCommand|True")]
+    public async Task A_command_that_a_Stop_overtakes_on_its_way_to_the_mount_is_stopped_again(string command, string told)
+    {
+        Connect();
+        if (command == "Unpark")
+        {
+            Real.Park();
+            SessionHarness.Until(() => Real.Read().Snapshot is { AtPark: true }, "parked");
+        }
+        var page = await Open<HcMount>();
+        await Until(all => all.Any(e => e.Is("hc-park") && !e.Attributes.ContainsKey("disabled")), "the page");
+        using var gate = new ManualResetEventSlim();
+        _panel.Held[command] = gate;
+        switch (command)
+        {
+            case "Park": await Call(page.ParkHold); break;
+            case "Unpark": await _page.Fire((await Elements()).Single(e => e.Is("hc-park"))); break;
+            default: await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
+        }
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith(command, StringComparison.Ordinal)), "the command on its way");
+
+        // Stop is touched while the command has looked and not yet reached the mount, which it does afterwards.
+        await Call(page.StopNow);
+        Clicks.ShouldNotContain(c => c.Contains(told));
+        gate.Set();
+
+        // It is stopped again, and tracking, which a stop leaves as it was, has not come on behind the stop.
+        SessionHarness.Until(() => StoppedAfter(told), "the command to be stopped again");
+        SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: false }, "tracking off as it was");
+    }
+
+    // A confirmed command looks at the stops, away from the page's own thread, before it is given: the first such look
+    // is held here until the gate is opened, which is a command still waiting for its thread. The event returned is set
+    // once it is held.
+    private ManualResetEventSlim HoldACommandBeforeItLooks(ManualResetEventSlim gate)
+    {
+        var waiting = new ManualResetEventSlim();
+        var held = 0;
+        _panel.Instead["get_Stops"] = _ =>
+        {
+            if (!_page.Dispatcher.CheckAccess() && Interlocked.Exchange(ref held, 1) == 0)
+            {
+                waiting.Set();
+                gate.Wait(TimeSpan.FromSeconds(30));
+            }
+            return Real.Stops;
+        };
+        return waiting;
+    }
+
+    [Fact]
+    public async Task A_command_still_waiting_when_Stop_is_touched_is_not_given_afterwards()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => all.Any(e => e.Is("hc-park") && !e.Attributes.ContainsKey("disabled")), "the page");
+        using var gate = new ManualResetEventSlim();
+        using var waiting = HoldACommandBeforeItLooks(gate);
+        await Call(page.ParkHold);
+        await Confirm();
+        SessionHarness.Until(() => waiting.IsSet, "the park to be waiting");
+
+        await Call(page.StopNow);
+        gate.Set();
+
+        // The next answer, given after the Stop, goes the same way and is given; by then the park would have been.
+        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("SetTracking(True)"), "the command asked for after the Stop");
+        _panel.Calls.ShouldNotContain("Park");
+        Clicks.ShouldNotContain(c => c.Contains("ClickPark"));
+        SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: true, AtPark: false, Slew: not SlewState.Park },
+            "tracking, and no park");
+    }
+
+    [Fact]
+    public async Task On_the_Actions_page_a_command_still_waiting_when_Stop_is_touched_is_not_given_afterwards()
+    {
+        Connect();
+        // A mount with PEC of its own, for a second command that can be told from the first.
+        _panel.Instead[nameof(IMountPanel.Read)] = _ =>
+        {
+            var state = Real.Read();
+            return state.Snapshot is null ? state : state with { PPec = new PPecState(false, false) };
+        };
+        _panel.Instead[nameof(IMountPanel.SetPPec)] = _ => null;
+        var page = await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-home") && !e.Attributes.ContainsKey("disabled"))
+                           && all.Any(e => e.Is("hc-act-ppec") && !e.Attributes.ContainsKey("disabled")), "the buttons");
+        using var gate = new ManualResetEventSlim();
+        using var waiting = HoldACommandBeforeItLooks(gate);
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-home")));
+        await Confirm();
+        SessionHarness.Until(() => waiting.IsSet, "the command to be waiting");
+
+        // This page's Stop goes to the mount from another thread: it has got there before the command is let go.
+        await Call(page.StopNow);
+        SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
+        gate.Set();
+
+        // The next answer, given after the Stop, goes the same way and is given; by then the first would have been.
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-ppec")));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("SetPPec(True)"), "the command asked for after the Stop");
+        _panel.Calls.ShouldNotContain("FindHome");
+        Clicks.ShouldNotContain(c => c.Contains("AcceptHomeDialogCmd"));
+    }
+
+    [Fact]
+    public async Task On_the_Actions_page_a_command_that_a_Stop_overtakes_is_stopped_again()
+    {
+        Connect();
+        var page = await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-home") && !e.Attributes.ContainsKey("disabled")), "the Find home button");
+        using var gate = new ManualResetEventSlim();
+        _panel.Held["FindHome"] = gate;
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-home")));
+        await Confirm();
+        SessionHarness.Until(() => _panel.Calls.Contains("FindHome"), "the command on its way");
+
+        // This page's Stop goes to the mount from another thread: it has got there before the command is let go.
+        await Call(page.StopNow);
+        SessionHarness.Until(() => Clicks.Any(c => c.Contains("ClickStopCommand")), "the stop");
+        Clicks.ShouldNotContain(c => c.Contains("AcceptHomeDialogCmd"));
+        gate.Set();
+
+        SessionHarness.Until(() => StoppedAfter("AcceptHomeDialogCmd"), "the command to be stopped again");
+    }
+
     // ---- At a limit (the earlier review's 6) -----------------------------------------------------------------
 
     [Theory]

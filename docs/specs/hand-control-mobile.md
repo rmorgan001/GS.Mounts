@@ -89,6 +89,15 @@ stages. This note records what each stage built, the rulings made on the way, an
   the mount away from the page's own thread, so that Stop, a button let go and the ping are never held up behind one.
   What a command is refused for is shown when the page is next drawn, within a quarter of a second. (2026-12-24;
   before, Park, Unpark and tracking held the page up while they waited.)
+- A Stop touched after an answer is not followed by what was answered. The stops the mount has been given are counted
+  where the answer is given (`MountDashboardViewModel.UnlessStoppedSince`): a command still waiting for its thread
+  when the mount is stopped, from this phone or anywhere else, is not given, and nothing is said of it. One that a
+  stop overtakes between that look and the mount is stopped again as soon as it has gone, and tracking that it turned
+  on is turned off again, as for the direction buttons. An unpark overtaken so stays unparked, stopped and not
+  tracking; what moves nothing (a sync, a park position chosen, PEC) stays done. On the Actions, Gauges and Settings
+  pages Stop itself goes to the mount from another thread, so there the stop counts from when it reaches the mount.
+  (2026-12-25; before, a park, unpark or tracking confirmed just before Stop could reach the mount after it and
+  carry on.)
 
 ## Stage 2: HTTPS on the LAN (built)
 
