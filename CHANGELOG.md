@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-12-25
+
 ### Fixed
 
 - **PEC:** a saved curve that is out of step with the worm is still told why at later connections: the mount connected unparked, the step count jumped, or a ReSync or an Auto Home set it afresh, each now "during an earlier connection". Before, the reason was forgotten at the next connection. The note under each curve, the PEC tour and the help now name every cause, where they named only an unparked start.
