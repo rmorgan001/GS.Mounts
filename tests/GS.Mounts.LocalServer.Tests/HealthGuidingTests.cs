@@ -28,6 +28,11 @@ public sealed class HealthGuidingTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
+    // An acceptance test on real time, and left as one. Sixty guide pulses are sent a tenth of a second apart, as a
+    // guiding program sends them, to the simulator polled as the server polls it. The link measures how long each
+    // waited for its turn, and the check holds the longest against the polls it waited behind: its red limit is what
+    // the test is held to. A computer so busy that a pulse does wait three polls is rightly red, and no state can be
+    // waited for instead. The delay in the loop paces the pulses; nothing is read after it.
     [Fact]
     [Trait("Category", "Slow")]
     public async Task Guiding_and_stopping_do_not_turn_the_pulse_latency_check_red()
@@ -44,7 +49,9 @@ public sealed class HealthGuidingTests : IDisposable
         }
         panel.EmergencyStop();
         panel.Abort();
-        await Task.Delay(300);
+        // The stops are only queued. What is asked through the link after them is answered when they have been sent:
+        // by then the link has counted how long each waited, if it counts that at all.
+        SessionHarness.AskThrough(session.Mount);
 
         var health = ((MountHealthService)session.Health).Evaluate();
         var latency = health.Checks.Single(c => c.Name == HealthCheckNames.PulseLatency);

@@ -20,11 +20,9 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The drift alignment as a slot's panel gives it: the real session and mount, and no PHD2 to talk to.</summary>
 public sealed class DriftPanelTests : IDisposable
 {
-    // PHD2 is never reached for on this computer, where one may be running: it is as one that refuses.
-    private readonly SessionHarness _h = new(withAlerts: false, phd: true)
-    {
-        Phd = (_, _) => throw new GS.Mounts.Infrastructure.Phd.PhdException("PHD2 at localhost:4400 did not answer: refused")
-    };
+    // PHD2 is never reached for on this computer, where one may be running: with nothing set, the harness gives a
+    // stage a PHD2 that is not running.
+    private readonly SessionHarness _h = new();
 
     public void Dispose() => _h.Dispose();
 
@@ -81,6 +79,25 @@ public sealed class DriftPanelTests : IDisposable
         state.Target.Target.HourAngleHours.ShouldBe(0);
         _h.Monitor.Entries.ShouldContain(e => e.Message.StartsWith("StartDrift|Azimuth"));
         session.Mount.Layer.Slewing.ShouldBeFalse("nothing is slewed before PHD2 and the person have agreed");
+    }
+
+    // Every test of the sessions is built on the harness. One that starts a stage and says nothing of PHD2 was given
+    // PHD2's own event server to reach for, at localhost:4400, unless it had asked the harness for a stand-in.
+    [Fact]
+    public void A_stage_in_a_test_that_says_nothing_of_PHD2_meets_one_that_is_not_running_and_never_PHD2_itself()
+    {
+        // Looked at before anything is started: without it, the stage below would reach for a real PHD2.
+        _h.Services.ConnectPhd.ShouldNotBeNull();
+        var session = _h.Session();
+        session.Connect(1);
+        session.Command(layer => layer.Tracking = true);
+
+        session.Drift.Start(DriftStage.Azimuth).ShouldBeTrue();
+        SessionHarness.Until(() => session.Drift.Read().Phase == DriftPhase.Failed, "the failure");
+
+        var state = session.Drift.Read();
+        (state.Note, state.Detail).ShouldBe((DriftNote.PhdNotRunning, SessionHarness.NoPhd),
+            "it is the harness that answered, and no socket");
     }
 
     [Fact]

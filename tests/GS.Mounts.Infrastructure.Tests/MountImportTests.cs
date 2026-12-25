@@ -824,36 +824,49 @@ public sealed class MountImportTests : IDisposable
     {
         Target();
         Source();
-        Change(2, s => s with { Pec = s.Pec with { Lineage = "run:source", StepOffset = 7 } });
-        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:before", StepOffset = 100 } });
+        Change(2, s => s with { Pec = Counting("run:source", 7, "run:theirs") });
+        Change(1, s => s with { Pec = Counting("run:before", 100, "run:mine") });
 
         var (import, preview) = Applied(All.ToArray());
 
         var pec = _settings.GetSlot(1).Pec;
         (pec.Lineage, pec.StepOffset).ShouldBe(("run:before", 100L));
+        pec.LineagesEnded.ShouldBe([new PecLineageEnd("run:mine", PecLineageEnding.Jumped)]);
         // Since the import: a sync, and a connection that was not parked.
-        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:after", StepOffset = 2500 } });
+        Change(1, s => s with
+        {
+            Pec = s.Pec.CountingFrom("run:after", PecLineageEnding.NotParked) with { StepOffset = 2500 }
+        });
 
         import.Undo(preview);
 
         pec = _settings.GetSlot(1).Pec;
         (pec.Lineage, pec.StepOffset).ShouldBe(("run:after", 2500L));
+        pec.LineagesEnded.ShouldBe([new PecLineageEnd("run:mine", PecLineageEnding.Jumped),
+            new PecLineageEnd("run:before", PecLineageEnding.NotParked)]);
     }
+
+    // A step count, with one count that a jump ended before it: what has happened to a mount's own counts.
+    private static PecSettings Counting(string lineage, long offset, string ended) => new()
+    {
+        Lineage = lineage, StepOffset = offset, LineagesEnded = [new(ended, PecLineageEnding.Jumped)]
+    };
 
     [Fact]
     public void A_file_s_step_count_is_not_imported()
     {
         Target();
         Source();
-        Change(2, s => s with { Pec = s.Pec with { Lineage = "run:file", StepOffset = 7 } });
+        Change(2, s => s with { Pec = Counting("run:file", 7, "run:theirs") });
         var file = _files.ExportSlot(2);
-        Change(1, s => s with { Pec = s.Pec with { Lineage = "run:now", StepOffset = 2500 } });
+        Change(1, s => s with { Pec = Counting("run:now", 2500, "run:mine") });
         var import = Import;
 
         import.Apply(import.PreviewFile(1, "mount.json", file), All);
 
         var pec = _settings.GetSlot(1).Pec;
         (pec.Lineage, pec.StepOffset).ShouldBe(("run:now", 2500L));
+        pec.LineagesEnded.ShouldBe([new PecLineageEnd("run:mine", PecLineageEnding.Jumped)]);
     }
 
     [Fact]

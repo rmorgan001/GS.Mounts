@@ -328,7 +328,7 @@ public sealed class SkyWatcherDriver
             Interlocked.Increment(ref _stopsAsked[Index(axis)]);
             throw;
         }
-        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var began = _clock!.GetTimestamp();
         // Twice the time the travel takes at the fastest low-speed rate, and the time any goto may need to start and end.
         var limit = TimeSpan.FromSeconds(3.5 + 2 * Math.Abs(Degrees(axis, steps)) / (LowSpeedMargin * 180 / Math.PI));
         return cancellationToken =>
@@ -337,7 +337,7 @@ public sealed class SkyWatcherDriver
             while (ReadStatus(axis, cancellationToken).Running)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (watch.Elapsed > limit)
+                if (Since(began) > limit)
                 {
                     Stop(axis, instant: false);
                     throw new MountException($"The goto pulse on {axis} did not arrive", ReplyStatus.NoReply);
@@ -1106,12 +1106,15 @@ public sealed class SkyWatcherDriver
         }
     }
 
+    // How long ago a timestamp of the link's clock was: the driver's own limits are timed by that clock.
+    private TimeSpan Since(long timestamp) => _clock!.GetElapsedTime(timestamp, _clock.GetTimestamp());
+
     // Stops the axis and waits for it to stop, asking again if it does not.
     private void StopAndWait(Axis axis, bool onlyIfRunning = false)
     {
         if (onlyIfRunning && !ReadStatus(axis).Running) return;
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        for (var attempt = 0; watch.Elapsed < TimeSpan.FromSeconds(3.5); attempt++)
+        var began = _clock!.GetTimestamp();
+        for (var attempt = 0; Since(began) < TimeSpan.FromSeconds(3.5); attempt++)
         {
             if (attempt % 5 == 0) Ask(axis, 'K', null, RequestKind.Stop);
             if (!ReadStatus(axis).Running) return;
@@ -1131,8 +1134,8 @@ public sealed class SkyWatcherDriver
     {
         if (!ReadStatus(axis, lane: Lane.Express).Running) return null;
         MountRequest? first = null;
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        for (var attempt = 0; watch.Elapsed < TimeSpan.FromSeconds(3.5); attempt++)
+        var began = _clock!.GetTimestamp();
+        for (var attempt = 0; Since(began) < TimeSpan.FromSeconds(3.5); attempt++)
         {
             if (attempt % 5 == 0)
             {

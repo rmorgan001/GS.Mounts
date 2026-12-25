@@ -29,7 +29,7 @@ namespace GS.Mounts.LocalServer.Tests;
 /// </summary>
 public sealed class DriftSiteTests : IDisposable
 {
-    private readonly SessionHarness _h = new(withAlerts: false, phd: true);
+    private readonly SessionHarness _h = new(withAlerts: false);
     private readonly ServerLifetime _lifetime;
     private int _reached;
 

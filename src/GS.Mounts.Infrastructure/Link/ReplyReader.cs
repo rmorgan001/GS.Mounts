@@ -53,7 +53,13 @@ internal sealed class ReplyReader(ITransport transport, IMountClock clock, int m
                 if (abandon()) return new Reply(ReplyStatus.NoReply, [], [.. raw], Abandoned: true);
                 if (remaining > Look) remaining = Look;
             }
-            var count = remaining > TimeSpan.Zero ? transport.Read(_buffer, remaining) : 0;
+            // A thread kept from running finds its wait over before it has looked. What came meanwhile is waiting, and
+            // is taken before the wait is given up. Nothing is waited for, so a silent line is given up as soon as it
+            // was; and bytes that are no part of a reply do not keep a wait that is over going.
+            var overdue = remaining <= TimeSpan.Zero;
+            var count = !overdue ? transport.Read(_buffer, remaining)
+                : transport.BytesToRead > 0 ? transport.Read(_buffer, TimeSpan.Zero) : 0;
+            if (overdue && count > 0 && !_buffer.AsSpan(0, count).ContainsAnyExcept((byte)0)) count = 0;
             if (count == 0)
             {
                 // A read may return early without data; only the deadline ends the wait.

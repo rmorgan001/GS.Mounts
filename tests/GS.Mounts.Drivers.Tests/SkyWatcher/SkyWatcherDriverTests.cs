@@ -37,10 +37,42 @@ public sealed class SkyWatcherDriverTests : IDisposable
         public void Add(in LinkLogEntry entry) { }
     }
 
+    /// <summary>
+    /// The driver's clock in the tests of pulses made by goto, by which it times how long a goto may take. Its time
+    /// passes only as the driver asks for it, half a millisecond for each asking, and when a test moves it. So the
+    /// driver's limit cannot run out because the computer was slow to run the test; a test that wants it passed says
+    /// so; and a driver left asking still gives up in the end.
+    /// </summary>
+    private sealed class AskedClock : IMountClock
+    {
+        private long _now;
+        private long _askings;
+
+        public long TimestampFrequency => TimeSpan.TicksPerSecond;
+
+        /// <summary>How often the driver has asked the time.</summary>
+        public long Askings => Interlocked.Read(ref _askings);
+
+        // Counted before the time is read: an asking counted after the clock was moved has seen it moved.
+        public long GetTimestamp()
+        {
+            Interlocked.Increment(ref _askings);
+            return Interlocked.Add(ref _now, TimeSpan.TicksPerMillisecond / 2);
+        }
+
+        public TimeSpan GetElapsedTime(long startingTimestamp, long endingTimestamp) =>
+            TimeSpan.FromTicks(endingTimestamp - startingTimestamp);
+
+        public DateTime ToUtc(long timestamp) => DateTime.UnixEpoch.AddTicks(timestamp);
+
+        public void Advance(TimeSpan by) => Interlocked.Add(ref _now, by.Ticks);
+    }
+
     // How long anything that should happen is waited for: long, so that a busy computer is not taken for a fault.
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
     private readonly MountClock _clock = new();
+    private readonly AskedClock _gotoClock = new();
     private readonly FakeSkyWatcher _mount = new();
     private readonly MountLink _link;
     private readonly SkyWatcherDriver _driver = new();
@@ -57,11 +89,13 @@ public sealed class SkyWatcherDriverTests : IDisposable
         _clock.Dispose();
     }
 
-    private SkyWatcherDriver Started(Action<JsonObject>? settings = null, ObservingSite? site = null)
+    private SkyWatcherDriver Started(Action<JsonObject>? settings = null, ObservingSite? site = null,
+        IMountClock? clock = null)
     {
         var driverSettings = new JsonObject { ["advancedCommandSet"] = false };
         settings?.Invoke(driverSettings);
-        _driver.Attach(_link, new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings, Site = site }, _clock);
+        var slot = new SlotSettings { Slot = 1, DriverId = "SkyWatcher", DriverSettings = driverSettings, Site = site };
+        _driver.Attach(_link, slot, clock ?? _clock);
         _driver.Initialize(CancellationToken.None);
         return _driver;
     }
@@ -814,10 +848,14 @@ public sealed class SkyWatcherDriverTests : IDisposable
     private PulseWorker Worker(Axis axis, IHighResolutionWaiter waiter, double trackingRate) =>
         new(axis, _driver, _link, _clock, waiter, _ => TimeSpan.Zero, () => trackingRate);
 
+    // A driver that makes its Dec pulses by goto, and times them by a clock that the test has.
+    private SkyWatcherDriver StartedPulsingByGoTo(bool advanced = false) => Started(
+        s => { s["goToDecPulse"] = true; s["advancedCommandSet"] = advanced; }, clock: _gotoClock);
+
     [Fact]
     public void A_Dec_pulse_as_a_goto_puts_the_Dec_rate_back_when_it_has_arrived()
     {
-        var driver = Started(s => s["goToDecPulse"] = true);
+        var driver = StartedPulsingByGoTo();
         driver.SetAxisRate(Axis.Axis2, 0.004);
         var tracking = _mount.Axis2.Speed;
         using var waiter = new HighResolutionWaiter(_clock);
@@ -838,7 +876,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
     [InlineData(PulseEnd.StopAxis, false)]
     public void A_cancelled_Dec_goto_pulse_ends_as_the_cancel_says(PulseEnd end, bool tracking)
     {
-        var driver = Started(s => s["goToDecPulse"] = true);
+        var driver = StartedPulsingByGoTo();
         driver.SetAxisRate(Axis.Axis2, 0.004);
         using var waiter = new HighResolutionWaiter(_clock);
         using var worker = Worker(Axis.Axis2, waiter, 0.004);
@@ -855,7 +893,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
     // A Dec axis with a rate of its own, pulsed by goto, and what the worker reports.
     private (PulseWorker Worker, HighResolutionWaiter Waiter, List<string> Faults) GoToPulses(bool advanced = false)
     {
-        var driver = Started(s => { s["goToDecPulse"] = true; s["advancedCommandSet"] = advanced; });
+        var driver = StartedPulsingByGoTo(advanced);
         driver.SetAxisRate(Axis.Axis2, 0.004);
         var waiter = new HighResolutionWaiter(_clock);
         var worker = Worker(Axis.Axis2, waiter, 0.004);
@@ -898,7 +936,11 @@ public sealed class SkyWatcherDriverTests : IDisposable
         using (worker)
         {
             worker.Pulse(0.01, 1000);
+            InGoTo().ShouldBeTrue();
 
+            // The mount here never finishes a goto by itself. More time goes by on the driver's clock than a goto
+            // this short is given, which is a little over 3.5 s.
+            _gotoClock.Advance(TimeSpan.FromSeconds(10));
             worker.Idle.Wait(Patience).ShouldBeTrue();
 
             worker.LastPulse!.Rejected.ShouldBeTrue();
@@ -918,7 +960,14 @@ public sealed class SkyWatcherDriverTests : IDisposable
             worker.Pulse(2, 2000);
             InGoTo().ShouldBeTrue();
 
-            worker.Idle.Wait(TimeSpan.FromSeconds(4.5)).ShouldBeFalse();
+            // Ten seconds go by on the driver's clock: more than the 3.5 s a short goto is given, and less than the
+            // 18 s this one's travel is given. The driver looks at its clock each time it has asked the mount whether
+            // the goto is still running, and nothing else asks that clock while it waits: so by the second asking
+            // from now it has looked at a time past the shorter limit. Had it given the goto up there, the pulse
+            // would end rejected, with a fault, however soon the mount then arrived.
+            _gotoClock.Advance(TimeSpan.FromSeconds(10));
+            var asked = _gotoClock.Askings;
+            SpinWait.SpinUntil(() => _gotoClock.Askings >= asked + 2, Patience).ShouldBeTrue();
             _mount.Finish();
             worker.Idle.Wait(Patience).ShouldBeTrue();
 
@@ -1338,7 +1387,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
     [Fact]
     public async Task A_Dec_pulse_as_a_goto_moves_the_steps_the_pulse_covers_and_waits_for_the_arrival()
     {
-        var driver = Started(s => s["goToDecPulse"] = true);
+        var driver = StartedPulsingByGoTo();
         driver.PulsesByGoTo(Axis.Axis2).ShouldBeTrue();
         driver.PulsesByGoTo(Axis.Axis1).ShouldBeFalse();
         _mount.Received.Clear();
@@ -1357,7 +1406,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
     [Fact]
     public async Task A_cancelled_goto_pulse_stops_waiting()
     {
-        var driver = Started(s => s["goToDecPulse"] = true);
+        var driver = StartedPulsingByGoTo();
         using var cancel = new CancellationTokenSource();
 
         var pulse = Task.Run(() => driver.StartPulseGoTo(Axis.Axis2, 0.01, 1000)(cancel.Token));

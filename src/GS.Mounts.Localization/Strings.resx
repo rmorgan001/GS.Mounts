@@ -1351,7 +1351,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Seconds the simulated worm takes to turn once, so that PEC captures and playback can be tried in minutes. 0 keeps the usual worm of about 431 s; otherwise 20 to 1200. Taken up at the next connection, and a curve made with another period no longer fits.</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>Shows the PEC tab, for capturing and playing back periodic error correction, and the PEC button on the Actions card. Off to start with; switched off, a curve playing stops.</value></data>
   <data name="PecResync" xml:space="preserve"><value>Resync</value></data>
-  <data name="PecResyncNote" xml:space="preserve"><value>Finds where along the worm the chosen curve now is, from a short look at the error, moves it there and plays it. For a curve out of step because the mount was started without being parked.</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>Finds where along the worm the chosen curve now is, from a short look at the error, moves it there and plays it. For a curve that is out of step: the mount was started without being parked, a ReSync or an Auto Home set its step count afresh, the count jumped, or the curve was imported.</value></data>
   <data name="PecResyncTurns" xml:space="preserve"><value>Look for</value></data>
   <data name="PecHalfTurn" xml:space="preserve"><value>Half a worm turn</value></data>
   <data name="PecOneTurn" xml:space="preserve"><value>One worm turn</value></data>
@@ -2336,7 +2336,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourPecCurveTitle" xml:space="preserve"><value>The curve</value></data>
   <data name="TourPecCurveBody" xml:space="preserve"><value>The chosen curve drawn over one turn of the worm, with its peak to peak, what is left over, its drift and the size of each harmonic. The dots are what was measured and the line is the curve fitted to them.</value></data>
   <data name="TourPecResyncTitle" xml:space="preserve"><value>Resync</value></data>
-  <data name="TourPecResyncBody" xml:space="preserve"><value>For a curve that is out of step because the mount was started without being parked. It looks at the error for half a turn or a whole turn, finds where along the worm the curve now is, and moves it there. “How to resync” lists the steps. It is there only when a curve is chosen.</value></data>
+  <data name="TourPecResyncBody" xml:space="preserve"><value>For a curve that is out of step with the worm: the mount was started without being parked, its step count was set afresh or jumped, or the curve was imported. It looks at the error for half a turn or a whole turn, finds where along the worm the curve now is, and moves it there. “How to resync” lists the steps. It is there only when a curve is chosen.</value></data>
   <data name="TourPecPlaybackTitle" xml:space="preserve"><value>Playback</value></data>
   <data name="TourPecPlaybackBody" xml:space="preserve"><value>The dial shows where the worm is. “Start playback” sends the curve’s correction to the mount, and the label says whether it is correcting. “Gain” is how much of the correction is sent, and “Phase shift” moves the curve earlier or later against the worm. “Watch” draws the mount’s error with no curve playing, so you can judge the result.</value></data>
   <data name="TourPecModelsTitle" xml:space="preserve"><value>Your curves</value></data>
@@ -3266,4 +3266,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecWhyAutoHome" xml:space="preserve"><value>An Auto Home has set the mount's step count from the home sensor during this connection.</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>The curve was imported, so where it starts on this worm is not known.</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>The mount's step count has started afresh since the curve was made.</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>The mount was not parked when an earlier connection was made.</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>The mount's step count jumped during an earlier connection, as when its controller starts again or it is slewed fast from its own hand control.</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>A ReSync set the mount's step count afresh during an earlier connection.</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>An Auto Home set the mount's step count from the home sensor during an earlier connection.</value></data>
 </root>

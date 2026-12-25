@@ -31,7 +31,7 @@ namespace GS.Mounts.LocalServer.Tests;
 [Trait("Category", "Slow")]
 public sealed class WatchdogHoldSessionTests : IDisposable
 {
-    private readonly SessionHarness _h = new(withAlerts: true, phd: true);
+    private readonly SessionHarness _h = new(withAlerts: true);
     private readonly ServerLifetime _lifetime;
     private readonly ComContext _context;
     private readonly List<string> _log = [];

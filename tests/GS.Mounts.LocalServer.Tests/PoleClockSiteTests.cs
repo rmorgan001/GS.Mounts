@@ -26,7 +26,7 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The site is chosen on the back of the pole-star clock.</summary>
 public sealed class PoleClockSiteTests : IDisposable
 {
-    private readonly SessionHarness _h = new(withAlerts: false, phd: true);
+    private readonly SessionHarness _h = new(withAlerts: false);
     private readonly Site _garden, _hilltop;
     private int _reached;
 

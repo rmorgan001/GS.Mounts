@@ -35,6 +35,9 @@ public sealed class PointingModelService : IDisposable
     private PointingModelOptions _options;
     private readonly TimeProvider _time;
     private readonly PointingModelStorage _storage;
+    // The mount's folder is this service's from its connect until the mount's next connection takes it. A worker that
+    // outlasts its dispose would otherwise go on saving beside the service of that connection, each over the other.
+    private readonly PointingModelFolderHold _hold;
     private readonly BlockingCollection<Action> _queue = [];
     private readonly Thread _worker;
     private readonly List<TaskCompletionSource> _waiters = [];
@@ -78,6 +81,18 @@ public sealed class PointingModelService : IDisposable
     /// <summary>How long <see cref="Dispose"/> waits for the worker to finish what is queued. A worker that needs longer goes on by itself.</summary>
     internal TimeSpan StopWait { get; set; } = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// How long a connect waits for the service of the connection before, if its worker is still at work, to finish the
+    /// write it is in the middle of. Then the folder is this service's and that worker writes nothing more.
+    /// </summary>
+    internal TimeSpan FolderWait { get; set; } = TimeSpan.FromSeconds(10);
+
+    /// <summary>Whether a service is waiting to take the folder from the one that has it. For tests.</summary>
+    internal bool FolderAwaited => _hold.Awaited;
+
+    /// <summary>Whether the worker has ended, waited for up to a limit. For tests of a worker after a dispose.</summary>
+    internal bool WorkerEnded(TimeSpan limit) => _worker.Join(limit);
+
     /// <summary>Creates the service and starts its worker.</summary>
     /// <param name="options">The mount.</param>
     /// <param name="time">Clock.</param>
@@ -86,9 +101,10 @@ public sealed class PointingModelService : IDisposable
         _options = options;
         _time = time;
         _suspect = new SuspectMonitor(options.Suspect);
-        _storage = new PointingModelStorage(options.Folder);
+        _hold = new PointingModelFolderHold(options.Folder);
+        _storage = new PointingModelStorage(options.Folder) { Hold = _hold };
         _storage.Report += line => Detail?.Invoke(this, line);
-        _library = new PointingModelLibrary(options.Folder, time);
+        _library = new PointingModelLibrary(options.Folder, time) { Hold = _hold };
         _worker = new Thread(Run) { IsBackground = true, Name = $"PointingModel-{options.Slot}", Priority = ThreadPriority.BelowNormal };
         _worker.Start();
     }
@@ -121,6 +137,12 @@ public sealed class PointingModelService : IDisposable
 
     /// <summary>The files could not be written, three times running (spec 10.3). Raised on the worker thread.</summary>
     public event EventHandler<string>? StorageWarning;
+
+    /// <summary>
+    /// This service's worker outlasted its dispose and has stopped with work unsaved, the mount's folder being the
+    /// next connection's (spec 10.3). A warning for the log. Raised on the worker thread, after the dispose.
+    /// </summary>
+    public event EventHandler<string>? WorkGivenUp;
 
     /// <summary>Another model became the active one; the id is for the mount's settings. Raised on the worker thread.</summary>
     public event EventHandler<Guid>? ModelChanged;
@@ -276,6 +298,9 @@ public sealed class PointingModelService : IDisposable
         }
 
         long[] shift = [CountsFor(check.Old[0], 0, check.HourAngle), CountsFor(check.Old[0], 1, check.Declination)];
+        // The copies and the end of the waiting for them go to the files together or not at all: copies left without
+        // it would be made a second time.
+        using var whole = _hold.Enter();
         foreach (var record in check.Old)
         {
             // What was predicted of it when it was taken still stands, and is what the series is rated by until it has its own.
@@ -381,9 +406,14 @@ public sealed class PointingModelService : IDisposable
     {
         if (_model is null || _frame is null || Differences().Count == 0 || Mount() is not { } mount) return;
         Action("useWithThisMount", _model.Id);
-        if (_library.UsedWith(_model.Id, mount) is { } used) _model = used;
-        if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
-        if (_records.Count > 0 && _library.TakenElsewhereBefore(_model.Id, _records.Max(r => r.Utc)) is { } elsewhere) _model = elsewhere;
+        // The mount and what is no longer carried or copied from before it are written together or not at all.
+        using (_hold.Enter())
+        {
+            if (_library.UsedWith(_model.Id, mount) is { } used) _model = used;
+            if (_records.Count > 0 && _library.CarryNothingBefore(_model.Id, _records.Max(r => r.Utc)) is { } marked) _model = marked;
+            if (_records.Count > 0 && _library.TakenElsewhereBefore(_model.Id, _records.Max(r => r.Utc)) is { } elsewhere) _model = elsewhere;
+        }
+
         RefreshModels();
         StartFrame("hardwareChanged");
     });
@@ -445,24 +475,28 @@ public sealed class PointingModelService : IDisposable
         _beforeAutomatic = null;
         Line($"frame|undo|frame={Short(current.FrameId)}|into={Short(old.FrameId)}");
 
-        for (int i = 0, count = _records.Count; i < count; i++)
+        // The syncs are moved into the earlier series together or not at all.
+        using (_hold.Enter())
         {
-            var record = _records[i];
-            if (record.FrameId == old.FrameId && record.Inclusion == Inclusion.Provisional)
-                SetInclusion(i, Inclusion.Included, record.Pinned);
-            if (record.FrameId != current.FrameId || record.Inclusion == Inclusion.Superseded) continue;
-            // A sync copied into the series is still in the one it came from. Where that has since been deleted, the copy is the
-            // only one there is: it stays, as a series of its own.
-            if (record.CopiedFrom is { } source)
+            for (int i = 0, count = _records.Count; i < count; i++)
             {
-                if (_records.Any(r => r.FrameId == source)) SetInclusion(i, Inclusion.Superseded, record.Pinned);
-                continue;
-            }
+                var record = _records[i];
+                if (record.FrameId == old.FrameId && record.Inclusion == Inclusion.Provisional)
+                    SetInclusion(i, Inclusion.Included, record.Pinned);
+                if (record.FrameId != current.FrameId || record.Inclusion == Inclusion.Superseded) continue;
+                // A sync copied into the series is still in the one it came from. Where that has since been deleted, the copy is the
+                // only one there is: it stays, as a series of its own.
+                if (record.CopiedFrom is { } source)
+                {
+                    if (_records.Any(r => r.FrameId == source)) SetInclusion(i, Inclusion.Superseded, record.Pinned);
+                    continue;
+                }
 
-            SetInclusion(i, Inclusion.Superseded, record.Pinned);
-            var moved = Restate(record, old.FrameId, shift);
-            _records.Add(moved);
-            if (!_storage.Append(moved) && _storage.Failures == 3) Warn();
+                SetInclusion(i, Inclusion.Superseded, record.Pinned);
+                var moved = Restate(record, old.FrameId, shift);
+                _records.Add(moved);
+                if (!_storage.Append(moved) && _storage.Failures == 3) Warn();
+            }
         }
 
         ResetDerived();
@@ -544,8 +578,12 @@ public sealed class PointingModelService : IDisposable
         if (_records.Count > 0)
         {
             var latest = _records.Max(r => r.Utc);
-            if (_library.CarryNothingBefore(_model.Id, latest) is { } marked) _model = marked;
-            if (_library.RateNothingBefore(_model.Id, latest) is { } rated) _model = rated;
+            using (_hold.Enter())
+            {
+                if (_library.CarryNothingBefore(_model.Id, latest) is { } marked) _model = marked;
+                if (_library.RateNothingBefore(_model.Id, latest) is { } rated) _model = rated;
+            }
+
             RefreshModels();
         }
 
@@ -619,7 +657,8 @@ public sealed class PointingModelService : IDisposable
 
     // The syncs of a model that is not the one in use.
     private List<MeasurementRecord> RecordsOf(Guid model) =>
-        new PointingModelStorage(_options.Folder) { PointsFile = _library.PointsFile(model) }.LoadPoints([]);
+        new PointingModelStorage(_options.Folder) { PointsFile = _library.PointsFile(model), Hold = _hold }
+            .LoadPoints([]);
 
     // A series rated on its own, by the same rule as a model (spec section 12.6).
     private ModelScore? Rate(Guid series)
@@ -975,21 +1014,48 @@ public sealed class PointingModelService : IDisposable
     // to be done with: when the worker ends an event may still be inside its add, and Dispose inside closing it.
     private void Run()
     {
-        foreach (var work in _queue.GetConsumingEnumerable())
+        try
         {
-            try
+            foreach (var work in _queue.GetConsumingEnumerable())
             {
-                work();
-            }
-            catch (Exception e)
-            {
-                Raise($"The pointing model failed on one event and went on: {e.Message}");
+                // Looked at before each event, and again at every read and write of the folder within one.
+                if (_hold.Lost) throw new PointingModelFolderTakenException();
+                try
+                {
+                    work();
+                }
+                catch (Exception e) when (e is not PointingModelFolderTakenException)
+                {
+                    Raise($"The pointing model failed on one event and went on: {e.Message}");
+                }
+
+                if (_queue.Count == 0) Idle();
             }
 
-            if (_queue.Count == 0) Idle();
+            Idle();
         }
+        catch (PointingModelFolderTakenException)
+        {
+            GiveUp();
+        }
+        finally
+        {
+            _hold.Release();
+        }
+    }
 
-        Idle();
+    // The mount has connected again and its new service has the folder, with this worker still at what it was doing
+    // when its own service was disposed. It ends here: what it had not yet saved, and what was queued behind, is given
+    // up, as the files are no longer its to write.
+    private void GiveUp()
+    {
+        Volatile.Write(ref _disposed, 1);
+        _queue.CompleteAdding();
+        var gone = new ObjectDisposedException(nameof(PointingModelService));
+        foreach (var waiter in _waiters) waiter.TrySetException(gone);
+        _waiters.Clear();
+        WorkGivenUp?.Invoke(this, "The pointing model of the connection before stopped with work unsaved: "
+                                  + "the mount has connected again and the files are the new connection's");
     }
 
     // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.
@@ -1004,7 +1070,7 @@ public sealed class PointingModelService : IDisposable
                 if (!_storage.SaveFrame(_frame.Snapshot()) && _storage.Failures == 3) Warn();
             }
         }
-        catch (Exception e)
+        catch (Exception e) when (e is not PointingModelFolderTakenException)
         {
             Raise($"The pointing model failed to fit: {e.Message}");
         }
@@ -1041,6 +1107,10 @@ public sealed class PointingModelService : IDisposable
 
     private void DoConnect(AxisPosition mount, bool? lostPower)
     {
+        // From here the folder is this service's alone. The worker of the connection before, if a long fit has kept it
+        // going past its dispose, finishes the write it is in and makes no other.
+        if (!_hold.Take(FolderWait))
+            throw new IOException("The pointing model's files are still being written for the connection before");
         var counts = Counts(mount);
         // Both counters at zero are those of a mount just switched on, whatever it was or was not reported to be.
         var switchedOn = _options.Geometry.Options.Mode != AlignmentMode.AltAz
@@ -1406,8 +1476,12 @@ public sealed class PointingModelService : IDisposable
         var earlier = _records.Where(r => r.FrameId != _frame.FrameId).ToList();
         if (earlier.Count == 0) return;
         var latest = earlier.Max(r => r.Utc);
-        if (_library.CarryNothingBefore(_model.Id, latest) is { } marked) _model = marked;
-        if (_library.RateNothingBefore(_model.Id, latest) is { } rated) _model = rated;
+        using (_hold.Enter())
+        {
+            if (_library.CarryNothingBefore(_model.Id, latest) is { } marked) _model = marked;
+            if (_library.RateNothingBefore(_model.Id, latest) is { } rated) _model = rated;
+        }
+
         _carryStale = true;
         RefreshModels();
     }
@@ -1794,7 +1868,8 @@ public sealed class PointingModelService : IDisposable
 
     /// <summary>
     /// Stops the worker after it has finished what is queued, saving the frame. A worker at a fit so long that the wait for it
-    /// runs out is left to finish by itself: the queue is only closed, never taken from under it.
+    /// runs out is left to finish by itself: the queue is only closed, never taken from under it. It goes on saving until
+    /// the mount's next connection takes the folder, and writes nothing after that.
     /// </summary>
     public void Dispose()
     {

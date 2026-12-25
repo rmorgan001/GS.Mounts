@@ -145,7 +145,8 @@ public sealed class SettingsFilesTests : IDisposable
     }
 
     // The review of 2026-12-24: what the step count counts from, and how far syncs have moved it, say how the mount
-    // stands now. A file's are from when it was written, and would put an old curve in step at the wrong phase.
+    // stands now. A file's are from when it was written, and would put an old curve in step at the wrong phase. What
+    // has ended this mount's step counts is its own as well: the file's happened to the mount it was written from.
     [Theory]
     [InlineData(1)]
     [InlineData(3)]
@@ -153,16 +154,28 @@ public sealed class SettingsFilesTests : IDisposable
     {
         _settings.UpdateSlot(1, Mount(1) with
         {
-            Pec = new PecSettings { Model = "Mine", Gain = 0.8, Lineage = "run:file", StepOffset = 100 }
+            Pec = new PecSettings
+            {
+                Model = "Mine", Gain = 0.8, Lineage = "run:file", StepOffset = 100,
+                LineagesEnded = [new("run:theirs", PecLineageEnding.ReSync)]
+            }
         });
         var file = Files.ExportSlot(1);
         // Since the file was written: syncs, and a connection that was not parked.
-        _settings.UpdateSlot(target, s => s with { Pec = s.Pec with { Lineage = "run:now", StepOffset = 2500, Gain = 1 } });
+        _settings.UpdateSlot(target, s => s with
+        {
+            Pec = s.Pec with
+            {
+                Lineage = "run:now", StepOffset = 2500, Gain = 1,
+                LineagesEnded = [new("run:mine", PecLineageEnding.NotParked)]
+            }
+        });
 
         Files.ImportSlot(target, file);
 
         var pec = _settings.GetSlot(target).Pec;
         (pec.Lineage, pec.StepOffset).ShouldBe(("run:now", 2500L));
+        pec.LineagesEnded.ShouldBe([new PecLineageEnd("run:mine", PecLineageEnding.NotParked)]);
         // The choices are the file's.
         (pec.Model, pec.Gain).ShouldBe(("Mine", 0.8));
     }

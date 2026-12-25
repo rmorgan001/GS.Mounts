@@ -342,14 +342,24 @@ public sealed class SlotHealthTests : IDisposable
         // With polling ended, whatever is sent is sent by the evaluating.
         Session.Mount.State.Dispose();
         long Sent() => Session.Mount.Link.Window!.Requests;
-        var before = Sent();
-        Thread.Sleep(200);
-        Sent().ShouldBe(before);
+        // What the evaluating sent is counted between two questions put through the link: each is answered when all
+        // that the link was given before it has been sent, so nothing is waited for to see that nothing more comes.
+        // Ending the polling waits only so long for a poll under way, and a poll thread that a busy computer kept from
+        // running may send that one poll afterwards. It can do so once, and so spoil one go: there are two.
+        var more = 0L;
+        for (var go = 1; go <= 2; go++)
+        {
+            SessionHarness.AskThrough(Session.Mount);
+            var before = Sent();
 
-        for (var i = 0; i < 50; i++) Evaluate();
-        Thread.Sleep(200);
+            for (var i = 0; i < 50; i++) Evaluate();
 
-        Sent().ShouldBe(before);
+            var asked = SessionHarness.AskThrough(Session.Mount);
+            more = Sent() - before - asked;
+            if (more == 0) break;
+        }
+
+        more.ShouldBe(0);
     }
 
     [Fact]

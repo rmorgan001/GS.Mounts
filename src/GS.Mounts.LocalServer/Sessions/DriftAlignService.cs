@@ -689,20 +689,40 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    private async Task Acquire(DriftSettings settings, CancellationToken token)
+    // Has PHD2 find the star and guide on it, with declination off. To regain is to wait first for a connection that
+    // has gone, where the stage measures again on the star it has: the pause for a lost connection, taken by a stage
+    // that is on its way. It is for a stage that has had PHD2 guiding before, whose guide mode is already noted as
+    // owed, since the reconnection turns it off.
+    private async Task Acquire(DriftSettings settings, CancellationToken token, bool regain = false)
     {
-        var client = Client;
+        IPhdGuide client;
         string? saved;
         var here = _mount.Info();
-        lock (_gate)
+        while (true)
         {
-            Enter(DriftPhase.Acquiring);
-            saved = _saved;
-            // Where the mount stands now, the slew over, is where the whole stage is to be measured: a move while the
-            // star is found or PHD2 settles counts as one during the measurement does.
-            _baseline ??= here;
-            // From here on PHD2 is as the stage has made it, and is put back when the stage ends.
-            (_modeOff, _started) = (true, true);
+            Task? reconnecting;
+            lock (_gate)
+            {
+                // Looked at in one step with the phase: a loss is taken up with a reconnection only while the stage
+                // measures or waits for the knob, so none is begun behind a stage that has gone on from here, and
+                // one that got through before this is the connection gone on with.
+                client = _client ?? throw new PhdException("PHD2 is not connected");
+                reconnecting = regain && client.Closed.IsCompleted ? Reconnecting(client) : null;
+                if (reconnecting is null)
+                {
+                    Enter(DriftPhase.Acquiring);
+                    saved = _saved;
+                    // Where the mount stands now, the slew over, is where the whole stage is to be measured: a move
+                    // while the star is found or PHD2 settles counts as one during the measurement does.
+                    _baseline ??= here;
+                    // From here on PHD2 is as the stage has made it, and is put back when the stage ends.
+                    (_modeOff, _started) = (true, true);
+                    break;
+                }
+            }
+            // Over when PHD2 is back and guiding, which is looked at again above. It has no end of its own while PHD2
+            // is away: Stop ends it, or the watch on the mount. One that has died says why, and that ends the stage.
+            await reconnecting.WaitAsync(token).ConfigureAwait(false);
         }
         Watch();
         // Written down before it is changed.
@@ -764,15 +784,17 @@ public sealed class DriftAlignService : IDisposable
             bool fresh;
             lock (_gate) (fresh, _fresh) = (_fresh, false);
             // The sky has moved on: from far enough, or to where the star shows too little, a fresh star is slewed to first.
-            if (fresh || Carried(star) > _options.StaleStarDegrees)
+            var slew = fresh || Carried(star) > _options.StaleStarDegrees;
+            if (slew)
             {
                 Enter(DriftPhase.Preparing);
                 if (Prepare(stage, settings) is not { } plan) return;
                 if (await PointAt(stage, settings, plan, DriftNote.TargetMoved, token).ConfigureAwait(false) is not { } there) return;
                 star = there;
             }
-            // Turning a knob throws the star out of PHD2's box, so it is found afresh.
-            await Acquire(settings, token).ConfigureAwait(false);
+            // Turning a knob throws the star out of PHD2's box, so it is found afresh. With no slew before it, which
+            // would have seen to the connection, one that has gone is waited for first.
+            await Acquire(settings, token, regain: !slew).ConfigureAwait(false);
         }
     }
 
@@ -1123,7 +1145,8 @@ public sealed class DriftAlignService : IDisposable
             _link = DriftPhdLink.Off;
             if (_phase == DriftPhase.Paused)
             {
-                // Each connection is lost once, so a pause for this one's loss is not met here.
+                // Paused for this one's loss already, by a stage that found it gone on its way to measure again: the
+                // reconnection is under way.
                 if (_note == DriftNote.ConnectionLost) return;
                 // Paused already, for something PHD2 said before it went: "start it again" can no longer be done there,
                 // so the pause becomes one for the connection, and where to go on from is kept.
@@ -1132,11 +1155,37 @@ public sealed class DriftAlignService : IDisposable
             }
             else if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
             else return;
-            // It belongs to the wait it was begun for: the stage ends it alone when it goes on to a slew.
-            _recoveryEnd = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-            var token = _recoveryEnd.Token;
-            _recovering = Task.Run(() => Recover(gone, token), CancellationToken.None);
+            BeginRecovery(gone);
         }
+    }
+
+    // Called with _gate held, while a stage runs: begins the reconnection in place of a connection that has gone.
+    private void BeginRecovery(IPhdGuide gone)
+    {
+        // It belongs to the wait it was begun for: the stage ends it alone when it goes on to a slew.
+        _recoveryEnd = CancellationTokenSource.CreateLinkedTokenSource(_cts!.Token);
+        var token = _recoveryEnd.Token;
+        _recovering = Task.Run(() => Recover(gone, token), CancellationToken.None);
+    }
+
+    // Called with _gate held, by a stage about to find its star again where it stands that finds the connection to
+    // PHD2 gone: the reconnection it is to wait for, with the stage shown as paused for the lost connection.
+    // A loss while the knob is turned pauses the stage there, and Measure again is not taken until PHD2 is back. The
+    // stage comes here with the connection gone all the same, by one of three ways. Measure again was taken in the
+    // instant before the loss was found: the loss then began a reconnection, and paused a stage that was already on
+    // its way. Or the connection dropped after the last sample of a measurement and before its report: the
+    // reconnection was begun, and the pause was written over by the report. Or it dropped while the report was worked
+    // out, when a loss is not taken up: no reconnection was begun, and one is begun here.
+    private Task Reconnecting(IPhdGuide gone)
+    {
+        // Ended meanwhile, by Stop or by the watch on the mount: nothing more is begun.
+        if (_stopping || _phase == DriftPhase.Failed) throw new OperationCanceledException();
+        _link = DriftPhdLink.Off;
+        // In the first of the three ways the loss has paused the stage already. Either way it goes on, when PHD2 is
+        // back, as a stage waiting for the knob whose button has been pressed: it comes here again.
+        if (_phase != DriftPhase.Paused) Pause(DriftNote.ConnectionLost);
+        if (_recovering is not { IsCompleted: false }) BeginRecovery(gone);
+        return _recovering!;
     }
 
     // Ends the reconnection under way, if there is one, and waits until it is over: from then on it asks nothing more
@@ -1187,6 +1236,11 @@ public sealed class DriftAlignService : IDisposable
                             || token.IsCancellationRequested || !ReferenceEquals(_client, gone))
                             return;
                         gone.Dispose();
+                        // What was said of the star came through the connection that went. The count of a star lost
+                        // then is ended, where only a frame ended it: one lost again before the first frame comes
+                        // through this connection has the whole of the time allowed, not what was left of the last.
+                        _lostTimer?.Dispose();
+                        _lostTimer = null;
                         Attach(client);
                         client = null; // the one in use now
                         _scale = scale;

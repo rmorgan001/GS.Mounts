@@ -320,6 +320,12 @@ equator with the old through-the-pole position, `MountLink` counting one late re
 words for PEC, and the drift alignment reconnection that could guide during a re-slew. What each fix left, and one
 decision for the owner about a fork parked at the old position, is in `docs/OPEN-ITEMS.md`.
 
+**Afterwards, 2026-12-25 (#116, release 0.1.12):** what those four fixes left, the notes of the sweep (two pointing
+model services on one mount's files, log lines and the notices file at shutdown, `ReplyReader`'s deadline) and the
+tests named above as still trusting the clock were fixed, so that nothing fixable without a mount was open when the
+owner's tests began. The changes to threading were read again by a reviewer before the merge, who found nothing that
+would stop a release. The account is at the top of `docs/OPEN-ITEMS.md`.
+
 ## Not covered
 
 No browser, phone, mount or PHD2. The sweep of the tests (#102) was not reviewed: it is test code that passes. Each

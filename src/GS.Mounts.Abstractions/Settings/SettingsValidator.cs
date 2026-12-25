@@ -327,6 +327,15 @@ public static class SettingsValidator
             || pec.CaptureCycles is < 1 or > 5 || pec.Harmonics is < 1 or > 10 || pec.Model is null)
             yield return new("pec",
                 "PEC needs a gain of 0 to 1.2, a phase shift of -180 to 180 degrees, a worm period of 0 to 7200 seconds, 1 to 5 capture cycles and 1 to 10 harmonics");
+        // Named by itself, and each entry by itself: what cannot be read of it goes alone, and the curve chosen and
+        // what the step count counts from now are kept.
+        else if (pec.LineagesEnded is not { } ended)
+            yield return new("pec.lineagesEnded", "What has ended the step count for PEC must be a list");
+        else
+            for (var i = 0; i < ended.Count; i++)
+                if (string.IsNullOrEmpty(ended[i]?.Lineage) || !Enum.IsDefined(ended[i].Why))
+                    yield return new($"pec.lineagesEnded[{i}]",
+                        "What ended a step count for PEC needs what the count counted from, and a reason there is");
         foreach (var problem in PolarProblems(slot.Polar)) yield return problem;
         if (slot.DecBacklashSteps is < 0 or > SlotSettings.LargestBacklashSteps)
             yield return new("decBacklashSteps",
