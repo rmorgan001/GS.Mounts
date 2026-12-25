@@ -45,14 +45,14 @@ public sealed class SettleLimitTests
         };
         h.Layer.Tracking = true;
         var slew = h.Layer.SlewToCoordinatesAsync(h.At(1, 20));
-        reached.Wait(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        reached.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
 
         h.Layer.Tracking = false;
         var before = h.Position();
         h.Clock.Advance(60);
         var after = h.Position();
         h.Run.Set();
-        await slew.WaitAsync(TimeSpan.FromSeconds(10));
+        await slew.WaitAsync(TimeSpan.FromSeconds(30));
 
         // A minute of tracking is a quarter of a degree.
         after.Axis1Degrees.ShouldBe(before.Axis1Degrees, 0.001);

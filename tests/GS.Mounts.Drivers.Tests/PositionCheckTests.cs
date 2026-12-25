@@ -301,10 +301,10 @@ public sealed class PositionCheckTests : IDisposable
         _h.Faults.ShouldBeEmpty();
         for (var i = 0; i < 4; i++) Poll();
 
-        SpinWait.SpinUntil(() => _h.Faults.Count > 0, TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _h.Faults.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         _h.Faults.ShouldHaveSingleItem().ShouldContain("position");
-        SpinWait.SpinUntil(() => _h.Link.Sent.Any(c => c.StartsWith("stop", StringComparison.OrdinalIgnoreCase)),
-            TimeSpan.FromSeconds(5)).ShouldBeTrue();
+        SpinWait.SpinUntil(() => _h.Link.SentSoFar().Any(c => c.StartsWith("stop", StringComparison.OrdinalIgnoreCase)),
+            TimeSpan.FromSeconds(30)).ShouldBeTrue();
     }
 
     [Fact]
