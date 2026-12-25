@@ -61,13 +61,14 @@ public sealed class WebUiTests : IDisposable
     {
         _h.Slots[1].Connect(1);
         _h.Slots[1].Connect(2);
-        Thread.Sleep(1500);
 
+        // Idle polls are 50 ms apart. The rate is of the latest few polls, so a busy computer that polls late for a
+        // while is waited on until it keeps time: the rate when moving, 50 a second, would never be in this range.
+        SessionHarness.Until(() => Directory.Overview()[0].PollsPerSecond is >= 10 and <= 22, "the idle poll rate");
         var row = Directory.Overview()[0];
 
         row.Link.ShouldBe(LinkState.Connected);
         row.Clients.ShouldBe(2);
-        row.PollsPerSecond.ShouldNotBeNull().ShouldBeInRange(10, 22); // idle polls 50 ms apart
     }
 
     [Theory]

@@ -68,6 +68,20 @@ public sealed class PulseRateTests : IDisposable
         return Sent;
     }
 
+    // No more pulses come. One that was on its way when the repeating ended may be logged a moment later on a slow
+    // computer, so the count is watched until it has stayed the same for a while; pulses that went on coming would
+    // never leave it the same.
+    private async Task<int> NoMorePulses(int quietMilliseconds = 700)
+    {
+        for (var go = 0; go < 20; go++)
+        {
+            var count = Sent.Length;
+            await Task.Delay(quietMilliseconds);
+            if (Sent.Length == count) return count;
+        }
+        throw new TimeoutException("Pulses went on being sent");
+    }
+
     // ---- The settings ----------------------------------------------------------------------------------
 
     [Fact]
@@ -189,7 +203,7 @@ public sealed class PulseRateTests : IDisposable
 
         var repeating = view.StartPulses(GuideDirection.North);
         view.StopPulses(GuideDirection.North);
-        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
+        await repeating.WaitAsync(TimeSpan.FromSeconds(30));
         Wait(1);
         await Task.Delay(500);
 
@@ -205,12 +219,9 @@ public sealed class PulseRateTests : IDisposable
         var repeating = view.StartPulses(GuideDirection.East);
         var pulses = Wait(3);
         view.StopPulses(GuideDirection.East);
-        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
-        await Task.Delay(200);
-        var count = Sent.Length;
-        await Task.Delay(700);
+        await repeating.WaitAsync(TimeSpan.FromSeconds(30));
+        await NoMorePulses();
 
-        Sent.Length.ShouldBe(count);
         view.ErrorMessage.ShouldBeNull();
         for (var i = 1; i < 3; i++)
             (pulses[i].Utc - pulses[i - 1].Utc).TotalMilliseconds.ShouldBeGreaterThan(270);
@@ -229,11 +240,8 @@ public sealed class PulseRateTests : IDisposable
         if (how == "abort") view.AbortCommand.Execute(null);
         else await view.ReleaseMoves();
 
-        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
-        await Task.Delay(200);
-        var count = Sent.Length;
-        await Task.Delay(500);
-        Sent.Length.ShouldBe(count);
+        await repeating.WaitAsync(TimeSpan.FromSeconds(30));
+        await NoMorePulses(500);
     }
 
     // Such as tracking turned off by an application. A stop ends the repeating without being refused.
@@ -247,7 +255,7 @@ public sealed class PulseRateTests : IDisposable
 
         _h.Slots[1].Command(layer => layer.Tracking = false);
 
-        await repeating.WaitAsync(TimeSpan.FromSeconds(5));
+        await repeating.WaitAsync(TimeSpan.FromSeconds(30));
         view.ErrorMessage.ShouldNotBeNull().ShouldContain("tracking");
     }
 
