@@ -51,7 +51,14 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - A park or unpark that cannot be saved raises an alert until a later one is saved.
 - A mount's settings file (`ISettingsFiles.ImportSlot`) never says how the mount stands now: whether it is parked,
   and what its step count counts from for PEC (`PecSettings.Lineage`, `StepOffset`), stay the slot's own, whichever
-  mount the file was written from. (The last two added 2026-12-24: pec.md.)
+  mount the file was written from. (The last two added 2026-12-24: pec.md.) So does what has ended its step counts
+  (`PecSettings.LineagesEnded`, added 2026-12-25).
+- `pec.lineagesEnded` (added 2026-12-25, with no new schema version): a list of `{ lineage, why }`, the server's own
+  note of what the slot's step count counted from and what ended it (`notParked`, `jumped`, `reSync`, `autoHome`), at
+  most 64, oldest first. A file without it reads as an empty list, with nothing said. A version that does not know it
+  keeps it as it is, like any field it does not know. A list that is not one is reset to empty, and an entry that
+  cannot be read is removed, each alone and logged: the rest of `pec` is kept. A reason this build does not know is
+  taken out of its entry, which then claims none.
 - Park and home angles are within 360 degrees; a park position needs its angles; baud is 1200 to 921600. A chosen
   park name that is not saved is allowed and said at load.
 - A driver value that cannot be read is reset alone, the rest of the driver's settings kept.

@@ -1351,7 +1351,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Sekunden für eine Umdrehung der simulierten Schnecke, damit PEC-Aufzeichnung und Wiedergabe in Minuten getestet werden können. 0 behält die übliche Schnecke von etwa 431 s; sonst 20 bis 1200. Gilt ab der nächsten Verbindung; eine Kurve mit anderer Periode passt nicht mehr.</value></data>
   <data name="TipShowPecTab" xml:space="preserve"><value>Zeigt den PEC-Reiter zum Aufzeichnen und Abspielen der periodischen Fehlerkorrektur sowie die PEC-Schaltfläche auf der Aktionen-Karte. Anfangs aus; ausgeschaltet stoppt eine laufende Kurve.</value></data>
   <data name="PecResync" xml:space="preserve"><value>Neu synchronisieren</value></data>
-  <data name="PecResyncNote" xml:space="preserve"><value>Findet aus einem kurzen Blick auf den Fehler, wo die gewählte Kurve jetzt auf der Schnecke liegt, verschiebt sie dorthin und spielt sie ab. Für eine Kurve, die nicht mehr passt, weil die Montierung ungeparkt gestartet wurde.</value></data>
+  <data name="PecResyncNote" xml:space="preserve"><value>Findet aus einem kurzen Blick auf den Fehler, wo die gewählte Kurve jetzt auf der Schnecke liegt, verschiebt sie dorthin und spielt sie ab. Für eine Kurve, die nicht mehr passt: Die Montierung wurde ungeparkt gestartet, ein ReSync oder ein Auto-Home hat ihren Schrittzähler neu gesetzt, der Zähler ist gesprungen, oder die Kurve wurde importiert.</value></data>
   <data name="PecResyncTurns" xml:space="preserve"><value>Beobachten über</value></data>
   <data name="PecHalfTurn" xml:space="preserve"><value>Eine halbe Umdrehung</value></data>
   <data name="PecOneTurn" xml:space="preserve"><value>Eine Umdrehung</value></data>
@@ -2336,7 +2336,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourPecCurveTitle" xml:space="preserve"><value>Die Kurve</value></data>
   <data name="TourPecCurveBody" xml:space="preserve"><value>Die gewählte Kurve über einer Umdrehung der Schnecke, mit Spitze-Spitze, Rest, Drift und der Größe jeder Harmonischen. Die Punkte sind das Gemessene und die Linie die daran angepasste Kurve.</value></data>
   <data name="TourPecResyncTitle" xml:space="preserve"><value>Neu synchronisieren</value></data>
-  <data name="TourPecResyncBody" xml:space="preserve"><value>Für eine Kurve, die nicht mehr passt, weil die Montierung ohne Parken gestartet wurde. Es betrachtet den Fehler eine halbe oder ganze Umdrehung lang, findet, wo auf der Schnecke die Kurve jetzt liegt, und schiebt sie dorthin. „So wird synchronisiert“ zählt die Schritte auf. Es gibt es nur, wenn eine Kurve gewählt ist.</value></data>
+  <data name="TourPecResyncBody" xml:space="preserve"><value>Für eine Kurve, die nicht mehr zur Schnecke passt: Die Montierung wurde ohne Parken gestartet, ihr Schrittzähler wurde neu gesetzt oder ist gesprungen, oder die Kurve wurde importiert. Es betrachtet den Fehler eine halbe oder ganze Umdrehung lang, findet, wo auf der Schnecke die Kurve jetzt liegt, und schiebt sie dorthin. „So wird synchronisiert“ zählt die Schritte auf. Es gibt es nur, wenn eine Kurve gewählt ist.</value></data>
   <data name="TourPecPlaybackTitle" xml:space="preserve"><value>Wiedergabe</value></data>
   <data name="TourPecPlaybackBody" xml:space="preserve"><value>Die Anzeige zeigt, wo die Schnecke steht. „Wiedergabe starten“ schickt die Korrektur der Kurve an die Montierung, und die Anzeige daneben sagt, ob sie korrigiert. „Verstärkung“ ist, wie viel der Korrektur gesendet wird, und „Phasenverschiebung“ rückt die Kurve früher oder später gegen die Schnecke. „Beobachten“ zeichnet den Fehler der Montierung ohne abgespielte Kurve, damit Sie das Ergebnis beurteilen können.</value></data>
   <data name="TourPecModelsTitle" xml:space="preserve"><value>Ihre Kurven</value></data>
@@ -3266,4 +3266,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecWhyAutoHome" xml:space="preserve"><value>Ein Auto-Home hat den Schrittzähler der Montierung während dieser Verbindung vom Referenzsensor aus gesetzt.</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>Die Kurve wurde importiert, daher ist nicht bekannt, wo sie auf dieser Schnecke beginnt.</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>Der Schrittzähler der Montierung hat neu begonnen, seit die Kurve erstellt wurde.</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>Die Montierung war beim Herstellen einer früheren Verbindung nicht geparkt.</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>Der Schrittzähler der Montierung ist während einer früheren Verbindung gesprungen, wie wenn ihre Steuerung neu startet oder sie mit der eigenen Handsteuerung schnell geschwenkt wird.</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>Ein ReSync hat den Schrittzähler der Montierung während einer früheren Verbindung neu gesetzt.</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>Ein Auto-Home hat den Schrittzähler der Montierung während einer früheren Verbindung vom Referenzsensor aus gesetzt.</value></data>
 </root>

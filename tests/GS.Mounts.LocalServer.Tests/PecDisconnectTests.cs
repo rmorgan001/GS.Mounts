@@ -53,6 +53,9 @@ public sealed class PecDisconnectTests : IDisposable
         var session = _slots[6];
         session.Connect(1);
         var gone = new ManualResetEventSlim();
+        // Whether the session was seen closed before the reply was let through. Noted on the link's thread, where a
+        // failure would pass for a fault of the line, and judged below once that thread has said it is done.
+        var closed = false;
         // The worm's steps are asked for by PEC alone, and nothing has asked for them yet. The voltage is not: the
         // connection asks for it at once and every ten seconds after, and that asking once passed for PEC's.
         string[] ofTheWorm = [":s1", ":X1000E"];
@@ -68,14 +71,17 @@ public sealed class PecDisconnectTests : IDisposable
             if (OfTheWorm(text)) asking = true;
             if (!asking || !text.StartsWith(":q1", StringComparison.Ordinal)) return;
             _ = session.DisconnectAsync(1);
-            SpinWait.SpinUntil(() => !session.IsOpen, TimeSpan.FromSeconds(10));
+            closed = SpinWait.SpinUntil(() => !session.IsOpen, TimeSpan.FromSeconds(30));
             _fake.Override[":q1"] = "=ZZZZZZ";
             gone.Set();
         };
 
         _ = session.Pec;
 
-        gone.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        // Longer than the wait for the session above, so that a session that never closes is what is told of.
+        gone.Wait(TimeSpan.FromSeconds(90)).ShouldBeTrue("PEC was to ask about the worm, and the mount to go then");
+        // Still open, the reply that is no answer would be a fault to warn of, and the test would show nothing.
+        closed.ShouldBeTrue("the session was to be closed before the mount's reply came back");
         session.Disconnect(1);
         // Waits for the look that was under way: the state is read under the same lock.
         _ = session.Pec.Read();

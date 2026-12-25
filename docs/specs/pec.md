@@ -146,21 +146,43 @@ Added by the owner while it was built (2026-12-08):
     imported curve is its own, as before: resync it first, or use it anyway.
   - Not known: "The mount's step count has started afresh since the curve was made."
 
-  The reason given is what ended the curve's own lineage. The session notes each lineage that ends during a
-  connection and what ended it, as it saves the new one, with the PEC tab on or off; the last 64 of the present
-  connection are kept, and none from one connection to the next. So a curve that was in step until a jump is told of
-  the jump, though the mount was not parked when it connected, and a curve that was out of step from the start of an
-  unparked connection is told of that, whatever has happened since. A curve whose lineage ended before a connection
-  that was parked is told only that the count has started afresh: what made it do so, in some earlier connection, is
-  not kept, and no reason is claimed. That is so at the next parked connection after a jump, a ReSync or an unparked
-  start. A curve from before lineages were kept is out of step only when the mount was not parked, and is told so.
+  The same four at an earlier connection than the present one (`NotParkedEarlier`, `JumpedEarlier`, `ReSyncEarlier`,
+  `AutoHomeEarlier`):
+  - "The mount was not parked when an earlier connection was made."
+  - "The mount's step count jumped during an earlier connection, as when its controller starts again or it is slewed
+    fast from its own hand control."
+  - "A ReSync set the mount's step count afresh during an earlier connection."
+  - "An Auto Home set the mount's step count from the home sensor during an earlier connection."
+
+  The reason given is what ended the curve's own lineage. The session notes each lineage that ends and what ended it
+  in the same save as the new lineage, with the PEC tab on or off: `PecSettings.LineagesEnded`, in the slot's
+  settings, oldest first. A connection made with the mount not parked is noted as what ended the lineage there was,
+  like the other three. So a curve that was in step until a jump is told of the jump, though the mount was not parked
+  when it connected, at that connection and at every later one, parked or not; and a curve that went out of step at
+  the start of an unparked connection is told of that for good, whatever has happened since.
+  - The last 64 are kept (`PecSettings.MostLineagesEnded`), and the oldest forgotten beyond that. A lineage is listed
+    once, with what ended it the last time: a count set from the home sensor can come to count from the same place
+    again, and is not listed while it does.
+  - Which of them ended during the present connection the session keeps in memory only: that alone tells "during this
+    connection" from "during an earlier connection".
+  - Not known is left for a curve whose lineage has nothing saved against it, at a connection that was parked: it
+    ended under a version before these were saved, or more than 64 have ended since. No reason is claimed. At a
+    connection that was not parked such a curve is told that the mount was not parked when it connected, as before.
+  - A curve from before lineages were kept is out of step only when the mount was not parked, and is told so.
+  - An entry that cannot be read is dropped alone when the settings are loaded; one whose reason this version does
+    not know claims none.
+
   (Changed 2026-12-25: until then every one of these was told that the mount was not parked when it connected, an
-  imported curve and a parked connection included.)
-- The lineage and the step offset say how the mount stands now, and are no one's choice: nothing that brings settings
-  in changes them. A mount's settings file read onto a slot (`ISettingsFiles.ImportSlot`) keeps that slot's own,
-  whichever mount the file was written from; the import from another mount or a file (mount-import.md) and its Undo
-  take nothing of PEC; Reset to defaults keeps them. (Changed 2026-12-24: until then a mount's file brought back the
-  lineage and offset it was written with, and a curve of that lineage counted as in step at a phase off by the syncs
-  made since.)
+  imported curve and a parked connection included. Changed again the same day: until then the reasons were kept in
+  memory for the present connection only, an unparked start was not noted, and at the next parked connection a curve
+  was told only that the count had started afresh.)
+- The lineage, the step offset and what ended the lineages before say how the mount stands and has stood, and are no
+  one's choice: nothing that brings settings in changes them. A mount's settings file read onto a slot
+  (`ISettingsFiles.ImportSlot`) keeps that slot's own, whichever mount the file was written from; the import from
+  another mount or a file (mount-import.md) and its Undo take nothing of PEC; Reset to defaults keeps them. (Changed
+  2026-12-24: until then a mount's file brought back the lineage and offset it was written with, and a curve of that
+  lineage counted as in step at a phase off by the syncs made since.) A file's list of ended lineages is of the mount
+  it was written from, and its names mean nothing here: it is written to the file with the rest and left out when the
+  file is read.
 - So a curve captured after an auto home comes back in step after any later start, parked or not, at the next auto
   home, with no resync. An auto home stops a curve playing that does not count from the sensor.

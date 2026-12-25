@@ -77,6 +77,12 @@ public sealed class SettingsServiceTests : IDisposable
             VoiceMuted = [VoiceArea.Errors],
             SyncLimitDegrees = null,
             ControlMode = ControlMode.ApiExclusive,
+            Pec = new PecSettings
+            {
+                Model = "Mine", Gain = 0.8, Lineage = "run:now", StepOffset = 7,
+                LineagesEnded =
+                    [new("run:first", PecLineageEnding.NotParked), new("run:second", PecLineageEnding.Jumped)]
+            },
             DriverSettings = new JsonObject { ["pPec"] = true }
         };
 
@@ -85,10 +91,12 @@ public sealed class SettingsServiceTests : IDisposable
 
         read.MoveRates.ShouldBe(saved.MoveRates);
         read.GuidePulses.ShouldBe(saved.GuidePulses);
+        read.Pec.LineagesEnded.ShouldBe(saved.Pec.LineagesEnded);
         (read with
         {
             Park = saved.Park, DriverSettings = saved.DriverSettings, MoveRates = saved.MoveRates,
-            GuidePulses = saved.GuidePulses, VoiceMuted = saved.VoiceMuted
+            GuidePulses = saved.GuidePulses, VoiceMuted = saved.VoiceMuted,
+            Pec = read.Pec with { LineagesEnded = saved.Pec.LineagesEnded }
         }).ShouldBe(saved);
         read.VoiceMuted.ShouldBe(saved.VoiceMuted);
         read.Park.Positions.ShouldBe(saved.Park.Positions);
