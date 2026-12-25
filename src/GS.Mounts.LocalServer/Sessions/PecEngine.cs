@@ -1025,18 +1025,29 @@ public sealed class PecEngine : IDisposable
     private bool OutOfSync(string name) => WhyOutOfSync(name) != PecOutOfStep.None;
 
     // Why a curve is out of step, as far as is known; None when it is in step. A curve's step count stopped counting
-    // from what the mount's does at some one moment, and what happened then is the reason given. The session knows of
-    // it if it was during this connection. Before that, the curve was already out of step when the mount connected:
-    // not parked, the connection itself started the count afresh; parked, nothing was kept of why, and none is claimed.
+    // from what the mount's does at some one moment, and what happened then is the reason given: the session saves it
+    // with the slot's settings as it saves the new lineage, so it is known at every later connection, and the session
+    // says whether it was during this one. With nothing saved, the count ended before such things were kept, or so
+    // many have ended since that it is forgotten: not parked, this connection would have started it afresh anyway;
+    // parked, no reason is claimed.
     private PecOutOfStep WhyOutOfSync(string name)
     {
         if (_mount is null || _madeNow.Contains(name)) return PecOutOfStep.None;
         var lineage = _models.GetValueOrDefault(name)?.Lineage ?? "";
         if (lineage.Length == 0) return _session.ConnectedAtPark ? PecOutOfStep.None : PecOutOfStep.NotParked;
-        if (lineage == Settings.Lineage) return PecOutOfStep.None;
+        // The settings first: what they say ended now was noted by the session before it was saved.
+        var saved = Settings;
+        if (lineage == saved.Lineage) return PecOutOfStep.None;
         if (lineage == ImportedLineage) return PecOutOfStep.Imported;
-        return _session.LineageEndedBy(lineage)
-               ?? (_session.ConnectedAtPark ? PecOutOfStep.NotKnown : PecOutOfStep.NotParked);
+        var now = _session.LineageEndedNow(lineage);
+        return saved.EndedBy(lineage) switch
+        {
+            PecLineageEnding.NotParked => now ? PecOutOfStep.NotParked : PecOutOfStep.NotParkedEarlier,
+            PecLineageEnding.Jumped => now ? PecOutOfStep.Jumped : PecOutOfStep.JumpedEarlier,
+            PecLineageEnding.ReSync => now ? PecOutOfStep.ReSync : PecOutOfStep.ReSyncEarlier,
+            PecLineageEnding.AutoHome => now ? PecOutOfStep.AutoHome : PecOutOfStep.AutoHomeEarlier,
+            _ => _session.ConnectedAtPark ? PecOutOfStep.NotKnown : PecOutOfStep.NotParked
+        };
     }
 
     /// <summary>Why a curve is out of step, for the session log and for a refusal, which are not translated.</summary>
@@ -1047,6 +1058,11 @@ public sealed class PecEngine : IDisposable
         PecOutOfStep.ReSync => "a ReSync has set the step count afresh during this connection",
         PecOutOfStep.AutoHome => "an auto home has set the step count from the home sensor during this connection",
         PecOutOfStep.Imported => "the curve was imported",
+        PecOutOfStep.NotParkedEarlier => "the mount was not parked when an earlier connection was made",
+        PecOutOfStep.JumpedEarlier => "the mount's step count jumped during an earlier connection",
+        PecOutOfStep.ReSyncEarlier => "a ReSync set the step count afresh during an earlier connection",
+        PecOutOfStep.AutoHomeEarlier =>
+            "an auto home set the step count from the home sensor during an earlier connection",
         _ => "the step count has started afresh since the curve was made"
     };
 

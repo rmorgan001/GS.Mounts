@@ -3266,4 +3266,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecWhyAutoHome" xml:space="preserve"><value>Un Auto Home ha impostato il conteggio dei passi della montatura dal sensore di home durante questa connessione.</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>La curva è stata importata, quindi non si sa dove inizi su questa vite.</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>Il conteggio dei passi della montatura è ricominciato da quando la curva è stata creata.</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>La montatura non era parcheggiata all'avvio di una connessione precedente.</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>Il conteggio dei passi della montatura è saltato durante una connessione precedente, come quando il suo controller si riavvia o viene mossa velocemente con la sua pulsantiera.</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>Un ReSync ha reimpostato il conteggio dei passi della montatura durante una connessione precedente.</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>Un Auto Home ha impostato il conteggio dei passi della montatura dal sensore di home durante una connessione precedente.</value></data>
 </root>

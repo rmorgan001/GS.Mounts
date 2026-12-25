@@ -3266,4 +3266,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecWhyAutoHome" xml:space="preserve"><value>An Auto Home has set the mount's step count from the home sensor during this connection.</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>The curve was imported, so where it starts on this worm is not known.</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>The mount's step count has started afresh since the curve was made.</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>The mount was not parked when an earlier connection was made.</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>The mount's step count jumped during an earlier connection, as when its controller starts again or it is slewed fast from its own hand control.</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>A ReSync set the mount's step count afresh during an earlier connection.</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>An Auto Home set the mount's step count from the home sensor during an earlier connection.</value></data>
 </root>

@@ -91,7 +91,9 @@ public enum PecOutOfStep
 {
     /// <summary>It is in step, or there is no curve.</summary>
     None,
-    /// <summary>The mount was not parked when it connected, so its step count may have started afresh.</summary>
+    /// <summary>
+    /// The mount was not parked when this connection was made, so its step count may have started afresh.
+    /// </summary>
     NotParked,
     /// <summary>The step count jumped during this connection, with no write of it through the server.</summary>
     Jumped,
@@ -103,9 +105,17 @@ public enum PecOutOfStep
     Imported,
     /// <summary>
     /// The step count has started afresh since the curve was made, before this connection: what made it do so was not
-    /// kept, so no reason is given.
+    /// kept, as it was not before the reasons were saved with the slot's settings, so no reason is given.
     /// </summary>
-    NotKnown
+    NotKnown,
+    /// <summary>The mount was not parked when an earlier connection was made.</summary>
+    NotParkedEarlier,
+    /// <summary>The step count jumped during an earlier connection, with no write of it through the server.</summary>
+    JumpedEarlier,
+    /// <summary>A ReSync set the step count afresh during an earlier connection.</summary>
+    ReSyncEarlier,
+    /// <summary>An auto home set the step count from the home sensor during an earlier connection.</summary>
+    AutoHomeEarlier
 }
 
 /// <summary>Why playback cannot be started, when it cannot.</summary>

@@ -3266,4 +3266,8 @@
   <data name="PecWhyAutoHome" xml:space="preserve"><value>本次连接期间，自动归位根据归位传感器重设了赤道仪的步数计数。</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>此曲线是导入的，因此不知道它在这根蜗杆上的起点。</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>自曲线制作以来，赤道仪的步数计数已重新开始。</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>赤道仪在之前的某次连接时未停放。</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>在之前的某次连接期间，赤道仪的步数计数发生了跳变，例如其控制器重新启动，或用它自带的手控器快速转动时。</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>在之前的某次连接期间，轴的重新同步（ReSync）重设了赤道仪的步数计数。</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>在之前的某次连接期间，自动归位根据归位传感器重设了赤道仪的步数计数。</value></data>
 </root>

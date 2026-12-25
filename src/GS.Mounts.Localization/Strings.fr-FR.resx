@@ -3266,4 +3266,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecWhyAutoHome" xml:space="preserve"><value>Un Auto Home a réglé le compteur de pas de la monture d'après le capteur de référence pendant cette connexion.</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>La courbe a été importée : on ne sait pas où elle commence sur cette vis.</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>Le compteur de pas de la monture a recommencé depuis que la courbe a été faite.</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>La monture n'était pas parquée lors d'une connexion précédente.</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>Le compteur de pas de la monture a sauté pendant une connexion précédente, comme lorsque son contrôleur redémarre ou qu'elle est déplacée rapidement avec sa propre raquette.</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>Un ReSync a réinitialisé le compteur de pas de la monture pendant une connexion précédente.</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>Un Auto Home a réglé le compteur de pas de la monture d'après le capteur de référence pendant une connexion précédente.</value></data>
 </root>

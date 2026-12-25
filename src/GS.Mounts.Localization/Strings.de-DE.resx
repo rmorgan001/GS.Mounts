@@ -3266,4 +3266,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecWhyAutoHome" xml:space="preserve"><value>Ein Auto-Home hat den Schrittzähler der Montierung während dieser Verbindung vom Referenzsensor aus gesetzt.</value></data>
   <data name="PecWhyImported" xml:space="preserve"><value>Die Kurve wurde importiert, daher ist nicht bekannt, wo sie auf dieser Schnecke beginnt.</value></data>
   <data name="PecWhyNotKnown" xml:space="preserve"><value>Der Schrittzähler der Montierung hat neu begonnen, seit die Kurve erstellt wurde.</value></data>
+  <data name="PecWhyNotParkedEarlier" xml:space="preserve"><value>Die Montierung war beim Herstellen einer früheren Verbindung nicht geparkt.</value></data>
+  <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>Der Schrittzähler der Montierung ist während einer früheren Verbindung gesprungen, wie wenn ihre Steuerung neu startet oder sie mit der eigenen Handsteuerung schnell geschwenkt wird.</value></data>
+  <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>Ein ReSync hat den Schrittzähler der Montierung während einer früheren Verbindung neu gesetzt.</value></data>
+  <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>Ein Auto-Home hat den Schrittzähler der Montierung während einer früheren Verbindung vom Referenzsensor aus gesetzt.</value></data>
 </root>

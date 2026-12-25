@@ -40,7 +40,8 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>
 /// A curve that is out of step with the worm is told why, as far as the server knows: the words on the PEC tab once
 /// gave "the mount was not parked when it connected" for every reason there is (the reviews of 2026-12-25, Medium 3,
-/// "to know").
+/// "to know"). The reason is saved with the slot's settings, so it is still given at every later connection: it was
+/// once kept for the connection it happened in only.
 /// </summary>
 public sealed class PecOutOfStepWordsTests : IDisposable
 {
@@ -57,6 +58,12 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         "An Auto Home has set the mount's step count from the home sensor during this connection.";
     private const string Imported = "The curve was imported, so where it starts on this worm is not known.";
     private const string NotKnown = "The mount's step count has started afresh since the curve was made.";
+    private const string NotParkedEarlier = "The mount was not parked when an earlier connection was made.";
+    private const string JumpedEarlier = "The mount's step count jumped during an earlier connection, as when its " +
+                                         "controller starts again or it is slewed fast from its own hand control.";
+    private const string ReSyncedEarlier = "A ReSync set the mount's step count afresh during an earlier connection.";
+    private const string AutoHomedEarlier =
+        "An Auto Home set the mount's step count from the home sensor during an earlier connection.";
     private const string ToDo = " This curve is probably out of step with the worm. Capture a new one (Tonight's PEC " +
                                 "is quickest), or play it anyway if you know it is still in step.";
 
@@ -119,6 +126,27 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         pec.Read().OutOfSync.ShouldBeFalse();
         return pec;
     }
+
+    // The mount is disconnected and connected again, parked or not as the slot is made to say (the Simulator never
+    // connects parked, whatever it says), and the engine has seen it go and come back: what it says is of the new
+    // connection.
+    private void ConnectedAgain(int slot, PecEngine pec, bool atPark)
+    {
+        var session = _h.Slots[slot];
+        session.Disconnect(1);
+        Wait(() => !pec.Read().Available, "the engine to see the mount go");
+        _h.Settings.UpdateSlot(slot, s => s with { Park = s.Park with { AtPark = atPark } });
+        session.Connect(1);
+        session.ConnectedAtPark.ShouldBe(atPark);
+        Wait(() => pec.Read().Available, "the engine to see the mount again");
+    }
+
+    // What the settings file itself says ended a slot's step counts, oldest first.
+    private (string Lineage, string Why)[] SavedEndings(int slot) =>
+        [.. JsonDocument.Parse(File.ReadAllText(_h.SettingsFile)).RootElement.GetProperty("slots").EnumerateArray()
+            .Single(s => s.GetProperty("slot").GetInt32() == slot).GetProperty("pec").GetProperty("lineagesEnded")
+            .EnumerateArray()
+            .Select(e => (e.GetProperty("lineage").GetString()!, e.GetProperty("why").GetString()!))];
 
     // The reason as the PEC tab is given it, which the Actions card and the phone's page must be given too.
     private static PecOutOfStep Why(PecEngine pec)
@@ -250,8 +278,8 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         refused.ShouldNotContain("not parked");
     }
 
-    // The step count started afresh in some earlier connection, and the mount has been parked since: why it did was
-    // not kept, so no reason is claimed.
+    // The step count started afresh in some earlier connection, under a version that kept nothing of why, and the
+    // mount has been parked since: no reason is claimed.
     [Fact]
     public async Task A_curve_whose_step_count_ended_before_a_parked_connection_is_told_only_what_is_known()
     {
@@ -300,10 +328,12 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         Why(pec).ShouldBe(PecOutOfStep.Jumped);
     }
 
-    // What ended during one connection is not carried to the next: parked again, the curve is still out of step, and
-    // only what is known is said.
+    // ---- At a later connection --------------------------------------------------------------------------
+
+    // What ended a step count is saved with the slot's settings as the new one is, so it is still the reason given
+    // when the mount connects again, parked: "during an earlier connection" by then.
     [Fact]
-    public async Task At_the_next_parked_connection_after_a_jump_only_what_is_known_is_said()
+    public async Task At_the_next_parked_connection_after_a_jump_the_jump_is_still_the_reason_given()
     {
         Kept(SkyWatcher, "SkyWatcher", atPark: true);
         var pec = Connected(SkyWatcher, atPark: true);
@@ -311,18 +341,79 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         Wait(() => pec.Read().OutOfSync, "the curve to be out of step");
         Why(pec).ShouldBe(PecOutOfStep.Jumped);
         var renewed = Pec(SkyWatcher).Lineage;
-        var session = _h.Slots[SkyWatcher];
+        // In the file itself, where a server that starts again finds it.
+        SavedEndings(SkyWatcher).ShouldBe([(Old, "jumped")]);
 
-        session.Disconnect(1);
-        // The engine has seen the mount go: what it says after the next connection is of that connection.
-        Wait(() => !pec.Read().Available, "the engine to see the mount go");
-        session.Connect(1);
-        session.ConnectedAtPark.ShouldBeTrue();
-        Wait(() => pec.Read().Available, "the engine to see the mount again");
+        ConnectedAgain(SkyWatcher, pec, atPark: true);
 
         Pec(SkyWatcher).Lineage.ShouldBe(renewed);
-        Why(pec).ShouldBe(PecOutOfStep.NotKnown);
-        (await TabSays(SkyWatcher)).ShouldBe(NotKnown + ToDo);
+        Why(pec).ShouldBe(PecOutOfStep.JumpedEarlier);
+        (await TabSays(SkyWatcher)).ShouldBe(JumpedEarlier + ToDo);
+        var refused = Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true)).Message;
+        refused.ShouldContain("the mount's step count jumped during an earlier connection");
+        refused.ShouldNotContain("not parked");
+    }
+
+    // A connection made with the mount not parked is itself what ends a step count, and is noted as the others are:
+    // the curves of that count are told so for good, and not only until the mount next connects parked.
+    [Fact]
+    public async Task A_curve_put_out_of_step_by_an_unparked_connection_is_still_told_so_at_a_later_parked_one()
+    {
+        Kept(SkyWatcher, "SkyWatcher", atPark: false);
+        var pec = Connected(SkyWatcher, atPark: false);
+        Why(pec).ShouldBe(PecOutOfStep.NotParked);
+        SavedEndings(SkyWatcher).ShouldBe([(Old, "notParked")]);
+        var renewed = Pec(SkyWatcher).Lineage;
+
+        ConnectedAgain(SkyWatcher, pec, atPark: true);
+
+        Pec(SkyWatcher).Lineage.ShouldBe(renewed);
+        Why(pec).ShouldBe(PecOutOfStep.NotParkedEarlier);
+        (await TabSays(SkyWatcher)).ShouldBe(NotParkedEarlier + ToDo);
+        Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true)).Message
+            .ShouldContain("the mount was not parked when an earlier connection was made");
+    }
+
+    // The reason given is what ended the curve's own step count, whatever has ended others since: here a later
+    // connection that was not parked, which ended the count the ReSync began and not the curve's.
+    [Fact]
+    public async Task A_ReSync_of_an_earlier_connection_is_the_reason_given_though_this_one_was_not_parked()
+    {
+        var pec = SimulatorInStep(out var session);
+        session.Command(layer => layer.ReSyncToHome());
+        Wait(() => pec.Read().OutOfSync, "the curve to be out of step");
+        Why(pec).ShouldBe(PecOutOfStep.ReSync);
+        var reSynced = Pec(1).Lineage;
+
+        ConnectedAgain(1, pec, atPark: false);
+
+        Pec(1).Lineage.ShouldNotBe(reSynced);
+        Why(pec).ShouldBe(PecOutOfStep.ReSyncEarlier);
+        (await TabSays(1)).ShouldBe(ReSyncedEarlier + ToDo);
+        var refused = Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true)).Message;
+        refused.ShouldContain("a ReSync set the step count afresh during an earlier connection");
+        refused.ShouldNotContain("not parked");
+        // Both are kept, each against the count it ended, the older first.
+        SavedEndings(1).TakeLast(2).ShouldBe([(Old, "reSync"), (reSynced, "notParked")]);
+    }
+
+    [Fact]
+    public async Task An_auto_home_of_an_earlier_connection_is_the_reason_given_at_a_later_one()
+    {
+        var pec = SimulatorInStep(out var session);
+        var mount = session.Mount;
+        session.Command(layer => { _ = layer.AutoHome(); });
+        Wait(() => mount.Layer.AutoHomeOutcome is { End: AutoHomeEnd.Succeeded }, "the auto home to succeed", 60);
+        Wait(() => pec.Read().OutOfSync, "the curve to be out of step");
+        Why(pec).ShouldBe(PecOutOfStep.AutoHome);
+
+        ConnectedAgain(1, pec, atPark: false);
+
+        Why(pec).ShouldBe(PecOutOfStep.AutoHomeEarlier);
+        (await TabSays(1)).ShouldBe(AutoHomedEarlier + ToDo);
+        var refused = Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true)).Message;
+        refused.ShouldContain("an auto home set the step count from the home sensor during an earlier connection");
+        refused.ShouldNotContain("not parked");
     }
 
     // ---- The words --------------------------------------------------------------------------------------
@@ -341,7 +432,9 @@ public sealed class PecOutOfStepWordsTests : IDisposable
         var whys = new Dictionary<PecOutOfStep, string>
         {
             [PecOutOfStep.NotParked] = NotParked, [PecOutOfStep.Jumped] = Jumped, [PecOutOfStep.ReSync] = ReSynced,
-            [PecOutOfStep.AutoHome] = AutoHomed, [PecOutOfStep.Imported] = Imported, [PecOutOfStep.NotKnown] = NotKnown
+            [PecOutOfStep.AutoHome] = AutoHomed, [PecOutOfStep.Imported] = Imported, [PecOutOfStep.NotKnown] = NotKnown,
+            [PecOutOfStep.NotParkedEarlier] = NotParkedEarlier, [PecOutOfStep.JumpedEarlier] = JumpedEarlier,
+            [PecOutOfStep.ReSyncEarlier] = ReSyncedEarlier, [PecOutOfStep.AutoHomeEarlier] = AutoHomedEarlier
         };
         whys.Keys.ShouldBe(Reasons, ignoreOrder: true);
 
@@ -381,6 +474,8 @@ public sealed class PecOutOfStepWordsTests : IDisposable
             reason.ShouldNotContain("{");
         }
         words["PecWhyNotParked"].ShouldNotBe(words["PecWhyNotKnown"]);
+        // No two reasons are told in the same words: "this connection" and "an earlier one" are told apart.
+        Reasons.Select(why => words["PecWhy" + why]).Distinct().Count().ShouldBe(Reasons.Length);
         words["PecOutOfSync"].ShouldStartWith("{0}");
         words["PecOutOfSyncShort"].ShouldStartWith("{0}");
         words["PecOutOfSyncQuestion"].ShouldStartWith("{1}");

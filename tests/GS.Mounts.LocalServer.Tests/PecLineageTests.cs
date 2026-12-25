@@ -127,12 +127,13 @@ public sealed class PecLineageTests : IDisposable
         var pec = ParkedAgainAfterAnUnparkedConnectionWithTheTabOff();
 
         pec.Read().OutOfSync.ShouldBeTrue();
-        // This connection was parked: it is not given as the reason, and what the last one did was not kept.
-        pec.Read().OutOfSyncWhy.ShouldBe(PecOutOfStep.NotKnown);
+        // This connection was parked: it is not given as the reason. The last one was not, which the session noted
+        // with the tab off and no engine there.
+        pec.Read().OutOfSyncWhy.ShouldBe(PecOutOfStep.NotParkedEarlier);
         var status = pec.Status();
         status.Ready.ShouldBeTrue();
         status.OutOfSync.ShouldBeTrue();
-        status.OutOfSyncWhy.ShouldBe(PecOutOfStep.NotKnown);
+        status.OutOfSyncWhy.ShouldBe(PecOutOfStep.NotParkedEarlier);
         Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true));
         pec.Read().Playback.Running.ShouldBeFalse();
 
@@ -154,9 +155,9 @@ public sealed class PecLineageTests : IDisposable
         // start asked for after all would be made, and nothing has started. Counting its looks does not read it.
         Wait(() => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC playback not started on connecting")),
             "playback to be held back");
-        // This connection was parked, and the log does not say otherwise.
+        // This connection was parked, and the log does not say otherwise: it was the one before that was not.
         _h.Monitor.Entries.Single(e => e.Message.StartsWith("PEC playback not started on connecting")).Message
-            .ShouldBe("PEC playback not started on connecting: the step count has started afresh since the curve " +
+            .ShouldBe("PEC playback not started on connecting: the mount was not parked when an earlier connection " +
                       "was made, so the curve is probably out of step");
         Looked(session.Pec);
         session.Pec.Read().Playback.Running.ShouldBeFalse();
