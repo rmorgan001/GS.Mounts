@@ -118,6 +118,8 @@ connecting", and links to the mount's page, PHD2, guide rates, PEC, the 3D model
 - Added 2026-12-24, second review: for a fork the wizard starts from the latitude its positions were made for
   (`Park.Latitude`, sites.md), so a park position at home follows a site changed elsewhere, and Finish records the
   site's latitude.
+- Added 2026-12-25, from the review of those fixes: a site imported moves the positions of a driver or alignment
+  left behind in the draft as well, as a site typed in does, so that they come back turned for it.
 - A watchdog park position that has gone is cleared, so the watchdog parks at the chosen one.
 - A saved site typed or imported again is linked. A box that cannot be read says so and holds step 2.
 - A draft that cannot be saved or deleted stops nothing. The last page says when nothing is written to disk.
