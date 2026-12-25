@@ -250,7 +250,7 @@ public sealed class AlertTests : IDisposable
         }
         finally
         {
-            Directory.Delete(folder, recursive: true);
+            FolderCleanUp.Delete(folder);
         }
     }
 
