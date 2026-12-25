@@ -57,6 +57,25 @@ public sealed class PecReviewTests : IDisposable
         }
     }
 
+    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
+    // a time, so the second to end from now began after now.
+    private static void Looked(PecEngine pec)
+    {
+        var from = pec.Looks;
+        Wait(() => pec.Looks >= from + 2, "the engine to look");
+    }
+
+    // The same of playback, which looks by itself. Its phase moves with the worm at every look while the mount tracks,
+    // and its looks come one at a time: the second change from now is of a look that began after now.
+    private static void PlaybackLooked(PecEngine pec)
+    {
+        for (var looks = 0; looks < 2; looks++)
+        {
+            var seen = pec.Read().Playback.Phase;
+            Wait(() => pec.Read().Playback.Phase != seen, "a look of playback's");
+        }
+    }
+
     // A curve of one harmonic, taken in as a file, so that no capture has to be waited for.
     internal static string Curve(string name) => JsonSerializer.Serialize(new PecModel
     {
@@ -95,7 +114,7 @@ public sealed class PecReviewTests : IDisposable
 
         _h.Settings.UpdateSlot(1, s => s with { Pec = s.Pec with { Gain = 0 } });
 
-        Wait(() => pec.Read().Playback.CorrectionArcsecondsPerSecond == 0, "the saved gain to be taken up", 8);
+        Wait(() => pec.Read().Playback.CorrectionArcsecondsPerSecond == 0, "the saved gain to be taken up");
     }
 
     // 2: another curve chosen while one plays is checked as it would be before playing.
@@ -151,19 +170,39 @@ public sealed class PecReviewTests : IDisposable
         });
         var pec = ConnectAndTrack(out _);
 
-        pec.StartCapture(PecSource.Simulator, 1, tonight: true);
-        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end", 60);
-        Thread.Sleep(1500);
+        // The engine looks twice a second, and a computer busy enough to miss nearly half its looks in a worm turn
+        // leaves too few samples for a curve: that says nothing of what is tested here, and the turn is captured again.
+        PecPanelState after;
+        var tries = 0;
+        do
+        {
+            pec.StartCapture(PecSource.Simulator, 1, tonight: true);
+            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+                "the capture to end", 120);
+            after = pec.Read();
+        } while (after.Capture.Stage == PecCaptureStage.Failed && ++tries < 4
+                 && after.Capture.Message?.Contains("samples are needed", StringComparison.Ordinal) == true);
 
-        var after = pec.Read();
         after.Capture.Stage.ShouldBe(PecCaptureStage.Done, after.Capture.Message);
         after.Models.Count.ShouldBe(1);
         // Nearly all noise, so poor as a rule. A loaded computer's late readings can pass for a curve, so the rule is
         // checked whichever way this one came out.
-        var poor = after.Selected!.Explained < PecResyncResult.LeastExplained;
-        after.Playback.Running.ShouldBe(!poor);
-        if (poor) after.Capture.Message.ShouldNotBeNull().ShouldContain("not played");
-        else after.Capture.Message.ShouldBeNull();
+        if (after.Selected!.Explained < PecResyncResult.LeastExplained)
+        {
+            // The look that ended the capture said so as it decided not to ask for the curve to be played: the message
+            // is the decision. The engine is then left to look twice more, in which a start asked for after all would
+            // be made, and nothing has started.
+            after.Capture.Message.ShouldNotBeNull().ShouldContain("not played");
+            Looked(pec);
+            pec.Read().Playback.Running.ShouldBeFalse();
+            _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC playback started"));
+        }
+        else
+        {
+            // Started by the look that ended the capture, once it has let go of the engine.
+            after.Capture.Message.ShouldBeNull();
+            Wait(() => pec.Read().Playback.Running, "tonight's curve to be played");
+        }
     }
 
     [Fact]
@@ -189,20 +228,38 @@ public sealed class PecReviewTests : IDisposable
     [Fact]
     public void Renaming_the_curve_that_is_playing_leaves_it_at_the_worms_phase()
     {
-        var pec = ConnectAndTrack(out _);
+        var pec = ConnectAndTrack(out var session);
         var name = Playing(pec);
-        // Long enough that time since playback started and the worm's own phase have parted.
         Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
-        Thread.Sleep(2000);
         Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase before the rename");
 
         pec.Rename(name, "renamed");
-        Thread.Sleep(1000);
 
         pec.Read().Selected!.Name.ShouldBe("renamed");
         pec.Read().Playback.Running.ShouldBeTrue();
-        // Looked at more than once, as the two phases are read a moment apart on a busy computer.
-        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the rename");
+        // A clock goes round as fast as the worm, and one that started near the top of a worm turn would pass for the
+        // worm. So, once playback is seen at the worm's phase, the worm is stood still for a tenth of its turn and
+        // more, which a clock goes on through: playback that is at the worm's phase after that as well was never on a
+        // clock. Stood still for most of a turn, a clock would be nearly back where the worm is, so a computer that
+        // took that long over it stands the worm still again.
+        var tries = 0;
+        bool told;
+        do
+        {
+            // Playback has looked with the curve as the rename left it. Its phase is looked at more than once, as it
+            // and the worm's are read a moment apart on a busy computer.
+            PlaybackLooked(pec);
+            Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the rename");
+            var from = _h.Clock.GetTimestamp();
+            session.Command(layer => layer.Tracking = false);
+            var stopped = _h.Clock.GetTimestamp();
+            Wait(() => _h.Clock.GetElapsedTime(stopped).TotalSeconds >= 3, "the worm to stand still for three seconds");
+            session.Command(layer => layer.Tracking = true);
+            told = _h.Clock.GetElapsedTime(from).TotalSeconds < 27;
+        } while (!told && ++tries < 4);
+        told.ShouldBeTrue("this computer never stood the worm still for less than most of a turn");
+        PlaybackLooked(pec);
+        Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the worm stood still");
     }
 
     // The review of 2026-12-25: file names ignore case here, so the curve under its new name was written over the old

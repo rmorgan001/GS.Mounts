@@ -26,11 +26,20 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The site is chosen on the back of the pole-star clock.</summary>
 public sealed class PoleClockSiteTests : IDisposable
 {
-    private readonly SessionHarness _h = new();
+    private readonly SessionHarness _h = new(withAlerts: false, phd: true);
     private readonly Site _garden, _hilltop;
+    private int _reached;
 
     public PoleClockSiteTests()
     {
+        // PHD2 is never reached for on this computer. A stage waits for its connection until it is stopped, and so is
+        // running for as long as a test wants it to be.
+        _h.Phd = async (_, token) =>
+        {
+            Interlocked.Increment(ref _reached);
+            await Task.Delay(Timeout.InfiniteTimeSpan, token);
+            throw new GS.Mounts.Infrastructure.Phd.PhdException("PHD2 did not answer");
+        };
         _garden = _h.Sites.Create(new("Garden", 51.5, -0.1, 30));
         _hilltop = _h.Sites.Create(new("Hilltop", 52, -1.5, 100));
     }
@@ -114,37 +123,12 @@ public sealed class PoleClockSiteTests : IDisposable
         _h.Settings.GetSlot(1).Site.ShouldBe(own);
     }
 
-    // A stand-in for PHD2 that takes the connection and says nothing, on a port of another instance than the first, so
-    // that a PHD2 running on this computer is never reached. The stage waits on it, and so is running.
-    private static System.Net.Sockets.TcpListener SilentPhd(out int instance)
-    {
-        for (instance = 60; instance <= 100; instance++)
-        {
-            var listener = new System.Net.Sockets.TcpListener(System.Net.IPAddress.Loopback, 4400 + instance - 1);
-            try
-            {
-                listener.Start();
-                return listener;
-            }
-            catch (System.Net.Sockets.SocketException)
-            {
-                // In use: the next.
-            }
-        }
-        throw new InvalidOperationException("No port free for the stand-in");
-    }
-
     // The dropdown is locked on the page; the save is refused where it is made, for a page drawn before the stage
     // started, another window, and Setup.
     [Fact]
     public void The_site_is_not_saved_while_a_drift_alignment_runs_whichever_page_asks()
     {
-        using var phd = SilentPhd(out var instance);
-        _h.Configure(1, s => s with
-        {
-            Site = SlotSite.LinkedTo(_garden.Id),
-            Polar = s.Polar with { Drift = s.Polar.Drift with { Phd2Host = "127.0.0.1", Phd2Instance = instance } }
-        });
+        _h.Configure(1, s => s with { Site = SlotSite.LinkedTo(_garden.Id) });
         var session = _h.Session();
         session.Connect(1);
         session.Command(layer => layer.Tracking = true);
@@ -152,7 +136,9 @@ public sealed class PoleClockSiteTests : IDisposable
         view.OpenPoleClock();
         view.SiteDraft = _hilltop.Id;
         session.Drift.Start(GS.Mounts.Abstractions.Ui.DriftStage.Azimuth).ShouldBeTrue();
-        session.DriftRunning.ShouldBeTrue();
+        // Waiting for PHD2, which no time of the test's ends: only the stop below does.
+        SessionHarness.Until(() => Volatile.Read(ref _reached) == 1, "the stage to reach for PHD2");
+        session.DriftRunning.ShouldBeTrue(session.Drift.Read().Detail);
 
         view.SavePoleClock().ShouldBeFalse();
 
@@ -162,6 +148,7 @@ public sealed class PoleClockSiteTests : IDisposable
         var setup = new Web.SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers);
         setup.Save(1, s => s with { Polar = s.Polar with { PoleClock = s.Polar.PoleClock with { RaHomeToleranceDegrees = 2 } } });
         Should.Throw<SettingsException>(() => setup.Save(1, s => s with { Site = SlotSite.LinkedTo(_hilltop.Id) }));
+        session.DriftRunning.ShouldBeTrue("the stage ran throughout");
 
         session.Drift.Stop();
         SessionHarness.Until(() => !session.DriftRunning, "the stage to end");

@@ -649,6 +649,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         var driver = Advanced();
         _mount.ClockRealTime = false;
         await PollOnce(driver);
+        // At least so long with the mount's clock standing still: longer only widens the gap that is refused.
         await Task.Delay(300);
 
         var again = async () => await PollOnce(driver);
@@ -662,6 +663,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         var driver = Advanced();
         _mount.ClockRealTime = false;
         await PollOnce(driver);
+        // At least so long with the mount's clock standing still: longer only widens the gap.
         await Task.Delay(300);
 
         await Should.ThrowAsync<MountException>(() => PollOnce(driver));
@@ -936,6 +938,7 @@ public sealed class SkyWatcherDriverTests : IDisposable
         {
             worker.Pulse(-0.01, 1000);
             InGoTo().ShouldBeTrue();
+            // At least so long: only a lower limit is put on the time the pulse took.
             Thread.Sleep(200);
             _mount.Finish();
             worker.Idle.Wait(Patience).ShouldBeTrue();

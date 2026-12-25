@@ -310,6 +310,11 @@ real client's 10 second limit. Some fixed sleeps not named in the findings remai
 alignment, if the stage goes on to a re-slew during a reconnection, the old reconnection can still guide during the
 slew.
 
+**Afterwards, 2026-12-25 (#112):** the tests named in this record as left were made sound, with the rest of the fixed
+sleeps in the tests: the two phone alert tests, the pole clock test, the two drift alignment tests, the park and the
+move begun just after the watchdog's stop, and the PEC sleeps. `docs/OPEN-ITEMS.md` lists what still trusts the clock
+("Tests and the clock", second pass). The drift alignment re-slew above is as it was.
+
 ## Not covered
 
 No browser, phone, mount or PHD2. The sweep of the tests (#102) was not reviewed: it is test code that passes. Each

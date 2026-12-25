@@ -200,6 +200,8 @@ public sealed class WebUiTests : IDisposable
 
         circuits.Opened();
         var during = circuits.LastActivity.ShouldNotBeNull();
+        // Only so that time passes: what is read is worked out from the clock when it is asked for, and no thread
+        // has to get anything done meanwhile.
         Thread.Sleep(20);
         circuits.LastActivity.ShouldNotBeNull().ShouldBeGreaterThan(during);
         circuits.Closed();

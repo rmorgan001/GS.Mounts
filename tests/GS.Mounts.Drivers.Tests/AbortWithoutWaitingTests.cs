@@ -71,6 +71,8 @@ public sealed class AbortWithoutWaitingTests
 
         var move = Task.Run(() => h.Layer.MoveAxis(Axis.Axis1, 1));
 
+        // The pause decides nothing, and correct code cannot fail it. What shows that the move waited is below: it is
+        // still under way at the end, which an abort that finished after it would have ended.
         (await Task.WhenAny(move, Task.Delay(200))).ShouldNotBeSameAs(move);
         h.Run.Set();
         await move.WaitAsync(Patience);

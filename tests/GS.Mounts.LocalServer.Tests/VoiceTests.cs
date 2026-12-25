@@ -83,10 +83,21 @@ public sealed class VoiceTests : IDisposable
 
         _slots[1].Command(layer => layer.Tracking = true);
         _slots[1].Command(layer => layer.AbortSlew());
-        Thread.Sleep(200);
+        // The watch tells of what the mount's state shows, which is a poll behind the command.
+        SessionHarness.Until(() => Tracks(1), "tracking to show");
         _voice.Watch(_slots);
 
-        Said.ShouldBeEmpty();
+        // What is said is said in the order it was asked for. Another mount's word, asked for after all of that and
+        // heard, shows that nothing of this mount's was before it: no wait of any length would show that.
+        Connect(2);
+        Hear("2, connected");
+        Said.ShouldAllBe(s => s.StartsWith("2, "));
+    }
+
+    private bool Tracks(int slot)
+    {
+        try { return _slots[slot].Mount.State.Current.Tracking; }
+        catch (GS.Mounts.Abstractions.State.PositionStaleException) { return false; }
     }
 
     [Fact]
@@ -104,15 +115,18 @@ public sealed class VoiceTests : IDisposable
 
         _slots[1].Command(layer => layer.Tracking = true);
         _slots[2].Command(layer => layer.Tracking = true);
-        Thread.Sleep(500);
+        // The watch tells of what the mounts' states show, which is a poll behind the commands.
+        SessionHarness.Until(() => Tracks(1) && Tracks(2), "tracking to show");
         _voice.Watch(_slots);
-        Said.ShouldBeEmpty();
 
         // The mounts' own settings were left as they were.
         _h.Settings.GetSlot(1).Voice.ShouldBeTrue();
         _h.Settings.UpdateServer(_h.Settings.Server with { VoiceOn = true });
         _slots[1].Command(layer => layer.Tracking = false);
         Hear("1, tracking off");
+        // What is said is said in the order it was asked for: anything let through with the voice off, the mounts
+        // connecting or tracking, would have been said before this, and would be here with it.
+        Said.ShouldBe(["1, tracking off"]);
     }
 
     [Fact]

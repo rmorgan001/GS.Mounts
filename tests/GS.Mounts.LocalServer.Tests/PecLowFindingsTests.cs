@@ -19,6 +19,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pec;
 using GS.Mounts.Drivers.Tests.SkyWatcher;
 using GS.Mounts.Infrastructure.Logging;
@@ -32,7 +33,10 @@ namespace GS.Mounts.LocalServer.Tests;
 public class HeldSettings : DispatchProxy
 {
     private ISettingsService _real = null!;
-    private readonly ManualResetEventSlim _free = new(true);
+    private readonly Lock _gate = new();
+    // The saves that are waiting, the one that has waited longest first.
+    private readonly List<ManualResetEventSlim> _waiting = [];
+    private bool _held;
     private TimeSpan _longest;
 
     /// <summary>The settings, behind a door.</summary>
@@ -47,17 +51,70 @@ public class HeldSettings : DispatchProxy
     /// <summary>Saves of a slot wait from now, for this long at most, or until <see cref="Release"/>.</summary>
     public void Hold(TimeSpan longest)
     {
-        _longest = longest;
-        _free.Reset();
+        lock (_gate) (_longest, _held) = (longest, true);
     }
 
     /// <summary>Saves go through again.</summary>
-    public void Release() => _free.Set();
+    public void Release()
+    {
+        lock (_gate)
+        {
+            _held = false;
+            foreach (var save in _waiting) save.Set();
+            _waiting.Clear();
+        }
+    }
+
+    /// <summary>The save that has waited longest goes through. The rest wait on, and so do those still to come.</summary>
+    public void ReleaseFirst()
+    {
+        lock (_gate)
+        {
+            if (_waiting.Count == 0) return;
+            _waiting[0].Set();
+            _waiting.RemoveAt(0);
+        }
+    }
+
+    /// <summary>How many saves are waiting.</summary>
+    public int Waiting
+    {
+        get { lock (_gate) return _waiting.Count; }
+    }
+
+    /// <summary>
+    /// Holds the saves as <see cref="Hold"/> does, and keeps the PEC engine from looking: its gain is set to what it
+    /// is, which waits for its save with the engine's lock held, and a look that cannot have the lock is not made. That
+    /// save is the first to wait, so <see cref="ReleaseFirst"/> lets the engine look again with the rest still held.
+    /// Nothing else is to be asked of the engine meanwhile: it would wait for the same lock.
+    /// </summary>
+    /// <returns>The setting of the gain, which ends once its save has gone through.</returns>
+    public Task HoldEngine(PecEngine pec, int slot, TimeSpan longest)
+    {
+        var gain = _real.GetSlot(slot).Pec.Gain;
+        Hold(longest);
+        var setting = Task.Run(() => pec.SetGain(gain));
+        SessionHarness.Until(() => Waiting == 1 || setting.IsCompleted, "the engine to be held");
+        // Faulted or let through, it holds nothing.
+        setting.IsCompleted.ShouldBeFalse("the engine was not held");
+        return setting;
+    }
 
     /// <inheritdoc />
     protected override object? Invoke(MethodInfo? targetMethod, object?[]? args)
     {
-        if (targetMethod!.Name == nameof(ISettingsService.UpdateSlot)) _free.Wait(_longest);
+        if (targetMethod!.Name == nameof(ISettingsService.UpdateSlot))
+        {
+            ManualResetEventSlim? free = null;
+            TimeSpan longest;
+            lock (_gate)
+            {
+                longest = _longest;
+                if (_held) _waiting.Add(free = new ManualResetEventSlim());
+            }
+            if (free is not null && !free.Wait(longest))
+                lock (_gate) _waiting.Remove(free);
+        }
         try
         {
             return targetMethod.Invoke(_real, args);
@@ -112,6 +169,37 @@ public sealed class PecLowFindingsTests : IDisposable
         }
     }
 
+    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
+    // a time, so the second to end from now began after now.
+    private static void Looked(PecEngine pec)
+    {
+        var from = pec.Looks;
+        Wait(() => pec.Looks >= from + 2, "the engine to look");
+    }
+
+    // The same of playback, which looks by itself. Its phase moves with the worm at every look while the mount tracks,
+    // and its looks come one at a time: the second change from now is of a look that began after now. What is to be
+    // done at each look for it meanwhile is done.
+    private static void PlaybackLooked(PecEngine pec, Action? meanwhile = null)
+    {
+        for (var looks = 0; looks < 2; looks++)
+        {
+            var seen = pec.Read().Playback.Phase;
+            Wait(() =>
+            {
+                meanwhile?.Invoke();
+                return pec.Read().Playback.Phase != seen;
+            }, "a look of playback's");
+        }
+    }
+
+    // How far playback's phase is from the card's, in worm turns.
+    private static double PlaybackFromCard(PecEngine pec)
+    {
+        var read = pec.Read();
+        return Apart(read.Playback.Phase!.Value, read.Phase!.Value);
+    }
+
     private int Said(string start) => _h.Monitor.Entries.Count(e => e.Message.StartsWith(start, StringComparison.Ordinal));
 
     // ---- A mount that connects parked, with curves from the run its step count still counts from ----------------
@@ -163,8 +251,11 @@ public sealed class PecLowFindingsTests : IDisposable
 
         var pec = ConnectParked();
 
+        // The look that takes the connection says that it holds the curve back, in the same breath as it decides to:
+        // the line is the decision. The engine is then left to look twice more, in which a start asked for after all
+        // would be made, and nothing has started.
         Wait(() => Said("PEC playback not started on connecting: kept explains only") == 1, "playback to be held back");
-        Thread.Sleep(1200);
+        Looked(pec);
         pec.Read().Playback.Running.ShouldBeFalse();
         Said("PEC playback started").ShouldBe(0);
 
@@ -254,27 +345,32 @@ public sealed class PecLowFindingsTests : IDisposable
     public void A_sync_of_more_than_the_turns_wanted_ends_a_capture_even_when_its_offset_is_saved_late()
     {
         var pec = ConnectAndTrack(out var session);
-        PecCaptureState ended;
-        var tries = 0;
-        do
-        {
-            pec.StartCapture(PecSource.Simulator, 1);
-            Thread.Sleep(1200);
-            var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
+        var mount = session.Mount;
+        pec.StartCapture(PecSource.Simulator, 1);
+        // The capture has gathered a part of a turn by the time of the sync, however late the engine's looks come.
+        Wait(() => pec.Read().Capture is not { Stage: PecCaptureStage.Capturing, Samples.Count: < 2 },
+            "the capture to gather something");
+        var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
 
-            // Held until the capture has been seen to end, however late the engine's look comes: the limit is only so
-            // that nothing waits for ever.
-            _door.Hold(TimeSpan.FromSeconds(60));
-            SyncAlong(session, 1.3);
-            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end");
-            _h.Settings.GetSlot(1).Pec.StepOffset.ShouldBe(offset, "the capture ended before the offset was saved");
-            _door.Release();
-            Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != offset, "the sync to be counted");
-            ended = pec.Read().Capture;
-            // A sync stops tracking for a moment, and a look that falls in that moment ends the capture for that: tried
-            // again, for a look that comes after it.
-        } while (ended.Message == "Tracking stopped during the capture" && ++tries < 8);
+        // A sync stops tracking for a moment, and a look of the engine's that fell in that moment would end the capture
+        // for that and not for the sync. However long this computer takes over the sync, the engine does not look until
+        // it is over and the mount is seen to track again, at a step count of after it. The saves are held from the
+        // same moment, and the offset's until the capture has been seen to end, however late the engine's look comes:
+        // the limit is only so that nothing waits for ever.
+        var held = _door.HoldEngine(pec, 1, TimeSpan.FromSeconds(60));
+        SyncAlong(session, 1.3);
+        var synced = _h.Clock.GetTimestamp();
+        Wait(() => mount.State.Current is { Tracking: true, Slew: SlewState.None } position
+                   && position.SampleTicks > synced, "the mount to be seen tracking after the sync");
+        _door.ReleaseFirst();
+        Wait(() => held.IsCompleted, "the engine to be let go");
+        held.IsCompletedSuccessfully.ShouldBeTrue(held.Exception?.ToString());
+        Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed, "the capture to end");
+        _h.Settings.GetSlot(1).Pec.StepOffset.ShouldBe(offset, "the capture ended before the offset was saved");
+        _door.Release();
+        Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != offset, "the sync to be counted");
 
+        var ended = pec.Read().Capture;
         ended.Stage.ShouldBe(PecCaptureStage.Failed);
         ended.Message.ShouldBe("A sync moved the step count during the capture");
         pec.Read().Models.ShouldBeEmpty();
@@ -287,50 +383,77 @@ public sealed class PecLowFindingsTests : IDisposable
     public void Playback_keeps_the_worms_phase_through_a_sync_whose_offset_is_saved_late()
     {
         var pec = ConnectAndTrack(out var session);
+        var mount = session.Mount;
+        var clock = _h.Clock;
         pec.Select(pec.Import(PecReviewTests.Curve("first"), "first.json"));
         pec.SetPlayback(true, evenIfOutOfSync: true);
         Wait(() => pec.Read().Playback.Phase is not null, "playback's first look");
 
-        // Playback carries the worm on for five seconds at most while an offset is not yet saved, and that is not what
-        // is tested here. The saves were once each held for two seconds: several in a row, on a busy computer, came to
-        // more than the five, and the phase then moved as it is meant to. They are now held until the test lets them go,
-        // about a second on, and a go in which this computer took three seconds or more over that is not judged: there
-        // is another.
-        var worst = double.MinValue;
+        // While an offset is not yet saved, playback carries the worm on from where it last knew it to be, for five
+        // seconds at most: after that it takes the step count as it is, and the phase moves as it is meant to. That is
+        // not what is tested here, so playback's phase counts only when it is read within those five seconds, and a go
+        // in which this computer got no look of playback's with the save held into them is not judged: there is
+        // another. The saves are held until the test lets them go, not for a time.
         var judged = false;
-        for (var go = 1; go <= 6 && !judged; go++)
+        for (var go = 1; go <= 8 && !judged; go++)
         {
-            Thread.Sleep(600);
+            Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase before the sync");
+            // Playback's last look before the sync begins after this moment, and the five seconds no sooner.
+            var from = clock.GetTimestamp();
+            PlaybackLooked(pec);
             var offset = _h.Settings.GetSlot(1).Pec.StepOffset;
-            var before = pec.Read().Playback.Phase!.Value;
-            var since = DateTime.UtcNow;
-            worst = double.MinValue;
+            var before = PecResyncEngineTests.CardPhase(pec, session);
+            var worst = double.MinValue;
 
-            // Looked at through the wait and past it: the worm turns once in 30 seconds, and the sync alone was 0.4 of a
-            // turn. What was read before is as old as playback's last look, which is late on a busy computer: a tenth of
-            // a turn, three seconds, is allowed for that, and a phase the sync had moved would still be far outside it.
-            void Look(double untilSeconds)
+            // Playback's phase, wherever in the five seconds it is read, is of a look made between the start of them
+            // and the reading. The worm turns once in 30 seconds, and where it was at a moment between is known: so
+            // then is where it was from the first of those to the last, and the phase read is to be no further from
+            // that than an eighth of a turn, allowed for the moment the worm stands still in a sync and for what the
+            // curve playing puts it ahead or behind by. The sync alone is 0.4 of a turn, which is far outside it.
+            void Look()
             {
-                while ((DateTime.UtcNow - since).TotalSeconds < untilSeconds)
-                {
-                    Thread.Sleep(60);
-                    var allowed = (DateTime.UtcNow - since).TotalSeconds / 30 + 0.1;
-                    worst = Math.Max(worst, Apart(pec.Read().Playback.Phase!.Value, before) - allowed);
-                }
+                var phase = pec.Read().Playback.Phase!.Value;
+                var now = clock.GetTimestamp();
+                if (clock.GetElapsedTime(from, now).TotalSeconds >= 4.5) return;
+                var earliest = -clock.GetElapsedTime(from, before.Ticks).TotalSeconds / 30;
+                var latest = clock.GetElapsedTime(before.Ticks, now).TotalSeconds / 30;
+                var middle = WormPhaseTracker.Wrap(before.Phase + (earliest + latest) / 2);
+                worst = Math.Max(worst, Apart(phase, middle) - (latest - earliest) / 2 - 0.125);
             }
 
             _door.Hold(TimeSpan.FromSeconds(60));
             SyncAlong(session, 0.4);
-            Look(1);
+            var synced = clock.GetTimestamp();
+            // The mount has been read since the sync, and playback has looked since that read: at a step count of after
+            // the sync and an offset of before it.
+            Wait(() =>
+            {
+                Look();
+                return mount.State.Current.SampleTicks > synced;
+            }, "a position of after the sync");
+            PlaybackLooked(pec, Look);
+            Look();
+            judged = clock.GetElapsedTime(from).TotalSeconds < 4.5;
             _h.Settings.GetSlot(1).Pec.StepOffset.ShouldBe(offset, "the offset was saved while its save was held");
+
+            // Looked at as the save goes through as well, and past it.
             _door.Release();
-            judged = (DateTime.UtcNow - since).TotalSeconds < 3;
-            Look(3.5);
-            Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != offset, "the sync to be counted");
+            var released = clock.GetTimestamp();
+            Wait(() =>
+            {
+                Look();
+                return _h.Settings.GetSlot(1).Pec.StepOffset != offset && session.StepCountSaved
+                       && mount.State.Current.SampleTicks > released;
+            }, "the sync to be counted, and a position of after that");
+            PlaybackLooked(pec, Look);
+            Look();
+            worst.ShouldBeLessThan(0, "playback's phase moved by more than the worm turned");
+            // With the offset saved, however long that took, playback is where the worm is: held against the card's
+            // phase, which is the worm's again.
+            Wait(() => PlaybackFromCard(pec) < 0.02, "playback to be at the worm's phase once the offset is saved");
         }
 
-        judged.ShouldBeTrue("this computer never let the saves go in time");
-        worst.ShouldBeLessThan(0, "playback's phase moved by more than the worm turned");
+        judged.ShouldBeTrue("this computer never let playback look in time with a save held");
         _h.Settings.GetSlot(1).Pec.StepOffset.ShouldNotBe(0);
         pec.SetPlayback(false);
     }

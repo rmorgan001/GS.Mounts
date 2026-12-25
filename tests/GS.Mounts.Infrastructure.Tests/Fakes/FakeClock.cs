@@ -23,11 +23,16 @@ public sealed class FakeClock : IMountClock
 {
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero));
     private readonly Lock _gate = new();
+    private long _readings;
 
     public long TimestampFrequency => _time.TimestampFrequency;
 
+    /// <summary>How often the time has been asked for: what a test can follow of code that asks as it works.</summary>
+    public long Readings => Interlocked.Read(ref _readings);
+
     public long GetTimestamp()
     {
+        Interlocked.Increment(ref _readings);
         lock (_gate) return _time.GetTimestamp();
     }
 
