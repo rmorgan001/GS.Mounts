@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
@@ -277,14 +278,21 @@ public sealed class MountSessionTests : IDisposable
         var session = Connected();
         session.Command(layer => layer.Tracking = true);
 
-        // Silence long enough for ten requests to fail.
+        // Every request is lost until the link gives the line up as faulty, however long ten of them take to fail on
+        // this computer, and the mount answers again from that moment, in time for the reopened line to be found good.
+        // A silence of a fixed length was too short on a slow computer and too long for the reopening on a quick one.
         var faults = _h.Simulator.Faults(1);
-        faults.DropSeconds = 3;
+        ((MountLink)session.Mount.Link).StateChanged += (_, now) =>
+        {
+            if (now == LinkState.SerialFault) faults.DropPercent = 0;
+        };
+        faults.DropSeconds = 0.01;
         faults.DropPercent = 100;
-        Thread.Sleep(100);
-        faults.DropPercent = 0;
 
-        SessionHarness.Until(() => session.IsOpen && session.Mount.Layer.Fault is not null, "the fault", 20);
+        // On a slow computer the mount is first stopped for having no good position, which says so in the same place:
+        // the serial fault follows it and is what is waited for.
+        SessionHarness.Until(() => session.IsOpen && session.Mount.Layer.Fault?.Contains("Serial fault") == true,
+            "the serial fault", 30);
         session.Mount.Layer.Tracking.ShouldBeFalse();
         session.Mount.Layer.Fault.ShouldNotBeNull().ShouldContain("Serial fault");
         // The fault is set a moment before its entry is written, so the entry is waited for.
