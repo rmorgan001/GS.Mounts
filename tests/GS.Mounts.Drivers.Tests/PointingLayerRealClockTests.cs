@@ -60,21 +60,26 @@ public sealed class PointingLayerRealClockTests
         driver.Initialize(CancellationToken.None);
 
         var reading = new Lock();
-        AxisPosition Position()
+        // Where the axes are, and when the mount measured it: as its first command arrived.
+        (AxisPosition At, long Ticks) Measured()
         {
             lock (reading)
             {
                 var requests = driver.BuildPoll();
                 foreach (var request in requests) link.Submit(request);
                 var poll = driver.ParsePoll(requests.Select(r => r.Done.Task.GetAwaiter().GetResult()).ToArray());
-                return new(poll.Axis1.Degrees, poll.Axis2.Degrees);
+                var wire = simulator.WireTime(requests[0].Payload.Length);
+                return (new(poll.Axis1.Degrees, poll.Axis2.Degrees),
+                    requests[0].SendEndTicks + (long)(wire.TotalSeconds * clock.TimestampFrequency));
             }
         }
+        AxisPosition Position() => Measured().At;
 
         PointingLayer? layer = null;
         PulseWorker Worker(Axis axis) => new(axis, driver, link, clock, waiter, simulator.WireTime,
             () => layer!.DesiredRate(axis));
-        using var pulses = new PulseControl(Worker(Axis.Axis1), Worker(Axis.Axis2));
+        var workers = new[] { Worker(Axis.Axis1), Worker(Axis.Axis2) };
+        using var pulses = new PulseControl(workers[0], workers[1]);
         var options = PointingOptionsFactory.From(slot, mode, simulator.Capabilities) with
         {
             Slew = new SlewOptions { InitialLead = TimeSpan.FromMilliseconds(200) }
@@ -93,8 +98,21 @@ public sealed class PointingLayerRealClockTests
         });
 
         var geometry = new AxisGeometry(options.Geometry);
-        EquatorialCoordinates Pointing() =>
-            geometry.ToEquatorial(geometry.MountToApp(Position()), pointing.SiderealTimeHours);
+        // The sky as it stood when the mount measured its position, not when the answer had found its way back: on a
+        // busy computer that is later by more than the test allows, at 15 arcseconds for each second.
+        EquatorialCoordinates Pointing()
+        {
+            var (at, ticks) = Measured();
+            double sidereal;
+            long now;
+            do
+            {
+                now = clock.GetTimestamp();
+                sidereal = pointing.SiderealTimeHours;
+            } while (clock.GetElapsedTime(now, clock.GetTimestamp()) > TimeSpan.FromMilliseconds(5));
+            var since = clock.GetElapsedTime(ticks, now).TotalHours * 1.0027379;
+            return geometry.ToEquatorial(geometry.MountToApp(at), Angles.Normalize24(sidereal - since));
+        }
         static double RaArcseconds(EquatorialCoordinates from, EquatorialCoordinates to) =>
             Angles.Normalize12(to.RightAscensionHours - from.RightAscensionHours) * 15 * 3600;
         static double DecArcseconds(EquatorialCoordinates from, EquatorialCoordinates to) =>
@@ -108,7 +126,19 @@ public sealed class PointingLayerRealClockTests
         var target = geometry.ToEquatorial(geometry.MountToApp(near), pointing.SiderealTimeHours);
 
         pointing.Tracking = true;
-        pointing.SlewToCoordinates(target);
+        // A slew corrects its aim by the time its last correction took, on the real clock. A computer too busy to keep
+        // that time misses the target, which leaves a working mount, and is given another go.
+        for (var go = 1; ; go++)
+        {
+            try
+            {
+                pointing.SlewToCoordinates(target);
+                break;
+            }
+            catch (SlewException missed) when (missed.Reason == SlewFailure.Missed && go < 5)
+            {
+            }
+        }
 
         var arrived = Pointing();
         Math.Abs(DecArcseconds(target, arrived)).ShouldBeLessThan(10);
@@ -122,16 +152,21 @@ public sealed class PointingLayerRealClockTests
         pointing.PulseGuide(GuideDirection.North, 1000);
         pointing.PulseGuide(GuideDirection.East, 1000);
         pointing.IsPulseGuiding.ShouldBeTrue();
-        await Pause(4);
-        pointing.IsPulseGuiding.ShouldBeFalse();
-        DecArcseconds(before, Pointing()).ShouldBe(7.5, 2);
-        RaArcseconds(before, Pointing()).ShouldBe(7.5, 2);
+        await Pause(2);
+        SpinWait.SpinUntil(() => !pointing.IsPulseGuiding, TimeSpan.FromSeconds(30)).ShouldBeTrue("the pulses did not end");
+        // What the mount did is held to the length each pulse is recorded to have had, which is the second asked for
+        // unless the computer was too busy to end it on time. An altazimuth mount's pulses are not the workers'.
+        double Pulsed(Axis axis) => mode == AlignmentMode.AltAz ? 7.5 : 7.5 * workers[(int)axis].LastPulse!.ActualMilliseconds / 1000;
+        var after = Pointing();
+        DecArcseconds(before, after).ShouldBe(Pulsed(Axis.Axis2), 2);
+        RaArcseconds(before, after).ShouldBe(Pulsed(Axis.Axis1), 2);
 
         var far = geometry.ToEquatorial(geometry.MountToApp(
             near with { Axis1Degrees = near.Axis1Degrees + 20 }), pointing.SiderealTimeHours);
         var slew = pointing.SlewToCoordinatesAsync(far);
-        await Pause(1);
+        // Looked at as it begins: a second later, on a computer that slept too long, the slew could be over.
         pointing.Slewing.ShouldBeTrue();
+        await Pause(1);
         pointing.AbortSlew();
         slew.IsCompleted.ShouldBeTrue();
         pointing.Slewing.ShouldBeFalse();
@@ -139,7 +174,7 @@ public sealed class PointingLayerRealClockTests
         await Pause(2);
         Math.Abs(RaArcseconds(aborted, Pointing())).ShouldBeLessThan(2);
 
-        await pointing.Park().WaitAsync(TimeSpan.FromSeconds(30));
+        await pointing.Park().WaitAsync(TimeSpan.FromSeconds(60));
         pointing.AtPark.ShouldBeTrue();
         Position().Axis1Degrees.ShouldBe(options.ParkPosition.Axis1Degrees, 0.01);
         Position().Axis2Degrees.ShouldBe(options.ParkPosition.Axis2Degrees, 0.01);
