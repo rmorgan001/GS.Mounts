@@ -607,6 +607,81 @@ public sealed class PhoneReviewTests : IDisposable
         said.ShouldHaveSingleItem().ShouldEndWith("message 2");
     }
 
+    [Fact]
+    public async Task No_cleared_for_an_alert_whose_message_was_dropped_with_the_channel_off()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(1));
+        await Pass(box, TimeSpan.FromSeconds(3));
+        _sender.Sent.Count.ShouldBe(1);
+        box.Drop();
+        var delivered = Up();
+        box.Over(1);
+        box.Post(Cleared(1));
+
+        await Minutes(box, 3);
+
+        delivered.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_cleared_still_goes_for_an_alert_told_of_before_the_channel_was_off()
+    {
+        var box = Box();
+        Up();
+        box.Post(Message(1));
+        await Pass(box, TimeSpan.FromSeconds(3));
+        Down();
+        box.Post(Message(1, what: PhoneEvent.Repeated));
+        await Pass(box, TimeSpan.FromSeconds(3));
+        box.Drop();
+        var delivered = Up();
+        box.Over(1);
+        box.Post(Cleared(1));
+
+        await Minutes(box, 3);
+
+        delivered.ShouldHaveSingleItem().Event.ShouldBe(PhoneEvent.Cleared);
+    }
+
+    [Fact]
+    public void No_cleared_for_an_alert_that_was_waiting_when_phone_alerts_were_switched_off_and_on_again()
+    {
+        var settings = new PhoneAlertSettings { On = true, Ntfy = new NtfyChannel(true, Topic: "t") };
+        var readOff = 0;
+        var rules = new PhoneRules(() =>
+        {
+            var now = Volatile.Read(ref settings);
+            if (!now.On) Interlocked.Increment(ref readOff);
+            return now;
+        }, _ => true, g => g.ToString(), 0);
+        var phone = new PhoneAlerts(_alerts, rules, [_sender], _time);
+        try
+        {
+            // It waits two seconds for others to join it, and the clock stands still: it is not tried.
+            _alerts.Raise(AlertCatalog.Link(1), AlertSeverity.Critical, 1, "Link", "Lost");
+            Volatile.Write(ref settings, settings with { On = false });
+            // A change is looked at within a quarter of a second, which saves waiting for the next second's look.
+            _alerts.Raise(AlertCatalog.Link(3), AlertSeverity.Critical, 3, "Link", "Lost");
+            // A look reads the settings twice, the first time to drop what waits: three reads are a whole look.
+            SessionHarness.Until(() => Volatile.Read(ref readOff) >= 3, "a look with phone alerts off");
+            Volatile.Write(ref settings, settings with { On = true });
+            _alerts.Resolve(AlertCatalog.Link(1));
+            _alerts.Raise(AlertCatalog.Link(2), AlertSeverity.Critical, 2, "Link", "Lost");
+        }
+        catch
+        {
+            phone.Dispose();
+            throw;
+        }
+
+        // Closing looks once more and sends what waits of the critical alerts, a "cleared" last: nothing is to come.
+        phone.Dispose();
+
+        _sender.Sent.Select(m => (m.Event, m.Key)).ShouldBe([(PhoneEvent.Raised, AlertCatalog.Link(2))]);
+    }
+
     // ---- The card ----------------------------------------------------------------------------------------
 
     private PhoneSetup Setup(Action<ChannelSet>? works = null, IAlertService? alerts = null) => new(

@@ -155,7 +155,12 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
     /// <summary>The channel is off: nothing waiting is sent.</summary>
     public void Drop()
     {
-        lock (_gate) _queue.Clear();
+        lock (_gate)
+        {
+            // What was never told of gets no "cleared" once the channel is on again.
+            foreach (var item in _queue.ToList()) Untold(item);
+            _queue.Clear();
+        }
     }
 
     /// <summary>The computer is going to sleep.</summary>

@@ -212,7 +212,8 @@ No mount, poll, pulse-guide or command thread ever waits on the network.
   within 32 days, since hourly tries against a spent allowance would only be refused; one further off is taken for
   an hour. The wait is a minute at least, doubling with each 429 in a row (1, 2, 4 … 60 min) until a send or
   **Send test** gets through (Dec 24).
-- A channel switched off drops what is waiting for it. A clock set back does not stretch waits or cooldowns.
+- A channel switched off drops what is waiting for it, and no "cleared" goes later for an alert dropped before
+  anything was told of it (Dec 25). A clock set back does not stretch waits or cooldowns.
 - A Pushover emergency cancel that fails is tried again for up to 3 h. At most 64 KB of any answer is read.
 - A third failed retry, or a 4xx, raises `server.phone.{channel}` (new key, Warning, lasting), resolved by the next good send. That alert is
   never sent to the phone.
