@@ -242,10 +242,46 @@ public sealed class DriftAlignTests : IDisposable
         }
     }
 
+    // Tells when a thread of the service has gone as far as it can by itself, for a test that must see what the
+    // service has not done. Such a test cannot wait for what does not happen, and a look taken at once says nothing:
+    // the thread may simply not have got there yet. What the service runs carries the test's mark with it, from the
+    // thread that started the stage. A thread of the pool that lets go of that work, because it has come to a wait,
+    // goes back to carrying none, and the runtime says so there and then, on that thread. So once the thread that was
+    // watched has let go, whatever it was going to do without waiting it has done.
+    private sealed class Rest
+    {
+        private readonly TaskCompletionSource _reached = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        private int _thread;
+
+        // The thread it is called on is the one watched, from now until it lets go.
+        public void Watch() => Volatile.Write(ref _thread, Environment.CurrentManagedThreadId);
+
+        // The thread watched has let go of the service's work.
+        public bool Reached => _reached.Task.IsCompleted;
+
+        public void Left()
+        {
+            var here = Environment.CurrentManagedThreadId;
+            if (Interlocked.CompareExchange(ref _thread, 0, here) == here) _reached.TrySetResult();
+        }
+    }
+
+    private static readonly AsyncLocal<Rest?> Mark = new(change =>
+    {
+        if (change is { ThreadContextChanged: true, CurrentValue: null, PreviousValue: { } rest }) rest.Left();
+    });
+
+    // Set before the stage is started, so that the stage's threads carry it.
+    private static Rest Resting() => Mark.Value = new Rest();
+
     private DriftAlignService Service => _service ??= new DriftAlignService(
         1, () => _settings, _mount, Connect, _log, _time, _fast, _owed);
 
-    public void Dispose() => _service?.Dispose();
+    public void Dispose()
+    {
+        Mark.Value = null;
+        _service?.Dispose();
+    }
 
     private async Task<IPhdGuide> Connect(DriftSettings settings, CancellationToken token)
     {
@@ -2041,11 +2077,13 @@ public sealed class DriftAlignTests : IDisposable
         Measuring();
         Feed(2);
         WaitFor(DriftPhase.Adjusting);
-        // The knob is turned, and the stage is held on its way to measuring again: it still shows as waiting.
+        Carry(1);
+        // The knob is turned, and the stage is held on its way to a fresh star: it still shows as waiting. The limit
+        // is for a test that has failed, so that it leaves no thread held for ever.
         var (held, go) = (new TaskCompletionSource(), new TaskCompletionSource());
         _mount.Looked = () =>
         {
-            if (held.TrySetResult()) go.Task.Wait();
+            if (held.TrySetResult()) go.Task.Wait(TimeSpan.FromSeconds(120));
         };
         Service.MeasureAgain();
         // Waited for with the clock left alone: moved on, it would have the watch look at the mount, and be held.
@@ -2058,11 +2096,14 @@ public sealed class DriftAlignTests : IDisposable
         Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
         _world.HoldConnect = null;
 
-        // The stage goes on, finds PHD2 gone and ends by itself: nobody stopped it.
+        // The stage goes on, is refused its fresh star by the mount and ends by itself: nobody stopped it. (It ended
+        // here by asking the connection that had gone, until a stage measuring again on the same star waited for
+        // the reconnection.)
+        _mount.Refusal = "Below the horizon limit";
         go.SetResult();
         WaitFor(DriftPhase.Failed);
         Ended();
-        Service.Read().Note.ShouldBe(DriftNote.PhdFailed);
+        Service.Read().Note.ShouldBe(DriftNote.TargetRefused);
         (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
         // PHD2 answers the reconnection only now.
         connect.TrySetResult();
@@ -2203,6 +2244,203 @@ public sealed class DriftAlignTests : IDisposable
         (_world.AppState, _world.Made().Last()).ShouldBe(("Stopped", "stop_capture"));
         _world.Guides.Count.ShouldBe(2, "the stage goes on with the connection the reconnection made");
         _mount.Slews.Count.ShouldBe(2);
+    }
+
+    // ---- Measure again on the same star, with the connection to PHD2 gone -----------------------------------
+
+    // The stage's thread is held at one of its looks at the mount, counted from when this is called, until it is let
+    // go. The clock is left alone from the call until the stage is held: moved on, it would have the watch look at the
+    // mount too. The limit is for a test that has failed, so that it leaves no thread held for ever.
+    private (Task Held, TaskCompletionSource Go) HeldAtItsLook(int which, Rest? rest = null)
+    {
+        var (held, go) = (new TaskCompletionSource(), new TaskCompletionSource());
+        var looks = 0;
+        _mount.Looked = () =>
+        {
+            if (Interlocked.Increment(ref looks) != which) return;
+            rest?.Watch();
+            held.SetResult();
+            go.Task.Wait(TimeSpan.FromSeconds(120));
+        };
+        return (held.Task, go);
+    }
+
+    // The stage waits for the knob, and PHD2's socket drops in the instant after Measure again is pressed, on a star
+    // the sky has not carried far. The press was taken with the stage still waiting, and the loss is found before the
+    // stage has begun to find its star again: so a reconnection is begun, as for any loss while the knob is turned,
+    // for a stage that is already on its way to PHD2. The stage is held here at its second look at the mount (the
+    // first is to see how far the sky has carried the star), which is its last step before it reaches for PHD2, and
+    // the reconnection as it reaches for PHD2.
+    private (TaskCompletionSource Go, TaskCompletionSource Connect, int Asked) MeasureAgainPressedAsTheConnectionDrops(
+        Rest? rest = null)
+    {
+        // The clock is the test's own, so that nothing looks at the mount but the stage, which is held as it does.
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        _world.ConnectHeedsCancel = true;
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        var (held, go) = HeldAtItsLook(2, rest);
+        Service.MeasureAgain();
+        SessionHarness.Until(() => held.IsCompleted, "the stage to be about to find its star again");
+        var connect = _world.HoldConnect = new TaskCompletionSource();
+        var (attempts, asked) = (_world.ConnectAttempts, _world.Made().Length);
+        _world.AppState = "Stopped";
+        Guide.Drop();
+        Until(() => _world.ConnectAttempts > attempts, "the reconnection to reach for PHD2");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Paused, DriftNote.ConnectionLost));
+        // Only that try is held.
+        _world.HoldConnect = null;
+        return (go, connect, asked);
+    }
+
+    // The stage has gone on from there as far as it can, and waits for PHD2: paused for the lost connection, with
+    // nothing asked of the connection that has gone, and not ended.
+    private (TaskCompletionSource Connect, int Asked) WaitingForPhd2ToMeasureAgain()
+    {
+        var rest = Resting();
+        var (go, connect, asked) = MeasureAgainPressedAsTheConnectionDrops(rest);
+        go.SetResult();
+        Until(() => rest.Reached, "the stage to have gone as far as it can with PHD2 away");
+        var state = Service.Read();
+        (state.Phase, state.Note, state.Detail, state.Ending).ShouldBe(
+            (DriftPhase.Paused, DriftNote.ConnectionLost, null, false));
+        _world.Made().Length.ShouldBe(asked, "nothing is asked of a connection that has gone");
+        return (connect, asked);
+    }
+
+    // PHD2 is back: the reconnection has set it guiding, the stage has had it find the star again where the knob left
+    // it, and the measurement is made through the new connection, on the same star.
+    private void MeasuresAgainOnTheSameStar(int asked)
+    {
+        Until(() => Service.Read().Phase is DriftPhase.Measuring or DriftPhase.Failed,
+            "the stage to measure or to end");
+        var state = Service.Read();
+        (state.Phase, state.Note, state.Detail, state.Phd).ShouldBe(
+            (DriftPhase.Measuring, DriftNote.None, null, DriftPhdLink.Guiding));
+        _world.Made().Skip(asked).Select(c => c.Split(':')[0]).ShouldBe(
+            ["set_dec", "loop", "find_star", "guide", "set_dec", "loop", "find_star", "guide"],
+            "once by the reconnection, and once by the stage for the star the knob has moved");
+        lock (_world.Guides) (_world.Guides.Count, _world.Guides[0].Disposed).ShouldBe((2, true));
+        _mount.Slews.Count.ShouldBe(1);
+        Feed(1);
+        Until(() => Service.Read() is { Phase: DriftPhase.Adjusting, Advice: NudgeAdvice.KeepTurning },
+            "the second report");
+        Service.Read().Samples.Count.ShouldBe(19, "the connection that went is not listened to");
+    }
+
+    // Found beside the fault of the slew. With the star where it was nothing is slewed, and the stage went straight on
+    // to ask the connection that had gone: it ended with "PHD2 refused a request", where a loss a moment earlier,
+    // with the knob still being turned, is waited out. It waits here too, shown as paused for the lost connection, and
+    // finds its star when PHD2 is back.
+    [Fact]
+    public void Measure_again_pressed_as_the_connection_to_PHD2_drops_waits_for_the_reconnection_and_then_measures()
+    {
+        var (connect, asked) = WaitingForPhd2ToMeasureAgain();
+
+        connect.SetResult();
+
+        MeasuresAgainOnTheSameStar(asked);
+    }
+
+    // The reconnection may also get through in that instant, before the stage has reached for PHD2. The stage then
+    // goes on with the new connection: it went on with the one it had taken hold of before, which had gone.
+    [Fact]
+    public void Measure_again_pressed_as_the_connection_drops_goes_on_with_a_reconnection_that_got_through_first()
+    {
+        var (go, connect, asked) = MeasureAgainPressedAsTheConnectionDrops();
+
+        connect.SetResult();
+        Until(() => Service.Read() is { Phd: DriftPhdLink.Guiding, Phase: DriftPhase.Adjusting },
+            "the reconnection to be taken up");
+        go.SetResult();
+
+        MeasuresAgainOnTheSameStar(asked);
+    }
+
+    // The wait has no end of its own, as a pause for a lost connection has none. Stop ends it, and the guide mode is
+    // put back through a fresh connection.
+    [Fact]
+    public void Stop_while_Measure_again_waits_for_PHD2_ends_the_stage_and_puts_the_guide_mode_back()
+    {
+        WaitingForPhd2ToMeasureAgain();
+
+        Service.Stop();
+        Ended();
+
+        var state = Service.Read();
+        (state.Phase, state.Note).ShouldBe((DriftPhase.Idle, DriftNote.None));
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+        _mount.Slews.Count.ShouldBe(1);
+        AllClosed();
+    }
+
+    // A reconnection that has ended with PHD2 still away is not waited for: the stage ends, and says what ended it.
+    [Fact]
+    public void A_reconnection_that_dies_while_Measure_again_waits_for_it_ends_the_stage()
+    {
+        var (connect, _) = WaitingForPhd2ToMeasureAgain();
+
+        connect.SetException(new InvalidOperationException("No such host is known"));
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        var state = Service.Read();
+        (state.Note, state.Detail).ShouldBe((DriftNote.Unexpected, "No such host is known"));
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+    }
+
+    // The other way to the same end. The connection drops as a measurement ends: after the last sample has been taken
+    // in and before the report is begun, or while the report is worked out. Either way the stage goes on to show its
+    // figure and wait for the knob with the connection gone: in the first with a reconnection under way that the
+    // stage is not paused for, in the second with none begun, since a loss is taken up only while the stage measures
+    // or waits for the knob. Measure again then asked the connection that had gone.
+    // Dropped with the last sample, which of the two it is rests with the threads: nothing of the service's lies
+    // between the last sample and the report for a test to hold it at. The stage is held in its report until the loss
+    // has been seen, so it is the one or the other, and the end is to be the same for both.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_connection_that_dropped_as_the_measurement_ended_is_waited_for_when_Measure_again_is_pressed(
+        bool withTheLastSample)
+    {
+        // The clock is the test's own, so that nothing looks at the mount but the stage, which is held as it does.
+        var time = new WatchedTime();
+        _time = time;
+        _world.DeadWhenDropped = true;
+        _world.ConnectHeedsCancel = true;
+        Measuring();
+        var first = Guide;
+        var connect = _world.HoldConnect = new TaskCompletionSource();
+        _world.AppState = "Stopped";
+        var (held, go) = HeldAtItsLook(1);
+        for (var t = 0; t < 180; t += 10) first.Emit(new PhdSample(_clock + t, 0.1, 2 * t / 60.0 / _world.Scale));
+        // As the service reads the clock for the last sample, its lock held: the measurement ends in the same step.
+        if (withTheLastSample) time.AtNextReading = first.Drop;
+        first.Emit(new PhdSample(_clock + 180, 0.1, 6 / _world.Scale));
+        _clock += 190;
+        SessionHarness.Until(() => held.IsCompleted, "the stage to look at the mount for its report");
+        if (!withTheLastSample) first.Drop();
+        SessionHarness.Until(() => Service.Read().Phd == DriftPhdLink.Off, "the loss to be seen");
+        bool begun;
+        lock (_log.Lines) begun = _log.Lines.Any(l => l.Message.EndsWith("paused, ConnectionLost"));
+        if (!withTheLastSample) begun.ShouldBeFalse("a loss while the report is worked out begins no reconnection");
+        go.SetResult();
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().ErrorArcminutes.ShouldNotBeNull("the report is made all the same");
+        var asked = _world.Made().Length;
+
+        Service.MeasureAgain();
+
+        Until(() => Service.Read().Phase is DriftPhase.Paused or DriftPhase.Failed,
+            "the stage to wait for PHD2 or to end");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Paused, DriftNote.ConnectionLost));
+        Until(() => _world.ConnectAttempts > 1, "the reconnection to reach for PHD2");
+        _world.Made().Length.ShouldBe(asked, "nothing is asked of a connection that has gone");
+        _world.HoldConnect = null;
+        connect.SetResult();
+        MeasuresAgainOnTheSameStar(asked);
     }
 
     // An east star shows less of the altitude error as it climbs. One taken just over the limit as it stood when chosen
