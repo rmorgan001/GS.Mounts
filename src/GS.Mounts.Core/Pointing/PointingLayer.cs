@@ -243,19 +243,28 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public event EventHandler<CounterWrite>? CounterWritten
     {
+        // One at a time: handlers are added from several threads, as by a session as it connects and by its PEC from
+        // a timer, and of two added at the same instant one would be lost.
         add
         {
-            _counterWritten += value;
-            _sync.Counters.Written = write => _counterWritten?.Invoke(this, write);
+            lock (_counterListeners)
+            {
+                _counterWritten += value;
+                _sync.Counters.Written = write => Volatile.Read(ref _counterWritten)?.Invoke(this, write);
+            }
         }
         remove
         {
-            _counterWritten -= value;
-            // With nobody listening the writer need not read the counts before a write.
-            if (_counterWritten is null) _sync.Counters.Written = null;
+            lock (_counterListeners)
+            {
+                _counterWritten -= value;
+                // With nobody listening the writer need not read the counts before a write.
+                if (_counterWritten is null) _sync.Counters.Written = null;
+            }
         }
     }
 
+    private readonly Lock _counterListeners = new();
     private EventHandler<CounterWrite>? _counterWritten;
 
     /// <summary>Writing a position counter threw, so the controller may have been written. Raised from the writing thread.</summary>
