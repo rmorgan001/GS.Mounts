@@ -49,8 +49,11 @@ Added by the owner while it was built (2026-12-08):
 - A curve from Tonight's PEC that accounts for less than half of what was measured (`PecModel.Explained`) is kept and
   chosen but not played; the card says so. (Added 2026-12-23.) The share is kept with the curve, so no such curve,
   from Tonight's PEC or a capture, is started by "play on connect" at any later connection either: the session log
-  says why. The owner can still play it with the button. A curve read from a file has nothing left over to judge by
-  and is not held back. (Changed 2026-12-24: until then the rule held only for the moment after the capture.)
+  says why. The owner can still play it with the button. (Changed 2026-12-24: until then the rule held only for the
+  moment after the capture.) A curve read from a file is judged the same way: an EQMOD or PEMPro file is fitted as it
+  is read and keeps what the fit left over, and a file of this server keeps the share it was saved with, so a noisy
+  one is not started by "play on connect" either. (Corrected 2026-12-25, by the owner's decision: this said a file's
+  curve had nothing to judge by and was not held back, which the code never did.)
 - The fit is one ordinary least squares solution of c0 + m·t + Σ (aₙ sin nθ + bₙ cos nθ), n = 1 to 5 by default, with a
   small Gaussian elimination solver and one 3.5σ clipping pass. The drift (step A of the blueprint) is fitted with the
   harmonics rather than before them, so that a single turn is not bent by it.

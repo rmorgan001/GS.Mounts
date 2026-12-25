@@ -21,17 +21,17 @@ section.
 
 ## Reviews of the review fixes, 2026-12-25
 
-The fixes of #95 to #97, and of #103 and #104, were reviewed: 1 high, 3 medium and 40 low findings. All were fixed the
-same day but the two below. The record, with what each fix left, is `reviews/2026-12-25-fix-reviews.md`. None of it is
-in a release yet: 0.1.9 is the last.
+The fixes of #95 to #97, and of #103 and #104, were reviewed: 1 high, 3 medium and 40 low findings. All were dealt
+with the same day. The record, with what each fix left, is `reviews/2026-12-25-fix-reviews.md`. None of it is in a
+release yet: 0.1.9 is the last.
 
-**For the owner to decide:**
+**Decided by the owner, 2026-12-25, and so not open:**
 
-- **Client watchdog:** after the watchdog's own park, with "Using the web pages counts" unticked, only the unpark
-  starts the wait again. Tracking turned on from the pages later brings the warning at once and a park 5 minutes
-  after. Should each such command start the whole wait?
-- **PEC:** a curve read from a file keeps the residual of its fit, so a noisy one is held back by play on connect as
-  "poor". The spec says a file's curve is not held back. Which is meant?
+- **Client watchdog:** with "Using the web pages counts" unticked, after the watchdog's own park and an unpark from
+  the pages, each later command from the pages that sets the mount going now starts the whole wait again. Before,
+  only the unpark did, so tracking turned on later brought the warning at once and a park 5 minutes after.
+- **PEC:** a curve read from a file keeps what its fit left over, so a noisy one is held back by play on connect as
+  "poor". That stays; the spec, which said a file's curve is not held back, is corrected.
 
 **Changed in ways an owner may meet:**
 

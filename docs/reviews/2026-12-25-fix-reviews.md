@@ -210,17 +210,21 @@ in all five files with the same placeholders, and every key the code asks for ex
 
 ## What was done, 2026-12-25
 
-The high, the three medium and 38 of the 40 low findings were fixed, by eight fixers each on a copy of its own, with
+The high, the three medium and all 40 low findings were dealt with, by eight fixers each on a copy of its own, with
 what the reviewers had seen on the way where a test could show it. Each fix has a test that was seen to fail before
 it, but where this says otherwise. Simulator, fakes and stand-ins only; nothing was tried on a mount, a phone, a
 browser or with PHD2.
 
-**Waiting for the owner, and so not changed:**
+**Decided by the owner, 2026-12-25:**
 
-- **Client watchdog:** after the watchdog's own park, with "Using the web pages counts" unticked, whether a later
-  command from the pages starts the whole wait again. Today only the unpark does.
-- **PEC:** whether a curve read from a file can be judged poor and held back by play on connect. The spec says not;
-  the code does.
+- **Client watchdog:** after the watchdog has acted, an unpark no longer ends the say of the pages. With "Using the
+  web pages counts" unticked, each command from the pages that sets the mount going starts the whole wait again, after
+  the watchdog's own park as after its stop of tracking, until a client calls, Keep going is pressed or the computer
+  wakes. An unpark by a program is a call of that program and ends it as that. A test failed before the change.
+- **PEC:** a curve read from a file can be judged poor and held back by play on connect, as the code does: the spec is
+  corrected, not the code. An EQMOD or PEMPro file always says its worm's steps, so the comment in the engine, and the
+  change log of 0.1.8, were wrong to name such files as the curves a rename put on a clock: those are curves with no
+  worm steps of their own.
 
 **High 1 and medium 1, imports.** An import onto a saved mount no longer makes a turn the mount owes. The mount's own
 park and home positions and what is noted of them are left, and the imported positions are saved turned back to what

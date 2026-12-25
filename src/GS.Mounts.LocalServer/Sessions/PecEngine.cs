@@ -576,9 +576,9 @@ public sealed class PecEngine : IDisposable
         if (reissue && mount is not null && ReferenceEquals(mount, _session.ActiveOrNull)) Reissue(mount);
     }
 
-    // A curve as playback is given it, whenever it is given one: a curve with no steps of its own (an EQMOD or PEMPro
-    // file, or one made from time alone) is played from this mount's worm, never from a clock, which would start its
-    // phase again at nothing. Called with the lock held, the worm known.
+    // A curve as playback is given it, whenever it is given one: a curve with no steps of its own (one made from time
+    // alone; an EQMOD or PEMPro file always says its worm's steps) is played from this mount's worm, never from a
+    // clock, which would start its phase again at nothing. Called with the lock held, the worm known.
     private PecModel ForPlayback(PecModel model) => model.StepsPerWormCycle > 0
         ? model
         : model with
@@ -966,8 +966,8 @@ public sealed class PecEngine : IDisposable
     }
 
     // A curve that accounts for less than half of what it was made from: kept and chosen, never started unasked. The
-    // share is the curve's own, so it is known at every later connection; a curve brought in from a file has nothing
-    // left over to judge by, and is not poor.
+    // share is the curve's own, so it is known at every later connection. A curve brought in from a file has one too,
+    // from the fit made as it was read or as it was saved, and is judged by it as any other.
     private static bool Poor(PecModel model) => model.Explained < PecResyncResult.LeastExplained;
 
     // The step count's writes are listened for on the mount looked at, and on no other. Called with the lock held.
