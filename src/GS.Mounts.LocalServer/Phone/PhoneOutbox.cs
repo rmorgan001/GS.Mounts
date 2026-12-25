@@ -273,8 +273,10 @@ public sealed class PhoneOutbox(IAlertSender sender, IAlertService alerts, TimeP
         if (item is null) return null;
         _queue.Remove(item);
         if (!item.Joins || item.Tries > 0) return item;
+        // A "cleared" that waits for its own alert is not taken along ahead of it.
         var with = _queue.Where(i => i.Joins && i.Tries == 0 && i.Alert.Slot == item.Alert.Slot
-                                     && i.Posted <= item.Posted + Join && !i.Ids.Overlaps(item.Ids)).ToList();
+                                     && i.Posted <= item.Posted + Join && !i.Ids.Overlaps(item.Ids) && !Behind(i))
+            .ToList();
         if (with.Count == 0) return item;
         _queue.RemoveAll(with.Contains);
         with.Insert(0, item);

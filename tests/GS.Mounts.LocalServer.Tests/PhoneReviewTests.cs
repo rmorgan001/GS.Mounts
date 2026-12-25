@@ -552,6 +552,61 @@ public sealed class PhoneReviewTests : IDisposable
         problem.ShouldNotBeNullOrEmpty();
     }
 
+    // ---- The fix review of 25 December (docs/reviews/2026-12-25-fix-reviews.md) ----------------------------
+
+    private OutgoingAlert Cleared(long id, AlertSeverity severity = AlertSeverity.Error) =>
+        Message(id, severity, PhoneEvent.Cleared) with { Message = $"cleared {id}" };
+
+    // Every line that reached the phone, in the order it came.
+    private static List<string> Lines(List<OutgoingAlert> delivered) =>
+        [.. delivered.SelectMany(d => d.Message.Split('\n'))];
+
+    [Fact]
+    public async Task A_cleared_is_not_joined_to_another_alert_and_sent_ahead_of_its_own()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(1));
+        // Tried once and failed: it waits five seconds for its next try.
+        await Pass(box, TimeSpan.FromSeconds(3));
+        _sender.Sent.Count.ShouldBe(1);
+        box.Over(1);
+        box.Post(Cleared(1));
+        box.Post(Message(2, AlertSeverity.Critical));
+        var delivered = Up();
+
+        // The second alert is due, and the first is not yet.
+        await Pass(box, TimeSpan.FromSeconds(3));
+        await Minutes(box, 3);
+
+        var said = Lines(delivered);
+        var told = said.FindIndex(l => l.EndsWith("message 1"));
+        told.ShouldBeGreaterThanOrEqualTo(0);
+        said.FindIndex(l => l.EndsWith("cleared 1")).ShouldBeGreaterThan(told);
+        said.ShouldContain(l => l.EndsWith("message 2"));
+    }
+
+    [Fact]
+    public async Task No_cleared_goes_with_another_alert_for_an_alert_that_was_given_up()
+    {
+        var box = Box();
+        Down();
+        box.Post(Message(1));
+        await Minutes(box, 1);
+        box.Over(1);
+        box.Post(Cleared(1));
+        await Minutes(box, 5);
+        box.Post(Message(2, AlertSeverity.Critical));
+        // The first alert ended over an hour ago, and is given up.
+        await Minutes(box, 70);
+        var delivered = Up();
+
+        await Minutes(box, 15);
+
+        var said = Lines(delivered);
+        said.ShouldHaveSingleItem().ShouldEndWith("message 2");
+    }
+
     // ---- The card ----------------------------------------------------------------------------------------
 
     private PhoneSetup Setup(Action<ChannelSet>? works = null, IAlertService? alerts = null) => new(
