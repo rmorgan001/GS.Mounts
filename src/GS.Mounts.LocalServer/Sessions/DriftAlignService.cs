@@ -598,7 +598,8 @@ public sealed class DriftAlignService : IDisposable
         }
         // A connection that went while the question waited, or before it, is made again before anything moves: the
         // mount is not slewed for a measurement that PHD2 cannot make, nor with PHD2 perhaps still guiding unasked.
-        if (Client is { Closed.IsCompleted: true } gone) await Again(gone, settings, token).ConfigureAwait(false);
+        if (Client is { Closed.IsCompleted: true } gone && !await Again(gone, settings, token).ConfigureAwait(false))
+            return null;
         // PHD2 left guiding would send pulses through the slew.
         try
         {
@@ -613,14 +614,21 @@ public sealed class DriftAlignService : IDisposable
         return plan.Target.Target;
     }
 
-    // A fresh connection in place of one that closed before the stage had PHD2 doing anything.
-    private async Task Again(IPhdGuide gone, DriftSettings settings, CancellationToken token)
+    // A fresh connection in place of one that closed before the stage had PHD2 doing anything. False after the stage
+    // has failed, for want of what the first connection was asked for.
+    private async Task<bool> Again(IPhdGuide gone, DriftSettings settings, CancellationToken token)
     {
         Log($"Drift {_stage}: the connection to PHD2 was lost before the slew; connecting again");
-        await ConnectAsync(settings, token).ConfigureAwait(false);
+        var client = await ConnectAsync(settings, token).ConfigureAwait(false);
         gone.Notice -= Noticed;
         gone.Sample -= Sampled;
         gone.Dispose();
+        // It may be a PHD2 closed and started again: with no camera connected, or with another profile, whose pixels
+        // are another size.
+        if (!await CheckPhd(client, token).ConfigureAwait(false)) return false;
+        var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
+        lock (_gate) _scale = scale;
+        return true;
     }
 
     // The stage goes on to a phase, unless it has failed meanwhile: what the watch on the mount found is not written
@@ -1134,7 +1142,9 @@ public sealed class DriftAlignService : IDisposable
                 try
                 {
                     client = await _connect(_running, token).ConfigureAwait(false);
-                    // Whoever restarted PHD2 may have left it anywhere: ask again and guide on.
+                    // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again
+                    // and guide on.
+                    var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
                     await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
                     if (await client.GetAppStateAsync(token).ConfigureAwait(false) != "Guiding")
                     {
@@ -1155,6 +1165,7 @@ public sealed class DriftAlignService : IDisposable
                         gone.Dispose();
                         Attach(client);
                         client = null; // the one in use now
+                        _scale = scale;
                         _link = DriftPhdLink.Guiding;
                         if (_phase == DriftPhase.Paused && _note == DriftNote.ConnectionLost) Resume();
                     }

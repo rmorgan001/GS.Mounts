@@ -2010,4 +2010,66 @@ public sealed class DriftAlignTests : IDisposable
         Service.Read().Note.ShouldBe(DriftNote.None);
         Service.Read().ErrorArcminutes!.Value.ShouldBe(8, 0.05);
     }
+
+    // PHD2 closed and started again while the slew question waits may come back with no camera, or with another
+    // profile: what the first connection was asked is asked again of the one made in its place.
+    [Theory]
+    [InlineData(false, DriftNote.PhdNotConnected)]
+    [InlineData(true, DriftNote.PhdNotCalibrated)]
+    public void PHD2_started_again_while_the_slew_question_waits_is_checked_again_before_the_mount_moves(
+        bool connected, DriftNote note)
+    {
+        _world.DeadWhenDropped = true;
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Guide.Drop();
+        (_world.Connected, _world.Calibrated) = (connected, false);
+
+        Service.Confirm();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or to measure");
+
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, note));
+        Ended();
+        _mount.Slews.ShouldBeEmpty();
+        _world.Made().ShouldBe(["get_dec"], "PHD2 was asked its guide mode by the first connection, and nothing since");
+        AllClosed();
+    }
+
+    [Fact]
+    public void PHD2_started_again_with_another_pixel_scale_while_the_slew_question_waits_has_its_drift_read_by_the_new_scale()
+    {
+        _world.DeadWhenDropped = true;
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Guide.Drop();
+        _world.Scale = 2.5;
+
+        Service.Confirm();
+        WaitFor(DriftPhase.Measuring);
+        Guide.Emit(new PhdSample(_clock, 0, 1.5));
+        Guide.Emit(new PhdSample(_clock + 10, 0, 2));
+
+        Service.Read().Samples.ShouldBe([new(0, 3.75), new(10, 5)]);
+    }
+
+    [Fact]
+    public void PHD2_started_again_with_another_pixel_scale_during_a_measurement_has_its_drift_read_by_the_new_scale()
+    {
+        Measuring();
+        Feed(1, minutes: 1);
+        _world.AppState = "Stopped";
+        // Held until the pause has been seen, and the scale changed while PHD2 is away.
+        var hold = _world.HoldConnect = new TaskCompletionSource();
+        Guide.Drop();
+        WaitFor(DriftPhase.Paused);
+        _world.Scale = 2.5;
+        _world.HoldConnect = null;
+        hold.SetResult();
+        Until(() => Service.Read() is { Phase: DriftPhase.Measuring, Phd: DriftPhdLink.Guiding }, "the reconnection");
+
+        Guide.Emit(new PhdSample(_clock, 0, 1.5));
+        Guide.Emit(new PhdSample(_clock + 10, 0, 2));
+
+        Service.Read().Samples.ShouldBe([new(0, 3.75), new(10, 5)]);
+    }
 }
