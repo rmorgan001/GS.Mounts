@@ -2,7 +2,7 @@
   <PropertyGroup>
     <!-- The installer script defines the same number; a test keeps them together. A release pull request sets both, and
          the release workflow stops if the tag is not this version (CHANGELOG.md says how). -->
-    <Version>0.1.8</Version>
+    <Version>0.1.9</Version>
     <TargetFramework>net10.0-windows</TargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
