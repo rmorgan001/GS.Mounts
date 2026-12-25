@@ -480,7 +480,11 @@ public sealed class PointingModelSwitchTests : IDisposable
         var service = _h.Slots[1].Mount.PointingModel;
         service.ShouldNotBeNull();
         service.Result.ShouldNotBeNull();
-        File.Exists(Path.Combine(Folder, "PointingModels", "Mount1", "frame.json")).ShouldBeTrue();
+        // The frame was saved before the connection returned, and is saved again when the first position is read. A
+        // save puts the new file in the place of the old, and for that moment there is none of the name: so the file
+        // is waited for, not looked for once.
+        var frame = Path.Combine(Folder, "PointingModels", "Mount1", "frame.json");
+        SessionHarness.Until(() => File.Exists(frame), "the frame to be in the mount's own folder");
     }
 
     [Fact]
