@@ -205,6 +205,36 @@ public sealed class PecReviewTests : IDisposable
         Wait(() => Apart(pec) < 0.02, "playback to be at the worm's phase after the rename");
     }
 
+    // The review of 2026-12-25: file names ignore case here, so the curve under its new name was written over the old
+    // file, and erasing the old name then erased it. The curve stayed in memory and was gone at the next start.
+    [Fact]
+    public void Renaming_a_curve_to_the_same_name_in_another_case_keeps_its_file()
+    {
+        var pec = ConnectAndTrack(out _);
+        var name = Playing(pec);
+        name.ShouldBe("first");
+        var folder = Path.Combine(_h.Services.PecFolder!, Infrastructure.Logging.LogFiles.FolderOf(1));
+
+        pec.Rename(name, "First");
+
+        pec.Read().Models.Select(m => m.Name).ShouldBe(["First"]);
+        pec.Read().Selected!.Name.ShouldBe("First");
+        _h.Settings.GetSlot(1).Pec.Model.ShouldBe("First");
+        pec.Read().Playback.Running.ShouldBeTrue();
+        // One file, under the new name as it was typed, and nothing left beside it.
+        Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe(["First.json"]);
+        JsonSerializer.Deserialize<PecModel>(File.ReadAllText(Path.Combine(folder, "First.json")), Json)!
+            .Name.ShouldBe("First");
+
+        // As at the next start of the server: the folder is read afresh.
+        using var restarted = new SlotManager(_h.Services);
+        var read = restarted[1].Pec.Read();
+        read.Models.Select(m => m.Name).ShouldBe(["First"]);
+        read.Selected!.Name.ShouldBe("First");
+        JsonSerializer.Deserialize<PecModel>(restarted[1].Pec.Export("First", pemPro: false).Contents, Json)!
+            .A.ShouldBe([8]);
+    }
+
     // How far playback's phase is from the worm's, in turns, the shorter way round.
     private static double Apart(PecEngine pec)
     {

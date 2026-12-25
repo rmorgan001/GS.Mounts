@@ -53,11 +53,20 @@ public sealed class PecDisconnectTests : IDisposable
         var session = _slots[6];
         session.Connect(1);
         var gone = new ManualResetEventSlim();
+        // The worm's steps are asked for by PEC alone, and nothing has asked for them yet. The voltage is not: the
+        // connection asks for it at once and every ten seconds after, and that asking once passed for PEC's.
+        string[] ofTheWorm = [":s1", ":X1000E"];
+        bool OfTheWorm(string text) => ofTheWorm.Any(asked => text.StartsWith(asked, StringComparison.Ordinal));
+        ofTheWorm.SelectMany(_fake.Commands).ShouldBeEmpty();
+        // Set and read on the link's own thread, which sends one command at a time.
+        var asking = false;
         // PEC has taken the mount and asks what it is, the controller's voltage with the rest: the mount goes just
         // then, and what comes back down the line is not an answer.
         _line.Asked = text =>
         {
-            if (gone.IsSet || !text.StartsWith(":q1", StringComparison.Ordinal)) return;
+            if (gone.IsSet) return;
+            if (OfTheWorm(text)) asking = true;
+            if (!asking || !text.StartsWith(":q1", StringComparison.Ordinal)) return;
             _ = session.DisconnectAsync(1);
             SpinWait.SpinUntil(() => !session.IsOpen, TimeSpan.FromSeconds(10));
             _fake.Override[":q1"] = "=ZZZZZZ";

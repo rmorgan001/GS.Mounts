@@ -339,9 +339,15 @@ public sealed class PecResyncEngineTests : IDisposable
         var since = DateTime.UtcNow;
 
         SyncAlong(session, 0.4);
+        var synced = _h.Clock.GetTimestamp();
         Wait(() => _h.Settings.GetSlot(1).Pec.StepOffset != 0, "the sync to be counted");
-        // A poll of the mount and a look of playback's, so that both have seen the sync.
-        Thread.Sleep(600);
+        // Both have seen the sync: the mount has been read since it, and playback has looked since that read and since
+        // the offset was saved. Its phase moves with the worm at every look, so a phase that is not the one read after
+        // both is from a look made later still.
+        var mount = session.Mount;
+        Wait(() => session.StepCountSaved && mount.State.Current.SampleTicks > synced, "a position of after the sync");
+        var seen = pec.Read().Playback.Phase;
+        Wait(() => pec.Read().Playback.Phase != seen, "a look of playback's after the sync");
 
         // The worm turns once in 30 seconds, so it has moved by the time gone and no more; the sync alone was 0.4 of a turn.
         // What was read before is as old as playback's last look, which is late on a busy computer: a tenth of a turn,
@@ -463,8 +469,16 @@ public sealed class PecResyncEngineTests : IDisposable
         Thread.Sleep(700);
 
         // A second west at half the sidereal rate: 7.5 seconds of arc.
+        var mount = session.Mount;
         session.Command(layer => layer.PulseGuide(GuideDirection.West, 1000, 0.5 * 15.041 / 3600));
-        Thread.Sleep(2000);
+        // The step comes once the whole pulse is in what the capture has gathered: the mount says the pulse is over, it
+        // has been read since, and the engine has looked since that read. A step is placed between the positions
+        // gathered either side of it, and one from before the pulse ended would give it only a part of the pulse.
+        Wait(() => !mount.Layer.IsPulseGuiding, "the pulse to be over");
+        var over = _h.Clock.GetTimestamp();
+        Wait(() => mount.State.Current.SampleTicks > over, "a position of after the pulse");
+        var looks = pec.Looks;
+        Wait(() => pec.Looks >= looks + 2, "the capture to gather a position of after the pulse");
         phd.Send("""{"Event":"GuideStep","RADistanceRaw":0.0,"DECDistanceRaw":0.0}""");
 
         Wait(() => pec.Read().Capture.Samples.Count > 0, "the step to be taken");

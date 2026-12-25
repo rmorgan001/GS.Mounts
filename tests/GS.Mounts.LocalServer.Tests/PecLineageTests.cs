@@ -61,6 +61,14 @@ public sealed class PecLineageTests : IDisposable
         }
     }
 
+    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
+    // a time, so the second to end from now began after now.
+    private static void Looked(PecEngine pec)
+    {
+        var from = pec.Looks;
+        Wait(() => pec.Looks >= from + 2, "the engine to look");
+    }
+
     // A slot whose step count counts from an earlier run, with a curve made in that run chosen.
     private void Kept(int slot, string driver, bool pecTab, bool atPark = false, bool playOnConnect = false)
     {
@@ -77,7 +85,15 @@ public sealed class PecLineageTests : IDisposable
     }
 
     // The PEC tab is off for a connection that was not parked; the mount is then parked, and connected with the tab on.
-    private PecEngine ParkedAgainAfterAnUnparkedConnectionWithTheTabOff(bool playOnConnect = false)
+    private PecEngine ParkedAgainAfterAnUnparkedConnectionWithTheTabOff()
+    {
+        var pec = ConnectedParkedAgainAfterAnUnparkedConnectionWithTheTabOff(playOnConnect: false).Pec;
+        Wait(() => pec.Read().Available, "the engine to see the mount");
+        return pec;
+    }
+
+    // The same, with the engine left to itself: nothing has read it, as when no page is open on the PEC tab.
+    private MountSession ConnectedParkedAgainAfterAnUnparkedConnectionWithTheTabOff(bool playOnConnect)
     {
         Kept(SkyWatcher, "SkyWatcher", pecTab: false, playOnConnect: playOnConnect);
         var session = _slots[SkyWatcher];
@@ -88,9 +104,7 @@ public sealed class PecLineageTests : IDisposable
         _h.Settings.UpdateSlot(SkyWatcher, s => s with { ShowPecTab = true, Park = s.Park with { AtPark = true } });
         session.Connect(1);
         session.ConnectedAtPark.ShouldBeTrue();
-        var pec = session.Pec;
-        Wait(() => pec.Read().Available, "the engine to see the mount");
-        return pec;
+        return session;
     }
 
     [Fact]
@@ -127,13 +141,17 @@ public sealed class PecLineageTests : IDisposable
     [Fact]
     public void Play_on_connect_does_not_start_a_curve_from_before_an_unparked_connection_with_the_tab_off()
     {
-        var pec = ParkedAgainAfterAnUnparkedConnectionWithTheTabOff(playOnConnect: true);
+        // The engine is not read until it has decided: reading it reads the curves in, and it once judged the curve
+        // before it had read them itself, at the first connection after the server started with no page open.
+        var session = ConnectedParkedAgainAfterAnUnparkedConnectionWithTheTabOff(playOnConnect: true);
 
         // The look that would have started it has been and gone.
         Wait(() => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC playback not started on connecting")),
             "playback to be held back");
         Thread.Sleep(1200);
-        pec.Read().Playback.Running.ShouldBeFalse();
+        session.Pec.Read().Playback.Running.ShouldBeFalse();
+        // Held back for what it is, and not refused only when the start was tried.
+        _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC: starting PEC playback on connecting"));
         _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC playback started"));
     }
 
@@ -177,8 +195,7 @@ public sealed class PecLineageTests : IDisposable
         session.ConnectedAtPark.ShouldBeTrue();
         var pec = session.Pec;
         Wait(() => pec.Read().Available, "the engine to see the mount");
-        // Several looks of the engine.
-        Thread.Sleep(1700);
+        Looked(pec);
         Pec(SkyWatcher).Lineage.ShouldBe(Old);
         Pec(SkyWatcher).StepOffset.ShouldBe(1234);
         pec.Read().OutOfSync.ShouldBeFalse();
@@ -193,7 +210,8 @@ public sealed class PecLineageTests : IDisposable
         renewed.ShouldNotBe(Old);
         Pec(SkyWatcher).StepOffset.ShouldBe(0);
         Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true));
-        Thread.Sleep(1700);
+        // Renewed once, by the session as it connected: the engine's look at the connection leaves it be.
+        Looked(pec);
         Pec(SkyWatcher).Lineage.ShouldBe(renewed);
         session.Disconnect(1);
 
@@ -201,7 +219,7 @@ public sealed class PecLineageTests : IDisposable
         _h.Settings.UpdateSlot(SkyWatcher, s => s with { Park = s.Park with { AtPark = true } });
         session.Connect(1);
         Wait(() => pec.Read().Available, "the engine to see the mount");
-        Thread.Sleep(1200);
+        Looked(pec);
         Pec(SkyWatcher).Lineage.ShouldBe(renewed);
     }
 
