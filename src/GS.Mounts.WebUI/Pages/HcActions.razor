@@ -373,7 +373,8 @@ else
         if (_view is null) return;
         var pec = _view.Pec;
         var on = !pec.Playing;
-        if (pec.OutOfSync && on) Ask(Text["PecOutOfSyncShort"], Text["PecUseAnyway"], _view.StartPecAnyway);
+        if (pec.OutOfSync && on)
+            Ask(PecOutOfStepText.ShortQuestion(Text, pec.OutOfSyncWhy), Text["PecUseAnyway"], _view.StartPecAnyway);
         else
         {
             var word = Text[on ? "PecOn" : "PecOff"].Value;

@@ -1343,9 +1343,9 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Enregistrer 1 tour et lire</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Suivez d'abord une étoile. À la fin du tour, la courbe est enregistrée sous Tonight et lue aussitôt.</value></data>
   <data name="TipPecTonight" xml:space="preserve"><value>Utilisez-le quand vous n'avez pas encore de courbe, ou que la courbe enregistrée n'est plus en phase, et que vous voulez corriger l'erreur périodique pour cette nuit. Mettez d'abord la monture en suivi à la vitesse sidérale avec PHD2 connecté (ou choisissez le simulateur comme source), sans corrections de guidage pour la source non guidée. Appuyez ensuite sur le bouton et laissez la monture suivre pendant un tour de vis sans fin. La courbe est enregistrée sous Tonight avec la date, choisie, et jouée aussitôt. Faites-en une nouvelle à la prochaine session ; pour une courbe durable, utilisez Une courbe complète.</value></data>
-  <data name="PecOutOfSync" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : cette courbe est probablement décalée par rapport à la vis. Enregistrez-en une nouvelle (le PEC de la nuit est le plus rapide), ou lisez-la quand même si vous savez que la monture n'a pas bougé.</value></data>
-  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : {0} est probablement décalée par rapport à la vis et devrait être refaite. L'utiliser quand même ?</value></data>
-  <data name="PecOutOfSyncShort" xml:space="preserve"><value>La monture n'était pas parquée à la connexion : la courbe PEC est probablement décalée et devrait être refaite. L'utiliser quand même ?</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>{0} Cette courbe est probablement décalée par rapport à la vis. Enregistrez-en une nouvelle (le PEC de la nuit est le plus rapide), ou lisez-la quand même si vous savez qu'elle est encore en phase.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>{1} {0} est probablement décalée par rapport à la vis et devrait être refaite. L'utiliser quand même ?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>{0} La courbe PEC est probablement décalée et devrait être refaite. L'utiliser quand même ?</value></data>
   <data name="PecUseAnyway" xml:space="preserve"><value>L'utiliser quand même</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>Période de la vis (s)</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Secondes pour un tour de la vis simulée, pour essayer l'enregistrement et la lecture PEC en quelques minutes. 0 garde la vis habituelle d'environ 431 s ; sinon 20 à 1200. Pris en compte à la prochaine connexion ; une courbe faite avec une autre période ne convient plus.</value></data>
@@ -3260,4 +3260,10 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Bon à savoir. Comptées par le compteur ; elles ne surgissent jamais.</value></data>
   <data name="TourNoticesMountTitle" xml:space="preserve"><value>Notifications sur les pages d’une monture</value></data>
   <data name="TourNoticesMountBody" xml:space="preserve"><value>L’onglet de configuration de chaque monture a la carte Notifications, avec une case par niveau. Sur les pages et fenêtres de cette monture, le compteur et les messages ne montrent que les niveaux cochés, quelle que soit la monture. Critique et Erreur sont cochés au départ.</value></data>
+  <data name="PecWhyNotParked" xml:space="preserve"><value>La monture n'était pas parquée à la connexion.</value></data>
+  <data name="PecWhyJumped" xml:space="preserve"><value>Le compteur de pas de la monture a sauté pendant cette connexion, comme lorsque son contrôleur redémarre ou qu'elle est déplacée rapidement avec sa propre raquette.</value></data>
+  <data name="PecWhyReSync" xml:space="preserve"><value>Un ReSync a réinitialisé le compteur de pas de la monture pendant cette connexion.</value></data>
+  <data name="PecWhyAutoHome" xml:space="preserve"><value>Un Auto Home a réglé le compteur de pas de la monture d'après le capteur de référence pendant cette connexion.</value></data>
+  <data name="PecWhyImported" xml:space="preserve"><value>La courbe a été importée : on ne sait pas où elle commence sur cette vis.</value></data>
+  <data name="PecWhyNotKnown" xml:space="preserve"><value>Le compteur de pas de la monture a recommencé depuis que la courbe a été faite.</value></data>
 </root>

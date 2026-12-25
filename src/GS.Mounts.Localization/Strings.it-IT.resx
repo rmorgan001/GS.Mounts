@@ -1343,9 +1343,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecTonightStart" xml:space="preserve"><value>Acquisisci 1 giro e riproduci</value></data>
   <data name="HintPecTonight" xml:space="preserve"><value>Prima insegui una stella. Finito il giro, la curva viene salvata come Tonight e riprodotta subito.</value></data>
   <data name="TipPecTonight" xml:space="preserve"><value>Usalo quando non hai ancora una curva, o quella salvata non è più in fase, e vuoi correggere l'errore periodico per stanotte. Per prima cosa fai inseguire la montatura alla velocità siderale con PHD2 collegato (oppure scegli il simulatore come sorgente), senza correzioni di guida per la sorgente non guidata. Poi premi il pulsante e lascia che la montatura insegua per un giro della vite senza fine. La curva viene salvata come Tonight con la data, scelta e riprodotta subito. Ne farai una nuova alla prossima sessione; per una curva duratura usa Una curva completa.</value></data>
-  <data name="PecOutOfSync" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione, quindi questa curva è probabilmente sfasata rispetto alla vite. Acquisiscine una nuova (il PEC per stanotte è il più rapido), oppure riproducila comunque se sai che la montatura non è stata mossa.</value></data>
-  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione, quindi {0} è probabilmente sfasata rispetto alla vite e andrebbe riacquisita. Usarla comunque?</value></data>
-  <data name="PecOutOfSyncShort" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione: la curva PEC è probabilmente sfasata e andrebbe riacquisita. Usarla comunque?</value></data>
+  <data name="PecOutOfSync" xml:space="preserve"><value>{0} Questa curva è probabilmente sfasata rispetto alla vite. Acquisiscine una nuova (il PEC per stanotte è il più rapido), oppure riproducila comunque se sai che è ancora in fase.</value></data>
+  <data name="PecOutOfSyncQuestion" xml:space="preserve"><value>{1} {0} è probabilmente sfasata rispetto alla vite e andrebbe riacquisita. Usarla comunque?</value></data>
+  <data name="PecOutOfSyncShort" xml:space="preserve"><value>{0} La curva PEC è probabilmente sfasata e andrebbe riacquisita. Usarla comunque?</value></data>
   <data name="PecUseAnyway" xml:space="preserve"><value>Usala comunque</value></data>
   <data name="SimulatorWormPeriod" xml:space="preserve"><value>Periodo della vite (s)</value></data>
   <data name="TipSimulatorWormPeriod" xml:space="preserve"><value>Secondi per un giro della vite simulata, per provare acquisizione e riproduzione PEC in pochi minuti. 0 mantiene la vite usuale di circa 431 s; altrimenti da 20 a 1200. Valido dalla connessione successiva; una curva fatta con un altro periodo non è più valida.</value></data>
@@ -3260,4 +3260,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Utile da sapere. Contano nel contatore; non compaiono mai come messaggio.</value></data>
   <data name="TourNoticesMountTitle" xml:space="preserve"><value>Notifiche nelle pagine di una montatura</value></data>
   <data name="TourNoticesMountBody" xml:space="preserve"><value>La scheda di configurazione di ogni montatura ha il riquadro Notifiche, con una casella per livello. Nelle pagine e nelle finestre di quella montatura, il contatore e i messaggi mostrano solo i livelli spuntati, di qualunque montatura. All’inizio sono spuntati Critico ed Errore.</value></data>
+  <data name="PecWhyNotParked" xml:space="preserve"><value>La montatura non era parcheggiata alla connessione.</value></data>
+  <data name="PecWhyJumped" xml:space="preserve"><value>Il conteggio dei passi della montatura è saltato durante questa connessione, come quando il suo controller si riavvia o viene mossa velocemente con la sua pulsantiera.</value></data>
+  <data name="PecWhyReSync" xml:space="preserve"><value>Un ReSync ha reimpostato il conteggio dei passi della montatura durante questa connessione.</value></data>
+  <data name="PecWhyAutoHome" xml:space="preserve"><value>Un Auto Home ha impostato il conteggio dei passi della montatura dal sensore di home durante questa connessione.</value></data>
+  <data name="PecWhyImported" xml:space="preserve"><value>La curva è stata importata, quindi non si sa dove inizi su questa vite.</value></data>
+  <data name="PecWhyNotKnown" xml:space="preserve"><value>Il conteggio dei passi della montatura è ricominciato da quando la curva è stata creata.</value></data>
 </root>

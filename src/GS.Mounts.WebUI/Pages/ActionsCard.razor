@@ -52,7 +52,7 @@
                 <ActionState Show="View.Pec.Playing" Class="pec-state" Shown="pec-on" Hint="@Text["HintPecButton"]" Words="@Text["PecOn"]">
                     @if (View.Pec.OutOfSync && !View.Pec.Playing)
                     {
-                        <ConfirmButton Class="pec-toggle pec-out-of-sync" Label="@Text["PecOff"]" Question="@Text["PecOutOfSyncShort"]"
+                        <ConfirmButton Class="pec-toggle pec-out-of-sync" Label="@Text["PecOff"]" Question="@PecOutOfStepText.ShortQuestion(Text, View.Pec.OutOfSyncWhy)"
                                        Yes="@Text["PecUseAnyway"]" Hint="@Text["HintPecButton"]" Confirmed="() => Off(View.StartPecAnyway)" />
                     }
                     else

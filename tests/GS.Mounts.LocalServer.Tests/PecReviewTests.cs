@@ -307,7 +307,10 @@ public sealed class PecReviewTests : IDisposable
 
         card.ShouldContain("Question=\"@Text[\"ConfirmPecDefaults\"]\"");
         card.ShouldContain("pec.BeforeRmsArcseconds");
-        card.ShouldContain("\"PecImportedQuestion\"");
+        // An imported curve has a question of its own, asked where the questions of a curve out of step are all made.
+        card.ShouldContain("PecOutOfStepText.Question(Text, pec.OutOfSyncWhy, model.Name)");
+        Source("GS.Mounts.WebUI", "Pages", "PecOutOfStepText.cs")
+            .ShouldContain("text[\"PecImportedQuestion\", curve]");
     }
 
     [Fact]

@@ -15,6 +15,7 @@
  */
 using System.Text.Json;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pec;
 using GS.Mounts.Drivers.Tests.SkyWatcher;
@@ -126,9 +127,12 @@ public sealed class PecLineageTests : IDisposable
         var pec = ParkedAgainAfterAnUnparkedConnectionWithTheTabOff();
 
         pec.Read().OutOfSync.ShouldBeTrue();
+        // This connection was parked: it is not given as the reason, and what the last one did was not kept.
+        pec.Read().OutOfSyncWhy.ShouldBe(PecOutOfStep.NotKnown);
         var status = pec.Status();
         status.Ready.ShouldBeTrue();
         status.OutOfSync.ShouldBeTrue();
+        status.OutOfSyncWhy.ShouldBe(PecOutOfStep.NotKnown);
         Should.Throw<PecOutOfSyncException>(() => pec.SetPlayback(true));
         pec.Read().Playback.Running.ShouldBeFalse();
 
@@ -150,6 +154,10 @@ public sealed class PecLineageTests : IDisposable
         // start asked for after all would be made, and nothing has started. Counting its looks does not read it.
         Wait(() => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC playback not started on connecting")),
             "playback to be held back");
+        // This connection was parked, and the log does not say otherwise.
+        _h.Monitor.Entries.Single(e => e.Message.StartsWith("PEC playback not started on connecting")).Message
+            .ShouldBe("PEC playback not started on connecting: the step count has started afresh since the curve " +
+                      "was made, so the curve is probably out of step");
         Looked(session.Pec);
         session.Pec.Read().Playback.Running.ShouldBeFalse();
         // Held back for what it is, and not refused only when the start was tried.
@@ -208,6 +216,7 @@ public sealed class PecLineageTests : IDisposable
         session.Connect(1);
         session.ConnectedAtPark.ShouldBeFalse();
         Wait(() => pec.Read().OutOfSync, "the new connection to be seen");
+        pec.Read().OutOfSyncWhy.ShouldBe(PecOutOfStep.NotParked);
         var renewed = Pec(SkyWatcher).Lineage;
         renewed.ShouldNotBe(Old);
         Pec(SkyWatcher).StepOffset.ShouldBe(0);

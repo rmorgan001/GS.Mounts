@@ -132,6 +132,30 @@ Added by the owner while it was built (2026-12-08):
   (Added 2026-12-25: until then such a jump renewed nothing. A curve went on playing at a phase that meant nothing,
   a capture took the jump for worm turns made, and at later parked connections every curve of the old lineage still
   counted as in step.)
+- A curve that is out of step is told why, as far as the server knows (`PecOutOfStep`, in `PecPanelState.OutOfSyncWhy`
+  and `PecStatus.OutOfSyncWhy`). The reason is a sentence of its own, put before the rest of what is said
+  (`PecOutOfStepText`): in the note under the curve on the PEC tab, in the question asked before such a curve is
+  played all the same (on the PEC tab, the Actions card and the phone's Actions page), in the refusal when playback
+  is asked for without that question answered, and in the session log when "play on connect" holds the curve back.
+  - Not parked: "The mount was not parked when it connected."
+  - A jump: "The mount's step count jumped during this connection, as when its controller starts again or it is
+    slewed fast from its own hand control."
+  - A ReSync: "A ReSync has set the mount's step count afresh during this connection."
+  - An auto home: "An Auto Home has set the mount's step count from the home sensor during this connection."
+  - Imported: "The curve was imported, so where it starts on this worm is not known." The PEC tab's question for an
+    imported curve is its own, as before: resync it first, or use it anyway.
+  - Not known: "The mount's step count has started afresh since the curve was made."
+
+  The reason given is what ended the curve's own lineage. The session notes each lineage that ends during a
+  connection and what ended it, as it saves the new one, with the PEC tab on or off; the last 64 of the present
+  connection are kept, and none from one connection to the next. So a curve that was in step until a jump is told of
+  the jump, though the mount was not parked when it connected, and a curve that was out of step from the start of an
+  unparked connection is told of that, whatever has happened since. A curve whose lineage ended before a connection
+  that was parked is told only that the count has started afresh: what made it do so, in some earlier connection, is
+  not kept, and no reason is claimed. That is so at the next parked connection after a jump, a ReSync or an unparked
+  start. A curve from before lineages were kept is out of step only when the mount was not parked, and is told so.
+  (Changed 2026-12-25: until then every one of these was told that the mount was not parked when it connected, an
+  imported curve and a parked connection included.)
 - The lineage and the step offset say how the mount stands now, and are no one's choice: nothing that brings settings
   in changes them. A mount's settings file read onto a slot (`ISettingsFiles.ImportSlot`) keeps that slot's own,
   whichever mount the file was written from; the import from another mount or a file (mount-import.md) and its Undo

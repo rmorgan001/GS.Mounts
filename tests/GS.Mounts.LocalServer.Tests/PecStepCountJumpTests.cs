@@ -113,6 +113,7 @@ public sealed class PecStepCountJumpTests : IDisposable
         Pec(SkyWatcher).StepOffset.ShouldBe(0);
         Wait(() => !pec.IsPlaying, "playback to stop");
         Wait(() => pec.Read().OutOfSync, "the curve to be out of step");
+        pec.Read().OutOfSyncWhy.ShouldBe(PecOutOfStep.Jumped);
         Said("PEC playback stopped: the step count jumped from under the curve playing").ShouldBe(1);
         // Said once the lineage is saved, a moment after it can be read.
         Wait(() => Said("PEC: the mount's position jumped with no write of the step count by the server") > 0,
@@ -255,5 +256,7 @@ public sealed class PecStepCountJumpTests : IDisposable
 
         Wait(() => pec.Read().OutOfSync, "the curve to be out of step");
         pec.Read().Selected!.Name.ShouldBe(capture.ModelName);
+        // The jump is why, and not that the Simulator was not parked when it connected: the curve was made since.
+        pec.Read().OutOfSyncWhy.ShouldBe(PecOutOfStep.Jumped);
     }
 }

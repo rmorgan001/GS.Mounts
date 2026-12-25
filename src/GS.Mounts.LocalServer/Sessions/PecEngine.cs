@@ -30,9 +30,13 @@ using GS.Mounts.WebUI.ViewModels;
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>Playback of a curve that is probably out of step with the worm was asked for without the owner agreeing.</summary>
-public sealed class PecOutOfSyncException(string model) : InvalidOperationException(
-    $"The PEC curve {model} is probably out of step with the worm: the mount was not parked when it connected, or the " +
-    "curve was imported. Resync it, capture a new one, or confirm that it should be used anyway.");
+public sealed class PecOutOfSyncException(string model, PecOutOfStep why) : InvalidOperationException(
+    $"The PEC curve {model} is probably out of step with the worm: {PecEngine.Words(why)}. " +
+    "Resync it, capture a new one, or confirm that it should be used anyway.")
+{
+    /// <summary>Why it is out of step, as far as is known.</summary>
+    public PecOutOfStep Why { get; } = why;
+}
 
 /// <summary>
 /// A slot's software periodic error correction: it captures the worm's error over 1 to 5 turns, fits and keeps
@@ -133,16 +137,18 @@ public sealed class PecEngine : IDisposable
                 .Select(m => new PecModelSummary(m.Name, m.CreatedUtc, m.Source, m.Cycles, m.PeakToPeak(),
                     m.ResidualRmsArcseconds))
                 .ToList();
+            var why = selected is null ? PecOutOfStep.None : WhyOutOfSync(selected.Name);
             return new PecPanelState(_mount is not null && _unavailable is null, _unavailable, _worm?.Period,
                 _worm?.StepsPerCycle, phase, _captureState, models, selected, playback)
             {
                 Trace = [.. _trace],
                 Watching = _watching,
-                OutOfSync = selected is not null && OutOfSync(selected.Name),
+                OutOfSync = why != PecOutOfStep.None,
+                OutOfSyncWhy = why,
                 SensorTied = selected?.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal) == true,
                 MountData = _mount is { } connected ? DataOf(connected) : null,
                 BeforeRmsArcseconds = _beforeRms,
-                HomeWouldSync = selected is not null && _playback is null && OutOfSync(selected.Name)
+                HomeWouldSync = selected is not null && _playback is null && why != PecOutOfStep.None
                                 && selected.Lineage.StartsWith(SensorLineage, StringComparison.Ordinal)
                                 && _mount?.Driver is IHomeSensor { HasHomeSensor: true }
             };
@@ -202,7 +208,11 @@ public sealed class PecEngine : IDisposable
                 : !chosen ? PecWhy.NoCurve
                 : ownOn ? PecWhy.Unavailable
                 : PecWhy.None;
-            return new PecStatus(ready, false, ready && OutOfSync(Settings.Model), why, _unavailable ?? own);
+            var outOfStep = ready ? WhyOutOfSync(Settings.Model) : PecOutOfStep.None;
+            return new PecStatus(ready, false, outOfStep != PecOutOfStep.None, why, _unavailable ?? own)
+            {
+                OutOfSyncWhy = outOfStep
+            };
         }
     }
 
@@ -499,8 +509,8 @@ public sealed class PecEngine : IDisposable
             Load();
             var model = _models.GetValueOrDefault(Settings.Model)
                         ?? throw new InvalidOperationException("Choose a PEC model first");
-            if (!evenIfOutOfSync && OutOfSync(model.Name))
-                throw new PecOutOfSyncException(model.Name);
+            if (!evenIfOutOfSync && WhyOutOfSync(model.Name) is var why and not PecOutOfStep.None)
+                throw new PecOutOfSyncException(model.Name, why);
             var worm = Worm(mount) ?? throw new InvalidOperationException(_unavailable ?? "The worm is not known");
             if (model.StepsPerWormCycle > 0 && Math.Abs(model.StepsPerWormCycle - worm.StepsPerCycle) > 1)
                 throw new InvalidOperationException(
@@ -665,12 +675,13 @@ public sealed class PecEngine : IDisposable
                 // Read in before the curve is judged: one not yet read has no lineage to hold against the slot's, and
                 // would pass for in step at the first connection after the server starts.
                 if (start) Load();
-                if (start && OutOfSync(Settings.Model))
+                var why = start ? WhyOutOfSync(Settings.Model) : PecOutOfStep.None;
+                if (why != PecOutOfStep.None)
                 {
                     // Not played by itself: the owner is asked on the PEC tab or the Actions card.
                     start = false;
                     Log(MonitorType.Warning,
-                        "PEC playback not started on connecting: the mount was not parked, so the curve is probably out of step");
+                        $"PEC playback not started on connecting: {Words(why)}, so the curve is probably out of step");
                 }
                 else if (start)
                 {
@@ -1011,12 +1022,33 @@ public sealed class PecEngine : IDisposable
     // started afresh, or the axis may have been moved, so the worm's phase is probably not the curve's.
     // A curve knows what its step count counted from; one made before that was kept falls back to whether the mount
     // was parked when it connected.
-    private bool OutOfSync(string name)
+    private bool OutOfSync(string name) => WhyOutOfSync(name) != PecOutOfStep.None;
+
+    // Why a curve is out of step, as far as is known; None when it is in step. A curve's step count stopped counting
+    // from what the mount's does at some one moment, and what happened then is the reason given. The session knows of
+    // it if it was during this connection. Before that, the curve was already out of step when the mount connected:
+    // not parked, the connection itself started the count afresh; parked, nothing was kept of why, and none is claimed.
+    private PecOutOfStep WhyOutOfSync(string name)
     {
-        if (_mount is null || _madeNow.Contains(name)) return false;
+        if (_mount is null || _madeNow.Contains(name)) return PecOutOfStep.None;
         var lineage = _models.GetValueOrDefault(name)?.Lineage ?? "";
-        return lineage.Length == 0 ? !_session.ConnectedAtPark : lineage != Settings.Lineage;
+        if (lineage.Length == 0) return _session.ConnectedAtPark ? PecOutOfStep.None : PecOutOfStep.NotParked;
+        if (lineage == Settings.Lineage) return PecOutOfStep.None;
+        if (lineage == ImportedLineage) return PecOutOfStep.Imported;
+        return _session.LineageEndedBy(lineage)
+               ?? (_session.ConnectedAtPark ? PecOutOfStep.NotKnown : PecOutOfStep.NotParked);
     }
+
+    /// <summary>Why a curve is out of step, for the session log and for a refusal, which are not translated.</summary>
+    internal static string Words(PecOutOfStep why) => why switch
+    {
+        PecOutOfStep.NotParked => "the mount was not parked when it connected",
+        PecOutOfStep.Jumped => "the mount's step count jumped during this connection",
+        PecOutOfStep.ReSync => "a ReSync has set the step count afresh during this connection",
+        PecOutOfStep.AutoHome => "an auto home has set the step count from the home sensor during this connection",
+        PecOutOfStep.Imported => "the curve was imported",
+        _ => "the step count has started afresh since the curve was made"
+    };
 
     /// <summary>What a step count that started afresh counts from: something new each time.</summary>
     internal static string NewRun() => "run:" + Guid.NewGuid().ToString("N")[..12];

@@ -338,6 +338,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     private readonly Lock _stepGate = new();
     private Task _stepCountSaved = Task.CompletedTask;
     private int _stepCountJumps;
+    // What the step count has counted from and no longer does, each with what ended it, oldest first: of the present
+    // connection only, as nothing of it is kept from one connection to the next. It is how a curve can be told why it
+    // is out of step.
+    private readonly Lock _endedGate = new();
+    private readonly List<(string Lineage, PecOutOfStep Why)> _lineagesEnded = [];
+    // A night of fast slews from the mount's own hand control ends one at each: the oldest are forgotten beyond this.
+    private const int LineagesEndedKept = 64;
 
     // What the step count counts from (PecSettings.Lineage) and how far syncs have moved it (PecSettings.StepOffset) are
     // kept here, and not by the PEC engine, so that nothing is missed while PEC is not running: with its tab off there
@@ -352,6 +359,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         lock (_stepGate) saved = _stepCountSaved;
         // What the last connection left to be saved comes first.
         saved.Wait(TimeSpan.FromSeconds(5));
+        // What ended during the last connection is nothing to this one.
+        lock (_endedGate) _lineagesEnded.Clear();
         try
         {
             if (atPark && services.Settings.GetSlot(slot).Pec.Lineage.Length != 0) return;
@@ -380,7 +389,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             SaveStepCount(s =>
             {
                 before = s.Pec.Lineage;
-                return s.Pec with { Lineage = PecEngine.SensorPlace(s), StepOffset = 0 };
+                var sensor = PecEngine.SensorPlace(s);
+                // An auto home after an auto home leaves the count counting from the sensor, as it did.
+                if (sensor != before) LineageEnded(before, PecOutOfStep.AutoHome);
+                return s.Pec with { Lineage = sensor, StepOffset = 0 };
             }, saved =>
             {
                 if (saved.Lineage != before)
@@ -389,7 +401,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         };
         // A ReSync sets the count to Home's or a park position's, as if the mount had started there.
         layer.ReSynced += (_, _) => SaveStepCount(
-            s => s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 },
+            s => Renewed(s, PecOutOfStep.ReSync),
             _ => Log(MonitorType.Warning,
                 "PEC: ReSync set the step count afresh; curves made before it are out of step with the worm"));
         // The position jumped and stayed, with no write of the count through the server to explain it: the controller's
@@ -402,11 +414,45 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
             // Counted before the position that shows the jump is given out, for the PEC engine to see no later than it.
             Interlocked.Increment(ref _stepCountJumps);
             SaveStepCount(
-                s => s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 },
+                s => Renewed(s, PecOutOfStep.Jumped),
                 _ => Log(MonitorType.Warning,
                     "PEC: the mount's position jumped with no write of the step count by the server; the count is " +
                     "taken to have started afresh, and curves made before it are out of step with the worm"));
         };
+    }
+
+    // A step count that starts afresh, with what made it do so noted against what it counted from until now.
+    private PecSettings Renewed(SlotSettings s, PecOutOfStep why)
+    {
+        LineageEnded(s.Pec.Lineage, why);
+        return s.Pec with { Lineage = PecEngine.NewRun(), StepOffset = 0 };
+    }
+
+    // Noted as the new lineage is saved, and before it can be read: whoever finds a curve of the old one out of step
+    // finds the reason with it.
+    private void LineageEnded(string lineage, PecOutOfStep why)
+    {
+        if (lineage.Length == 0) return;
+        lock (_endedGate)
+        {
+            _lineagesEnded.Add((lineage, why));
+            if (_lineagesEnded.Count > LineagesEndedKept) _lineagesEnded.RemoveAt(0);
+        }
+    }
+
+    /// <summary>
+    /// What made the step count stop counting from this, if it did so during the present connection; null if it did
+    /// not, or so long ago in a long connection that it is forgotten. The last time, for a count set from the home
+    /// sensor, which can come to count from the same place again.
+    /// </summary>
+    internal PecOutOfStep? LineageEndedBy(string lineage)
+    {
+        lock (_endedGate)
+        {
+            for (var i = _lineagesEnded.Count - 1; i >= 0; i--)
+                if (_lineagesEnded[i].Lineage == lineage) return _lineagesEnded[i].Why;
+        }
+        return null;
     }
 
     /// <summary>
