@@ -80,29 +80,40 @@ public sealed class TimingTests
         ShouldBeOnTheSystemClock(() => clock.ToUtc(clock.GetTimestamp()));
     }
 
-    // No wait may ever end early. How late it ends is the waiter's doing only while its thread is left to run, so
-    // twenty waits are timed again, up to a limit, until a score of them is seen that the computer did not disturb.
+    // No wait may ever end early. How late it ends is the waiter's doing only while its thread is left to run: the
+    // waits are made on a thread that other work does not keep from running, and twenty of them are timed again, up to
+    // a limit, until a score is seen that the computer did not disturb.
     [Fact]
     public void Waiter_never_returns_early_and_is_precise()
     {
         using var clock = new MountClock();
         using var waiter = new HighResolutionWaiter(clock);
         var median = double.MaxValue;
-
-        for (var go = 1; go <= 25 && median >= 1.0; go++)
+        var (waits, early, cancelled) = (0, 0, 0);
+        var timing = new Thread(() =>
         {
-            var errors = new List<double>();
-            for (var i = 0; i < 20; i++)
+            for (var go = 1; go <= 25 && median >= 1.0; go++)
             {
-                var target = clock.GetTimestamp() + clock.TimestampFrequency / 200; // 5 ms
-                waiter.WaitUntil(target, CancellationToken.None).ShouldBeTrue();
-                var now = clock.GetTimestamp();
-                now.ShouldBeGreaterThanOrEqualTo(target);
-                errors.Add(clock.GetElapsedTime(target, now).TotalMilliseconds);
+                var errors = new List<double>();
+                for (var i = 0; i < 20; i++)
+                {
+                    var target = clock.GetTimestamp() + clock.TimestampFrequency / 200; // 5 ms
+                    if (!waiter.WaitUntil(target, CancellationToken.None)) cancelled++;
+                    var now = clock.GetTimestamp();
+                    if (now < target) early++;
+                    waits++;
+                    errors.Add(clock.GetElapsedTime(target, now).TotalMilliseconds);
+                }
+                median = errors.Order().ElementAt(10);
             }
-            median = errors.Order().ElementAt(10);
-        }
+        }) { Priority = ThreadPriority.Highest };
 
+        timing.Start();
+        timing.Join();
+
+        waits.ShouldBeGreaterThanOrEqualTo(20);
+        cancelled.ShouldBe(0);
+        early.ShouldBe(0);
         median.ShouldBeLessThan(1.0, "the waits ended late each time");
     }
 
