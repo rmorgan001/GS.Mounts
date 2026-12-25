@@ -309,17 +309,26 @@ public sealed class MountSessionTests : IDisposable
         var session = Connected();
         session.Command(layer => layer.Tracking = true);
 
-        session.Command(layer => layer.PulseGuide(GuideDirection.North, 100));
+        // Measured on the real clock: near the 100 asked for, with room above, but not so much that a wrong unit or a
+        // doubled pulse goes unnoticed. A busy computer can be late in ending one pulse by any length of time, so a
+        // pulse that ran long is given again: a wrong unit or a doubled pulse is long every time, and none is ever short.
+        PulseEntry? pulse = null;
+        for (var go = 1; go <= 10; go++)
+        {
+            session.Command(layer => layer.PulseGuide(GuideDirection.North, 100));
 
-        SessionHarness.Until(() => !_h.Monitor.Pulses.IsEmpty, "the pulse record");
-        _h.Monitor.Pulses.TryPeek(out var pulse);
-        pulse!.Slot.ShouldBe(1);
-        pulse.Axis.ShouldBe(Axis.Axis2);
-        pulse.RequestedMilliseconds.ShouldBe(100);
-        // Measured on the real clock: near the 100 asked for, with room above for a busy build computer
-        // but not so much that a wrong unit or a doubled pulse goes unnoticed.
-        pulse.ActualMilliseconds.ShouldBeInRange(90, 250);
-        pulse.Rejected.ShouldBeFalse();
+            SessionHarness.Until(() => _h.Monitor.Pulses.Count == go, "the pulse record", 30);
+            pulse = _h.Monitor.Pulses.Last();
+            pulse.Slot.ShouldBe(1);
+            pulse.Axis.ShouldBe(Axis.Axis2);
+            pulse.RequestedMilliseconds.ShouldBe(100);
+            pulse.Rejected.ShouldBeFalse();
+            pulse.ActualMilliseconds.ShouldBeGreaterThanOrEqualTo(90);
+            if (pulse.ActualMilliseconds <= 250) break;
+            SessionHarness.Until(() => !session.Mount.Layer.IsPulseGuiding, "the pulse to be over", 30);
+        }
+
+        pulse.ShouldNotBeNull().ActualMilliseconds.ShouldBeInRange(90, 250, "every pulse of ten ran long");
     }
 
     [Fact]

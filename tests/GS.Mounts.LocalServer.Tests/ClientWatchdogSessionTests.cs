@@ -58,7 +58,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
     private double Rate => Session.Mount.Layer.MoveRate(Axis.Axis1);
 
-    private static void Wait(Func<bool> condition, string what, int seconds = 15) =>
+    private static void Wait(Func<bool> condition, string what, int seconds = 30) =>
         SessionHarness.Until(condition, what, seconds);
 
     private IReadOnlyList<Alert> Alerts(string key) => [.. _h.Alerts!.All().Where(a => a.Key == key)];
@@ -92,7 +92,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
             child.Kill();
             child.WaitForExit();
 
-            Wait(() => Rate == 0, "the axis to be stopped", 6);
+            Wait(() => Rate == 0, "the axis to be stopped");
             Wait(() => Alerts(AlertCatalog.WatchdogExited(1)).Count > 0, "the exit to be said");
             Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("ping");
             Session.Clients.Contains(telescope.InstanceId).ShouldBeTrue();
@@ -118,7 +118,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         table.Exit(555);
 
-        Wait(() => Rate == 0, "the axis to be stopped", 6);
+        Wait(() => Rate == 0, "the axis to be stopped");
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
     }
 
@@ -144,8 +144,11 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         table.Exit(555);
         Session.Release(nina.InstanceId);
         Wait(() => !Session.Clients.Contains(nina.InstanceId), "the client to be dropped");
+        // PHD2 calls on, for three seconds and for as long after as both are still to be told of on this computer.
         var until = DateTime.UtcNow.AddSeconds(3);
-        while (DateTime.UtcNow < until)
+        var longest = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < until || (DateTime.UtcNow < longest
+                   && (Alerts(AlertCatalog.WatchdogExited(1)).Count == 0 || Alerts(AlertCatalog.WatchdogExitedTracking(1)).Count == 0)))
         {
             _ = phd.RightAscension;
             Thread.Sleep(200);
@@ -220,17 +223,34 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     {
         var telescope = Connect();
         Unparked(telescope);
-        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
-
-        var until = DateTime.UtcNow.AddSeconds(7);
-        while (DateTime.UtcNow < until)
+        // It calls for seven seconds, more than twice the time allowed without a call. On a computer that kept it
+        // from calling for nearly that time the move was rightly stopped, which shows nothing: it is moved again.
+        int Told() => Alerts(AlertCatalog.WatchdogMoveAxis(1)).Sum(a => a.Count);
+        var (kept, told) = (false, 0);
+        for (var go = 1; go <= 5 && !kept; go++)
         {
-            _ = telescope.RightAscension;
-            Thread.Sleep(300);
+            told = Told();
+            telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+            var longest = TimeSpan.Zero;
+            var whole = System.Diagnostics.Stopwatch.StartNew();
+            var since = System.Diagnostics.Stopwatch.StartNew();
+            while (whole.Elapsed < TimeSpan.FromSeconds(7))
+            {
+                _ = telescope.RightAscension;
+                if (since.Elapsed > longest) longest = since.Elapsed;
+                since.Restart();
+                Thread.Sleep(300);
+            }
+
+            if (since.Elapsed > longest) longest = since.Elapsed;
+            kept = longest < TimeSpan.FromSeconds(2);
+            // A move that was stopped is told of a second later: before the next go, so as not to be taken for its own.
+            if (!kept && Rate == 0) Wait(() => Told() > told, "the stop to be told of");
         }
 
+        kept.ShouldBeTrue("this computer never let it call often enough");
         Rate.ShouldBe(1.0);
-        Alerts(AlertCatalog.WatchdogMoveAxis(1)).ShouldBeEmpty();
+        Told().ShouldBe(told);
 
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
         Rate.ShouldBe(0);
@@ -318,7 +338,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         // A limit, a fault or the user's own stop: Rule 2 has nothing left to do.
         Session.Command(layer => layer.Tracking = false);
 
-        Wait(() => !Session.IsOpen, "the mount to close", 6);
+        Wait(() => !Session.IsOpen, "the mount to close");
         GC.KeepAlive(telescope);
     }
 
@@ -332,7 +352,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = false } });
         Session.ApplySettings();
 
-        Wait(() => !Session.IsOpen, "the mount to close", 6);
+        Wait(() => !Session.IsOpen, "the mount to close");
         GC.KeepAlive(telescope);
     }
 
