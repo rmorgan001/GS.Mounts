@@ -169,12 +169,13 @@ public sealed class PecLowFindingsTests : IDisposable
         }
     }
 
-    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
-    // a time, so the second to end from now began after now.
-    private static void Looked(PecEngine pec)
+    // Every look the engine had begun by now has wholly finished, and one begun after now as well: whatever a look
+    // decided before now has been done, a start of playback made outside its lock included. The engine counts its
+    // looks as finished in the order they came, never one ahead of an earlier look that is still at work.
+    private static void LooksFinished(PecEngine pec)
     {
         var from = pec.Looks;
-        Wait(() => pec.Looks >= from + 2, "the engine to look");
+        Wait(() => pec.LooksFinished >= from + 2, "the engine's looks to finish");
     }
 
     // The same of playback, which looks by itself. Its phase moves with the worm at every look while the mount tracks,
@@ -252,10 +253,10 @@ public sealed class PecLowFindingsTests : IDisposable
         var pec = ConnectParked();
 
         // The look that takes the connection says that it holds the curve back, in the same breath as it decides to:
-        // the line is the decision. The engine is then left to look twice more, in which a start asked for after all
-        // would be made, and nothing has started.
+        // the line is the decision. A start asked for after all is made once that look has let go of the engine, so
+        // the look is waited for until it has wholly finished, and nothing has started.
         Wait(() => Said("PEC playback not started on connecting: kept explains only") == 1, "playback to be held back");
-        Looked(pec);
+        LooksFinished(pec);
         pec.Read().Playback.Running.ShouldBeFalse();
         Said("PEC playback started").ShouldBe(0);
 
@@ -281,9 +282,12 @@ public sealed class PecLowFindingsTests : IDisposable
         session.Connect(1);
         session.ConnectedAtPark.ShouldBeTrue();
 
-        // The look that takes the connection says that it starts nothing, in the same breath as it decides to.
+        // The look that takes the connection says that it starts nothing, in the same breath as it decides to. A
+        // start asked for after all is made once that look has let go of the engine, so the look is waited for until
+        // it has wholly finished, and nothing has started.
         Wait(() => Said("PEC playback not started on connecting: the PEC tab is off") == 1,
             "playback to be passed over");
+        LooksFinished(pec);
         pec.Read().Playback.Running.ShouldBeFalse();
         Said("PEC playback started").ShouldBe(1);
     }

@@ -88,6 +88,10 @@ public sealed class PecEngine : IDisposable
     // 1 when tonight's curve is made and is to start playing.
     private int _playWhenFree;
     private long _looks;
+    // The looks wholly finished, each with all before it, and those that finished ahead of one before them.
+    private readonly Lock _finishing = new();
+    private readonly HashSet<long> _finishedAhead = [];
+    private long _looksFinished;
     // The error measured at the last capture, to hold the live figure against.
     private double? _beforeRms;
     // Writes of axis 1's step count heard from the mount being looked at, and when the last was: a sync is known of at
@@ -607,10 +611,13 @@ public sealed class PecEngine : IDisposable
     {
         if (!_gate.TryEnter()) return;
         (bool Stop, bool Start) wanted = default;
+        var disposed = false;
+        // Which look this is, counted as it ends and so in the order the looks came.
+        long look;
         try
         {
-            if (_disposed) return;
-            wanted = Look();
+            disposed = _disposed;
+            if (!disposed) wanted = Look();
         }
         catch (Exception e)
         {
@@ -618,14 +625,33 @@ public sealed class PecEngine : IDisposable
         }
         finally
         {
-            Interlocked.Increment(ref _looks);
+            look = Interlocked.Increment(ref _looks);
             _gate.Exit();
         }
-        // Outside the lock: stopping waits for playback's loop, and starting takes the lock itself.
-        if (wanted.Stop) StopPlayback();
-        if (wanted.Start) Attempt("starting PEC playback on connecting", () => SetPlayback(true));
-        if (Interlocked.Exchange(ref _playWhenFree, 0) == 1)
-            Attempt("starting tonight's PEC", () => SetPlayback(true));
+        try
+        {
+            if (disposed) return;
+            // Outside the lock: stopping waits for playback's loop, and starting takes the lock itself.
+            if (wanted.Stop) StopPlayback();
+            if (wanted.Start) Attempt("starting PEC playback on connecting", () => SetPlayback(true));
+            if (Interlocked.Exchange(ref _playWhenFree, 0) == 1)
+                Attempt("starting tonight's PEC", () => SetPlayback(true));
+        }
+        finally
+        {
+            Finished(look);
+        }
+    }
+
+    // A look has done all it set going. What it does outside the lock can outlast the looks that come after it, so
+    // one that finishes ahead of an earlier look waits here to be counted until that one has finished too.
+    private void Finished(long look)
+    {
+        lock (_finishing)
+        {
+            _finishedAhead.Add(look);
+            while (_finishedAhead.Remove(_looksFinished + 1)) _looksFinished++;
+        }
     }
 
     /// <summary>
@@ -633,6 +659,18 @@ public sealed class PecEngine : IDisposable
     /// seen all that was so at that moment: the tests wait for that, where there is nothing else to wait for.
     /// </summary>
     internal long Looks => Interlocked.Read(ref _looks);
+
+    /// <summary>
+    /// How many of the looks, in the order they came, have wholly finished: each has ended, and whatever it set going
+    /// outside the lock, a stop of playback or a start of it, has been made or refused as well. It never passes a
+    /// look still at that, however many later ones have finished. So once it reaches <see cref="Looks"/> as that was
+    /// at some moment, and two more, nothing a look decided before that moment is still on its way: the tests wait
+    /// for that where they show that playback was not started unasked.
+    /// </summary>
+    internal long LooksFinished
+    {
+        get { lock (_finishing) return _looksFinished; }
+    }
 
     /// <summary>
     /// The longest playback carries the worm on from where it last knew it to be, while a sync's offset is not yet

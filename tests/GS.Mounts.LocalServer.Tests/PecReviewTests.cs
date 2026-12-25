@@ -57,12 +57,13 @@ public sealed class PecReviewTests : IDisposable
         }
     }
 
-    // The engine has looked at things as they are now, and has done whatever a look of them does: its looks come one at
-    // a time, so the second to end from now began after now.
-    private static void Looked(PecEngine pec)
+    // Every look the engine had begun by now has wholly finished, and one begun after now as well: whatever a look
+    // decided before now has been done, a start of playback made outside its lock included. The engine counts its
+    // looks as finished in the order they came, never one ahead of an earlier look that is still at work.
+    private static void LooksFinished(PecEngine pec)
     {
         var from = pec.Looks;
-        Wait(() => pec.Looks >= from + 2, "the engine to look");
+        Wait(() => pec.LooksFinished >= from + 2, "the engine's looks to finish");
     }
 
     // The same of playback, which looks by itself. Its phase moves with the worm at every look while the mount tracks,
@@ -190,10 +191,10 @@ public sealed class PecReviewTests : IDisposable
         if (after.Selected!.Explained < PecResyncResult.LeastExplained)
         {
             // The look that ended the capture said so as it decided not to ask for the curve to be played: the message
-            // is the decision. The engine is then left to look twice more, in which a start asked for after all would
-            // be made, and nothing has started.
+            // is the decision. A start asked for after all is made once that look has let go of the engine, so the
+            // look is waited for until it has wholly finished, and nothing has started.
             after.Capture.Message.ShouldNotBeNull().ShouldContain("not played");
-            Looked(pec);
+            LooksFinished(pec);
             pec.Read().Playback.Running.ShouldBeFalse();
             _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC playback started"));
         }

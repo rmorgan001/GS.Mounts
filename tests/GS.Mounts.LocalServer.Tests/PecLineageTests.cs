@@ -70,6 +70,15 @@ public sealed class PecLineageTests : IDisposable
         Wait(() => pec.Looks >= from + 2, "the engine to look");
     }
 
+    // Every look the engine had begun by now has wholly finished, and one begun after now as well: whatever a look
+    // decided before now has been done, a start of playback made outside its lock included. The engine counts its
+    // looks as finished in the order they came, never one ahead of an earlier look that is still at work.
+    private static void LooksFinished(PecEngine pec)
+    {
+        var from = pec.Looks;
+        Wait(() => pec.LooksFinished >= from + 2, "the engine's looks to finish");
+    }
+
     // A slot whose step count counts from an earlier run, with a curve made in that run chosen.
     private void Kept(int slot, string driver, bool pecTab, bool atPark = false, bool playOnConnect = false)
     {
@@ -150,16 +159,17 @@ public sealed class PecLineageTests : IDisposable
         // before it had read them itself, at the first connection after the server started with no page open.
         var session = ConnectedParkedAgainAfterAnUnparkedConnectionWithTheTabOff(playOnConnect: true);
 
-        // The look that would have started it has been and gone: it says that it holds the curve back in the same
-        // breath as it decides to, so the line is the decision. The engine is then left to look twice more, in which a
-        // start asked for after all would be made, and nothing has started. Counting its looks does not read it.
+        // The look that would have started it says that it holds the curve back in the same breath as it decides to,
+        // so the line is the decision. A start asked for after all is made once that look has let go of the engine,
+        // so the look is waited for until it has wholly finished, and nothing has started. Counting its looks does
+        // not read it.
         Wait(() => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC playback not started on connecting")),
             "playback to be held back");
         // This connection was parked, and the log does not say otherwise: it was the one before that was not.
         _h.Monitor.Entries.Single(e => e.Message.StartsWith("PEC playback not started on connecting")).Message
             .ShouldBe("PEC playback not started on connecting: the mount was not parked when an earlier connection " +
                       "was made, so the curve is probably out of step");
-        Looked(session.Pec);
+        LooksFinished(session.Pec);
         session.Pec.Read().Playback.Running.ShouldBeFalse();
         // Held back for what it is, and not refused only when the start was tried.
         _h.Monitor.Entries.ShouldNotContain(e => e.Message.StartsWith("PEC: starting PEC playback on connecting"));
