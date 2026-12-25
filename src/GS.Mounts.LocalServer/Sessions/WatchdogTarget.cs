@@ -23,8 +23,9 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// The watchdog's hands on a connected mount: commands go through the session like a client's, so the slot's hold
 /// for sleep or shutdown applies; the emergency stop does not wait for it. Every wait is on a task of its own.
 /// </summary>
-public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func<string, AxisPosition?>? positions = null)
-    : IWatchdogTarget
+public sealed class WatchdogTarget(
+    MountSession session, ActiveMount mount, Func<string, AxisPosition?>? positions = null,
+    Func<MountSnapshot>? read = null) : IWatchdogTarget
 {
     // An axis that between two reads half a second apart is within this of where tracking alone would have taken it
     // is no longer moving by command. Tracking is not always slow: with rate offsets, or on an altazimuth mount
@@ -104,7 +105,7 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
                 // Refused: the next try is a harder stop.
             }
             await Task.Delay(Between).ConfigureAwait(false);
-            var first = Degrees(axis);
+            var first = Position();
             // The rate the axis should have now that the move is over: tracking's, or none. Read at both ends, as
             // an altazimuth mount's changes.
             var before = TrackingRate(axis);
@@ -112,8 +113,15 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
             await Task.Delay(Between).ConfigureAwait(false);
             if (sent && TakenOver(axis)) return true;
             if (mount.Layer.MoveRate(axis) != 0) continue;
-            var moved = Degrees(axis) - first;
-            var seconds = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalSeconds;
+            var second = Position();
+            var moved = Degrees(second, axis) - Degrees(first, axis);
+            // The time the axis had to turn in is the time between the two positions as the mount measured them.
+            // This thread may be held up beside either read, and its own watch is then out by that much: at a fast
+            // tracking rate, by more of the axis's travel than is allowed here.
+            var seconds = session.Clock.GetElapsedTime(first.SampleTicks, second.SampleTicks).TotalSeconds;
+            // The same position again, as when the mount did not answer: it has no time of its own, and the time
+            // waited stands for it.
+            if (seconds <= 0) seconds = System.Diagnostics.Stopwatch.GetElapsedTime(began).TotalSeconds;
             var after = TrackingRate(axis);
             var (least, most) = (Math.Min(before, after) * seconds, Math.Max(before, after) * seconds);
             if (moved > least - StillDegrees && moved < most + StillDegrees) return true;
@@ -174,10 +182,15 @@ public sealed class WatchdogTarget(MountSession session, ActiveMount mount, Func
         session.Command(layer => layer.Tracking = false);
     }
 
-    private double Degrees(Axis axis)
+    // Where the mount is now, by a read of it made for this. A test gives its own, to stand in the way as a busy
+    // computer does.
+    private MountSnapshot Position()
     {
+        if (read is not null) return read();
         mount.State.Refresh();
-        var snapshot = mount.State.Read();
-        return axis == Axis.Axis1 ? snapshot.Axis1.Degrees : snapshot.Axis2.Degrees;
+        return mount.State.Read();
     }
+
+    private static double Degrees(MountSnapshot snapshot, Axis axis) =>
+        axis == Axis.Axis1 ? snapshot.Axis1.Degrees : snapshot.Axis2.Degrees;
 }

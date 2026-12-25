@@ -62,15 +62,17 @@ public sealed class WatchdogStopWhileTrackingTests : IDisposable
 
     private WatchdogTarget Target() => new(Session, Session.Mount);
 
-    // How fast the axis turns now, by two reads.
+    // Where the mount is now, by a read of it.
+    private MountSnapshot Fresh()
+    {
+        Session.Mount.State.Refresh();
+        return Session.Mount.State.Read();
+    }
+
+    // How fast the axis turns now, by two reads. At least half a second apart, so it is never less than it says.
     private double Speed(Axis axis)
     {
-        double At()
-        {
-            Session.Mount.State.Refresh();
-            var read = Session.Mount.State.Read();
-            return axis == Axis.Axis1 ? read.Axis1.Degrees : read.Axis2.Degrees;
-        }
+        double At() => axis == Axis.Axis1 ? Fresh().Axis1.Degrees : Fresh().Axis2.Degrees;
         var first = At();
         Thread.Sleep(500);
         return Math.Abs(At() - first) / 0.5;
@@ -105,6 +107,58 @@ public sealed class WatchdogStopWhileTrackingTests : IDisposable
         Session.Mount.Layer.MoveRate(Axis.Axis1).ShouldBe(0);
     }
 
+    // A busy computer holds the watchdog's thread between a read of the position and its own look at the time. Here
+    // the thread is held after the first or the second read until the mount has tracked on 0.1 degrees, five times
+    // what the confirmation allows. However long that takes on this computer, the time by the thread's own watch is
+    // then out by that much of the axis's travel; the time between the two positions, as the mount measured them, is
+    // not.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public async Task A_thread_held_up_beside_a_confirming_read_does_not_turn_fast_tracking_off(int held)
+    {
+        var telescope = Connect();
+        telescope.Tracking = true;
+        Session.Command(layer => layer.RightAscensionRate = 40);
+        Speed(Axis.Axis1).ShouldBeGreaterThan(0.1, "the offset is not what this test takes it to be");
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        var reads = 0;
+        var target = new WatchdogTarget(Session, Session.Mount, read: () =>
+        {
+            var read = Fresh();
+            if (++reads == held)
+                SessionHarness.Until(
+                    () => Math.Abs(Fresh().Axis1.Degrees - read.Axis1.Degrees) > 0.1, "the mount to track on");
+            return read;
+        });
+
+        (await target.StopAxisAsync(Axis.Axis1)).ShouldBeTrue();
+
+        Session.Mount.Layer.Tracking.ShouldBeTrue("the watchdog took tracking for the move and stopped it");
+        Session.Mount.Layer.MoveRate(Axis.Axis1).ShouldBe(0);
+        reads.ShouldBe(2, "the first two reads did not confirm the stop");
+    }
+
+    // The mount does not answer the second read, and the first position comes again. Nothing is known of the axis
+    // since, and at a fast tracking rate an axis that has not turned is not one that tracks: the stop is not taken as
+    // confirmed, and is tried again, as it was before the time between the reads was taken from the positions.
+    [Fact]
+    public async Task A_position_that_comes_again_unread_does_not_confirm_the_stop_of_a_fast_tracking_mount()
+    {
+        var telescope = Connect();
+        telescope.Tracking = true;
+        Session.Command(layer => layer.RightAscensionRate = 40);
+        Speed(Axis.Axis1).ShouldBeGreaterThan(0.1, "the offset is not what this test takes it to be");
+        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        var reads = 0;
+        MountSnapshot? first = null;
+        var target = new WatchdogTarget(Session, Session.Mount, read: () => ++reads <= 2 ? first ??= Fresh() : Fresh());
+
+        await target.StopAxisAsync(Axis.Axis1);
+
+        reads.ShouldBeGreaterThan(2, "a position that was not read again confirmed the stop");
+    }
+
     // Near the zenith the azimuth axis of an altazimuth mount turns at many times the sidereal rate to follow a star.
     [Fact]
     public async Task A_stopped_move_leaves_an_altazimuth_mount_near_the_zenith_tracking()
@@ -119,8 +173,7 @@ public sealed class WatchdogStopWhileTrackingTests : IDisposable
         telescope.Tracking = false;
         telescope.SlewToAltAz(10, 89.5);
         telescope.Tracking = true;
-        Thread.Sleep(1000);
-        Speed(Axis.Axis1).ShouldBeGreaterThan(0.1, "the azimuth rate is not what this test takes it to be");
+        SessionHarness.Until(() => Speed(Axis.Axis1) > 0.1, "the azimuth axis to turn as fast as this test takes it to");
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
 
         (await Target().StopAxisAsync(Axis.Axis1)).ShouldBeTrue();

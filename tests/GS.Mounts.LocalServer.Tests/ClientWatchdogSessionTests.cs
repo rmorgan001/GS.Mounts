@@ -141,19 +141,26 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         nina.Tracking = true;
         _ = phd.Tracking;
 
+        // The watchdog asks after PHD2 once at each of its checks: the count of that is how many it has made.
+        var checks = 0;
+        table.OnAsked = asked =>
+        {
+            if (asked.Pid == 556) Interlocked.Increment(ref checks);
+        };
         table.Exit(555);
         Session.Release(nina.InstanceId);
         Wait(() => !Session.Clients.Contains(nina.InstanceId), "the client to be dropped");
-        // PHD2 calls on, for three seconds and for as long after as both are still to be told of on this computer.
-        var until = DateTime.UtcNow.AddSeconds(3);
+        // PHD2 calls on until the watchdog has begun three more checks: two whole ones have then followed the release,
+        // and anything they had to say has been said. However long that takes on this computer.
+        var from = Volatile.Read(ref checks);
         var longest = DateTime.UtcNow.AddSeconds(30);
-        while (DateTime.UtcNow < until || (DateTime.UtcNow < longest
-                   && (Alerts(AlertCatalog.WatchdogExited(1)).Count == 0 || Alerts(AlertCatalog.WatchdogExitedTracking(1)).Count == 0)))
+        while (Volatile.Read(ref checks) < from + 3 && DateTime.UtcNow < longest)
         {
             _ = phd.RightAscension;
             Thread.Sleep(200);
         }
 
+        Volatile.Read(ref checks).ShouldBeGreaterThanOrEqualTo(from + 3, "the watchdog's checks did not come");
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
         var warning = Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
         warning.Count.ShouldBe(1);
@@ -161,6 +168,85 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         warning.Message.ShouldContain("another program keeps calling");
         Session.Mount.Layer.Tracking.ShouldBeTrue();
         GC.KeepAlive(nina);
+    }
+
+    // The watchdog checks on a thread of its own, and a client is released on the session's.
+    private static bool OnTheWatchdogsThread =>
+        Thread.CurrentThread.Name?.StartsWith("Client watchdog", StringComparison.Ordinal) == true;
+
+    // The check and the release find the exit together: the release is held, as it asks whether the program runs,
+    // until the check has told of it. It then finds the same, and must say nothing.
+    [Fact]
+    public void A_program_found_gone_by_the_check_while_its_client_is_being_released_is_told_of_once()
+    {
+        var table = _h.Processes;
+        table.Add(new ProcessIdentity(555, "NINA", 9));
+        table.Add(new ProcessIdentity(556, "PHD2", 9));
+        ComContext As(int program) => new(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => program);
+        var nina = new Telescope1(As(555)) { Connected = true };
+        var phd = new Telescope1(As(556)) { Connected = true };
+        Unparked(nina);
+        nina.Tracking = true;
+        _ = phd.Tracking;
+        var held = 0;
+        table.OnAsked = asked =>
+        {
+            if (asked.Pid != 555 || OnTheWatchdogsThread || Interlocked.Exchange(ref held, 1) != 0) return;
+            Wait(() => Alerts(AlertCatalog.WatchdogExited(1)).Count > 0
+                       && Alerts(AlertCatalog.WatchdogExitedTracking(1)).Count > 0, "the check to tell of the exit");
+        };
+
+        table.Exit(555);
+        Session.Release(nina.InstanceId);
+        Wait(() => !Session.Clients.Contains(nina.InstanceId), "the client to be dropped");
+
+        Volatile.Read(ref held).ShouldBe(1, "the release did not ask whether the program runs");
+        Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Count.ShouldBe(1);
+        Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem().Count.ShouldBe(1);
+        GC.KeepAlive(nina);
+        GC.KeepAlive(phd);
+    }
+
+    // A program with two telescope objects crashes, with nothing for the gone rule to do. The first object released
+    // leaves the mount open for the second, still tracking, and the watchdog's next check says so. The check is held,
+    // should it come first, until the first object has been released.
+    [Fact]
+    public void A_program_with_two_clients_is_told_of_while_the_mount_tracks_on_for_the_one_not_yet_released()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, GoneMinutes = null } });
+        var table = _h.Processes;
+        table.Add(new ProcessIdentity(555, "NINA", 9));
+        var asNina = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => 555);
+        var first = new Telescope1(asNina) { Connected = true };
+        var second = new Telescope1(asNina) { Connected = true };
+        Unparked(first);
+        first.Tracking = true;
+        _ = second.Tracking;
+        var gone = false;
+        table.OnAsked = _ =>
+        {
+            if (Volatile.Read(ref gone) && OnTheWatchdogsThread)
+                Wait(() => !Session.Clients.Contains(first.InstanceId), "the first client to be dropped");
+        };
+
+        Volatile.Write(ref gone, true);
+        table.Exit(555);
+        Session.Release(first.InstanceId);
+
+        Wait(() => Alerts(AlertCatalog.WatchdogExitedTracking(1)).Count > 0, "the warning");
+        Session.IsOpen.ShouldBeTrue();
+        Session.Mount.Layer.Tracking.ShouldBeTrue();
+        Session.Clients.Contains(second.InstanceId).ShouldBeTrue();
+
+        Session.Release(second.InstanceId);
+        Wait(() => !Session.IsOpen, "the mount to close");
+        Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Count.ShouldBe(1);
+        var warning = Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
+        warning.Count.ShouldBe(1);
+        warning.Message.ShouldContain("NINA exited and the mount is still tracking");
+        warning.Message.ShouldNotContain("another program");
+        GC.KeepAlive(first);
+        GC.KeepAlive(second);
     }
 
     [Fact]
@@ -740,25 +826,49 @@ public sealed class ClientWatchdogSessionTests : IDisposable
     }
 
     // A move of an axis to an angle (the mount API's AxisGoTo) has no rate: it is a move begun since all the same.
+    // The stop is held at its first read of the position, after it has sent its first stop, until the move is under
+    // way: its next look then finds the move there, however late this thread is. A go in which the move was over
+    // before the stop had looked and gone shows nothing, and is made again.
     [Fact]
     public async Task A_move_to_an_angle_begun_just_after_the_stop_is_not_halted()
     {
         var telescope = Connect();
         Unparked(telescope);
-        telescope.Tracking = true;
-        telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+        MountSnapshot Fresh()
+        {
+            Session.Mount.State.Refresh();
+            return Session.Mount.State.Read();
+        }
 
-        var stopping = Target().StopAxisAsync(Axis.Axis1);
-        Wait(() => Rate == 0, "the first stop");
-        Session.Mount.State.Refresh();
-        var from = Session.Mount.State.Read().Axis1.Degrees;
-        var moving = Session.Command(layer => layer.MoveAxisTo(Axis.Axis1, from + 30));
+        var shown = false;
+        for (var go = 1; go <= 5 && !shown; go++)
+        {
+            telescope.Tracking = true;
+            telescope.MoveAxis(TelescopeAxes.axisPrimary, 1.0);
+            using var begun = new ManualResetEventSlim();
+            var target = new WatchdogTarget(Session, Session.Mount, read: () =>
+            {
+                begun.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the move was never begun");
+                return Fresh();
+            });
 
-        (await stopping).ShouldBeTrue();
-        moving.IsCanceled.ShouldBeFalse("the watchdog's stop ended a move begun after it");
-        await moving.WaitAsync(TimeSpan.FromSeconds(60));
-        Session.Mount.State.Refresh();
-        Session.Mount.State.Read().Axis1.Degrees.ShouldBe(from + 30, 0.5);
+            var stopping = target.StopAxisAsync(Axis.Axis1);
+            Wait(() => Rate == 0, "the first stop");
+            // To one side and then to the other, so that the goes do not carry the axis to a limit.
+            var to = Fresh().Axis1.Degrees + (go % 2 == 1 ? 30 : -30);
+            var moving = Session.Command(layer => layer.MoveAxisTo(Axis.Axis1, to));
+            Wait(() => Session.Mount.Layer.SlewState == SlewState.MoveAxis || moving.IsCompleted, "the move to begin");
+            begun.Set();
+
+            (await stopping).ShouldBeTrue();
+            moving.IsCanceled.ShouldBeFalse("the watchdog's stop ended a move begun after it");
+            // Still under way when the stop had looked and gone: it was there to be halted, and was left.
+            shown = !moving.IsCompleted;
+            await moving.WaitAsync(TimeSpan.FromSeconds(60));
+            Fresh().Axis1.Degrees.ShouldBe(to, 0.5);
+        }
+
+        shown.ShouldBeTrue("the move was always over before the stop had looked for it");
     }
 
     // What became of the mount of a lost client, and why, is what is looked for afterwards.
