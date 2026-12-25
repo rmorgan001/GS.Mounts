@@ -97,6 +97,38 @@ public sealed class SettingsFilesTests : IDisposable
         ((string)file["slot"]!["displayName"]!).ShouldBe("EQ6-R");
     }
 
+    // Its positions were made for the site that comes with them. Noted at once, as the server does when it starts: a
+    // site changed before the next start or connection would otherwise be taken as the one they were made for.
+    [Theory]
+    [InlineData("GermanPolar", null)]
+    [InlineData("Polar", -33.5)]
+    public void A_file_that_does_not_say_which_side_of_the_equator_its_positions_are_for_has_it_noted(
+        string type, double? latitude)
+    {
+        _settings.UpdateSlot(1, Mount(1) with { DriverSettings = new JsonObject { ["mountType"] = type } });
+        var file = Files.ExportSlot(1);
+        JsonNode.Parse(file)!["slot"]!["park"]!["south"].ShouldBeNull();
+
+        Files.ImportSlot(2, file);
+
+        var read = _settings.GetSlot(2);
+        (read.Park.South, read.Park.Latitude).ShouldBe((true, latitude));
+        // Moved north on the Setup page, the turn is owed.
+        HemisphereTurn.Owed(read with { Site = new ObservingSite(40, 151.25, 42) }, 40).ShouldBeTrue();
+        HemisphereTurn.MadeFor(read, 40).ShouldBeLessThan(0);
+    }
+
+    [Fact]
+    public void A_file_that_says_which_side_its_positions_are_for_keeps_what_it_says()
+    {
+        // Made in the north, moved south, and not connected since: the turn it owes is still owed.
+        _settings.UpdateSlot(1, Mount(1) with { Park = Mount(1).Park with { South = false } });
+
+        Files.ImportSlot(2, Files.ExportSlot(1));
+
+        _settings.GetSlot(2).Park.South.ShouldBe(false);
+    }
+
     // Whether a mount is parked is where it is now, not a choice to be carried about.
     [Theory]
     [InlineData(false, true)]
