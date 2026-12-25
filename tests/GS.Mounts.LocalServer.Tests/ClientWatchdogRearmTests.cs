@@ -189,6 +189,59 @@ public sealed class ClientWatchdogRearmTests : IDisposable
         _r.Target.Calls.ShouldBe(["stop tracking", "stop tracking"]);
     }
 
+    // After its own park the owner unparks from the pages and sets the mount going from them later. The unpark is
+    // not a client heard again: each command that follows is still the owner's wish, as after a stop of tracking.
+    [Fact]
+    public void After_its_own_park_a_later_command_from_the_pages_starts_the_whole_wait_again()
+    {
+        _r.Settings = NotCounting(GoneAction.Park);
+        _r.Pass(31 * Minute);
+        _r.Target.Parked.ShouldBeTrue();
+
+        // The unpark from the pages, as the panel and then the session tell of it. Tracking is left off.
+        _r.Dog.UiTouched();
+        _r.Target.Parked = false;
+        _r.Dog.SetGoing();
+        _r.Dog.Unparked();
+        _r.Pass(26 * Minute);
+        var calls = _r.Target.Calls.ToArray();
+
+        PagesSetItGoing();
+
+        // The whole gone-time from this command, not what is left of it since the unpark.
+        var armed = _r.Dog.Status();
+        armed.State.ShouldBe(WatchdogState.Armed);
+        armed.DueIn.ShouldNotBeNull().TotalSeconds.ShouldBe(30 * Minute, 1);
+        _r.Pass(24 * Minute);
+        Warning.ShouldBeFalse();
+        _r.Target.Calls.ShouldBe(calls);
+
+        _r.Pass(2 * Minute);
+        Warning.ShouldBeTrue();
+        _r.Pass(5 * Minute);
+        _r.Target.Parked.ShouldBeTrue();
+    }
+
+    // An unpark by a program is a call of that program, and ends it as any call does.
+    [Fact]
+    public void After_its_own_park_an_unpark_by_a_client_stops_the_pages_counting()
+    {
+        _r.Settings = NotCounting(GoneAction.Park);
+        _r.Pass(31 * Minute);
+        _r.Target.Parked.ShouldBeTrue();
+
+        _r.Call(7);
+        _r.Target.Parked = false;
+        _r.Dog.Unparked();
+        _r.Pass(26 * Minute);
+
+        PagesSetItGoing();
+
+        // Nothing starts again: the wait runs from the client's call, 26 minutes ago, so the warning is due.
+        _r.Pass(Minute);
+        Warning.ShouldBeTrue();
+    }
+
     [Fact]
     public void Once_a_client_calls_again_the_pages_stop_counting()
     {

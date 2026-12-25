@@ -299,11 +299,13 @@ public sealed class ClientWatchdog : IDisposable
     }
 
     // Only while it has acted and nothing but the pages has been heard since: before it acts, and once a client
-    // calls or Keep going is pressed, the pages count or not as the setting says.
+    // calls or Keep going is pressed, the pages count or not as the setting says. An unpark does not end it: after
+    // the watchdog's own park the owner unparks from the pages, and what they set going afterwards is as much their
+    // wish. An unpark by a program is a call of that program, and ends it as that.
     private void ArmAgain(long now)
     {
         var acted = Volatile.Read(ref _actedFor);
-        if (acted >= 0 && (Heard() ?? 0) <= acted) Volatile.Write(ref _armedAgain, now);
+        if (acted >= 0 && (Heard(unpark: false) ?? 0) <= acted) Volatile.Write(ref _armedAgain, now);
     }
 
     /// <summary>The clock timestamp of the last command from the web pages that set the mount going, or 0.</summary>
@@ -696,11 +698,12 @@ public sealed class ClientWatchdog : IDisposable
     }
 
     // The newest sign other than a use of the web pages: a client's call, Keep going, the last unpark or wake.
-    private long? Heard()
+    private long? Heard(bool unpark = true)
     {
         // A call that is still running is a client there, however long it takes.
         if (_clients.AnyInCall) return _ticks();
-        var newest = Math.Max(_clients.NewestCall ?? 0, Math.Max(Volatile.Read(ref _unparked), Volatile.Read(ref _restarted)));
+        var newest = Math.Max(_clients.NewestCall ?? 0, Volatile.Read(ref _restarted));
+        if (unpark) newest = Math.Max(newest, Volatile.Read(ref _unparked));
         newest = Math.Max(newest, Volatile.Read(ref _kept));
         return newest > 0 ? newest : null;
     }
