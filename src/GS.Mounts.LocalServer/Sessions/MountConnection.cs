@@ -554,7 +554,8 @@ internal sealed class MountConnection : IDisposable
         if (retire) service.Retire();
         else service.Disconnect(orderly: !_serialFault);
         service.Dispose();
-        // The worker has ended and so has told of every model chosen: the last is in the settings before this returns.
+        // The worker has ended, unless the wait for it ran out, and so has told of every model chosen: the last is in
+        // the settings before this returns.
         SaveChosenModel();
     }
 
