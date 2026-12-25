@@ -263,15 +263,29 @@ public sealed class PointingModelSwitchTests : IDisposable
         GC.KeepAlive(telescope);
     }
 
-    // The settings, where a change made by a thread of the pool is held, when asked, before anything is saved.
-    private sealed class HeldOnThePool(ISettingsService inner) : ISettingsService
+    // The settings, where a thread is held when asked: one of the pool before a change it makes is saved, or a chosen
+    // one as it first reads the server's settings.
+    private sealed class HeldSettings(ISettingsService inner) : ISettingsService
     {
-        public volatile bool Holding;
+        public volatile bool HoldingThePool;
+        public volatile Thread? HoldingReader;
         public ManualResetEventSlim Held { get; } = new();
         public ManualResetEventSlim Free { get; } = new();
         public ManualResetEventSlim Done { get; } = new();
 
-        public ServerSettings Server => inner.Server;
+        public ServerSettings Server
+        {
+            get
+            {
+                var read = inner.Server;
+                if (Thread.CurrentThread != HoldingReader) return read;
+                HoldingReader = null;
+                Held.Set();
+                Free.Wait(TimeSpan.FromMinutes(2));
+                return read;
+            }
+        }
+
         public string? Warning => inner.Warning;
         public bool IsReadOnly => inner.IsReadOnly;
 
@@ -293,7 +307,7 @@ public sealed class PointingModelSwitchTests : IDisposable
 
         public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change)
         {
-            if (!Holding || !Thread.CurrentThread.IsThreadPoolThread) return inner.UpdateSlot(slot, change);
+            if (!HoldingThePool || !Thread.CurrentThread.IsThreadPoolThread) return inner.UpdateSlot(slot, change);
             Held.Set();
             Free.Wait(TimeSpan.FromMinutes(2));
             try
@@ -314,7 +328,7 @@ public sealed class PointingModelSwitchTests : IDisposable
     [Fact]
     public async Task A_model_chosen_as_the_switch_goes_off_is_in_the_settings_by_then_and_is_not_saved_again_later()
     {
-        var settings = new HeldOnThePool(_h.Settings);
+        var settings = new HeldSettings(_h.Settings);
         using var slots = new SlotManager(_h.Services with { Settings = settings });
         settings.UpdateServer(settings.Server with { PointingModel = true });
         var telescope = new Telescope1(new ComContext(_lifetime, slots, _h.Monitor, settings, _h.Clock))
@@ -343,7 +357,7 @@ public sealed class PointingModelSwitchTests : IDisposable
                 () => settings.UpdateServer(settings.Server with { PointingModel = false }),
                 TaskCreationOptions.LongRunning);
             SessionHarness.Until(() => slots[1].Mount.PointingModel is null, "the switch-off to take the model away");
-            settings.Holding = true;
+            settings.HoldingThePool = true;
             before.Free.Set();
             Reached(after.Busy, "the worker to have changed the model");
             Reached(settings.Held, "the choice to be on its way to the settings from the thread pool");
@@ -365,6 +379,45 @@ public sealed class PointingModelSwitchTests : IDisposable
             settings.Free.Set();
         }
         GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public async Task A_settings_change_still_running_as_the_mount_disconnects_leaves_the_frame_as_left_in_order()
+    {
+        var settings = new HeldSettings(_h.Settings);
+        using var slots = new SlotManager(_h.Services with { Settings = settings });
+        settings.UpdateServer(settings.Server with { PointingModel = true });
+        var telescope = new Telescope1(new ComContext(_lifetime, slots, _h.Monitor, settings, _h.Clock))
+        {
+            Connected = true
+        };
+        await slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(60));
+
+        try
+        {
+            // A settings change is held where it has read the switch, and has yet to see the connection is closing.
+            var applying = Task.Factory.StartNew(() =>
+            {
+                settings.HoldingReader = Thread.CurrentThread;
+                settings.UpdateSlot(1, s => s);
+            }, TaskCreationOptions.LongRunning);
+            Reached(settings.Held, "the settings change to read the switch");
+            var closing = Task.Factory.StartNew(() => telescope.Connected = false, TaskCreationOptions.LongRunning);
+            SessionHarness.Until(() => _h.Monitor.Records.Any(r => r.Method == "MountStop"), "the closing to begin");
+            settings.Free.Set();
+            await applying.WaitAsync(TimeSpan.FromSeconds(30));
+            await closing.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            settings.Free.Set();
+        }
+
+        // It took the closing for the switch going off, and retired the frame: the next connection started a new one.
+        var frame = JsonDocument.Parse(File.ReadAllText(Path.Combine(Folder, "PointingModels", "Mount1", "frame.json")))
+            .RootElement;
+        frame.GetProperty("Integrity").GetString().ShouldBe("Valid");
+        frame.GetProperty("CleanExit").GetBoolean().ShouldBeTrue();
     }
 
     // A model file holding one series: twelve syncs spread over both pier sides.

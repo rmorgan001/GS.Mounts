@@ -455,7 +455,10 @@ internal sealed class MountConnection : IDisposable
     {
         lock (_pointingGate)
         {
-            var wanted = _services.Settings.Server.PointingModel && _services.PointingModelFolder is not null && !_closing;
+            var wanted = _services.Settings.Server.PointingModel && _services.PointingModelFolder is not null;
+            // A connection being closed takes its model down itself, as left in order: a settings change still on its
+            // way neither starts one nor retires the one there is, as it would for the switch going off.
+            if (_closing) return;
             if (wanted && _pointing is null)
             {
                 var service = new PointingModelService(PointingModelSettingsMap.Apply(new PointingModelOptions
