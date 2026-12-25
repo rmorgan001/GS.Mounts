@@ -76,6 +76,8 @@ public sealed class PecEngine : IDisposable
     // The last auto home seen to succeed on the present connection, so that each is taken up once.
     private AutoHomeOutcome? _lastHome;
     private int _lastReSyncs;
+    // The jumps of the step count that the session had counted when last looked at.
+    private int _lastJumps;
     private bool _watching;
     // Curves captured during the present connection: their phase is the mount's whether or not it was parked.
     private readonly HashSet<string> _madeNow = new(StringComparer.OrdinalIgnoreCase);
@@ -631,6 +633,7 @@ public sealed class PecEngine : IDisposable
             _watching = false;
             _lastHome = mount?.Layer.AutoHomeOutcome;
             _lastReSyncs = mount?.Layer.ReSyncCount ?? 0;
+            _lastJumps = _session.StepCountJumps;
             ResetTrace();
             if (_capture is not null) End(PecCaptureStage.Failed, "The mount disconnected", null);
             stop = _playback is not null;
@@ -703,6 +706,23 @@ public sealed class PecEngine : IDisposable
             {
                 stop = true;
                 Log(MonitorType.Warning, "PEC playback stopped: ReSync moved the step count from under the curve playing");
+            }
+        }
+        // The count changed with no write of it through the server, as when the controller lost its power and the link
+        // got over it by itself: it no longer runs on from what it was. The session counts each such jump before the
+        // position that shows it is given out, so none is gathered or drawn across one. Asked after the position was
+        // taken, for that reason.
+        var jumps = _session.StepCountJumps;
+        if (jumps != _lastJumps)
+        {
+            _lastJumps = jumps;
+            _madeNow.Clear();
+            _traceBase = null;
+            if (_capture is not null) End(PecCaptureStage.Failed, "The step count jumped during the capture", null);
+            if (_playback is not null)
+            {
+                stop = true;
+                Log(MonitorType.Warning, "PEC playback stopped: the step count jumped from under the curve playing");
             }
         }
         // A sync rewrote the step count: what is being gathered, or drawn, no longer runs on from where it started. The
