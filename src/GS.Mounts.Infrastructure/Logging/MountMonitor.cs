@@ -168,13 +168,30 @@ public sealed class MountMonitor : IMonitor, IDisposable
         Enqueue(new Item(header, link, null), type);
     }
 
+    /// <summary>
+    /// How long <see cref="Dispose"/> waits for the writer to write what is queued. A limit there must be: a listener
+    /// that waits for the thread doing the closing would otherwise hold the server open for good.
+    /// </summary>
+    internal TimeSpan StopWait { get; set; } = TimeSpan.FromSeconds(30);
+
     /// <summary>Writes what is queued and stops the writer.</summary>
     public void Dispose()
     {
         if (_stopping) return;
         _stopping = true;
+        // While the server runs the writer gives way to the mount's work. Now it is what the server waits for: left
+        // at its low priority on a busy computer it did not get to the queue before the wait ran out, and the last
+        // lines, which say how the server closed, were lost.
+        try
+        {
+            _writer.Priority = ThreadPriority.Normal;
+        }
+        catch (ThreadStateException)
+        {
+            // It has ended already.
+        }
         _wake.Set();
-        _writer.Join(TimeSpan.FromSeconds(5));
+        _writer.Join(StopWait);
     }
 
     private void Enqueue(in Item item, MonitorType type)

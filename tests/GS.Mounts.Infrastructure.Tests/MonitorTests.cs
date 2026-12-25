@@ -146,6 +146,43 @@ public sealed class MonitorTests : IDisposable
     private static string[] Ids(IEnumerable<string> lines) => [.. lines.Select(l => l.Split('|')[1])];
 
     [Fact]
+    public async Task Closing_lets_the_writer_run_as_any_other_thread_and_waits_for_what_is_queued()
+    {
+        var monitor = Open(Everything);
+        // Longer than the test could take: closing that returns with the writer held has not waited.
+        monitor.StopWait = TimeSpan.FromMinutes(10);
+        Thread? writer = null;
+        var held = false;
+        using var busy = new ManualResetEventSlim();
+        using var free = new ManualResetEventSlim();
+        // The writer is held at its first entry, with a second queued behind it.
+        monitor.EntryAdded += (_, _) =>
+        {
+            if (held) return;
+            held = true;
+            writer = Thread.CurrentThread;
+            busy.Set();
+            free.Wait(TimeSpan.FromSeconds(60));
+        };
+        Log(monitor, MonitorType.Information, "one");
+        busy.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the writer did not take the first entry");
+        Log(monitor, MonitorType.Information, "two");
+        // While the server runs the writer gives way to the mount's work.
+        writer!.Priority.ShouldBe(ThreadPriority.BelowNormal);
+
+        var closing = Task.Run(monitor.Dispose);
+
+        // Once it is what the server waits for, it no longer gives way: on a busy computer it would not get to the queue.
+        SpinWait.SpinUntil(() => writer.Priority == ThreadPriority.Normal, TimeSpan.FromSeconds(30))
+            .ShouldBeTrue("the writer was left at its low priority");
+        closing.IsCompleted.ShouldBeFalse();
+        free.Set();
+        await closing.WaitAsync(TimeSpan.FromSeconds(30));
+
+        Lines("GSSessionLog").Select(l => l.Split('|')[^1]).ShouldBe(["one", "two"]);
+    }
+
+    [Fact]
     public void An_entry_has_one_ID_number_in_every_log_and_the_view()
     {
         var monitor = Open(Everything);

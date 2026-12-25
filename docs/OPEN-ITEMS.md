@@ -28,10 +28,14 @@ the behaviour it covers broken, unless only a wait's limit was lengthened.
   what was queued. A call that comes after the dispose is dropped, where it threw before; one that waits for an answer
   is told the service is gone. Left as it is: a worker that outlasts the wait goes on saving to the mount's folder,
   and a reconnect in that time starts a second service on the same files.
-- `MountMonitor.Dispose` waits 5 s for its below-normal-priority writer. On a saturated computer it returns with
-  entries unwritten and files open: the last log lines can be lost at shutdown.
-- `AlertService`: a timed save of `notices.json` that fails, because something holds the file at that moment, is not
-  tried again until the next change or the shutdown.
+- **Fixed (#104).** `MountMonitor.Dispose` waited 5 s for its below-normal-priority writer. On a saturated computer it
+  returned with entries unwritten and files open: the last log lines could be lost at shutdown. It now puts the writer
+  at normal priority and waits 30 s. Left as it is: the wait still has an end, so that a listener waiting for the
+  closing thread cannot hold the server open, and a writer that needs longer still loses lines.
+- **Fixed (#104).** `AlertService`: a timed save of `notices.json` that failed, because something held the file at
+  that moment, was not tried again until the next change or the shutdown. It is now tried again every 10 s
+  (`AlertService.RetryAfter`) until it is made; a change in that time is still saved after 1 s. One warning is logged,
+  as before. Left as it is: the save made at shutdown is tried once.
 - A GoTo to a tracking target can end "The mount did not reach the target" when the processor is starved: the slew
   planner times each correction by the last. No race was found. Seen in tests with eight runs at once.
 - `MountSession.ConnectTimeout` of 30 s was passed three times with eight test runs at once.
@@ -42,7 +46,8 @@ the behaviour it covers broken, unless only a wait's limit was lengthened.
 
 - `PulseTimingTests.Pulses_have_the_requested_length_while_polling`: an acceptance test on real time with limits the
   owner set (2 ms median; 5 ms at the 95th percentile, 20 ms on CI). It read 5.3 ms once with 72 runs at once.
-- `MonitorTests`: fail on a saturated computer for the `MountMonitor.Dispose` reason above. Never seen in CI.
+- `MonitorTests`: failed on a saturated computer for the `MountMonitor.Dispose` reason above. Never seen in CI. Less
+  exposed since #104; a writer kept from the queue for 30 s would still fail them.
 - The Sky-Watcher goto-pulse tests: the driver has its own 3.5 s limit on a stopwatch that a test cannot move.
 - `HealthGuidingTests` and most of `ClientWatchdogSessionTests` (Slow): end to end on real time.
 - Any test with a blocking slew can meet the starved GoTo above.
