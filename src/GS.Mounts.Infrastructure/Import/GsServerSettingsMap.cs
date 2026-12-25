@@ -46,6 +46,12 @@ internal sealed class GsServerValues(IReadOnlyList<Dictionary<string, string>> c
     /// <summary>The slot's driver counts a northern declination axis the other way.</summary>
     public bool NorthernDeclinationMirrored { get; init; }
 
+    /// <summary>
+    /// The values go into the setup wizard's draft, where a turn the slot owes is made at once; in a saved slot it
+    /// stays owed (<see cref="HemisphereTurn.Taking"/>).
+    /// </summary>
+    public bool Draft { get; init; }
+
     public string? Text(string name)
     {
         var found = chain.FirstOrDefault(section => section.ContainsKey(name));
@@ -246,7 +252,7 @@ internal static class GsServerSettingsMap
         var latitude = values.Number("Latitude") ?? 0;
         var mode = values.Mode;
 
-        var mirrored = values.NorthernDeclinationMirrored;
+        var (mirrored, draft) = (values.NorthernDeclinationMirrored, values.Draft);
         SlotSettings Apply(SlotSettings target)
         {
             // Axis angles depend on the hemisphere the mount will be used in, and on how it counts.
@@ -255,10 +261,12 @@ internal static class GsServerSettingsMap
             {
                 NorthernDeclinationMirrored = mirrored
             });
-            // One note of the hemisphere serves everything saved, so the mount's own are made to go with these.
-            var slot = HemisphereTurn.Follow(target, stands, mirrored);
-            ParkPosition[] imported =
+            ParkPosition[] made =
                 [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X!.Value, p.Y!.Value)))];
+            // One note of the hemisphere serves everything saved, so these and the mount's own are made to go together.
+            var (slot, imported) = draft
+                ? (HemisphereTurn.Follow(target, stands, mirrored), made)
+                : HemisphereTurn.Taking(target, made, stands, mirrored);
             // A position GSServer does not have is the mount's own, and stays.
             ParkPosition[] positions =
             [

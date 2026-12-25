@@ -332,33 +332,63 @@ public sealed class GsServerImportTests : IDisposable
         Preview(text => Added(text, "St4Guiderate", "3")).Report.Unmapped.ShouldContain("SkyTelescope.St4Guiderate");
     }
 
-    // Everything saved is for one hemisphere after an import: the mount's own positions are turned to go with it.
-    [Fact]
-    public void An_import_across_the_equator_turns_the_mounts_own_positions_and_notes_the_hemisphere()
+    private void SouthernWithItsOwn() => _settings.UpdateSlot(1, new SlotSettings
     {
-        _settings.UpdateSlot(1, new SlotSettings
-        {
-            Slot = 1, DriverId = "SkyWatcher", Site = new ObservingSite(-20, 0, 0),
-            HomePosition = new AxisPosition(30, 40),
-            Park = new ParkSettings { South = true, Positions = [new ParkPosition("Own", new AxisPosition(10, 20))] }
-        });
+        Slot = 1, DriverId = "SkyWatcher", Site = new ObservingSite(-20, 0, 0),
+        HomePosition = new AxisPosition(30, 40),
+        Park = new ParkSettings { South = true, Positions = [new ParkPosition("Own", new AxisPosition(10, 20))] }
+    });
+
+    // The mount's own positions as a turn from 20 degrees south to 33.5 north leaves them.
+    private static SlotSettings OwnTurnedNorth => HemisphereTurn.Move(
+        new SlotSettings { Slot = 1, HomePosition = new AxisPosition(30, 40),
+            Park = new ParkSettings { Positions = [new ParkPosition("Own", new AxisPosition(10, 20))] } },
+        -20, 33.5, true);
+
+    private static AxisPosition At(SlotSettings slot, string name) =>
+        slot.Park.Positions.Single(p => p.Name == name).Position;
+
+    // The mount may be connected, and keeps its hemisphere until it next connects: nothing is turned under it. One
+    // note of the hemisphere serves everything saved, so the imported positions are saved as the mount's own are.
+    [Fact]
+    public void An_import_across_the_equator_leaves_the_turn_to_the_connection()
+    {
+        SouthernWithItsOwn();
         var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
         Put("1.0.0.0", change: text => With(text, "Latitude", "33.5"));
 
         import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Site, ImportGroup.Park]);
 
         var saved = _settings.GetSlot(1);
-        // Nothing is left for the connection to do.
-        HemisphereTurn.Follow(saved, 33.5, true).ShouldBeSameAs(saved);
-        saved.Park.South.ShouldBe(false);
-        var own = HemisphereTurn.Move(
-            new SlotSettings { Slot = 1, HomePosition = new AxisPosition(30, 40),
-                Park = new ParkSettings { Positions = [new ParkPosition("Own", new AxisPosition(10, 20))] } },
-            -20, 33.5, true);
-        saved.Park.Positions.Single(p => p.Name == "Own").Position.ShouldBe(own.Park.Positions[0].Position);
-        saved.Park.Positions.Single(p => p.Name == "Own").Position.ShouldNotBe(new AxisPosition(10, 20));
-        saved.HomePosition.ShouldBe(own.HomePosition);
-        saved.Park.Positions.Single(p => p.Name == "Roof").Position.ShouldBe(new AxisPosition(60, 110));
+        saved.Site!.Custom!.LatitudeDeg.ShouldBe(33.5);
+        saved.Park.South.ShouldBe(true);
+        At(saved, "Own").ShouldBe(new AxisPosition(10, 20));
+        saved.HomePosition.ShouldBe(new AxisPosition(30, 40));
+        At(saved, "Roof").ShouldNotBe(new AxisPosition(60, 110));
+        // The turn the connection makes takes them all to what the north needs.
+        var connected = HemisphereTurn.Follow(saved, 33.5, true);
+        connected.Park.South.ShouldBe(false);
+        At(connected, "Own").ShouldBe(At(OwnTurnedNorth, "Own"));
+        At(connected, "Own").ShouldNotBe(new AxisPosition(10, 20));
+        connected.HomePosition.ShouldBe(OwnTurnedNorth.HomePosition);
+        At(connected, "Roof").ShouldBe(new AxisPosition(60, 110));
+    }
+
+    // The wizard makes the turns in its draft itself, and saves it only with the mount disconnected.
+    [Fact]
+    public void Filling_the_wizards_draft_across_the_equator_still_turns_the_mounts_own_positions()
+    {
+        SouthernWithItsOwn();
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
+        Put("1.0.0.0", change: text => With(text, "Latitude", "33.5"));
+
+        var (filled, _, _) = import.Fill(_settings.GetSlot(1), import.Find().Single());
+
+        filled.Site!.Custom!.LatitudeDeg.ShouldBe(33.5);
+        filled.Park.South.ShouldBe(false);
+        At(filled, "Own").ShouldBe(At(OwnTurnedNorth, "Own"));
+        filled.HomePosition.ShouldBe(OwnTurnedNorth.HomePosition);
+        At(filled, "Roof").ShouldBe(new AxisPosition(60, 110));
     }
 
     [Fact]
