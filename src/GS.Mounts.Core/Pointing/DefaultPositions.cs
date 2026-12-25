@@ -44,9 +44,12 @@ public static class DefaultPositions
     private static AxisPosition Default(AxisGeometry geometry, double forkAltitude) => geometry.Options.Mode switch
     {
         AlignmentMode.GermanPolar => new(90, 90),
-        // A fork is set by where it looks: towards the equator.
-        AlignmentMode.Polar => geometry.PrimaryFromHorizontal(
-            new(geometry.Options.LatitudeDegrees < 0 ? 0 : 180, forkAltitude)),
+        // A fork is set by where it looks: towards the equator, which is on the meridian. The hour angle is given as
+        // nought and not worked out: the sine of 180 degrees is not quite nought, so it came out a hair east of the
+        // meridian, and near the equator that was enough to give the position reached through the pole.
+        AlignmentMode.Polar => geometry.PrimaryFromHourAngle(0, CoordinateTransforms.ToHourAngle(
+            new(geometry.Options.LatitudeDegrees < 0 ? 0 : 180, forkAltitude), geometry.Options.LatitudeDegrees)
+            .DeclinationDegrees),
         _ => new(0, 0)
     };
 }
