@@ -820,8 +820,8 @@ public sealed class PointingModelService : IDisposable
 
     private void OnSyncCaptured(object? sender, SyncCapture capture) => Post(() => OnCapture(capture));
 
-    // Whether the work was taken. Once disposed nothing more is: an event that comes late is dropped, as its sender cannot
-    // know, and the queue itself may be gone by then.
+    // Whether the work was taken. Once disposed nothing more is: an event that comes late is dropped, as its sender
+    // cannot know.
     private bool Post(Action work)
     {
         if (Volatile.Read(ref _disposed) != 0) return false;
@@ -832,7 +832,7 @@ public sealed class PointingModelService : IDisposable
         }
         catch (InvalidOperationException)
         {
-            // Closed, or disposed, between the look above and the add.
+            // Closed between the look above and the add.
             return false;
         }
     }
@@ -971,31 +971,25 @@ public sealed class PointingModelService : IDisposable
 
     // ---- Worker ------------------------------------------------------------------------------------------
 
+    // The queue is closed and never disposed. It holds nothing that has to be let go of, and at no moment is it known
+    // to be done with: when the worker ends an event may still be inside its add, and Dispose inside closing it.
     private void Run()
     {
-        try
+        foreach (var work in _queue.GetConsumingEnumerable())
         {
-            foreach (var work in _queue.GetConsumingEnumerable())
+            try
             {
-                try
-                {
-                    work();
-                }
-                catch (Exception e)
-                {
-                    Raise($"The pointing model failed on one event and went on: {e.Message}");
-                }
-
-                if (_queue.Count == 0) Idle();
+                work();
+            }
+            catch (Exception e)
+            {
+                Raise($"The pointing model failed on one event and went on: {e.Message}");
             }
 
-            Idle();
+            if (_queue.Count == 0) Idle();
         }
-        finally
-        {
-            // Only here, when the worker has done with it: Dispose may have stopped waiting long before.
-            _queue.Dispose();
-        }
+
+        Idle();
     }
 
     // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.
@@ -1800,7 +1794,7 @@ public sealed class PointingModelService : IDisposable
 
     /// <summary>
     /// Stops the worker after it has finished what is queued, saving the frame. A worker at a fit so long that the wait for it
-    /// runs out is left to finish by itself: the queue is the worker's to let go of, never taken from under it.
+    /// runs out is left to finish by itself: the queue is only closed, never taken from under it.
     /// </summary>
     public void Dispose()
     {
