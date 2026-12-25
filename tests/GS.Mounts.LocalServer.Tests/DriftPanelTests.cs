@@ -20,7 +20,11 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The drift alignment as a slot's panel gives it: the real session and mount, and no PHD2 to talk to.</summary>
 public sealed class DriftPanelTests : IDisposable
 {
-    private readonly SessionHarness _h = new();
+    // PHD2 is never reached for on this computer, where one may be running: it is as one that refuses.
+    private readonly SessionHarness _h = new(withAlerts: false, phd: true)
+    {
+        Phd = (_, _) => throw new GS.Mounts.Infrastructure.Phd.PhdException("PHD2 at localhost:4400 did not answer: refused")
+    };
 
     public void Dispose() => _h.Dispose();
 
@@ -69,7 +73,7 @@ public sealed class DriftPanelTests : IDisposable
 
         // No PHD2 is listening, so the stage stops there; the target is worked out and checked with the mount first.
         panel.StartDrift(DriftStage.Azimuth);
-        SessionHarness.Until(() => panel.ReadDrift().Phase == DriftPhase.Failed, "the failure");
+        SessionHarness.Until(() => panel.ReadDrift().Phase == DriftPhase.Failed, "the failure", 30);
 
         var state = panel.ReadDrift();
         state.Note.ShouldBe(DriftNote.PhdNotRunning);
