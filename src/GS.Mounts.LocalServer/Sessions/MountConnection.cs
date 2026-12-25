@@ -161,11 +161,19 @@ internal sealed class MountConnection : IDisposable
         var mirrored = factory.NorthernDeclinationMirrored;
         var followed = HemisphereTurn.Follow(settings, latitude, mirrored);
         // A parked mount has not moved: it stands at the angles it was parked at, which the turn makes another pose. It
-        // is taken to be there, and its positions are turned when it is unparked.
+        // is taken to be there, and its positions are turned when it is unparked. The same of a fork parked at its
+        // usual home or park as an earlier version worked it out, through the pole: the angles are the mount's until it
+        // moves.
         AxisPosition? stands = null;
         if (settings.Park.AtPark && Chosen(followed) != Chosen(settings))
             Warn(AlertCatalog.SiteHemisphere(_slot),
-                settings.Park.South == followed.Park.South
+                HemisphereTurn.ThroughThePole(settings, HemisphereTurn.MadeFor(settings, latitude))
+                    .Any(p => p.Was.Name == settings.Park.Name)
+                    ? $"The mount is parked at {settings.Park.Name}, which is the usual position as an earlier " +
+                      "version worked it out near the equator: reached through the pole, outside a fork's travel. It " +
+                      "is taken to stand where it was parked; the position is put right when the mount is unparked. " +
+                      "Check where the mount stands before moving it"
+                    : settings.Park.South == followed.Park.South
                     ? "The site's latitude has changed, and the mount is parked at the home position of the old one. " +
                       "It is taken to stand where it was parked; the park position goes to the home of the new " +
                       "latitude when the mount is unparked"
@@ -721,8 +729,21 @@ internal sealed class MountConnection : IDisposable
         // side of the equator has nothing turned: its park position at home, if it has one, goes home with it.
         var turned = before.Park.South is { } south && south != latitude < 0
                      && (before.Park.Positions.Count > 0 || before.HomePosition is not null);
+        // A fork's usual home or park as an earlier version worked it out, which the save puts right. Told once: saved
+        // so, it is no longer owed.
+        var old = HemisphereTurn.ThroughThePole(before, HemisphereTurn.MadeFor(before, latitude));
         if (Save(slot => HemisphereTurn.Follow(slot, latitude, mirrored)))
         {
+            static string At(AxisPosition p) =>
+                string.Create(CultureInfo.InvariantCulture, $"{p.Axis1Degrees:0.##}, {p.Axis2Degrees:0.##}");
+            // As it was saved: the usual one of the latitude in use, if that has moved as well.
+            var saved = _services.Settings.GetSlot(_slot).Park.Positions;
+            foreach (var (was, usual) in old)
+                Log(MonitorType.Warning,
+                    $"The park position {was.Name} was the usual one as an earlier version worked it out near the " +
+                    $"equator, reached through the pole and outside a fork's travel ({At(was.Position)}). It is now " +
+                    $"the usual one ({At(saved.FirstOrDefault(p => p.Name == was.Name)?.Position ?? usual)}). Check " +
+                    "where the mount stands before parking");
             if (turned)
                 Warn(AlertCatalog.SiteHemisphere(_slot),
                     $"The site is now {Side(latitude)} of the equator: the park and home positions " +

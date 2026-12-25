@@ -30,6 +30,16 @@ public static class DefaultPositions
     /// <summary>The park position a new mount has.</summary>
     public static AxisPosition Park(AxisGeometry geometry) => Default(geometry, forkAltitude: 0);
 
+    /// <summary>
+    /// The home position versions before 0.1.10 gave a new fork between the equator and about 5 degrees north: the same
+    /// place in the sky reached through the pole, which is outside a fork's travel. Null at any other latitude and for
+    /// any other mount, where it was as <see cref="Home"/> is. For knowing a saved position as that one.
+    /// </summary>
+    public static AxisPosition? EarlierHome(AxisGeometry geometry) => Earlier(geometry, forkAltitude: 5);
+
+    /// <summary>The same of the park position, which came out so as far as about 10 degrees north.</summary>
+    public static AxisPosition? EarlierPark(AxisGeometry geometry) => Earlier(geometry, forkAltitude: 0);
+
     /// <summary>True when mount angles are at the home position.</summary>
     public static bool IsAtHome(AxisGeometry geometry, AxisPosition mount, AxisPosition home)
     {
@@ -52,4 +62,14 @@ public static class DefaultPositions
             .DeclinationDegrees),
         _ => new(0, 0)
     };
+
+    // Worked out as it was then, so that the latitudes it went wrong at are the same ones: the hour angle of the
+    // meridian came out a hair to the east, and near the equator that hair was not lost in the rounding. Past the pole
+    // on the second axis is what was wrong with it.
+    private static AxisPosition? Earlier(AxisGeometry geometry, double forkAltitude)
+    {
+        if (geometry.Options.Mode != AlignmentMode.Polar) return null;
+        var was = geometry.PrimaryFromHorizontal(new(geometry.Options.LatitudeDegrees < 0 ? 0 : 180, forkAltitude));
+        return was.Axis2Degrees > 90 ? was : null;
+    }
 }
