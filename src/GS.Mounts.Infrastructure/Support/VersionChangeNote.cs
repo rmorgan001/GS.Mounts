@@ -27,9 +27,16 @@ namespace GS.Mounts.Infrastructure.Support;
 /// will have once it is done. After a stop, the live settings.json shows whether it was. An intention is never shown.
 /// </para>
 /// <para>
-/// The file is read once, when this is made. One that cannot be read is no note, and is written over. No method
-/// throws. Each gives false if the file could not be written, and this object holds the change all the same. Safe for
-/// use by several threads.
+/// There must be one object for a data folder: each holds what it read when it was made, and would write over what
+/// another wrote since. A file that is damaged is no note, and is written over. One that another program holds cannot
+/// be told: until it can be read, which each call tries, nothing is written over it, no text is shown, and the token
+/// counts as one to be removed. That keeps it from a server it was not saved for, and may cost a user whose token was
+/// for the right server having to enter it again.
+/// </para>
+/// <para>
+/// No method throws. Each that changes the note gives true only when the file holds what this object does; after a
+/// false, the change is held all the same unless the file could not be read, and the next such call writes it. Safe
+/// for use by several threads.
 /// </para>
 /// </summary>
 public sealed class VersionChangeNote
@@ -49,6 +56,10 @@ public sealed class VersionChangeNote
     private readonly Action _pause;
     private readonly Lock _gate = new();
     private Content _content = new();
+    // Another program holds the file, and what is in it is not known.
+    private bool _held;
+    // The last write failed, and the file does not hold the content.
+    private bool _behind;
 
     /// <summary>The note of a data folder.</summary>
     /// <param name="dataFolder">The folder; with null nothing is held and nothing is written.</param>
@@ -61,24 +72,33 @@ public sealed class VersionChangeNote
     {
         _path = dataFolder is null ? null : Path.Combine(dataFolder, Name);
         _pause = pause;
-        if (_path is not null) Attempt(() => _content = Read(_path));
+        Load(Tries);
     }
 
-    /// <summary>The text still to be said; null if there is none.</summary>
+    /// <summary>Another program holds the file, so that what the note says is not known.</summary>
+    public bool CannotBeRead
+    {
+        get
+        {
+            lock (_gate) return !IsRead();
+        }
+    }
+
+    /// <summary>The text still to be said; null if there is none, or if the file cannot be read.</summary>
     public string? Pending
     {
         get
         {
-            lock (_gate) return _content.Message;
+            lock (_gate) return IsRead() ? _content.Message : null;
         }
     }
 
-    /// <summary>The saved ntfy token is still to be removed.</summary>
+    /// <summary>The saved ntfy token is still to be removed, or it cannot be told because the file is held.</summary>
     public bool RemoveNtfyToken
     {
         get
         {
-            lock (_gate) return _content.RemoveNtfyToken;
+            lock (_gate) return !IsRead() || _content.RemoveNtfyToken;
         }
     }
 
@@ -110,7 +130,10 @@ public sealed class VersionChangeNote
     /// <summary>
     /// Confirms an intention that a stopped run left if its set is in place, and otherwise abandons it.
     /// </summary>
-    /// <param name="liveSettingsSha256">The hash of the live settings.json; null if it cannot be read.</param>
+    /// <param name="liveSettingsSha256">
+    /// The hash of the live settings.json; null if there is none. While it is there and cannot be read, this is not to
+    /// be called.
+    /// </param>
     public bool Settle(string? liveSettingsSha256) => Change(c =>
         liveSettingsSha256 is not null
         && liveSettingsSha256.Equals(c.Intended?.SettingsSha256, StringComparison.OrdinalIgnoreCase)
@@ -126,16 +149,55 @@ public sealed class VersionChangeNote
         if (_path is null) return true;
         lock (_gate)
         {
+            if (!IsRead()) return false;
             var next = change(_content);
-            if (next == _content) return true;
+            if (next == _content && !_behind) return true;
             _content = next;
-            return Attempt(() => Write(_path, next));
+            _behind = !TryWrite(_path, next);
+            return !_behind;
         }
     }
 
-    private static Content Read(string path) => File.Exists(path)
-        ? JsonSerializer.Deserialize<Content>(File.ReadAllText(path), SettingsJson.Options) ?? new Content()
-        : new Content();
+    // One try, as this is asked at each call, and the first reading was patient.
+    private bool IsRead()
+    {
+        if (_held) Load(1);
+        return !_held;
+    }
+
+    private void Load(int tries)
+    {
+        if (_path is null) return;
+        for (var attempt = 1;; attempt++)
+        {
+            try
+            {
+                _content = Read(_path);
+                _held = false;
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                _held = true;
+                if (attempt == tries) return;
+                _pause();
+            }
+        }
+    }
+
+    // Throws only for a file that is there and is held. A folder in its place is no note.
+    private static Content Read(string path)
+    {
+        try
+        {
+            if (Directory.Exists(path)) return new Content();
+            return JsonSerializer.Deserialize<Content>(File.ReadAllText(path), SettingsJson.Options) ?? new Content();
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException or JsonException)
+        {
+            return new Content();
+        }
+    }
 
     // Whole or not at all, and on the disk before it has its name. With nothing to hold there is no file.
     private static void Write(string path, Content content)
@@ -154,22 +216,19 @@ public sealed class VersionChangeNote
         File.Move(next, path, overwrite: true);
     }
 
-    private bool Attempt(Action action)
+    private bool TryWrite(string path, Content content)
     {
         for (var attempt = 1;; attempt++)
         {
             try
             {
-                action();
+                Write(path, content);
                 return true;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < Tries)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
+                if (attempt == Tries) return false;
                 _pause();
-            }
-            catch (Exception)
-            {
-                return false;
             }
         }
     }

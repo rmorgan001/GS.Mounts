@@ -88,7 +88,8 @@ public static class VersionChange
     /// <param name="time">The clock, for the time zone that times are given in.</param>
     /// <param name="note">
     /// Is given what is to be said and whether the ntfy token is to be removed, before a set is put in place, so that
-    /// a stop of the server loses neither: a caller acts on it and not on the result. Null keeps nothing.
+    /// a stop of the server loses neither. The token is to be removed if either this or the result says so: a note
+    /// that could not be written may lack what the result has. Null keeps nothing.
     /// </param>
     public static VersionChangeResult Apply(
         VersionFolders folders, string dataFolder, BuildVersion now, TimeProvider? time = null,
@@ -103,7 +104,7 @@ public static class VersionChange
             if (whole)
             {
                 // A put that a run was stopped in may be finished, and is then still to be said.
-                start.Keep(n => n.Settle(HashOf(dataFolder, folders.Pause)));
+                start.Settle();
                 if (start.Aside is { } aside) start.Keep(n => n.Set(aside));
                 result = Decide(start);
             }
@@ -131,6 +132,7 @@ public static class VersionChange
         VersionFolders folders, string dataFolder, BuildVersion now, TimeProvider time, VersionChangeNote? note)
     {
         private bool _saidUnkept;
+        private bool _settled;
 
         public VersionFolders Folders => folders;
         public string DataFolder => dataFolder;
@@ -140,6 +142,14 @@ public static class VersionChange
 
         // What is to be said of settings that the mending put aside.
         public string? Aside { get; set; }
+
+        // Settles what a stopped run intended. While the live settings are there and cannot be read it is left on file,
+        // for a later call or the next start.
+        public void Settle() => Keep(n =>
+        {
+            if (_settled || !TryHash(dataFolder, folders.Pause, out var hash)) return true;
+            return _settled = n.Settle(hash);
+        });
 
         // Does something to the note, if there is one. One that cannot be written holds up nothing: it is said once.
         public void Keep(Func<VersionChangeNote, bool> change)
@@ -157,6 +167,8 @@ public static class VersionChange
 
         // Missing or damaged: the settings loader has its own way with that.
         if (Read(start.DataFolder, folders.Pause) is not { } live) return VersionChangeResult.Nothing;
+        // Held a moment ago, perhaps, and not now: the settings may be saved in this run, and could not be told again.
+        start.Settle();
 
         // Without a version they can be filed nowhere, and so are never replaced.
         if (!(live["appVersion"] is JsonValue line && line.TryGetValue(out string? text)
@@ -176,15 +188,14 @@ public static class VersionChange
                         + $"The log says why. {CheckMounts}";
 
         // Putting a set in place deletes the live curves and models, so nothing is replaced that has not been filed.
-        if (!FileWhatIsThere(folders, was))
-        {
+        var filed = FileWhatIsThere(folders, was);
+        if (!filed)
             start.Warnings.Add($"The settings of {was} could not be kept in {folders.FolderOf(was)}, so none were put "
                                + $"back. {AsTheyWere}");
-            return new(VersionChangeKind.KeptLive, folders.Usable(now, out _) is null ? null : ownNotPut);
-        }
 
         var own = folders.Usable(now, out var why);
         if (why is not null) start.Warnings.Add($"This version's own kept settings ({now}) are passed over. {why}");
+        if (!filed) return new(VersionChangeKind.KeptLive, own is null ? null : ownNotPut);
 
         // Of the version's own set, whether the live format is newer does not matter.
         var newer = own is null && folders.LiveIsNewer();
@@ -232,7 +243,7 @@ public static class VersionChange
     {
         var folders = start.Folders;
         start.Keep(n => n.Intend(Joined(done.Message, start.Aside) ?? "", done.NtfyServerChanged,
-            HashOf(set.Folder, folders.Pause) ?? ""));
+            TryHash(set.Folder, folders.Pause, out var hash) ? hash ?? "" : ""));
         if (folders.PutInPlace(set))
         {
             start.Keep(n => n.Confirm());
@@ -295,17 +306,19 @@ public static class VersionChange
         }
     }
 
-    // The SHA-256 of the settings.json of a folder; null if it is not there or cannot be read.
-    private static string? HashOf(string folder, Action pause)
+    // The SHA-256 of the settings.json of a folder, null if there is none. False if it is there and cannot be read.
+    private static bool TryHash(string folder, Action pause, out string? hash)
     {
+        hash = null;
         try
         {
-            return Patiently(() => Convert.ToHexString(
+            hash = Patiently(() => Convert.ToHexString(
                 SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, SettingsFile)))), pause);
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return null;
+            return false;
         }
     }
 

@@ -538,7 +538,10 @@ public sealed class VersionChangeTests : IDisposable
         result.Kind.ShouldBe(VersionChangeKind.KeptLive);
         result.Message.ShouldBeNull();
         Note().Pending.ShouldBeNull();
-        ShouldWarnOnce(result, "settings of 0.1.15 could not be kept");
+        var warnings = result.Warnings.ShouldNotBeNull();
+        warnings.Count.ShouldBe(damaged ? 2 : 1);
+        warnings[0].ShouldContain("settings of 0.1.15 could not be kept");
+        if (damaged) warnings[1].ShouldContain("settings.json cannot be read"); // why its own set was no use
         ShouldBeOf(5051, _data.Path);
     }
 
@@ -946,6 +949,86 @@ public sealed class VersionChangeTests : IDisposable
         Note().RemoveNtfyToken.ShouldBeFalse();
         File.ReadAllText(_data.File("version-change.json")).ShouldNotContain("never done");
         ShouldBeOf(5051, _data.Path);
+    }
+
+    // This version's set was put in place, and the server stopped before that was known to be so.
+    private void StoppedAfterThePut()
+    {
+        Ran("0.1.14", 5050);
+        Note().Set("earlier");
+        Note().Intend("never said", true, HashOf(_data.Path));
+    }
+
+    [Fact]
+    public void While_the_live_settings_cannot_be_read_what_was_intended_is_left_for_the_next_start()
+    {
+        StoppedAfterThePut();
+        var pauses = 0;
+
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Start("0.1.14", pause: () => pauses++, note: Note()).Kind.ShouldBe(VersionChangeKind.Nothing);
+
+        pauses.ShouldBe(18); // ten tries for the hash and ten for the version
+        Note().Pending.ShouldBe("earlier");
+        Note().RemoveNtfyToken.ShouldBeFalse();
+        Start("0.1.14", note: Note());
+        Note().Pending.ShouldBe("never said");
+        Note().RemoveNtfyToken.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Live_settings_let_go_later_in_the_same_start_settle_what_was_intended()
+    {
+        StoppedAfterThePut();
+        var pauses = 0;
+
+        // Let go once the tries for the hash are over, in the first pause of those for the version.
+        using (var held = new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Start("0.1.14", note: Note(), pause: () =>
+            {
+                if (++pauses == 10) held.Dispose();
+            }).ShouldBe(VersionChangeResult.Nothing);
+
+        pauses.ShouldBe(10);
+        Note().Pending.ShouldBe("never said");
+        Note().RemoveNtfyToken.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void With_no_live_settings_what_was_intended_is_not_said()
+    {
+        StoppedAfterThePut();
+        var hash = HashOf(_data.Path);
+        File.Delete(_data.File("settings.json"));
+
+        Start("0.1.14", note: Note()).ShouldBe(VersionChangeResult.Nothing);
+
+        var note = Note();
+        note.Settle(hash);
+        note.Pending.ShouldBe("earlier"); // nothing was left to settle
+        note.RemoveNtfyToken.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_note_held_throughout_is_a_warning_and_the_result_still_says_that_the_server_is_another()
+    {
+        Ran("0.1.14", 5050, server: Ntfy("\"https://ntfy.sh\""));
+        Save("0.1.15", 5051, server: Ntfy("\"https://other.example\""));
+        Note().Set("earlier");
+
+        using (new FileStream(_data.File("version-change.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var note = new VersionChangeNote(_data.Path, () => { });
+            var result = Start("0.1.14", note: note);
+
+            result.Kind.ShouldBe(VersionChangeKind.PutBack);
+            result.NtfyServerChanged.ShouldBeTrue();
+            note.RemoveNtfyToken.ShouldBeTrue();
+            ShouldWarnOnce(result, "version-change.json could not be written");
+        }
+
+        ShouldBeOf(5050, _data.Path);
+        Note().Pending.ShouldBe("earlier");
     }
 
     [Fact]
