@@ -371,9 +371,10 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         service.StorageWarning += (_, text) => warnings.Add(text);
 
         Should.Throw<AggregateException>(() => service.Connect(_park, false))
-            .GetBaseException().ShouldBeOfType<IOException>().Message
+            .GetBaseException().ShouldBeOfType<PointingModelFilesLeftException>().Message
             .ShouldBe("The pointing frame was written by a newer version of GS.Mounts and is left as it is");
-        warnings.ShouldBe(["The pointing frame was written by a newer version of GS.Mounts and is left as it is"]);
+        warnings.ShouldBe(["The pointing frame was written by a newer version of GS.Mounts and is left as it is. "
+                           + "The mount is connected without its pointing model"]);
         service.Result.ShouldBeNull();
         // What the connection does next, and all else that could save a frame or a model.
         service.Observe(new AxisPosition(11, 20));
@@ -400,12 +401,13 @@ public sealed class PointingModelServiceConnectTests : IDisposable
 
         service.Connect(_park, false);
         service.Observe(new AxisPosition(11, 20));
-        service.ChangeModel(service.Result!.ModelId, "Model 1a", "Esprit", "");
+        _ = service.ChangeModel(service.Result!.ModelId, "Model 1a", "Esprit", "");
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
 
         warnings.ShouldBe([
             "The pointing model file Model 1a.json was written by a newer version of GS.Mounts and is left as it is. "
-            + "The pointing model file Other.json was written by a newer version of GS.Mounts and is left as it is",
+            + "The pointing model file Other.json was written by a newer version of GS.Mounts and is left as it is. "
+            + "The pointing model in use is a new, empty one, Model 1b",
         ]);
         service.Result!.Models.ShouldHaveSingleItem().Name.ShouldBe("Model 1a (2)");
         Newer().ShouldBe(before);
@@ -442,7 +444,10 @@ public sealed class PointingModelServiceConnectTests : IDisposable
             service.WorkerEnded(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         }
 
-        warnings.ShouldBe(["The pointing frame could not be read just now and is left as it is"]);
+        warnings.ShouldBe([
+            "The pointing frame could not be read just now and is left as it is. The mount is connected without its "
+            + "pointing model. Connect it again once no other program holds the file",
+        ]);
         FolderState.Of(_folder).ShouldBe(before);
         var next = Service();
         next.Connect(_park, controllerLostPower: false);

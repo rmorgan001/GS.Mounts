@@ -58,7 +58,7 @@
         <FieldHelp About="@Text["PmModelSave"]" Note="@Text["HintPmModelSave"]">
             <button type="button" class="go" @onclick="() => Saved.InvokeAsync()" title="@Text["HintPmModelSave"]">@Text["PmModelSave"]</button>
         </FieldHelp>
-        @if (Details.Acknowledged && !Details.Changed(State))
+        @if (Details.Acknowledged && !Details.Changed(State) && !State.ModelUnsaved)
         {
             <span class="pm-saved" role="status">@Text["PmModelSaved"]</span>
         }
@@ -201,12 +201,25 @@
         return Task.CompletedTask;
     }
 
-    private Task Undo()
+    private async Task Undo()
     {
         if ((State.DeletedModels.FirstOrDefault(d => d.Id == _deleted) ?? State.DeletedModels.FirstOrDefault()) is { } gone)
-            Panel.PointingUndoDelete(gone.Id);
-        _deleted = Guid.Empty;
-        return Task.CompletedTask;
+            await Asked(() => Panel.PointingUndoDelete(gone.Id));
+        if (_refused is null) _deleted = Guid.Empty;
+    }
+
+    // Asks the server, which can take a second or more over a file, and says why if it is refused.
+    private async Task Asked(Action ask)
+    {
+        try
+        {
+            await Task.Run(ask);
+            _refused = null;
+        }
+        catch (Exception e)
+        {
+            _refused = e.Message;
+        }
     }
 
     private async Task Import(InputFileChangeEventArgs chosen)
@@ -244,7 +257,7 @@
 
     private Task Delete()
     {
-        Panel.PointingDeleteModel(State.ModelId);
-        return Task.CompletedTask;
+        var model = State.ModelId;
+        return Asked(() => Panel.PointingDeleteModel(model));
     }
 }

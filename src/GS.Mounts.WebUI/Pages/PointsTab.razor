@@ -62,12 +62,14 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         _unsaved = false;
     }
 
-    private void SaveModel()
+    private async Task SaveModel()
     {
         if (Panel.ReadPointingModel() is not { Enabled: true } model) return;
         try
         {
-            _details.Save(Panel, model);
+            // The server can take a second or more over a file.
+            await Task.Run(() => _details.Save(Panel, model));
+            _failure = null;
         }
         catch (Exception e)
         {

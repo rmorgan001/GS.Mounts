@@ -345,6 +345,7 @@ public sealed class MountPanel(
             SystematicFloorArcsec = settings.GetSlot(session.Slot).Polar.PointingModel.SystematicFloorArcsec,
             Coordinates = session.ActiveOrNull.Options.EquatorialSystem.ToString(),
             ModelId = result.ModelId,
+            ModelUnsaved = result.Unsaved,
             Copying = result.Copying is { } copying
                 ? new PointingCopyState(copying.FirstUtc, copying.Syncs, copying.Have, copying.Needed, copying.Disagrees) { Source = copying.Source }
                 : null,
@@ -432,7 +433,8 @@ public sealed class MountPanel(
     public void PointingChangeModel(Guid id, string name, string telescope, string note, bool permanentPier)
     {
         Ui("PointingChangeModel");
-        session.ActiveOrNull?.PointingModel?.ChangeModel(id, name, telescope, note, permanentPier);
+        session.ActiveOrNull?.PointingModel?.ChangeModel(id, name, telescope, note, permanentPier)
+            .GetAwaiter().GetResult();
     }
 
     public void PointingCopyModel(Guid id, string name)
@@ -444,7 +446,7 @@ public sealed class MountPanel(
     public void PointingDeleteModel(Guid id)
     {
         Ui("PointingDeleteModel");
-        session.ActiveOrNull?.PointingModel?.DeleteModel(id);
+        session.ActiveOrNull?.PointingModel?.DeleteModel(id).GetAwaiter().GetResult();
     }
 
     public void PointingResetModel()
@@ -521,7 +523,7 @@ public sealed class MountPanel(
     public void PointingUndoDelete(Guid id)
     {
         Ui("PointingUndoDelete");
-        session.ActiveOrNull?.PointingModel?.UndoDelete(id);
+        session.ActiveOrNull?.PointingModel?.UndoDelete(id).GetAwaiter().GetResult();
     }
 
     public void PointingMoveAnswer(bool telescopeChanged)

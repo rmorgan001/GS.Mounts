@@ -91,6 +91,12 @@ public sealed class PointingModelStorage
     /// </summary>
     internal string? FrameLeft { get; private set; }
 
+    /// <summary>The saved frame is left because another program holds it, and not for what is in it.</summary>
+    internal bool FrameIsHeld { get; private set; }
+
+    /// <summary>Why the last write failed, to follow a colon, or null.</summary>
+    internal string? LastReason { get; private set; }
+
     /// <summary>
     /// Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are
     /// unusable. A file in a newer format, or one another program holds, is left as it is, and its backup is not used
@@ -102,7 +108,7 @@ public sealed class PointingModelStorage
         using var held = PointingModelFolderHold.Enter(Hold);
         problem = null;
         FrameLeft = null;
-        FrameIsNewer = false;
+        FrameIsNewer = FrameIsHeld = false;
         foreach (var path in new[] { FramePath, FramePath + ".bak" })
         {
             string? fault = null;
@@ -113,6 +119,7 @@ public sealed class PointingModelStorage
             {
                 problem = FrameLeft = left.Why;
                 FrameIsNewer = left.Look == FileLook.Newer;
+                FrameIsHeld = left.Look == FileLook.Held;
                 if (PointingModelFormat.Line(path, left) is { } line) Report?.Invoke(line);
                 return null;
             }
@@ -167,27 +174,29 @@ public sealed class PointingModelStorage
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (FrameLeft is not null) return false;
-        // Asked of the file as well, for a save with no load before it. One held just now is not waited for here: the
-        // write does that, and if it fails it is made again later.
-        if (PointingModelFormat.Look(FramePath, Format, patient: false, null) == FileLook.Newer)
+        try
+        {
+            return Attempt(FramePath, () =>
+            {
+                Directory.CreateDirectory(_folder);
+                var temporary = FramePath + ".tmp";
+                using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    JsonSerializer.Serialize(stream, state with { SchemaVersion = Format }, Json);
+                    stream.Flush(flushToDisk: true);
+                }
+
+                // It looks at the frame there before it replaces it. One held is waited for, and if that is not
+                // enough the save is made again later.
+                PointingModelFormat.Swap(temporary, FramePath, Format, Wait);
+            });
+        }
+        catch (PointingModelNewerFileException)
         {
             FrameIsNewer = true;
             FrameLeft = PointingModelFormat.Newer(FrameName);
             return false;
         }
-
-        return Attempt(() =>
-        {
-            Directory.CreateDirectory(_folder);
-            var temporary = FramePath + ".tmp";
-            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                JsonSerializer.Serialize(stream, state with { SchemaVersion = Format }, Json);
-                stream.Flush(flushToDisk: true);
-            }
-
-            PointingModelFormat.Swap(temporary, FramePath, Format, Wait);
-        });
     }
 
     /// <summary>Appends a record to the points log, flushed. If it fails the line is kept and goes out with the next append.</summary>
@@ -204,7 +213,7 @@ public sealed class PointingModelStorage
 
         if (!_pending.TryGetValue(PointsPath, out var lines)) _pending[PointsPath] = lines = [];
         lines.Add(JsonSerializer.Serialize(record, Json));
-        return Attempt(() =>
+        return Attempt(PointsPath, () =>
         {
             Directory.CreateDirectory(_folder);
             foreach (var (path, waiting) in _pending.ToList())
@@ -253,7 +262,7 @@ public sealed class PointingModelStorage
             }
         }
 
-        return Attempt(() =>
+        return Attempt(path, () =>
         {
             var waiting = _pending.TryGetValue(path, out var lines) ? lines : [];
             var all = (File.Exists(path) ? File.ReadAllLines(path) : []).Concat(waiting).Where(l => !string.IsNullOrWhiteSpace(l));
@@ -275,12 +284,15 @@ public sealed class PointingModelStorage
 
     /// <summary>Reads the points log. A last line cut short by a crash is dropped, with a note; any other bad line is skipped with one.</summary>
     /// <param name="notes">What was dropped.</param>
-    public List<MeasurementRecord> LoadPoints(List<string> notes)
+    /// <param name="patient">Whether to try again for about a second while another program holds the log.</param>
+    public List<MeasurementRecord> LoadPoints(List<string> notes, bool patient = false)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         var records = new List<MeasurementRecord>();
         if (!File.Exists(PointsPath)) return records;
-        var lines = File.ReadAllLines(PointsPath);
+        var lines = patient
+            ? Settings.JsonStore<object>.Patiently(() => File.ReadAllLines(PointsPath), Wait)
+            : File.ReadAllLines(PointsPath);
         for (var i = 0; i < lines.Length; i++)
         {
             if (string.IsNullOrWhiteSpace(lines[i])) continue;
@@ -332,20 +344,21 @@ public sealed class PointingModelStorage
         double.IsFinite(r.HourAngle) && double.IsFinite(r.Declination) && double.IsFinite(r.DeltaHourAngle)
         && double.IsFinite(r.DeltaDeclination) && double.IsFinite(r.UncertaintyArcsec) && r.FrameId != Guid.Empty;
 
-    private bool Attempt(Action write)
+    private bool Attempt(string path, Action write)
     {
         try
         {
             write();
             if (Failures > 0) Report?.Invoke($"file|write|recovered|after={Failures}");
             Failures = 0;
-            LastError = null;
+            LastError = LastReason = null;
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             Failures++;
             LastError = e.Message;
+            LastReason = PointingModelFormat.Reason(path, e);
             if (Failures == 1) Report?.Invoke($"file|write|failed|error={e.Message}");
             return false;
         }

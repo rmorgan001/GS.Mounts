@@ -64,7 +64,7 @@ public sealed class PointingModelNewerFileTests : IDisposable
         _telescope.Connected.ShouldBeTrue();
         const string said = "The pointing frame was written by a newer version of GS.Mounts and is left as it is";
         _h.Alerts!.All().Where(a => a.Key == AlertCatalog.PointingModelFiles(1)).ShouldHaveSingleItem().Message
-            .ShouldBe(said);
+            .ShouldBe(said + ". The mount is connected without its pointing model");
         _h.Monitor.Entries.Select(e => e.Message).ShouldContain("The pointing model could not start: " + said);
         _h.Slots[1].Mount.PointingModel.ShouldBeNull();
         _telescope.Connected = false;
@@ -82,7 +82,7 @@ public sealed class PointingModelNewerFileTests : IDisposable
         _h.Slots[1].Mount.PointingModel.ShouldNotBeNull();
         _h.Alerts!.All().Where(a => a.Key == AlertCatalog.PointingModelFiles(1)).ShouldHaveSingleItem().Message
             .ShouldBe("The pointing model file Model 1a.json was written by a newer version of GS.Mounts "
-                      + "and is left as it is");
+                      + "and is left as it is. The pointing model in use is a new, empty one, Model 1b");
         File.ReadAllText(model).ShouldBe(Newer);
     }
 }

@@ -446,12 +446,14 @@ public interface IMountPanel
     void PointingNewModel(string name, string telescope) { }
 
     /// <summary>Changes a pointing model's name, telescope, note and whether it is on a permanent pier.</summary>
+    /// <exception cref="InvalidOperationException">Refused, with nothing changed; the message says why.</exception>
     void PointingChangeModel(Guid id, string name, string telescope, string note, bool permanentPier) { }
 
     /// <summary>Copies a pointing model with its measurements.</summary>
     void PointingCopyModel(Guid id, string name) { }
 
     /// <summary>Deletes a pointing model; <see cref="PointingUndoDelete"/> brings it back for 30 days.</summary>
+    /// <exception cref="InvalidOperationException">Refused, with nothing changed; the message says why.</exception>
     void PointingDeleteModel(Guid id) { }
 
     /// <summary>Resets the active pointing model: a new setup starts and nothing is carried from the ones before.</summary>
@@ -490,6 +492,7 @@ public interface IMountPanel
     void PointingSetModelSite(Guid id, int? siteId) => throw new NotSupportedException("This mount has no pointing model");
 
     /// <summary>Brings a deleted pointing model back.</summary>
+    /// <exception cref="InvalidOperationException">Refused, with nothing changed; the message says why.</exception>
     void PointingUndoDelete(Guid id) { }
 
     /// <summary>Notes that the person looked at or held something, for the monitor only: it changes nothing.</summary>

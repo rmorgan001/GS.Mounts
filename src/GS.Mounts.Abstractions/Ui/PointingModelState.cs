@@ -191,6 +191,9 @@ public sealed record PointingModelState
     /// <summary>The active model's name.</summary>
     public string ModelName { get; init; } = "";
 
+    /// <summary>The active model has a change that is in use and could not be saved to its file yet.</summary>
+    public bool ModelUnsaved { get; init; }
+
     /// <summary>Every sync in the active model, of every setup.</summary>
     public int ModelMeasurements { get; init; }
 

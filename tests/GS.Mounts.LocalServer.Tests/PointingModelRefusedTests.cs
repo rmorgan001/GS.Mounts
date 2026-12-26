@@ -1,0 +1,214 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Reflection;
+using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.LocalServer.Com;
+using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Web;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>
+/// What a person is told on the page and by the alerts when a pointing model's file is held by another program or in a
+/// newer format (docs/specs/pointing-model.md, section 10.3). The files are held by the test until it lets them go.
+/// </summary>
+public sealed class PointingModelRefusedTests : IDisposable
+{
+    private const string Newer = """{ "SchemaVersion": 2 }""";
+    private readonly SessionHarness _h = new(withAlerts: true);
+    private readonly ServerLifetime _lifetime;
+    private readonly ITelescopeV4 _telescope;
+    private readonly string _folder;
+
+    public PointingModelRefusedTests()
+    {
+        _lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        _telescope = new Telescope1(new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
+        _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = true });
+        var root = (string)typeof(SessionHarness)
+            .GetField("_folder", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(_h)!;
+        _folder = Directory.CreateDirectory(Path.Combine(root, "PointingModels", "Mount1")).FullName;
+    }
+
+    public void Dispose()
+    {
+        _lifetime.Dispose();
+        _h.Dispose();
+    }
+
+    private string In(string name) => Path.Combine(_folder, name);
+
+    private FileStream Hold(string name, FileShare share = FileShare.None) =>
+        new(In(name), FileMode.Open, FileAccess.Read, share);
+
+    private PointingModelService Service => _h.Slots[1].Mount.PointingModel!;
+
+    private Task Done() => Service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
+
+    private async Task<(IMountPanel Panel, Guid Model)> Connected()
+    {
+        _telescope.Connected = true;
+        await Done();
+        var panel = new MountPanel(_h.Slots[1], _h.Settings, new PulseHistory());
+        return (panel, panel.ReadPointingModel().ModelId);
+    }
+
+    private Alert[] Files() => [.. _h.Alerts!.All().Where(a => a.Key == AlertCatalog.PointingModelFiles(1))];
+
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Read)]
+    public async Task A_rename_of_a_model_whose_file_is_held_is_refused_to_the_one_who_asked(FileShare share)
+    {
+        var (panel, model) = await Connected();
+
+        using (Hold("Model 1a.json", share))
+            Should.Throw<Exception>(() => panel.PointingChangeModel(model, "Esprit", "", "", false)).Message.ShouldBe(
+                "The pointing model Model 1a was not renamed, and nothing else typed was saved: another program holds "
+                + "Model 1a.json");
+
+        panel.ReadPointingModel().ModelName.ShouldBe("Model 1a");
+        File.Exists(In("Model 1a.json")).ShouldBeTrue();
+        panel.PointingChangeModel(model, "Esprit", "", "", false);
+        panel.ReadPointingModel().ModelName.ShouldBe("Esprit");
+    }
+
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Read)]
+    public async Task A_delete_of_a_model_whose_file_is_held_is_refused_to_the_one_who_asked(FileShare share)
+    {
+        var (panel, model) = await Connected();
+
+        using (Hold("Model 1a.json", share))
+            Should.Throw<Exception>(() => panel.PointingDeleteModel(model)).Message
+                .ShouldBe("The pointing model Model 1a was not deleted: another program holds Model 1a.json");
+
+        var state = panel.ReadPointingModel();
+        state.ModelId.ShouldBe(model);
+        state.Models.ShouldHaveSingleItem();
+        state.DeletedModels.ShouldBeEmpty();
+        File.Exists(In("Model 1a.json")).ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_model_whose_file_a_newer_version_has_written_since_is_neither_renamed_nor_deleted_and_that_is_said()
+    {
+        var (panel, model) = await Connected();
+        File.WriteAllText(In("Model 1a.json"), Newer);
+        const string why = "Model 1a.json was written by a newer version of GS.Mounts and is left as it is";
+
+        Should.Throw<Exception>(() => panel.PointingChangeModel(model, "Esprit", "", "", false)).Message
+            .ShouldBe("The pointing model Model 1a was not renamed, and nothing else typed was saved: " + why);
+        Should.Throw<Exception>(() => panel.PointingDeleteModel(model)).Message
+            .ShouldBe("The pointing model Model 1a was not deleted: " + why);
+
+        File.ReadAllText(In("Model 1a.json")).ShouldBe(Newer);
+    }
+
+    [Theory]
+    [InlineData(FileShare.None, false)]
+    [InlineData(FileShare.Read, false)]
+    [InlineData(FileShare.None, true)]
+    public async Task An_undo_of_a_delete_that_cannot_be_made_is_refused_to_the_one_who_asked(FileShare share, bool newer)
+    {
+        var (panel, model) = await Connected();
+        panel.PointingDeleteModel(model);
+        await Done();
+        var file = Directory.GetFiles(In("deleted"), "Model 1a.json", SearchOption.AllDirectories).ShouldHaveSingleItem();
+        if (newer) File.WriteAllText(file, Newer);
+
+        using (newer ? null : new FileStream(file, FileMode.Open, FileAccess.Read, share))
+            Should.Throw<Exception>(() => panel.PointingUndoDelete(model)).Message.ShouldBe(
+                "The pointing model Model 1a was not brought back: " + (newer
+                    ? "Model 1a.json was written by a newer version of GS.Mounts and is left as it is"
+                    : "another program holds Model 1a.json"));
+
+        File.Exists(file).ShouldBeTrue();
+        panel.ReadPointingModel().Models.ShouldAllBe(m => m.Id != model);
+        if (newer) return;
+        panel.PointingUndoDelete(model);
+        panel.ReadPointingModel().Models.ShouldContain(m => m.Id == model);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_frame_left_as_it_is_raises_one_alert_at_a_connect_and_is_tried_once(bool newer)
+    {
+        File.WriteAllText(In("frame.json"), Newer);
+        using (newer ? null : Hold("frame.json")) _telescope.Connected = true;
+
+        Files().ShouldHaveSingleItem().Count.ShouldBe(1);
+        // In the server every error anything logs becomes an alert of its own.
+        _h.Monitor.Entries.ShouldNotContain(e => e.Type == MonitorType.Error);
+        _h.Monitor.Entries.Count(e => e.Message.StartsWith("The pointing model could not start", StringComparison.Ordinal))
+            .ShouldBe(1);
+        _h.Slots[1].Mount.PointingModel.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task After_a_frame_was_left_the_switch_turned_off_and_on_tries_it_again()
+    {
+        File.WriteAllText(In("frame.json"), Newer);
+        _telescope.Connected = true;
+        _h.Slots[1].Mount.PointingModel.ShouldBeNull();
+        File.Delete(In("frame.json"));
+
+        _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = false });
+        _h.Settings.UpdateServer(_h.Settings.Server with { PointingModel = true });
+
+        SessionHarness.Until(() => _h.Slots[1].Mount.PointingModel is not null, "the model to start with the switch");
+        await Done();
+    }
+
+    [Fact]
+    public async Task The_alert_of_an_edit_not_saved_ends_when_the_edit_is_saved()
+    {
+        var (panel, model) = await Connected();
+        using (Hold("Model 1a.json"))
+        {
+            panel.PointingChangeModel(model, "Model 1a", "Esprit", "", false);
+            Files().ShouldHaveSingleItem().Resolved.ShouldBeFalse();
+            panel.ReadPointingModel().ModelUnsaved.ShouldBeTrue();
+        }
+
+        panel.PointingChangeModel(model, "Model 1a", "Esprit", "a note", false);
+
+        Files().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+        panel.ReadPointingModel().ModelUnsaved.ShouldBeFalse();
+        File.ReadAllText(In("Model 1a.json")).ShouldContain("Esprit");
+    }
+
+    [Fact]
+    public async Task An_edit_lost_at_the_end_leaves_an_alert_that_says_so()
+    {
+        var (panel, model) = await Connected();
+        using (Hold("Model 1a.json"))
+        {
+            panel.PointingChangeModel(model, "Model 1a", "Esprit", "", false);
+            _telescope.Connected = false;
+        }
+
+        var alert = Files().ShouldHaveSingleItem();
+        alert.Resolved.ShouldBeFalse();
+        alert.Message.ShouldContain("is lost: another program holds Model 1a.json");
+    }
+}

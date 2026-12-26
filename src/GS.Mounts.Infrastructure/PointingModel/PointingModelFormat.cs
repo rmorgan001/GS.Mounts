@@ -43,7 +43,23 @@ internal enum FileLook
 /// <param name="Look">What was found: Held, Older when no step brought it up to date, or Newer.</param>
 /// <param name="Why">What is said of it to the user.</param>
 /// <param name="Cause">The error behind it, for the log, or null.</param>
-internal sealed record LeftFile(FileLook Look, string Why, string? Cause = null);
+/// <param name="Error">For one that is Held, what refused it.</param>
+internal sealed record LeftFile(FileLook Look, string Why, string? Cause = null, Exception? Error = null);
+
+/// <summary>A file was found to be in a newer format as it was about to be written over, and was not.</summary>
+internal sealed class PointingModelNewerFileException(string message) : Exception(message);
+
+/// <summary>
+/// What was asked of a model could not be done for one of its files, and nothing was changed. The message says why, to
+/// follow a colon.
+/// </summary>
+internal sealed class PointingModelFileException(string message) : IOException(message);
+
+/// <summary>
+/// The pointing model did not start, since files of it were left as they are;
+/// <see cref="PointingModelService.StorageWarning"/> has told the user. Trying again straight away would find the same.
+/// </summary>
+public sealed class PointingModelFilesLeftException(string message) : IOException(message);
 
 /// <summary>
 /// What the model files and frame.json share about formats (docs/specs/settings-backups.md): a file in a newer format,
@@ -60,9 +76,10 @@ internal static class PointingModelFormat
     /// <param name="format">The format this build writes.</param>
     /// <param name="patient">Whether to try again for about a second while another program holds the file.</param>
     /// <param name="wait">For a test: what is done in place of the wait between two tries.</param>
-    public static FileLook Look(string path, int format, bool patient, Action? wait)
+    /// <param name="refused">What refused the file, when it is held.</param>
+    public static FileLook Look(string path, int format, bool patient, Action? wait, out Exception? refused)
     {
-        using var open = Hold(path, patient, wait, out var refused);
+        using var open = Hold(path, patient, wait, out refused);
         return open is null ? refused is null ? FileLook.Missing : FileLook.Held : Told(path, format);
     }
 
@@ -90,7 +107,8 @@ internal static class PointingModelFormat
             {
                 if (open is null)
                 {
-                    if (refused is not null) left = new LeftFile(FileLook.Held, HeldNow(what), refused.Message);
+                    if (refused is not null)
+                        left = new LeftFile(FileLook.Held, HeldNow(what), refused.Message, refused);
                     return null;
                 }
 
@@ -120,6 +138,31 @@ internal static class PointingModelFormat
     /// <summary>What is said of a file that cannot be read just now.</summary>
     public static string HeldNow(string what) => $"{what} could not be read just now and is left as it is";
 
+    /// <summary>Why a file could not be read or written, to follow a colon.</summary>
+    public static string Reason(string path, Exception error)
+    {
+        var name = Path.GetFileName(path);
+        return error switch
+        {
+            PointingModelFileException or PointingModelNewerFileException => error.Message,
+            IOException when HeldCodes.Contains(error.HResult) => $"another program holds {name}",
+            _ => $"{name} could not be read or written: {error.Message}",
+        };
+    }
+
+    /// <summary>Why a file that is left as it is cannot be used, to follow a colon.</summary>
+    public static string Reason(string path, LeftFile left) => left switch
+    {
+        { Error: { } error } => Reason(path, error),
+        { Look: FileLook.Newer } => Newer(Path.GetFileName(path)),
+        _ => $"{Path.GetFileName(path)} could not be brought up to date and is left as it is",
+    };
+
+    // What Windows answers when another program has a file open: a sharing or lock violation, and the three of a
+    // replace that could not put the old file out of the way.
+    private static readonly int[] HeldCodes =
+        [.. new[] { 32, 33, 1175, 1176, 1177 }.Select(code => unchecked((int)0x80070000) | code)];
+
     /// <summary>The line for the log of a file left for a cause, or null when there is none to tell.</summary>
     public static string? Line(string path, LeftFile left) =>
         left.Cause is { } cause ? $"file|left|file={Path.GetFileName(path)}|error={cause}" : null;
@@ -128,23 +171,58 @@ internal static class PointingModelFormat
     /// Puts a file written whole to a temporary one in its place, keeping the one before as the backup. A backup that
     /// is newer, or that cannot be read just now and may be, is not written over: the one before is then not kept.
     /// While another program holds the file it is tried again for about a second: this program's own copier reads it.
+    /// The file is looked at before each try, so that one which proves to be newer when it is let go is not replaced.
+    /// When it cannot be done the temporary file is removed.
     /// </summary>
     /// <param name="temporary">The file written.</param>
     /// <param name="path">Where it is to be.</param>
     /// <param name="format">The format this build writes.</param>
     /// <param name="wait">For a test: what is done in place of the wait between two tries.</param>
-    public static void Swap(string temporary, string path, int format, Action? wait)
+    /// <param name="patient">Whether to try again while the file is held; otherwise it is tried once.</param>
+    /// <returns>The backup that was left, so that no new one was kept, or null.</returns>
+    /// <exception cref="PointingModelNewerFileException">The file there is in a newer format.</exception>
+    public static LeftFile? Swap(string temporary, string path, int format, Action? wait, bool patient = true)
     {
-        Files.Patiently(Swapped, wait);
+        try
+        {
+            return patient ? Files.Patiently(Swapped, wait) : Swapped();
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(temporary);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // The next write takes its place.
+            }
+
+            throw;
+        }
 
         // Looked at afresh each time: a replace that failed may have left the file under its backup's name.
-        bool Swapped()
+        LeftFile? Swapped()
         {
-            if (!File.Exists(path)) File.Move(temporary, path);
-            else if (Look(path + ".bak", format, patient: false, null) is FileLook.Newer or FileLook.Held)
-                File.Move(temporary, path, overwrite: true);
-            else File.Replace(temporary, path, path + ".bak");
-            return true;
+            if (!File.Exists(path))
+            {
+                File.Move(temporary, path);
+                return null;
+            }
+
+            if (Look(path, format, patient: false, null, out var refused) == FileLook.Newer)
+                throw new PointingModelNewerFileException(Newer(Path.GetFileName(path)));
+            if (refused is not null) throw refused;
+            var backup = path + ".bak";
+            var look = Look(backup, format, patient: false, null, out refused);
+            if (look is not (FileLook.Newer or FileLook.Held))
+            {
+                File.Replace(temporary, path, backup);
+                return null;
+            }
+
+            File.Move(temporary, path, overwrite: true);
+            return new LeftFile(look, "", Error: refused);
         }
     }
 

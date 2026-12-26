@@ -135,6 +135,65 @@ public sealed class PointingModelBackTests
     }
 
     [Fact]
+    public async Task A_change_in_use_and_not_yet_in_the_file_is_not_said_to_be_saved()
+    {
+        var details = new PointingDetails();
+        await Drawn(State(Refractor), details);
+        details.Acknowledged = true;
+
+        (await Drawn(State(Refractor) with { ModelUnsaved = true }, details)).ShouldNotContain("Model saved");
+    }
+
+    [Theory]
+    [InlineData("Delete")]
+    [InlineData("Undo")]
+    public async Task A_delete_or_undo_that_is_refused_is_said_under_the_buttons(string action)
+    {
+        const string why = "The pointing model Refractor was refused: another program holds Refractor.json";
+        ((Recorded)(object)_panel).Refusal = why;
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        services.AddSingleton<IJSRuntime>(new NoScript());
+        var made = new Made();
+        services.AddSingleton<IComponentActivator>(made);
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            ["State"] = State(Refractor, new DeletedModelState(Guid.NewGuid(), "Old", DateTimeOffset.UtcNow, 4)),
+            ["Details"] = new PointingDetails(), ["Panel"] = _panel, ["Slot"] = 1,
+        });
+
+        var page = await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            var root = await renderer.RenderComponentAsync<PointingModelList>(parameters);
+            root.ToHtmlString().ShouldNotContain(why);
+            // What the button does once its question is answered with yes.
+            await (Task)typeof(PointingModelList).GetMethod(action, BindingFlags.NonPublic | BindingFlags.Instance)!
+                .Invoke(made.List, null)!;
+            typeof(ComponentBase).GetMethod("StateHasChanged", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .Invoke(made.List, null);
+            return root.ToHtmlString();
+        });
+
+        page.ShouldContain($"<p class=\"error\" role=\"alert\">{why}</p>");
+    }
+
+    // Keeps the list of models that was made for a page, to press its buttons.
+    private sealed class Made : IComponentActivator
+    {
+        public PointingModelList? List { get; private set; }
+
+        public IComponent CreateInstance(Type componentType)
+        {
+            var made = (IComponent)Activator.CreateInstance(componentType)!;
+            List = made as PointingModelList ?? List;
+            return made;
+        }
+    }
+
+    [Fact]
     public void The_cards_own_save_is_for_the_settings_and_will_not_drop_what_is_typed_for_the_model()
     {
         var tab = Source("PointsTab.razor");
@@ -310,9 +369,13 @@ public sealed class PointingModelBackTests
     {
         public List<string> Calls { get; set; } = [];
 
+        /// <summary>What everything asked is refused with, or null.</summary>
+        public string? Refusal { get; set; }
+
         protected override object? Invoke(MethodInfo? method, object?[]? args)
         {
             Calls.Add($"{method!.Name} {string.Join(' ', args ?? [])}");
+            if (Refusal is { } refusal) throw new InvalidOperationException(refusal);
             return method.ReturnType is { IsValueType: true } type && type != typeof(void) ? Activator.CreateInstance(type) : null;
         }
     }

@@ -677,17 +677,70 @@ public sealed class PointingModelLibraryTests : IDisposable
     }
 
     [Fact]
-    public void An_edit_to_a_model_whose_file_stays_open_elsewhere_fails_and_changes_nothing()
+    public void An_edit_to_a_model_whose_file_stays_open_elsewhere_is_kept_and_saved_when_it_is_tried_again()
     {
         var made = Library().Create("Model 1a", "Before");
         var waits = 0;
         var library = new PointingModelLibrary(_folder, _clock) { Wait = () => waits++ };
 
         using (HeldOpen(In("Model 1a.json"), FileShare.Read))
-            Should.Throw<IOException>(() => library.Change(made.Id, "Model 1a", "Now", ""));
+        {
+            library.Change(made.Id, "Model 1a", "Now", "")!.Telescope.ShouldBe("Now");
+            waits.ShouldBe(Waits);
+            library.List().ShouldHaveSingleItem().Telescope.ShouldBe("Now");
+            library.Unsaved.ShouldHaveSingleItem().Why.ShouldBe("another program holds Model 1a.json");
+        }
 
-        waits.ShouldBe(Waits);
         Library().List().ShouldHaveSingleItem().Telescope.ShouldBe("Before");
+        File.Exists(In("Model 1a.json.tmp")).ShouldBeFalse();
+        library.SaveUnsaved(patient: false);
+        library.Unsaved.ShouldBeEmpty();
+        Library().List().ShouldHaveSingleItem().Telescope.ShouldBe("Now");
+    }
+
+    [Theory]
+    [InlineData(NewerModel)]
+    [InlineData("""{ "SchemaVersion": 1, "Id": "3f2a8c1e-0000-0000-0000-000000000009", "Name": "Another" }""")]
+    public void A_change_not_yet_saved_is_not_written_over_a_file_that_is_no_longer_the_models(string there)
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("Model 1a", "");
+        using (HeldOpen(In("Model 1a.json"), FileShare.None)) library.Change(model.Id, "Model 1a", "Now", "");
+        FolderState.Put(In("Model 1a.json"), there);
+        var before = FolderState.Of(_folder);
+
+        library.SaveUnsaved(patient: true);
+
+        library.Unsaved.ShouldHaveSingleItem();
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_change_not_yet_saved_goes_with_the_model_when_it_is_deleted_and_brought_back()
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("Model 1a", "");
+        using (HeldOpen(In("Model 1a.json"), FileShare.None)) library.Change(model.Id, "Model 1a", "Now", "");
+
+        library.Delete(model.Id).ShouldBeTrue();
+        library.Unsaved.ShouldBeEmpty();
+        library.Undo(model.Id).ShouldBeTrue();
+
+        Library().List().ShouldHaveSingleItem().Telescope.ShouldBe("Now");
+    }
+
+    [Fact]
+    public void A_model_whose_file_is_taken_away_before_a_change_is_saved_is_written_again()
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("Model 1a", "");
+        using (HeldOpen(In("Model 1a.json"), FileShare.None)) library.Change(model.Id, "Model 1a", "Now", "");
+        File.Delete(In("Model 1a.json"));
+
+        library.List().ShouldHaveSingleItem().Id.ShouldBe(model.Id);
+        library.SaveUnsaved(patient: false);
+
+        Library().List().ShouldHaveSingleItem().Telescope.ShouldBe("Now");
     }
 
     [Fact]
@@ -711,6 +764,52 @@ public sealed class PointingModelLibraryTests : IDisposable
         Directory.GetFiles(_folder).Order().ShouldBe(before.Where(File.Exists));
         File.ReadAllText(In("Model 1a.json.bak")).ShouldBe(NewerModel);
         library.List().ShouldHaveSingleItem().Telescope.ShouldBe("Esprit");
+    }
+
+    // One that lets a file be read lets the look at it succeed, and stops it only at the move itself.
+    [Theory]
+    [InlineData("Model 1a.json", true)]
+    [InlineData("Model 1a.json", false)]
+    [InlineData("Model 1a.points.jsonl", true)]
+    [InlineData("Model 1a.points.jsonl", false)]
+    public void A_rename_or_delete_refused_part_way_leaves_every_file_where_it_was(string held, bool rename)
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("Model 1a", "");
+        library.Change(model.Id, "Model 1a", "Esprit", "");
+        FolderState.Put(In("Model 1a.points.jsonl"), "a night's work\n");
+        var before = Directory.GetFiles(_folder).Order().ToArray();
+
+        using (HeldOpen(In(held), FileShare.Read))
+        {
+            if (rename) Should.Throw<IOException>(() => library.Change(model.Id, "Other", "", ""));
+            else Should.Throw<IOException>(() => library.Delete(model.Id));
+        }
+
+        Directory.GetFiles(_folder).Order().ShouldBe(before);
+        library.Deleted().ShouldBeEmpty();
+        library.List().ShouldHaveSingleItem().Name.ShouldBe("Model 1a");
+        library.Delete(model.Id).ShouldBeTrue();
+        library.Undo(model.Id).ShouldBeTrue();
+        File.ReadAllText(In("Model 1a.points.jsonl")).ShouldBe("a night's work\n");
+    }
+
+    [Fact]
+    public void An_undo_refused_part_way_leaves_the_deleted_model_whole()
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("A", "");
+        FolderState.Put(In("A.points.jsonl"), "a night's work\n");
+        library.Delete(model.Id);
+        var folder = Directory.GetDirectories(In("deleted")).ShouldHaveSingleItem();
+        var before = FolderState.Of(_folder);
+
+        using (HeldOpen(Path.Combine(folder, "A.json"), FileShare.Read))
+            Should.Throw<IOException>(() => library.Undo(model.Id));
+
+        FolderState.Of(_folder).ShouldBe(before);
+        library.Undo(model.Id).ShouldBeTrue();
+        File.ReadAllText(In("A.points.jsonl")).ShouldBe("a night's work\n");
     }
 
     [Fact]

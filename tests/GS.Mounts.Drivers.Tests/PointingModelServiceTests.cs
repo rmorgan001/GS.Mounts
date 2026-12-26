@@ -934,9 +934,9 @@ public sealed class PointingModelServiceTests : IDisposable
         var changes = new List<Guid>();
         _service.ModelChanged += (_, id) => changes.Add(id);
 
-        _service.DeleteModel(before.ModelId);
+        _ = _service.DeleteModel(before.ModelId);
         var after = await Settled();
-        _service.UndoDelete(before.ModelId);
+        _ = _service.UndoDelete(before.ModelId);
         _service.SelectModel(before.ModelId);
         var restored = await Settled();
 
@@ -948,13 +948,38 @@ public sealed class PointingModelServiceTests : IDisposable
         changes.ShouldBe([after.ModelId, before.ModelId]);
     }
 
+    // The frame is saved after each sync, which says nothing of the points log.
+    [Fact]
+    public async Task Syncs_that_cannot_be_written_are_warned_of_though_the_frame_is_and_are_written_when_they_can_be()
+    {
+        Sync(-3.0, 20, false);
+        await Settled();
+        var warnings = new List<string>();
+        _service.StorageWarning += (_, text) => warnings.Add(text);
+        var log = Path.Combine(_folder, "Model 1a.points.jsonl");
+
+        using (new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            foreach (var hours in new[] { -2.0, -1.0, 1.0, 2.0 })
+            {
+                Sync(hours, 10, false);
+                await Settled();
+            }
+        }
+
+        warnings.ShouldHaveSingleItem().ShouldStartWith("The pointing model's files could not be written");
+        Sync(3.0, 20, false);
+        await Settled();
+        File.ReadAllLines(log).Length.ShouldBeGreaterThanOrEqualTo(6);
+    }
+
     [Fact]
     public async Task Renaming_the_active_model_keeps_it_recording_under_the_new_name()
     {
         Sync(-3.0, 20, false);
         var before = await Settled();
 
-        _service.ChangeModel(before.ModelId, "Renamed", "Esprit", "");
+        _ = _service.ChangeModel(before.ModelId, "Renamed", "Esprit", "");
         Sync(1.5, -10, false);
         var after = await Settled();
 
@@ -1346,7 +1371,7 @@ public sealed class PointingModelServiceTests : IDisposable
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
         var portable = await Settled();
-        _service.ChangeModel(portable.ModelId, "Pier", "", "", permanentPier: true);
+        _ = _service.ChangeModel(portable.ModelId, "Pier", "", "", permanentPier: true);
         var one = await Settled();
 
         _h.Clock.Advance(7 * 3600);
@@ -1524,7 +1549,7 @@ public sealed class PointingModelServiceTests : IDisposable
         _service.SetModelSite(model, 3);
         (await Settled()).Models.Single().DefaultSiteId.ShouldBe(3);
 
-        _service.ChangeModel(model, "Renamed", "", "");
+        _ = _service.ChangeModel(model, "Renamed", "", "");
         (await Settled()).Models.Single().DefaultSiteId.ShouldBe(3);
 
         _service.SetModelSite(model, null);
