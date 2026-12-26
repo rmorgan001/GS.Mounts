@@ -801,7 +801,7 @@ public sealed class VersionChangeTests : IDisposable
 
         SetNames().ShouldBe(["GSMounts-0.1.14"]);
         Note().Pending.ShouldBe(Mixture);
-        Note().RemoveNtfyToken.ShouldBeFalse();
+        Note().RemoveNtfyToken.ShouldBeTrue(); // what was intended may have been done
         var note = Note();
         note.Confirm();
         note.Pending.ShouldBe("intended"); // it was still on file
@@ -909,7 +909,7 @@ public sealed class VersionChangeTests : IDisposable
         // As a run leaves it that is stopped when the settings have just been replaced.
         File.WriteAllBytes(file, intended.ShouldNotBeNull());
         Note().Pending.ShouldNotBe(first.Message);
-        Note().RemoveNtfyToken.ShouldBeFalse();
+        Note().RemoveNtfyToken.ShouldBeTrue();
         Directory.CreateDirectory(_data.File(@".gsmounts-put-0123\new"));
         Directory.CreateDirectory(_data.File(@".gsmounts-put-0123\old"));
 
@@ -970,7 +970,7 @@ public sealed class VersionChangeTests : IDisposable
 
         pauses.ShouldBe(18); // ten tries for the hash and ten for the version
         Note().Pending.ShouldBe("earlier");
-        Note().RemoveNtfyToken.ShouldBeFalse();
+        Note().RemoveNtfyToken.ShouldBeTrue(); // the set may be in place
         Start("0.1.14", note: Note());
         Note().Pending.ShouldBe("never said");
         Note().RemoveNtfyToken.ShouldBeTrue();

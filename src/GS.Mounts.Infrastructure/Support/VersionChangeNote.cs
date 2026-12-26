@@ -34,6 +34,11 @@ namespace GS.Mounts.Infrastructure.Support;
 /// for the right server having to enter it again.
 /// </para>
 /// <para>
+/// The token counts as one to be removed while an intention that says so is not settled, too: its set may be in place.
+/// The mark of the intention stays with it when the token has been removed, so that once it is confirmed the token is
+/// to be removed again, and a user who entered one meanwhile has to enter it once more.
+/// </para>
+/// <para>
 /// No method throws. Each that changes the note gives true only when the file holds what this object does; after a
 /// false, the change is held all the same unless the file could not be read, and the next such call writes it. Safe
 /// for use by several threads.
@@ -93,12 +98,15 @@ public sealed class VersionChangeNote
         }
     }
 
-    /// <summary>The saved ntfy token is still to be removed, or it cannot be told because the file is held.</summary>
+    /// <summary>
+    /// The saved ntfy token is still to be removed, or may have to be: the file is held, or what was intended is not
+    /// settled.
+    /// </summary>
     public bool RemoveNtfyToken
     {
         get
         {
-            lock (_gate) return !IsRead() || _content.RemoveNtfyToken;
+            lock (_gate) return !IsRead() || _content.RemoveNtfyToken || _content.Intended is { RemoveNtfyToken: true };
         }
     }
 
@@ -109,7 +117,7 @@ public sealed class VersionChangeNote
     /// <summary>The text has been acknowledged, and goes. The mark for the token stays.</summary>
     public bool Clear() => Change(c => c with { Message = null });
 
-    /// <summary>The token has been removed, and the mark for it goes.</summary>
+    /// <summary>The token has been removed, and the mark for it goes. That of an intention stays with it.</summary>
     public bool TokenRemoved() => Change(c => c with { RemoveNtfyToken = false });
 
     /// <summary>

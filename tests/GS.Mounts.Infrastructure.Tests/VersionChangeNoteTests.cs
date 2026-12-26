@@ -90,15 +90,44 @@ public sealed class VersionChangeNoteTests : IDisposable
         var note = Note();
         note.Intend("one", true, Hash);
         note.Pending.ShouldBeNull();
-        note.RemoveNtfyToken.ShouldBeFalse();
-        ShouldHold(null, false);
+        ShouldHold(null, true);
 
         note.Set("earlier");
         note.Pending.ShouldBe("earlier");
-        ShouldHold("earlier", false);
+        ShouldHold("earlier", true);
         // And setting a text has not dropped it.
         Note().Confirm();
         ShouldHold("one", true);
+    }
+
+    // The set may be in place, with settings that name another server.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void While_an_intention_is_not_settled_the_token_is_to_be_removed_if_it_says_so(bool removeToken)
+    {
+        var note = Note();
+
+        note.Intend("one", removeToken, Hash);
+
+        note.RemoveNtfyToken.ShouldBe(removeToken);
+        ShouldHold(null, removeToken);
+    }
+
+    [Fact]
+    public void Removing_the_token_leaves_an_intention_which_marks_it_again_once_confirmed()
+    {
+        var note = Note();
+        note.Intend("one", true, Hash);
+
+        note.TokenRemoved().ShouldBeTrue();
+
+        ShouldHold(null, true);
+        Note().Confirm();
+        ShouldHold("one", true);
+        // The mark is now a settled one, and goes.
+        Note().TokenRemoved();
+        ShouldHold("one", false);
     }
 
     [Fact]
