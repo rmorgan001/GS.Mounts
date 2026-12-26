@@ -34,6 +34,11 @@ namespace GS.Mounts.Infrastructure.Support;
 /// <c>was</c> too, and the list says where there was none. When all is put back they are put back with it; and the
 /// tidying leaves a <c>.bak</c> that a save has made since.
 /// </para>
+/// <para>
+/// A <c>.bak</c> that is held leaves the work of a put to be tidied by a later call, and there can be several. Each
+/// list has the number of its put, one more than the highest of those still there, and by that they are tidied, oldest
+/// first. Of several that replaced one file, only the newest has what is to be its <c>.bak</c>.
+/// </para>
 /// </summary>
 /// <param name="data">The data folder.</param>
 /// <param name="patiently">Does something that a file held for a moment may stop, as often as that is worth.</param>
@@ -58,6 +63,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     private const string FolderMark = "|folder";
     private const string Backup = ".bak";
     private const string NoneMark = "|none";
+    // No file's name begins so.
+    private const string OrderMark = "|put|";
 
     /// <summary>
     /// Replaces the live files and folders by those of a set. Curves or models that the set has no folder of go too:
@@ -73,7 +80,7 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         var work = Path.Combine(data, Working + Guid.NewGuid().ToString("N"));
         try
         {
-            CopyIn(set, work);
+            CopyIn(set, work, Works().Select(Order).DefaultIfEmpty(0).Max() + 1);
             Exchange(work);
         }
         catch (Exception e)
@@ -82,7 +89,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             Mend();
             return false;
         }
-        Finish(work);
+        // With any that are left from before, or one of those would be taken for the newest later.
+        FinishDone();
         log(false, $"The set in {set} was put in place");
         return true;
     }
@@ -106,6 +114,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
                 whole &= Mend(work, out var kept);
                 putAside ??= kept;
             }
+            // Only now: what is undone puts back the .bak from before it, and that is still one of an earlier put.
+            if (whole) FinishDone();
             return whole;
         }
         catch (Exception e)
@@ -137,8 +147,7 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         try
         {
             if (!Has(work, Old)) Tidy(work);
-            else if (IsDone(work)) Finish(work);
-            else putAside = Undo(work);
+            else if (!IsDone(work)) putAside = Undo(work);
             return true;
         }
         catch (Exception e)
@@ -148,8 +157,19 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         }
     }
 
+    // The number of a put among those whose work is still there. Without one it is from before there were any.
+    private int Order(string work)
+    {
+        var list = Path.Combine(work, Copied);
+        string[] lines = [];
+        patiently(() => lines = File.Exists(list) ? File.ReadAllLines(list) : []);
+        return lines.Where(l => l.StartsWith(OrderMark, StringComparison.Ordinal))
+            .Select(l => int.TryParse(l[OrderMark.Length..], CultureInfo.InvariantCulture, out var order) ? order : 0)
+            .FirstOrDefault();
+    }
+
     // Nothing live is changed.
-    private void CopyIn(string set, string work)
+    private void CopyIn(string set, string work, int order)
     {
         var made = Path.Combine(work, New);
         var was = Path.Combine(work, Was);
@@ -179,7 +199,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         }
         using var list = new FileStream(Path.Combine(work, Copied), FileMode.CreateNew, FileAccess.Write);
         using (var writer = new StreamWriter(list, leaveOpen: true))
-            foreach (var line in Lines(made).Concat(none)) writer.WriteLine(line);
+            foreach (var line in Lines(made).Concat(none).Append(string.Create(
+                         CultureInfo.InvariantCulture, $"{OrderMark}{order}"))) writer.WriteLine(line);
         list.Flush(flushToDisk: true);
     }
 
@@ -221,8 +242,15 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             Replace(Path.Combine(made, name), Path.Combine(data, name));
     }
 
+    // Tidies after every put that is in place.
+    private void FinishDone() => Attempt("tidying after a set was put in place", () =>
+    {
+        var done = Works().Where(w => Has(w, Old) && IsDone(w)).OrderBy(Order).ToArray();
+        for (var i = 0; i < done.Length; i++) Finish(done[i], done[(i + 1)..]);
+    });
+
     // Everything is in place. The new folder goes last, as without it the old one would say nothing.
-    private void Finish(string work)
+    private void Finish(string work, string[] newer)
     {
         var was = Path.Combine(work, Was);
         var whole = true;
@@ -230,7 +258,14 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             foreach (var name in VersionFolders.Placed)
                 whole &= Attempt($"keeping {name}{Backup}", () =>
                 {
-                    if (!Has(was, name) || IsSavedSince(name, work)) return;
+                    if (!Has(was, name)) return;
+                    // A newer put has replaced that file again, and has the one that is to be kept.
+                    if (newer.Select(w => Path.Combine(w, Was)).Any(w => Directory.Exists(w) && Has(w, name)))
+                    {
+                        patiently(() => FolderMirror.Remove(Path.Combine(was, name)));
+                        return;
+                    }
+                    if (IsSavedSince(name, work)) return;
                     var replaced = Path.Combine(was, name);
                     // First, as a save could not write over it.
                     patiently(() => FolderMirror.MakeWritable(new FileInfo(replaced)));
@@ -266,7 +301,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     }
 
     // The settings have not been replaced. Each step can be stopped, and the next call goes on from there.
-    // Returns the folder that what was written meanwhile was put aside in, if anything was.
+    // Returns the folder that what was written meanwhile was put aside in, if anything was. One that is kept only for a
+    // .bak that could not be put back is in the log, and is no news for the user.
     private string? Undo(string work)
     {
         var made = Path.Combine(work, New);
@@ -306,13 +342,16 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
                 MakeReadOnly(Path.Combine(data, name));
 
         // A server that ran before this was put right may have written among the new files, and that is nowhere else.
-        if (!whole || Directory.GetDirectories(work, Between + "*").Prepend(made).SelectMany(Lines)
-            .Any(l => !l.EndsWith(FolderMark, StringComparison.Ordinal) && !copied.Contains(l)))
+        var written = Directory.GetDirectories(work, Between + "*").Prepend(made).SelectMany(Lines)
+            .Any(l => !l.EndsWith(FolderMark, StringComparison.Ordinal) && !copied.Contains(l));
+        if (written || !whole)
         {
             var kept = Path.GetFullPath(Path.Combine(data, Kept + Guid.NewGuid().ToString("N")));
             patiently(() => Directory.Move(work, kept));
-            log(true, $"The live files were part replaced and are put back. What was written meanwhile is in {kept}");
-            return kept;
+            log(true, "The live files were part replaced and are put back. "
+                      + (written ? "What was written meanwhile" : $"The {Backup} from before, which could not be,")
+                      + $" is in {kept}");
+            return written ? kept : null;
         }
         patiently(() => Directory.Delete(old));
         Tidy(work);

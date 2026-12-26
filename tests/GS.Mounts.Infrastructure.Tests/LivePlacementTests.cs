@@ -713,6 +713,169 @@ public sealed class LivePlacementTests : IDisposable
         Held(kept).ShouldContain(@"was\settings.json.bak = older");
     }
 
+    // Held so that it cannot even be told whether it is another.
+    [Theory]
+    [InlineData("settings.json", false)]
+    [InlineData("settings.json", true)]
+    [InlineData("sites.json", false)]
+    [InlineData("sites.json", true)]
+    public void With_a_backup_held_only_what_was_in_fact_written_meanwhile_is_reported_as_put_aside(
+        string name, bool saved)
+    {
+        PutSteps(7);
+        if (saved) Save(name, "written meanwhile");
+        string? aside;
+        using (new FileStream(_data.File(name + ".bak"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Placement().Mend(out aside).ShouldBeTrue();
+
+        // The .bak from before is kept either way.
+        var kept = Directory.GetDirectories(_data.Path, LivePlacement.Kept + "*").ShouldHaveSingleItem();
+        Held(kept).ShouldContain($@"was\{name}.bak = older");
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(kept));
+        aside.ShouldBe(saved ? kept : null);
+        _log.Any(e => e.Message.Contains("written meanwhile")).ShouldBe(saved);
+        File.ReadAllText(_data.File(name)).ShouldBe(name.Replace(".json", " old"));
+    }
+
+    // A put with each set in turn while the .bak files are held, so that each leaves its work. The works are then given
+    // the names, whose order is that of the folder's list.
+    private void PutWithBackupsHeld(string[] names, params string[] sets)
+    {
+        using var settings = Hold("settings.json.bak");
+        using var sites = Hold("sites.json.bak");
+        for (var i = 0; i < sets.Length; i++)
+        {
+            var before = Directory.GetDirectories(_data.Path, LivePlacement.Working + "*");
+            Placement().Put(sets[i]).ShouldBeTrue();
+            var work = Directory.GetDirectories(_data.Path, LivePlacement.Working + "*").Except(before)
+                .ShouldHaveSingleItem();
+            Directory.Move(work, _data.File(LivePlacement.Working + names[i]));
+        }
+
+        FileStream Hold(string name) => new(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.Read);
+    }
+
+    private void ShouldHaveBackupsOf(string word)
+    {
+        foreach (var file in new[] { "settings", "sites" })
+            File.ReadAllText(_data.File(file + ".json.bak")).ShouldBe($"{file} {word}");
+        Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
+    }
+
+    // To another version, back, and to the other again, whose set has not changed: it is the live file's in the first
+    // work as well as in the last.
+    [Theory]
+    [InlineData("1", "2", "3")]
+    [InlineData("1", "3", "2")]
+    [InlineData("2", "1", "3")]
+    [InlineData("2", "3", "1")]
+    [InlineData("3", "1", "2")]
+    [InlineData("3", "2", "1")]
+    public void A_backup_held_through_three_puts_is_the_file_the_last_replaced_whatever_the_works_are_called(
+        string first, string second, string third)
+    {
+        using var back = new TempDirectory();
+        Fill(back.Path, "back");
+        PutWithBackupsHeld([first, second, third], _set.Path, back.Path, _set.Path);
+        File.ReadAllText(_data.File("settings.json.bak")).ShouldBe("older");
+
+        Placement().Mend().ShouldBeTrue();
+
+        ShouldHaveBackupsOf("back");
+        File.ReadAllText(_data.File("settings.json")).ShouldBe("settings new");
+    }
+
+    // One set twice, edited by hand in between: the live file is again that of the first work's set, which would take
+    // it that its own .bak is still to be made if it were not tidied with the second.
+    [Fact]
+    public void A_put_that_can_replace_the_backup_leaves_no_older_one_to_do_it_later()
+    {
+        PutWithBackupsHeld(["1"], _set.Path);
+        foreach (var file in new[] { "settings", "sites" })
+            File.WriteAllText(_data.File(file + ".json"), file + " back");
+        // Held until the second put has replaced the settings, which is after it has looked at the first.
+        using var settings = new FileStream(_data.File("settings.json.bak"), FileMode.Open, FileAccess.Read,
+            FileShare.Read);
+        using var sites = new FileStream(_data.File("sites.json.bak"), FileMode.Open, FileAccess.Read,
+            FileShare.Read);
+
+        Placement(() =>
+        {
+            if (File.ReadAllText(_data.File("settings.json")) != "settings new") return;
+            settings.Dispose();
+            sites.Dispose();
+        }).Put(_set.Path).ShouldBeTrue();
+        Placement().Mend().ShouldBeTrue();
+
+        ShouldHaveBackupsOf("back");
+    }
+
+    [Theory]
+    [InlineData("1", "2")]
+    [InlineData("2", "1")]
+    public void Edited_by_hand_after_two_puts_the_settings_still_have_the_file_the_last_replaced_as_their_backup(
+        string first, string second)
+    {
+        using var newest = new TempDirectory();
+        Fill(newest.Path, "newest");
+        PutWithBackupsHeld([first, second], _set.Path, newest.Path);
+        foreach (var name in new[] { "settings.json", "sites.json" })
+            File.WriteAllText(_data.File(name), "edited by hand");
+
+        Placement().Mend().ShouldBeTrue();
+
+        ShouldHaveBackupsOf("new");
+    }
+
+    [Theory]
+    [InlineData("1", "2")]
+    [InlineData("2", "1")]
+    public void Saved_after_two_puts_the_settings_keep_the_backup_the_save_made(string first, string second)
+    {
+        using var newest = new TempDirectory();
+        Fill(newest.Path, "newest");
+        PutWithBackupsHeld([first, second], _set.Path, newest.Path);
+        foreach (var name in new[] { "settings.json", "sites.json" }) Save(name, "saved since");
+
+        Placement().Mend().ShouldBeTrue();
+
+        ShouldHaveBackupsOf("newest");
+    }
+
+    // The second put is killed before its last step, with the first one's work still there: the undo gives back the
+    // .bak from before the second, and only then is the first one's put in.
+    [Theory]
+    [InlineData("1", "2")]
+    [InlineData("2", "1")]
+    public void A_put_killed_part_way_is_undone_before_an_earlier_one_is_tidied(string first, string second)
+    {
+        using var newest = new TempDirectory();
+        Fill(newest.Path, "newest");
+        PutWithBackupsHeld([first], _set.Path);
+        using var killed = new TempDirectory();
+        using (new FileStream(_data.File("settings.json.bak"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (new FileStream(_data.File("sites.json.bak"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Placement(() =>
+            {
+                if (Directory.GetFileSystemEntries(killed.Path).Length == 0 && Placement().IsPartDone())
+                    CopyWithTimes(_data.Path, killed.Path);
+            }).Put(newest.Path).ShouldBeFalse();
+        var work = Directory.GetDirectories(killed.Path, LivePlacement.Working + "*")
+            .Where(w => Path.GetFileName(w) != LivePlacement.Working + first).ShouldHaveSingleItem();
+        Directory.Move(work, killed.File(LivePlacement.Working + second));
+
+        Placement(data: killed.Path).Mend(out var aside).ShouldBeTrue();
+
+        aside.ShouldBeNull();
+        foreach (var file in new[] { "settings", "sites" })
+        {
+            File.ReadAllText(killed.File(file + ".json")).ShouldBe(file + " new");
+            File.ReadAllText(killed.File(file + ".json.bak")).ShouldBe(file + " old");
+        }
+        Directory.GetDirectories(killed.Path, ".*").ShouldBeEmpty();
+    }
+
     // As the set's sites were once taken out before the user's were put back.
     [Fact]
     public void Sites_written_while_there_were_none_do_not_take_the_place_of_the_user_s_own()
