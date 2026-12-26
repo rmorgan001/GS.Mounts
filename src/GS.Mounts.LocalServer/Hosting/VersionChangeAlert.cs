@@ -31,9 +31,19 @@ public static class VersionChangeAlert
     /// </summary>
     /// <param name="alerts">Where it is raised.</param>
     /// <param name="note">The one note of the data folder for this run.</param>
-    public static void Watch(IAlertService alerts, VersionChangeNote note)
+    /// <param name="said">
+    /// What this start itself has to say, for when the note cannot give it: another program held the file.
+    /// </param>
+    public static void Watch(IAlertService alerts, VersionChangeNote note, string? said = null)
     {
-        if (note.Pending is not { } message) return;
+        var message = note.Pending;
+        if (message is null && said is not null)
+        {
+            // It may be let go of by now, and then the next start says it again too.
+            note.Set(said);
+            message = said;
+        }
+        if (message is null) return;
         var raised = alerts.Raise(
             AlertCatalog.SettingsVersionChange, AlertSeverity.Warning, null, "Settings", message).Id;
         var done = 0;

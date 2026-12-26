@@ -17,6 +17,7 @@ using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.WebUI.ViewModels;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
@@ -315,6 +316,98 @@ public sealed class VersionChangeAlertTests : IDisposable
 
         var again = Unread(next).ShouldHaveSingleItem();
         (again.Message, again.Open).ShouldBe(("Put back.", true));
+    }
+
+    // The start's own result has the text when the note's file is held.
+    [Fact]
+    public void With_the_note_held_at_the_start_what_this_start_did_is_said_all_the_same()
+    {
+        ChangeOfVersion("An earlier one.");
+        VersionChangeNote note;
+        using var alerts = Service();
+        using (new FileStream(
+                   Path.Combine(_folder, VersionChangeNote.Name), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            note = Note();
+            note.Pending.ShouldBeNull();
+
+            VersionChangeAlert.Watch(alerts, note, "Put back.");
+        }
+
+        Said(alerts).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+        // Let go of since, it is cleared as any other.
+        alerts.Acknowledge(Said(alerts).Single().Id);
+        Told();
+        Said(alerts).ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+        Note().Pending.ShouldBeNull();
+    }
+
+    // Held a moment ago and not now: it is on file for the next start too.
+    [Fact]
+    public void What_the_note_lacks_and_can_take_again_is_said_at_the_next_start_too()
+    {
+        using (var first = Service())
+            VersionChangeAlert.Watch(first, Note(), "Put back.");
+
+        using var next = Service();
+        Start(next);
+
+        Unread(next).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+    }
+
+    [Fact]
+    public void With_the_same_in_the_note_and_from_this_start_one_notice_is_raised()
+    {
+        ChangeOfVersion("Put back.");
+        using var alerts = Service();
+
+        VersionChangeAlert.Watch(alerts, Note(), "Put back.");
+
+        Said(alerts).ShouldHaveSingleItem().Count.ShouldBe(1);
+    }
+
+    // The X of its message, in the corner of a page.
+    [Fact]
+    public void Closing_its_message_acknowledges_it_and_it_is_not_raised_at_the_next_start()
+    {
+        using (var first = Service())
+        {
+            var corner = new ToastsViewModel(first, _time) { Warnings = true };
+            ChangeOfVersion("Put back.");
+            Start(first);
+            corner.Refresh();
+
+            corner.Dismiss(corner.Shown.ShouldHaveSingleItem().Alert.Id);
+            Told();
+
+            corner.Shown.ShouldBeEmpty();
+            Said(first).ShouldHaveSingleItem().Acknowledged.ShouldBeTrue();
+            Note().Pending.ShouldBeNull();
+        }
+
+        using var next = Service();
+        Start(next);
+
+        Unread(next).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Its_message_going_by_itself_and_another_s_being_closed_acknowledge_nothing()
+    {
+        using var alerts = Service();
+        var corner = new ToastsViewModel(alerts, _time) { Warnings = true };
+        ChangeOfVersion("Put back.");
+        Start(alerts);
+        alerts.Raise(AlertCatalog.ServerClock, AlertSeverity.Warning, null, "Server", "The clock is out");
+        corner.Refresh();
+
+        corner.Dismiss(corner.Shown.Single(t => t.Alert.Key == AlertCatalog.ServerClock).Alert.Id);
+        _time.Advance(ToastsViewModel.ErrorFor);
+        corner.Refresh();
+
+        corner.Shown.ShouldBeEmpty();
+        alerts.All().Count(a => a.Unread).ShouldBe(2);
+        Note().Pending.ShouldBe("Put back.");
     }
 
     // The service, with a count of those who listen, and ways to tell them and to hide what it holds.

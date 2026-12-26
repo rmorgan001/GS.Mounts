@@ -365,6 +365,14 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
         foreach (var gone in _seen.Keys.Except(all.Select(a => a.Id)).ToList()) _seen.Remove(gone);
     }
 
-    /// <summary>Takes one down; the alert itself is not marked seen.</summary>
-    public void Dismiss(long id) => _toasts.RemoveAll(t => t.Alert.Id == id);
+    /// <summary>
+    /// Takes one down. The alert itself is not marked read, but for that of a change of version: it is raised again at
+    /// every start until it is read, and who closes it has read it.
+    /// </summary>
+    public void Dismiss(long id)
+    {
+        var read = _toasts.Exists(t => t.Alert.Id == id && t.Alert.Key == AlertCatalog.SettingsVersionChange);
+        _toasts.RemoveAll(t => t.Alert.Id == id);
+        if (read) alerts.Acknowledge(id);
+    }
 }
