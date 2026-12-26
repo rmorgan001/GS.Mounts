@@ -253,6 +253,10 @@ public sealed class SiteManager : ISiteManager
         var messages = new List<string>();
         var sites = new List<Site>();
         var unusable = new List<JsonNode?>();
+        // What is no list has no place in the file that is written; an entry that cannot be used stays in it.
+        var dropped = new List<string>();
+        if (root["sites"] is { } other and not JsonArray)
+            dropped.Add($"The sites in sites.json are not a list and are left out: {SettingsJson.Show(other)}.");
         var list = root["sites"] as JsonArray ?? [];
         foreach (var entry in list)
         {
@@ -282,7 +286,8 @@ public sealed class SiteManager : ISiteManager
             }
         }
         var stored = root["nextId"] is JsonValue number && number.TryGetValue(out int next) ? next : 1;
-        return new StoreContent<Data>(new Data(Following(stored, sites, unusable), sites, unusable), messages);
+        return new StoreContent<Data>(new Data(Following(stored, sites, unusable), sites, unusable), messages,
+            Dropped: dropped);
     }
 
     private static string Unused(string name, List<Site> sites)

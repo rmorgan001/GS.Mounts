@@ -408,6 +408,39 @@ public sealed class SiteManagerTests : IDisposable
         Open().GetAll().Count.ShouldBe(1);
     }
 
+    // An entry that cannot be used stays in the file. What is no list has no place in the file that is written.
+    [Fact]
+    public void Sites_that_are_no_list_are_kept_in_a_file_no_save_replaces()
+    {
+        const string text = """{ "schemaVersion": 1, "nextId": 4, "sites": { "id": 3, "name": "lost" } }""";
+        File.WriteAllText(FilePath, text);
+
+        var sites = new SiteManager(_folder.Path, _settings, _time, appVersion: "0.1.14");
+        foreach (var name in new[] { "a", "b" }) sites.Create(Input(name));
+
+        var kept = Directory.GetFiles(_folder.Path, "sites.dropped-*.json").ShouldHaveSingleItem();
+        File.ReadAllText(kept).ShouldBe(text);
+        sites.LoadMessages.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            m => m.ShouldContain("\"lost\""), m => m.ShouldContain(Path.GetFileName(kept)));
+    }
+
+    [Fact]
+    public void A_site_whose_number_is_used_twice_stays_in_the_file_through_every_save()
+    {
+        File.WriteAllText(FilePath, """
+            { "schemaVersion": 1, "sites": [
+              { "id": 1, "name": "first", "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3 },
+              { "id": 1, "name": "second", "latitudeDeg": 4, "longitudeDeg": 5, "elevationM": 6 } ] }
+            """);
+
+        var sites = new SiteManager(_folder.Path, _settings, _time, appVersion: "0.1.14");
+        foreach (var name in new[] { "a", "b" }) sites.Create(Input(name));
+
+        File.ReadAllText(FilePath).ShouldContain("\"second\"");
+        sites.Warning.ShouldNotBeNull().ShouldContain("1 site in sites.json cannot be used");
+        Directory.GetFiles(_folder.Path, "sites.dropped-*").ShouldBeEmpty();
+    }
+
     [Fact]
     public void A_newer_file_is_read_but_never_written()
     {

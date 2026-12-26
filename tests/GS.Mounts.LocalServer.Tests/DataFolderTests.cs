@@ -21,6 +21,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Sites;
@@ -221,6 +222,36 @@ public sealed class DataFolderTests : IDisposable
 
         File.Exists(Path.Combine(_support, "settings.v1.bak")).ShouldBeTrue();
         Everything(_normal).ShouldBeEmpty();
+    }
+
+    // As left by 0.1.13, whose file says no version: this start writes it, and leaves the second entry out.
+    [Fact]
+    public void A_mount_entry_the_first_start_of_a_version_leaves_out_is_warned_of_with_the_file_that_has_it()
+    {
+        var text = $$"""
+            { "schemaVersion": {{SettingsService.CurrentVersion}}, "slots": [
+              { "slot": 1, "driverId": "Simulator", "displayName": "used" },
+              { "slot": 1, "driverId": "Simulator", "displayName": "left out" } ] }
+            """;
+        File.WriteAllText(Path.Combine(_normal, "settings.json"), text);
+        var environment = new SnapshotEnvironment("1.2.3", "w", "n", () => null);
+        using var alerts = new AlertService(_h.Monitor);
+
+        using var data = Open(Resolve(), folder => new SnapshotService(
+            folder, _logs, environment, (_, _) => { },
+            versions: new VersionFolders(
+                folder, environment, SettingsService.CurrentVersion, SiteManager.CurrentVersion, (_, _) => { }),
+            version: new BuildVersion(1, 2, 3)));
+        data.RaiseLoadWarnings(alerts);
+
+        data.Settings.GetSlot(1).DisplayName.ShouldBe("used");
+        File.ReadAllText(Path.Combine(_normal, "settings.json")).ShouldNotContain("left out");
+        var kept = Directory.GetFiles(_normal, "settings.dropped-*.json").ShouldHaveSingleItem();
+        File.ReadAllText(kept).ShouldBe(text);
+        var alert = alerts.All().ShouldHaveSingleItem();
+        alert.Severity.ShouldBe(AlertSeverity.Warning);
+        alert.Message.ShouldContain("left out");
+        alert.Message.ShouldContain(Path.GetFileName(kept));
     }
 
     [Fact]

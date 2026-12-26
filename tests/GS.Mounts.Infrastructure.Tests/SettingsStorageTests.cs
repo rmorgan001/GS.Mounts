@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
@@ -342,5 +344,145 @@ public sealed class SettingsStorageTests : IDisposable
         settings.UpdateSlot(1, s => s with { DisplayName = "Shed" });
         settings.GetSlot(1).DisplayName.ShouldBe("Shed");
         Open().GetSlot(1).DisplayName.ShouldBe("Shed");
+    }
+
+    // ---- Mount entries that cannot be used ---------------------------------------------------------------
+
+    private SettingsService OpenAs(string version) => new(_folder.Path, appVersion: version);
+
+    private string[] Kept() =>
+        [.. Directory.GetFiles(_folder.Path, "settings.dropped-*").Select(f => Path.GetFileName(f)).Order()];
+
+    private static string With(string entry, string? version = null) => $$"""
+        { "schemaVersion": {{SettingsService.CurrentVersion}}, {{(version is null ? "" : $"\"appVersion\": \"{version}\",")}}
+          "slots": [ { "slot": 2, "displayName": "the first" }, {{entry}} ] }
+        """;
+
+    [Theory]
+    [InlineData("""{ "slot": 2, "displayName": "EQ8-R" }""")]
+    [InlineData("""{ "slot": 0, "displayName": "EQ8-R" }""")]
+    [InlineData("""{ "slot": 7, "displayName": "EQ8-R" }""")]
+    [InlineData("""{ "slot": "one", "displayName": "EQ8-R" }""")]
+    [InlineData("""{ "displayName": "EQ8-R" }""")]
+    public void A_mount_entry_the_start_s_save_leaves_out_is_kept_in_a_file_no_save_replaces(string entry)
+    {
+        var text = With(entry);
+        File.WriteAllText(FilePath, text);
+
+        var settings = OpenAs("0.1.14");
+
+        settings.GetSlot(2).DisplayName.ShouldBe("the first");
+        File.ReadAllText(FilePath).ShouldNotContain("EQ8-R"); // it was saved
+        var kept = Kept().ShouldHaveSingleItem();
+        kept.ShouldMatch(@"^settings\.dropped-\d{8}-\d{6}\.json$");
+        settings.LoadMessages.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            m => m.ShouldContain("\"EQ8-R\""), m => m.ShouldContain(kept));
+        settings.Warning.ShouldBeNull();
+        foreach (var name in new[] { "a", "b", "c" }) settings.UpdateSlot(1, s => s with { DisplayName = name });
+        OpenAs("0.1.15");
+        File.ReadAllText(Backup).ShouldNotContain("EQ8-R");
+        File.ReadAllText(_folder.File(kept)).ShouldBe(text);
+        Kept().ShouldBe([kept]);
+        Directory.GetFiles(_folder.Path, "*.tmp").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Mounts_that_are_no_list_are_kept_too()
+    {
+        var text = $$"""{ "schemaVersion": {{SettingsService.CurrentVersion}}, "slots": { "2": "EQ8-R" } }""";
+        File.WriteAllText(FilePath, text);
+
+        var settings = OpenAs("0.1.14");
+
+        var kept = Kept().ShouldHaveSingleItem();
+        File.ReadAllText(_folder.File(kept)).ShouldBe(text);
+        settings.LoadMessages.ShouldHaveSingleItem().ShouldContain(kept);
+    }
+
+    // Edited by hand under one version: no start writes the file, and the first change would leave the entry out.
+    [Fact]
+    public void A_file_that_is_not_saved_at_the_start_is_kept_all_the_same_and_once()
+    {
+        var text = With("""{ "slot": 2, "displayName": "EQ8-R" }""", "0.1.14");
+        File.WriteAllText(FilePath, text);
+
+        OpenAs("0.1.14").LoadMessages.ShouldHaveSingleItem().ShouldContain("settings.dropped-");
+        var again = OpenAs("0.1.14");
+
+        File.ReadAllText(FilePath).ShouldBe(text);
+        var kept = Kept().ShouldHaveSingleItem(); // the same file is not kept at each start
+        again.LoadMessages.ShouldHaveSingleItem().ShouldContain(kept);
+        again.UpdateSlot(1, s => s with { DisplayName = "a" });
+        File.ReadAllText(_folder.File(kept)).ShouldBe(text);
+        // Another one is, beside the first.
+        var other = With("""{ "slot": 2, "displayName": "EQ8-R as well" }""", "0.1.14");
+        File.WriteAllText(FilePath, other);
+        OpenAs("0.1.14");
+        Kept().Select(k => File.ReadAllText(_folder.File(k))).ShouldBe([text, other], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Until_the_file_with_the_entry_can_be_kept_it_is_not_written()
+    {
+        var text = With("""{ "slot": 2, "displayName": "EQ8-R" }""");
+        File.WriteAllText(FilePath, text);
+        var refused = new FileSystemAccessRule(
+            WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles, AccessControlType.Deny);
+        var folder = new DirectoryInfo(_folder.Path);
+        var access = folder.GetAccessControl();
+        access.AddAccessRule(refused);
+        folder.SetAccessControl(access);
+        SettingsService settings;
+        try
+        {
+            settings = OpenAs("0.1.14");
+        }
+        finally
+        {
+            access.RemoveAccessRule(refused);
+            folder.SetAccessControl(access);
+        }
+
+        File.ReadAllText(FilePath).ShouldBe(text);
+        Kept().ShouldBeEmpty();
+        settings.LoadMessages.ShouldContain(m => m.Contains("\"EQ8-R\"") && m.Contains("could not be kept"));
+        settings.IsReadOnly.ShouldBeFalse();
+
+        settings.UpdateSlot(1, s => s with { DisplayName = "a" });
+
+        File.ReadAllText(_folder.File(Kept().ShouldHaveSingleItem())).ShouldBe(text);
+        File.ReadAllText(FilePath).ShouldNotContain("EQ8-R");
+    }
+
+    [Fact]
+    public void An_entry_left_out_of_a_backup_that_was_recovered_from_is_kept_too()
+    {
+        var text = With("""{ "slot": 9, "displayName": "EQ8-R" }""");
+        File.WriteAllText(Backup, text);
+        File.WriteAllText(FilePath, "damaged");
+
+        var settings = OpenAs("0.1.14");
+        foreach (var name in new[] { "a", "b" }) settings.UpdateSlot(1, s => s with { DisplayName = name });
+
+        var kept = Kept().ShouldHaveSingleItem();
+        File.ReadAllText(_folder.File(kept)).ShouldBe(text);
+        settings.LoadMessages.ShouldContain(m => m.Contains("\"EQ8-R\"") && m.Contains(kept));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Of_a_file_that_is_never_written_nothing_is_kept(bool memoryOnly)
+    {
+        var text = memoryOnly
+            ? With("""{ "slot": 2, "displayName": "EQ8-R" }""")
+            : """{ "schemaVersion": 99, "slots": [ { "slot": 9, "displayName": "EQ8-R" } ] }""";
+        File.WriteAllText(FilePath, text);
+
+        var settings = new SettingsService(_folder.Path, memoryOnly: memoryOnly, appVersion: "0.1.14");
+
+        settings.LoadMessages.ShouldContain(m => m.Contains("\"EQ8-R\"") && !m.Contains("settings.dropped-"));
+        Directory.GetFiles(_folder.Path).ShouldBe([FilePath]);
+        File.ReadAllText(FilePath).ShouldBe(text);
     }
 }

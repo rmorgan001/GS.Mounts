@@ -37,16 +37,21 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
     {
         var migrated = false;
         var messages = new List<string>();
+        // These have no place in the settings, so a save would leave them out of the file.
+        var dropped = new List<string>();
         var server = Server(root, messages);
         var slots = new SortedDictionary<int, SlotSettings>();
         if (root["slots"] is { } list and not JsonArray)
-            messages.Add($"slots: {SettingsJson.Show(list)} is not a list and is ignored");
+            dropped.Add($"The mounts in settings.json are not a list and are left out: {SettingsJson.Show(list)}.");
         foreach (var entry in root["slots"] as JsonArray ?? [])
         {
             var number = SlotNumber(entry);
             if (number is null || slots.ContainsKey(number.Value))
             {
-                messages.Add($"A slot entry is ignored: {SettingsJson.Show(entry)}");
+                var why = number is { } used
+                    ? $"an earlier one is for {SlotLabel.ChooserName(used)} too"
+                    : $"its slot is not a number from 1 to {SlotSettings.SlotCount}";
+                dropped.Add($"A mount entry in settings.json is left out, as {why}: {SettingsJson.Show(entry)}.");
                 continue;
             }
             // In place, so that the file written carries the driver's settings as they now are.
@@ -55,7 +60,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             var slot = Slot(node, number.Value, messages);
             slots[number.Value] = slot;
         }
-        return new StoreContent<SettingsData>(new SettingsData(server, slots), messages, migrated);
+        return new StoreContent<SettingsData>(new SettingsData(server, slots), messages, migrated, dropped);
     }
 
     private static int? SlotNumber(JsonNode? entry)

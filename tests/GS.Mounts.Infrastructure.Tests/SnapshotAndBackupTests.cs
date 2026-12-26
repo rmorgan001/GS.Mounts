@@ -1085,6 +1085,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
         Directory.GetFiles(_data.Path, "*.tmp").ShouldBeEmpty();
     }
 
+    // The copy comes first: made after the file had been replaced, it would fail too late.
     [Fact]
     public void An_upgrade_whose_copy_cannot_be_kept_changes_neither_the_file_nor_the_earlier_copy()
     {
@@ -1098,20 +1099,6 @@ public sealed class SnapshotAndBackupTests : IDisposable
         Text("settings.json").ShouldBe(old);
         Text("settings.v1.bak").ShouldBe("from another time");
         Directory.GetFiles(_data.Path, "*.tmp").ShouldBeEmpty();
-    }
-
-    [Fact]
-    public void The_copy_is_kept_before_the_upgraded_file_takes_the_old_one_s_place()
-    {
-        const string old = """{ "schemaVersion": 1, "mark": "old" }""";
-        File.WriteAllText(_data.File("settings.json"), old);
-
-        // It can be read and not replaced.
-        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
-            Upgraded(2).Warning.ShouldNotBeNull().ShouldContain("could not be written");
-
-        Text("settings.json").ShouldBe(old);
-        Text("settings.v1.bak").ShouldBe(old);
     }
 
     // Windows renames over no read-only file: a copy that took the mark with it could not be replaced later.

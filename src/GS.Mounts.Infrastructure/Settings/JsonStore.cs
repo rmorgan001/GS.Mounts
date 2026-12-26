@@ -28,7 +28,11 @@ internal sealed class MigrationException(string message) : Exception(message);
 /// <param name="Value">The content.</param>
 /// <param name="Messages">What had to be changed to use it.</param>
 /// <param name="Migrated">Parts of it were brought up to date, so it should be saved.</param>
-internal sealed record StoreContent<T>(T Value, IReadOnlyList<string> Messages, bool Migrated = false);
+/// <param name="Dropped">
+/// What is left out of it and the next write will not have, a sentence for each. The file is kept before that.
+/// </param>
+internal sealed record StoreContent<T>(
+    T Value, IReadOnlyList<string> Messages, bool Migrated = false, IReadOnlyList<string>? Dropped = null);
 
 /// <summary>
 /// One versioned JSON file: loaded and migrated at start, recovered if damaged, never overwritten when a newer
@@ -40,6 +44,11 @@ internal sealed record StoreContent<T>(T Value, IReadOnlyList<string> Messages, 
 /// Two kinds of backup are kept (spec section 14.1.2): <c>name.json.bak</c> is the file as it was before the last
 /// save, and is what a damaged file is recovered from; <c>name.vN.bak</c> is the file as it was before an upgrade
 /// from version N, written once for that upgrade and never by a save. The last three of those are kept.
+/// </para>
+/// <para>
+/// A file with something in it that the content has no place for, such as a second entry for one mount, is first kept
+/// as <c>name.dropped-date-time.json</c>: the next write leaves that out, and the one after takes it from the
+/// <c>.bak</c>. No save replaces such a file and none is removed; until it can be made, the file is not written.
 /// </para>
 /// </summary>
 /// <typeparam name="T">The content as the program holds it.</typeparam>
@@ -67,6 +76,10 @@ internal sealed class JsonStore<T> where T : class
     private JsonObject _root = [];
     // A backup was there and another program would not let it be read.
     private bool _blocked;
+    // What the content leaves out of the file it came from; that file, while it is still to be kept; and its copy.
+    private IReadOnlyList<string> _dropped = [];
+    private string? _droppedFrom;
+    private string? _keptAs;
     private readonly Lock _reading;
 
     /// <summary>Loads the file, if there is one.</summary>
@@ -104,6 +117,7 @@ internal sealed class JsonStore<T> where T : class
         {
             if (!_memoryOnly) Directory.CreateDirectory(folder);
             Load();
+            SayDropped();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -188,6 +202,7 @@ internal sealed class JsonStore<T> where T : class
         }
         try
         {
+            KeepDropped();
             var temporary = _path + ".tmp";
             WriteThrough(temporary, file);
             Patiently(() =>
@@ -287,7 +302,7 @@ internal sealed class JsonStore<T> where T : class
             Newer = true;
             try
             {
-                Adopt(root, version);
+                Adopt(root, version, _path);
             }
             catch (MigrationException e)
             {
@@ -301,7 +316,7 @@ internal sealed class JsonStore<T> where T : class
         {
             var older = version < _version;
             if (older) KeepBeforeUpgrade(version);
-            var migrated = Adopt(root, version);
+            var migrated = Adopt(root, version, _path);
             if (_memoryOnly || !(migrated || LacksThisVersion())) return;
             // A driver's own settings can be brought up to date within a version of the file.
             if (migrated && !older) KeepBeforeUpgrade(version);
@@ -323,6 +338,50 @@ internal sealed class JsonStore<T> where T : class
     private bool LacksThisVersion() =>
         _appVersion is not null
         && !(_root["appVersion"] is JsonValue value && value.TryGetValue(out string? wrote) && wrote == _appVersion);
+
+    // Once the content is settled. What is left out is said with where it is still to be found, at each start that
+    // finds it, whether or not that start writes the file.
+    private void SayDropped()
+    {
+        if (_dropped.Count == 0) return;
+        var where = "";
+        if (!IsReadOnly)
+        {
+            try
+            {
+                KeepDropped();
+                if (_keptAs is not null) where = $" The file as it was is kept as {_keptAs}.";
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                where = $" The file as it was could not be kept, and until it is no change is saved: {e.Message}";
+            }
+        }
+        _messages.AddRange(_dropped.Select(d => d + where));
+    }
+
+    // Before the first write that leaves something out. It throws if the file cannot be kept, and is tried again then.
+    private void KeepDropped()
+    {
+        if (_droppedFrom is not { } from) return;
+        if (File.Exists(from)) _keptAs = KeptAside(from);
+        _droppedFrom = null;
+    }
+
+    // The name of a copy of the file under a name of its own: the one an earlier start made, if there is one.
+    private string KeptAside(string from)
+    {
+        var start = $"{_name}.dropped-";
+        var length = new FileInfo(from).Length;
+        foreach (var made in new DirectoryInfo(_folder).GetFiles(start + "*.json").Where(f => f.Length == length))
+            if (Patiently(() => File.ReadAllBytes(made.FullName).AsSpan().SequenceEqual(File.ReadAllBytes(from))))
+                return made.Name;
+        var name = start + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
+        var kept = name;
+        for (var i = 2; File.Exists(Path.Combine(_folder, kept + ".json")); i++) kept = $"{name}_{i}";
+        KeepWhole(from, Path.Combine(_folder, kept + ".json"));
+        return kept + ".json";
+    }
 
     // The file as it stands, kept apart from the backups saving makes.
     private void KeepBeforeUpgrade(int version)
@@ -376,8 +435,8 @@ internal sealed class JsonStore<T> where T : class
         }
     }
 
-    // Takes a parsed file as the content. True if it was brought up to date.
-    private bool Adopt(JsonObject source, int version)
+    // Takes what was parsed from a file as the content. True if it was brought up to date.
+    private bool Adopt(JsonObject source, int version, string path)
     {
         var root = (JsonObject)source.DeepClone();
         var migrated = version < _version;
@@ -390,6 +449,8 @@ internal sealed class JsonStore<T> where T : class
         _root = root;
         Value = content.Value;
         _messages.AddRange(content.Messages);
+        _dropped = content.Dropped ?? [];
+        _droppedFrom = _dropped.Count > 0 ? path : null;
         return migrated || content.Migrated;
     }
 
@@ -432,7 +493,7 @@ internal sealed class JsonStore<T> where T : class
             try
             {
                 var (root, version) = Parse(Patiently(() => File.ReadAllText(backup.FullName)));
-                Adopt(root, version);
+                Adopt(root, version, backup.FullName);
                 if (version > _version) IsReadOnly = true;
                 return backup.Name;
             }
