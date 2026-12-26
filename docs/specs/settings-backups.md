@@ -182,9 +182,8 @@ When a set replaces the live files:
 - settings.json and sites.json are each replaced whole, as a save replaces them. A file the set does not hold is
   left as it is. The live `Pec` and `PointingModels` folders are replaced by the set's. A set without one of the two
   is of a version that had no curves, or no models, and the live folder goes: see the departures below. The owner's
-  decision,
-  2026-12-26, asked with the cost named: a curve captured or a model built under 0.1.15 is not in use under
-  0.1.14, and stays in 0.1.15's folder until 0.1.15 runs again. The set stays whole so that the model named in
+  decision, 2026-12-26, asked with the cost named: a curve captured or a model built under 0.1.15 is not in use
+  under 0.1.14, and stays in 0.1.15's folder until 0.1.15 runs again. The set stays whole so that the model named in
   the settings, and the frame, are in step with the models.
 - Whether each mount is parked, PEC's note of what its step count counts from, and each mount's frame.json come
   back as the set has them. The owner's decision, 2026-12-26: the last state that version saved is good enough
@@ -202,8 +201,8 @@ When a set replaces the live files:
   lasting alert is resolved at each start), so it is a new kind: what is to be said is kept in a file of its own
   in the data folder, not in notices.json, which 0.1.13 would clear; it is raised again at each start until
   acknowledged, which closing its message does too; it is not sent to the phone (changed as built: see the
-  departures below); and a second change of
-  version before it is acknowledged replaces what is to be said, the log having both.
+  departures below); and a second change of version before it is acknowledged replaces what is to be said, the log
+  having both.
 - The access code itself is in the secrets file and is not touched. If a set has network access on and no code
   is saved, nobody gets in from the network until one is set, as today.
 

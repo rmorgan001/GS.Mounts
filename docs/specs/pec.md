@@ -202,8 +202,8 @@ Added by the owner while it was built (2026-12-08):
   one's choice: nothing that imports or resets settings changes them. The one exception is a version's kept set put
   back at a change of version ([settings-backups.md](settings-backups.md), added 2026-12-26). It brings back the
   lineage, the step offset and the list of ended lineages as that version last saved them, and with them that
-  version's curves, the whole set of them as it stood, or none if it had none. If the mount's step count has since been rewritten, as by
-  a sync under another version, a curve can count as in step and be at the wrong place on the worm: resync it. A
+  version's curves, the whole set of them as it stood, or none if it had none. If the mount's step count has
+  since been rewritten, as by a sync under another version, a curve can count as in step and be at the wrong place on the worm: resync it. A
   mount's settings file read onto a slot
   (`ISettingsFiles.ImportSlot`) keeps that slot's own, whichever mount the file was written from; the import from
   another mount or a file (mount-import.md) and its Undo take nothing of PEC; Reset to defaults keeps them. (Changed
