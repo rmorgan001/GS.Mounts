@@ -2,6 +2,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- The picture Windows shows for the program, and so for the shortcuts that start it. -->
+    <ApplicationIcon>Resources\greenswamp.ico</ApplicationIcon>
     <!-- The tray icon, and Windows power and session events. -->
     <UseWindowsForms>true</UseWindowsForms>
     <!-- The pages are in a library, so the host must be told to include Blazor's own script. -->
