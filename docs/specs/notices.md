@@ -137,8 +137,9 @@ never pops up. The Notices page, the menu count, the menu dots and the tray are 
 badge's total can be less than the menu's.
 
 One notice is outside these choices (2026-12-26): that of a change of version
-([settings-backups.md](settings-backups.md)). Its message shows on every page, whatever is ticked and though warnings
-do not pop up, until it is closed or marked read. Closing it marks it read. The badge follows the ticks as before.
+([settings-backups.md](settings-backups.md)). Its message shows on every page on the computer, whatever is
+ticked and though warnings do not pop up, until it is closed or marked read. Closing it marks it read. The badge
+follows the ticks as before. The phone hand control (`/hc`) shows no notices, this one included, as before.
 
 While Critical is unticked the card says so (2026-12-24): that mount's pages and pop-outs will show no badge and no
 corner message for a safety stop or a mount that may still be moving, and the Notices page and the menu still show

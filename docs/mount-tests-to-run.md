@@ -50,10 +50,10 @@ commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start fro
   on, and `GSMounts-0.1.15` appears beside `GSMounts-0.1.14`. Change the setting again. On a simulator slot, capture
   or import a PEC curve and build a small pointing model.
 - [ ] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were put
-  back and stays, through a restart too, until you close it or mark it read. It shows in the corner of every page, a
-  mount's own pages too, and on the Notices page. The setting is what 0.1.14 had. The curve
-  and the model made under 0.1.15 are not in use, and are in `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check
-  where the mount stands.
+  back and stays, through a restart too, until you close it or mark it read. It shows in the corner of every page on
+  the computer, a mount's own pages too, and on the Notices page. Look for it on the computer, not on the phone's hand
+  control. The setting is what 0.1.14 had. The curve and the model made under 0.1.15 are not in use, and are in
+  `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check where the mount stands.
 - [ ] **A version's folder deleted.** Install 0.1.15 again: its setting, the curve and the model are back. Stop it,
   delete `GSMounts-0.1.15` and start it: the notice says the settings of GS.Mounts 0.1.14 were put back (brought
   forward to 0.1.15). `GSMounts-0.1.15\Earlier\1` holds what 0.1.15 had, the curve and the model too, and is kept

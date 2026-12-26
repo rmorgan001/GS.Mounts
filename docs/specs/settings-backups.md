@@ -288,10 +288,10 @@ What the design said or left open, what was built instead, and why.
   the kept set is put in place, and stays there until you acknowledge it. If the server stops in between, the next
   start sees whether the set went in. It can still be lost in rare cases: see "Known small faults" below.
 - **An unread notice is listed once**, not once for each start since.
-- **It shows as a message in the corner of every page**, before any other message, until you close it or mark it read.
-  A mount's own pages show it too, and it shows though messages for warnings are not switched on. It is raised before
-  any page is open, and the message of any other alert raised then is not shown: without this you would have seen a
-  count and no words.
+- **It shows as a message in the corner of every page on the computer**, before any other message, until you close it
+  or mark it read. The phone hand control shows no notices, as before. A mount's own pages show it too, and it shows
+  though messages for warnings are not switched on. It is raised before any page is open, and the message of any other
+  alert raised then is not shown: without this you would have seen a count and no words.
 - **Closing its message marks it read**, so it is not raised at the next start, and it goes from the other pages.
   Closing the message of any other alert still leaves that alert unread.
 - **What a start itself did is what it says**, though the notice's file is held then or still has an earlier text.
@@ -310,6 +310,8 @@ What the design said or left open, what was built instead, and why.
   which version the live files are of. The next write files it in `Earlier`, though only curves or models differ, as it
   may be the only copy of them. It is then never removed by the program and is not one of the five. Its manifest has
   the trigger `not-put-back`, by which it is known. A manifest that is damaged is replaced by one that says only that.
+  It is not filed if the live files are the same, the curves and models too: there is then nothing to lose. What cannot
+  be compared counts as differing.
 - **That it is still to be filed is marked on the disk**, in `.set-apart` in the version's folder, so that a later run
   does it if this one keeps nothing. The mark goes when the set has been filed, or has been put back after all.
 - **A curves or models folder that is gone or cannot be reached takes nothing out of the newest set.** A new numbered
@@ -399,8 +401,11 @@ What the design said or left open, what was built instead, and why.
   later run can write over its curves and models. The log warns of it.
 - With the live settings.json missing or damaged at the start, and a .bak from another version with the same settings,
   the running version's own set can be written over with that version's curves and models.
-- If another program holds the live settings.json all through a start, the version's set is kept in `Earlier` for good
-  although nothing may have changed. Only the log says so.
+- If another program holds the live settings.json all through a start, or it has no version line and cannot be
+  written, and something in it, a curve or a model has changed since the version's set was last written, that set is
+  kept in `Earlier` for good although it may not have been another version that changed it. Only the log says so.
+- If a version's own set was not put back and is the same as the live files, it is not filed. The notice still says that
+  it is kept until you delete it, though later saves bring it up to date like any other newest set.
 - A link in the live `Pec` or `PointingModels` folder that points into `BackupSettings` would copy a set into itself.
 - A change of version that cannot file the live files can delay the start by ten seconds or more.
 - In rare cases, with a file held or a stop at the wrong moment, the notice is lost or is not raised again at the next
