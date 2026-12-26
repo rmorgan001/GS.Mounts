@@ -86,7 +86,9 @@ it.OldPlatform=È richiesta la piattaforma ASCOM 7 o successiva, ma è installat
 zh.OldPlatform=需要 ASCOM Platform 7 或更高版本，当前安装的是 %1。最新版本见 https://ascom-standards.org
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
+; Ticked unless the user unticks it: the owner looked for the shortcut after a first install on a laptop,
+; 2026-12-25. An upgrade keeps what was chosen at the last install, so there the box must be ticked once.
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "removesettings"; Description: "{cm:RemoveSettings}"; Flags: unchecked
 
 [Dirs]

@@ -131,6 +131,18 @@ public sealed class InstallerTests
         code.ShouldContain("CompareText(ParamStr(I), '/KEEPSETTINGS')");
     }
 
+    // The owner's choice, 2026-12-25. Removing the settings stays a box to tick.
+    [Fact]
+    public void A_desktop_shortcut_is_offered_ticked_and_made_only_if_it_stays_ticked()
+    {
+        var tasks = Section("Tasks").Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("Name:")).ToList();
+
+        tasks.Single(t => t.Contains("\"desktopicon\"")).ShouldNotContain("unchecked");
+        tasks.Single(t => t.Contains("\"removesettings\"")).ShouldContain("Flags: unchecked");
+        Section("Icons").ShouldContain("Name: \"{autodesktop}\\{#MyAppName}\"; Filename: \"{app}\\{#MyAppExe}\"; "
+                                       + "Tasks: desktopicon");
+    }
+
     [Fact]
     public void It_requires_ASCOM_Platform_7()
     {

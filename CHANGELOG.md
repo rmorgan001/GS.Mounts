@@ -10,6 +10,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Changed
 
+- **Installer:** "Create a desktop shortcut" is now ticked to begin with. If you are upgrading, the installer keeps what you chose last time, so tick it once to get the shortcut.
 - **Settings copies:** only the last 20 copies in BackupSettings are kept, and they were used up in an evening: the server took one each time the mount was parked, unparked, synced or connected, and one for every Save, changed or not. A copy is now taken only after a save that changes a setting. The newest copy, in LatestSettings, is still kept up to date.
 - **ASCOM:** the driver's DriverInfo now gives the release in full, such as "GreenSwamp Mounts 0.1.13, GPL v3", so a ConformU report or a program's driver details say which release was running. DriverVersion is still the two numbers ASCOM asks for.
 
