@@ -177,6 +177,12 @@ public sealed class PointingModelLibrary
     /// <summary>For a test: told each time a held file is about to be tried again, in place of the wait.</summary>
     internal Action? Wait { get; set; }
 
+    /// <summary>For a test: called after each step of a move of a model's files, where the computer may go off.</summary>
+    internal Action? Moved { get; set; }
+
+    /// <summary>For a test: called when a model file has been looked for, before it is known that it is not there.</summary>
+    internal Action? Looked { get; set; }
+
     /// <summary>A line for the log: why a file a load left as it is could not be used.</summary>
     internal event Action<string>? Report;
 
@@ -216,7 +222,7 @@ public sealed class PointingModelLibrary
                 if (there is not null && there.Id != id)
                     throw new PointingModelFileException($"{stem}.json is another model's file now");
                 // Read and damaged: it is not to become the backup.
-                if (there is null && File.Exists(path)) Quarantine(path, null);
+                if (_damaged) Quarantine(path, null);
                 Save(stem, info, patient);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -342,7 +348,7 @@ public sealed class PointingModelLibrary
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
-        var (shown, stem) = Free(name, entry.Stem);
+        var (shown, stem) = Free(name, entry.Stem, to => IsSpare(to, _folder, entry.Stem));
         var info = entry.Info with { Name = shown, Telescope = telescope.Trim(), Note = note.Trim(), PermanentPier = permanentPier ?? entry.Info.PermanentPier, ModifiedUtc = _time.GetUtcNow() };
         if (stem != entry.Stem)
         {
@@ -416,19 +422,32 @@ public sealed class PointingModelLibrary
     }
 
     /// <summary>A new model with another's details and measurements. Null when there is no such model.</summary>
+    /// <exception cref="PointingModelFileException">The points log could not be copied; no model was made.</exception>
     public PointingModelInfo? Copy(Guid id, string name)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
-        var copy = Create(name, entry.Info.Telescope);
-        var points = Path.Combine(_folder, entry.Stem + PointsSuffix);
-        if (File.Exists(points)) File.Copy(points, Path.Combine(_folder, PointsFile(copy.Id)));
-        if (entry.Info.CarryFromUtc is { } from) CarryNothingBefore(copy.Id, from);
-        if (entry.Info.RateFromUtc is { } rated) RateNothingBefore(copy.Id, rated);
-        if (entry.Info.OtherMountUtc is { } elsewhere) TakenElsewhereBefore(copy.Id, elsewhere);
-        if (entry.Info.Fingerprint is { } mount) UsedWith(copy.Id, mount);
-        if (entry.Info.DefaultSiteId is { } site) AtSite(copy.Id, site);
-        return Change(copy.Id, copy.Name, copy.Telescope, entry.Info.Note, entry.Info.PermanentPier);
+        var now = _time.GetUtcNow();
+        var (shown, stem) = Free(name, null);
+        var copy = entry.Info with
+        {
+            SchemaVersion = Format, Id = Guid.NewGuid(), Name = shown, CopyFrom = null, CopyInto = null,
+            CreatedUtc = now, ModifiedUtc = now,
+        };
+        // The syncs first: a copy without them would be taken for a whole one.
+        var points = Path.Combine(_folder, stem + PointsSuffix);
+        CopyLog(Path.Combine(_folder, entry.Stem + PointsSuffix), points);
+        try
+        {
+            Write(stem, copy);
+        }
+        catch
+        {
+            RemoveCopy(points);
+            throw;
+        }
+
+        return copy;
     }
 
     /// <summary>A model as one file to take away, or null when there is no such model.</summary>
@@ -536,7 +555,7 @@ public sealed class PointingModelLibrary
             return false;
         }
 
-        var (shown, stem) = Free(found.Info.Name, null);
+        var (shown, stem) = Free(found.Info.Name, null, to => IsSpare(to, found.Folder, found.Stem));
         Move(found.Folder, found.Stem, _folder, stem);
         _read[stem] = found.Info;
         if (shown != found.Info.Name) Save(stem, found.Info with { Name = shown, ModifiedUtc = _time.GetUtcNow() });
@@ -570,8 +589,9 @@ public sealed class PointingModelLibrary
             if (name.Length == StampFormat.Length) continue;
             if (_time.GetUtcNow() - when > KeepDeleted)
             {
-                // One a newer version deleted is that version's to remove.
-                if (!HoldsNewer(folder)) RemoveDeleted(folder);
+                // One a newer version deleted is that version's to remove. A points log with no model beside it is that
+                // of a model whose move was stopped part way.
+                if (!HoldsNewer(folder) && !HasLogAlone(folder)) RemoveDeleted(folder);
                 continue;
             }
 
@@ -585,6 +605,9 @@ public sealed class PointingModelLibrary
 
         return found;
     }
+
+    private static bool HasLogAlone(string folder) => Directory.GetFiles(folder, "*" + PointsSuffix)
+        .Any(log => !File.Exists(log[..^PointsSuffix.Length] + ".json"));
 
     private (string Stem, PointingModelInfo Info)? Find(Guid id)
     {
@@ -616,11 +639,11 @@ public sealed class PointingModelLibrary
             var info = Open(path, out var why, patient);
             if (info is null && why is null)
             {
-                if (File.Exists(path)) Quarantine(path, problems);
+                if (_damaged) Quarantine(path, problems);
                 path += ".bak";
                 info = Open(path, out why, patient);
                 if (info is not null) Write(stem, info);
-                else if (why is null && File.Exists(path)) Quarantine(path, problems);
+                else if (_damaged) Quarantine(path, problems);
             }
 
             if (why?.Look == FileLook.Held)
@@ -658,14 +681,23 @@ public sealed class PointingModelLibrary
         static bool Same(string one, string other) => string.Equals(one, other, StringComparison.OrdinalIgnoreCase);
     }
 
+    // Whether the file last opened was read and found damaged, and not merely missing.
+    private bool _damaged;
+
     // A model from its file, brought up to date first if it is older. Null when it is damaged or not there, and when
     // it is to be left as it is: then with why.
     private PointingModelInfo? Open(string path, out LeftFile? left, bool patient = true)
     {
-        var info = PointingModelFormat.Open(
-            path, Called(path), Format, Steps, patient && !_held.ContainsKey(path), Wait, Read, out left);
-        Remember(path, left?.Error);
-        return info;
+        while (true)
+        {
+            _damaged = false;
+            var info = PointingModelFormat.Open(
+                path, Called(path), Format, Steps, patient && !_held.ContainsKey(path), Wait, Read, out left);
+            Remember(path, left?.Error);
+            Looked?.Invoke();
+            // Not there at the look and there now, as when a scanner puts back what it took: it is still to be read.
+            if (info is not null || left is not null || _damaged || !File.Exists(path)) return info;
+        }
     }
 
     private FileLook Look(string path)
@@ -696,16 +728,17 @@ public sealed class PointingModelLibrary
         if (!File.Exists(path)) return null;
         try
         {
-            return JsonSerializer.Deserialize<PointingModelInfo>(File.ReadAllText(path), Json) is { } info
-                   && info.SchemaVersion == Format
-                   && info.Id != Guid.Empty && info.Name is { Length: > 0 } && info.Telescope is not null && info.Note is not null
-                ? info
-                : null;
+            var info = JsonSerializer.Deserialize<PointingModelInfo>(File.ReadAllText(path), Json);
+            if (info is { Name.Length: > 0, Telescope: not null, Note: not null } && info.SchemaVersion == Format
+                && info.Id != Guid.Empty)
+                return info;
         }
-        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        catch (JsonException)
         {
-            return null;
         }
+
+        _damaged = true;
+        return null;
     }
 
     // A damaged file is kept, out of the way, and never discarded (spec 10.3).
@@ -768,12 +801,17 @@ public sealed class PointingModelLibrary
 
     // A model's files, and those kept from before they were brought up to date. A backup in a newer format stays. With
     // one that cannot be read just now, and may be newer, nothing is moved: left behind, a backup that proved to be
-    // this model's own would bring it back under its old name. They are moved together or not at all: a file that is
-    // refused has those moved before it put back, so that a model is never parted from its syncs.
+    // this model's own would bring it back under its old name.
+    //
+    // A model is never parted from its syncs, wherever this is stopped, as by the computer going off: the points log is
+    // copied first and the one there was goes last, so that whichever place has the model file has the syncs too. What
+    // is left over is then a spare copy (IsSpare), and at worst the backup, under a name nothing reads: a backup with
+    // its own name and no model file beside it is another copy of the model. A file that is refused has those moved
+    // before it put back.
     private void Move(string from, string stem, string to, string toStem)
     {
         var moving = new List<string>();
-        string[] suffixes = [PointsSuffix, PointsSuffix + ".bak", .. Kept(from, stem), ".json.bak", ".json"];
+        string[] suffixes = [PointsSuffix + ".bak", .. Kept(from, stem), ".json.bak", ".json"];
         foreach (var suffix in suffixes)
         {
             var source = Path.Combine(from, stem + suffix);
@@ -784,44 +822,162 @@ public sealed class PointingModelLibrary
             if (look != FileLook.Newer) moving.Add(suffix);
         }
 
+        string From(string suffix) => Path.Combine(from, stem + suffix);
+        string To(string suffix) => Path.Combine(to, toStem + suffix);
+        var steps = new List<(string From, string To)>();
+        foreach (var suffix in moving)
+            steps.Add((From(suffix), To(suffix == ".json.bak" ? ".json.bak.tmp" : suffix)));
+        if (moving.Contains(".json.bak")) steps.Add((To(".json.bak.tmp"), To(".json.bak")));
+
         var made = !Directory.Exists(to);
         Directory.CreateDirectory(to);
-        var moved = new Stack<string>();
-        foreach (var suffix in moving)
+        // A change of capitals alone leaves the log the same file, which goes by a move as the others do.
+        var (log, newLog) = (From(PointsSuffix), To(PointsSuffix));
+        var copied = false;
+        if (string.Equals(log, newLog, StringComparison.OrdinalIgnoreCase))
         {
-            var source = Path.Combine(from, stem + suffix);
+            if (File.Exists(log)) steps.Add((log, newLog));
+        }
+        else
+        {
             try
             {
-                MoveOne(source, Path.Combine(to, toStem + suffix));
-                moved.Push(suffix);
+                copied = CopyLog(log, newLog);
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (PointingModelFileException)
             {
-                var why = PointingModelFormat.Reason(source, e);
-                foreach (var back in moved)
-                {
-                    try
-                    {
-                        MoveOne(Path.Combine(to, toStem + back), Path.Combine(from, stem + back));
-                    }
-                    catch (Exception stuck) when (stuck is IOException or UnauthorizedAccessException)
-                    {
-                        why += $". Its file {stem + back} could not be put back and is now "
-                               + Path.Combine(to, toStem + back);
-                    }
-                }
-
-                if (made && !Directory.EnumerateFileSystemEntries(to).Any()) RemoveDeleted(to);
-                throw new PointingModelFileException(why);
+                RemoveIfEmpty();
+                throw;
             }
+        }
+
+        if (copied) Moved?.Invoke();
+        var done = new Stack<(string From, string To)>();
+        var now = log;
+        try
+        {
+            foreach (var step in steps)
+            {
+                now = step.From;
+                MoveOne(step.From, step.To);
+                done.Push(step);
+                Moved?.Invoke();
+            }
+
+            now = log;
+            if (copied)
+            {
+                Patiently(() => File.Delete(log));
+                Moved?.Invoke();
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            var why = PointingModelFormat.Reason(now, e);
+            var stuck = false;
+            foreach (var step in done)
+            {
+                try
+                {
+                    MoveOne(step.To, step.From);
+                }
+                catch (Exception again) when (again is IOException or UnauthorizedAccessException)
+                {
+                    stuck = true;
+                    why += $". Its file {Path.GetFileName(step.From)} could not be put back and is now {step.To}";
+                }
+            }
+
+            // With the model file stuck where it was moved to, its syncs stay with it, in both places.
+            if (copied && !stuck) RemoveCopy(newLog);
+            RemoveIfEmpty();
+            throw new PointingModelFileException(why);
+        }
+
+        void RemoveIfEmpty()
+        {
+            if (made && !Directory.EnumerateFileSystemEntries(to).Any()) RemoveDeleted(to);
         }
     }
 
-    private void MoveOne(string from, string to) => Settings.JsonStore<object>.Patiently(() =>
+    // A backup on its way under another name may meet what an earlier stop left there.
+    private void MoveOne(string from, string to) =>
+        Patiently(() => File.Move(from, to, overwrite: to.EndsWith(".json.bak.tmp", StringComparison.Ordinal)));
+
+    private void Patiently(Action act) => Settings.JsonStore<object>.Patiently(() =>
     {
-        File.Move(from, to);
+        act();
         return true;
     }, Wait);
+
+    // Copies a points log, whole and on the disk before it has its name. False when there is none.
+    private bool CopyLog(string log, string copy)
+    {
+        if (!File.Exists(log)) return false;
+        var temporary = copy + ".tmp";
+        try
+        {
+            Patiently(() =>
+            {
+                using (var source = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.Read))
+                using (var target = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    source.CopyTo(target);
+                    target.Flush(flushToDisk: true);
+                }
+
+                // One there already is a spare that Free allowed, with nothing in it that this one lacks.
+                File.Move(temporary, copy, overwrite: File.Exists(copy) && Within(copy, log));
+            });
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            RemoveCopy(temporary);
+            throw new PointingModelFileException(PointingModelFormat.Reason(log, e));
+        }
+    }
+
+    // A copy that is not wanted after all. Left where it is held, it is a spare.
+    private static void RemoveCopy(string copy)
+    {
+        try
+        {
+            File.Delete(copy);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
+    // Whether the points log that has this name to itself in the mount's folder is a spare left by a move of this
+    // model that was stopped, and what else has the name is of the same move: none of it is to be numbered away from,
+    // and none is written over but the log, which the model's own has all of.
+    private bool IsSpare(string stem, string from, string fromStem)
+    {
+        var there = Path.Combine(_folder, stem + PointsSuffix);
+        var own = Path.Combine(from, fromStem + PointsSuffix);
+        if (!File.Exists(there)) return false;
+        if (Kept(_folder, stem).Append(PointsSuffix + ".bak").Any(s =>
+                File.Exists(Path.Combine(_folder, stem + s)) && File.Exists(Path.Combine(from, fromStem + s))))
+            return false;
+        try
+        {
+            if (File.Exists(own)) return Within(there, own);
+            // A deleted model with no log of its own: an earlier build moved the log back first, and was stopped. But
+            // not where the log is another deleted model's.
+            return from != _folder && !DeletedEntries().Any(d =>
+                Path.Combine(d.Folder, d.Stem + PointsSuffix) is var log && File.Exists(log) && Within(there, log));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new PointingModelFileException(PointingModelFormat.Reason(there, e));
+        }
+    }
+
+    // Whether a points log has nothing that another lacks: a log only grows, so a copy made earlier begins it.
+    private bool Within(string log, string other) => Settings.JsonStore<object>.Patiently(
+        () => File.ReadAllBytes(other).AsSpan().StartsWith(File.ReadAllBytes(log)), Wait);
 
     // What follows the stem in the names of the files kept from before a model was brought up to date.
     private static IEnumerable<string> Kept(string folder, string stem) => !Directory.Exists(folder) ? [] :
@@ -829,7 +985,8 @@ public sealed class PointingModelLibrary
             .Where(s => ModelFileName.Match(s) is { Index: 0 } match && match.Groups["kept"].Success);
 
     // The name to show and the file stem for it, numbered until no other model's files have it. own is the stem being renamed.
-    private (string Shown, string Stem) Free(string name, string? own)
+    // spare tells of a points log that has the name to itself whether it is one that may be written over.
+    private (string Shown, string Stem) Free(string name, string? own, Func<string, bool>? spare = null)
     {
         var shown = name.Trim();
         if (shown.Length == 0) shown = "Model";
@@ -837,10 +994,11 @@ public sealed class PointingModelLibrary
         {
             var candidate = n == 1 ? shown : $"{shown} ({n})";
             var stem = Stem(candidate);
+            bool Has(string suffix) => File.Exists(Path.Combine(_folder, stem + suffix));
             var taken = !string.Equals(stem, own, StringComparison.OrdinalIgnoreCase)
-                        && (new[] { ".json", ".json.bak", PointsSuffix }
-                                .Any(s => File.Exists(Path.Combine(_folder, stem + s)))
-                            || Kept(_folder, stem).Any());
+                        && (Has(".json") || Has(".json.bak")
+                            || (Has(PointsSuffix) || Has(PointsSuffix + ".bak") || Kept(_folder, stem).Any())
+                            && spare?.Invoke(stem) != true);
             if (!taken) return (candidate, stem);
         }
     }

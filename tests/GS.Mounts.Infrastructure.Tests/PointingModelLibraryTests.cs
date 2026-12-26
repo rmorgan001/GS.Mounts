@@ -812,6 +812,244 @@ public sealed class PointingModelLibraryTests : IDisposable
         File.ReadAllText(In("A.points.jsonl")).ShouldBe("a night's work\n");
     }
 
+    // As the computer going off does it: nothing after it runs, and nothing is put back.
+    private sealed class Stopped : Exception;
+
+    private const string Night = "a night's work\n";
+
+    // A model with every kind of file a model can have.
+    private PointingModelInfo Whole(string name)
+    {
+        var library = Library();
+        var model = library.Create(name, "");
+        library.Change(model.Id, name, "Esprit", "");
+        FolderState.Put(In(name + ".json.v1.bak"), "kept");
+        FolderState.Put(In(name + ".points.jsonl"), Night);
+        FolderState.Put(In(name + ".points.jsonl.bak"), "before a series was deleted\n");
+        return model;
+    }
+
+    // A library that is stopped after so many steps of a move. False when the move had fewer.
+    private bool StoppedAfter(int steps, Action<PointingModelLibrary> act)
+    {
+        var library = Library();
+        var stopped = false;
+        library.Moved = () =>
+        {
+            if (steps-- > 0) return;
+            stopped = true;
+            throw new Stopped();
+        };
+        try
+        {
+            act(library);
+        }
+        catch (Stopped)
+        {
+        }
+
+        return stopped;
+    }
+
+    // What the next start makes of it: the model is there once, in use or to be brought back, with its syncs.
+    private void IsWhole(Guid id, int step)
+    {
+        var library = Library();
+        var listed = library.List();
+        var deleted = library.Deleted();
+        (listed.Count + deleted.Count).ShouldBe(1, $"stopped after step {step}");
+        if (listed.Count == 1)
+        {
+            listed[0].Id.ShouldBe(id);
+            listed[0].Telescope.ShouldBe("Esprit");
+            File.ReadAllText(In(library.PointsFile(id))).ShouldBe(Night, $"stopped after step {step}");
+            return;
+        }
+
+        var there = Path.Combine(
+            Directory.GetFiles(In("deleted"), "*.json", SearchOption.AllDirectories).ShouldHaveSingleItem()[..^5]
+            + ".points.jsonl");
+        File.ReadAllText(there).ShouldBe(Night, $"stopped after step {step}");
+    }
+
+    [Fact]
+    public void A_rename_stopped_at_any_step_leaves_the_model_with_all_its_syncs_and_can_be_made_again()
+    {
+        var step = 0;
+        for (; ; step++)
+        {
+            var model = Whole("Mine");
+            if (!StoppedAfter(step, l => l.Change(model.Id, "Renamed", "Esprit", ""))) break;
+
+            IsWhole(model.Id, step);
+            var library = Library();
+            library.Change(model.Id, "Renamed", "Esprit", "")!.Name.ShouldBe("Renamed");
+            File.ReadAllText(In("Renamed.points.jsonl")).ShouldBe(Night);
+            IsWhole(model.Id, step);
+            Directory.Delete(_folder, recursive: true);
+        }
+
+        step.ShouldBeGreaterThanOrEqualTo(6);
+    }
+
+    [Fact]
+    public void A_delete_stopped_at_any_step_leaves_the_model_with_all_its_syncs_and_it_can_be_brought_back()
+    {
+        var step = 0;
+        for (; ; step++)
+        {
+            var model = Whole("Mine");
+            if (!StoppedAfter(step, l => l.Delete(model.Id))) break;
+
+            IsWhole(model.Id, step);
+            var library = Library();
+            if (library.List().Count == 1) library.Delete(model.Id).ShouldBeTrue();
+            library.Undo(model.Id).ShouldBeTrue();
+            library.List().ShouldHaveSingleItem().Name.ShouldBe("Mine");
+            IsWhole(model.Id, step);
+            Directory.Delete(_folder, recursive: true);
+        }
+
+        step.ShouldBeGreaterThanOrEqualTo(6);
+    }
+
+    [Fact]
+    public void An_undo_stopped_at_any_step_leaves_the_model_with_all_its_syncs_and_can_be_made_again()
+    {
+        var step = 0;
+        for (; ; step++)
+        {
+            var model = Whole("Mine");
+            Library().Delete(model.Id);
+            if (!StoppedAfter(step, l => l.Undo(model.Id))) break;
+
+            IsWhole(model.Id, step);
+            var library = Library();
+            if (library.List().Count == 0) library.Undo(model.Id).ShouldBeTrue();
+            library.List().ShouldHaveSingleItem().Name.ShouldBe("Mine");
+            IsWhole(model.Id, step);
+            Directory.Delete(_folder, recursive: true);
+        }
+
+        step.ShouldBeGreaterThanOrEqualTo(6);
+    }
+
+    // As a build before 2026-12-26 could leave it, which moved the log first.
+    [Fact]
+    public void An_undo_that_finds_only_the_points_log_already_back_takes_its_own_name_and_the_log()
+    {
+        var model = Whole("Mine");
+        Library().Delete(model.Id);
+        var folder = Directory.GetDirectories(In("deleted")).ShouldHaveSingleItem();
+        File.Move(Path.Combine(folder, "Mine.points.jsonl"), In("Mine.points.jsonl"));
+
+        Library().Undo(model.Id).ShouldBeTrue();
+
+        Library().List().ShouldHaveSingleItem().Name.ShouldBe("Mine");
+        IsWhole(model.Id, 0);
+    }
+
+    [Fact]
+    public void An_undo_takes_no_points_log_that_is_not_its_own()
+    {
+        var library = Library();
+        var empty = library.Create("Mine", "");
+        library.Delete(empty.Id);
+        _clock.Now = _clock.Now.AddMinutes(1);
+        var full = Whole("Mine");
+        library.Delete(full.Id);
+        // A spare copy, as a delete stopped before its last step leaves it.
+        FolderState.Put(In("Mine.points.jsonl"), Night);
+
+        library.Undo(empty.Id).ShouldBeTrue();
+
+        var back = library.List().ShouldHaveSingleItem();
+        back.Name.ShouldBe("Mine (2)");
+        File.Exists(In(library.PointsFile(back.Id))).ShouldBeFalse();
+        library.Undo(full.Id).ShouldBeTrue();
+        File.ReadAllText(In(library.PointsFile(full.Id))).ShouldBe(Night);
+    }
+
+    [Fact]
+    public void A_rename_does_not_write_over_a_points_log_with_other_syncs_in_it()
+    {
+        var model = Whole("Mine");
+        FolderState.Put(In("Renamed.points.jsonl"), "another night\n");
+
+        Library().Change(model.Id, "Renamed", "Esprit", "")!.Name.ShouldBe("Renamed (2)");
+
+        File.ReadAllText(In("Renamed.points.jsonl")).ShouldBe("another night\n");
+        IsWhole(model.Id, 0);
+    }
+
+    [Fact]
+    public void A_rename_that_changes_only_capitals_keeps_the_points_log()
+    {
+        var model = Whole("Mine");
+
+        Library().Change(model.Id, "MINE", "Esprit", "")!.Name.ShouldBe("MINE");
+
+        IsWhole(model.Id, 0);
+    }
+
+    [Fact]
+    public void A_deleted_folder_with_a_points_log_and_no_model_is_not_cleared_after_thirty_days()
+    {
+        var model = Whole("Mine");
+        Library().Delete(model.Id);
+        var folder = Directory.GetDirectories(In("deleted")).ShouldHaveSingleItem();
+        File.Delete(Path.Combine(folder, "Mine.json"));
+        _clock.Now = _clock.Now.AddDays(31);
+
+        Library().Deleted().ShouldBeEmpty();
+
+        File.ReadAllText(Path.Combine(folder, "Mine.points.jsonl")).ShouldBe(Night);
+    }
+
+    [Fact]
+    public void A_copy_of_a_model_whose_points_log_cannot_be_read_is_refused_and_leaves_nothing()
+    {
+        var model = Whole("Mine");
+        var before = FolderState.Of(_folder);
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+
+        using (HeldOpen(In("Mine.points.jsonl"), FileShare.None))
+            Should.Throw<IOException>(() => library.Copy(model.Id, "Copy")).Message
+                .ShouldBe("another program holds Mine.points.jsonl");
+
+        FolderState.Of(_folder).ShouldBe(before);
+        var copy = library.Copy(model.Id, "Copy")!;
+        copy.Telescope.ShouldBe("Esprit");
+        copy.Id.ShouldNotBe(model.Id);
+        File.ReadAllText(In("Copy.points.jsonl")).ShouldBe(Night);
+    }
+
+    // A scanner that takes a file away puts it back: it was not read, so nothing is known against it.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_file_missing_at_the_look_and_back_a_moment_later_is_read_and_not_taken_for_damaged(bool saving)
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("Model 1a", "Older");
+        // Its backup is not to be used in its place either.
+        library.Change(model.Id, "Model 1a", "Before", "");
+        if (saving)
+            using (HeldOpen(In("Model 1a.json"), FileShare.None)) library.Change(model.Id, "Model 1a", "Now", "");
+        File.Move(In("Model 1a.json"), In("away"));
+        library.Looked = () =>
+        {
+            library.Looked = null;
+            File.Move(In("away"), In("Model 1a.json"));
+        };
+
+        if (saving) library.SaveUnsaved(patient: false);
+        else library.List();
+
+        Directory.Exists(In("corrupt")).ShouldBeFalse();
+        Library().List().ShouldHaveSingleItem().Telescope.ShouldBe(saving ? "Now" : "Before");
+    }
+
     [Fact]
     public void Why_a_step_failed_is_in_the_log_once_for_each_load()
     {
