@@ -402,8 +402,9 @@ What the design said or left open, what was built instead, and why.
 - With the live settings.json missing or damaged at the start, and a .bak from another version with the same settings,
   the running version's own set can be written over with that version's curves and models.
 - If another program holds the live settings.json all through a start, or it has no version line and cannot be
-  written, and something in it, a curve or a model has changed since the version's set was last written, that set is
-  kept in `Earlier` for good although it may not have been another version that changed it. Only the log says so.
+  written, and something in it, a curve or a model has changed since the version's set was last written, or a folder
+  among the curves or models cannot be reached, that set is kept in `Earlier` for good, at each such start, although
+  it may not have been another version that changed it. Only the log says so.
 - If a version's own set was not put back and is the same as the live files, it is not filed. The notice still says that
   it is kept until you delete it, though later saves bring it up to date like any other newest set.
 - A link in the live `Pec` or `PointingModels` folder that points into `BackupSettings` would copy a set into itself.
