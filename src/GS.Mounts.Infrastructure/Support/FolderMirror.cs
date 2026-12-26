@@ -38,7 +38,7 @@ internal static partial class FolderMirror
     /// other programs are adding to are copied as they stand. What is thrown part way leaves the target usable, and
     /// the next call finishes the work. Links to other folders are followed in the source, but for one that leads back
     /// to a folder it is in, which counts as one that cannot be listed. In the target they are not: a link there is
-    /// itself removed, and what it points at is left alone.
+    /// itself removed, and what it points at is left alone. A file there that is read-only is replaced or removed too.
     /// </summary>
     /// <param name="source">
     /// The folder to copy. If it is not there, the target is left as it is: only a folder that is there can say that a
@@ -174,8 +174,9 @@ internal static partial class FolderMirror
     private static partial uint GetFinalPathNameByHandle(
         SafeFileHandle handle, [Out] char[] path, uint size, uint flags);
 
-    // Of the link itself, not of what it points at. False if there is nothing.
-    private static bool IsLink(FileSystemInfo entry) =>
+    /// <summary>True for a link, whether or not what it points at is there; false if there is nothing.</summary>
+    /// <param name="entry">The file or folder.</param>
+    public static bool IsLink(FileSystemInfo entry) =>
         (int)entry.Attributes != -1 && entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
     private static bool BeingWritten(FileSystemInfo entry) =>
@@ -205,17 +206,44 @@ internal static partial class FolderMirror
         var link = IsLink(new DirectoryInfo(path));
         if (Directory.Exists(path) && !link) return;
         changing();
-        if (link) RemoveLink(path);
-        // A file where the source has a folder.
-        if (File.Exists(path)) File.Delete(path);
+        // A link, or a file where the source has a folder.
+        if (link || File.Exists(path)) Remove(path);
         Directory.CreateDirectory(path);
     }
 
-    // The link and nothing else: to delete it with what is in it could reach what it points at.
-    private static void RemoveLink(string path)
+    /// <summary>
+    /// Deletes a file, or a folder with all that is in it, read-only or not. A link is itself removed, there or in the
+    /// folder, and what it points at is left alone. Does nothing if there is nothing.
+    /// </summary>
+    /// <param name="path">What to delete.</param>
+    /// <exception cref="IOException">Something could not be deleted; the rest may be gone.</exception>
+    /// <exception cref="UnauthorizedAccessException">The same.</exception>
+    public static void Remove(string path)
     {
-        if (Directory.Exists(path)) Directory.Delete(path);
-        else File.Delete(path);
+        FileSystemInfo entry = Directory.Exists(path) ? new DirectoryInfo(path) : new FileInfo(path);
+        if ((int)entry.Attributes != -1) Remove(entry);
+    }
+
+    private static void Remove(FileSystemInfo entry)
+    {
+        if (entry is DirectoryInfo folder && !IsLink(folder))
+            foreach (var inside in folder.GetFileSystemInfos()) Remove(inside);
+        RemoveOne(entry);
+    }
+
+    // An empty folder, a file or a link.
+    private static void RemoveOne(FileSystemInfo entry)
+    {
+        MakeWritable(entry);
+        entry.Delete();
+    }
+
+    /// <summary>Lets a read-only file or folder be replaced or deleted. Does nothing if it is not there.</summary>
+    /// <param name="entry">The file or folder; of a link, the link itself.</param>
+    public static void MakeWritable(FileSystemInfo entry)
+    {
+        if ((int)entry.Attributes != -1 && entry.Attributes.HasFlag(FileAttributes.ReadOnly))
+            entry.Attributes &= ~FileAttributes.ReadOnly;
     }
 
     private static bool Copy(FileInfo from, string to, Action changing)
@@ -251,9 +279,9 @@ internal static partial class FolderMirror
                     copy.Flush(flushToDisk: true);
                     File.SetLastWriteTimeUtc(copy.SafeFileHandle, written);
                 }
-                if (IsLink(there)) RemoveLink(to);
-                // A folder where the source has a file.
-                if (Directory.Exists(to)) Directory.Delete(to, recursive: true);
+                // A link, or a folder where the source has a file.
+                if (IsLink(there) || Directory.Exists(to)) Remove(to);
+                MakeWritable(new FileInfo(to));
                 File.Move(part, to, overwrite: true);
             }
             catch
@@ -285,7 +313,7 @@ internal static partial class FolderMirror
         {
             if (wanted.Entries.ContainsKey(name) || wanted.IsUnreached(name)) continue;
             changing();
-            entry.Delete();
+            RemoveOne(entry);
         }
     }
 }

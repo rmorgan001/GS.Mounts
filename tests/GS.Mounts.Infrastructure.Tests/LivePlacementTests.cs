@@ -1,0 +1,588 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Security.AccessControl;
+using System.Security.Principal;
+using GS.Mounts.Infrastructure.Support;
+using GS.Mounts.Infrastructure.Tests.Fakes;
+using Shouldly;
+
+namespace GS.Mounts.Infrastructure.Tests;
+
+/// <summary>A set put over the live files, all of it or none.</summary>
+public sealed class LivePlacementTests : IDisposable
+{
+    private const string Curve = @"Pec\Mount1Logs\old.json";
+    private const string Model = @"PointingModels\Mount1\old.json";
+
+    private static readonly DateTime Night = new(2026, 11, 27, 22, 0, 0, DateTimeKind.Utc);
+
+    private readonly TempDirectory _data = new();
+    private readonly TempDirectory _set = new();
+    private readonly List<(bool Failed, string Message)> _log = [];
+
+    public LivePlacementTests()
+    {
+        Fill(_data.Path, "old");
+        Fill(_set.Path, "new");
+        Put(_data.Path, "settings.json.bak", "older");
+        Put(_data.Path, "sites.json.bak", "older");
+        // What the data folder also holds, and a set does not.
+        Put(_data.Path, "secrets.json", "secret");
+        Put(_data.Path, @"BackupSettings\GSMounts-0.1.14\settings.json", "kept");
+        Put(_set.Path, "manifest.json", "about");
+        Put(_set.Path, @"Earlier\1\settings.json", "earlier");
+    }
+
+    public void Dispose()
+    {
+        foreach (var folder in new[] { _data, _set })
+        {
+            foreach (var entry in new DirectoryInfo(folder.Path).GetFileSystemInfos("*", SearchOption.AllDirectories))
+                entry.Attributes &= ~FileAttributes.ReadOnly;
+            folder.Dispose();
+        }
+    }
+
+    // As VersionFolders tries again, with a pause that a test can use to let go of a file.
+    private LivePlacement Placement(Action? pause = null, string? data = null) => new(data ?? _data.Path, action =>
+    {
+        for (var attempt = 1;; attempt++)
+        {
+            try
+            {
+                action();
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < 10)
+            {
+                pause?.Invoke();
+            }
+        }
+    }, (failed, message) => _log.Add((failed, message)));
+
+    private static void Put(string folder, string name, string text)
+    {
+        var path = Path.Combine(folder, name);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+        File.SetLastWriteTimeUtc(path, Night);
+    }
+
+    // The four things that are put in place. One file has the same name in both, length and time too.
+    private static void Fill(string folder, string word)
+    {
+        Put(folder, "settings.json", $"settings {word}");
+        Put(folder, "sites.json", $"sites {word}");
+        string[] folders = [@"Pec\Mount1Logs\", @"PointingModels\Mount1\", @"PointingModels\Mount1\deleted\x\"];
+        foreach (var name in folders)
+        {
+            Put(folder, $"{name}{word}.json", word);
+            Put(folder, $"{name}same.json", word);
+        }
+        Directory.CreateDirectory(Path.Combine(folder, @"Pec\Empty" + word));
+    }
+
+    // All that a folder holds, with the text of each file.
+    private static string[] Held(string folder) =>
+        [.. new DirectoryInfo(folder).GetFileSystemInfos("*", SearchOption.AllDirectories)
+            .Select(e => Path.GetRelativePath(folder, e.FullName)
+                         + (e is FileInfo file ? $" = {File.ReadAllText(file.FullName)}" : ""))
+            .Order(StringComparer.Ordinal)];
+
+    // What the data folder is to hold once the set is in place: of each part, the set's if it has it.
+    private string[] Expected()
+    {
+        using var folder = new TempDirectory();
+        CopyAll(_data.Path, folder.Path);
+        foreach (var tree in new[] { "Pec", "PointingModels" }.Where(t => Directory.Exists(_set.File(t))))
+        {
+            if (Directory.Exists(folder.File(tree))) Directory.Delete(folder.File(tree), true);
+            CopyAll(_set.File(tree), folder.File(tree));
+        }
+        foreach (var name in new[] { "settings.json", "sites.json" }.Where(n => File.Exists(_set.File(n))))
+        {
+            if (File.Exists(folder.File(name))) File.Copy(folder.File(name), folder.File(name + ".bak"), true);
+            File.Copy(_set.File(name), folder.File(name), true);
+        }
+        return Held(folder.Path);
+    }
+
+    private static void CopyAll(string from, string to)
+    {
+        Directory.CreateDirectory(to);
+        foreach (var folder in Directory.GetDirectories(from, "*", SearchOption.AllDirectories))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, folder)));
+        foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)));
+    }
+
+    [Fact]
+    public void All_four_parts_are_replaced_and_nothing_else_is_touched()
+    {
+        var expected = Expected();
+        var set = Held(_set.Path);
+
+        Placement().Put(_set.Path).ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(expected);
+        Held(_set.Path).ShouldBe(set);
+        File.ReadAllText(_data.File("settings.json.bak")).ShouldBe("settings old");
+        File.ReadAllText(_data.File("sites.json.bak")).ShouldBe("sites old");
+        File.ReadAllText(_data.File(@"Pec\Mount1Logs\same.json")).ShouldBe("new");
+        File.Exists(_data.File(Curve)).ShouldBeFalse();
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Theory]
+    [InlineData("sites.json")]
+    [InlineData("Pec")]
+    [InlineData("PointingModels")]
+    public void A_part_the_set_does_not_have_is_left_as_it_is(string part)
+    {
+        FolderMirror.Remove(_set.File(part));
+        var expected = Expected();
+
+        Placement().Put(_set.Path).ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(expected);
+        Held(_data.Path).ShouldContain(l => l.StartsWith(part) && l.EndsWith("old"));
+    }
+
+    [Fact]
+    public void A_part_that_was_not_live_is_put_there()
+    {
+        foreach (var part in new[] { "sites.json", "Pec", "PointingModels" }) FolderMirror.Remove(_data.File(part));
+        var expected = Expected();
+
+        Placement().Put(_set.Path).ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(expected);
+        File.ReadAllText(_data.File("sites.json.bak")).ShouldBe("older"); // there was nothing to keep
+    }
+
+    [Theory]
+    [InlineData("settings.json", FileShare.None)]
+    [InlineData("settings.json", FileShare.Read)]
+    [InlineData("sites.json", FileShare.Read)]
+    [InlineData(Curve, FileShare.ReadWrite | FileShare.Delete)]
+    [InlineData(Model, FileShare.ReadWrite | FileShare.Delete)]
+    public void A_live_file_held_open_leaves_everything_as_it_was(string name, FileShare share)
+    {
+        var before = Held(_data.Path);
+
+        using (new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, share))
+            Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed);
+        Placement().Put(_set.Path).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("settings.json")]
+    [InlineData("sites.json")]
+    [InlineData(@"Pec\Mount1Logs\new.json")]
+    public void A_file_of_the_set_held_open_leaves_everything_as_it_was(string name)
+    {
+        var before = Held(_data.Path);
+
+        using (new FileStream(_set.File(name), FileMode.Open, FileAccess.Read, FileShare.None))
+            Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void A_set_with_no_settings_is_not_put_in_place()
+    {
+        File.Delete(_set.File("settings.json"));
+        var before = Held(_data.Path);
+
+        Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_set_with_a_folder_that_cannot_be_reached_is_not_put_in_place()
+    {
+        Directory.CreateDirectory(_set.File("away"));
+        using var link = new Junction(_set.File(@"Pec\Mount2Logs"), _set.File("away"));
+        Directory.Delete(_set.File("away"));
+        var before = Held(_data.Path);
+
+        Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed && e.Message.Contains("Mount2Logs"));
+    }
+
+    // --- Stopped part way ---
+
+    // The put waits for the file held, at that point in its work. The data folder as it is on the disk then is what is
+    // left by a run killed there.
+    [Theory]
+    [InlineData(Curve, false)]
+    [InlineData(Model, false)]
+    [InlineData("sites.json", false)]
+    [InlineData("settings.json", false)]
+    [InlineData("sites.json.bak", true)]
+    [InlineData("settings.json.bak", true)]
+    public void A_run_killed_while_it_waits_for_a_file_leaves_what_can_be_put_right(string name, bool done)
+    {
+        var expected = Expected();
+        var before = Held(_data.Path);
+        using var killed = new TempDirectory();
+        using var held = new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.Read);
+
+        Placement(() =>
+        {
+            if (Directory.GetFileSystemEntries(killed.Path).Length == 0) CopyAll(_data.Path, killed.Path);
+            held.Dispose();
+        }).Put(_set.Path).ShouldBeTrue(); // a file held for a moment is waited for
+
+        Held(_data.Path).ShouldBe(expected);
+        Directory.GetDirectories(killed.Path, LivePlacement.Working + "*").ShouldHaveSingleItem();
+        Placement(data: killed.Path).IsPartDone().ShouldBe(!done);
+        Placement(data: killed.Path).Mend().ShouldBeTrue();
+        Held(killed.Path).ShouldBe(done ? expected : before);
+    }
+
+    public enum Lacking
+    {
+        Nothing,
+        Live,
+        Set
+    }
+
+    private string Work => _data.File(LivePlacement.Working + "0123");
+
+    // The work of a put by hand, stopped after a number of steps. Returns true if the settings are in place.
+    private bool PutSteps(int steps)
+    {
+        foreach (var folder in new[] { "new", "was" }) Directory.CreateDirectory(Path.Combine(Work, folder));
+        File.Copy(_set.File("settings.json"), Path.Combine(Work, "new", "settings.json"));
+        if (steps == 0) return false;
+        var trees = new[] { "Pec", "PointingModels" }.Where(t => Directory.Exists(_set.File(t))).ToArray();
+        foreach (var tree in trees) CopyAll(_set.File(tree), Path.Combine(Work, "new", tree));
+        if (File.Exists(_set.File("sites.json")))
+        {
+            File.Copy(_set.File("sites.json"), Path.Combine(Work, "new", "sites.json"));
+            if (File.Exists(_data.File("sites.json")))
+                File.Copy(_data.File("sites.json"), Path.Combine(Work, "was", "sites.json"));
+        }
+        File.Copy(_data.File("settings.json"), Path.Combine(Work, "was", "settings.json"));
+        var made = Path.Combine(Work, "new");
+        File.WriteAllLines(Path.Combine(Work, "copied.txt"),
+            new DirectoryInfo(made).GetFileSystemInfos("*", SearchOption.AllDirectories).Select(e =>
+                Path.GetRelativePath(made, e.FullName)
+                + (e is FileInfo file ? $"|{file.Length:D}|{file.LastWriteTimeUtc.Ticks:D}" : "|folder")));
+
+        void Swap(string name)
+        {
+            if (File.Exists(Path.Combine(Work, "new", name)))
+                File.Move(Path.Combine(Work, "new", name), _data.File(name), true);
+        }
+
+        void Keep(string name)
+        {
+            if (File.Exists(Path.Combine(Work, "was", name)))
+                File.Move(Path.Combine(Work, "was", name), _data.File(name + ".bak"), true);
+        }
+
+        void Go(string tree, string from, string to)
+        {
+            if (Directory.Exists(Path.Combine(from, tree)) && trees.Contains(tree))
+                Directory.Move(Path.Combine(from, tree), Path.Combine(to, tree));
+        }
+
+        var old = Path.Combine(Work, "old");
+        Action[] all =
+        [
+            () => Directory.CreateDirectory(old),
+            () => Go("Pec", _data.Path, old),
+            () => Go("PointingModels", _data.Path, old),
+            () => Go("Pec", made, _data.Path),
+            () => Go("PointingModels", made, _data.Path),
+            () => Swap("sites.json"),
+            () => Swap("settings.json"),
+            () => Keep("sites.json"),
+            () => Keep("settings.json"),
+            () => Directory.Delete(Path.Combine(Work, "was"), true),
+            () => FolderMirror.Remove(Path.Combine(old, "Pec")),
+            () => Directory.Delete(old, true),
+            () => Directory.Delete(made, true)
+        ];
+        foreach (var step in all.Take(steps - 1)) step();
+        return steps > 7;
+    }
+
+    // Takes away the sites and a folder: they are not live, or not in the set.
+    private void Lack(Lacking lacking)
+    {
+        if (lacking == Lacking.Nothing) return;
+        var from = lacking == Lacking.Live ? _data : _set;
+        FolderMirror.Remove(from.File("sites.json"));
+        FolderMirror.Remove(from.File("Pec"));
+    }
+
+    public static TheoryData<int, Lacking> Stops(int first, int last)
+    {
+        var stops = new TheoryData<int, Lacking>();
+        for (var steps = first; steps <= last; steps++)
+            foreach (var lacking in Enum.GetValues<Lacking>()) stops.Add(steps, lacking);
+        return stops;
+    }
+
+    [Theory]
+    [MemberData(nameof(Stops), 0, 14)]
+    public void A_put_stopped_after_any_step_is_put_right_whole(int steps, Lacking lacking)
+    {
+        Lack(lacking);
+        var expected = Expected();
+        var before = Held(_data.Path);
+        var done = PutSteps(steps);
+
+        Placement().Mend().ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(done ? expected : before);
+        _log.ShouldNotContain(e => e.Failed);
+        Placement().Put(_set.Path).ShouldBeTrue();
+    }
+
+    [Theory]
+    [MemberData(nameof(Stops), 0, 7)]
+    public void Putting_back_that_is_itself_stopped_is_finished_by_the_next_call(int undone, Lacking lacking)
+    {
+        Lack(lacking);
+        var before = Held(_data.Path);
+        PutSteps(7); // all but the settings
+
+        void Go(string name, string from, string to)
+        {
+            var at = Path.Combine(from, name);
+            if (Path.Exists(at) && !Path.Exists(Path.Combine(to, name))) Directory.Move(at, Path.Combine(to, name));
+        }
+
+        var (made, old, was) = (Path.Combine(Work, "new"), Path.Combine(Work, "old"), Path.Combine(Work, "was"));
+        Action[] all =
+        [
+            () =>
+            {
+                if (File.Exists(_set.File("sites.json"))) Go("sites.json", _data.Path, made);
+            },
+            () => Go("sites.json", was, _data.Path),
+            () =>
+            {
+                if (Directory.Exists(_set.File("Pec"))) Go("Pec", _data.Path, made);
+            },
+            () => Go("Pec", old, _data.Path),
+            () => Go("PointingModels", _data.Path, made),
+            () => Go("PointingModels", old, _data.Path),
+            () => Directory.Delete(old)
+        ];
+        foreach (var step in all.Take(undone)) step();
+
+        Placement().Mend().ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void With_nothing_left_part_done_nothing_is_changed_or_said()
+    {
+        var before = Held(_data.Path);
+
+        Placement().Mend().ShouldBeTrue();
+        Placement(data: _data.File("none")).Mend().ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(@"Pec\Mount1Logs\new.json")] // the set's, in place
+    [InlineData(LivePlacement.Working + @"0123\old\" + Model)] // the live one, out, and nothing in its place
+    public void While_live_files_cannot_be_put_back_no_set_is_put_in_place_and_the_next_call_puts_them_back(string name)
+    {
+        var before = Held(_data.Path);
+        PutSteps(5); // the set's curves are in place, and no models
+
+        using (new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Placement().Mend().ShouldBeFalse();
+            Placement().Put(_set.Path).ShouldBeFalse();
+            Placement().IsPartDone().ShouldBeTrue();
+        }
+
+        _log.ShouldContain(e => e.Failed);
+        Directory.GetDirectories(_data.Path, LivePlacement.Working + "*").ShouldBe([Work]);
+        Placement().Mend().ShouldBeTrue();
+        Held(_data.Path).ShouldBe(before);
+        Placement().IsPartDone().ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(5, @"Pec\Mount1Logs\night.json")] // among the set's curves
+    [InlineData(5, @"PointingModels\Mount1\night.json")] // in a folder made anew, the live one being out
+    [InlineData(7, "sites.json")] // over the set's sites
+    public void What_was_written_before_the_live_files_were_put_back_is_kept(int steps, string name)
+    {
+        var before = Held(_data.Path);
+        PutSteps(steps);
+        Put(_data.Path, name, "a night's work");
+
+        Placement().Mend().ShouldBeTrue();
+
+        var kept = Directory.GetDirectories(_data.Path, LivePlacement.Kept + "*").ShouldHaveSingleItem();
+        Held(kept).ShouldContain(l => l.EndsWith(Path.GetFileName(name) + " = a night's work"));
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(kept));
+        Held(_data.Path).Where(l => !l.StartsWith(LivePlacement.Kept)).ShouldBe(before);
+
+        // It is no part of a later one.
+        Placement().Put(_set.Path).ShouldBeTrue();
+        Held(kept).ShouldContain(l => l.EndsWith("a night's work"));
+    }
+
+    [Fact]
+    public void An_empty_folder_made_where_the_live_one_was_out_is_in_nobody_s_way()
+    {
+        var before = Held(_data.Path);
+        PutSteps(4); // both are out
+        Directory.CreateDirectory(_data.File(@"PointingModels\Mount3"));
+
+        Placement().Mend().ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(before);
+    }
+
+    // --- Read-only files and links ---
+
+    [Fact]
+    public void Read_only_live_files_and_folders_are_replaced_all_the_same()
+    {
+        var expected = Expected();
+        string[] files = ["settings.json", "sites.json", "settings.json.bak", "sites.json.bak"];
+        foreach (var name in files.Concat([Curve, Model]))
+            File.SetAttributes(_data.File(name), FileAttributes.ReadOnly);
+        new DirectoryInfo(_data.File(@"Pec\Mount1Logs")).Attributes |= FileAttributes.ReadOnly;
+        new DirectoryInfo(_data.File("Pec")).Attributes |= FileAttributes.ReadOnly;
+        File.SetAttributes(_set.File("settings.json"), FileAttributes.ReadOnly);
+
+        Placement().Put(_set.Path).ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(expected);
+        // A save can replace each.
+        foreach (var name in files)
+            File.GetAttributes(_data.File(name)).HasFlag(FileAttributes.ReadOnly).ShouldBeFalse(name);
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void Read_only_live_files_are_read_only_again_when_the_set_is_not_put_in_place()
+    {
+        var before = Held(_data.Path);
+        foreach (var name in new[] { "settings.json", "sites.json" })
+            File.SetAttributes(_data.File(name), FileAttributes.ReadOnly);
+
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+        foreach (var name in new[] { "settings.json", "sites.json" })
+            File.GetAttributes(_data.File(name)).HasFlag(FileAttributes.ReadOnly).ShouldBeTrue(name);
+    }
+
+    [Fact]
+    public void Read_only_live_files_are_read_only_again_after_a_run_killed_as_it_was_to_replace_them()
+    {
+        string[] names = ["settings.json", "sites.json"];
+        foreach (var name in names) File.SetAttributes(_data.File(name), FileAttributes.ReadOnly);
+        var before = Held(_data.Path);
+        PutSteps(6); // the folders are in place, and neither file
+        foreach (var name in names) File.SetAttributes(_data.File(name), FileAttributes.Normal);
+
+        Placement().Mend().ShouldBeTrue();
+
+        Held(_data.Path).ShouldBe(before);
+        foreach (var name in names)
+            File.GetAttributes(_data.File(name)).HasFlag(FileAttributes.ReadOnly).ShouldBeTrue(name);
+    }
+
+    [Theory]
+    [InlineData("Pec", true)]
+    [InlineData("Pec", false)]
+    [InlineData(@"Pec\Mount2Logs", true)]
+    [InlineData(@"Pec\Mount2Logs", false)]
+    public void A_live_link_is_itself_replaced_and_what_it_points_at_is_left_alone(string at, bool targetThere)
+    {
+        using var outside = new TempDirectory();
+        Put(outside.Path, @"target\precious.json", "precious");
+        var expected = Expected();
+        if (at == "Pec") Directory.Delete(_data.File("Pec"), true);
+        using var link = new Junction(_data.File(at), outside.File("target"));
+        if (!targetThere) Directory.Move(outside.File("target"), outside.File("away"));
+
+        Placement().Put(_set.Path).ShouldBeTrue();
+
+        Junction.IsLink(_data.File(at)).ShouldBeFalse();
+        Held(_data.Path).ShouldBe(expected);
+        File.ReadAllText(outside.File(targetThere ? @"target\precious.json" : @"away\precious.json"))
+            .ShouldBe("precious");
+    }
+
+    [Fact]
+    public void A_live_link_is_put_back_as_the_link_it_was()
+    {
+        using var outside = new TempDirectory();
+        Put(outside.Path, "precious.json", "precious");
+        Directory.Delete(_data.File("Pec"), true);
+        using var link = new Junction(_data.File("Pec"), outside.Path);
+        PutSteps(7);
+        Junction.IsLink(_data.File("Pec")).ShouldBeFalse();
+
+        Placement().Mend().ShouldBeTrue();
+
+        Junction.IsLink(_data.File("Pec")).ShouldBeTrue();
+        File.ReadAllText(_data.File(@"Pec\precious.json")).ShouldBe("precious");
+    }
+
+    [Fact]
+    public void A_live_folder_that_may_not_be_listed_is_not_replaced_as_no_version_has_a_copy_of_it()
+    {
+        var folder = new DirectoryInfo(_data.File(@"Pec\Mount1Logs"));
+        var before = Held(_data.Path);
+        var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory,
+            AccessControlType.Deny);
+        var access = folder.GetAccessControl();
+        access.AddAccessRule(refused);
+        folder.SetAccessControl(access);
+        try
+        {
+            Placement().Put(_set.Path).ShouldBeFalse();
+        }
+        finally
+        {
+            access.RemoveAccessRule(refused);
+            new DirectoryInfo(folder.FullName).SetAccessControl(access);
+        }
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed);
+    }
+}

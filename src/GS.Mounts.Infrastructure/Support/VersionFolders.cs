@@ -19,6 +19,13 @@ using System.Text.Json.Nodes;
 
 namespace GS.Mounts.Infrastructure.Support;
 
+/// <summary>A version's newest set, found to be one that can be used.</summary>
+/// <param name="Version">The version it is of.</param>
+/// <param name="Folder">The full path of the version's folder, which holds the set.</param>
+/// <param name="Number">Its number; 0 if its manifest does not say.</param>
+/// <param name="SavedUtc">When it was last written.</param>
+public sealed record KeptSet(BuildVersion Version, string Folder, int Number, DateTimeOffset SavedUtc);
+
 /// <summary>
 /// The copies of the settings kept for each version of this program (docs/specs/settings-backups.md): one folder for
 /// each version in <c>BackupSettings</c> in the data folder, holding that version's newest set and, in
@@ -37,6 +44,9 @@ namespace GS.Mounts.Infrastructure.Support;
 /// then its three files replaced in the same steps through folders of other names, <c>.leaving-files</c> and
 /// <c>.left-files</c>, which say that the curves and models in place are not part of the exchange.
 /// </para>
+/// <para>
+/// A set is put back over the live files by <see cref="LivePlacement"/>.
+/// </para>
 /// </summary>
 public sealed class VersionFolders
 {
@@ -46,8 +56,8 @@ public sealed class VersionFolders
     /// <summary>The sets kept for a version besides its newest.</summary>
     public const int KeptEarlier = 5;
 
-    private const string Settings = "settings.json";
-    private const string Sites = "sites.json";
+    internal const string Settings = "settings.json";
+    internal const string Sites = "sites.json";
     private const string About = "manifest.json";
     private const string PartSet = ".tmp-";
 
@@ -63,9 +73,12 @@ public sealed class VersionFolders
     private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(100);
 
     // What a set is made of. The folders have the names they have in the data folder.
-    private static readonly string[] Trees = ["Pec", "PointingModels"];
+    internal static readonly string[] Trees = ["Pec", "PointingModels"];
     private static readonly string[] Files = [Settings, Sites, About];
     private static readonly string[] Parts = [.. Files, .. Trees];
+
+    // The files of a set that are put back over the live ones, in that order.
+    internal static readonly string[] Placed = [Sites, Settings];
 
     // The two exchanges a set can be part way through: the whole of it, or its files alone.
     private sealed record Exchange(string Leaving, string Left, string[] Parts);
@@ -82,6 +95,7 @@ public sealed class VersionFolders
     private readonly TimeProvider _time;
     private readonly int _settingsSchema;
     private readonly int _sitesSchema;
+    private readonly LivePlacement _live;
     private readonly Lock _gate = new();
     // The folders written to by this object, for when the list of them has been deleted too.
     private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
@@ -108,6 +122,7 @@ public sealed class VersionFolders
         _log = log;
         _time = time ?? TimeProvider.System;
         Root = Path.Combine(dataFolder, Name);
+        _live = new LivePlacement(dataFolder, Patiently, log);
     }
 
     /// <summary>The folder that holds a folder for each version.</summary>
@@ -147,6 +162,8 @@ public sealed class VersionFolders
             {
                 // Before the first save there is nothing to keep.
                 if (Live(Settings) is not { } settings) return false;
+                // One version's settings with another's curves: no version's set.
+                if (_live.IsPartDone()) throw new IOException("the live files are part replaced");
                 var sites = Live(Sites);
                 if (own && !MayWrite(version, settings, sites)) return false;
 
@@ -282,6 +299,231 @@ public sealed class VersionFolders
         }
     }
 
+    /// <summary>
+    /// A version's newest set, if it can be put in place: its settings.json, and its sites.json if it has one, can be
+    /// read, have that version's line, and are in no newer format than this build writes. Its manifest is not needed.
+    /// What a stopped run left in the folder is put right first.
+    /// </summary>
+    /// <param name="version">The version.</param>
+    /// <param name="why">
+    /// When there is a set that cannot be used, or it cannot be told whether there is, a sentence that says why, for a
+    /// user to read. Null when there is no folder or no set in it.
+    /// </param>
+    /// <returns>The set, or null.</returns>
+    public KeptSet? Usable(BuildVersion version, out string? why)
+    {
+        lock (_gate)
+        {
+            why = null;
+            var folder = Path.GetFullPath(FolderOf(version));
+            try
+            {
+                PutRight(folder);
+                if (PartsIn(folder).Count == 0) return null;
+                KeptSet? set = null;
+                Patiently(() => set = Judge(folder, version));
+                return set;
+            }
+            catch (Exception e)
+            {
+                why = $"The settings kept in {folder} cannot be used: {e.Message}";
+                return null;
+            }
+        }
+    }
+
+    // Throws InvalidDataException, with the reason, for a set that cannot be used.
+    private KeptSet Judge(string folder, BuildVersion version)
+    {
+        var settings = Read(folder, Settings) ?? throw new InvalidDataException($"there is no {Settings}");
+        MustBeUsable(settings, Settings, version, _settingsSchema);
+        if (Read(folder, Sites) is { } sites) MustBeUsable(sites, Sites, version, _sitesSchema);
+        JsonObject? manifest = null;
+        try
+        {
+            Patiently(() => manifest = Read(folder, About));
+        }
+        catch (Exception e) when (e is InvalidDataException or IOException or UnauthorizedAccessException)
+        {
+            // Only the number and the time are wanted of it.
+        }
+        var saved = manifest?["createdUtc"] is JsonValue value && value.TryGetValue(out string? text)
+                    && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture,
+                        DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var time)
+            ? time
+            : new DateTimeOffset(File.GetLastWriteTimeUtc(Path.Combine(folder, Settings)));
+        return new KeptSet(version, folder, Number(manifest) ?? 0, saved);
+    }
+
+    private static void MustBeUsable(JsonObject file, string name, BuildVersion version, int schema)
+    {
+        var line = file["appVersion"];
+        if (line is null) throw new InvalidDataException($"{name} does not say which version it is of");
+        if (OfAnother(file, version))
+            throw new InvalidDataException($"{name} is of version {line.ToJsonString()} and not {version}");
+        // The loader takes a file with no such number for a damaged one.
+        if (file["schemaVersion"] is not JsonValue value || !value.TryGetValue(out int format) || format < 1)
+            throw new InvalidDataException($"{name} does not say which format it is in");
+        if (format > schema)
+            throw new InvalidDataException(
+                $"{name} is in format {format}, and this version can use none above {schema}");
+    }
+
+    /// <summary>
+    /// The usable set of another version nearest to a version: of the highest below it that has one, or, with none
+    /// below, of the lowest above it. A set passed over because it cannot be used is logged.
+    /// </summary>
+    /// <param name="now">The version, whose own folder is not looked at.</param>
+    /// <returns>The set; null if no other version has one.</returns>
+    public KeptSet? Nearest(BuildVersion now)
+    {
+        lock (_gate)
+        {
+            var others = new List<BuildVersion>();
+            try
+            {
+                foreach (var folder in Directory.GetDirectories(Root))
+                    if (BuildVersion.TryFromFolderName(Path.GetFileName(folder), out var version))
+                        others.Add(version);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                return null;
+            }
+            catch (Exception e)
+            {
+                _log(true, $"The settings kept for other versions cannot be looked for: {e.Message}");
+                return null;
+            }
+            // Each is looked into only if those before it cannot be used.
+            foreach (var version in others.Where(v => v < now).OrderDescending()
+                         .Concat(others.Where(v => v > now).Order()))
+            {
+                if (Usable(version, out var why) is { } set) return set;
+                if (why is not null) _log(true, why);
+            }
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Replaces the live settings, sites, curves and models by those of a set, which stays as it is. What the set does
+    /// not have is left. The live curves and models are deleted, so they must have been kept by <see cref="Write"/> or
+    /// <see cref="BeginAgain"/> first. Never throws: a failure is logged.
+    /// </summary>
+    /// <param name="set">The set, as <see cref="Usable"/> or <see cref="Nearest"/> found it.</param>
+    /// <returns>
+    /// True if all of it is in place. False if the live files are as they were; should a file held open have stopped
+    /// even that, they are part replaced until a <see cref="MendLive"/> can put them back, and are not kept meanwhile.
+    /// </returns>
+    public bool PutInPlace(KeptSet set)
+    {
+        lock (_gate)
+        {
+            try
+            {
+                if (!_live.Mend()) return false;
+                PutRight(set.Folder);
+            }
+            catch (Exception e)
+            {
+                _log(true, $"The set in {set.Folder} was not put in place: {e.Message}");
+                return false;
+            }
+            return _live.Put(set.Folder);
+        }
+    }
+
+    /// <summary>
+    /// Puts right what a <see cref="PutInPlace"/> that was stopped left in the data folder: the live files are again as
+    /// they were before it, or as the set if all of it was in place. For each start, before anything there is read.
+    /// Never throws: a failure is logged.
+    /// </summary>
+    public void MendLive()
+    {
+        lock (_gate) _live.Mend();
+    }
+
+    /// <summary>
+    /// Makes the folder of a version again after the user has deleted it, with the live files as set 1 in
+    /// <c>Earlier</c> and another version's set, brought forward to this one, as the newest and number 2. The live
+    /// files are not changed. Never throws: a failure is logged and leaves no folder.
+    /// </summary>
+    /// <param name="version">The version, which must have no folder.</param>
+    /// <param name="from">The set to bring forward, which stays as it is.</param>
+    /// <returns>The full path of the folder the live files are kept in; null if it failed.</returns>
+    public string? BeginAgain(BuildVersion version, KeptSet from)
+    {
+        lock (_gate)
+        {
+            var folder = Path.GetFullPath(FolderOf(version));
+            // Made under another name, so that a run that is stopped leaves no part of a version's folder.
+            var made = Path.Combine(Root, PartSet + Guid.NewGuid().ToString("N"));
+            try
+            {
+                if (!_live.Mend()) throw new IOException("the live files are part replaced");
+                if (Path.Exists(folder)) throw new IOException($"{folder} is there");
+                Directory.CreateDirectory(Root);
+                foreach (var left in Directory.GetDirectories(Root, PartSet + "*"))
+                    Attempt("removing a part folder", () => FolderMirror.Remove(left));
+                PutRight(from.Folder);
+
+                const string trigger = "version-change";
+                var settings = Live(Settings) ?? throw new IOException($"there is no {Settings}");
+                var earlier = Path.Combine(made, "Earlier", "1");
+                Fill(earlier, version, trigger, settings, Live(Sites), 1);
+                CopyTrees(_data, earlier);
+                Fill(made, version, trigger,
+                    Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
+                    Read(from.Folder, Sites), 2);
+                CopyTrees(from.Folder, made);
+                MoveFolder(made, folder);
+            }
+            catch (Exception e)
+            {
+                _log(true, $"The folder of {version} was not begun again: {e.Message}");
+                Attempt("removing a part folder", () => FolderMirror.Remove(made));
+                return null;
+            }
+            _written.Add(version.FolderName);
+            Attempt("listing the folder as written", () => List(version));
+            _log(false, $"{folder} begun again with the set in {from.Folder}");
+            return Path.Combine(folder, "Earlier", "1");
+        }
+    }
+
+    // A folder that cannot be listed fails it: the copy would lack what is in it. But a live link that leads nowhere
+    // has nothing here to be lost, and would otherwise fail it at every start.
+    private void CopyTrees(string from, string to)
+    {
+        foreach (var tree in Trees)
+            FolderMirror.Update(Path.Combine(from, tree), Path.Combine(to, tree), () => { }, unreached =>
+            {
+                if (from != _data || !FolderMirror.IsLink(new DirectoryInfo(unreached)))
+                    throw new IOException($"{unreached} cannot be listed");
+                SayUnreached(unreached);
+            });
+    }
+
+    /// <summary>
+    /// Counts a version's folder as one that was never written, so that the next <see cref="Write"/> begins it again
+    /// though it has been deleted.
+    /// </summary>
+    /// <param name="version">The version.</param>
+    public void Forget(BuildVersion version)
+    {
+        lock (_gate)
+        {
+            _written.Remove(version.FolderName);
+            Attempt("taking a folder from the list of those written", () =>
+            {
+                if (IsListed(version))
+                    SaveList(Written()
+                        .Where(n => !n.Equals(version.FolderName, StringComparison.OrdinalIgnoreCase)));
+            });
+        }
+    }
+
     // A set as it was found. One that is damaged says in what way, and may have no number or settings.
     private sealed record Set(int? Number, JsonObject? Settings, JsonObject? Sites, string? Damage);
 
@@ -351,6 +593,13 @@ public sealed class VersionFolders
         string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, int number)
     {
         var made = Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"));
+        Fill(made, version, trigger, settings, sites, number);
+        return made;
+    }
+
+    private void Fill(
+        string made, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, int number)
+    {
         Directory.CreateDirectory(made);
         settings["appVersion"] = version.ToString();
         Save(Path.Combine(made, Settings), settings);
@@ -361,7 +610,6 @@ public sealed class VersionFolders
         }
         Save(Path.Combine(made, About),
             SetContents.Manifest(_environment, _time, trigger, settings, sites, version.ToString(), number));
-        return made;
     }
 
     // On the disk before it is put in place, so that a power cut leaves no empty file under a good name.
@@ -419,7 +667,7 @@ public sealed class VersionFolders
             }
         }
         foreach (var part in Directory.GetDirectories(folder, PartSet + "*"))
-            Attempt("removing a part set", () => Directory.Delete(part, true));
+            Attempt("removing a part set", () => FolderMirror.Remove(part));
     }
 
     // The names of the parts of a set that a folder has. A folder that is there and cannot be listed throws, so that
@@ -469,7 +717,7 @@ public sealed class VersionFolders
     {
         var going = Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"));
         MoveFolder(set, going);
-        Attempt("removing a set", () => Directory.Delete(going, true));
+        Attempt("removing a set", () => FolderMirror.Remove(going));
     }
 
     private void Prune(string folder)
@@ -513,13 +761,17 @@ public sealed class VersionFolders
 
     private void List(BuildVersion version)
     {
-        if (IsListed(version)) return;
+        if (!IsListed(version)) SaveList([.. Written(), version.FolderName]);
+    }
+
+    private void SaveList(IEnumerable<string> names)
+    {
         // Whole or not at all: part of a name could be the name of another version's folder.
         var next = WrittenList + ".tmp";
         using (var stream = new FileStream(next, FileMode.Create, FileAccess.Write))
         {
             using (var writer = new StreamWriter(stream, leaveOpen: true))
-                foreach (var name in (string[])[.. Written(), version.FolderName]) writer.WriteLine(name);
+                foreach (var name in names) writer.WriteLine(name);
             stream.Flush(flushToDisk: true);
         }
         File.Move(next, WrittenList, overwrite: true);

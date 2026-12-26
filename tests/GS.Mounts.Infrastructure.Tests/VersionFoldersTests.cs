@@ -13,6 +13,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json.Nodes;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.Infrastructure.Tests.Fakes;
@@ -83,7 +85,8 @@ public sealed class VersionFoldersTests : IDisposable
         PortOf(folder).ShouldBe(port);
         Directory.GetFiles(folder).Select(Path.GetFileName).Order()
             .ShouldBe(["manifest.json", "settings.json", "sites.json"]);
-        Directory.GetDirectories(folder).Select(Path.GetFileName).ShouldBeSubsetOf(["Earlier", "Pec", "PointingModels"]);
+        Directory.GetDirectories(folder).Select(Path.GetFileName)
+            .ShouldBeSubsetOf(["Earlier", "Pec", "PointingModels"]);
     }
 
     // Two sets written: number 1 with port 5001 in Earlier, and number 2 with port 5002 as the newest.
@@ -1366,5 +1369,555 @@ public sealed class VersionFoldersTests : IDisposable
         File.Move(_data.File(name + ".bak"), _data.File(name));
         WriteOwn().ShouldBeTrue();
         ShouldHoldAWholeSet(2, 5002);
+    }
+
+    // --- Choosing a set ---
+
+    // A version's set written from live files with that port, and with a curve and a model of it.
+    private void SetOf(string version, int port)
+    {
+        Live(Port(port));
+        Put(_data.Path, Curve, $"curve of {port}");
+        Put(_data.Path, @"PointingModels\Mount1\m.json", $"model of {port}");
+        Folders().Write(V(version), "save").ShouldBeTrue();
+    }
+
+    // All that a folder holds, with the text of each file; not what is in BackupSettings.
+    private static string[] AllText(string folder) =>
+        [.. AllFiles(folder).Where(f => !f.StartsWith("BackupSettings", StringComparison.Ordinal))
+            .Select(f => $"{f} = {Text(folder, f)}")];
+
+    [Fact]
+    public void A_set_can_be_used_when_it_reads_carries_its_folder_s_version_and_is_no_newer_in_format()
+    {
+        SetOf("0.1.14", 5001);
+        SetOf("0.1.14", 5002);
+        var older = Json(Set("0.1.14"), "settings.json");
+        older["schemaVersion"] = 1;
+        File.WriteAllText(Path.Combine(Set("0.1.14"), "settings.json"), older.ToJsonString());
+
+        var set = Folders().Usable(V("0.1.14"), out var why);
+
+        set.ShouldBe(new KeptSet(V("0.1.14"), Set("0.1.14"), 2, _time.GetUtcNow()));
+        why.ShouldBeNull();
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Theory]
+    [InlineData("{ not json", "cannot be read")]
+    [InlineData("[]", "cannot be read")]
+    [InlineData("""{ "schemaVersion": 3, "appVersion": "0.1.15", "server": {}, "slots": [] }""", "0.1.15")]
+    [InlineData("""{ "schemaVersion": 3, "appVersion": "0.1.14-dev", "server": {}, "slots": [] }""", "0.1.14-dev")]
+    [InlineData("""{ "schemaVersion": 3, "appVersion": 14, "server": {}, "slots": [] }""", "14")]
+    [InlineData("""{ "schemaVersion": 3, "server": {}, "slots": [] }""", "which version")]
+    [InlineData("""{ "schemaVersion": 4, "appVersion": "0.1.14", "server": {}, "slots": [] }""", "format")]
+    [InlineData("""{ "schemaVersion": 0, "appVersion": "0.1.14", "server": {}, "slots": [] }""", "format")]
+    [InlineData("""{ "schemaVersion": "3", "appVersion": "0.1.14", "server": {}, "slots": [] }""", "format")]
+    [InlineData("""{ "appVersion": "0.1.14", "server": {}, "slots": [] }""", "format")]
+    [InlineData(null, "no settings.json")]
+    public void A_set_that_cannot_be_used_says_why(string? settings, string said)
+    {
+        SetOf("0.1.14", 5001);
+        var path = Path.Combine(Set("0.1.14"), "settings.json");
+        if (settings is null) File.Delete(path);
+        else File.WriteAllText(path, settings);
+
+        Folders().Usable(V("0.1.14"), out var why).ShouldBeNull();
+
+        // The rest of the sentence, for the folder's own name may have the words.
+        why.ShouldNotBeNull().ShouldContain(Set("0.1.14"));
+        why.Replace(Set("0.1.14"), "").ShouldContain(said);
+    }
+
+    [Fact]
+    public void A_sites_file_in_a_newer_format_makes_the_set_unusable()
+    {
+        SetOf("0.1.14", 5001);
+        var sites = Json(Set("0.1.14"), "sites.json");
+        sites["schemaVersion"] = 2;
+        File.WriteAllText(Path.Combine(Set("0.1.14"), "sites.json"), sites.ToJsonString());
+
+        Folders().Usable(V("0.1.14"), out var why).ShouldBeNull();
+
+        why.ShouldNotBeNull().ShouldContain("sites.json is in format 2");
+    }
+
+    [Fact]
+    public void A_set_with_no_sites_file_can_be_used()
+    {
+        Live(Port(5001), sites: null);
+        WriteOwn().ShouldBeTrue();
+
+        Folders().Usable(V("0.1.14"), out var why).ShouldNotBeNull();
+
+        why.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_no_folder_or_no_set_in_it_there_is_no_set_and_no_reason(bool folder)
+    {
+        if (folder) Directory.CreateDirectory(Path.Combine(Set("0.1.14"), "Earlier", "1"));
+
+        Folders().Usable(V("0.1.14"), out var why).ShouldBeNull();
+
+        why.ShouldBeNull();
+        Directory.Exists(Set("0.1.14")).ShouldBe(folder);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ torn")]
+    public void A_set_whose_manifest_says_nothing_can_be_used_and_has_the_time_of_its_settings(string? manifest)
+    {
+        SetOf("0.1.14", 5001);
+        if (manifest is null) File.Delete(Path.Combine(Set("0.1.14"), "manifest.json"));
+        else File.WriteAllText(Path.Combine(Set("0.1.14"), "manifest.json"), manifest);
+        File.SetLastWriteTimeUtc(Path.Combine(Set("0.1.14"), "settings.json"), Night);
+
+        Folders().Usable(V("0.1.14"), out _)
+            .ShouldBe(new KeptSet(V("0.1.14"), Set("0.1.14"), 0, new DateTimeOffset(Night)));
+    }
+
+    [Fact]
+    public void A_set_is_put_right_before_it_is_judged()
+    {
+        TwoSetsWithCurves();
+        var left = Path.Combine(Set("0.1.14"), ".left");
+        Directory.CreateDirectory(left);
+        foreach (var part in SetParts) Directory.Move(Path.Combine(Set("0.1.14"), part), Path.Combine(left, part));
+        File.WriteAllText(Path.Combine(Set("0.1.14"), "settings.json"), "{ torn");
+
+        Folders().Usable(V("0.1.14"), out var why).ShouldNotBeNull().Number.ShouldBe(2);
+
+        why.ShouldBeNull();
+        ShouldHoldAWholeSet(2, 5002);
+    }
+
+    [Fact]
+    public void A_set_that_cannot_be_put_right_or_read_for_now_is_not_taken_for_none()
+    {
+        TwoSetsWithCurves();
+        var leaving = Path.Combine(Set("0.1.14"), ".leaving");
+        Directory.CreateDirectory(leaving);
+        // The whole set is out, so nothing of one is in the folder.
+        foreach (var part in SetParts) Directory.Move(Path.Combine(Set("0.1.14"), part), Path.Combine(leaving, part));
+
+        using (new FileStream(Path.Combine(leaving, "settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Folders(pause: () => { }).Usable(V("0.1.14"), out var why).ShouldBeNull();
+            why.ShouldNotBeNull().ShouldContain(Set("0.1.14"));
+        }
+
+        Folders().Usable(V("0.1.14"), out _).ShouldNotBeNull();
+        var held = new FileStream(Path.Combine(Set("0.1.14"), "settings.json"), FileMode.Open, FileAccess.Read,
+            FileShare.None);
+        using (held)
+        {
+            Folders(pause: () => { }).Usable(V("0.1.14"), out var why).ShouldBeNull();
+            why.ShouldNotBeNull().ShouldContain(Set("0.1.14"));
+            // Let go in the pause before another try.
+            Folders(pause: held.Dispose).Usable(V("0.1.14"), out _).ShouldNotBeNull();
+        }
+    }
+
+    [Fact]
+    public void The_nearest_set_is_the_highest_version_below()
+    {
+        foreach (var version in new[] { "0.1.9", "0.1.12", "0.1.13", "0.1.13-dev", "0.1.14", "0.1.15" })
+            SetOf(version, 5001);
+
+        Folders().Nearest(V("0.1.14")).ShouldNotBeNull().Version.ShouldBe(V("0.1.13-dev"));
+        Folders().Nearest(V("0.1.12")).ShouldNotBeNull().Version.ShouldBe(V("0.1.9"));
+    }
+
+    [Fact]
+    public void With_none_below_the_nearest_is_the_lowest_above()
+    {
+        foreach (var version in new[] { "0.1.14", "0.1.16", "0.1.15", "0.1.100" }) SetOf(version, 5001);
+
+        Folders().Nearest(V("0.1.14")).ShouldNotBeNull().Version.ShouldBe(V("0.1.15"));
+    }
+
+    [Theory]
+    [InlineData("0.1.13", "0.1.12")]
+    [InlineData("0.1.12,0.1.13", "0.1.15")]
+    [InlineData("0.1.12,0.1.13,0.1.15", null)]
+    public void A_folder_whose_set_cannot_be_used_is_passed_over(string damaged, string? found)
+    {
+        foreach (var version in new[] { "0.1.12", "0.1.13", "0.1.15" }) SetOf(version, 5001);
+        foreach (var version in damaged.Split(','))
+            File.WriteAllText(Path.Combine(Set(version), "settings.json"), "{ torn");
+
+        (Folders().Nearest(V("0.1.14"))?.Version.ToString()).ShouldBe(found);
+
+        foreach (var version in damaged.Split(','))
+            _log.ShouldContain(e => e.Failed && e.Message.Contains(Set(version))); // and it is said
+    }
+
+    [Fact]
+    public void A_folder_named_otherwise_is_passed_over()
+    {
+        SetOf("0.1.13", 5001);
+        foreach (var name in new[] { "GSMounts-0.1.13 - Copy", "0.1.12", "GSMounts-0.1.012", "GSMounts-0.1.12.0" })
+            Directory.Move(Copied("0.1.13"), _data.File(Path.Combine("BackupSettings", name)));
+        Directory.Delete(Set("0.1.13"), true);
+        Folders().Nearest(V("0.1.14")).ShouldBeNull();
+
+        // Its case does not matter.
+        SetOf("0.1.11", 5001);
+        Directory.Move(Set("0.1.11"), _data.File("aside"));
+        Directory.Move(_data.File("aside"), _data.File(@"BackupSettings\gsmounts-0.1.11"));
+        Folders().Nearest(V("0.1.14")).ShouldNotBeNull().Version.ShouldBe(V("0.1.11"));
+        _log.ShouldNotContain(e => e.Failed);
+
+        string Copied(string version)
+        {
+            var copy = _data.File("copy");
+            FolderMirror.Update(Set(version), copy, () => { }, _ => { });
+            return copy;
+        }
+    }
+
+    [Fact]
+    public void Looking_for_the_nearest_changes_nothing_in_a_folder_it_has_no_need_to_read()
+    {
+        foreach (var version in new[] { "0.1.12", "0.1.13", "0.1.14", "0.1.15" })
+        {
+            SetOf(version, 5001);
+            Directory.CreateDirectory(Path.Combine(Set(version), ".tmp-0123"));
+        }
+
+        Folders().Nearest(V("0.1.14")).ShouldNotBeNull().Version.ShouldBe(V("0.1.13"));
+
+        foreach (var version in new[] { "0.1.12", "0.1.14", "0.1.15" })
+            Directory.Exists(Path.Combine(Set(version), ".tmp-0123")).ShouldBeTrue(version);
+        Directory.Exists(Path.Combine(Set("0.1.13"), ".tmp-0123")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Before_there_are_any_folders_there_is_no_nearest_set_and_nothing_is_said()
+    {
+        Folders().Nearest(V("0.1.14")).ShouldBeNull();
+
+        _log.ShouldBeEmpty();
+    }
+
+    // --- Putting a set in place ---
+
+    private KeptSet UsableSet(string version) => Folders().Usable(V(version), out _).ShouldNotBeNull();
+
+    [Fact]
+    public void A_set_put_in_place_replaces_the_settings_sites_curves_and_models()
+    {
+        SetOf("0.1.14", 5001);
+        Put(Set("0.1.14"), @"Pec\Mount1Logs\b.json", "b");
+        Put(Set("0.1.14"), "sites.json", Sites.Replace("{ ", """{ "appVersion": "0.1.14", """, StringComparison.Ordinal)
+            .Replace("-33.9", "51.5"));
+        SetOf("0.1.15", 5002);
+        var kept = AllText(Set("0.1.14"));
+
+        Folders().PutInPlace(UsableSet("0.1.14")).ShouldBeTrue();
+
+        // As they are in the set, the version's line too.
+        foreach (var name in new[] { "settings.json", "sites.json" })
+            File.ReadAllBytes(_data.File(name)).ShouldBe(File.ReadAllBytes(Path.Combine(Set("0.1.14"), name)));
+        PortOf(_data.Path).ShouldBe(5001);
+        AllFiles(_data.File("Pec")).ShouldBe([@"Mount1Logs\a.json", @"Mount1Logs\b.json"]);
+        Text(_data.Path, Curve).ShouldBe("curve of 5001");
+        Text(_data.Path, @"PointingModels\Mount1\m.json").ShouldBe("model of 5001");
+        Text(_data.Path, "settings.json.bak").ShouldBe(Port(5002));
+        AllText(Set("0.1.14")).ShouldBe(kept);
+        ShouldHaveCurvesOf(5002, Set("0.1.15"));
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void A_file_the_set_does_not_hold_is_left_as_it_is()
+    {
+        Live(Port(5001), sites: null);
+        WriteOwn().ShouldBeTrue();
+        SetOf("0.1.15", 5002);
+
+        Folders().PutInPlace(UsableSet("0.1.14")).ShouldBeTrue();
+
+        PortOf(_data.Path).ShouldBe(5001);
+        Text(_data.Path, "sites.json").ShouldBe(Sites);
+        File.Exists(_data.File("sites.json.bak")).ShouldBeFalse();
+        ShouldHaveCurvesOf(5002, _data.Path);
+    }
+
+    [Fact]
+    public void A_set_that_cannot_be_put_in_place_leaves_everything_as_it_was()
+    {
+        SetOf("0.1.14", 5001);
+        SetOf("0.1.15", 5002);
+        var before = AllText(_data.Path);
+        var set = UsableSet("0.1.14");
+
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Folders().PutInPlace(set).ShouldBeFalse();
+
+        AllText(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed);
+    }
+
+    // As a put leaves it that was stopped with the curves in place and nothing else.
+    private void StopAPutPartWay()
+    {
+        var work = _data.File(".gsmounts-put-0123");
+        Put(work, @"new\settings.json", "{}");
+        Directory.CreateDirectory(Path.Combine(work, "was"));
+        Directory.CreateDirectory(Path.Combine(work, "old"));
+        Directory.Move(_data.File("Pec"), Path.Combine(work, "old", "Pec"));
+        Put(_data.Path, Curve, "of the set");
+        File.WriteAllLines(Path.Combine(work, "copied.txt"),
+        [
+            "settings.json|2|" + Night.Ticks.ToString("D"), "Pec|folder", @"Pec\Mount1Logs|folder",
+            $"{Curve}|10|{Night.Ticks:D}"
+        ]);
+    }
+
+    [Fact]
+    public void Live_files_left_part_replaced_are_put_right_when_asked_and_first_of_all()
+    {
+        SetOf("0.1.14", 5001);
+        SetOf("0.1.15", 5002);
+        var before = AllText(_data.Path);
+
+        StopAPutPartWay();
+        Folders().MendLive();
+        AllText(_data.Path).ShouldBe(before);
+
+        StopAPutPartWay();
+        Folders().BeginAgain(V("0.1.16"), UsableSet("0.1.14")).ShouldNotBeNull();
+        AllText(_data.Path).ShouldBe(before);
+        ShouldHaveCurvesOf(5002, Path.Combine(Set("0.1.16"), "Earlier", "1"));
+
+        StopAPutPartWay();
+        Folders().PutInPlace(UsableSet("0.1.14")).ShouldBeTrue();
+        ShouldHaveCurvesOf(5001, _data.Path);
+        Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void Live_files_that_are_part_replaced_are_kept_as_no_version_s_set()
+    {
+        SetOf("0.1.14", 5001);
+        StopAPutPartWay();
+
+        Folders().Write(V("0.1.14"), "version-change", own: false).ShouldBeFalse();
+        Folders().Write(V("0.1.15"), "save").ShouldBeFalse();
+
+        ShouldHaveCurvesOf(5001, Set("0.1.14"));
+        Directory.Exists(Set("0.1.15")).ShouldBeFalse();
+        Folders().MendLive();
+        Folders().Write(V("0.1.15"), "save").ShouldBeTrue();
+        ShouldHaveCurvesOf(5001, Set("0.1.15"));
+    }
+
+    [Fact]
+    public void A_read_only_file_in_a_set_is_replaced_and_removed_as_any_other()
+    {
+        Live(Port(5001));
+        Put(_data.Path, Curve, "a");
+        Put(_data.Path, @"Pec\Mount1Logs\b.json", "b");
+        Put(_data.Path, @"Pec\Mount1Logs\c", "c");
+        WriteOwn().ShouldBeTrue();
+        foreach (var file in Directory.GetFiles(Set("0.1.14"), "*", SearchOption.AllDirectories))
+            File.SetAttributes(file, FileAttributes.ReadOnly);
+        Put(_data.Path, Curve, "changed");
+        File.Delete(_data.File(@"Pec\Mount1Logs\b.json"));
+        File.Delete(_data.File(@"Pec\Mount1Logs\c"));
+        Put(_data.Path, @"Pec\Mount1Logs\c\d.json", "d"); // a folder where the set has a file
+
+        WriteOwn().ShouldBeTrue();
+
+        ShouldHoldAWholeSet(1, 5001);
+        AllFiles(Path.Combine(Set("0.1.14"), "Pec")).ShouldBe([@"Mount1Logs\a.json", @"Mount1Logs\c\d.json"]);
+        Text(Set("0.1.14"), Curve).ShouldBe("changed");
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void An_earlier_set_with_read_only_files_is_still_removed_when_its_turn_comes()
+    {
+        TwoSetsWithCurves();
+        foreach (var file in Directory.GetFiles(Earlier(1), "*", SearchOption.AllDirectories))
+            File.SetAttributes(file, FileAttributes.ReadOnly);
+
+        for (var port = 5003; port <= 5007; port++)
+        {
+            Live(Port(port));
+            WriteOwn().ShouldBeTrue();
+        }
+
+        EarlierNames().ShouldBe(["2", "3", "4", "5", "6"]);
+        ShouldHoldAWholeSet(7, 5007); // nothing is left of it under another name
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    // --- Beginning a folder again ---
+
+    [Fact]
+    public void Beginning_again_keeps_what_was_live_as_set_one_and_the_set_brought_forward_as_two()
+    {
+        SetOf("0.1.13", 5001);
+        SetOf("0.1.14", 5002);
+        Directory.Delete(Set("0.1.14"), true);
+        var before = AllText(_data.Path);
+        var from = AllText(Set("0.1.13"));
+
+        var kept = Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13"));
+
+        kept.ShouldBe(Earlier(1));
+        ShouldHoldAWholeSet(2, 5001);
+        ShouldHaveCurvesOf(5001, Set("0.1.14"));
+        PortOf(Earlier(1)).ShouldBe(5002);
+        NumberOf(Earlier(1)).ShouldBe(1);
+        ShouldHaveCurvesOf(5002, Earlier(1));
+        foreach (var folder in new[] { Set("0.1.14"), Earlier(1) })
+            foreach (var name in new[] { "settings.json", "sites.json", "manifest.json" })
+                Json(folder, name)["appVersion"]!.GetValue<string>().ShouldBe("0.1.14");
+        // Neither the live files nor the set it comes from is changed.
+        AllText(_data.Path).ShouldBe(before);
+        AllText(Set("0.1.13")).ShouldBe(from);
+        Directory.GetFileSystemEntries(_data.File("BackupSettings")).Select(Path.GetFileName)
+            .ShouldBe(["GSMounts-0.1.13", "GSMounts-0.1.14", "written.txt"], ignoreOrder: true);
+        _log.ShouldNotContain(e => e.Failed);
+
+        // It is then put in place as any other.
+        Folders().PutInPlace(UsableSet("0.1.14")).ShouldBeTrue();
+        PortOf(_data.Path).ShouldBe(5001);
+        ShouldHaveCurvesOf(5001, _data.Path);
+    }
+
+    [Fact]
+    public void Beginning_again_lists_the_folder_as_written_once()
+    {
+        SetOf("0.1.13", 5001);
+
+        var folders = Folders();
+        folders.BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldNotBeNull();
+        File.ReadAllLines(_data.File(@"BackupSettings\written.txt")).ShouldBe(["GSMounts-0.1.13", "GSMounts-0.1.14"]);
+
+        // Deleted while the server runs, it is not made again, as any other that was written.
+        Directory.Delete(_data.File("BackupSettings"), true);
+        folders.Write(V("0.1.14"), "save").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Beginning_again_with_the_folder_there_fails_and_changes_nothing()
+    {
+        SetOf("0.1.13", 5001);
+        SetOf("0.1.14", 5002);
+        var before = AllText(Set("0.1.14"));
+
+        Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldBeNull();
+
+        AllText(Set("0.1.14")).ShouldBe(before);
+        EarlierNames().ShouldBeEmpty();
+        _log.ShouldContain(e => e.Failed && e.Message.Contains($"{Set("0.1.14")} is there"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Beginning_again_that_fails_leaves_no_folder(bool liveHeld)
+    {
+        SetOf("0.1.13", 5001);
+        Put(_data.Path, @"PointingModels\Mount1\n.json", "n");
+        var from = UsableSet("0.1.13");
+
+        using (new FileStream(liveHeld
+                       ? _data.File(@"PointingModels\Mount1\n.json")
+                       : Path.Combine(Set("0.1.13"), @"PointingModels\Mount1\m.json"),
+                   FileMode.Open, FileAccess.Read, FileShare.None))
+            Folders().BeginAgain(V("0.1.14"), from).ShouldBeNull();
+
+        Directory.GetFileSystemEntries(_data.File("BackupSettings")).Select(Path.GetFileName)
+            .ShouldBe(["GSMounts-0.1.13", "written.txt"], ignoreOrder: true);
+        Folders().WasWritten(V("0.1.14")).ShouldBeFalse();
+        _log.ShouldContain(e => e.Failed);
+    }
+
+    [Fact]
+    public void Beginning_again_fails_when_a_live_folder_may_not_be_listed_and_not_for_a_link_to_nowhere()
+    {
+        SetOf("0.1.13", 5001);
+        var from = UsableSet("0.1.13");
+        Directory.CreateDirectory(_data.File("x"));
+        using var link = new Junction(_data.File(@"Pec\Mount2Logs"), _data.File("x"));
+        Directory.Delete(_data.File("x"));
+        var folder = new DirectoryInfo(_data.File(@"Pec\Mount1Logs"));
+        var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory,
+            AccessControlType.Deny);
+        var access = folder.GetAccessControl();
+        access.AddAccessRule(refused);
+        folder.SetAccessControl(access);
+        try
+        {
+            Folders().BeginAgain(V("0.1.14"), from).ShouldBeNull();
+        }
+        finally
+        {
+            access.RemoveAccessRule(refused);
+            new DirectoryInfo(folder.FullName).SetAccessControl(access);
+        }
+
+        Directory.Exists(Set("0.1.14")).ShouldBeFalse();
+        Folders().BeginAgain(V("0.1.14"), from).ShouldNotBeNull();
+        ShouldHaveCurvesOf(5001, Earlier(1));
+    }
+
+    [Fact]
+    public void Beginning_again_fails_when_part_of_the_set_to_bring_forward_cannot_be_reached()
+    {
+        SetOf("0.1.13", 5001);
+        Directory.CreateDirectory(_data.File("x"));
+        using var link = new Junction(Path.Combine(Set("0.1.13"), @"Pec\Mount2Logs"), _data.File("x"));
+        Directory.Delete(_data.File("x"));
+
+        Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldBeNull();
+
+        Directory.Exists(Set("0.1.14")).ShouldBeFalse();
+        _log.ShouldContain(e => e.Failed && e.Message.Contains("Mount2Logs"));
+    }
+
+    [Fact]
+    public void What_a_stopped_beginning_left_is_removed_by_the_next()
+    {
+        SetOf("0.1.13", 5001);
+        Put(_data.File(@"BackupSettings\.tmp-0123"), @"Earlier\1\settings.json", "{}");
+
+        Folders().Nearest(V("0.1.14")).ShouldNotBeNull().Version.ShouldBe(V("0.1.13"));
+        Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldNotBeNull();
+
+        Directory.Exists(_data.File(@"BackupSettings\.tmp-0123")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_folder_forgotten_is_written_again_and_others_stay_in_the_list()
+    {
+        var list = _data.File(@"BackupSettings\written.txt");
+        var folders = Folders();
+        folders.Forget(V("0.1.14")); // no list yet
+        Directory.Exists(_data.File("BackupSettings")).ShouldBeFalse();
+        Live(Port(5001));
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        File.WriteAllLines(list, ["GSMounts-0.1.13", "gsmounts-0.1.14", "GSMounts-0.1.14-dev"]);
+        Directory.Delete(Set("0.1.14"), true);
+        folders.Write(V("0.1.14"), "save").ShouldBeFalse();
+
+        folders.Forget(V("0.1.15"));
+        File.ReadAllLines(list).Length.ShouldBe(3);
+        folders.Forget(V("0.1.14"));
+
+        File.ReadAllLines(list).ShouldBe(["GSMounts-0.1.13", "GSMounts-0.1.14-dev"]);
+        folders.WasWritten(V("0.1.14")).ShouldBeFalse();
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        _log.ShouldNotContain(e => e.Failed);
     }
 }
