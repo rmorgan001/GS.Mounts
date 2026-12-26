@@ -502,6 +502,83 @@ public sealed class SnapshotAndBackupTests : IDisposable
         Directory.Exists(Path.Combine(_root.Path, parent)).ShouldBeFalse();
     }
 
+    private const string Part = ".tmp-0123456789abcdef0123456789abcdef";
+
+    // As 0.1.13 leaves one when it is stopped while it writes a dated copy, before each file and after the last.
+    [Theory]
+    [InlineData("BackupSettings", 0)]
+    [InlineData("BackupSettings", 1)]
+    [InlineData("BackupSettings", 2)]
+    [InlineData("BackupSettings", 3)]
+    [InlineData("Snapshots", 3)]
+    public void A_dated_copy_an_earlier_version_was_stopped_in_goes_and_the_folder_with_it(string parent, int files)
+    {
+        Data();
+        var part = Directory.CreateDirectory(Path.Combine(_root.Path, parent, Part)).FullName;
+        foreach (var name in new[] { "settings.json", "sites.json", "manifest.json" }.Take(files))
+            File.WriteAllText(Path.Combine(part, name), "{ half");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        Directory.Exists(Path.Combine(_root.Path, parent)).ShouldBeFalse();
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Theory]
+    [InlineData(".tmp-")]
+    [InlineData(".tmp-notes")]
+    [InlineData(".tmp-0123456789abcdef0123456789abcde")]
+    [InlineData(".tmp-0123456789abcdef0123456789abcdef0")]
+    [InlineData(".tmp-0123456789ABCDEF0123456789ABCDEF")]
+    [InlineData(".tmp-0123456789abcdef0123456789abcdeg")]
+    [InlineData(".tmp-01234567-89ab-cdef-0123-456789abcdef")]
+    [InlineData(".tmp-0123456789abcdef0123456789abcdef - Copy")]
+    [InlineData("tmp-0123456789abcdef0123456789abcdef")]
+    [InlineData("x.tmp-0123456789abcdef0123456789abcdef")]
+    public void A_folder_named_nearly_as_a_stopped_copy_stays_with_what_is_in_it(string name)
+    {
+        Data();
+        var near = Dated("BackupSettings", name);
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        File.ReadAllText(Path.Combine(near, "settings.json")).ShouldBe("{}");
+    }
+
+    [Theory]
+    [InlineData("mine.txt")]
+    [InlineData(@"mine\settings.json")]
+    public void A_stopped_copy_that_someone_has_put_something_in_stays_whole(string name)
+    {
+        Data();
+        var part = Dated("BackupSettings", Part);
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(part, name))!);
+        File.WriteAllText(Path.Combine(part, name), "mine");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        File.ReadAllText(Path.Combine(part, name)).ShouldBe("mine");
+        File.ReadAllText(Path.Combine(part, "settings.json")).ShouldBe("{}");
+    }
+
+    [Fact]
+    public void A_file_named_as_a_stopped_copy_stays_and_keeps_the_folder()
+    {
+        Data();
+        Dated("BackupSettings", "2026-12-25_193243_startup");
+        var file = Path.Combine(_root.Path, "BackupSettings", Part);
+        File.WriteAllText(file, "a file, not a folder");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        Within(Path.Combine(_root.Path, "BackupSettings")).ShouldBe([Part]);
+        File.ReadAllText(file).ShouldBe("a file, not a folder");
+    }
+
     [Fact]
     public void The_dated_folders_go_from_beside_the_version_folders_when_the_two_folders_are_one()
     {

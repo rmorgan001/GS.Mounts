@@ -195,13 +195,23 @@ public sealed partial class SnapshotService : IDisposable
             RemoveOnce(parent, () =>
             {
                 if (!Directory.Exists(parent)) return;
-                foreach (var folder in Directory.GetDirectories(parent)
-                             .Where(d => DatedName().IsMatch(Path.GetFileName(d))))
-                    RemoveOnce(folder, () => Directory.Delete(folder, true));
+                foreach (var folder in Directory.GetDirectories(parent))
+                    RemoveOnce(folder, () =>
+                    {
+                        if (DatedName().IsMatch(Path.GetFileName(folder)) || IsStoppedCopy(folder))
+                            Directory.Delete(folder, true);
+                    });
                 if (!Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);
             });
         }
     }
+
+    // A dated copy that an earlier version was stopped in the middle of, before it had its name. It holds nothing but
+    // the files that version put there: with anything else in it, someone has used it, and it stays.
+    private static bool IsStoppedCopy(string folder) =>
+        StoppedName().IsMatch(Path.GetFileName(folder))
+        && new DirectoryInfo(folder).EnumerateFileSystemInfos()
+            .All(e => e is FileInfo && e.Name is "settings.json" or "sites.json" or "manifest.json");
 
     // Said once, as this is tried at every save.
     private void RemoveOnce(string folder, Action remove)
@@ -515,4 +525,8 @@ public sealed partial class SnapshotService : IDisposable
     [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_(startup|save|migration|shutdown|support)"
                     + @"(_([2-9]|[1-9][0-9]+))?\z")]
     private static partial Regex DatedName();
+
+    // The whole of the name a released version gave a copy while it wrote it: a GUID, in small letters with no dashes.
+    [GeneratedRegex(@"^\.tmp-[0-9a-f]{32}\z")]
+    private static partial Regex StoppedName();
 }
