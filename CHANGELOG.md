@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.13] - 2026-12-25
+
 ### Changed
 
 - **Phone access:** ticking Phone access on a mount's Setup page when no phone could yet reach it now raises a pop-up that says why: network access is off, network access is on but the server has not been restarted since, or this computer has no network address. Before, nothing was said and the place where the code belongs was simply empty.
