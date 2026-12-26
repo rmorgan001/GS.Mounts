@@ -1,4 +1,7 @@
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.Infrastructure.Tests.Fakes;
 using Shouldly;
 
 namespace GS.Mounts.Infrastructure.Tests;
@@ -285,5 +288,290 @@ public sealed class PointingModelLibraryTests : IDisposable
         Should.Throw<InvalidDataException>(() => library.Import(contents));
 
         library.List().ShouldBeEmpty();
+    }
+
+    // As a later version might write it: the number higher, and the rest of another shape.
+    private const string NewerModel = """
+        { "SchemaVersion": 2, "Id": "3f2a8c1e-0000-0000-0000-000000000001", "Name": { "shown": "Model 1a" } }
+        """;
+
+    private const string LeftModel =
+        "The pointing model file Model 1a.json was written by a newer version of GS.Mounts and is left as it is";
+
+    private const string NotUpToDate =
+        "The pointing model file Model 1a.json could not be brought up to date and is left as it is";
+
+    private sealed class Step(Action<JsonObject> apply) : ISettingsMigration
+    {
+        public int From => 1;
+        public void Apply(JsonObject root) => apply(root);
+    }
+
+    // A newer model with all a library keeps beside one, its backup being of the format this build knows.
+    private void PutNewerModel()
+    {
+        var library = Library();
+        var old = library.Create("Model 1a", "Old");
+        library.Change(old.Id, "Model 1a", "Older", "");
+        var backup = File.ReadAllText(In("Model 1a.json"));
+        FolderState.Put(In("Model 1a.json"), NewerModel);
+        FolderState.Put(In("Model 1a.json.bak"), backup);
+        FolderState.Put(In("Model 1a.json.v1.bak"), backup);
+        FolderState.Put(In("Model 1a.points.jsonl"), "a newer line\n");
+        FolderState.Put(In("Model 1a.points.jsonl.bak"), "a newer line before\n");
+    }
+
+    private string[] NewerFiles() =>
+        FolderState.Of(_folder, name => name.StartsWith("Model 1a.", StringComparison.Ordinal));
+
+    [Fact]
+    public void A_model_file_in_a_newer_format_is_left_where_it_is_and_said()
+    {
+        FolderState.Put(In("Model 1a.json"), NewerModel);
+        FolderState.Put(In("Model 1a.points.jsonl"), "a newer line\n");
+        var before = FolderState.Of(_folder);
+        var problems = new List<string>();
+        var left = new List<string>();
+
+        Library().List(problems, left).ShouldBeEmpty();
+
+        problems.ShouldBe([LeftModel]);
+        left.ShouldBe([LeftModel]);
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_newer_model_file_is_not_replaced_from_its_older_backup()
+    {
+        PutNewerModel();
+        var before = FolderState.Of(_folder);
+
+        Library().List().ShouldBeEmpty("the backup holds a model this build can read, but not the one there is");
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_newer_backup_of_a_damaged_model_file_is_left_where_it_is_and_said()
+    {
+        FolderState.Put(In("Model 1a.json"), "{ not json");
+        FolderState.Put(In("Model 1a.json.bak"), NewerModel);
+        var before = NewerFiles()[1];
+        var problems = new List<string>();
+
+        Library().List(problems).ShouldBeEmpty();
+
+        problems.Count.ShouldBe(2);
+        problems[1].ShouldBe(LeftModel.Replace("1a.json", "1a.json.bak"));
+        NewerFiles().ShouldBe([before]);
+        Directory.GetFiles(In("corrupt")).ShouldHaveSingleItem().ShouldEndWith("-Model 1a.json");
+    }
+
+    [Fact]
+    public void A_new_model_does_not_take_the_name_of_a_newer_file()
+    {
+        PutNewerModel();
+        var before = NewerFiles();
+        var library = Library();
+
+        library.Active(null).Name.ShouldBe("Model 1b", "the first free name is the next letter");
+        library.Create("model 1A", "").Name.ShouldBe("model 1A (2)");
+
+        NewerFiles().ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_rename_a_copy_an_import_and_an_undo_do_not_take_the_name_of_a_newer_file()
+    {
+        var library = Library();
+        var deleted = library.Create("Model 1a", "");
+        var exported = library.Export(deleted.Id)!.Value.Contents;
+        library.Delete(deleted.Id);
+        PutNewerModel();
+        var before = NewerFiles();
+        var other = library.Create("Other", "");
+
+        library.Change(other.Id, "Model 1a", "", "")!.Name.ShouldBe("Model 1a (2)");
+        library.Copy(other.Id, "Model 1a")!.Name.ShouldBe("Model 1a (3)");
+        library.Import(exported).Name.ShouldBe("Model 1a (4)");
+        library.Undo(deleted.Id).ShouldBeTrue();
+
+        library.List().Select(m => m.Name).Order()
+            .ShouldBe(["Model 1a (2)", "Model 1a (3)", "Model 1a (4)", "Model 1a (5)"]);
+        NewerFiles().ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_newer_model_cannot_be_reached_by_its_id()
+    {
+        PutNewerModel();
+        var before = FolderState.Of(_folder);
+        var id = Guid.Parse("3f2a8c1e-0000-0000-0000-000000000001");
+        var library = Library();
+
+        library.Delete(id).ShouldBeFalse();
+        library.Change(id, "Other", "", "").ShouldBeNull();
+        library.Copy(id, "Other").ShouldBeNull();
+        library.Export(id).ShouldBeNull();
+        library.AtSite(id, 1).ShouldBeNull();
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void An_import_beside_a_newer_file_gets_an_id_of_its_own()
+    {
+        // The newer file may be the same model, brought up to date since it was exported: two with one id would not do.
+        var library = Library();
+        var exported = library.Create("A", "");
+        var contents = library.Export(exported.Id)!.Value.Contents;
+        library.Delete(exported.Id);
+        FolderState.Put(In("Model 1a.json"), NewerModel);
+
+        library.Import(contents).Id.ShouldNotBe(exported.Id);
+    }
+
+    [Fact]
+    public void A_damaged_model_file_is_still_moved_to_corrupt()
+    {
+        FolderState.Put(In("A.json"), "{ not json");
+        FolderState.Put(In("B.json"), """{ "SchemaVersion": 1, "Name": "no id" }""");
+        var problems = new List<string>();
+        var left = new List<string>();
+
+        Library().List(problems, left).ShouldBeEmpty();
+
+        problems.Count.ShouldBe(2);
+        problems.ShouldAllBe(p => p.EndsWith("could not be read and was moved to corrupt"));
+        left.ShouldBeEmpty();
+        Directory.GetFiles(_folder).ShouldBeEmpty();
+        Directory.GetFiles(In("corrupt")).Length.ShouldBe(2);
+    }
+
+    [Fact]
+    public void A_model_file_with_no_format_number_is_read_as_format_1()
+    {
+        FolderState.Put(In("A.json"), """{ "Id": "3f2a8c1e-0000-0000-0000-000000000001", "Name": "A" }""");
+        var before = FolderState.Of(_folder);
+
+        Library().List().ShouldHaveSingleItem().Name.ShouldBe("A");
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void An_older_model_file_is_brought_up_to_date_when_there_is_a_step()
+    {
+        var made = Library().Create("Model 1a", "Esprit");
+        var before = File.ReadAllBytes(In("Model 1a.json"));
+        var library = new PointingModelLibrary(_folder, _clock)
+        {
+            Format = 2, Steps = [new Step(root => root["Note"] = "stepped")],
+        };
+        var problems = new List<string>();
+
+        var model = library.List(problems).ShouldHaveSingleItem();
+
+        (model.Id, model.SchemaVersion, model.Telescope, model.Note).ShouldBe((made.Id, 2, "Esprit", "stepped"));
+        problems.ShouldBeEmpty();
+        File.ReadAllBytes(In("Model 1a.json.v1.bak")).ShouldBe(before);
+        library.Create("New", "").SchemaVersion.ShouldBe(2);
+        library.List().Count.ShouldBe(2);
+        Directory.Exists(In("corrupt")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void The_file_kept_from_before_a_model_was_brought_up_to_date_goes_with_it()
+    {
+        Library().Create("Old", "");
+        var before = File.ReadAllBytes(In("Old.json"));
+        var library = new PointingModelLibrary(_folder, _clock) { Format = 2, Steps = [new Step(_ => { })] };
+        var model = library.List().ShouldHaveSingleItem();
+
+        library.Change(model.Id, "New", "", "");
+        File.ReadAllBytes(In("New.json.v1.bak")).ShouldBe(before);
+        library.Delete(model.Id).ShouldBeTrue();
+        File.Exists(In("New.json.v1.bak")).ShouldBeFalse();
+        library.Undo(model.Id).ShouldBeTrue();
+
+        File.ReadAllBytes(In("New.json.v1.bak")).ShouldBe(before);
+        File.Move(In("New.json.v1.bak"), In("Lone.json.v1.bak"));
+        library.Create("Lone", "").Name
+            .ShouldBe("Lone (2)", "a kept file has the name too, and is not to be written over");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void An_older_model_file_with_no_step_that_works_is_left_where_it_is_and_said(bool failing)
+    {
+        var made = Library().Create("Model 1a", "");
+        Library().Change(made.Id, "Model 1a", "Esprit", "");
+        var before = FolderState.Of(_folder);
+        var library = new PointingModelLibrary(_folder, _clock)
+        {
+            Format = 2, Steps = failing ? [new Step(_ => throw new InvalidOperationException("no"))] : [],
+        };
+        var problems = new List<string>();
+        var left = new List<string>();
+
+        library.List(problems, left).ShouldBeEmpty();
+
+        problems.ShouldBe([NotUpToDate]);
+        left.ShouldBe([NotUpToDate]);
+        library.NextName().ShouldBe("Model 1b");
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_model_a_newer_version_deleted_is_not_removed_after_thirty_days()
+    {
+        var folder = $"{_clock.Now.UtcDateTime:yyyyMMddHHmmss}-3f2a8c1e000000000000000000000001";
+        FolderState.Put(In(Path.Combine("deleted", folder, "Model 1a.json")), NewerModel);
+        FolderState.Put(In(Path.Combine("deleted", folder, "Model 1a.points.jsonl")), "a newer line\n");
+        var before = FolderState.Of(_folder);
+
+        Library().Deleted().ShouldBeEmpty();
+        _clock.Now = _clock.Now.AddDays(31);
+        Library().Deleted().ShouldBeEmpty();
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_newer_backup_beside_a_model_in_use_is_not_written_over_moved_or_removed()
+    {
+        var library = Library();
+        var model = library.Create("Model 1a", "");
+        FolderState.Put(In("Model 1a.json.bak"), NewerModel);
+        string[] Backup() => FolderState.Of(_folder, name => name == "Model 1a.json.bak");
+        var before = Backup().ShouldHaveSingleItem();
+
+        library.Change(model.Id, "Model 1a", "Esprit", "");
+        library.List().ShouldHaveSingleItem().Telescope.ShouldBe("Esprit");
+        Backup().ShouldBe([before]);
+        library.Change(model.Id, "Renamed", "Esprit", "");
+        Backup().ShouldBe([before]);
+        File.Exists(In("Renamed.json")).ShouldBeTrue();
+
+        FolderState.Put(In("Renamed.json.bak"), NewerModel);
+        library.Delete(model.Id).ShouldBeTrue();
+        File.Exists(In("Renamed.json.bak")).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_newer_backup_in_the_folder_of_a_deleted_model_outlasts_the_undo()
+    {
+        var library = Library();
+        var model = library.Create("A", "");
+        library.Delete(model.Id);
+        var folder = Directory.GetDirectories(In("deleted")).ShouldHaveSingleItem();
+        FolderState.Put(Path.Combine(folder, "A.json.bak"), NewerModel);
+        var before = FolderState.Of(folder, name => name == "A.json.bak").ShouldHaveSingleItem();
+
+        library.Undo(model.Id).ShouldBeTrue();
+
+        library.List().ShouldHaveSingleItem().Id.ShouldBe(model.Id);
+        FolderState.Of(folder).ShouldBe([before]);
     }
 }

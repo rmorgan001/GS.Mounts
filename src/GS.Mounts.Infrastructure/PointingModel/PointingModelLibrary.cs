@@ -16,6 +16,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
 
@@ -48,7 +49,7 @@ public sealed record PointingModelInfo
     /// <summary>The saved site it is meant for, or null. Only this computer's sites manager knows the number.</summary>
     public int? DefaultSiteId { get; init; }
 
-    /// <summary>The schema of the file.</summary>
+    /// <summary>The schema of the file. One with no number is in format 1, so 1 stays the default.</summary>
     public int SchemaVersion { get; init; } = 1;
 
     /// <summary>What links the model to the slot's settings; renaming keeps it.</summary>
@@ -117,6 +118,9 @@ public sealed record DeletedPointingModel(PointingModelInfo Model, DateTimeOffse
 /// </summary>
 public sealed class PointingModelLibrary
 {
+    /// <summary>The format of a model file this build writes.</summary>
+    internal const int CurrentFormat = 1;
+
     private const string PointsSuffix = ".points.jsonl";
     private const string StampFormat = "yyyyMMddHHmmss";
     private static readonly TimeSpan KeepDeleted = TimeSpan.FromDays(30);
@@ -125,6 +129,10 @@ public sealed class PointingModelLibrary
     private static readonly HashSet<string> Reserved = new(
         ["CON", "PRN", "AUX", "NUL", "frame", .. Enumerable.Range(1, 9).SelectMany(n => new[] { $"COM{n}", $"LPT{n}" })],
         StringComparer.OrdinalIgnoreCase);
+
+    // What a model file's name ends in: the file, its backup, or either as it was before it was brought up to date.
+    private static readonly Regex ModelFileName =
+        new(@"\.json(\.bak)?(?<kept>\.v\d+\.bak)?$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private readonly string _folder;
     private readonly TimeProvider _time;
@@ -144,12 +152,19 @@ public sealed class PointingModelLibrary
     /// </summary>
     internal PointingModelFolderHold? Hold { get; init; }
 
-    /// <summary>Every model, oldest first.</summary>
-    /// <param name="problems">What was wrong with a file that could not be read, when wanted.</param>
-    public IReadOnlyList<PointingModelInfo> List(List<string>? problems = null)
+    /// <summary>The format of a model file written and read. Set by tests alone.</summary>
+    internal int Format { get; init; } = CurrentFormat;
+
+    /// <summary>The steps that bring an older model file up to date. There are none yet; set by tests alone.</summary>
+    internal IReadOnlyList<ISettingsMigration> Steps { get; init; } = [];
+
+    /// <summary>Every model, oldest first. A file in a newer format is not among them, and is left as it is.</summary>
+    /// <param name="problems">What was wrong with a file that could not be read or is left, when wanted.</param>
+    /// <param name="left">Those of the problems that are of files left as they are, when wanted.</param>
+    public IReadOnlyList<PointingModelInfo> List(List<string>? problems = null, List<string>? left = null)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
-        return [.. Entries(problems).Select(e => e.Info)
+        return [.. Entries(problems, left).Select(e => e.Info)
             .OrderBy(m => m.CreatedUtc).ThenBy(m => m.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
@@ -157,10 +172,10 @@ public sealed class PointingModelLibrary
     /// The model with this id, else the oldest. A mount with none gets a first one, which takes over the points log written before
     /// there were models.
     /// </summary>
-    public PointingModelInfo Active(Guid? id, List<string>? problems = null)
+    public PointingModelInfo Active(Guid? id, List<string>? problems = null, List<string>? left = null)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
-        var models = List(problems);
+        var models = List(problems, left);
         if (models.Count > 0) return models.FirstOrDefault(m => m.Id == id) ?? models[0];
 
         var first = Create(NextName(), "");
@@ -182,7 +197,7 @@ public sealed class PointingModelLibrary
 
     /// <summary>
     /// The name for a model that is given none: Model 1a, then 1b to 1z, then Model 2a. The first one free, counting the
-    /// deleted models that can still be brought back. The same words in every language.
+    /// deleted models that can still be brought back and the files left as they are. The same words in every language.
     /// </summary>
     public string NextName()
     {
@@ -193,7 +208,7 @@ public sealed class PointingModelLibrary
             for (var letter = 'a'; letter <= 'z'; letter++)
             {
                 var name = string.Create(CultureInfo.InvariantCulture, $"Model {number}{letter}");
-                if (!used.Contains(name)) return name;
+                if (!used.Contains(name) && !IsLeft(name)) return name;
             }
         }
     }
@@ -209,7 +224,11 @@ public sealed class PointingModelLibrary
         using var held = PointingModelFolderHold.Enter(Hold);
         var now = _time.GetUtcNow();
         var (shown, stem) = Free(name, null);
-        var info = new PointingModelInfo { Id = Guid.NewGuid(), Name = shown, Telescope = telescope.Trim(), CreatedUtc = now, ModifiedUtc = now };
+        var info = new PointingModelInfo
+        {
+            SchemaVersion = Format, Id = Guid.NewGuid(), Name = shown, Telescope = telescope.Trim(),
+            CreatedUtc = now, ModifiedUtc = now,
+        };
         Write(stem, info);
         return info;
     }
@@ -346,10 +365,13 @@ public sealed class PointingModelLibrary
             || records.Select(r => r.Id).Distinct().Count() != records.Count)
             throw new InvalidDataException("The file has a measurement that is not sound");
 
-        var taken = List().Any(m => m.Id == file.Id);
+        // A file left as it is may be the same model, and its id is not known: the import then gets one of its own.
+        var left = new List<string>();
+        var taken = List(null, left).Any(m => m.Id == file.Id) || left.Count > 0;
         var (shown, stem) = Free(file.Name, null);
         var info = new PointingModelInfo
         {
+            SchemaVersion = Format,
             Id = taken ? Guid.NewGuid() : file.Id, Name = shown, Telescope = file.Telescope, Note = file.Note,
             PermanentPier = file.PermanentPier, CarryFromUtc = file.CarryFromUtc, RateFromUtc = file.RateFromUtc, OtherMountUtc = file.OtherMountUtc, CreatedUtc = file.CreatedUtc, Fingerprint = file.Fingerprint, ModifiedUtc = _time.GetUtcNow(),
         };
@@ -390,7 +412,7 @@ public sealed class PointingModelLibrary
         var (shown, stem) = Free(found.Info.Name, null);
         Move(found.Folder, found.Stem, _folder, stem);
         if (shown != found.Info.Name) Write(stem, found.Info with { Name = shown, ModifiedUtc = _time.GetUtcNow() });
-        Directory.Delete(found.Folder, recursive: true);
+        if (!HoldsNewer(found.Folder)) Directory.Delete(found.Folder, recursive: true);
         return true;
     }
 
@@ -407,12 +429,13 @@ public sealed class PointingModelLibrary
             if (name.Length == StampFormat.Length) continue;
             if (_time.GetUtcNow() - when > KeepDeleted)
             {
-                Directory.Delete(folder, recursive: true);
+                // One a newer version deleted is that version's to remove.
+                if (!HoldsNewer(folder)) Directory.Delete(folder, recursive: true);
                 continue;
             }
 
             foreach (var file in Directory.GetFiles(folder, "*.json"))
-                if (Read(file) is { } info)
+                if (Open(file, out _) is { } info)
                     found.Add((folder, Path.GetFileNameWithoutExtension(file), info, when));
         }
 
@@ -421,13 +444,13 @@ public sealed class PointingModelLibrary
 
     private (string Stem, PointingModelInfo Info)? Find(Guid id)
     {
-        foreach (var entry in Entries(null))
+        foreach (var entry in Entries(null, null))
             if (entry.Info.Id == id)
                 return entry;
         return null;
     }
 
-    private List<(string Stem, PointingModelInfo Info)> Entries(List<string>? problems)
+    private List<(string Stem, PointingModelInfo Info)> Entries(List<string>? problems, List<string>? left)
     {
         var entries = new List<(string, PointingModelInfo)>();
         if (!Directory.Exists(_folder)) return entries;
@@ -440,13 +463,20 @@ public sealed class PointingModelLibrary
         foreach (var stem in stems)
         {
             var path = Path.Combine(_folder, stem + ".json");
-            var info = Read(path);
-            if (info is null)
+            var info = Open(path, out var why);
+            if (info is null && why is null)
             {
                 if (File.Exists(path)) Quarantine(path, problems);
-                info = Read(path + ".bak");
+                info = Open(path + ".bak", out why);
                 if (info is not null) Write(stem, info);
-                else if (File.Exists(path + ".bak")) Quarantine(path + ".bak", problems);
+                else if (why is null && File.Exists(path + ".bak")) Quarantine(path + ".bak", problems);
+            }
+
+            // Left as it is, with its backup: neither is used, moved or written.
+            if (why is not null)
+            {
+                problems?.Add(why);
+                left?.Add(why);
             }
 
             if (info is not null) entries.Add((stem, info));
@@ -455,12 +485,32 @@ public sealed class PointingModelLibrary
         return entries;
     }
 
-    private static PointingModelInfo? Read(string path)
+    // A model from its file, brought up to date first if it is older. Null when it is damaged or not there, and when
+    // it is to be left as it is: then with why.
+    private PointingModelInfo? Open(string path, out string? left)
+    {
+        left = null;
+        if (Read(path) is { } info) return info;
+        left = PointingModelFormat.WhyLeft(path, $"The pointing model file {Path.GetFileName(path)}", Format, Steps);
+        // Again: it may have been brought up to date, or no longer be held by another program.
+        return left is null ? Read(path) : null;
+    }
+
+    // Whether the model file of this name, or its backup, is one this build leaves as it is.
+    private bool IsLeft(string stem) =>
+        PointingModelFormat.IsOther(Path.Combine(_folder, stem + ".json"), Format)
+        || PointingModelFormat.IsOther(Path.Combine(_folder, stem + ".json.bak"), Format);
+
+    private bool HoldsNewer(string folder) => Directory.GetFiles(folder)
+        .Any(f => ModelFileName.IsMatch(f) && PointingModelFormat.IsNewer(f, Format));
+
+    private PointingModelInfo? Read(string path)
     {
         if (!File.Exists(path)) return null;
         try
         {
-            return JsonSerializer.Deserialize<PointingModelInfo>(File.ReadAllText(path), Json) is { SchemaVersion: 1 } info
+            return JsonSerializer.Deserialize<PointingModelInfo>(File.ReadAllText(path), Json) is { } info
+                   && info.SchemaVersion == Format
                    && info.Id != Guid.Empty && info.Name is { Length: > 0 } && info.Telescope is not null && info.Note is not null
                 ? info
                 : null;
@@ -493,19 +543,27 @@ public sealed class PointingModelLibrary
             stream.Flush(flushToDisk: true);
         }
 
-        if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
-        else File.Move(temporary, path);
+        PointingModelFormat.Swap(temporary, path, Format);
     }
 
-    private static void Move(string from, string stem, string to, string toStem)
+    // A model's files, and those kept from before they were brought up to date. A backup in a newer format stays.
+    private void Move(string from, string stem, string to, string toStem)
     {
         Directory.CreateDirectory(to);
-        foreach (var suffix in new[] { PointsSuffix, PointsSuffix + ".bak", ".json.bak", ".json" })
+        string[] suffixes = [PointsSuffix, PointsSuffix + ".bak", .. Kept(from, stem), ".json.bak", ".json"];
+        foreach (var suffix in suffixes)
         {
             var source = Path.Combine(from, stem + suffix);
-            if (File.Exists(source)) File.Move(source, Path.Combine(to, toStem + suffix));
+            if (!File.Exists(source)) continue;
+            if (ModelFileName.IsMatch(suffix) && PointingModelFormat.IsNewer(source, Format)) continue;
+            File.Move(source, Path.Combine(to, toStem + suffix));
         }
     }
+
+    // What follows the stem in the names of the files kept from before a model was brought up to date.
+    private static IEnumerable<string> Kept(string folder, string stem) => !Directory.Exists(folder) ? [] :
+        Directory.GetFiles(folder, stem + ".json.*").Select(f => Path.GetFileName(f)[stem.Length..])
+            .Where(s => ModelFileName.Match(s) is { Index: 0 } match && match.Groups["kept"].Success);
 
     // The name to show and the file stem for it, numbered until no other model's files have it. own is the stem being renamed.
     private (string Shown, string Stem) Free(string name, string? own)
@@ -517,7 +575,9 @@ public sealed class PointingModelLibrary
             var candidate = n == 1 ? shown : $"{shown} ({n})";
             var stem = Stem(candidate);
             var taken = !string.Equals(stem, own, StringComparison.OrdinalIgnoreCase)
-                        && new[] { ".json", ".json.bak", PointsSuffix }.Any(s => File.Exists(Path.Combine(_folder, stem + s)));
+                        && (new[] { ".json", ".json.bak", PointsSuffix }
+                                .Any(s => File.Exists(Path.Combine(_folder, stem + s)))
+                            || Kept(_folder, stem).Any());
             if (!taken) return (candidate, stem);
         }
     }

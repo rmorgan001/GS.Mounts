@@ -135,7 +135,10 @@ public sealed class PointingModelService : IDisposable
     /// <summary>A line for the log, for working out afterwards what the model did and why (spec section 12.5). Raised on the worker thread.</summary>
     public event EventHandler<string>? Detail;
 
-    /// <summary>The files could not be written, three times running (spec 10.3). Raised on the worker thread.</summary>
+    /// <summary>
+    /// The files could not be written, three times running, or a load found a model file it leaves as it is, one a newer
+    /// version wrote (spec 10.3). Raised on the worker thread.
+    /// </summary>
     public event EventHandler<string>? StorageWarning;
 
     /// <summary>
@@ -638,11 +641,13 @@ public sealed class PointingModelService : IDisposable
     private void Load(Guid? id)
     {
         var problems = new List<string>();
-        _model = _library.Active(id, problems);
+        var left = new List<string>();
+        _model = _library.Active(id, problems, left);
         _storage.PointsFile = _library.PointsFile(_model.Id);
         _records.Clear();
         _records.AddRange(_storage.LoadPoints(problems));
         foreach (var problem in problems) Raise(problem);
+        if (left.Count > 0) StorageWarning?.Invoke(this, string.Join(". ", left));
         _carryStale = true;
         RefreshModels();
         Line($"model|use|name={Plain(_model.Name)}|id={Short(_model.Id)}|telescope={Plain(_model.Telescope)}|syncs={_records.Count}");
@@ -1118,6 +1123,8 @@ public sealed class PointingModelService : IDisposable
         if (switchedOn) lostPower = true;
         _declare[0] = _declare[1] = false;
         var saved = _storage.LoadFrame(out var problem);
+        // As when the folder is still another's: the mount connects without the model, and nothing is written.
+        if (_storage.FrameLeft is { } left) throw new IOException(left);
         if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
         Load(_model?.Id ?? _options.ActiveModel);
         LogConditions();

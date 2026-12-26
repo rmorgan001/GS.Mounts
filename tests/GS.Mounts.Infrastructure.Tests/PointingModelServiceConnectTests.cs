@@ -16,6 +16,7 @@
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.Infrastructure.Tests.Fakes;
 using Shouldly;
 
 namespace GS.Mounts.Infrastructure.Tests;
@@ -357,5 +358,59 @@ public sealed class PointingModelServiceConnectTests : IDisposable
                 foreach (var thread in threads) thread.Join();
             }
         }
+    }
+
+    // A mount connects without the model when its service's connect throws (MountConnection.FollowPointingSwitch).
+    [Fact]
+    public void With_a_frame_file_in_a_newer_format_the_mount_connects_without_the_model()
+    {
+        FolderState.Put(Path.Combine(_folder, "frame.json"), """{ "SchemaVersion": 2, "Raw": { "ra": 1 } }""");
+        var before = FolderState.Of(_folder);
+        var service = Service();
+
+        Should.Throw<AggregateException>(() => service.Connect(_park, false))
+            .GetBaseException().ShouldBeOfType<IOException>().Message
+            .ShouldBe("The pointing frame was written by a newer version of GS.Mounts and is left as it is");
+        service.Result.ShouldBeNull();
+        // What the connection does next, and all else that could save a frame or a model.
+        service.Observe(new AxisPosition(11, 20));
+        service.NewSetup();
+        service.CreateModel("New", "");
+        service.Retire();
+        service.Disconnect(orderly: true);
+        service.Dispose();
+
+        service.WorkerEnded(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public async Task A_newer_model_file_is_warned_of_once_at_each_load_and_the_mount_gets_a_model_beside_it()
+    {
+        FolderState.Put(Path.Combine(_folder, "Model 1a.json"), """{ "SchemaVersion": 2, "Name": 5 }""");
+        FolderState.Put(Path.Combine(_folder, "Other.json"), """{ "SchemaVersion": 3 }""");
+        string[] Newer() => FolderState.Of(_folder, name => name is "Model 1a.json" or "Other.json");
+        var before = Newer();
+        var service = Service();
+        var warnings = new List<string>();
+        service.StorageWarning += (_, text) => warnings.Add(text);
+
+        service.Connect(_park, false);
+        service.Observe(new AxisPosition(11, 20));
+        service.ChangeModel(service.Result!.ModelId, "Model 1a", "Esprit", "");
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
+
+        warnings.ShouldBe([
+            "The pointing model file Model 1a.json was written by a newer version of GS.Mounts and is left as it is. "
+            + "The pointing model file Other.json was written by a newer version of GS.Mounts and is left as it is",
+        ]);
+        service.Result!.Models.ShouldHaveSingleItem().Name.ShouldBe("Model 1a (2)");
+        Newer().ShouldBe(before);
+
+        File.Delete(Path.Combine(_folder, "Model 1a.json"));
+        File.Delete(Path.Combine(_folder, "Other.json"));
+        service.CreateModel("Second", ""); // loads
+        await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
+        warnings.Count.ShouldBe(1, "a load that finds none has nothing to say");
     }
 }

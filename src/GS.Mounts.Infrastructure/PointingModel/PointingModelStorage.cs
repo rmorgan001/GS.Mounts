@@ -15,6 +15,7 @@
  */
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using GS.Mounts.Abstractions.Settings;
 
 namespace GS.Mounts.Infrastructure.PointingModel;
 
@@ -32,6 +33,9 @@ public sealed class PointingModelStorage
         NumberHandling = JsonNumberHandling.Strict,
     };
 
+    /// <summary>The format of frame.json this build writes.</summary>
+    internal const int CurrentFormat = 1;
+
     private readonly string _folder;
     private readonly Dictionary<string, List<string>> _pending = new(StringComparer.OrdinalIgnoreCase);
 
@@ -48,6 +52,8 @@ public sealed class PointingModelStorage
     /// <summary>A log line: the first failed write of a run of them, and the write that ends the run.</summary>
     public event Action<string>? Report;
 
+    private const string FrameName = "The pointing frame";
+
     private string FramePath => Path.Combine(_folder, "frame.json");
 
     /// <summary>The name of the active model's points log. Lines that failed to write still go to the log they were meant for.</summary>
@@ -61,30 +67,68 @@ public sealed class PointingModelStorage
     /// </summary>
     internal PointingModelFolderHold? Hold { get; init; }
 
-    /// <summary>Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are unusable.</summary>
-    /// <param name="problem">What was wrong with a file that could not be read, or null.</param>
+    /// <summary>The format of frame.json written and read. Set by tests alone.</summary>
+    internal int Format { get; init; } = CurrentFormat;
+
+    /// <summary>The steps that bring an older frame.json up to date. There are none yet; set by tests alone.</summary>
+    internal IReadOnlyList<ISettingsMigration> Steps { get; init; } = [];
+
+    /// <summary>
+    /// The saved frame is in a format newer than this build knows. It is left as it is, and no frame is saved, until a
+    /// load finds one that can be read or none.
+    /// </summary>
+    public bool FrameIsNewer { get; private set; }
+
+    /// <summary>
+    /// Why the saved frame is left as it is, or null when it is not: it is newer, or older with no step that works.
+    /// While there is a reason no frame is saved.
+    /// </summary>
+    internal string? FrameLeft { get; private set; }
+
+    /// <summary>
+    /// Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are
+    /// unusable. A file in a newer format is left as it is, and its backup is not used in its place.
+    /// </summary>
+    /// <param name="problem">What was wrong with a file that could not be read or is left, or null.</param>
     public FrameState? LoadFrame(out string? problem)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         problem = null;
+        FrameLeft = null;
+        FrameIsNewer = false;
         foreach (var path in new[] { FramePath, FramePath + ".bak" })
         {
             if (!File.Exists(path)) continue;
-            try
+            if (ReadFrame(path, out _) is { } state) return state;
+            if (PointingModelFormat.WhyLeft(path, FrameName, Format, Steps) is { } left)
             {
-                var state = JsonSerializer.Deserialize<FrameState>(File.ReadAllText(path), Json);
-                if (Valid(state)) return state;
-                problem = $"{Path.GetFileName(path)} is not a valid frame";
-            }
-            catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
-            {
-                problem = $"{Path.GetFileName(path)} could not be read: {e.Message}";
+                problem = FrameLeft = left;
+                FrameIsNewer = PointingModelFormat.IsNewer(path, Format);
+                return null;
             }
 
+            // Again: it may have been brought up to date, or no longer be held by another program.
+            if (ReadFrame(path, out var fault) is { } now) return now;
+            problem = fault;
             Quarantine(path);
         }
 
         return null;
+    }
+
+    private FrameState? ReadFrame(string path, out string? fault)
+    {
+        try
+        {
+            var state = JsonSerializer.Deserialize<FrameState>(File.ReadAllText(path), Json);
+            fault = Valid(state) ? null : $"{Path.GetFileName(path)} is not a valid frame";
+            return fault is null ? state : null;
+        }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        {
+            fault = $"{Path.GetFileName(path)} could not be read: {e.Message}";
+            return null;
+        }
     }
 
     // A damaged file is kept, out of the way, and never discarded (spec 10.3).
@@ -102,28 +146,36 @@ public sealed class PointingModelStorage
         }
     }
 
-    private static bool Valid(FrameState? s) =>
-        s is { SchemaVersion: 1 } && s.FrameId != Guid.Empty
+    private bool Valid(FrameState? s) =>
+        s is not null && s.SchemaVersion == Format && s.FrameId != Guid.Empty
         && new[] { s.Raw, s.Offset, s.LastCount, s.Reference, s.StepsPerRevolution, s.Modulus }.All(a => a is { Length: 2 })
         && s.StepsPerRevolution.All(x => x > 0) && s.Modulus.All(x => x > 0);
 
     /// <summary>Writes the frame state atomically: a temporary file, then a replace that keeps the previous file as a backup.</summary>
-    /// <returns>Whether it was written.</returns>
+    /// <returns>Whether it was written. Never while the saved frame is left as it is, being newer.</returns>
     public bool SaveFrame(FrameState state)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
+        if (FrameLeft is not null) return false;
+        // Asked of the file as well: a load may have found it held by another program and not known it for newer.
+        if (PointingModelFormat.IsNewer(FramePath, Format))
+        {
+            FrameIsNewer = true;
+            FrameLeft = PointingModelFormat.Newer(FrameName);
+            return false;
+        }
+
         return Attempt(() =>
         {
             Directory.CreateDirectory(_folder);
             var temporary = FramePath + ".tmp";
             using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write, FileShare.None))
             {
-                JsonSerializer.Serialize(stream, state, Json);
+                JsonSerializer.Serialize(stream, state with { SchemaVersion = Format }, Json);
                 stream.Flush(flushToDisk: true);
             }
 
-            if (File.Exists(FramePath)) File.Replace(temporary, FramePath, FramePath + ".bak");
-            else File.Move(temporary, FramePath);
+            PointingModelFormat.Swap(temporary, FramePath, Format);
         });
     }
 
