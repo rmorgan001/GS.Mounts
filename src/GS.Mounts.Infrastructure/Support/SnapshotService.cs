@@ -13,7 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -88,7 +87,7 @@ public sealed partial class SnapshotService : IDisposable
     {
         _data = dataFolder;
         _root = root;
-        _environment = environment;
+        _environment = SetContents.Forgiving(environment, log);
         _log = log;
         _time = time ?? TimeProvider.System;
         _debounce = debounce ?? UsualDebounce;
@@ -215,22 +214,6 @@ public sealed partial class SnapshotService : IDisposable
         if (!NothingToGoBackFrom()) Take("save");
     }
 
-    // What a save altered since the newest copy.
-    private enum Altered
-    {
-        Nothing,
-        Bookkeeping,
-        Settings
-    }
-
-    // What the server saves in a mount's settings for itself: whether the mount is parked, and what the PEC's step
-    // count counts from. They change at every park, sync and connection, and are no setting to go back to.
-    private static readonly (string Part, string[] Names)[] Bookkeeping =
-    [
-        ("park", ["atPark"]),
-        ("pec", ["lineage", "stepOffset", "lineagesEnded"])
-    ];
-
     // Only twenty copies are kept. A save that altered nothing takes none, and a save of the server's own bookkeeping
     // brings the newest copy up to date and takes none, so that a night's parks and syncs do not push out the copies
     // from before a setting was changed. If it cannot be told, a copy is taken as before.
@@ -242,8 +225,8 @@ public sealed partial class SnapshotService : IDisposable
             try
             {
                 var altered = AlteredSinceLatest();
-                if (altered == Altered.Settings) return false;
-                if (altered == Altered.Nothing) return true;
+                if (altered == SetContents.Altered.Settings) return false;
+                if (altered == SetContents.Altered.Nothing) return true;
                 Directory.CreateDirectory(Snapshots);
                 temporary = Path.Combine(Snapshots, ".tmp-" + Guid.NewGuid().ToString("N"));
                 Directory.CreateDirectory(temporary);
@@ -263,34 +246,25 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    private Altered AlteredSinceLatest()
+    private SetContents.Altered AlteredSinceLatest()
     {
-        var altered = Altered.Nothing;
+        var altered = SetContents.Altered.Nothing;
         foreach (var name in Files)
         {
             var source = Path.Combine(_data, name + ".json");
             var copy = Path.Combine(Latest, name + ".json");
-            if (File.Exists(source) != File.Exists(copy)) return Altered.Settings;
+            if (File.Exists(source) != File.Exists(copy)) return SetContents.Altered.Settings;
             if (!File.Exists(source)) continue;
             if (JsonNode.Parse(File.ReadAllText(source)) is not JsonObject now
-                || JsonNode.Parse(File.ReadAllText(copy)) is not JsonObject before) return Altered.Settings;
+                || JsonNode.Parse(File.ReadAllText(copy)) is not JsonObject before)
+                return SetContents.Altered.Settings;
             // As it would be copied.
-            Strip(now);
-            if (JsonNode.DeepEquals(now, before)) continue;
-            WithoutBookkeeping(now);
-            WithoutBookkeeping(before);
-            if (!JsonNode.DeepEquals(now, before)) return Altered.Settings;
-            altered = Altered.Bookkeeping;
+            SetContents.Strip(now);
+            var found = SetContents.Compare(now, before);
+            if (found == SetContents.Altered.Settings) return found;
+            if (found == SetContents.Altered.Bookkeeping) altered = found;
         }
         return altered;
-    }
-
-    private static void WithoutBookkeeping(JsonObject root)
-    {
-        foreach (var slot in (root["slots"] as JsonArray ?? []).OfType<JsonObject>())
-            foreach (var (part, names) in Bookkeeping)
-                if (slot[part] is JsonObject held)
-                    foreach (var name in names) held.Remove(name);
     }
 
     public void Dispose()
@@ -350,7 +324,7 @@ public sealed partial class SnapshotService : IDisposable
             root = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
                    ?? throw new JsonException("The file does not hold an object");
             Topics(root, topics);
-            Strip(root);
+            SetContents.Strip(root);
         }
         catch (Exception e) when (e is JsonException or ArgumentException or IOException)
         {
@@ -383,8 +357,7 @@ public sealed partial class SnapshotService : IDisposable
 
     private void Fill(string folder, string trigger)
     {
-        var versions = new Dictionary<string, JsonNode?>();
-        var slots = new JsonArray();
+        var copied = new Dictionary<string, JsonObject>();
         foreach (var name in Files)
         {
             var source = Path.Combine(_data, name + ".json");
@@ -394,7 +367,7 @@ public sealed partial class SnapshotService : IDisposable
             {
                 root = JsonNode.Parse(File.ReadAllText(source)) as JsonObject
                        ?? throw new JsonException("The file does not hold an object");
-                Strip(root);
+                SetContents.Strip(root);
             }
             catch (Exception e) when (e is JsonException or ArgumentException)
             {
@@ -402,72 +375,12 @@ public sealed partial class SnapshotService : IDisposable
                 _log(true, $"Snapshot ({trigger}): {name}.json is left out, as it cannot be read: {e.Message}");
                 continue;
             }
-            versions[name] = root["schemaVersion"]?.DeepClone();
-            if (name == "settings")
-                foreach (var slot in (root["slots"] as JsonArray ?? []).OfType<JsonObject>())
-                    slots.Add(new JsonObject
-                    {
-                        ["slot"] = slot["slot"]?.DeepClone(), ["driverId"] = slot["driverId"]?.DeepClone()
-                    });
+            copied[name] = root;
             Write(Path.Combine(folder, name + ".json"), root);
         }
-        Write(Path.Combine(folder, "manifest.json"), new JsonObject
-        {
-            ["appVersion"] = _environment.AppVersion,
-            ["settingsSchemaVersion"] = versions.GetValueOrDefault("settings"),
-            ["sitesSchemaVersion"] = versions.GetValueOrDefault("sites"),
-            ["trigger"] = trigger,
-            ["createdUtc"] = _time.GetUtcNow().UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
-            ["windowsVersion"] = _environment.WindowsVersion,
-            ["dotNetVersion"] = _environment.DotNetVersion,
-            ["ascomPlatformVersion"] = Ascom(),
-            ["slots"] = slots
-        });
-    }
-
-    private string? Ascom()
-    {
-        try
-        {
-            return _environment.AscomPlatformVersion();
-        }
-        catch (Exception e)
-        {
-            _log(true, $"The ASCOM Platform's version could not be read: {e.Message}");
-            return null;
-        }
-    }
-
-    // Switched off, and without the ntfy topic, which works as a password.
-    private static void Quieten(JsonObject phone)
-    {
-        foreach (var name in phone.Select(p => p.Key).ToList())
-            if (name.Equals("on", StringComparison.OrdinalIgnoreCase)) phone[name] = false;
-            else if (name.Equals("ntfy", StringComparison.OrdinalIgnoreCase) && phone[name] is JsonObject ntfy)
-                foreach (var key in ntfy.Select(p => p.Key)
-                             .Where(k => k.Equals("topic", StringComparison.OrdinalIgnoreCase)).ToList())
-                    ntfy[key] = "";
-    }
-
-    // Wherever it is, and however its name is typed.
-    private static void Strip(JsonNode? node)
-    {
-        switch (node)
-        {
-            case JsonObject o:
-                foreach (var name in o.Select(p => p.Key)
-                             .Where(k => k.Equals("accessCodeHash", StringComparison.OrdinalIgnoreCase)).ToList())
-                    o.Remove(name);
-                // Run from a copy, the alerts would go to the phone of the person it was copied from.
-                foreach (var phone in o.Where(p => p.Key.Equals("phoneAlerts", StringComparison.OrdinalIgnoreCase))
-                             .Select(p => p.Value).OfType<JsonObject>().ToList())
-                    Quieten(phone);
-                foreach (var property in o) Strip(property.Value);
-                break;
-            case JsonArray a:
-                foreach (var item in a) Strip(item);
-                break;
-        }
+        Write(Path.Combine(folder, "manifest.json"), SetContents.Manifest(
+            _environment, _time, trigger, copied.GetValueOrDefault("settings"), copied.GetValueOrDefault("sites"),
+            _environment.AppVersion, sequence: null));
     }
 
     private static void Write(string path, JsonObject content) =>
