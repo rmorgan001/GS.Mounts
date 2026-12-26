@@ -61,6 +61,23 @@ The body below is the plan as approved and is left as it was. The design's depar
   name is "a 2", not "a (2)". No new curve takes the name of any `.json` file that was not loaded, and no such file
   is written over or deleted.
 
+**After the whole-branch review**
+
+- The review was followed by three fix passes, each with a re-check, not the single pass the process allows. The
+  owner's rule that every known fault is mended before the test by hand came first.
+- A set put back with no `Pec` or `PointingModels` folder takes the live folder out of use (`LivePlacement`). The live
+  files were filed first.
+- Two kinds of earlier set are kept for good and are not counted among the five: the one made from the live files
+  when a deleted folder is begun again (manifest trigger `folder-deleted`), and a version's own set that could not be
+  put back (`not-put-back`). `int? VersionFolders.SetApart(version)` marks the second, also in a `.set-apart` file in
+  the version's folder, so that the next write of any run files it before anything is written over.
+- Curves or models that cannot be reached make the copy a failed one, and a filing that left anything out fails.
+- The notice is a message on every page on the computer until it is closed, whatever the page's choices, and closing
+  it acknowledges it. `VersionChangeAlert.Watch(alerts, note, said)` raises this start's text when it has one.
+- The mark to remove the ntfy token is cleared when the user saves a token, and a removal is logged.
+- A PEC capture or resync always ends, waits about a second for a held file, and leaves no "before resync" copy when
+  it fails. An edit to a pointing model waits in the same way.
+
 ## Global Constraints
 
 - Work on a local branch `settings-backups`. Push nothing, open no pull request, tag nothing: the owner's hold on
