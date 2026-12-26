@@ -133,7 +133,9 @@ public static class AlertCatalog
         new("settings.file", AlertSeverity.Warning, Condition, None),
         new("sites.file", AlertSeverity.Warning, Condition, None),
         new("settings.load.{n}", AlertSeverity.Warning, Event, None),
-        new("sites.load.{n}", AlertSeverity.Warning, Event, None)
+        new("sites.load.{n}", AlertSeverity.Warning, Event, None),
+        // Lasts until the user has read it, when its own watcher ends it.
+        new("settings.version.changed", AlertSeverity.Warning, Condition, None)
     ];
 
     private static readonly (Regex Match, AlertDefinition Definition)[] Matches =
@@ -258,4 +260,6 @@ public static class AlertCatalog
     public static string SettingsFile => "settings.file";
     /// <summary>The key: sites file.</summary>
     public static string SitesFile => "sites.file";
+    /// <summary>The key: what a change of version did to the settings.</summary>
+    public static string SettingsVersionChange => "settings.version.changed";
 }

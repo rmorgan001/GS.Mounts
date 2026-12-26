@@ -1,0 +1,306 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Support;
+using GS.Mounts.LocalServer.Hosting;
+using Microsoft.Extensions.Time.Testing;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>
+/// What a change of version has to say is an alert until it is acknowledged, also across restarts
+/// (docs/specs/settings-backups.md). A change of version is made by setting the note, and the next start by a new
+/// alert service and a new note over the same files.
+/// </summary>
+public sealed class VersionChangeAlertTests : IDisposable
+{
+    private readonly SessionHarness _h = new();
+    private readonly FakeTimeProvider _time = new();
+    private readonly string _folder = Path.Combine(Path.GetTempPath(), "gsm-version-" + Guid.NewGuid().ToString("N"));
+
+    public VersionChangeAlertTests() => Directory.CreateDirectory(_folder);
+
+    public void Dispose()
+    {
+        _h.Dispose();
+        Directory.Delete(_folder, recursive: true);
+    }
+
+    private AlertService Service() => new(_h.Monitor, _time, Path.Combine(_folder, "notices.json"));
+
+    private VersionChangeNote Note() => new(_folder);
+
+    private void ChangeOfVersion(string said) => Note().Set(said).ShouldBeTrue();
+
+    // A start of the server: a note of its own, read from the folder, and watched.
+    private VersionChangeNote Start(IAlertService alerts)
+    {
+        var note = Note();
+        VersionChangeAlert.Watch(alerts, note);
+        return note;
+    }
+
+    private static List<Alert> Said(IAlertService alerts) =>
+        [.. alerts.All().Where(a => a.Key == AlertCatalog.SettingsVersionChange)];
+
+    // The service tells of a change at most so often, and the last one once that time is up.
+    private void Told() => _time.Advance(AlertService.Throttle);
+
+    [Fact]
+    public void A_change_of_version_raises_one_warning_with_what_was_done()
+    {
+        ChangeOfVersion("The settings of 0.1.14 were put back.");
+        using var alerts = Service();
+
+        Start(alerts);
+        Told();
+
+        var alert = alerts.All().ShouldHaveSingleItem();
+        (alert.Key, alert.Severity, alert.Slot, alert.Category, alert.Message).ShouldBe(
+            (AlertCatalog.SettingsVersionChange, AlertSeverity.Warning, null, "Settings",
+                "The settings of 0.1.14 were put back."));
+        (alert.Open, alert.Kind).ShouldBe((true, AlertKind.Condition));
+        Note().Pending.ShouldBe("The settings of 0.1.14 were put back.");
+    }
+
+    [Fact]
+    public void Something_else_changing_does_not_take_it_as_acknowledged()
+    {
+        ChangeOfVersion("Put back.");
+        using var alerts = Service();
+        Start(alerts);
+
+        alerts.Raise(AlertCatalog.ServerClock, AlertSeverity.Warning, null, "Server", "The clock is out");
+        Told();
+
+        Said(alerts).ShouldHaveSingleItem().Open.ShouldBeTrue();
+        Note().Pending.ShouldBe("Put back.");
+    }
+
+    [Fact]
+    public void Not_acknowledged_it_is_raised_again_at_the_next_start()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service()) Start(first);
+
+        using var next = Service();
+        Start(next);
+        Told();
+
+        Said(next).Where(a => a.Open).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+    }
+
+    [Fact]
+    public void Acknowledged_it_is_not_raised_at_the_next_start()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service())
+        {
+            Start(first);
+            first.Acknowledge(Said(first).Single().Id);
+            Told();
+
+            Said(first).ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+            Note().Pending.ShouldBeNull();
+        }
+
+        using var next = Service();
+        Start(next);
+
+        Said(next).ShouldHaveSingleItem().Open.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Acknowledged_with_all_the_others_it_is_not_raised_at_the_next_start()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service())
+        {
+            first.Raise(AlertCatalog.ServerClock, AlertSeverity.Warning, null, "Server", "The clock is out");
+            Start(first);
+            first.AcknowledgeAll();
+            Told();
+        }
+
+        using var next = Service();
+        Start(next);
+
+        Said(next).ShouldHaveSingleItem().Open.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Acknowledged_after_it_was_raised_again_it_is_not_raised_a_third_time()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service()) Start(first);
+        using (var second = Service())
+        {
+            Start(second);
+            second.Acknowledge(Said(second).Single(a => a.Open).Id);
+            Told();
+        }
+
+        using var third = Service();
+        Start(third);
+
+        Said(third).ShouldNotContain(a => a.Open);
+        Note().Pending.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_second_change_before_it_is_acknowledged_says_the_second()
+    {
+        ChangeOfVersion("The first.");
+        using (var first = Service()) Start(first);
+
+        ChangeOfVersion("The second.");
+        using var next = Service();
+        Start(next);
+
+        Said(next).Where(a => a.Open).ShouldHaveSingleItem().Message.ShouldBe("The second.");
+    }
+
+    [Fact]
+    public void It_has_no_group_and_so_is_never_sent_to_a_phone() =>
+        AlertGroups.Of(AlertCatalog.SettingsVersionChange).ShouldBeNull();
+
+    [Fact]
+    public void With_nothing_to_say_nothing_is_raised_and_nothing_is_listened_for()
+    {
+        using var service = Service();
+        var alerts = new Watched(service);
+
+        Start(alerts);
+
+        alerts.All().ShouldBeEmpty();
+        alerts.Listeners.ShouldBe(0);
+    }
+
+    [Fact]
+    public void An_alert_that_is_no_longer_held_is_not_taken_as_acknowledged()
+    {
+        ChangeOfVersion("Put back.");
+        using var service = Service();
+        var alerts = new Watched(service);
+        Start(alerts);
+
+        alerts.HoldsNothing = true;
+        alerts.Tell();
+
+        Note().Pending.ShouldBe("Put back.");
+        alerts.Resolved.ShouldBe(0);
+        alerts.Listeners.ShouldBe(1);
+    }
+
+    [Fact]
+    public void Told_again_while_it_resolves_and_after_it_resolves_once_and_stops_listening()
+    {
+        ChangeOfVersion("Put back.");
+        using var service = Service();
+        var alerts = new Watched(service);
+        Start(alerts);
+        var listener = alerts.Listener.ShouldNotBeNull();
+        // As the service does when the change that resolving makes is told at once.
+        alerts.Resolving = () => listener(alerts, EventArgs.Empty);
+
+        service.Acknowledge(Said(service).Single().Id);
+        Told();
+        // As a telling already under way on another thread does.
+        listener(alerts, EventArgs.Empty);
+
+        alerts.Resolved.ShouldBe(1);
+        alerts.Listeners.ShouldBe(0);
+    }
+
+    [Fact]
+    public void A_note_that_cannot_be_cleared_still_resolves_the_alert_which_comes_back_at_the_next_start()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service())
+        {
+            var note = Start(first);
+            // Held so that it can be read but not replaced or deleted.
+            using var held = new FileStream(
+                Path.Combine(_folder, VersionChangeNote.Name), FileMode.Open, FileAccess.Read, FileShare.Read);
+            first.Acknowledge(Said(first).Single().Id);
+            Told();
+
+            Said(first).ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+            note.Pending.ShouldBeNull();
+        }
+
+        Note().Pending.ShouldBe("Put back.");
+        using var next = Service();
+        Start(next);
+
+        Said(next).Where(a => a.Open).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+    }
+
+    // The service, with a count of those who listen, and ways to tell them and to hide what it holds.
+    private sealed class Watched : IAlertService
+    {
+        private readonly IAlertService _inner;
+
+        public Watched(IAlertService inner)
+        {
+            _inner = inner;
+            inner.Changed += (_, _) => Tell();
+        }
+
+        public EventHandler? Listener { get; private set; }
+        public int Listeners => Listener?.GetInvocationList().Length ?? 0;
+        public int Resolved { get; private set; }
+        public Action? Resolving { get; set; }
+        public bool HoldsNothing { get; set; }
+
+        public void Tell() => Listener?.Invoke(this, EventArgs.Empty);
+
+        public event EventHandler? Changed
+        {
+            add => Listener += value;
+            remove => Listener -= value;
+        }
+
+        public void Resolve(string key)
+        {
+            Resolved++;
+            _inner.Resolve(key);
+            // Once: a listener that resolves each time it is told must not go round for ever.
+            var resolving = Resolving;
+            Resolving = null;
+            resolving?.Invoke();
+        }
+
+        public IReadOnlyList<Alert> All() => HoldsNothing ? [] : _inner.All();
+
+        public Alert Raise(string key, AlertSeverity severity, int? slot, string category, string message,
+            string? details = null, bool lasting = true) =>
+            _inner.Raise(key, severity, slot, category, message, details, lasting);
+
+        public Alert Note(string key, AlertSeverity severity, int? slot, string category, string message,
+            bool quiet = false) => _inner.Note(key, severity, slot, category, message, quiet);
+
+        public void Failed(int? slot, string message) => _inner.Failed(slot, message);
+        public void Acknowledge(long id) => _inner.Acknowledge(id);
+        public void AcknowledgeAll(int? slot = null, Func<Alert, bool>? which = null) =>
+            _inner.AcknowledgeAll(slot, which);
+        public void ClearRead(int? slot = null) => _inner.ClearRead(slot);
+        public void Save() => _inner.Save();
+        public long LastSaved => _inner.LastSaved;
+    }
+}

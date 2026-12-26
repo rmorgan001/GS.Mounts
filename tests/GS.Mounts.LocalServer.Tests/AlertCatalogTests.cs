@@ -107,6 +107,7 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("server.emergencyStop", HealthImpact.None, AlertKind.Event)]
     [InlineData("settings.file", HealthImpact.None, AlertKind.Condition)]
     [InlineData("sites.load.3", HealthImpact.None, AlertKind.Event)]
+    [InlineData("settings.version.changed", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.supportData", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.monitorLog", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.liveViewFile", HealthImpact.None, AlertKind.Condition)]
