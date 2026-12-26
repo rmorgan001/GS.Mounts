@@ -116,35 +116,33 @@ public sealed class FormatStepsTests : IDisposable
         FormatSteps.Of(Path.Combine(_folder.Path, "none", "x.json"), Property, 1, out _).ShouldBe(FormatOf.Missing);
     }
 
+    // The store makes ten tries, so it waits nine times.
     [Fact]
-    public void A_file_another_program_will_not_let_go_of_is_unreadable()
+    public void A_file_another_program_will_not_let_go_of_is_unreadable_after_every_try()
     {
         using var held = new FileStream(Put(Old), FileMode.Open, FileAccess.Read, FileShare.None);
+        var waits = 0;
 
-        FormatSteps.Of(X, Property, 1, out var format).ShouldBe(FormatOf.Unreadable);
+        FormatSteps.Of(X, Property, 1, out var format, () => waits++).ShouldBe(FormatOf.Unreadable);
+
         format.ShouldBe(0);
+        waits.ShouldBe(9);
     }
 
-    // Real time is measured here, so there are several goes: one is enough to show that a held file is tried again.
     [Fact]
     public void A_file_held_for_a_moment_is_tried_again()
     {
-        Put(Old);
-        var told = FormatOf.Unreadable;
-        for (var go = 0; go < 10 && told == FormatOf.Unreadable; go++)
+        using var held = new FileStream(Put(Old), FileMode.Open, FileAccess.Read, FileShare.None);
+        var waits = 0;
+
+        var told = FormatSteps.Of(X, Property, 1, out _, () =>
         {
-            var held = new FileStream(X, FileMode.Open, FileAccess.Read, FileShare.None);
-            var release = new Thread(() =>
-            {
-                Thread.Sleep(150);
-                held.Dispose();
-            });
-            release.Start();
-            told = FormatSteps.Of(X, Property, 1, out _);
-            release.Join();
-        }
+            waits++;
+            held.Dispose();
+        });
 
         told.ShouldBe(FormatOf.Current);
+        waits.ShouldBe(1);
     }
 
     [Fact]
@@ -159,8 +157,8 @@ public sealed class FormatStepsTests : IDisposable
         now["first"]!.GetValue<int>().ShouldBe(1);
         now["second"]!.GetValue<string>().ShouldBe("after the first");
         now["name"]!.GetValue<string>().ShouldBe("M31");
-        File.ReadAllBytes(_folder.File("x.v1.bak")).ShouldBe(before);
-        Names().ShouldBe(["x.json", "x.v1.bak"]);
+        File.ReadAllBytes(_folder.File("x.json.v1.bak")).ShouldBe(before);
+        Names().ShouldBe(["x.json", "x.json.v1.bak"]);
     }
 
     [Fact]
@@ -173,18 +171,18 @@ public sealed class FormatStepsTests : IDisposable
         var now = JsonNode.Parse(File.ReadAllText(X))!.AsObject();
         now["format"]!.GetValue<int>().ShouldBe(2);
         now["first"]!.GetValue<bool>().ShouldBeTrue();
-        File.ReadAllText(_folder.File("x.v1.bak")).ShouldBe("""{ "name": "M31" }""");
+        File.ReadAllText(_folder.File("x.json.v1.bak")).ShouldBe("""{ "name": "M31" }""");
     }
 
     [Fact]
     public void A_copy_already_kept_for_that_format_is_replaced()
     {
         Put(Old);
-        File.WriteAllText(_folder.File("x.v1.bak"), "from another time");
+        File.WriteAllText(_folder.File("x.json.v1.bak"), "from another time");
 
         FormatSteps.BringUpToDate(X, Property, 3, TwoSteps());
 
-        File.ReadAllText(_folder.File("x.v1.bak")).ShouldBe(Old);
+        File.ReadAllText(_folder.File("x.json.v1.bak")).ShouldBe(Old);
     }
 
     // A second name for the old file still reads it if a new file took the first name, and would not if the old one
@@ -202,6 +200,89 @@ public sealed class FormatStepsTests : IDisposable
     }
 
     [Fact]
+    public void Files_that_differ_only_in_extension_keep_their_own_copies()
+    {
+        var other = _folder.File("x.txt");
+        File.WriteAllText(other, """{ "schemaVersion": 1, "name": "M42" }""");
+        Put(Old);
+
+        FormatSteps.BringUpToDate(X, Property, 3, TwoSteps());
+        FormatSteps.BringUpToDate(other, Property, 3, TwoSteps());
+
+        File.ReadAllText(_folder.File("x.json.v1.bak")).ShouldBe(Old);
+        File.ReadAllText(_folder.File("x.txt.v1.bak")).ShouldContain("M42");
+        Names().ShouldBe(["x.json", "x.json.v1.bak", "x.txt", "x.txt.v1.bak"]);
+    }
+
+    // Written over in place, a stop part way would lose the earlier copy. A second name for it shows that it was not.
+    [Fact]
+    public void An_earlier_kept_copy_is_replaced_whole_and_never_written_over()
+    {
+        var kept = _folder.File("x.json.v1.bak");
+        File.WriteAllText(kept, "from another time");
+        var second = _folder.File("second-name");
+        CreateHardLink(second, kept, IntPtr.Zero).ShouldBeTrue();
+        Put(Old);
+
+        FormatSteps.BringUpToDate(X, Property, 3, TwoSteps());
+
+        File.ReadAllText(second).ShouldBe("from another time");
+        File.ReadAllText(kept).ShouldBe(Old);
+    }
+
+    [Fact]
+    public void A_copy_that_cannot_take_the_earlier_one_s_place_stops_the_upgrade_and_leaves_both()
+    {
+        var kept = _folder.File("x.json.v1.bak");
+        File.WriteAllText(kept, "from another time");
+        var before = File.ReadAllBytes(Put(Old));
+        using (new FileStream(kept, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Should.Throw<SettingsException>(() => FormatSteps.BringUpToDate(X, Property, 3, TwoSteps()));
+
+        File.ReadAllBytes(X).ShouldBe(before);
+        File.GetLastWriteTimeUtc(X).ShouldBe(LongAgo);
+        File.ReadAllText(kept).ShouldBe("from another time");
+        Names().ShouldBe(["x.json", "x.json.v1.bak"]);
+    }
+
+    // Windows will not rename over a read-only file. The kept copy must not be read-only, or it could not be replaced.
+    [Fact]
+    public void The_kept_copy_of_a_read_only_file_is_not_read_only()
+    {
+        Put(Old);
+        File.SetAttributes(X, FileAttributes.ReadOnly);
+        var kept = _folder.File("x.json.v1.bak");
+        try
+        {
+            Should.Throw<SettingsException>(() => FormatSteps.BringUpToDate(X, Property, 3, TwoSteps()));
+
+            File.ReadAllText(kept).ShouldBe(Old);
+            File.GetAttributes(kept).HasFlag(FileAttributes.ReadOnly).ShouldBeFalse();
+            File.ReadAllText(X).ShouldBe(Old);
+            Names().ShouldBe(["x.json", "x.json.v1.bak"]);
+        }
+        finally
+        {
+            foreach (var file in Directory.GetFiles(_folder.Path)) File.SetAttributes(file, FileAttributes.Normal);
+        }
+    }
+
+    [Fact]
+    public void A_result_that_cannot_be_written_leaves_the_file_as_it_was()
+    {
+        var before = File.ReadAllBytes(Put(Old));
+
+        var error = Should.Throw<SettingsException>(
+            () => FormatSteps.BringUpToDate(X, Property, 2, [new Step(1, root => root["ratio"] = double.NaN)]));
+
+        error.Message.ShouldContain("x.json");
+        error.InnerException.ShouldBeOfType<ArgumentException>();
+        File.ReadAllBytes(X).ShouldBe(before);
+        File.GetLastWriteTimeUtc(X).ShouldBe(LongAgo);
+        Names().ShouldBe(["x.json", "x.json.v1.bak"]);
+    }
+
+    [Fact]
     public void A_file_that_cannot_be_replaced_is_left_as_it_was_and_no_temporary_file_stays()
     {
         var before = File.ReadAllBytes(Put(Old));
@@ -213,7 +294,7 @@ public sealed class FormatStepsTests : IDisposable
 
         File.ReadAllBytes(X).ShouldBe(before);
         // The copy was made before the write was tried, and holds what the file still holds.
-        Names().ShouldBe(["x.json", "x.v1.bak"]);
+        Names().ShouldBe(["x.json", "x.json.v1.bak"]);
     }
 
     [Fact]
@@ -230,6 +311,7 @@ public sealed class FormatStepsTests : IDisposable
 
         error.Message.ShouldContain("x.json");
         error.Message.ShouldContain("the step from version 2 failed: no good");
+        error.InnerException.ShouldNotBeNull();
         File.ReadAllBytes(X).ShouldBe(before);
         File.GetLastWriteTimeUtc(X).ShouldBe(LongAgo);
         Names().ShouldBe(["x.json"]);

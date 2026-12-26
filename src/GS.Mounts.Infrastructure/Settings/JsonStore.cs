@@ -158,7 +158,9 @@ internal sealed class JsonStore<T> where T : class
     }
 
     /// <summary>Tries again for about a second while another program holds a file.</summary>
-    internal static TResult Patiently<TResult>(Func<TResult> action)
+    /// <param name="action">What is tried.</param>
+    /// <param name="wait">Waits before it is tried again. A test can let go of a held file here instead.</param>
+    internal static TResult Patiently<TResult>(Func<TResult> action, Action? wait = null)
     {
         for (var attempt = 1;; attempt++)
         {
@@ -168,7 +170,8 @@ internal sealed class JsonStore<T> where T : class
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < Tries)
             {
-                Thread.Sleep(Between);
+                if (wait is null) Thread.Sleep(Between);
+                else wait();
             }
         }
     }
