@@ -145,7 +145,7 @@ public sealed class FolderMirrorTests : IDisposable
     }
 
     [Fact]
-    public void A_folder_that_is_not_there_leaves_none()
+    public void A_folder_that_is_not_there_changes_nothing()
     {
         Update();
         Directory.Exists(To).ShouldBeFalse();
@@ -153,8 +153,23 @@ public sealed class FolderMirrorTests : IDisposable
 
         Put(To, @"sub\a", "1");
         Update();
-        Directory.Exists(To).ShouldBeFalse();
-        _changes.ShouldBe(1);
+        Held().ShouldBe(["sub", @"sub\a"]);
+        _changes.ShouldBe(0);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_folder_that_goes_while_it_is_copied_removes_nothing(bool withAFileStillToCopy)
+    {
+        Directory.CreateDirectory(Path.Combine(From, "new"));
+        if (withAFileStillToCopy) Put(From, @"new\a", "1");
+        Put(To, @"sub\old", "old");
+
+        // Renamed away, as when a set is put back. This is before the new folder is made, when no file is open.
+        Update(() => Directory.Move(From, _folder.File("away")));
+
+        Held().ShouldContain(@"sub\old");
     }
 
     [Fact]

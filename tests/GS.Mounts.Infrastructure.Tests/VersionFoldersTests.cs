@@ -744,6 +744,67 @@ public sealed class VersionFoldersTests : IDisposable
     }
 
     [Theory]
+    [InlineData("Pec", false)]
+    [InlineData("Pec", true)]
+    [InlineData("PointingModels", false)]
+    [InlineData("PointingModels", true)]
+    public void A_live_folder_that_is_gone_takes_nothing_from_the_newest_set(string tree, bool noteChanged)
+    {
+        static string Parked(bool parked) =>
+            $$"""
+              { "schemaVersion": 3, "server": { "kestrelPort": 5001 },
+                "slots": [ { "slot": 1, "park": { "atPark": {{(parked ? "true" : "false")}} } } ] }
+              """;
+        Live(Parked(false));
+        Put(_data.Path, Curve, "curve of 5001");
+        Put(_data.Path, @"PointingModels\Mount1\m.json", "model of 5001");
+        WriteOwn("startup").ShouldBeTrue();
+        var manifest = Text(Set("0.1.14"), "manifest.json");
+        _time.Advance(TimeSpan.FromHours(1));
+        Directory.Delete(_data.File(tree), true);
+        Live(Parked(noteChanged));
+
+        WriteOwn().ShouldBeTrue();
+
+        ShouldHoldAWholeSet(1, 5001);
+        ShouldHaveCurvesOf(5001, Set("0.1.14"));
+        EarlierNames().ShouldBeEmpty();
+        Json(Set("0.1.14"), "settings.json")["slots"]![0]!["park"]!["atPark"]!.GetValue<bool>()
+            .ShouldBe(noteChanged);
+        // The folder that is gone is no difference of itself.
+        (Text(Set("0.1.14"), "manifest.json") == manifest).ShouldBe(!noteChanged);
+    }
+
+    [Fact]
+    public void A_new_set_made_while_a_live_folder_is_gone_has_none_and_the_earlier_one_keeps_its_own()
+    {
+        TwoSetsWithCurves();
+        Directory.Delete(_data.File("Pec"), true);
+        Live(Port(5003));
+
+        WriteOwn().ShouldBeTrue();
+
+        ShouldHoldAWholeSet(3, 5003);
+        Directory.Exists(Path.Combine(Set("0.1.14"), "Pec")).ShouldBeFalse();
+        Text(Set("0.1.14"), @"PointingModels\Mount1\m.json").ShouldBe("model of 5002");
+        ShouldHaveCurvesOf(5002, Earlier(2));
+    }
+
+    [Fact]
+    public void A_live_folder_that_is_there_and_empty_empties_the_newest_set_s()
+    {
+        TwoSetsWithCurves();
+        Directory.Delete(_data.File("Pec"), true);
+        Directory.CreateDirectory(_data.File("Pec"));
+
+        WriteOwn().ShouldBeTrue();
+
+        ShouldHoldAWholeSet(2, 5002);
+        Directory.GetFileSystemEntries(Path.Combine(Set("0.1.14"), "Pec")).ShouldBeEmpty();
+        Text(Set("0.1.14"), @"PointingModels\Mount1\m.json").ShouldBe("model of 5002");
+    }
+
+    [Theory]
     [InlineData(5001)]
     [InlineData(5002)]
     public void A_live_folder_that_cannot_be_listed_is_not_taken_for_an_empty_one(int port)

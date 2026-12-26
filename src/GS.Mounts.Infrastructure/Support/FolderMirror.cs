@@ -32,7 +32,10 @@ internal static class FolderMirror
     /// other programs are adding to are copied as they stand. What is thrown part way leaves the target usable, and
     /// the next call finishes the work.
     /// </summary>
-    /// <param name="source">The folder to copy. If it is not there, the target is removed.</param>
+    /// <param name="source">
+    /// The folder to copy. If it is not there, the target is left as it is: only a folder that is there can say that a
+    /// file has been removed.
+    /// </param>
     /// <param name="target">The folder to bring up to date, made if it is needed.</param>
     /// <param name="changing">Called once, before anything is changed; not called if nothing differs.</param>
     /// <exception cref="IOException">A folder could not be listed or a file copied or removed.</exception>
@@ -42,8 +45,8 @@ internal static class FolderMirror
         var told = false;
         for (var pass = 1; pass <= Passes; pass++)
         {
-            var wanted = List(source, all: false);
-            var still = wanted is null || CopyAll(wanted, target, Changing);
+            if (List(source, all: false) is not { } wanted) return;
+            var still = CopyAll(wanted, target, Changing);
             // A file moved from a folder not yet listed to one already listed is in neither list. So nothing is
             // removed until two lists, one before the copying and one after, have the same names.
             if (!still || !SameNames(wanted, List(source, all: false))) continue;
@@ -92,10 +95,8 @@ internal static class FolderMirror
         || (entry is FileInfo && entry.Name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase));
 
     private static bool SameNames(
-        Dictionary<string, FileSystemInfo>? one, Dictionary<string, FileSystemInfo>? other) =>
-        one is null || other is null
-            ? one is null && other is null
-            : one.Count == other.Count && one.Keys.All(other.ContainsKey);
+        Dictionary<string, FileSystemInfo> one, Dictionary<string, FileSystemInfo>? other) =>
+        other is not null && one.Count == other.Count && one.Keys.All(other.ContainsKey);
 
     // False if a file had gone when its turn came.
     private static bool CopyAll(Dictionary<string, FileSystemInfo> wanted, string target, Action changing)
@@ -179,17 +180,14 @@ internal static class FolderMirror
     }
 
     // Removes what the source does not have, each folder after what it held.
-    private static void RemoveOthers(string target, Dictionary<string, FileSystemInfo>? wanted, Action changing)
+    private static void RemoveOthers(string target, Dictionary<string, FileSystemInfo> wanted, Action changing)
     {
         if (List(target, all: true) is not { } held) return;
         foreach (var (name, entry) in held.Reverse())
         {
-            if (wanted?.ContainsKey(name) == true) continue;
+            if (wanted.ContainsKey(name)) continue;
             changing();
             entry.Delete();
         }
-        if (wanted is not null) return;
-        changing();
-        Directory.Delete(target);
     }
 }
