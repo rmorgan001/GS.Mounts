@@ -490,6 +490,20 @@ public sealed class SnapshotAndBackupTests : IDisposable
     }
 
     [Fact]
+    public void A_file_recovered_from_its_backup_carries_the_running_version()
+    {
+        File.WriteAllText(_data.File("settings.json"), "{ not json");
+        File.WriteAllText(_data.File("settings.json.bak"),
+            $$"""{ "schemaVersion": {{SettingsService.CurrentVersion}}, "appVersion": "0.1.13", "mark": "backup" }""");
+
+        _ = new SettingsService(_data.Path, appVersion: "0.1.14");
+
+        Json(_data.Path, "settings.json")["appVersion"]!.GetValue<string>().ShouldBe("0.1.14");
+        // Only the backup held this, so it is the backup that was recovered and not the defaults.
+        Json(_data.Path, "settings.json")["mark"]!.GetValue<string>().ShouldBe("backup");
+    }
+
+    [Fact]
     public void With_no_version_given_no_line_is_written()
     {
         var text = $$"""{ "schemaVersion": {{SettingsService.CurrentVersion}} }""";
