@@ -97,8 +97,8 @@ Added by the owner while it was built (2026-12-08):
     no alert.
 - No new curve, whether captured, the copy "before resync", imported or renamed, takes the name of a `.json` file in
   the folder that the program did not load: a newer one, a damaged one or a held one. No such file is written over
-  or deleted. A new curve takes the next free name instead (beside such an `a.json`, an import named "a" becomes
-  "a 2"), and a rename onto such a name is refused. (Added 2026-12-26: until then a new curve could write over a file that
+  or deleted. A new curve takes the next free name instead (beside such an `a.json`, an import named "a"
+  becomes "a 2"), and a rename onto such a name is refused. (Added 2026-12-26: until then a new curve could write over a file that
   could not be read.)
 - Import refuses a curve written in a newer format. An older one goes through the same steps, or is refused.
 
