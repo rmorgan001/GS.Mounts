@@ -431,7 +431,7 @@ public sealed class PointingModelCardTests : IDisposable
             // Away from the pole, where a sync is not fitted, and each over a degree from the last, or it would replace it.
             telescope.SlewToCoordinates((telescope.SiderealTime + 22 + i * 0.15) % 24, 40);
             // A little off where the mount says it is: a degree or more would be set aside as a gross error.
-            telescope.SyncToCoordinates(telescope.RightAscension + 0.004, telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05));
+            telescope.SyncToCoordinates((telescope.RightAscension + 0.004) % 24, telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05));
         }
         var service = _h.Slots[1].Mount.PointingModel!;
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
@@ -544,7 +544,7 @@ public sealed class PointingModelCardTests : IDisposable
             _h.Slots, _h.Monitor, _h.Settings, _h.Clock));
         telescope.Connected = true;
         telescope.Tracking = true;
-        telescope.SyncToCoordinates(telescope.RightAscension + 0.001, telescope.Declination - 1);
+        telescope.SyncToCoordinates((telescope.RightAscension + 0.001) % 24, telescope.Declination - 1);
         var service = _h.Slots[1].Mount.PointingModel!;
         service.CreateModel("Other", "");
         service.NewSetup();
@@ -736,7 +736,7 @@ public sealed class PointingModelCardTests : IDisposable
         telescope.Connected = true;
         telescope.Tracking = true;
         for (var i = 0; i < 12; i++)
-            telescope.SyncToCoordinates(telescope.RightAscension + 0.004, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05), -89.9, 89.9));
+            telescope.SyncToCoordinates((telescope.RightAscension + 0.004) % 24, Math.Clamp(telescope.Declination + (i % 2 == 0 ? 0.05 : -0.05), -89.9, 89.9));
         await _h.Slots[1].Mount.PointingModel!.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
         var model = Panel().ReadPointingModel();

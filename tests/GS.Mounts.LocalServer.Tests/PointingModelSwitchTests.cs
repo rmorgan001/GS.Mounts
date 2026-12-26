@@ -514,7 +514,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         var (ra, dec) = (telescope.RightAscension, telescope.Declination);
 
         // A little way from where the mount points: a sync is refused beyond 30 degrees.
-        telescope.SyncToCoordinates(ra + 0.001, Math.Clamp(dec - 0.02, -89.9, 89.9));
+        telescope.SyncToCoordinates((ra + 0.001) % 24, Math.Clamp(dec - 0.02, -89.9, 89.9));
 
         var service = _h.Slots[1].Mount.PointingModel!;
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
@@ -532,12 +532,12 @@ public sealed class PointingModelSwitchTests : IDisposable
         var service = _h.Slots[1].Mount.PointingModel!;
 
         _h.Settings.UpdateSlot(1, s => s with { Polar = s.Polar with { PointingModel = new GS.Mounts.Abstractions.Settings.PointingModelSettings { RecordMeasurements = false } } });
-        telescope.SyncToCoordinates(telescope.RightAscension + 0.001, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
+        telescope.SyncToCoordinates((telescope.RightAscension + 0.001) % 24, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         (await service.Measurements()).Count.ShouldBe(0, "recording is off for this mount");
 
         _h.Settings.UpdateSlot(1, s => s with { Polar = s.Polar with { PointingModel = new GS.Mounts.Abstractions.Settings.PointingModelSettings() } });
-        telescope.SyncToCoordinates(telescope.RightAscension + 0.001, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
+        telescope.SyncToCoordinates((telescope.RightAscension + 0.001) % 24, Math.Clamp(telescope.Declination - 0.02, -89.9, 89.9));
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
         (await service.Measurements()).Count.ShouldBe(1);
     }
