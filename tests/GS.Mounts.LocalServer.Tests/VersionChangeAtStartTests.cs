@@ -14,7 +14,9 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Sites;
 using GS.Mounts.Infrastructure.Support;
@@ -298,6 +300,30 @@ public sealed class VersionChangeAtStartTests : IDisposable
         data.Settings.Server.PhoneAlerts.Ntfy.Server.ShouldBe("https://ntfy.sh");
         data.Change.NtfyServerChanged.ShouldBe(removed);
         data.Note.RemoveNtfyToken.ShouldBe(removed);
+    }
+
+    // The settings are damaged, and the loader takes the backup, which the newer version wrote.
+    [Fact]
+    public void A_set_kept_apart_at_a_start_is_told_with_the_other_warnings_of_the_start()
+    {
+        Name("theirs");
+        Ran("0.1.14", 5051);
+        Ran("0.1.15", 5052);
+        File.Copy(LiveFile("settings.json"), LiveFile("settings.json.bak"), overwrite: true);
+        File.WriteAllText(LiveFile("settings.json"), "{ torn");
+        using var alerts = new AlertService(new RecordingMonitor(), _time);
+
+        using var data = Open("0.1.14");
+        data.RaiseLoadWarnings(alerts);
+
+        var alert = alerts.All().ShouldHaveSingleItem();
+        (alert.Key, alert.Severity, alert.Lasting).ShouldBe(
+            (AlertCatalog.Load("settings", 1), AlertSeverity.Warning, false));
+        alert.Message.ShouldBe(data.Change.KeptApart.ShouldNotBeNull());
+        data.Snapshots!.Take("startup");
+        var kept = Path.Combine("BackupSettings", "GSMounts-0.1.14", "Earlier", "2");
+        alert.Message.ShouldContain($"They are kept in {kept}, or");
+        Port(LiveFile(kept)).ShouldBe(5051);
     }
 
     [Fact]

@@ -51,9 +51,13 @@ public enum VersionChangeKind
 /// is not for it.
 /// </param>
 /// <param name="Warnings">For the log: what could not be done. Null if there is nothing.</param>
+/// <param name="KeptApart">
+/// For the user, as a warning of this start alone: that this version's own set was not put in place and is kept, where
+/// and why. Null if none is, or if <paramref name="Message"/> says it.
+/// </param>
 public sealed record VersionChangeResult(
     VersionChangeKind Kind, string? Message = null, bool NtfyServerChanged = false,
-    IReadOnlyList<string>? Warnings = null)
+    IReadOnlyList<string>? Warnings = null, string? KeptApart = null)
 {
     /// <summary>Nothing was done, and nothing is to be said.</summary>
     public static readonly VersionChangeResult Nothing = new(VersionChangeKind.Nothing);
@@ -123,12 +127,42 @@ public static class VersionChange
         }
 
         // Whatever the cause: the first write would otherwise bring that set up to date with another's curves.
-        if (start.OwnIsLeft) start.SetApart();
+        var apart = start.OwnIsLeft ? KeptApart(start) : null;
 
         var message = Joined(result.Message, start.Aside);
         // After a put it is there already.
         if (message is not null) start.Keep(n => n.Pending == message || n.Set(message));
-        return result with { Message = message, Warnings = start.Warnings.Count > 0 ? start.Warnings : null };
+        return result with
+        {
+            Message = message, Warnings = start.Warnings.Count > 0 ? start.Warnings : null,
+            // Said once: the notice has it, unless something worse took its place there.
+            KeptApart = start.OwnSaid is { } said && message?.Contains(said, StringComparison.Ordinal) == true
+                ? null
+                : apart
+        };
+    }
+
+    // Has this version's own set filed at the first write, and gives what is to be said of it if it will be.
+    private static string? KeptApart(Start start)
+    {
+        var own = start.SetApart(decide: false, out var number);
+        // With the files a mixture, the next start tries again.
+        if (start.IsMixture || own is not (OwnSet.Kept or OwnSet.Unsure)) return null;
+        return $"{start.WhyLeft.TrimEnd('.')}, so the settings GS.Mounts {start.Now} kept for itself were not put in "
+               + $"place. They are kept in {WhereKept(start, number)}, until you delete them"
+               + (own == OwnSet.Kept ? "." : ", unless they prove to be the same as the settings in use.");
+    }
+
+    // Until the first write is made the set is where it was, and with the live files in a newer format nothing is
+    // written.
+    private static string WhereKept(Start start, int? number)
+    {
+        var folder = Relative(start.Folders.FolderOf(start.Now), start.DataFolder);
+        var earlier = Path.Combine(folder, "Earlier");
+        return number is { } n
+            ? $"{Path.Combine(earlier, n.ToString(CultureInfo.InvariantCulture))}, or, if that is not there, in "
+              + $"{folder} itself"
+            : $"{folder}, or in a folder of {earlier}";
     }
 
     // What one start works with.
@@ -137,7 +171,7 @@ public static class VersionChange
     {
         private bool _saidUnkept;
         private bool _settled;
-        private bool _apart;
+        private OwnSet? _own;
         private int? _number;
 
         public VersionFolders Folders => folders;
@@ -153,12 +187,22 @@ public static class VersionChange
         // is not in their place.
         public bool OwnIsLeft { get; set; }
 
-        // Has this version's own set filed at the first write, once. Gives the number it will have in Earlier, or null.
-        public int? SetApart()
+        // Why that is so, as the beginning of a sentence.
+        public string WhyLeft { get; set; } =
+            "It could not be told which version of GS.Mounts wrote the settings in use";
+
+        // What the lasting notice was to say of it, if anything.
+        public string? OwnSaid { get; set; }
+
+        // The live files may be part one version's and part another's.
+        public bool IsMixture { get; set; }
+
+        // Has this version's own set filed at the first write, if it is to be kept. That is asked once.
+        public OwnSet SetApart(bool decide, out int? number)
         {
-            if (!_apart) _number = folders.SetApart(now);
-            _apart = true;
-            return _number;
+            _own ??= folders.SetApart(now, decide, out _number);
+            number = _number;
+            return _own.Value;
         }
 
         // Settles what a stopped run intended. While the live settings are there and cannot be read it is left on file,
@@ -183,10 +227,11 @@ public static class VersionChange
     {
         var (folders, now) = (start.Folders, start.Now);
 
-        // Missing or damaged: the settings loader has its own way with that.
+        // Missing or damaged: the settings loader has its own way with that. It may take a backup that another version
+        // wrote, so whose the live files are is not known.
         if (Read(start.DataFolder, folders.Pause) is not { } live)
         {
-            start.OwnIsLeft = false;
+            start.WhyLeft = "settings.json was missing or damaged at this start";
             return VersionChangeResult.Nothing;
         }
         // Held a moment ago, perhaps, and not now: the settings may be saved in this run, and could not be told again.
@@ -195,7 +240,10 @@ public static class VersionChange
         // Without a version they can be filed nowhere, and so are never replaced.
         if (!(live["appVersion"] is JsonValue line && line.TryGetValue(out string? text)
               && BuildVersion.TryParse(text, out var was)))
+        {
+            start.WhyLeft = "The settings in use do not say which version of GS.Mounts wrote them";
             return new(folders.LiveIsNewer() ? VersionChangeKind.ReadOnly : VersionChangeKind.KeptLive);
+        }
 
         if (was == now)
         {
@@ -213,7 +261,11 @@ public static class VersionChange
                                + $"back. {AsTheyWere}");
 
         var own = folders.Usable(now, out var why);
-        if (why is not null) start.Warnings.Add($"This version's own kept settings ({now}) are passed over. {why}");
+        if (why is not null)
+        {
+            start.WhyLeft = why;
+            start.Warnings.Add($"This version's own kept settings ({now}) are passed over. {why}");
+        }
         if (!filed) return new(VersionChangeKind.KeptLive, own is null ? null : OwnNotPut(start, was));
 
         // Of the version's own set, whether the live format is newer does not matter.
@@ -232,18 +284,15 @@ public static class VersionChange
     // Said when this version has a set of its own and goes on without it: the next start finds its own version in the
     // live files, and does not try again. The first write of this run sets that set aside, and the user is told where:
     // the newest set is then the other version's. Until that write is made the set is where it was, and with the live
-    // files in a newer format nothing is written.
+    // files in a newer format nothing is written. Whether it is kept is decided here, so that what is said is so.
     private static string OwnNotPut(Start start, BuildVersion was)
     {
-        var (folders, now) = (start.Folders, start.Now);
-        var folder = Relative(folders.FolderOf(now), start.DataFolder);
-        var earlier = Path.Combine(folder, "Earlier");
-        var own = start.SetApart() is { } number
-            ? $"{Path.Combine(earlier, number.ToString(CultureInfo.InvariantCulture))}, or, if that is not there, in "
-              + $"{folder} itself"
-            : $"{folder}, or in a folder of {earlier}";
-        return $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in "
-               + $"use. Its own are in {own}. That set is kept until you delete it. The log says why. {CheckMounts}";
+        var own = start.SetApart(decide: true, out var number) == OwnSet.Same
+            ? "Those it kept are the same as the settings in use, the PEC curves and pointing models too, so nothing "
+              + "is missing."
+            : $"Its own are in {WhereKept(start, number)}. That set is kept until you delete it.";
+        return start.OwnSaid = $"GS.Mounts {start.Now} could not put back the settings it kept for itself, so the "
+                               + $"settings of {was} are in use. {own} The log says why. {CheckMounts}";
     }
 
     // The user has deleted the running version's folder, to have the settings of the version before under this one.
@@ -299,6 +348,7 @@ public static class VersionChange
         }
 
         var whole = folders.MendLive(out var putAside);
+        start.IsMixture = !whole;
         // With the live files in between, the next start settles it.
         if (whole) start.Keep(n => n.Abandon());
         start.Warnings.Add($"{failed} " + (whole

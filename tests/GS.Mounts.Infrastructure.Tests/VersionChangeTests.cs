@@ -65,6 +65,23 @@ public sealed class VersionChangeTests : IDisposable
         + $@"BackupSettings\GSMounts-{now} itself. That set is kept until you delete it. The log says why. "
         + CheckMounts;
 
+    // Said when the settings of the running version's own set are those in use already.
+    private static string OwnIsTheSame(string now, string was) =>
+        $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in use. "
+        + "Those it kept are the same as the settings in use, the PEC curves and pointing models too, so nothing is "
+        + $"missing. The log says why. {CheckMounts}";
+
+    // The warning at a start of a set that is kept, when no lasting notice says it.
+    private static string KeptApart(string why, string version = "0.1.14", int number = 1, bool sure = true) =>
+        $"{why}, so the settings GS.Mounts {version} kept for itself were not put in place. They are kept in "
+        + $@"BackupSettings\GSMounts-{version}\Earlier\{number}, or, if that is not there, in "
+        + $@"BackupSettings\GSMounts-{version} itself, until you delete them"
+        + (sure ? "." : ", unless they prove to be the same as the settings in use.");
+
+    private const string NoLine = "The settings in use do not say which version of GS.Mounts wrote them";
+    private const string MissingOrDamaged = "settings.json was missing or damaged at this start";
+    private const string NotTold = "It could not be told which version of GS.Mounts wrote the settings in use";
+
     // A version saves settings, with a curve and a model of its own. The port marks them all.
     private void Save(string? version, int port, int schema = 3, int sites = 1, string server = "")
     {
@@ -157,7 +174,8 @@ public sealed class VersionChangeTests : IDisposable
         Save(null, 5049);
         var before = AllText(_data.Path);
 
-        Start("0.1.14").ShouldBe(new VersionChangeResult(VersionChangeKind.KeptLive));
+        Start("0.1.14").ShouldBe(
+            new VersionChangeResult(VersionChangeKind.KeptLive, KeptApart: KeptApart(NoLine)));
 
         ShouldBeUntouched(before, 5049);
         SetNames().ShouldBe(["GSMounts-0.1.13", "GSMounts-0.1.14"]);
@@ -174,7 +192,8 @@ public sealed class VersionChangeTests : IDisposable
         Save(null, 5051, schema, sites);
         var before = AllText(_data.Path);
 
-        Start("0.1.14").ShouldBe(new VersionChangeResult(VersionChangeKind.ReadOnly));
+        Start("0.1.14").ShouldBe(
+            new VersionChangeResult(VersionChangeKind.ReadOnly, KeptApart: KeptApart(NoLine)));
 
         ShouldBeUntouched(before, 5051);
         ShouldBeOf(5050, Set("0.1.14"));
@@ -208,7 +227,8 @@ public sealed class VersionChangeTests : IDisposable
         Put(_data.Path, "settings.json", Text(_data.Path, "settings.json").Replace("\"LINE\"", line));
         var before = AllText(_data.Path);
 
-        Start("0.1.14").ShouldBe(new VersionChangeResult(VersionChangeKind.KeptLive));
+        Start("0.1.14").ShouldBe(
+            new VersionChangeResult(VersionChangeKind.KeptLive, KeptApart: KeptApart(NoLine)));
 
         ShouldBeUntouched(before, 5051);
         SetNames().ShouldBe(["GSMounts-0.1.14"]);
@@ -231,11 +251,53 @@ public sealed class VersionChangeTests : IDisposable
         else File.WriteAllText(_data.File("settings.json"), content);
         var before = AllText(_data.Path);
 
-        Start("0.1.14").ShouldBe(VersionChangeResult.Nothing);
+        Start("0.1.14").ShouldBe(new VersionChangeResult(
+            VersionChangeKind.Nothing, KeptApart: KeptApart(MissingOrDamaged, sure: false)));
 
         AllText(_data.Path).ShouldBe(before);
         Text(_data.Path, Curve).ShouldBe("curve of 5051");
         SetNames().ShouldBe(["GSMounts-0.1.14"]);
+        ShouldBeOf(5050, Set("0.1.14"));
+    }
+
+    // The loader then takes the backup, which another version wrote. The settings in it are those of this version's own
+    // set, so that only the curves can tell the two apart.
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("{ torn", true)]
+    [InlineData(null, false)]
+    [InlineData("{ torn", false)]
+    public void With_the_live_settings_missing_or_damaged_the_own_set_is_kept_if_it_differs(
+        string? content, bool differs)
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        Save("0.1.15", 5050);
+        if (differs) Put(_data.Path, Curve, Another);
+        File.Move(_data.File("settings.json"), _data.File("settings.json.bak"));
+        if (content is not null) File.WriteAllText(_data.File("settings.json"), content);
+        var folders = Folders(pause: () => { });
+
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+        File.Copy(_data.File("settings.json.bak"), _data.File("settings.json"), overwrite: true);
+        StampedWith("0.1.14");
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        EarlierSets("0.1.14").ShouldBe(differs ? ["1"] : []);
+        if (differs) BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+    }
+
+    [Fact]
+    public void With_the_live_settings_missing_and_no_set_of_its_own_nothing_is_kept_and_nothing_said()
+    {
+        var folders = Folders();
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).ShouldBe(VersionChangeResult.Nothing);
+        Save("0.1.14", 5050);
+
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        EarlierSets("0.1.14").ShouldBeEmpty();
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
     }
 
     // --- Another version ---
@@ -458,6 +520,48 @@ public sealed class VersionChangeTests : IDisposable
         EarlierSets("0.1.14").ShouldBe(differ ? ["1"] : []);
         AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
         Text(Set("0.1.14"), Curve).ShouldBe(differ ? Another : "curve of 5050");
+    }
+
+    // The settings never get a version line, and what cannot be reached never comes back: at each start it cannot be
+    // told that the set is the same as the live files.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // and the settings are held all through each start
+    public void A_set_that_holds_nothing_new_is_not_kept_again_at_each_start(bool held)
+    {
+        string Said(int number) => KeptApart(held ? NotTold : NoLine, number: number, sure: !held);
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        Save(null, 5050);
+        Put(_data.Path, Curve, Another);
+        var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+        using var link = new Junction(_data.File(@"Pec\Mount2Logs"), gone);
+        Directory.Delete(gone);
+
+        string? Started()
+        {
+            var folders = Folders(pause: () => { });
+            string? said;
+            using (held
+                       ? new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None)
+                       : null)
+                said = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).KeptApart;
+            folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+            return said;
+        }
+
+        // The other curve was in no set that is kept, at the second.
+        Started().ShouldBe(Said(1));
+        Started().ShouldBe(Said(2));
+        for (var start = 3; start <= 5; start++) Started().ShouldBeNull();
+
+        EarlierSets("0.1.14").ShouldBe(["1", "2"]);
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+        Text(Path.Combine(Set("0.1.14"), "Earlier", "2"), Curve).ShouldBe(Another);
+        // What is new is kept again.
+        Put(Set("0.1.14"), Curve, "captured since", minute: 7);
+        Started().ShouldNotBeNull();
+        Text(Path.Combine(Set("0.1.14"), "Earlier", EarlierSets("0.1.14")[^1]), Curve).ShouldBe("captured since");
     }
 
     // Nothing here is changed by an ordinary write either, but it cannot be told that nothing differs.
@@ -706,6 +810,84 @@ public sealed class VersionChangeTests : IDisposable
         EarlierSets("0.1.14").ShouldBe(["1"]);
     }
 
+    // Nothing is kept in the run that did not put the set back, and a later one has its settings stamped as its own.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // nor can it be filed at once: it is marked in another place
+    public void With_no_place_for_the_mark_a_later_run_does_not_write_over_the_set(bool filingFails)
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        Put(Set("0.1.14"), Path.Combine(Mark, "in the way.txt"), "a folder where the mark is to be");
+        var earlier = Path.Combine(Set("0.1.14"), "Earlier");
+        if (filingFails) File.WriteAllText(earlier, "a file where the folder is to be");
+
+        using (HoldLiveCurve())
+            Start("0.1.14", pause: () => { }).Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
+        if (!filingFails) BytesOf(Path.Combine(earlier, "1")).ShouldBe(own); // before anything is written
+        BytesOf(Set("0.1.14")).ShouldBe(own); // and still to be put back
+        StampedWith("0.1.14");
+        if (filingFails)
+        {
+            Folders(pause: () => { }).Write(V("0.1.14"), "startup").ShouldBeFalse();
+            BytesOf(Set("0.1.14")).ShouldBe(own);
+            File.Delete(earlier);
+        }
+
+        for (var run = 1; run <= 2; run++) Folders().Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+        BytesOf(Path.Combine(earlier, "1")).ShouldBe(own);
+        Json(Path.Combine(earlier, "1"), "manifest.json")["trigger"]!.GetValue<string>().ShouldBe("not-put-back");
+        Text(Set("0.1.14"), Curve).ShouldBe(Another);
+        NumberOf(Set("0.1.14")).ShouldBe(2); // no number is used twice
+        File.Exists(_data.File(@"BackupSettings\set-apart.txt")).ShouldBeFalse();
+    }
+
+    // The mark is that of an earlier start, which could not tell the set's number, and is held now.
+    [Fact]
+    public void A_set_copied_at_once_is_not_filed_again_for_an_older_mark()
+    {
+        Ran("0.1.14", 5050);
+        AnotherRanWithTheSameSettings();
+        Put(Set("0.1.14"), Mark, "");
+        var folders = Folders(pause: () => { });
+
+        using (HoldLiveCurve())
+        using (new FileStream(Path.Combine(Set("0.1.14"), Mark), FileMode.Open, FileAccess.Read, FileShare.Read))
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
+    }
+
+    // Two versions whose settings, sites, curves and models are the same, and one that cannot be put back.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // the settings cannot be compared, and then it is kept, as the notice says
+    public void An_own_set_that_is_the_same_as_the_live_files_is_not_said_to_be_kept(bool held)
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5050);
+        var folders = Folders(pause: () => { });
+
+        using (HoldLiveCurve())
+        using (held ? new FileStream(_data.File("sites.json"), FileMode.Open, FileAccess.Read, FileShare.None) : null)
+        {
+            var result = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+            result.Message.ShouldBe(held ? OwnNotPut("0.1.14", "0.1.15") : OwnIsTheSame("0.1.14", "0.1.15"));
+            result.KeptApart.ShouldBeNull(); // it is said once
+        }
+        StampedWith("0.1.14");
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        EarlierSets("0.1.14").ShouldBe(held ? ["1"] : []);
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
+    }
+
     // A set of another number than the mark's came after the one it was made for.
     [Theory]
     [InlineData(false)]
@@ -764,7 +946,8 @@ public sealed class VersionChangeTests : IDisposable
         Put(_data.Path, Curve, Another);
         var folders = Folders();
 
-        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time)
+            .ShouldBe(new VersionChangeResult(VersionChangeKind.KeptLive, KeptApart: KeptApart(NoLine)));
         folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
 
         BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
@@ -780,7 +963,11 @@ public sealed class VersionChangeTests : IDisposable
         var folders = Folders(pause: () => { });
 
         using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
-            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.Nothing);
+        {
+            var result = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+            result.Kind.ShouldBe(VersionChangeKind.Nothing);
+            result.KeptApart.ShouldBe(KeptApart(NotTold, sure: false));
+        }
         folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
 
         BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
@@ -1144,6 +1331,10 @@ public sealed class VersionChangeTests : IDisposable
 
         result.Kind.ShouldBe(kind);
         ShouldWarnOnce(result, "0.1.14", "cannot be used", "settings.json cannot be read");
+        result.KeptApart.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            s => s.ShouldStartWith("The settings kept in "), s => s.ShouldContain("settings.json cannot be read"),
+            s => s.ShouldContain(@"They are kept in BackupSettings\GSMounts-0.1.14\Earlier\1, or"),
+            s => s.ShouldEndWith("until you delete them."));
         ShouldBeOf(live, _data.Path);
         Text(Set("0.1.14"), "settings.json").ShouldBe("{ torn");
     }
@@ -1521,7 +1712,7 @@ public sealed class VersionChangeTests : IDisposable
         var hash = HashOf(_data.Path);
         File.Delete(_data.File("settings.json"));
 
-        Start("0.1.14", note: Note()).ShouldBe(VersionChangeResult.Nothing);
+        Start("0.1.14", note: Note()).Message.ShouldBeNull();
 
         var note = Note();
         note.Settle(hash);

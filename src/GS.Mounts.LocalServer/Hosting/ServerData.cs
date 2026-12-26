@@ -147,14 +147,17 @@ public sealed class ServerData : IDisposable
     }
 
     /// <summary>
-    /// Raises a warning for each thing loading had to change or leave out, such as a value reset to its default. What
-    /// is wrong with a whole file is the watcher's to raise.
+    /// Raises a warning for each thing loading had to change or leave out, such as a value reset to its default, and
+    /// for this version's own settings if they were kept and not put in place. What is wrong with a whole file is the
+    /// watcher's to raise.
     /// </summary>
     public void RaiseLoadWarnings(IAlertService alerts)
     {
         foreach (var (file, messages, whole) in new[]
                  {
-                     ("settings", Settings.LoadMessages, Settings.Warning),
+                     ("settings", Change.KeptApart is { } kept
+                         ? Settings.LoadMessages.Append(kept)
+                         : Settings.LoadMessages, Settings.Warning),
                      ("sites", Sites.LoadMessages, Sites.Warning)
                  })
         {
