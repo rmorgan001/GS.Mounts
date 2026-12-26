@@ -22,7 +22,10 @@ namespace GS.Mounts.Infrastructure.Support;
 internal static class FolderMirror
 {
     // How often to begin again while files are being added, moved or removed.
-    private const int Passes = 10;
+    private const int Passes = 20;
+
+    // How many of those before a folder that cannot be listed is taken to be out of reach and no longer waited for.
+    private const int PassesToReach = 10;
 
     private const string Part = ".write-";
 
@@ -30,7 +33,8 @@ internal static class FolderMirror
     /// Brings the target up to date, file by file. A file whose length or time of writing differs is copied under a
     /// temporary name and then renamed, so none is ever half written, and only then is anything removed. Files that
     /// other programs are adding to are copied as they stand. What is thrown part way leaves the target usable, and
-    /// the next call finishes the work.
+    /// the next call finishes the work. Links to other folders are followed in the source. In the target they are not:
+    /// a link there is itself removed, and what it points at is left alone.
     /// </summary>
     /// <param name="source">
     /// The folder to copy. If it is not there, the target is left as it is: only a folder that is there can say that a
@@ -38,19 +42,26 @@ internal static class FolderMirror
     /// </param>
     /// <param name="target">The folder to bring up to date, made if it is needed.</param>
     /// <param name="changing">Called once, before anything is changed; not called if nothing differs.</param>
-    /// <exception cref="IOException">A folder could not be listed or a file copied or removed.</exception>
+    /// <param name="unreached">
+    /// Called at the end with each folder within the source that is there and could not be listed. What the target has
+    /// of it is left as it is.
+    /// </param>
+    /// <exception cref="IOException">The source could not be listed, or a file copied or removed.</exception>
     /// <exception cref="UnauthorizedAccessException">The same.</exception>
-    public static void Update(string source, string target, Action changing)
+    public static void Update(string source, string target, Action changing, Action<string> unreached)
     {
         var told = false;
         for (var pass = 1; pass <= Passes; pass++)
         {
-            if (List(source, all: false) is not { } wanted) return;
-            var still = CopyAll(wanted, target, Changing);
+            if (List(source, live: true) is not { } wanted) return;
+            var still = CopyAll(wanted.Entries, target, Changing);
             // A file moved from a folder not yet listed to one already listed is in neither list. So nothing is
             // removed until two lists, one before the copying and one after, have the same names.
-            if (!still || !SameNames(wanted, List(source, all: false))) continue;
+            if (!still || !Same(wanted, List(source, live: true))) continue;
+            // A folder that could not be listed may be on its way out, and is then not in the next list.
+            if (wanted.Unreached.Count > 0 && pass < PassesToReach) continue;
             RemoveOthers(target, wanted, Changing);
+            foreach (var name in wanted.Unreached) unreached(Path.Combine(source, name));
             return;
         }
         throw new IOException($"The files in {source} were being moved all the time it was copied");
@@ -63,40 +74,68 @@ internal static class FolderMirror
         }
     }
 
-    // What is in a folder, by path within it, each folder before what it holds. Null if the folder is not there. One
-    // that is there and cannot be listed throws: it must never be taken for an empty one.
-    private static Dictionary<string, FileSystemInfo>? List(string root, bool all)
+    // What is in a folder, by path within it, each folder before what it holds; and the folders in it that are there
+    // and could not be listed, which are not among the entries.
+    private sealed record Tree(Dictionary<string, FileSystemInfo> Entries, HashSet<string> Unreached)
     {
-        var found = new Dictionary<string, FileSystemInfo>(StringComparer.OrdinalIgnoreCase);
-        return Add(new DirectoryInfo(root)) ? found : null;
+        // The name is of a folder that could not be listed, or of something in one.
+        public bool IsUnreached(string name) => Unreached.Any(u =>
+            name.StartsWith(u, StringComparison.OrdinalIgnoreCase)
+            && (name.Length == u.Length || name[u.Length] == Path.DirectorySeparatorChar));
+    }
 
-        bool Add(DirectoryInfo folder)
+    // Null if the folder is not there. One that is there and cannot be listed throws: it must never be taken for an
+    // empty one. In the live folder that is so of the folder itself only, and those within it are noted.
+    private static Tree? List(string root, bool live)
+    {
+        var tree = new Tree(new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase));
+        FileSystemInfo[] top;
+        try
         {
-            FileSystemInfo[] inside;
-            try
+            top = new DirectoryInfo(root).GetFileSystemInfos();
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return null;
+        }
+        Add(top);
+        return tree;
+
+        void Add(FileSystemInfo[] inside)
+        {
+            foreach (var entry in inside.Where(e => !live || !BeingWritten(e)))
             {
-                inside = folder.GetFileSystemInfos();
+                var name = Path.GetRelativePath(root, entry.FullName);
+                FileSystemInfo[] within = [];
+                if (entry is DirectoryInfo sub && (live || !IsLink(sub)))
+                {
+                    try
+                    {
+                        within = sub.GetFileSystemInfos();
+                    }
+                    catch (Exception e) when (live && e is IOException or UnauthorizedAccessException)
+                    {
+                        tree.Unreached.Add(name);
+                        continue;
+                    }
+                }
+                tree.Entries[name] = entry;
+                Add(within);
             }
-            catch (DirectoryNotFoundException)
-            {
-                return false;
-            }
-            foreach (var entry in inside.Where(e => all || !BeingWritten(e)))
-            {
-                found[Path.GetRelativePath(root, entry.FullName)] = entry;
-                if (entry is DirectoryInfo sub) Add(sub);
-            }
-            return true;
         }
     }
+
+    // Of the link itself, not of what it points at. False if there is nothing.
+    private static bool IsLink(FileSystemInfo entry) =>
+        (int)entry.Attributes != -1 && entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
     private static bool BeingWritten(FileSystemInfo entry) =>
         entry.Name.StartsWith(Part, StringComparison.OrdinalIgnoreCase)
         || (entry is FileInfo && entry.Name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase));
 
-    private static bool SameNames(
-        Dictionary<string, FileSystemInfo> one, Dictionary<string, FileSystemInfo>? other) =>
-        other is not null && one.Count == other.Count && one.Keys.All(other.ContainsKey);
+    private static bool Same(Tree one, Tree? other) =>
+        other is not null && one.Unreached.SetEquals(other.Unreached)
+        && one.Entries.Count == other.Entries.Count && one.Entries.Keys.All(other.Entries.ContainsKey);
 
     // False if a file had gone when its turn came.
     private static bool CopyAll(Dictionary<string, FileSystemInfo> wanted, string target, Action changing)
@@ -114,11 +153,20 @@ internal static class FolderMirror
 
     private static void MakeFolder(string path, Action changing)
     {
-        if (Directory.Exists(path)) return;
+        var link = IsLink(new DirectoryInfo(path));
+        if (Directory.Exists(path) && !link) return;
         changing();
+        if (link) RemoveLink(path);
         // A file where the source has a folder.
         if (File.Exists(path)) File.Delete(path);
         Directory.CreateDirectory(path);
+    }
+
+    // The link and nothing else: to delete it with what is in it could reach what it points at.
+    private static void RemoveLink(string path)
+    {
+        if (Directory.Exists(path)) Directory.Delete(path);
+        else File.Delete(path);
     }
 
     private static bool Copy(FileInfo from, string to, Action changing)
@@ -126,7 +174,7 @@ internal static class FolderMirror
         // Asked of the file itself: a folder's list can be behind for a file that is held open.
         from.Refresh();
         var there = new FileInfo(to);
-        if (from.Exists && there.Exists && from.Length == there.Length
+        if (from.Exists && there.Exists && !IsLink(there) && from.Length == there.Length
             && from.LastWriteTimeUtc == there.LastWriteTimeUtc) return true;
 
         FileStream source;
@@ -154,6 +202,7 @@ internal static class FolderMirror
                     copy.Flush(flushToDisk: true);
                     File.SetLastWriteTimeUtc(copy.SafeFileHandle, written);
                 }
+                if (IsLink(there)) RemoveLink(to);
                 // A folder where the source has a file.
                 if (Directory.Exists(to)) Directory.Delete(to, recursive: true);
                 File.Move(part, to, overwrite: true);
@@ -180,12 +229,12 @@ internal static class FolderMirror
     }
 
     // Removes what the source does not have, each folder after what it held.
-    private static void RemoveOthers(string target, Dictionary<string, FileSystemInfo> wanted, Action changing)
+    private static void RemoveOthers(string target, Tree wanted, Action changing)
     {
-        if (List(target, all: true) is not { } held) return;
-        foreach (var (name, entry) in held.Reverse())
+        if (List(target, live: false) is not { } held) return;
+        foreach (var (name, entry) in held.Entries.Reverse())
         {
-            if (wanted.ContainsKey(name)) continue;
+            if (wanted.Entries.ContainsKey(name) || wanted.IsUnreached(name)) continue;
             changing();
             entry.Delete();
         }

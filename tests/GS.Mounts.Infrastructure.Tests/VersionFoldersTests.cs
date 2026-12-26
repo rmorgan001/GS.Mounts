@@ -804,6 +804,39 @@ public sealed class VersionFoldersTests : IDisposable
         Text(Set("0.1.14"), @"PointingModels\Mount1\m.json").ShouldBe("model of 5002");
     }
 
+    [Fact]
+    public void A_mount_s_folder_that_cannot_be_reached_is_said_once_and_the_settings_are_still_kept()
+    {
+        var outside = _data.File("outside");
+        Put(outside, "a.json", "a");
+        using var link = new Junction(_data.File(@"Pec\Mount1Logs"), outside);
+        Live(Port(5001));
+        var folders = Folders();
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        var manifest = Text(Set("0.1.14"), "manifest.json");
+        _time.Advance(TimeSpan.FromHours(1));
+        Directory.Move(outside, _data.File("away"));
+
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+
+        // Not a difference, so nothing is written for it.
+        Text(Set("0.1.14"), Curve).ShouldBe("a");
+        Text(Set("0.1.14"), "manifest.json").ShouldBe(manifest);
+
+        Live(Port(5002));
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+
+        ShouldHoldAWholeSet(2, 5002);
+        AllFiles(Path.Combine(Set("0.1.14"), "Pec")).ShouldBeEmpty();
+        Text(Earlier(1), Curve).ShouldBe("a");
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain(_data.File(@"Pec\Mount1Logs"));
+
+        Directory.Move(_data.File("away"), outside);
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        ShouldHoldAWholeSet(2, 5002);
+        Text(Set("0.1.14"), Curve).ShouldBe("a");
+    }
+
     [Theory]
     [InlineData(5001)]
     [InlineData(5002)]

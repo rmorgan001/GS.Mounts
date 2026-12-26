@@ -27,6 +27,7 @@ public sealed class FolderMirrorTests : IDisposable
     private static readonly DateTime Night = new(2026, 11, 27, 22, 0, 0, DateTimeKind.Utc);
 
     private readonly TempDirectory _folder = new();
+    private readonly List<string> _unreached = [];
     private int _changes;
 
     public void Dispose() => _folder.Dispose();
@@ -46,7 +47,7 @@ public sealed class FolderMirrorTests : IDisposable
     {
         _changes++;
         changing?.Invoke();
-    });
+    }, _unreached.Add);
 
     private string[] Held() =>
         [.. Directory.GetFileSystemEntries(To, "*", SearchOption.AllDirectories)
@@ -173,10 +174,12 @@ public sealed class FolderMirrorTests : IDisposable
     }
 
     [Fact]
-    public void A_folder_within_that_may_not_be_listed_removes_nothing()
+    public void A_folder_within_that_may_not_be_listed_is_left_as_it_was_and_the_rest_is_copied()
     {
         Put(From, @"sub\a", "1");
         Update();
+        Put(From, @"sub\a", "changed");
+        Put(From, "b", "2");
         var sub = new DirectoryInfo(Path.Combine(From, "sub"));
         var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory,
             AccessControlType.Deny);
@@ -185,7 +188,7 @@ public sealed class FolderMirrorTests : IDisposable
         sub.SetAccessControl(access);
         try
         {
-            Should.Throw<UnauthorizedAccessException>(() => Update());
+            Update();
         }
         finally
         {
@@ -193,6 +196,120 @@ public sealed class FolderMirrorTests : IDisposable
             sub.SetAccessControl(access);
         }
 
-        Held().ShouldBe(["sub", @"sub\a"]);
+        _unreached.ShouldBe([sub.FullName]);
+        Held().ShouldBe(["b", "sub", @"sub\a"]);
+        File.ReadAllText(Path.Combine(To, @"sub\a")).ShouldBe("1");
+    }
+
+    [Fact]
+    public void A_folder_within_whose_place_is_gone_keeps_its_copy_until_it_can_be_reached_again()
+    {
+        var outside = _folder.File("outside");
+        Put(outside, "m.json", "model");
+        using var link = new Junction(Path.Combine(From, "Mount1"), outside);
+        Update();
+        Held().ShouldBe(["Mount1", @"Mount1\m.json"]);
+        _unreached.ShouldBeEmpty();
+        _changes = 0;
+
+        // The link is still listed in its folder, and what it points at is not there.
+        Directory.Move(outside, _folder.File("away"));
+        Update();
+
+        Held().ShouldBe(["Mount1", @"Mount1\m.json"]);
+        _unreached.ShouldBe([Path.Combine(From, "Mount1")]);
+        _changes.ShouldBe(0);
+
+        Directory.Move(_folder.File("away"), outside);
+        File.Delete(Path.Combine(outside, "m.json"));
+        Put(outside, "n.json", "another");
+        Update();
+
+        Held().ShouldBe(["Mount1", @"Mount1\n.json"]);
+        _unreached.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_folder_within_that_cannot_be_reached_is_not_made_in_a_new_copy()
+    {
+        Put(From, "a", "1");
+        var outside = Directory.CreateDirectory(_folder.File("outside"));
+        using var link = new Junction(Path.Combine(From, "Mount1"), outside.FullName);
+        outside.Delete();
+
+        Update();
+
+        Held().ShouldBe(["a"]);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_folder_within_that_cannot_be_reached_for_a_moment_is_looked_at_again(bool comesBack)
+    {
+        var outside = _folder.File("outside");
+        Put(outside, "m.json", "new model");
+        Put(To, @"Mount1\m.json", "model");
+        Put(From, "a", "1");
+        using var link = new Junction(Path.Combine(From, "Mount1"), outside);
+        Directory.Move(outside, _folder.File("away"));
+
+        // At the first change the link has been found to lead nowhere. Then it does again, or is itself removed.
+        Update(() =>
+        {
+            if (comesBack) Directory.Move(_folder.File("away"), outside);
+            else Directory.Delete(Path.Combine(From, "Mount1"));
+        });
+
+        _unreached.ShouldBeEmpty();
+        Held().ShouldBe(comesBack ? ["Mount1", @"Mount1\m.json", "a"] : ["a"]);
+        if (comesBack) File.ReadAllText(Path.Combine(To, @"Mount1\m.json")).ShouldBe("new model");
+    }
+
+    [Theory]
+    [InlineData("Mount1")]
+    [InlineData("")]
+    public void A_link_in_the_copy_is_replaced_by_a_folder_and_what_it_points_at_is_left_alone(string where)
+    {
+        var outside = _folder.File("outside");
+        Put(outside, "precious.json", "precious");
+        Put(outside, @"deeper\precious.json", "precious too");
+        Put(outside, "a.json", "theirs");
+        Put(From, Path.Combine(where, "a.json"), "a");
+        using var link = new Junction(Path.TrimEndingDirectorySeparator(Path.Combine(To, where)), outside);
+
+        Update();
+
+        Junction.IsLink(Path.Combine(To, where)).ShouldBeFalse();
+        Directory.GetFileSystemEntries(Path.Combine(To, where)).ShouldBe([Path.Combine(To, where, "a.json")]);
+        File.ReadAllText(Path.Combine(To, where, "a.json")).ShouldBe("a");
+        ShouldBeUntouched(outside);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_link_in_the_copy_that_is_not_wanted_or_is_in_a_file_s_place_goes_and_nothing_behind_it(bool file)
+    {
+        var outside = _folder.File("outside");
+        Put(outside, "precious.json", "precious");
+        Put(outside, @"deeper\precious.json", "precious too");
+        Put(outside, "a.json", "theirs");
+        Put(From, "a", "1");
+        if (file) Put(From, "link", "a file");
+        using var link = new Junction(Path.Combine(To, "link"), outside);
+
+        Update();
+
+        Held().ShouldBe(file ? ["a", "link"] : ["a"]);
+        ShouldBeUntouched(outside);
+    }
+
+    private static void ShouldBeUntouched(string outside)
+    {
+        File.ReadAllText(Path.Combine(outside, "precious.json")).ShouldBe("precious");
+        File.ReadAllText(Path.Combine(outside, @"deeper\precious.json")).ShouldBe("precious too");
+        File.ReadAllText(Path.Combine(outside, "a.json")).ShouldBe("theirs");
+        Directory.GetFileSystemEntries(outside).Length.ShouldBe(3);
     }
 }

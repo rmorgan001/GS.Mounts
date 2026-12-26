@@ -85,6 +85,8 @@ public sealed class VersionFolders
     private readonly Lock _gate = new();
     // The folders written to by this object, for when the list of them has been deleted too.
     private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
+    // The live folders said to be out of reach.
+    private readonly HashSet<string> _saidUnreached = new(StringComparer.OrdinalIgnoreCase);
     private bool _saidNewer;
     private bool _saidDeleted;
 
@@ -204,7 +206,7 @@ public sealed class VersionFolders
         var number = (leaving ?? highest) + 1;
         var made = Build(folder, version, trigger, settings, sites, number);
         foreach (var tree in Trees)
-            FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(made, tree), () => { });
+            FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(made, tree), () => { }, SayUnreached);
         Replace(folder, Whole, made, leaving);
         if (newest?.Damage is { } damage)
             _log(true, $"The newest set of {version} was damaged and is now set {leaving} in Earlier: {damage}");
@@ -221,12 +223,19 @@ public sealed class VersionFolders
         var behind = Path.Combine(folder, Behind);
         foreach (var tree in Trees)
             FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(folder, tree),
-                () => File.WriteAllBytes(behind, []));
+                () => File.WriteAllBytes(behind, []), SayUnreached);
         // The mark may also be from a run that ended before the manifest was written.
         if (!File.Exists(behind) && HasLine(newest.Settings) && HasLine(newest.Sites)
             && SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Nothing) return;
         Replace(folder, FilesOnly, Build(folder, version, trigger, settings, sites, newest.Number!.Value), null);
         Attempt("removing a mark", () => File.Delete(behind));
+    }
+
+    // Said once, as the settings may be saved many times before it is put right.
+    private void SayUnreached(string live)
+    {
+        if (_saidUnreached.Add(live))
+            _log(true, $"{live} cannot be reached, so what is in it is not being copied. Earlier copies are kept");
     }
 
     // A set put together by hand may have no version line, and could then never be put back: it is given one.
