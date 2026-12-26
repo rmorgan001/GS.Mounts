@@ -492,19 +492,28 @@ internal sealed class MountConnection : IDisposable
                 }, _services.Settings.GetSlot(_slot).Polar.PointingModel), _services.Time);
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.Detail += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
-                service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
+                var warned = false;
+                service.StorageWarning += (_, text) =>
+                {
+                    warned = true;
+                    Warn(AlertCatalog.PointingModelFiles(_slot), text);
+                };
                 service.StorageMended += (_, still) =>
                 {
                     Log(MonitorType.Information, "PointingModel|file|mended");
                     _services.Alerts?.Resolve(AlertCatalog.PointingModelFiles(_slot));
-                    if (still is not null) Warn(AlertCatalog.PointingModelFiles(_slot), still);
+                    // It has been told of once: it is listed, and no more.
+                    if (still is not null) Warn(AlertCatalog.PointingModelFiles(_slot), still, quiet: true);
                 };
+                service.StorageLost += (_, text) => Warn(AlertCatalog.PointingModelLost(_slot), text);
                 service.WorkGivenUp += (_, text) => Log(MonitorType.Warning, $"PointingModel|{text}");
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
                 service.ModelChanged += (_, id) => ModelChosen(id);
                 try
                 {
                     service.Connect(state.ReadFreshPosition(), controllerLostPower: null);
+                    // What an earlier connection told of its files is over: this one found nothing wrong.
+                    if (!warned) _services.Alerts?.Resolve(AlertCatalog.PointingModelFiles(_slot));
                     // Counter writes made while the switch was off went unseen.
                     if (midSession) service.NewFrame("switchOn");
                     service.Attach(layer);
@@ -847,10 +856,10 @@ internal sealed class MountConnection : IDisposable
     }
 
     // Logged, and noted for the owner to read.
-    private void Warn(string key, string message)
+    private void Warn(string key, string message, bool quiet = false)
     {
         Log(MonitorType.Warning, message);
-        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message);
+        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet);
     }
 
     private void Log(MonitorType type, string message) =>

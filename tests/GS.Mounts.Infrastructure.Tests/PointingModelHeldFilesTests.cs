@@ -34,6 +34,8 @@ public sealed class PointingModelHeldFilesTests : IDisposable
     private readonly List<PointingModelService> _services = [];
     private readonly AxisPosition _park = new(10, 20);
     private readonly List<string> _warnings = [];
+    private readonly List<string> _lost = [];
+    private readonly List<string?> _mended = [];
     private readonly List<string> _log = [];
 
     public void Dispose()
@@ -56,8 +58,10 @@ public sealed class PointingModelHeldFilesTests : IDisposable
             Geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.GermanPolar, 51.5)),
             StepsPerRevolution = [9_000_000, 9_000_000],
             ActiveModel = active,
-        }, TimeProvider.System) { HeldWait = wait ?? (() => { }) };
+        }, TimeProvider.System) { HeldWait = wait ?? (() => { }), AnswerWait = TimeSpan.FromMinutes(5) };
         service.StorageWarning += (_, text) => _warnings.Add(text);
+        service.StorageLost += (_, text) => _lost.Add(text);
+        service.StorageMended += (_, still) => _mended.Add(still);
         service.Detail += (_, text) => _log.Add(text);
         _services.Add(service);
         return service;
@@ -178,8 +182,9 @@ public sealed class PointingModelHeldFilesTests : IDisposable
             End(service);
         }
 
-        _warnings.Count.ShouldBe(2);
-        _warnings[1].ShouldBe("The last change to the pointing model Model 1a could not be saved and is lost: another "
+        _warnings.Count.ShouldBe(1);
+        _mended.ShouldBe([null], "it is no longer to be saved later");
+        _lost.ShouldHaveSingleItem().ShouldBe("The last change to the pointing model Model 1a could not be saved and is lost: another "
                               + "program holds Model 1a.json");
         _log.ShouldContain(l => l.StartsWith("file|unsaved|file=Model 1a.json|"));
         FolderState.Of(_folder, name => name.StartsWith("Model 1a", StringComparison.Ordinal)).ShouldBe(before);
@@ -256,7 +261,7 @@ public sealed class PointingModelHeldFilesTests : IDisposable
 
         _warnings.ShouldBe([
             "The pointing model file Mine.json could not be read just now and is left as it is. "
-            + "The pointing model in use is Other",
+            + "The pointing model in use is Other. Choose the other one again once no other program holds the file",
         ]);
         FolderState.Of(_folder, name => name.StartsWith("Mine", StringComparison.Ordinal)).ShouldBe(before);
         var next = Service(chosen.Id);
@@ -387,5 +392,304 @@ public sealed class PointingModelHeldFilesTests : IDisposable
         await Done(service);
         Saved("frame.json").GetProperty("FrameId").GetGuid().ShouldBe(service.Result!.FrameId);
         _warnings.Count.ShouldBe(1);
+    }
+
+    private const string Line = "not a sync\n";
+
+    // Another model's log is read only to score it beside the one in use.
+    [Fact]
+    public async Task A_held_points_log_of_another_model_stops_nothing_and_its_syncs_are_unknown_until_it_is_let_go()
+    {
+        var mine = Put("Mine", "");
+        var other = Put("Other", "");
+        FolderState.Put(In("Other.points.jsonl"), Line);
+        var service = Service(mine.Id);
+
+        using (Hold("Other.points.jsonl"))
+        {
+            service.Connect(_park, false);
+            service.Result!.ModelId.ShouldBe(mine.Id);
+            service.Result.Models.Count.ShouldBe(2);
+            service.Result.Summaries.ShouldNotContainKey(other.Id);
+
+            await service.ChangeModel(mine.Id, "Renamed", "", "");
+            service.Result.Models.ShouldContain(m => m.Name == "Renamed");
+        }
+
+        _warnings.ShouldBeEmpty();
+        service.Observe(new AxisPosition(10.1, 20));
+        await Done(service);
+        service.Result!.Summaries.ShouldContainKey(other.Id);
+    }
+
+    [Fact]
+    public void A_held_points_log_of_a_deleted_model_stops_nothing_and_its_count_is_unknown()
+    {
+        var mine = Put("Mine", "");
+        var gone = Put("Gone", "");
+        FolderState.Put(In("Gone.points.jsonl"), Line);
+        new PointingModelLibrary(_folder, TimeProvider.System).Delete(gone.Id);
+        var log = Directory.GetFiles(In("deleted"), "*.points.jsonl", SearchOption.AllDirectories).ShouldHaveSingleItem();
+        var service = Service(mine.Id);
+
+        using (Hold(log)) service.Connect(_park, false);
+
+        var deleted = service.Result!.DeletedModels.ShouldHaveSingleItem();
+        deleted.Model.Id.ShouldBe(gone.Id);
+        deleted.Measurements.ShouldBeNull();
+        _warnings.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void With_the_points_log_of_the_model_in_use_held_the_mount_connects_without_it_and_says_so_plainly()
+    {
+        var mine = Put("Mine", "");
+        Put("Other", "");
+        FolderState.Put(In("Mine.points.jsonl"), Line);
+        var before = FolderState.Of(_folder);
+        var service = Service(mine.Id);
+
+        using (Hold("Mine.points.jsonl"))
+        {
+            Should.Throw<AggregateException>(() => service.Connect(_park, false))
+                .GetBaseException().ShouldBeOfType<PointingModelFilesLeftException>();
+            service.Dispose();
+            service.WorkerEnded(Limit).ShouldBeTrue();
+        }
+
+        _warnings.ShouldBe([
+            "The syncs of the pointing model Mine could not be read: another program holds Mine.points.jsonl. No "
+            + "pointing model is in use: the mount is connected without one. Connect it again once no other program "
+            + "holds the file",
+        ]);
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public async Task Choosing_a_model_whose_points_log_is_held_is_refused_and_the_one_in_use_stays_whole()
+    {
+        var mine = Put("Mine", "");
+        var other = Put("Other", "");
+        FolderState.Put(In("Other.points.jsonl"), Line);
+        var service = Service(mine.Id);
+        service.Connect(_park, false);
+        var chosen = new List<Guid>();
+        service.ModelChanged += (_, id) => chosen.Add(id);
+        const string refused = "The pointing model Other was not chosen, and Mine is still in use: The syncs of the "
+                               + "pointing model Other could not be read: another program holds Other.points.jsonl";
+
+        using (Hold("Other.points.jsonl"))
+            (await Should.ThrowAsync<InvalidOperationException>(() => service.SelectModel(other.Id))).Message
+                .ShouldBe(refused);
+
+        service.Result!.ModelId.ShouldBe(mine.Id);
+        chosen.ShouldBeEmpty();
+        _warnings.ShouldBe([refused + ". Choose it again once no other program holds the file"]);
+        _mended.ShouldBeEmpty();
+        await service.SelectModel(other.Id);
+        service.Result!.ModelId.ShouldBe(other.Id);
+        chosen.ShouldBe([other.Id]);
+        _mended.ShouldBe([null]);
+    }
+
+    // The model left in use would otherwise be one that is deleted, whose syncs go nowhere.
+    [Fact]
+    public async Task The_model_in_use_is_not_deleted_while_no_other_can_be_read_to_take_its_place()
+    {
+        var mine = Put("Mine", "");
+        Put("Other", "");
+        FolderState.Put(In("Other.points.jsonl"), Line);
+        var service = Service(mine.Id);
+        service.Connect(_park, false);
+
+        using (Hold("Other.points.jsonl"))
+            (await Should.ThrowAsync<InvalidOperationException>(() => service.DeleteModel(mine.Id))).Message.ShouldBe(
+                "The pointing model Mine was not deleted: The syncs of the pointing model Other could not be read: "
+                + "another program holds Other.points.jsonl");
+
+        service.Result!.ModelId.ShouldBe(mine.Id);
+        File.Exists(In("Mine.json")).ShouldBeTrue();
+        await service.DeleteModel(mine.Id);
+        service.Result!.Models.ShouldHaveSingleItem().Name.ShouldBe("Other");
+    }
+
+    [Fact]
+    public async Task The_model_in_use_is_deleted_when_any_other_can_be_read_to_take_its_place()
+    {
+        var mine = Put("Mine", "");
+        Put("Other", "");
+        var third = Put("Third", "");
+        FolderState.Put(In("Other.points.jsonl"), Line);
+        var service = Service(mine.Id);
+        service.Connect(_park, false);
+
+        using (Hold("Other.points.jsonl")) await service.DeleteModel(mine.Id);
+
+        service.Result!.ModelId.ShouldBe(third.Id);
+        service.Result.Models.Count.ShouldBe(2);
+    }
+
+    // It is in the list again without a new connect, and choosing it ends the alert.
+    [Fact]
+    public async Task A_model_that_was_held_at_the_connect_can_be_chosen_once_let_go_and_that_ends_the_warning()
+    {
+        var chosen = Put("Mine", "");
+        Put("Other", "");
+        var service = Service(chosen.Id);
+        using (Hold("Mine.json")) service.Connect(_park, false);
+        service.Result!.Models.ShouldHaveSingleItem().Name.ShouldBe("Other");
+
+        service.Observe(new AxisPosition(10.1, 20));
+        await Done(service);
+        service.Result!.Models.Count.ShouldBe(2);
+        _mended.ShouldBeEmpty();
+        await service.SelectModel(chosen.Id);
+
+        service.Result!.ModelId.ShouldBe(chosen.Id);
+        _mended.ShouldBe([null]);
+        _warnings.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_frame_held_for_one_save_only_is_not_told_of()
+    {
+        var service = Connected();
+        using (Hold("frame.json"))
+        {
+            service.NewSetup();
+            await Done(service);
+        }
+
+        service.NewSetup();
+        await Done(service);
+
+        _warnings.ShouldBeEmpty();
+        Saved("frame.json").GetProperty("FrameId").GetGuid().ShouldBe(service.Result!.FrameId);
+    }
+
+    [Fact]
+    public void A_frame_that_cannot_be_saved_at_the_disconnect_is_told_of_at_once()
+    {
+        var service = Connected();
+
+        using (Hold("frame.json")) End(service);
+
+        _warnings.ShouldBe(["The pointing frame could not be saved just now: another program holds frame.json"]);
+    }
+
+    [Fact]
+    public async Task That_no_backup_was_kept_is_not_said_again_when_something_else_is_mended()
+    {
+        var service = Connected();
+        var id = service.Result!.ModelId;
+        FolderState.Put(In("Model 1a.json.bak"), Newer);
+        await service.ChangeModel(id, "Model 1a", "Esprit", "");
+        _warnings.ShouldHaveSingleItem().ShouldContain("no new backup");
+
+        using (Hold("Model 1a.json")) await service.ChangeModel(id, "Model 1a", "Reflector", "");
+        await service.ChangeModel(id, "Model 1a", "Reflector", "a note");
+
+        _warnings.Count.ShouldBe(2);
+        _warnings[1].ShouldNotContain("no new backup");
+        _mended.ShouldBe([null]);
+    }
+
+    [Fact]
+    public async Task The_reason_given_for_a_change_not_saved_follows_the_reason_there_is()
+    {
+        var service = Connected();
+        var id = service.Result!.ModelId;
+        using (Hold("Model 1a.json")) await service.ChangeModel(id, "Model 1a", "Esprit", "");
+        FolderState.Put(In("Model 1a.json"), Newer);
+
+        service.Observe(new AxisPosition(10.1, 20));
+        await Done(service);
+
+        _warnings.ShouldHaveSingleItem().ShouldContain("another program holds Model 1a.json");
+        _mended.ShouldHaveSingleItem().ShouldNotBeNull()
+            .ShouldContain("Model 1a.json was written by a newer version of GS.Mounts");
+    }
+
+    private static ManualResetEventSlim Busy(PointingModelService service)
+    {
+        var free = new ManualResetEventSlim();
+        var busy = new ManualResetEventSlim();
+        service.Configure(options =>
+        {
+            busy.Set();
+            free.Wait(TimeSpan.FromMinutes(2));
+            return options;
+        });
+        busy.Wait(Limit).ShouldBeTrue();
+        return free;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task What_was_asked_and_not_done_before_the_next_connection_took_the_files_is_told_to_be_so(bool late)
+    {
+        var service = Connected();
+        var id = service.Result!.ModelId;
+        var free = Busy(service);
+        if (late) service.AnswerWait = TimeSpan.Zero;
+        var asked = service.ChangeModel(id, "Model 1a", "Esprit", "");
+        if (late) await Should.ThrowAsync<TimeoutException>(() => asked);
+
+        var next = Service();
+        next.Connect(_park, false);
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        if (late)
+        {
+            _lost.ShouldBe([
+                "What was last asked of the pointing model was not done: the mount had connected again. Ask for it again",
+            ]);
+        }
+        else
+        {
+            (await Should.ThrowAsync<InvalidOperationException>(() => asked.WaitAsync(Limit))).Message
+                .ShouldBe("The mount has connected again, and what was asked was not done. Ask for it again");
+            _lost.ShouldBeEmpty();
+        }
+
+        next.Result!.Models.ShouldHaveSingleItem().Telescope.ShouldBe("");
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_connect_that_goes_on_past_its_limit_says_so_and_then_how_it_ended(bool ends)
+    {
+        var made = Put("Mine", "");
+        FolderState.Put(In("Mine.points.jsonl"), Line);
+        using var free = new ManualResetEventSlim();
+        using var said = new ManualResetEventSlim();
+        var service = Service(made.Id, () => free.Wait(TimeSpan.FromMinutes(2)));
+        service.ConnectWait = TimeSpan.Zero;
+        service.StorageWarning += (_, _) => said.Set();
+
+        var holder = Hold("Mine.points.jsonl");
+        service.Connect(_park, false);
+
+        said.IsSet.ShouldBeTrue();
+        service.Result.ShouldBeNull();
+        _warnings.ShouldBe(["The pointing model is not ready yet: its files take longer than usual to read. It starts "
+                            + "by itself when they are read, and has the syncs taken until then"]);
+        if (ends) holder.Dispose();
+        free.Set();
+        await Done(service);
+        holder.Dispose();
+        if (ends)
+        {
+            service.Result!.ModelId.ShouldBe(made.Id);
+            _mended.ShouldBe([null]);
+            return;
+        }
+
+        service.Result.ShouldBeNull();
+        _mended.ShouldBeEmpty();
+        _warnings[^1].ShouldContain("No pointing model is in use");
     }
 }

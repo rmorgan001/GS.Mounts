@@ -547,7 +547,7 @@ public sealed class PointingModelCardTests : IDisposable
         telescope.Tracking = true;
         telescope.SyncToCoordinates((telescope.RightAscension + 0.001) % 24, telescope.Declination - 1);
         var service = _h.Slots[1].Mount.PointingModel!;
-        service.CreateModel("Other", "");
+        _ = service.CreateModel("Other", "");
         service.NewSetup();
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 

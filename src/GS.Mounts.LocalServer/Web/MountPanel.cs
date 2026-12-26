@@ -301,7 +301,7 @@ public sealed class MountPanel(
                 ? new ModelScoreState(score.Score, score.Reason.ToString(), score.RmsArcsec, score.Coverage, summary.FromEarlierSeries,
                     score.Places, score.SetAside, summary.Unconfirmed)
                 : new ModelScoreState(0, "TooFewSyncs", null, 0),
-            Syncs = summary?.Syncs ?? 0,
+            Syncs = summary?.Syncs,
             Latest = fit is null ? null : new FrameState(1, false, summary!.FirstUtc!.Value, summary.Included, fit.RmsArcsec,
                 [.. names.Select((name, i) => new PointingTermState(
                     name, told[i], double.IsFinite(fit.StandardErrors[i]) ? fit.StandardErrors[i] : null, fit.Determined[i]))]),
@@ -421,13 +421,13 @@ public sealed class MountPanel(
     public void PointingSelectModel(Guid id)
     {
         Ui("PointingSelectModel");
-        session.ActiveOrNull?.PointingModel?.SelectModel(id);
+        session.ActiveOrNull?.PointingModel?.SelectModel(id).GetAwaiter().GetResult();
     }
 
     public void PointingNewModel(string name, string telescope)
     {
         Ui("PointingNewModel");
-        session.ActiveOrNull?.PointingModel?.CreateModel(name, telescope);
+        session.ActiveOrNull?.PointingModel?.CreateModel(name, telescope).GetAwaiter().GetResult();
     }
 
     public void PointingChangeModel(Guid id, string name, string telescope, string note, bool permanentPier)
@@ -440,7 +440,7 @@ public sealed class MountPanel(
     public void PointingCopyModel(Guid id, string name)
     {
         Ui("PointingCopyModel");
-        session.ActiveOrNull?.PointingModel?.CopyModel(id, name);
+        session.ActiveOrNull?.PointingModel?.CopyModel(id, name).GetAwaiter().GetResult();
     }
 
     public void PointingDeleteModel(Guid id)
@@ -452,7 +452,7 @@ public sealed class MountPanel(
     public void PointingResetModel()
     {
         Ui("PointingResetModel");
-        session.ActiveOrNull?.PointingModel?.ResetModel();
+        session.ActiveOrNull?.PointingModel?.ResetModel().GetAwaiter().GetResult();
     }
 
     public (string Name, string Contents) PointingExportModel(Guid id)

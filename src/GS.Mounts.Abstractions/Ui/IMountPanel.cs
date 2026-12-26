@@ -440,9 +440,11 @@ public interface IMountPanel
     void NewPointingSetup() { }
 
     /// <summary>Makes another pointing model the active one.</summary>
+    /// <exception cref="InvalidOperationException">Refused, with nothing changed; the message says why.</exception>
     void PointingSelectModel(Guid id) { }
 
     /// <summary>Makes a pointing model and uses it.</summary>
+    /// <exception cref="InvalidOperationException">Refused, with nothing changed; the message says why.</exception>
     void PointingNewModel(string name, string telescope) { }
 
     /// <summary>Changes a pointing model's name, telescope, note and whether it is on a permanent pier.</summary>
@@ -450,6 +452,7 @@ public interface IMountPanel
     void PointingChangeModel(Guid id, string name, string telescope, string note, bool permanentPier) { }
 
     /// <summary>Copies a pointing model with its measurements.</summary>
+    /// <exception cref="InvalidOperationException">Refused, with nothing changed; the message says why.</exception>
     void PointingCopyModel(Guid id, string name) { }
 
     /// <summary>Deletes a pointing model; <see cref="PointingUndoDelete"/> brings it back for 30 days.</summary>

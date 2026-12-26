@@ -35,7 +35,8 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
     private readonly List<PointingModelService> _services = [];
     private readonly AxisGeometry _geometry = new(new GeometryOptions(AlignmentMode.GermanPolar, 51.5));
     private readonly List<string> _warnings = [];
-    private readonly List<string> _notices = [];
+    private readonly List<string> _lost = [];
+    private readonly List<string?> _mended = [];
     private FileStream? _holder;
 
     public void Dispose()
@@ -57,7 +58,8 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
             Slot = 1, Folder = _folder, Geometry = _geometry, StepsPerRevolution = [Steps, Steps], ActiveModel = active,
         }, TimeProvider.System) { HeldWait = wait ?? (() => { }), AnswerWait = TimeSpan.FromMinutes(5) };
         service.StorageWarning += (_, text) => _warnings.Add(text);
-        service.Notice += (_, text) => _notices.Add(text);
+        service.StorageLost += (_, text) => _lost.Add(text);
+        service.StorageMended += (_, still) => _mended.Add(still);
         _services.Add(service);
         service.Connect(new AxisPosition(10, 20), false);
         return service;
@@ -161,7 +163,8 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
 
         End(service);
 
-        _warnings.ShouldHaveSingleItem().ShouldBe(
+        _warnings.ShouldBeEmpty();
+        _lost.ShouldHaveSingleItem().ShouldBe(
             "The last 2 syncs of the pointing model Model 1a could not be saved and are lost: another program holds "
             + Log);
         LetGo();
@@ -247,7 +250,7 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         var contents = (await service.Export(model))!.Value.Contents;
         Hold();
         await Sync(service);
-        service.CopyModel(model, "Copy");
+        _ = service.CopyModel(model, "Copy");
         await Done(service);
 
         contents.Split("\"FrameId\"").Length.ShouldBe(3, "two measurements");
@@ -263,9 +266,9 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         Hold(share: FileShare.Read);
         await Sync(service);
 
-        service.CreateModel("Second", "");
+        _ = service.CreateModel("Second", "");
         await Sync(service);
-        service.SelectModel(first);
+        _ = service.SelectModel(first);
         await Done(service);
 
         service.Result!.ModelId.ShouldBe(first);
@@ -276,22 +279,24 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         OnDisk("Second.points.jsonl").ShouldBe(1);
     }
 
-    // The connection before, still at work, has no more to say of the files than what is lost.
+    // The connection before, still at work, has no more to say of the files than what is lost: that something is mended
+    // would end what the new connection has told of them.
     [Fact]
     public async Task Syncs_still_waiting_when_the_next_connection_takes_the_folder_are_said_to_be_lost()
     {
         var service = Connected();
         await Sync(service);
         Hold(share: FileShare.Read);
-        await Sync(service);
-        _warnings.ShouldBeEmpty();
+        for (var i = 0; i < 3; i++) await Sync(service);
+        _warnings.ShouldHaveSingleItem().ShouldStartWith("The last syncs of the pointing model Model 1a are in use");
 
         var next = Connected();
         service.Observe(new AxisPosition(10.1, 20));
         service.WorkerEnded(Limit).ShouldBeTrue();
 
-        _warnings.ShouldHaveSingleItem().ShouldStartWith(
-            "The last sync of the pointing model Model 1a could not be saved and is lost: ");
+        _lost.ShouldHaveSingleItem().ShouldStartWith(
+            "The last 3 syncs of the pointing model Model 1a could not be saved and are lost: ");
+        _mended.ShouldBeEmpty();
         GC.KeepAlive(next);
     }
 

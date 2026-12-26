@@ -249,7 +249,7 @@ public sealed class PointingModelSwitchTests : IDisposable
         // applying the settings takes.
         var held = Hold(service);
         Reached(held.Busy, "the worker to be held");
-        service.SelectModel(first);
+        _ = service.SelectModel(first);
         var off = Task.Factory.StartNew(() => Switch(false), TaskCreationOptions.LongRunning);
         SessionHarness.Until(() => _h.Slots[1].Mount.PointingModel is null, "the switch-off to take the model away");
         held.Free.Set();
@@ -351,7 +351,7 @@ public sealed class PointingModelSwitchTests : IDisposable
             // on its way to the settings.
             var before = Hold(service);
             Reached(before.Busy, "the worker to be held");
-            service.SelectModel(first);
+            _ = service.SelectModel(first);
             var after = Hold(service);
             var off = Task.Factory.StartNew(
                 () => settings.UpdateServer(settings.Server with { PointingModel = false }),

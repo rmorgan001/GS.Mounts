@@ -62,15 +62,29 @@ public sealed class PointingModelRefusedTests : IDisposable
 
     private Task Done() => Service.Drain().WaitAsync(TimeSpan.FromSeconds(60));
 
+    // The tries at a held file run one after another without the wait between them, and an answer is waited for far
+    // longer than any computer needs: no test turns on which of the two is the longer.
+    private static void NoWaits(PointingModelService service)
+    {
+        Set("HeldWait", (Action)(() => { }));
+        Set("AnswerWait", TimeSpan.FromMinutes(5));
+
+        void Set(string name, object value) => typeof(PointingModelService)
+            .GetProperty(name, BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(service, value);
+    }
+
     private async Task<(IMountPanel Panel, Guid Model)> Connected()
     {
         _telescope.Connected = true;
+        NoWaits(Service);
         await Done();
         var panel = new MountPanel(_h.Slots[1], _h.Settings, new PulseHistory());
         return (panel, panel.ReadPointingModel().ModelId);
     }
 
     private Alert[] Files() => [.. _h.Alerts!.All().Where(a => a.Key == AlertCatalog.PointingModelFiles(1))];
+
+    private Alert[] Lost() => [.. _h.Alerts!.All().Where(a => a.Key == AlertCatalog.PointingModelLost(1))];
 
     [Theory]
     [InlineData(FileShare.None)]
@@ -207,8 +221,107 @@ public sealed class PointingModelRefusedTests : IDisposable
             _telescope.Connected = false;
         }
 
-        var alert = Files().ShouldHaveSingleItem();
-        alert.Resolved.ShouldBeFalse();
+        Files().ShouldHaveSingleItem().Resolved.ShouldBeTrue("it is no longer to be saved later");
+        var alert = Lost().ShouldHaveSingleItem();
         alert.Message.ShouldContain("is lost: another program holds Model 1a.json");
+
+        // Nothing makes good what is lost: the next connect, with nothing wrong, leaves it to be read.
+        _telescope.Connected = true;
+        await Done();
+        alert = Lost().ShouldHaveSingleItem();
+        (alert.Resolved, alert.Acknowledged).ShouldBe((false, false));
+    }
+
+    // The user did as the alert says.
+    [Theory]
+    [InlineData("Model 1a.json")]
+    [InlineData("Model 1a.points.jsonl")]
+    [InlineData("frame.json")]
+    public async Task The_alert_that_no_model_is_in_use_ends_with_the_next_connect_that_finds_nothing_wrong(string held)
+    {
+        await Connected();
+        _telescope.Connected = false;
+        if (!File.Exists(In(held))) File.WriteAllText(In(held), "");
+        using (Hold(held)) _telescope.Connected = true;
+        _h.Slots[1].Mount.PointingModel.ShouldBeNull();
+        var alert = Files().ShouldHaveSingleItem();
+        (alert.Count, alert.Resolved).ShouldBe((1, false));
+        alert.Message.ShouldContain("Connect it again once no other program holds the file");
+        _h.Monitor.Entries.ShouldNotContain(e => e.Type == MonitorType.Error);
+
+        _telescope.Connected = false;
+        _telescope.Connected = true;
+        await Done();
+
+        Files().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task What_is_still_so_when_something_else_is_mended_is_listed_quietly()
+    {
+        var (panel, model) = await Connected();
+        panel.PointingNewModel("Other", "");
+        using (Hold("Other.json"))
+        {
+            using (Hold("Model 1a.json"))
+            {
+                panel.PointingChangeModel(model, "Model 1a", "Esprit", "", false);
+                panel.PointingChangeModel(panel.ReadPointingModel().ModelId, "Other", "Reflector", "", false);
+            }
+
+            panel.PointingChangeModel(model, "Model 1a", "Esprit", "a note", false);
+
+            var still = Files().Where(a => !a.Resolved).ShouldHaveSingleItem();
+            still.Quiet.ShouldBeTrue("it has been told of once");
+            still.Message.ShouldContain("Other");
+            still.Message.ShouldNotContain("Model 1a");
+        }
+    }
+
+    [Fact]
+    public async Task Choosing_copying_and_exporting_a_model_that_cannot_be_read_are_refused_to_the_one_who_asked()
+    {
+        var (panel, model) = await Connected();
+        panel.PointingNewModel("Other", "");
+        var other = panel.ReadPointingModel().ModelId;
+        File.WriteAllText(In("Model 1a.points.jsonl"), "");
+
+        using (Hold("Model 1a.points.jsonl"))
+        {
+            Should.Throw<Exception>(() => panel.PointingSelectModel(model)).Message.ShouldBe(
+                "The pointing model Model 1a was not chosen, and Other is still in use: The syncs of the pointing "
+                + "model Model 1a could not be read: another program holds Model 1a.points.jsonl");
+            Should.Throw<Exception>(() => panel.PointingCopyModel(model, "Copy")).Message
+                .ShouldBe("The pointing model Model 1a was not copied: another program holds Model 1a.points.jsonl");
+            Should.Throw<Exception>(() => panel.PointingExportModel(model)).Message
+                .ShouldBe("The pointing model Model 1a was not exported: another program holds Model 1a.points.jsonl");
+        }
+
+        panel.ReadPointingModel().ModelId.ShouldBe(other);
+        panel.ReadPointingModel().Models.Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task A_new_model_that_cannot_be_written_is_refused_to_the_one_who_asked()
+    {
+        var (panel, model) = await Connected();
+        // The name of the file it is first written to is taken by a folder.
+        Directory.CreateDirectory(In("Other.json.tmp"));
+
+        Should.Throw<Exception>(() => panel.PointingNewModel("Other", "")).Message
+            .ShouldStartWith("No new pointing model was made: ");
+
+        panel.ReadPointingModel().ModelId.ShouldBe(model);
+    }
+
+    [Fact]
+    public async Task The_syncs_of_a_model_whose_log_is_held_are_shown_as_not_known()
+    {
+        var (panel, model) = await Connected();
+        File.WriteAllText(In("Model 1a.points.jsonl"), "");
+
+        using (Hold("Model 1a.points.jsonl")) panel.PointingNewModel("Other", "");
+
+        panel.ReadPointingModel().Models.Single(m => m.Id == model).Syncs.ShouldBeNull();
     }
 }

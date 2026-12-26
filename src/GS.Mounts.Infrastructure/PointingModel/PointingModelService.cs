@@ -146,17 +146,25 @@ public sealed class PointingModelService : IDisposable
 
     /// <summary>
     /// Something about the files that the user is to know (spec 10.3): they could not be written; a model file or a
-    /// frame is left as it is, since a newer version wrote it or another program holds it; a change to a model is not
-    /// saved yet, or is lost; a model was saved with no new backup. The text is all that is still so on this
-    /// connection. Raised on the worker thread, once for each thing.
+    /// frame is left as it is, since a newer version wrote it or another program holds it; a sync or a change to a
+    /// model is not saved yet; a model was saved with no new backup. The text is all that is still so on this
+    /// connection. Raised once for each thing, on the worker thread, or on the connecting one when a connect takes
+    /// too long.
     /// </summary>
     public event EventHandler<string>? StorageWarning;
 
     /// <summary>
-    /// Something <see cref="StorageWarning"/> told of has been put right. With what of it is still so, or null when
-    /// nothing is. Raised on the worker thread.
+    /// Something <see cref="StorageWarning"/> told of has been put right, or its reason is another now. With what is
+    /// still so, or null when nothing is. Raised on the worker thread.
     /// </summary>
     public event EventHandler<string?>? StorageMended;
+
+    /// <summary>
+    /// Something is lost for good: syncs or a change to a model that could not be saved before the end, or something
+    /// asked for that was not done. Nothing later puts it right, so it is to be shown until it is read. Raised on the
+    /// worker thread.
+    /// </summary>
+    public event EventHandler<string>? StorageLost;
 
     /// <summary>
     /// This service's worker outlasted its dispose and has stopped with work unsaved, the mount's folder being the
@@ -171,11 +179,29 @@ public sealed class PointingModelService : IDisposable
     /// Makes another model the active one (spec section 11.2). Nothing moves: new measurements go to it and its fit is shown. With the
     /// reference unconfirmed a new frame starts, as the new model's syncs could confirm it for measurements they know nothing of.
     /// </summary>
-    public void SelectModel(Guid id) => Post(() =>
+    /// <returns>As for <see cref="ChangeModel"/>.</returns>
+    public Task SelectModel(Guid id) => Asked(() =>
     {
-        if (_model is null || _model.Id == id || _library.List().All(m => m.Id != id)) return;
-        Action("select", id);
-        Use(id);
+        if (_model is null || _model.Id == id) return null;
+        var refused = $"The pointing model {Shown(id)} was not chosen, and {_model.Name} is still in use";
+        var chosen = Allowed(refused, id, () =>
+        {
+            if (_library.List().All(m => m.Id != id)) return null;
+            try
+            {
+                return Read(id);
+            }
+            catch (IOException e)
+            {
+                Say(Choice, $"{refused}: {e.Message}. Choose it again once no other program holds the file");
+                throw;
+            }
+        });
+        return () =>
+        {
+            Action("select", id);
+            Use(chosen);
+        };
     });
 
     // The new syncs a series being copied forward waits for.
@@ -348,32 +374,49 @@ public sealed class PointingModelService : IDisposable
     }
 
     /// <summary>Makes a model and uses it.</summary>
-    public void CreateModel(string name, string telescope) => Post(() =>
+    /// <returns>As for <see cref="ChangeModel"/>.</returns>
+    public Task CreateModel(string name, string telescope) => Asked(() =>
     {
-        if (_model is null) return;
-        // The name box holds the name of the model in use until something else is typed: that is no name for a new one.
-        var typed = name.Trim();
-        if (typed.Length == 0 || string.Equals(typed, _model.Name, StringComparison.OrdinalIgnoreCase)) typed = _library.NextName();
-        var made = _library.Create(typed, telescope).Id;
-        Action("new", made);
-        Use(made);
+        if (_model is null) return null;
+        var made = Allowed("No new pointing model was made", _model.Id, () =>
+        {
+            // The name box holds the name of the model in use until something else is typed: that is no name for a
+            // new one.
+            var typed = name.Trim();
+            if (typed.Length == 0 || string.Equals(typed, _model.Name, StringComparison.OrdinalIgnoreCase))
+                typed = _library.NextName();
+            return Read(_library.Create(typed, telescope).Id);
+        });
+        return () =>
+        {
+            Action("new", made.Model.Id);
+            Use(made);
+        };
     });
 
     /// <summary>Copies a model, measurements and all, without changing which is active.</summary>
-    public void CopyModel(Guid id, string name) => Post(() =>
+    /// <returns>As for <see cref="ChangeModel"/>.</returns>
+    public Task CopyModel(Guid id, string name) => Asked(() =>
     {
-        if (_model is null) return;
-        // A copy of a model still under its default name, with no other typed, takes the next letter. A name of the person's
-        // own is kept, numbered.
-        var typed = name.Trim();
-        var source = _library.List().FirstOrDefault(m => m.Id == id)?.Name ?? "";
-        if (typed.Length == 0 || (string.Equals(typed, source, StringComparison.OrdinalIgnoreCase) && PointingModelLibrary.IsDefaultName(source)))
-            typed = _library.NextName();
-        WriteWaiting(id);
-        if (_library.Copy(id, typed) is not { } copy) return;
-        Line($"action|copy|model={Named(id)}|to={Plain(copy.Name)}");
-        RefreshModels();
-        Publish();
+        if (_model is null) return null;
+        var source = Shown(id);
+        var copy = Allowed($"The pointing model {source} was not copied", id, () =>
+        {
+            // A copy of a model still under its default name, with no other typed, takes the next letter. A name of the
+            // person's own is kept, numbered.
+            var typed = name.Trim();
+            if (typed.Length == 0 || (string.Equals(typed, source, StringComparison.OrdinalIgnoreCase)
+                                      && PointingModelLibrary.IsDefaultName(source)))
+                typed = _library.NextName();
+            WriteWaiting(id);
+            return _library.Copy(id, typed);
+        });
+        return () =>
+        {
+            Line($"action|copy|model={Named(id)}|to={Plain(copy.Name)}");
+            RefreshModels();
+            Publish();
+        };
     });
 
     /// <summary>Changes a model's name, telescope, note and, when given, whether it is on a permanent pier.</summary>
@@ -439,6 +482,13 @@ public sealed class PointingModelService : IDisposable
         else throw new PointingModelFileException(_storage.Unwritten.First(u => u.Model == id).Why);
     }
 
+    // What has been asked for and not done yet. Each says to the one who asked that it will not be, or gives false when
+    // that one has stopped waiting.
+    private readonly ConcurrentDictionary<object, Func<bool>> _requests = [];
+
+    private const string NotDone =
+        "The mount has connected again, and what was asked was not done. Ask for it again";
+
     /// <summary>How long one who asked for something waits for the worker, which may be at a long fit.</summary>
     internal TimeSpan AnswerWait { get; set; } = TimeSpan.FromSeconds(10);
 
@@ -448,6 +498,12 @@ public sealed class PointingModelService : IDisposable
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var settled = 0;
+        _requests[done] = () =>
+        {
+            if (Interlocked.Exchange(ref settled, 1) != 0) return false;
+            done.SetException(new InvalidOperationException(NotDone));
+            return true;
+        };
         var taken = Post(() =>
         {
             Action? then;
@@ -455,13 +511,15 @@ public sealed class PointingModelService : IDisposable
             {
                 then = work();
             }
-            catch (Exception e)
+            catch (Exception e) when (e is not PointingModelFolderTakenException)
             {
+                _requests.TryRemove(done, out _);
                 if (Interlocked.Exchange(ref settled, 1) == 0) done.SetException(e);
-                else if (e is not PointingModelFolderTakenException) StorageWarning?.Invoke(this, e.Message);
-                if (e is PointingModelFolderTakenException) throw;
+                else StorageWarning?.Invoke(this, e.Message);
                 return;
             }
+
+            _requests.TryRemove(done, out _);
 
             try
             {
@@ -474,7 +532,12 @@ public sealed class PointingModelService : IDisposable
                 done.SetResult();
             }
         });
-        if (!taken) throw new InvalidOperationException("The mount has disconnected, and nothing was changed");
+        if (!taken)
+        {
+            _requests.TryRemove(done, out _);
+            throw new InvalidOperationException("The mount has disconnected, and nothing was changed");
+        }
+
         try
         {
             await done.Task.WaitAsync(AnswerWait).ConfigureAwait(false);
@@ -503,17 +566,33 @@ public sealed class PointingModelService : IDisposable
     {
         if (_model is null) return null;
         var deleted = Shown(id);
+        Loaded? next = null;
         Allowed($"The pointing model {deleted} was not deleted", id, () =>
         {
             WriteWaiting(id);
-            return _library.Delete(id) ? deleted : null;
+            // The model to use in its place is read first: with none, the syncs that follow would be of a model that
+            // is gone.
+            if (id == _model.Id) next = Another();
+            if (!_library.Delete(id)) return null;
+            if (id != _model.Id || next is not null) return deleted;
+            try
+            {
+                next = Read(null);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                _library.Undo(id);
+                throw;
+            }
+
+            return deleted;
         });
         return () =>
         {
             Line($"action|delete|model={Plain(deleted)}");
-            if (id == _model.Id)
+            if (next is not null)
             {
-                Use(_library.Active(null).Id);
+                Use(next);
                 return;
             }
 
@@ -521,6 +600,25 @@ public sealed class PointingModelService : IDisposable
             Publish();
         };
     });
+
+    // The oldest model that can be read, other than the one in use, or null when there is no other.
+    private Loaded? Another()
+    {
+        IOException? refused = null;
+        foreach (var other in _library.List().Where(m => m.Id != _model!.Id))
+        {
+            try
+            {
+                return Read(other.Id);
+            }
+            catch (IOException e)
+            {
+                refused ??= e;
+            }
+        }
+
+        return refused is null ? null : throw refused;
+    }
 
     /// <summary>
     /// The person says the active model is to be used with this mount though it was made on another: a new setup starts, and nothing
@@ -654,8 +752,15 @@ public sealed class PointingModelService : IDisposable
     public Task<(string Name, string Contents)?> Export(Guid id) => Ask(() =>
     {
         if (_model is null) return null;
-        WriteWaiting(id);
-        return _library.Export(id);
+        try
+        {
+            WriteWaiting(id);
+            return _library.Export(id);
+        }
+        catch (PointingModelFileException e)
+        {
+            throw new InvalidOperationException($"The pointing model {Shown(id)} was not exported: {e.Message}");
+        }
     });
 
     /// <summary>Adds a model from an exported file; which model is active does not change.</summary>
@@ -673,18 +778,39 @@ public sealed class PointingModelService : IDisposable
     private async Task<T> Ask<T>(Func<T> work)
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
-        PostOrGone(() =>
+        var waits = true;
+        _requests[done] = () => done.TrySetException(new InvalidOperationException(NotDone)) && Volatile.Read(ref waits);
+        try
         {
-            try
+            PostOrGone(() =>
             {
-                done.SetResult(work());
-            }
-            catch (Exception e)
-            {
-                done.SetException(e);
-            }
-        });
-        return await done.Task.WaitAsync(TimeSpan.FromSeconds(10)).ConfigureAwait(false);
+                try
+                {
+                    done.TrySetResult(work());
+                }
+                catch (Exception e) when (e is not PointingModelFolderTakenException)
+                {
+                    done.TrySetException(e);
+                }
+
+                _requests.TryRemove(done, out _);
+            });
+        }
+        catch (ObjectDisposedException)
+        {
+            _requests.TryRemove(done, out _);
+            throw;
+        }
+
+        try
+        {
+            return await done.Task.WaitAsync(AnswerWait).ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            Volatile.Write(ref waits, false);
+            throw;
+        }
     }
 
     /// <summary>Brings a deleted model back. The active model stays as it is.</summary>
@@ -706,9 +832,10 @@ public sealed class PointingModelService : IDisposable
     /// Resets the active model (spec section 11.4): a new frame starts, and no setup before now gives it CH or NP. The model's name,
     /// settings and earlier setups stay, the setups for reference.
     /// </summary>
-    public void ResetModel() => Post(() =>
+    /// <returns>As for <see cref="ChangeModel"/>.</returns>
+    public Task ResetModel() => Asked(() =>
     {
-        if (_model is null || _frame is null) return;
+        if (_model is null || _frame is null) return null;
         Action("reset", _model.Id);
         if (_records.Count > 0)
         {
@@ -718,11 +845,13 @@ public sealed class PointingModelService : IDisposable
                 if (_library.CarryNothingBefore(_model.Id, latest) is { } marked) _model = marked;
                 if (_library.RateNothingBefore(_model.Id, latest) is { } rated) _model = rated;
             }
-
-            RefreshModels();
         }
 
-        StartFrame("reset");
+        return () =>
+        {
+            RefreshModels();
+            StartFrame("reset");
+        };
     });
 
     /// <summary>
@@ -759,11 +888,19 @@ public sealed class PointingModelService : IDisposable
     });
 
     // Reads the model's log in place of the one before, and starts again everything that was worked out from that one.
-    private void Use(Guid id)
+    private void Use(Loaded next)
     {
+        var id = next.Model.Id;
+        // Those of the model being left go to its log now if they can, and wait for it if not.
+        if (_model is not null && _storage.Unwritten.Any(u => u.Model == _model.Id))
+        {
+            _storage.Flush(patient: true, _model.Id);
+            TellOfSyncs(tried: false);
+        }
+
         if (_model is not null && _frame is not null) _suspects[(_model.Id, _frame.FrameId)] = (_suspect, _suspectNoticed);
         if (_frame is { Integrity: not FrameIntegrity.Valid }) StartFrame("modelChanged");
-        Load(id);
+        Take(next, id);
         _offerSwitch = false;
         _beforeAutomatic = null;
         ResetDerived();
@@ -772,37 +909,77 @@ public sealed class PointingModelService : IDisposable
         ModelChanged?.Invoke(this, _model!.Id);
     }
 
-    // As the mount connects, a held file stops the model rather than have a new, empty one made in its place.
-    private void Load(Guid? id, bool connecting = false)
+    // A model as it was read, before anything in use is changed for it.
+    private sealed record Loaded(
+        PointingModelInfo Model, List<MeasurementRecord> Records, List<string> Problems, List<string> Left, bool Made,
+        bool SomeHeld);
+
+    // Reads a model, or the oldest when it is not there, and its log. As the mount connects, a held file stops the
+    // model rather than have a new, empty one made in its place.
+    private Loaded Read(Guid? id, bool connecting = false)
     {
         var problems = new List<string>();
         var left = new List<string>();
-        _said.RemoveAll(s => s.Kind == Models);
+        PointingModelInfo model;
         try
         {
-            _model = _library.Active(id, problems, left, notIfHeld: connecting);
+            model = _library.Active(id, problems, left, notIfHeld: connecting);
+        }
+        catch (PointingModelFilesLeftException)
+        {
+            foreach (var problem in problems) Raise(problem);
+            throw;
+        }
+
+        var (made, someHeld) = (_library.MadeFirst, _library.SomeHeld);
+        var file = _library.PointsFile(model.Id);
+        try
+        {
+            var records = _storage.LoadPoints(model.Id, file, problems, patient: true);
+            return new Loaded(model, records, problems, left, made, someHeld);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            foreach (var problem in problems) Raise(problem);
+            throw new PointingModelFilesLeftException(
+                $"The syncs of the pointing model {model.Name} could not be read: {PointingModelFormat.Reason(file, e)}");
+        }
+    }
+
+    private void Load(Guid? id)
+    {
+        try
+        {
+            Take(Read(id, connecting: true), id);
         }
         catch (PointingModelFilesLeftException e)
         {
-            foreach (var problem in problems) Raise(problem);
             Say(Models, e.Message + ". No pointing model is in use: the mount is connected without one. "
                         + "Connect it again once no other program holds the file");
             throw;
         }
+    }
 
+    // Puts what was read in use, and says what of the files was left, or that nothing is any more.
+    private void Take(Loaded next, Guid? wanted)
+    {
+        _model = next.Model;
         _storage.Use(_model.Id, _library.PointsFile(_model.Id));
         _records.Clear();
-        _records.AddRange(_storage.LoadPoints(problems, patient: true));
-        foreach (var problem in problems) Raise(problem);
-        if (left.Count > 0)
+        _records.AddRange(next.Records);
+        foreach (var problem in next.Problems) Raise(problem);
+        var said = next.Left;
+        // Whether one of those left is the model wanted is not known, unless that one was found.
+        if (said.Count > 0 && _model.Id != wanted)
         {
-            // Whether one of those left is the model wanted is not known, unless that one was found.
-            if (_model.Id != id)
-                left.Add("The pointing model in use is "
-                         + (_library.MadeFirst ? "a new, empty one, " : "") + _model.Name);
-            Say(Models, string.Join(". ", left));
+            said.Add("The pointing model in use is " + (next.Made ? "a new, empty one, " : "") + _model.Name);
+            if (next.SomeHeld) said.Add("Choose the other one again once no other program holds the file");
         }
 
+        var text = said.Count > 0 ? string.Join(". ", said) : null;
+        var ended = _said.RemoveAll(s => s.Kind == Choice || (s.Kind == Models && s.Text != text));
+        if (text is not null && _said.TrueForAll(s => s.Kind != Models)) Say(Models, text);
+        else if (ended > 0) TellMended();
         _carryStale = true;
         RefreshModels();
         Line($"model|use|name={Plain(_model.Name)}|id={Short(_model.Id)}|telescope={Plain(_model.Telescope)}|syncs={_records.Count}");
@@ -813,12 +990,59 @@ public sealed class PointingModelService : IDisposable
         _edited = true;
         _models = _library.List();
         _deleted = _library.Deleted();
-        _summaries = _models.ToDictionary(m => m.Id, m => Summarise(m.Id == _model?.Id ? _records : RecordsOf(m.Id), m.RateFromUtc));
+        var summaries = new Dictionary<Guid, ModelSummary>();
+        foreach (var model in _models)
+            if ((model.Id == _model?.Id ? _records : RecordsOf(model.Id)) is { } records)
+                summaries[model.Id] = Summarise(records, model.RateFromUtc);
+        _summaries = summaries;
     }
 
-    // The syncs of a model that is not the one in use.
-    private List<MeasurementRecord> RecordsOf(Guid model) =>
-        _storage.LoadPoints(model, _library.PointsFile(model), [], patient: false);
+    // The points logs of other models found held, which are tried once from then on until one can be read.
+    private readonly HashSet<string> _logsHeld = new(StringComparer.OrdinalIgnoreCase);
+
+    // The syncs of a model that is not the one in use, or null while they cannot be read. They are wanted only to
+    // compare it with others, so nothing is stopped for them.
+    private List<MeasurementRecord>? RecordsOf(Guid model)
+    {
+        var file = _library.PointsFile(model);
+        try
+        {
+            // Logs held at once are waited for at once.
+            var records = _storage.LoadPoints(model, file, [], patient: _logsHeld.Count == 0);
+            _logsHeld.Remove(file);
+            return records;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            if (_logsHeld.Add(file)) Line($"file|left|file={Plain(file)}|error={Plain(e.Message)}");
+            return null;
+        }
+    }
+
+    // Whether a model or a points log left out for being held can be read now.
+    private bool AnyLetGo()
+    {
+        if (_library.SomeHeld && _library.AnyLetGo()) return true;
+        foreach (var file in _logsHeld.ToList())
+        {
+            try
+            {
+                using var open = new FileStream(
+                    Path.Combine(_options.Folder, file), FileMode.Open, FileAccess.Read, FileShare.Read);
+                return true;
+            }
+            catch (FileNotFoundException)
+            {
+                // Renamed or deleted since.
+                _logsHeld.Remove(file);
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+
+        return false;
+    }
 
     // A series rated on its own, by the same rule as a model (spec section 12.6).
     private ModelScore? Rate(Guid series)
@@ -1050,21 +1274,58 @@ public sealed class PointingModelService : IDisposable
     public void Connect(AxisPosition mount, bool? controllerLostPower)
     {
         var done = new TaskCompletionSource();
+        var telling = new Lock();
+        var late = false;
         PostOrGone(() =>
         {
+            Exception? failed = null;
             try
             {
                 DoConnect(mount, controllerLostPower);
                 TellOfFiles();
-                done.SetResult();
             }
             catch (Exception e)
             {
-                done.SetException(e);
+                failed = e;
+            }
+
+            lock (telling)
+            {
+                if (!late)
+                {
+                    if (failed is null) done.SetResult();
+                    else done.SetException(failed);
+                    return;
+                }
+
+                if (failed is null) TellMended();
+                // With files left it has been said already, and once the folder is another's it is no longer so.
+                else if (failed is not (PointingModelFilesLeftException or PointingModelFolderTakenException))
+                    StorageWarning?.Invoke(this, $"The pointing model could not start: {failed.Message}. The mount is "
+                                                 + "connected without it. Connect it again");
             }
         });
-        done.Task.Wait(TimeSpan.FromSeconds(30));
+        if (done.Task.Wait(ConnectWait)) return;
+        lock (telling)
+        {
+            if (!done.Task.IsCompleted)
+            {
+                late = true;
+                StorageWarning?.Invoke(this, "The pointing model is not ready yet: its files take longer than usual to "
+                                             + "read. It starts by itself when they are read, and has the syncs taken "
+                                             + "until then");
+                return;
+            }
+        }
+
+        done.Task.Wait();
     }
+
+    /// <summary>
+    /// How long a connect holds the mount's connection up. After that the model goes on starting by itself, with what
+    /// happens meanwhile queued behind, and the user is told that it is not ready and then how it ended.
+    /// </summary>
+    internal TimeSpan ConnectWait { get; set; } = TimeSpan.FromSeconds(30);
 
     /// <summary>Takes a read of the mount's position, as the state poll makes it, so that a long run of tracking is unwrapped in steps small enough to be sure of.</summary>
     public void Observe(AxisPosition mount) => Post(() =>
@@ -1104,7 +1365,7 @@ public sealed class PointingModelService : IDisposable
     public void Disconnect(bool orderly) => Post(() =>
     {
         if (_frame is null) return;
-        SaveFrame(_frame.Snapshot(orderly));
+        SaveFrame(_frame.Snapshot(orderly), last: true);
         _frameDirty = false;
     });
 
@@ -1149,7 +1410,7 @@ public sealed class PointingModelService : IDisposable
         if (_frame is null) return;
         _why = "retired";
         _frame.MarkInvalid();
-        SaveFrame(_frame.Snapshot());
+        SaveFrame(_frame.Snapshot(), last: true);
         _frameDirty = false;
     });
 
@@ -1216,7 +1477,13 @@ public sealed class PointingModelService : IDisposable
         var gone = new ObjectDisposedException(nameof(PointingModelService));
         foreach (var waiter in _waiters) waiter.TrySetException(gone);
         _waiters.Clear();
+        var untold = false;
+        foreach (var tell in _requests.Values) untold |= !tell();
+        _requests.Clear();
         SayLost();
+        if (untold)
+            StorageLost?.Invoke(this, "What was last asked of the pointing model was not done: the mount had connected "
+                                      + "again. Ask for it again");
         WorkGivenUp?.Invoke(this, "The pointing model of the connection before stopped with work unsaved: "
                                   + "the mount has connected again and the files are the new connection's");
     }
@@ -1244,6 +1511,12 @@ public sealed class PointingModelService : IDisposable
 
             _syncsTried = false;
             if (_edited && _library.Unsaved.Count > 0) _library.SaveUnsaved(patient: false);
+            if (_edited && _frame is not null && AnyLetGo())
+            {
+                RefreshModels();
+                Publish();
+            }
+
             _edited = false;
             TellOfFiles();
         }
@@ -1283,11 +1556,11 @@ public sealed class PointingModelService : IDisposable
     // What StorageWarning has told of on this connection and is still so. One alert carries it all, and a later thing
     // takes the place of an earlier one there.
     private readonly List<(string Kind, string Text)> _said = [];
-    private const string Models = "models", Frame = "frame", Writes = "writes", Changes = "changes",
+    private const string Models = "models", Choice = "choice", Frame = "frame", Writes = "writes", Changes = "changes",
         Syncs = "syncs";
 
-    // The models told of as having a change that is not saved.
-    private HashSet<Guid> _unsavedSaid = [];
+    // The models told of as having a change that is not saved, each with why.
+    private Dictionary<Guid, string> _unsavedSaid = [];
 
     // Something changed since the changes not yet saved were last tried.
     private bool _edited;
@@ -1313,14 +1586,26 @@ public sealed class PointingModelService : IDisposable
     private void TellMended() =>
         StorageMended?.Invoke(this, _said.Count == 0 ? null : string.Join(". ", _said.Select(s => s.Text)));
 
-    // Told at the first save that fails, where the saves that follow may be half a minute apart, and once.
-    private void SaveFrame(FrameState state)
+    // The saves of the frame in a row that failed.
+    private int _framesFailed;
+
+    // Told at the second save in a row that fails: each has been tried for about a second, and the next, which may be
+    // half a minute later, makes good one that failed. After the last there is no next.
+    private void SaveFrame(FrameState state, bool last = false)
     {
-        if (_storage.SaveFrame(state)) Mended(Frame);
+        if (_storage.SaveFrame(state))
+        {
+            _framesFailed = 0;
+            Mended(Frame);
+        }
         else if (_storage.FrameLeft is { } left)
+        {
             Say(Frame, left + ". The mount's pointing frame is not saved until it connects again");
-        else if (_said.TrueForAll(s => s.Kind != Frame))
+        }
+        else if ((++_framesFailed > 1 || last) && _said.TrueForAll(s => s.Kind != Frame))
+        {
             Say(Frame, $"The pointing frame could not be saved just now: {_storage.LastReason}");
+        }
     }
 
     private void Append(MeasurementRecord record)
@@ -1352,11 +1637,14 @@ public sealed class PointingModelService : IDisposable
     // What the library has to say of the models' files since this was last called.
     private void TellOfFiles()
     {
-        foreach (var text in _library.TakeNews()) Say(text, text);
+        // That no backup was kept is over once it is said: nothing later mends it, and it is not to come back with the
+        // next alert.
+        foreach (var text in _library.TakeNews())
+            StorageWarning?.Invoke(this, string.Join(". ", _said.Select(s => s.Text).Append(text)));
         var unsaved = _library.Unsaved;
-        var now = unsaved.Select(u => u.Id).ToHashSet();
-        if (now.SetEquals(_unsavedSaid)) return;
-        var more = !now.IsSubsetOf(_unsavedSaid);
+        var now = unsaved.ToDictionary(u => u.Id, u => u.Why);
+        if (now.Count == _unsavedSaid.Count && !now.Except(_unsavedSaid).Any()) return;
+        var more = now.Keys.Except(_unsavedSaid.Keys).Any();
         _unsavedSaid = now;
         var said = string.Join(". ", unsaved.Select(u =>
             $"The change to the pointing model {u.Name} is in use but could not be saved yet: {u.Why}. "
@@ -1393,6 +1681,10 @@ public sealed class PointingModelService : IDisposable
         }
 
         SayLost();
+        // Nothing of it is to be tried again any more. Said only while the folder is this service's: later it would end
+        // what the next connection has told of the same files.
+        using var whole = _hold.Enter();
+        if (_said.RemoveAll(s => s.Kind is Changes or Syncs) > 0) TellMended();
     }
 
     private void SayLost()
@@ -1408,7 +1700,7 @@ public sealed class PointingModelService : IDisposable
             .. lost.Select(u =>
                 $"The last change to the pointing model {u.Name} could not be saved and is lost: {u.Why}"),
         ];
-        if (said.Length > 0) Say(Changes, string.Join(". ", said));
+        if (said.Length > 0) StorageLost?.Invoke(this, string.Join(". ", said));
 
         static string What(int syncs, string model) => syncs switch
         {
@@ -1440,7 +1732,7 @@ public sealed class PointingModelService : IDisposable
         }
 
         if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
-        Load(_model?.Id ?? _options.ActiveModel, connecting: true);
+        Load(_model?.Id ?? _options.ActiveModel);
         LogConditions();
 
         if (saved is null || saved.Integrity == FrameIntegrity.Invalid
@@ -1511,12 +1803,13 @@ public sealed class PointingModelService : IDisposable
         };
     }
 
-    // Whether any model of the mount has a sync in this series.
+    // Whether any model of the mount has a sync in this series, or may have: its log cannot be read just now.
     private bool AnySync(Guid frame)
     {
         static bool In(IEnumerable<MeasurementRecord> records, Guid frame) =>
             records.Any(r => r.FrameId == frame && r.Inclusion != Inclusion.Superseded);
-        return In(_records, frame) || _models.Any(m => m.Id != _model?.Id && In(RecordsOf(m.Id), frame));
+        return In(_records, frame) || _models.Any(
+            m => m.Id != _model?.Id && (RecordsOf(m.Id) is not { } records || In(records, frame)));
     }
 
     private void StartFrame(string reason, long[]? counts = null)

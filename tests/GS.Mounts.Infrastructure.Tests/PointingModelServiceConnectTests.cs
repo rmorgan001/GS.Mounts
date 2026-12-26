@@ -312,7 +312,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
             disposed.Set();
         };
 
-        service.CreateModel("Second", "");
+        _ = service.CreateModel("Second", "");
 
         disposed.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the worker waited for itself to end");
     }
@@ -379,7 +379,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         // What the connection does next, and all else that could save a frame or a model.
         service.Observe(new AxisPosition(11, 20));
         service.NewSetup();
-        service.CreateModel("New", "");
+        _ = service.CreateModel("New", "");
         service.Retire();
         service.Disconnect(orderly: true);
         service.Dispose();
@@ -414,7 +414,7 @@ public sealed class PointingModelServiceConnectTests : IDisposable
 
         File.Delete(Path.Combine(_folder, "Model 1a.json"));
         File.Delete(Path.Combine(_folder, "Other.json"));
-        service.CreateModel("Second", ""); // loads
+        _ = service.CreateModel("Second", ""); // loads
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
         warnings.Count.ShouldBe(1, "a load that finds none has nothing to say");
     }

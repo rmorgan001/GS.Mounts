@@ -857,11 +857,11 @@ public sealed class PointingModelServiceTests : IDisposable
         foreach (var (hours, dec, flipped) in Targets[..4]) Sync(hours, dec, flipped);
         var first = await Settled();
 
-        _service.CreateModel("Esprit 100", "Esprit");
+        _ = _service.CreateModel("Esprit 100", "Esprit");
         var empty = await Settled();
         Sync(2.0, 5, false);
         var second = await Settled();
-        _service.SelectModel(first.ModelId);
+        _ = _service.SelectModel(first.ModelId);
         var back = await Settled();
 
         empty.ModelId.ShouldNotBe(first.ModelId);
@@ -882,9 +882,9 @@ public sealed class PointingModelServiceTests : IDisposable
         var fresh = await Settled();
         _service.PositionJumped(_h.Position());
         var doubtful = await Settled();
-        _service.CreateModel("Other", "");
+        _ = _service.CreateModel("Other", "");
         var other = await Settled();
-        _service.SelectModel(full.ModelId);
+        _ = _service.SelectModel(full.ModelId);
         var back = await Settled();
 
         var first = full.ModelId;
@@ -919,7 +919,7 @@ public sealed class PointingModelServiceTests : IDisposable
         var first = await Settled();
         _service.PositionJumped(_h.Position());
 
-        _service.CreateModel("Other", "");
+        _ = _service.CreateModel("Other", "");
         var result = await Settled();
 
         result.FrameId.ShouldNotBe(first.FrameId);
@@ -937,7 +937,7 @@ public sealed class PointingModelServiceTests : IDisposable
         _ = _service.DeleteModel(before.ModelId);
         var after = await Settled();
         _ = _service.UndoDelete(before.ModelId);
-        _service.SelectModel(before.ModelId);
+        _ = _service.SelectModel(before.ModelId);
         var restored = await Settled();
 
         after.ModelId.ShouldNotBe(before.ModelId);
@@ -997,14 +997,14 @@ public sealed class PointingModelServiceTests : IDisposable
         string Active(PointingModelResult r) => r.Models.Single(m => m.Id == r.ModelId).Name;
 
         var first = await Settled();
-        _service.CreateModel(Active(first), "");   // the box as it stands
+        _ = _service.CreateModel(Active(first), "");   // the box as it stands
         var second = await Settled();
-        _service.CreateModel(" ", "");
+        _ = _service.CreateModel(" ", "");
         var third = await Settled();
-        _service.CreateModel("Esprit", "");        // a name typed in is taken as it is
+        _ = _service.CreateModel("Esprit", "");        // a name typed in is taken as it is
         var named = await Settled();
-        _service.CopyModel(third.ModelId, Active(third));
-        _service.CopyModel(named.ModelId, "Esprit");
+        _ = _service.CopyModel(third.ModelId, Active(third));
+        _ = _service.CopyModel(named.ModelId, "Esprit");
         var copied = await Settled();
 
         (Active(first), Active(second), Active(third), Active(named)).ShouldBe(("Model 1a", "Model 1b", "Model 1c", "Esprit"));
@@ -1133,7 +1133,7 @@ public sealed class PointingModelServiceTests : IDisposable
         _service.CopyForward(second.FrameId);
         (await Settled()).FrameId.ShouldBe(third.FrameId);
         third.Frames.Single(f => f.FrameId == first.FrameId).BeforeReset.ShouldBeFalse();
-        _service.ResetModel();
+        _ = _service.ResetModel();
         var reset = await Settled();
         _service.CopyForward(first.FrameId);
         var copying = await Settled();
@@ -1230,7 +1230,7 @@ public sealed class PointingModelServiceTests : IDisposable
     {
         Sync(-3.0, 20, false);
         UndoOf(await Settled()).To.ShouldBeNull();
-        _service.ResetModel();
+        _ = _service.ResetModel();
         Sync(1.5, -10, false);
         var reset = await Settled();
 
@@ -1393,7 +1393,7 @@ public sealed class PointingModelServiceTests : IDisposable
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
         var before = await Settled();
 
-        _service.ResetModel();
+        _ = _service.ResetModel();
         var reset = await Settled();
         Sync(-3.0, 20, false);
         _service.NewSetup();
@@ -1411,8 +1411,8 @@ public sealed class PointingModelServiceTests : IDisposable
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
         var first = await Settled();
-        _service.CopyModel(first.ModelId, "Copy");
-        _service.CreateModel("Empty", "");
+        _ = _service.CopyModel(first.ModelId, "Copy");
+        _ = _service.CreateModel("Empty", "");
         var result = await Settled();
 
         var copy = result.Models.Single(m => m.Name == "Copy").Id;
@@ -1614,10 +1614,10 @@ public sealed class PointingModelServiceTests : IDisposable
         _service.PoleAdjusted();
         foreach (var (hours, dec, flipped) in Targets.Take(12)) Sync(hours, dec, flipped);
         var second = await Settled();
-        _service.CreateModel("Other", "");
+        _ = _service.CreateModel("Other", "");
         _service.NewSetup();
         var other = await Settled();
-        _service.SelectModel(first.ModelId);
+        _ = _service.SelectModel(first.ModelId);
         var back = await Settled();
 
         // The other model has nothing in the series before, so there is no number to give it.
@@ -1632,7 +1632,7 @@ public sealed class PointingModelServiceTests : IDisposable
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
         var first = await Settled();
-        _service.CreateModel("Other", "");
+        _ = _service.CreateModel("Other", "");
         _service.NewSetup();
         await Settled();
         _service.UndoSeries();
@@ -1734,9 +1734,9 @@ public sealed class PointingModelServiceTests : IDisposable
         _h.Clock.Advance(700);
         Sync(2.2, 28, false);
         var suspect = await Settled();
-        _service.CreateModel("Other", "");
+        _ = _service.CreateModel("Other", "");
         var other = await Settled();
-        _service.SelectModel(first.ModelId);
+        _ = _service.SelectModel(first.ModelId);
         var back = await Settled();
 
         suspect.Suspect.ShouldNotBe(SuspectReason.None);
@@ -1750,7 +1750,7 @@ public sealed class PointingModelServiceTests : IDisposable
     {
         foreach (var (hours, dec, flipped) in Targets) Sync(hours, dec, flipped);
         await Settled();
-        _service.ResetModel();
+        _ = _service.ResetModel();
         var reset = await Settled();
 
         reset.Summaries[reset.ModelId].Score.Score.ShouldBe(0);
@@ -1769,7 +1769,7 @@ public sealed class PointingModelServiceTests : IDisposable
         await Settled();
         _service.AnswerMove(true);
         if (kept) _service.KeepModel();
-        else _service.CreateModel("Other", "");
+        else _ = _service.CreateModel("Other", "");
         var after = await Settled();
 
         after.Summaries[first.ModelId].Score.Score.ShouldBe(kept ? 0 : 100);
@@ -1833,7 +1833,7 @@ public sealed class PointingModelServiceTests : IDisposable
     public async Task The_log_names_the_model_in_use()
     {
         var lines = Lines();
-        _service.CreateModel("Esprit|100", "Refractor");
+        _ = _service.CreateModel("Esprit|100", "Refractor");
         await Settled();
 
         lines.ShouldContain(l => l.StartsWith("model|use|name=Esprit/100|id=") && l.EndsWith("|telescope=Refractor|syncs=0"));
@@ -1844,10 +1844,10 @@ public sealed class PointingModelServiceTests : IDisposable
     {
         var first = (await Settled()).ModelId;
         var lines = Lines();
-        _service.CreateModel("Second", "");
-        _service.SelectModel(first);
+        _ = _service.CreateModel("Second", "");
+        _ = _service.SelectModel(first);
         _service.SetModelSite(first, 3);
-        _service.ResetModel();
+        _ = _service.ResetModel();
         _service.KeepModel();
         _service.AnswerMove(true);
         await Settled();

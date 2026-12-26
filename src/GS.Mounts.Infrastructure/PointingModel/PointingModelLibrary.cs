@@ -109,8 +109,8 @@ internal sealed record PointingModelFile
 /// <summary>A model that was deleted and can still be brought back.</summary>
 /// <param name="Model">The model.</param>
 /// <param name="DeletedUtc">When.</param>
-/// <param name="Measurements">The syncs in its log.</param>
-public sealed record DeletedPointingModel(PointingModelInfo Model, DateTimeOffset DeletedUtc, int Measurements);
+/// <param name="Measurements">The syncs in its log, or null while the log cannot be read.</param>
+public sealed record DeletedPointingModel(PointingModelInfo Model, DateTimeOffset DeletedUtc, int? Measurements);
 
 /// <summary>
 /// The models of one mount (spec sections 10.1, 11.2 and 11.4): {name}.json with {name}.points.jsonl beside it, and deleted\ where a
@@ -192,6 +192,18 @@ public sealed class PointingModelLibrary
     /// </summary>
     internal IReadOnlyList<(Guid Id, string Name, string File, string Why)> Unsaved =>
         [.. _unsaved.Select(u => (u.Key, u.Value.Info.Name, u.Value.Stem + ".json", u.Value.Why))];
+
+    /// <summary>
+    /// Whether the last look at the models left out one that another program held and that had not been read before.
+    /// </summary>
+    internal bool SomeHeld { get; private set; }
+
+    /// <summary>Whether a file that was held can be read now. It is tried once.</summary>
+    internal bool AnyLetGo()
+    {
+        using var held = PointingModelFolderHold.Enter(Hold);
+        return _held.Keys.ToList().Any(path => Look(path) != FileLook.Held);
+    }
 
     /// <summary>Whether the last <see cref="Active"/> found no model at all and made one.</summary>
     internal bool MadeFirst { get; private set; }
@@ -280,7 +292,7 @@ public sealed class PointingModelLibrary
         MadeFirst = false;
         var models = List(problems, left);
         if (models.Count > 0) return models.FirstOrDefault(m => m.Id == id) ?? models[0];
-        if (notIfHeld && _someHeld) throw new PointingModelFilesLeftException(string.Join(". ", left));
+        if (notIfHeld && SomeHeld) throw new PointingModelFilesLeftException(string.Join(". ", left));
 
         MadeFirst = true;
         var first = Create(NextName(), "");
@@ -451,16 +463,28 @@ public sealed class PointingModelLibrary
     }
 
     /// <summary>A model as one file to take away, or null when there is no such model.</summary>
+    /// <exception cref="PointingModelFileException">Its points log could not be read.</exception>
     public (string Name, string Contents)? Export(Guid id)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
         var info = entry.Info;
+        var points = entry.Stem + PointsSuffix;
+        List<MeasurementRecord> records;
+        try
+        {
+            records = new PointingModelStorage(_folder) { PointsFile = points, Wait = Wait }.LoadPoints([], patient: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new PointingModelFileException(PointingModelFormat.Reason(points, e));
+        }
+
         var file = new PointingModelFile
         {
             SchemaVersion = 1, Id = info.Id, Name = info.Name, Telescope = info.Telescope, Note = info.Note,
             PermanentPier = info.PermanentPier, CarryFromUtc = info.CarryFromUtc, RateFromUtc = info.RateFromUtc, OtherMountUtc = info.OtherMountUtc, CreatedUtc = info.CreatedUtc, Fingerprint = info.Fingerprint,
-            Measurements = [.. new PointingModelStorage(_folder) { PointsFile = entry.Stem + PointsSuffix }.LoadPoints([])],
+            Measurements = [.. records],
         };
         return (entry.Stem + ".gspm.json", JsonSerializer.Serialize(file, PointingModelStorage.Json));
     }
@@ -527,10 +551,23 @@ public sealed class PointingModelLibrary
         using var held = PointingModelFolderHold.Enter(Hold);
         return [.. DeletedEntries().OrderByDescending(d => d.DeletedUtc).Select(d =>
         {
-            var points = Path.Combine(d.Folder, d.Stem + PointsSuffix);
-            var count = File.Exists(points) ? File.ReadLines(points).Count(l => l.Length > 0 && !l.Contains("\"Changes\":\"", StringComparison.Ordinal)) : 0;
-            return new DeletedPointingModel(d.Info, d.DeletedUtc, count);
+            return new DeletedPointingModel(d.Info, d.DeletedUtc, Syncs(Path.Combine(d.Folder, d.Stem + PointsSuffix)));
         })];
+
+        static int? Syncs(string log)
+        {
+            try
+            {
+                return File.Exists(log)
+                    ? File.ReadLines(log).Count(
+                        l => l.Length > 0 && !l.Contains("\"Changes\":\"", StringComparison.Ordinal))
+                    : 0;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
     }
 
     /// <summary>
@@ -617,13 +654,10 @@ public sealed class PointingModelLibrary
         return null;
     }
 
-    // Whether the last look at the models found one held by another program that had not been read before.
-    private bool _someHeld;
-
     private List<(string Stem, PointingModelInfo Info)> Entries(List<string>? problems, List<string>? left)
     {
         var entries = new List<(string Stem, PointingModelInfo Info)>();
-        _someHeld = false;
+        SomeHeld = false;
         // Files held at once are waited for at once: once one has been waited for in vain the others have had the time.
         var patient = true;
         if (!Directory.Exists(_folder)) return entries;
@@ -650,7 +684,7 @@ public sealed class PointingModelLibrary
             {
                 patient = false;
                 if (_read.TryGetValue(stem, out info)) why = null;
-                else _someHeld = true;
+                else SomeHeld = true;
             }
             else if (info is not null)
             {
