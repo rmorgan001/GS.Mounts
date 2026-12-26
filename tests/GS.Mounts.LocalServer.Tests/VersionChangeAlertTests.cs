@@ -58,6 +58,9 @@ public sealed class VersionChangeAlertTests : IDisposable
     private static List<Alert> Said(IAlertService alerts) =>
         [.. alerts.All().Where(a => a.Key == AlertCatalog.SettingsVersionChange)];
 
+    // Every one the owner has yet to read, whether or not it has ended: what the list and the badge show.
+    private static List<Alert> Unread(IAlertService alerts) => [.. Said(alerts).Where(a => a.Unread)];
+
     // The service tells of a change at most so often, and the last one once that time is up.
     private void Told() => _time.Advance(AlertService.Throttle);
 
@@ -102,7 +105,68 @@ public sealed class VersionChangeAlertTests : IDisposable
         Start(next);
         Told();
 
-        Said(next).Where(a => a.Open).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+        var again = Unread(next).ShouldHaveSingleItem();
+        (again.Message, again.Open).ShouldBe(("Put back.", true));
+    }
+
+    [Fact]
+    public void Three_starts_without_acknowledging_leave_one_unread_entry_of_it()
+    {
+        ChangeOfVersion("Put back.");
+        long before = 0;
+        for (var start = 1; start <= 2; start++)
+        {
+            using var earlier = Service();
+            Start(earlier);
+            var id = Said(earlier).ShouldHaveSingleItem().Id;
+            // The number of one left out is not given out again.
+            id.ShouldBeGreaterThan(before);
+            before = id;
+        }
+
+        using var third = Service();
+        Start(third);
+        Told();
+
+        var alert = Said(third).ShouldHaveSingleItem();
+        (alert.Message, alert.Open).ShouldBe(("Put back.", true));
+        alert.Id.ShouldBeGreaterThan(before);
+    }
+
+    [Fact]
+    public void Acknowledged_after_several_starts_nothing_of_it_is_left_unread()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service()) Start(first);
+        using (var second = Service()) Start(second);
+        using (var third = Service())
+        {
+            Start(third);
+            third.Acknowledge(Said(third).Single(a => a.Open).Id);
+            Told();
+        }
+
+        using var next = Service();
+        Start(next);
+
+        var history = Said(next).ShouldHaveSingleItem();
+        (history.Message, history.Unread, history.Open).ShouldBe(("Put back.", false, false));
+    }
+
+    [Fact]
+    public void Another_notice_not_read_is_loaded_at_the_next_start_as_before()
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service())
+        {
+            Start(first);
+            first.Raise(AlertCatalog.ServerClock, AlertSeverity.Warning, null, "Server", "The clock is out");
+        }
+
+        using var next = Service();
+
+        var other = next.All().Single(a => a.Key == AlertCatalog.ServerClock);
+        (other.Message, other.Unread, other.Resolved).ShouldBe(("The clock is out", true, true));
     }
 
     [Fact]
@@ -122,7 +186,7 @@ public sealed class VersionChangeAlertTests : IDisposable
         using var next = Service();
         Start(next);
 
-        Said(next).ShouldHaveSingleItem().Open.ShouldBeFalse();
+        Said(next).ShouldHaveSingleItem().Unread.ShouldBeFalse();
     }
 
     [Fact]
@@ -140,7 +204,7 @@ public sealed class VersionChangeAlertTests : IDisposable
         using var next = Service();
         Start(next);
 
-        Said(next).ShouldHaveSingleItem().Open.ShouldBeFalse();
+        Said(next).ShouldHaveSingleItem().Unread.ShouldBeFalse();
     }
 
     [Fact]
@@ -151,14 +215,14 @@ public sealed class VersionChangeAlertTests : IDisposable
         using (var second = Service())
         {
             Start(second);
-            second.Acknowledge(Said(second).Single(a => a.Open).Id);
+            second.Acknowledge(Unread(second).ShouldHaveSingleItem().Id);
             Told();
         }
 
         using var third = Service();
         Start(third);
 
-        Said(third).ShouldNotContain(a => a.Open);
+        Unread(third).ShouldBeEmpty();
         Note().Pending.ShouldBeNull();
     }
 
@@ -172,7 +236,8 @@ public sealed class VersionChangeAlertTests : IDisposable
         using var next = Service();
         Start(next);
 
-        Said(next).Where(a => a.Open).ShouldHaveSingleItem().Message.ShouldBe("The second.");
+        var alert = Unread(next).ShouldHaveSingleItem();
+        (alert.Message, alert.Open).ShouldBe(("The second.", true));
     }
 
     [Fact]
@@ -248,7 +313,8 @@ public sealed class VersionChangeAlertTests : IDisposable
         using var next = Service();
         Start(next);
 
-        Said(next).Where(a => a.Open).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+        var again = Unread(next).ShouldHaveSingleItem();
+        (again.Message, again.Open).ShouldBe(("Put back.", true));
     }
 
     // The service, with a count of those who listen, and ways to tell them and to hide what it holds.

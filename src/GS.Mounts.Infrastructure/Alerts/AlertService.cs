@@ -330,7 +330,11 @@ public sealed partial class AlertService : IAlertService, IDisposable
             var now = _time.GetUtcNow().UtcDateTime;
             // What was lasting is over for all this run knows; whatever is still so will be raised again. What had
             // happened is only to be read: it colours nothing now.
-            _alerts.AddRange(saved.OrderBy(a => a.Id).Select(Catalogued).Select(a => a switch
+            // What a change of version has to say is carried from run to run by its note, which raises it again until
+            // it is read. An unread one brought back too would be listed once for each start. The next save is without
+            // it. Its number still counts below, so that it is not given out again.
+            var carried = saved.Where(a => a.Acknowledged || a.Key != AlertCatalog.SettingsVersionChange);
+            _alerts.AddRange(carried.OrderBy(a => a.Id).Select(Catalogued).Select(a => a switch
             {
                 { Lasting: false } => a with { Quiet = true },
                 { Resolved: false } => a with { Resolved = true, ResolvedUtc = now },
