@@ -27,15 +27,21 @@ public sealed class VersionChangeTests : IDisposable
     private const string Model = @"PointingModels\Mount1\m.json";
     private const string CheckMounts = "Check where each mount stands before moving it.";
 
+    private const string Mixture =
+        "A change of version could not be finished because a file was in use, and the settings, curves and models in "
+        + "use may be a mixture of two versions. Close anything that has the GS.Mounts data folder open and restart "
+        + "GS.Mounts. " + CheckMounts;
+
     private readonly TempDirectory _data = new();
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 28, 10, 0, 0, TimeSpan.Zero));
 
     public void Dispose() => _data.Dispose();
 
     // Made anew for each start, as the server makes it. The formats are those the running version writes.
-    private VersionFolders Folders(int settingsSchema = 3, int sitesSchema = 1, Action? pause = null) => new(
+    private VersionFolders Folders(
+        int settingsSchema = 3, int sitesSchema = 1, Action? pause = null, Action<bool, string>? log = null) => new(
         _data.Path, new SnapshotEnvironment("9.9.9", "Windows test", ".NET test", () => "7.1"), settingsSchema,
-        sitesSchema, (_, _) => { }, _time)
+        sitesSchema, log ?? ((_, _) => { }), _time)
     {
         Pause = pause ?? (() => Thread.Sleep(100))
     };
@@ -319,13 +325,50 @@ public sealed class VersionChangeTests : IDisposable
         File.WriteAllText(Set("0.1.15"), "a file where the folder is to be");
         var before = AllText(_data.Path);
 
-        var result = Start("0.1.14");
+        var result = Start("0.1.14", pause: () => { });
 
         result.Kind.ShouldBe(VersionChangeKind.KeptLive);
         result.Message.ShouldBeNull();
         ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
         ShouldBeUntouched(before, 5051);
         ShouldBeOf(5050, Set("0.1.14"));
+    }
+
+    [Fact]
+    public void Sites_held_for_a_moment_are_waited_for_and_filed()
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        using var held = new FileStream(_data.File("sites.json"), FileMode.Open, FileAccess.Read, FileShare.None);
+
+        var result = Start("0.1.14", pause: held.Dispose);
+
+        result.Kind.ShouldBe(VersionChangeKind.PutBack);
+        result.Warnings.ShouldBeNull();
+        ShouldBeOf(5050, _data.Path);
+        ShouldBeOf(5051, Set("0.1.15"));
+    }
+
+    [Fact]
+    public void Sites_held_throughout_are_given_up_after_ten_tries_and_nothing_is_replaced()
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        var before = AllText(_data.Path);
+        var pauses = 0;
+
+        using (new FileStream(_data.File("sites.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var result = Start("0.1.14", pause: () => pauses++);
+
+            result.Kind.ShouldBe(VersionChangeKind.KeptLive);
+            result.Message.ShouldBeNull();
+            ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
+        }
+
+        pauses.ShouldBe(9); // one between each two tries
+        ShouldBeUntouched(before, 5051);
+        Directory.Exists(Set("0.1.15")).ShouldBeFalse();
     }
 
     [Fact]
@@ -349,28 +392,74 @@ public sealed class VersionChangeTests : IDisposable
         ShouldBeOf(5051, Set("0.1.15"));
     }
 
+    // Opens the curve that a put has just brought in, while it waits for a file: it cannot then be undone either.
+    private Action HoldCurveOnceInPlace(int port, Action<FileStream> held)
+    {
+        var done = false;
+        return () =>
+        {
+            if (done || !File.Exists(_data.File(Curve)) || Text(_data.Path, Curve) != $"curve of {port}") return;
+            held(HoldLiveCurve());
+            done = true;
+        };
+    }
+
+    [Theory]
+    [InlineData("0.1.14", 3, false, VersionChangeKind.KeptLive, "settings of 0.1.14 could not be put back")]
+    [InlineData("0.1.14", 4, true, VersionChangeKind.ReadOnly, "settings of 0.1.13 could not be put back")]
+    [InlineData("0.1.15", 3, true, VersionChangeKind.Nothing, "settings of 0.1.13 could not be brought forward")]
+    public void When_the_live_files_cannot_even_be_put_back_the_user_is_told_they_may_be_a_mixture(
+        string now, int schema, bool deleted, VersionChangeKind kind, string said)
+    {
+        Ran("0.1.13", 5050);
+        if (!deleted) Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051, schema);
+        if (now == "0.1.15") Directory.Delete(Set("0.1.15"), true);
+        var before = AllText(_data.Path);
+        FileStream? curve = null;
+
+        // The settings can be read and not replaced.
+        VersionChangeResult result;
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            result = Start(now, pause: HoldCurveOnceInPlace(5050, held => curve = held));
+        curve.ShouldNotBeNull().Dispose();
+
+        result.Kind.ShouldBe(kind);
+        result.Message.ShouldBe(Mixture);
+        result.NtfyServerChanged.ShouldBeFalse();
+        ShouldWarnOnce(result, said, "part replaced");
+        result.Warnings![0].ShouldNotContain("left as they were");
+        Folders().MendLive(out _).ShouldBeTrue();
+        ShouldBeUntouched(before, 5051);
+    }
+
     [Fact]
-    public void When_the_live_files_cannot_even_be_put_back_the_warning_does_not_say_they_were_left()
+    public void Live_files_put_back_at_the_second_try_are_no_mixture_and_what_was_put_aside_is_said()
     {
         Ran("0.1.14", 5050);
         Save("0.1.15", 5051);
         var before = AllText(_data.Path);
         FileStream? curve = null;
 
-        // The settings can be read and not replaced. While that is waited for, the curve put in place is opened too.
-        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+        // The first try at putting them back is over when its failure is logged: only then is the curve let go.
+        void Log(bool failed, string message)
         {
-            var result = Start("0.1.14", pause: () => curve ??= HoldLiveCurve());
-
-            result.Kind.ShouldBe(VersionChangeKind.KeptLive);
-            result.Message.ShouldBeNull();
-            ShouldWarnOnce(result, "settings of 0.1.14 could not be put back", "part replaced");
-            result.Warnings![0].ShouldNotContain("left as they were");
+            if (!message.Contains("could not be put back")) return;
+            curve.ShouldNotBeNull().Dispose();
+            Put(_data.Path, @"Pec\Mount1Logs\new.json", "captured meanwhile");
         }
-        curve.ShouldNotBeNull().Dispose();
+        VersionChangeResult result;
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            result = VersionChange.Apply(
+                Folders(pause: HoldCurveOnceInPlace(5050, held => curve = held), log: Log), _data.Path, V("0.1.14"),
+                _time);
 
-        Folders().MendLive(out _).ShouldBeTrue();
-        ShouldBeUntouched(before, 5051);
+        var kept = Path.GetFileName(Directory.GetDirectories(_data.Path, ".gsmounts-kept-*").ShouldHaveSingleItem());
+        result.Kind.ShouldBe(VersionChangeKind.KeptLive);
+        result.Message.ShouldBe("Settings saved while a change of version was unfinished were put aside in "
+            + $"{kept}. The settings from before are in use. {CheckMounts}");
+        ShouldWarnOnce(result, "settings of 0.1.14 could not be put back", "left as they were");
+        AllText(_data.Path).Where(l => !l.StartsWith('.')).ShouldBe(before);
     }
 
     // --- A newer format ---
@@ -600,7 +689,7 @@ public sealed class VersionChangeTests : IDisposable
             var result = Start("0.1.14", pause: () => { });
 
             result.Kind.ShouldBe(VersionChangeKind.Nothing);
-            result.Message.ShouldBeNull();
+            result.Message.ShouldBe(Mixture);
             ShouldWarnOnce(result, "could not be put right", "nothing was changed");
         }
 

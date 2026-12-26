@@ -64,7 +64,14 @@ public static class VersionChange
     private const string SettingsFile = "settings.json";
     private const string CheckMounts = "Check where each mount stands before moving it.";
 
-    // How often to try to read a file that another program holds for a moment.
+    private const string AsTheyWere = "The live files were left as they were.";
+
+    private const string Mixture =
+        "A change of version could not be finished because a file was in use, and the settings, curves and models in "
+        + "use may be a mixture of two versions. Close anything that has the GS.Mounts data folder open and restart "
+        + "GS.Mounts. " + CheckMounts;
+
+    // An antivirus or a backup holds a file for a moment: how often to try, with the folders' own pause between.
     private const int Tries = 10;
 
     /// <summary>
@@ -86,8 +93,11 @@ public static class VersionChange
             if (folders.MendLive(out putAside))
                 result = Decide(folders, dataFolder, now, time ?? TimeProvider.System, warnings);
             else
+            {
                 warnings.Add("The live files could not be put right after an unfinished change of version; "
                              + "nothing was changed.");
+                result = new(VersionChangeKind.Nothing, Mixture);
+            }
         }
         catch (Exception e)
         {
@@ -95,13 +105,9 @@ public static class VersionChange
                          + $"they were: {e.Message}");
         }
 
-        var aside = putAside is null
-            ? null
-            : "Settings saved while a change of version was unfinished were put aside in "
-              + $"{Path.GetRelativePath(dataFolder, putAside)}. The settings from before are in use. {CheckMounts}";
         return result with
         {
-            Message = result.Message is null || aside is null ? result.Message ?? aside : $"{result.Message} {aside}",
+            Message = WithPutAside(result.Message, putAside, dataFolder),
             Warnings = warnings.Count > 0 ? warnings : null
         };
     }
@@ -124,10 +130,10 @@ public static class VersionChange
                 : VersionChangeResult.Nothing;
 
         // Putting a set in place deletes the live curves and models, so nothing is replaced that has not been filed.
-        if (!folders.Write(was, "version-change", own: false))
+        if (!FileWhatIsThere(folders, was))
         {
             warnings.Add($"The settings of {was} could not be kept in {folders.FolderOf(was)}, so none were put back. "
-                         + "The live files were left as they were.");
+                         + AsTheyWere);
             return new(VersionChangeKind.KeptLive);
         }
 
@@ -143,9 +149,10 @@ public static class VersionChange
         // All that is to be said is made ready first: once the set is in place nothing may stop it being said.
         var done = new VersionChangeResult(VersionChangeKind.PutBack,
             Told(set, was, folders.FolderOf(was), dataFolder, time), NtfyServerDiffers(live, set, folders.Pause));
-        if (folders.PutInPlace(set)) return done;
-        warnings.Add($"The kept settings of {set.Version} could not be put back. {LiveAfterFailure(folders)}");
-        return new(otherwise);
+        return folders.PutInPlace(set)
+            ? done
+            : NotPut(folders, dataFolder, otherwise, $"The kept settings of {set.Version} could not be put back.",
+                warnings);
     }
 
     // The user has deleted the running version's folder, to have the settings of the version before under this one.
@@ -160,16 +167,19 @@ public static class VersionChange
             return VersionChangeResult.Nothing;
         }
 
+        var failed = $"The kept settings of {from.Version} could not be brought forward to {now}, whose folder was "
+                     + "deleted.";
         // The live files are kept in the new folder before they are replaced.
         string? why = null;
         if (folders.BeginAgain(now, from) is { } kept && folders.Usable(now, out why) is { } set)
         {
             var done = new VersionChangeResult(VersionChangeKind.BroughtForward,
                 Told(from, now, kept, dataFolder, time), NtfyServerDiffers(live, set, folders.Pause));
-            if (folders.PutInPlace(set)) return done;
+            return folders.PutInPlace(set)
+                ? done
+                : NotPut(folders, dataFolder, VersionChangeKind.Nothing, failed, warnings);
         }
-        warnings.Add($"The kept settings of {from.Version} could not be brought forward to {now}, whose folder was "
-                     + $"deleted. {LiveAfterFailure(folders)}{(why is null ? "" : " " + why)}");
+        warnings.Add($"{failed} {AsTheyWere}{(why is null ? "" : " " + why)}");
         return VersionChangeResult.Nothing;
     }
 
@@ -182,10 +192,37 @@ public static class VersionChange
                + $"had are in {Path.GetRelativePath(dataFolder, keptIn)}. {CheckMounts}";
     }
 
-    // A put that fails puts the live files back, unless a file held open stops that too.
-    private static string LiveAfterFailure(VersionFolders folders) => folders.MendLive(out _)
-        ? "The live files were left as they were."
-        : "The live files are part replaced, and are put back at the next start that can.";
+    // A write does not wait for a live file that is held, and giving up means going on with another version's settings.
+    private static bool FileWhatIsThere(VersionFolders folders, BuildVersion was)
+    {
+        for (var attempt = 1;; attempt++)
+        {
+            if (folders.Write(was, "version-change", own: false)) return true;
+            if (attempt == Tries) return false;
+            folders.Pause();
+        }
+    }
+
+    // A put that fails puts the live files back itself, unless a file held open stopped that too. That is tried once
+    // more, and if it still cannot be done the user is told what the server is about to start with.
+    private static VersionChangeResult NotPut(
+        VersionFolders folders, string dataFolder, VersionChangeKind kind, string failed, List<string> warnings)
+    {
+        var whole = folders.MendLive(out var putAside);
+        warnings.Add($"{failed} " + (whole
+            ? AsTheyWere
+            : "The live files are part replaced, and are put back at the next start that can."));
+        return new(kind, WithPutAside(whole ? null : Mixture, putAside, dataFolder));
+    }
+
+    private static string? WithPutAside(string? message, string? putAside, string dataFolder)
+    {
+        if (putAside is null) return message;
+        var where = Path.GetRelativePath(dataFolder, putAside);
+        var said = $"Settings saved while a change of version was unfinished were put aside in {where}. "
+                   + $"The settings from before are in use. {CheckMounts}";
+        return message is null ? said : $"{message} {said}";
+    }
 
     // The settings.json of a folder; null if it is not there or holds no object. As the loader judges it, one that has
     // a name twice in an object is damaged.
