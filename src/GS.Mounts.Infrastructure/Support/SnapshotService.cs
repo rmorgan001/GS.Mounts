@@ -212,7 +212,85 @@ public sealed partial class SnapshotService : IDisposable
             if (!_waiting) return;
             _waiting = false;
         }
-        Take("save");
+        if (!NothingToGoBackFrom()) Take("save");
+    }
+
+    // What a save altered since the newest copy.
+    private enum Altered
+    {
+        Nothing,
+        Bookkeeping,
+        Settings
+    }
+
+    // What the server saves in a mount's settings for itself: whether the mount is parked, and what the PEC's step
+    // count counts from. They change at every park, sync and connection, and are no setting to go back to.
+    private static readonly (string Part, string[] Names)[] Bookkeeping =
+    [
+        ("park", ["atPark"]),
+        ("pec", ["lineage", "stepOffset", "lineagesEnded"])
+    ];
+
+    // Only twenty copies are kept. A save that altered nothing takes none, and a save of the server's own bookkeeping
+    // brings the newest copy up to date and takes none, so that a night's parks and syncs do not push out the copies
+    // from before a setting was changed. If it cannot be told, a copy is taken as before.
+    private bool NothingToGoBackFrom()
+    {
+        lock (_gate)
+        {
+            string? temporary = null;
+            try
+            {
+                var altered = AlteredSinceLatest();
+                if (altered == Altered.Settings) return false;
+                if (altered == Altered.Nothing) return true;
+                Directory.CreateDirectory(Snapshots);
+                temporary = Path.Combine(Snapshots, ".tmp-" + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(temporary);
+                Fill(temporary, "save");
+                ReplaceLatest(temporary);
+                return true;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
+                                          or ArgumentException or InvalidOperationException)
+            {
+                return false;
+            }
+            finally
+            {
+                if (temporary is not null) Attempt("removing a part snapshot", () => Directory.Delete(temporary, true));
+            }
+        }
+    }
+
+    private Altered AlteredSinceLatest()
+    {
+        var altered = Altered.Nothing;
+        foreach (var name in Files)
+        {
+            var source = Path.Combine(_data, name + ".json");
+            var copy = Path.Combine(Latest, name + ".json");
+            if (File.Exists(source) != File.Exists(copy)) return Altered.Settings;
+            if (!File.Exists(source)) continue;
+            if (JsonNode.Parse(File.ReadAllText(source)) is not JsonObject now
+                || JsonNode.Parse(File.ReadAllText(copy)) is not JsonObject before) return Altered.Settings;
+            // As it would be copied.
+            Strip(now);
+            if (JsonNode.DeepEquals(now, before)) continue;
+            WithoutBookkeeping(now);
+            WithoutBookkeeping(before);
+            if (!JsonNode.DeepEquals(now, before)) return Altered.Settings;
+            altered = Altered.Bookkeeping;
+        }
+        return altered;
+    }
+
+    private static void WithoutBookkeeping(JsonObject root)
+    {
+        foreach (var slot in (root["slots"] as JsonArray ?? []).OfType<JsonObject>())
+            foreach (var (part, names) in Bookkeeping)
+                if (slot[part] is JsonObject held)
+                    foreach (var name in names) held.Remove(name);
     }
 
     public void Dispose()

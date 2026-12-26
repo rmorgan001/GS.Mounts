@@ -177,6 +177,119 @@ public sealed class SnapshotAndBackupTests : IDisposable
         Directory.Exists(service.Snapshots).ShouldBeFalse();
     }
 
+    // The owner's first run of ConformU, 2026-12-25, used up 16 of the 20 copies in 40 minutes: one for each
+    // connection, sync, park and unpark, which the server saves for its own bookkeeping, and four for saves that
+    // altered nothing.
+    private static string Kept(
+        double gain = 1, string lineage = "run:one", long offset = 0, string ended = "", bool atPark = false) => $$"""
+        { "schemaVersion": 3, "server": { "kestrelPort": 5050, "accessCodeHash": "SECRET" },
+          "slots": [ { "slot": 1, "driverId": "Simulator",
+            "park": { "name": "Park Home", "atPark": {{(atPark ? "true" : "false")}} },
+            "pec": { "gain": {{gain.ToString(System.Globalization.CultureInfo.InvariantCulture)}},
+                     "lineage": "{{lineage}}", "stepOffset": {{offset}}, "lineagesEnded": [{{ended}}] } } ] }
+        """;
+
+    [Fact]
+    public void A_save_that_altered_nothing_takes_no_copy()
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Taken().ShouldHaveSingleItem().ShouldEndWith("_startup");
+        Json(service.Latest, "manifest.json")["trigger"]!.GetValue<string>().ShouldBe("startup");
+    }
+
+    [Theory]
+    [InlineData("offset")]
+    [InlineData("lineage")]
+    [InlineData("parked")]
+    public void A_save_of_the_server_s_own_bookkeeping_takes_no_copy_and_brings_Latest_up_to_date(string what)
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+
+        Data(what switch
+        {
+            "offset" => Kept(offset: 35930),
+            "lineage" => Kept(lineage: "run:two", ended: """{ "lineage": "run:one", "why": "notParked" }"""),
+            _ => Kept(atPark: true)
+        });
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Taken().ShouldHaveSingleItem().ShouldEndWith("_startup");
+        var slot = Json(service.Latest, "settings.json")["slots"]![0]!;
+        var seen = what switch
+        {
+            "offset" => slot["pec"]!["stepOffset"]!.GetValue<long>() == 35930,
+            "lineage" => slot["pec"]!["lineage"]!.GetValue<string>() == "run:two"
+                         && slot["pec"]!["lineagesEnded"]!.AsArray().Count == 1,
+            _ => slot["park"]!["atPark"]!.GetValue<bool>()
+        };
+        seen.ShouldBeTrue();
+        Json(service.Latest, "settings.json")["server"]!["accessCodeHash"].ShouldBeNull();
+        Directory.GetDirectories(service.Snapshots, ".tmp-*").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_save_of_a_setting_is_copied_whatever_bookkeeping_went_with_it()
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+
+        Data(Kept(gain: .8, offset: 35930, atPark: true));
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Taken().Length.ShouldBe(2);
+        Taken()[1].ShouldEndWith("_save");
+        Json(service.Latest, "settings.json")["slots"]![0]!["pec"]!["gain"]!.GetValue<double>().ShouldBe(.8);
+    }
+
+    [Fact]
+    public void A_change_of_the_sites_is_copied()
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+
+        Data(Kept(), """{ "schemaVersion": 1, "sites": [ { "id": 1, "latitudeDeg": 51.5 } ] }""");
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Taken().Length.ShouldBe(2);
+    }
+
+    // With the file as the server itself writes it: the names it gives the bookkeeping are the names left out.
+    [Fact]
+    public void What_the_server_saves_of_a_sync_a_connection_and_a_park_takes_no_copy()
+    {
+        var settings = new SettingsService(_data.Path, []);
+        settings.Save(new SlotSettings { Slot = 1, DisplayName = "first", Pec = new PecSettings { Lineage = "run:one" } });
+        using var service = Service();
+        service.Take("startup");
+
+        settings.UpdateSlot(1, s => s with
+        {
+            Pec = s.Pec.CountingFrom("run:two", PecLineageEnding.NotParked) with { StepOffset = 35930 },
+            Park = s.Park with { AtPark = !s.Park.AtPark }
+        });
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+        Taken().ShouldHaveSingleItem().ShouldEndWith("_startup");
+
+        settings.UpdateSlot(1, s => s with { DisplayName = "second" });
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+        Taken().Length.ShouldBe(2);
+    }
+
     [Fact]
     public void The_last_twenty_are_kept_and_other_folders_are_left()
     {

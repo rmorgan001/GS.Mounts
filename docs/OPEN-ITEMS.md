@@ -55,14 +55,17 @@ until the testing by hand is done. Each was shown by a test that failed first.
   was fast. To be looked at if it shows on another run.
 - `DriverVersion` is "0.1": ASCOM asks for the major and minor numbers only.
 
-**For the owner to decide:**
+**Decided by the owner the same evening, and done on the same branch:**
 
-- **`DriverInfo` says "GreenSwamp Mounts 0.1".** It could give the whole version, 0.1.12, which is what a report
-  sent in for support would need.
-- **The settings copies are used up fast.** 16 of the 20 kept were written in 40 minutes: one for each connection
+- **`DriverInfo` gives the release in full**, as "GreenSwamp Mounts 0.1.13, GPL v3". ASCOM calls it descriptive and
+  version information, in free text. It said "0.1".
+- **The settings copies were used up fast.** 16 of the 20 kept were written in 40 minutes: one for each connection
   (the PEC's count), each sync (the PEC's step offset), each park and unpark, and each save, four of them the same
-  as the one before. A night of use leaves no copy from before it. The copies the server makes for its own
-  bookkeeping could be left out, or kept apart from those that follow a change the user made.
+  as the one before. A copy is now taken only after a save that alters a setting or a site. A save of the server's
+  own bookkeeping (`park.atPark`, `pec.lineage`, `pec.stepOffset`, `pec.lineagesEnded`) brings `LatestSettings` up
+  to date and takes no copy, and a save that altered nothing does nothing (`SnapshotService.NothingToGoBackFrom`).
+  **Not changed:** a copy is still taken at every start and every clean exit, altered or not, so ten runs of the
+  server with no change still use up the twenty.
 
 ## Everything fixable fixed before the owner's tests, 2026-12-25 (#116, release 0.1.12)
 
