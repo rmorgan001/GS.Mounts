@@ -59,7 +59,8 @@ public sealed class AlertCatalogTests : IDisposable
         while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
         // What begins server.phoneAlerts. is the place of a setting.
         var written = new Regex(
-            """\.(Raise|Note)\(\s*\$?"|"(slot\{|(server|support)\.(?!json|phoneAlerts\.)|voice\.|settings\.(file|load)|sites\.(file|load))""");
+            """\.(Raise|Note)\(\s*\$?"|"(slot\{|(server|support)\.(?!json|phoneAlerts\.)|voice\.|"""
+            + """(settings|sites)\.(file|load))""");
 
         var found = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")

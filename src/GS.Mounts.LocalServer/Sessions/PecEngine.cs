@@ -376,7 +376,7 @@ public sealed class PecEngine : IDisposable
             if (!caseOnly && _models.ContainsKey(clean))
                 throw new InvalidOperationException($"There is already a model called {clean}");
             var renamed = model with { Name = clean };
-            // Refused before anything is changed: if the old file cannot be judged, or the new name is a file's already.
+            // Refused before anything is changed if the old file cannot be judged, or the new name is a file's already.
             if (!caseOnly) RequireNotHeld(model.Name);
             Write(renamed);
             // File names ignore case: a name changed only in its case is the file just written, not one to erase.

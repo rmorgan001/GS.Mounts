@@ -80,7 +80,7 @@ internal sealed class JsonStore<T> where T : class
     /// <param name="upgrading">Called before an upgrade changes anything.</param>
     /// <param name="memoryOnly">The files are read and never created, changed or moved.</param>
     /// <param name="reading">The owner's lock for those who read <see cref="Value"/> while a save may be writing.</param>
-    /// <param name="appVersion">The running version, written in the file as <c>appVersion</c>; null writes none.</param>
+    /// <param name="appVersion">The running version, written in the file as <c>appVersion</c>; null for none.</param>
     public JsonStore(
         string? folder, string name, int version, IReadOnlyList<ISettingsMigration> migrations, T empty,
         Func<JsonObject, StoreContent<T>> read, Func<JsonObject, T, JsonObject> write, Action? upgrading = null,
