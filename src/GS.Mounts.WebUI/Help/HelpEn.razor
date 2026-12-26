@@ -23,6 +23,7 @@
         <li><a href="help#import">Import from GSServer</a></li>
         <li><a href="help#settings">Server settings and logs</a></li>
         <li><a href="help#watchdog">Client watchdog</a></li>
+        <li><a href="help#phones">Phones and tablets</a></li>
         <li><a href="help#phone">Phone alerts</a></li>
         <li><a href="help#notices">Notices</a></li>
         <li><a href="help#safety">Safety</a></li>
@@ -533,6 +534,27 @@
             <dd>The bar under the mount’s name says what the watchdog is waiting for, what it is doing while it acts (“Watchdog is parking the mount”, which can take some minutes), or what it did and how long ago. Park needs a saved park position: without one, tracking is stopped instead. It also waits while a drift alignment is slewing or measuring, but not while one waits for you. After it has parked, stopped tracking or stopped a move, the mount’s health turns amber until you have read the alert on the Notices page; a failure turns it red. Each time it arms, holds off, warns or acts, and why, it writes a line starting “Watchdog:” to the mount’s session log. While it is armed the bar shows an amber shield with the time it will act (“parks at 20:27”), or, while a program is still calling, how long a quiet it waits for. The same shield is on the phone’s hand control and beside the mount on the Overview page, and it turns red for the last minutes.</dd>
             <dt>Off</dt>
             <dd>With the card off, or the time left empty, nothing is watched. With the program check unticked, a program that crashes is caught by the two rules above, after their times, not at once.</dd>
+        </dl>
+    </section>
+
+    <section id="phones">
+        <h2>Phones and tablets</h2>
+        <p>A phone or tablet on your network can be the mount’s hand control at the telescope: move the mount, park it and stop everything. Nothing else of these pages is served to the network. It is off until you turn it on, in three steps:</p>
+        <ol>
+            <li>On the <strong>Settings</strong> page, under Server, tick <strong>Network access</strong>, type three digits in <strong>PIN for the hand control</strong> and press <strong>Save</strong>.</li>
+            <li><strong>Restart the server.</strong> Network access is taken up only when the server starts, and the page says so until it has been restarted. Nothing for the phone shows before that. Windows Firewall may ask once whether to let the server through.</li>
+            <li>On the mount’s <strong>Setup</strong> page, in the Visible tabs card, tick <strong>Phone access</strong> and save. Each mount lets phones in on its own, and the mount must be disconnected to change it.</li>
+        </ol>
+        <p>A code then shows under <strong>Phone access</strong>. Point the phone’s camera at it: it opens that mount’s hand control and asks for the PIN, which is never in the code. The <strong>?</strong> beside the code gives the address to type instead. A phone is asked once and remembered for 30 days; a new PIN asks every phone again.</p>
+        <dl>
+            <dt>No code</dt>
+            <dd>When Phone access is ticked and no phone could reach the mount, a warning says what is missing: Network access is off, the server has not been restarted since it was ticked, or this computer has no network address (neither Wi-Fi nor a cable).</dd>
+            <dt>Secure pages (https)</dt>
+            <dd>With <strong>Secure pages (https) for phones</strong> ticked, also from the next start, phones are sent to pages that keep the screen awake and can be put on the home screen. Each phone must first be told to trust this computer: scan the <strong>Trust this server</strong> code on the Settings page once, before its first page, and install the certificate it offers.</dd>
+            <dt>Shut out</dt>
+            <dd>Five wrong PINs from one phone shut it out for five minutes, and twenty in a day for a day. The Settings page lists who is shut out; type the PIN there again and save to let them in.</dd>
+            <dt>The address</dt>
+            <dd>A phone reaches the server by its address, as in the code, by this computer’s name or by its <code>.local</code> name. A name the router gives it is refused.</dd>
         </dl>
     </section>
 

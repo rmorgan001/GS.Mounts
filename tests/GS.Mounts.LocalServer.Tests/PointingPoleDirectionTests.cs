@@ -126,7 +126,7 @@ public sealed class PointingPoleDirectionTests : IDisposable
         // The controller loses power: the position is no longer known to be what the syncs were measured from, and no figure is given.
         _h.Simulator.Controller(1).SlipClutch(1, 0); // makes sure the controller is advanced to now
         _h.Simulator.Controller(1).LosePower();
-        SessionHarness.Until(() => service.Result!.Integrity != FrameIntegrity.Valid, "the reference is doubted", 15);
+        SessionHarness.Until(() => service.Result!.Integrity != FrameIntegrity.Valid, "the reference is doubted");
         panel.ReadPolarError().ShouldBeNull();
         PointingCardView.Polar(panel.ReadPointingModel()).ShouldBeNull();
         GC.KeepAlive(telescope);

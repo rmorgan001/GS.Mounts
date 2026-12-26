@@ -36,4 +36,17 @@ public sealed record PhoneLinks(
         IReadOnlyList<(int, string)> pages = basis is null ? [] : [.. slots.Select(slot => (slot, $"{basis}/{slot}"))];
         return new PhoneLinks(pages, secure is not null, secure is null ? null : trust, lockedOut);
     }
+
+    /// <summary>
+    /// Why a mount that lets phones in has no code to show, as the name of the words that say it: the first thing
+    /// that is missing, in the order it is put right. Null when there is an address, and so a code.
+    /// </summary>
+    /// <param name="saved">Network access is switched on in the saved settings.</param>
+    /// <param name="listening">The server has listened on the network since it started.</param>
+    /// <param name="address">This computer has an address a phone could open.</param>
+    public static string? Missing(bool saved, bool listening, bool address) =>
+        address ? null
+        : !saved ? "PhoneNeedsNetwork"
+        : !listening ? "PhoneNeedsRestart"
+        : "PhoneNeedsAddress";
 }

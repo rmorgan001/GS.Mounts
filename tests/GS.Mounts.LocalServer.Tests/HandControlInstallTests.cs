@@ -223,6 +223,106 @@ public sealed class HandControlInstallTests : IDisposable
         (await client.GetStringAsync("mount/1/setup")).ShouldNotContain("data-qr=");
     }
 
+    private static string Root()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        return root;
+    }
+
+    // A mount let in with nothing a phone could reach it by showed nothing at all where its code would be, and
+    // the owner was left to guess that the server had to be restarted. Now a pop-up says what is missing as Phone
+    // access is ticked. The owner asked for the pop-up and nothing on the page beside it (2026-12-25).
+    [Fact]
+    public void Ticking_phone_access_with_something_missing_raises_a_warning_and_keeps_the_tick()
+    {
+        _h.Configure(1);
+        var view = new GS.Mounts.WebUI.ViewModels.SlotSetupViewModel(
+            new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
+        view.PhoneWarning.ShouldBeNull();
+
+        view.TickPhoneAccess(true, "PhoneNeedsRestart");
+
+        view.PhoneAccess.ShouldBeTrue();
+        view.PhoneWarning.ShouldBe("PhoneNeedsRestart");
+        // Read and closed: the tick stays, to be saved, and works once the server has been restarted.
+        view.ClosePhoneWarning();
+        view.PhoneWarning.ShouldBeNull();
+        view.PhoneAccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Ticking_phone_access_with_nothing_missing_and_unticking_it_raise_no_warning()
+    {
+        _h.Configure(1);
+        var view = new GS.Mounts.WebUI.ViewModels.SlotSetupViewModel(
+            new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
+
+        view.TickPhoneAccess(true, null);
+        view.PhoneAccess.ShouldBeTrue();
+        view.PhoneWarning.ShouldBeNull();
+
+        // Taking the tick off says nothing, and takes away a warning still showing.
+        view.TickPhoneAccess(true, "PhoneNeedsNetwork");
+        view.TickPhoneAccess(false, "PhoneNeedsNetwork");
+        view.PhoneAccess.ShouldBeFalse();
+        view.PhoneWarning.ShouldBeNull();
+    }
+
+    // The page asks what is missing as the box is ticked, and shows the answer as a pop-up to be closed. No test
+    // here presses a button on a page, so the page is held to this by its source.
+    [Fact]
+    public void The_setup_page_asks_what_is_missing_as_the_box_is_ticked_and_says_it_in_a_pop_up()
+    {
+        var page = File.ReadAllText(Path.Combine(
+            Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+
+        page.ShouldContain("name=\"PhoneAccess\" checked=\"@_view.PhoneAccess\" "
+                           + "@onchange=\"e => _view.TickPhoneAccess(e.Value is true, PhoneMissing())\"");
+        var from = page.IndexOf("@if (_view.PhoneWarning is { } unreachable)", StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(0);
+        var popUp = page[from..page.IndexOf("<div class=\"cards-all setup-all\">", from, StringComparison.Ordinal)];
+        popUp.ShouldContain("class=\"confirm phone-unreachable\" role=\"alertdialog\" aria-modal=\"true\"");
+        popUp.ShouldContain("@Text[unreachable]");
+        popUp.ShouldContain("@onclick=\"_view.ClosePhoneWarning\"");
+        // Nothing is said on the page itself.
+        page.ShouldNotContain("limit-warning phone-unreachable");
+    }
+
+    // A page opened on a mount that is already let in says nothing: the warning is for the moment of ticking. The
+    // server here does not listen on the network, so nothing depends on what networks this computer has.
+    [Fact]
+    public async Task A_setup_page_opened_on_a_mount_already_let_in_raises_no_warning()
+    {
+        _h.Configure(1, s => s with { PhoneAccess = true });
+        var pin = new AccessPin(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
+        await using var host = await WebUiHost.StartAsync(
+            TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), settings: _h.Settings, access: pin,
+            server: new ServerSetup(_h.Settings, _h.Clock, 5050, pin: pin, network: false));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = await client.GetStringAsync("mount/1/setup");
+
+        page.ShouldContain("name=\"PhoneAccess\"");
+        page.ShouldNotContain("data-qr=");
+        page.ShouldNotContain("phone-unreachable");
+    }
+
+    // What is said, for each way a phone can be kept out: the first thing that is missing, in the order it is
+    // put right. With an address to give, the code is shown and nothing is missing.
+    [Theory]
+    [InlineData(false, false, false, "PhoneNeedsNetwork")]
+    [InlineData(false, true, false, "PhoneNeedsNetwork")]
+    [InlineData(true, false, false, "PhoneNeedsRestart")]
+    [InlineData(true, true, false, "PhoneNeedsAddress")]
+    [InlineData(true, true, true, null)]
+    [InlineData(false, true, true, null)]
+    public void What_keeps_a_phone_from_a_mount_is_named(bool saved, bool listening, bool address, string? words)
+    {
+        GS.Mounts.WebUI.ViewModels.PhoneLinks.Missing(saved, listening, address).ShouldBe(words);
+    }
+
     [Fact]
     public async Task The_code_to_trust_this_server_is_on_the_Server_Settings_page()
     {

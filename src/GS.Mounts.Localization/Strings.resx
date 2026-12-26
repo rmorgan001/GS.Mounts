@@ -2223,12 +2223,15 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourMountStatusBody" xml:space="preserve"><value>The axis angles, the motion, the times and the supply voltage, along the foot of the window.</value></data>
   <data name="TourMenuPage" xml:space="preserve"><value>This page</value></data>
   <data name="TourTopicPhone" xml:space="preserve"><value>How to use the phone</value></data>
+  <data name="PhoneNeedsNetwork" xml:space="preserve"><value>No phone can reach this mount yet: network access is off. In Server Settings, tick “Network access”, set a PIN and save, then restart the server. The code for the phone will then show under “Phone access”.</value></data>
+  <data name="PhoneNeedsRestart" xml:space="preserve"><value>No phone can reach this mount yet: network access is switched on, but the server has not been restarted since. Restart the server, and the code for the phone will show under “Phone access”.</value></data>
+  <data name="PhoneNeedsAddress" xml:space="preserve"><value>No phone can reach this mount: this computer has no network address. Connect it to your Wi-Fi or a network cable, and the code for the phone will show under “Phone access”.</value></data>
   <data name="TourPhoneAccessTitle" xml:space="preserve"><value>Phone access</value></data>
-  <data name="TourPhoneAccessBody" xml:space="preserve"><value>Each mount lets phones in on its own. Tick “Phone access” in this card and save. It is off to start with, and the mount must be disconnected to change it.</value></data>
+  <data name="TourPhoneAccessBody" xml:space="preserve"><value>Each mount lets phones in on its own. Tick “Phone access” in this card and save: once the server has been restarted with network access on, the code for the phone shows under it. It is off to start with, and the mount must be disconnected to change it.</value></data>
   <data name="TourPhoneCodeTitle" xml:space="preserve"><value>Phones and tablets</value></data>
   <data name="TourPhoneCodeBody" xml:space="preserve"><value>Point the phone’s camera at this code. It opens the hand control for this mount and asks for the PIN, which is never in the code. On the phone you can move the mount by hand, park it and stop everything.</value></data>
   <data name="TourPhoneServerTitle" xml:space="preserve"><value>Network access and PIN for the hand control</value></data>
-  <data name="TourPhoneServerBody" xml:space="preserve"><value>Phones come in over your network. Tick “Network access”, set a three-digit PIN and save, then restart the server. A phone opens the address shown here, types the PIN once and is remembered for 30 days.</value></data>
+  <data name="TourPhoneServerBody" xml:space="preserve"><value>Start here. Phones come in over your network. Tick “Network access”, set a three-digit PIN and save, then restart the server: nothing for the phone shows until it has been restarted. A phone opens the address shown here, types the PIN once and is remembered for 30 days.</value></data>
   <data name="TourPhoneTrustTitle" xml:space="preserve"><value>Trust this server</value></data>
   <data name="TourPhoneTrustBody" xml:space="preserve"><value>With the secure address on, scan this code once on each phone before its first page. It installs the certificate that makes the secure address safe to open.</value></data>
   <data name="TourPhoneAlertsTitle" xml:space="preserve"><value>Phone alerts</value></data>

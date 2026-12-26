@@ -66,9 +66,15 @@ public static partial class TourSteps
         new("footer.status-bar", "MountStatus")
     ];
 
-    /// <summary>How to use the phone: letting a mount in, the server's network door, trusting it, and alerts.</summary>
+    /// <summary>
+    /// How to use the phone, in the order it must be done: the server's network door and its restart, trusting it,
+    /// letting a mount in and its code, the phone's own page, and alerts. The codes are not on the pages until the
+    /// server has been restarted with network access on, and a step whose part is absent is passed over.
+    /// </summary>
     public static IReadOnlyList<TourStep> Phone { get; } =
     [
+        new("[data-card=\"server\"]", "PhoneServer", "settings"),
+        new("figure.qr[data-qr=\"trust\"]", "PhoneTrust", "settings"),
         new("[data-card=\"tabs\"]", "PhoneAccess", "mount/{slot}/setup"),
         new("[data-card=\"tabs\"] figure.qr", "PhoneCode", "mount/{slot}/setup"),
         new(".hc-status", "PhoneHandStatus", "hc/{slot}"),
@@ -76,8 +82,6 @@ public static partial class TourSteps
         new(".hc-pad-side", "PhoneHandPad", "hc/{slot}"),
         new(".hc-row", "PhoneHandPark", "hc/{slot}"),
         new(".hc-stop", "PhoneHandStop", "hc/{slot}"),
-        new("[data-card=\"server\"]", "PhoneServer", "settings"),
-        new("figure.qr[data-qr=\"trust\"]", "PhoneTrust", "settings"),
         new("[data-card=\"phone\"]", "PhoneAlerts", "settings")
     ];
 

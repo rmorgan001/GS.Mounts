@@ -75,6 +75,20 @@ else
             </div>
         }
 
+        @if (_view.PhoneWarning is { } unreachable)
+        {
+            @* Phone access was ticked with nothing a phone could reach this mount by: what is missing, to be read and closed. *@
+            <div class="confirm-backdrop" @onkeydown="PhoneWarningKey" @onkeydown:stopPropagation="true">
+                <div class="confirm phone-unreachable" role="alertdialog" aria-modal="true" aria-label="@Text["PhoneAccessCard"]">
+                    <h3>@Text["PhoneAccessCard"]</h3>
+                    <p>@Text[unreachable]</p>
+                    <div class="row">
+                        <button type="button" class="ok" @ref="_phoneOk" @onclick="_view.ClosePhoneWarning" title="@Text["HintClose"]">@Text["Ok"]</button>
+                    </div>
+                </div>
+            </div>
+        }
+
         <div class="cards-all setup-all">
             <button type="button" class="expand-all" title="@Text["ExpandAll"]" aria-label="@Text["ExpandAll"]" onclick="gsmCards.setAll('setup', false)"><MenuIcon Name="expand-all" /></button>
             <button type="button" class="collapse-all" title="@Text["CollapseAll"]" aria-label="@Text["CollapseAll"]" onclick="gsmCards.setAll('setup', true)"><MenuIcon Name="collapse-all" /></button>
@@ -402,7 +416,7 @@ else
                     <label class="check"><input type="checkbox" name="showPointsTab" @bind="_view.ShowPointsTab" /> @Text["TabPoints"]</label>
                 </FieldHelp>
                 <FieldHelp About="@Text["PhoneAccessCard"]" Note="@Text["TipPhoneAccess"]">
-                    <label class="check"><input type="checkbox" name="PhoneAccess" @bind="_view.PhoneAccess" /> @Text["PhoneAccessCard"]</label>
+                    <label class="check"><input type="checkbox" name="PhoneAccess" checked="@_view.PhoneAccess" @onchange="e => _view.TickPhoneAccess(e.Value is true, PhoneMissing())" /> @Text["PhoneAccessCard"]</label>
                 </FieldHelp>
                 @if (_view.PhoneAccess && PhonePage() is { } phoneUrl)
                 {
@@ -812,6 +826,17 @@ else
             : GS.Mounts.WebUI.ViewModels.PhoneLinks.For(server.SecureAddress, server.PhoneAddress, null, [Slot], []).Pages.FirstOrDefault().Url;
     }
 
+    // What keeps a phone from this mount as things stand, as the name of the words that say it: said in a pop-up as
+    // Phone access is ticked.
+    private string? PhoneMissing()
+    {
+        var server = Services.GetService(typeof(GS.Mounts.Abstractions.Ui.IServerSetup)) as GS.Mounts.Abstractions.Ui.IServerSetup;
+        return server is null
+            ? null
+            : GS.Mounts.WebUI.ViewModels.PhoneLinks.Missing(
+                server.Get().LanEnabled, server.ListeningOnNetwork, (server.SecureAddress ?? server.PhoneAddress) is not null);
+    }
+
     // What happens at one limit, and where the mount parks if that is chosen.
     private RenderFragment AtLimit(
         string key, LimitAction action, Action<LimitAction> chosen, string park, Action<string> parkChosen) => __builder =>
@@ -973,9 +998,23 @@ else
     private ElementReference _keepType;
     private string? _askedShown;
 
-    // A change that removes things is asked about, so the keyboard starts on the way out.
+    private ElementReference _phoneOk;
+    private string? _phoneShown;
+
+    private void PhoneWarningKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") _view?.ClosePhoneWarning();
+    }
+
+    // A change that removes things is asked about, so the keyboard starts on the way out. The warning that no phone
+    // can reach the mount has the keyboard on its OK as it appears.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (_view?.PhoneWarning != _phoneShown)
+        {
+            _phoneShown = _view?.PhoneWarning;
+            if (_phoneShown is not null) await _phoneOk.FocusAsync();
+        }
         if (_view?.AskedType == _askedShown) return;
         _askedShown = _view?.AskedType;
         if (_askedShown is not null) await _keepType.FocusAsync();

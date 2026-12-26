@@ -9,13 +9,19 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 50 tests, 5 passed, 2 run in part, 43 not run. Test with release 0.1.12 or later.
+On 2026-12-25: 51 tests, 5 passed, 2 run in part, 44 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
 
-- [ ] **A message closed stays closed (after 0.1.12).** With a message showing at the foot of a mount's page, such as
+- [ ] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
+  Setup page and tick **Phone access**: a pop-up says network access is off; OK closes it and the tick stays. In
+  Server Settings tick **Network access**, set a PIN and save, and do not restart. Untick and tick **Phone access**
+  again: the pop-up now says to restart the server. Restart it and tick once more: no pop-up, and the code for the
+  phone shows under the box. The help has a new section, "Phones and tablets", and the tour "How to use the phone"
+  begins at network access and the restart.
+- [ ] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
   the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
   there. Open a second window: there it shows.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
@@ -68,7 +74,7 @@ A simulator slot will do, unless the test names the mount.
   *Passed on mount 6, 2026-12-23: stopped 0.15° past the hour-angle limit, tracking switched off.*
 - [ ] On the Actions, Gauges and Settings pages, touch **Stop**: the mount stops as the finger goes down, not as it
   lifts.
-- [ ] **The View menu from every page (fixed after 0.1.12).** From each of the hand control, Actions, Gauges and
+- [ ] **The View menu from every page (fixed in 0.1.13).** From each of the hand control, Actions, Gauges and
   Settings pages, open the View menu and choose each of the other pages, the 3D model and the pole-star clock: each
   opens. *In 0.1.12, Gauges and Settings chosen from the Actions page went to the hand control: found by the owner
   on a phone, 2026-12-25.*
