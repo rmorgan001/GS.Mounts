@@ -1265,6 +1265,7 @@ public sealed class VersionFoldersTests : IDisposable
         File.Move(_data.File(name), _data.File(name + ".bak"));
 
         WriteOwn().ShouldBeFalse();
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(name)); // not taken for no settings yet
 
         ShouldHoldAWholeSet(2, 5002);
         EarlierNames().ShouldBe(["1"]);
