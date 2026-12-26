@@ -19,6 +19,51 @@ fixed, and release 0.1.9: see "Tests and the clock" below.
 Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see the next
 section.
 
+Brought up to date at the end of 2026-12-25, for the owner's first test of 0.1.12 and what it found: see the next
+section.
+
+## The owner's first test: ConformU on a laptop, 2026-12-25
+
+The owner ran ConformU 4.1 against mount 1 of release 0.1.12 on a laptop (Ryzen 5 2500U, 8 GB, Windows 11 Home), with
+the mount set to the Simulator, and sent the logs, the settings copies and a support package
+(`C:\Temp\UserTesting\Rob\EQ6Laptop\12-25-26`). All of it was read. ConformU: no errors and no issues in 32 minutes.
+The server used about 1% of the processor and 200 MB throughout, and no command to the simulator took over 6 ms.
+
+**Fixed, on the branch `laptop-test-fixes`, which is not pushed:** the owner has said that no CI run is to start
+until the testing by hand is done. Each was shown by a test that failed first.
+
+- **A false alert.** At 18:09:57 the notices showed the error "the right ascension axis is not turning at the tracking
+  speed", gone a second later. ConformU had taken a rate offset off, switched tracking off 0.46 s after, and switched
+  it on 1.07 s after that. `AxisSpeedMeter` measures over a window of a second, so the speed read wrong for a moment
+  after each change, and the three ran into one wrong speed of over two seconds. A wrong speed that has not yet
+  lasted is now counted from the last change of what is asked; one that has lasted stays a fault.
+- **Names in the support package.** The server's log began with the Windows account in full and gave the user's
+  folder in the path of every settings copy, though `GSSEnvironment...log` beside it has those names masked. They are
+  now masked as a log begins and in every log line a package holds (`NameMask`).
+- **Two wrong log lines.** Every save of the Settings page was logged as `SavePhoneAlerts|Webhook`, with nothing
+  altered: `UiLog.Changed` took an array and a list holding the same as different. Leaving the gamepad panel was
+  logged as `GamepadLearnCancelled` with no button being learned.
+
+**Seen and left, each as built:**
+
+- **No codes for the phone.** Network access and the PIN were saved at 17:59:57 and Phone access ticked at 18:00:24,
+  with no restart between. The pop-up of #119 says so at that moment; 0.1.12 does not have it.
+- **The site.** ConformU's test of writing the latitude and longitude made mount 1's site a copy of its own, no
+  longer linked to the saved site, and raised the notice that says so. The values are as before. Choose the site
+  again in the mount's Setup to link it.
+- **DeviceState took 0.119 s**, against ConformU's 0.1 s, once: the first call after connecting. Every other call
+  was fast. To be looked at if it shows on another run.
+- `DriverVersion` is "0.1": ASCOM asks for the major and minor numbers only.
+
+**For the owner to decide:**
+
+- **`DriverInfo` says "GreenSwamp Mounts 0.1".** It could give the whole version, 0.1.12, which is what a report
+  sent in for support would need.
+- **The settings copies are used up fast.** 16 of the 20 kept were written in 40 minutes: one for each connection
+  (the PEC's count), each sync (the PEC's step offset), each park and unpark, and each save, four of them the same
+  as the one before. A night of use leaves no copy from before it. The copies the server makes for its own
+  bookkeeping could be left out, or kept apart from those that follow a change the user made.
+
 ## Everything fixable fixed before the owner's tests, 2026-12-25 (#116, release 0.1.12)
 
 The owner asked for every known fault that can be fixed without a mount to be fixed, and in a published build, before

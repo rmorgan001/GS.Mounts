@@ -56,13 +56,16 @@ public static class UiLog
     private static bool Same(object? a, object? b)
     {
         if (Equals(a, b)) return true;
-        if (a is null || b is null || a.GetType() != b.GetType() || a is string) return false;
+        if (a is null || b is null || a is string || b is string) return false;
+        // Before the kinds are compared: a list read from the settings file is an array, and the same list built
+        // by a page is of another kind.
         if (a is IEnumerable x && b is IEnumerable y)
         {
             var left = x.Cast<object?>().ToList();
             var right = y.Cast<object?>().ToList();
             return left.Count == right.Count && left.Zip(right).All(pair => Same(pair.First, pair.Second));
         }
+        if (a.GetType() != b.GetType()) return false;
         // A record that holds a list is not equal to its copy by Equals: compare what it holds.
         var type = a.GetType();
         return !type.IsPrimitive && !type.IsEnum && type.Namespace?.StartsWith("GS.Mounts", StringComparison.Ordinal) == true

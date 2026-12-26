@@ -150,5 +150,18 @@ public sealed class UiActionLogTests : IDisposable
         UiLog.Changed(new Pair([1, 2], "a"), new Pair([1, 3], "b")).ShouldBe("Numbers,Word");
     }
 
+    // A list read from the settings file and the same list built by a page are not lists of one kind. Saving the
+    // server's settings with nothing altered was logged as a change of the webhook for it.
+    [Fact]
+    public void Changed_compares_lists_of_different_kinds_by_what_they_hold()
+    {
+        UiLog.Changed(new Pair(new[] { 1, 2 }, "a"), new Pair(new List<int> { 1, 2 }, "a")).ShouldBe("");
+        UiLog.Changed(new Pair(new[] { 1, 2 }, "a"), new Pair(new List<int> { 1, 3 }, "a")).ShouldBe("Numbers");
+        UiLog.Changed(new Holder(new Pair(Array.Empty<int>(), "a")), new Holder(new Pair(new List<int>(), "a")))
+            .ShouldBe("");
+    }
+
     private sealed record Pair(IReadOnlyList<int> Numbers, string Word);
+
+    private sealed record Holder(Pair Held);
 }

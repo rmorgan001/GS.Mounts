@@ -38,8 +38,12 @@ namespace GS.Mounts.LocalServer.Com;
 public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposable
 {
     private static readonly TimeSpan SetupTimeout = TimeSpan.FromMinutes(15);
+    // DriverVersion's, which ASCOM asks to be the major and minor numbers only.
     private static readonly string Version =
         typeof(TelescopeComBase).Assembly.GetName().Version?.ToString(2) ?? "0.1";
+    // The release in full, for DriverInfo, which is free text.
+    private static readonly string Release =
+        typeof(TelescopeComBase).Assembly.GetName().Version?.ToString(3) ?? Version;
 
     // The last Connect or Disconnect, so that its failure can be reported by Connecting.
     private Task? _transition;
@@ -187,7 +191,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     private static string? Named(string? chosen) => string.IsNullOrWhiteSpace(chosen) ? null : chosen.Trim();
 
-    public string DriverInfo => Get(nameof(DriverInfo), () => $"GreenSwamp Mounts {Version}, GPL v3");
+    public string DriverInfo => Get(nameof(DriverInfo), () => $"GreenSwamp Mounts {Release}, GPL v3");
 
     public string DriverVersion => Get(nameof(DriverVersion), () => Version);
 

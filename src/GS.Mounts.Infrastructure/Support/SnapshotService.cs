@@ -255,7 +255,12 @@ public sealed partial class SnapshotService : IDisposable
             line = string.Join('|', parts);
         }
         foreach (var topic in topics) line = line.Replace(topic, "…", StringComparison.Ordinal);
-        return line;
+        // A log begun by a version before 0.1.13 names the user's account in full, and any log names the user's
+        // folder in the paths it gives: the account of the computer beside it in the package has both masked.
+        const string user = "|User: ";
+        var at = line.IndexOf(user, StringComparison.Ordinal);
+        if (at >= 0) line = line[..(at + user.Length)] + NameMask.Account(line[(at + user.Length)..]);
+        return NameMask.Path(line);
     }
 
     // The copy may have been made by an earlier version, which left more in it, if no new one could be made.

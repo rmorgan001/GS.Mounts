@@ -20,6 +20,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
+using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.Infrastructure.Support;
 
 namespace GS.Mounts.LocalServer.Hosting;
@@ -68,24 +69,10 @@ public static class EnvironmentFile
     }
 
     /// <summary>The first and last letters of a name, with stars between.</summary>
-    public static string Mask(string text) =>
-        text.Length < 3 ? text : text[0] + new string('*', text.Length - 2) + text[^1];
+    public static string Mask(string text) => NameMask.Mask(text);
 
     /// <summary>A path, or any text, with the name after each \Users\ masked.</summary>
-    public static string MaskPath(string path)
-    {
-        const string users = "\\Users\\";
-        var at = path.IndexOf(users, StringComparison.OrdinalIgnoreCase);
-        while (at >= 0)
-        {
-            var start = at + users.Length;
-            var end = path.IndexOf('\\', start);
-            if (end < 0) end = path.Length;
-            path = path[..start] + Mask(path[start..end]) + path[end..];
-            at = path.IndexOf(users, start, StringComparison.OrdinalIgnoreCase);
-        }
-        return path;
-    }
+    public static string MaskPath(string path) => NameMask.Path(path);
 
     private static string Text(IReadOnlyList<string> arguments)
     {

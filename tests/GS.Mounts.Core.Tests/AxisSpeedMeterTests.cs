@@ -107,6 +107,76 @@ public class AxisSpeedMeterTests
         Run(6, Sidereal * 1.5, tracking: true, pulsing: true).Axis1.Motion.ShouldBe(AxisMotion.Guiding);
     }
 
+    // What ConformU did to the owner's simulator on 2026-12-25, which raised an alert: a right ascension rate taken
+    // off, tracking switched off half a second after and on again a second after that. Each is the mount doing as it
+    // is told, and the speed measured spans each change for a window after it.
+    [Theory]
+    [InlineData(.25, 0)]
+    [InlineData(.25, .05)]
+    [InlineData(.25, .1)]
+    [InlineData(.25, .15)]
+    [InlineData(.25, .2)]
+    [InlineData(.05, 0)]
+    [InlineData(.05, .02)]
+    public void Changes_of_what_is_asked_that_follow_one_another_are_not_a_wrong_speed(double poll, double phase)
+    {
+        const double offset = -2.667, reset = 5, off = 5.456, on = 6.526;
+        const double fast = Sidereal * (1 - offset);
+        static double Arcseconds(double t) => fast * Math.Min(t, reset)
+                                              + Sidereal * Math.Clamp(t - reset, 0, off - reset)
+                                              + Sidereal * Math.Max(t - on, 0);
+        var meter = new AxisSpeedMeter();
+
+        var wrong = new List<double>();
+        for (var i = 0; phase + i * poll <= 12; i++)
+        {
+            var t = phase + i * poll;
+            var tracking = t < off || t >= on;
+            meter.Add(Snapshot(Start.AddSeconds(t), Arcseconds(t) / 3600, 0, tracking, SlewState.None, false)
+                with { RaRateOffset = t < reset ? offset : 0 }, Sidereal, altAz: false);
+            if (meter.Latest.Axis1.Wrong) wrong.Add(t);
+        }
+
+        wrong.ShouldBeEmpty();
+        meter.Latest.Axis1.Motion.ShouldBe(AxisMotion.Tracking);
+    }
+
+    [Fact]
+    public void A_wrong_speed_that_has_lasted_stays_wrong_when_what_is_asked_changes()
+    {
+        var meter = new AxisSpeedMeter();
+        Run(5, 3600, meter: meter).Axis1.Motion.ShouldBe(AxisMotion.Unexpected);
+
+        var seen = new List<AxisMotion>();
+        for (var t = 5.25; t <= 9; t += .25)
+            seen.Add(Run(0, 3600, tracking: true, meter: meter, from: t).Axis1.Motion);
+
+        seen.ShouldAllBe(m => m == AxisMotion.OffRate);
+    }
+
+    [Fact]
+    public void An_axis_that_does_not_start_when_tracking_is_switched_on_is_wrong_once_it_lasts()
+    {
+        var meter = new AxisSpeedMeter();
+        Run(3, 0, meter: meter).Axis1.Motion.ShouldBe(AxisMotion.Stopped);
+
+        Run(1.5, 0, tracking: true, meter: meter, from: 3.25).Axis1.Wrong.ShouldBeFalse();
+        Run(1.5, 0, tracking: true, meter: meter, from: 5).Axis1.Motion.ShouldBe(AxisMotion.OffRate);
+    }
+
+    // A client that follows a comet alters the rate a little every second: that is no reason to wait longer.
+    [Fact]
+    public void Small_changes_of_the_rate_asked_do_not_put_off_a_wrong_speed()
+    {
+        var meter = new AxisSpeedMeter();
+
+        for (var i = 0; i <= 24; i++)
+            meter.Add(Snapshot(Start.AddSeconds(i * .25), 0, 0, true, SlewState.None, false)
+                with { RaRateOffset = i * .001 }, Sidereal, altAz: false);
+
+        meter.Latest.Axis1.Motion.ShouldBe(AxisMotion.OffRate);
+    }
+
     [Fact]
     public void An_axis_passing_360_degrees_is_not_read_as_going_all_the_way_back()
     {

@@ -8,6 +8,15 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Changed
+
+- **ASCOM:** the driver's DriverInfo now gives the release in full, such as "GreenSwamp Mounts 0.1.13, GPL v3", so a ConformU report or a program's driver details say which release was running. DriverVersion is still the two numbers ASCOM asks for.
+
+### Fixed
+
+- **Notices:** a program that took a rate offset off the mount, switched tracking off and switched it on again, all within a couple of seconds, raised the error "the right ascension axis is not turning at the tracking speed", though the mount was doing as it was told. ConformU does this in its tests. The speed is now judged afresh after each such change, and a speed that really is wrong is still reported after two seconds.
+- **Support package:** the logs in a support package gave the name of your Windows account, of the computer and of your user folder in full, though the description of the computer beside them has those names masked. They are now masked in the packaged logs too, in logs written by earlier versions as well, and at the start of each new log.
+
 ## [0.1.12] - 2026-12-25
 
 ### Fixed

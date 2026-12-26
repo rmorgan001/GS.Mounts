@@ -259,6 +259,19 @@ public sealed class GamepadTests : IDisposable
         said.ShouldBe(["GamepadDevice|Pad two", "GamepadDevice|any", "GamepadLearn|Stop", "GamepadLearnCancelled"]);
     }
 
+    // The panel cancels as it closes and as its page goes, whether or not a button was being learned.
+    [Fact]
+    public void Cancelling_with_no_button_being_learned_is_not_logged()
+    {
+        using var controller = new GamepadController(
+            _h.Settings, new SlotDirectory(_h.Slots, _h.Settings), _pad, _h.Monitor);
+        var view = new GamepadViewModel(_h.Settings, controller, _h.Monitor);
+
+        view.CancelLearn();
+
+        _h.Monitor.Records.Where(r => r.Device == MonitorDevice.Ui).ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task A_button_that_is_learned_is_logged_with_the_action_it_went_to()
     {

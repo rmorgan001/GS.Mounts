@@ -73,6 +73,18 @@ public sealed class TelescopeTests : IDisposable
         return items;
     }
 
+    // ASCOM asks DriverVersion for the major and minor numbers only, as "n.n". DriverInfo is free text, and is what
+    // a ConformU report sent in for support shows: it gives the release in full.
+    [Fact]
+    public void The_driver_gives_its_whole_version_in_its_information_and_two_numbers_as_its_version()
+    {
+        var telescope = Create();
+        var whole = typeof(TelescopeComBase).Assembly.GetName().Version!;
+
+        telescope.DriverVersion.ShouldBe($"{whole.Major}.{whole.Minor}");
+        telescope.DriverInfo.ShouldBe($"GreenSwamp Mounts {whole.Major}.{whole.Minor}.{whole.Build}, GPL v3");
+    }
+
     // ---- Connection ------------------------------------------------------------------------------------
 
     [Fact]
