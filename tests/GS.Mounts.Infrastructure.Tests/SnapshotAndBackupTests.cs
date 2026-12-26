@@ -1089,16 +1089,111 @@ public sealed class SnapshotAndBackupTests : IDisposable
     [Fact]
     public void An_upgrade_whose_copy_cannot_be_kept_changes_neither_the_file_nor_the_earlier_copy()
     {
-        const string old = """{ "schemaVersion": 1, "mark": "old" }""";
-        File.WriteAllText(_data.File("settings.json"), old);
+        File.WriteAllText(_data.File("settings.json"), OldMount);
         File.WriteAllText(_data.File("settings.v1.bak"), "from another time");
+        SettingsService settings;
+
+        // Held however it is shared: Windows renames over no open file.
+        using (new FileStream(_data.File("settings.v1.bak"), FileMode.Open, FileAccess.Read,
+                   FileShare.ReadWrite | FileShare.Delete))
+            settings = Upgraded(2);
+
+        // The user's mounts are there, for this run and in memory only.
+        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+        settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.WarningIsError.ShouldBeTrue();
+        settings.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            w => w.ShouldContain("settings.v1.bak"), w => w.ShouldContain("settings.json itself is untouched"),
+            w => w.ShouldContain("changes won't be saved"), w => w.ShouldNotContain("defaults"));
+        settings.UpdateSlot(1, s => s with { DisplayName = "for now" });
+        settings.GetSlot(1).DisplayName.ShouldBe("for now");
+        Text("settings.json").ShouldBe(OldMount);
+        Text("settings.v1.bak").ShouldBe("from another time");
+        Directory.GetFiles(_data.Path).Length.ShouldBe(2);
+
+        // The next start does it.
+        Upgraded(2).IsReadOnly.ShouldBeFalse();
+        Text("settings.v1.bak").ShouldBe(OldMount);
+        Json(_data.Path, "settings.json")["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+    }
+
+    private const string OldMount = """
+        { "schemaVersion": 1, "slots": [ { "slot": 1, "displayName": "EQ6", "park": { "atPark": true } } ] }
+        """;
+
+    // As File.Copy made one of a read-only file, in versions before this.
+    [Fact]
+    public void A_read_only_copy_from_an_earlier_upgrade_is_replaced()
+    {
+        File.WriteAllText(_data.File("settings.json"), OldMount);
+        File.WriteAllText(_data.File("settings.v1.bak"), "from another time");
+        File.SetAttributes(_data.File("settings.v1.bak"), FileAttributes.ReadOnly);
+        try
+        {
+            var settings = Upgraded(2);
+
+            settings.IsReadOnly.ShouldBeFalse();
+            settings.Warning.ShouldBeNull();
+            Text("settings.v1.bak").ShouldBe(OldMount);
+            Json(_data.Path, "settings.json")["schemaVersion"]!.GetValue<int>().ShouldBe(2);
+        }
+        finally
+        {
+            foreach (var file in Directory.GetFiles(_data.Path)) File.SetAttributes(file, FileAttributes.Normal);
+        }
+    }
+
+    // The older file is then only in the .bak, which the second save after this replaces.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("damaged")]
+    public void An_older_backup_that_is_recovered_from_is_kept_as_before_an_upgrade(string? live)
+    {
+        if (live is not null) File.WriteAllText(_data.File("settings.json"), live);
+        File.WriteAllText(_data.File("settings.json.bak"), OldMount);
+
+        var settings = Upgraded(2);
+        foreach (var name in new[] { "a", "b" }) settings.UpdateSlot(1, s => s with { DisplayName = name });
+
+        settings.Warning.ShouldNotBeNull().ShouldContain("settings.json.bak");
+        Text("settings.v1.bak").ShouldBe(OldMount);
+        Text("settings.json.bak").ShouldNotBe(OldMount);
+    }
+
+    [Fact]
+    public void Without_that_copy_what_was_recovered_is_used_and_nothing_is_saved()
+    {
+        File.WriteAllText(_data.File("settings.json.bak"), OldMount);
+        File.WriteAllText(_data.File("settings.v1.bak"), "from another time");
+        SettingsService settings;
+        using (new FileStream(_data.File("settings.v1.bak"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            settings = Upgraded(2);
+
+        settings.GetSlot(1).DisplayName.ShouldBe("EQ6");
+        settings.GetSlot(1).Park.AtPark.ShouldBeFalse(); // a backup may be out of date
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            w => w.ShouldContain("settings.v1.bak"), w => w.ShouldContain("changes won't be saved"));
+        Backups().ShouldBe(["settings.json.bak", "settings.v1.bak"]);
+        Text("settings.json.bak").ShouldBe(OldMount);
+        File.Exists(_data.File("settings.json")).ShouldBeFalse();
+        Upgraded(2).GetSlot(1).DisplayName.ShouldBe("EQ6");
+        Text("settings.v1.bak").ShouldBe(OldMount);
+    }
+
+    // It may be the only file there is. Held as it is here, it can be read and not replaced, nor need it be.
+    [Fact]
+    public void The_copy_from_before_an_upgrade_that_is_itself_recovered_from_stays_as_it_is()
+    {
+        File.WriteAllText(_data.File("settings.json"), "damaged");
+        File.WriteAllText(_data.File("settings.v1.bak"), OldMount);
 
         using (new FileStream(_data.File("settings.v1.bak"), FileMode.Open, FileAccess.Read, FileShare.Read))
-            Upgraded(2).IsReadOnly.ShouldBeTrue();
+            Upgraded(2).GetSlot(1).DisplayName.ShouldBe("EQ6");
 
-        Text("settings.json").ShouldBe(old);
-        Text("settings.v1.bak").ShouldBe("from another time");
-        Directory.GetFiles(_data.Path, "*.tmp").ShouldBeEmpty();
+        Text("settings.v1.bak").ShouldBe(OldMount);
+        Json(_data.Path, "settings.json")["schemaVersion"]!.GetValue<int>().ShouldBe(2);
     }
 
     // Windows renames over no read-only file: a copy that took the mark with it could not be replaced later.

@@ -386,6 +386,45 @@ public sealed class SettingsStorageTests : IDisposable
         Directory.GetFiles(_folder.Path, "*.tmp").ShouldBeEmpty();
     }
 
+    // No value found in a file does this today: each can be taken out alone. So the check is one that names nothing.
+    [Fact]
+    public void A_mount_entry_that_is_reset_whole_is_kept_as_one_that_is_left_out()
+    {
+        var root = JsonNode.Parse(With("""{ "slot": 3, "displayName": "EQ8-R" }"""))!.AsObject();
+        var reader = new SettingsReader([],
+            slot => slot.DisplayName == "EQ8-R" ? [new SettingsProblem("nowhere", "It cannot be used")] : []);
+
+        var read = reader.Read(root);
+
+        read.Value.Slots[3].DisplayName.ShouldBeEmpty();
+        read.Value.Slots[2].DisplayName.ShouldBe("the first");
+        read.Messages.ShouldBeEmpty();
+        // It begins with the mount's name, which is what marks the mount as reset.
+        read.Dropped.ShouldNotBeNull().ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            m => m.ShouldStartWith("GS Mount 3: "), m => m.ShouldContain("defaults are used"),
+            m => m.ShouldContain("EQ8-R"));
+    }
+
+    // Held for good, and as long as the file is, so that it has to be compared.
+    [Fact]
+    public void A_file_kept_earlier_that_cannot_be_compared_does_not_stop_a_new_one()
+    {
+        var text = With("""{ "slot": 2, "displayName": "EQ8-R" }""");
+        File.WriteAllText(FilePath, text);
+        const string earlier = "settings.dropped-20260101-000000.json";
+        File.WriteAllText(_folder.File(earlier), new string('x', text.Length));
+
+        using (new FileStream(_folder.File(earlier), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var settings = OpenAs("0.1.14");
+            settings.Warning.ShouldBeNull();
+            settings.UpdateSlot(1, s => s with { DisplayName = "a" });
+            var kept = Kept().Where(k => k != earlier).ShouldHaveSingleItem();
+            File.ReadAllText(_folder.File(kept)).ShouldBe(text);
+            settings.LoadMessages.ShouldHaveSingleItem().ShouldContain(kept);
+        }
+    }
+
     [Fact]
     public void Mounts_that_are_no_list_are_kept_too()
     {

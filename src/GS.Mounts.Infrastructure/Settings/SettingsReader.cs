@@ -28,7 +28,10 @@ internal sealed record SettingsData(ServerSettings Server, SortedDictionary<int,
 /// Turns a settings file's object into settings: resets whatever cannot be used to its default, saying what was
 /// changed, and brings drivers' own settings up to date. Only a failed migration stops it.
 /// </summary>
-internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> drivers)
+/// <param name="drivers">The installed drivers' settings.</param>
+/// <param name="check">For a test: what is wrong with a slot, in place of the usual check.</param>
+internal sealed class SettingsReader(
+    IReadOnlyList<IDriverSettingsSchema> drivers, Func<SlotSettings, IEnumerable<SettingsProblem>>? check = null)
 {
     private const string Version = "version";
 
@@ -57,7 +60,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             // In place, so that the file written carries the driver's settings as they now are.
             migrated |= MigrateDriver((JsonObject)entry!, number.Value);
             var node = (JsonObject)entry!.DeepClone();
-            var slot = Slot(node, number.Value, messages);
+            var slot = Slot(node, number.Value, messages, dropped);
             slots[number.Value] = slot;
         }
         return new StoreContent<SettingsData>(new SettingsData(server, slots), messages, migrated, dropped);
@@ -112,7 +115,7 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             messages);
     }
 
-    private SlotSettings Slot(JsonObject node, int number, List<string> messages)
+    private SlotSettings Slot(JsonObject node, int number, List<string> messages, List<string> dropped)
     {
         var name = $"{SlotLabel.ChooserName(number)}";
         if (node.ContainsKey("driverSettings") && node["driverSettings"] is not JsonObject)
@@ -127,7 +130,8 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
                 ? positions.FirstOrDefault(p => Text((p as JsonObject)?["name"]) == at)
                 : null;
         var was = Saved()?.DeepClone();
-        var slot = Usable(node, name, SettingsValidator.Check, () => new SlotSettings { Slot = number }, messages);
+        var slot = Usable(node, name, check ?? SettingsValidator.Check, () => new SlotSettings { Slot = number },
+            messages, dropped);
         // Parked at a position that reading has taken away or changed (a number it could not read is dropped alone,
         // which leaves other angles): connecting would write the mount type's default park position, or the changed
         // one, into a mount that stands somewhere else.
@@ -150,10 +154,11 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             : slot;
     }
 
-    // Removes whatever cannot be read or used, one value at a time, until what is left can be.
+    // Removes whatever cannot be read or used, one value at a time, until what is left can be. That the whole is reset
+    // is said in a list of its own, if there is one.
     private static T Usable<T>(
         JsonObject node, string name, Func<T, IEnumerable<SettingsProblem>> check, Func<T> defaults,
-        List<string> messages) where T : class
+        List<string> messages, List<string>? whole = null) where T : class
     {
         var removed = new List<(string Path, string Old)>();
         T? result = null;
@@ -181,7 +186,8 @@ internal sealed class SettingsReader(IReadOnlyList<IDriverSettingsSchema> driver
             }
             if (!Remove(node, path, removed))
             {
-                messages.Add($"{name}: cannot be read; defaults are used. It was {SettingsJson.Show(node)}");
+                (whole ?? messages).Add(
+                    $"{name}: cannot be read; defaults are used. It was {SettingsJson.Show(node)}.");
                 return defaults();
             }
         }

@@ -18,6 +18,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Support;
 
 namespace GS.Mounts.Infrastructure.Settings;
 
@@ -80,6 +81,8 @@ internal sealed class JsonStore<T> where T : class
     private IReadOnlyList<string> _dropped = [];
     private string? _droppedFrom;
     private string? _keptAs;
+    // The backup the content came from, and its version, if the content was brought up to date.
+    private (int Version, string Path)? _olderFrom;
     private readonly Lock _reading;
 
     /// <summary>Loads the file, if there is one.</summary>
@@ -254,6 +257,8 @@ internal sealed class JsonStore<T> where T : class
             }
             Patiently(() =>
             {
+                // Windows renames over no read-only file.
+                FolderMirror.MakeWritable(new FileInfo(kept));
                 File.Move(keeping, kept, overwrite: true);
                 return true;
             });
@@ -315,12 +320,20 @@ internal sealed class JsonStore<T> where T : class
         try
         {
             var older = version < _version;
-            if (older) KeepBeforeUpgrade(version);
+            var unkept = older ? KeepBeforeUpgrade(version, _path) : null;
             var migrated = Adopt(root, version, _path);
             if (_memoryOnly || !(migrated || LacksThisVersion())) return;
             // A driver's own settings can be brought up to date within a version of the file.
-            if (migrated && !older) KeepBeforeUpgrade(version);
-            TrySave();
+            if (migrated && !older) unkept = KeepBeforeUpgrade(version, _path);
+            if (unkept is null)
+            {
+                TrySave();
+                return;
+            }
+            Failed = true;
+            Abandon($"{_name}.json is of an older format, and it is copied before it is brought up to date. {unkept} "
+                    + $"{_name}.json itself is untouched. Its contents are used, and changes won't be saved in this "
+                    + "run.");
         }
         catch (MigrationException e)
         {
@@ -372,10 +385,18 @@ internal sealed class JsonStore<T> where T : class
     private string KeptAside(string from)
     {
         var start = $"{_name}.dropped-";
-        var length = new FileInfo(from).Length;
-        foreach (var made in new DirectoryInfo(_folder).GetFiles(start + "*.json").Where(f => f.Length == length))
-            if (Patiently(() => File.ReadAllBytes(made.FullName).AsSpan().SequenceEqual(File.ReadAllBytes(from))))
-                return made.Name;
+        var bytes = Patiently(() => File.ReadAllBytes(from));
+        foreach (var made in new DirectoryInfo(_folder).GetFiles(start + "*.json").Where(f => f.Length == bytes.Length))
+        {
+            try
+            {
+                if (Patiently(() => File.ReadAllBytes(made.FullName)).AsSpan().SequenceEqual(bytes)) return made.Name;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // It cannot be compared for now: one copy too many is better than no save.
+            }
+        }
         var name = start + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture);
         var kept = name;
         for (var i = 2; File.Exists(Path.Combine(_folder, kept + ".json")); i++) kept = $"{name}_{i}";
@@ -383,13 +404,24 @@ internal sealed class JsonStore<T> where T : class
         return kept + ".json";
     }
 
-    // The file as it stands, kept apart from the backups saving makes.
-    private void KeepBeforeUpgrade(int version)
+    // A file of an older version as it stands, kept apart from the backups saving makes. If it cannot be, says so, and
+    // nothing may then be saved over it.
+    private string? KeepBeforeUpgrade(int version, string from)
     {
-        if (_memoryOnly) return;
-        _upgrading?.Invoke();
+        if (_memoryOnly) return null;
+        // Of what is live: there is nothing to say of a backup that is taken for a file that is damaged or gone.
+        if (from == _path) _upgrading?.Invoke();
         var kept = Path.Combine(_folder, $"{_name}.v{version}.bak");
-        KeepWhole(_path, kept);
+        // It may be that copy which was recovered from.
+        if (Path.GetFullPath(from).Equals(Path.GetFullPath(kept), StringComparison.OrdinalIgnoreCase)) return null;
+        try
+        {
+            KeepWhole(from, kept);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return $"The copy, {Path.GetFileName(kept)}, could not be written or replaced: {e.Message}";
+        }
         var pattern = new Regex($"^{Regex.Escape(_name)}\\.v(\\d{{1,9}})\\.bak$", RegexOptions.IgnoreCase);
         // The one just made, whatever its number, and the highest of the others.
         var old = new DirectoryInfo(_folder).GetFiles(_name + ".v*.bak")
@@ -408,6 +440,7 @@ internal sealed class JsonStore<T> where T : class
                 _messages.Add($"{file.Name} could not be removed: {e.Message}");
             }
         }
+        return null;
     }
 
     /// <summary>The object and its schema version, or an explanation of why the text is not such a file.</summary>
@@ -477,7 +510,15 @@ internal sealed class JsonStore<T> where T : class
             return;
         }
         Recovered = true;
-        Warn($"{problem}. The contents come from {source}.");
+        var said = $"{problem}. The contents come from {source}.";
+        if (save && _olderFrom is { } older && !IsReadOnly
+            && KeepBeforeUpgrade(older.Version, older.Path) is { } unkept)
+        {
+            Abandon($"{said} That is of an older format, and it is copied before it is brought up to date. {unkept} "
+                    + "Changes won't be saved in this run.");
+            return;
+        }
+        Warn(said);
         if (save) TrySave();
     }
 
@@ -493,7 +534,7 @@ internal sealed class JsonStore<T> where T : class
             try
             {
                 var (root, version) = Parse(Patiently(() => File.ReadAllText(backup.FullName)));
-                Adopt(root, version, backup.FullName);
+                _olderFrom = Adopt(root, version, backup.FullName) ? (version, backup.FullName) : null;
                 if (version > _version) IsReadOnly = true;
                 return backup.Name;
             }
