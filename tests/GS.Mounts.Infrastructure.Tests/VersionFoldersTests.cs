@@ -20,6 +20,7 @@ using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
+using static GS.Mounts.Infrastructure.Tests.Fakes.SetFiles;
 
 namespace GS.Mounts.Infrastructure.Tests;
 
@@ -44,15 +45,6 @@ public sealed class VersionFoldersTests : IDisposable
         Pause = pause ?? (() => Thread.Sleep(100))
     };
 
-    private static BuildVersion V(string text)
-    {
-        BuildVersion.TryParse(text, out var version).ShouldBeTrue();
-        return version;
-    }
-
-    private static JsonNode Json(string folder, string name) =>
-        JsonNode.Parse(File.ReadAllText(Path.Combine(folder, name)))!;
-
     private void Live(string settings, string? sites = Sites)
     {
         File.WriteAllText(_data.File("settings.json"), settings);
@@ -60,17 +52,9 @@ public sealed class VersionFoldersTests : IDisposable
         else File.WriteAllText(_data.File("sites.json"), sites);
     }
 
-    private static string Port(int port) =>
-        $$"""{ "schemaVersion": 3, "server": { "kestrelPort": {{port}} }, "slots": [] }""";
-
     private string Set(string version) => Path.Combine(_data.Path, "BackupSettings", "GSMounts-" + version);
 
     private string Earlier(int number) => Path.Combine(Set("0.1.14"), "Earlier", number.ToString("D"));
-
-    private static int PortOf(string folder) =>
-        Json(folder, "settings.json")["server"]!["kestrelPort"]!.GetValue<int>();
-
-    private static int NumberOf(string folder) => Json(folder, "manifest.json")["sequence"]!.GetValue<int>();
 
     private string[] EarlierNames() => Directory.Exists(Path.Combine(Set("0.1.14"), "Earlier"))
         ? [.. Directory.GetDirectories(Path.Combine(Set("0.1.14"), "Earlier")).Select(d => Path.GetFileName(d)!)
@@ -542,26 +526,6 @@ public sealed class VersionFoldersTests : IDisposable
     }
 
     // --- Curves and models ---
-
-    private static readonly DateTime Night = new(2026, 11, 27, 22, 0, 0, DateTimeKind.Utc);
-
-    private const string Curve = @"Pec\Mount1Logs\a.json";
-
-    // A live file, or one of a set, with the time of writing given and not left to the clock.
-    private static void Put(string folder, string name, string text, int minute = 0)
-    {
-        var path = Path.Combine(folder, name);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        File.WriteAllText(path, text);
-        File.SetLastWriteTimeUtc(path, Night.AddMinutes(minute));
-    }
-
-    private static string Text(string folder, string name) => File.ReadAllText(Path.Combine(folder, name));
-
-    private static string[] AllFiles(string folder) => Directory.Exists(folder)
-        ? [.. Directory.GetFiles(folder, "*", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(folder, f)).Order(StringComparer.Ordinal)]
-        : [];
 
     private bool WriteOwn(string trigger = "save") => Folders().Write(V("0.1.14"), trigger);
 
@@ -1382,11 +1346,6 @@ public sealed class VersionFoldersTests : IDisposable
         Folders().Write(V(version), "save").ShouldBeTrue();
     }
 
-    // All that a folder holds, with the text of each file; not what is in BackupSettings.
-    private static string[] AllText(string folder) =>
-        [.. AllFiles(folder).Where(f => !f.StartsWith("BackupSettings", StringComparison.Ordinal))
-            .Select(f => $"{f} = {Text(folder, f)}")];
-
     [Fact]
     public void A_set_can_be_used_when_it_reads_carries_its_folder_s_version_and_is_no_newer_in_format()
     {
@@ -1681,22 +1640,6 @@ public sealed class VersionFoldersTests : IDisposable
         _log.ShouldContain(e => e.Failed && e.Message.Contains(set.Folder) && e.Message.Contains(name));
     }
 
-    // As a put leaves it that was stopped with the curves in place and nothing else.
-    private void StopAPutPartWay()
-    {
-        var work = _data.File(".gsmounts-put-0123");
-        Put(work, @"new\settings.json", "{}");
-        Directory.CreateDirectory(Path.Combine(work, "was"));
-        Directory.CreateDirectory(Path.Combine(work, "old"));
-        Directory.Move(_data.File("Pec"), Path.Combine(work, "old", "Pec"));
-        Put(_data.Path, Curve, "of the set");
-        File.WriteAllLines(Path.Combine(work, "copied.txt"),
-        [
-            "settings.json|2|" + Night.Ticks.ToString("D"), "Pec|folder", @"Pec\Mount1Logs|folder",
-            $"{Curve}|10|{Night.Ticks:D}"
-        ]);
-    }
-
     [Fact]
     public void Live_files_left_part_replaced_are_put_right_when_asked_and_first_of_all()
     {
@@ -1704,16 +1647,16 @@ public sealed class VersionFoldersTests : IDisposable
         SetOf("0.1.15", 5002);
         var before = AllText(_data.Path);
 
-        StopAPutPartWay();
+        StopAPutPartWay(_data.Path);
         Folders().MendLive(out _);
         AllText(_data.Path).ShouldBe(before);
 
-        StopAPutPartWay();
+        StopAPutPartWay(_data.Path);
         Folders().BeginAgain(V("0.1.16"), UsableSet("0.1.14")).ShouldNotBeNull();
         AllText(_data.Path).ShouldBe(before);
         ShouldHaveCurvesOf(5002, Path.Combine(Set("0.1.16"), "Earlier", "1"));
 
-        StopAPutPartWay();
+        StopAPutPartWay(_data.Path);
         Folders().PutInPlace(UsableSet("0.1.14")).ShouldBeTrue();
         ShouldHaveCurvesOf(5001, _data.Path);
         Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
@@ -1727,7 +1670,7 @@ public sealed class VersionFoldersTests : IDisposable
         var before = AllText(_data.Path);
         Folders().MendLive(out _).ShouldBeTrue(); // nothing to mend
 
-        StopAPutPartWay();
+        StopAPutPartWay(_data.Path);
         // The set's curve, in place: its folder cannot be taken out again while it is open.
         using (new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
@@ -1753,7 +1696,7 @@ public sealed class VersionFoldersTests : IDisposable
         Folders().MendLive(out var none).ShouldBeTrue();
         none.ShouldBeNull();
 
-        StopAPutPartWay();
+        StopAPutPartWay(_data.Path);
         var work = _data.File(".gsmounts-put-0123");
         foreach (var file in new[] { "settings.json", "sites.json" })
             File.Copy(_data.File(file), Path.Combine(work, "was", file));
@@ -1778,7 +1721,7 @@ public sealed class VersionFoldersTests : IDisposable
     public void Live_files_that_are_part_replaced_are_kept_as_no_version_s_set()
     {
         SetOf("0.1.14", 5001);
-        StopAPutPartWay();
+        StopAPutPartWay(_data.Path);
 
         Folders().Write(V("0.1.14"), "version-change", own: false).ShouldBeFalse();
         Folders().Write(V("0.1.15"), "save").ShouldBeFalse();

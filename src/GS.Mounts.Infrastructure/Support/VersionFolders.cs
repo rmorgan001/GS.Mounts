@@ -208,6 +208,22 @@ public sealed class VersionFolders
     private static bool Newer(JsonObject? file, int schema) =>
         file?["schemaVersion"] is JsonValue value && value.TryGetValue(out double format) && format > schema;
 
+    /// <summary>
+    /// True if the live settings or sites are in a format newer than this build writes. A file that is not there or
+    /// cannot be read counts as not newer; that it cannot be read is logged. Never throws.
+    /// </summary>
+    public bool LiveIsNewer()
+    {
+        lock (_gate) return IsNewer(Settings, _settingsSchema) || IsNewer(Sites, _sitesSchema);
+
+        bool IsNewer(string name, int schema)
+        {
+            var newer = false;
+            Attempt($"reading the format of {name}", () => Patiently(() => newer = Newer(Read(_data, name), schema)));
+            return newer;
+        }
+    }
+
     // The server keeps no notes of its own among the sites, so any difference there is one of settings.
     private static bool Differs(JsonObject settings, JsonObject? sites, Set newest) =>
         SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Settings
