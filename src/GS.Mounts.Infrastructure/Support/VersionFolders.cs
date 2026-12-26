@@ -22,14 +22,20 @@ namespace GS.Mounts.Infrastructure.Support;
 /// <summary>
 /// The copies of the settings kept for each version of this program (docs/specs/settings-backups.md): one folder for
 /// each version in <c>BackupSettings</c> in the data folder, holding that version's newest set and, in
-/// <c>Earlier</c>, the five before it by number. A set is complete, the access code's hash included, so these
-/// folders are not for handing over. Safe for use by several threads.
+/// <c>Earlier</c>, the five before it by number. A set is the settings, the sites, a manifest and the PEC curves and
+/// pointing models. It is complete, the access code's hash included, so these folders are not for handing over. Safe
+/// for use by several threads.
 /// <para>
 /// A new set is built in a <c>.tmp-</c> folder and then takes the place of the newest in steps, each of which is one
-/// rename. The newest set's files go out to <c>.leaving</c>; that folder is renamed <c>.left</c> once it has them all;
-/// the new files go in; and <c>.left</c> is then filed in <c>Earlier</c> or removed. While there is a <c>.leaving</c>,
-/// the files still in place are the old ones. While there is a <c>.left</c>, they are the new ones. So whatever
+/// rename. The newest set's parts go out to <c>.leaving</c>; that folder is renamed <c>.left</c> once it has them all;
+/// the new parts go in; and <c>.left</c> is then filed in <c>Earlier</c> or removed. While there is a <c>.leaving</c>,
+/// the parts still in place are the old ones. While there is a <c>.left</c>, they are the new ones. So whatever
 /// stops it part way, <see cref="PutRight"/> can tell which is which, and puts the old set back whole.
+/// </para>
+/// <para>
+/// A newest set that keeps its number has its curves and models brought up to date where they are, file by file, and
+/// then its three files replaced in the same steps through folders of other names, <c>.leaving-files</c> and
+/// <c>.left-files</c>, which say that the curves and models in place are not part of the exchange.
 /// </para>
 /// </summary>
 public sealed class VersionFolders
@@ -45,8 +51,27 @@ public sealed class VersionFolders
     private const string About = "manifest.json";
     private const string PartSet = ".tmp-";
 
-    // What a set is made of.
-    private static readonly string[] Parts = [Settings, Sites, About];
+    // There from the first change to a set's curves or models until its manifest has the time of it.
+    private const string Behind = ".updating";
+
+    // The highest number believed: one above it was not given by this program, and could leave no next number.
+    private const int HighestNumber = 1_000_000_000;
+
+    // An antivirus or a backup holds a file for a moment, and a folder cannot be renamed while a file in it is held:
+    // how often to try again, and how long to wait between.
+    private const int Tries = 10;
+    private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(100);
+
+    // What a set is made of. The folders have the names they have in the data folder.
+    private static readonly string[] Trees = ["Pec", "PointingModels"];
+    private static readonly string[] Files = [Settings, Sites, About];
+    private static readonly string[] Parts = [.. Files, .. Trees];
+
+    // The two exchanges a set can be part way through: the whole of it, or its files alone.
+    private sealed record Exchange(string Leaving, string Left, string[] Parts);
+
+    private static readonly Exchange Whole = new(".leaving", ".left", Parts);
+    private static readonly Exchange FilesOnly = new(".leaving-files", ".left-files", Files);
 
     // As JsonStore judges a file: one that has a name twice in an object is damaged.
     private static readonly JsonDocumentOptions Strict = new() { AllowDuplicateProperties = false };
@@ -55,13 +80,19 @@ public sealed class VersionFolders
     private readonly SnapshotEnvironment _environment;
     private readonly Action<bool, string> _log;
     private readonly TimeProvider _time;
+    private readonly int _settingsSchema;
+    private readonly int _sitesSchema;
     private readonly Lock _gate = new();
+    // The folders written to by this object, for when the list of them has been deleted too.
+    private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
+    private bool _saidNewer;
+    private bool _saidDeleted;
 
     /// <summary>The sets of a data folder's settings.</summary>
-    /// <param name="dataFolder">The folder of settings.json and sites.json.</param>
+    /// <param name="dataFolder">The folder of settings.json, sites.json, Pec and PointingModels.</param>
     /// <param name="environment">For the manifest.</param>
-    /// <param name="settingsSchema">The format of settings.json this build writes. Not used yet.</param>
-    /// <param name="sitesSchema">The format of sites.json this build writes. Not used yet.</param>
+    /// <param name="settingsSchema">The format of settings.json this build writes.</param>
+    /// <param name="sitesSchema">The format of sites.json this build writes.</param>
     /// <param name="log">Takes what happened; true marks a failure.</param>
     /// <param name="time">The clock.</param>
     public VersionFolders(
@@ -70,6 +101,8 @@ public sealed class VersionFolders
     {
         _data = dataFolder;
         _environment = SetContents.Forgiving(environment, log);
+        _settingsSchema = settingsSchema;
+        _sitesSchema = sitesSchema;
         _log = log;
         _time = time ?? TimeProvider.System;
         Root = Path.Combine(dataFolder, Name);
@@ -77,6 +110,9 @@ public sealed class VersionFolders
 
     /// <summary>The folder that holds a folder for each version.</summary>
     public string Root { get; }
+
+    // Waits before a rename is tried again. A test can let go of a held file here instead.
+    internal Action Pause { get; init; } = () => Thread.Sleep(Between);
 
     /// <summary>A version's folder, which may not be there.</summary>
     /// <param name="version">The version.</param>
@@ -86,14 +122,19 @@ public sealed class VersionFolders
     private string WrittenList => Path.Combine(Root, "written.txt");
 
     /// <summary>
-    /// Writes the live settings and sites as a version's newest set. If a setting or a site differs from the newest
-    /// set there, that set is kept in <c>Earlier</c> and the new one has the next number. If only the server's own
-    /// notes differ, the newest set is brought up to date and keeps its number. Never throws: a failure is logged and
-    /// leaves the newest set as it was.
+    /// Writes the live settings, sites, curves and models as a version's newest set. If a setting or a site differs
+    /// from the newest set there, that set is kept in <c>Earlier</c> and the new one has the next number. If only the
+    /// server's own notes, curves or models differ, the newest set is brought up to date and keeps its number. A newest
+    /// set that is damaged is kept in <c>Earlier</c> too, and a new one follows it. Never throws: a failure is logged
+    /// and leaves the newest set usable, with the number it had.
     /// </summary>
     /// <param name="version">The version whose set it is.</param>
     /// <param name="trigger">Why it is written, for the manifest.</param>
-    /// <param name="own">The version is the running one. Makes no difference yet.</param>
+    /// <param name="own">
+    /// The version is the running one. Then nothing is written while the live files are in a format this build cannot
+    /// save, nor to a folder that has been deleted since it was written, and a newest set with another version's line
+    /// counts as damaged. False files the live files to the version that wrote them, whose set is not judged so.
+    /// </param>
     /// <returns>True if the newest set is now as the live files are.</returns>
     public bool Write(BuildVersion version, string trigger, bool own = true)
     {
@@ -103,33 +144,18 @@ public sealed class VersionFolders
             try
             {
                 // Before the first save there is nothing to keep.
-                if (!File.Exists(Path.Combine(_data, Settings))) return false;
-                var settings = Read(_data, Settings)!;
-                var sites = Read(_data, Sites);
+                if (Live(Settings) is not { } settings) return false;
+                var sites = Live(Sites);
+                if (own && !MayWrite(version, settings, sites)) return false;
 
                 Directory.CreateDirectory(folder);
                 PutRight(folder);
-                var newest = Newest(folder);
-                var altered = newest is null
-                    ? SetContents.Altered.Settings
-                    : SetContents.Compare(settings, newest.Settings);
-                // The server keeps no notes of its own among the sites.
-                if (SetContents.Compare(sites, newest?.Sites) != SetContents.Altered.Nothing)
-                    altered = SetContents.Altered.Settings;
+                var newest = Newest(folder, own ? version : null);
+                if (newest is { Damage: null } && !Differs(settings, sites, newest))
+                    Update(folder, version, trigger, settings, sites, newest);
+                else Add(folder, version, trigger, settings, sites, newest);
 
-                if (altered == SetContents.Altered.Settings)
-                {
-                    // Above every number in Earlier, whatever has been done to the folder by hand.
-                    var highest = Numbered(folder).Select(e => e.Number).DefaultIfEmpty(0).Max();
-                    int? leaving = newest is null ? null : Math.Max(newest.Number, checked(highest + 1));
-                    var number = checked((leaving ?? highest) + 1);
-                    Replace(folder, Build(folder, version, trigger, settings, sites, number), leaving);
-                    Attempt("removing the oldest sets", () => Prune(folder));
-                    _log(false, $"Settings of {version} ({trigger}) kept as set {number} in {folder}");
-                }
-                else if (altered == SetContents.Altered.Bookkeeping)
-                    Replace(folder, Build(folder, version, trigger, settings, sites, newest!.Number), null);
-
+                _written.Add(version.FolderName);
                 // Looked at each time, for a run that ended between the first set and this.
                 Attempt("listing the folder as written", () => List(version));
                 return true;
@@ -143,7 +169,72 @@ public sealed class VersionFolders
         }
     }
 
-    /// <summary>The number of a version's newest set; null if it has none or its number cannot be read.</summary>
+    // Whether the running version has anything of its own to keep, and a folder to keep it in.
+    private bool MayWrite(BuildVersion version, JsonObject settings, JsonObject? sites)
+    {
+        if (Newer(settings, _settingsSchema) || Newer(sites, _sitesSchema))
+        {
+            if (!_saidNewer)
+                _log(false, $"Settings of {version} not kept: the live files are in a newer format than it can save");
+            _saidNewer = true;
+            return false;
+        }
+        if (Directory.Exists(FolderOf(version))
+            || !(_written.Contains(version.FolderName) || IsListed(version))) return true;
+        if (!_saidDeleted) _log(false, $"Settings of {version} not kept: {FolderOf(version)} has been deleted");
+        _saidDeleted = true;
+        return false;
+    }
+
+    private static bool Newer(JsonObject? file, int schema) =>
+        file?["schemaVersion"] is JsonValue value && value.TryGetValue(out double format) && format > schema;
+
+    // The server keeps no notes of its own among the sites, so any difference there is one of settings.
+    private static bool Differs(JsonObject settings, JsonObject? sites, Set newest) =>
+        SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Settings
+        || SetContents.Compare(sites, newest.Sites) != SetContents.Altered.Nothing;
+
+    // A new set takes the newest one's place, and that one is filed.
+    private void Add(
+        string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set? newest)
+    {
+        // Above every number in Earlier, whatever has been done to the folder by hand.
+        var highest = Taken(folder).DefaultIfEmpty(0).Max();
+        int? leaving = newest is null ? null : Math.Max(newest.Number ?? 0, highest + 1);
+        var number = (leaving ?? highest) + 1;
+        var made = Build(folder, version, trigger, settings, sites, number);
+        foreach (var tree in Trees)
+            FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(made, tree), () => { });
+        Replace(folder, Whole, made, leaving);
+        if (newest?.Damage is { } damage)
+            _log(true, $"The newest set of {version} was damaged and is now set {leaving} in Earlier: {damage}");
+        Attempt("removing a mark", () => File.Delete(Path.Combine(folder, Behind)));
+        Attempt("removing the oldest sets", () => Prune(folder));
+        _log(false, $"Settings of {version} ({trigger}) kept as set {number} in {folder}");
+    }
+
+    // The newest set is made as the live files are and keeps its number. The files come last: the manifest's time is
+    // that of the last change, and a failure among the curves and models leaves all three as they were.
+    private void Update(
+        string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set newest)
+    {
+        var behind = Path.Combine(folder, Behind);
+        foreach (var tree in Trees)
+            FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(folder, tree),
+                () => File.WriteAllBytes(behind, []));
+        // The mark may also be from a run that ended before the manifest was written.
+        if (!File.Exists(behind) && HasLine(newest.Settings) && HasLine(newest.Sites)
+            && SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Nothing) return;
+        Replace(folder, FilesOnly, Build(folder, version, trigger, settings, sites, newest.Number!.Value), null);
+        Attempt("removing a mark", () => File.Delete(behind));
+    }
+
+    // A set put together by hand may have no version line, and could then never be put back: it is given one.
+    private static bool HasLine(JsonObject? file) => file is null || file["appVersion"] is not null;
+
+    /// <summary>
+    /// The number of a version's newest set; null if it has none, or if its number cannot be read, which is logged.
+    /// </summary>
     /// <param name="version">The version.</param>
     public int? NewestNumber(BuildVersion version)
     {
@@ -153,10 +244,12 @@ public sealed class VersionFolders
             {
                 var folder = FolderOf(version);
                 PutRight(folder);
-                return Number(Read(folder, About));
+                if (PartsIn(folder).Count == 0) return null;
+                return Number(Read(folder, About)) ?? throw new InvalidDataException($"{folder} has no number");
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidDataException)
             {
+                _log(true, $"The number of the newest set of {version} cannot be read: {e.Message}");
                 return null;
             }
         }
@@ -170,7 +263,7 @@ public sealed class VersionFolders
         {
             try
             {
-                return Written().Contains(version.FolderName, StringComparer.OrdinalIgnoreCase);
+                return IsListed(version);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             {
@@ -180,38 +273,71 @@ public sealed class VersionFolders
         }
     }
 
-    private sealed record Set(int Number, JsonObject Settings, JsonObject? Sites);
+    // A set as it was found. One that is damaged says in what way, and may have no number or settings.
+    private sealed record Set(int? Number, JsonObject? Settings, JsonObject? Sites, string? Damage);
 
-    // The newest set, or null if no part of one is there. One that cannot be read is not to be written over.
-    private static Set? Newest(string folder)
+    // The newest set, or null if no part of one is there. A file that another program holds is no damage: that throws.
+    // With an owner, a file with another version's line is damage too.
+    private static Set? Newest(string folder, BuildVersion? owner)
     {
-        if (!Parts.Any(p => File.Exists(Path.Combine(folder, p)))) return null;
-        return new Set(
-            Number(Read(folder, About)) ?? throw new IOException($"The newest set in {folder} has no number"),
-            Read(folder, Settings) ?? throw new IOException($"The newest set in {folder} has no {Settings}"),
-            Read(folder, Sites));
+        if (PartsIn(folder).Count == 0) return null;
+        int? number = null;
+        JsonObject? settings = null;
+        JsonObject? sites = null;
+        try
+        {
+            number = Number(Read(folder, About));
+            settings = Read(folder, Settings) ?? throw new InvalidDataException($"it has no {Settings}");
+            sites = Read(folder, Sites);
+            if (owner is { } version && (OfAnother(settings, version) || OfAnother(sites, version)))
+                throw new InvalidDataException("it has another version's line");
+            if (number is null) throw new InvalidDataException("it has no number");
+            return new Set(number, settings, sites, null);
+        }
+        catch (InvalidDataException e)
+        {
+            return new Set(number, settings, sites, e.Message);
+        }
     }
 
-    private static int? Number(JsonObject? manifest) =>
-        manifest?["sequence"] is JsonValue value && value.TryGetValue(out int number) && number > 0 ? number : null;
+    private static bool OfAnother(JsonObject? file, BuildVersion version) =>
+        file?["appVersion"] is { } line
+        && !(line is JsonValue value && value.TryGetValue(out string? text) && text == version.ToString());
 
-    // Null if the file is not there.
+    private static int? Number(JsonObject? manifest) =>
+        manifest?["sequence"] is JsonValue value && value.TryGetValue(out int number)
+        && number is > 0 and <= HighestNumber ? number : null;
+
+    // A live file; null if there is none. A save leaves an instant with only the backup in place, and that is no
+    // reason to think that the user has no sites.
+    private JsonObject? Live(string name)
+    {
+        var file = Read(_data, name);
+        if (file is null && File.Exists(Path.Combine(_data, name + ".bak")))
+            throw new IOException($"{name} is not there for now, though its backup is");
+        return file;
+    }
+
+    // Null if the file is not there. One that does not hold an object throws InvalidDataException.
     private static JsonObject? Read(string folder, string name)
     {
         var path = Path.Combine(folder, name);
-        if (!File.Exists(path)) return null;
         try
         {
             return JsonNode.Parse(File.ReadAllText(path), documentOptions: Strict) as JsonObject
                    ?? throw new JsonException("The file does not hold an object");
         }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null;
+        }
         catch (JsonException e)
         {
-            throw new IOException($"{path} cannot be read: {e.Message}", e);
+            throw new InvalidDataException($"{path} cannot be read: {e.Message}", e);
         }
     }
 
-    // A whole set in a folder of its own, not yet in its place. Returns the folder.
+    // A set's three files in a folder of their own, not yet in their place. Returns the folder.
     private string Build(
         string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, int number)
     {
@@ -238,22 +364,23 @@ public sealed class VersionFolders
         stream.Flush(flushToDisk: true);
     }
 
-    // Puts a built set in the newest one's place. That one is filed under the number given, or removed for null.
-    private void Replace(string folder, string made, int? number)
+    // Puts what was built in the newest set's place. What was there is filed under the number given, or removed for
+    // null.
+    private void Replace(string folder, Exchange exchange, string made, int? number)
     {
-        var leaving = Path.Combine(folder, ".leaving");
-        var left = Path.Combine(folder, ".left");
-        // Made for a first set too: it is what says that the files in place are new and not yet all there.
+        var leaving = Path.Combine(folder, exchange.Leaving);
+        var left = Path.Combine(folder, exchange.Left);
+        // Made for a first set too: it is what says that the parts in place are new and not yet all there.
         Directory.CreateDirectory(leaving);
-        MoveParts(folder, leaving);
-        Directory.Move(leaving, left);
-        MoveParts(made, folder);
+        MoveParts(folder, leaving, exchange.Parts);
+        MoveFolder(leaving, left);
+        MoveParts(made, folder, exchange.Parts);
         // Once this is done the new set is the newest.
         if (number is { } n)
         {
             var earlier = Path.Combine(folder, "Earlier");
             Directory.CreateDirectory(earlier);
-            Directory.Move(left, Path.Combine(earlier, n.ToString(CultureInfo.InvariantCulture)));
+            MoveFolder(left, Path.Combine(earlier, n.ToString(CultureInfo.InvariantCulture)));
         }
         else Remove(folder, left);
         Attempt("removing an empty folder", () => Directory.Delete(made));
@@ -263,35 +390,76 @@ public sealed class VersionFolders
     private void PutRight(string folder)
     {
         if (!Directory.Exists(folder)) return;
-        var leaving = Path.Combine(folder, ".leaving");
-        var left = Path.Combine(folder, ".left");
-        if (Directory.Exists(left))
+        foreach (var exchange in new[] { Whole, FilesOnly })
         {
-            foreach (var part in Parts) File.Delete(Path.Combine(folder, part));
-            // This may be stopped too: from here the files in place are again the old ones.
-            Directory.Move(left, leaving);
-        }
-        if (Directory.Exists(leaving))
-        {
-            MoveParts(leaving, folder);
-            Directory.Delete(leaving, true);
+            var leaving = Path.Combine(folder, exchange.Leaving);
+            var left = Path.Combine(folder, exchange.Left);
+            if (Directory.Exists(left))
+            {
+                // Renamed out of the way, as a folder cannot be deleted in one step.
+                var going = Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(going);
+                MoveParts(folder, going, exchange.Parts);
+                // This may be stopped too: from here the parts in place are again the old ones.
+                MoveFolder(left, leaving);
+            }
+            if (Directory.Exists(leaving))
+            {
+                MoveParts(leaving, folder, exchange.Parts);
+                Directory.Delete(leaving, true);
+            }
         }
         foreach (var part in Directory.GetDirectories(folder, PartSet + "*"))
             Attempt("removing a part set", () => Directory.Delete(part, true));
     }
 
-    private static void MoveParts(string from, string to)
+    // The names of the parts of a set that a folder has. A folder that is there and cannot be listed throws, so that
+    // no part is ever taken for missing and removed with the folder it is in.
+    private static HashSet<string> PartsIn(string folder)
     {
-        foreach (var part in Parts)
-            if (File.Exists(Path.Combine(from, part)))
-                File.Move(Path.Combine(from, part), Path.Combine(to, part), overwrite: true);
+        try
+        {
+            return new DirectoryInfo(folder).GetFileSystemInfos().Select(e => e.Name)
+                .Where(n => Parts.Contains(n, StringComparer.OrdinalIgnoreCase))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return [];
+        }
+    }
+
+    private void MoveParts(string from, string to, string[] parts)
+    {
+        var there = PartsIn(from);
+        foreach (var part in parts.Where(there.Contains))
+            if (Trees.Contains(part)) MoveFolder(Path.Combine(from, part), Path.Combine(to, part));
+            else Patiently(() => File.Move(Path.Combine(from, part), Path.Combine(to, part), overwrite: true));
+    }
+
+    private void MoveFolder(string from, string to) => Patiently(() => Directory.Move(from, to));
+
+    private void Patiently(Action action)
+    {
+        for (var attempt = 1;; attempt++)
+        {
+            try
+            {
+                action();
+                return;
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < Tries)
+            {
+                Pause();
+            }
+        }
     }
 
     // Renamed first, so that a set is never seen part removed. Throws only if it is still whole.
     private void Remove(string folder, string set)
     {
         var going = Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"));
-        Directory.Move(set, going);
+        MoveFolder(set, going);
         Attempt("removing a set", () => Directory.Delete(going, true));
     }
 
@@ -304,30 +472,47 @@ public sealed class VersionFolders
     // The sets in Earlier. A folder not named as this program names one is not a set.
     private static List<(string Path, int Number)> Numbered(string folder)
     {
-        var found = new List<(string, int)>();
         var earlier = Path.Combine(folder, "Earlier");
-        if (!Directory.Exists(earlier)) return found;
-        foreach (var path in Directory.GetDirectories(earlier))
-        {
-            var name = Path.GetFileName(path);
-            if (int.TryParse(name, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && number > 0
-                && name[0] != '0')
-                found.Add((path, number));
-        }
-        return found;
+        return Directory.Exists(earlier)
+            ? [.. Directory.GetDirectories(earlier).Select(p => (p, NumberOf(p))).Where(e => e.Item2 > 0)]
+            : [];
+    }
+
+    // The numbers no set can be filed under. A file with a number for its name is in the way as much as a set is.
+    private static IEnumerable<int> Taken(string folder)
+    {
+        var earlier = Path.Combine(folder, "Earlier");
+        return Directory.Exists(earlier)
+            ? Directory.GetFileSystemEntries(earlier).Select(NumberOf).Where(n => n > 0)
+            : [];
+    }
+
+    // The number a path in Earlier is named by; 0 if it is not named as this program names a set.
+    private static int NumberOf(string path)
+    {
+        var name = Path.GetFileName(path);
+        return int.TryParse(name, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+               && number <= HighestNumber && name[0] != '0' ? number : 0;
     }
 
     private string[] Written() => File.Exists(WrittenList)
         ? [.. File.ReadAllLines(WrittenList).Select(l => l.Trim()).Where(l => l.Length > 0)]
         : [];
 
+    private bool IsListed(BuildVersion version) =>
+        Written().Contains(version.FolderName, StringComparer.OrdinalIgnoreCase);
+
     private void List(BuildVersion version)
     {
-        var written = Written();
-        if (written.Contains(version.FolderName, StringComparer.OrdinalIgnoreCase)) return;
+        if (IsListed(version)) return;
         // Whole or not at all: part of a name could be the name of another version's folder.
         var next = WrittenList + ".tmp";
-        File.WriteAllLines(next, [.. written, version.FolderName]);
+        using (var stream = new FileStream(next, FileMode.Create, FileAccess.Write))
+        {
+            using (var writer = new StreamWriter(stream, leaveOpen: true))
+                foreach (var name in (string[])[.. Written(), version.FolderName]) writer.WriteLine(name);
+            stream.Flush(flushToDisk: true);
+        }
         File.Move(next, WrittenList, overwrite: true);
     }
 
