@@ -18,6 +18,11 @@ using Microsoft.Win32.SafeHandles;
 
 namespace GS.Mounts.Infrastructure.Support;
 
+/// <summary>A folder is there and cannot be listed: waiting a moment does not mend that.</summary>
+/// <param name="message">What cannot be reached, and why.</param>
+/// <param name="cause">What was thrown.</param>
+internal sealed class OutOfReachException(string message, Exception? cause = null) : IOException(message, cause);
+
 /// <summary>
 /// Makes one folder hold what another holds, copying only what differs. Files being written, whose names end
 /// <c>.tmp</c> or begin <c>.write-</c>, are left out.
@@ -32,6 +37,9 @@ internal static partial class FolderMirror
 
     private const string Part = ".write-";
 
+    // ERROR_SHARING_VIOLATION, as Windows says of a file that another program holds.
+    internal const int InUse = unchecked((int)0x80070020);
+
     /// <summary>
     /// Brings the target up to date, file by file. A file whose length or time of writing differs is copied under a
     /// temporary name and then renamed, so none is ever half written, and only then is anything removed. Files that
@@ -39,6 +47,7 @@ internal static partial class FolderMirror
     /// the next call finishes the work. Links to other folders are followed in the source, but for one that leads back
     /// to a folder it is in, which counts as one that cannot be listed. In the target they are not: a link there is
     /// itself removed, and what it points at is left alone. A file there that is read-only is replaced or removed too.
+    /// Gives how many times the source was gone through.
     /// </summary>
     /// <param name="source">
     /// The folder to copy. If it is not there, the target is left as it is: only a folder that is there can say that a
@@ -50,25 +59,56 @@ internal static partial class FolderMirror
     /// Called at the end with each folder within the source that is there and could not be listed. What the target has
     /// of it is left as it is.
     /// </param>
+    /// <param name="unread">
+    /// Called at the end with each file of the source that could not be read, of which the target keeps the copy it
+    /// has. If the source itself is there and cannot be listed, that is then told to <paramref name="unreached"/>.
+    /// Null has both thrown.
+    /// </param>
+    /// <param name="apart">
+    /// A folder that is no part of the source, if there is one: a link to it, into it, or to a folder it is in is not
+    /// followed, and counts as one that cannot be listed.
+    /// </param>
     /// <exception cref="IOException">The source could not be listed, or a file copied or removed.</exception>
     /// <exception cref="UnauthorizedAccessException">The same.</exception>
-    public static void Update(string source, string target, Action changing, Action<string> unreached)
+    public static int Update(
+        string source, string target, Action changing, Action<string> unreached, Action<string>? unread = null,
+        string? apart = null)
     {
         var told = false;
+        var kept = apart is null ? null : RealPath(apart);
+        if (kept is not null && IsLink(new DirectoryInfo(source)) && RealPath(source) is { } place
+            && (IsWithin(place, kept) || IsWithin(kept, place)))
+        {
+            unreached(source);
+            return 0;
+        }
         for (var pass = 1; pass <= Passes; pass++)
         {
-            if (List(source, live: true) is not { } wanted) return;
-            var still = CopyAll(wanted.Entries, target, Changing);
-            // A file moved from a folder not yet listed to one already listed is in neither list. So nothing is
-            // removed until two lists, one before the copying and one after, have the same names.
-            if (!still || !Same(wanted, List(source, live: true))) continue;
-            // A folder that could not be listed may be on its way out, and is then not in the next list.
-            if (wanted.Unreached.Count > 0 && pass < PassesToReach) continue;
+            var missed = new List<string>();
+            Tree wanted;
+            try
+            {
+                if (List(source, live: true, kept) is not { } found) return pass;
+                wanted = found;
+                var still = CopyAll(wanted.Entries, target, Changing, unread is null ? null : missed.Add);
+                // A file moved from a folder not yet listed to one already listed is in neither list. So nothing is
+                // removed until two lists, one before the copying and one after, have the same names.
+                if (!still || !Same(wanted, List(source, live: true, kept))) continue;
+            }
+            catch (OutOfReachException) when (unread is not null)
+            {
+                unreached(source);
+                return pass;
+            }
+            // A folder that could not be listed may be on its way out, and is then not in the next list. A link that
+            // is refused is there to stay.
+            if (wanted.Unreached.Count > wanted.Refused.Count && pass < PassesToReach) continue;
             RemoveOthers(target, wanted, Changing);
             foreach (var name in wanted.Unreached) unreached(Path.Combine(source, name));
-            return;
+            foreach (var file in missed) unread!(file);
+            return pass;
         }
-        throw new IOException($"The files in {source} were being moved all the time it was copied");
+        throw new IOException($"The files in {source} were being moved all the time it was copied", InUse);
 
         void Changing()
         {
@@ -78,9 +118,58 @@ internal static partial class FolderMirror
         }
     }
 
+    /// <summary>
+    /// Adds to a target what it lacks of a file or a folder. What the target has stays as it is. Links are followed,
+    /// but for one that leads back to a folder it is in. Does nothing if there is no source.
+    /// </summary>
+    /// <param name="source">The file or the folder to copy from.</param>
+    /// <param name="target">Where it goes; made, with the folders it is in, if it is needed.</param>
+    /// <param name="unreached">Called with each folder within the source that is there and could not be listed.</param>
+    /// <exception cref="IOException">The source could not be listed, or a file not copied.</exception>
+    /// <exception cref="UnauthorizedAccessException">The same.</exception>
+    public static void Fill(string source, string target, Action<string> unreached)
+    {
+        if (File.Exists(source))
+        {
+            Add(new FileInfo(source), target);
+            return;
+        }
+        if (List(source, live: true) is not { } held) return;
+        Directory.CreateDirectory(target);
+        foreach (var (name, entry) in held.Entries)
+        {
+            var to = Path.Combine(target, name);
+            if (entry is FileInfo file) Add(file, to);
+            else if (!File.Exists(to)) Directory.CreateDirectory(to);
+        }
+        foreach (var name in held.Unreached) unreached(Path.Combine(source, name));
+
+        void Add(FileInfo file, string to)
+        {
+            var folder = Path.GetDirectoryName(to)!;
+            // The target has another thing of that name, there or where a folder it is in would be.
+            if (Path.Exists(to) || File.Exists(folder)) return;
+            Directory.CreateDirectory(folder);
+            Copy(file, to, () => { }, null);
+        }
+    }
+
+    /// <summary>
+    /// True if a folder has every file that another has, each with the same length and time of writing. If a folder in
+    /// the other cannot be listed it is false.
+    /// </summary>
+    /// <param name="folder">The folder.</param>
+    /// <param name="other">The other. If it is not there, there is nothing to have.</param>
+    /// <exception cref="IOException">The other could not be listed.</exception>
+    public static bool Holds(string folder, string other) =>
+        List(other, live: true) is not { } wanted
+        || (wanted.Unreached.Count == 0 && wanted.Entries.All(e =>
+            e.Value is not FileInfo file || IsSame(file, new FileInfo(Path.Combine(folder, e.Key)))));
+
     // What is in a folder, by path within it, each folder before what it holds; and the folders in it that are there
-    // and could not be listed, which are not among the entries.
-    private sealed record Tree(Dictionary<string, FileSystemInfo> Entries, HashSet<string> Unreached)
+    // and could not be listed, which are not among the entries. Of these, some are links that are never followed.
+    private sealed record Tree(
+        Dictionary<string, FileSystemInfo> Entries, HashSet<string> Unreached, HashSet<string> Refused)
     {
         // The name is of a folder that could not be listed, or of something in one.
         public bool IsUnreached(string name) => Unreached.Any(u =>
@@ -89,10 +178,12 @@ internal static partial class FolderMirror
     }
 
     // Null if the folder is not there. One that is there and cannot be listed throws: it must never be taken for an
-    // empty one. In the live folder that is so of the folder itself only, and those within it are noted.
-    private static Tree? List(string root, bool live)
+    // empty one. In the live folder that is so of the folder itself only, and those within it are noted. With the real
+    // path of a folder that is no part of it, links that meet that folder are refused.
+    private static Tree? List(string root, bool live, string? apart = null)
     {
-        var tree = new Tree(new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase));
+        var tree = new Tree(new(StringComparer.OrdinalIgnoreCase), new(StringComparer.OrdinalIgnoreCase),
+            new(StringComparer.OrdinalIgnoreCase));
         FileSystemInfo[] top;
         try
         {
@@ -102,6 +193,10 @@ internal static partial class FolderMirror
         {
             return null;
         }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new OutOfReachException($"{root} cannot be listed: {e.Message}", e);
+        }
         Add(top);
         return tree;
 
@@ -110,9 +205,11 @@ internal static partial class FolderMirror
             foreach (var entry in inside.Where(e => !live || !BeingWritten(e)))
             {
                 var name = Path.GetRelativePath(root, entry.FullName);
-                if (live && entry is DirectoryInfo link && IsLink(link) && LeadsBack(root, name))
+                if (live && entry is DirectoryInfo link && IsLink(link) && MayFollow(root, name, apart) is var may
+                    && may != true)
                 {
                     tree.Unreached.Add(name);
+                    if (may == false) tree.Refused.Add(name);
                     continue;
                 }
                 FileSystemInfo[] within = [];
@@ -134,18 +231,26 @@ internal static partial class FolderMirror
         }
     }
 
-    // True if a link leads to a folder that it is in, or to one above that, or if where it leads cannot be told. One
+    // False if a link leads to a folder that it is in, or to one above that; null if where it leads cannot be told. One
     // such link would be followed as deep as Windows allows, and two would never be done with. The folders it is in are
     // those on the way to it from the root, and other links may have been followed on that way: each is compared by
-    // where it really is.
-    private static bool LeadsBack(string root, string link)
+    // where it really is. False too for one that meets the folder set apart: the sets, which would be copied into
+    // themselves.
+    private static bool? MayFollow(string root, string link, string? apart)
     {
-        if (RealPath(Path.Combine(root, link)) is not { } target) return true;
+        if (RealPath(Path.Combine(root, link)) is not { } target) return null;
+        if (apart is not null && (IsWithin(target, apart) || IsWithin(apart, target))) return false;
         for (var name = Path.GetDirectoryName(link); name is not null; name = Path.GetDirectoryName(name))
-            if (RealPath(Path.Combine(root, name)) is not { } place
-                || (place + '\\').StartsWith(target + '\\', StringComparison.OrdinalIgnoreCase)) return true;
-        return false;
+        {
+            if (RealPath(Path.Combine(root, name)) is not { } place) return null;
+            if (IsWithin(place, target)) return false;
+        }
+        return true;
     }
+
+    // Of real paths. A folder is within itself.
+    private static bool IsWithin(string path, string folder) =>
+        (path + '\\').StartsWith(folder + '\\', StringComparison.OrdinalIgnoreCase);
 
     // Where a folder is once every link in its path has been followed, in the form Windows gives all such paths and
     // without a separator at the end. Null if it cannot be opened.
@@ -193,14 +298,15 @@ internal static partial class FolderMirror
         && one.Entries.Count == other.Entries.Count && one.Entries.Keys.All(other.Entries.ContainsKey);
 
     // False if a file had gone when its turn came.
-    private static bool CopyAll(Dictionary<string, FileSystemInfo> wanted, string target, Action changing)
+    private static bool CopyAll(
+        Dictionary<string, FileSystemInfo> wanted, string target, Action changing, Action<string>? unread)
     {
         var all = true;
         MakeFolder(target, changing);
         foreach (var (name, entry) in wanted)
         {
             var to = Path.Combine(target, name);
-            if (entry is FileInfo file) all &= Copy(file, to, changing);
+            if (entry is FileInfo file) all &= Copy(file, to, changing, unread);
             else MakeFolder(to, changing);
         }
         return all;
@@ -251,13 +357,20 @@ internal static partial class FolderMirror
             entry.Attributes &= ~FileAttributes.ReadOnly;
     }
 
-    private static bool Copy(FileInfo from, string to, Action changing)
+    private static bool IsSame(FileInfo from, FileInfo there)
     {
         // Asked of the file itself: a folder's list can be behind for a file that is held open.
         from.Refresh();
+        return from.Exists && there.Exists && !IsLink(there) && from.Length == there.Length
+               && from.LastWriteTimeUtc == there.LastWriteTimeUtc;
+    }
+
+    // False if the file has gone. One that is there and cannot be read is told of, and what is at the target stays;
+    // with nobody to tell, that is thrown.
+    private static bool Copy(FileInfo from, string to, Action changing, Action<string>? unread)
+    {
         var there = new FileInfo(to);
-        if (from.Exists && there.Exists && !IsLink(there) && from.Length == there.Length
-            && from.LastWriteTimeUtc == there.LastWriteTimeUtc) return true;
+        if (IsSame(from, there)) return true;
 
         FileStream source;
         try
@@ -269,6 +382,11 @@ internal static partial class FolderMirror
         {
             return false;
         }
+        catch (Exception e) when (unread is not null && e is IOException or UnauthorizedAccessException)
+        {
+            unread(from.FullName);
+            return true;
+        }
         using (source)
         {
             changing();
@@ -279,7 +397,7 @@ internal static partial class FolderMirror
                 {
                     // Read before the content, so that what is added meanwhile shows as a difference next time.
                     var written = File.GetLastWriteTimeUtc(source.SafeFileHandle);
-                    source.CopyTo(copy);
+                    if (!CopyContent(source, copy, orFail: unread is null)) throw new UnreadException();
                     // On the disk before it has its name: an empty file with the right length and time would stay.
                     copy.Flush(flushToDisk: true);
                     File.SetLastWriteTimeUtc(copy.SafeFileHandle, written);
@@ -289,6 +407,11 @@ internal static partial class FolderMirror
                 MakeWritable(new FileInfo(to));
                 File.Move(part, to, overwrite: true);
             }
+            catch (UnreadException)
+            {
+                TryDelete(part);
+                unread!(from.FullName);
+            }
             catch
             {
                 TryDelete(part);
@@ -296,6 +419,28 @@ internal static partial class FolderMirror
             }
         }
         return true;
+    }
+
+    private sealed class UnreadException : Exception;
+
+    // False if the source cannot be read to its end. What goes wrong with the copy is always thrown.
+    private static bool CopyContent(FileStream source, FileStream copy, bool orFail)
+    {
+        var buffer = new byte[81920];
+        while (true)
+        {
+            int read;
+            try
+            {
+                read = source.Read(buffer);
+            }
+            catch (IOException) when (!orFail)
+            {
+                return false;
+            }
+            if (read == 0) return true;
+            copy.Write(buffer, 0, read);
+        }
     }
 
     // What is left is removed by the next update.

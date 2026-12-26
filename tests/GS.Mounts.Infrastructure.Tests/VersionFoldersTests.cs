@@ -742,6 +742,69 @@ public sealed class VersionFoldersTests : IDisposable
         (Text(Set("0.1.14"), "manifest.json") == manifest).ShouldBe(!noteChanged);
     }
 
+    [Theory]
+    [InlineData("Pec")]
+    [InlineData(@"Pec\Mount1Logs")]
+    public void What_cannot_be_reached_is_carried_over_from_the_set_before_and_so_outlasts_the_pruning(string part)
+    {
+        TwoSetsWithCurves();
+        var outside = _data.File("outside");
+        Directory.Move(_data.File(part), outside);
+        using var link = new Junction(_data.File(part), outside);
+        Directory.Move(outside, _data.File("away"));
+        var folders = Folders();
+
+        for (var port = 5003; port <= 5009; port++)
+        {
+            Live(Port(port));
+            folders.Write(V("0.1.14"), "save", own: true, out var failed).ShouldBeTrue();
+            failed.ShouldBeTrue();
+        }
+
+        // Each set that was written with the curve in reach has been removed.
+        EarlierNames().ShouldBe(["4", "5", "6", "7", "8"]);
+        ShouldHoldAWholeSet(9, 5009);
+        foreach (var set in new[] { Set("0.1.14"), Earlier(4), Earlier(8) }) ShouldHaveCurvesOf(5002, set);
+
+        Directory.Move(_data.File("away"), outside);
+        Put(_data.Path, Curve, "changed", minute: 5);
+        folders.Write(V("0.1.14"), "save", own: true, out var still).ShouldBeTrue();
+        still.ShouldBeFalse();
+        Text(Set("0.1.14"), Curve).ShouldBe("changed");
+        ShouldHoldAWholeSet(9, 5009);
+    }
+
+    // Each would copy the sets into themselves, or read a set for the live curves.
+    [Theory]
+    [InlineData(@"Pec\link", "BackupSettings")]
+    [InlineData(@"Pec\link", @"BackupSettings\GSMounts-0.1.14")]
+    [InlineData(@"Pec\link", @"BackupSettings\GSMounts-0.1.14\Pec")]
+    [InlineData(@"Pec\link", "")]
+    [InlineData("Pec", "BackupSettings")]
+    [InlineData("Pec", @"BackupSettings\GSMounts-0.1.14\Pec")]
+    public void A_live_link_to_where_the_sets_are_is_not_followed_and_is_said_once(string at, string target)
+    {
+        TwoSetsWithCurves();
+        if (at == "Pec") Directory.Delete(_data.File("Pec"), true);
+        using var link = new Junction(_data.File(at), _data.File(target));
+        Put(Set("0.1.14"), @"Pec\of the set.json", "in the set and not live");
+        var folders = Folders();
+
+        foreach (var port in new[] { 5002, 5003, 5003 })
+        {
+            Live(Port(port));
+            folders.Write(V("0.1.14"), "save", own: true, out var failed).ShouldBeTrue();
+            failed.ShouldBeTrue();
+        }
+
+        ShouldHoldAWholeSet(3, 5003);
+        // A link in place of the whole folder says nothing of what is to go.
+        AllFiles(Path.Combine(Set("0.1.14"), "Pec")).ShouldBe(at == "Pec"
+            ? [@"Mount1Logs\a.json", "of the set.json"]
+            : [@"Mount1Logs\a.json"]);
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain(_data.File(at));
+    }
+
     [Fact]
     public void A_new_set_made_while_a_live_folder_is_gone_has_none_and_the_earlier_one_keeps_its_own()
     {
@@ -794,7 +857,7 @@ public sealed class VersionFoldersTests : IDisposable
         folders.Write(V("0.1.14"), "save").ShouldBeTrue();
 
         ShouldHoldAWholeSet(2, 5002);
-        AllFiles(Path.Combine(Set("0.1.14"), "Pec")).ShouldBeEmpty();
+        Text(Set("0.1.14"), Curve).ShouldBe("a");
         Text(Earlier(1), Curve).ShouldBe("a");
         _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain(_data.File(@"Pec\Mount1Logs"));
 
@@ -869,42 +932,73 @@ public sealed class VersionFoldersTests : IDisposable
         Directory.Delete(_data.File("Pec"), true);
         File.WriteAllText(_data.File("Pec"), "a file cannot be listed");
 
-        WriteOwn().ShouldBeFalse();
+        Folders().Write(V("0.1.14"), "save", own: true, out var failed).ShouldBeTrue();
 
-        _log.ShouldContain(e => e.Failed);
-        ShouldHoldAWholeSet(1, 5001);
+        failed.ShouldBeTrue();
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(_data.File("Pec")));
+        ShouldHoldAWholeSet(port == 5001 ? 1 : 2, port);
         Text(Set("0.1.14"), Curve).ShouldBe("a");
+        // To file them for another version, all must be there.
+        Folders().Write(V("0.1.15"), "version-change", own: false).ShouldBeFalse();
     }
 
     [Theory]
     [InlineData(5001, 1)]
     [InlineData(5002, 2)]
-    public void A_curve_that_cannot_be_opened_fails_the_write_and_the_next_one_finishes_it(int port, int number)
+    public void A_curve_that_cannot_be_opened_stops_nothing_else_and_the_next_write_brings_it_up_to_date(
+        int port, int number)
     {
+        const string held = @"Pec\Mount1Logs\b.json";
+        const string never = @"Pec\Mount1Logs\c.json";
         Live(Port(5001));
         Put(_data.Path, Curve, "a");
+        Put(_data.Path, held, "b");
         WriteOwn("startup").ShouldBeTrue();
-        var before = new[] { "settings.json", "sites.json", "manifest.json" }
-            .Select(n => Text(Set("0.1.14"), n)).ToArray();
         _time.Advance(TimeSpan.FromHours(1));
         Live(Port(port));
         Put(_data.Path, Curve, "changed");
-        Put(_data.Path, @"Pec\Mount1Logs\b.json", "b");
+        Put(_data.Path, held, "b changed");
+        Put(_data.Path, never, "in no set yet");
+        var folders = Folders();
 
-        using (new FileStream(_data.File(@"Pec\Mount1Logs\b.json"), FileMode.Open, FileAccess.Read, FileShare.None))
-            WriteOwn().ShouldBeFalse();
+        using (new FileStream(_data.File(held), FileMode.Open, FileAccess.Read, FileShare.None))
+        using (new FileStream(_data.File(never), FileMode.Open, FileAccess.Read, FileShare.None))
+            for (var time = 1; time <= 2; time++)
+            {
+                folders.Write(V("0.1.14"), "save", own: true, out var failed).ShouldBeTrue();
+                failed.ShouldBeTrue();
+            }
 
-        _log.ShouldContain(e => e.Failed && e.Message.Contains("b.json"));
-        new[] { "settings.json", "sites.json", "manifest.json" }.Select(n => Text(Set("0.1.14"), n)).ShouldBe(before);
-        EarlierNames().ShouldBeEmpty();
-        File.Exists(Path.Combine(Set("0.1.14"), Curve)).ShouldBeTrue();
-
-        WriteOwn().ShouldBeTrue();
-
+        // Each is said once, in words that raise the alert.
+        _log.Where(e => e.Failed).Select(e => e.Message).ShouldSatisfyAllConditions(
+            m => m.Count().ShouldBe(2),
+            m => m.ShouldAllBe(s => s.StartsWith("Settings of 0.1.14 (save) kept without ")),
+            m => m.ShouldContain(s => s.Contains(_data.File(held))),
+            m => m.ShouldContain(s => s.Contains(_data.File(never))));
         ShouldHoldAWholeSet(number, port);
         Text(Set("0.1.14"), Curve).ShouldBe("changed");
-        Text(Set("0.1.14"), @"Pec\Mount1Logs\b.json").ShouldBe("b");
+        Text(Set("0.1.14"), held).ShouldBe("b");
+        File.Exists(Path.Combine(Set("0.1.14"), never)).ShouldBeFalse();
+
+        folders.Write(V("0.1.14"), "save", own: true, out var still).ShouldBeTrue();
+
+        still.ShouldBeFalse();
+        ShouldHoldAWholeSet(number, port);
+        Text(Set("0.1.14"), held).ShouldBe("b changed");
+        Text(Set("0.1.14"), never).ShouldBe("in no set yet");
         Json(Set("0.1.14"), "manifest.json")["createdUtc"]!.GetValue<string>().ShouldStartWith("2026-11-28T11:00:00");
+    }
+
+    // What is filed for another version may be deleted next, and must be all there.
+    [Fact]
+    public void A_curve_that_cannot_be_opened_still_stops_the_filing_for_another_version()
+    {
+        TwoSetsWithCurves();
+
+        using (new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.None))
+            Folders().Write(V("0.1.15"), "version-change", own: false).ShouldBeFalse();
+
+        _log.ShouldContain(e => e.Failed && e.Message.Contains("a.json"));
     }
 
     [Fact]
@@ -2004,6 +2098,21 @@ public sealed class VersionFoldersTests : IDisposable
 
         ShouldHaveCurvesOf(5001, Set("0.1.14"));
         _log.ShouldContain(e => e.Failed && e.Message.Contains(_data.File("Pec")));
+    }
+
+    [Fact]
+    public void Beginning_again_does_not_follow_a_live_link_to_where_the_sets_are()
+    {
+        SetOf("0.1.13", 5001);
+        using var link = new Junction(_data.File(@"Pec\link"), _data.File("BackupSettings"));
+        var lacking = new List<string>();
+
+        Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13"), lacking).ShouldNotBeNull();
+
+        lacking.ShouldBe([_data.File(@"Pec\link")]);
+        ShouldHaveCurvesOf(5001, Earlier(1));
+        // To file the live files for another version, all must be there.
+        Folders().Write(V("0.1.15"), "version-change", own: false).ShouldBeFalse();
     }
 
     [Fact]

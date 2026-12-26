@@ -120,7 +120,7 @@ public sealed class VersionFolders
     private readonly Lock _gate = new();
     // The folders written to by this object, for when the list of them has been deleted too.
     private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
-    // The live folders said to be out of reach, while they are.
+    // The live files and folders said to be out of reach, while they are.
     private readonly HashSet<string> _saidUnreached = new(StringComparer.OrdinalIgnoreCase);
     // The folders whose newest set the next write is to set apart, for when that could not be marked on the disk.
     private readonly HashSet<string> _apart = new(StringComparer.OrdinalIgnoreCase);
@@ -188,8 +188,8 @@ public sealed class VersionFolders
     /// <param name="trigger">Why it is written, for the manifest.</param>
     /// <param name="own">The version is the running one.</param>
     /// <param name="failed">
-    /// It should have been written and could not be, or it was and lacks curves or models that cannot be reached. Each
-    /// is logged as a failure.
+    /// It should have been written and could not be, or it was and some of the curves or models cannot be read: of
+    /// those it has what the set before had. Each is logged as a failure.
     /// </param>
     /// <returns>True if the newest set is now as the live files are, but for what cannot be reached.</returns>
     public bool Write(BuildVersion version, string trigger, bool own, out bool failed)
@@ -333,8 +333,7 @@ public sealed class VersionFolders
                 // The comparison takes a live folder that is not there for no difference.
                 if (Directory.Exists(Path.Combine(folder, tree)) && !Directory.Exists(Path.Combine(_data, tree)))
                     return false;
-                CopyLive(tree, folder, () => throw new IOException("a file differs"),
-                    live => throw new IOException($"{live} cannot be reached"));
+                CopyLive(tree, folder, () => throw new IOException("a file differs"), missed: null);
             }
             return true;
         }
@@ -402,10 +401,9 @@ public sealed class VersionFolders
             Directory.CreateDirectory(folder);
             PutRight(folder);
             var newest = Newest(folder, own ? version : null);
-            // The settings are kept without what cannot be reached. But what is filed at a change of version may be
+            // The settings are kept without what cannot be read. But what is filed at a change of version may be
             // deleted next, and must be all there.
-            var unreached = new List<string>();
-            Action<string> missed = own ? unreached.Add : live => throw new IOException($"{live} cannot be reached");
+            var missed = own ? new Missed([], []) : null;
             var apart = newest is not null && IsApart(version, folder, newest)
                         && !IsAsLive(folder, settings, sites, newest);
             int? filed = apart ? NumberInEarlier(folder, newest!.Number) : null;
@@ -419,7 +417,7 @@ public sealed class VersionFolders
             _written.Add(version.FolderName);
             // Looked at each time, for a run that ended between the first set and this.
             Attempt("listing the folder as written", () => List(version));
-            if (own) SayUnreached(version, trigger, unreached);
+            if (missed is not null) SayMissed(version, trigger, missed);
             return true;
         }
         catch (Exception e)
@@ -478,15 +476,22 @@ public sealed class VersionFolders
         SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Settings
         || SetContents.Compare(sites, newest.Sites) != SetContents.Altered.Nothing;
 
-    // A new set takes the newest one's place, and that one is filed.
+    // A new set takes the newest one's place, and that one is filed. What is missed of the live files the new one has
+    // from the one before: that will be removed in its turn, and must not take the only copy with it.
     private void Add(
         string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set? newest,
-        Action<string> unreached)
+        Missed? missed)
     {
         int? leaving = newest is null ? null : NumberInEarlier(folder, newest.Number);
         var number = (leaving ?? Highest(folder)) + 1;
         var made = Build(folder, version, trigger, settings, sites, number);
-        foreach (var tree in Trees) CopyLive(tree, made, () => { }, unreached);
+        foreach (var tree in Trees) CopyLive(tree, made, () => { }, missed);
+        foreach (var live in missed?.All().ToArray() ?? [])
+        {
+            // A set has the layout of the data folder.
+            var name = Path.GetRelativePath(_data, live);
+            FolderMirror.Fill(Path.Combine(folder, name), Path.Combine(made, name), held => missed!.Folders.Add(held));
+        }
         Replace(folder, Whole, made, leaving);
         if (newest?.Damage is { } damage)
             _log(true, $"The newest set of {version} was damaged and is now set {leaving} in Earlier: {damage}");
@@ -520,10 +525,10 @@ public sealed class VersionFolders
     // that of the last change, and a failure among the curves and models leaves all three as they were.
     private void Update(
         string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set newest,
-        Action<string> unreached)
+        Missed? missed)
     {
         var behind = Path.Combine(folder, Behind);
-        foreach (var tree in Trees) CopyLive(tree, folder, () => File.WriteAllBytes(behind, []), unreached);
+        foreach (var tree in Trees) CopyLive(tree, folder, () => File.WriteAllBytes(behind, []), missed);
         // The mark may also be from a run that ended before the manifest was written.
         if (!File.Exists(behind) && HasLine(newest.Settings) && HasLine(newest.Sites)
             && SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Nothing) return;
@@ -531,24 +536,40 @@ public sealed class VersionFolders
         Attempt("removing a mark", () => File.Delete(behind));
     }
 
-    // Brings a set's copy of the live curves or models up to date.
-    private void CopyLive(string tree, string set, Action changing, Action<string> unreached)
+    // The live folders among the curves and models that could not be listed, and the files that could not be read, each
+    // by its full path.
+    private sealed record Missed(HashSet<string> Folders, HashSet<string> Files)
+    {
+        public IEnumerable<string> All() => Folders.Concat(Files);
+    }
+
+    // Brings a set's copy of the live curves or models up to date. With nowhere to note what is missed, that is thrown.
+    private void CopyLive(string tree, string set, Action changing, Missed? missed)
     {
         var live = Path.Combine(_data, tree);
-        FolderMirror.Update(live, Path.Combine(set, tree), changing, unreached);
+        FolderMirror.Update(live, Path.Combine(set, tree), changing, Unreached,
+            missed is null ? null : file => missed.Files.Add(file), apart: Root);
         // The mirror takes a link to nowhere for a folder that is not there.
-        if (FolderMirror.IsLinkToNowhere(live)) unreached(live);
+        if (FolderMirror.IsLinkToNowhere(live)) Unreached(live);
+
+        void Unreached(string folder)
+        {
+            if (missed is null) throw new OutOfReachException($"{folder} cannot be reached");
+            missed.Folders.Add(folder);
+        }
     }
 
     // Each is said once until it is reached again, as the settings may be saved many times before that. The message
     // begins as that of a set that could not be written, by which SnapshotService knows a failed copy.
-    private void SayUnreached(BuildVersion version, string trigger, List<string> unreached)
+    private void SayMissed(BuildVersion version, string trigger, Missed missed)
     {
-        foreach (var live in unreached.Where(u => !_saidUnreached.Contains(u)))
-            _log(true, $"Settings of {version} ({trigger}) kept without what is in {live}, which cannot be reached. "
-                       + "Earlier copies are kept");
+        foreach (var live in missed.All().Where(u => !_saidUnreached.Contains(u)))
+            _log(true, $"Settings of {version} ({trigger}) kept without "
+                       + (missed.Files.Contains(live) ? $"{live} as it is now, as it cannot be read. "
+                           : $"what is in {live}, which cannot be reached. ")
+                       + "What the copy before had of it is kept");
         _saidUnreached.Clear();
-        _saidUnreached.UnionWith(unreached);
+        _saidUnreached.UnionWith(missed.All());
     }
 
     // A set put together by hand may have no version line, and could then never be put back: it is given one.
@@ -815,7 +836,8 @@ public sealed class VersionFolders
     {
         foreach (var tree in PartsIn(from).Where(p => Trees.Contains(p, StringComparer.OrdinalIgnoreCase)))
         {
-            FolderMirror.Update(Path.Combine(from, tree), Path.Combine(to, tree), () => { }, Unreached);
+            FolderMirror.Update(Path.Combine(from, tree), Path.Combine(to, tree), () => { }, Unreached,
+                apart: from == _data ? Root : null);
             // The mirror takes a folder that has gone, or a link to nowhere, for no difference.
             if (!PartsIn(from).Contains(tree) || !PartsIn(to).Contains(tree)) Unreached(Path.Combine(from, tree));
         }

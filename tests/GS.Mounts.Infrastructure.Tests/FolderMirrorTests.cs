@@ -305,6 +305,73 @@ public sealed class FolderMirrorTests : IDisposable
         _unreached.ShouldBe([Path.Combine(source, at)]);
     }
 
+    // One that leads nowhere may be on its way out, and is looked for again. Where these lead does not change.
+    [Theory]
+    [InlineData("from")]
+    [InlineData("sets")]
+    [InlineData(@"sets\GSMounts-0.1.14")]
+    [InlineData("")]
+    public void A_link_that_is_refused_does_not_have_the_folder_gone_through_again(string target)
+    {
+        Put(From, @"Mount1\m.json", "model");
+        Put(_folder.File("sets"), @"GSMounts-0.1.14\Pec\a.json", "of a set");
+        using var link = new Junction(Path.Combine(From, @"Mount1\link"), _folder.File(target));
+
+        FolderMirror.Update(From, To, () => { }, _unreached.Add, apart: _folder.File("sets")).ShouldBe(1);
+
+        Held().ShouldBe(["Mount1", @"Mount1\m.json"]);
+        _unreached.ShouldBe([Path.Combine(From, @"Mount1\link")]);
+        link.Dispose();
+        using var nowhere = new Junction(Path.Combine(From, "nowhere"), _folder.File("x"));
+        FolderMirror.Update(From, To, () => { }, _unreached.Add, apart: _folder.File("sets")).ShouldBeGreaterThan(1);
+    }
+
+    // One cannot be opened at all, and of the other a part cannot be read once it is open.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_file_that_cannot_be_read_keeps_the_copy_from_before_and_the_rest_is_copied(bool opens)
+    {
+        Put(From, "a", "one");
+        Put(From, "b", "two");
+        Update();
+        Put(From, "a", "one changed");
+        Put(From, "b", "two changed");
+        var unread = new List<string>();
+
+        using (var held = new FileStream(Path.Combine(From, "a"), FileMode.Open, FileAccess.ReadWrite,
+                   opens ? FileShare.ReadWrite : FileShare.None))
+        {
+            if (opens) held.Lock(4, 100);
+            FolderMirror.Update(From, To, () => { }, _unreached.Add, unread.Add);
+            if (opens) held.Unlock(4, 100);
+        }
+
+        unread.ShouldBe([Path.Combine(From, "a")]);
+        _unreached.ShouldBeEmpty();
+        Held().ShouldBe(["a", "b"]);
+        File.ReadAllText(Path.Combine(To, "a")).ShouldBe("one");
+        File.ReadAllText(Path.Combine(To, "b")).ShouldBe("two changed");
+    }
+
+    [Fact]
+    public void What_a_folder_lacks_of_another_is_added_and_what_it_has_stays()
+    {
+        Put(From, @"sub\a", "older");
+        Put(From, @"sub\deeper\b", "b");
+        Put(From, "c", "c");
+        Put(To, @"sub\a", "newer, and longer");
+        Put(To, @"sub\d", "d");
+
+        FolderMirror.Fill(From, To, _unreached.Add);
+        FolderMirror.Fill(Path.Combine(From, "c"), Path.Combine(To, @"new\c"), _unreached.Add);
+        FolderMirror.Fill(Path.Combine(From, "not there"), Path.Combine(To, "x"), _unreached.Add);
+
+        Held().ShouldBe(["c", "new", @"new\c", "sub", @"sub\a", @"sub\d", @"sub\deeper", @"sub\deeper\b"]);
+        File.ReadAllText(Path.Combine(To, @"sub\a")).ShouldBe("newer, and longer");
+        _unreached.ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task Two_links_that_lead_back_above_themselves_are_not_followed_and_the_copy_ends()
     {
