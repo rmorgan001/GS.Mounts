@@ -84,6 +84,14 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - Preserve unknown JSON fields when saving.
 - Corrupt JSON: rename to settings.corrupt-{yyyyMMdd-HHmmss}.json, try newest .bak, else defaults; log and show on
   Overview.
+- A mount entry whose slot number is already used or is not 1 to 6, one that is reset whole to defaults, and mounts
+  or sites that are not a list have no place in the file a save writes. The file as it was is therefore first kept
+  beside it as settings.dropped-{yyyyMMdd-HHmmss}.json (sites.dropped-... for sites.json). This is done at the start
+  that finds such a thing, before anything is saved, and the start's warning names the file. Nothing the program does
+  replaces or removes such a file; an identical one that is already there is used again. Until it can be made, nothing
+  is saved.
+- If settings.v{old}.bak cannot be written, the file is not upgraded: its contents are used in memory, nothing is saved
+  in that run, and the warning names the .bak. The same copy is made of an older .bak that is recovered from.
 - A migration step throws: stop, leave the original file untouched, use backup or defaults, log. Never write a
   half-migrated file.
 
