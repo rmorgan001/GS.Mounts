@@ -1703,6 +1703,27 @@ public sealed class VersionFoldersTests : IDisposable
     }
 
     [Fact]
+    public void Mending_says_whether_the_live_files_are_whole()
+    {
+        SetOf("0.1.14", 5001);
+        var before = AllText(_data.Path);
+        Folders().MendLive().ShouldBeTrue(); // nothing to mend
+
+        StopAPutPartWay();
+        // The set's curve, in place: its folder cannot be taken out again while it is open.
+        using (new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Folders(pause: () => { }).MendLive().ShouldBeFalse();
+            _log.ShouldContain(e => e.Failed);
+        }
+
+        Folders().MendLive().ShouldBeTrue();
+        AllText(_data.Path).ShouldBe(before);
+        Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
+        Folders().MendLive().ShouldBeTrue();
+    }
+
+    [Fact]
     public void Live_files_that_are_part_replaced_are_kept_as_no_version_s_set()
     {
         SetOf("0.1.14", 5001);

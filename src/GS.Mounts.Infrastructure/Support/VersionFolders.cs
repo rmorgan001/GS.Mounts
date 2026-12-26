@@ -439,9 +439,15 @@ public sealed class VersionFolders
     /// they were before it, or as the set if all of it was in place. For each start, before anything there is read.
     /// Never throws: a failure is logged.
     /// </summary>
-    public void MendLive()
+    /// <returns>
+    /// True if the live files are whole: nothing was left, or it has been put right. False if it could not be put right
+    /// this time, as when another program holds a file: the live files may then be part one version's and part
+    /// another's. The caller is to change nothing and tell the user; the next call tries again, and until one succeeds
+    /// <see cref="Write"/>, <see cref="PutInPlace"/> and <see cref="BeginAgain"/> refuse.
+    /// </returns>
+    public bool MendLive()
     {
-        lock (_gate) _live.Mend();
+        lock (_gate) return _live.Mend();
     }
 
     /// <summary>
