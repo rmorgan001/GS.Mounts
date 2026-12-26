@@ -58,6 +58,15 @@ depends on where the polls fall.
   between the two programs or in ConformU, and these logs cannot say which: the telescope driver's `LogFinished`
   does not write the line with each call's duration that `ComObjectBase` writes for the other objects. Left.
 
+**Found by the owner on a phone the same evening, and fixed on the same branch:** from the phone's Actions page,
+Gauges and Settings in the View menu went to the hand control. `HcActions` sent every choice to `hc/{slot}?view=...`,
+which the hand control knows only for its own 3D model and pole-star clock; the Gauges and Settings pages each had
+the right rule in a copy of their own. There is now one rule, `PhonePages.Address`, used by all four pages.
+
+**Reported by the owner and not found:** "phone access didn't stay checked after a save". In both sets of files
+mount 1's Phone access was saved as on at 18:00:19 and is on in every settings copy to 19:18, and nothing was found
+in how the Setup page loads or saves it. Asked which box, when it cleared, and for the files from that time.
+
 **Seen and left, each as built:**
 
 - **No codes for the phone.** Network access and the PIN were saved at 17:59:57 and Phone access ticked at 18:00:24,

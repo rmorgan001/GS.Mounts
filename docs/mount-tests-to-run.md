@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 48 tests, 5 passed, 2 run in part, 41 not run. Test with release 0.1.12 or later.
+On 2026-12-25: 49 tests, 5 passed, 2 run in part, 42 not run. Test with release 0.1.12 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -65,6 +65,10 @@ A simulator slot will do, unless the test names the mount.
   *Passed on mount 6, 2026-12-23: stopped 0.15° past the hour-angle limit, tracking switched off.*
 - [ ] On the Actions, Gauges and Settings pages, touch **Stop**: the mount stops as the finger goes down, not as it
   lifts.
+- [ ] **The View menu from every page (fixed after 0.1.12).** From each of the hand control, Actions, Gauges and
+  Settings pages, open the View menu and choose each of the other pages, the 3D model and the pole-star clock: each
+  opens. *In 0.1.12, Gauges and Settings chosen from the Actions page went to the hand control: found by the owner
+  on a phone, 2026-12-25.*
 - [ ] On the main page, open the park position list, then a question, then the offer to turn tracking on: a Stop
   button stays on top of each.
 - [ ] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
