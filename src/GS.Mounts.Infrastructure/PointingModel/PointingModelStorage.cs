@@ -232,7 +232,9 @@ public sealed class PointingModelStorage
         }
     }
 
-    /// <summary>For a test: called when lines have been written to a log, and before they are known to be there.</summary>
+    /// <summary>
+    /// For a test: called when lines have been written to a log, and before they are known to be there.
+    /// </summary>
     internal Action? Written { get; set; }
 
     /// <summary>
@@ -290,7 +292,8 @@ public sealed class PointingModelStorage
     private bool Write(string path, Waiting waiting)
     {
         Directory.CreateDirectory(_folder);
-        // A crash can leave the last line cut short: what follows starts on a line of its own, so it is not lost with it.
+        // A crash can leave the last line cut short: what follows starts on a line of its own, so it is not lost with
+        // it.
         var torn = CutShort(path);
         using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
         var before = stream.Position;

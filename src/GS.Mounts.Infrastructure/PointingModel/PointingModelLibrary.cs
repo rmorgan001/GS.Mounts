@@ -177,10 +177,14 @@ public sealed class PointingModelLibrary
     /// <summary>For a test: told each time a held file is about to be tried again, in place of the wait.</summary>
     internal Action? Wait { get; set; }
 
-    /// <summary>For a test: called after each step of a move of a model's files, where the computer may go off.</summary>
+    /// <summary>
+    /// For a test: called after each step of a move of a model's files, where the computer may go off.
+    /// </summary>
     internal Action? Moved { get; set; }
 
-    /// <summary>For a test: called when a model file has been looked for, before it is known that it is not there.</summary>
+    /// <summary>
+    /// For a test: called when a model file has been looked for, before it is known that it is not there.
+    /// </summary>
     internal Action? Looked { get; set; }
 
     /// <summary>A line for the log: why a file a load left as it is could not be used.</summary>
@@ -473,7 +477,8 @@ public sealed class PointingModelLibrary
         List<MeasurementRecord> records;
         try
         {
-            records = new PointingModelStorage(_folder) { PointsFile = points, Wait = Wait }.LoadPoints([], patient: true);
+            var storage = new PointingModelStorage(_folder) { PointsFile = points, Wait = Wait };
+            records = storage.LoadPoints([], patient: true);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

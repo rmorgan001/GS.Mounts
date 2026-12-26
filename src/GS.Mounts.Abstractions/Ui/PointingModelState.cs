@@ -168,7 +168,8 @@ public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, 
 }
 
 /// <summary>
-/// A deleted model that can still be brought back. Its measurements are null while another program holds its points log.
+/// A deleted model that can still be brought back. Its measurements are null while another program holds its points
+/// log.
 /// </summary>
 public sealed record DeletedModelState(Guid Id, string Name, DateTimeOffset DeletedUtc, int? Measurements);
 

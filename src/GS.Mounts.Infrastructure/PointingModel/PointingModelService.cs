@@ -779,7 +779,8 @@ public sealed class PointingModelService : IDisposable
     {
         var done = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         var waits = true;
-        _requests[done] = () => done.TrySetException(new InvalidOperationException(NotDone)) && Volatile.Read(ref waits);
+        _requests[done] = () =>
+            done.TrySetException(new InvalidOperationException(NotDone)) && Volatile.Read(ref waits);
         try
         {
             PostOrGone(() =>
@@ -941,8 +942,9 @@ public sealed class PointingModelService : IDisposable
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             foreach (var problem in problems) Raise(problem);
+            var why = PointingModelFormat.Reason(file, e);
             throw new PointingModelFilesLeftException(
-                $"The syncs of the pointing model {model.Name} could not be read: {PointingModelFormat.Reason(file, e)}");
+                $"The syncs of the pointing model {model.Name} could not be read: {why}");
         }
     }
 
@@ -1629,8 +1631,8 @@ public sealed class PointingModelService : IDisposable
         else if (tried && ++_syncTries == 3)
         {
             Say(Syncs, string.Join(". ", unwritten.Select(u =>
-                $"The last syncs of the pointing model {Shown(u.Model)} are in use but could not be saved yet: {u.Why}. "
-                + "They are tried again as the mount tracks and when it disconnects")));
+                $"The last syncs of the pointing model {Shown(u.Model)} are in use but could not be saved yet: "
+                + $"{u.Why}. They are tried again as the mount tracks and when it disconnects")));
         }
     }
 

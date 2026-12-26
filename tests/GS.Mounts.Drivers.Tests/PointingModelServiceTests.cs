@@ -968,8 +968,8 @@ public sealed class PointingModelServiceTests : IDisposable
         }
 
         warnings.ShouldHaveSingleItem().ShouldBe(
-            "The last syncs of the pointing model Model 1a are in use but could not be saved yet: another program holds "
-            + "Model 1a.points.jsonl. They are tried again as the mount tracks and when it disconnects");
+            "The last syncs of the pointing model Model 1a are in use but could not be saved yet: another program "
+            + "holds Model 1a.points.jsonl. They are tried again as the mount tracks and when it disconnects");
         Sync(3.0, 20, false);
         await Settled();
         File.ReadAllLines(log).Length.ShouldBeGreaterThanOrEqualTo(6);

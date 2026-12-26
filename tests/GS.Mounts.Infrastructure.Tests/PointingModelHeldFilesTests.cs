@@ -184,7 +184,8 @@ public sealed class PointingModelHeldFilesTests : IDisposable
 
         _warnings.Count.ShouldBe(1);
         _mended.ShouldBe([null], "it is no longer to be saved later");
-        _lost.ShouldHaveSingleItem().ShouldBe("The last change to the pointing model Model 1a could not be saved and is lost: another "
+        _lost.ShouldHaveSingleItem().ShouldBe(
+            "The last change to the pointing model Model 1a could not be saved and is lost: another "
                               + "program holds Model 1a.json");
         _log.ShouldContain(l => l.StartsWith("file|unsaved|file=Model 1a.json|"));
         FolderState.Of(_folder, name => name.StartsWith("Model 1a", StringComparison.Ordinal)).ShouldBe(before);
@@ -429,7 +430,8 @@ public sealed class PointingModelHeldFilesTests : IDisposable
         var gone = Put("Gone", "");
         FolderState.Put(In("Gone.points.jsonl"), Line);
         new PointingModelLibrary(_folder, TimeProvider.System).Delete(gone.Id);
-        var log = Directory.GetFiles(In("deleted"), "*.points.jsonl", SearchOption.AllDirectories).ShouldHaveSingleItem();
+        var log = Directory.GetFiles(In("deleted"), "*.points.jsonl", SearchOption.AllDirectories)
+            .ShouldHaveSingleItem();
         var service = Service(mine.Id);
 
         using (Hold(log)) service.Connect(_park, false);
@@ -644,7 +646,8 @@ public sealed class PointingModelHeldFilesTests : IDisposable
         if (late)
         {
             _lost.ShouldBe([
-                "What was last asked of the pointing model was not done: the mount had connected again. Ask for it again",
+                "What was last asked of the pointing model was not done: the mount had connected again. Ask for it "
+                + "again",
             ]);
         }
         else
