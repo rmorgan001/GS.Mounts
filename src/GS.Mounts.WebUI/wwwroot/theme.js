@@ -159,6 +159,15 @@
                 step();
             }).observe(element);
         },
+        // Fetches a file as pressing a link to it does, once the server has said that it may be had.
+        download: function (address) {
+            var link = document.createElement('a');
+            link.href = address;
+            link.download = '';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        },
         // Kept for good, unlike what is remembered for the tab.
         kept: function (key) {
             return stored(key) === 'true';

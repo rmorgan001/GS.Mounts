@@ -1,10 +1,12 @@
 ﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
+@inject IJSRuntime Browser
 @using System.Globalization
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
 
 @* The mount's pointing models, one for each telescope. What is typed or ticked is written by Save model and dropped by the card's
    Cancel; the buttons, and the choice of the model in use, act at once. None of it can move the mount. *@
@@ -95,7 +97,7 @@
                            Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
         </FieldHelp>
         <FieldHelp About="@Text["PmModelExport"]" Note="@Text["HintPmModelExport"]">
-            <a class="button" href="export/pointingmodel/@Slot/@State.ModelId" download title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
+            <a class="button" href="@ExportAddress(State.ModelId)" download @onclick="Export" @onclick:preventDefault title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
         </FieldHelp>
         <FieldHelp About="@Text["PmModelImport"]" Note="@Text["HintPmModelImport"]">
             <label class="button file" title="@Text["HintPmModelImport"]">@Text["PmModelImport"]<InputFile @key="_imports" OnChange="Import" accept=".json" /></label>
@@ -225,6 +227,24 @@
         catch (Exception e)
         {
             _refused = e.Message;
+        }
+    }
+
+    private string ExportAddress(Guid model) => $"export/pointingmodel/{Slot}/{model}";
+
+    // Asked for here first: of a download that is refused the browser says only that it failed, and not why.
+    private async Task Export()
+    {
+        var model = State.ModelId;
+        await Asked(() => Panel.PointingExportModel(model));
+        if (_refused is not null) return;
+        try
+        {
+            await Browser.InvokeVoidAsync("gsmWindow.download", ExportAddress(model));
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
         }
     }
 

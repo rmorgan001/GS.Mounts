@@ -151,14 +151,40 @@ public sealed class PointingModelBackTests
     [InlineData("Copy")]
     [InlineData("Reset")]
     [InlineData("Choose")]
+    [InlineData("Export")]
     public async Task What_is_refused_is_said_under_the_buttons(string action)
     {
         const string why = "The pointing model Refractor was refused: another program holds Refractor.json";
         ((Recorded)(object)_panel).Refusal = why;
+
+        var (page, script) = await Pressed(action, why);
+
+        page.ShouldContain($"<p class=\"error\" role=\"alert\">{why}</p>");
+        script.ShouldBeEmpty();
+    }
+
+    // The browser says of a download that is refused only that it failed: the server is asked first, and the file is
+    // fetched once it has said yes.
+    [Fact]
+    public async Task An_export_is_asked_for_first_and_then_fetched()
+    {
+        var (page, script) = await Pressed("Export");
+
+        page.ShouldNotContain("role=\"alert\"");
+        _calls.ShouldBe([$"PointingExportModel {Refractor}"]);
+        script.ShouldBe([$"gsmWindow.download export/pointingmodel/1/{Refractor}"]);
+        Source("PointingModelList.razor").ShouldContain("download @onclick=\"Export\" @onclick:preventDefault");
+        Source("../wwwroot/theme.js").ShouldContain("download: function (address)");
+    }
+
+    // The page after what a button does, once its question is answered with yes, and what was asked of the browser.
+    private async Task<(string Page, List<string> Script)> Pressed(string action, string? notBefore = null)
+    {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddLocalization();
-        services.AddSingleton<IJSRuntime>(new NoScript());
+        var script = new NoScript();
+        services.AddSingleton<IJSRuntime>(script);
         var made = new Made();
         services.AddSingleton<IComponentActivator>(made);
         await using var provider = services.BuildServiceProvider();
@@ -172,8 +198,7 @@ public sealed class PointingModelBackTests
         var page = await renderer.Dispatcher.InvokeAsync(async () =>
         {
             var root = await renderer.RenderComponentAsync<PointingModelList>(parameters);
-            root.ToHtmlString().ShouldNotContain(why);
-            // What the button does once its question is answered with yes.
+            if (notBefore is not null) root.ToHtmlString().ShouldNotContain(notBefore);
             await (Task)typeof(PointingModelList).GetMethod(action, BindingFlags.NonPublic | BindingFlags.Instance)!
                 .Invoke(made.List,
                     action == "Choose" ? [new ChangeEventArgs { Value = Reflector.ToString() }] : null)!;
@@ -181,8 +206,7 @@ public sealed class PointingModelBackTests
                 .Invoke(made.List, null);
             return root.ToHtmlString();
         });
-
-        page.ShouldContain($"<p class=\"error\" role=\"alert\">{why}</p>");
+        return (page, script.Calls);
     }
 
     [Fact]
@@ -425,7 +449,14 @@ public sealed class PointingModelBackTests
 
     private sealed class NoScript : IJSRuntime
     {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        public List<string> Calls { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Calls.Add($"{identifier} {string.Join(' ', args ?? [])}");
+            return default;
+        }
+
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
