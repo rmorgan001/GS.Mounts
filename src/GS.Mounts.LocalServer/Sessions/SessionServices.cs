@@ -90,6 +90,12 @@ public sealed record SessionServices
     /// </summary>
     internal IReadOnlyList<ISettingsMigration> PecSteps { get; init; } = [];
 
+    /// <summary>
+    /// What the PEC engine does before it tries again to replace a curve's file that another program has open; null
+    /// waits a moment. A test lets go of the file here.
+    /// </summary>
+    internal Action? PecWait { get; init; }
+
     /// <summary>Where each slot keeps its pointing model, in a folder of its own; null leaves the pointing model off.</summary>
     public string? PointingModelFolder { get; init; }
 

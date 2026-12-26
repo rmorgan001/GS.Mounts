@@ -380,7 +380,19 @@ public sealed class PecEngine : IDisposable
             if (!caseOnly) RequireNotHeld(model.Name);
             Write(renamed);
             // File names ignore case: a name changed only in its case is the file just written, not one to erase.
-            if (!caseOnly) Erase(model.Name);
+            if (!caseOnly)
+            {
+                try
+                {
+                    Erase(model.Name);
+                }
+                catch
+                {
+                    // Left there, the file just written would stand in the way of the next try.
+                    Attempt($"removing {clean}.json", () => Discard(clean));
+                    throw;
+                }
+            }
             _models.Remove(model.Name);
             _models[clean] = renamed;
             if (_madeNow.Remove(model.Name)) _madeNow.Add(clean);
@@ -911,12 +923,17 @@ public sealed class PecEngine : IDisposable
             if (capture.Tonight && !poor) _playWhenFree = 1;
             Log($"PEC model {name}: {model.PeakToPeak():0.0}\" peak to peak, {model.ResidualRmsArcseconds:0.00}\" RMS left, drift {model.DriftArcsecondsPerSecond:0.000}\"/s");
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException)
+        catch (Exception e) when (EndsCapture(e))
         {
             End(PecCaptureStage.Failed, e.Message, null);
             Log(MonitorType.Warning, $"PEC capture could not be fitted: {e.Message}");
         }
     }
+
+    // What can stop a curve being made or saved. One not taken here would leave the capture to be finished again at
+    // every look, and each would write one more file.
+    private static bool EndsCapture(Exception e) => e is ArgumentException or InvalidOperationException or IOException
+        or UnauthorizedAccessException or SettingsException;
 
     // Slides the curve along the worm to where the errors just gathered say it now is.
     private void Resync(Capture capture, string name)
@@ -950,7 +967,20 @@ public sealed class PecEngine : IDisposable
             _models[before.Name] = before;
             // Part of a turn measured by itself reads low: the figure to hold the live one against is a whole turn's.
             _beforeRms = capture.Turns < 1 ? PecResync.WholeTurnRms(model, found) : PecDrawing.Rms(capture.Samples);
-            Write(moved);
+            try
+            {
+                Write(moved);
+            }
+            catch
+            {
+                // The curve is as it was, and a copy of it would be one more at every resync tried.
+                Attempt($"removing {before.Name}", () =>
+                {
+                    Erase(before.Name);
+                    _models.Remove(before.Name);
+                });
+                throw;
+            }
             _models[name] = moved;
             // In step with the worm again, for this connection and, the mount parked, the next.
             _madeNow.Add(name);
@@ -960,7 +990,7 @@ public sealed class PecEngine : IDisposable
             _playWhenFree = 1;
             Log($"PEC curve {name} resynced: moved {(found.ShiftDegrees > 180 ? found.ShiftDegrees - 360 : found.ShiftDegrees):+0.0;-0.0;0.0} degrees along the worm, explaining {found.Explained:P0} of the errors at {found.Gain:0.00} times its size");
         }
-        catch (Exception e) when (e is ArgumentException or InvalidOperationException or IOException)
+        catch (Exception e) when (EndsCapture(e))
         {
             End(PecCaptureStage.Failed, e.Message, null);
             Log(MonitorType.Warning, $"PEC resync of {name} could not be made: {e.Message}");
@@ -1459,16 +1489,33 @@ public sealed class PecEngine : IDisposable
     private string Text(PecModel model) =>
         JsonSerializer.Serialize(model with { FormatVersion = _services.PecFormat }, Json);
 
+    // Throws IOException if it cannot be written, and the file is then as it was. One that another program has open for
+    // a moment, to back it up or to look for a virus, is waited for: a curve can be a night's work.
     private void Write(PecModel model)
     {
         if (Folder is not { } folder) return;
         // Whoever writes, and whatever was put in the folder since it was read.
         RequireOwn(model.Name);
-        Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, model.Name + ".json");
         var temporary = path + ".tmp";
-        File.WriteAllText(temporary, Text(model));
-        File.Move(temporary, path, overwrite: true);
+        try
+        {
+            Directory.CreateDirectory(folder);
+            File.WriteAllText(temporary, Text(model));
+            FormatSteps.MoveOver(temporary, path, _services.PecWait);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            Attempt($"removing {model.Name}.json.tmp", () => File.Delete(temporary));
+            throw new IOException($"The PEC curve file {model.Name}.json could not be written: another program may " +
+                                  $"have it open. {e.Message}", e);
+        }
+    }
+
+    // Takes away the file of a curve that was written a moment ago.
+    private void Discard(string name)
+    {
+        if (Folder is { } folder) File.Delete(Path.Combine(folder, name + ".json"));
     }
 
     private void Erase(string name)

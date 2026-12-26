@@ -278,6 +278,25 @@ public sealed class PecFormatTests : IDisposable
         Listing().ShouldBe(["mine.json"]);
     }
 
+    // The file can be read and not deleted: this shows only once the curve is written under its new name.
+    [Fact]
+    public void A_rename_whose_old_file_cannot_be_deleted_leaves_no_new_one_and_can_be_made_again()
+    {
+        Put("mine.json", Text("mine"));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+
+        using (new FileStream(Path.Combine(_folder, "mine.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Should.Throw<IOException>(() => pec.Rename("mine", "moved"));
+
+        Listing().ShouldBe(["mine.json"]);
+        Names(pec).ShouldBe(["mine"]);
+        ShouldBeAsPut("mine.json", Text("mine"));
+        pec.Rename("mine", "moved");
+        Listing().ShouldBe(["moved.json"]);
+        Names(pec).ShouldBe(["moved"]);
+    }
+
     // Its format cannot be told while it is held, so nothing is done to it, nor begun and left half done.
     [Fact]
     public void A_curve_s_own_file_that_another_program_holds_is_not_written_over_or_deleted()

@@ -116,12 +116,21 @@ public static class FormatSteps
         stream.Flush(flushToDisk: true);
     }
 
-    private static void MoveOver(string from, string to) =>
+    /// <summary>
+    /// Puts a file in the place of another, or where there is none, trying for about a second: Windows replaces no file
+    /// that any program has open, however it shares it.
+    /// </summary>
+    /// <param name="from">The file, which is written whole.</param>
+    /// <param name="to">The full path it is to have.</param>
+    /// <param name="wait">For a test: what is done in place of the wait between two tries.</param>
+    /// <exception cref="IOException">It could not be done, and neither file has changed.</exception>
+    /// <exception cref="UnauthorizedAccessException">The same, as when another program has the file open.</exception>
+    public static void MoveOver(string from, string to, Action? wait = null) =>
         Files.Patiently(() =>
         {
             File.Move(from, to, overwrite: true);
             return true;
-        });
+        }, wait);
 
     private static FormatOf Read(
         string path, string property, int current, Action? wait, out int found, out JsonObject? root)
