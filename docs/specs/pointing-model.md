@@ -450,7 +450,9 @@ The file holds nothing else. Measurements are in the model’s append-only point
 
 - **Atomic writes**: write `{file}.tmp`, flush to disk, then `File.Replace` onto the real file keeping `{file}.bak`. A
   `.bak` that is in a newer format, or held by another program, is not written over: the file is replaced and the one
-  before is not kept. While another program holds the file itself, the write is tried again for about a second. The
+  before is not kept. For a model the user is told so, once for each file on a connection. While another program holds
+  the file itself, the write is tried again for about a second. Before each try the file there is looked at: one that
+  proves to be in a newer format is not replaced. The
   previous valid file survives any failed write. Points-log appends are flushed per line; on
   load a torn last line is dropped and logged. All writes happen on the slot’s worker thread after the sync has
   returned, never inside the counter write, so the 1 ms sync budget is untouched.
@@ -466,6 +468,19 @@ The file holds nothing else. Measurements are in the model’s append-only point
   sound, is dropped and logged. Only import also checks that no two measurements have the same id.
 - **Held files** (added 2026-12-26): a model file or frame.json that is there but cannot be opened just now is left
   where it is, its `.bak` is not used in its place, and it is said. Until then it was treated as damaged.
+  - At a connect a held file is waited for, for about a second; several held model files cost the wait of one. The
+    points log of the model in use is waited for too.
+  - If a model file is still held, the alert names the file and the model in use instead. If no other model can be
+    read, none is made: the mount connects without the pointing model, and the alert says to connect it again.
+  - A model that was read on this connection stays in the list, as it was, if its file is held later.
+- **A change that cannot be saved** (a name that leaves the file’s name as it is, the telescope, note, site and the
+  rest of 10.2): it stays in use, and the user is told once that it is not saved yet and why. It is tried again at the
+  next change, whenever the frame is saved (at least every 30 s while the position is read), and for about a second as
+  the mount disconnects or the server stops. The alert ends when it is saved. If it cannot be saved at the end, the
+  alert says that it is lost, and the log names the file. It is never written over a newer file or another model’s.
+- **Refused actions**: a rename, delete or undo of a delete that is refused, for a held or a newer file, is said on the
+  page to the one who asked, with the reason, and nothing is changed. The files of a model are moved together or not at
+  all: when one cannot be moved, those moved before it are put back.
 - **Newer files** (built 2026-12-26; `PointingModelFormat`): a model file or frame.json with a higher `SchemaVersion` is
   left exactly as it is: not loaded, moved or written, its `.bak` not used in its place, and it is said (the alert
   `slot{n}.pointingmodel.files`). (This section said such a file is opened read-only; it is not opened.)
@@ -473,6 +488,10 @@ The file holds nothing else. Measurements are in the model’s append-only point
     name. A deleted model’s folder that holds a newer file is not cleared after 30 days.
   - With a newer frame.json nothing is saved over it, and the mount connects without the pointing model. The same when
     frame.json is held, or is older and cannot be brought up to date.
+  - The model is then not tried again on that connection, but at the next one, or when the server’s switch is turned
+    off and on. There is one alert and one wait.
+  - A frame.json first found to be newer or held at a save is told of once, as at a connect. A held one is saved again
+    later; a newer one is left until the next connect.
 - **Older files**: a chain of steps from each older format to the current one; there are none yet. The file from before
   is kept as `{file name}.v{n}.bak`, such as `Model 1a.json.v1.bak`. If a step is missing or fails, the file is left as
   it is and said.
