@@ -78,6 +78,10 @@ public sealed class PecFormatTests : IDisposable
     private static string Newer(string name) =>
         $$"""{ "formatVersion": 2, "name": "{{name}}", "a": { "sine": [8] }, "b": "elsewhere" }""";
 
+    // The same shape, the number written as FormatSteps does not take it for a format.
+    private static string Odd(string property, string number) =>
+        Newer("a").Replace("\"formatVersion\": 2", $"\"{property}\": {number}");
+
     private string Put(string file, string text)
     {
         var path = Path.Combine(_folder, file);
@@ -210,11 +214,97 @@ public sealed class PecFormatTests : IDisposable
         Listing().ShouldBe(["a.json"]);
     }
 
+    // What it holds may be all there is of a curve, or be a newer one that cannot be told for one.
+    [Theory]
+    [InlineData("{ not json")]
+    [InlineData("")]
+    [InlineData("""{ "name": "a" }""")]
+    public void A_file_that_is_not_among_the_curves_is_not_written_over(string text)
+    {
+        Put("a.json", text);
+        var pec = Fresh();
+
+        pec.Import(Text("A")).ShouldBe("A 2");
+        Should.Throw<InvalidOperationException>(() => pec.Rename("A 2", "a"));
+
+        Names(pec).ShouldBe(["A 2"]);
+        ShouldBeAsPut("a.json", text);
+        Listing().ShouldBe(["A 2.json", "a.json"], ignoreOrder: true);
+        Raised().ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("formatVersion", "\"2\"")]
+    [InlineData("FormatVersion", "2")]
+    [InlineData("formatVersion", "2.5")]
+    [InlineData("formatVersion", "3000000000")]
+    public void A_newer_format_written_in_another_way_is_still_newer(string property, string number)
+    {
+        var text = Odd(property, number);
+        text.ShouldContain($"\"{property}\": {number}");
+        Put("a.json", text);
+        var mine = Text("mine");
+        Put("mine.json", mine);
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+
+        pec.Import(Text("a")).ShouldBe("a 2");
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "a"));
+
+        Names(pec).ShouldBe(["a 2", "mine"]);
+        ShouldBeAsPut("a.json", text);
+        ShouldBeAsPut("mine.json", mine);
+        Listing().ShouldBe(["a 2.json", "a.json", "mine.json"], ignoreOrder: true);
+    }
+
+    [Theory]
+    [InlineData("formatVersion", "\"2\"")]
+    [InlineData("FormatVersion", "2")]
+    [InlineData("formatVersion", "2.5")]
+    [InlineData("formatVersion", "3000000000")]
+    public void A_curve_s_own_file_is_left_when_it_has_become_one_that_cannot_be_read(string property, string number)
+    {
+        Put("mine.json", Text("mine"));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        Put("mine.json", Odd(property, number));
+
+        // Written over its own file, as a resync does.
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "Mine"));
+        pec.Delete("mine");
+
+        Names(pec).ShouldBeEmpty();
+        ShouldBeAsPut("mine.json", Odd(property, number));
+        Listing().ShouldBe(["mine.json"]);
+    }
+
+    // Its format cannot be told while it is held, so nothing is done to it, nor begun and left half done.
+    [Fact]
+    public void A_curve_s_own_file_that_another_program_holds_is_not_written_over_or_deleted()
+    {
+        Put("mine.json", Text("mine"));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        var path = Put("mine.json", Newer("mine"));
+
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Action[] refused =
+                [() => pec.Rename("mine", "Mine"), () => pec.Rename("mine", "moved"), () => pec.Delete("mine")];
+            foreach (var action in refused)
+                Should.Throw<InvalidOperationException>(action).Message.ShouldContain("held by another program");
+            Listing().ShouldBe(["mine.json"]);
+        }
+
+        Names(pec).ShouldBe(["mine"]);
+        ShouldBeAsPut("mine.json", Newer("mine"));
+    }
+
     // The number is judged however it is written, or a newer curve would be played as if it were this build's.
     [Theory]
     [InlineData("formatVersion", "\"2\"")]
     [InlineData("FormatVersion", "2")]
-    public void A_newer_format_written_in_another_way_is_still_newer(string property, string number)
+    public void A_newer_format_written_in_another_way_is_said_when_the_rest_can_be_read(string property, string number)
     {
         var text = Text("a")[..^1] + $", \"{property}\": {number} }}";
         Put("a.json", text);

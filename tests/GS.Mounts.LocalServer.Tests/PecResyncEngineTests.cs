@@ -188,6 +188,36 @@ public sealed class PecResyncEngineTests : IDisposable
 
     [Fact]
     [Trait("Category", "Slow")]
+    public void A_resync_of_a_curve_whose_file_has_become_a_newer_one_writes_nothing()
+    {
+        var pec = ConnectAndTrack(out _);
+        var name = Capture(pec);
+        var folder = Path.Combine(_h.Services.PecFolder!, Infrastructure.Logging.LogFiles.FolderOf(1));
+        const string newer = """{ "formatVersion": 2, "a": { "sine": [8] } }""";
+        File.WriteAllText(Path.Combine(folder, name + ".json"), newer);
+
+        // A busy computer may give the resync too few samples or a poor fit: it then never comes to writing, and is
+        // made again.
+        PecCaptureState ended;
+        var tries = 0;
+        do
+        {
+            pec.StartResync(PecSource.Simulator, 1);
+            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+                "the resync to end", 120);
+            ended = pec.Read().Capture;
+        } while (ended is { Stage: PecCaptureStage.Failed, Resync: not { Good: true } } && ++tries < 4);
+
+        ended.Resync.ShouldNotBeNull(ended.Message).Good.ShouldBeTrue(ended.Message);
+        ended.Stage.ShouldBe(PecCaptureStage.Failed);
+        ended.Message.ShouldNotBeNull().ShouldContain(name + ".json");
+        Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe([name + ".json"]);
+        File.ReadAllText(Path.Combine(folder, name + ".json")).ShouldBe(newer);
+        pec.Read().Models.Select(m => m.Name).ShouldBe([name]);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
     public void A_curve_made_after_an_auto_home_is_in_step_after_an_unparked_reconnect_and_another_auto_home()
     {
         var pec = ConnectAndTrack(out var session);

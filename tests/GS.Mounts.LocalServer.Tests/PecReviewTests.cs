@@ -293,6 +293,20 @@ public sealed class PecReviewTests : IDisposable
             .A.ShouldBe([8]);
     }
 
+    [Fact]
+    public void A_curve_that_cannot_be_deleted_goes_on_playing()
+    {
+        var pec = ConnectAndTrack(out _);
+        var name = Playing(pec);
+        var folder = Path.Combine(_h.Services.PecFolder!, Infrastructure.Logging.LogFiles.FolderOf(1));
+
+        using (new FileStream(Path.Combine(folder, name + ".json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Should.Throw<InvalidOperationException>(() => pec.Delete(name));
+
+        pec.IsPlaying.ShouldBeTrue();
+        pec.Read().Models.Select(m => m.Name).ShouldBe([name]);
+    }
+
     // How far playback's phase is from the worm's, in turns, the shorter way round.
     private static double Apart(PecEngine pec)
     {

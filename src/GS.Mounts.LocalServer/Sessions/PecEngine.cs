@@ -376,7 +376,8 @@ public sealed class PecEngine : IDisposable
             if (!caseOnly && _models.ContainsKey(clean))
                 throw new InvalidOperationException($"There is already a model called {clean}");
             var renamed = model with { Name = clean };
-            // Refused, with nothing changed, if the name is that of a file that is left as it is.
+            // Refused before anything is changed: if the old file cannot be judged, or the new name is a file's already.
+            if (!caseOnly) RequireNotHeld(model.Name);
             Write(renamed);
             // File names ignore case: a name changed only in its case is the file just written, not one to erase.
             if (!caseOnly) Erase(model.Name);
@@ -400,6 +401,8 @@ public sealed class PecEngine : IDisposable
         {
             Load();
             if (!_models.ContainsKey(name)) throw new KeyNotFoundException($"No PEC model {name}");
+            // Before playback is stopped for nothing.
+            RequireNotHeld(name);
             playing = _playback is not null
                       && string.Equals(_playback.Model.Name, name, StringComparison.OrdinalIgnoreCase);
         }
@@ -939,6 +942,8 @@ public sealed class PecEngine : IDisposable
                 return;
             }
             var moved = PecResync.Apply(model, found.ShiftDegrees, steps) with { Lineage = Settings.Lineage };
+            // Before the first of the two files is written, or a refusal of the second would leave the first behind.
+            RequireOwn(name);
             // The curve as it was is kept beside it, with what it counted from, so that a resync can be gone back on.
             var before = model with { Name = Unique(Clean(name + " before resync")) };
             Write(before);
@@ -1312,8 +1317,7 @@ public sealed class PecEngine : IDisposable
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
-            // One that would not open may be of any format, a newer one too: its name is not taken.
-            if (e is not JsonException) _left.Add(name);
+            // It may be of any format, a newer one too: Unique and Write leave every file that is not a model's alone.
             Log(MonitorType.Warning, $"PEC: {Path.GetFileName(file)} could not be read: {e.Message}");
         }
 
@@ -1360,11 +1364,66 @@ public sealed class PecEngine : IDisposable
     private bool NewerAt(string name) => Folder is { } folder && FormatSteps.Of(
         Path.Combine(folder, name + ".json"), FormatProperty, _services.PecFormat, out _) == FormatOf.Newer;
 
-    private void RequireNotLeft(string name)
+    /// <summary>What there is on the disk under a curve's name.</summary>
+    private enum FileIs
     {
-        if (IsLeft(name))
-            throw new InvalidOperationException(
-                $"There is already a PEC curve file {name}.json, which this version cannot use and leaves as it is");
+        /// <summary>Nothing.</summary>
+        Missing,
+        /// <summary>The file of the model of that name, in this build's format.</summary>
+        Own,
+        /// <summary>The model's, but another program will not let it be read, so that it cannot be judged.</summary>
+        Held,
+        /// <summary>
+        /// A file of no model, whatever is in it, or one that has taken the place of a model's and cannot be used.
+        /// </summary>
+        Other
+    }
+
+    // Nothing but a model's own file is ever written over or deleted.
+    private FileIs FileOf(string name)
+    {
+        if (Folder is not { } folder) return FileIs.Missing;
+        var path = Path.Combine(folder, name + ".json");
+        if (_left.Contains(name)) return FileIs.Other;
+        if (!Path.Exists(path)) return FileIs.Missing;
+        // Telling the format also waits a while for a file that another program holds for a moment.
+        if (!_models.ContainsKey(name) || NewerAt(name)) return FileIs.Other;
+        try
+        {
+            return JsonSerializer.Deserialize<PecModel>(File.ReadAllText(path), Json) is { } model
+                   && model.FormatVersion == _services.PecFormat
+                ? FileIs.Own
+                : FileIs.Other;
+        }
+        catch (JsonException)
+        {
+            return FileIs.Other;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return FileIs.Held;
+        }
+    }
+
+    // Refuses if a curve's file is there and cannot be judged.
+    private void RequireNotHeld(string name)
+    {
+        if (FileOf(name) == FileIs.Held) throw IsHeld(name);
+    }
+
+    private static InvalidOperationException IsHeld(string name) => new(
+        $"The PEC curve file {name}.json is held by another program, or cannot be read: nothing was changed");
+
+    // Refuses if a curve cannot be written under a name: only a free name, or the curve's own file, will do.
+    private void RequireOwn(string name)
+    {
+        var file = FileOf(name);
+        if (file == FileIs.Held) throw IsHeld(name);
+        if (file != FileIs.Other) return;
+        throw new InvalidOperationException(IsLeft(name)
+            ? $"There is already a PEC curve file {name}.json, which this version cannot use and leaves as it is"
+            : $"There is already a file {name}.json that is not a PEC curve this version can read, " +
+              "and it is left as it is");
     }
 
     private const string NewerFile = "That PEC curve file was written by a newer version of GS.Mounts";
@@ -1403,8 +1462,8 @@ public sealed class PecEngine : IDisposable
     private void Write(PecModel model)
     {
         if (Folder is not { } folder) return;
-        // Whoever writes, and whatever was put in the folder since it was read, no such file is written over.
-        RequireNotLeft(model.Name);
+        // Whoever writes, and whatever was put in the folder since it was read.
+        RequireOwn(model.Name);
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, model.Name + ".json");
         var temporary = path + ".tmp";
@@ -1415,9 +1474,13 @@ public sealed class PecEngine : IDisposable
     private void Erase(string name)
     {
         if (Folder is not { } folder) return;
-        if (NewerAt(name))
+        var file = FileOf(name);
+        if (file == FileIs.Held) throw IsHeld(name);
+        if (file == FileIs.Other)
         {
-            Log(MonitorType.Warning, $"PEC: {name}.json was written by a newer version of GS.Mounts and is not deleted");
+            Log(MonitorType.Warning, NewerAt(name)
+                ? $"PEC: {name}.json was written by a newer version of GS.Mounts and is not deleted"
+                : $"PEC: {name}.json is no longer a curve this version can read and is not deleted");
             return;
         }
         // The name is the file's, as loaded or as written.
@@ -1437,7 +1500,8 @@ public sealed class PecEngine : IDisposable
     {
         var candidate = name;
         // A number after a space: brackets are not kept in a model's name, and the name is its file's.
-        for (var n = 2; _models.ContainsKey(candidate) || IsLeft(candidate); n++) candidate = $"{name} {n}";
+        for (var n = 2; _models.ContainsKey(candidate) || FileOf(candidate) != FileIs.Missing; n++)
+            candidate = $"{name} {n}";
         return candidate;
     }
 
