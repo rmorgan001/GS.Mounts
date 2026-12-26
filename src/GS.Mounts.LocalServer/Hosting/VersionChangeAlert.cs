@@ -35,15 +35,24 @@ public static class VersionChangeAlert
     /// What this start itself has to say, or null. It goes before the note's: with the file held by another program,
     /// the note may still have an earlier text, or none.
     /// </param>
-    public static void Watch(IAlertService alerts, VersionChangeNote note, string? said = null)
+    /// <returns>
+    /// To be disposed of when the server stops, before the alerts are: the alert service tells of an acknowledgement a
+    /// moment after it is made, and one that it has not yet told of is seen then.
+    /// </returns>
+    public static IDisposable Watch(IAlertService alerts, VersionChangeNote note, string? said = null)
     {
         // The file may be let go of by now, and then the next start says it again too.
         if (said is not null) note.Set(said);
-        if ((said ?? note.Pending) is not { } message) return;
+        if ((said ?? note.Pending) is not { } message) return new Watching(() => { });
         var raised = alerts.Raise(
             AlertCatalog.SettingsVersionChange, AlertSeverity.Warning, null, "Settings", message).Id;
         var done = 0;
         alerts.Changed += Look;
+        return new Watching(() =>
+        {
+            Look(null, EventArgs.Empty);
+            alerts.Changed -= Look;
+        });
 
         // Told on whatever thread made the change, and told again by what is done here.
         void Look(object? sender, EventArgs e)
@@ -52,8 +61,13 @@ public static class VersionChangeAlert
             if (Interlocked.Exchange(ref done, 1) != 0) return;
             alerts.Changed -= Look;
             // A note that cannot be written leaves the text for the next start, which raises it again.
-            note.Clear();
+            note.Clear(message);
             alerts.Resolve(AlertCatalog.SettingsVersionChange);
         }
+    }
+
+    private sealed class Watching(Action end) : IDisposable
+    {
+        public void Dispose() => end();
     }
 }

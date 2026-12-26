@@ -27,6 +27,28 @@ namespace GS.Mounts.Infrastructure.Support;
 /// <param name="SavedUtc">When it was last written.</param>
 public sealed record KeptSet(BuildVersion Version, string Folder, int Number, DateTimeOffset SavedUtc);
 
+/// <summary>Where the bringing forward of another version's set to a version whose folder was deleted stands.</summary>
+public enum ForwardState
+{
+    /// <summary>There is no other version's set.</summary>
+    None,
+
+    /// <summary>It is in place.</summary>
+    Done,
+
+    /// <summary>It is this version's newest set, and the live files are filed: it is to be put in place.</summary>
+    Ready,
+
+    /// <summary>It could not be got ready, and is to be tried again at the next start.</summary>
+    Failed
+}
+
+/// <summary>Another version's set that is being brought forward.</summary>
+/// <param name="State">Where that stands.</param>
+/// <param name="From">The set it comes from; null if there is none, or it cannot be told.</param>
+/// <param name="KeptIn">When it is ready, the full path of the folder that the live files are kept in.</param>
+public sealed record Forward(ForwardState State, KeptSet? From = null, string? KeptIn = null);
+
 /// <summary>What becomes of a version's own set that was not put in place.</summary>
 public enum OwnSet
 {
@@ -109,6 +131,14 @@ public sealed class VersionFolders
     private const string Apart = ".set-apart";
     private const string Decided = "kept";
 
+    // There while the newest set is another version's, brought forward after the user deleted the folder, and is still
+    // to be put in place. It holds the number the set has here, the name of the folder it came from and when it was
+    // last saved there. If the newest set has another number the live files have been kept since, and it is to be
+    // brought forward again. The other file says that this one, though still there, is done with. Neither name must
+    // ever change.
+    private const string ToForward = ".bring-forward";
+    private const string Forwarded = ".brought-forward";
+
     // Beside the versions' folders, for a mark that could not be written in one: on each line the name of the folder, a
     // bar and what the mark would hold.
     private const string ApartList = "set-apart.txt";
@@ -185,6 +215,9 @@ public sealed class VersionFolders
     // Waits before a rename is tried again. A test can let go of a held file here instead.
     internal Action Pause { get; init; } = () => Thread.Sleep(Between);
 
+    // Called before each thing on the disk that a held file may stop. A test can take there what a stop would leave.
+    internal Action Step { get; init; } = () => { };
+
     // Deletes the mark of a set to be set apart. A test can refuse it.
     internal Action<string> DeleteMark { get; init; } = File.Delete;
 
@@ -239,13 +272,16 @@ public sealed class VersionFolders
     /// </summary>
     /// <param name="was">The version that wrote the live files.</param>
     /// <returns>True if the newest set of that version is now as the live files are, with nothing left out.</returns>
-    public bool FileLive(BuildVersion was)
+    public bool FileLive(BuildVersion was) => FileLive(was, null);
+
+    private bool FileLive(BuildVersion was, Missed? missed)
     {
         for (var attempt = 1;; attempt++)
         {
             lock (_gate)
             {
-                if (TryWrite(was, "version-change", own: false, out var failures)) return true;
+                missed?.Clear();
+                if (TryWrite(was, "version-change", own: false, out var failures, missed)) return true;
                 if (attempt == Tries)
                 {
                     foreach (var failure in failures) _log(true, failure);
@@ -398,23 +434,26 @@ public sealed class VersionFolders
         if (newest.Damage is not null) return null;
         try
         {
-            foreach (var (path, number) in Numbered(folder).OrderByDescending(e => e.Number))
-            {
-                if (TriggerOf(path) != trigger) continue;
-                var kept = Newest(path, null);
-                return kept is { Damage: null }
-                       && SetContents.Compare(newest.Settings, kept.Settings) == SetContents.Altered.Nothing
-                       && (newest.Sites is null
-                           || SetContents.Compare(newest.Sites, kept.Sites) == SetContents.Altered.Nothing)
-                       && Trees.All(t => FolderMirror.Holds(Path.Combine(path, t), Path.Combine(folder, t)))
-                    ? number
-                    : null;
-            }
+            return LastKept(folder, trigger) is var (path, number)
+                   && Newest(path, null) is { Damage: null } kept
+                   && SetContents.Compare(newest.Settings, kept.Settings) == SetContents.Altered.Nothing
+                   && (newest.Sites is null
+                       || SetContents.Compare(newest.Sites, kept.Sites) == SetContents.Altered.Nothing)
+                   && Trees.All(t => FolderMirror.Holds(Path.Combine(path, t), Path.Combine(folder, t)))
+                ? number
+                : null;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // Kept once too often, then, and not once too few.
+            return null;
         }
+    }
+
+    private static (string Path, int Number)? LastKept(string folder, string trigger)
+    {
+        foreach (var set in Numbered(folder).OrderByDescending(e => e.Number))
+            if (TriggerOf(set.Path) == trigger) return set;
         return null;
     }
 
@@ -424,7 +463,11 @@ public sealed class VersionFolders
     /// <param name="version">The running version.</param>
     public void IsInPlace(BuildVersion version)
     {
-        lock (_gate) Unmark(version);
+        lock (_gate)
+        {
+            Unmark(version);
+            EndForward(version);
+        }
     }
 
     // Whether the newest set is one still to be set apart, and if so whether that is decided or a comparison with the
@@ -545,7 +588,9 @@ public sealed class VersionFolders
     }
 
     // One try. What went wrong is given and not logged, as the caller may try again.
-    private bool TryWrite(BuildVersion version, string trigger, bool own, out string[] failures)
+    // What cannot be read of the curves and models fails it, unless there is somewhere to note it.
+    private bool TryWrite(
+        BuildVersion version, string trigger, bool own, out string[] failures, Missed? missed = null)
     {
         failures = [];
         var folder = FolderOf(version);
@@ -563,13 +608,16 @@ public sealed class VersionFolders
             var newest = Newest(folder, own ? version : null);
             // The settings are kept without what cannot be read. But what is filed at a change of version may be
             // deleted next, and must be all there.
-            var missed = own ? new Missed([], []) : null;
+            if (own) missed = new Missed([], []);
             var apart = newest is not null && IsApart(version, folder, newest, out var decided)
                         && (decided || !IsAsLive(folder, settings, sites, newest))
                         && HeldBy(folder, newest, NotPutBack) is null;
             int? filed = apart ? NumberInEarlier(folder, newest!.Number) : null;
             if (apart) MarkKept(folder, NotPutBack);
-            if (newest is { Damage: null } && !apart && !Differs(settings, sites, newest))
+            // One still to be put in place would seem to be, once it is as the live files are.
+            var waiting = newest is not null && IsWaiting(folder, newest)
+                                             && !IsAsLive(folder, settings, sites, newest);
+            if (newest is { Damage: null } && !apart && !waiting && !Differs(settings, sites, newest))
                 Update(folder, version, trigger, settings, sites, newest, missed);
             else Add(folder, version, trigger, settings, sites, newest, missed);
 
@@ -578,7 +626,7 @@ public sealed class VersionFolders
             _written.Add(version.FolderName);
             // Looked at each time, for a run that ended between the first set and this.
             Attempt("listing the folder as written", () => List(version));
-            if (missed is not null) SayMissed(version, trigger, missed);
+            if (own) SayMissed(version, trigger, missed!);
             return true;
         }
         catch (Exception e)
@@ -704,6 +752,12 @@ public sealed class VersionFolders
     private sealed record Missed(HashSet<string> Folders, HashSet<string> Files)
     {
         public IEnumerable<string> All() => Folders.Concat(Files);
+
+        public void Clear()
+        {
+            Folders.Clear();
+            Files.Clear();
+        }
     }
 
     // Brings a set's copy of the live curves or models up to date. With nowhere to note what is missed, that is thrown.
@@ -790,11 +844,14 @@ public sealed class VersionFolders
     /// user to read. Null when there is no folder or no set in it.
     /// </param>
     /// <returns>The set, or null.</returns>
-    public KeptSet? Usable(BuildVersion version, out string? why)
+    public KeptSet? Usable(BuildVersion version, out string? why) => Usable(version, out why, out _);
+
+    private KeptSet? Usable(BuildVersion version, out string? why, out bool forNow)
     {
         lock (_gate)
         {
             why = null;
+            forNow = false;
             var folder = Path.GetFullPath(FolderOf(version));
             try
             {
@@ -807,6 +864,7 @@ public sealed class VersionFolders
             catch (Exception e)
             {
                 why = $"The settings kept in {folder} cannot be used: {e.Message}";
+                forNow = e is not InvalidDataException;
                 return null;
             }
         }
@@ -855,8 +913,12 @@ public sealed class VersionFolders
     /// </summary>
     /// <param name="now">The version, whose own folder is not looked at.</param>
     /// <returns>The set; null if no other version has one.</returns>
-    public KeptSet? Nearest(BuildVersion now)
+    public KeptSet? Nearest(BuildVersion now) => Nearest(now, out _);
+
+    // With none found, whether that may be only because something could not be read for now.
+    private KeptSet? Nearest(BuildVersion now, out bool cannotTell)
     {
+        cannotTell = false;
         lock (_gate)
         {
             var others = new List<BuildVersion>();
@@ -873,14 +935,16 @@ public sealed class VersionFolders
             catch (Exception e)
             {
                 _log(true, $"The settings kept for other versions cannot be looked for: {e.Message}");
+                cannotTell = true;
                 return null;
             }
             // Each is looked into only if those before it cannot be used.
             foreach (var version in others.Where(v => v < now).OrderDescending()
                          .Concat(others.Where(v => v > now).Order()))
             {
-                if (Usable(version, out var why) is { } set) return set;
+                if (Usable(version, out var why, out var forNow) is { } set) return set;
                 if (why is not null) _log(true, why);
+                cannotTell |= forNow;
             }
             return null;
         }
@@ -978,6 +1042,7 @@ public sealed class VersionFolders
                     Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
                     Read(from.Folder, Sites), 2);
                 CopyTrees(from.Folder, made);
+                WriteOver(made, ToForward, stream => stream.Write(Encoding.ASCII.GetBytes(Waiting(2, from))));
                 MoveFolder(made, folder);
             }
             catch (Exception e)
@@ -990,6 +1055,174 @@ public sealed class VersionFolders
             Attempt("listing the folder as written", () => List(version));
             _log(false, $"{folder} begun again with the set in {from.Folder}");
             return Path.Combine(folder, "Earlier", "1");
+        }
+    }
+
+    /// <summary>
+    /// True if the user deleted a version's folder and the settings of the version before are still to be brought
+    /// forward to it: the folder is gone, or a start since then got no further than making it again. Never throws.
+    /// </summary>
+    /// <param name="version">The running version, which wrote the live files.</param>
+    public bool IsToBeForwarded(BuildVersion version)
+    {
+        lock (_gate)
+        {
+            var folder = FolderOf(version);
+            // A folder that was never written has not been deleted.
+            return Directory.Exists(folder) ? HasForwardMark(folder) : WasWritten(version);
+        }
+    }
+
+    /// <summary>
+    /// Gets the nearest other version's set ready to be put in place for a version whose folder the user deleted, with
+    /// the live files filed first and kept until the user deletes them. Goes on from where an earlier start was
+    /// stopped or failed. The live files are not changed. Never throws: a failure is logged.
+    /// </summary>
+    /// <param name="version">The running version, for which <see cref="IsToBeForwarded"/> is true.</param>
+    /// <param name="lacking">As for <see cref="BeginAgain"/>.</param>
+    public Forward GetForwardReady(BuildVersion version, ICollection<string> lacking)
+    {
+        lock (_gate)
+        {
+            KeptSet? from = null;
+            var folder = Path.GetFullPath(FolderOf(version));
+            try
+            {
+                var there = Directory.Exists(folder);
+                if (there)
+                {
+                    if (!_live.Mend()) throw new IOException("the live files are part replaced");
+                    PutRight(folder);
+                    var newest = Newest(folder, version);
+                    if (newest is { Damage: null } && ReadForwardMark(folder) is { } mark
+                                                   && mark.Number == newest.Number)
+                    {
+                        var settings = Live(Settings) ?? throw new IOException($"there is no {Settings}");
+                        var sites = Live(Sites);
+                        if (IsAsLive(folder, settings, sites, newest))
+                        {
+                            EndForward(version);
+                            return new(ForwardState.Done, mark);
+                        }
+                        // The live files may have been changed since they were filed.
+                        if (LastKept(folder, FolderDeleted) is { } kept && Newest(kept.Path, null) is { } filed
+                                                                        && IsAsLive(kept.Path, settings, sites, filed))
+                            return new(ForwardState.Ready, mark, kept.Path);
+                    }
+                }
+                from = Nearest(version, out var cannotTell);
+                if (from is null)
+                {
+                    if (cannotTell) return new(ForwardState.Failed);
+                    // The next write then begins the folder again, from the live files.
+                    if (there) EndForward(version);
+                    else Forget(version);
+                    return new(ForwardState.None);
+                }
+                var path = there ? ForwardAgain(version, folder, from, lacking) : BeginAgain(version, from, lacking);
+                return path is null ? new(ForwardState.Failed, from) : new(ForwardState.Ready, from, path);
+            }
+            catch (Exception e)
+            {
+                _log(true, $"The kept settings of another version were not got ready for {version}: {e.Message}");
+                Attempt("putting the newest set back", () => PutRight(folder));
+                return new(ForwardState.Failed, from);
+            }
+        }
+    }
+
+    // The folder has been made again and written to since. The live files become its newest set, which is then filed to
+    // be kept, and the other version's takes its place. Gives where the live files are.
+    private string ForwardAgain(BuildVersion version, string folder, KeptSet from, ICollection<string> lacking)
+    {
+        var missed = new Missed([], []);
+        if (!FileLive(version, missed)) throw new IOException("the live files could not be kept");
+        // As when the folder is made again: only a link may lead nowhere.
+        foreach (var live in missed.All())
+        {
+            if (missed.Files.Contains(live) || !FolderMirror.IsLink(new DirectoryInfo(live)))
+                throw new OutOfReachException($"{live} cannot be reached");
+            _log(true, $"{live} cannot be reached, so what is in it is not kept");
+            if (!lacking.Contains(live)) lacking.Add(live);
+        }
+        var newest = Newest(folder, null)!;
+        // An earlier start that got no further may have filed the same.
+        var before = HeldBy(folder, newest, FolderDeleted);
+        int? leaving = before is null ? NumberInEarlier(folder, newest.Number) : null;
+        if (leaving is not null) MarkKept(folder, FolderDeleted);
+        var number = Math.Max(leaving ?? newest.Number ?? 0, Highest(folder)) + 1;
+        var made = Build(folder, version, "version-change",
+            Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
+            Read(from.Folder, Sites), number);
+        CopyTrees(from.Folder, made);
+        // Before the set is there: until then it has the number of none.
+        WriteOver(folder, ToForward, stream => stream.Write(Encoding.ASCII.GetBytes(Waiting(number, from))));
+        Replace(folder, Whole, made, leaving);
+        Attempt("removing a mark", () => File.Delete(Path.Combine(folder, Behind)));
+        Attempt("removing the oldest sets", () => Prune(folder));
+        _log(false, $"The set in {from.Folder} is set {number} in {folder}, to be put in place");
+        return Path.Combine(folder, "Earlier", (before ?? leaving!.Value).ToString(CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
+    /// Another version has run since, or the set is in place: nothing is brought forward any more. Never throws.
+    /// </summary>
+    /// <param name="version">The running version.</param>
+    public void EndForward(BuildVersion version)
+    {
+        lock (_gate)
+        {
+            var folder = FolderOf(version);
+            var path = Path.Combine(folder, ToForward);
+            if (!File.Exists(path)) return;
+            Attempt("removing a mark", () =>
+            {
+                var done = Path.Combine(folder, Forwarded);
+                try
+                {
+                    Patiently(() => File.Delete(path));
+                    File.Delete(done);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    File.WriteAllBytes(done, []);
+                }
+            });
+        }
+    }
+
+    private static bool HasForwardMark(string folder) =>
+        File.Exists(Path.Combine(folder, ToForward)) && !File.Exists(Path.Combine(folder, Forwarded));
+
+    private static string Waiting(int number, KeptSet from) => string.Create(CultureInfo.InvariantCulture,
+        $"{number} {from.Version.FolderName} {from.SavedUtc.UtcDateTime:O}");
+
+    // The set that waits, with the number it has here and the version and the time it came with. Null if the mark was
+    // not written by this program. One that is held throws.
+    private KeptSet? ReadForwardMark(string folder)
+    {
+        var text = "";
+        Patiently(() => text = File.ReadAllText(Path.Combine(folder, ToForward)));
+        return text.Split(' ') is [var number, var name, var time]
+               && int.TryParse(number, NumberStyles.None, CultureInfo.InvariantCulture, out var n)
+               && BuildVersion.TryFromFolderName(name, out var version)
+               && DateTimeOffset.TryParse(time, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal,
+                   out var saved)
+            ? new KeptSet(version, folder, n, saved)
+            : null;
+    }
+
+    // Whether the newest set is one brought forward and still to be put in place. If it cannot be told, it may be.
+    private bool IsWaiting(string folder, Set newest)
+    {
+        if (!HasForwardMark(folder)) return false;
+        try
+        {
+            return ReadForwardMark(folder)?.Number == newest.Number;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return true;
         }
     }
 
@@ -1224,6 +1457,7 @@ public sealed class VersionFolders
         {
             try
             {
+                Step();
                 action();
                 return;
             }

@@ -295,7 +295,7 @@ public sealed class VersionChangeAlertTests : IDisposable
     }
 
     [Fact]
-    public void A_note_that_cannot_be_cleared_still_resolves_the_alert_which_comes_back_at_the_next_start()
+    public void An_alert_acknowledged_while_the_note_is_held_is_resolved_and_does_not_come_back()
     {
         ChangeOfVersion("Put back.");
         using (var first = Service())
@@ -311,12 +311,46 @@ public sealed class VersionChangeAlertTests : IDisposable
             note.Pending.ShouldBeNull();
         }
 
-        Note().Pending.ShouldBe("Put back.");
+        Note().Pending.ShouldBeNull();
         using var next = Service();
         Start(next);
 
-        var again = Unread(next).ShouldHaveSingleItem();
-        (again.Message, again.Open).ShouldBe(("Put back.", true));
+        Unread(next).ShouldBeEmpty();
+    }
+
+    // The service has yet to tell of the acknowledgement: that waits on a clock that stands still here.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_acknowledgement_just_before_the_server_stops_counts(bool acknowledged)
+    {
+        ChangeOfVersion("Put back.");
+        using (var first = Service())
+        {
+            using var watching = VersionChangeAlert.Watch(first, Note());
+            Told();
+            first.Raise(AlertCatalog.ServerClock, AlertSeverity.Warning, null, "Server", "The clock is out");
+            if (acknowledged) first.Acknowledge(Said(first).Single().Id);
+            Note().Pending.ShouldBe("Put back.");
+        }
+
+        Note().Pending.ShouldBe(acknowledged ? null : "Put back.");
+        using var next = Service();
+        Start(next);
+        Unread(next).Count.ShouldBe(acknowledged ? 0 : 1);
+    }
+
+    [Fact]
+    public void Once_the_watching_ends_nothing_is_listened_for()
+    {
+        ChangeOfVersion("Put back.");
+        using var service = Service();
+        var alerts = new Watched(service);
+
+        VersionChangeAlert.Watch(alerts, Note()).Dispose();
+
+        alerts.Listeners.ShouldBe(0);
+        alerts.Resolved.ShouldBe(0);
     }
 
     // The start's own result has the text when the note's file is held.
@@ -377,7 +411,7 @@ public sealed class VersionChangeAlertTests : IDisposable
                    Path.Combine(_folder, VersionChangeNote.Name), FileMode.Open, FileAccess.Read, FileShare.None))
         {
             note = Note();
-            note.Set("Put back.").ShouldBeFalse();
+            note.Set("Put back.").ShouldBeTrue();
         }
         using var alerts = Service();
 

@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Infrastructure.Settings;
@@ -103,13 +104,10 @@ public static class VersionChange
         var result = VersionChangeResult.Nothing;
         try
         {
-            var whole = folders.MendLive(out var putAside);
-            start.Aside = PutAside(putAside, dataFolder);
-            if (whole)
+            if (folders.MendLive(out _))
             {
                 // A put that a run was stopped in may be finished, and is then still to be said.
                 start.Settle();
-                if (start.Aside is { } aside) start.Keep(n => n.Set(aside));
                 start.OwnIsLeft = true;
                 result = Decide(start);
             }
@@ -129,7 +127,7 @@ public static class VersionChange
         // Whatever the cause: the first write would otherwise bring that set up to date with another's curves.
         var apart = start.OwnIsLeft ? KeptApart(start) : null;
 
-        var message = Joined(result.Message, start.Aside);
+        var message = result.Message is null ? start.StillAside : Joined(result.Message, start.Aside);
         // After a put it is there already.
         if (message is not null) start.Keep(n => n.Pending == message || n.Set(message));
         return result with
@@ -180,8 +178,14 @@ public static class VersionChange
         public TimeProvider Time => time;
         public List<string> Warnings { get; } = [];
 
-        // What is to be said of settings that the mending put aside.
-        public string? Aside { get; set; }
+        // What is to be said of settings that a mending put aside, at this start or an earlier one, until the user has
+        // read it.
+        public string? Aside => PutAside(VersionChangeNote.AsideUntold(dataFolder), dataFolder);
+
+        // The same, after what the note has to say; null if that has it already.
+        public string? StillAside => Aside is { } aside && note?.Pending is { } pending
+            ? pending.Contains(aside, StringComparison.Ordinal) ? null : Joined(pending, aside)
+            : Aside;
 
         // The live files are another version's, or it cannot be told whose, and this version's own set, if it has one,
         // is not in their place.
@@ -209,8 +213,12 @@ public static class VersionChange
         // for a later call or the next start.
         public void Settle() => Keep(n =>
         {
-            if (_settled || !TryHash(dataFolder, folders.Pause, out var hash)) return true;
-            return _settled = n.Settle(hash);
+            string? hash = null;
+            string? stamp = null;
+            if (_settled || !(n.HasStamp
+                    ? TryStamp(dataFolder, out stamp)
+                    : TryHash(dataFolder, folders.Pause, out hash))) return true;
+            return _settled = n.Settle(hash, stamp);
         });
 
         // Does something to the note, if there is one. One that cannot be written holds up nothing: it is said once.
@@ -248,11 +256,11 @@ public static class VersionChange
         if (was == now)
         {
             start.OwnIsLeft = false;
-            // A folder that was never written has not been deleted.
-            return !Directory.Exists(folders.FolderOf(now)) && folders.WasWritten(now)
-                ? BringForward(start, live)
-                : VersionChangeResult.Nothing;
+            return folders.IsToBeForwarded(now) ? BringForward(start, live) : VersionChangeResult.Nothing;
         }
+
+        // The user has had another version's settings since, by running it.
+        folders.EndForward(now);
 
         // Putting a set in place deletes the live curves and models, so nothing is replaced that has not been filed.
         var filed = folders.FileLive(was);
@@ -299,28 +307,28 @@ public static class VersionChange
     private static VersionChangeResult BringForward(Start start, JsonObject live)
     {
         var (folders, now) = (start.Folders, start.Now);
-        if (folders.Nearest(now) is not { } from)
-        {
-            // The next write then begins the folder again, from the live files.
-            folders.Forget(now);
-            return VersionChangeResult.Nothing;
-        }
-
-        var failed = $"The kept settings of {from.Version} could not be brought forward to {now}, whose folder was "
-                     + "deleted.";
         // The live files are kept in the new folder before they are replaced.
-        string? why = null;
         var lacking = new List<string>();
-        if (folders.BeginAgain(now, from, lacking) is { } kept && folders.Usable(now, out why) is { } set)
+        var (state, from, kept) = folders.GetForwardReady(now, lacking);
+        if (state is ForwardState.None or ForwardState.Done) return VersionChangeResult.Nothing;
+
+        var failed = $"The kept settings of {from?.Version.ToString() ?? "another version"} could not be brought "
+                     + $"forward to {now}, whose folder was deleted.";
+        var notDone = new VersionChangeResult(VersionChangeKind.Nothing,
+            $"The settings of {(from is null ? "another version" : $"GS.Mounts {from.Version}")} could not be brought "
+            + $"forward to GS.Mounts {now}, so the settings in use are unchanged, and it will be tried again at the "
+            + "next start.");
+        string? why = null;
+        if (from is not null && kept is not null && folders.Usable(now, out why) is { } set)
             return Put(start, set,
                 new(VersionChangeKind.BroughtForward, Told(start, from, now, kept, lacking.Count == 0
                         ? "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "
                         : $"That set lacks what was in {Listed(lacking)}, which could not be reached, and is kept "
                           + "until you delete it. "),
                     NtfyServerDiffers(live, set, folders.Pause)),
-                () => VersionChangeResult.Nothing, failed);
+                () => notDone, failed);
         start.Warnings.Add($"{failed} {AsTheyWere}{(why is null ? "" : " " + why)}");
-        return VersionChangeResult.Nothing;
+        return notDone;
 
         string Listed(List<string> paths) =>
             string.Join(" and ", paths.Select(p => Relative(p, start.DataFolder)));
@@ -335,7 +343,8 @@ public static class VersionChange
     {
         var folders = start.Folders;
         start.Keep(n => n.Intend(Joined(done.Message, start.Aside) ?? "", done.NtfyServerChanged,
-            TryHash(set.Folder, folders.Pause, out var hash) ? hash ?? "" : ""));
+            TryHash(set.Folder, folders.Pause, out var hash) ? hash ?? "" : "",
+            TryStamp(set.Folder, out var stamp) ? stamp : null));
         if (folders.PutInPlace(set))
         {
             start.Keep(n => n.Confirm());
@@ -347,7 +356,7 @@ public static class VersionChange
             return done;
         }
 
-        var whole = folders.MendLive(out var putAside);
+        var whole = folders.MendLive(out _);
         start.IsMixture = !whole;
         // With the live files in between, the next start settles it.
         if (whole) start.Keep(n => n.Abandon());
@@ -355,10 +364,7 @@ public static class VersionChange
             ? AsTheyWere
             : "The live files are part replaced, and are put back at the next start that can."));
         var result = notDone();
-        return result with
-        {
-            Message = Joined(whole ? result.Message : Mixture, PutAside(putAside, start.DataFolder))
-        };
+        return whole ? result : result with { Message = Mixture };
     }
 
     private static string Told(Start start, KeptSet set, BuildVersion replaced, string keptIn, string more = "")
@@ -369,9 +375,10 @@ public static class VersionChange
                + $"had are in {Relative(keptIn, start.DataFolder)}. {more}{CheckMounts}";
     }
 
-    private static string? PutAside(string? folder, string dataFolder) => folder is null
+    private static string? PutAside(IReadOnlyList<string> folders, string dataFolder) => folders.Count == 0
         ? null
-        : $"Settings saved while a change of version was unfinished were put aside in {Relative(folder, dataFolder)}. "
+        : "Settings saved while a change of version was unfinished were put aside in "
+          + $"{string.Join(" and ", folders.Select(f => Relative(f, dataFolder)))}. "
           + $"The settings from before are in use. {CheckMounts}";
 
     private static string Relative(string path, string dataFolder) => Path.GetRelativePath(dataFolder, path);
@@ -402,6 +409,27 @@ public static class VersionChange
         {
             hash = Patiently(() => Convert.ToHexString(
                 SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, SettingsFile)))), pause);
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    // By what the live files can be told to be those of a set, all of which keep their times when it is put in place:
+    // the names, lengths and times of the settings, curves and models. A file that is held has these too, and two sets
+    // with the same settings can differ in their curves. False if a folder cannot be listed.
+    private static bool TryStamp(string folder, out string? stamp)
+    {
+        stamp = null;
+        try
+        {
+            var settings = new FileInfo(Path.Combine(folder, SettingsFile));
+            if (!settings.Exists) return true;
+            var lines = VersionFolders.Trees.SelectMany(t => FolderMirror.Describe(Path.Combine(folder, t), t))
+                .Prepend(FolderMirror.Describe(settings, SettingsFile));
+            stamp = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', lines))));
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)

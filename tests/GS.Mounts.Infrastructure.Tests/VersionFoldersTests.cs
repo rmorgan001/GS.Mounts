@@ -1936,6 +1936,9 @@ public sealed class VersionFoldersTests : IDisposable
         var kept = Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13"));
 
         kept.ShouldBe(Earlier(1));
+        // Marked as one that is still to be put in place, until it is.
+        File.Exists(Path.Combine(Set("0.1.14"), ".bring-forward")).ShouldBeTrue();
+        Folders().EndForward(V("0.1.14"));
         ShouldHoldAWholeSet(2, 5001);
         ShouldHaveCurvesOf(5001, Set("0.1.14"));
         PortOf(Earlier(1)).ShouldBe(5002);
@@ -1965,6 +1968,7 @@ public sealed class VersionFoldersTests : IDisposable
         SetOf("0.1.14", 5002);
         Directory.Delete(Set("0.1.14"), true);
         Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldBe(Earlier(1));
+        Folders().EndForward(V("0.1.14"));
         var kept = Bytes(Earlier(1));
         kept.ShouldContain(f => f.StartsWith(Curve, StringComparison.Ordinal));
 

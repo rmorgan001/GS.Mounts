@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
@@ -165,6 +166,31 @@ internal static partial class FolderMirror
         List(other, live: true) is not { } wanted
         || (wanted.Unreached.Count == 0 && wanted.Entries.All(e =>
             e.Value is not FileInfo file || IsSame(file, new FileInfo(Path.Combine(folder, e.Key)))));
+
+    /// <summary>
+    /// A line for each file and folder in a folder, in order of name, with the length and time of writing of each file.
+    /// None if the folder is not there.
+    /// </summary>
+    /// <param name="root">The folder.</param>
+    /// <param name="name">What it is called in the lines.</param>
+    /// <exception cref="IOException">The folder could not be listed.</exception>
+    public static IEnumerable<string> Describe(string root, string name) => List(root, live: true) is not { } tree
+        ? []
+        : tree.Entries.Select(e => Describe(e.Value, Path.Combine(name, e.Key)))
+            .Concat(tree.Unreached.Select(u => Path.Combine(name, u) + "|?")).Order(StringComparer.OrdinalIgnoreCase)
+            .Prepend(name);
+
+    /// <summary>The line for a file, or the name alone for a folder.</summary>
+    /// <param name="entry">The file or folder.</param>
+    /// <param name="name">What it is called in the line.</param>
+    public static string Describe(FileSystemInfo entry, string name)
+    {
+        // Asked of the file itself: a folder's list can be behind for a file that is held open.
+        entry.Refresh();
+        return entry is FileInfo { Exists: true } file
+            ? string.Create(CultureInfo.InvariantCulture, $"{name}|{file.Length}|{file.LastWriteTimeUtc.Ticks}")
+            : name;
+    }
 
     // What is in a folder, by path within it, each folder before what it holds; and the folders in it that are there
     // and could not be listed, which are not among the entries. Of these, some are links that are never followed.

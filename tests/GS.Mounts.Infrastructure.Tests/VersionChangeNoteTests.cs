@@ -211,6 +211,102 @@ public sealed class VersionChangeNoteTests : IDisposable
         ShouldHold("two", false);
     }
 
+    // What is in it is not known, and what has changed since is on the disk all the same.
+    [Fact]
+    public void What_changes_while_the_file_is_held_outlasts_a_stop_and_the_rest_of_it_stays()
+    {
+        Note().Intend("earlier", true, Hash);
+        Note().Confirm();
+        using (Hold())
+        {
+            VersionChangeNote Held() => new(_data.Path, () => { });
+            Held().Intend("one", false, Hash).ShouldBeTrue();
+            Held().Pending.ShouldBeNull();
+            Held().Confirm().ShouldBeTrue();
+            Held().Pending.ShouldBe("one");
+            Held().RemoveNtfyToken.ShouldBeTrue(); // the file may say so, and does
+            // Not to be told without what the file holds.
+            Held().Confirm().ShouldBeFalse();
+            Held().Abandon().ShouldBeFalse();
+            Held().Settle(Hash).ShouldBeFalse();
+        }
+
+        ShouldHold("one", true);
+        Directory.GetFiles(_data.Path).ShouldBe([NoteFile]); // all in the one file again
+        Note().TokenRemoved();
+        ShouldHold("one", false);
+    }
+
+    [Fact]
+    public void The_text_and_the_mark_go_though_the_file_is_held_and_do_not_come_back()
+    {
+        Note().Intend("one", true, Hash);
+        Note().Confirm();
+        using (Hold())
+        {
+            var note = new VersionChangeNote(_data.Path, () => { });
+            note.Clear().ShouldBeTrue();
+            note.TokenRemoved().ShouldBeTrue();
+            note.RemoveNtfyToken.ShouldBeFalse();
+        }
+
+        ShouldHold(null, false);
+        Directory.GetFiles(_data.Path).ShouldBeEmpty();
+    }
+
+    // It can be read, and not replaced or deleted.
+    [Fact]
+    public void What_cannot_be_written_to_the_file_is_kept_beside_it_and_goes_into_it_later()
+    {
+        Note().Set("one");
+        using (new FileStream(NoteFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var note = new VersionChangeNote(_data.Path, () => { });
+            note.Clear().ShouldBeTrue();
+            note.Pending.ShouldBeNull();
+            new VersionChangeNote(_data.Path, () => { }).Pending.ShouldBeNull();
+            note.Set("two").ShouldBeTrue();
+            new VersionChangeNote(_data.Path, () => { }).Pending.ShouldBe("two");
+        }
+
+        ShouldHold("two", false);
+        Directory.GetFiles(_data.Path).ShouldBe([NoteFile]);
+    }
+
+    [Theory]
+    [InlineData("s1", "one", true)]
+    [InlineData("s2", "earlier", false)]
+    [InlineData(null, "earlier", false)]
+    public void An_intention_with_a_stamp_is_settled_by_that_and_not_by_the_hash(string? live, string said, bool token)
+    {
+        var note = Note();
+        note.HasStamp.ShouldBeFalse();
+        note.Set("earlier");
+        note.Intend("one", true, Hash, "s1");
+        Note().HasStamp.ShouldBeTrue();
+
+        Note().Settle(Hash, live).ShouldBeTrue();
+
+        ShouldHold(said, token);
+    }
+
+    [Fact]
+    public void Settings_put_aside_are_to_be_told_of_until_a_text_that_names_them_is_acknowledged()
+    {
+        var one = Directory.CreateDirectory(_data.File(".gsmounts-kept-1a")).FullName;
+        var two = Directory.CreateDirectory(_data.File(".gsmounts-kept-2b")).FullName;
+        VersionChangeNote.AsideUntold(_data.Path).ShouldBe([one, two]);
+        var note = Note();
+
+        note.Set("They are in .gsmounts-kept-1a.");
+        note.Clear();
+        VersionChangeNote.AsideUntold(_data.Path).ShouldBe([two]);
+
+        note.Clear("And in .gsmounts-kept-2b.");
+        VersionChangeNote.AsideUntold(_data.Path).ShouldBeEmpty();
+        VersionChangeNote.AsideUntold(_data.File("none")).ShouldBeEmpty();
+    }
+
     [Fact]
     public void While_the_file_is_held_the_token_is_to_be_removed_and_nothing_is_written_over_it()
     {
@@ -225,13 +321,8 @@ public sealed class VersionChangeNoteTests : IDisposable
             note.CannotBeRead.ShouldBeTrue();
             note.RemoveNtfyToken.ShouldBeTrue();
             note.Pending.ShouldBeNull();
-            foreach (var change in new Func<bool>[]
-                     {
-                         () => note.Set("two"), () => note.Clear(), () => note.TokenRemoved(),
-                         () => note.Intend("two", true, Hash), () => note.Confirm(), () => note.Abandon(),
-                         () => note.Settle(Hash), () => note.Settle(null)
-                     })
-                change().ShouldBeFalse();
+            note.Settle(Hash).ShouldBeFalse();
+            note.Settle(null).ShouldBeFalse();
         }
         File.ReadAllBytes(NoteFile).ShouldBe(before);
 
@@ -268,14 +359,19 @@ public sealed class VersionChangeNoteTests : IDisposable
         var obstacle = _data.File(inTheWay);
         if (obstacle == NoteFile) File.Delete(NoteFile);
         Directory.CreateDirectory(obstacle);
+        var other = Directory.CreateDirectory(_data.File("version-change.later.json.tmp")).FullName;
 
         note.TokenRemoved().ShouldBeFalse();
         note.TokenRemoved().ShouldBeFalse();
         if (obstacle != NoteFile) ShouldHold("one", true); // still so on the disk
 
+        Directory.Delete(other);
+        note.TokenRemoved().ShouldBeTrue(); // beside it
+        ShouldHold("one", false);
         Directory.Delete(obstacle);
         note.TokenRemoved().ShouldBeTrue();
         ShouldHold("one", false);
+        Directory.GetFiles(_data.Path).ShouldBe([NoteFile]);
     }
 
     [Fact]

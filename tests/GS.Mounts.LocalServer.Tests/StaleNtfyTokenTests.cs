@@ -103,18 +103,26 @@ public sealed class StaleNtfyTokenTests : IDisposable
         _warnings.Count.ShouldBe(1);
     }
 
-    [Fact]
-    public void A_mark_that_cannot_be_cleared_after_the_token_is_removed_is_warned_of()
+    // With the one file held, that the mark is cleared is kept beside it.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_mark_that_cannot_be_cleared_after_the_token_is_removed_is_warned_of(bool neither)
     {
         var note = Marked();
+        if (neither) NothingBesideIt();
 
         using (Held())
             StaleNtfyToken.Remove(VersionChangeResult.Nothing, note, new Secrets(), _warnings.Add);
 
-        _warnings.Count.ShouldBe(2);
-        _warnings[1].ShouldContain(VersionChangeNote.Name);
-        StillMarked.ShouldBeTrue();
+        _warnings.Count.ShouldBe(neither ? 2 : 1);
+        if (neither) _warnings[1].ShouldContain(VersionChangeNote.Name);
+        StillMarked.ShouldBe(neither);
     }
+
+    // A folder is where the second file is written.
+    private void NothingBesideIt() =>
+        Directory.CreateDirectory(Path.Combine(_folder, "version-change.later.json.tmp"));
 
     // It can be read, and not replaced or deleted.
     private FileStream Held() => new(
@@ -145,6 +153,7 @@ public sealed class StaleNtfyTokenTests : IDisposable
     public void A_token_saved_while_the_note_is_held_is_warned_of()
     {
         var note = Marked();
+        NothingBesideIt();
 
         using (Held()) StaleNtfyToken.Saved(note, _warnings.Add);
 

@@ -304,7 +304,7 @@ internal static class Server
                 System.Globalization.CultureInfo.GetCultureInfo(Language());
             var sites = data.Sites;
             data.RaiseLoadWarnings(alerts);
-            VersionChangeAlert.Watch(alerts, data.Note, data.Change.Message);
+            using var versionNotice = VersionChangeAlert.Watch(alerts, data.Note, data.Change.Message);
             data.Settings.ParkForgotten += (slot, why) => alerts.Raise(AlertCatalog.ParkForgotten(slot),
                 AlertSeverity.Warning, slot, "Settings",
                 $"{SlotLabel.ChooserName(slot)} is no longer marked parked, as {why}. Check where it stands before moving it",
