@@ -48,6 +48,7 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     private const string Old = "old";
     private const string Between = "between-";
     private const string Copied = "copied.txt";
+    private const string Part = "part";
     private const string FolderMark = "|folder";
 
     /// <summary>
@@ -148,8 +149,9 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         {
             patiently(() => FolderMirror.Update(Path.Combine(set, tree), Path.Combine(made, tree), () => { },
                 folder => throw new IOException($"{folder} cannot be reached")));
-            // The mirror takes a folder that has gone for no difference.
-            if (!Has(set, tree)) throw new IOException($"{Path.Combine(set, tree)} is gone");
+            // The mirror takes a folder that has gone, or a link to nowhere, for no difference.
+            if (!Has(set, tree) || !Has(made, tree))
+                throw new IOException($"{Path.Combine(set, tree)} cannot be reached");
         }
         using var list = new FileStream(Path.Combine(work, Copied), FileMode.CreateNew, FileAccess.Write);
         using (var writer = new StreamWriter(list, leaveOpen: true))
@@ -216,8 +218,9 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         bool InPlace(string name) =>
             copied.Any(l => l.StartsWith(name + '|', StringComparison.Ordinal)) && !Has(made, name) && Has(data, name);
 
-        if (InPlace(VersionFolders.Sites)) Move(VersionFolders.Sites, data, made);
-        if (!Has(data, VersionFolders.Sites) && Has(was, VersionFolders.Sites)) Move(VersionFolders.Sites, was, data);
+        foreach (var name in VersionFolders.Placed)
+            if (Has(was, name)) PutBack(name, work);
+            else if (InPlace(name)) Move(name, data, made);
         foreach (var tree in VersionFolders.Trees)
         {
             if (InPlace(tree)) Move(tree, data, made);
@@ -225,9 +228,7 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             if (Has(data, tree))
             {
                 // Made by a server that ran before this was put right, where the folder was missing.
-                var between = Path.Combine(work, Between + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(between);
-                Move(tree, data, between);
+                Move(tree, data, MakeBetween(work));
             }
             Move(tree, old, data);
         }
@@ -248,6 +249,34 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         Tidy(work);
         log(false, "The live files were part replaced and are put back");
     }
+
+    // A live file is made again what it was before the put, if it is not. What is there instead, the set's or one that
+    // a server wrote meanwhile, is copied aside first. The live file is replaced in one rename, and what it was stays
+    // in the work: with no moment without a file, no version that starts then takes an old backup for it.
+    private void PutBack(string name, string work)
+    {
+        var live = Path.Combine(data, name);
+        var was = Path.Combine(work, Was, name);
+        var part = Path.Combine(work, Part);
+        if (Has(data, name))
+        {
+            var same = false;
+            patiently(() => same = IsSame(live, was));
+            if (same) return;
+            patiently(() => Copy(live, part));
+            var aside = Path.Combine(MakeBetween(work), name);
+            patiently(() => File.Move(part, aside));
+        }
+        patiently(() => Copy(was, part));
+        Replace(part, live);
+    }
+
+    // By what is in them: the set's file can have the length and the time of the live one.
+    private static bool IsSame(string one, string other) =>
+        File.ReadAllBytes(one).AsSpan().SequenceEqual(File.ReadAllBytes(other));
+
+    private static string MakeBetween(string work) =>
+        Directory.CreateDirectory(Path.Combine(work, Between + Guid.NewGuid().ToString("N"))).FullName;
 
     // What is in a folder, a line for each with what would show that it has been written to. Links are not followed.
     private static List<string> Lines(string root)

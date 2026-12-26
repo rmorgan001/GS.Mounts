@@ -364,28 +364,41 @@ public sealed class LivePlacementTests : IDisposable
         Placement().Put(_set.Path).ShouldBeTrue();
     }
 
-    [Theory]
-    [MemberData(nameof(Stops), 0, 7)]
-    public void Putting_back_that_is_itself_stopped_is_finished_by_the_next_call(int undone, Lacking lacking)
+    // The putting back of a put stopped before its last step, by hand, stopped after a number of steps itself.
+    private void UndoSteps(int steps)
     {
-        Lack(lacking);
-        var before = Held(_data.Path);
-        PutSteps(7); // all but the settings
+        var (made, old) = (Path.Combine(Work, "new"), Path.Combine(Work, "old"));
+        var (was, part) = (Path.Combine(Work, "was", "sites.json"), Path.Combine(Work, "part"));
+        var aside = Path.Combine(Work, "between-9");
+        // The set's sites are in the live ones' place; or there were none, or the set has none.
+        var (over, only) = (File.Exists(was), !File.Exists(was) && File.Exists(_set.File("sites.json")));
 
-        void Go(string name, string from, string to)
+        void Go(string tree, string from, string to)
         {
-            var at = Path.Combine(from, name);
-            if (Path.Exists(at) && !Path.Exists(Path.Combine(to, name))) Directory.Move(at, Path.Combine(to, name));
+            if (Directory.Exists(Path.Combine(from, tree)) && !Directory.Exists(Path.Combine(to, tree)))
+                Directory.Move(Path.Combine(from, tree), Path.Combine(to, tree));
         }
 
-        var (made, old, was) = (Path.Combine(Work, "new"), Path.Combine(Work, "old"), Path.Combine(Work, "was"));
         Action[] all =
         [
             () =>
             {
-                if (File.Exists(_set.File("sites.json"))) Go("sites.json", _data.Path, made);
+                if (over) File.Copy(_data.File("sites.json"), part);
+                if (only) File.Move(_data.File("sites.json"), Path.Combine(made, "sites.json"));
             },
-            () => Go("sites.json", was, _data.Path),
+            () =>
+            {
+                Directory.CreateDirectory(aside);
+                if (over) File.Move(part, Path.Combine(aside, "sites.json"));
+            },
+            () =>
+            {
+                if (over) File.Copy(was, part);
+            },
+            () =>
+            {
+                if (over) File.Move(part, _data.File("sites.json"), true);
+            },
             () =>
             {
                 if (Directory.Exists(_set.File("Pec"))) Go("Pec", _data.Path, made);
@@ -395,12 +408,126 @@ public sealed class LivePlacementTests : IDisposable
             () => Go("PointingModels", old, _data.Path),
             () => Directory.Delete(old)
         ];
-        foreach (var step in all.Take(undone)) step();
+        foreach (var step in all.Take(steps)) step();
+    }
+
+    [Theory]
+    [MemberData(nameof(Stops), 0, 9)]
+    public void Putting_back_that_is_itself_stopped_is_finished_by_the_next_call(int undone, Lacking lacking)
+    {
+        Lack(lacking);
+        var before = Held(_data.Path);
+        PutSteps(7); // all but the settings
+        UndoSteps(undone);
 
         Placement().Mend().ShouldBeTrue();
 
         Held(_data.Path).ShouldBe(before);
         _log.ShouldNotContain(e => e.Failed);
+    }
+
+    private string[] LiveLines() =>
+        [.. Held(_data.Path).Where(l => !l.StartsWith(LivePlacement.Kept, StringComparison.Ordinal))];
+
+    public static TheoryData<int, int, string> StopsAndWrites()
+    {
+        var stops = new TheoryData<int, int, string>();
+        string[] names =
+            ["sites.json", "settings.json", @"Pec\Mount1Logs\night.json", @"PointingModels\Mount1\frame.json"];
+        foreach (var name in names)
+        {
+            for (var steps = 2; steps <= 7; steps++) stops.Add(steps, 0, name);
+            for (var undone = 1; undone <= 8; undone++) stops.Add(7, undone, name);
+        }
+        return stops;
+    }
+
+    // A server, or an older version that knows nothing of this, ran while the live files were part replaced.
+    [Theory]
+    [MemberData(nameof(StopsAndWrites))]
+    public void Whatever_was_written_at_any_stop_the_user_s_own_files_come_back_and_it_is_kept(
+        int steps, int undone, string name)
+    {
+        var before = Held(_data.Path);
+        PutSteps(steps);
+        UndoSteps(undone);
+        Put(_data.Path, name, "written meanwhile");
+        File.SetLastWriteTimeUtc(_data.File(name), Night.AddHours(1));
+
+        Placement().Mend().ShouldBeTrue();
+
+        var live = LiveLines();
+        before.Except(live).ShouldBeEmpty();
+        // In the user's own folder, which it was then written to, or aside; and nowhere is it lost.
+        live.Except(before).ShouldBeSubsetOf([$"{name} = written meanwhile"]);
+        var aside = Directory.GetDirectories(_data.Path, LivePlacement.Kept + "*");
+        if (live.Length > before.Length) aside.ShouldBeEmpty();
+        else
+        {
+            Held(aside.ShouldHaveSingleItem()).ShouldContain(l => l.EndsWith(name + " = written meanwhile"));
+            _log.ShouldContain(e => e.Failed && e.Message.Contains(aside[0]));
+        }
+        Placement().IsPartDone().ShouldBeFalse();
+    }
+
+    // As the set's sites were once taken out before the user's were put back.
+    [Fact]
+    public void Sites_written_while_there_were_none_do_not_take_the_place_of_the_user_s_own()
+    {
+        var before = Held(_data.Path);
+        PutSteps(7);
+        File.Move(_data.File("sites.json"), Path.Combine(Work, "new", "sites.json"));
+        Put(_data.Path, "sites.json", "recovered from a backup");
+
+        Placement().Mend().ShouldBeTrue();
+
+        LiveLines().ShouldBe(before);
+        var kept = Directory.GetDirectories(_data.Path, LivePlacement.Kept + "*").ShouldHaveSingleItem();
+        Held(kept).ShouldContain(l => l.EndsWith("sites.json = recovered from a backup"));
+    }
+
+    [Fact]
+    public void Sites_that_cannot_be_put_back_for_now_never_leave_the_folder_without_any()
+    {
+        var before = Held(_data.Path);
+        PutSteps(7);
+
+        using (new FileStream(Path.Combine(Work, "was", "sites.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Placement().Mend().ShouldBeFalse();
+
+        File.Exists(_data.File("sites.json")).ShouldBeTrue();
+        Placement().Mend().ShouldBeTrue();
+        Held(_data.Path).ShouldBe(before);
+    }
+
+    [Fact]
+    public void What_is_written_once_all_is_put_back_stays_where_it_is()
+    {
+        PutSteps(7);
+        UndoSteps(9);
+        Put(_data.Path, "sites.json", "a new site");
+
+        Placement().Mend().ShouldBeTrue();
+
+        File.ReadAllText(_data.File("sites.json")).ShouldBe("a new site");
+        Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Pec")]
+    [InlineData("PointingModels")]
+    public void A_set_whose_folder_is_a_link_to_nowhere_is_not_put_in_place(string tree)
+    {
+        FolderMirror.Remove(_set.File(tree));
+        Directory.CreateDirectory(_set.File("x"));
+        using var link = new Junction(_set.File(tree), _set.File("x"));
+        Directory.Delete(_set.File("x"));
+        var before = Held(_data.Path);
+
+        Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(_set.File(tree)));
     }
 
     [Fact]

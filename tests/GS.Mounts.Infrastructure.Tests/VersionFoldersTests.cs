@@ -1663,6 +1663,24 @@ public sealed class VersionFoldersTests : IDisposable
         _log.ShouldContain(e => e.Failed);
     }
 
+    [Theory]
+    [InlineData("settings.json", "{ torn")]
+    [InlineData("settings.json", """{ "schemaVersion": 4, "appVersion": "0.1.14" }""")]
+    [InlineData("sites.json", "{ torn")]
+    public void A_set_spoiled_since_it_was_found_usable_is_not_put_in_place(string name, string content)
+    {
+        SetOf("0.1.14", 5001);
+        SetOf("0.1.15", 5002);
+        var before = AllText(_data.Path);
+        var set = UsableSet("0.1.14");
+        File.WriteAllText(Path.Combine(set.Folder, name), content);
+
+        Folders().PutInPlace(set).ShouldBeFalse();
+
+        AllText(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(set.Folder) && e.Message.Contains(name));
+    }
+
     // As a put leaves it that was stopped with the curves in place and nothing else.
     private void StopAPutPartWay()
     {
@@ -1893,18 +1911,36 @@ public sealed class VersionFoldersTests : IDisposable
         ShouldHaveCurvesOf(5001, Earlier(1));
     }
 
-    [Fact]
-    public void Beginning_again_fails_when_part_of_the_set_to_bring_forward_cannot_be_reached()
+    [Theory]
+    [InlineData(@"Pec\Mount2Logs")]
+    [InlineData("Pec")]
+    public void Beginning_again_fails_when_part_of_the_set_to_bring_forward_cannot_be_reached(string part)
     {
         SetOf("0.1.13", 5001);
+        FolderMirror.Remove(Path.Combine(Set("0.1.13"), part));
         Directory.CreateDirectory(_data.File("x"));
-        using var link = new Junction(Path.Combine(Set("0.1.13"), @"Pec\Mount2Logs"), _data.File("x"));
+        using var link = new Junction(Path.Combine(Set("0.1.13"), part), _data.File("x"));
         Directory.Delete(_data.File("x"));
 
         Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldBeNull();
 
         Directory.Exists(Set("0.1.14")).ShouldBeFalse();
-        _log.ShouldContain(e => e.Failed && e.Message.Contains("Mount2Logs"));
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(Path.Combine(Set("0.1.13"), part)));
+    }
+
+    [Fact]
+    public void Beginning_again_with_the_live_curves_a_link_to_nowhere_says_so_and_goes_on()
+    {
+        SetOf("0.1.13", 5001);
+        Directory.Delete(_data.File("Pec"), true);
+        Directory.CreateDirectory(_data.File("x"));
+        using var link = new Junction(_data.File("Pec"), _data.File("x"));
+        Directory.Delete(_data.File("x"));
+
+        Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldNotBeNull();
+
+        ShouldHaveCurvesOf(5001, Set("0.1.14"));
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(_data.File("Pec")));
     }
 
     [Fact]

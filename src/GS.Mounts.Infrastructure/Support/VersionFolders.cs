@@ -411,7 +411,10 @@ public sealed class VersionFolders
     /// not have is left. The live curves and models are deleted, so they must have been kept by <see cref="Write"/> or
     /// <see cref="BeginAgain"/> first. Never throws: a failure is logged.
     /// </summary>
-    /// <param name="set">The set, as <see cref="Usable"/> or <see cref="Nearest"/> found it.</param>
+    /// <param name="set">
+    /// The set, as <see cref="Usable"/> or <see cref="Nearest"/> found it. It is judged again, and must still be
+    /// usable.
+    /// </param>
     /// <returns>
     /// True if all of it is in place. False if the live files are as they were; should a file held open have stopped
     /// even that, they are part replaced until a <see cref="MendLive"/> can put them back, and are not kept meanwhile.
@@ -424,6 +427,8 @@ public sealed class VersionFolders
             {
                 if (!_live.Mend()) return false;
                 PutRight(set.Folder);
+                // It may have been changed since it was found.
+                Patiently(() => Judge(set.Folder, set.Version));
             }
             catch (Exception e)
             {
@@ -502,13 +507,19 @@ public sealed class VersionFolders
     // has nothing here to be lost, and would otherwise fail it at every start.
     private void CopyTrees(string from, string to)
     {
-        foreach (var tree in Trees)
-            FolderMirror.Update(Path.Combine(from, tree), Path.Combine(to, tree), () => { }, unreached =>
-            {
-                if (from != _data || !FolderMirror.IsLink(new DirectoryInfo(unreached)))
-                    throw new IOException($"{unreached} cannot be listed");
-                SayUnreached(unreached);
-            });
+        foreach (var tree in PartsIn(from).Where(p => Trees.Contains(p, StringComparer.OrdinalIgnoreCase)))
+        {
+            FolderMirror.Update(Path.Combine(from, tree), Path.Combine(to, tree), () => { }, Unreached);
+            // The mirror takes a folder that has gone, or a link to nowhere, for no difference.
+            if (!PartsIn(from).Contains(tree) || !PartsIn(to).Contains(tree)) Unreached(Path.Combine(from, tree));
+        }
+
+        void Unreached(string folder)
+        {
+            if (from != _data || !FolderMirror.IsLink(new DirectoryInfo(folder)))
+                throw new IOException($"{folder} cannot be reached");
+            SayUnreached(folder);
+        }
     }
 
     /// <summary>
