@@ -157,7 +157,8 @@ internal sealed class JsonStore<T> where T : class
         }
     }
 
-    private static TResult Patiently<TResult>(Func<TResult> action)
+    /// <summary>Tries again for about a second while another program holds a file.</summary>
+    internal static TResult Patiently<TResult>(Func<TResult> action)
     {
         for (var attempt = 1;; attempt++)
         {
@@ -185,12 +186,7 @@ internal sealed class JsonStore<T> where T : class
         try
         {
             var temporary = _path + ".tmp";
-            using (var stream = new FileStream(temporary, FileMode.Create, FileAccess.Write))
-            {
-                using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
-                    file.WriteTo(writer);
-                stream.Flush(flushToDisk: true);
-            }
+            WriteThrough(temporary, file);
             Patiently(() =>
             {
                 // Looked at each time: a swap that half failed can leave no file to replace.
@@ -204,6 +200,15 @@ internal sealed class JsonStore<T> where T : class
             throw new SettingsException($"{_name}.json could not be written: {e.Message}");
         }
         _root = file;
+    }
+
+    /// <summary>Writes an object to a new file, returning once it is on the disk.</summary>
+    internal static void WriteThrough(string path, JsonObject file)
+    {
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
+        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
+            file.WriteTo(writer);
+        stream.Flush(flushToDisk: true);
     }
 
     private void Load()
