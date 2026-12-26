@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Security.Cryptography;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
@@ -47,8 +48,18 @@ public sealed class VersionChangeTests : IDisposable
     };
 
     // A version starts. It writes settings in format 3 and sites in format 1.
-    private VersionChangeResult Start(string now, Action? pause = null) =>
-        VersionChange.Apply(Folders(pause: pause), _data.Path, V(now), _time);
+    private VersionChangeResult Start(string now, Action? pause = null, VersionChangeNote? note = null) =>
+        VersionChange.Apply(Folders(pause: pause), _data.Path, V(now), _time, note);
+
+    // Read from the disk, as the next start reads it.
+    private VersionChangeNote Note() => new(_data.Path);
+
+    private static string HashOf(string folder) =>
+        Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, "settings.json"))));
+
+    private static string OwnNotPut(string now, string was) =>
+        $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in use. "
+        + $@"Its own are still in BackupSettings\GSMounts-{now}. The log says why. {CheckMounts}";
 
     // A version saves settings, with a curve and a model of its own. The port marks them all.
     private void Save(string? version, int port, int schema = 3, int sites = 1, string server = "")
@@ -89,7 +100,9 @@ public sealed class VersionChangeTests : IDisposable
     // The live files are those of the save with that port, which no set there was to put in place has, to the letter.
     private void ShouldBeUntouched(string[] before, int port)
     {
-        AllText(_data.Path).ShouldBe(before);
+        // What is to be said of the change is no live file.
+        AllText(_data.Path).Where(l => !l.StartsWith("version-change.json", StringComparison.Ordinal))
+            .ShouldBe(before);
         ShouldBeOf(port, _data.Path);
     }
 
@@ -325,10 +338,11 @@ public sealed class VersionChangeTests : IDisposable
         File.WriteAllText(Set("0.1.15"), "a file where the folder is to be");
         var before = AllText(_data.Path);
 
-        var result = Start("0.1.14", pause: () => { });
+        var result = Start("0.1.14", pause: () => { }, note: Note());
 
         result.Kind.ShouldBe(VersionChangeKind.KeptLive);
-        result.Message.ShouldBeNull();
+        result.Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
+        Note().Pending.ShouldBe(result.Message);
         ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
         ShouldBeUntouched(before, 5051);
         ShouldBeOf(5050, Set("0.1.14"));
@@ -362,7 +376,7 @@ public sealed class VersionChangeTests : IDisposable
             var result = Start("0.1.14", pause: () => pauses++);
 
             result.Kind.ShouldBe(VersionChangeKind.KeptLive);
-            result.Message.ShouldBeNull();
+            result.Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
             ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
         }
 
@@ -380,10 +394,12 @@ public sealed class VersionChangeTests : IDisposable
 
         using (HoldLiveCurve())
         {
-            var result = Start("0.1.14", pause: () => { });
+            var result = Start("0.1.14", pause: () => { }, note: Note());
 
             result.Kind.ShouldBe(VersionChangeKind.KeptLive);
-            result.Message.ShouldBeNull();
+            result.Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
+            Note().Pending.ShouldBe(result.Message);
+            Note().RemoveNtfyToken.ShouldBeFalse();
             result.NtfyServerChanged.ShouldBeFalse();
             ShouldWarnOnce(result, "settings of 0.1.14 could not be put back", "left as they were");
         }
@@ -421,7 +437,7 @@ public sealed class VersionChangeTests : IDisposable
         // The settings can be read and not replaced.
         VersionChangeResult result;
         using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
-            result = Start(now, pause: HoldCurveOnceInPlace(5050, held => curve = held));
+            result = Start(now, pause: HoldCurveOnceInPlace(5050, held => curve = held), note: Note());
         curve.ShouldNotBeNull().Dispose();
 
         result.Kind.ShouldBe(kind);
@@ -429,6 +445,11 @@ public sealed class VersionChangeTests : IDisposable
         result.NtfyServerChanged.ShouldBeFalse();
         ShouldWarnOnce(result, said, "part replaced");
         result.Warnings![0].ShouldNotContain("left as they were");
+        // Whether the set is in place is still open: what was intended waits on file for the next start.
+        Note().Pending.ShouldBe(Mixture);
+        var note = Note();
+        note.Settle(HashOf(Set(now == "0.1.14" && deleted ? "0.1.13" : now)));
+        note.Pending.ShouldNotBeNull().ShouldStartWith("The settings of GS.Mounts");
         Folders().MendLive(out _).ShouldBeTrue();
         ShouldBeUntouched(before, 5051);
     }
@@ -456,13 +477,89 @@ public sealed class VersionChangeTests : IDisposable
 
         var kept = Path.GetFileName(Directory.GetDirectories(_data.Path, ".gsmounts-kept-*").ShouldHaveSingleItem());
         result.Kind.ShouldBe(VersionChangeKind.KeptLive);
-        result.Message.ShouldBe("Settings saved while a change of version was unfinished were put aside in "
+        result.Message.ShouldBe($"{OwnNotPut("0.1.14", "0.1.15")} "
+            + "Settings saved while a change of version was unfinished were put aside in "
             + $"{kept}. The settings from before are in use. {CheckMounts}");
         ShouldWarnOnce(result, "settings of 0.1.14 could not be put back", "left as they were");
         AllText(_data.Path).Where(l => !l.StartsWith('.')).ShouldBe(before);
     }
 
+    [Fact]
+    public void Going_down_to_a_version_with_no_folder_in_the_same_format_carries_on_with_what_is_there()
+    {
+        Ran("0.1.13", 5013);
+        Ran("0.1.15", 5015);
+        Save("0.1.15", 5051);
+        var before = AllText(_data.Path);
+
+        Start("0.1.14").ShouldBe(new VersionChangeResult(VersionChangeKind.KeptLive));
+
+        ShouldBeUntouched(before, 5051);
+        ShouldBeOf(5051, Set("0.1.15"));
+        SetNames().ShouldBe(["GSMounts-0.1.13", "GSMounts-0.1.15"]);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Damaged_sites_at_a_change_of_version_stop_it_and_are_left_to_the_loader(bool own)
+    {
+        if (own) Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        File.WriteAllText(_data.File("sites.json"), "{ torn");
+        var before = AllText(_data.Path);
+
+        var result = Start("0.1.14", pause: () => { });
+
+        result.Kind.ShouldBe(VersionChangeKind.KeptLive);
+        result.Message.ShouldBe(own ? OwnNotPut("0.1.14", "0.1.15") : null);
+        ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
+        AllText(_data.Path).ShouldBe(before);
+        PortOf(_data.Path).ShouldBe(5051);
+        Directory.Exists(Set("0.1.15")).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void With_no_own_set_that_can_be_used_a_filing_that_fails_is_only_logged(bool damaged)
+    {
+        Ran("0.1.13", 5013);
+        if (damaged)
+        {
+            Ran("0.1.14", 5050);
+            File.WriteAllText(Path.Combine(Set("0.1.14"), "settings.json"), "{ torn");
+        }
+        Save("0.1.15", 5051);
+        File.WriteAllText(Set("0.1.15"), "a file where the folder is to be");
+
+        var result = Start("0.1.14", pause: () => { }, note: Note());
+
+        result.Kind.ShouldBe(VersionChangeKind.KeptLive);
+        result.Message.ShouldBeNull();
+        Note().Pending.ShouldBeNull();
+        ShouldWarnOnce(result, "settings of 0.1.15 could not be kept");
+        ShouldBeOf(5051, _data.Path);
+    }
+
     // --- A newer format ---
+
+    [Theory]
+    [InlineData(4, 1)]
+    [InlineData(3, 2)]
+    public void A_newer_format_gives_way_to_this_version_s_own_set_before_any_nearer(int schema, int sites)
+    {
+        Ran("0.1.13", 5013);
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051, schema, sites);
+
+        var result = Start("0.1.14");
+
+        result.Kind.ShouldBe(VersionChangeKind.PutBack);
+        result.Message.ShouldNotBeNull().ShouldStartWith("The settings of GS.Mounts 0.1.14,");
+        ShouldBeOf(5050, _data.Path);
+        ShouldBeOf(5051, Set("0.1.15"));
+    }
 
     [Fact]
     public void A_newer_format_with_no_folder_of_its_own_takes_the_nearest_set_below()
@@ -531,11 +628,15 @@ public sealed class VersionChangeTests : IDisposable
         Save("0.1.15", 5051, schema: 4);
         var before = AllText(_data.Path);
 
+        Note().Set("earlier");
+
         using (HoldLiveCurve())
         {
-            var result = Start("0.1.14", pause: () => { });
+            var result = Start("0.1.14", pause: () => { }, note: Note());
 
             result.Kind.ShouldBe(VersionChangeKind.ReadOnly);
+            Note().Pending.ShouldBe("earlier");
+            File.ReadAllText(_data.File("version-change.json")).ShouldNotContain("GS.Mounts 0.1.13");
             result.Message.ShouldBeNull();
             result.NtfyServerChanged.ShouldBeFalse();
             ShouldWarnOnce(result, "settings of 0.1.13 could not be put back", "left as they were");
@@ -683,10 +784,12 @@ public sealed class VersionChangeTests : IDisposable
         Save("0.1.15", 5051);
         var before = AllText(_data.Path);
         StopAPutPartWay(_data.Path);
+        // Were it settled now, it would be confirmed.
+        Note().Intend("intended", true, HashOf(_data.Path));
 
         using (HoldLiveCurve())
         {
-            var result = Start("0.1.14", pause: () => { });
+            var result = Start("0.1.14", pause: () => { }, note: Note());
 
             result.Kind.ShouldBe(VersionChangeKind.Nothing);
             result.Message.ShouldBe(Mixture);
@@ -694,6 +797,11 @@ public sealed class VersionChangeTests : IDisposable
         }
 
         SetNames().ShouldBe(["GSMounts-0.1.14"]);
+        Note().Pending.ShouldBe(Mixture);
+        Note().RemoveNtfyToken.ShouldBeFalse();
+        var note = Note();
+        note.Confirm();
+        note.Pending.ShouldBe("intended"); // it was still on file
         Folders().MendLive(out _).ShouldBeTrue();
         ShouldBeUntouched(before, 5051);
     }
@@ -712,8 +820,9 @@ public sealed class VersionChangeTests : IDisposable
         StopAPutPartWay(_data.Path);
         Put(_data.Path, Curve, "captured meanwhile", minute: 60);
 
-        var result = Start(now);
+        var result = Start(now, note: Note());
 
+        Note().Pending.ShouldBe(result.Message);
         var kept = Path.GetFileName(Directory.GetDirectories(_data.Path, ".gsmounts-kept-*").ShouldHaveSingleItem());
         result.Kind.ShouldBe(kind);
         result.Message.ShouldBe($"{first}Settings saved while a change of version was unfinished were put aside in "
@@ -756,6 +865,102 @@ public sealed class VersionChangeTests : IDisposable
             // Let go in the pause before another try.
             Start("0.1.14", pause: held.Dispose).Kind.ShouldBe(VersionChangeKind.PutBack);
         }
+        ShouldBeOf(5050, _data.Path);
+    }
+
+    // --- What outlasts a stop ---
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void What_was_put_in_place_is_still_said_after_a_stop_before_it_could_be(bool somethingAside)
+    {
+        Ran("0.1.14", 5050, server: Ntfy("\"https://ntfy.sh\""));
+        Ran("0.1.15", 5051, server: Ntfy("\"https://other.example\""));
+        if (somethingAside)
+        {
+            StopAPutPartWay(_data.Path);
+            Put(_data.Path, Curve, "captured meanwhile", minute: 60);
+        }
+        Note().Set("earlier");
+        var file = _data.File("version-change.json");
+
+        // The put waits for the settings, which can be read and not replaced. The note is then as it is just before
+        // they are: that is taken, and the settings let go.
+        byte[]? intended = null;
+        VersionChangeResult first;
+        var held = new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read);
+        using (held)
+            first = Start("0.1.14", note: Note(), pause: () =>
+            {
+                if (intended is not null || !File.Exists(_data.File(Curve))
+                    || Text(_data.Path, Curve) != "curve of 5050") return;
+                intended = File.ReadAllBytes(file);
+                held.Dispose();
+            });
+        first.Kind.ShouldBe(VersionChangeKind.PutBack);
+        first.NtfyServerChanged.ShouldBeTrue();
+        Note().Pending.ShouldBe(first.Message);
+        Note().RemoveNtfyToken.ShouldBeTrue();
+
+        // As a run leaves it that is stopped when the settings have just been replaced.
+        File.WriteAllBytes(file, intended.ShouldNotBeNull());
+        Note().Pending.ShouldNotBe(first.Message);
+        Note().RemoveNtfyToken.ShouldBeFalse();
+        Directory.CreateDirectory(_data.File(@".gsmounts-put-0123\new"));
+        Directory.CreateDirectory(_data.File(@".gsmounts-put-0123\old"));
+
+        Start("0.1.14", note: Note()).ShouldBe(VersionChangeResult.Nothing);
+
+        Note().Pending.ShouldBe(first.Message);
+        Note().RemoveNtfyToken.ShouldBeTrue();
+        ShouldBeOf(5050, _data.Path);
+        Directory.Exists(_data.File(".gsmounts-put-0123")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_set_brought_forward_is_said_after_a_stop_too()
+    {
+        Ran("0.1.14", 5050, server: Ntfy("\"https://ntfy.sh\""));
+        Ran("0.1.15", 5051, server: Ntfy("\"https://other.example\""));
+        Directory.Delete(Set("0.1.15"), true);
+
+        var result = Start("0.1.15", note: Note());
+
+        result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        Note().Pending.ShouldBe(result.Message);
+        Note().RemoveNtfyToken.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void What_was_intended_and_never_put_in_place_is_not_said()
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Note().Set("earlier");
+        Note().Intend("never done", true, HashOf(Set("0.1.14")));
+
+        Start("0.1.15", note: Note()).ShouldBe(VersionChangeResult.Nothing);
+
+        Note().Pending.ShouldBe("earlier");
+        Note().RemoveNtfyToken.ShouldBeFalse();
+        File.ReadAllText(_data.File("version-change.json")).ShouldNotContain("never done");
+        ShouldBeOf(5051, _data.Path);
+    }
+
+    [Fact]
+    public void A_note_that_cannot_be_written_holds_up_nothing_and_is_a_warning()
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        Directory.CreateDirectory(_data.File("version-change.json")); // a folder where the file is to be
+        var note = new VersionChangeNote(_data.Path, () => { });
+
+        var result = Start("0.1.14", note: note);
+
+        result.Kind.ShouldBe(VersionChangeKind.PutBack);
+        note.Pending.ShouldBe(result.Message);
+        ShouldWarnOnce(result, "version-change.json could not be written");
         ShouldBeOf(5050, _data.Path);
     }
 
