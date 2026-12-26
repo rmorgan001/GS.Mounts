@@ -29,8 +29,12 @@ namespace GS.Mounts.LocalServer.Hosting;
 /// <summary>The settings and sites of one run, and the snapshots taken of them.</summary>
 public sealed class ServerData : IDisposable
 {
-    private ServerData(SettingsService settings, SiteManager sites, SnapshotService? snapshots)
+    private ServerData(
+        SettingsService settings, SiteManager sites, SnapshotService? snapshots, VersionChangeResult change,
+        VersionChangeNote note)
     {
+        Change = change;
+        Note = note;
         Settings = settings;
         Sites = sites;
         Snapshots = snapshots;
@@ -42,7 +46,19 @@ public sealed class ServerData : IDisposable
     /// <summary>Null with an override or with every mount simulated, when none are taken.</summary>
     public SnapshotService? Snapshots { get; }
 
-    /// <summary>Loads the data of a run.</summary>
+    /// <summary>What was done before the loading because another version ran last.</summary>
+    public VersionChangeResult Change { get; }
+
+    /// <summary>
+    /// What is still to be said and done of a change of version: the one note of the data folder for this run. It holds
+    /// nothing, and writes nothing, when no version's settings are kept.
+    /// </summary>
+    public VersionChangeNote Note { get; }
+
+    /// <summary>
+    /// Loads the data of a run. Before that, if the snapshot service keeps a set for each version, the settings of the
+    /// running version are put in place if another ran last (docs/specs/settings-backups.md).
+    /// </summary>
     /// <param name="location">Where to read and write, and whether to simulate every mount.</param>
     /// <param name="drivers">The installed drivers.</param>
     /// <param name="snapshots">Makes the snapshot service; asked only when snapshots are taken.</param>
@@ -55,14 +71,24 @@ public sealed class ServerData : IDisposable
         var taking = location is { DataFolder: { } own, Overridden: false } && !simulateAll
             ? snapshots?.Invoke(own)
             : null;
+        var change = VersionChangeResult.Nothing;
+        var note = new VersionChangeNote(null);
+        string? appVersion = null;
+        // Before anything there is looked at: it can put other files in place, and finish what a stopped run began.
+        if (taking is { Versions: { } versions, Version: { } version })
+        {
+            note = new VersionChangeNote(location.DataFolder);
+            change = VersionChange.Apply(versions, location.DataFolder!, version, time, note);
+            appVersion = version.ToString();
+        }
         Action? upgrading = taking is null ? null : () => taking.Take("migration");
         var first = !simulateAll && location.DataFolder is { } fresh && FirstStart.Is(fresh);
         var hadSites = first && File.Exists(Path.Combine(location.DataFolder!, "sites.json"));
         var settings = location.DataFolder is { } folder
-            ? new SettingsService(folder, drivers, upgrading, memoryOnly: simulateAll)
+            ? new SettingsService(folder, drivers, upgrading, memoryOnly: simulateAll, appVersion: appVersion)
             : SettingsService.InMemory(drivers, location.Error);
         var sites = location.DataFolder is { } at
-            ? new SiteManager(at, settings, time, upgrading, memoryOnly: simulateAll)
+            ? new SiteManager(at, settings, time, upgrading, memoryOnly: simulateAll, appVersion: appVersion)
             : SiteManager.InMemory(settings);
         if (simulateAll) settings.ChangeInMemory(Simulated);
         // Before anything listens: it is how the installation starts, not a change to take a snapshot of.
@@ -74,7 +100,7 @@ public sealed class ServerData : IDisposable
             settings.ServerChanged += (_, _) => taking.Saved();
             sites.Changed += (_, _) => taking.Saved();
         }
-        return new ServerData(settings, sites, taking);
+        return new ServerData(settings, sites, taking, change, note);
     }
 
     // The hemisphere each mount's positions were made for, and a fork's latitude, from a file that does not yet say:

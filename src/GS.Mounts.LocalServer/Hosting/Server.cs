@@ -64,6 +64,33 @@ internal static class Server
         System.Diagnostics.Debugger.IsAttached;
 #endif
 
+    // A build made in the Debug configuration, which is a version of its own. One of a release that is run under a
+    // debugger is still that release.
+    private const bool DebugBuild =
+#if DEBUG
+        true;
+#else
+        false;
+#endif
+
+    /// <summary>The copies of a data folder's settings: the newest for support, and a set for each version.</summary>
+    /// <param name="dataFolder">The data folder.</param>
+    /// <param name="logFolder">The folder the newest is written in.</param>
+    /// <param name="log">Takes what happened; true marks a failure.</param>
+    internal static SnapshotService Copies(string dataFolder, string logFolder, Action<bool, string> log)
+    {
+        var assembly = typeof(Server).Assembly.GetName().Version;
+        var environment = new SnapshotEnvironment(
+            assembly?.ToString(3) ?? "", Environment.OSVersion.VersionString,
+            System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
+            StartupInformation.AscomPlatformVersion);
+        return new SnapshotService(
+            dataFolder, logFolder, environment, log,
+            versions: new VersionFolders(
+                dataFolder, environment, SettingsService.CurrentVersion, SiteManager.CurrentVersion, log),
+            version: BuildVersion.Of(assembly, DebugBuild));
+    }
+
     // The mounts are served whether or not the user interface can start.
     private static WebUiHost? StartUi(int port, SlotDirectory slots, MountMonitor monitor, CircuitTracker circuits,
         SlotSetup setup, SetupCoordinator coordinator, GsServerImport import, ServerSetup server,
@@ -217,13 +244,14 @@ internal static class Server
         {
             lock (early) early.Add((failed, message));
         };
-        using var data = ServerData.Open(location, drivers, folder => new SnapshotService(
-            folder, LogFolder,
-            new SnapshotEnvironment(
-                typeof(Server).Assembly.GetName().Version?.ToString(3) ?? "",
-                Environment.OSVersion.VersionString, System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription,
-                StartupInformation.AscomPlatformVersion),
-            (failed, message) => snapshotNews(failed, message)), clock);
+        using var data = ServerData.Open(
+            location, drivers, folder => Copies(folder, LogFolder, (failed, message) => snapshotNews(failed, message)),
+            clock);
+        foreach (var warning in data.Change.Warnings ?? []) snapshotNews(true, warning);
+        if (data.Note.CannotBeRead)
+            snapshotNews(true, $"{VersionChangeNote.Name} is held by another program. What it says of a change of "
+                               + "version is not known, and a saved ntfy token is removed, as it may be for another "
+                               + "ntfy server.");
         var settings = data.Settings;
         using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging,
             settings.Server.LogRetentionDays);
@@ -248,15 +276,7 @@ internal static class Server
             alerts.Raise(key, severity, null, category, message);
         lock (early)
         {
-            snapshotNews = (failed, message) =>
-            {
-                if (failed) Warn(AlertCatalog.SupportSnapshot, AlertSeverity.Warning, "Support", message);
-                else
-                {
-                    Log(MonitorType.Information, message);
-                    if (message.StartsWith("Snapshot (", StringComparison.Ordinal)) alerts.Resolve(AlertCatalog.SupportSnapshot);
-                }
-            };
+            snapshotNews = new SnapshotAlert(data.Snapshots, alerts, Log).Tell;
             foreach (var (failed, message) in early) snapshotNews(failed, message);
         }
         var cleanly = false;
@@ -374,6 +394,8 @@ internal static class Server
             // Ends after the mounts, so that what closing them raises is still sent. With the mounts all simulated
             // nothing is written, the secrets included.
             var secrets = new DpapiSecretStore(location.SimulateAll ? null : location.DataFolder);
+            // Before anything that could send with it is made.
+            StaleNtfyToken.Remove(data.Change, data.Note, secrets, line => Log(MonitorType.Warning, line));
             // A run that stages someone's mounts, or all simulated ones, tells no phone of them.
             var staged = location.SimulateAll || location.SupportPath is not null;
             PhoneAlertSettings PhoneSettings() => Phone.PhoneRules.Staged(settings.Server.PhoneAlerts, staged);
