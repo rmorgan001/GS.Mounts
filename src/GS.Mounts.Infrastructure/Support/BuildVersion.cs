@@ -86,5 +86,6 @@ public readonly record struct BuildVersion(int Major, int Minor, int Patch, bool
     public static bool operator >=(BuildVersion left, BuildVersion right) => left.CompareTo(right) >= 0;
 
     private static bool TryNumber(string text, out int number) =>
-        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number);
+        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out number)
+        && (text.Length == 1 || text[0] != '0'); // no leading zero: one version has one folder name
 }

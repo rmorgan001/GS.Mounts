@@ -47,6 +47,9 @@ public sealed class BuildVersionTests
     [InlineData("0.1.x")]
     [InlineData("0..14")]
     [InlineData("0.1.99999999999")]
+    [InlineData("0.1.014")]
+    [InlineData("00.1.14")]
+    [InlineData("0.01.14")]
     public void Text_that_is_not_a_version_is_none(string? text) =>
         BuildVersion.TryParse(text, out _).ShouldBeFalse();
 
@@ -96,6 +99,7 @@ public sealed class BuildVersionTests
     [InlineData("GSMounts-")]
     [InlineData("GSMounts0.1.14")]
     [InlineData("GSMounts-0.1.14-DEV")]
+    [InlineData("GSMounts-0.1.014")]
     public void A_folder_named_otherwise_is_no_version_s(string? folder) =>
         BuildVersion.TryFromFolderName(folder, out _).ShouldBeFalse();
 
