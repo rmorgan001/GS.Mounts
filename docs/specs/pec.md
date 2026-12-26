@@ -101,6 +101,10 @@ Added by the owner while it was built (2026-12-08):
   deleted. A new curve takes the next free name instead (beside such an `a.json`, an import named "a" becomes "a 2"),
   and a rename onto such a name is refused. (Added 2026-12-26: until then a new curve could write over a file that
   could not be read.)
+- A curve file that another program has open is waited for when it is written, for about a second. If it still cannot be
+  written, the capture or resync ends and says so, and the copy "before resync" made for it is removed. A rename whose
+  old file cannot be deleted leaves the old name and no new file. (Added 2026-12-26: until then a resync tried again
+  without end, and left a copy each time.)
 - Import refuses a curve written in a newer format. An older one goes through the same steps, or is refused.
 
 ## Limits
@@ -198,8 +202,8 @@ Added by the owner while it was built (2026-12-08):
   one's choice: nothing that imports or resets settings changes them. The one exception is a version's kept set put
   back at a change of version ([settings-backups.md](settings-backups.md), added 2026-12-26). It brings back the
   lineage, the step offset and the list of ended lineages as that version last saved them, and with them that
-  version's curves, the whole set of them as it stood. If the mount's step count has since been rewritten, as by a
-  sync under another version, a curve can count as in step and be at the wrong place on the worm: resync it. A
+  version's curves, the whole set of them as it stood, or none if it had none. If the mount's step count has since been rewritten, as by
+  a sync under another version, a curve can count as in step and be at the wrong place on the worm: resync it. A
   mount's settings file read onto a slot
   (`ISettingsFiles.ImportSlot`) keeps that slot's own, whichever mount the file was written from; the import from
   another mount or a file (mount-import.md) and its Undo take nothing of PEC; Reset to defaults keeps them. (Changed

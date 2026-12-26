@@ -450,7 +450,8 @@ The file holds nothing else. Measurements are in the model’s append-only point
 
 - **Atomic writes**: write `{file}.tmp`, flush to disk, then `File.Replace` onto the real file keeping `{file}.bak`. A
   `.bak` that is in a newer format, or held by another program, is not written over: the file is replaced and the one
-  before is not kept. The previous valid file survives any failed write. Points-log appends are flushed per line; on
+  before is not kept. While another program holds the file itself, the write is tried again for about a second. The
+  previous valid file survives any failed write. Points-log appends are flushed per line; on
   load a torn last line is dropped and logged. All writes happen on the slot’s worker thread after the sync has
   returned, never inside the counter write, so the 1 ms sync budget is untouched.
 - **One service on the files**: a mount’s folder is read and written by one service at a time, the one that connected last. A worker still at a long fit when its connection closed is not stopped: it goes on, and saves, until the mount connects again. The new connection’s service then takes the folder, once the write the old worker is in the middle of has ended, and the old worker ends without writing again: what it had not yet saved is given up, and the log says so with a warning. A run of writes that belong together (a series copied forward, the syncs an undo moves, a model taken for this mount) is finished before the folder changes hands or is not begun. If that write has not ended after 10 s the new service does not start, and the mount is connected without the model, as when it cannot start for any other reason.
@@ -477,7 +478,7 @@ The file holds nothing else. Measurements are in the model’s append-only point
   it is and said.
 - **A set put back**: when a change of version puts a version’s kept set back
   ([settings-backups.md](settings-backups.md)), that version’s models and each mount’s frame.json come back with it, as
-  they were last saved. The models and frames that were live are in the other version’s set.
+  they were last saved, or none if it had none. The models and frames that were live are in the other version’s set.
 - **Fingerprint mismatch** (for example the mount type or steps per revolution changed): the model opens read-only with the difference shown. **Use with this mount** starts a new frame and updates the fingerprint; old frames stay for reference and are never fitted with the new one. Historical measurements are never silently reused with a different configuration.
 
 ### 10.4 Export and import

@@ -11,11 +11,13 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Changed
 
 - **Settings copies:** the copies that can be put back are now in `C:\ProgramData\GreenSwampMounts\BackupSettings`, with one folder for each version of GS.Mounts, such as `GSMounts-0.1.14`, holding that version's settings, sites, PEC curves and pointing models, and the five sets before. The old dated folders in `Documents\GS.Mounts\BackupSettings` are removed. `LatestSettings` and the support package are as before.
-- **Changing versions:** a version of GS.Mounts that has run on this computer before now starts again from its own settings, sites, PEC curves and pointing models, and says so in a notice that stays until you close it.
+- **Changing versions:** a version of GS.Mounts that has run on this computer before now starts again from its own settings, sites, PEC curves and pointing models, and says so in a notice that stays until you close it or mark it read.
 - **Installer:** the uninstaller no longer offers to remove your settings. Uninstalling always keeps them.
 
 ### Fixed
 
+- **PEC:** a PEC resync no longer writes copy after copy of the curve while another program has its file open. It waits a moment for the file, and if it still cannot save the curve it ends and says why. A capture does the same.
+- **Pointing model:** a change to a model's name or notes is no longer lost when another program has its file open for a moment.
 - **Newer files:** a pointing model written by a newer version of GS.Mounts is no longer put aside as damaged, and a PEC curve written by one is left as it is. A notice says so.
 - **Files that cannot be read:** a pointing model that another program has open is no longer moved aside as damaged, and a new PEC curve no longer writes over a curve file that could not be read.
 
