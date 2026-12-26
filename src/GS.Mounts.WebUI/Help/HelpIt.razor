@@ -657,8 +657,11 @@
             <dt>A uno script viene detto che la montatura è in sola lettura</dt>
             <dd>Impostare il controllo della montatura su <strong>Condiviso</strong> o <strong>Solo API</strong>.</dd>
             <dt>Un messaggio nella panoramica sul file delle impostazioni</dt>
-            <dd>Un file danneggiato viene rinominato e si usa la copia più recente. Un file scritto da una versione più
-                nuova viene letto ma non modificato.</dd>
+            <dd>Un file danneggiato viene rinominato e si usa la copia più recente. Se una versione più nuova ha scritto il
+                file in un formato che questa non conosce, questa versione parte da un set che può usare, il proprio o
+                altrimenti il più vicino, e una notifica lo segnala; solo se non ce n’è nessuno il file più nuovo viene
+                letto, senza modificarlo. I file delle curve PEC e dei modelli di puntamento in un formato più nuovo
+                sono lasciati come sono e non vengono usati, e una notifica li elenca.</dd>
             <dt>Il Chooser di un’applicazione non elenca le montature, o mostra altri nomi</dt>
             <dd>Disconnettere tutte le montature, poi aprire <strong>Impostazioni</strong> e premere <strong>Verifica
                 registrazione</strong> o <strong>Registra</strong>.</dd>

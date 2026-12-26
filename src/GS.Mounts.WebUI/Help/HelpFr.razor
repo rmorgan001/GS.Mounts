@@ -659,8 +659,12 @@
             <dt>Un script apprend que la monture est en lecture seule</dt>
             <dd>Réglez le contrôle de la monture sur <strong>Partagé</strong> ou <strong>API uniquement</strong>.</dd>
             <dt>Un message de la vue d’ensemble au sujet du fichier de réglages</dt>
-            <dd>Un fichier endommagé est renommé et la sauvegarde la plus récente utilisée. Un fichier écrit par une
-                version plus récente est lu mais pas modifié.</dd>
+            <dd>Un fichier endommagé est renommé et la sauvegarde la plus récente utilisée. Si une version plus récente a
+                écrit le fichier dans un format que celle-ci ne connaît pas, cette version repart d’un jeu qu’elle peut
+                utiliser, le sien ou à défaut le plus proche, et une notification le signale ; ce n’est que s’il n’y en
+                a aucun que le fichier plus récent est lu, sans être modifié. Les fichiers de courbes PEC et de modèles
+                de pointage d’un format plus récent sont laissés tels quels et ne sont pas utilisés, et une
+                notification les nomme.</dd>
             <dt>Le Chooser d’une application ne liste pas les montures, ou montre d’autres noms</dt>
             <dd>Déconnectez toutes les montures, puis ouvrez <strong>Paramètres</strong> et appuyez sur <strong>Vérifier
                 l’inscription</strong> ou <strong>Inscrire</strong>.</dd>

@@ -663,8 +663,11 @@
             <dt>Ein Skript erhält die Meldung, die Montierung sei schreibgeschützt</dt>
             <dd>Die Steuerung der Montierung auf <strong>Gemeinsam</strong> oder <strong>Nur API</strong> stellen.</dd>
             <dt>Eine Meldung zur Einstellungsdatei in der Übersicht</dt>
-            <dd>Eine beschädigte Datei wird umbenannt und die neueste Sicherung verwendet. Eine Datei einer neueren
-                Version wird gelesen, aber nicht verändert.</dd>
+            <dd>Eine beschädigte Datei wird umbenannt und die neueste Sicherung verwendet. Hat eine neuere Version die Datei
+                in einem Format geschrieben, das diese nicht kennt, beginnt diese Version mit einem Satz, den sie
+                verwenden kann, ihrem eigenen oder sonst dem nächstliegenden, und eine Meldung sagt das; nur wenn es
+                keinen gibt, wird die neuere Datei gelesen und nicht verändert. PEC-Kurven- und Zeigmodelldateien in
+                einem neueren Format bleiben, wie sie sind, und werden nicht verwendet; eine Meldung nennt sie.</dd>
             <dt>Der Chooser einer Anwendung zeigt die Montierungen nicht oder unter anderen Namen</dt>
             <dd>Alle Montierungen trennen, dann <strong>Einstellungen</strong> öffnen und <strong>Registrierung
                 prüfen</strong> oder <strong>Registrieren</strong> drücken.</dd>

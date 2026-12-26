@@ -633,8 +633,11 @@
             <dt>A script is told the mount is read-only</dt>
             <dd>Set the mount's Control to <strong>Shared</strong> or <strong>API only</strong>.</dd>
             <dt>A message on the Overview about the settings file</dt>
-            <dd>A damaged file is renamed and the newest backup used. A file written by a newer version is read but not
-                changed.</dd>
+            <dd>A damaged file is renamed and the newest backup used. If a newer version wrote the
+                file in a format this one does not know, this version starts from a set it can use, its own or else
+                the nearest, and a notice says so; only if there is none is the newer file read, and not changed. PEC
+                curve and pointing model files in a newer format are left as they are and not used, and a notice names
+                them.</dd>
             <dt>An application's Chooser does not list the mounts, or shows other names</dt>
             <dd>Disconnect every mount, then open <strong>Settings</strong> and press <strong>Check
                 registration</strong> or <strong>Register</strong>.</dd>
