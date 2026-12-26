@@ -250,8 +250,8 @@ internal static class Server
         foreach (var warning in data.Change.Warnings ?? []) snapshotNews(true, warning);
         if (data.Note.CannotBeRead)
             snapshotNews(true, $"{VersionChangeNote.Name} is held by another program. What it says of a change of "
-                               + "version is not known, and a saved ntfy token is removed, as it may be for another "
-                               + "ntfy server.");
+                               + "version is not known, and a saved ntfy token may be removed, as it may be for "
+                               + "another ntfy server.");
         var settings = data.Settings;
         using var monitor = new MountMonitor(location.LogFolder, clock, settings.Server.Logging,
             settings.Server.LogRetentionDays);
@@ -304,7 +304,7 @@ internal static class Server
                 System.Globalization.CultureInfo.GetCultureInfo(Language());
             var sites = data.Sites;
             data.RaiseLoadWarnings(alerts);
-            VersionChangeAlert.Watch(alerts, data.Note);
+            VersionChangeAlert.Watch(alerts, data.Note, data.Change.Message);
             data.Settings.ParkForgotten += (slot, why) => alerts.Raise(AlertCatalog.ParkForgotten(slot),
                 AlertSeverity.Warning, slot, "Settings",
                 $"{SlotLabel.ChooserName(slot)} is no longer marked parked, as {why}. Check where it stands before moving it",
@@ -481,7 +481,8 @@ internal static class Server
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
                 files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings, slot => settings.GetSlot(slot).PageNotices), Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
-                new PhoneSetup(settings, secrets, senders, phone.Status, monitor, phone.Unblock, staged ? null : alerts),
+                new PhoneSetup(settings, secrets, senders, phone.Status, monitor, phone.Unblock, staged ? null : alerts,
+                    () => StaleNtfyToken.Saved(data.Note, line => Log(MonitorType.Warning, line))),
                 access, https, updates);
             address = ui?.Address;
             // Off the thread that saved: a change of the update settings is followed at once.

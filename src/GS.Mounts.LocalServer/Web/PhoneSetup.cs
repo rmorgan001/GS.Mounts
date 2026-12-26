@@ -35,6 +35,7 @@ public sealed class PhoneSetup : IPhoneSetup
     private readonly IMonitor? monitor;
     private readonly Action<ChannelSet>? works;
     private readonly IAlertService? alerts;
+    private readonly Action? tokenSaved;
     // While a save is half done, a secret may look to be missing.
     private bool _saving;
 
@@ -45,13 +46,14 @@ public sealed class PhoneSetup : IPhoneSetup
     /// <param name="monitor">Takes a line for each change.</param>
     /// <param name="works">Told of a channel whose test message got through.</param>
     /// <param name="alerts">Told of a channel that is on and cannot send; null tells nothing.</param>
+    /// <param name="tokenSaved">Told that the user has typed an ntfy token, or removed it, once that is saved.</param>
     public PhoneSetup(
         ISettingsService settings, ISecretStore secrets, IReadOnlyList<IAlertSender> senders,
         Func<ChannelSet, PhoneStatus> status, IMonitor? monitor = null, Action<ChannelSet>? works = null,
-        IAlertService? alerts = null)
+        IAlertService? alerts = null, Action? tokenSaved = null)
     {
         (this.settings, this.secrets, this.senders, this.status) = (settings, secrets, senders, status);
-        (this.monitor, this.works, this.alerts) = (monitor, works, alerts);
+        (this.monitor, this.works, this.alerts, this.tokenSaved) = (monitor, works, alerts, tokenSaved);
         // An import, too, can leave a channel on without its secret.
         settings.ServerChanged += (_, _) =>
         {
@@ -153,6 +155,7 @@ public sealed class PhoneSetup : IPhoneSetup
                 throw;
             }
             foreach (var (name, value) in typed) secrets.Set(name, value);
+            if (typed.ContainsKey(SecretNames.NtfyToken)) tokenSaved?.Invoke();
             foreach (var name in before.Except(phone.Webhook.HeaderNames)) secrets.Set(SecretNames.Header(name), null);
         }
         finally

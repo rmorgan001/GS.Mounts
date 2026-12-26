@@ -117,7 +117,10 @@ public sealed class VersionChangeNote
     /// <summary>The text has been acknowledged, and goes. The mark for the token stays.</summary>
     public bool Clear() => Change(c => c with { Message = null });
 
-    /// <summary>The token has been removed, and the mark for it goes. That of an intention stays with it.</summary>
+    /// <summary>
+    /// The token has been removed, or the user has saved another, and the mark for it goes. That of an intention stays
+    /// with it.
+    /// </summary>
     public bool TokenRemoved() => Change(c => c with { RemoveNtfyToken = false });
 
     /// <summary>

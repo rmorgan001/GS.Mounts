@@ -14,8 +14,10 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Web;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -25,7 +27,10 @@ public sealed class StaleNtfyTokenTests : IDisposable
 {
     private sealed class Secrets : ISecretStore
     {
-        private readonly Dictionary<string, string> _all = new() { [SecretNames.NtfyToken] = "tk_old", ["other"] = "x" };
+        private readonly Dictionary<string, string> _all = new()
+        {
+            [SecretNames.NtfyToken] = "tk_old", ["other"] = "x"
+        };
 
         public int Touched { get; private set; }
         public bool Refuses { get; set; }
@@ -91,7 +96,59 @@ public sealed class StaleNtfyTokenTests : IDisposable
         secrets.Names.ShouldBe(["other"]);
         StillMarked.ShouldBeFalse();
         note.Pending.ShouldBe(mark ? "said" : null);
+        _warnings.ShouldHaveSingleItem().ShouldContain("was removed");
+
+        // With none left there is nothing to say.
+        StaleNtfyToken.Remove(Changed, note, secrets, _warnings.Add);
+        _warnings.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_mark_that_cannot_be_cleared_after_the_token_is_removed_is_warned_of()
+    {
+        var note = Marked();
+
+        using (Held())
+            StaleNtfyToken.Remove(VersionChangeResult.Nothing, note, new Secrets(), _warnings.Add);
+
+        _warnings.Count.ShouldBe(2);
+        _warnings[1].ShouldContain(VersionChangeNote.Name);
+        StillMarked.ShouldBeTrue();
+    }
+
+    // It can be read, and not replaced or deleted.
+    private FileStream Held() => new(
+        Path.Combine(_folder, VersionChangeNote.Name), FileMode.Open, FileAccess.Read, FileShare.Read);
+
+    [Fact]
+    public void A_token_the_user_saves_is_not_removed_at_the_next_start()
+    {
+        using var h = new SessionHarness();
+        var note = Marked();
+        var secrets = new Secrets();
+        var setup = new PhoneSetup(h.Settings, secrets, [], _ => new PhoneStatus(null, null),
+            tokenSaved: () => StaleNtfyToken.Saved(note, _warnings.Add));
+
+        // Something else saved says nothing of the token.
+        setup.Save(setup.Get(), new Dictionary<string, string?> { ["other"] = "y" });
+        StillMarked.ShouldBeTrue();
+        setup.Save(setup.Get(), new Dictionary<string, string?> { [SecretNames.NtfyToken] = "tk_new" });
+
+        StillMarked.ShouldBeFalse();
+        StaleNtfyToken.Remove(VersionChangeResult.Nothing, new VersionChangeNote(_folder), secrets, _warnings.Add);
+        secrets.Get(SecretNames.NtfyToken).ShouldBe("tk_new");
         _warnings.ShouldBeEmpty();
+        note.Pending.ShouldBe("said");
+    }
+
+    [Fact]
+    public void A_token_saved_while_the_note_is_held_is_warned_of()
+    {
+        var note = Marked();
+
+        using (Held()) StaleNtfyToken.Saved(note, _warnings.Add);
+
+        _warnings.ShouldHaveSingleItem().ShouldContain(VersionChangeNote.Name);
     }
 
     [Fact]

@@ -32,14 +32,19 @@ internal static class StaleNtfyToken
     /// <param name="change">What this start did.</param>
     /// <param name="note">What is still to be done of this change or an earlier one.</param>
     /// <param name="secrets">Where the token is.</param>
-    /// <param name="warn">Takes what could not be done.</param>
+    /// <param name="warn">Takes what the user should know: that a token was removed, or what could not be done.</param>
     public static void Remove(
         VersionChangeResult change, VersionChangeNote note, ISecretStore secrets, Action<string> warn)
     {
         if (!change.NtfyServerChanged && !note.RemoveNtfyToken) return;
         try
         {
-            if (secrets.Names.Contains(SecretNames.NtfyToken)) secrets.Set(SecretNames.NtfyToken, null);
+            if (secrets.Names.Contains(SecretNames.NtfyToken))
+            {
+                secrets.Set(SecretNames.NtfyToken, null);
+                warn("The saved ntfy access token was removed, as it may be for another ntfy server than the one now "
+                     + "set. If yours needs one, type it again in Server Settings.");
+            }
             else if (secrets.Problem is not null)
             {
                 // There may be one in a file that cannot be read for now. To write the file would lose the others too.
@@ -54,6 +59,20 @@ internal static class StaleNtfyToken
                  + "The next start tries again.");
             return;
         }
-        note.TokenRemoved();
+        Unmark(note, warn);
+    }
+
+    /// <summary>
+    /// The user has saved a token, which is for the server now set, or has removed it: an older mark is not for it.
+    /// </summary>
+    /// <param name="note">What is still to be done of a change of version.</param>
+    /// <param name="warn">Takes what could not be done.</param>
+    public static void Saved(VersionChangeNote note, Action<string> warn) => Unmark(note, warn);
+
+    private static void Unmark(VersionChangeNote note, Action<string> warn)
+    {
+        if (!note.TokenRemoved())
+            warn($"{VersionChangeNote.Name} could not be written, so a saved ntfy access token may be removed at the "
+                 + "next start.");
     }
 }
