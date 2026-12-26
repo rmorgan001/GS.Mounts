@@ -55,6 +55,7 @@ internal sealed class JsonStore<T> where T : class
     private readonly string _folder;
     private readonly bool _memoryOnly;
     private readonly Action? _upgrading;
+    private readonly string? _appVersion;
     private readonly string _name;
     private readonly string _path;
     private readonly int _version;
@@ -79,11 +80,13 @@ internal sealed class JsonStore<T> where T : class
     /// <param name="upgrading">Called before an upgrade changes anything.</param>
     /// <param name="memoryOnly">The files are read and never created, changed or moved.</param>
     /// <param name="reading">The owner's lock for those who read <see cref="Value"/> while a save may be writing.</param>
+    /// <param name="appVersion">The running version, written in the file as <c>appVersion</c>; null writes none.</param>
     public JsonStore(
         string? folder, string name, int version, IReadOnlyList<ISettingsMigration> migrations, T empty,
         Func<JsonObject, StoreContent<T>> read, Func<JsonObject, T, JsonObject> write, Action? upgrading = null,
-        bool memoryOnly = false, Lock? reading = null)
+        bool memoryOnly = false, Lock? reading = null, string? appVersion = null)
     {
+        _appVersion = appVersion;
         _reading = reading ?? new Lock();
         _folder = folder ?? "";
         _memoryOnly = memoryOnly || folder is null;
@@ -177,6 +180,7 @@ internal sealed class JsonStore<T> where T : class
         {
             file = _write((JsonObject)_root.DeepClone(), next);
             file["schemaVersion"] = _version;
+            if (_appVersion is not null) file["appVersion"] = _appVersion;
         }
         try
         {
@@ -242,9 +246,10 @@ internal sealed class JsonStore<T> where T : class
         {
             var older = version < _version;
             if (older) KeepBeforeUpgrade(version);
-            if (!Adopt(root, version) || _memoryOnly) return;
+            var migrated = Adopt(root, version);
+            if (_memoryOnly || !(migrated || LacksThisVersion())) return;
             // A driver's own settings can be brought up to date within a version of the file.
-            if (!older) KeepBeforeUpgrade(version);
+            if (migrated && !older) KeepBeforeUpgrade(version);
             TrySave();
         }
         catch (MigrationException e)
@@ -258,6 +263,11 @@ internal sealed class JsonStore<T> where T : class
                     + ", and changes won't be saved.");
         }
     }
+
+    // The file does not say that this version of the program wrote it last.
+    private bool LacksThisVersion() =>
+        _appVersion is not null
+        && !(_root["appVersion"] is JsonValue value && value.TryGetValue(out string? wrote) && wrote == _appVersion);
 
     // The file as it stands, kept apart from the backups saving makes.
     private void KeepBeforeUpgrade(int version)

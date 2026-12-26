@@ -51,10 +51,11 @@ public sealed class SiteManager : ISiteManager
     /// <param name="time">The clock for the times of creation and change.</param>
     /// <param name="upgrading">Called before an upgrade changes the file.</param>
     /// <param name="memoryOnly">The file is read and never changed.</param>
+    /// <param name="appVersion">The running version, which the file is to say wrote it; null writes none.</param>
     public SiteManager(
         string directory, ISettingsService settings, TimeProvider? time = null, Action? upgrading = null,
-        bool memoryOnly = false)
-        : this(directory, settings, time, CurrentVersion, [], upgrading, memoryOnly)
+        bool memoryOnly = false, string? appVersion = null)
+        : this(directory, settings, time, CurrentVersion, [], upgrading, memoryOnly, appVersion)
     {
     }
 
@@ -64,12 +65,13 @@ public sealed class SiteManager : ISiteManager
     /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
     internal SiteManager(
         string? directory, ISettingsService settings, TimeProvider? time, int version,
-        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false)
+        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false,
+        string? appVersion = null)
     {
         _settings = settings;
         _time = time ?? TimeProvider.System;
         _store = new JsonStore<Data>(directory, "sites", version, steps, new Data(Following(1, [], []), [], []),
-            Read, Write, upgrading, memoryOnly);
+            Read, Write, upgrading, memoryOnly, appVersion: appVersion);
     }
 
     /// <summary>What loading changed or could not do, for the log.</summary>

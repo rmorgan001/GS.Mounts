@@ -426,6 +426,101 @@ public sealed class SnapshotAndBackupTests : IDisposable
         reader.ReadToEnd().ShouldNotContain("SECRET");
     }
 
+    // ---- The version line -------------------------------------------------------------------------------
+
+    private string Text(string name) => File.ReadAllText(_data.File(name));
+
+    [Fact]
+    public void A_save_writes_the_running_version_beside_the_format_number()
+    {
+        var settings = new SettingsService(_data.Path, appVersion: "0.1.14");
+        // A file is not made only to carry the line.
+        File.Exists(_data.File("settings.json")).ShouldBeFalse();
+
+        settings.UpdateServer(settings.Server with { KestrelPort = 5051 });
+
+        Json(_data.Path, "settings.json")["appVersion"]!.GetValue<string>().ShouldBe("0.1.14");
+        Json(_data.Path, "settings.json")["schemaVersion"]!.GetValue<int>().ShouldBe(SettingsService.CurrentVersion);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(""", "appVersion": "0.1.13" """)]
+    [InlineData(""", "appVersion": 14 """)]
+    public void A_file_that_carries_another_version_carries_this_one_after_a_start(string line)
+    {
+        var old = $$"""{ "schemaVersion": {{SettingsService.CurrentVersion}}{{line}}, "mark": "kept" }""";
+        File.WriteAllText(_data.File("settings.json"), old);
+        var upgrades = 0;
+
+        _ = new SettingsService(_data.Path, upgrading: () => upgrades++, appVersion: "0.1.14");
+
+        Json(_data.Path, "settings.json")["appVersion"]!.GetValue<string>().ShouldBe("0.1.14");
+        Json(_data.Path, "settings.json")["mark"]!.GetValue<string>().ShouldBe("kept");
+        // No change of format, so nothing is kept as before an upgrade.
+        upgrades.ShouldBe(0);
+        Backups().ShouldBe(["settings.json.bak"]);
+        Text("settings.json.bak").ShouldBe(old);
+    }
+
+    [Fact]
+    public void A_file_that_already_carries_this_version_is_not_written_at_a_start()
+    {
+        // Written on one line, which no save does, and with no backup, which every save of a file leaves.
+        var text = $$"""{ "schemaVersion": {{SettingsService.CurrentVersion}}, "appVersion": "0.1.14" }""";
+        File.WriteAllText(_data.File("settings.json"), text);
+
+        _ = new SettingsService(_data.Path, appVersion: "0.1.14");
+
+        Text("settings.json").ShouldBe(text);
+        Backups().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_file_in_a_newer_format_keeps_the_version_line_it_has()
+    {
+        var text = $$"""{ "schemaVersion": {{SettingsService.CurrentVersion + 1}}, "appVersion": "9.0.0" }""";
+        File.WriteAllText(_data.File("settings.json"), text);
+
+        var settings = new SettingsService(_data.Path, appVersion: "0.1.14");
+
+        settings.IsReadOnly.ShouldBeTrue();
+        Text("settings.json").ShouldBe(text);
+        Backups().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void With_no_version_given_no_line_is_written()
+    {
+        var text = $$"""{ "schemaVersion": {{SettingsService.CurrentVersion}} }""";
+        File.WriteAllText(_data.File("settings.json"), text);
+
+        var settings = new SettingsService(_data.Path);
+
+        Text("settings.json").ShouldBe(text);
+        Backups().ShouldBeEmpty();
+
+        settings.UpdateServer(settings.Server with { KestrelPort = 5051 });
+
+        Json(_data.Path, "settings.json")["appVersion"].ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_sites_file_carries_the_line_too()
+    {
+        var settings = new SettingsService(_data.Path, appVersion: "0.1.14");
+        var old = """{ "schemaVersion": 1, "appVersion": "0.1.13", "sites": [] }""";
+        File.WriteAllText(_data.File("sites.json"), old);
+
+        var sites = new Sites.SiteManager(_data.Path, settings, appVersion: "0.1.14");
+
+        Json(_data.Path, "sites.json")["appVersion"]!.GetValue<string>().ShouldBe("0.1.14");
+        Backups().ShouldBe(["sites.json.bak"]);
+        sites.Create(new Abstractions.Sites.SiteInput("Here", 51, 0, 10, 10));
+        Json(_data.Path, "sites.json")["appVersion"]!.GetValue<string>().ShouldBe("0.1.14");
+        Json(_data.Path, "sites.json")["schemaVersion"]!.GetValue<int>().ShouldBe(Sites.SiteManager.CurrentVersion);
+    }
+
     // ---- Backups ----------------------------------------------------------------------------------------
 
     private SettingsService Upgraded(int to, Action? upgrading = null) => new(
