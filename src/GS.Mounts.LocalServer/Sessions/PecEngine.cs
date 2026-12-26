@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
@@ -25,6 +26,7 @@ using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pec;
 using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.WebUI.ViewModels;
 
 namespace GS.Mounts.LocalServer.Sessions;
@@ -54,6 +56,8 @@ public sealed class PecEngine : IDisposable
     private static readonly TimeSpan Every = TimeSpan.FromMilliseconds(500);
     private static readonly JsonSerializerOptions Json = new(JsonSerializerOptions.Web) { WriteIndented = true };
     private static readonly char[] Allowed = [' ', '-', '_', '.'];
+    // Where a curve's file says its format: PecModel.FormatVersion as it is written.
+    private const string FormatProperty = "formatVersion";
 
     private readonly int _slot;
     private readonly SessionServices _services;
@@ -62,6 +66,8 @@ public sealed class PecEngine : IDisposable
     private readonly Timer _timer;
     private readonly Random _seeing = new();
     private readonly Dictionary<string, PecModel> _models = new(StringComparer.OrdinalIgnoreCase);
+    // The names of curve files that are not among the models and are not this build's to write over.
+    private readonly HashSet<string> _left = new(StringComparer.OrdinalIgnoreCase);
     private bool _loaded;
     private bool _disposed;
 
@@ -370,6 +376,7 @@ public sealed class PecEngine : IDisposable
             if (!caseOnly && _models.ContainsKey(clean))
                 throw new InvalidOperationException($"There is already a model called {clean}");
             var renamed = model with { Name = clean };
+            // Refused, with nothing changed, if the name is that of a file that is left as it is.
             Write(renamed);
             // File names ignore case: a name changed only in its case is the file just written, not one to erase.
             if (!caseOnly) Erase(model.Name);
@@ -416,7 +423,7 @@ public sealed class PecEngine : IDisposable
             var model = _models.GetValueOrDefault(name) ?? throw new KeyNotFoundException($"No PEC model {name}");
             return pemPro
                 ? (model.Name + EqmodPecFile.Extension, EqmodPecFile.Write(model))
-                : (model.Name + ".json", JsonSerializer.Serialize(model, Json));
+                : (model.Name + ".json", Text(model));
         }
     }
 
@@ -424,7 +431,7 @@ public sealed class PecEngine : IDisposable
     /// Takes a model file in, under a name of its own, and returns that name: this server's JSON, or an EQMOD PEC file
     /// from PEMPro or PECPrep.
     /// </summary>
-    /// <exception cref="InvalidOperationException">It is neither.</exception>
+    /// <exception cref="InvalidOperationException">It is neither, or is in a newer format.</exception>
     public string Import(string contents, string? fileName = null)
     {
         ArgumentNullException.ThrowIfNull(contents);
@@ -446,7 +453,7 @@ public sealed class PecEngine : IDisposable
         {
             try
             {
-                model = JsonSerializer.Deserialize<PecModel>(contents, Json);
+                model = JsonSerializer.Deserialize<PecModel>(UpToDate(contents), Json);
             }
             catch (JsonException e)
             {
@@ -456,6 +463,8 @@ public sealed class PecEngine : IDisposable
                     "That is neither a PEC model saved by this server nor an EQMOD PEC file from PEMPro or PECPrep");
             }
         }
+        // The number written in a way that the format was not told by.
+        if (model?.FormatVersion > _services.PecFormat) throw new InvalidOperationException(NewerFile);
         if (model is null || !(model.WormPeriodSeconds > 0) || model.Harmonics == 0
             || !(model.StepsPerWormCycle >= 0) || model.A.Concat(model.B).Any(v => !double.IsFinite(v)))
             throw new InvalidOperationException("That is not a PEC model this server can play");
@@ -1266,38 +1275,151 @@ public sealed class PecEngine : IDisposable
     {
         if (_loaded) return;
         _loaded = true;
-        if (Folder is not { } folder || !Directory.Exists(folder)) return;
-        foreach (var file in Directory.EnumerateFiles(folder, "*.json"))
+        List<string> newer = [], older = [];
+        if (Folder is { } folder && Directory.Exists(folder))
+            foreach (var file in Directory.GetFiles(folder, "*.json"))
+                Load(file, newer, older);
+        SayLeft(newer, older);
+    }
+
+    // Reads one curve file in, or adds its name to the newer or the older files that are left as they are.
+    private void Load(string file, List<string> newer, List<string> older)
+    {
+        // The file's name is the model's, so that renaming and deleting find the file again.
+        var name = Path.GetFileNameWithoutExtension(file);
+        try
         {
-            try
+            switch (FormatSteps.Of(file, FormatProperty, _services.PecFormat, out _))
             {
-                if (JsonSerializer.Deserialize<PecModel>(File.ReadAllText(file), Json) is { Harmonics: > 0 } model)
-                {
-                    // The file's name is the model's, so that renaming and deleting find the file again.
-                    var name = Path.GetFileNameWithoutExtension(file);
-                    _models[name] = model with { Name = name, Points = model.Points ?? [] };
-                }
+                case FormatOf.Newer:
+                    Leave(newer);
+                    return;
+                case FormatOf.Older:
+                    FormatSteps.BringUpToDate(file, FormatProperty, _services.PecFormat, _services.PecSteps);
+                    break;
             }
-            catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
-            {
-                Log(MonitorType.Warning, $"PEC: {Path.GetFileName(file)} could not be read: {e.Message}");
-            }
+            var model = JsonSerializer.Deserialize<PecModel>(File.ReadAllText(file), Json);
+            // The number written in a way that the format was not told by.
+            if (model is not null && model.FormatVersion != _services.PecFormat)
+                Leave(model.FormatVersion > _services.PecFormat ? newer : older);
+            else if (model is { Harmonics: > 0 })
+                _models[name] = model with { Name = name, Points = model.Points ?? [] };
+        }
+        catch (SettingsException e)
+        {
+            Log(MonitorType.Warning, $"PEC: {e.Message}");
+            Leave(older);
+        }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        {
+            // One that would not open may be of any format, a newer one too: its name is not taken.
+            if (e is not JsonException) _left.Add(name);
+            Log(MonitorType.Warning, $"PEC: {Path.GetFileName(file)} could not be read: {e.Message}");
+        }
+
+        void Leave(List<string> which)
+        {
+            _left.Add(name);
+            which.Add(Path.GetFileName(file));
         }
     }
+
+    // Says which files are left as they are, all in one alert, or that there are none now.
+    private void SayLeft(List<string> newer, List<string> older)
+    {
+        if (newer.Count + older.Count == 0)
+        {
+            _services.Alerts?.Resolve(AlertCatalog.PecFiles(_slot));
+            return;
+        }
+        List<string> said = [];
+        if (newer.Count > 0)
+            said.Add(newer.Count == 1
+                ? $"The PEC curve file {newer[0]} was written by a newer version of GS.Mounts and is left as it is"
+                : $"The PEC curve files {Listed(newer)} were written by a newer version of GS.Mounts " +
+                  "and are left as they are");
+        if (older.Count > 0)
+            said.Add(older.Count == 1
+                ? $"The PEC curve file {older[0]} could not be brought up to date and is left as it is"
+                : $"The PEC curve files {Listed(older)} could not be brought up to date and are left as they are");
+        var message = string.Join(". ", said);
+        Log(MonitorType.Warning, message);
+        _services.Alerts?.Note(AlertCatalog.PecFiles(_slot), AlertSeverity.Warning, _slot, "Settings", message);
+    }
+
+    private static string Listed(List<string> files)
+    {
+        files.Sort(StringComparer.OrdinalIgnoreCase);
+        return $"{string.Join(", ", files.SkipLast(1))} and {files[^1]}";
+    }
+
+    // Whether a name is that of a file that is left as it is. The folder is looked in as well: a newer file may have
+    // been put there since it was read.
+    private bool IsLeft(string name) => _left.Contains(name) || NewerAt(name);
+
+    private bool NewerAt(string name) => Folder is { } folder && FormatSteps.Of(
+        Path.Combine(folder, name + ".json"), FormatProperty, _services.PecFormat, out _) == FormatOf.Newer;
+
+    private void RequireNotLeft(string name)
+    {
+        if (IsLeft(name))
+            throw new InvalidOperationException(
+                $"There is already a PEC curve file {name}.json, which this version cannot use and leaves as it is");
+    }
+
+    private const string NewerFile = "That PEC curve file was written by a newer version of GS.Mounts";
+
+    // A curve's JSON given for import, in this build's format. Told before the rest is read, as a newer one may have
+    // another shape.
+    private string UpToDate(string contents)
+    {
+        int format;
+        using (var document = JsonDocument.Parse(contents))
+        {
+            if (document.RootElement.ValueKind != JsonValueKind.Object
+                || !document.RootElement.TryGetProperty(FormatProperty, out var number)) format = 1;
+            else if (number.ValueKind != JsonValueKind.Number || !number.TryGetInt32(out format)) return contents;
+        }
+        if (format > _services.PecFormat) throw new InvalidOperationException(NewerFile);
+        if (format == _services.PecFormat) return contents;
+        try
+        {
+            var root = JsonNode.Parse(contents)!.AsObject();
+            for (; format < _services.PecFormat; format++) _services.PecSteps.First(s => s.From == format).Apply(root);
+            root[FormatProperty] = format;
+            return root.ToJsonString();
+        }
+        catch (Exception e)
+        {
+            Log(MonitorType.Warning, $"PEC import refused: no step from format {format}, or it failed: {e.Message}");
+            throw new InvalidOperationException("That PEC curve file could not be brought up to date");
+        }
+    }
+
+    // A curve as its file has it, which says the format this build writes.
+    private string Text(PecModel model) =>
+        JsonSerializer.Serialize(model with { FormatVersion = _services.PecFormat }, Json);
 
     private void Write(PecModel model)
     {
         if (Folder is not { } folder) return;
+        // Whoever writes, and whatever was put in the folder since it was read, no such file is written over.
+        RequireNotLeft(model.Name);
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, model.Name + ".json");
         var temporary = path + ".tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(model, Json));
+        File.WriteAllText(temporary, Text(model));
         File.Move(temporary, path, overwrite: true);
     }
 
     private void Erase(string name)
     {
         if (Folder is not { } folder) return;
+        if (NewerAt(name))
+        {
+            Log(MonitorType.Warning, $"PEC: {name}.json was written by a newer version of GS.Mounts and is not deleted");
+            return;
+        }
         // The name is the file's, as loaded or as written.
         var path = Path.Combine(folder, name + ".json");
         if (File.Exists(path)) File.Delete(path);
@@ -1315,7 +1437,7 @@ public sealed class PecEngine : IDisposable
     {
         var candidate = name;
         // A number after a space: brackets are not kept in a model's name, and the name is its file's.
-        for (var n = 2; _models.ContainsKey(candidate); n++) candidate = $"{name} {n}";
+        for (var n = 2; _models.ContainsKey(candidate) || IsLeft(candidate); n++) candidate = $"{name} {n}";
         return candidate;
     }
 

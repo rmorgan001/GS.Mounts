@@ -40,6 +40,8 @@ public sealed class PhoneSettingsTests : IDisposable
     [InlineData("slot2.link.degraded", null)]
     [InlineData("server.phone.ntfy", null)]
     [InlineData("slot1.phd", null)]
+    [InlineData("slot1.pointingmodel.files", null)]
+    [InlineData("slot1.pec.files", null)]
     [InlineData("log.1.slot1.fault.Limit", null)]
     public void Each_catalog_key_of_the_spec_falls_in_its_group(string key, AlertGroup? group) =>
         AlertGroups.Of(key).ShouldBe(group);

@@ -1,0 +1,411 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Logging;
+using GS.Mounts.LocalServer.Sessions;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>
+/// PEC curve files say their format. One from a newer version of the program is left exactly as it is, and its name is
+/// not taken; one from an older version is brought up to date (docs/specs/settings-backups.md).
+/// </summary>
+public sealed class PecFormatTests : IDisposable
+{
+    private const string Key = "slot1.pec.files";
+    private static readonly DateTime LongAgo = new(2020, 1, 2, 3, 4, 5, DateTimeKind.Utc);
+
+    private sealed class Step(int from, Action<JsonObject> apply) : ISettingsMigration
+    {
+        public int From => from;
+        public void Apply(JsonObject root) => apply(root);
+    }
+
+    private readonly SessionHarness _h = new(withAlerts: true);
+    private readonly List<SlotManager> _starts = [];
+    private readonly string _folder;
+
+    public PecFormatTests()
+    {
+        _folder = Path.Combine(_h.Services.PecFolder!, LogFiles.FolderOf(1));
+        Directory.CreateDirectory(_folder);
+    }
+
+    public void Dispose()
+    {
+        foreach (var slots in _starts) slots.Dispose();
+        _h.Dispose();
+    }
+
+    // The engine as at a start of the server: the folder is read afresh.
+    private PecEngine Fresh(SessionServices? services = null)
+    {
+        var slots = new SlotManager(services ?? _h.Services);
+        _starts.Add(slots);
+        return slots[1].Pec;
+    }
+
+    // The engine of a later build, which writes format 2.
+    private PecEngine Later(params ISettingsMigration[] steps) =>
+        Fresh(_h.Services with { PecFormat = 2, PecSteps = steps });
+
+    private static string Text(string name, int? format = null)
+    {
+        var root = JsonNode.Parse(PecReviewTests.Curve(name))!.AsObject();
+        root["createdUtc"] = LongAgo;
+        root.Remove("formatVersion");
+        if (format is { } number) root["formatVersion"] = number;
+        return root.ToJsonString();
+    }
+
+    // A newer format, whose shape this build could not read either.
+    private static string Newer(string name) =>
+        $$"""{ "formatVersion": 2, "name": "{{name}}", "a": { "sine": [8] }, "b": "elsewhere" }""";
+
+    private string Put(string file, string text)
+    {
+        var path = Path.Combine(_folder, file);
+        File.WriteAllText(path, text);
+        File.SetLastWriteTimeUtc(path, LongAgo);
+        return path;
+    }
+
+    private string[] Listing() => [.. Directory.GetFileSystemEntries(_folder).Select(p => Path.GetFileName(p)).Order()];
+
+    private void ShouldBeAsPut(string file, string text)
+    {
+        var path = Path.Combine(_folder, file);
+        File.ReadAllText(path).ShouldBe(text);
+        File.GetLastWriteTimeUtc(path).ShouldBe(LongAgo);
+    }
+
+    private static string[] Names(PecEngine pec) => [.. pec.Read().Models.Select(m => m.Name).Order()];
+
+    private Alert[] Raised() => [.. _h.Alerts!.All().Where(a => a.Key == Key)];
+
+    private JsonObject Saved(string file) =>
+        JsonNode.Parse(File.ReadAllText(Path.Combine(_folder, file)))!.AsObject();
+
+    [Fact]
+    public void A_saved_curve_says_its_format()
+    {
+        var pec = Fresh();
+
+        pec.Import(Text("a"));
+
+        File.ReadAllText(Path.Combine(_folder, "a.json")).ShouldContain("\"formatVersion\": 1");
+        pec.Export("a", pemPro: false).Contents.ShouldContain("\"formatVersion\": 1");
+    }
+
+    // It is not written again to add the number: a curve's file changes only when the curve is saved.
+    [Fact]
+    public void A_curve_file_with_no_format_number_is_the_first_format()
+    {
+        var text = Text("a");
+        text.ShouldNotContain("formatVersion");
+        Put("a.json", text);
+
+        var pec = Fresh();
+
+        Names(pec).ShouldBe(["a"]);
+        Raised().ShouldBeEmpty();
+        ShouldBeAsPut("a.json", text);
+        Listing().ShouldBe(["a.json"]);
+        pec.Rename("a", "b");
+        Saved("b.json")["formatVersion"]!.GetValue<int>().ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_curve_file_in_a_newer_format_is_left_where_it_is_and_said()
+    {
+        Put("a.json", Newer("a"));
+        Put("mine.json", Text("mine", 1));
+
+        Names(Fresh()).ShouldBe(["mine"]);
+
+        ShouldBeAsPut("a.json", Newer("a"));
+        Listing().ShouldBe(["a.json", "mine.json"]);
+        var alert = Raised().ShouldHaveSingleItem();
+        (alert.Severity, alert.Slot, alert.Resolved).ShouldBe((AlertSeverity.Warning, 1, false));
+        alert.Message.ShouldBe(
+            "The PEC curve file a.json was written by a newer version of GS.Mounts and is left as it is");
+        _h.Monitor.Entries.ShouldContain(e => e.Type == MonitorType.Warning && e.Message.Contains(alert.Message));
+    }
+
+    [Fact]
+    public void Several_curve_files_in_a_newer_format_are_all_named_in_one_alert()
+    {
+        foreach (var name in new[] { "c", "a", "b" }) Put(name + ".json", Newer(name));
+
+        Names(Fresh()).ShouldBeEmpty();
+
+        Raised().ShouldHaveSingleItem().Message.ShouldBe(
+            "The PEC curve files a.json, b.json and c.json were written by a newer version of GS.Mounts and are left " +
+            "as they are");
+    }
+
+    [Fact]
+    public void The_alert_is_over_when_a_later_start_finds_no_such_file()
+    {
+        var path = Put("a.json", Newer("a"));
+        Fresh().Read();
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeFalse();
+        File.Delete(path);
+
+        Fresh().Read();
+
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_alert_is_over_when_a_later_start_finds_no_folder()
+    {
+        Put("a.json", Newer("a"));
+        Fresh().Read();
+        Directory.Delete(_folder, recursive: true);
+
+        Fresh().Read();
+
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Files_that_are_not_curves_are_not_judged()
+    {
+        Put("notes.txt", Newer("notes"));
+        Put("a.json.v1.bak", Newer("a"));
+
+        Names(Fresh()).ShouldBeEmpty();
+
+        Raised().ShouldBeEmpty();
+        Listing().ShouldBe(["a.json.v1.bak", "notes.txt"]);
+    }
+
+    [Fact]
+    public void A_damaged_curve_file_is_logged_and_left_out_and_raises_no_alert()
+    {
+        Put("a.json", "{ not json");
+
+        Names(Fresh()).ShouldBeEmpty();
+
+        _h.Monitor.Entries.ShouldContain(e => e.Message.StartsWith("PEC: a.json could not be read"));
+        Raised().ShouldBeEmpty();
+        ShouldBeAsPut("a.json", "{ not json");
+        Listing().ShouldBe(["a.json"]);
+    }
+
+    // The number is judged however it is written, or a newer curve would be played as if it were this build's.
+    [Theory]
+    [InlineData("formatVersion", "\"2\"")]
+    [InlineData("FormatVersion", "2")]
+    public void A_newer_format_written_in_another_way_is_still_newer(string property, string number)
+    {
+        var text = Text("a")[..^1] + $", \"{property}\": {number} }}";
+        Put("a.json", text);
+        var pec = Fresh();
+
+        Names(pec).ShouldBeEmpty();
+
+        Raised().ShouldHaveSingleItem().Message.ShouldContain("a.json was written by a newer version");
+        Should.Throw<InvalidOperationException>(() => pec.Import(text)).Message.ShouldContain("newer version");
+        pec.Import(Text("a")).ShouldBe("a 2");
+        ShouldBeAsPut("a.json", text);
+    }
+
+    // The number follows a space: brackets are not kept in a curve's name.
+    [Theory]
+    [InlineData("a")]
+    [InlineData("A")]
+    public void A_new_curve_does_not_take_the_name_of_a_newer_file(string name)
+    {
+        Put("a.json", Newer("a"));
+        var pec = Fresh();
+
+        pec.Import(Text(name)).ShouldBe(name + " 2");
+
+        ShouldBeAsPut("a.json", Newer("a"));
+        Names(pec).ShouldBe([name + " 2"]);
+        Listing().ShouldBe([name + " 2.json", "a.json"], ignoreOrder: true);
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("A")]
+    public void A_curve_cannot_be_renamed_onto_a_newer_file(string newName)
+    {
+        Put("a.json", Newer("a"));
+        var mine = Text("mine", 1);
+        Put("mine.json", mine);
+        var pec = Fresh();
+
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", newName));
+
+        ShouldBeAsPut("a.json", Newer("a"));
+        ShouldBeAsPut("mine.json", mine);
+        Names(pec).ShouldBe(["mine"]);
+        Listing().ShouldBe(["a.json", "mine.json"]);
+    }
+
+    [Fact]
+    public void A_newer_file_cannot_be_reached_by_its_name()
+    {
+        Put("a.json", Newer("a"));
+        var pec = Fresh();
+
+        Should.Throw<KeyNotFoundException>(() => pec.Delete("a"));
+        Should.Throw<KeyNotFoundException>(() => pec.Rename("a", "b"));
+        Should.Throw<KeyNotFoundException>(() => pec.Select("a"));
+        Should.Throw<KeyNotFoundException>(() => pec.Export("a", pemPro: false));
+
+        ShouldBeAsPut("a.json", Newer("a"));
+        Listing().ShouldBe(["a.json"]);
+    }
+
+    // Put there by hand, or by another version, while the server runs.
+    [Fact]
+    public void A_newer_file_that_comes_after_the_folder_was_read_is_left_as_it_is()
+    {
+        Put("mine.json", Text("mine"));
+        Put("other.json", Text("other"));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine", "other"]);
+        Put("a.json", Newer("a"));
+        Put("mine.json", Newer("mine"));
+
+        pec.Import(Text("a")).ShouldBe("a 2");
+        Should.Throw<InvalidOperationException>(() => pec.Rename("other", "a"));
+        // Written over its own file, as a resync does.
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "Mine"));
+        pec.Rename("mine", "moved");
+        ShouldBeAsPut("mine.json", Newer("mine"));
+        pec.Import(Text("mine")).ShouldBe("mine 2");
+
+        ShouldBeAsPut("a.json", Newer("a"));
+        ShouldBeAsPut("mine.json", Newer("mine"));
+        Listing().ShouldBe(["a 2.json", "a.json", "mine 2.json", "mine.json", "moved.json", "other.json"],
+            ignoreOrder: true);
+    }
+
+    [Fact]
+    public void Deleting_a_curve_whose_file_is_now_a_newer_one_leaves_the_file()
+    {
+        Put("mine.json", Text("mine"));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        Put("mine.json", Newer("mine"));
+
+        pec.Delete("mine");
+
+        Names(pec).ShouldBeEmpty();
+        ShouldBeAsPut("mine.json", Newer("mine"));
+    }
+
+    // Its format is not known, so it may be a newer one.
+    [Fact]
+    public void A_new_curve_does_not_take_the_name_of_a_file_another_program_held_while_the_folder_was_read()
+    {
+        var path = Put("a.json", Text("a"));
+        PecEngine pec;
+        using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            pec = Fresh();
+            Names(pec).ShouldBeEmpty();
+        }
+
+        // The name in another case is the same file's.
+        pec.Import(Text("A")).ShouldBe("A 2");
+
+        ShouldBeAsPut("a.json", Text("a"));
+        _h.Monitor.Entries.ShouldContain(e => e.Message.StartsWith("PEC: a.json could not be read"));
+    }
+
+    [Fact]
+    public void A_curve_file_in_a_newer_format_is_refused_at_import()
+    {
+        var pec = Fresh();
+
+        Should.Throw<InvalidOperationException>(() => pec.Import(Newer("a"), "a.json"))
+            .Message.ShouldBe("That PEC curve file was written by a newer version of GS.Mounts");
+        Should.Throw<InvalidOperationException>(() => pec.Import(Text("a", 2), "a.json"))
+            .Message.ShouldContain("newer version");
+
+        Names(pec).ShouldBeEmpty();
+        Listing().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void An_older_curve_file_is_brought_up_to_date_when_there_is_a_step()
+    {
+        var text = Text("a");
+        Put("a.json", text);
+
+        var pec = Later(new Step(1, root => root["source"] = "from the step"));
+
+        Names(pec).ShouldBe(["a"]);
+        pec.Read().Models.Single().Source.ShouldBe("from the step");
+        Raised().ShouldBeEmpty();
+        Saved("a.json")["formatVersion"]!.GetValue<int>().ShouldBe(2);
+        File.ReadAllText(Path.Combine(_folder, "a.json.v1.bak")).ShouldBe(text);
+        Listing().ShouldBe(["a.json", "a.json.v1.bak"]);
+        // And this build then leaves what the later one wrote.
+        Names(Fresh()).ShouldBeEmpty();
+        Raised().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void An_older_curve_file_with_no_step_is_left_where_it_is_and_said()
+    {
+        Put("a.json", Text("a"));
+        Put("b.json", Newer("b").Replace("2", "3"));
+
+        var pec = Later();
+
+        Names(pec).ShouldBeEmpty();
+        ShouldBeAsPut("a.json", Text("a"));
+        Listing().ShouldBe(["a.json", "b.json"]);
+        Raised().ShouldHaveSingleItem().Message.ShouldBe(
+            "The PEC curve file b.json was written by a newer version of GS.Mounts and is left as it is. " +
+            "The PEC curve file a.json could not be brought up to date and is left as it is");
+        pec.Import(Text("a", 2)).ShouldBe("a 2");
+        ShouldBeAsPut("a.json", Text("a"));
+    }
+
+    [Fact]
+    public void An_older_curve_is_brought_up_to_date_as_it_is_imported()
+    {
+        var pec = Later(new Step(1, root => root["source"] = "from the step"));
+
+        pec.Import(Text("a")).ShouldBe("a");
+
+        pec.Read().Models.Single().Source.ShouldBe("from the step");
+        Saved("a.json")["formatVersion"]!.GetValue<int>().ShouldBe(2);
+        Listing().ShouldBe(["a.json"]);
+    }
+
+    [Fact]
+    public void An_older_curve_with_no_step_is_refused_at_import()
+    {
+        var pec = Later();
+
+        Should.Throw<InvalidOperationException>(() => pec.Import(Text("a")))
+            .Message.ShouldBe("That PEC curve file could not be brought up to date");
+
+        Listing().ShouldBeEmpty();
+    }
+}

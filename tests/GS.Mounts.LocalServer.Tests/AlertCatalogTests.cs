@@ -98,6 +98,8 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("slot1.adapter", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.site.missing", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.site.none", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot1.pointingmodel.files", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot1.pec.files", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.site.hemisphere", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.autohome", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.woke", HealthImpact.None, AlertKind.Event)]

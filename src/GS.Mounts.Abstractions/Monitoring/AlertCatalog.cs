@@ -99,6 +99,7 @@ public static class AlertCatalog
         new("slot{n}.site.missing", AlertSeverity.Warning, Condition, None),
         new("slot{n}.site.none", AlertSeverity.Warning, Event, None),
         new("slot{n}.pointingmodel.files", AlertSeverity.Warning, Event, None),
+        new("slot{n}.pec.files", AlertSeverity.Warning, Event, None),
         // Only to be read.
         new("slot{n}.site.hemisphere", AlertSeverity.Warning, Event, None),
         new("slot{n}.autohome", AlertSeverity.Info, Event, None),
@@ -165,6 +166,8 @@ public static class AlertCatalog
     public static string SiteMissing(int slot) => $"slot{slot}.site.missing";
     /// <summary>The key: the pointing model's files could not be written.</summary>
     public static string PointingModelFiles(int slot) => $"slot{slot}.pointingmodel.files";
+    /// <summary>The key: PEC curve files that this build cannot use are left as they are.</summary>
+    public static string PecFiles(int slot) => $"slot{slot}.pec.files";
     /// <summary>The key: site none.</summary>
     public static string SiteNone(int slot) => $"slot{slot}.site.none";
     /// <summary>The key: site hemisphere.</summary>
