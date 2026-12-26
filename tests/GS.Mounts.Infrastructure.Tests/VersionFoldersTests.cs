@@ -1705,7 +1705,7 @@ public sealed class VersionFoldersTests : IDisposable
         var before = AllText(_data.Path);
 
         StopAPutPartWay();
-        Folders().MendLive();
+        Folders().MendLive(out _);
         AllText(_data.Path).ShouldBe(before);
 
         StopAPutPartWay();
@@ -1725,20 +1725,53 @@ public sealed class VersionFoldersTests : IDisposable
     {
         SetOf("0.1.14", 5001);
         var before = AllText(_data.Path);
-        Folders().MendLive().ShouldBeTrue(); // nothing to mend
+        Folders().MendLive(out _).ShouldBeTrue(); // nothing to mend
 
         StopAPutPartWay();
         // The set's curve, in place: its folder cannot be taken out again while it is open.
         using (new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.Read))
         {
-            Folders(pause: () => { }).MendLive().ShouldBeFalse();
+            Folders(pause: () => { }).MendLive(out _).ShouldBeFalse();
             _log.ShouldContain(e => e.Failed);
         }
 
-        Folders().MendLive().ShouldBeTrue();
+        Folders().MendLive(out var putAside).ShouldBeTrue();
+        putAside.ShouldBeNull(); // nothing was written meanwhile
         AllText(_data.Path).ShouldBe(before);
         Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
-        Folders().MendLive().ShouldBeTrue();
+        Folders().MendLive(out _).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("sites.json")]
+    [InlineData("settings.json")]
+    [InlineData(Curve)]
+    public void Mending_says_where_what_was_written_meanwhile_is_kept(string name)
+    {
+        SetOf("0.1.14", 5001);
+        var before = AllText(_data.Path);
+        Folders().MendLive(out var none).ShouldBeTrue();
+        none.ShouldBeNull();
+
+        StopAPutPartWay();
+        var work = _data.File(".gsmounts-put-0123");
+        foreach (var file in new[] { "settings.json", "sites.json" })
+            File.Copy(_data.File(file), Path.Combine(work, "was", file));
+        Put(_data.Path, name, "written meanwhile", minute: 60);
+        using (new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Folders(pause: () => { }).MendLive(out var failed).ShouldBeFalse();
+            failed.ShouldBeNull();
+        }
+
+        Folders().MendLive(out var kept).ShouldBeTrue();
+
+        kept.ShouldBe(Directory.GetDirectories(_data.Path, ".gsmounts-kept-*").ShouldHaveSingleItem());
+        AllText(kept!).ShouldContain(l => l.EndsWith(name + " = written meanwhile"));
+        AllText(_data.Path).Where(l => !l.StartsWith('.')).ShouldBe(before);
+
+        Folders().MendLive(out var again).ShouldBeTrue(); // told once
+        again.ShouldBeNull();
     }
 
     [Fact]
@@ -1752,7 +1785,7 @@ public sealed class VersionFoldersTests : IDisposable
 
         ShouldHaveCurvesOf(5001, Set("0.1.14"));
         Directory.Exists(Set("0.1.15")).ShouldBeFalse();
-        Folders().MendLive();
+        Folders().MendLive(out _);
         Folders().Write(V("0.1.15"), "save").ShouldBeTrue();
         ShouldHaveCurvesOf(5001, Set("0.1.15"));
     }

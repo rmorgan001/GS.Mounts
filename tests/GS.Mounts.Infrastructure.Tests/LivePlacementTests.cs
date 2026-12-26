@@ -383,6 +383,13 @@ public sealed class LivePlacementTests : IDisposable
         [
             () =>
             {
+                if (Directory.Exists(_set.File("Pec"))) Go("Pec", _data.Path, made);
+            },
+            () => Go("Pec", old, _data.Path),
+            () => Go("PointingModels", _data.Path, made),
+            () => Go("PointingModels", old, _data.Path),
+            () =>
+            {
                 if (over) File.Copy(_data.File("sites.json"), part);
                 if (only) File.Move(_data.File("sites.json"), Path.Combine(made, "sites.json"));
             },
@@ -399,13 +406,6 @@ public sealed class LivePlacementTests : IDisposable
             {
                 if (over) File.Move(part, _data.File("sites.json"), true);
             },
-            () =>
-            {
-                if (Directory.Exists(_set.File("Pec"))) Go("Pec", _data.Path, made);
-            },
-            () => Go("Pec", old, _data.Path),
-            () => Go("PointingModels", _data.Path, made),
-            () => Go("PointingModels", old, _data.Path),
             () => Directory.Delete(old)
         ];
         foreach (var step in all.Take(steps)) step();
@@ -496,6 +496,66 @@ public sealed class LivePlacementTests : IDisposable
             Placement().Mend().ShouldBeFalse();
 
         File.Exists(_data.File("sites.json")).ShouldBeTrue();
+        Placement().Mend().ShouldBeTrue();
+        Held(_data.Path).ShouldBe(before);
+    }
+
+    // Held from the moment the live files begin to be replaced, so that it can be neither replaced nor compared.
+    [Theory]
+    [InlineData("settings.json")]
+    [InlineData("sites.json")]
+    public void With_a_live_file_that_cannot_even_be_read_the_folders_are_still_put_back(string name)
+    {
+        var before = Held(_data.Path);
+        var folders = before.Where(l => l.StartsWith('P')).ToArray();
+        // The put waits for this once its work has begun, and is let go on once the other is held.
+        using var curve = new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.Read);
+        FileStream? held = null;
+        try
+        {
+            Placement(() =>
+            {
+                held ??= new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.None);
+                curve.Dispose();
+            }).Put(_set.Path).ShouldBeFalse();
+
+            held.ShouldNotBeNull();
+            Placement().IsPartDone().ShouldBeTrue(); // it did begin
+            LiveFoldersOnly().ShouldBe(folders);
+        }
+        finally
+        {
+            held?.Dispose();
+        }
+
+        Placement().Mend().ShouldBeTrue();
+        Held(_data.Path).ShouldBe(before);
+
+        // The rest cannot be read for now.
+        string[] LiveFoldersOnly() =>
+            [.. new[] { "Pec", "PointingModels" }
+                .SelectMany(t => Held(_data.File(t)).Select(l => Path.Combine(t, l)).Prepend(t))];
+    }
+
+    // The same with the put killed, and the file held when it is put right.
+    [Theory]
+    [InlineData(6, "settings.json")]
+    [InlineData(6, "sites.json")]
+    [InlineData(7, "settings.json")]
+    [InlineData(7, "sites.json")]
+    public void Mending_with_a_live_file_that_cannot_be_read_puts_the_folders_back(int steps, string name)
+    {
+        var before = Held(_data.Path);
+        PutSteps(steps);
+
+        using (new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            Placement().Mend().ShouldBeFalse();
+            foreach (var file in new[] { Curve, Model }) File.ReadAllText(_data.File(file)).ShouldBe("old");
+            foreach (var file in new[] { Curve, Model })
+                File.Exists(_data.File(file.Replace("old", "new"))).ShouldBeFalse();
+        }
+
         Placement().Mend().ShouldBeTrue();
         Held(_data.Path).ShouldBe(before);
     }

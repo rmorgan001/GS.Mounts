@@ -82,13 +82,21 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     /// Puts right what a stopped <see cref="Put"/> left: the live files are as they were before it, or, if all of the
     /// set was in place, as the set. Never throws: a failure is logged, and the next call tries again.
     /// </summary>
+    /// <param name="putAside">
+    /// The full path of the folder that this call put aside what was written meanwhile in; null if there was nothing.
+    /// </param>
     /// <returns>False if the live files may still be part replaced.</returns>
-    public bool Mend()
+    public bool Mend(out string? putAside)
     {
+        putAside = null;
         try
         {
             var whole = true;
-            foreach (var work in Works()) whole &= Mend(work);
+            foreach (var work in Works())
+            {
+                whole &= Mend(work, out var kept);
+                putAside ??= kept;
+            }
             return whole;
         }
         catch (Exception e)
@@ -97,6 +105,9 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             return false;
         }
     }
+
+    /// <summary>The same, for a caller with nobody to tell of what was put aside, which is logged.</summary>
+    public bool Mend() => Mend(out _);
 
     /// <summary>
     /// True while the live files are part replaced, as they stay if a file is held when they are to be put back. They
@@ -111,13 +122,14 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     // Asked only while there is an old folder, which is made after the new one is full and goes before it does.
     private static bool IsDone(string work) => !Has(Path.Combine(work, New), VersionFolders.Settings);
 
-    private bool Mend(string work)
+    private bool Mend(string work, out string? putAside)
     {
+        putAside = null;
         try
         {
             if (!Has(work, Old)) Tidy(work);
             else if (IsDone(work)) Finish(work);
-            else Undo(work);
+            else putAside = Undo(work);
             return true;
         }
         catch (Exception e)
@@ -209,7 +221,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     }
 
     // The settings have not been replaced. Each step can be stopped, and the next call goes on from there.
-    private void Undo(string work)
+    // Returns the folder that what was written meanwhile was put aside in, if anything was.
+    private string? Undo(string work)
     {
         var made = Path.Combine(work, New);
         var old = Path.Combine(work, Old);
@@ -218,9 +231,7 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         bool InPlace(string name) =>
             copied.Any(l => l.StartsWith(name + '|', StringComparison.Ordinal)) && !Has(made, name) && Has(data, name);
 
-        foreach (var name in VersionFolders.Placed)
-            if (Has(was, name)) PutBack(name, work);
-            else if (InPlace(name)) Move(name, data, made);
+        // The folders first: a live file that cannot be read for now stops what comes after it.
         foreach (var tree in VersionFolders.Trees)
         {
             if (InPlace(tree)) Move(tree, data, made);
@@ -232,6 +243,9 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             }
             Move(tree, old, data);
         }
+        foreach (var name in VersionFolders.Placed)
+            if (Has(was, name)) PutBack(name, work);
+            else if (InPlace(name)) Move(name, data, made);
         foreach (var name in VersionFolders.Placed.Where(n => Has(was, n) && Has(data, n)))
             if (IsReadOnly(Path.Combine(was, name)))
                 MakeReadOnly(Path.Combine(data, name));
@@ -240,14 +254,15 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         if (Directory.GetDirectories(work, Between + "*").Prepend(made).SelectMany(Lines)
             .Any(l => !l.EndsWith(FolderMark, StringComparison.Ordinal) && !copied.Contains(l)))
         {
-            var kept = Path.Combine(data, Kept + Guid.NewGuid().ToString("N"));
+            var kept = Path.GetFullPath(Path.Combine(data, Kept + Guid.NewGuid().ToString("N")));
             patiently(() => Directory.Move(work, kept));
             log(true, $"The live files were part replaced and are put back. What was written meanwhile is in {kept}");
-            return;
+            return kept;
         }
         patiently(() => Directory.Delete(old));
         Tidy(work);
         log(false, "The live files were part replaced and are put back");
+        return null;
     }
 
     // A live file is made again what it was before the put, if it is not. What is there instead, the set's or one that

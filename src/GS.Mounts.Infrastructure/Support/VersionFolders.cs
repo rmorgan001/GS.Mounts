@@ -444,15 +444,20 @@ public sealed class VersionFolders
     /// they were before it, or as the set if all of it was in place. For each start, before anything there is read.
     /// Never throws: a failure is logged.
     /// </summary>
+    /// <param name="putAside">
+    /// The full path of a folder that now holds what a server wrote among files that were part replaced: settings,
+    /// sites, a curve or a frame. The live files are again those from before it ran, so whether a mount is parked may
+    /// be out of date, and the user is to be told. Null if this call put nothing aside.
+    /// </param>
     /// <returns>
     /// True if the live files are whole: nothing was left, or it has been put right. False if it could not be put right
     /// this time, as when another program holds a file: the live files may then be part one version's and part
     /// another's. The caller is to change nothing and tell the user; the next call tries again, and until one succeeds
     /// <see cref="Write"/>, <see cref="PutInPlace"/> and <see cref="BeginAgain"/> refuse.
     /// </returns>
-    public bool MendLive()
+    public bool MendLive(out string? putAside)
     {
-        lock (_gate) return _live.Mend();
+        lock (_gate) return _live.Mend(out putAside);
     }
 
     /// <summary>
