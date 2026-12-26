@@ -13,13 +13,16 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
+
 namespace GS.Mounts.Infrastructure.Support;
 
 /// <summary>
 /// Makes one folder hold what another holds, copying only what differs. Files being written, whose names end
 /// <c>.tmp</c> or begin <c>.write-</c>, are left out.
 /// </summary>
-internal static class FolderMirror
+internal static partial class FolderMirror
 {
     // How often to begin again while files are being added, moved or removed.
     private const int Passes = 20;
@@ -33,8 +36,9 @@ internal static class FolderMirror
     /// Brings the target up to date, file by file. A file whose length or time of writing differs is copied under a
     /// temporary name and then renamed, so none is ever half written, and only then is anything removed. Files that
     /// other programs are adding to are copied as they stand. What is thrown part way leaves the target usable, and
-    /// the next call finishes the work. Links to other folders are followed in the source. In the target they are not:
-    /// a link there is itself removed, and what it points at is left alone.
+    /// the next call finishes the work. Links to other folders are followed in the source, but for one that leads back
+    /// to a folder it is in, which counts as one that cannot be listed. In the target they are not: a link there is
+    /// itself removed, and what it points at is left alone.
     /// </summary>
     /// <param name="source">
     /// The folder to copy. If it is not there, the target is left as it is: only a folder that is there can say that a
@@ -106,6 +110,11 @@ internal static class FolderMirror
             foreach (var entry in inside.Where(e => !live || !BeingWritten(e)))
             {
                 var name = Path.GetRelativePath(root, entry.FullName);
+                if (live && entry is DirectoryInfo link && IsLink(link) && LeadsBack(root, name))
+                {
+                    tree.Unreached.Add(name);
+                    continue;
+                }
                 FileSystemInfo[] within = [];
                 if (entry is DirectoryInfo sub && (live || !IsLink(sub)))
                 {
@@ -124,6 +133,46 @@ internal static class FolderMirror
             }
         }
     }
+
+    // True if a link leads to a folder that it is in, or to one above that, or if where it leads cannot be told. One
+    // such link would be followed as deep as Windows allows, and two would never be done with. The folders it is in are
+    // those on the way to it from the root, and other links may have been followed on that way: each is compared by
+    // where it really is.
+    private static bool LeadsBack(string root, string link)
+    {
+        if (RealPath(Path.Combine(root, link)) is not { } target) return true;
+        for (var name = Path.GetDirectoryName(link); name is not null; name = Path.GetDirectoryName(name))
+            if (RealPath(Path.Combine(root, name)) is not { } place
+                || (place + '\\').StartsWith(target + '\\', StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    // Where a folder is once every link in its path has been followed, in the form Windows gives all such paths and
+    // without a separator at the end. Null if it cannot be opened.
+    private static string? RealPath(string folder)
+    {
+        const uint readAttributes = 0x80;
+        const uint shareAll = 7;
+        const uint openExisting = 3;
+        const uint folderToo = 0x02000000; // FILE_FLAG_BACKUP_SEMANTICS, without which no folder is opened
+        folder = Path.GetFullPath(folder);
+        // The prefix lets the path be a long one.
+        using var handle = CreateFile(folder.StartsWith(@"\\", StringComparison.Ordinal) ? folder : @"\\?\" + folder,
+            readAttributes, shareAll, 0, openExisting, folderToo, 0);
+        if (handle.IsInvalid) return null;
+        var path = new char[short.MaxValue];
+        var length = GetFinalPathNameByHandle(handle, path, (uint)path.Length, 0);
+        return length == 0 || length >= path.Length ? null : new string(path, 0, (int)length).TrimEnd('\\');
+    }
+
+    [LibraryImport("kernel32.dll", EntryPoint = "CreateFileW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial SafeFileHandle CreateFile(
+        string name, uint access, uint share, nint security, uint disposition, uint flags, nint template);
+
+    [LibraryImport("kernel32.dll", EntryPoint = "GetFinalPathNameByHandleW",
+        StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint GetFinalPathNameByHandle(
+        SafeFileHandle handle, [Out] char[] path, uint size, uint flags);
 
     // Of the link itself, not of what it points at. False if there is nothing.
     private static bool IsLink(FileSystemInfo entry) =>

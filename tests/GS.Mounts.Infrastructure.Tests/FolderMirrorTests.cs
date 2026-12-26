@@ -266,6 +266,93 @@ public sealed class FolderMirrorTests : IDisposable
         if (comesBack) File.ReadAllText(Path.Combine(To, @"Mount1\m.json")).ShouldBe("new model");
     }
 
+    // Mirrors a folder whose links may lead round and round. If that does not end, the links are taken away, which ends
+    // it, and only then does the test fail: nothing is left running or linked behind it.
+    private async Task UpdateThatMustEnd(string source, params Junction[] links)
+    {
+        var guard = TimeSpan.FromSeconds(60);
+        var update = Task.Run(() => FolderMirror.Update(source, To, () => { }, _unreached.Add));
+        try
+        {
+            await update.WaitAsync(guard);
+        }
+        catch (TimeoutException)
+        {
+            foreach (var link in links) link.Dispose();
+            await ((Task)update.WaitAsync(guard * 5)).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+            Assert.Fail($"The mirror had not ended after {guard.TotalSeconds} s");
+        }
+    }
+
+    [Theory]
+    [InlineData(@"Mount1\loop", @"Pec\Mount1", false)]
+    [InlineData(@"Mount1\loop", "Pec", false)]
+    [InlineData(@"Mount1\loop", "", false)]
+    [InlineData("loop", "Pec", false)]
+    [InlineData(@"Mount1\loop", @"Pec\Mount1", true)]
+    public async Task A_link_that_leads_back_above_itself_is_not_followed(string at, string target, bool throughALink)
+    {
+        var live = Path.Combine(From, "Pec");
+        Put(live, @"Mount1\m.json", "model");
+        using var loop = new Junction(Path.Combine(live, at), Path.Combine(From, target));
+        // The folder's own path need not be its real one.
+        using var alias = new Junction(_folder.File("alias"), live);
+        var source = throughALink ? _folder.File("alias") : live;
+
+        await UpdateThatMustEnd(source, loop);
+
+        Held().ShouldBe(["Mount1", @"Mount1\m.json"]);
+        _unreached.ShouldBe([Path.Combine(source, at)]);
+    }
+
+    [Fact]
+    public async Task Two_links_that_lead_back_above_themselves_are_not_followed_and_the_copy_ends()
+    {
+        Put(From, @"Mount1\m.json", "model");
+        using var one = new Junction(Path.Combine(From, @"Mount1\loop"), Path.Combine(From, "Mount1"));
+        using var two = new Junction(Path.Combine(From, @"Mount1\loop2"), Path.Combine(From, "Mount1"));
+
+        await UpdateThatMustEnd(From, one, two);
+
+        Held().ShouldBe(["Mount1", @"Mount1\m.json"]);
+        _unreached.ShouldBe([Path.Combine(From, @"Mount1\loop"), Path.Combine(From, @"Mount1\loop2")],
+            ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task Two_folders_that_link_to_each_other_are_each_copied_once_through_the_other()
+    {
+        Put(From, @"A\a.json", "a");
+        Put(From, @"B\b.json", "b");
+        using var toB = new Junction(Path.Combine(From, @"A\x"), Path.Combine(From, "B"));
+        using var toA = new Junction(Path.Combine(From, @"B\y"), Path.Combine(From, "A"));
+
+        await UpdateThatMustEnd(From, toB, toA);
+
+        Held().ShouldBe(["A", @"A\a.json", @"A\x", @"A\x\b.json", "B", @"B\b.json", @"B\y", @"B\y\a.json"],
+            ignoreOrder: true);
+        _unreached.ShouldBe([Path.Combine(From, @"A\x\y"), Path.Combine(From, @"B\y\x")], ignoreOrder: true);
+    }
+
+    [Fact]
+    public async Task A_link_that_leads_somewhere_else_is_followed()
+    {
+        // One outside, and one to a folder beside it whose name begins as the link's own folder's does.
+        var outside = _folder.File("outside");
+        Put(outside, @"deeper\o.json", "o");
+        Put(From, @"Mount10\m.json", "m");
+        Put(From, @"Mount1\n.json", "n");
+        using var away = new Junction(Path.Combine(From, "away"), outside);
+        using var beside = new Junction(Path.Combine(From, @"Mount10\beside"), Path.Combine(From, "Mount1"));
+
+        await UpdateThatMustEnd(From, away, beside);
+
+        _unreached.ShouldBeEmpty();
+        File.ReadAllText(Path.Combine(To, @"away\deeper\o.json")).ShouldBe("o");
+        File.ReadAllText(Path.Combine(To, @"Mount10\beside\n.json")).ShouldBe("n");
+        Junction.IsLink(Path.Combine(To, "away")).ShouldBeFalse();
+    }
+
     [Theory]
     [InlineData("Mount1")]
     [InlineData("")]
