@@ -97,6 +97,10 @@ Added by the owner while it was built (2026-12-08):
     at before a name is held to be taken or a write is refused: the name is then free, and the alert names only the
     files still there, or is cleared. An alert that had been read is cleared and the shorter list raised quietly in
     its place. A file that cannot be asked after is taken to be there still.
+  - The same look works the other way. A newer file found under a name being asked about is named in the alert
+    again, or for the first time. A newer file that has given way to one in a format this build knows is no longer
+    called newer or named. That file is read into the list at the next start, not before; until then its name stays
+    taken. One that cannot be told (damaged or held) is still named.
   - A damaged file, or one another program holds at that reading, is left and not listed, and there is no alert. The
     log says that a file could not be read when it cannot be opened or is not sound JSON. A file that reads as JSON
     but holds no curve (no harmonics) is passed over with nothing logged.

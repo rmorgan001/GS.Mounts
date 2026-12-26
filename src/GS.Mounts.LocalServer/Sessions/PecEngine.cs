@@ -1355,7 +1355,7 @@ public sealed class PecEngine : IDisposable
     }
 
     // Says which files are left as they are, all in one alert, or that there are none now.
-    private void SayLeft(bool again = false)
+    private void SayLeft(bool again = false, bool news = false)
     {
         var key = AlertCatalog.PecFiles(_slot);
         if (_left.Count == 0)
@@ -1377,23 +1377,71 @@ public sealed class PecEngine : IDisposable
                 : $"The PEC curve files {Listed(older)} could not be brought up to date and are left as they are");
         var message = string.Join(". ", said);
         Log(MonitorType.Warning, message);
-        // Said again, shorter: an unread alert is changed where it stands. One that was read is over, and names what
-        // has gone; the new one in its place is not news.
+        // Said again: an unread alert is changed where it stands. One that was read is over, and names what was so
+        // then; the new one in its place is news only if a newer file has been found. A quiet one cannot carry news.
         if (again && _services.Alerts is { } alerts
-            && !alerts.All().Any(a => a.Key == key && !a.Resolved && !a.Acknowledged))
+            && !alerts.All().Any(a => a.Key == key && !a.Resolved && !a.Acknowledged && !(news && a.Quiet)))
             alerts.Resolve(key);
-        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet: again);
+        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet: again && !news);
     }
 
-    // A file left alone that has since been taken off the disk is forgotten, so that nothing is refused for it and the
-    // alert no longer names it. Asked before the files left alone are consulted.
-    private void ForgetGone()
+    // Looks at the disk before the files left alone are consulted, for the name asked about and for those already
+    // named. A file that has gone is forgotten, and so is a newer one that has given way to a file in a format this
+    // build knows, so that nothing is refused as newer for it and the alert no longer names it. A newer file found
+    // that the alert does not name is named. Nothing is read into the list, or changed on the disk.
+    private void LookAgain(string name)
     {
-        if (_left.Count == 0 || Folder is not { } folder) return;
-        List<string> gone = [.. _left.Where(f => IsGone(Path.Combine(folder, f.Value.File))).Select(f => f.Key)];
-        if (gone.Count == 0) return;
-        foreach (var name in gone) _left.Remove(name);
-        SayLeft(again: true);
+        if (Folder is not { } folder) return;
+        List<string> gone =
+        [
+            .. _left.Where(f => IsGone(Path.Combine(folder, f.Value.File))
+                                || f.Value.Newer && FormatAt(Path.Combine(folder, f.Value.File)) == FileFormat.Known)
+                .Select(f => f.Key)
+        ];
+        foreach (var one in gone) _left.Remove(one);
+        var found = !(_left.TryGetValue(name, out var left) && left.Newer)
+                    && FormatAt(Path.Combine(folder, name + ".json")) == FileFormat.Newer;
+        // The file's own name, which may differ in its case from the one asked about.
+        if (found)
+        {
+            var file = Directory.GetFiles(folder, name + ".json").FirstOrDefault() ?? name + ".json";
+            _left[name] = (Path.GetFileName(file), true);
+        }
+        if (gone.Count > 0 || found) SayLeft(again: true, news: found);
+    }
+
+    private enum FileFormat { CannotTell, Known, Newer }
+
+    // Told as it is when the folder is read: by the number alone, and by the curve where that does not say newer.
+    private FileFormat FormatAt(string path)
+    {
+        var format = FormatSteps.Of(path, FormatProperty, _services.PecFormat, out _);
+        if (format is FormatOf.Newer) return FileFormat.Newer;
+        if (format is FormatOf.Missing) return FileFormat.CannotTell;
+        try
+        {
+            if (JsonSerializer.Deserialize<PecModel>(File.ReadAllText(path), Json) is { } model)
+                return model.FormatVersion > _services.PecFormat ? FileFormat.Newer : FileFormat.Known;
+        }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        {
+        }
+        // An older file need not have the shape of a curve as this build reads one.
+        return format is FormatOf.Older ? FileFormat.Known : FileFormat.CannotTell;
+    }
+
+    // Whether there is a curve at a path that this build could read into its list.
+    private bool IsCurve(string path)
+    {
+        try
+        {
+            return FormatAt(path) == FileFormat.Known
+                   && JsonSerializer.Deserialize<PecModel>(File.ReadAllText(path), Json) is { Harmonics: > 0 };
+        }
+        catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     // Only a file that is certainly not there: one that cannot be asked after is taken to be there still.
@@ -1447,8 +1495,9 @@ public sealed class PecEngine : IDisposable
     {
         if (Folder is not { } folder) return FileIs.Missing;
         var path = Path.Combine(folder, name + ".json");
-        ForgetGone();
-        if (_left.ContainsKey(name)) return FileIs.Other;
+        LookAgain(name);
+        // A curve's own file is judged by what is in it now, though it is also named as left alone.
+        if (_left.ContainsKey(name) && !_models.ContainsKey(name)) return FileIs.Other;
         if (!Path.Exists(path)) return FileIs.Missing;
         // Telling the format also waits a while for a file that another program holds for a moment.
         if (!_models.ContainsKey(name) || NewerAt(name)) return FileIs.Other;
@@ -1484,10 +1533,16 @@ public sealed class PecEngine : IDisposable
         var file = FileOf(name);
         if (file == FileIs.Held) throw IsHeld(name);
         if (file != FileIs.Other) return;
-        throw new InvalidOperationException(IsLeft(name)
-            ? $"There is already a PEC curve file {name}.json, which this version cannot use and leaves as it is"
-            : $"There is already a file {name}.json that is not a PEC curve this version can read, " +
-              "and it is left as it is");
+        if (IsLeft(name))
+            throw new InvalidOperationException(
+                $"There is already a PEC curve file {name}.json, which this version cannot use and leaves as it is");
+        // Put there, or freed, since the folder was read.
+        if (!_models.ContainsKey(name) && Folder is { } folder && IsCurve(Path.Combine(folder, name + ".json")))
+            throw new InvalidOperationException($"There is already a PEC curve file {name}.json, which is not in " +
+                                                "the list until GS.Mounts is restarted: nothing was changed");
+        throw new InvalidOperationException(
+            $"There is already a file {name}.json that is not a PEC curve this version can read, " +
+            "and it is left as it is");
     }
 
     private const string NewerFile = "That PEC curve file was written by a newer version of GS.Mounts";

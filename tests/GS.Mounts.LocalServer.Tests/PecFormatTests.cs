@@ -524,6 +524,105 @@ public sealed class PecFormatTests : IDisposable
     }
 
     [Fact]
+    public void A_newer_file_put_back_after_it_was_removed_is_refused_and_named_again()
+    {
+        var path = Put("a.json", Newer("a"));
+        var mine = Text("mine", 1);
+        Put("mine.json", mine);
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        File.Delete(path);
+        pec.Import(Text("other"));
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+        Put("a.json", Newer("a"));
+
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "a")).Message.ShouldContain("cannot use");
+
+        var alert = Raised().Where(a => !a.Resolved).ShouldHaveSingleItem();
+        alert.Message.ShouldBe(
+            "The PEC curve file a.json was written by a newer version of GS.Mounts and is left as it is");
+        alert.Quiet.ShouldBeFalse();
+        ShouldBeAsPut("a.json", Newer("a"));
+        ShouldBeAsPut("mine.json", mine);
+    }
+
+    // Over the file of a curve in the list, and then the curve's own again.
+    [Fact]
+    public void A_newer_file_found_in_the_place_of_a_curve_s_own_is_named_until_the_curve_is_back()
+    {
+        Put("mine.json", Text("mine"));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        Put("mine.json", Newer("mine"));
+
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "Mine"));
+
+        Raised().ShouldHaveSingleItem().Message.ShouldContain("mine.json was written by a newer version");
+        ShouldBeAsPut("mine.json", Newer("mine"));
+        Put("mine.json", Text("mine"));
+        pec.Delete("mine");
+        Listing().ShouldBeEmpty();
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    // It is read into the list at the next start; until then its name is taken.
+    [Fact]
+    public void A_usable_curve_put_in_a_newer_file_s_place_is_not_called_newer()
+    {
+        Put("a.json", Newer("a"));
+        var mine = Text("mine", 1);
+        Put("mine.json", mine);
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        Put("a.json", Text("a", 1));
+
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "a")).Message.ShouldBe(
+            "There is already a PEC curve file a.json, which is not in the list until GS.Mounts is restarted: " +
+            "nothing was changed");
+
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+        pec.Import(Text("a")).ShouldBe("a 2");
+        ShouldBeAsPut("a.json", Text("a", 1));
+        ShouldBeAsPut("mine.json", mine);
+        Names(Fresh()).ShouldBe(["a", "a 2", "mine"]);
+    }
+
+    [Fact]
+    public void The_alert_goes_on_naming_the_files_still_newer_when_one_has_been_made_usable()
+    {
+        Put("a.json", Newer("a"));
+        Put("b.json", Newer("b"));
+        var pec = Fresh();
+        Names(pec).ShouldBeEmpty();
+        Put("a.json", Text("a"));
+
+        pec.Import(Text("c"));
+
+        Raised().ShouldHaveSingleItem().Message.ShouldBe(
+            "The PEC curve file b.json was written by a newer version of GS.Mounts and is left as it is");
+    }
+
+    // Still newer, or not to be told: it is left as it was named.
+    [Theory]
+    [InlineData("formatVersion", "\"2\"")]
+    [InlineData("FormatVersion", "2")]
+    [InlineData(null, null)]
+    public void A_newer_file_replaced_by_one_not_known_to_be_usable_is_still_named(string? property, string? number)
+    {
+        Put("a.json", Newer("a"));
+        var pec = Fresh();
+        Names(pec).ShouldBeEmpty();
+        var text = property is null ? "{ not json" : Text("a")[..^1] + $", \"{property}\": {number} }}";
+        Put("a.json", text);
+
+        pec.Import(Text("a")).ShouldBe("a 2");
+
+        var alert = Raised().ShouldHaveSingleItem();
+        (alert.Resolved, alert.Message.Contains("a.json was written by a newer")).ShouldBe((false, true));
+        ShouldBeAsPut("a.json", text);
+    }
+
+    [Fact]
     public void Deleting_a_curve_whose_file_is_now_a_newer_one_leaves_the_file()
     {
         Put("mine.json", Text("mine"));
