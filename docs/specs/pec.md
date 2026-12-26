@@ -93,6 +93,10 @@ Added by the owner while it was built (2026-12-08):
     and the same alert says it could not be brought up to date.
   - The folder is read once in a run of the server, when the curves are first asked for, so the alert comes then, not
     at the start. At a later start, if there is no such file, the alert is cleared.
+  - A file left alone that is then removed while the server runs is forgotten (added 2026-12-26). The disk is looked
+    at before a name is held to be taken or a write is refused: the name is then free, and the alert names only the
+    files still there, or is cleared. An alert that had been read is cleared and the shorter list raised quietly in
+    its place. A file that cannot be asked after is taken to be there still.
   - A damaged file, or one another program holds at that reading, is left and not listed, and there is no alert. The
     log says that a file could not be read when it cannot be opened or is not sound JSON. A file that reads as JSON
     but holds no curve (no harmonics) is passed over with nothing logged.

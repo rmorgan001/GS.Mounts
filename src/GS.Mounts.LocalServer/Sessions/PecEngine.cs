@@ -66,8 +66,9 @@ public sealed class PecEngine : IDisposable
     private readonly Timer _timer;
     private readonly Random _seeing = new();
     private readonly Dictionary<string, PecModel> _models = new(StringComparer.OrdinalIgnoreCase);
-    // The names of curve files that are not among the models and are not this build's to write over.
-    private readonly HashSet<string> _left = new(StringComparer.OrdinalIgnoreCase);
+    // The curve files left alone as the folder was read, by name: each file, and whether its format is newer. They are
+    // not this build's to write over, for as long as they are there.
+    private readonly Dictionary<string, (string File, bool Newer)> _left = new(StringComparer.OrdinalIgnoreCase);
     private bool _loaded;
     private bool _disposed;
 
@@ -1310,15 +1311,14 @@ public sealed class PecEngine : IDisposable
     {
         if (_loaded) return;
         _loaded = true;
-        List<string> newer = [], older = [];
         if (Folder is { } folder && Directory.Exists(folder))
             foreach (var file in Directory.GetFiles(folder, "*.json"))
-                Load(file, newer, older);
-        SayLeft(newer, older);
+                Load(file);
+        SayLeft();
     }
 
-    // Reads one curve file in, or adds its name to the newer or the older files that are left as they are.
-    private void Load(string file, List<string> newer, List<string> older)
+    // Reads one curve file in, or notes it as a newer or an older file that is left as it is.
+    private void Load(string file)
     {
         // The file's name is the model's, so that renaming and deleting find the file again.
         var name = Path.GetFileNameWithoutExtension(file);
@@ -1327,7 +1327,7 @@ public sealed class PecEngine : IDisposable
             switch (FormatSteps.Of(file, FormatProperty, _services.PecFormat, out _))
             {
                 case FormatOf.Newer:
-                    Leave(newer);
+                    Leave(newer: true);
                     return;
                 case FormatOf.Older:
                     FormatSteps.BringUpToDate(file, FormatProperty, _services.PecFormat, _services.PecSteps);
@@ -1336,14 +1336,14 @@ public sealed class PecEngine : IDisposable
             var model = JsonSerializer.Deserialize<PecModel>(File.ReadAllText(file), Json);
             // The number written in a way that the format was not told by.
             if (model is not null && model.FormatVersion != _services.PecFormat)
-                Leave(model.FormatVersion > _services.PecFormat ? newer : older);
+                Leave(newer: model.FormatVersion > _services.PecFormat);
             else if (model is { Harmonics: > 0 })
                 _models[name] = model with { Name = name, Points = model.Points ?? [] };
         }
         catch (SettingsException e)
         {
             Log(MonitorType.Warning, $"PEC: {e.Message}");
-            Leave(older);
+            Leave(newer: false);
         }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
@@ -1351,21 +1351,20 @@ public sealed class PecEngine : IDisposable
             Log(MonitorType.Warning, $"PEC: {Path.GetFileName(file)} could not be read: {e.Message}");
         }
 
-        void Leave(List<string> which)
-        {
-            _left.Add(name);
-            which.Add(Path.GetFileName(file));
-        }
+        void Leave(bool newer) => _left[name] = (Path.GetFileName(file), newer);
     }
 
     // Says which files are left as they are, all in one alert, or that there are none now.
-    private void SayLeft(List<string> newer, List<string> older)
+    private void SayLeft(bool again = false)
     {
-        if (newer.Count + older.Count == 0)
+        var key = AlertCatalog.PecFiles(_slot);
+        if (_left.Count == 0)
         {
-            _services.Alerts?.Resolve(AlertCatalog.PecFiles(_slot));
+            _services.Alerts?.Resolve(key);
             return;
         }
+        List<string> newer = [.. _left.Values.Where(f => f.Newer).Select(f => f.File)];
+        List<string> older = [.. _left.Values.Where(f => !f.Newer).Select(f => f.File)];
         List<string> said = [];
         if (newer.Count > 0)
             said.Add(newer.Count == 1
@@ -1378,7 +1377,41 @@ public sealed class PecEngine : IDisposable
                 : $"The PEC curve files {Listed(older)} could not be brought up to date and are left as they are");
         var message = string.Join(". ", said);
         Log(MonitorType.Warning, message);
-        _services.Alerts?.Note(AlertCatalog.PecFiles(_slot), AlertSeverity.Warning, _slot, "Settings", message);
+        // Said again, shorter: an unread alert is changed where it stands. One that was read is over, and names what
+        // has gone; the new one in its place is not news.
+        if (again && _services.Alerts is { } alerts
+            && !alerts.All().Any(a => a.Key == key && !a.Resolved && !a.Acknowledged))
+            alerts.Resolve(key);
+        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet: again);
+    }
+
+    // A file left alone that has since been taken off the disk is forgotten, so that nothing is refused for it and the
+    // alert no longer names it. Asked before the files left alone are consulted.
+    private void ForgetGone()
+    {
+        if (_left.Count == 0 || Folder is not { } folder) return;
+        List<string> gone = [.. _left.Where(f => IsGone(Path.Combine(folder, f.Value.File))).Select(f => f.Key)];
+        if (gone.Count == 0) return;
+        foreach (var name in gone) _left.Remove(name);
+        SayLeft(again: true);
+    }
+
+    // Only a file that is certainly not there: one that cannot be asked after is taken to be there still.
+    private static bool IsGone(string path)
+    {
+        try
+        {
+            File.GetAttributes(path);
+            return false;
+        }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     private static string Listed(List<string> files)
@@ -1389,7 +1422,7 @@ public sealed class PecEngine : IDisposable
 
     // Whether a name is that of a file that is left as it is. The folder is looked in as well: a newer file may have
     // been put there since it was read.
-    private bool IsLeft(string name) => _left.Contains(name) || NewerAt(name);
+    private bool IsLeft(string name) => _left.ContainsKey(name) || NewerAt(name);
 
     private bool NewerAt(string name) => Folder is { } folder && FormatSteps.Of(
         Path.Combine(folder, name + ".json"), FormatProperty, _services.PecFormat, out _) == FormatOf.Newer;
@@ -1414,7 +1447,8 @@ public sealed class PecEngine : IDisposable
     {
         if (Folder is not { } folder) return FileIs.Missing;
         var path = Path.Combine(folder, name + ".json");
-        if (_left.Contains(name)) return FileIs.Other;
+        ForgetGone();
+        if (_left.ContainsKey(name)) return FileIs.Other;
         if (!Path.Exists(path)) return FileIs.Missing;
         // Telling the format also waits a while for a file that another program holds for a moment.
         if (!_models.ContainsKey(name) || NewerAt(name)) return FileIs.Other;

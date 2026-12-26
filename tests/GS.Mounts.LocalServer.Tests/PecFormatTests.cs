@@ -411,6 +411,118 @@ public sealed class PecFormatTests : IDisposable
             ignoreOrder: true);
     }
 
+    // Taken away by hand while the server runs: it is then as if it had never been there.
+    [Theory]
+    [InlineData("a")]
+    [InlineData("A")]
+    public void The_name_of_a_newer_file_that_has_been_removed_is_free_for_a_new_curve(string name)
+    {
+        var path = Put("a.json", Newer("a"));
+        var pec = Fresh();
+        Names(pec).ShouldBeEmpty();
+        File.Delete(path);
+
+        pec.Import(Text(name)).ShouldBe(name);
+
+        Listing().ShouldBe([name + ".json"]);
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+        // It is the program's own file now, to be deleted with its curve.
+        pec.Delete(name);
+        Listing().ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("a")]
+    [InlineData("A")]
+    public void A_curve_can_be_renamed_onto_a_newer_file_that_has_been_removed(string newName)
+    {
+        var path = Put("a.json", Newer("a"));
+        Put("mine.json", Text("mine", 1));
+        var pec = Fresh();
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", newName));
+        File.Delete(path);
+
+        pec.Rename("mine", newName);
+
+        Names(pec).ShouldBe([newName]);
+        Listing().ShouldBe([newName + ".json"]);
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_name_of_a_newer_file_is_free_when_its_whole_folder_has_been_removed()
+    {
+        Put("a.json", Newer("a"));
+        var pec = Fresh();
+        Names(pec).ShouldBeEmpty();
+        Directory.Delete(_folder, recursive: true);
+
+        pec.Import(Text("a")).ShouldBe("a");
+
+        Listing().ShouldBe(["a.json"]);
+        Raised().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_alert_names_only_the_newer_files_that_are_still_there_and_they_are_refused_as_before()
+    {
+        foreach (var name in new[] { "a", "b", "c" }) Put(name + ".json", Newer(name));
+        Put("mine.json", Text("mine", 1));
+        var pec = Fresh();
+        Names(pec).ShouldBe(["mine"]);
+        File.Delete(Path.Combine(_folder, "b.json"));
+
+        Should.Throw<InvalidOperationException>(() => pec.Rename("mine", "a")).Message.ShouldBe(
+            "There is already a PEC curve file a.json, which this version cannot use and leaves as it is");
+
+        var alert = Raised().ShouldHaveSingleItem();
+        alert.Resolved.ShouldBeFalse();
+        alert.Message.ShouldBe(
+            "The PEC curve files a.json and c.json were written by a newer version of GS.Mounts and are left as they " +
+            "are");
+        pec.Import(Text("c")).ShouldBe("c 2");
+        ShouldBeAsPut("a.json", Newer("a"));
+        ShouldBeAsPut("c.json", Newer("c"));
+        Listing().ShouldBe(["a.json", "c 2.json", "c.json", "mine.json"], ignoreOrder: true);
+    }
+
+    // The list that was read is over; the shorter one is there to be seen, but is not news to be told again.
+    [Fact]
+    public void An_alert_that_was_read_does_not_go_on_naming_a_removed_file()
+    {
+        Put("a.json", Newer("a"));
+        var path = Put("b.json", Newer("b"));
+        var pec = Fresh();
+        Names(pec).ShouldBeEmpty();
+        var read = Raised().ShouldHaveSingleItem();
+        _h.Alerts!.Acknowledge(read.Id);
+        File.Delete(path);
+
+        pec.Import(Text("b")).ShouldBe("b");
+
+        Raised().Single(a => a.Id == read.Id).Resolved.ShouldBeTrue();
+        var now = Raised().Where(a => !a.Resolved).ShouldHaveSingleItem();
+        now.Message.ShouldBe(
+            "The PEC curve file a.json was written by a newer version of GS.Mounts and is left as it is");
+        now.Quiet.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_name_of_a_file_that_could_not_be_brought_up_to_date_is_free_once_it_is_removed()
+    {
+        var path = Put("a.json", Text("a"));
+        Put("b.json", Newer("b").Replace("2", "3"));
+        var pec = Later();
+        Names(pec).ShouldBeEmpty();
+        File.Delete(path);
+
+        pec.Import(Text("a", 2)).ShouldBe("a");
+
+        Listing().ShouldBe(["a.json", "b.json"]);
+        Raised().ShouldHaveSingleItem().Message.ShouldBe(
+            "The PEC curve file b.json was written by a newer version of GS.Mounts and is left as it is");
+    }
+
     [Fact]
     public void Deleting_a_curve_whose_file_is_now_a_newer_one_leaves_the_file()
     {
