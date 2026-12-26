@@ -91,14 +91,15 @@ Added by the owner while it was built (2026-12-08):
   - A file in an older format is brought up to date by steps (there are none yet), and the file from before is kept
     as `{file name}.v{n}.bak`, such as `M31.json.v1.bak`. If that cannot be done, the file is left and not listed,
     and the same alert says it could not be brought up to date.
-  - The folder is read when the curves are first asked for, so the alert comes then, not at the start of the server.
-    A later reading that finds no such file clears it.
-  - A damaged file, or one another program holds at that reading, is left and not listed. The log says so; there is
-    no alert.
+  - The folder is read once in a run of the server, when the curves are first asked for, so the alert comes then, not
+    at the start. At a later start, if there is no such file, the alert is cleared.
+  - A damaged file, or one another program holds at that reading, is left and not listed, and there is no alert. The
+    log says that a file could not be read when it cannot be opened or is not sound JSON. A file that reads as JSON
+    but holds no curve (no harmonics) is passed over with nothing logged.
 - No new curve, whether captured, the copy "before resync", imported or renamed, takes the name of a `.json` file in
-  the folder that the program did not load: a newer one, a damaged one or a held one. No such file is written over
-  or deleted. A new curve takes the next free name instead (beside such an `a.json`, an import named "a"
-  becomes "a 2"), and a rename onto such a name is refused. (Added 2026-12-26: until then a new curve could write over a file that
+  the folder that the program did not load: a newer one, a damaged one or a held one. No such file is written over or
+  deleted. A new curve takes the next free name instead (beside such an `a.json`, an import named "a" becomes "a 2"),
+  and a rename onto such a name is refused. (Added 2026-12-26: until then a new curve could write over a file that
   could not be read.)
 - Import refuses a curve written in a newer format. An older one goes through the same steps, or is refused.
 

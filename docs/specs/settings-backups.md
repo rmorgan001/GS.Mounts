@@ -206,12 +206,12 @@ When a set replaces the live files:
 
 ## Formats of curves and models (second reading; included by the owner's decision, 2026-12-26)
 
-The second reading found that the code does not do what pointing-model.md says of formats, and that PEC curves
-carry no format number at all:
+The second reading found that the code, as it then was, did not do what pointing-model.md said of formats, and that
+PEC curves carried no format number at all:
 
-- A model file whose `SchemaVersion` is not 1 is moved to `corrupt\`, with its .bak, and a new empty model is
-  made in its place. There are no steps for bringing an older model up to date.
-- A curve file has no version, and is written back in this build's shape.
+- A model file whose `SchemaVersion` was not 1 was moved to `corrupt\`, with its .bak, and a new empty model was
+  made in its place. There were no steps for bringing an older model up to date.
+- A curve file had no version, and was written back in the build's own shape.
 
 Step 4 hands a newer version's live curves and models to an older build when the settings format is the same.
 They are safe in the newer version's folder first, but the older build would then put them aside as damaged.
@@ -225,9 +225,9 @@ And the version that first has these rules cannot be changed once it is released
   before kept, though no step exists yet.
 
 The names of the format numbers: pointing model files and frame.json have `SchemaVersion`, with a capital S, and
-PEC curve files have `formatVersion`. (settings.json and sites.json have `schemaVersion`.) A file with no number is
-format 1. The names are matched exactly and must never change: a file whose number is not found is taken for
-format 1.
+PEC curve files have `formatVersion`. (settings.json and sites.json have `schemaVersion`.) A model file, frame.json
+or curve file with no number is format 1. The names are matched exactly and must never change: in such a file a number
+that is not found is taken to be 1.
 
 ## The old dated folders
 
@@ -280,9 +280,9 @@ What the design said or left open, what was built instead, and why.
 - **It is not sent to the phone.** The design said it goes there once. Only alerts that are in one of the phone alert
   groups are sent, and what has been sent is remembered only while the server runs, so "once" would have needed a
   second mechanism. The warning about the settings file is not sent either.
-- **It cannot be lost by a stop.** What is to be said is written to `version-change.json` in the data folder before
+- **It normally outlasts a stop.** What is to be said is written to `version-change.json` in the data folder before
   the kept set is put in place, and stays there until you acknowledge it. If the server stops in between, the next
-  start sees whether the set went in. So a stop does not leave settings changed with nothing said.
+  start sees whether the set went in. It can still be lost in rare cases: see "Known small faults" below.
 - **An unread notice is listed once**, not once for each start since.
 
 **When a set is written**
@@ -296,8 +296,8 @@ What the design said or left open, what was built instead, and why.
   way can leave a set with curves or models from two moments. The next write finishes it.
 - **A curves or models folder that is gone or cannot be reached takes nothing out of the newest set.** A new numbered
   set made at that time lacks those files, and the set before keeps its own. Links in the live folders are followed,
-  except one that leads back to a folder it is in. A link inside a set is never followed, so nothing outside the set
-  is changed or deleted through it.
+  except one that leads back to a folder it is in. A link inside a set is never followed when a set is written, so
+  nothing outside the set is changed or deleted through it.
 - **More kinds of damage set the newest set aside**: a sites.json that cannot be read or carries another version's
   line, and a manifest with no number. Without this, that folder could never be written again.
 - **A set that cannot be written raises the same alert as a failed copy** of the settings. It clears when both copies
@@ -353,8 +353,6 @@ What the design said or left open, what was built instead, and why.
 
 ## Known small faults left for later
 
-These are listed in the final review of the branch.
-
 - Curves or models that cannot be reached still count as a good copy, so no alert is raised.
 - A live curve that another program holds with no sharing stops the whole set, settings included, until the next
   write.
@@ -364,6 +362,8 @@ These are listed in the final review of the branch.
 - A `.tmp-` folder left by an interrupted 0.1.13 keeps the old `Documents\GS.Mounts\BackupSettings` folder.
 - If bringing a set forward after a deleted folder fails or is stopped, the next start does not try again. Delete the
   folder once more. If another version's folder could not be read just then, the live files are used to begin again.
+- A failure to bring a set forward is told only in the log, not in the notice.
+- A link in the live `Pec` or `PointingModels` folder that points into `BackupSettings` would copy a set into itself.
 - A change of version that cannot file the live files can delay the start by ten seconds or more.
 - In rare cases, with a file held or a stop at the wrong moment, the notice is lost, is shown once more after it was
   acknowledged, or says a set was put back when it was not.

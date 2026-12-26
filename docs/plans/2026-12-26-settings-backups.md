@@ -32,12 +32,11 @@ The body below is the plan as approved and is left as it was. The design's depar
 - Task 1: a number with a leading zero is not a version.
 - Task 2: a file that does not exist is not created only to carry the version line. The write at a start is a full
   save. The "not written at a start" test also checks that no `.bak` appears.
-- Task 3: `Write` writes nothing and returns true when nothing differs. An overload
-  `Write(version, trigger, own, out bool failed)` was added.
+- Task 3: `Write` writes nothing and returns true when nothing differs.
 - Task 4: curves and models of the newest set are brought up to date file by file (`FolderMirror`, new). A live folder
   that is absent or cannot be listed removes nothing from the newest set. Links are followed in the live folders,
-  except one that loops, and never in a set. Setting aside also covers an unreadable sites.json, another version's
-  line in sites.json and a manifest with no usable number.
+  except one that loops. A link inside a set is never followed when a set is written. Setting aside also covers an
+  unreadable sites.json, another version's line in sites.json and a manifest with no usable number.
 - Task 5: only dated folder names the program made are deleted. `Dispose` takes the gate before looking for a waiting
   save.
 - Task 6: `LivePlacement` (new) replaces the live files so that a killed process can be put right.
@@ -50,7 +49,8 @@ The body below is the plan as approved and is left as it was. The design's depar
   A message may come with any `Kind`, as when a half-done change left something to say.
 - Task 8: `ServerData` also has `Note`, the one note of the data folder. The token is removed in `StaleNtfyToken`, if
   either the result or the note says so. New `SnapshotAlert`; `SnapshotService.MadeGood` and `IsFailedCopy` were
-  added, and the snapshot alert clears when both copies are up to date.
+  added, and the snapshot alert clears when both copies are up to date. An overload
+  `VersionFolders.Write(version, trigger, own, out bool failed)` was added.
 - Task 9: `VersionChangeAlert.Watch(alerts, note)` takes no text. `AlertService` leaves out saved, unacknowledged
   entries of this alert when it loads, so that it is listed once.
 - Task 10: the kept file is `{file name}.v{n}.bak`, written through a temporary file. `SettingsException` gained an

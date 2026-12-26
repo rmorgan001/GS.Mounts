@@ -13,7 +13,7 @@ Revision 2 adds the engineering review’s requirements: raw-frame integrity, ex
 | C1 | Trusted = 5 points, six terms determined, RMS < 60″, prediction RMS < 90″ | 12 points, 4 h HA, 40° Dec, condition < 100, both RMS < 60″, drift agreement, multi-session stability (Permanent pier only) | New thresholds adopted as **Measurement Trusted** (section 6). They are starting values, to be checked with simulator and real data |
 | C2 | Near-duplicate syncs replace the older point | Preserve every original measurement | The older point is kept, marked excluded with reason `superseded` |
 | C3 | 100 points per frame; oldest dropped | Preserve every measurement | All points are kept in the file. The fit uses the newest 100 included points; older ones are marked `agedOut`, never deleted |
-| C4 | Older frames kept 30 days | Preserve every measurement | Frames are kept in the model file until the user deletes them or the model |
+| C4 | Older frames kept 30 days | Preserve every measurement | Frames are kept in the model’s files until the user deletes them or the model |
 | C5 | Outlier = residual over 3× RMS or 10′ | Robust (Huber/Tukey) fitting, per-axis evaluation, uncertainty-aware | Robust IRLS fitting replaces the 3× RMS rule; the 10′ gross-error limit stays |
 | C6 | Equations had −MA cos h tan δ and +MA sin h | Review equations under documented conventions | Re-derived in section 5 under the conventions of section 2. The MA terms change sign so that MA > 0 means the mount pole is east of the true pole. Signs are still confirmed by simulator tests |
 | C7 | Revision 1 said CH and NP need a Dec spread because sec δ and tan δ look alike near the equator | Address CH–NP correlation | Corrected: near the equator the strong correlation is **CH with IH** (sec δ ≈ 1); CH with NP correlates near the poles. Both handled by measured correlations (section 6) |
@@ -423,7 +423,7 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 
 ### 10.1 Files
 
-- Same layout as PEC (a folder per mount): `PointingModels\Mount{N}\{name}.json`, the model file: definition, frames, settings and result summaries. It is small and is rewritten (atomically) only when one of those changes, never on every sync. Beside it, {name}.points.jsonl: an append-only log, one JSON line per measurement and per later change to one (excluded, included, superseded). It is never rewritten, so a sync costs one short append however long the history. And one frame.json per slot holding the live frame state (U, O, R, last counts, integrity), a few hundred bytes.
+- Same layout as PEC (a folder per mount): `PointingModels\Mount{N}\{name}.json`, the model file: the model’s own fields (section 10.2). It is small and is rewritten (atomically) only when one of those changes, never on every sync. Beside it, {name}.points.jsonl: an append-only log, one JSON line per measurement and per later change to one (excluded, included, superseded). It is never rewritten, so a sync costs one short append however long the history. And one frame.json per slot holding the live frame state (U, O, R, last counts, integrity), a few hundred bytes.
 - **File names**: the model name with characters invalid in Windows file names replaced by `_`, trimmed, at most 64 characters; reserved names (`CON`, `NUL`, …) get a `_` suffix. A name that would clash with an existing file gets “ (2)”, “ (3)”, … The model’s own id inside the file is what links frames and settings, so renaming a model renames its file without breaking anything.
 - The active model per slot is stored in the slot’s settings, by model id.
 - `PointingModels\Mount{N}\deleted\`: deleted model files, kept 30 days for Undo (section 11).
@@ -435,15 +435,16 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 | --- | --- |
 | `SchemaVersion` | Integer, from 1; none means 1. The name is matched exactly and must never change |
 | `appVersion` | Not written: a model file does not say which version wrote it |
-| `modelId`, `name`, `telescope`, `note`, `setupType` | `setupType` is `portable` or `permanentPier` |
-| `defaultSiteId` | From the sites manager |
-| `fingerprint` | Driver id, firmware version, steps per revolution for both axes, counter modulus, alignment mode, hemisphere, geometry settings version |
-| `createdUtc`, `modifiedUtc` | ISO 8601 |
-| `frames[]` | Each: `frameId`, start and end time, reason it started, integrity state and sessions. The live U, O, R and last counts are in the slot’s small frame-state file (section 10.1), not here |
-| `measurements[]` | Not in this file: the records of section 4 are kept in the model’s append-only points log (section 10.1) |
-| `fitSettings` | Robust method, thresholds, uncertainty defaults, refraction settings, lowest altitude, point limit |
-| `results[]` | Latest result per frame, plus one summary per session for the history view |
-| `correctionEligible` | Always false in Stage 1 |
+| `Id`, `Name`, `Telescope`, `Note` | The id is what links the model to the slot’s settings |
+| `PermanentPier` | True for a permanent pier, false for a portable setup |
+| `DefaultSiteId` | From the sites manager, or null |
+| `Fingerprint` | `DriverId`, `StepsAxis1`, `StepsAxis2`, `Alignment`, `Southern`; or null |
+| `CreatedUtc`, `ModifiedUtc` | ISO 8601 |
+| `CarryFromUtc`, `RateFromUtc`, `OtherMountUtc` | Older series are left out of CH and NP, score, copying |
+| `CopyFrom`, `CopyInto` | A series being copied forward, and the series it goes into |
+
+The file holds nothing else. Measurements are in the model’s append-only points log (section 10.1), each with the
+`FrameId` of its series. The live frame is in frame.json. The settings of the fit are among the slot’s settings.
 
 ### 10.3 Integrity rules
 
@@ -455,10 +456,13 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 - **One service on the files**: a mount’s folder is read and written by one service at a time, the one that connected last. A worker still at a long fit when its connection closed is not stopped: it goes on, and saves, until the mount connects again. The new connection’s service then takes the folder, once the write the old worker is in the middle of has ended, and the old worker ends without writing again: what it had not yet saved is given up, and the log says so with a warning. A run of writes that belong together (a series copied forward, the syncs an undo moves, a model taken for this mount) is finished before the folder changes hands or is not begun. If that write has not ended after 10 s the new service does not start, and the mount is connected without the model, as when it cannot start for any other reason.
 - **What a crash means**: writing ahead of the counter write would break the sync budget, so the spec does not promise that the frame state on disk matches the controller after a crash. Instead frame.json carries a clean-exit flag, cleared synchronously during connect: before connect returns and before any counter write is allowed, so a crash right after the first sync can’t leave a stale “clean” flag on disk. Connect has no 1 ms budget, so this costs nothing that matters. It is set only while the mount is parked or disconnected: at park, at an orderly disconnect and on every orderly shutdown of the server. It is cleared again at unpark and before the next move, so a crash while observing after an earlier park can’t look clean, and a disconnect caused by a lost link or lost power (the `IOException` of the mid-session power check) never sets it. Orderly shutdown means: the Windows session ending (logoff or shutdown), a service stop and an update restart, after the axes have been stopped and before the process exits (the same path that raises the “process is ending” notice). If the synchronous write fails, connect still succeeds but the frame is Uncertain. If it is not set at the next connect, the frame is Uncertain and is confirmed by the normal two-sync rule (section 3.3), never silently Valid.
 - **Write failure**: keep the state in memory, retry with back-off (1, 5, 30 s), raise a warning alert after 3 failures. Never delete or truncate the existing file.
-- **Validation before load**: typed deserialisation, then checks: `SchemaVersion` known, ids unique, every measurement’s
-  frame exists, all numbers finite, offsets consistent with counts. A model file or frame.json that was read and found
-  damaged is moved to `corrupt\` with a timestamp and its `.bak` is tried; a `.bak` that is damaged goes there too. The
-  session log says so. Nothing is silently discarded.
+- **Validation before load**: typed deserialisation, then these checks. A model file: `SchemaVersion` is the current
+  one, `Id` is not empty, `Name` is not empty, and `Telescope` and `Note` are there. frame.json: `SchemaVersion` is the
+  current one, `FrameId` is not empty, `Raw`, `Offset`, `LastCount`, `Reference`, `StepsPerRevolution` and `Modulus`
+  each hold two numbers, and the last two are above zero. A model file or frame.json that was read and fails is moved
+  to `corrupt\` with a timestamp and its `.bak` is tried; a `.bak` that fails goes there too. The session log says so.
+  Nothing is silently discarded. A line of the points log that cannot be read, or whose numbers or series are not
+  sound, is dropped and logged. Only import also checks that no two measurements have the same id.
 - **Held files** (added 2026-12-26): a model file or frame.json that is there but cannot be opened just now is left
   where it is, its `.bak` is not used in its place, and it is said. Until then it was treated as damaged.
 - **Newer files** (built 2026-12-26; `PointingModelFormat`): a model file or frame.json with a higher `SchemaVersion` is
@@ -723,7 +727,7 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 
 | Test | Pass |
 | --- | --- |
-| Corrupted JSON (truncated, NaN, duplicate ids) | Loads from `.bak` or moves to `corrupt\`, logged; never crashes |
+| Corrupted JSON (truncated, NaN, no id) | Loads from `.bak` or moves to `corrupt\`, logged; never crashes |
 | Failed write (read-only folder) | Previous file intact; retries; alert after 3 failures |
 | Schema migration v1 → current | Identical fit results; `{file name}.v1.bak` kept |
 | Fingerprint mismatch | Opens read-only; “Use with this mount” starts a new frame |
