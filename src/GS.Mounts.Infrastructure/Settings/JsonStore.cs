@@ -214,6 +214,53 @@ internal sealed class JsonStore<T> where T : class
         stream.Flush(flushToDisk: true);
     }
 
+    /// <summary>
+    /// Keeps a copy of a file as it is, byte for byte and with its time, returning once it is on the disk. It takes its
+    /// place whole: a copy already kept under that name is there until then, and stays if this fails.
+    /// </summary>
+    /// <param name="from">The file, which is only read.</param>
+    /// <param name="kept">The full path of the copy, in the same folder.</param>
+    /// <exception cref="IOException">It could not be kept.</exception>
+    /// <exception cref="UnauthorizedAccessException">The same.</exception>
+    internal static void KeepWhole(string from, string kept)
+    {
+        var keeping = kept + ".tmp";
+        try
+        {
+            // The bytes, not File.Copy: that leaves them unflushed, and takes a read-only mark with them.
+            var bytes = Patiently(() => File.ReadAllBytes(from));
+            var written = File.GetLastWriteTimeUtc(from);
+            using (var stream = new FileStream(keeping, FileMode.Create, FileAccess.Write))
+            {
+                stream.Write(bytes);
+                stream.Flush();
+                File.SetLastWriteTimeUtc(stream.SafeFileHandle, written);
+                stream.Flush(flushToDisk: true);
+            }
+            Patiently(() =>
+            {
+                File.Move(keeping, kept, overwrite: true);
+                return true;
+            });
+        }
+        finally
+        {
+            Discard(keeping);
+        }
+    }
+
+    // Gone already when the write succeeded. A failure here must not hide the one that is being reported.
+    internal static void Discard(string temporary)
+    {
+        try
+        {
+            File.Delete(temporary);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
     private void Load()
     {
         if (!File.Exists(_path))
@@ -283,7 +330,7 @@ internal sealed class JsonStore<T> where T : class
         if (_memoryOnly) return;
         _upgrading?.Invoke();
         var kept = Path.Combine(_folder, $"{_name}.v{version}.bak");
-        File.Copy(_path, kept, overwrite: true);
+        KeepWhole(_path, kept);
         var pattern = new Regex($"^{Regex.Escape(_name)}\\.v(\\d{{1,9}})\\.bak$", RegexOptions.IgnoreCase);
         // The one just made, whatever its number, and the highest of the others.
         var old = new DirectoryInfo(_folder).GetFiles(_name + ".v*.bak")

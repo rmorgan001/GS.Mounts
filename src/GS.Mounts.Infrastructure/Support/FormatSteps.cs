@@ -87,13 +87,10 @@ public static class FormatSteps
         }
 
         var kept = $"{path}.v{found}.bak";
-        var keeping = kept + ".tmp";
         var temporary = path + ".tmp";
         try
         {
-            // The bytes, not File.Copy: that leaves them unflushed, and takes a read-only mark with them.
-            WriteBytesThrough(keeping, Files.Patiently(() => File.ReadAllBytes(path)));
-            MoveOver(keeping, kept);
+            Files.KeepWhole(path, kept);
             Files.WriteThrough(temporary, root);
             MoveOver(temporary, path);
         }
@@ -104,16 +101,8 @@ public static class FormatSteps
         }
         finally
         {
-            Discard(keeping);
-            Discard(temporary);
+            Files.Discard(temporary);
         }
-    }
-
-    private static void WriteBytesThrough(string path, byte[] bytes)
-    {
-        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
-        stream.Write(bytes);
-        stream.Flush(flushToDisk: true);
     }
 
     /// <summary>
@@ -156,17 +145,5 @@ public static class FormatSteps
 
         found = number;
         return number < current ? FormatOf.Older : number > current ? FormatOf.Newer : FormatOf.Current;
-    }
-
-    // Gone already when the write succeeded. A failure here must not hide the one that is being reported.
-    private static void Discard(string temporary)
-    {
-        try
-        {
-            File.Delete(temporary);
-        }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-        {
-        }
     }
 }

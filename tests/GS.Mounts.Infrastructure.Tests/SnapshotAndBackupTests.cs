@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.IO.Compression;
+using System.Runtime.InteropServices;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.Settings;
@@ -979,6 +980,79 @@ public sealed class SnapshotAndBackupTests : IDisposable
 
         Backups().Where(n => n.StartsWith("settings.v"))
             .ShouldBe(["settings.v1.bak", "settings.v8.bak", "settings.v9.bak"]);
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool CreateHardLink(string name, string existing, IntPtr security);
+
+    // Written over in place, a stop part way would lose the earlier copy. A second name for it shows that it was not.
+    [Fact]
+    public void An_earlier_copy_for_an_upgrade_is_replaced_whole_and_never_written_over()
+    {
+        const string old = """{ "schemaVersion": 1, "mark": "old" }""";
+        File.WriteAllText(_data.File("settings.v1.bak"), "from another time");
+        // What a stop part way through an earlier one left.
+        File.WriteAllText(_data.File("settings.v1.bak.tmp"), new string('x', 500));
+        CreateHardLink(_data.File("second-name"), _data.File("settings.v1.bak"), IntPtr.Zero).ShouldBeTrue();
+        File.WriteAllText(_data.File("settings.json"), old);
+        var written = new DateTime(2026, 11, 1, 0, 0, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(_data.File("settings.json"), written);
+
+        Upgraded(2);
+
+        Text("second-name").ShouldBe("from another time");
+        Text("settings.v1.bak").ShouldBe(old);
+        // Backups are told apart by age.
+        File.GetLastWriteTimeUtc(_data.File("settings.v1.bak")).ShouldBe(written);
+        Directory.GetFiles(_data.Path, "*.tmp").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void An_upgrade_whose_copy_cannot_be_kept_changes_neither_the_file_nor_the_earlier_copy()
+    {
+        const string old = """{ "schemaVersion": 1, "mark": "old" }""";
+        File.WriteAllText(_data.File("settings.json"), old);
+        File.WriteAllText(_data.File("settings.v1.bak"), "from another time");
+
+        using (new FileStream(_data.File("settings.v1.bak"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Upgraded(2).IsReadOnly.ShouldBeTrue();
+
+        Text("settings.json").ShouldBe(old);
+        Text("settings.v1.bak").ShouldBe("from another time");
+        Directory.GetFiles(_data.Path, "*.tmp").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void The_copy_is_kept_before_the_upgraded_file_takes_the_old_one_s_place()
+    {
+        const string old = """{ "schemaVersion": 1, "mark": "old" }""";
+        File.WriteAllText(_data.File("settings.json"), old);
+
+        // It can be read and not replaced.
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Upgraded(2).Warning.ShouldNotBeNull().ShouldContain("could not be written");
+
+        Text("settings.json").ShouldBe(old);
+        Text("settings.v1.bak").ShouldBe(old);
+    }
+
+    // Windows renames over no read-only file: a copy that took the mark with it could not be replaced later.
+    [Fact]
+    public void The_copy_of_a_read_only_file_is_not_read_only()
+    {
+        File.WriteAllText(_data.File("settings.json"), """{ "schemaVersion": 1 }""");
+        File.SetAttributes(_data.File("settings.json"), FileAttributes.ReadOnly);
+        try
+        {
+            Upgraded(2);
+
+            File.GetAttributes(_data.File("settings.v1.bak")).HasFlag(FileAttributes.ReadOnly).ShouldBeFalse();
+        }
+        finally
+        {
+            foreach (var file in Directory.GetFiles(_data.Path)) File.SetAttributes(file, FileAttributes.Normal);
+        }
     }
 
     [Fact]
