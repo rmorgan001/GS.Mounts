@@ -85,6 +85,16 @@ public sealed class PointingModelStorage
     {
         _model = model;
         _pointsFile = file;
+        Renamed(model, file);
+    }
+
+    /// <summary>
+    /// The points log of a model, in use or not, has another name now: what waits for it goes there.
+    /// </summary>
+    /// <param name="model">The model.</param>
+    /// <param name="file">The name its log has now.</param>
+    internal void Renamed(Guid model, string file)
+    {
         if (_pending.TryGetValue(model, out var waiting)) waiting.File = file;
     }
 
@@ -404,6 +414,7 @@ public sealed class PointingModelStorage
     }
 
     // A line that changes an earlier one (spec 10.1) is not a measurement: the later inclusion replaces the earlier.
+    // One that is there twice, whatever put it there, is one sync. Lines with no id cannot be told to be the same.
     private static List<MeasurementRecord> Fold(List<MeasurementRecord> lines)
     {
         var measurements = new List<MeasurementRecord>();
@@ -412,8 +423,7 @@ public sealed class PointingModelStorage
         {
             if (line.Changes is not { } id)
             {
-                at[line.Id] = measurements.Count;
-                measurements.Add(line);
+                if (at.TryAdd(line.Id, measurements.Count) || line.Id == Guid.Empty) measurements.Add(line);
             }
             else if (at.TryGetValue(id, out var i))
             {

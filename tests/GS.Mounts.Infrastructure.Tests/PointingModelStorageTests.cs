@@ -455,4 +455,23 @@ public sealed class PointingModelStorageTests : IDisposable
         lines.ShouldHaveSingleItem().ShouldContain("no such axis");
         lines[0].ShouldStartWith("file|left|file=frame.json|error=");
     }
+
+    [Fact]
+    public void A_sync_that_is_in_the_log_twice_counts_once_and_a_change_made_to_it_stands()
+    {
+        const string log = "points.jsonl";
+        var storage = new PointingModelStorage(_folder);
+        var (first, second) = (Sync(), Sync());
+        storage.Append(first).ShouldBeTrue();
+        var line = File.ReadAllText(Path.Combine(_folder, log));
+        storage.Append(first with { Id = Guid.NewGuid(), Changes = first.Id, Pinned = true }).ShouldBeTrue();
+        storage.Append(second).ShouldBeTrue();
+        File.AppendAllText(Path.Combine(_folder, log), line);
+
+        var read = storage.LoadPoints([]);
+
+        read.Select(r => (r.Id, r.Pinned)).ShouldBe([(first.Id, true), (second.Id, false)]);
+
+        static MeasurementRecord Sync() => new() { Id = Guid.NewGuid(), FrameId = Guid.NewGuid() };
+    }
 }

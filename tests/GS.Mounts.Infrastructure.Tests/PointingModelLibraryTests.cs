@@ -950,6 +950,25 @@ public sealed class PointingModelLibraryTests : IDisposable
     }
 
     [Fact]
+    public void An_undo_does_not_take_the_spare_points_log_of_a_model_that_is_there()
+    {
+        var library = Library();
+        var empty = library.Create("Mine", "");
+        library.Delete(empty.Id);
+        _clock.Now = _clock.Now.AddMinutes(1);
+        var full = Whole("Mine");
+        library.Change(full.Id, "Renamed", "Esprit", "");
+        // As the rename leaves it when it is stopped before its last step.
+        FolderState.Put(In("Mine.points.jsonl"), Night);
+
+        library.Undo(empty.Id).ShouldBeTrue();
+
+        library.List().Single(m => m.Id == empty.Id).Name.ShouldBe("Mine (2)");
+        File.Exists(In(library.PointsFile(empty.Id))).ShouldBeFalse();
+        File.ReadAllText(In(library.PointsFile(full.Id))).ShouldBe(Night);
+    }
+
+    [Fact]
     public void An_undo_takes_no_points_log_that_is_not_its_own()
     {
         var library = Library();

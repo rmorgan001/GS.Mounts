@@ -359,12 +359,29 @@ public sealed class PointingModelLibrary
     /// every change below, one that cannot be written to the model's file is kept and tried again
     /// (<see cref="Unsaved"/>).
     /// </summary>
+    /// <param name="id">The model.</param>
+    /// <param name="name">The name typed. One that another model has gets a number.</param>
+    /// <param name="telescope">The telescope.</param>
+    /// <param name="note">The note.</param>
+    /// <param name="permanentPier">Whether it is on a permanent pier, or null to leave that as it is.</param>
+    /// <param name="moving">
+    /// Called before the files are given another name, which can be so with the model's own name kept: a rename that
+    /// was stopped part way is then finished. What it throws stops the change with nothing done.
+    /// </param>
     /// <exception cref="PointingModelFileException">The files could not be renamed; nothing was changed.</exception>
-    public PointingModelInfo? Change(Guid id, string name, string telescope, string note, bool? permanentPier = null)
+    public PointingModelInfo? Change(
+        Guid id, string name, string telescope, string note, bool? permanentPier = null, Action? moving = null)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (Find(id) is not { } entry) return null;
-        var (shown, stem) = Free(name, entry.Stem, to => IsSpare(to, _folder, entry.Stem));
+        var (shown, stem) = To();
+        if (stem != entry.Stem && moving is not null)
+        {
+            moving();
+            // The points log may have grown, and with it what counts as a spare of it.
+            (shown, stem) = To();
+        }
+
         var info = entry.Info with { Name = shown, Telescope = telescope.Trim(), Note = note.Trim(), PermanentPier = permanentPier ?? entry.Info.PermanentPier, ModifiedUtc = _time.GetUtcNow() };
         if (stem != entry.Stem)
         {
@@ -375,6 +392,8 @@ public sealed class PointingModelLibrary
 
         Save(stem, info);
         return info;
+
+        (string Shown, string Stem) To() => Free(name, entry.Stem, to => IsSpare(to, _folder, entry.Stem));
     }
 
     /// <summary>Sets or clears a model's default site. Null when there is no such model.</summary>
@@ -996,6 +1015,7 @@ public sealed class PointingModelLibrary
     {
         var there = Path.Combine(_folder, stem + PointsSuffix);
         var own = Path.Combine(from, fromStem + PointsSuffix);
+        var log = there;
         if (!File.Exists(there)) return false;
         if (Kept(_folder, stem).Append(PointsSuffix + ".bak").Any(s =>
                 File.Exists(Path.Combine(_folder, stem + s)) && File.Exists(Path.Combine(from, fromStem + s))))
@@ -1004,15 +1024,27 @@ public sealed class PointingModelLibrary
         {
             if (File.Exists(own)) return Within(there, own);
             // A deleted model with no log of its own: an earlier build moved the log back first, and was stopped. But
-            // not where the log is another deleted model's.
-            return from != _folder && !DeletedEntries().Any(d =>
-                Path.Combine(d.Folder, d.Stem + PointsSuffix) is var log && File.Exists(log) && Within(there, log));
+            // not where the log is another model's, one that is there or one that is deleted.
+            if (from == _folder) return false;
+            foreach (var other in LogsHere().Concat(DeletedEntries().Select(d =>
+                         Path.Combine(d.Folder, d.Stem + PointsSuffix)).Where(File.Exists)))
+            {
+                log = other;
+                if (Within(there, other)) return false;
+            }
+
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            throw new PointingModelFileException(PointingModelFormat.Reason(there, e));
+            throw new PointingModelFileException(PointingModelFormat.Reason(log, e));
         }
     }
+
+    // The points logs that have a model beside them in the mount's folder, whether or not that one can be read just now.
+    private IEnumerable<string> LogsHere() => Directory.GetFiles(_folder, "*" + PointsSuffix)
+        .Where(log => log[..^PointsSuffix.Length] is var stem
+                      && (File.Exists(stem + ".json") || File.Exists(stem + ".json.bak")));
 
     // Whether a points log has nothing that another lacks: a log only grows, so a copy made earlier begins it.
     private bool Within(string log, string other) => Settings.JsonStore<object>.Patiently(
