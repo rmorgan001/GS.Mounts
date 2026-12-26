@@ -232,6 +232,47 @@ public sealed class PointingModelRefusedTests : IDisposable
         (alert.Resolved, alert.Acknowledged).ShouldBe((false, false));
     }
 
+    [Fact]
+    public async Task What_a_second_disconnect_loses_is_added_to_the_alert_until_it_is_read()
+    {
+        const string log = "Model 1a.points.jsonl";
+        await Connected();
+        await Sync(1);
+        // Another program has it open for reading, all the while: it can be read and not written.
+        using (Hold(log, FileShare.Read))
+        {
+            await Sync(5);
+            _telescope.Connected = false;
+            await Connected();
+            await Sync(1);
+            _telescope.Connected = false;
+
+            var alert = Lost().ShouldHaveSingleItem();
+            const string why = "another program holds " + log;
+            alert.Message.ShouldBe(
+                $"The last 5 syncs of the pointing model Model 1a could not be saved and are lost: {why}. "
+                + $"The last sync of the pointing model Model 1a could not be saved and is lost: {why}");
+            _h.Monitor.Entries.Count(e => e.Message.Contains("The last 5 syncs", StringComparison.Ordinal))
+                .ShouldBe(1, "the log has each loss once");
+
+            // Once it is read, what is lost later is told by itself.
+            _h.Alerts!.Acknowledge(alert.Id);
+            await Connected();
+            await Sync(2);
+            _telescope.Connected = false;
+        }
+
+        Lost().Single(a => !a.Acknowledged).Message.ShouldStartWith("The last 2 syncs");
+    }
+
+    private async Task Sync(int count)
+    {
+        _telescope.Tracking = true;
+        for (var i = 0; i < count; i++)
+            _telescope.SyncToCoordinates(_telescope.RightAscension, _telescope.Declination - 0.01);
+        await Done();
+    }
+
     // The user did as the alert says.
     [Theory]
     [InlineData("Model 1a.json")]

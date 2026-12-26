@@ -300,6 +300,160 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         GC.KeepAlive(next);
     }
 
+    // One alert carries what is lost, and a second text would take the place of the first there.
+    [Fact]
+    public async Task Syncs_lost_and_a_request_not_done_are_told_together()
+    {
+        var service = Connected();
+        await Sync(service);
+        Hold(share: FileShare.Read);
+        await Sync(service, 2);
+        var free = Busy(service);
+        service.AnswerWait = TimeSpan.Zero;
+        await Should.ThrowAsync<TimeoutException>(
+            () => service.ChangeModel(service.Result!.ModelId, "Model 1a", "Esprit", ""));
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        var said = _lost.ShouldHaveSingleItem();
+        said.ShouldStartWith("The last 2 syncs of the pointing model Model 1a could not be saved and are lost: ");
+        said.ShouldEndWith(". What was last asked of the pointing model was not done: the mount had connected again. "
+                           + "Ask for it again");
+        GC.KeepAlive(next);
+    }
+
+    // The worker held at a piece of work until it is let go, so that what is posted meanwhile is done as one run.
+    private static ManualResetEventSlim Busy(PointingModelService service)
+    {
+        var free = new ManualResetEventSlim();
+        var busy = new ManualResetEventSlim();
+        service.Configure(options =>
+        {
+            busy.Set();
+            free.Wait(TimeSpan.FromMinutes(2));
+            return options;
+        });
+        busy.Wait(Limit).ShouldBeTrue();
+        return free;
+    }
+
+    // Takes a sync, with what comes before it, in one run: the log is then tried exactly once.
+    private async Task OneTry(PointingModelService service, Action? before = null)
+    {
+        var free = Busy(service);
+        before?.Invoke();
+        var taken = Sync(service);
+        free.Set();
+        await taken;
+    }
+
+    [Fact]
+    public async Task With_two_models_waiting_the_alert_names_each_from_its_own_third_try_until_it_is_written()
+    {
+        const string second = "Second.points.jsonl";
+        var service = Connected();
+        await Sync(service);
+        Hold(share: FileShare.Read);
+        await OneTry(service);
+        await OneTry(service);
+        _warnings.ShouldBeEmpty();
+        // A folder with the name of its log keeps the second model's from being written, from the first sync on.
+        Directory.CreateDirectory(In(second));
+
+        await OneTry(service, () => _ = service.CreateModel("Second", ""));
+
+        _warnings.ShouldHaveSingleItem().ShouldContain("Model 1a");
+        _warnings[0].ShouldNotContain("Second", Case.Sensitive, "it has been tried once");
+
+        await OneTry(service);
+        await OneTry(service);
+        _warnings.Count.ShouldBe(2);
+        _warnings[1].ShouldContain("Model 1a");
+        _warnings[1].ShouldContain("Second");
+        _mended.ShouldBeEmpty();
+
+        LetGo();
+        await OneTry(service);
+        var still = _mended.ShouldHaveSingleItem().ShouldNotBeNull();
+        still.ShouldContain("Second");
+        still.ShouldNotContain("Model 1a");
+        _warnings.Count.ShouldBe(2);
+
+        Directory.Delete(In(second));
+        await OneTry(service);
+        _mended[1].ShouldBeNull();
+        End(service);
+        OnDisk().ShouldBe(3);
+        OnDisk(second).ShouldBe(5);
+    }
+
+    private sealed class Stopped : Exception;
+
+    // A rename stopped as the computer went off, after the files were moved and before the name was saved: the file has
+    // the new name and the model the old one. The next change of anything puts the file right, and so moves it.
+    private Guid RenamedInPart()
+    {
+        var library = new PointingModelLibrary(_folder, TimeProvider.System) { Moved = () => throw new Stopped() };
+        var model = library.Create("Mine", "");
+        Should.Throw<Stopped>(() => library.Change(model.Id, "Renamed", "", ""));
+        File.Exists(In("Renamed.json")).ShouldBeTrue();
+        return model.Id;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_change_that_moves_a_models_files_though_its_name_is_kept_leaves_no_waiting_sync_behind(
+        bool letGo)
+    {
+        const string log = "Renamed.points.jsonl";
+        var model = RenamedInPart();
+        var service = Connected(active: model);
+        await Sync(service);
+        Hold(log, FileShare.Read | FileShare.Delete);
+        await Sync(service);
+        _ = service.CreateModel("Second", "");
+        await Done(service);
+
+        if (letGo) LetGo();
+        var change = service.ChangeModel(model, "Mine", "Esprit", "");
+        if (letGo) await change;
+        else
+            (await Should.ThrowAsync<InvalidOperationException>(() => change)).Message
+                .ShouldBe("The pointing model Mine was not changed: another program holds " + log);
+        LetGo();
+        End(service);
+
+        OnDisk(letGo ? "Mine.points.jsonl" : log).ShouldBe(2);
+        File.Exists(In(letGo ? log : "Mine.points.jsonl")).ShouldBeFalse();
+    }
+
+    // Whether or not it is the model in use, what waits follows its file.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_line_that_waits_goes_to_the_log_as_it_is_called_when_it_is_written(bool inUse)
+    {
+        var model = Guid.NewGuid();
+        var storage = new PointingModelStorage(_folder) { Written = () => throw new IOException("The disk is full") };
+        storage.Use(model, "Old.points.jsonl");
+        storage.Append(Record(1)).ShouldBeFalse();
+        storage.Written = null;
+
+        if (inUse) storage.Use(model, "New.points.jsonl");
+        else
+        {
+            storage.Use(Guid.NewGuid(), "Other.points.jsonl");
+            storage.Renamed(model, "New.points.jsonl");
+        }
+
+        storage.Flush(patient: false).ShouldBeTrue();
+        OnDisk("New.points.jsonl").ShouldBe(1);
+        OnDisk("Old.points.jsonl").ShouldBe(0);
+    }
+
     // A write refused part way, as by a full disk, is taken back: tried again, it would leave the syncs there twice.
     [Fact]
     public void Lines_written_in_part_are_not_there_twice_after_the_next_try()

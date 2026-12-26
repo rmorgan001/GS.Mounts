@@ -505,7 +505,7 @@ internal sealed class MountConnection : IDisposable
                     // It has been told of once: it is listed, and no more.
                     if (still is not null) Warn(AlertCatalog.PointingModelFiles(_slot), still, quiet: true);
                 };
-                service.StorageLost += (_, text) => Warn(AlertCatalog.PointingModelLost(_slot), text);
+                service.StorageLost += (_, text) => WarnOfLoss(AlertCatalog.PointingModelLost(_slot), text);
                 service.WorkGivenUp += (_, text) => Log(MonitorType.Warning, $"PointingModel|{text}");
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
                 service.ModelChanged += (_, id) => ModelChosen(id);
@@ -860,6 +860,24 @@ internal sealed class MountConnection : IDisposable
     {
         Log(MonitorType.Warning, message);
         _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet);
+    }
+
+    // The worker of a connection that has ended may tell of a loss as the next one does.
+    private static readonly Lock Losing = new();
+
+    // As Warn, but what an alert not yet read says is lost stays in it: nothing makes that good, and an alert brought
+    // up to date has the new message in place of the old one.
+    private void WarnOfLoss(string key, string message)
+    {
+        Log(MonitorType.Warning, message);
+        if (_services.Alerts is not { } alerts) return;
+        lock (Losing)
+        {
+            var unread = alerts.All().FirstOrDefault(
+                a => a.Key == key && a is { Resolved: false, Acknowledged: false } && a.Id > alerts.LastSaved);
+            alerts.Note(key, AlertSeverity.Warning, _slot, "Settings",
+                unread is null ? message : $"{unread.Message}. {message}");
+        }
     }
 
     private void Log(MonitorType type, string message) =>

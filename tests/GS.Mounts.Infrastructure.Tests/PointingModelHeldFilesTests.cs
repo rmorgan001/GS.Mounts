@@ -705,5 +705,26 @@ public sealed class PointingModelHeldFilesTests : IDisposable
         service.Result.ShouldBeNull();
         _mended.ShouldBeEmpty();
         _warnings[^1].ShouldContain("No pointing model is in use");
+        _warnings[^1].ShouldEndWith(NotKept);
+    }
+
+    private const string NotKept = ". Syncs taken since the mount connected were not recorded, and none is until the "
+                                   + "model has started";
+
+    [Fact]
+    public async Task A_late_start_that_fails_for_another_reason_says_that_the_syncs_taken_since_were_not_recorded()
+    {
+        var service = Service();
+        service.ConnectWait = TimeSpan.Zero;
+        // With the worker at something else the connect is always past its limit when it fails.
+        var free = Busy(service);
+        service.Configure(options => options with { Site = () => throw new InvalidOperationException("no site") });
+        service.Connect(_park, false);
+        free.Set();
+        await Done(service);
+
+        _warnings.Count.ShouldBe(2);
+        _warnings[1].ShouldBe("The pointing model could not start: no site. The mount is connected without it. "
+                              + "Connect it again" + NotKept);
     }
 }

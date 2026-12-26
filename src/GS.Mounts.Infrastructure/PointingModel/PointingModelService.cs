@@ -430,16 +430,14 @@ public sealed class PointingModelService : IDisposable
         var refused = !renamed
             ? $"The pointing model {was} was not changed"
             : $"The pointing model {was} was not renamed, and nothing else typed was saved";
+        // While no file is moved, a sync that waits stands in the way of nothing.
         var changed = Allowed(refused, id, () =>
-        {
-            // With its name kept no file is moved, and a sync that waits stands in the way of nothing.
-            if (renamed) WriteWaiting(id);
-            return _library.Change(id, name, telescope, note, permanentPier);
-        });
+            _library.Change(id, name, telescope, note, permanentPier, moving: () => WriteWaiting(id)));
         return () =>
         {
             var (called, tube) = (Plain(changed.Name), Plain(changed.Telescope));
             Line($"action|save|model={called}|telescope={tube}|permanentPier={changed.PermanentPier}");
+            _storage.Renamed(changed.Id, _library.PointsFile(changed.Id));
             if (changed.Id == _model.Id)
             {
                 _model = changed;
@@ -1301,10 +1299,12 @@ public sealed class PointingModelService : IDisposable
                 }
 
                 if (failed is null) TellMended();
-                // With files left it has been said already, and once the folder is another's it is no longer so.
-                else if (failed is not (PointingModelFilesLeftException or PointingModelFolderTakenException))
-                    StorageWarning?.Invoke(this, $"The pointing model could not start: {failed.Message}. The mount is "
-                                                 + "connected without it. Connect it again");
+                // With files left why has been said already, but not that the syncs promised a place have none.
+                else if (failed is PointingModelFilesLeftException) Say(Missed, NotRecorded);
+                // Once the folder is another connection's it is no longer so.
+                else if (failed is not PointingModelFolderTakenException)
+                    Say(Missed, $"The pointing model could not start: {failed.Message}. The mount is connected without "
+                                + $"it. Connect it again. {NotRecorded}");
             }
         });
         if (done.Task.Wait(ConnectWait)) return;
@@ -1322,6 +1322,10 @@ public sealed class PointingModelService : IDisposable
 
         done.Task.Wait();
     }
+
+    // A sync is measured from the frame that the start makes, so without one there is nothing to record it against.
+    private const string NotRecorded =
+        "Syncs taken since the mount connected were not recorded, and none is until the model has started";
 
     /// <summary>
     /// How long a connect holds the mount's connection up. After that the model goes on starting by itself, with what
@@ -1482,10 +1486,9 @@ public sealed class PointingModelService : IDisposable
         var untold = false;
         foreach (var tell in _requests.Values) untold |= !tell();
         _requests.Clear();
-        SayLost();
-        if (untold)
-            StorageLost?.Invoke(this, "What was last asked of the pointing model was not done: the mount had connected "
-                                      + "again. Ask for it again");
+        SayLost(untold
+            ? "What was last asked of the pointing model was not done: the mount had connected again. Ask for it again"
+            : null);
         WorkGivenUp?.Invoke(this, "The pointing model of the connection before stopped with work unsaved: "
                                   + "the mount has connected again and the files are the new connection's");
     }
@@ -1559,7 +1562,7 @@ public sealed class PointingModelService : IDisposable
     // takes the place of an earlier one there.
     private readonly List<(string Kind, string Text)> _said = [];
     private const string Models = "models", Choice = "choice", Frame = "frame", Writes = "writes", Changes = "changes",
-        Syncs = "syncs";
+        Syncs = "syncs", Missed = "missed";
 
     // The models told of as having a change that is not saved, each with why.
     private Dictionary<Guid, string> _unsavedSaid = [];
@@ -1567,8 +1570,10 @@ public sealed class PointingModelService : IDisposable
     // Something changed since the changes not yet saved were last tried.
     private bool _edited;
 
-    // The tries in a row, as syncs came and since, that left some unwritten; and that the last was made just now.
-    private int _syncTries;
+    // The tries in a row, as syncs came and since, that left some of a model's unwritten; those models told of, each
+    // with why; and that the last try was made just now.
+    private readonly Dictionary<Guid, int> _syncTries = [];
+    private Dictionary<Guid, string> _syncsSaid = [];
     private bool _syncsTried;
 
     private void Say(string kind, string text)
@@ -1617,23 +1622,40 @@ public sealed class PointingModelService : IDisposable
         TellOfSyncs(tried: true);
     }
 
-    // Told at the third try in a row that fails: a log held for a moment is no news. Counted here, as a frame saved in
-    // between says nothing of the points log.
+    // Each model is told of at its own third try in a row that fails: a log held for a moment is no news. Counted here,
+    // as a frame saved in between says nothing of the points log. Once told of, it is named until it is written.
     private void TellOfSyncs(bool tried)
     {
         var unwritten = _storage.Unwritten;
-        if (unwritten.Count == 0)
+        foreach (var written in _syncTries.Keys.Except(unwritten.Select(u => u.Model)).ToList())
+            _syncTries.Remove(written);
+        if (tried)
+            foreach (var u in unwritten)
+                _syncTries[u.Model] = _syncTries.GetValueOrDefault(u.Model) + 1;
+        var told = unwritten.Where(u => _syncTries.GetValueOrDefault(u.Model) >= 3).ToList();
+        var said = string.Join(". ", told.Select(u =>
+            $"The last syncs of the pointing model {Shown(u.Model)} are in use but could not be saved yet: "
+            + $"{u.Why}. They are tried again as the mount tracks and when it disconnects"));
+        _syncsSaid = Tell(Syncs, said, told.ToDictionary(u => u.Model, u => u.Why), _syncsSaid);
+        if (unwritten.Count == 0) Mended(Writes);
+    }
+
+    // Tells of the models something is still so of, each with why. A model more is news; one fewer, or another reason,
+    // only brings what is listed up to date. Gives what has been told now.
+    private Dictionary<Guid, string> Tell(
+        string kind, string said, Dictionary<Guid, string> now, Dictionary<Guid, string> before)
+    {
+        if (now.Count == before.Count && !now.Except(before).Any()) return before;
+        if (now.Keys.Except(before.Keys).Any())
         {
-            _syncTries = 0;
-            Mended(Syncs);
-            Mended(Writes);
+            Say(kind, said);
+            return now;
         }
-        else if (tried && ++_syncTries == 3)
-        {
-            Say(Syncs, string.Join(". ", unwritten.Select(u =>
-                $"The last syncs of the pointing model {Shown(u.Model)} are in use but could not be saved yet: "
-                + $"{u.Why}. They are tried again as the mount tracks and when it disconnects")));
-        }
+
+        _said.RemoveAll(s => s.Kind == kind);
+        if (now.Count > 0) _said.Add((kind, said));
+        TellMended();
+        return now;
     }
 
     // What the library has to say of the models' files since this was last called.
@@ -1645,23 +1667,12 @@ public sealed class PointingModelService : IDisposable
             StorageWarning?.Invoke(this, string.Join(". ", _said.Select(s => s.Text).Append(text)));
         var unsaved = _library.Unsaved;
         var now = unsaved.ToDictionary(u => u.Id, u => u.Why);
-        if (now.Count == _unsavedSaid.Count && !now.Except(_unsavedSaid).Any()) return;
-        var more = now.Keys.Except(_unsavedSaid.Keys).Any();
-        _unsavedSaid = now;
         var said = string.Join(". ", unsaved.Select(u =>
             $"The change to the pointing model {u.Name} is in use but could not be saved yet: {u.Why}. "
             + "It is tried again at the next change and when the mount disconnects"));
-        if (more)
-        {
-            Say(Changes, said);
-        }
-        else
-        {
-            _said.RemoveAll(s => s.Kind == Changes);
-            if (now.Count > 0) _said.Add((Changes, said));
-            TellMended();
-        }
-
+        var told = Tell(Changes, said, now, _unsavedSaid);
+        if (ReferenceEquals(told, _unsavedSaid)) return;
+        _unsavedSaid = told;
         Publish();
     }
 
@@ -1689,7 +1700,8 @@ public sealed class PointingModelService : IDisposable
         if (_said.RemoveAll(s => s.Kind is Changes or Syncs) > 0) TellMended();
     }
 
-    private void SayLost()
+    // All of it as one text, which one alert carries.
+    private void SayLost(string? andAlso = null)
     {
         var syncs = _storage.Unwritten;
         foreach (var (model, count, changes, why) in syncs)
@@ -1701,6 +1713,7 @@ public sealed class PointingModelService : IDisposable
             .. syncs.Select(s => $"{What(s.Syncs, Shown(s.Model))} lost: {s.Why}"),
             .. lost.Select(u =>
                 $"The last change to the pointing model {u.Name} could not be saved and is lost: {u.Why}"),
+            .. andAlso is null ? Array.Empty<string>() : [andAlso],
         ];
         if (said.Length > 0) StorageLost?.Invoke(this, string.Join(". ", said));
 
