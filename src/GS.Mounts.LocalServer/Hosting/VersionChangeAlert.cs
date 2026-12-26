@@ -26,24 +26,20 @@ namespace GS.Mounts.LocalServer.Hosting;
 public static class VersionChangeAlert
 {
     /// <summary>
-    /// Raises what the note has to say, if anything, and clears the note once that alert is marked read. An alert that
-    /// is no longer held is not one that was read.
+    /// Raises what this start or else the note has to say, if anything, and clears the note once that alert is marked
+    /// read. An alert that is no longer held is not one that was read.
     /// </summary>
     /// <param name="alerts">Where it is raised.</param>
     /// <param name="note">The one note of the data folder for this run.</param>
     /// <param name="said">
-    /// What this start itself has to say, for when the note cannot give it: another program held the file.
+    /// What this start itself has to say, or null. It goes before the note's: with the file held by another program,
+    /// the note may still have an earlier text, or none.
     /// </param>
     public static void Watch(IAlertService alerts, VersionChangeNote note, string? said = null)
     {
-        var message = note.Pending;
-        if (message is null && said is not null)
-        {
-            // It may be let go of by now, and then the next start says it again too.
-            note.Set(said);
-            message = said;
-        }
-        if (message is null) return;
+        // The file may be let go of by now, and then the next start says it again too.
+        if (said is not null) note.Set(said);
+        if ((said ?? note.Pending) is not { } message) return;
         var raised = alerts.Raise(
             AlertCatalog.SettingsVersionChange, AlertSeverity.Warning, null, "Settings", message).Id;
         var done = 0;

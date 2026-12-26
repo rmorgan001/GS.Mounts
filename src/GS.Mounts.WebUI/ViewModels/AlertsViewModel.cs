@@ -311,6 +311,11 @@ public sealed record Toast(Alert Alert, DateTime? Until);
 /// <summary>
 /// The messages in the corner of one page: critical alerts stay until dismissed, errors go after 15 seconds, and
 /// warnings show only if chosen. Three show at once. A repeat updates its message's count and makes no new one.
+/// <para>
+/// That of a change of version is unlike the others: it is raised before any page is open, and it says that the
+/// settings are not those the user last had. While it is open it shows on every page, first, whatever is chosen, until
+/// it is closed or marked read.
+/// </para>
 /// </summary>
 public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = null)
 {
@@ -322,8 +327,9 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
 
     private readonly TimeProvider _time = time ?? TimeProvider.System;
     // How bad each alert was when last looked at: a new one, or one grown worse, is news. Those there when the page
-    // opened are not.
-    private readonly Dictionary<long, AlertSeverity> _seen = alerts.All().ToDictionary(a => a.Id, a => a.Severity);
+    // opened are not, but for one that is always shown.
+    private readonly Dictionary<long, AlertSeverity> _seen =
+        alerts.All().Where(a => !Always(a)).ToDictionary(a => a.Id, a => a.Severity);
     private readonly List<Toast> _toasts = [];
 
     /// <summary>Show warnings too.</summary>
@@ -332,10 +338,12 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
     /// <summary>Which levels the page in view shows. A message of another level is kept for a page that does.</summary>
     public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
 
-    private IEnumerable<Toast> Here => _toasts.Where(t => Shows(t.Alert.Severity));
+    private static bool Always(Alert alert) => alert.Key == AlertCatalog.SettingsVersionChange && alert.Open;
 
-    /// <summary>The messages to show, newest first.</summary>
-    public IReadOnlyList<Toast> Shown => [.. Here.Reverse().Take(Most)];
+    private IEnumerable<Toast> Here => _toasts.Where(t => Always(t.Alert) || Shows(t.Alert.Severity));
+
+    /// <summary>The messages to show: that of a change of version, and then the newest first.</summary>
+    public IReadOnlyList<Toast> Shown => [.. Here.Reverse().OrderByDescending(t => Always(t.Alert)).Take(Most)];
 
     /// <summary>How many more wait behind those shown.</summary>
     public int More => Math.Max(0, Here.Count() - Most);
@@ -357,10 +365,12 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
             _seen[alert.Id] = alert.Severity;
             if (known && alert.Severity <= before) continue;
             if (alert.Acknowledged || alert.Quiet || alert.Severity == AlertSeverity.Info
-                || (alert.Severity == AlertSeverity.Warning && !Warnings)) continue;
-            // In place of any message of it already showing. A critical alert stays; the others go by themselves.
+                || (alert.Severity == AlertSeverity.Warning && !Warnings && !Always(alert))) continue;
+            // In place of any message of it already showing. A critical alert stays, as does that of a change of
+            // version; the others go by themselves.
+            var stays = alert.Severity == AlertSeverity.Critical || Always(alert);
             _toasts.RemoveAll(t => t.Alert.Id == alert.Id);
-            _toasts.Add(new Toast(alert, alert.Severity == AlertSeverity.Critical ? null : now + ErrorFor));
+            _toasts.Add(new Toast(alert, stays ? null : now + ErrorFor));
         }
         foreach (var gone in _seen.Keys.Except(all.Select(a => a.Id)).ToList()) _seen.Remove(gone);
     }

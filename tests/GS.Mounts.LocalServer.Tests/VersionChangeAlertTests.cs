@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.LocalServer.Hosting;
@@ -366,48 +367,119 @@ public sealed class VersionChangeAlertTests : IDisposable
         Said(alerts).ShouldHaveSingleItem().Count.ShouldBe(1);
     }
 
+    // An earlier notice was never read, and the note was held while this start made its change and not since.
+    [Fact]
+    public void What_this_start_did_is_said_and_not_an_earlier_notice()
+    {
+        ChangeOfVersion("An earlier one.");
+        VersionChangeNote note;
+        using (new FileStream(
+                   Path.Combine(_folder, VersionChangeNote.Name), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            note = Note();
+            note.Set("Put back.").ShouldBeFalse();
+        }
+        using var alerts = Service();
+
+        VersionChangeAlert.Watch(alerts, note, "Put back.");
+
+        Said(alerts).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+        Note().Pending.ShouldBe("Put back.");
+    }
+
+    // A page opened after the start, which every page is, with the choices of a new user. A mount's own pages show no
+    // warnings by default.
+    private ToastsViewModel Page(IAlertService alerts)
+    {
+        var corner = new ToastsViewModel(alerts, _time) { Shows = new PageNoticeSettings().Shows };
+        corner.Refresh();
+        return corner;
+    }
+
     // The X of its message, in the corner of a page.
     [Fact]
     public void Closing_its_message_acknowledges_it_and_it_is_not_raised_at_the_next_start()
     {
         using (var first = Service())
         {
-            var corner = new ToastsViewModel(first, _time) { Warnings = true };
             ChangeOfVersion("Put back.");
             Start(first);
-            corner.Refresh();
+            var corner = Page(first);
+            var other = Page(first);
 
-            corner.Dismiss(corner.Shown.ShouldHaveSingleItem().Alert.Id);
+            var shown = corner.Shown.ShouldHaveSingleItem();
+            (shown.Alert.Message, shown.Until).ShouldBe(("Put back.", null));
+            corner.Dismiss(shown.Alert.Id);
             Told();
 
             corner.Shown.ShouldBeEmpty();
             Said(first).ShouldHaveSingleItem().Acknowledged.ShouldBeTrue();
             Note().Pending.ShouldBeNull();
+            corner.Refresh();
+            corner.Shown.ShouldBeEmpty();
+            // Another page that had it, and one opened now.
+            other.Refresh();
+            other.Shown.ShouldBeEmpty();
+            Page(first).Shown.ShouldBeEmpty();
         }
 
         using var next = Service();
         Start(next);
 
         Unread(next).ShouldBeEmpty();
+        Page(next).Shown.ShouldBeEmpty();
     }
 
     [Fact]
-    public void Its_message_going_by_itself_and_another_s_being_closed_acknowledge_nothing()
+    public void Its_message_stays_until_it_is_closed_or_marked_read_elsewhere()
     {
         using var alerts = Service();
-        var corner = new ToastsViewModel(alerts, _time) { Warnings = true };
         ChangeOfVersion("Put back.");
         Start(alerts);
-        alerts.Raise(AlertCatalog.ServerClock, AlertSeverity.Warning, null, "Server", "The clock is out");
-        corner.Refresh();
+        var corner = Page(alerts);
 
-        corner.Dismiss(corner.Shown.Single(t => t.Alert.Key == AlertCatalog.ServerClock).Alert.Id);
-        _time.Advance(ToastsViewModel.ErrorFor);
+        _time.Advance(TimeSpan.FromHours(12));
         corner.Refresh();
+        corner.Shown.ShouldHaveSingleItem().Alert.Message.ShouldBe("Put back.");
 
+        alerts.Acknowledge(Said(alerts).Single().Id);
+        corner.Refresh();
         corner.Shown.ShouldBeEmpty();
-        alerts.All().Count(a => a.Unread).ShouldBe(2);
+    }
+
+    [Fact]
+    public void Others_raised_before_the_page_opened_are_not_shown_and_closing_another_s_message_acknowledges_nothing()
+    {
+        using var alerts = Service();
+        ChangeOfVersion("Put back.");
+        Start(alerts);
+        alerts.Raise(AlertCatalog.ServerClock, AlertSeverity.Error, null, "Server", "The clock is out");
+        var corner = Page(alerts);
+        corner.Shown.ShouldHaveSingleItem().Alert.Key.ShouldBe(AlertCatalog.SettingsVersionChange);
+
+        var later = alerts.Raise(AlertCatalog.Phone("ntfy"), AlertSeverity.Error, null, "Phone", "Not sent");
+        corner.Refresh();
+        corner.Dismiss(later.Id);
+
+        corner.Shown.ShouldHaveSingleItem();
+        alerts.All().Count(a => a.Unread).ShouldBe(3);
         Note().Pending.ShouldBe("Put back.");
+    }
+
+    [Fact]
+    public void Its_message_is_not_pushed_behind_newer_ones()
+    {
+        using var alerts = Service();
+        ChangeOfVersion("Put back.");
+        Start(alerts);
+        var corner = Page(alerts);
+
+        for (var i = 1; i <= ToastsViewModel.Most; i++)
+            alerts.Raise(AlertCatalog.Phone($"channel{i}"), AlertSeverity.Error, null, "Phone", $"Not sent {i}");
+        corner.Refresh();
+
+        corner.Shown.Select(t => t.Alert.Message).ShouldBe(["Put back.", "Not sent 3", "Not sent 2"]);
+        corner.More.ShouldBe(1);
     }
 
     // The service, with a count of those who listen, and ways to tell them and to hide what it holds.
