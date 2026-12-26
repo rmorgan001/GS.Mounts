@@ -13,7 +13,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Security.AccessControl;
 using System.Security.Cryptography;
+using System.Security.Principal;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
@@ -1580,9 +1582,7 @@ public sealed class VersionChangeTests : IDisposable
 
         for (var stop = 0; stop < count; stop++)
         {
-            foreach (var folder in Directory.GetDirectories(_data.Path)) Directory.Delete(folder, true);
-            foreach (var file in Directory.GetFiles(_data.Path)) File.Delete(file);
-            CopyFolder(stops.File($"{stop}"), _data.Path);
+            GoBackTo(stops.File($"{stop}"));
 
             Start("0.1.15", note: Note());
 
@@ -2019,6 +2019,156 @@ public sealed class VersionChangeTests : IDisposable
         Start("0.1.14", note: Note()).ShouldBe(VersionChangeResult.Nothing);
         Note().Pending.ShouldBeNull();
         File.Exists(_data.File(@".gsmounts-kept-0123\made\settings.json")).ShouldBeTrue();
+    }
+
+    // --- How long the live files are tried to be filed ---
+
+    // Neither is mended by waiting, and each would be met again at every try.
+    [Theory]
+    [InlineData("a link to nowhere")]
+    [InlineData("a file where the version's folder is to be")]
+    [InlineData("a folder that may not be listed")]
+    [InlineData("a version's folder that may not be listed")]
+    public void What_waiting_does_not_mend_fails_the_filing_at_once(string what)
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        var before = AllText(_data.Path);
+        var pauses = 0;
+        VersionChangeResult Started() => Start("0.1.14", pause: () => pauses++);
+        VersionChangeResult result;
+        switch (what)
+        {
+            case "a link to nowhere":
+                var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+                using (new Junction(_data.File(@"Pec\Mount2Logs"), gone))
+                {
+                    Directory.Delete(gone);
+                    result = Started();
+                }
+                break;
+            case "a file where the version's folder is to be":
+                File.WriteAllText(Set("0.1.15"), "in the way");
+                result = Started();
+                File.Delete(Set("0.1.15"));
+                break;
+            default:
+                var folder = what.Contains("version")
+                    ? Directory.CreateDirectory(Set("0.1.15"))
+                    : new DirectoryInfo(_data.File(@"Pec\Mount1Logs"));
+                var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!,
+                    FileSystemRights.ListDirectory, AccessControlType.Deny);
+                var access = folder.GetAccessControl();
+                access.AddAccessRule(refused);
+                folder.SetAccessControl(access);
+                try
+                {
+                    result = Started();
+                }
+                finally
+                {
+                    access.RemoveAccessRule(refused);
+                    new DirectoryInfo(folder.FullName).SetAccessControl(access);
+                }
+                break;
+        }
+
+        pauses.ShouldBe(0);
+        result.Kind.ShouldBe(VersionChangeKind.KeptLive);
+        result.Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
+        ShouldBeUntouched(before, 5051);
+        Start("0.1.14").Kind.ShouldBe(VersionChangeKind.PutBack); // and once it is mended
+    }
+
+    // The clock moves only in the pauses.
+    [Fact]
+    public void A_file_that_stays_held_is_waited_for_two_seconds_in_all_and_not_that_long_at_each_step()
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Save("0.1.15", 5052);
+        var waited = TimeSpan.Zero;
+
+        // The newest set of the other version cannot be moved: that is tried within each try.
+        using (new FileStream(Path.Combine(Set("0.1.15"), Curve), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Folders(pause: () =>
+            {
+                waited += TimeSpan.FromMilliseconds(400);
+                _time.Advance(TimeSpan.FromMilliseconds(400));
+            }).FileLive(V("0.1.15")).ShouldBeFalse();
+
+        waited.ShouldBe(TimeSpan.FromMilliseconds(2000));
+        ShouldBeOf(5051, Set("0.1.15"));
+        Directory.GetDirectories(Set("0.1.15"), ".*").ShouldBeEmpty();
+        Folders().FileLive(V("0.1.15")).ShouldBeTrue();
+        ShouldBeOf(5052, Set("0.1.15"));
+    }
+
+    // A copy made again would not be hidden: nothing but the length and the time is taken from the live file.
+    [Fact]
+    public void What_one_try_at_filing_has_copied_the_next_does_not_copy_again()
+    {
+        Save("0.1.15", 5051);
+        var held = new FileStream(_data.File(Model), FileMode.Open, FileAccess.Read, FileShare.None);
+        var pauses = 0;
+
+        Folders(pause: () =>
+        {
+            pauses++;
+            var part = Directory.GetDirectories(Set("0.1.15"), ".tmp-*").ShouldHaveSingleItem();
+            File.SetAttributes(Path.Combine(part, Curve), FileAttributes.Hidden);
+            // Gone before the next try, and so not to be in the set.
+            File.Delete(_data.File("sites.json"));
+            held.Dispose();
+        }).FileLive(V("0.1.15")).ShouldBeTrue();
+
+        pauses.ShouldBe(1);
+        File.GetAttributes(Path.Combine(Set("0.1.15"), Curve)).HasFlag(FileAttributes.Hidden).ShouldBeTrue();
+        Text(Set("0.1.15"), Model).ShouldBe("model of 5051");
+        File.Exists(Path.Combine(Set("0.1.15"), "sites.json")).ShouldBeFalse();
+        Directory.GetDirectories(Set("0.1.15"), ".*").ShouldBeEmpty();
+    }
+
+    // A start is stopped before each step on the disk, by taking all there is then and going on from that.
+    [Fact]
+    public void A_stop_at_any_step_of_putting_a_set_back_loses_nothing_and_it_is_said_once()
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        using var stops = new TempDirectory();
+        var count = 0;
+        var folders = new VersionFolders(_data.Path,
+            new SnapshotEnvironment("9.9.9", "Windows test", ".NET test", () => "7.1"), 3, 1, (_, _) => { }, _time)
+        {
+            Step = () => CopyFolder(_data.Path, stops.File($"{count++}"))
+        };
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time, Note()).Kind.ShouldBe(VersionChangeKind.PutBack);
+        count.ShouldBeGreaterThan(10);
+
+        for (var stop = 0; stop < count; stop++)
+        {
+            GoBackTo(stops.File($"{stop}"));
+            var at = $"stopped at {stop} of {count}";
+
+            Start("0.1.14", note: Note());
+
+            ShouldBeOf(5050, _data.Path);
+            ShouldBeOf(5051, Set("0.1.15"));
+            Note().Pending.ShouldNotBeNull(at).ShouldStartWith("The settings of GS.Mounts 0.1.14, last saved",
+                customMessage: at);
+            Note().Clear().ShouldBeTrue();
+            Folders().Write(V("0.1.14"), "startup").ShouldBeTrue();
+            EarlierSets("0.1.14").ShouldBeEmpty(at);
+            Start("0.1.14", note: Note()).ShouldBe(VersionChangeResult.Nothing, at);
+            Note().Pending.ShouldBeNull(at);
+        }
+    }
+
+    private void GoBackTo(string stop)
+    {
+        foreach (var folder in Directory.GetDirectories(_data.Path)) Directory.Delete(folder, true);
+        foreach (var file in Directory.GetFiles(_data.Path)) File.Delete(file);
+        CopyFolder(stop, _data.Path);
     }
 
     // The older version ran, and its settings are in use since the newer could not have its own put back.

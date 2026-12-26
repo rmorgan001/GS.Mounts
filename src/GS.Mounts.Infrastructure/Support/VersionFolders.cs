@@ -151,6 +151,9 @@ public sealed class VersionFolders
     private const int Tries = 10;
     private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(100);
 
+    // For how long the live files are tried to be filed at a change of version, from the first failure.
+    private static readonly TimeSpan FilingTime = TimeSpan.FromSeconds(2);
+
     // What a set is made of. The folders have the names they have in the data folder.
     internal static readonly string[] Trees = ["Pec", "PointingModels"];
     private static readonly string[] Files = [Settings, Sites, About];
@@ -187,6 +190,16 @@ public sealed class VersionFolders
     private readonly HashSet<string> _seenTo = new(StringComparer.OrdinalIgnoreCase);
     private bool _saidNewer;
     private bool _saidDeleted;
+    // There while live files are filed at a change of version.
+    private Filing? _filing;
+
+    // The new set is built in the one folder at each try, so that what has been copied is not copied again.
+    private sealed class Filing(string part)
+    {
+        public string Part => part;
+        public Exception? Failure { get; set; }
+        public long? FailedAt { get; set; }
+    }
 
     /// <summary>The sets of a data folder's settings.</summary>
     /// <param name="dataFolder">The folder of settings.json, sites.json, Pec and PointingModels.</param>
@@ -267,8 +280,8 @@ public sealed class VersionFolders
 
     /// <summary>
     /// Files the live files to the version that wrote them, for a change of version: <see cref="Write"/> for a version
-    /// that is not the running one. A file held is waited for, for about a second. Never throws: a failure is logged,
-    /// once.
+    /// that is not the running one. A file held is waited for, for about two seconds in all; what waiting does not
+    /// mend, as a folder that cannot be listed, fails it at once. Never throws: a failure is logged, once.
     /// </summary>
     /// <param name="was">The version that wrote the live files.</param>
     /// <returns>True if the newest set of that version is now as the live files are, with nothing left out.</returns>
@@ -276,20 +289,43 @@ public sealed class VersionFolders
 
     private bool FileLive(BuildVersion was, Missed? missed)
     {
-        for (var attempt = 1;; attempt++)
+        lock (_gate)
         {
-            lock (_gate)
+            var filing = new Filing(Path.Combine(FolderOf(was), PartSet + Guid.NewGuid().ToString("N")));
+            _filing = filing;
+            try
             {
-                missed?.Clear();
-                if (TryWrite(was, "version-change", own: false, out var failures, missed)) return true;
-                if (attempt == Tries)
+                for (var attempt = 1;; attempt++)
                 {
-                    foreach (var failure in failures) _log(true, failure);
-                    return false;
+                    missed?.Clear();
+                    if (TryWrite(was, "version-change", own: false, out var failures, missed)) return true;
+                    if (attempt == Tries || !IsWorthWaiting(filing.Failure))
+                    {
+                        foreach (var failure in failures) _log(true, failure);
+                        return false;
+                    }
+                    Pause();
                 }
             }
-            Pause();
+            finally
+            {
+                _filing = null;
+                if (Directory.Exists(filing.Part))
+                    Attempt("removing a part set", () => FolderMirror.Remove(filing.Part));
+            }
         }
+    }
+
+    // Only a file, or a file in a folder, that is held for a moment; and only so long.
+    private bool IsWorthWaiting(Exception? failure)
+    {
+        // Access denied, a sharing violation or a lock.
+        var held = failure is UnauthorizedAccessException
+                   || (failure is IOException and not OutOfReachException
+                       && (failure.HResult & 0xFFFF) is 5 or 32 or 33);
+        if (!held) return false;
+        _filing!.FailedAt ??= _time.GetTimestamp();
+        return _time.GetElapsedTime(_filing.FailedAt.Value) < FilingTime;
     }
 
     /// <summary>
@@ -603,7 +639,7 @@ public sealed class VersionFolders
             var sites = Live(Sites, patient: own);
             if (own && !MayWrite(version, settings, sites)) return false;
 
-            Directory.CreateDirectory(folder);
+            MakeFolder(folder);
             PutRight(folder);
             var newest = Newest(folder, own ? version : null);
             // The settings are kept without what cannot be read. But what is filed at a change of version may be
@@ -631,6 +667,7 @@ public sealed class VersionFolders
         }
         catch (Exception e)
         {
+            _filing?.Failure = e;
             failures = [$"Settings of {version} ({trigger}) not kept: {e.Message}"];
             try
             {
@@ -694,7 +731,13 @@ public sealed class VersionFolders
         int? leaving = newest is null ? null : NumberInEarlier(folder, newest.Number);
         var number = (leaving ?? Highest(folder)) + 1;
         var made = Build(folder, version, trigger, settings, sites, number);
-        foreach (var tree in Trees) CopyLive(tree, made, () => { }, missed);
+        foreach (var tree in Trees)
+        {
+            // The mirror leaves what an earlier try copied of a live folder that has gone since.
+            if (_filing is not null && !Directory.Exists(Path.Combine(_data, tree)))
+                FolderMirror.Remove(Path.Combine(made, tree));
+            CopyLive(tree, made, () => { }, missed);
+        }
         foreach (var live in missed?.All().ToArray() ?? [])
         {
             // A set has the layout of the data folder.
@@ -1342,7 +1385,7 @@ public sealed class VersionFolders
     private string Build(
         string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, int number)
     {
-        var made = Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"));
+        var made = _filing?.Part ?? Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"));
         Fill(made, version, trigger, settings, sites, number);
         return made;
     }
@@ -1350,10 +1393,12 @@ public sealed class VersionFolders
     private void Fill(
         string made, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, int number)
     {
-        Directory.CreateDirectory(made);
+        MakeFolder(made);
         settings["appVersion"] = version.ToString();
         Save(Path.Combine(made, Settings), settings);
-        if (sites is not null)
+        // From an earlier try, before the live ones went.
+        if (sites is null) File.Delete(Path.Combine(made, Sites));
+        else
         {
             sites["appVersion"] = version.ToString();
             Save(Path.Combine(made, Sites), sites);
@@ -1365,7 +1410,7 @@ public sealed class VersionFolders
     // On the disk before it is put in place, so that a power cut leaves no empty file under a good name.
     private static void Save(string path, JsonObject content)
     {
-        using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write);
         WriteTo(stream, content);
         stream.Flush(flushToDisk: true);
     }
@@ -1402,6 +1447,8 @@ public sealed class VersionFolders
     private void PutRight(string folder)
     {
         if (!Directory.Exists(folder)) return;
+        // Throws for one that cannot be listed.
+        PartsIn(folder);
         foreach (var exchange in new[] { Whole, FilesOnly })
         {
             var leaving = Path.Combine(folder, exchange.Leaving);
@@ -1421,7 +1468,7 @@ public sealed class VersionFolders
                 Directory.Delete(leaving, true);
             }
         }
-        foreach (var part in Directory.GetDirectories(folder, PartSet + "*"))
+        foreach (var part in Directory.GetDirectories(folder, PartSet + "*").Where(p => p != _filing?.Part))
             Attempt("removing a part set", () => FolderMirror.Remove(part));
     }
 
@@ -1438,6 +1485,10 @@ public sealed class VersionFolders
         catch (DirectoryNotFoundException)
         {
             return [];
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            throw new OutOfReachException($"{folder} cannot be listed: {e.Message}", e);
         }
     }
 
@@ -1461,7 +1512,8 @@ public sealed class VersionFolders
                 action();
                 return;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < Tries)
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException && attempt < Tries
+                                      && (_filing is null || IsWorthWaiting(e)))
             {
                 Pause();
             }
