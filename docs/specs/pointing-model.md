@@ -423,7 +423,7 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 
 ### 10.1 Files
 
-- Same layout as PEC (a folder per mount): `PointingModels\Mount{N}\{name}.json`, the model file: the model’s own fields (section 10.2). It is small and is rewritten (atomically) only when one of those changes, never on every sync. Beside it, {name}.points.jsonl: an append-only log, one JSON line per measurement and per later change to one (excluded, included, superseded). It is never rewritten, so a sync costs one short append however long the history. And one frame.json per slot holding the live frame state (U, O, R, last counts, integrity), a few hundred bytes.
+- Same layout as PEC (a folder per mount): `PointingModels\Mount{N}\{name}.json`, the model file: the model’s own fields (section 10.2). It is small and is rewritten (atomically) only when one of those changes, never on every sync. Beside it, {name}.points.jsonl: an append-only log, one JSON line per measurement and per later change to one (excluded, included, superseded). It is rewritten only when a series is deleted, so a sync costs one short append however long the history. And one frame.json per slot holding the live frame state (U, O, R, last counts, integrity), a few hundred bytes.
 - **File names**: the model name with characters invalid in Windows file names replaced by `_`, trimmed, at most 64 characters; reserved names (`CON`, `NUL`, …) get a `_` suffix. A name that would clash with an existing file gets “ (2)”, “ (3)”, … The model’s own id inside the file is what links frames and settings, so renaming a model renames its file without breaking anything.
 - The active model per slot is stored in the slot’s settings, by model id.
 - `PointingModels\Mount{N}\deleted\`: deleted model files, kept 30 days for Undo (section 11).
@@ -458,7 +458,17 @@ The file holds nothing else. Measurements are in the model’s append-only point
   returned, never inside the counter write, so the 1 ms sync budget is untouched.
 - **One service on the files**: a mount’s folder is read and written by one service at a time, the one that connected last. A worker still at a long fit when its connection closed is not stopped: it goes on, and saves, until the mount connects again. The new connection’s service then takes the folder, once the write the old worker is in the middle of has ended, and the old worker ends without writing again: what it had not yet saved is given up, and the log says so with a warning. A run of writes that belong together (a series copied forward, the syncs an undo moves, a model taken for this mount) is finished before the folder changes hands or is not begun. If that write has not ended after 10 s the new service does not start, and the mount is connected without the model, as when it cannot start for any other reason.
 - **What a crash means**: writing ahead of the counter write would break the sync budget, so the spec does not promise that the frame state on disk matches the controller after a crash. Instead frame.json carries a clean-exit flag, cleared synchronously during connect: before connect returns and before any counter write is allowed, so a crash right after the first sync can’t leave a stale “clean” flag on disk. Connect has no 1 ms budget, so this costs nothing that matters. It is set only while the mount is parked or disconnected: at park, at an orderly disconnect and on every orderly shutdown of the server. It is cleared again at unpark and before the next move, so a crash while observing after an earlier park can’t look clean, and a disconnect caused by a lost link or lost power (the `IOException` of the mid-session power check) never sets it. Orderly shutdown means: the Windows session ending (logoff or shutdown), a service stop and an update restart, after the axes have been stopped and before the process exits (the same path that raises the “process is ending” notice). If the synchronous write fails, connect still succeeds but the frame is Uncertain. If it is not set at the next connect, the frame is Uncertain and is confirmed by the normal two-sync rule (section 3.3), never silently Valid.
-- **Write failure**: keep the state in memory, retry with back-off (1, 5, 30 s), raise a warning alert after 3 failures. Never delete or truncate the existing file.
+- **Write failure**: what could not be written is kept, is in use and is tried again; the existing file is never
+  deleted or truncated.
+  - A sync, or a change to which are used, is tried once as it is taken, so that the next sync does not wait. It is
+    tried again with the next one, whenever the frame is saved (at least every 30 s while the position is read), for
+    about a second before its model is renamed, deleted, copied, exported or left for another, and for about a second
+    as the mount disconnects or the server stops. It belongs to its model, whatever its file is called by then. From
+    the third try in a row that fails the user is told, until it is written.
+  - The frame is tried for about a second at each save. The user is told at the second save in a row that fails, or at
+    once when the mount disconnects.
+  - What still cannot be written at the very end is lost. That is said in an alert of its own
+    (`slot{n}.pointingmodel.lost`), with how many syncs and of which model, which stays until it is read.
 - **Validation before load**: typed deserialisation, then these checks. A model file: `SchemaVersion` is the current
   one, `Id` is not empty, `Name` is not empty, and `Telescope` and `Note` are there. frame.json: `SchemaVersion` is the
   current one, `FrameId` is not empty, `Raw`, `Offset`, `LastCount`, `Reference`, `StepsPerRevolution` and `Modulus`
@@ -470,17 +480,44 @@ The file holds nothing else. Measurements are in the model’s append-only point
   where it is, its `.bak` is not used in its place, and it is said. Until then it was treated as damaged.
   - At a connect a held file is waited for, for about a second; several held model files cost the wait of one. The
     points log of the model in use is waited for too.
-  - If a model file is still held, the alert names the file and the model in use instead. If no other model can be
-    read, none is made: the mount connects without the pointing model, and the alert says to connect it again.
+  - If a model file is still held, the alert names the file and the model in use instead, and says to choose the other
+    again once the file is let go. It is looked for when the frame is saved, and is then in the list without a new
+    connect. If no other model can be read, none is made: the mount connects without the pointing model, and the alert
+    says to connect it again. The same when it is the points log of the model in use that is held.
+  - The points log of another model, or of a deleted one, is read only to show its score and number of syncs. While it
+    is held these are not known, and nothing else is stopped.
   - A model that was read on this connection stays in the list, as it was, if its file is held later.
+  - A file that is missing when it is looked for and back a moment later is read. Only one that was read and found
+    damaged goes to `corrupt\`.
 - **A change that cannot be saved** (a name that leaves the file’s name as it is, the telescope, note, site and the
   rest of 10.2): it stays in use, and the user is told once that it is not saved yet and why. It is tried again at the
   next change, whenever the frame is saved (at least every 30 s while the position is read), and for about a second as
-  the mount disconnects or the server stops. The alert ends when it is saved. If it cannot be saved at the end, the
-  alert says that it is lost, and the log names the file. It is never written over a newer file or another model’s.
-- **Refused actions**: a rename, delete or undo of a delete that is refused, for a held or a newer file, is said on the
-  page to the one who asked, with the reason, and nothing is changed. The files of a model are moved together or not at
-  all: when one cannot be moved, those moved before it are put back.
+  the mount disconnects or the server stops. The alert ends when it is saved, and follows the reason if that becomes
+  another. If it cannot be saved at the end, it is said to be lost, as a sync is, and the log names the file. It is
+  never written over a newer file or another model’s.
+- **Refused actions**: a rename, delete, undo of a delete, choice, new model, copy or export that is refused, for a held
+  or a newer file, is said on the page to the one who asked, with the reason, and nothing is changed. The reason is in
+  English, as all that comes from the service is.
+  - A model’s points log is read before the model is put in use, so one that cannot be read is not chosen and the one
+    in use stays as it was. The model in use is not deleted while none of the others can be read to take its place.
+  - A rename or delete is also refused while a sync that waits cannot be written to the points log.
+  - A request the worker has not come to when the next connection takes the files is refused. If the one who asked had
+    stopped waiting by then, it is said by the alert of what is lost.
+- **Moving a model’s files** (rename, delete, undo): the points log is copied to its new place first, the backups and
+  then the model file are moved, and the old points log is deleted last. Wherever this is stopped, as by the computer
+  going off, the model is there once and has all its syncs; at worst a spare copy of the log is left and the newest
+  backup is not. When a file is refused, those moved before it are put back.
+  - A spare log with nothing in it that the model’s own lacks does not take the name: the next rename or undo writes
+    over it. A deleted model with no log of its own takes back one that has its name, unless that is another deleted
+    model’s.
+  - A `deleted\` folder with a points log and no model file is not cleared after 30 days.
+  - A copy is made of the log first too. If the log cannot be read, no model is made.
+- **When the alert ends**: `slot{n}.pointingmodel.files` ends when what it told of is put right, and at a connect that
+  finds nothing wrong. When only a part is, the rest is listed again without a sound. That a model was saved with no
+  new backup is told once and does not come back with it.
+- **A slow connect**: the mount’s connection waits 30 s at most for the model. After that the mount is connected, the
+  model goes on starting, the syncs taken meanwhile wait for it, and the alert says that it is not ready yet. The alert
+  ends when it is, or says why it could not start.
 - **Newer files** (built 2026-12-26; `PointingModelFormat`): a model file or frame.json with a higher `SchemaVersion` is
   left exactly as it is: not loaded, moved or written, its `.bak` not used in its place, and it is said (the alert
   `slot{n}.pointingmodel.files`). (This section said such a file is opened read-only; it is not opened.)
@@ -490,8 +527,8 @@ The file holds nothing else. Measurements are in the model’s append-only point
     frame.json is held, or is older and cannot be brought up to date.
   - The model is then not tried again on that connection, but at the next one, or when the server’s switch is turned
     off and on. There is one alert and one wait.
-  - A frame.json first found to be newer or held at a save is told of once, as at a connect. A held one is saved again
-    later; a newer one is left until the next connect.
+  - A frame.json first found at a save to be newer, or still held at the second save, is told of once. A held one is
+    saved again later; a newer one is left until the next connect.
 - **Older files**: a chain of steps from each older format to the current one; there are none yet. The file from before
   is kept as `{file name}.v{n}.bak`, such as `Model 1a.json.v1.bak`. If a step is missing or fails, the file is left as
   it is and said.
