@@ -235,21 +235,17 @@ public sealed class MountStateService : IMountStateService, IDisposable
     }
 
     /// <summary>One poll: measure, let the pointing layer act on it, publish. False if the mount did not answer.</summary>
-    public bool PollOnce()
+    public bool PollOnce() => PollOnce(out _);
+
+    // The interval to leave before the next poll is read once, after the pointing layer has acted on this one, and
+    // is both what the poll thread waits and what the gap is held against. A poll that finds a slew over is followed
+    // by the idle interval: noted before the layer had acted, its gap was held against the moving one, and the end
+    // of every slew counted as a poll late.
+    private bool PollOnce(out TimeSpan interval)
     {
         var sample = TryMeasure();
         if (sample is not null)
         {
-            lock (_polls)
-            {
-                _polls.Enqueue(sample.SentTicks);
-                _asked.Enqueue(NextInterval);
-                if (_polls.Count > RatePolls)
-                {
-                    _polls.Dequeue();
-                    _asked.Dequeue();
-                }
-            }
             try
             {
                 if (sample.Quality == PositionQuality.Good)
@@ -265,6 +261,18 @@ public sealed class MountStateService : IMountStateService, IDisposable
                 System.Diagnostics.Trace.TraceError("Updating the pointing layer: {0}", e.Message);
             }
         }
+        interval = NextInterval;
+        if (sample is not null)
+            lock (_polls)
+            {
+                _polls.Enqueue(sample.SentTicks);
+                _asked.Enqueue(interval);
+                if (_polls.Count > RatePolls)
+                {
+                    _polls.Dequeue();
+                    _asked.Dequeue();
+                }
+            }
         WatchForLoss(sample);
         Publish(sample);
         return sample is not null;
@@ -412,9 +420,9 @@ public sealed class MountStateService : IMountStateService, IDisposable
             var start = _clock.GetTimestamp();
             try
             {
-                PollOnce();
+                PollOnce(out var interval);
                 // A target minimum: a slow poll is followed at once, and missed turns are not made up.
-                var next = start + (long)(NextInterval.TotalSeconds * _clock.TimestampFrequency);
+                var next = start + (long)(interval.TotalSeconds * _clock.TimestampFrequency);
                 _waiter.WaitUntil(next, _stop.Token);
             }
             catch (Exception e)

@@ -44,6 +44,20 @@ until the testing by hand is done. Each was shown by a test that failed first.
   altered: `UiLog.Changed` took an array and a list holding the same as different. Leaving the gamepad panel was
   logged as `GamepadLearnCancelled` with no button being learned.
 
+**The second run, 18:41 to 19:13 (`...\12-25-26-1`):** the server restarted, so listening on the network, and
+ConformU again with no errors and no issues, FindHome among its tests this time. The false alert did not show: it
+depends on where the polls fall.
+
+- **Fixed on the same branch: a second of poll rate warning** at 19:00:33, as one slew ended and the next began.
+  `MountStateService` noted the interval each poll's gap is held against before the pointing layer had acted on the
+  poll, so the poll that found a slew over was held against the moving interval and then followed by the idle one:
+  200 ms late on paper at the end of every slew. The interval is now read once, after the layer has acted, and is
+  both what the poll thread waits and what the gap is held against.
+- **DeviceState was over ConformU's 0.1 s again**, 0.152 s, again on the first call after connecting. The server's
+  own part of a first call, measured in a fresh test process on the development computer, is 2 ms. The rest is
+  between the two programs or in ConformU, and these logs cannot say which: the telescope driver's `LogFinished`
+  does not write the line with each call's duration that `ComObjectBase` writes for the other objects. Left.
+
 **Seen and left, each as built:**
 
 - **No codes for the phone.** Network access and the PIN were saved at 17:59:57 and Phone access ticked at 18:00:24,
@@ -51,8 +65,8 @@ until the testing by hand is done. Each was shown by a test that failed first.
 - **The site.** ConformU's test of writing the latitude and longitude made mount 1's site a copy of its own, no
   longer linked to the saved site, and raised the notice that says so. The values are as before. Choose the site
   again in the mount's Setup to link it.
-- **DeviceState took 0.119 s**, against ConformU's 0.1 s, once: the first call after connecting. Every other call
-  was fast. To be looked at if it shows on another run.
+- **DeviceState took 0.119 s**, against ConformU's 0.1 s, once: the first call after connecting. See the second
+  run, above.
 - `DriverVersion` is "0.1": ASCOM asks for the major and minor numbers only.
 
 **Decided by the owner the same evening, and done on the same branch:**
