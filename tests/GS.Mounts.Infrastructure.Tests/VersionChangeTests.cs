@@ -393,7 +393,8 @@ public sealed class VersionChangeTests : IDisposable
         Ran("0.1.14", 5049);
         Ran("0.1.14", 5050);
         Save("0.1.15", port);
-        Put(_data.Path, Curve, "another curve");
+        // Of another length, by which with the time a copy is told from the file.
+        Put(_data.Path, Curve, Another);
         var folders = Folders(pause: () => { });
 
         using (HoldLiveCurve())
@@ -404,13 +405,149 @@ public sealed class VersionChangeTests : IDisposable
 
         ShouldBeOf(5050, Path.Combine(Set("0.1.14"), "Earlier", "2"));
         NumberOf(Set("0.1.14")).ShouldBe(3);
-        Text(Set("0.1.14"), Curve).ShouldBe("another curve");
+        Text(Set("0.1.14"), Curve).ShouldBe(Another);
         // Set aside once: the next is brought up to date as any other.
         folders.Write(V("0.1.14"), "save").ShouldBeTrue();
         NumberOf(Set("0.1.14")).ShouldBe(3);
     }
 
     // --- This version's own set, when it was not put in place ---
+
+    // A run stopped while it exchanged that set. Nothing looks into the folder at a start with live files of no known
+    // version, so it is still so when the set is to be set apart.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // and it cannot be put right at the start either
+    public void An_own_set_left_half_exchanged_is_not_written_over(bool held)
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        var leaving = Directory.CreateDirectory(Path.Combine(Set("0.1.14"), ".leaving")).FullName;
+        foreach (var part in new[] { "settings.json", "sites.json", "manifest.json", "Pec", "PointingModels" })
+            Directory.Move(Path.Combine(Set("0.1.14"), part), Path.Combine(leaving, part));
+        Save(null, 5050);
+        Put(_data.Path, Curve, Another);
+        var folders = Folders(pause: () => { });
+
+        var settings = Path.Combine(leaving, "settings.json");
+        using (held ? new FileStream(settings, FileMode.Open, FileAccess.Read, FileShare.None) : null)
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+        Text(Set("0.1.14"), Curve).ShouldBe(Another);
+    }
+
+    // The settings file is read-only and never gets its line, so that every start finds files of no known version.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Live_files_that_never_get_a_version_line_have_the_own_set_kept_only_if_they_differ(bool differ)
+    {
+        Ran("0.1.14", 5050);
+        Save(null, 5050);
+        if (differ) Put(_data.Path, Curve, Another);
+
+        for (var start = 1; start <= 3; start++)
+        {
+            var folders = Folders();
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+            folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        }
+
+        EarlierSets("0.1.14").ShouldBe(differ ? ["1"] : []);
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
+        Text(Set("0.1.14"), Curve).ShouldBe(differ ? Another : "curve of 5050");
+    }
+
+    // Nothing here is changed by an ordinary write either, but it cannot be told that nothing differs.
+    [Theory]
+    [InlineData("gone")]
+    [InlineData("out of reach")]
+    [InlineData("parked")]
+    public void An_own_set_that_cannot_be_told_to_be_the_same_as_the_live_files_is_kept(string how)
+    {
+        const string slot = "\"slots\": [ { \"park\": { \"atPark\": false } } ]";
+        Ran("0.1.14", 5050);
+        Save(null, 5050);
+        var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+        using var link = how == "out of reach" ? new Junction(_data.File(@"Pec\Mount2Logs"), gone) : null;
+        Directory.Delete(gone);
+        if (how == "gone") Directory.Delete(_data.File("PointingModels"), true);
+        if (how == "parked")
+        {
+            var set = Path.Combine(Set("0.1.14"), "settings.json");
+            File.WriteAllText(set, File.ReadAllText(set).Replace("\"slots\": []", slot));
+            Put(_data.Path, "settings.json", Text(_data.Path, "settings.json")
+                .Replace("\"slots\": []", slot.Replace("false", "true")));
+        }
+        var folders = Folders(pause: () => { });
+
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+    }
+
+    // The number of the set could not be read when the mark was made, and now the mark cannot be deleted.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // nor written to, by which the next run would know
+    public void A_mark_that_cannot_be_deleted_sets_no_other_set_aside(bool held)
+    {
+        Ran("0.1.14", 5050);
+        AnotherRanWithTheSameSettings("0.1.14");
+        Put(Set("0.1.14"), Mark, "");
+        VersionFolders Refusing() => new(
+            _data.Path, new SnapshotEnvironment("9.9.9", "Windows test", ".NET test", () => "7.1"), 3, 1,
+            (_, _) => { }, _time)
+        {
+            Pause = () => { }, DeleteMark = _ => throw new IOException("it is in use")
+        };
+        var folders = Refusing();
+
+        using (held
+                   ? new FileStream(Path.Combine(Set("0.1.14"), Mark), FileMode.Open, FileAccess.Read, FileShare.Read)
+                   : null)
+            for (var write = 1; write <= 3; write++)
+            {
+                Put(_data.Path, Curve, $"curve of write {write}", write);
+                folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+            }
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+        if (held) return;
+
+        Text(Set("0.1.14"), Mark).ShouldBe("1");
+        Put(_data.Path, Curve, "curve of the next run", 9);
+        Refusing().Write(V("0.1.14"), "startup").ShouldBeTrue();
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+        Text(Set("0.1.14"), Curve).ShouldBe("curve of the next run");
+    }
+
+    // As when the folder was copied back by hand from a disc.
+    [Fact]
+    public void An_own_set_with_a_read_only_manifest_is_filed_all_the_same()
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        var manifest = new FileInfo(Path.Combine(Set("0.1.14"), "manifest.json")) { IsReadOnly = true };
+        var folders = Folders(pause: () => { });
+        try
+        {
+            using (HoldLiveCurve()) VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+
+            folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+            BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+            NumberOf(Set("0.1.14")).ShouldBe(2);
+        }
+        finally
+        {
+            // Or the folder could not be deleted at the end.
+            if (manifest.Exists) manifest.IsReadOnly = false;
+        }
+    }
 
     private const string Another = "another curve, longer than the other";
 

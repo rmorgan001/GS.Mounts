@@ -80,8 +80,9 @@ public sealed class VersionFolders
     private const string Behind = ".updating";
 
     // There while the newest set is still to be set apart, in this run or a later one. It holds the number of that set,
-    // 0 if it has none that can be read, and nothing if a file was held and it could not be told. A set with another
-    // number came after it, so that a mark that could not be removed does no harm. The name must never change.
+    // 0 if it has none that can be read, and nothing if a file was held and it could not be told: it is then for
+    // whatever set is there. A set with another number than the mark's came after the one it was for. So the number the
+    // set was filed under is written in a mark that cannot be removed. The name must never change.
     private const string Apart = ".set-apart";
 
     // The highest number believed: one above it was not given by this program, and could leave no next number.
@@ -123,6 +124,8 @@ public sealed class VersionFolders
     private readonly HashSet<string> _saidUnreached = new(StringComparer.OrdinalIgnoreCase);
     // The folders whose newest set the next write is to set apart, for when that could not be marked on the disk.
     private readonly HashSet<string> _apart = new(StringComparer.OrdinalIgnoreCase);
+    // The folders whose mark on the disk has been seen to, though it may still be there.
+    private readonly HashSet<string> _seenTo = new(StringComparer.OrdinalIgnoreCase);
     private bool _saidNewer;
     private bool _saidDeleted;
 
@@ -152,6 +155,9 @@ public sealed class VersionFolders
 
     // Waits before a rename is tried again. A test can let go of a held file here instead.
     internal Action Pause { get; init; } = () => Thread.Sleep(Between);
+
+    // Deletes the mark of a set to be set apart. A test can refuse it.
+    internal Action<string> DeleteMark { get; init; } = File.Delete;
 
     /// <summary>A version's folder, which may not be there.</summary>
     /// <param name="version">The version.</param>
@@ -224,8 +230,10 @@ public sealed class VersionFolders
     /// <summary>
     /// Has the next <see cref="Write"/> to the running version's folder, in this run or a later one, file its newest
     /// set in <c>Earlier</c> and not bring it up to date: that set was not put in place, so the live files are
-    /// another's, though the settings may be the same. Filed so, it is never removed by this program. Does nothing if
-    /// the version has no set. Never throws: a failure is logged, and then only a write in this run knows of it.
+    /// another's, though the settings may be the same. Filed so, it is never removed by this program. If the live
+    /// files are then the same as that set, curves and models too, it is not filed: there is nothing to lose. Does
+    /// nothing if the version has no set. Never throws: a failure is logged, and then only a write in this run knows
+    /// of it.
     /// </summary>
     /// <param name="version">The running version.</param>
     /// <returns>The number it will have in <c>Earlier</c>; null if it has no set, or that cannot be told.</returns>
@@ -238,6 +246,8 @@ public sealed class VersionFolders
             var mark = "";
             try
             {
+                // A run that was stopped may have left its parts elsewhere in the folder.
+                PutRight(folder);
                 if (PartsIn(folder).Count == 0) return null;
                 // The rest of the set may be held or damaged: only its number is wanted.
                 var has = NumberIn(folder);
@@ -249,6 +259,7 @@ public sealed class VersionFolders
                 _log(true, $"The number of the newest set of {version} cannot be read: {e.Message}");
             }
             _apart.Add(version.FolderName);
+            _seenTo.Remove(version.FolderName);
             try
             {
                 WriteOver(folder, Apart, stream => stream.Write(Encoding.ASCII.GetBytes(mark)));
@@ -278,7 +289,7 @@ public sealed class VersionFolders
     {
         if (_apart.Contains(version.FolderName)) return true;
         var path = Path.Combine(folder, Apart);
-        if (!File.Exists(path)) return false;
+        if (_seenTo.Contains(version.FolderName) || !File.Exists(path)) return false;
         var text = "";
         Patiently(() => text = File.ReadAllText(path));
         // What is no number was not written whole by this program: the set is kept rather than written over.
@@ -286,11 +297,51 @@ public sealed class VersionFolders
                || number == (newest.Number ?? 0);
     }
 
-    private void Unmark(BuildVersion version)
+    // With the number of a set just filed, for a mark that cannot be deleted.
+    private void Unmark(BuildVersion version, int? filed = null)
     {
         _apart.Remove(version.FolderName);
+        _seenTo.Add(version.FolderName);
         var path = Path.Combine(FolderOf(version), Apart);
-        if (File.Exists(path)) Attempt("removing a mark", () => Patiently(() => File.Delete(path)));
+        if (!File.Exists(path)) return;
+        Attempt("removing a mark", () =>
+        {
+            FolderMirror.MakeWritable(new FileInfo(path));
+            try
+            {
+                Patiently(() => DeleteMark(path));
+            }
+            catch (Exception e) when (filed is not null && e is IOException or UnauthorizedAccessException)
+            {
+                // Where it is: one that cannot be deleted cannot be replaced either.
+                File.WriteAllText(path, filed.Value.ToString(CultureInfo.InvariantCulture));
+            }
+        });
+    }
+
+    // Whether bringing a set up to date with the live files would change nothing in it, by the comparison that does
+    // that. What cannot be compared counts as differing. Nothing is changed.
+    private bool IsAsLive(string folder, JsonObject settings, JsonObject? sites, Set set)
+    {
+        if (set.Damage is not null
+            || SetContents.Compare(settings, set.Settings) != SetContents.Altered.Nothing
+            || SetContents.Compare(sites, set.Sites) != SetContents.Altered.Nothing) return false;
+        try
+        {
+            foreach (var tree in Trees)
+            {
+                // The comparison takes a live folder that is not there for no difference.
+                if (Directory.Exists(Path.Combine(folder, tree)) && !Directory.Exists(Path.Combine(_data, tree)))
+                    return false;
+                CopyLive(tree, folder, () => throw new IOException("a file differs"),
+                    live => throw new IOException($"{live} cannot be reached"));
+            }
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
     }
 
     // Says in the set's own manifest that it is kept, before it is filed: once filed it is safe from the next pruning.
@@ -321,7 +372,12 @@ public sealed class VersionFolders
                 write(stream);
                 stream.Flush(flushToDisk: true);
             }
-            Patiently(() => File.Move(Path.Combine(made, name), Path.Combine(folder, name), overwrite: true));
+            var there = Path.Combine(folder, name);
+            Patiently(() =>
+            {
+                FolderMirror.MakeWritable(new FileInfo(there));
+                File.Move(Path.Combine(made, name), there, overwrite: true);
+            });
         }
         finally
         {
@@ -350,14 +406,16 @@ public sealed class VersionFolders
             // deleted next, and must be all there.
             var unreached = new List<string>();
             Action<string> missed = own ? unreached.Add : live => throw new IOException($"{live} cannot be reached");
-            var apart = newest is not null && IsApart(version, folder, newest);
+            var apart = newest is not null && IsApart(version, folder, newest)
+                        && !IsAsLive(folder, settings, sites, newest);
+            int? filed = apart ? NumberInEarlier(folder, newest!.Number) : null;
             if (apart) MarkKept(folder);
             if (newest is { Damage: null } && !apart && !Differs(settings, sites, newest))
                 Update(folder, version, trigger, settings, sites, newest, missed);
             else Add(folder, version, trigger, settings, sites, newest, missed);
 
             // Set apart by now, or there was nothing to set apart.
-            Unmark(version);
+            Unmark(version, filed);
             _written.Add(version.FolderName);
             // Looked at each time, for a run that ended between the first set and this.
             Attempt("listing the folder as written", () => List(version));
