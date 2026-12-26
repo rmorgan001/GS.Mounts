@@ -115,6 +115,8 @@ support package, and when a save of the server's own notes brings `LatestSetting
   is not written over. At the next write it moves to `Earlier` under the next number, so that it can be looked
   at, and the new set takes the number after. Where its manifest cannot give its number, the next number is one
   more than the highest in `Earlier`, or 1.
+- The running version's own set that was not put in place at a change of version is never brought up to date in place.
+  The next write files it in `Earlier`, where it is kept: see the departures below. (Added as built.)
 - While the live settings are in a format this build cannot save, and so are read and never written, no set is
   written to the running version's folder: there is nothing of its own to keep. (Second reading.)
 - A folder that this version has written and then finds gone is not made again in that run. The user has deleted
@@ -286,10 +288,13 @@ What the design said or left open, what was built instead, and why.
   the kept set is put in place, and stays there until you acknowledge it. If the server stops in between, the next
   start sees whether the set went in. It can still be lost in rare cases: see "Known small faults" below.
 - **An unread notice is listed once**, not once for each start since.
-- **Closing its message marks it read**, so it is not raised at the next start. The message is the one in the corner of
-  a page. It goes by itself after a while, and that does not mark it read. Closing the message of any other alert still
-  leaves that alert unread.
-- **It is raised though its file is held at the start**, from what that start itself did.
+- **It shows as a message in the corner of every page**, before any other message, until you close it or mark it read.
+  A mount's own pages show it too, and it shows though messages for warnings are not switched on. It is raised before
+  any page is open, and the message of any other alert raised then is not shown: without this you would have seen a
+  count and no words.
+- **Closing its message marks it read**, so it is not raised at the next start, and it goes from the other pages.
+  Closing the message of any other alert still leaves that alert unread.
+- **What a start itself did is what it says**, though the notice's file is held then or still has an earlier text.
 
 **When a set is written**
 
@@ -299,9 +304,14 @@ What the design said or left open, what was built instead, and why.
   changed, not when that version last ran.
 - **Curves and models in the newest set are brought up to date file by file.** A new numbered set is put in place
   whole, but the newest one is not copied again at each save, which could take seconds with many models. A stop part
-  way can leave a set with curves or models from two moments. The next write finishes it. The exception is a set of
-  this version's own that could not be put back: the next write files it in `Earlier`, though only curves or models
-  differ, and the notice says where it will be.
+  way can leave a set with curves or models from two moments. The next write finishes it.
+- **A version's own set that was not put back is set apart and kept.** This is so whatever the cause: the set could not
+  be put in place, the live files could not be filed first, the set itself was held or damaged, or it could not be told
+  which version the live files are of. The next write files it in `Earlier`, though only curves or models differ, as it
+  may be the only copy of them. It is then never removed by the program and is not one of the five. Its manifest has
+  the trigger `not-put-back`, by which it is known. A manifest that is damaged is replaced by one that says only that.
+- **That it is still to be filed is marked on the disk**, in `.set-apart` in the version's folder, so that a later run
+  does it if this one keeps nothing. The mark goes when the set has been filed, or has been put back after all.
 - **A curves or models folder that is gone or cannot be reached takes nothing out of the newest set.** A new numbered
   set made at that time lacks those files, and the set before keeps its own. Links in the live folders are followed,
   except one that leads back to a folder it is in. A link inside a set is never followed when a set is written, so
@@ -330,8 +340,10 @@ What the design said or left open, what was built instead, and why.
   nothing out of a set (above), so curves you remove by deleting the whole live `Pec` folder come back when that
   version's set is next put back.
 - **If this version has a set it could use and cannot put it back, the notice says so.** The next start would not
-  try again, and you would not otherwise know that the other version's settings are in use. A set of its own that is
-  damaged is only reported in the log.
+  try again, and you would not otherwise know that the other version's settings are in use. It gives the place where
+  the version's own set is filed, says that it may still be in the version's folder itself, and says that it is kept
+  until you delete it. A set of its own that is damaged, or held all through the start, is only reported in the log,
+  though it is kept in the same way.
 - **A change left half done by a stop is finished or undone at the next start.** Anything saved in between is put
   aside in a folder in the data folder whose name begins `.gsmounts-kept-`, and the notice names it. If the change
   can be neither finished nor undone, nothing more is changed, and the notice says the files in use may be a mixture
@@ -346,6 +358,8 @@ What the design said or left open, what was built instead, and why.
   of the curves and models made under the version since the other one ran, and five saves would have removed it. Its
   manifest has the trigger `folder-deleted`, by which it is known. The notice says it is kept until you delete it. (To
   be confirmed by the owner.)
+- **A live link that leads nowhere does not stop a folder being begun again**, though it stops a filing. The link goes
+  when the other set is put in place, and the notice names what could not be reached and is in no set.
 
 **The ntfy token**
 
@@ -381,6 +395,12 @@ What the design said or left open, what was built instead, and why.
 - If bringing a set forward after a deleted folder fails or is stopped, the next start does not try again. Delete the
   folder once more. If another version's folder could not be read just then, the live files are used to begin again.
 - A failure to bring a set forward is told only in the log, not in the notice.
+- If a version's own set was not put back, the mark for it could not be written, and nothing is kept in that run, a
+  later run can write over its curves and models. The log warns of it.
+- With the live settings.json missing or damaged at the start, and a .bak from another version with the same settings,
+  the running version's own set can be written over with that version's curves and models.
+- If another program holds the live settings.json all through a start, the version's set is kept in `Earlier` for good
+  although nothing may have changed. Only the log says so.
 - A link in the live `Pec` or `PointingModels` folder that points into `BackupSettings` would copy a set into itself.
 - A change of version that cannot file the live files can delay the start by ten seconds or more.
 - In rare cases, with a file held or a stop at the wrong moment, the notice is lost or is not raised again at the next
