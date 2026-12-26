@@ -20,7 +20,7 @@
     <div class="pm-section-body">
     <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
         <label>@Text["PmModel"]
-            <select name="pmModel" @onchange="Choose">
+            <select name="pmModel" @key="_choices" @onchange="Choose">
                 @foreach (var model in State.Models)
                 {
                     <option value="@model.Id" selected="@(model.Id == State.ModelId)">@model.Name</option>
@@ -29,16 +29,16 @@
         </label>
     </FieldHelp>
     <FieldHelp About="@Text["PmModelName"]" Note="@Text["PmHelpModelName"]">
-        <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="Details.Name" /></label>
+        <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" disabled="@Details.Saving" @bind="Details.Name" /></label>
     </FieldHelp>
     <FieldHelp About="@Text["PmModelTelescope"]" Note="@Text["PmHelpModelTelescope"]">
-        <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="Details.Telescope" /></label>
+        <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" disabled="@Details.Saving" @bind="Details.Telescope" /></label>
     </FieldHelp>
     @if (State.Sites.Count > 0)
     {
         <FieldHelp About="@Text["PmModelSite"]" Note="@Text["PmHelpModelSite"]">
             <label>@Text["PmModelSite"]
-                <select name="pmModelSite" @onchange="ChooseSite">
+                <select name="pmModelSite" disabled="@Details.Saving" @onchange="ChooseSite">
                     <option value="" selected="@(Details.Site is null)">—</option>
                     @foreach (var site in State.Sites)
                     {
@@ -49,14 +49,14 @@
         </FieldHelp>
     }
     <FieldHelp About="@Text["PmModelNote"]" Note="@Text["PmHelpModelNote"]">
-        <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="Details.Note" /></label>
+        <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" disabled="@Details.Saving" @bind="Details.Note" /></label>
     </FieldHelp>
     <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
-        <label class="check"><input type="checkbox" name="pmModelPier" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
+        <label class="check"><input type="checkbox" name="pmModelPier" disabled="@Details.Saving" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
     </FieldHelp>
     <div class="pm-buttons pm-model-buttons pm-model-save">
         <FieldHelp About="@Text["PmModelSave"]" Note="@Text["HintPmModelSave"]">
-            <button type="button" class="go" @onclick="() => Saved.InvokeAsync()" title="@Text["HintPmModelSave"]">@Text["PmModelSave"]</button>
+            <button type="button" class="go" disabled="@Details.Saving" @onclick="() => Saved.InvokeAsync()" title="@Text["HintPmModelSave"]">@Text["PmModelSave"]</button>
         </FieldHelp>
         @if (Details.Acknowledged && !Details.Changed(State) && !State.ModelUnsaved)
         {
@@ -70,7 +70,7 @@
                 <select name="pmDeleted" @onchange="e => _deleted = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
                     @foreach (var gone in State.DeletedModels)
                     {
-                        <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, gone.Measurements, gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
+                        <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, Count(gone.Measurements), gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
                     }
                 </select>
             </label>
@@ -102,7 +102,7 @@
         </FieldHelp>
         <FieldHelp About="@Text["PmModelUndo"]" Note="@Text["HintPmModelUndo"]">
             <ConfirmButton Class="" Disabled="deleted is null" Label="@Text["PmModelUndo"]" Yes="@Text["PmModelUndo"]" Hint="@Text["HintPmModelUndo"]"
-                           Question="@(deleted is null ? "" : Text["ConfirmPmModelUndo", deleted.Name, deleted.Measurements].Value)" Confirmed="Undo" />
+                           Question="@(deleted is null ? "" : Text["ConfirmPmModelUndo", deleted.Name, Count(deleted.Measurements)].Value)" Confirmed="Undo" />
         </FieldHelp>
     </div>
     <div class="pm-after-buttons"></div>
@@ -143,7 +143,7 @@
                         }
                     }
                     <tr><th>@Text["PmHistRms"]</th><td>@Rms(active)</td><td>@Rms(other)</td><td></td><td></td></tr>
-                    <tr><th>@Text["PmModelSyncs"]</th><td>@active.Syncs</td><td>@other.Syncs</td><td></td><td></td></tr>
+                    <tr><th>@Text["PmModelSyncs"]</th><td>@Count(active.Syncs)</td><td>@Count(other.Syncs)</td><td></td><td></td></tr>
                     <tr><th>@Text["PmHistCount"]</th><td>@(active.Latest?.Included ?? 0)</td><td>@(other.Latest?.Included ?? 0)</td><td></td><td></td></tr>
                     <tr><th>@Text["PmModelCoverage"]</th><td>@Coverage(active)</td><td>@Coverage(other)</td><td></td><td></td></tr>
                 </tbody>
@@ -156,7 +156,7 @@
 
 @code {
     private Guid _other, _deleted;
-    private int _imports;
+    private int _imports, _choices;
     private string? _refused;
     // Room for some tens of thousands of syncs.
     private const long LargestFile = 32 * 1024 * 1024;
@@ -180,10 +180,16 @@
 
     protected override void OnParametersSet() => Details.Follow(State);
 
-    private void Choose(ChangeEventArgs e)
+    private async Task Choose(ChangeEventArgs e)
     {
-        if (Guid.TryParse(e.Value?.ToString(), out var id)) Panel.PointingSelectModel(id);
+        if (!Guid.TryParse(e.Value?.ToString(), out var id)) return;
+        await Asked(() => Panel.PointingSelectModel(id));
+        // A new box, which shows the model still in use and not the one that was refused.
+        if (_refused is not null) _choices++;
     }
+
+    // A number of syncs, not known while another program holds the file they are in.
+    private static string Count(int? syncs) => syncs?.ToString(CultureInfo.CurrentCulture) ?? "?";
 
     private void ChooseSite(ChangeEventArgs e) =>
         Details.Site = int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var id) ? id : null;
@@ -191,14 +197,14 @@
     // A name still that of the model showing is numbered by the server.
     private Task New()
     {
-        Panel.PointingNewModel(Details.Name, Details.Telescope);
-        return Task.CompletedTask;
+        var (name, telescope) = (Details.Name, Details.Telescope);
+        return Asked(() => Panel.PointingNewModel(name, telescope));
     }
 
     private Task Copy()
     {
-        Panel.PointingCopyModel(State.ModelId, Details.Name);
-        return Task.CompletedTask;
+        var (model, name) = (State.ModelId, Details.Name);
+        return Asked(() => Panel.PointingCopyModel(model, name));
     }
 
     private async Task Undo()
@@ -239,11 +245,7 @@
         _imports++;
     }
 
-    private Task Reset()
-    {
-        Panel.PointingResetModel();
-        return Task.CompletedTask;
-    }
+    private Task Reset() => Asked(Panel.PointingResetModel);
 
     private static string Value(PointingTermState term) =>
         PointingCardView.Signed(term.ValueArcsec) + (term.ErrorArcsec is { } e ? " ± " + PointingCardView.Angle(e) : "");

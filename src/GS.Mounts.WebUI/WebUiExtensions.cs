@@ -84,6 +84,11 @@ public static class WebUiExtensions
                 var (file, contents) = slots.Panel(slot).PointingExportModel(id);
                 return Results.File(System.Text.Encoding.UTF8.GetBytes(contents), "application/json", file);
             }
+            catch (InvalidOperationException e)
+            {
+                // Refused, as while another program holds its points log: why is all there is to show.
+                return Results.Text(e.Message, statusCode: StatusCodes.Status409Conflict);
+            }
             catch (Exception e) when (e is KeyNotFoundException or TimeoutException)
             {
                 return Results.NotFound();

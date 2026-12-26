@@ -67,8 +67,7 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         if (Panel.ReadPointingModel() is not { Enabled: true } model) return;
         try
         {
-            // The server can take a second or more over a file.
-            await Task.Run(() => _details.Save(Panel, model));
+            await _details.SaveAsync(Panel, model);
             _failure = null;
         }
         catch (Exception e)
@@ -76,9 +75,6 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
             _failure = e.Message;
             return;
         }
-        // Taken afresh, as the server may have numbered a name that was in use.
-        _details.Forget();
-        _details.Acknowledged = true;
         _unsaved = false;
     }
 
@@ -122,7 +118,19 @@ else if (_view is not null && Panel.ReadPointingModel() is { Enabled: true } mod
         return Task.CompletedTask;
     }
 
-    private void PointingSwitchModel(Guid id) => Try(() => Panel.PointingSelectModel(id));
+    private async Task PointingSwitchModel(Guid id)
+    {
+        try
+        {
+            // The server reads the model's files first, which can take a second or more.
+            await Task.Run(() => Panel.PointingSelectModel(id));
+            _failure = null;
+        }
+        catch (Exception e)
+        {
+            _failure = e.Message;
+        }
+    }
 
     private void PointingUndoSetup() => Try(Panel.PointingUndoSetup);
 
