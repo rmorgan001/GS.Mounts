@@ -53,6 +53,101 @@ public sealed class NoticeTests : IDisposable
         notice.Showing.ShouldBeTrue();
     }
 
+    // Asked for by the owner, 2026-12-25: a notification closed on a mount's page was back each time he came back to
+    // the page. Only the page that drew it knew it had been closed, and a page left is a page forgotten.
+    [Fact]
+    public void One_closed_stays_closed_when_its_page_is_left_and_come_back_to()
+    {
+        var read = new ClosedNotices();
+        var notice = new NoticeViewModel(read);
+        notice.Show("ConformU", "mount1.site", "mount/1");
+        notice.Close();
+        notice.Gone("notices"); // the page left for another
+
+        var again = new NoticeViewModel(read);
+        again.Show("ConformU", "mount1.site", "mount/1");
+
+        again.Showing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void One_closed_shows_again_with_something_new_to_say_and_then_with_the_old()
+    {
+        var read = new ClosedNotices();
+        var notice = new NoticeViewModel(read);
+        notice.Show("Serial fault", "mount1.fault", "mount/1");
+        notice.Close();
+        notice.Gone("notices");
+
+        var again = new NoticeViewModel(read);
+        again.Show("Position stale", "mount1.fault", "mount/1");
+        again.Showing.ShouldBeTrue();
+
+        again.Show("Serial fault", "mount1.fault", "mount/1");
+        again.Showing.ShouldBeTrue();
+    }
+
+    // The trouble over and come again is news, though it says the same.
+    [Fact]
+    public void One_closed_shows_again_when_its_reason_has_gone_and_come_back()
+    {
+        var read = new ClosedNotices();
+        var notice = new NoticeViewModel(read);
+        notice.Show("No answer", "mount1.failure", "mount/1");
+        notice.Close();
+        notice.Gone("mount/1"); // taken off a page that stayed
+
+        var again = new NoticeViewModel(read);
+        again.Show("No answer", "mount1.failure", "mount/1");
+
+        again.Showing.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void One_closed_for_a_mount_is_not_closed_for_another()
+    {
+        var read = new ClosedNotices();
+        var notice = new NoticeViewModel(read);
+        notice.Show("ConformU", "mount1.site", "mount/1");
+        notice.Close();
+
+        // The same page, turned to another mount, and back.
+        notice.Show("ConformU", "mount2.site", "mount/2");
+        notice.Showing.ShouldBeTrue();
+        notice.Show("ConformU", "mount1.site", "mount/1");
+        notice.Showing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void One_with_no_name_is_remembered_only_by_its_page()
+    {
+        var read = new ClosedNotices();
+        var notice = new NoticeViewModel(read);
+        notice.Show("Saved", null, "settings");
+        notice.Close();
+        notice.Gone("notices");
+
+        var again = new NoticeViewModel(read);
+        again.Show("Saved", null, "settings");
+
+        again.Showing.ShouldBeTrue();
+    }
+
+    // One that only closes itself, with nothing for its page to forget, is one that would come back.
+    [Fact]
+    public void Every_notification_that_only_closes_itself_has_a_name_to_be_remembered_by()
+    {
+        var nameless = Directory.EnumerateFiles(WebUi(), "*.razor", SearchOption.AllDirectories)
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), "<Notice(\\s[^>]*)?>").Select(m => (f, m.Value)))
+            .Where(n => !n.Value.Contains(" Dismissed=") && !n.Value.Contains(" Here=\"true\"")
+                        && !n.Value.Contains(" Of=\""))
+            .Select(n => $"{Path.GetFileName(n.f)}: {n.Value}")
+            .ToArray();
+
+        nameless.ShouldBeEmpty();
+        File.ReadAllText(Path.Combine(WebUi(), "WebUiExtensions.cs")).ShouldContain("AddScoped<ViewModels.ClosedNotices>()");
+    }
+
     // So that the same refusal, given again, is seen again.
     [Fact]
     public void A_closed_error_is_forgotten_by_its_page()

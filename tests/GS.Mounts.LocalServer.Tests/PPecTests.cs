@@ -88,7 +88,7 @@ public sealed class PPecTests : IDisposable
         Connected(Training);
         var pec = _slots[6].Pec;
         pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
-        SessionHarness.Until(() => pec.Read().Available, "the engine to see the mount", 15);
+        SessionHarness.Until(() => pec.Read().Available, "the engine to see the mount");
 
         Should.Throw<InvalidOperationException>(() => pec.SetPlayback(true, true)).Message.ShouldContain("PPEC training");
         Should.Throw<InvalidOperationException>(() => pec.StartCapture(PecSource.Simulator, 1))
@@ -152,7 +152,7 @@ public sealed class PPecTests : IDisposable
         Connected();
         var pec = _slots[6].Pec;
         pec.Select(pec.Import(PecReviewTests.Curve("mine"), "mine.json"));
-        SessionHarness.Until(() => pec.Read().Available, "the engine to see the mount", 15);
+        SessionHarness.Until(() => pec.Read().Available, "the engine to see the mount");
         pec.SetPlayback(true, true);
         var api = (Api.Contracts.ISkyWatcherApi)_slots[6].Mount.Driver.Extension!;
 

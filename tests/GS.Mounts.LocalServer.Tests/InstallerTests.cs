@@ -131,6 +131,34 @@ public sealed class InstallerTests
         code.ShouldContain("CompareText(ParamStr(I), '/KEEPSETTINGS')");
     }
 
+    // The owner's choice, 2026-12-25. Removing the settings stays a box to tick.
+    [Fact]
+    public void A_desktop_shortcut_is_offered_ticked_and_made_only_if_it_stays_ticked()
+    {
+        var tasks = Section("Tasks").Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("Name:")).ToList();
+
+        tasks.Single(t => t.Contains("\"desktopicon\"")).ShouldNotContain("unchecked");
+        tasks.Single(t => t.Contains("\"removesettings\"")).ShouldContain("Flags: unchecked");
+        Section("Icons").ShouldContain("Name: \"{autodesktop}\\{#MyAppName}\"; Filename: \"{app}\\{#MyAppExe}\"; "
+                                       + "Tasks: desktopicon");
+    }
+
+    // A shortcut shows the picture held in the program it starts. The server had none, so the shortcuts in the Start
+    // menu and on the desktop showed the blank picture Windows gives a program without one.
+    [Fact]
+    public void The_program_the_shortcuts_start_holds_the_picture_they_show()
+    {
+        Section("Icons").ShouldNotContain("IconFilename");
+        var folder = Path.Combine(Root, "src", "GS.Mounts.LocalServer");
+        var project = System.Xml.Linq.XDocument.Load(Path.Combine(folder, "GS.Mounts.LocalServer.csproj"));
+
+        var picture = project.Descendants("ApplicationIcon").ShouldHaveSingleItem().Value;
+
+        var held = File.ReadAllBytes(Path.Combine(folder, picture));
+        // The same picture as the window's and the tray's.
+        held.ShouldBe(File.ReadAllBytes(Path.Combine(Root, "src", "GS.Mounts.Desktop", "greenswamp.ico")));
+    }
+
     [Fact]
     public void It_requires_ASCOM_Platform_7()
     {

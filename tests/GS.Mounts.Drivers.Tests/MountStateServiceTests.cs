@@ -160,6 +160,29 @@ public sealed class MountStateServiceTests : IDisposable
         timing.AchievedMs.ShouldBe(timing.TargetMs, 0.001);
     }
 
+    // The poll that finds a motion over is followed by the idle interval, and its gap is held against that. It was
+    // held against the moving interval, noted before the poll's position had been acted on, so the end of every slew
+    // counted as a poll 200 ms late: a second of "poll rate" warning in the owner's ConformU run of 2026-12-25.
+    [Fact]
+    public void A_motion_that_ends_as_its_last_poll_is_acted_on_is_not_a_shortfall()
+    {
+        var state = Create();
+        _h.Layer.MoveAxis(Axis.Axis1, 0.1);
+        Polls(state, 18);
+        void Stop(object? sender, AxisPosition position)
+        {
+            state.PositionRead -= Stop;
+            _h.Layer.MoveAxis(Axis.Axis1, 0);
+        }
+        state.PositionRead += Stop;
+
+        Polls(state, 2);
+
+        state.NextInterval.ShouldBe(TimeSpan.FromMilliseconds(250));
+        var timing = state.Timing.ShouldNotBeNull();
+        timing.AchievedMs.ShouldBe(timing.TargetMs, 0.001);
+    }
+
     [Fact]
     public void Too_few_polls_or_none_lately_say_nothing_of_timing()
     {

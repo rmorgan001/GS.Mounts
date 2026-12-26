@@ -705,4 +705,17 @@ public sealed class MonitorTests : IDisposable
         foreach (var part in new[] { "OS:", ".NET:", "Process:", "User:", "Elevated:", "-Embedding", "ASCOM Platform:" })
             text.ShouldContain(part);
     }
+
+    // The account of the computer that goes with the log has these names masked, and the log goes where it goes.
+    [Fact]
+    public void Startup_information_masks_the_names_of_the_user_and_the_computer()
+    {
+        using (var monitor = Open()) StartupInformation.Log(monitor, [@"C:\Users\someone\settings.json"]);
+
+        var text = string.Join("\n", Lines("GSSessionLog"));
+        using var identity = System.Security.Principal.WindowsIdentity.GetCurrent();
+        text.ShouldContain($"User: {NameMask.Account(identity.Name)}");
+        text.ShouldContain(@"C:\Users\s*****e\settings.json");
+        text.ShouldNotContain("someone");
+    }
 }

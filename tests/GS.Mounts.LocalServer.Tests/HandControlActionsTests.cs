@@ -16,6 +16,7 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -80,6 +81,47 @@ public sealed class HandControlActionsTests : IDisposable
         mount.ShouldContain("Current=\"model\"");
         mount.ShouldContain("Current=\"polar\"");
         File.ReadAllText(Path.Combine(pages, "HcActions.razor")).ShouldContain("<HcViewMenu Current=\"actions\"");
+    }
+
+    [Theory]
+    [InlineData(null, "hc/2")]
+    [InlineData("model", "hc/2?view=model")]
+    [InlineData("polar", "hc/2?view=polar")]
+    [InlineData("gauges", "hc/2/gauges")]
+    [InlineData("actions", "hc/2/actions")]
+    [InlineData("settings", "hc/2/settings")]
+    public void Each_page_of_the_phone_has_one_address(string? view, string address) =>
+        PhonePages.Address(2, view).ShouldBe(address);
+
+    // Found by the owner on a phone, 2026-12-25: from the Actions page, Gauges and Settings in the View menu went to
+    // the hand control. The page sent every choice there with ?view=, which the hand control knows only for its own
+    // model and clock. Each page had its own way of making the addresses; there is now one.
+    [Fact]
+    public void Every_page_of_the_phone_takes_its_menu_s_addresses_from_one_place()
+    {
+        var pages = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages");
+        foreach (var name in new[] { "HcMount", "HcActions", "HcGauges", "HcSettings" })
+        {
+            var page = File.ReadAllText(Path.Combine(pages, name + ".razor"));
+            page.ShouldContain("PhonePages.Address(Slot", customMessage: name);
+            page.ShouldNotContain("?view={", customMessage: name);
+            page.ShouldNotContain("hc/{Slot}/", customMessage: name);
+        }
+        // What the hand control is asked for with ?view= is what it knows to open.
+        var mount = File.ReadAllText(Path.Combine(pages, "HcMount.razor"));
+        mount.ShouldContain("case \"model\": OpenModel();");
+        mount.ShouldContain("case \"polar\": OpenPolar();");
+    }
+
+    [Theory]
+    [InlineData("gauges")]
+    [InlineData("actions")]
+    [InlineData("settings")]
+    public async Task The_address_of_each_page_of_its_own_serves_that_page(string view)
+    {
+        var page = await Get("/" + PhonePages.Address(1, view));
+
+        page.ShouldContain($"hc-{view}-open current");
     }
 
     [Fact]

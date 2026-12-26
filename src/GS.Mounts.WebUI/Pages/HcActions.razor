@@ -440,9 +440,8 @@ else
         _ = Task.Run(() => _view.OpenMountInfoCommand.Execute(null));
     }
 
-    // The hand control, or one of its overlays: a page of its own, so that its script starts fresh.
-    private void Go(string? view) =>
-        Navigation.NavigateTo(view is null ? $"hc/{Slot}" : $"hc/{Slot}?view={view}", forceLoad: true);
+    // Another page of the phone, by its one address: loaded as a page of its own, so that its script starts fresh.
+    private void Go(string? view) => Navigation.NavigateTo(PhonePages.Address(Slot, view), forceLoad: true);
 
     private RenderFragment Choice(string value, string words) => __builder =>
     {

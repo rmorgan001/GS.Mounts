@@ -183,6 +183,13 @@ stages. This note records what each stage built, the rulings made on the way, an
   Settings**. Each shows only the code and its title; the addresses and what the code is for are all in a help button beside
   it. The codes are drawn here (`Net.Codecrete.QrCodeGenerator`, MIT, no dependencies) and carry no PIN. The Overview keeps
   only the warning of addresses shut out for wrong PINs.
+- **No code, and why (0.1.13).** A mount's code is drawn only when the server has an address a phone could open, which
+  it has only once it has been started with network access on. Until then the place of the code was empty, and nothing
+  said why. Ticking Phone access with no address now raises a pop-up that says the first thing that is missing
+  (`PhoneLinks.Missing`): network access is off in the saved settings; it is on but the server has not been restarted
+  since; or this computer has no network address. OK or Esc closes it, and the tick stays to be saved. Unticking says
+  nothing, and so does a page opened on a mount already let in. **Ruling (owner, 2026-12-25):** the pop-up only. A
+  warning on the page in the code's place was built first and taken out again.
 - **Server Settings cards.** *Changed:* Voice, beeps and clock are in the Notices and tray card (now "Notices, Voice, Beeps,
   Clock, Tray"); the separate card is gone.
 - **Plain to secure.** With the secure pages on (`HttpsEnabled`, on to start with; off in Server Settings) a phone that asks

@@ -72,6 +72,8 @@ The Tour button now opens a small menu: **This page** (the page's tour, as befor
 
 32. **The Sites tour is "SitesPage" (10 steps).** The form's steps (GPS, name and place, horizon, points, import and export, save) light parts that exist only while Add or Edit has the form open, so they are passed over while it is closed. A step with no selector says so. Three classes were added to Sites.razor for it: `sites-add`, `site-gps` and `site-save`. The step on the GPS button has the title "GPS" in every language, so it is on the language test's list of words that stay the same.
 
+33. **The phone topic was put in the order things must be done (2026-12-25, release 0.1.13).** It began at a mount's Setup tab (Phone access, then its code) and came to network access, the PIN and the restart only after the phone's own page. A mount's code is not on its Setup page until the server has been restarted with network access on, and a step whose part is absent is passed over without a word, so a reader who had not yet restarted was shown no code and not told why. The order is now: network access and PIN (with the restart), the trust-this-server code, Phone access, its code, the phone's own page, Phone alerts. The first step says to start there and that nothing for the phone shows until the restart; the Phone access step says when the code appears. The owner asked on trying it: "when do the bar codes show after checking the pin setup?"
+
 ## Not done in this slice
 
 - ~~Tours for the Setup tab and for the Sites page.~~ Built 2026-12-19 (see 31 and 32).

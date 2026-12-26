@@ -21,6 +21,7 @@
         <li><a href="help#import">Importa da GSServer</a></li>
         <li><a href="help#settings">Impostazioni del server e log</a></li>
         <li><a href="help#watchdog">Controllo dei client</a></li>
+        <li><a href="help#phones">Telefoni e tablet</a></li>
         <li><a href="help#phone">Avvisi sul telefono</a></li>
         <li><a href="help#notices">Notifiche</a></li>
         <li><a href="help#safety">Sicurezza</a></li>
@@ -558,6 +559,27 @@
         </dl>
     </section>
 
+    <section id="phones">
+        <h2>Telefoni e tablet</h2>
+        <p>Un telefono o un tablet della tua rete può fare da pulsantiera al telescopio: muovere la montatura, parcheggiarla e fermare tutto. Nient’altro di queste pagine viene servito alla rete. È disattivato finché non lo attivi, in tre passaggi:</p>
+        <ol>
+            <li>Nella pagina <strong>Impostazioni</strong>, sotto Server, spunta <strong>Accesso dalla rete</strong>, digita tre cifre in <strong>PIN della pulsantiera</strong> e premi <strong>Salva</strong>.</li>
+            <li><strong>Riavvia il server.</strong> L’accesso dalla rete viene applicato solo all’avvio del server, e la pagina lo ricorda finché non è stato riavviato. Prima di allora non viene mostrato nulla per il telefono. Windows Firewall può chiedere una volta se lasciar passare il server.</li>
+            <li>Nella pagina <strong>Configurazione</strong> della montatura, nel riquadro Schede visibili, spunta <strong>Accesso da telefono</strong> e salva. Ogni montatura ammette i telefoni per conto proprio, e deve essere disconnessa per cambiarlo.</li>
+        </ol>
+        <p>Sotto <strong>Accesso da telefono</strong> compare allora un codice. Inquadralo con la fotocamera del telefono: apre la pulsantiera di quella montatura e chiede il PIN, che non è mai nel codice. Il <strong>?</strong> accanto al codice dà l’indirizzo da digitare in alternativa. A un telefono il PIN viene chiesto una volta e poi viene ricordato per 30 giorni; un nuovo PIN viene richiesto di nuovo a ogni telefono.</p>
+        <dl>
+            <dt>Nessun codice</dt>
+            <dd>Quando si spunta Accesso da telefono e nessun telefono potrebbe raggiungere la montatura, un avviso dice che cosa manca: l’accesso dalla rete è disattivato, il server non è stato riavviato da quando è stato spuntato, oppure questo computer non ha un indirizzo di rete (né Wi-Fi né cavo).</dd>
+            <dt>Pagine sicure (https)</dt>
+            <dd>Con <strong>Pagine sicure (https) per i telefoni</strong> spuntato, anche questo dal prossimo avvio, i telefoni vengono mandati a pagine che tengono acceso lo schermo e si possono mettere nella schermata Home. A ogni telefono va prima detto di fidarsi di questo computer: scansiona una volta il codice <strong>Fidati di questo server</strong> nella pagina Impostazioni, prima della sua prima pagina, e installa il certificato proposto.</dd>
+            <dt>Bloccato</dt>
+            <dd>Cinque PIN errati da un telefono lo bloccano per cinque minuti, e venti in un giorno per un giorno. La pagina Impostazioni elenca chi è bloccato; digita di nuovo lì il PIN e salva per farli rientrare.</dd>
+            <dt>L’indirizzo</dt>
+            <dd>Un telefono raggiunge il server tramite il suo indirizzo, come nel codice, tramite il nome di questo computer o il suo nome <code>.local</code>. Un nome assegnato dal router viene rifiutato.</dd>
+        </dl>
+    </section>
+
     <section id="phone">
         <h2>Avvisi sul telefono</h2>
         <p>La scheda <strong>Avvisi sul telefono</strong> nella pagina Impostazioni invia gli avvisi al tuo telefono. È disattivata finché non la attivi. Li invia questo computer, che deve quindi essere in rete; i messaggi contengono il nome della montatura e il testo dell’avviso, mai il sito o percorsi di file.</p>
@@ -621,7 +643,7 @@
         </ul>
         <p>La disinstallazione conserva questa cartella, a meno di scegliere di rimuovere le impostazioni.</p>
         <p>I log di sessione, degli errori, del monitor e dei grafici sono in <code>Documenti\GS.Mounts</code>, conservati 7 giorni (o quanti impostati nella pagina <strong>Impostazioni</strong>). La disinstallazione li lascia. Le righe sono disposte come quelle di GSServer; dopo l’ora vengono un numero ID, che identifica la voce in ogni log, e la montatura. Ogni montatura ha i propri log di sessione e degli errori, numerati secondo lo slot e conservati in una cartella a parte, ad esempio <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> contiene quelli del server stesso.</p>
-        <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>LatestSettings</code> e le ultime 20 in <code>BackupSettings</code>, create all’avvio, dopo un salvataggio, prima di un aggiornamento, e alla chiusura regolare. <strong>Crea pacchetto di assistenza</strong>, nelle impostazioni, nel menu dell’area di notifica e in cima all’indice di questa guida, crea una nuova copia e la comprime con due giorni di log. Le copie e il pacchetto contengono i siti, mai il codice di accesso.</p>
+        <p>Vi sono anche copie delle impostazioni e dei siti: la più recente in <code>LatestSettings</code> e le ultime 20 in <code>BackupSettings</code>, create all’avvio, dopo il salvataggio di un’impostazione modificata, prima di un aggiornamento, e alla chiusura regolare. Ciò che il server salva per sé quando la montatura viene parcheggiata, sincronizzata o connessa non crea alcuna copia. <strong>Crea pacchetto di assistenza</strong>, nelle impostazioni, nel menu dell’area di notifica e in cima all’indice di questa guida, crea una nuova copia e la comprime con due giorni di log. Le copie e il pacchetto contengono i siti, mai il codice di accesso.</p>
         <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto a ogni avvio nella cartella Server dei log (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
     </section>
 

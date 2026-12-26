@@ -24,7 +24,7 @@ else
         <div id="hc-lost" hidden>@Text["HcLost"]</div>
         <div class="hc-bar">
             <h1>@Text["Settings"] <small>@Text["Mount", Slot]</small></h1>
-            <HcViewMenu Current="settings" Home="() => Go(null)" Model='() => Overlay("model")' Polar='() => Overlay("polar")'
+            <HcViewMenu Current="settings" Home="() => Go(null)" Model='() => Go("model")' Polar='() => Go("polar")'
                         Actions='() => Go("actions")' Gauges='() => Go("gauges")' Settings="() => { }" />
         </div>
         @* Never disabled, and stops as it is touched: whatever page the phone is on, the mount can be stopped from it. *@
@@ -153,9 +153,8 @@ else
         await Page.InvokeVoidAsync("gsmHc.red", _red);
     }
 
-    private void Overlay(string overlay) => Navigation.NavigateTo($"hc/{Slot}?view={overlay}", forceLoad: true);
-
-    private void Go(string? page) => Navigation.NavigateTo(page is null ? $"hc/{Slot}" : $"hc/{Slot}/{page}", forceLoad: true);
+    // Every page of the phone is asked for by its one address.
+    private void Go(string? view) => Navigation.NavigateTo(PhonePages.Address(Slot, view), forceLoad: true);
 
     public ValueTask DisposeAsync()
     {

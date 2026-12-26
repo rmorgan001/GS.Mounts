@@ -560,11 +560,11 @@ else
     }
 
     // The Actions page is a page of its own, so that this page's script lets go of everything first.
-    private void OpenActions() => Navigation.NavigateTo($"hc/{Slot}/actions", forceLoad: true);
+    private void OpenActions() => Navigation.NavigateTo(PhonePages.Address(Slot, "actions"), forceLoad: true);
 
-    private void OpenGauges() => Navigation.NavigateTo($"hc/{Slot}/gauges", forceLoad: true);
+    private void OpenGauges() => Navigation.NavigateTo(PhonePages.Address(Slot, "gauges"), forceLoad: true);
 
-    private void OpenSettings() => Navigation.NavigateTo($"hc/{Slot}/settings", forceLoad: true);
+    private void OpenSettings() => Navigation.NavigateTo(PhonePages.Address(Slot, "settings"), forceLoad: true);
 
     // The first page: the pad, with no overlay over it.
     private void GoHome()

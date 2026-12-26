@@ -107,6 +107,37 @@ public sealed class HelpTests : IDisposable
             page.ShouldContain(name);
     }
 
+    // How a phone is let in, in the order it must be done: the codes are not shown until the server has been
+    // restarted with network access on, and until 0.1.13 the guide said nothing of the restart, the PIN, the switch
+    // on each mount or the codes. The names are those on the pages in that language.
+    [Theory]
+    [InlineData("en-US", "Network access", "PIN for the hand control", "Restart the server", "Phone access",
+        "Trust this server")]
+    [InlineData("de-DE", "Netzwerkzugriff", "PIN für die Handsteuerung", "Starten Sie den Server neu",
+        "Zugriff per Telefon", "Diesem Server vertrauen")]
+    [InlineData("fr-FR", "Accès réseau", "PIN de la raquette", "Redémarrez le serveur", "Accès par téléphone",
+        "Faire confiance à ce serveur")]
+    [InlineData("it-IT", "Accesso dalla rete", "PIN della pulsantiera", "Riavvia il server", "Accesso da telefono",
+        "Fidati di questo server")]
+    [InlineData("zh-CN", "网络访问", "手控 PIN", "重启服务器", "手机访问", "信任此服务器")]
+    public async Task The_guide_says_how_a_phone_is_let_in_with_the_restart_before_the_code(
+        string language, string network, string pin, string restart, string access, string trust)
+    {
+        var page = await Guide(language);
+
+        var from = page.IndexOf("<section id=\"phones\">", StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(0, "the guide has no section on phones and tablets");
+        var section = page[from..page.IndexOf("</section>", from, StringComparison.Ordinal)];
+        var at = new[] { network, pin, restart, access, trust }
+            .Select(name => section.IndexOf(name, StringComparison.Ordinal)).ToArray();
+        at.ShouldAllBe(index => index >= 0);
+        at.ShouldBe(at.Order());
+        section.ShouldContain("30");
+        section.ShouldContain(".local");
+        // It stands before the alerts sent to a phone, which is another thing.
+        from.ShouldBeLessThan(page.IndexOf("<section id=\"phone\">", StringComparison.Ordinal));
+    }
+
     // What the guide says an application connects to must be what is registered.
     [Fact]
     public async Task The_guide_names_what_applications_connect_to()

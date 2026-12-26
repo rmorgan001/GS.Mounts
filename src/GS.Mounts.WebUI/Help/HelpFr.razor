@@ -21,6 +21,7 @@
         <li><a href="help#import">Importer depuis GSServer</a></li>
         <li><a href="help#settings">Paramètres du serveur et journaux</a></li>
         <li><a href="help#watchdog">Surveillance des clients</a></li>
+        <li><a href="help#phones">Téléphones et tablettes</a></li>
         <li><a href="help#phone">Alertes sur téléphone</a></li>
         <li><a href="help#notices">Notifications</a></li>
         <li><a href="help#safety">Sécurité</a></li>
@@ -561,6 +562,27 @@
         </dl>
     </section>
 
+    <section id="phones">
+        <h2>Téléphones et tablettes</h2>
+        <p>Un téléphone ou une tablette de votre réseau peut servir de raquette au télescope : déplacer la monture, la parquer et tout arrêter. Rien d’autre de ces pages n’est servi au réseau. C’est désactivé tant que vous ne l’activez pas, en trois étapes :</p>
+        <ol>
+            <li>Sur la page <strong>Paramètres</strong>, sous Serveur, cochez <strong>Accès réseau</strong>, saisissez trois chiffres dans <strong>PIN de la raquette</strong> et appuyez sur <strong>Enregistrer</strong>.</li>
+            <li><strong>Redémarrez le serveur.</strong> L’accès réseau n’est pris en compte qu’au démarrage du serveur, et la page le rappelle tant qu’il n’a pas été redémarré. Rien ne s’affiche pour le téléphone avant cela. Le pare-feu Windows peut demander une fois s’il faut laisser passer le serveur.</li>
+            <li>Sur la page <strong>Configuration</strong> de la monture, dans la carte Onglets visibles, cochez <strong>Accès par téléphone</strong> et enregistrez. Chaque monture admet les téléphones pour elle-même, et elle doit être déconnectée pour le changer.</li>
+        </ol>
+        <p>Un code s’affiche alors sous <strong>Accès par téléphone</strong>. Dirigez l’appareil photo du téléphone vers lui : il ouvre la raquette de cette monture et demande le PIN, qui n’est jamais dans le code. Le <strong>?</strong> à côté du code donne l’adresse à saisir à la place. Un téléphone est interrogé une fois puis mémorisé pendant 30 jours ; un nouveau PIN est redemandé à chaque téléphone.</p>
+        <dl>
+            <dt>Pas de code</dt>
+            <dd>Lorsque l’accès par téléphone est coché et qu’aucun téléphone ne pourrait joindre la monture, un avertissement indique ce qui manque : l’accès réseau est désactivé, le serveur n’a pas été redémarré depuis qu’il a été coché, ou cet ordinateur n’a pas d’adresse réseau (ni Wi-Fi ni câble).</dd>
+            <dt>Pages sécurisées (https)</dt>
+            <dd>Lorsque <strong>Pages sécurisées (https) pour les téléphones</strong> est coché, là aussi à partir du prochain démarrage, les téléphones sont envoyés vers des pages qui gardent l’écran allumé et peuvent être placées sur l’écran d’accueil. Chaque téléphone doit d’abord apprendre à faire confiance à cet ordinateur : scannez une fois le code <strong>Faire confiance à ce serveur</strong> de la page Paramètres, avant sa première page, et installez le certificat proposé.</dd>
+            <dt>Bloqué</dt>
+            <dd>Cinq PIN erronés depuis un téléphone le bloquent cinq minutes, et vingt en une journée pendant une journée. La page Paramètres indique qui est bloqué ; saisissez-y de nouveau le PIN et enregistrez pour les laisser entrer.</dd>
+            <dt>L’adresse</dt>
+            <dd>Un téléphone joint le serveur par son adresse, comme dans le code, par le nom de cet ordinateur ou par son nom en <code>.local</code>. Un nom donné par le routeur est refusé.</dd>
+        </dl>
+    </section>
+
     <section id="phone">
         <h2>Alertes sur téléphone</h2>
         <p>La carte <strong>Alertes sur téléphone</strong> de la page Paramètres envoie les alertes sur votre téléphone. Elle est désactivée tant que vous ne l’activez pas. C’est cet ordinateur qui envoie, il doit donc être en réseau ; les messages portent le nom de la monture et le texte de l’alerte, jamais votre site ni des chemins de fichiers.</p>
@@ -623,7 +645,7 @@
         </ul>
         <p>La désinstallation conserve ce dossier sauf si vous choisissez de supprimer vos réglages.</p>
         <p>Les journaux de session, d’erreurs, du moniteur et des graphiques sont dans <code>Documents\GS.Mounts</code>, gardés 7 jours (ou la durée choisie sur la page <strong>Réglages</strong>). La désinstallation les conserve. Les lignes sont disposées comme celles de GSServer ; après l’heure viennent un numéro d’identification, qui désigne l’entrée dans chaque journal, puis la monture. Chaque monture a ses propres journaux de session et d’erreurs, numérotés selon l’emplacement et rangés dans un dossier à part, par exemple <code>Mount1Logs\GSSessionLog1-…</code> ; <code>ServerLogs</code> contient ceux du serveur lui-même.</p>
-        <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>LatestSettings</code> et les 20 dernières dans <code>BackupSettings</code>, prises au démarrage, après un enregistrement, avant une mise à niveau, et à l’arrêt normal. <strong>Créer un paquet d’assistance</strong>, dans les réglages, le menu de la zone de notification et en tête du sommaire de cette aide, prend une nouvelle copie et la compresse avec deux jours de journaux. Les copies et le paquet contiennent vos sites, jamais le code d’accès.</p>
+        <p>Des copies des réglages et des sites y sont aussi gardées : la plus récente dans <code>LatestSettings</code> et les 20 dernières dans <code>BackupSettings</code>, prises au démarrage, après l’enregistrement d’un réglage modifié, avant une mise à niveau, et à l’arrêt normal. Ce que le serveur enregistre pour lui-même quand la monture est parquée, synchronisée ou connectée ne crée pas de copie. <strong>Créer un paquet d’assistance</strong>, dans les réglages, le menu de la zone de notification et en tête du sommaire de cette aide, prend une nouvelle copie et la compresse avec deux jours de journaux. Les copies et le paquet contiennent vos sites, jamais le code d’accès.</p>
         <p>Un fichier décrivant l’ordinateur, <code>GSSEnvironment….log</code>, est écrit à chaque démarrage dans le dossier Server des journaux (noms masqués, les trois derniers gardés) et joint au paquet d’assistance. Avec <strong>Afficher les options développeur</strong>, le menu <strong>Assistance</strong> de la zone de notification peut démarrer le serveur sur un autre dossier de données d’assistance ou simuler toutes les montures ; un bandeau l’indique.</p>
     </section>
 

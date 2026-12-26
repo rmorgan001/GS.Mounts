@@ -19,6 +19,101 @@ fixed, and release 0.1.9: see "Tests and the clock" below.
 Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see the next
 section.
 
+Brought up to date at the end of 2026-12-25, for the owner's first test of 0.1.12 and what it found: see the next
+section.
+
+## The owner's first test: ConformU on a laptop, 2026-12-25
+
+The owner ran ConformU 4.1 against mount 1 of release 0.1.12 on a laptop (Ryzen 5 2500U, 8 GB, Windows 11 Home), with
+the mount set to the Simulator, and sent the logs, the settings copies and a support package
+(`C:\Temp\UserTesting\Rob\EQ6Laptop\12-25-26`). All of it was read. ConformU: no errors and no issues in 32 minutes.
+The server used about 1% of the processor and 200 MB throughout, and no command to the simulator took over 6 ms.
+
+**Fixed, on the branch `laptop-test-fixes`, which is not pushed:** the owner has said that no CI run is to start
+until the testing by hand is done. Each was shown by a test that failed first.
+
+- **A false alert.** At 18:09:57 the notices showed the error "the right ascension axis is not turning at the tracking
+  speed", gone a second later. ConformU had taken a rate offset off, switched tracking off 0.46 s after, and switched
+  it on 1.07 s after that. `AxisSpeedMeter` measures over a window of a second, so the speed read wrong for a moment
+  after each change, and the three ran into one wrong speed of over two seconds. A wrong speed that has not yet
+  lasted is now counted from the last change of what is asked; one that has lasted stays a fault.
+- **Names in the support package.** The server's log began with the Windows account in full and gave the user's
+  folder in the path of every settings copy, though `GSSEnvironment...log` beside it has those names masked. They are
+  now masked as a log begins and in every log line a package holds (`NameMask`).
+- **Two wrong log lines.** Every save of the Settings page was logged as `SavePhoneAlerts|Webhook`, with nothing
+  altered: `UiLog.Changed` took an array and a list holding the same as different. Leaving the gamepad panel was
+  logged as `GamepadLearnCancelled` with no button being learned.
+
+**The second run, 18:41 to 19:13 (`...\12-25-26-1`):** the server restarted, so listening on the network, and
+ConformU again with no errors and no issues, FindHome among its tests this time. The false alert did not show: it
+depends on where the polls fall.
+
+- **Fixed on the same branch: a second of poll rate warning** at 19:00:33, as one slew ended and the next began.
+  `MountStateService` noted the interval each poll's gap is held against before the pointing layer had acted on the
+  poll, so the poll that found a slew over was held against the moving interval and then followed by the idle one:
+  200 ms late on paper at the end of every slew. The interval is now read once, after the layer has acted, and is
+  both what the poll thread waits and what the gap is held against.
+- **DeviceState was over ConformU's 0.1 s again**, 0.152 s, again on the first call after connecting. The server's
+  own part of a first call, measured in a fresh test process on the development computer, is 2 ms. The rest is
+  between the two programs or in ConformU, and these logs cannot say which: the telescope driver's `LogFinished`
+  does not write the line with each call's duration that `ComObjectBase` writes for the other objects. Left.
+
+**Found by the owner on a phone the same evening, and fixed on the same branch:** from the phone's Actions page,
+Gauges and Settings in the View menu went to the hand control. `HcActions` sent every choice to `hc/{slot}?view=...`,
+which the hand control knows only for its own 3D model and pole-star clock; the Gauges and Settings pages each had
+the right rule in a copy of their own. There is now one rule, `PhonePages.Address`, used by all four pages.
+
+**Reported by the owner and not found:** "phone access didn't stay checked after a save". In both sets of files
+mount 1's Phone access was saved as on at 18:00:19 and is on in every settings copy to 19:18, and nothing was found
+in how the Setup page loads or saves it. Asked which box, when it cleared, and for the files from that time.
+
+**Asked for by the owner the same evening, and done on the same branch:** a message at the foot of the page, closed
+with its X, was back each time he came back to the page: the one saying ConformU had changed the mount's site, which
+stays true until the site is linked again. Only the page that drew a message knew it was closed. Every message that
+only closes itself now has a name (`Of`), and the window remembers those closed (`ClosedNotices`, one for each
+browser tab). One shows again with something new to say, when taken off a page that stays and put back, and in a
+window opened afresh. **Left:** a message closed, whose reason goes and comes back the same while another page is in
+view, stays closed on coming back; the alert in the corner and on the Notices page is raised all the same.
+
+**The owner's EQ6 on the laptop, 19:32 to 20:14** (release 0.1.12, files in `12-25-26-2`). ConformU 4.1.0 on mount 6,
+a Sky-Watcher EQ6 over USB: **0 errors, 6 issues, 0 configuration alerts, 0 timing issues** (119 members timed;
+DeviceState 0.081 s). The 6 issues are the right ascension offset rate of 0.05 arc seconds a second, as in the three
+runs recorded in `POSITION-READS-VERIFICATION.md`; the 8 declination issues of those runs did not come, this ConformU
+measuring for 15 seconds where 4.6.0 measured for 10. The link was sound: status reads within 2.4 ms 99 times in 100,
+the poll rate 99.7% and over, nothing timed out, rejected or lost. Phone access for mount 6 was saved at 19:41:00, a
+phone's PIN was accepted 42 seconds later, and it is on in every settings copy after.
+
+- The false alert "the right ascension axis is not turning at the tracking speed" came on the real mount at
+  19:44:14, a second after ConformU had written six right ascension rates a second apart. The fix made after the first
+  run covers it: the sequence is a test (`Rates_written_a_second_apart_are_not_a_wrong_speed`) that fails as 0.1.12
+  has it.
+- Pulse accuracy was amber for three minutes of ConformU's pulse tests, at 2.15 ms against 2 ms. The limits stay, by
+  the owner's decision.
+- Connect was pressed twice before the mount had a site, and refused with "choose a site in Setup": as built.
+
+**Seen and left, each as built:**
+
+- **No codes for the phone.** Network access and the PIN were saved at 17:59:57 and Phone access ticked at 18:00:24,
+  with no restart between. The pop-up of #119 says so at that moment; 0.1.12 does not have it.
+- **The site.** ConformU's test of writing the latitude and longitude made mount 1's site a copy of its own, no
+  longer linked to the saved site, and raised the notice that says so. The values are as before. Choose the site
+  again in the mount's Setup to link it.
+- **DeviceState took 0.119 s**, against ConformU's 0.1 s, once: the first call after connecting. See the second
+  run, above.
+- `DriverVersion` is "0.1": ASCOM asks for the major and minor numbers only.
+
+**Decided by the owner the same evening, and done on the same branch:**
+
+- **`DriverInfo` gives the release in full**, as "GreenSwamp Mounts 0.1.13, GPL v3". ASCOM calls it descriptive and
+  version information, in free text. It said "0.1".
+- **The settings copies were used up fast.** 16 of the 20 kept were written in 40 minutes: one for each connection
+  (the PEC's count), each sync (the PEC's step offset), each park and unpark, and each save, four of them the same
+  as the one before. A copy is now taken only after a save that alters a setting or a site. A save of the server's
+  own bookkeeping (`park.atPark`, `pec.lineage`, `pec.stepOffset`, `pec.lineagesEnded`) brings `LatestSettings` up
+  to date and takes no copy, and a save that altered nothing does nothing (`SnapshotService.NothingToGoBackFrom`).
+  **Not changed:** a copy is still taken at every start and every clean exit, altered or not, so ten runs of the
+  server with no change still use up the twenty.
+
 ## Everything fixable fixed before the owner's tests, 2026-12-25 (#116, release 0.1.12)
 
 The owner asked for every known fault that can be fixed without a mount to be fixed, and in a published build, before

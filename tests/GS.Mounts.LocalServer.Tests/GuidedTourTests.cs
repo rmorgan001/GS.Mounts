@@ -255,12 +255,17 @@ public sealed class GuidedTourTests : IDisposable
     // ---- Topics -----------------------------------------------------------------------------------------
 
     [Fact]
-    public void The_phone_topic_goes_from_a_mounts_setup_to_its_hand_control_and_then_the_settings()
+    public void The_phone_topic_goes_from_the_settings_to_a_mounts_setup_and_then_its_hand_control()
     {
         var topic = TourSteps.Topics.Single(t => t.Name == "Phone");
 
         topic.Name.ShouldBe("Phone");
-        topic.Steps.Select(s => TourSteps.PageOf(s, 2)).Distinct().ShouldBe(["mount/2/setup", "hc/2", "settings"]);
+        topic.Steps.Select(s => TourSteps.PageOf(s, 2)).Distinct().ShouldBe(["settings", "mount/2/setup", "hc/2"]);
+        // In the order things must be done. The code for a mount is not on its setup page until the server has been
+        // restarted with network access on, and a step whose part is not on the page is passed over without a word:
+        // so the step that says to restart comes before the steps that show the switch and the code.
+        topic.Steps.Take(4).Select(s => s.Key).ShouldBe(["PhoneServer", "PhoneTrust", "PhoneAccess", "PhoneCode"]);
+        topic.Steps[^1].Key.ShouldBe("PhoneAlerts");
         TourSteps.IsHandControl("hc/2").ShouldBeTrue();
         TourSteps.IsHandControl("/HC/2/").ShouldBeTrue();
         TourSteps.IsHandControl("mount/2/setup").ShouldBeFalse();

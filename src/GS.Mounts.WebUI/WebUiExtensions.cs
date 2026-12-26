@@ -32,6 +32,8 @@ public static class WebUiExtensions
         // One per browser tab, and the same object whether asked for as a handler or by a page.
         services.AddScoped<ConnectionWatch>();
         services.AddScoped<CircuitOrigin>();
+        // The notifications closed in that tab, so that they stay closed from page to page.
+        services.AddScoped<ViewModels.ClosedNotices>();
         services.AddScoped<CircuitHandler>(scope => scope.GetRequiredService<ConnectionWatch>());
         return services;
     }

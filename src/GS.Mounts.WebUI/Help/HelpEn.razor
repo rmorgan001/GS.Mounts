@@ -23,6 +23,7 @@
         <li><a href="help#import">Import from GSServer</a></li>
         <li><a href="help#settings">Server settings and logs</a></li>
         <li><a href="help#watchdog">Client watchdog</a></li>
+        <li><a href="help#phones">Phones and tablets</a></li>
         <li><a href="help#phone">Phone alerts</a></li>
         <li><a href="help#notices">Notices</a></li>
         <li><a href="help#safety">Safety</a></li>
@@ -536,6 +537,27 @@
         </dl>
     </section>
 
+    <section id="phones">
+        <h2>Phones and tablets</h2>
+        <p>A phone or tablet on your network can be the mount’s hand control at the telescope: move the mount, park it and stop everything. Nothing else of these pages is served to the network. It is off until you turn it on, in three steps:</p>
+        <ol>
+            <li>On the <strong>Settings</strong> page, under Server, tick <strong>Network access</strong>, type three digits in <strong>PIN for the hand control</strong> and press <strong>Save</strong>.</li>
+            <li><strong>Restart the server.</strong> Network access is taken up only when the server starts, and the page says so until it has been restarted. Nothing for the phone shows before that. Windows Firewall may ask once whether to let the server through.</li>
+            <li>On the mount’s <strong>Setup</strong> page, in the Visible tabs card, tick <strong>Phone access</strong> and save. Each mount lets phones in on its own, and the mount must be disconnected to change it.</li>
+        </ol>
+        <p>A code then shows under <strong>Phone access</strong>. Point the phone’s camera at it: it opens that mount’s hand control and asks for the PIN, which is never in the code. The <strong>?</strong> beside the code gives the address to type instead. A phone is asked once and remembered for 30 days; a new PIN asks every phone again.</p>
+        <dl>
+            <dt>No code</dt>
+            <dd>When Phone access is ticked and no phone could reach the mount, a warning says what is missing: Network access is off, the server has not been restarted since it was ticked, or this computer has no network address (neither Wi-Fi nor a cable).</dd>
+            <dt>Secure pages (https)</dt>
+            <dd>With <strong>Secure pages (https) for phones</strong> ticked, also from the next start, phones are sent to pages that keep the screen awake and can be put on the home screen. Each phone must first be told to trust this computer: scan the <strong>Trust this server</strong> code on the Settings page once, before its first page, and install the certificate it offers.</dd>
+            <dt>Shut out</dt>
+            <dd>Five wrong PINs from one phone shut it out for five minutes, and twenty in a day for a day. The Settings page lists who is shut out; type the PIN there again and save to let them in.</dd>
+            <dt>The address</dt>
+            <dd>A phone reaches the server by its address, as in the code, by this computer’s name or by its <code>.local</code> name. A name the router gives it is refused.</dd>
+        </dl>
+    </section>
+
     <section id="phone">
         <h2>Phone alerts</h2>
         <p>The <strong>Phone alerts</strong> card on the Settings page sends alerts to your phone. It is off until you turn it on. This computer sends them, so it needs a network connection; messages carry the mount’s name and the alert’s text, never your site or file paths.</p>
@@ -597,7 +619,7 @@
         </ul>
         <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
         <p>The session, error, monitor and chart logs are in <code>Documents\GS.Mounts</code>, kept for 7 days (or as many as are set on the <strong>Settings</strong> page). Their lines are laid out as GSServer’s, so GSServer’s log tools read them; after the time come an ID number, which names the entry in every log, and the mount. Uninstalling leaves them. Each mount has its own session and error logs, numbered by slot and kept in a folder of its own, such as <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> holds those of the server itself.</p>
-        <p>Copies of the settings and sites are kept there too: the newest in <code>LatestSettings</code> and the last 20 in <code>BackupSettings</code>, taken at start, after saves, before an upgrade, and at a clean exit. <strong>Create support package</strong>, on the Settings page, the tray menu and the head of this help’s contents, takes a fresh copy and zips it with two days of logs. The copies and the package hold your site locations, never the access code.</p>
+        <p>Copies of the settings and sites are kept there too: the newest in <code>LatestSettings</code> and the last 20 in <code>BackupSettings</code>, taken at start, after a save that changes a setting, before an upgrade, and at a clean exit. What the server saves for itself when the mount is parked, synced or connected takes no copy. <strong>Create support package</strong>, on the Settings page, the tray menu and the head of this help’s contents, takes a fresh copy and zips it with two days of logs. The copies and the package hold your site locations, never the access code.</p>
         <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written to the Server folder of the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
     </section>
 

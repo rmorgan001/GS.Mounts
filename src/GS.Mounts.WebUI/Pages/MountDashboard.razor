@@ -47,19 +47,19 @@ else
         }
         @if (state.Failure is { } failure)
         {
-            <Notice About="@(failure)">@failure</Notice>
+            <Notice Of="@($"mount{Slot}.failure")" About="@(failure)">@failure</Notice>
         }
         @if (s?.FaultMessage is { } fault)
         {
-            <Notice About="@(fault)">@fault</Notice>
+            <Notice Of="@($"mount{Slot}.fault")" About="@(fault)">@fault</Notice>
         }
         @if (state.SiteChangedBy is { } changer)
         {
-            <Notice About="@(changer)">@Text["SiteChangedBy", changer]</Notice>
+            <Notice Of="@($"mount{Slot}.site")" About="@(changer)">@Text["SiteChangedBy", changer]</Notice>
         }
         @if (state.Stale)
         {
-            <Notice>@Text["Stale"]</Notice>
+            <Notice Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
         }
 
         @{

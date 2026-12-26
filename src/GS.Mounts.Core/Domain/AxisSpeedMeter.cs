@@ -52,6 +52,8 @@ public sealed class AxisSpeedMeter
     private static readonly TimeSpan SameSample = TimeSpan.FromMilliseconds(5);
     // Below this, in arcseconds a second, an axis is still; a tenth of sidereal.
     private const double Still = 1.5;
+    // A tracking speed may be this much of itself out.
+    private const double Tolerance = .1;
 
     private readonly Lock _gate = new();
     private readonly Queue<(DateTime At, double Axis1, double Axis2)> _readings = new();
@@ -63,8 +65,20 @@ public sealed class AxisSpeedMeter
     {
         public DateTime? WrongSince;
         public DateTime PulsedAt = DateTime.MinValue;
+        // The speed last asked of the axis, in arcseconds a second: null before any, or where none can be named.
+        public (bool Known, double? Speed) Asked;
 
-        public void Reset() => (WrongSince, PulsedAt) = (null, DateTime.MinValue);
+        public void Reset() => (WrongSince, PulsedAt, Asked) = (null, DateTime.MinValue, default);
+
+        // What is asked now differs from what was asked at the last reading by more than a speed may be out.
+        public bool AskedAnew(double? speed)
+        {
+            var (known, before) = Asked;
+            Asked = (true, speed);
+            if (!known) return false;
+            if (before is not { } was || speed is not { } now) return before.HasValue != speed.HasValue;
+            return Math.Abs(now - was) > Math.Max(Math.Max(now, was) * Tolerance, Still);
+        }
     }
 
     /// <summary>Both axes as last measured.</summary>
@@ -136,6 +150,12 @@ public sealed class AxisSpeedMeter
         if (pulsing) judge.PulsedAt = at;
         var arcseconds = speed is { } d ? Math.Abs(d) * 3600 : (double?)null;
         var moving = arcseconds > Still;
+        // The speed is measured over a window, which spans a change of what is asked until the change is a window
+        // old: a rate taken off, tracking switched off and tracking switched on again, each within a second of the
+        // last, would otherwise read as one wrong speed that lasted. A wrong speed that has not yet lasted is
+        // therefore counted from the change. One that has lasted is a fault whatever is asked next.
+        if (judge.AskedAnew(s.Tracking ? expected : 0) && !(at - judge.WrongSince >= Lasting))
+            judge.WrongSince = null;
 
         if (s.Slew != SlewState.None) return Right(AxisMotion.Slewing);
         if (at - judge.PulsedAt < PulseHold) return Right(AxisMotion.Guiding);
@@ -147,7 +167,7 @@ public sealed class AxisSpeedMeter
 
         var wrong = !s.Tracking ? moving ? AxisMotion.Unexpected : (AxisMotion?)null
             : expected is not { } want ? null
-            : Math.Abs(measured - want) <= Math.Max(want * .1, Still) ? null
+            : Math.Abs(measured - want) <= Math.Max(want * Tolerance, Still) ? null
             : want <= Still ? AxisMotion.Unexpected
             : AxisMotion.OffRate;
         if (wrong is not { } what) return Right(meant);

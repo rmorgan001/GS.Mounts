@@ -72,9 +72,10 @@ public static class StartupInformation
             $"OS: {RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})",
             $".NET: {RuntimeInformation.FrameworkDescription}",
             $"Process: {(Environment.Is64BitProcess ? 64 : 32)}-bit, id {Environment.ProcessId}",
-            $"User: {identity.Name}",
+            // Masked, as the account of the computer has them: the log is sent to others in a support package.
+            $"User: {NameMask.Account(identity.Name)}",
             $"Elevated: {elevated}",
-            $"Arguments: {string.Join(' ', arguments)}",
+            $"Arguments: {NameMask.Path(string.Join(' ', arguments))}",
             $"ASCOM Platform: {ascom?.GetValue("PlatformVersion") ?? "not found"}"
         ];
     }

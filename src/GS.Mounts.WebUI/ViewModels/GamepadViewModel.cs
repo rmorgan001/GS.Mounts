@@ -72,8 +72,10 @@ public sealed class GamepadViewModel(
 
     public void CancelLearn()
     {
+        // The panel cancels as it closes and as its page goes: only a learn that was under way is logged as ended.
+        var learning = control.Learning is not null;
         control.CancelLearn();
-        Note("GamepadLearnCancelled");
+        if (learning) Note("GamepadLearnCancelled");
     }
 
     public void Clear(GamepadAction action)

@@ -8,6 +8,25 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Changed
+
+- **Phone access:** ticking Phone access on a mount's Setup page when no phone could yet reach it now raises a pop-up that says why: network access is off, network access is on but the server has not been restarted since, or this computer has no network address. Before, nothing was said and the place where the code belongs was simply empty.
+- **Help:** a new section, "Phones and tablets", says how a phone is let in: network access and a PIN in the server settings, a restart of the server, then Phone access on each mount, after which the mount's code shows on its Setup page. It also covers the secure pages, a phone shut out for wrong PINs, and why no code may show. Before, the help said only that network access was needed.
+- **Tour, "How to use the phone":** the steps are in the order they must be done. It starts at network access, the PIN and the restart, and says that nothing for the phone shows until the server has been restarted; it used to start at a mount's code, which is not there before the restart.
+- **Messages at the foot of the page:** one closed with its ✕ now stays closed when you go to another page and come back. It shows again when it has something new to say, or when its reason has gone and come back, and in a window opened afresh.
+- **Installer:** "Create a desktop shortcut" is now ticked to begin with. If you are upgrading, the installer keeps what you chose last time, so tick it once to get the shortcut.
+- **Icon:** the GreenSwamp icon has a little telescope beside the tree. It shows on the shortcuts, the window, the taskbar, the tray and the browser tab.
+- **Settings copies:** only the last 20 copies in BackupSettings are kept, and they were used up in an evening: the server took one each time the mount was parked, unparked, synced or connected, and one for every Save, changed or not. A copy is now taken only after a save that changes a setting. The newest copy, in LatestSettings, is still kept up to date.
+- **ASCOM:** the driver's DriverInfo now gives the release in full, such as "GreenSwamp Mounts 0.1.13, GPL v3", so a ConformU report or a program's driver details say which release was running. DriverVersion is still the two numbers ASCOM asks for.
+
+### Fixed
+
+- **Notices:** a program that changed the right ascension rate several times a second apart, or took a rate offset off the mount, switched tracking off and switched it on again, all within a couple of seconds, raised the error "the right ascension axis is not turning at the tracking speed", though the mount was doing as it was told. ConformU does this in its tests. The speed is now judged afresh after each such change, and a speed that really is wrong is still reported after two seconds.
+- **Shortcuts:** the GreenSwamp Mounts shortcuts in the Start menu and on the desktop showed the blank picture Windows gives a program without one. They now show the GreenSwamp icon, as the window and the tray do.
+- **Phone:** on the phone's Actions page, choosing Gauges or Settings from the View menu went to the hand control instead. Both now open.
+- **Mount health:** the poll rate could show a warning for a second as a slew ended, though no poll was late: the first wait after the slew, which is the longer idle one, was judged against the short interval used while moving.
+- **Support package:** the logs in a support package gave the name of your Windows account, of the computer and of your user folder in full, though the description of the computer beside them has those names masked. They are now masked in the packaged logs too, in logs written by earlier versions as well, and at the start of each new log.
+
 ## [0.1.12] - 2026-12-25
 
 ### Fixed
