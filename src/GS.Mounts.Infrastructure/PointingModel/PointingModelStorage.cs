@@ -49,7 +49,9 @@ public sealed class PointingModelStorage
     /// <summary>The last write's error, or null.</summary>
     public string? LastError { get; private set; }
 
-    /// <summary>A log line: the first failed write of a run of them, and the write that ends the run.</summary>
+    /// <summary>
+    /// A log line: the first failed write of a run of them, the write that ends the run, and why a frame was left.
+    /// </summary>
     public event Action<string>? Report;
 
     private const string FrameName = "The pointing frame";
@@ -73,6 +75,9 @@ public sealed class PointingModelStorage
     /// <summary>The steps that bring an older frame.json up to date. There are none yet; set by tests alone.</summary>
     internal IReadOnlyList<ISettingsMigration> Steps { get; init; } = [];
 
+    /// <summary>For a test: told each time a held file is about to be tried again, in place of the wait.</summary>
+    internal Action? Wait { get; set; }
+
     /// <summary>
     /// The saved frame is in a format newer than this build knows. It is left as it is, and no frame is saved, until a
     /// load finds one that can be read or none.
@@ -80,14 +85,16 @@ public sealed class PointingModelStorage
     public bool FrameIsNewer { get; private set; }
 
     /// <summary>
-    /// Why the saved frame is left as it is, or null when it is not: it is newer, or older with no step that works.
+    /// Why the saved frame is left as it is, or null when it is not: it is newer, or older with no step that works, or
+    /// could not be read just now.
     /// While there is a reason no frame is saved.
     /// </summary>
     internal string? FrameLeft { get; private set; }
 
     /// <summary>
     /// Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are
-    /// unusable. A file in a newer format is left as it is, and its backup is not used in its place.
+    /// unusable. A file in a newer format, or one another program holds, is left as it is, and its backup is not used in
+    /// its place.
     /// </summary>
     /// <param name="problem">What was wrong with a file that could not be read or is left, or null.</param>
     public FrameState? LoadFrame(out string? problem)
@@ -98,17 +105,20 @@ public sealed class PointingModelStorage
         FrameIsNewer = false;
         foreach (var path in new[] { FramePath, FramePath + ".bak" })
         {
-            if (!File.Exists(path)) continue;
-            if (ReadFrame(path, out _) is { } state) return state;
-            if (PointingModelFormat.WhyLeft(path, FrameName, Format, Steps) is { } left)
+            string? fault = null;
+            var state = PointingModelFormat.Open(
+                path, FrameName, Format, Steps, patient: true, Wait, p => ReadFrame(p, out fault), out var left);
+            if (state is not null) return state;
+            if (left is not null)
             {
-                problem = FrameLeft = left;
-                FrameIsNewer = PointingModelFormat.IsNewer(path, Format);
+                problem = FrameLeft = left.Why;
+                FrameIsNewer = left.Look == FileLook.Newer;
+                if (PointingModelFormat.Line(path, left) is { } line) Report?.Invoke(line);
                 return null;
             }
 
-            // Again: it may have been brought up to date, or no longer be held by another program.
-            if (ReadFrame(path, out var fault) is { } now) return now;
+            // Not there, or read and damaged.
+            if (fault is null) continue;
             problem = fault;
             Quarantine(path);
         }
@@ -152,13 +162,14 @@ public sealed class PointingModelStorage
         && s.StepsPerRevolution.All(x => x > 0) && s.Modulus.All(x => x > 0);
 
     /// <summary>Writes the frame state atomically: a temporary file, then a replace that keeps the previous file as a backup.</summary>
-    /// <returns>Whether it was written. Never while the saved frame is left as it is, being newer.</returns>
+    /// <returns>Whether it was written. Never while the saved frame is left as it is.</returns>
     public bool SaveFrame(FrameState state)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (FrameLeft is not null) return false;
-        // Asked of the file as well: a load may have found it held by another program and not known it for newer.
-        if (PointingModelFormat.IsNewer(FramePath, Format))
+        // Asked of the file as well, for a save with no load before it. One held just now is not waited for: the write
+        // then fails and is made again later.
+        if (PointingModelFormat.Look(FramePath, Format, patient: false, null) == FileLook.Newer)
         {
             FrameIsNewer = true;
             FrameLeft = PointingModelFormat.Newer(FrameName);

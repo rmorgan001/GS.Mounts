@@ -405,4 +405,54 @@ public sealed class PointingModelStorageTests : IDisposable
 
         FolderState.Of(_folder).ShouldBe(before);
     }
+
+    [Theory]
+    [InlineData(FileShare.None, false)]
+    [InlineData(FileShare.Delete, false)] // one that lets the file be moved
+    [InlineData(FileShare.None, true)]
+    [InlineData(FileShare.Delete, true)]
+    public void A_frame_another_program_holds_is_left_where_it_is_and_is_read_when_let_go(FileShare share, bool backup)
+    {
+        // Either the frame, with a backup of another beside it, or the backup alone.
+        var saved = State(2);
+        new PointingModelStorage(_folder).SaveFrame(State(1));
+        new PointingModelStorage(_folder).SaveFrame(saved);
+        if (backup) File.Move(Frame, Frame + ".bak", overwrite: true);
+        var before = FolderState.Of(_folder);
+        var waits = 0;
+        var storage = new PointingModelStorage(_folder) { Wait = () => waits++ };
+
+        using (new FileStream(backup ? Frame + ".bak" : Frame, FileMode.Open, FileAccess.Read, share))
+        {
+            storage.LoadFrame(out var problem).ShouldBeNull("the backup is not to be used in its place");
+            problem.ShouldBe("The pointing frame could not be read just now and is left as it is");
+            storage.FrameLeft.ShouldBe(problem);
+            storage.FrameIsNewer.ShouldBeFalse("it is not known to be");
+            storage.SaveFrame(State(3)).ShouldBeFalse();
+        }
+
+        waits.ShouldBe(9);
+        storage.SaveFrame(State(3)).ShouldBeFalse("nothing has been loaded since");
+        FolderState.Of(_folder).ShouldBe(before);
+        storage.LoadFrame(out var none)!.FrameId.ShouldBe(saved.FrameId);
+        none.ShouldBeNull();
+        storage.SaveFrame(State(4)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Why_a_step_for_the_frame_failed_is_in_the_log()
+    {
+        new PointingModelStorage(_folder).SaveFrame(State());
+        var lines = new List<string>();
+        var storage = new PointingModelStorage(_folder)
+        {
+            Format = 2, Steps = [new Step(_ => throw new InvalidOperationException("no such axis"))],
+        };
+        storage.Report += lines.Add;
+
+        storage.LoadFrame(out _).ShouldBeNull();
+
+        lines.ShouldHaveSingleItem().ShouldContain("no such axis");
+        lines[0].ShouldStartWith("file|left|file=frame.json|error=");
+    }
 }

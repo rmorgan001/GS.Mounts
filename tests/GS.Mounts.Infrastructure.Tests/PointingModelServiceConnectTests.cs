@@ -367,10 +367,13 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         FolderState.Put(Path.Combine(_folder, "frame.json"), """{ "SchemaVersion": 2, "Raw": { "ra": 1 } }""");
         var before = FolderState.Of(_folder);
         var service = Service();
+        var warnings = new List<string>();
+        service.StorageWarning += (_, text) => warnings.Add(text);
 
         Should.Throw<AggregateException>(() => service.Connect(_park, false))
             .GetBaseException().ShouldBeOfType<IOException>().Message
             .ShouldBe("The pointing frame was written by a newer version of GS.Mounts and is left as it is");
+        warnings.ShouldBe(["The pointing frame was written by a newer version of GS.Mounts and is left as it is"]);
         service.Result.ShouldBeNull();
         // What the connection does next, and all else that could save a frame or a model.
         service.Observe(new AxisPosition(11, 20));
@@ -412,5 +415,38 @@ public sealed class PointingModelServiceConnectTests : IDisposable
         service.CreateModel("Second", ""); // loads
         await service.Drain().WaitAsync(TimeSpan.FromSeconds(30));
         warnings.Count.ShouldBe(1, "a load that finds none has nothing to say");
+    }
+
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Delete)]
+    public void With_a_frame_another_program_holds_the_mount_connects_without_the_model_and_the_next_connect_has_it(
+        FileShare share)
+    {
+        var first = Service();
+        first.Connect(_park, false);
+        var id = first.Result!.FrameId;
+        first.Disconnect(orderly: true);
+        first.Dispose();
+        first.WorkerEnded(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        var before = FolderState.Of(_folder);
+        var service = Service();
+        service.HeldWait = () => { };
+        var warnings = new List<string>();
+        service.StorageWarning += (_, text) => warnings.Add(text);
+
+        using (new FileStream(Path.Combine(_folder, "frame.json"), FileMode.Open, FileAccess.Read, share))
+        {
+            Should.Throw<AggregateException>(() => service.Connect(_park, false));
+            service.Dispose();
+            service.WorkerEnded(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        }
+
+        warnings.ShouldBe(["The pointing frame could not be read just now and is left as it is"]);
+        FolderState.Of(_folder).ShouldBe(before);
+        var next = Service();
+        next.Connect(_park, controllerLostPower: false);
+        next.Result!.FrameId.ShouldBe(id);
+        Integrity(next).ShouldBe(FrameIntegrity.Valid);
     }
 }

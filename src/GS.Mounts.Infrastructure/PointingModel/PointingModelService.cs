@@ -87,6 +87,14 @@ public sealed class PointingModelService : IDisposable
     /// </summary>
     internal TimeSpan FolderWait { get; set; } = TimeSpan.FromSeconds(10);
 
+    /// <summary>
+    /// For a test: told each time a held file is about to be tried again, in place of the wait. Set before a connect.
+    /// </summary>
+    internal Action? HeldWait
+    {
+        set => _storage.Wait = _library.Wait = value;
+    }
+
     /// <summary>Whether a service is waiting to take the folder from the one that has it. For tests.</summary>
     internal bool FolderAwaited => _hold.Awaited;
 
@@ -105,6 +113,7 @@ public sealed class PointingModelService : IDisposable
         _storage = new PointingModelStorage(options.Folder) { Hold = _hold };
         _storage.Report += line => Detail?.Invoke(this, line);
         _library = new PointingModelLibrary(options.Folder, time) { Hold = _hold };
+        _library.Report += line => Detail?.Invoke(this, line);
         _worker = new Thread(Run) { IsBackground = true, Name = $"PointingModel-{options.Slot}", Priority = ThreadPriority.BelowNormal };
         _worker.Start();
     }
@@ -136,8 +145,8 @@ public sealed class PointingModelService : IDisposable
     public event EventHandler<string>? Detail;
 
     /// <summary>
-    /// The files could not be written, three times running, or a load found a model file it leaves as it is, one a newer
-    /// version wrote (spec 10.3). Raised on the worker thread.
+    /// The files could not be written, three times running, or a load found a model file or a frame it leaves as it is:
+    /// one a newer version wrote, or that another program holds (spec 10.3). Raised on the worker thread.
     /// </summary>
     public event EventHandler<string>? StorageWarning;
 
@@ -1124,7 +1133,12 @@ public sealed class PointingModelService : IDisposable
         _declare[0] = _declare[1] = false;
         var saved = _storage.LoadFrame(out var problem);
         // As when the folder is still another's: the mount connects without the model, and nothing is written.
-        if (_storage.FrameLeft is { } left) throw new IOException(left);
+        if (_storage.FrameLeft is { } left)
+        {
+            StorageWarning?.Invoke(this, left);
+            throw new IOException(left);
+        }
+
         if (problem is not null) Raise($"The saved pointing frame was not usable: {problem}");
         Load(_model?.Id ?? _options.ActiveModel);
         LogConditions();

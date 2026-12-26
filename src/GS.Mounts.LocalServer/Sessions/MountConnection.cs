@@ -500,7 +500,7 @@ internal sealed class MountConnection : IDisposable
                 catch (Exception e)
                 {
                     service.Dispose();
-                    Log(MonitorType.Error, $"The pointing model could not start: {e.Message}");
+                    Log(MonitorType.Error, $"The pointing model could not start: {e.GetBaseException().Message}");
                     return;
                 }
 

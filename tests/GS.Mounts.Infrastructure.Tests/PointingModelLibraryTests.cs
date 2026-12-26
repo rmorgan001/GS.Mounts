@@ -574,4 +574,118 @@ public sealed class PointingModelLibraryTests : IDisposable
         library.List().ShouldHaveSingleItem().Id.ShouldBe(model.Id);
         FolderState.Of(folder).ShouldBe([before]);
     }
+
+    // The tries at a file another program holds, less the first: what the waits between them are counted as.
+    private const int Waits = 9;
+
+    private static FileStream HeldOpen(string path, FileShare share) => new(path, FileMode.Open, FileAccess.Read, share);
+
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Delete)] // one that lets the file be moved
+    public void A_model_file_another_program_holds_is_left_where_it_is_and_said_and_is_read_when_let_go(FileShare share)
+    {
+        var made = Library().Create("Model 1a", "Before");
+        Library().Change(made.Id, "Model 1a", "Now", "");
+        FolderState.Put(In("Model 1a.points.jsonl"), "a line\n");
+        var before = NewerFiles();
+        var waits = 0;
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => waits++ };
+        var problems = new List<string>();
+        var left = new List<string>();
+
+        using (HeldOpen(In("Model 1a.json"), share))
+        {
+            library.List(problems, left).ShouldBeEmpty("the backup is not to be used in its place");
+            library.NextName().ShouldBe("Model 1b");
+            library.Create("Model 1a", "").Name.ShouldBe("Model 1a (2)");
+            library.Delete(made.Id).ShouldBeFalse();
+        }
+
+        string[] said = ["The pointing model file Model 1a.json could not be read just now and is left as it is"];
+        problems.ShouldBe(said);
+        left.ShouldBe(said);
+        waits.ShouldBe(Waits, "a file found held is not waited for again at every look");
+        NewerFiles().ShouldBe(before);
+        Directory.Exists(In("corrupt")).ShouldBeFalse();
+        library.List().Single(m => m.Id == made.Id).Telescope.ShouldBe("Now");
+    }
+
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Delete)]
+    public void A_held_backup_of_a_missing_model_file_is_left_where_it_is_and_said(FileShare share)
+    {
+        var made = Library().Create("Model 1a", "");
+        File.Move(In("Model 1a.json"), In("Model 1a.json.bak"));
+        var before = FolderState.Of(_folder);
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var problems = new List<string>();
+
+        using (HeldOpen(In("Model 1a.json.bak"), share)) library.List(problems).ShouldBeEmpty();
+
+        problems.ShouldBe(["The pointing model file Model 1a.json.bak could not be read just now and is left as it is"]);
+        FolderState.Of(_folder).ShouldBe(before);
+        library.List().ShouldHaveSingleItem().Id.ShouldBe(made.Id);
+    }
+
+    [Theory]
+    [InlineData(FileShare.None)]
+    [InlineData(FileShare.Delete)] // one that lets the folder be removed
+    public void An_old_deleted_folder_with_a_file_another_program_holds_is_not_removed(FileShare share)
+    {
+        var folder = Path.Combine(
+            "deleted", $"{_clock.Now.UtcDateTime:yyyyMMddHHmmss}-3f2a8c1e000000000000000000000001");
+        var file = In(Path.Combine(folder, "Model 1a.json"));
+        FolderState.Put(file, NewerModel);
+        FolderState.Put(In(Path.Combine(folder, "Model 1a.points.jsonl")), "a newer line\n");
+        var before = FolderState.Of(_folder);
+        _clock.Now = _clock.Now.AddDays(31);
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+
+        using (HeldOpen(file, share)) library.Deleted().ShouldBeEmpty();
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_model_whose_backup_another_program_holds_is_saved_but_not_moved()
+    {
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => { } };
+        var model = library.Create("Model 1a", "");
+        // Newer, which cannot be known while it is held.
+        FolderState.Put(In("Model 1a.json.bak"), NewerModel);
+        FolderState.Put(In("Model 1a.points.jsonl"), "a line\n");
+        string[] before;
+
+        using (HeldOpen(In("Model 1a.json.bak"), FileShare.Delete))
+        {
+            library.Change(model.Id, "Model 1a", "Esprit", "")!.Telescope.ShouldBe("Esprit");
+            before = [.. Directory.GetFileSystemEntries(_folder).Order()];
+            Should.Throw<IOException>(() => library.Change(model.Id, "Other", "", ""));
+            Should.Throw<IOException>(() => library.Delete(model.Id));
+        }
+
+        Directory.GetFiles(_folder).Order().ShouldBe(before.Where(File.Exists));
+        File.ReadAllText(In("Model 1a.json.bak")).ShouldBe(NewerModel);
+        library.List().ShouldHaveSingleItem().Telescope.ShouldBe("Esprit");
+    }
+
+    [Fact]
+    public void Why_a_step_failed_is_in_the_log_once_for_each_load()
+    {
+        Library().Create("Model 1a", "");
+        var lines = new List<string>();
+        var library = new PointingModelLibrary(_folder, _clock)
+        {
+            Format = 2, Steps = [new Step(_ => throw new InvalidOperationException("the note is too long"))],
+        };
+        library.Report += lines.Add;
+
+        library.List([]);
+        library.NextName();
+
+        lines.ShouldHaveSingleItem().ShouldContain("the note is too long");
+        lines[0].ShouldStartWith("file|left|file=Model 1a.json|error=");
+    }
 }

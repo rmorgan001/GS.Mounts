@@ -62,6 +62,10 @@ public sealed class PointingModelNewerFileTests : IDisposable
         _telescope.Connected = true;
 
         _telescope.Connected.ShouldBeTrue();
+        const string said = "The pointing frame was written by a newer version of GS.Mounts and is left as it is";
+        _h.Alerts!.All().Where(a => a.Key == AlertCatalog.PointingModelFiles(1)).ShouldHaveSingleItem().Message
+            .ShouldBe(said);
+        _h.Monitor.Entries.Select(e => e.Message).ShouldContain("The pointing model could not start: " + said);
         _h.Slots[1].Mount.PointingModel.ShouldBeNull();
         _telescope.Connected = false;
         File.ReadAllText(frame).ShouldBe(Newer);

@@ -137,6 +137,10 @@ public sealed class PointingModelLibrary
     private readonly string _folder;
     private readonly TimeProvider _time;
 
+    // Files found held by another program after the whole wait. They are not waited for again until they can be read:
+    // the files are looked at many times over in one action, and each look would take a second.
+    private readonly HashSet<string> _held = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>The library in a mount's folder.</summary>
     public PointingModelLibrary(string folder, TimeProvider time)
     {
@@ -158,7 +162,16 @@ public sealed class PointingModelLibrary
     /// <summary>The steps that bring an older model file up to date. There are none yet; set by tests alone.</summary>
     internal IReadOnlyList<ISettingsMigration> Steps { get; init; } = [];
 
-    /// <summary>Every model, oldest first. A file in a newer format is not among them, and is left as it is.</summary>
+    /// <summary>For a test: told each time a held file is about to be tried again, in place of the wait.</summary>
+    internal Action? Wait { get; set; }
+
+    /// <summary>A line for the log: why a file a load left as it is could not be used.</summary>
+    internal event Action<string>? Report;
+
+    /// <summary>
+    /// Every model, oldest first. A file in a newer format, or one another program holds, is not among them, and is left
+    /// as it is.
+    /// </summary>
     /// <param name="problems">What was wrong with a file that could not be read or is left, when wanted.</param>
     /// <param name="left">Those of the problems that are of files left as they are, when wanted.</param>
     public IReadOnlyList<PointingModelInfo> List(List<string>? problems = null, List<string>? left = null)
@@ -467,16 +480,18 @@ public sealed class PointingModelLibrary
             if (info is null && why is null)
             {
                 if (File.Exists(path)) Quarantine(path, problems);
-                info = Open(path + ".bak", out why);
+                path += ".bak";
+                info = Open(path, out why);
                 if (info is not null) Write(stem, info);
-                else if (why is null && File.Exists(path + ".bak")) Quarantine(path + ".bak", problems);
+                else if (why is null && File.Exists(path)) Quarantine(path, problems);
             }
 
             // Left as it is, with its backup: neither is used, moved or written.
             if (why is not null)
             {
-                problems?.Add(why);
-                left?.Add(why);
+                problems?.Add(why.Why);
+                left?.Add(why.Why);
+                if (problems is not null && PointingModelFormat.Line(path, why) is { } line) Report?.Invoke(line);
             }
 
             if (info is not null) entries.Add((stem, info));
@@ -487,22 +502,36 @@ public sealed class PointingModelLibrary
 
     // A model from its file, brought up to date first if it is older. Null when it is damaged or not there, and when
     // it is to be left as it is: then with why.
-    private PointingModelInfo? Open(string path, out string? left)
+    private PointingModelInfo? Open(string path, out LeftFile? left)
     {
-        left = null;
-        if (Read(path) is { } info) return info;
-        left = PointingModelFormat.WhyLeft(path, $"The pointing model file {Path.GetFileName(path)}", Format, Steps);
-        // Again: it may have been brought up to date, or no longer be held by another program.
-        return left is null ? Read(path) : null;
+        var info = PointingModelFormat.Open(
+            path, Called(path), Format, Steps, patient: !_held.Contains(path), Wait, Read, out left);
+        Remember(path, left?.Look == FileLook.Held);
+        return info;
     }
 
-    // Whether the model file of this name, or its backup, is one this build leaves as it is.
-    private bool IsLeft(string stem) =>
-        PointingModelFormat.IsOther(Path.Combine(_folder, stem + ".json"), Format)
-        || PointingModelFormat.IsOther(Path.Combine(_folder, stem + ".json.bak"), Format);
+    private FileLook Look(string path)
+    {
+        var look = PointingModelFormat.Look(path, Format, patient: !_held.Contains(path), Wait);
+        Remember(path, look == FileLook.Held);
+        return look;
+    }
 
+    private void Remember(string path, bool held)
+    {
+        if (held) _held.Add(path);
+        else _held.Remove(path);
+    }
+
+    private static string Called(string path) => $"The pointing model file {Path.GetFileName(path)}";
+
+    // Whether the model file of this name, or its backup, is one this build leaves as it is.
+    private bool IsLeft(string stem) => new[] { ".json", ".json.bak" }
+        .Any(s => Look(Path.Combine(_folder, stem + s)) is FileLook.Newer or FileLook.Older or FileLook.Held);
+
+    // Whether a folder of a deleted model has a file in a newer format, or one that cannot be read and may be.
     private bool HoldsNewer(string folder) => Directory.GetFiles(folder)
-        .Any(f => ModelFileName.IsMatch(f) && PointingModelFormat.IsNewer(f, Format));
+        .Any(f => ModelFileName.IsMatch(f) && Look(f) is FileLook.Newer or FileLook.Held);
 
     private PointingModelInfo? Read(string path)
     {
@@ -546,18 +575,25 @@ public sealed class PointingModelLibrary
         PointingModelFormat.Swap(temporary, path, Format);
     }
 
-    // A model's files, and those kept from before they were brought up to date. A backup in a newer format stays.
+    // A model's files, and those kept from before they were brought up to date. A backup in a newer format stays. With
+    // one that cannot be read just now, and may be newer, nothing is moved: left behind, a backup that proved to be this
+    // model's own would bring it back under its old name.
     private void Move(string from, string stem, string to, string toStem)
     {
-        Directory.CreateDirectory(to);
+        var moving = new List<string>();
         string[] suffixes = [PointsSuffix, PointsSuffix + ".bak", .. Kept(from, stem), ".json.bak", ".json"];
         foreach (var suffix in suffixes)
         {
             var source = Path.Combine(from, stem + suffix);
             if (!File.Exists(source)) continue;
-            if (ModelFileName.IsMatch(suffix) && PointingModelFormat.IsNewer(source, Format)) continue;
-            File.Move(source, Path.Combine(to, toStem + suffix));
+            var look = ModelFileName.IsMatch(suffix) ? Look(source) : FileLook.Known;
+            if (look == FileLook.Held) throw new IOException(PointingModelFormat.HeldNow(Called(source)));
+            if (look != FileLook.Newer) moving.Add(suffix);
         }
+
+        Directory.CreateDirectory(to);
+        foreach (var suffix in moving)
+            File.Move(Path.Combine(from, stem + suffix), Path.Combine(to, toStem + suffix));
     }
 
     // What follows the stem in the names of the files kept from before a model was brought up to date.
