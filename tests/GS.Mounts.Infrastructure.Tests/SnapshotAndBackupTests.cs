@@ -44,13 +44,44 @@ public sealed class SnapshotAndBackupTests : IDisposable
         _root.Dispose();
     }
 
-    private SnapshotService Service(Func<string?>? ascom = null) => new(
-        _data.Path, _root.Path,
-        new SnapshotEnvironment("1.2.3", "Windows test", ".NET test", ascom ?? (() => "7.1")),
-        (failed, message) =>
-        {
-            lock (_log) _log.Add((failed, message));
-        }, _time);
+    private static readonly BuildVersion Running = new(1, 2, 3);
+
+    private SnapshotEnvironment Computer(Func<string?>? ascom = null) =>
+        new("1.2.3", "Windows test", ".NET test", ascom ?? (() => "7.1"));
+
+    private void Logged(bool failed, string message)
+    {
+        lock (_log) _log.Add((failed, message));
+    }
+
+    // With the version's folders unless a test says otherwise, as the server is to have it.
+    private SnapshotService Service(Func<string?>? ascom = null, bool versions = true, string? root = null) => new(
+        _data.Path, root ?? _root.Path, Computer(ascom), Logged, _time,
+        versions: versions
+            ? new VersionFolders(_data.Path, Computer(ascom), SettingsService.CurrentVersion,
+                Sites.SiteManager.CurrentVersion, Logged, _time)
+            : null,
+        version: versions ? Running : null);
+
+    // The version's newest set, and the sets before it.
+    private string Set => Path.Combine(_data.Path, "BackupSettings", "GSMounts-1.2.3");
+
+    private string Earlier(int number) => Path.Combine(Set, "Earlier", number.ToString("D"));
+
+    private static int NumberOf(string folder) => Json(folder, "manifest.json")["sequence"]!.GetValue<int>();
+
+    private static string Trigger(string folder) => Json(folder, "manifest.json")["trigger"]!.GetValue<string>();
+
+    private static double Gain(string folder) =>
+        Json(folder, "settings.json")["slots"]![0]!["pec"]!["gain"]!.GetValue<double>();
+
+    private int Said(string start) => _log.Count(e => e.Message.StartsWith(start, StringComparison.Ordinal));
+
+    private void Curve(string name, string text)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_data.Path, "Pec")).FullName;
+        File.WriteAllText(Path.Combine(folder, name), text);
+    }
 
     private void Data(string settings = """
         { "schemaVersion": 2, "server": { "kestrelPort": 5050, "accessCodeHash": "SECRET" },
@@ -65,9 +96,6 @@ public sealed class SnapshotAndBackupTests : IDisposable
     private static JsonNode Json(string folder, string name) =>
         JsonNode.Parse(File.ReadAllText(Path.Combine(folder, name)))!;
 
-    private string[] Taken() => [.. Directory.GetDirectories(Path.Combine(_root.Path, "BackupSettings"))
-        .Select(d => Path.GetFileName(d)!).Order(StringComparer.Ordinal)];
-
     [Theory]
     [InlineData("startup")]
     [InlineData("save")]
@@ -79,26 +107,98 @@ public sealed class SnapshotAndBackupTests : IDisposable
         Data();
         using var service = Service();
 
-        var made = service.Take(trigger)!;
+        var made = service.Take(trigger);
 
-        var stamp = _time.GetLocalNow().ToString("yyyy-MM-dd_HHmmss");
-        Path.GetFileName(made).ShouldBe($"{stamp}_{trigger}");
-        foreach (var folder in new[] { made, service.Latest })
-        {
-            Directory.GetFiles(folder).Select(Path.GetFileName).Order()
-                .ShouldBe(["manifest.json", "settings.json", "sites.json"]);
-            var manifest = Json(folder, "manifest.json");
-            manifest["appVersion"]!.GetValue<string>().ShouldBe("1.2.3");
-            manifest["settingsSchemaVersion"]!.GetValue<int>().ShouldBe(2);
-            manifest["sitesSchemaVersion"]!.GetValue<int>().ShouldBe(1);
-            manifest["trigger"]!.GetValue<string>().ShouldBe(trigger);
-            manifest["createdUtc"]!.GetValue<string>().ShouldStartWith("2026-11-28T10:00:00");
-            manifest["windowsVersion"]!.GetValue<string>().ShouldBe("Windows test");
-            manifest["dotNetVersion"]!.GetValue<string>().ShouldBe(".NET test");
-            manifest["ascomPlatformVersion"]!.GetValue<string>().ShouldBe("7.1");
-            manifest["slots"]!.AsArray().Select(s => $"{s!["slot"]}:{s["driverId"]}")
-                .ShouldBe(["1:Simulator", "3:SkyWatcher"]);
-        }
+        made.ShouldBe(service.Latest);
+        Directory.GetFiles(service.Latest).Select(Path.GetFileName).Order()
+            .ShouldBe(["manifest.json", "settings.json", "sites.json"]);
+        var manifest = Json(service.Latest, "manifest.json");
+        manifest["appVersion"]!.GetValue<string>().ShouldBe("1.2.3");
+        manifest["settingsSchemaVersion"]!.GetValue<int>().ShouldBe(2);
+        manifest["sitesSchemaVersion"]!.GetValue<int>().ShouldBe(1);
+        manifest["trigger"]!.GetValue<string>().ShouldBe(trigger);
+        manifest["createdUtc"]!.GetValue<string>().ShouldStartWith("2026-11-28T10:00:00");
+        manifest["windowsVersion"]!.GetValue<string>().ShouldBe("Windows test");
+        manifest["dotNetVersion"]!.GetValue<string>().ShouldBe(".NET test");
+        manifest["ascomPlatformVersion"]!.GetValue<string>().ShouldBe("7.1");
+        manifest["slots"]!.AsArray().Select(s => $"{s!["slot"]}:{s["driverId"]}")
+            .ShouldBe(["1:Simulator", "3:SkyWatcher"]);
+    }
+
+    [Theory]
+    [InlineData("startup")]
+    [InlineData("save")]
+    [InlineData("migration")]
+    [InlineData("shutdown")]
+    [InlineData("support")]
+    public void Whenever_Latest_is_written_the_version_s_set_is_written_too(string trigger)
+    {
+        Data();
+        Curve("one.json", "a curve");
+        using var service = Service();
+
+        service.Take(trigger).ShouldNotBeNull();
+
+        NumberOf(Set).ShouldBe(1);
+        Trigger(Set).ShouldBe(trigger);
+        Json(Set, "sites.json")["sites"]![0]!["latitudeDeg"]!.GetValue<double>().ShouldBe(-33.9);
+        File.ReadAllText(Path.Combine(Set, "Pec", "one.json")).ShouldBe("a curve");
+        // Nothing dated is made beside them.
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).ShouldBe(["LatestSettings"]);
+    }
+
+    [Fact]
+    public void Latest_is_still_cleared_and_the_version_s_set_is_not()
+    {
+        Data(settings: """
+            { "schemaVersion": 3, "server": { "accessCodeHash": "HASH",
+              "phoneAlerts": { "on": true, "ntfy": { "topic": "my-topic" } } }, "slots": [] }
+            """);
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        var cleared = File.ReadAllText(Path.Combine(service.Latest, "settings.json"));
+        cleared.ShouldNotContain("HASH");
+        cleared.ShouldNotContain("my-topic");
+        Json(service.Latest, "settings.json")["server"]!["phoneAlerts"]!["on"]!.GetValue<bool>().ShouldBeFalse();
+        var whole = Json(Set, "settings.json")["server"]!;
+        whole["accessCodeHash"]!.GetValue<string>().ShouldBe("HASH");
+        whole["phoneAlerts"]!["on"]!.GetValue<bool>().ShouldBeTrue();
+        whole["phoneAlerts"]!["ntfy"]!["topic"]!.GetValue<string>().ShouldBe("my-topic");
+    }
+
+    [Fact]
+    public void A_version_s_set_that_cannot_be_written_does_not_stop_Latest_and_is_said_once()
+    {
+        Data();
+        File.WriteAllText(_data.File("BackupSettings"), "a file where the folder should be");
+        using var service = Service();
+
+        service.Take("startup").ShouldBe(service.Latest);
+
+        Trigger(service.Latest).ShouldBe("startup");
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain("(startup) not kept");
+    }
+
+    [Fact]
+    public void With_no_version_folders_only_Latest_is_written_and_nothing_dated_is_removed()
+    {
+        Data();
+        var dated = Dated("BackupSettings", "2026-12-25_193243_startup");
+        var older = Dated("Snapshots", "2026-11-01_101010_save");
+        using var service = Service(versions: false);
+
+        service.Take("startup").ShouldBe(service.Latest);
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        service.Versions.ShouldBeNull();
+        service.Version.ShouldBeNull();
+        Directory.Exists(dated).ShouldBeTrue();
+        Directory.Exists(older).ShouldBeTrue();
+        Directory.GetFileSystemEntries(Path.Combine(_root.Path, "BackupSettings")).ShouldBe([dated]);
+        Directory.Exists(Path.Combine(_data.Path, "BackupSettings")).ShouldBeFalse();
     }
 
     [Fact]
@@ -110,6 +210,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
 
         var made = service.Take("support")!;
 
+        // Everything in the documents folder; the version's set is in the data folder, and is complete.
         foreach (var file in Directory.GetFiles(_root.Path, "*", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
@@ -144,12 +245,14 @@ public sealed class SnapshotAndBackupTests : IDisposable
         _time.Advance(TimeSpan.FromSeconds(4));
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(4));
-        Directory.Exists(service.Snapshots).ShouldBeFalse();
+        Directory.Exists(service.Latest).ShouldBeFalse();
+        Directory.Exists(Set).ShouldBeFalse();
         _time.Advance(TimeSpan.FromSeconds(1));
 
-        Taken().ShouldHaveSingleItem().ShouldEndWith("_save");
+        Trigger(service.Latest).ShouldBe("save");
+        Trigger(Set).ShouldBe("save");
         _time.Advance(TimeSpan.FromMinutes(1));
-        Taken().Length.ShouldBe(1);
+        Said("Snapshot (save) written").ShouldBe(1);
     }
 
     [Fact]
@@ -161,7 +264,8 @@ public sealed class SnapshotAndBackupTests : IDisposable
 
         service.Dispose();
 
-        Taken().ShouldHaveSingleItem().ShouldEndWith("_save");
+        Trigger(service.Latest).ShouldBe("save");
+        Trigger(Set).ShouldBe("save");
     }
 
     [Fact]
@@ -174,7 +278,8 @@ public sealed class SnapshotAndBackupTests : IDisposable
         service.Saved();
         _time.Advance(TimeSpan.FromMinutes(1));
 
-        Directory.Exists(service.Snapshots).ShouldBeFalse();
+        Directory.Exists(service.Latest).ShouldBeFalse();
+        Directory.Exists(Set).ShouldBeFalse();
     }
 
     // The owner's first run of ConformU, 2026-12-25, used up 16 of the 20 copies in 40 minutes: one for each
@@ -199,8 +304,43 @@ public sealed class SnapshotAndBackupTests : IDisposable
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
 
-        Taken().ShouldHaveSingleItem().ShouldEndWith("_startup");
-        Json(service.Latest, "manifest.json")["trigger"]!.GetValue<string>().ShouldBe("startup");
+        Trigger(service.Latest).ShouldBe("startup");
+        Trigger(Set).ShouldBe("startup");
+        NumberOf(Set).ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_curve_saved_since_Latest_was_written_reaches_the_version_s_set()
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+
+        Curve("new.json", "a new curve");
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        File.ReadAllText(Path.Combine(Set, "Pec", "new.json")).ShouldBe("a new curve");
+        NumberOf(Set).ShouldBe(1);
+        Trigger(service.Latest).ShouldBe("startup");
+    }
+
+    [Fact]
+    public void A_save_of_the_server_s_own_notes_reaches_the_version_s_set()
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+
+        Data(Kept(offset: 35930, atPark: true));
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        var slot = Json(Set, "settings.json")["slots"]![0]!;
+        slot["pec"]!["stepOffset"]!.GetValue<long>().ShouldBe(35930);
+        slot["park"]!["atPark"]!.GetValue<bool>().ShouldBeTrue();
+        NumberOf(Set).ShouldBe(1);
+        Directory.Exists(Path.Combine(Set, "Earlier")).ShouldBeFalse();
     }
 
     [Theory]
@@ -222,7 +362,10 @@ public sealed class SnapshotAndBackupTests : IDisposable
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
 
-        Taken().ShouldHaveSingleItem().ShouldEndWith("_startup");
+        Trigger(service.Latest).ShouldBe("save");
+        // Brought up to date and no more: a snapshot taken whole says so.
+        Said("Snapshot (save) written").ShouldBe(0);
+        NumberOf(Set).ShouldBe(1);
         var slot = Json(service.Latest, "settings.json")["slots"]![0]!;
         var seen = what switch
         {
@@ -233,7 +376,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
         };
         seen.ShouldBeTrue();
         Json(service.Latest, "settings.json")["server"]!["accessCodeHash"].ShouldBeNull();
-        Directory.GetDirectories(service.Snapshots, ".tmp-*").ShouldBeEmpty();
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).ShouldBe(["LatestSettings"]);
     }
 
     [Fact]
@@ -247,9 +390,11 @@ public sealed class SnapshotAndBackupTests : IDisposable
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
 
-        Taken().Length.ShouldBe(2);
-        Taken()[1].ShouldEndWith("_save");
-        Json(service.Latest, "settings.json")["slots"]![0]!["pec"]!["gain"]!.GetValue<double>().ShouldBe(.8);
+        Trigger(service.Latest).ShouldBe("save");
+        Gain(service.Latest).ShouldBe(.8);
+        NumberOf(Set).ShouldBe(2);
+        Gain(Set).ShouldBe(.8);
+        Gain(Earlier(1)).ShouldBe(1);
     }
 
     [Fact]
@@ -263,7 +408,8 @@ public sealed class SnapshotAndBackupTests : IDisposable
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
 
-        Taken().Length.ShouldBe(2);
+        Json(service.Latest, "sites.json")["sites"]![0]!["latitudeDeg"]!.GetValue<double>().ShouldBe(51.5);
+        NumberOf(Set).ShouldBe(2);
     }
 
     // With the file as the server itself writes it: the names it gives the bookkeeping are the names left out.
@@ -282,58 +428,159 @@ public sealed class SnapshotAndBackupTests : IDisposable
         });
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
-        Taken().ShouldHaveSingleItem().ShouldEndWith("_startup");
+        NumberOf(Set).ShouldBe(1);
+        Directory.Exists(Path.Combine(Set, "Earlier")).ShouldBeFalse();
+        Said("Snapshot (save) written").ShouldBe(0);
 
         settings.UpdateSlot(1, s => s with { DisplayName = "second" });
         service.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
-        Taken().Length.ShouldBe(2);
+        NumberOf(Set).ShouldBe(2);
+        Json(Earlier(1), "settings.json")["slots"]![0]!["displayName"]!.GetValue<string>().ShouldBe("first");
+    }
+
+    // ---- The dated folders of earlier versions -------------------------------------------------------------
+
+    private string Dated(string parent, string name, string? root = null)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(root ?? _root.Path, parent, name)).FullName;
+        File.WriteAllText(Path.Combine(folder, "settings.json"), "{}");
+        return folder;
+    }
+
+    private static IEnumerable<string?> Within(string folder) =>
+        Directory.GetFileSystemEntries(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal);
+
+    [Fact]
+    public void The_old_dated_folders_are_deleted_once_a_set_is_written_and_other_things_are_left()
+    {
+        Data();
+        Dated("BackupSettings", "2026-12-25_193243_startup");
+        Dated("BackupSettings", "2026-12-25_193243_save_2");
+        Dated("Snapshots", "2026-11-01_101010_save");
+        // Each is like a dated folder, or like a version's folder, and is neither made nor to be removed by this.
+        string[] others =
+        [
+            "2026-12-25", "2026-12-25_19324_save", "2026-12-25_193243", "2026-12-25 193243_save",
+            "kept 2026-12-25_193243_save", "GSMounts-0.1.14", "my own notes"
+        ];
+        foreach (var name in others) Dated("BackupSettings", name);
+        var backups = Path.Combine(_root.Path, "BackupSettings");
+        File.WriteAllText(Path.Combine(backups, "mine.txt"), "mine");
+        File.WriteAllText(Path.Combine(backups, "2026-12-25_193243_a file"), "a file, not a folder");
+        // Only those two folders are looked in.
+        var elsewhere = Dated("", "2026-12-25_193243_startup");
+        var deeper = Dated(Path.Combine("BackupSettings", "my own notes"), "2026-12-25_193243_startup");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        Within(backups).ShouldBe(
+            others.Append("mine.txt").Append("2026-12-25_193243_a file").Order(StringComparer.Ordinal));
+        Directory.Exists(Path.Combine(_root.Path, "Snapshots")).ShouldBeFalse();
+        Directory.Exists(elsewhere).ShouldBeTrue();
+        Directory.Exists(deeper).ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData("BackupSettings")]
+    [InlineData("Snapshots")]
+    public void A_folder_of_dated_folders_is_removed_once_it_is_empty(string parent)
+    {
+        Data();
+        Dated(parent, "2026-12-25_193243_startup");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+
+        Directory.Exists(Path.Combine(_root.Path, parent)).ShouldBeFalse();
     }
 
     [Fact]
-    public void The_last_twenty_are_kept_and_other_folders_are_left()
+    public void The_dated_folders_go_from_beside_the_version_folders_when_the_two_folders_are_one()
     {
         Data();
-        using var service = Service();
-        var other = Directory.CreateDirectory(Path.Combine(service.Snapshots, "my own notes")).FullName;
+        var dated = Dated("BackupSettings", "2026-12-25_193243_startup", _data.Path);
+        using var service = Service(root: _data.Path);
 
-        for (var i = 0; i < SnapshotService.Kept + 3; i++)
+        service.Take("startup").ShouldNotBeNull();
+
+        Directory.Exists(dated).ShouldBeFalse();
+        NumberOf(Set).ShouldBe(1);
+        Within(Path.Combine(_data.Path, "BackupSettings")).ShouldBe(["GSMounts-1.2.3", "written.txt"]);
+    }
+
+    [Theory]
+    [InlineData("take")]
+    [InlineData("save of a setting")]
+    [InlineData("save of nothing")]
+    public void The_old_dated_folders_are_deleted_again_at_a_later_take(string how)
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+        // An earlier version run in between makes them again.
+        var dated = Dated("BackupSettings", "2026-12-25_193243_startup");
+
+        if (how == "take") service.Take("shutdown");
+        else
         {
-            service.Take("save").ShouldNotBeNull();
-            _time.Advance(TimeSpan.FromSeconds(1));
+            if (how == "save of a setting") Data(Kept(gain: .8));
+            service.Saved();
+            _time.Advance(TimeSpan.FromSeconds(5));
         }
 
-        var kept = Taken().Where(n => n.EndsWith("_save")).ToArray();
-        kept.Length.ShouldBe(20);
-        kept[0].ShouldContain(_time.GetLocalNow().AddSeconds(-20).ToString("HHmmss"));
-        Directory.Exists(other).ShouldBeTrue();
+        Directory.Exists(dated).ShouldBeFalse();
     }
 
     [Fact]
-    public void Copies_kept_under_the_earlier_folder_name_are_moved_to_the_new_one()
+    public void The_old_dated_folders_stay_if_no_set_could_be_written()
+    {
+        Data(Kept());
+        File.WriteAllText(_data.File("BackupSettings"), "a file where the folder should be");
+        var dated = Dated("BackupSettings", "2026-12-25_193243_startup");
+        var older = Dated("Snapshots", "2026-11-01_101010_save");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+
+        Directory.Exists(dated).ShouldBeTrue();
+        Directory.Exists(older).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_dated_folder_that_cannot_be_deleted_is_said_once_and_the_rest_are_deleted()
     {
         Data();
-        Directory.CreateDirectory(Path.Combine(_root.Path, "Snapshots", "2026-01-01_000000_save"));
+        var held = Dated("BackupSettings", "2026-01-01_000000_save");
+        var next = Dated("BackupSettings", "2026-12-25_193243_startup");
+        var older = Dated("Snapshots", "2026-11-01_101010_save");
+        using var service = Service();
+
+        using (File.Open(Path.Combine(held, "settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            service.Take("startup").ShouldNotBeNull();
+            service.Take("shutdown").ShouldNotBeNull();
+        }
+
+        Directory.Exists(held).ShouldBeTrue();
+        Directory.Exists(next).ShouldBeFalse();
+        Directory.Exists(older).ShouldBeFalse();
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain("2026-01-01_000000_save");
+    }
+
+    [Fact]
+    public void The_newest_copy_under_its_earlier_folder_name_is_not_left_behind()
+    {
+        Data();
         Directory.CreateDirectory(Path.Combine(_root.Path, "Latest"));
         using var service = Service();
 
         service.Take("startup").ShouldNotBeNull();
 
-        Taken().ShouldContain("2026-01-01_000000_save");
-        Directory.Exists(Path.Combine(_root.Path, "Snapshots")).ShouldBeFalse();
-        Directory.Exists(Path.Combine(_root.Path, "Latest")).ShouldBeFalse();
-    }
-
-    [Fact]
-    public void Two_in_one_second_are_both_kept()
-    {
-        Data();
-        using var service = Service();
-
-        service.Take("save");
-        service.Take("save");
-
-        Taken().Length.ShouldBe(2);
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).ShouldBe(["LatestSettings"]);
     }
 
     [Fact]
@@ -349,22 +596,25 @@ public sealed class SnapshotAndBackupTests : IDisposable
 
         Directory.GetFiles(service.Latest).Select(Path.GetFileName).Order()
             .ShouldBe(["manifest.json", "settings.json"]);
-        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).Order().ShouldBe(["BackupSettings", "LatestSettings"]);
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).ShouldBe(["LatestSettings"]);
     }
 
     [Fact]
-    public void A_Latest_that_cannot_be_replaced_stays_as_it_was_and_the_snapshot_stands()
+    public void A_Latest_that_cannot_be_replaced_stays_as_it_was_and_the_version_s_set_is_written()
     {
-        Data();
+        Data(Kept());
         using var service = Service();
         service.Take("startup");
         var before = File.ReadAllText(Path.Combine(service.Latest, "manifest.json"));
+        Data(Kept(gain: .8));
 
         using (File.Open(Path.Combine(service.Latest, "manifest.json"), FileMode.Open, FileAccess.Read, FileShare.None))
-            service.Take("save").ShouldNotBeNull();
+            service.Take("save").ShouldBeNull();
 
         File.ReadAllText(Path.Combine(service.Latest, "manifest.json")).ShouldBe(before);
-        _log.ShouldContain(e => e.Failed && e.Message.Contains("newest copy"));
+        _log.ShouldContain(e => e.Failed && e.Message.StartsWith("Snapshot (save) failed"));
+        Gain(Set).ShouldBe(.8);
+        Directory.GetDirectories(_root.Path).Select(Path.GetFileName).ShouldBe(["LatestSettings"]);
     }
 
     [Fact]
@@ -375,7 +625,9 @@ public sealed class SnapshotAndBackupTests : IDisposable
         using (File.Open(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
             service.Take("save").ShouldBeNull();
 
-        Taken().ShouldBeEmpty();
+        Directory.GetFileSystemEntries(_root.Path).ShouldBeEmpty();
+        Directory.Exists(Path.Combine(Set, "Pec")).ShouldBeFalse();
+        File.Exists(Path.Combine(Set, "settings.json")).ShouldBeFalse();
         _log.ShouldContain(e => e.Failed && e.Message.StartsWith("Snapshot (save) failed"));
     }
 
@@ -424,6 +676,29 @@ public sealed class SnapshotAndBackupTests : IDisposable
         ]);
         using var reader = new StreamReader(zip.GetEntry("LatestSettings/settings.json")!.Open());
         reader.ReadToEnd().ShouldNotContain("SECRET");
+    }
+
+    [Fact]
+    public void A_package_is_as_before_and_holds_no_curves_or_models()
+    {
+        Data();
+        Curve("one.json", "a curve");
+        var models = Directory.CreateDirectory(Path.Combine(_data.Path, "PointingModels", "1")).FullName;
+        File.WriteAllText(Path.Combine(models, "model.json"), "{}");
+        using var service = Service();
+        using var logs = new TempDirectory();
+
+        using var zip = ZipFile.OpenRead(service.Package(logs.Path));
+
+        zip.Entries.Select(e => e.FullName).Order(StringComparer.Ordinal).ShouldBe(
+            ["LatestSettings/manifest.json", "LatestSettings/settings.json", "LatestSettings/sites.json"]);
+        using var reader = new StreamReader(zip.GetEntry("LatestSettings/settings.json")!.Open());
+        reader.ReadToEnd().ShouldNotContain("SECRET");
+        Within(service.Latest).ShouldBe(["manifest.json", "settings.json", "sites.json"]);
+        // They are in the version's set, which is not packaged.
+        File.Exists(Path.Combine(Set, "Pec", "one.json")).ShouldBeTrue();
+        File.Exists(Path.Combine(Set, "PointingModels", "1", "model.json")).ShouldBeTrue();
+        Trigger(Set).ShouldBe("support");
     }
 
     // ---- The version line -------------------------------------------------------------------------------

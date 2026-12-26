@@ -321,13 +321,16 @@ public sealed class PhoneReviewTests
         File.WriteAllText(Path.Combine(root.Path, "LatestSettings", "settings.json"), WithTopic.Replace(
             "\"phoneAlerts\"", "\"accessCodeHash\": \"HASH\", \"phoneAlerts\""));
         File.WriteAllText(Path.Combine(root.Path, "LatestSettings", "sites.json"), "not json: gsm-quiet-topic");
-        File.WriteAllText(Path.Combine(root.Path, "BackupSettings"), "in the way");
         var failed = new List<string>();
         using var service = new SnapshotService(
             data.Path, root.Path, new SnapshotEnvironment("1", "w", "n", () => null),
             (bad, said) => { if (bad) failed.Add(said); });
 
-        var zip = service.Package(logs.Path);
+        string zip;
+        // Held so that it can be read and the folder it is in cannot be replaced.
+        using (File.Open(Path.Combine(root.Path, "LatestSettings", "settings.json"), FileMode.Open, FileAccess.Read,
+                   FileShare.Read))
+            zip = service.Package(logs.Path);
 
         failed.ShouldContain(f => f.Contains("Snapshot (support) failed"));
         var text = Packaged(zip, "LatestSettings/settings.json");
