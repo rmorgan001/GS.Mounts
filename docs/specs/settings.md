@@ -83,7 +83,10 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   warning on Overview ("written by a newer version; changes won't be saved").
 - Preserve unknown JSON fields when saving.
 - Corrupt JSON: rename to settings.corrupt-{yyyyMMdd-HHmmss}.json, try newest .bak, else defaults; log and show on
-  Overview.
+  Overview. The same is done with a file holding text with half of a character that takes two (such as "\ud800"), and
+  with one whose reading fails in any way not foreseen: no file can stop the server starting.
+- A number too large to read (such as 1e400) is reset alone, as any other value that cannot be read. A site holding one
+  stays in sites.json unused, as any other site that cannot be used.
 - A mount entry whose slot number is already used or is not 1 to 6, one that is reset whole to defaults, and mounts
   or sites that are not a list have no place in the file a save writes. The file as it was is therefore first kept
   beside it as settings.dropped-{yyyyMMdd-HHmmss}.json (sites.dropped-... for sites.json). This is done at the start

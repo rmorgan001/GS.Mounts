@@ -309,7 +309,7 @@ internal sealed class JsonStore<T> where T : class
             {
                 Adopt(root, version, _path);
             }
-            catch (MigrationException e)
+            catch (Exception e) when (e is MigrationException or JsonException)
             {
                 Failed = true;
                 _messages.Add(e.Message);
@@ -334,6 +334,10 @@ internal sealed class JsonStore<T> where T : class
             Abandon($"{_name}.json is of an older format, and it is copied before it is brought up to date. {unkept} "
                     + $"{_name}.json itself is untouched. Its contents are used, and changes won't be saved in this "
                     + "run.");
+        }
+        catch (JsonException e)
+        {
+            Recover(e.Message);
         }
         catch (MigrationException e)
         {
@@ -449,12 +453,13 @@ internal sealed class JsonStore<T> where T : class
         var root = JsonNode.Parse(text) as JsonObject ?? throw new JsonException("The file does not hold an object");
         var version = root["schemaVersion"]?.GetValue<int>() ?? 0;
         if (version < 1) throw new JsonException($"Unknown schema version {version}");
-        // Objects are examined only when read: a repeated name shows itself now, not later.
+        // Objects and text are examined only when read: a repeated name, or half a character, shows itself now.
         Examine(root);
         return (root, version);
     }
 
-    // Looks into every object and array, which throws for an object that holds a name twice.
+    // Looks into everything, which throws for an object that holds a name twice, and for text with half of a character
+    // that takes two: that could be neither read nor written again.
     private static void Examine(JsonNode? node)
     {
         switch (node)
@@ -465,10 +470,15 @@ internal sealed class JsonStore<T> where T : class
             case JsonArray a:
                 foreach (var item in a) Examine(item);
                 break;
+            case JsonValue v when v.GetValueKind() == JsonValueKind.String:
+                _ = v.GetValue<string>();
+                break;
         }
     }
 
-    // Takes what was parsed from a file as the content. True if it was brought up to date.
+    // Takes what was parsed from a file as the content. True if it was brought up to date. Bad values are the reader's
+    // to deal with. If one makes it fail all the same, that is a JsonException, as of a file that cannot be parsed: no
+    // file may stop the server starting.
     private bool Adopt(JsonObject source, int version, string path)
     {
         var root = (JsonObject)source.DeepClone();
@@ -478,7 +488,15 @@ internal sealed class JsonStore<T> where T : class
             Migration.Run(root, version, _version, _migrations, $"{_name}.json");
             root["schemaVersion"] = _version;
         }
-        var content = _read(root);
+        StoreContent<T> content;
+        try
+        {
+            content = _read(root);
+        }
+        catch (Exception e) when (e is not MigrationException)
+        {
+            throw new JsonException($"It cannot be read: {e.Message}", e);
+        }
         _root = root;
         Value = content.Value;
         _messages.AddRange(content.Messages);

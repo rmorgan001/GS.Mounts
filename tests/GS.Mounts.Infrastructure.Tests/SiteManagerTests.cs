@@ -441,6 +441,53 @@ public sealed class SiteManagerTests : IDisposable
         Directory.GetFiles(_folder.Path, "sites.dropped-*").ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData("latitudeDeg", "1e400")]
+    [InlineData("elevationM", "-1e400")]
+    [InlineData("id", "1e30")]
+    [InlineData("id", "99999999999999999999")]
+    [InlineData("horizon", "[ null ]")]
+    [InlineData("horizon", """[ { "azimuthDegrees": 1e400, "altitudeDegrees": 1 } ]""")]
+    public void A_site_with_a_value_that_cannot_be_read_stays_in_the_file_and_the_others_are_used(
+        string name, string value)
+    {
+        var entry = new JsonObject
+        {
+            ["id"] = 1, ["name"] = "bad", ["latitudeDeg"] = 1, ["longitudeDeg"] = 2, ["elevationM"] = 3
+        };
+        entry[name] = "VALUE";
+        File.WriteAllText(FilePath, $$"""
+            { "schemaVersion": 1, "sites": [ {{entry.ToJsonString().Replace("\"VALUE\"", value)}},
+              { "id": 2, "name": "good", "latitudeDeg": 4, "longitudeDeg": 5, "elevationM": 6 } ] }
+            """);
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["good"]);
+        sites.LoadMessages[0].ShouldContain(JsonNode.Parse(value)!.ToJsonString());
+        sites.Create(Input()).Id.ShouldBe(3);
+        File.ReadAllText(FilePath).ShouldContain("\"bad\"");
+        Open().GetAll().Count.ShouldBe(2);
+    }
+
+    [Theory]
+    [InlineData("1", "2147483647")]
+    [InlineData("2147483647", "1")]
+    public void A_new_site_gets_a_free_number_when_the_highest_there_can_be_is_used(string id, string nextId)
+    {
+        File.WriteAllText(FilePath, $$"""
+            { "schemaVersion": 1, "nextId": {{nextId}}, "sites": [
+              { "id": {{id}}, "name": "first", "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3 },
+              { "id": 2, "name": "second", "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3 } ] }
+            """);
+        var sites = Open();
+
+        foreach (var name in new[] { "a", "b" }) sites.Create(Input(name));
+
+        Open().GetAll().Count.ShouldBe(4);
+        sites.GetAll().Select(s => s.Id).ShouldBeUnique();
+    }
+
     [Fact]
     public void A_newer_file_is_read_but_never_written()
     {

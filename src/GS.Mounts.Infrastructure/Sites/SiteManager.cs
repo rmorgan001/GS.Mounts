@@ -218,6 +218,8 @@ public sealed class SiteManager : ISiteManager
         {
             try
             {
+                // A list in JSON can hold a null, whatever its type says.
+                if (input.Horizon.Any(p => p is null)) throw new ArgumentException("A point of the horizon is empty");
                 horizon = HorizonProfile.Tidy(input.Horizon);
             }
             catch (ArgumentException e)
@@ -239,8 +241,11 @@ public sealed class SiteManager : ISiteManager
         var used = sites.Select(s => s.Id)
             .Concat(unusable.Select(Id).OfType<int>())
             .Concat(Enumerable.Range(1, SlotSettings.SlotCount)
-                .Select(slot => _settings.GetSlot(slot).Site?.SiteId).OfType<int>());
-        return Math.Max(Math.Max(stored, 1), used.DefaultIfEmpty(0).Max() + 1);
+                .Select(slot => _settings.GetSlot(slot).Site?.SiteId).OfType<int>())
+            .ToHashSet();
+        var next = Math.Max(Math.Max(stored, 1), used.DefaultIfEmpty(0).Max() + 1L);
+        // Past the highest number there is none: the lowest that nothing in the files uses.
+        return next < int.MaxValue ? (int)next : Enumerable.Range(1, int.MaxValue - 1).First(id => !used.Contains(id));
     }
 
     private static int? Id(JsonNode? entry) =>

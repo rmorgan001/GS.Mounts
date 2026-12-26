@@ -405,6 +405,88 @@ public sealed class SettingsStorageTests : IDisposable
             m => m.ShouldContain("EQ8-R"));
     }
 
+    [Theory]
+    [InlineData("park", "latitude", "1e400")]
+    [InlineData("park", "latitude", "-1e400")]
+    [InlineData("pec", "harmonics", "1e30")]
+    [InlineData("pec", "harmonics", "99999999999999999999")]
+    [InlineData("health", "limitAmberDegrees", "1e400")]
+    public void A_number_too_large_to_read_is_taken_out_alone(string part, string name, string number)
+    {
+        File.WriteAllText(FilePath, With($$"""
+            { "slot": 3, "displayName": "EQ8-R", "{{part}}": { "{{name}}": {{number}} } }
+            """));
+
+        var settings = OpenAs("0.1.14");
+
+        settings.GetSlot(2).DisplayName.ShouldBe("the first");
+        settings.GetSlot(3).DisplayName.ShouldBe("EQ8-R");
+        settings.LoadMessages.ShouldHaveSingleItem()
+            .ShouldStartWith($"GS Mount 3 {part}.{name}: {number} -> ");
+        settings.ResetSlots.ShouldBe([3]);
+        settings.UpdateSlot(3, s => s with { DisplayName = "again" });
+        Open().GetSlot(3).DisplayName.ShouldBe("again");
+    }
+
+    [Theory]
+    [InlineData("1e400")]
+    [InlineData("99999999999999999999")]
+    public void A_mount_whose_number_is_too_large_to_read_is_left_out_and_the_file_kept(string number)
+    {
+        var text = With($$"""{ "slot": {{number}}, "displayName": "EQ8-R" }""");
+        File.WriteAllText(FilePath, text);
+
+        var settings = OpenAs("0.1.14");
+
+        settings.GetSlot(2).DisplayName.ShouldBe("the first");
+        var kept = Kept().ShouldHaveSingleItem();
+        File.ReadAllText(_folder.File(kept)).ShouldBe(text);
+        settings.LoadMessages.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            m => m.ShouldContain(number), m => m.ShouldContain(kept));
+    }
+
+    // Half of a character that takes two: JSON as it is written, and no text can be made of it.
+    [Theory]
+    [InlineData("{ \"slot\": 3, \"displayName\": \"\\ud800\" }", "")]
+    [InlineData("{ \"slot\": 3, \"unknown\": [ { \"\\ud800\": 1 } ] }", "")]
+    [InlineData("{ \"slot\": 3 }", "\"unknown\": \"\\ud800\", ")]
+    public void Text_that_is_no_text_makes_the_file_a_damaged_one(string entry, string beside)
+    {
+        Open().UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = "from the backup" });
+        File.Copy(FilePath, Backup, overwrite: true);
+        var text = With(entry).Replace("\"slots\"", beside + "\"slots\"");
+        File.WriteAllText(FilePath, text);
+
+        var settings = OpenAs("0.1.14");
+
+        settings.GetSlot(2).DisplayName.ShouldBe("from the backup");
+        settings.Warning.ShouldNotBeNull().ShouldContain("settings.json was damaged");
+        File.ReadAllText(Directory.GetFiles(_folder.Path, "settings.corrupt-*").ShouldHaveSingleItem()).ShouldBe(text);
+    }
+
+    // No value found in a file does this today. A fault in the reading must still not stop the start.
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void A_file_whose_reading_fails_in_a_way_nobody_foresaw_is_a_damaged_or_an_unread_one(int version)
+    {
+        var text = $$"""{ "schemaVersion": {{version}}, "name": "EQ8-R" }""";
+        File.WriteAllText(FilePath, text);
+
+        var store = new JsonStore<string>(_folder.Path, "settings", 1, [], "defaults",
+            _ => throw new InvalidOperationException("unforeseen"), (file, _) => file);
+
+        store.Value.ShouldBe("defaults");
+        store.Failed.ShouldBeTrue();
+        string.Join(" ", store.Messages).ShouldContain("unforeseen");
+        // One a newer version wrote is left where it is.
+        var kept = version == 1
+            ? Directory.GetFiles(_folder.Path, "settings.corrupt-*").ShouldHaveSingleItem()
+            : FilePath;
+        File.ReadAllText(kept).ShouldBe(text);
+        store.IsReadOnly.ShouldBe(version == 2);
+    }
+
     // Held for good, and as long as the file is, so that it has to be compared.
     [Fact]
     public void A_file_kept_earlier_that_cannot_be_compared_does_not_stop_a_new_one()
