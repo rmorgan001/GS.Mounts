@@ -723,7 +723,7 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 
 | Test | Pass |
 | --- | --- |
-| Corrupted JSON (truncated, NaN, duplicate ids) | Loads from `.bak` or moves to `corrupt\`, said in the session log; never crashes |
+| Corrupted JSON (truncated, NaN, duplicate ids) | Loads from `.bak` or moves to `corrupt\`, logged; never crashes |
 | Failed write (read-only folder) | Previous file intact; retries; alert after 3 failures |
 | Schema migration v1 → current | Identical fit results; `{file name}.v1.bak` kept |
 | Fingerprint mismatch | Opens read-only; “Use with this mount” starts a new frame |
