@@ -125,15 +125,27 @@ internal static class PointingModelFormat
         left.Cause is { } cause ? $"file|left|file={Path.GetFileName(path)}|error={cause}" : null;
 
     /// <summary>
-    /// Puts a file written whole to a temporary one in its place, keeping the one before as the backup. A backup that is
-    /// newer, or that cannot be read just now and may be, is not written over: the one before is then not kept.
+    /// Puts a file written whole to a temporary one in its place, keeping the one before as the backup. A backup that
+    /// is newer, or that cannot be read just now and may be, is not written over: the one before is then not kept.
+    /// While another program holds the file it is tried again for about a second: this program's own copier reads it.
     /// </summary>
-    public static void Swap(string temporary, string path, int format)
+    /// <param name="temporary">The file written.</param>
+    /// <param name="path">Where it is to be.</param>
+    /// <param name="format">The format this build writes.</param>
+    /// <param name="wait">For a test: what is done in place of the wait between two tries.</param>
+    public static void Swap(string temporary, string path, int format, Action? wait)
     {
-        if (!File.Exists(path)) File.Move(temporary, path);
-        else if (Look(path + ".bak", format, patient: false, null) is FileLook.Newer or FileLook.Held)
-            File.Move(temporary, path, overwrite: true);
-        else File.Replace(temporary, path, path + ".bak");
+        Files.Patiently(Swapped, wait);
+
+        // Looked at afresh each time: a replace that failed may have left the file under its backup's name.
+        bool Swapped()
+        {
+            if (!File.Exists(path)) File.Move(temporary, path);
+            else if (Look(path + ".bak", format, patient: false, null) is FileLook.Newer or FileLook.Held)
+                File.Move(temporary, path, overwrite: true);
+            else File.Replace(temporary, path, path + ".bak");
+            return true;
+        }
     }
 
     // Of a file that is held open here, so that Unreadable is said of its content and never of another program.

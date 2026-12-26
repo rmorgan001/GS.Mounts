@@ -93,8 +93,8 @@ public sealed class PointingModelStorage
 
     /// <summary>
     /// Loads the saved frame state, from the backup if the file is damaged, or null when there is none or both are
-    /// unusable. A file in a newer format, or one another program holds, is left as it is, and its backup is not used in
-    /// its place.
+    /// unusable. A file in a newer format, or one another program holds, is left as it is, and its backup is not used
+    /// in its place.
     /// </summary>
     /// <param name="problem">What was wrong with a file that could not be read or is left, or null.</param>
     public FrameState? LoadFrame(out string? problem)
@@ -167,8 +167,8 @@ public sealed class PointingModelStorage
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         if (FrameLeft is not null) return false;
-        // Asked of the file as well, for a save with no load before it. One held just now is not waited for: the write
-        // then fails and is made again later.
+        // Asked of the file as well, for a save with no load before it. One held just now is not waited for here: the
+        // write does that, and if it fails it is made again later.
         if (PointingModelFormat.Look(FramePath, Format, patient: false, null) == FileLook.Newer)
         {
             FrameIsNewer = true;
@@ -186,7 +186,7 @@ public sealed class PointingModelStorage
                 stream.Flush(flushToDisk: true);
             }
 
-            PointingModelFormat.Swap(temporary, FramePath, Format);
+            PointingModelFormat.Swap(temporary, FramePath, Format, Wait);
         });
     }
 

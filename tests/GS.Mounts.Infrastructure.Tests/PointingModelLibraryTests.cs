@@ -578,7 +578,8 @@ public sealed class PointingModelLibraryTests : IDisposable
     // The tries at a file another program holds, less the first: what the waits between them are counted as.
     private const int Waits = 9;
 
-    private static FileStream HeldOpen(string path, FileShare share) => new(path, FileMode.Open, FileAccess.Read, share);
+    private static FileStream HeldOpen(string path, FileShare share) =>
+        new(path, FileMode.Open, FileAccess.Read, share);
 
     [Theory]
     [InlineData(FileShare.None)]
@@ -624,7 +625,8 @@ public sealed class PointingModelLibraryTests : IDisposable
 
         using (HeldOpen(In("Model 1a.json.bak"), share)) library.List(problems).ShouldBeEmpty();
 
-        problems.ShouldBe(["The pointing model file Model 1a.json.bak could not be read just now and is left as it is"]);
+        problems.ShouldBe(
+            ["The pointing model file Model 1a.json.bak could not be read just now and is left as it is"]);
         FolderState.Of(_folder).ShouldBe(before);
         library.List().ShouldHaveSingleItem().Id.ShouldBe(made.Id);
     }
@@ -646,6 +648,46 @@ public sealed class PointingModelLibraryTests : IDisposable
         using (HeldOpen(file, share)) library.Deleted().ShouldBeEmpty();
 
         FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    // One that lets the file be read and not replaced, as this program's own copier does.
+    [Theory]
+    [InlineData("Model 1a.json")]
+    [InlineData("Model 1a.json.bak")]
+    public void An_edit_to_a_model_whose_file_is_being_read_waits_for_it_and_is_not_lost(string name)
+    {
+        var made = Library().Create("Model 1a", "Before");
+        Library().Change(made.Id, "Model 1a", "Between", "");
+        using var reader = HeldOpen(In(name), FileShare.Read);
+        var waits = 0;
+        var library = new PointingModelLibrary(_folder, _clock)
+        {
+            Wait = () =>
+            {
+                waits++;
+                reader.Dispose();
+            }
+        };
+
+        library.Change(made.Id, "Model 1a", "Now", "")!.Telescope.ShouldBe("Now");
+
+        waits.ShouldBeGreaterThan(0);
+        Library().List().ShouldHaveSingleItem().Telescope.ShouldBe("Now");
+        File.Exists(In("Model 1a.json.tmp")).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void An_edit_to_a_model_whose_file_stays_open_elsewhere_fails_and_changes_nothing()
+    {
+        var made = Library().Create("Model 1a", "Before");
+        var waits = 0;
+        var library = new PointingModelLibrary(_folder, _clock) { Wait = () => waits++ };
+
+        using (HeldOpen(In("Model 1a.json"), FileShare.Read))
+            Should.Throw<IOException>(() => library.Change(made.Id, "Model 1a", "Now", ""));
+
+        waits.ShouldBe(Waits);
+        Library().List().ShouldHaveSingleItem().Telescope.ShouldBe("Before");
     }
 
     [Fact]

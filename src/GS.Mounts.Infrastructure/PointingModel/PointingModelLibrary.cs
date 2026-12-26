@@ -169,7 +169,7 @@ public sealed class PointingModelLibrary
     internal event Action<string>? Report;
 
     /// <summary>
-    /// Every model, oldest first. A file in a newer format, or one another program holds, is not among them, and is left
+    /// Every model, oldest first. A file in a newer format, or one another program holds, is not listed, and is left
     /// as it is.
     /// </summary>
     /// <param name="problems">What was wrong with a file that could not be read or is left, when wanted.</param>
@@ -572,12 +572,12 @@ public sealed class PointingModelLibrary
             stream.Flush(flushToDisk: true);
         }
 
-        PointingModelFormat.Swap(temporary, path, Format);
+        PointingModelFormat.Swap(temporary, path, Format, Wait);
     }
 
     // A model's files, and those kept from before they were brought up to date. A backup in a newer format stays. With
-    // one that cannot be read just now, and may be newer, nothing is moved: left behind, a backup that proved to be this
-    // model's own would bring it back under its old name.
+    // one that cannot be read just now, and may be newer, nothing is moved: left behind, a backup that proved to be
+    // this model's own would bring it back under its old name.
     private void Move(string from, string stem, string to, string toStem)
     {
         var moving = new List<string>();
