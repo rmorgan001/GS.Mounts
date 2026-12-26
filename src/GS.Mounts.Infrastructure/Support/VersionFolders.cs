@@ -433,9 +433,9 @@ public sealed class VersionFolders
     }
 
     /// <summary>
-    /// Replaces the live settings, sites, curves and models by those of a set, which stays as it is. What the set does
-    /// not have is left. The live curves and models are deleted, so they must have been kept by <see cref="Write"/> or
-    /// <see cref="BeginAgain"/> first. Never throws: a failure is logged.
+    /// Replaces the live settings, sites, curves and models by those of a set, which stays as it is. Sites that the set
+    /// does not have are left. The live curves and models are deleted, even if the set has none, so they must have been
+    /// kept by <see cref="Write"/> or <see cref="BeginAgain"/> first. Never throws: a failure is logged.
     /// </summary>
     /// <param name="set">
     /// The set, as <see cref="Usable"/> or <see cref="Nearest"/> found it. It is judged again, and must still be

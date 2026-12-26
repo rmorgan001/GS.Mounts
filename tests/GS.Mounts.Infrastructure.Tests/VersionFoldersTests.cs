@@ -1593,7 +1593,7 @@ public sealed class VersionFoldersTests : IDisposable
     }
 
     [Fact]
-    public void A_file_the_set_does_not_hold_is_left_as_it_is()
+    public void Sites_the_set_does_not_hold_are_left_and_curves_and_models_it_does_not_hold_go()
     {
         Live(Port(5001), sites: null);
         WriteOwn().ShouldBeTrue();
@@ -1604,7 +1604,8 @@ public sealed class VersionFoldersTests : IDisposable
         PortOf(_data.Path).ShouldBe(5001);
         Text(_data.Path, "sites.json").ShouldBe(Sites);
         File.Exists(_data.File("sites.json.bak")).ShouldBeFalse();
-        ShouldHaveCurvesOf(5002, _data.Path);
+        foreach (var tree in new[] { "Pec", "PointingModels" }) Directory.Exists(_data.File(tree)).ShouldBeFalse();
+        ShouldHaveCurvesOf(5002, Set("0.1.15"));
     }
 
     [Fact]

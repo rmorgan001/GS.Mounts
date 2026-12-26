@@ -102,15 +102,16 @@ public sealed class LivePlacementTests : IDisposable
                          + (e is FileInfo file ? $" = {File.ReadAllText(file.FullName)}" : ""))
             .Order(StringComparer.Ordinal)];
 
-    // What the data folder is to hold once the set is in place: of each part, the set's if it has it.
+    // What the data folder is to hold once the set is in place: its curves and models and no others, and of each file
+    // the set's if it has it.
     private string[] Expected()
     {
         using var folder = new TempDirectory();
         CopyAll(_data.Path, folder.Path);
-        foreach (var tree in new[] { "Pec", "PointingModels" }.Where(t => Directory.Exists(_set.File(t))))
+        foreach (var tree in new[] { "Pec", "PointingModels" })
         {
             if (Directory.Exists(folder.File(tree))) Directory.Delete(folder.File(tree), true);
-            CopyAll(_set.File(tree), folder.File(tree));
+            if (Directory.Exists(_set.File(tree))) CopyAll(_set.File(tree), folder.File(tree));
         }
         foreach (var name in new[] { "settings.json", "sites.json" }.Where(n => File.Exists(_set.File(n))))
         {
@@ -146,19 +147,46 @@ public sealed class LivePlacementTests : IDisposable
         _log.ShouldNotContain(e => e.Failed);
     }
 
-    [Theory]
-    [InlineData("sites.json")]
-    [InlineData("Pec")]
-    [InlineData("PointingModels")]
-    public void A_part_the_set_does_not_have_is_left_as_it_is(string part)
+    [Fact]
+    public void Sites_the_set_does_not_have_are_left_as_they_are()
     {
-        FolderMirror.Remove(_set.File(part));
+        File.Delete(_set.File("sites.json"));
         var expected = Expected();
 
         Placement().Put(_set.Path).ShouldBeTrue();
 
         Held(_data.Path).ShouldBe(expected);
-        Held(_data.Path).ShouldContain(l => l.StartsWith(part) && l.EndsWith("old"));
+        File.ReadAllText(_data.File("sites.json")).ShouldBe("sites old");
+    }
+
+    [Theory]
+    [InlineData("Pec")]
+    [InlineData("PointingModels")]
+    public void A_folder_the_set_does_not_have_goes_as_the_set_s_version_had_none(string tree)
+    {
+        FolderMirror.Remove(_set.File(tree));
+        var expected = Expected();
+
+        Placement().Put(_set.Path).ShouldBeTrue();
+
+        Directory.Exists(_data.File(tree)).ShouldBeFalse();
+        Held(_data.Path).ShouldBe(expected);
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    [Theory]
+    [InlineData(Curve)]
+    [InlineData(Model)]
+    public void With_a_file_held_in_a_folder_the_set_does_not_have_everything_is_left_as_it_was(string name)
+    {
+        foreach (var tree in new[] { "Pec", "PointingModels" }) FolderMirror.Remove(_set.File(tree));
+        var before = Held(_data.Path);
+
+        using (new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.Read))
+            Placement().Put(_set.Path).ShouldBeFalse();
+
+        Held(_data.Path).ShouldBe(before);
+        _log.ShouldContain(e => e.Failed);
     }
 
     [Fact]
@@ -266,7 +294,8 @@ public sealed class LivePlacementTests : IDisposable
     {
         Nothing,
         Live,
-        Set
+        Set,
+        BothFoldersOfTheSet
     }
 
     private string Work => _data.File(LivePlacement.Working + "0123");
@@ -306,7 +335,7 @@ public sealed class LivePlacementTests : IDisposable
 
         void Go(string tree, string from, string to)
         {
-            if (Directory.Exists(Path.Combine(from, tree)) && trees.Contains(tree))
+            if (Directory.Exists(Path.Combine(from, tree)))
                 Directory.Move(Path.Combine(from, tree), Path.Combine(to, tree));
         }
 
@@ -331,10 +360,15 @@ public sealed class LivePlacementTests : IDisposable
         return steps > 7;
     }
 
-    // Takes away the sites and a folder: they are not live, or not in the set.
+    // Takes away the sites and a folder: they are not live, or not in the set. Or both folders of the set.
     private void Lack(Lacking lacking)
     {
         if (lacking == Lacking.Nothing) return;
+        if (lacking == Lacking.BothFoldersOfTheSet)
+        {
+            foreach (var tree in new[] { "Pec", "PointingModels" }) FolderMirror.Remove(_set.File(tree));
+            return;
+        }
         var from = lacking == Lacking.Live ? _data : _set;
         FolderMirror.Remove(from.File("sites.json"));
         FolderMirror.Remove(from.File("Pec"));
@@ -381,10 +415,7 @@ public sealed class LivePlacementTests : IDisposable
 
         Action[] all =
         [
-            () =>
-            {
-                if (Directory.Exists(_set.File("Pec"))) Go("Pec", _data.Path, made);
-            },
+            () => Go("Pec", _data.Path, made),
             () => Go("Pec", old, _data.Path),
             () => Go("PointingModels", _data.Path, made),
             () => Go("PointingModels", old, _data.Path),
@@ -646,6 +677,40 @@ public sealed class LivePlacementTests : IDisposable
         Held(kept).ShouldContain(l => l.EndsWith("a night's work"));
     }
 
+    // With no models in the set, one saved there meanwhile is among no files of the set.
+    [Theory]
+    [InlineData(4)]
+    [InlineData(7)]
+    public void What_was_written_where_the_set_has_no_folder_is_kept_and_the_live_folder_comes_back(int steps)
+    {
+        Lack(Lacking.BothFoldersOfTheSet);
+        var before = Held(_data.Path);
+        PutSteps(steps);
+        foreach (var name in new[] { @"Pec\Mount1Logs\night.json", @"PointingModels\Mount1\night.json" })
+            Put(_data.Path, name, "a night's work");
+
+        Placement().Mend().ShouldBeTrue();
+
+        LiveLines().ShouldBe(before);
+        var kept = Directory.GetDirectories(_data.Path, LivePlacement.Kept + "*").ShouldHaveSingleItem();
+        Held(kept).Count(l => l.EndsWith(@"\night.json = a night's work")).ShouldBe(2);
+    }
+
+    // The set was in place, and only the tidying was left.
+    [Fact]
+    public void A_folder_made_after_a_set_without_one_was_in_place_stays()
+    {
+        Lack(Lacking.BothFoldersOfTheSet);
+        PutSteps(8).ShouldBeTrue();
+        Put(_data.Path, @"Pec\Mount1Logs\night.json", "a night's work");
+
+        Placement().Mend().ShouldBeTrue();
+
+        File.ReadAllText(_data.File(@"Pec\Mount1Logs\night.json")).ShouldBe("a night's work");
+        File.Exists(_data.File(Curve)).ShouldBeFalse();
+        Directory.GetDirectories(_data.Path, ".*").ShouldBeEmpty();
+    }
+
     [Fact]
     public void An_empty_folder_made_where_the_live_one_was_out_is_in_nobody_s_way()
     {
@@ -749,9 +814,12 @@ public sealed class LivePlacementTests : IDisposable
         File.ReadAllText(_data.File(@"Pec\precious.json")).ShouldBe("precious");
     }
 
-    [Fact]
-    public void A_live_folder_that_may_not_be_listed_is_not_replaced_as_no_version_has_a_copy_of_it()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_live_folder_that_may_not_be_listed_stays_as_no_version_has_a_copy_of_it(bool inTheSet)
     {
+        if (!inTheSet) FolderMirror.Remove(_set.File("Pec"));
         var folder = new DirectoryInfo(_data.File(@"Pec\Mount1Logs"));
         var before = Held(_data.Path);
         var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory,

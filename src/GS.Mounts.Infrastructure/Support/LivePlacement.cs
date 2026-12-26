@@ -24,7 +24,7 @@ namespace GS.Mounts.Infrastructure.Support;
 /// All the work is done in one folder in the data folder, <c>.gsmounts-put-..</c>, so that each step is one rename on
 /// one drive. What is to go in is first copied to <c>new</c> there, what it replaces of the two files to <c>was</c>,
 /// and a list of all that was copied is written. Then <c>old</c> is made, which says that the live files may be part
-/// replaced: the live folders go out to it, the new ones go in, then the sites, and the settings last. So with no
+/// replaced: the live folders go out to it, those of the set go in, then the sites, and the settings last. So with no
 /// <c>old</c> nothing live has been touched; with <c>old</c>, and the settings still in <c>new</c>, all is to be put
 /// back; and once the settings have left <c>new</c> everything is in place, and only tidying is left.
 /// </para>
@@ -52,9 +52,10 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     private const string FolderMark = "|folder";
 
     /// <summary>
-    /// Replaces the live files and folders by those of a set. What the set does not have is left as it is. Each file
-    /// replaced is kept as its <c>.bak</c>; the folders replaced are deleted, so the caller has a copy of them. Never
-    /// throws: a failure is logged.
+    /// Replaces the live files and folders by those of a set. Curves or models that the set has no folder of go too:
+    /// its version had none, and another's are not to be used with its settings. Sites that it does not have are left
+    /// as they are. Each file replaced is kept as its <c>.bak</c>; the live folders are deleted, so the caller has a
+    /// copy of them, whether the set has them or not. Never throws: a failure is logged.
     /// </summary>
     /// <param name="set">The folder of the set, which is only read.</param>
     /// <returns>False if the live files are not replaced.</returns>
@@ -185,14 +186,16 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     {
         var made = Path.Combine(work, New);
         var old = Path.Combine(work, Old);
-        var trees = VersionFolders.Trees.Where(t => Has(made, t)).ToArray();
+        // Every live folder goes, though the set has none to put there.
+        var going = VersionFolders.Trees.Where(t => Has(data, t)).ToArray();
+        var coming = VersionFolders.Trees.Where(t => Has(made, t)).ToArray();
         // One that cannot be listed was not copied to a version's folder either, and is not to be deleted.
-        foreach (var tree in trees.Where(t => Has(data, t))) Lines(Path.Combine(data, tree));
+        foreach (var tree in going) Lines(Path.Combine(data, tree));
 
         Directory.CreateDirectory(old);
         // All out before any goes in: a curve held open is met while what is in place is still the old.
-        foreach (var tree in trees.Where(t => Has(data, t))) Move(tree, data, old);
-        foreach (var tree in trees) Move(tree, made, data);
+        foreach (var tree in going) Move(tree, data, old);
+        foreach (var tree in coming) Move(tree, made, data);
         // The settings last. Each is one rename, with no moment when there is no file.
         foreach (var name in VersionFolders.Placed.Where(n => Has(made, n)))
             Replace(Path.Combine(made, name), Path.Combine(data, name));
@@ -238,7 +241,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             if (!Has(old, tree)) continue;
             if (Has(data, tree))
             {
-                // Made by a server that ran before this was put right, where the folder was missing.
+                // Made by a server that ran before this was put right, where the folder was missing: it was out, or
+                // the set has none.
                 Move(tree, data, MakeBetween(work));
             }
             Move(tree, old, data);

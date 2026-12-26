@@ -328,6 +328,38 @@ public sealed class VersionChangeTests : IDisposable
         ShouldBeOf(5051, _data.Path);
     }
 
+    // 0.1.14 ran, and nobody captured a curve or built a model with it.
+    private void RanWithNoCurvesOrModels(string version, int port)
+    {
+        Save(version, port);
+        foreach (var tree in new[] { "Pec", "PointingModels" }) Directory.Delete(_data.File(tree), true);
+        Folders().Write(V(version), "save").ShouldBeTrue();
+    }
+
+    private void ShouldHaveNoCurvesOrModels(string folder)
+    {
+        foreach (var tree in new[] { "Pec", "PointingModels" })
+            Directory.Exists(Path.Combine(folder, tree)).ShouldBeFalse(tree);
+    }
+
+    [Fact]
+    public void Curves_and_models_of_one_version_are_not_in_use_under_another_that_had_none_and_come_back()
+    {
+        RanWithNoCurvesOrModels("0.1.14", 5050);
+        Save("0.1.15", 5051);
+
+        Start("0.1.14").Kind.ShouldBe(VersionChangeKind.PutBack);
+
+        PortOf(_data.Path).ShouldBe(5050);
+        ShouldHaveNoCurvesOrModels(_data.Path);
+        ShouldBeOf(5051, Set("0.1.15")); // filed first
+        Folders().Write(V("0.1.14"), "startup").ShouldBeTrue();
+        ShouldHaveNoCurvesOrModels(Set("0.1.14"));
+
+        Start("0.1.15").Kind.ShouldBe(VersionChangeKind.PutBack);
+        ShouldBeOf(5051, _data.Path);
+    }
+
     [Theory]
     [InlineData(3)]
     [InlineData(4)]
@@ -694,6 +726,21 @@ public sealed class VersionChangeTests : IDisposable
         NumberOf(Set("0.1.15")).ShouldBe(2);
 
         Start("0.1.15").ShouldBe(VersionChangeResult.Nothing); // and it is done once
+    }
+
+    [Fact]
+    public void A_set_with_no_curves_or_models_brought_forward_takes_the_live_ones_out_of_use_and_they_are_kept()
+    {
+        RanWithNoCurvesOrModels("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+
+        Start("0.1.15").Kind.ShouldBe(VersionChangeKind.BroughtForward);
+
+        PortOf(_data.Path).ShouldBe(5050);
+        ShouldHaveNoCurvesOrModels(_data.Path);
+        ShouldHaveNoCurvesOrModels(Set("0.1.15"));
+        ShouldBeOf(5051, Path.Combine(Set("0.1.15"), "Earlier", "1"));
     }
 
     [Fact]
