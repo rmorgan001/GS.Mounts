@@ -716,7 +716,9 @@ public sealed class VersionChangeTests : IDisposable
         result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
         // The version and the time are those of the set it came from.
         result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were put back. "
-            + $@"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\1. {CheckMounts}");
+            + @"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\1. "
+            + "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "
+            + CheckMounts);
         result.NtfyServerChanged.ShouldBeFalse();
         result.Warnings.ShouldBeNull();
         ShouldBeOf(5050, _data.Path);

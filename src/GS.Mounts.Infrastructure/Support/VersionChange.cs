@@ -227,7 +227,8 @@ public static class VersionChange
         string? why = null;
         if (folders.BeginAgain(now, from) is { } kept && folders.Usable(now, out why) is { } set)
             return Put(start, set,
-                new(VersionChangeKind.BroughtForward, Told(start, from, now, kept),
+                new(VersionChangeKind.BroughtForward, Told(start, from, now, kept,
+                        "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "),
                     NtfyServerDiffers(live, set, folders.Pause)),
                 VersionChangeResult.Nothing, failed);
         start.Warnings.Add($"{failed} {AsTheyWere}{(why is null ? "" : " " + why)}");
@@ -262,12 +263,12 @@ public static class VersionChange
         };
     }
 
-    private static string Told(Start start, KeptSet set, BuildVersion replaced, string keptIn)
+    private static string Told(Start start, KeptSet set, BuildVersion replaced, string keptIn, string more = "")
     {
         var saved = TimeZoneInfo.ConvertTime(set.SavedUtc, start.Time.LocalTimeZone)
             .ToString("d MMMM yyyy HH:mm", CultureInfo.InvariantCulture);
         return $"The settings of GS.Mounts {set.Version}, last saved {saved}, were put back. The settings {replaced} "
-               + $"had are in {Relative(keptIn, start.DataFolder)}. {CheckMounts}";
+               + $"had are in {Relative(keptIn, start.DataFolder)}. {more}{CheckMounts}";
     }
 
     private static string? PutAside(string? folder, string dataFolder) => folder is null

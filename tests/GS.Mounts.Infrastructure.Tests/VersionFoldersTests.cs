@@ -1810,6 +1810,39 @@ public sealed class VersionFoldersTests : IDisposable
         ShouldHaveCurvesOf(5001, _data.Path);
     }
 
+    // What was live then is in no other set, and may hold a night's work.
+    [Fact]
+    public void The_set_of_the_files_replaced_when_a_folder_is_begun_again_stays_beside_five_others()
+    {
+        SetOf("0.1.13", 5001);
+        SetOf("0.1.14", 5002);
+        Directory.Delete(Set("0.1.14"), true);
+        Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13")).ShouldBe(Earlier(1));
+        var kept = Bytes(Earlier(1));
+        kept.ShouldContain(f => f.StartsWith(Curve, StringComparison.Ordinal));
+
+        for (var port = 5003; port <= 5008; port++)
+        {
+            Live(Port(port));
+            // Made anew, as after a restart: only what is on the disk can say which set it is.
+            Folders().Write(V("0.1.14"), "save").ShouldBeTrue();
+        }
+
+        EarlierNames().ShouldBe(["1", "3", "4", "5", "6", "7"]);
+        Bytes(Earlier(1)).ShouldBe(kept);
+        ShouldHoldAWholeSet(8, 5008);
+        // Filing to it from another version keeps it too.
+        Live(Port(5009));
+        Folders().Write(V("0.1.14"), "version-change", own: false).ShouldBeTrue();
+        EarlierNames().ShouldBe(["1", "4", "5", "6", "7", "8"]);
+        Bytes(Earlier(1)).ShouldBe(kept);
+        _log.ShouldNotContain(e => e.Failed);
+    }
+
+    // Each file with all that is in it.
+    private static string[] Bytes(string folder) =>
+        [.. AllFiles(folder).Select(f => $"{f}: {Convert.ToHexString(File.ReadAllBytes(Path.Combine(folder, f)))}")];
+
     [Fact]
     public void Beginning_again_lists_the_folder_as_written_once()
     {

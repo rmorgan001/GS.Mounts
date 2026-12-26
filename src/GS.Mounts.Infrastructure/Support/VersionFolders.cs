@@ -29,9 +29,10 @@ public sealed record KeptSet(BuildVersion Version, string Folder, int Number, Da
 /// <summary>
 /// The copies of the settings kept for each version of this program (docs/specs/settings-backups.md): one folder for
 /// each version in <c>BackupSettings</c> in the data folder, holding that version's newest set and, in
-/// <c>Earlier</c>, the five before it by number. A set is the settings, the sites, a manifest and the PEC curves and
-/// pointing models. It is complete, the access code's hash included, so these folders are not for handing over. Safe
-/// for use by several threads.
+/// <c>Earlier</c>, the five before it by number. A folder begun again after the user deleted it also keeps there, until
+/// the user deletes it, the set of the files that were live then. A set is the settings, the sites, a manifest and the
+/// PEC curves and pointing models. It is complete, the access code's hash included, so these folders are not for
+/// handing over. Safe for use by several threads.
 /// <para>
 /// A new set is built in a <c>.tmp-</c> folder and then takes the place of the newest in steps, each of which is one
 /// rename. The newest set's parts go out to <c>.leaving</c>; that folder is renamed <c>.left</c> once it has them all;
@@ -53,8 +54,16 @@ public sealed class VersionFolders
     /// <summary>The folder's name in the data folder.</summary>
     public const string Name = "BackupSettings";
 
-    /// <summary>The sets kept for a version besides its newest.</summary>
+    /// <summary>
+    /// The sets kept for a version besides its newest, not counting one that <see cref="BeginAgain"/> made of the live
+    /// files.
+    /// </summary>
     public const int KeptEarlier = 5;
+
+    // The trigger in the manifest of the set of the files that were live when their version's folder was found deleted.
+    // It is the only copy of their curves and models, so no later set takes its place. It is read from sets written by
+    // earlier versions, and must never change.
+    private const string FolderDeleted = "folder-deleted";
 
     internal const string Settings = "settings.json";
     internal const string Sites = "sites.json";
@@ -488,8 +497,9 @@ public sealed class VersionFolders
 
     /// <summary>
     /// Makes the folder of a version again after the user has deleted it, with the live files as set 1 in
-    /// <c>Earlier</c> and another version's set, brought forward to this one, as the newest and number 2. The live
-    /// files are not changed. Never throws: a failure is logged and leaves no folder.
+    /// <c>Earlier</c> and another version's set, brought forward to this one, as the newest and number 2. Set 1 is then
+    /// in no other place, and is never removed by this program. The live files are not changed. Never throws: a failure
+    /// is logged and leaves no folder.
     /// </summary>
     /// <param name="version">The version, which must have no folder.</param>
     /// <param name="from">The set to bring forward, which stays as it is.</param>
@@ -513,7 +523,7 @@ public sealed class VersionFolders
                 const string trigger = "version-change";
                 var settings = Live(Settings) ?? throw new IOException($"there is no {Settings}");
                 var earlier = Path.Combine(made, "Earlier", "1");
-                Fill(earlier, version, trigger, settings, Live(Sites), 1);
+                Fill(earlier, version, FolderDeleted, settings, Live(Sites), 1);
                 CopyTrees(_data, earlier);
                 Fill(made, version, trigger,
                     Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
@@ -770,8 +780,23 @@ public sealed class VersionFolders
 
     private void Prune(string folder)
     {
-        foreach (var (path, _) in Numbered(folder).OrderByDescending(e => e.Number).Skip(KeptEarlier))
+        foreach (var (path, _) in Numbered(folder).Where(e => !IsForTheUserToDelete(e.Path))
+                     .OrderByDescending(e => e.Number).Skip(KeptEarlier))
             Remove(folder, path);
+    }
+
+    // Throws if the manifest is held: it cannot be told, and nothing is removed this time.
+    private static bool IsForTheUserToDelete(string set)
+    {
+        try
+        {
+            return Read(set, About)?["trigger"] is JsonValue value && value.TryGetValue(out string? trigger)
+                   && trigger == FolderDeleted;
+        }
+        catch (InvalidDataException)
+        {
+            return false;
+        }
     }
 
     // The sets in Earlier. A folder not named as this program names one is not a set.
