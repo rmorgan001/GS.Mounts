@@ -595,7 +595,8 @@ public sealed class LivePlacementTests : IDisposable
     {
         CopyAll(from, to);
         foreach (var file in Directory.GetFiles(from, "*", SearchOption.AllDirectories))
-            File.SetLastWriteTimeUtc(Path.Combine(to, Path.GetRelativePath(from, file)), File.GetLastWriteTimeUtc(file));
+            File.SetLastWriteTimeUtc(
+                Path.Combine(to, Path.GetRelativePath(from, file)), File.GetLastWriteTimeUtc(file));
     }
 
     // As when a version's own set comes back that was live before the other's, and is still that one's .bak.
