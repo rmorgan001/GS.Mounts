@@ -588,7 +588,12 @@ public sealed class PointingModelHeldFilesTests : IDisposable
         await service.ChangeModel(id, "Model 1a", "Esprit", "");
         _warnings.ShouldHaveSingleItem().ShouldContain("no new backup");
 
-        using (Hold("Model 1a.json")) await service.ChangeModel(id, "Model 1a", "Reflector", "");
+        using (Hold("Model 1a.json"))
+        {
+            await service.ChangeModel(id, "Model 1a", "Reflector", "");
+            await Done(service);
+        }
+
         await service.ChangeModel(id, "Model 1a", "Reflector", "a note");
 
         _warnings.Count.ShouldBe(2);
@@ -601,7 +606,13 @@ public sealed class PointingModelHeldFilesTests : IDisposable
     {
         var service = Connected();
         var id = service.Result!.ModelId;
-        using (Hold("Model 1a.json")) await service.ChangeModel(id, "Model 1a", "Esprit", "");
+        using (Hold("Model 1a.json"))
+        {
+            await service.ChangeModel(id, "Model 1a", "Esprit", "");
+            // The worker tries once more after it has answered, and is not to find the file let go and not yet newer.
+            await Done(service);
+        }
+
         FolderState.Put(In("Model 1a.json"), Newer);
 
         service.Observe(new AxisPosition(10.1, 20));
