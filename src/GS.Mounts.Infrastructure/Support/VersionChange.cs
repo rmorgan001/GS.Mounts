@@ -181,21 +181,15 @@ public static class VersionChange
                 ? BringForward(start, live)
                 : VersionChangeResult.Nothing;
 
-        // Said when this version has a set of its own and goes on without it: the next start finds its own version in
-        // the live files, and does not try again.
-        var ownNotPut = $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} "
-                        + $"are in use. Its own are still in {Relative(folders.FolderOf(now), start.DataFolder)}. "
-                        + $"The log says why. {CheckMounts}";
-
         // Putting a set in place deletes the live curves and models, so nothing is replaced that has not been filed.
-        var filed = FileWhatIsThere(folders, was);
+        var filed = folders.FileLive(was);
         if (!filed)
             start.Warnings.Add($"The settings of {was} could not be kept in {folders.FolderOf(was)}, so none were put "
                                + $"back. {AsTheyWere}");
 
         var own = folders.Usable(now, out var why);
         if (why is not null) start.Warnings.Add($"This version's own kept settings ({now}) are passed over. {why}");
-        if (!filed) return new(VersionChangeKind.KeptLive, own is null ? null : ownNotPut);
+        if (!filed) return new(VersionChangeKind.KeptLive, own is null ? null : OwnNotPut(start, was));
 
         // Of the version's own set, whether the live format is newer does not matter.
         var newer = own is null && folders.LiveIsNewer();
@@ -206,8 +200,24 @@ public static class VersionChange
         return Put(start, set,
             new(VersionChangeKind.PutBack, Told(start, set, was, folders.FolderOf(was)),
                 NtfyServerDiffers(live, set, folders.Pause)),
-            new(otherwise, own is null ? null : ownNotPut),
+            () => new(otherwise, own is null ? null : OwnNotPut(start, was)),
             $"The kept settings of {set.Version} could not be put back.");
+    }
+
+    // Said when this version has a set of its own and goes on without it: the next start finds its own version in the
+    // live files, and does not try again. The first write of this run sets that set aside, and the user is told where:
+    // the newest set is then the other version's. Until that write is made the set is where it was, and with the live
+    // files in a newer format nothing is written.
+    private static string OwnNotPut(Start start, BuildVersion was)
+    {
+        var (folders, now) = (start.Folders, start.Now);
+        var folder = Relative(folders.FolderOf(now), start.DataFolder);
+        var own = folders.SetApart(now) is { } number
+            ? $"in {Path.Combine(folder, "Earlier", number.ToString(CultureInfo.InvariantCulture))}, or, if that is "
+              + $"not there, in {folder} itself"
+            : $"still in {folder}";
+        return $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in "
+               + $"use. Its own are {own}. The log says why. {CheckMounts}";
     }
 
     // The user has deleted the running version's folder, to have the settings of the version before under this one.
@@ -230,7 +240,7 @@ public static class VersionChange
                 new(VersionChangeKind.BroughtForward, Told(start, from, now, kept,
                         "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "),
                     NtfyServerDiffers(live, set, folders.Pause)),
-                VersionChangeResult.Nothing, failed);
+                () => VersionChangeResult.Nothing, failed);
         start.Warnings.Add($"{failed} {AsTheyWere}{(why is null ? "" : " " + why)}");
         return VersionChangeResult.Nothing;
     }
@@ -240,7 +250,7 @@ public static class VersionChange
     // A put that fails puts the live files back itself, unless a file held open stopped that too. That is tried once
     // more, and if it still cannot be done the user is told what the server is about to start with.
     private static VersionChangeResult Put(
-        Start start, KeptSet set, VersionChangeResult done, VersionChangeResult notDone, string failed)
+        Start start, KeptSet set, VersionChangeResult done, Func<VersionChangeResult> notDone, string failed)
     {
         var folders = start.Folders;
         start.Keep(n => n.Intend(Joined(done.Message, start.Aside) ?? "", done.NtfyServerChanged,
@@ -257,9 +267,10 @@ public static class VersionChange
         start.Warnings.Add($"{failed} " + (whole
             ? AsTheyWere
             : "The live files are part replaced, and are put back at the next start that can."));
-        return notDone with
+        var result = notDone();
+        return result with
         {
-            Message = Joined(whole ? notDone.Message : Mixture, PutAside(putAside, start.DataFolder))
+            Message = Joined(whole ? result.Message : Mixture, PutAside(putAside, start.DataFolder))
         };
     }
 
@@ -280,17 +291,6 @@ public static class VersionChange
 
     private static string? Joined(string? first, string? second) =>
         first is null || second is null ? first ?? second : $"{first} {second}";
-
-    // A write does not wait for a live file that is held, and giving up means going on with another version's settings.
-    private static bool FileWhatIsThere(VersionFolders folders, BuildVersion was)
-    {
-        for (var attempt = 1;; attempt++)
-        {
-            if (folders.Write(was, "version-change", own: false)) return true;
-            if (attempt == Tries) return false;
-            folders.Pause();
-        }
-    }
 
     // The settings.json of a folder; null if it is not there or holds no object. As the loader judges it, one that has
     // a name twice in an object is damaged.

@@ -57,9 +57,12 @@ public sealed class VersionChangeTests : IDisposable
     private static string HashOf(string folder) =>
         Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(folder, "settings.json"))));
 
-    private static string OwnNotPut(string now, string was) =>
+    // Where its own are once the running version's first write has set them aside; and where they still are if that
+    // write fails too.
+    private static string OwnNotPut(string now, string was, int number = 1) =>
         $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in use. "
-        + $@"Its own are still in BackupSettings\GSMounts-{now}. The log says why. {CheckMounts}";
+        + $@"Its own are in BackupSettings\GSMounts-{now}\Earlier\{number}, or, if that is not there, in "
+        + $@"BackupSettings\GSMounts-{now} itself. The log says why. {CheckMounts}";
 
     // A version saves settings, with a curve and a model of its own. The port marks them all.
     private void Save(string? version, int port, int schema = 3, int sites = 1, string server = "")
@@ -377,6 +380,74 @@ public sealed class VersionChangeTests : IDisposable
         Note().Pending.ShouldBe(result.Message);
         ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
         ShouldBeUntouched(before, 5051);
+        ShouldBeOf(5050, Set("0.1.14"));
+    }
+
+    // The settings are the same in both, so that nothing but the curves would tell the two sets apart.
+    [Theory]
+    [InlineData(5050)]
+    [InlineData(5051)]
+    public void An_own_set_that_was_not_put_back_is_where_the_message_says_once_the_first_copy_is_made(int port)
+    {
+        Ran("0.1.14", 5049);
+        Ran("0.1.14", 5050);
+        Save("0.1.15", port);
+        Put(_data.Path, Curve, "another curve");
+        var folders = Folders(pause: () => { });
+
+        using (HoldLiveCurve())
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Message
+                .ShouldBe(OwnNotPut("0.1.14", "0.1.15", number: 2));
+        ShouldBeOf(5050, Set("0.1.14"));
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        ShouldBeOf(5050, Path.Combine(Set("0.1.14"), "Earlier", "2"));
+        NumberOf(Set("0.1.14")).ShouldBe(3);
+        Text(Set("0.1.14"), Curve).ShouldBe("another curve");
+        // Set aside once: the next is brought up to date as any other.
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        NumberOf(Set("0.1.14")).ShouldBe(3);
+    }
+
+    [Fact]
+    public void A_filing_that_fails_for_good_is_logged_once()
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        var failures = new List<string>();
+        var pauses = 0;
+        var folders = Folders(pause: () => pauses++, log: (failed, message) =>
+        {
+            if (failed) failures.Add(message);
+        });
+
+        using (new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.None))
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+
+        pauses.ShouldBe(9);
+        failures.ShouldHaveSingleItem().ShouldStartWith("Settings of 0.1.15 (version-change) not kept: ");
+    }
+
+    // Putting a set back would take away the link, and what is behind it is in no set.
+    [Theory]
+    [InlineData(@"Pec\Mount2Logs")]
+    [InlineData("PointingModels")]
+    public void With_live_curves_or_models_out_of_reach_nothing_is_replaced(string part)
+    {
+        Ran("0.1.14", 5050);
+        Save("0.1.15", 5051);
+        if (part == "PointingModels") Directory.Delete(_data.File(part), true);
+        Directory.CreateDirectory(_data.File("x"));
+        using var link = new Junction(_data.File(part), _data.File("x"));
+        Directory.Delete(_data.File("x"));
+
+        var result = Start("0.1.14", pause: () => { });
+
+        result.Kind.ShouldBe(VersionChangeKind.KeptLive);
+        result.Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
+        ShouldWarnOnce(result, "settings of 0.1.15 could not be kept", "left as they were");
+        PortOf(_data.Path).ShouldBe(5051);
+        Junction.IsLink(_data.File(part)).ShouldBeTrue();
         ShouldBeOf(5050, Set("0.1.14"));
     }
 

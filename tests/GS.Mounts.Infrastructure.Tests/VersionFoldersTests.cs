@@ -802,6 +802,59 @@ public sealed class VersionFoldersTests : IDisposable
         folders.Write(V("0.1.14"), "save").ShouldBeTrue();
         ShouldHoldAWholeSet(2, 5002);
         Text(Set("0.1.14"), Curve).ShouldBe("a");
+
+        // Out of reach once more after it was back, it is said once more.
+        Directory.Move(outside, _data.File("away"));
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        _log.Count(e => e.Failed).ShouldBe(2);
+        Directory.Move(_data.File("away"), outside);
+    }
+
+    [Theory]
+    [InlineData(@"Pec\Mount1Logs")]
+    [InlineData("Pec")]
+    public void A_set_that_lacks_what_cannot_be_reached_is_written_and_counts_as_failed(string part)
+    {
+        Directory.CreateDirectory(_data.File("outside"));
+        using var link = new Junction(_data.File(part), _data.File("outside"));
+        Directory.Move(_data.File("outside"), _data.File("away"));
+        Live(Port(5001));
+        var folders = Folders();
+
+        for (var time = 1; time <= 2; time++)
+        {
+            folders.Write(V("0.1.14"), "save", own: true, out var failed).ShouldBeTrue();
+            failed.ShouldBeTrue();
+        }
+        ShouldHoldAWholeSet(1, 5001);
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message
+            .ShouldStartWith("Settings of 0.1.14 (save) kept without ");
+
+        Directory.Move(_data.File("away"), _data.File("outside"));
+        folders.Write(V("0.1.14"), "save", own: true, out var still).ShouldBeTrue();
+        still.ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData("settings.json", true)]
+    [InlineData("sites.json", true)]
+    [InlineData("sites.json", false)] // gone for the instant in which it is replaced
+    public void A_live_file_that_is_being_saved_is_waited_for(string name, bool held)
+    {
+        TwoSets();
+        var stream = held
+            ? new FileStream(_data.File(name), FileMode.Open, FileAccess.Read, FileShare.None)
+            : null;
+        if (!held) File.Move(_data.File(name), _data.File(name + ".bak"));
+
+        Folders(pause: () =>
+        {
+            if (stream is not null) stream.Dispose();
+            else File.Move(_data.File(name + ".bak"), _data.File(name));
+        }).Write(V("0.1.14"), "save").ShouldBeTrue();
+
+        ShouldHoldAWholeSet(2, 5002);
+        _log.ShouldNotContain(e => e.Failed);
     }
 
     [Theory]

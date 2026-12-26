@@ -108,8 +108,10 @@ public sealed class VersionFolders
     private readonly Lock _gate = new();
     // The folders written to by this object, for when the list of them has been deleted too.
     private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
-    // The live folders said to be out of reach.
+    // The live folders said to be out of reach, while they are.
     private readonly HashSet<string> _saidUnreached = new(StringComparer.OrdinalIgnoreCase);
+    // The folders whose newest set the next write is to file in Earlier, whatever it holds.
+    private readonly HashSet<string> _apart = new(StringComparer.OrdinalIgnoreCase);
     private bool _saidNewer;
     private bool _saidDeleted;
 
@@ -168,42 +170,111 @@ public sealed class VersionFolders
     /// <param name="version">The version whose set it is.</param>
     /// <param name="trigger">Why it is written, for the manifest.</param>
     /// <param name="own">The version is the running one.</param>
-    /// <param name="failed">It should have been written and could not be, which is logged as a failure.</param>
-    /// <returns>True if the newest set is now as the live files are.</returns>
+    /// <param name="failed">
+    /// It should have been written and could not be, or it was and lacks curves or models that cannot be reached. Each
+    /// is logged as a failure.
+    /// </param>
+    /// <returns>True if the newest set is now as the live files are, but for what cannot be reached.</returns>
     public bool Write(BuildVersion version, string trigger, bool own, out bool failed)
     {
         lock (_gate)
         {
-            failed = false;
-            var folder = FolderOf(version);
+            var written = TryWrite(version, trigger, own, out var failures);
+            foreach (var failure in failures) _log(true, failure);
+            failed = failures.Length > 0 || (written && own && _saidUnreached.Count > 0);
+            return written;
+        }
+    }
+
+    /// <summary>
+    /// Files the live files to the version that wrote them, for a change of version: <see cref="Write"/> for a version
+    /// that is not the running one. A file held is waited for, for about a second. Never throws: a failure is logged,
+    /// once.
+    /// </summary>
+    /// <param name="was">The version that wrote the live files.</param>
+    /// <returns>True if the newest set of that version is now as the live files are, with nothing left out.</returns>
+    public bool FileLive(BuildVersion was)
+    {
+        for (var attempt = 1;; attempt++)
+        {
+            lock (_gate)
+            {
+                if (TryWrite(was, "version-change", own: false, out var failures)) return true;
+                if (attempt == Tries)
+                {
+                    foreach (var failure in failures) _log(true, failure);
+                    return false;
+                }
+            }
+            Pause();
+        }
+    }
+
+    /// <summary>
+    /// Has the next <see cref="Write"/> file the running version's newest set in <c>Earlier</c>, and not bring it up to
+    /// date: that set could not be put in place, so the live files are another's, though the settings may be the same.
+    /// </summary>
+    /// <param name="version">The running version.</param>
+    /// <returns>The number it will have in <c>Earlier</c>; null if it has no set, or that cannot be told.</returns>
+    public int? SetApart(BuildVersion version)
+    {
+        lock (_gate)
+        {
+            _apart.Add(version.FolderName);
+            int? number = null;
+            Attempt("reading the number of the newest set", () =>
+            {
+                var folder = FolderOf(version);
+                if (Newest(folder, version) is { } newest) number = NumberInEarlier(folder, newest);
+            });
+            return number;
+        }
+    }
+
+    // One try. What went wrong is given and not logged, as the caller may try again.
+    private bool TryWrite(BuildVersion version, string trigger, bool own, out string[] failures)
+    {
+        failures = [];
+        var folder = FolderOf(version);
+        try
+        {
+            // Before the first save there is nothing to keep.
+            if (Live(Settings, patient: own) is not { } settings) return false;
+            // One version's settings with another's curves: no version's set.
+            if (_live.IsPartDone()) throw new IOException("the live files are part replaced");
+            var sites = Live(Sites, patient: own);
+            if (own && !MayWrite(version, settings, sites)) return false;
+
+            Directory.CreateDirectory(folder);
+            PutRight(folder);
+            var newest = Newest(folder, own ? version : null);
+            // The settings are kept without what cannot be reached. But what is filed at a change of version may be
+            // deleted next, and must be all there.
+            var unreached = new List<string>();
+            Action<string> missed = own ? unreached.Add : live => throw new IOException($"{live} cannot be reached");
+            if (newest is { Damage: null } && !_apart.Contains(version.FolderName) && !Differs(settings, sites, newest))
+                Update(folder, version, trigger, settings, sites, newest, missed);
+            else Add(folder, version, trigger, settings, sites, newest, missed);
+
+            _apart.Remove(version.FolderName);
+            _written.Add(version.FolderName);
+            // Looked at each time, for a run that ended between the first set and this.
+            Attempt("listing the folder as written", () => List(version));
+            if (own) SayUnreached(version, trigger, unreached);
+            return true;
+        }
+        catch (Exception e)
+        {
+            failures = [$"Settings of {version} ({trigger}) not kept: {e.Message}"];
             try
             {
-                // Before the first save there is nothing to keep.
-                if (Live(Settings) is not { } settings) return false;
-                // One version's settings with another's curves: no version's set.
-                if (_live.IsPartDone()) throw new IOException("the live files are part replaced");
-                var sites = Live(Sites);
-                if (own && !MayWrite(version, settings, sites)) return false;
-
-                Directory.CreateDirectory(folder);
                 PutRight(folder);
-                var newest = Newest(folder, own ? version : null);
-                if (newest is { Damage: null } && !Differs(settings, sites, newest))
-                    Update(folder, version, trigger, settings, sites, newest);
-                else Add(folder, version, trigger, settings, sites, newest);
-
-                _written.Add(version.FolderName);
-                // Looked at each time, for a run that ended between the first set and this.
-                Attempt("listing the folder as written", () => List(version));
-                return true;
             }
-            catch (Exception e)
+            catch (Exception again)
             {
-                failed = true;
-                _log(true, $"Settings of {version} ({trigger}) not kept: {e.Message}");
-                Attempt("putting the newest set back", () => PutRight(folder));
-                return false;
+                failures = [.. failures, $"Error putting the newest set back: {again.Message}"];
             }
+            return false;
         }
     }
 
@@ -250,15 +321,13 @@ public sealed class VersionFolders
 
     // A new set takes the newest one's place, and that one is filed.
     private void Add(
-        string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set? newest)
+        string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set? newest,
+        Action<string> unreached)
     {
-        // Above every number in Earlier, whatever has been done to the folder by hand.
-        var highest = Taken(folder).DefaultIfEmpty(0).Max();
-        int? leaving = newest is null ? null : Math.Max(newest.Number ?? 0, highest + 1);
-        var number = (leaving ?? highest) + 1;
+        int? leaving = newest is null ? null : NumberInEarlier(folder, newest);
+        var number = (leaving ?? Highest(folder)) + 1;
         var made = Build(folder, version, trigger, settings, sites, number);
-        foreach (var tree in Trees)
-            FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(made, tree), () => { }, SayUnreached);
+        foreach (var tree in Trees) CopyLive(tree, made, () => { }, unreached);
         Replace(folder, Whole, made, leaving);
         if (newest?.Damage is { } damage)
             _log(true, $"The newest set of {version} was damaged and is now set {leaving} in Earlier: {damage}");
@@ -267,15 +336,21 @@ public sealed class VersionFolders
         _log(false, $"Settings of {version} ({trigger}) kept as set {number} in {folder}");
     }
 
+    // The number the newest set is filed under: above every number in Earlier, whatever has been done to the folder by
+    // hand.
+    private static int NumberInEarlier(string folder, Set newest) =>
+        Math.Max(newest.Number ?? 0, Highest(folder) + 1);
+
+    private static int Highest(string folder) => Taken(folder).DefaultIfEmpty(0).Max();
+
     // The newest set is made as the live files are and keeps its number. The files come last: the manifest's time is
     // that of the last change, and a failure among the curves and models leaves all three as they were.
     private void Update(
-        string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set newest)
+        string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set newest,
+        Action<string> unreached)
     {
         var behind = Path.Combine(folder, Behind);
-        foreach (var tree in Trees)
-            FolderMirror.Update(Path.Combine(_data, tree), Path.Combine(folder, tree),
-                () => File.WriteAllBytes(behind, []), SayUnreached);
+        foreach (var tree in Trees) CopyLive(tree, folder, () => File.WriteAllBytes(behind, []), unreached);
         // The mark may also be from a run that ended before the manifest was written.
         if (!File.Exists(behind) && HasLine(newest.Settings) && HasLine(newest.Sites)
             && SetContents.Compare(settings, newest.Settings) == SetContents.Altered.Nothing) return;
@@ -283,11 +358,24 @@ public sealed class VersionFolders
         Attempt("removing a mark", () => File.Delete(behind));
     }
 
-    // Said once, as the settings may be saved many times before it is put right.
-    private void SayUnreached(string live)
+    // Brings a set's copy of the live curves or models up to date.
+    private void CopyLive(string tree, string set, Action changing, Action<string> unreached)
     {
-        if (_saidUnreached.Add(live))
-            _log(true, $"{live} cannot be reached, so what is in it is not being copied. Earlier copies are kept");
+        var live = Path.Combine(_data, tree);
+        FolderMirror.Update(live, Path.Combine(set, tree), changing, unreached);
+        // The mirror takes a link to nowhere for a folder that is not there.
+        if (FolderMirror.IsLinkToNowhere(live)) unreached(live);
+    }
+
+    // Each is said once until it is reached again, as the settings may be saved many times before that. The message
+    // begins as that of a set that could not be written, by which SnapshotService knows a failed copy.
+    private void SayUnreached(BuildVersion version, string trigger, List<string> unreached)
+    {
+        foreach (var live in unreached.Where(u => !_saidUnreached.Contains(u)))
+            _log(true, $"Settings of {version} ({trigger}) kept without what is in {live}, which cannot be reached. "
+                       + "Earlier copies are kept");
+        _saidUnreached.Clear();
+        _saidUnreached.UnionWith(unreached);
     }
 
     // A set put together by hand may have no version line, and could then never be put back: it is given one.
@@ -559,7 +647,7 @@ public sealed class VersionFolders
         {
             if (from != _data || !FolderMirror.IsLink(new DirectoryInfo(folder)))
                 throw new IOException($"{folder} cannot be reached");
-            SayUnreached(folder);
+            _log(true, $"{folder} cannot be reached, so what is in it is not kept");
         }
     }
 
@@ -617,14 +705,21 @@ public sealed class VersionFolders
         manifest?["sequence"] is JsonValue value && value.TryGetValue(out int number)
         && number is > 0 and <= HighestNumber ? number : null;
 
-    // A live file; null if there is none. A save leaves an instant with only the backup in place, and that is no
-    // reason to think that the user has no sites.
-    private JsonObject? Live(string name)
+    // A live file; null if there is none. A save holds it for a moment, and leaves an instant with only the backup in
+    // place, and that is no reason to think that the user has no sites: with patience, both are waited for.
+    private JsonObject? Live(string name, bool patient = true)
     {
-        var file = Read(_data, name);
-        if (file is null && File.Exists(Path.Combine(_data, name + ".bak")))
-            throw new IOException($"{name} is not there for now, though its backup is");
+        JsonObject? file = null;
+        if (patient) Patiently(Look);
+        else Look();
         return file;
+
+        void Look()
+        {
+            file = Read(_data, name);
+            if (file is null && File.Exists(Path.Combine(_data, name + ".bak")))
+                throw new IOException($"{name} is not there for now, though its backup is");
+        }
     }
 
     // Null if the file is not there. One that does not hold an object throws InvalidDataException.

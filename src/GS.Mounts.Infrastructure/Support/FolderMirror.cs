@@ -179,6 +179,11 @@ internal static partial class FolderMirror
     public static bool IsLink(FileSystemInfo entry) =>
         (int)entry.Attributes != -1 && entry.Attributes.HasFlag(FileAttributes.ReparsePoint);
 
+    /// <summary>True for a link to a folder that is not there, or that cannot be opened.</summary>
+    /// <param name="path">The full path of the link.</param>
+    public static bool IsLinkToNowhere(string path) =>
+        IsLink(new DirectoryInfo(path)) && RealPath(path) is null;
+
     private static bool BeingWritten(FileSystemInfo entry) =>
         entry.Name.StartsWith(Part, StringComparison.OrdinalIgnoreCase)
         || (entry is FileInfo && entry.Name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase));

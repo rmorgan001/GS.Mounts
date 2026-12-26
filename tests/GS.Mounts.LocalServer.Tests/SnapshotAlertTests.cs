@@ -14,6 +14,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Monitoring;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Sites;
@@ -80,6 +82,32 @@ public sealed class SnapshotAlertTests : IDisposable
         _copies.Saved();
         _time.Advance(TimeSpan.FromSeconds(5));
 
+        Raised.ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_alert_stands_while_curves_cannot_be_reached()
+    {
+        var curves = Directory.CreateDirectory(Path.Combine(_data, "Pec", "Mount1Logs"));
+        var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.ListDirectory,
+            AccessControlType.Deny);
+        var access = curves.GetAccessControl();
+        access.AddAccessRule(refused);
+        curves.SetAccessControl(access);
+        try
+        {
+            _copies.Take("startup").ShouldNotBeNull();
+            Raised.ShouldHaveSingleItem().Message.ShouldContain(curves.FullName);
+            _copies.Take("save").ShouldNotBeNull();
+            Raised.ShouldHaveSingleItem().Resolved.ShouldBeFalse();
+        }
+        finally
+        {
+            access.RemoveAccessRule(refused);
+            curves.SetAccessControl(access);
+        }
+
+        _copies.Take("save").ShouldNotBeNull();
         Raised.ShouldHaveSingleItem().Resolved.ShouldBeTrue();
     }
 
