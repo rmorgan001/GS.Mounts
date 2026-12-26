@@ -5,7 +5,9 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 ## Location
 - One file: %ProgramData%\GreenSwampMounts\settings.json. Only GS.Mounts.LocalServer writes it.
 - Never store settings in the install folder. The installer never installs, overwrites or deletes settings.json;
-  uninstall leaves the folder (optional unchecked "remove settings" task only).
+  uninstall always leaves the folder (there is no box to remove it, from 0.1.14).
+- Copies of the settings, sites, PEC curves and pointing models by version, and what happens at a change of version:
+  [settings-backups.md](settings-backups.md).
 - ASCOM Profile stores only the Chooser registration/description per ProgID, nothing else.
 
 ## Structure
@@ -48,6 +50,9 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - Added 2026-12-25, from the review of those fixes: the same when loading changes the position a slot is parked at
   without removing it (a number in it that cannot be read is dropped alone, which leaves other angles). A slot
   parked at one position stays parked when another is changed.
+- Added 2026-12-26, the exception: a set put back at a change of version (settings-backups.md) comes back as it was
+  saved. Whether each mount is parked, PEC's note of what its step count counts from and each mount's frame.json are
+  as the set has them, and the user is told to check where each mount stands before moving it.
 - A park or unpark that cannot be saved raises an alert until a later one is saved.
 - A mount's settings file (`ISettingsFiles.ImportSlot`) never says how the mount stands now: whether it is parked,
   and what its step count counts from for PEC (`PecSettings.Lineage`, `StepOffset`), stay the slot's own, whichever

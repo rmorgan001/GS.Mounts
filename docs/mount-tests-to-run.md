@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 51 tests, 5 passed, 2 run in part, 44 not run. Test with release 0.1.13 or later.
+On 2026-12-26: 55 tests, 5 passed, 2 run in part, 48 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -36,6 +36,24 @@ No mount is needed. A simulator slot will do.
   *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
 - [ ] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
   Sweeper.
+
+**Two installers: settings kept by version (new in 0.1.14)**
+
+The four tests are one run, in this order. They need two installers built on the development computer from the same
+code, numbered 0.1.14 and 0.1.15, unsigned and not released: add `-p:Version=0.1.15` to both `dotnet publish`
+commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start from an installed 0.1.13.
+
+- [ ] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
+  `C:\ProgramData\GreenSwampMounts\BackupSettings\GSMounts-0.1.14` is there, and the old dated folders in
+  `Documents\GS.Mounts\BackupSettings` are gone.
+- [ ] **A version new to the computer.** Change a setting that is easy to see, then install 0.1.15: the change carried
+  on, and `GSMounts-0.1.15` appears beside `GSMounts-0.1.14`. Change the setting again.
+- [ ] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were put
+  back and stays until closed, the setting is what 0.1.14 had, and `GSMounts-0.1.15` still holds what 0.1.15 had.
+  Check where the mount stands.
+- [ ] **A version's folder deleted.** Install 0.1.15 again, stop it, delete `GSMounts-0.1.15` and start it: the notice
+  says the settings of GS.Mounts 0.1.14 were put back (brought forward to 0.1.15), and `GSMounts-0.1.15\Earlier\1`
+  holds what 0.1.15 had.
 
 ## 2. At the desk, with PHD2 and the simulator
 

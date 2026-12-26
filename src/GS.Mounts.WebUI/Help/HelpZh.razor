@@ -553,9 +553,11 @@
             <li><code>sites.json</code>：已保存的地点。</li>
             <li><code>*.bak</code>：早期副本。旧版本的文件在更新前会先备份。</li>
         </ul>
-        <p>卸载时保留此文件夹，除非您选择删除设置。</p>
+        <p>卸载时保留此文件夹。</p>
         <p>会话、错误、监视器和图表日志位于<code>文档\GS.Mounts</code>，保留 7 天（可在<strong>设置</strong>页面更改）。卸载时不会删除。各行格式与 GSServer 相同；时间之后依次是 ID 号（在每个日志中标识同一条记录）和赤道仪编号。每个赤道仪都有自己的会话和错误日志，按插槽编号，存放在各自的文件夹中，例如 <code>Mount1Logs\GSSessionLog1-…</code>；<code>ServerLogs</code> 中是服务器自身的日志。</p>
-        <p>设置和地点的副本也保存在此：最新一份在 <code>LatestSettings</code>，最近 20 份在 <code>BackupSettings</code>，于启动、保存了有改动的设置后、升级前、正常退出时生成。服务器在赤道仪停放、同步或连接时为自身保存的内容不生成副本。设置页、托盘菜单和本帮助目录顶部的<strong>创建支持包</strong>会生成一份新副本，并与两天的日志一起压缩。副本和支持包包含观测地点，绝不包含访问码。</p>
+        <p>设置和地点的一份副本也保存在此，位于 <code>LatestSettings</code>，供查看和技术支持使用。设置页、托盘菜单和本帮助目录顶部的<strong>创建支持包</strong>会生成一份新副本，并与两天的日志一起压缩。副本和支持包包含观测地点，绝不包含访问码。</p>
+        <p>可以恢复的副本保存在设置本身旁边，位于 <code>C:\ProgramData\GreenSwampMounts\BackupSettings</code>。在本机运行过的每个 GS.Mounts 版本各有一个文件夹，例如 <code>GSMounts-0.1.14</code>，其中有该版本的设置、地点、PEC 曲线和指向模型，之前的五套保存在 <code>Earlier</code> 中并编号：编号越大越新。在本机运行过的版本会从自己的文件夹重新开始，并给出提示；本机上的新版本则沿用上一个版本留下的内容。请发送支持包，切勿发送此文件夹：其中包含访问码所在的行和提醒主题。</p>
+        <p>要手动恢复某一套，请停止 GS.Mounts，将当前运行版本的文件夹中某一套的文件和两个文件夹复制到 <code>C:\ProgramData\GreenSwampMounts</code>，然后启动。要改用上一个版本的设置而不是本版本自己的设置，请停止 GS.Mounts，删除 <code>BackupSettings</code> 中本版本的文件夹，然后启动。要用全新设置重新开始，或在卸载后删除全部内容，请停止 GS.Mounts 并删除 <code>C:\ProgramData\GreenSwampMounts</code> 中的所有内容；日志位于 <code>Documents\GS.Mounts</code>。</p>
         <p>每次启动时，描述本机的文件 <code>GSSEnvironment….log</code> 会写入日志文件夹中的 Server 子文件夹（名称已遮蔽，保留最近三个），并放入支持包。勾选<strong>显示开发者选项</strong>后，托盘的<strong>技术支持</strong>菜单可让服务器使用另一个支持数据文件夹启动，或模拟全部赤道仪；此时页面显示横幅。</p>
     </section>
 

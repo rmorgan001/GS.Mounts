@@ -635,6 +635,10 @@ against `main` at `27a63c2`). Build steps 1 to 5 are on `main` (PRs #66, #67 and
 - Refraction applies only to J2000 conversions (as GSServer), and ASCOM cannot set `DoesRefraction`.
 - Network (LAN) access is built for the phone pages only, behind a PIN (`LanGuard`, `AccessPin`); every other page is
   not served to the network. (Changed 2026-12-24; it was "off and not implemented".)
+- Restore from the Settings page: putting a kept set of settings back from the page. Suggested with the copies by
+  version (2026-12-26, `specs/settings-backups.md`), not built; the help says how to do it by hand.
+- Curves and models in the support package: suggested (2026-12-26), not built. The package is made from
+  `LatestSettings` and holds neither.
 
 ## Documents
 

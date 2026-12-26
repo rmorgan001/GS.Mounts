@@ -2379,7 +2379,7 @@
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>实时视图和图表日志</value></data>
   <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存“监视器”所选内容，GSLiveLog… 保存实时视图显示的内容：细节多得多，因此文件也大。在“监视器”对话框中勾选“监视日志”，或在“日志”页顶部勾选“实时视图写入文件”之前，它们都是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。菜单中的“日志”页可读取所有这些，也包括实时视图。</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>设置的副本</value></data>
-  <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，BackupSettings 保存最近 20 份。每次启动、每次保存之后、升级之前以及正常退出时都会生成一份，因此错误的更改可以恢复。它们包含您的站点位置。</value></data>
+  <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，供查看和技术支持使用。可以恢复的副本保存在设置旁边，位于 C:\ProgramData\GreenSwampMounts 的 BackupSettings 文件夹中，每个 GS.Mounts 版本各有一个文件夹。它们包含您的站点位置。</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>支持包</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>“创建支持包”（在“设置”页、托盘的“技术支持”菜单和帮助中）会在这些文件夹旁生成 zip 文件：设置的最新副本、最近两天的日志，以及一个描述这台电脑的文件。求助时请发送它。它包含您的站点位置。</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>通知如何工作</value></data>
