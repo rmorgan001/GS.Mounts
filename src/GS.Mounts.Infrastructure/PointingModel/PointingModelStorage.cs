@@ -37,7 +37,18 @@ public sealed class PointingModelStorage
     internal const int CurrentFormat = 1;
 
     private readonly string _folder;
-    private readonly Dictionary<string, List<string>> _pending = new(StringComparer.OrdinalIgnoreCase);
+
+    // The lines not yet written, by the model they are of and not by its file, which a rename changes. Used with no
+    // model named, the storage has the one log and one entry here, of no model.
+    private readonly Dictionary<Guid, Waiting> _pending = [];
+    private Guid _model;
+
+    private sealed class Waiting(string file)
+    {
+        public string File { get; set; } = file;
+        public List<(string Line, bool Sync)> Lines { get; } = [];
+        public string Why { get; set; } = "";
+    }
 
     /// <summary>Opens the folder for a mount, creating it when a write needs it.</summary>
     /// <param name="folder">The mount's folder, normally PointingModels\Mount{N}.</param>
@@ -58,10 +69,32 @@ public sealed class PointingModelStorage
 
     private string FramePath => Path.Combine(_folder, "frame.json");
 
-    /// <summary>The name of the active model's points log. Lines that failed to write still go to the log they were meant for.</summary>
-    public string PointsFile { get; set; } = "points.jsonl";
+    /// <summary>The name of the active model's points log.</summary>
+    public string PointsFile { get => _pointsFile; init => _pointsFile = value; }
+
+    private string _pointsFile = "points.jsonl";
 
     private string PointsPath => Path.Combine(_folder, PointsFile);
+
+    /// <summary>
+    /// Has what is appended from now on go to this model's log. Lines still waiting for another model stay that one's.
+    /// </summary>
+    /// <param name="model">The model.</param>
+    /// <param name="file">The name of its points log, which may have changed with its own.</param>
+    internal void Use(Guid model, string file)
+    {
+        _model = model;
+        _pointsFile = file;
+        if (_pending.TryGetValue(model, out var waiting)) waiting.File = file;
+    }
+
+    /// <summary>
+    /// The syncs, and the changes to which are used, that are not written yet: of which model, how many of each, and
+    /// why, to follow a colon.
+    /// </summary>
+    internal IReadOnlyList<(Guid Model, int Syncs, int Changes, string Why)> Unwritten =>
+        [.. _pending.Select(p => (p.Key, p.Value.Lines.Count(l => l.Sync), p.Value.Lines.Count(l => !l.Sync),
+            p.Value.Why))];
 
     /// <summary>
     /// The service's hold on the folder, when a service is what uses these files: nothing is read or written once
@@ -199,7 +232,13 @@ public sealed class PointingModelStorage
         }
     }
 
-    /// <summary>Appends a record to the points log, flushed. If it fails the line is kept and goes out with the next append.</summary>
+    /// <summary>For a test: called when lines have been written to a log, and before they are known to be there.</summary>
+    internal Action? Written { get; set; }
+
+    /// <summary>
+    /// Appends a record to the points log, flushed. If it fails the line is kept, and goes out with the next append or
+    /// <see cref="Flush"/>.
+    /// </summary>
     /// <returns>Whether everything pending was written.</returns>
     public bool Append(MeasurementRecord record)
     {
@@ -211,24 +250,65 @@ public sealed class PointingModelStorage
             return false;
         }
 
-        if (!_pending.TryGetValue(PointsPath, out var lines)) _pending[PointsPath] = lines = [];
-        lines.Add(JsonSerializer.Serialize(record, Json));
-        return Attempt(PointsPath, () =>
+        if (!_pending.TryGetValue(_model, out var waiting)) _pending[_model] = waiting = new Waiting(PointsFile);
+        waiting.Lines.Add((JsonSerializer.Serialize(record, Json), record.Changes is null));
+        return Flush(patient: false);
+    }
+
+    /// <summary>Writes the lines that could not be written before.</summary>
+    /// <param name="patient">
+    /// Whether to try for about a second while another program holds a log. Once one log has been waited for in vain
+    /// the others are tried once.
+    /// </param>
+    /// <param name="model">The model whose lines are wanted, or null for every model's.</param>
+    /// <returns>Whether nothing that was asked for still waits.</returns>
+    internal bool Flush(bool patient, Guid? model = null)
+    {
+        using var held = PointingModelFolderHold.Enter(Hold);
+        var all = true;
+        foreach (var (id, waiting) in _pending.Where(p => model is null || p.Key == model).ToList())
         {
-            Directory.CreateDirectory(_folder);
-            foreach (var (path, waiting) in _pending.ToList())
+            var path = Path.Combine(_folder, waiting.File);
+            var wait = patient;
+            if (Attempt(path, () => _ = wait
+                    ? Settings.JsonStore<object>.Patiently(() => Write(path, waiting), Wait)
+                    : Write(path, waiting)))
             {
-                // A crash can leave the last line cut short: what follows starts on a line of its own, so it is not lost with it.
-                var torn = CutShort(path);
-                using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
-                using var writer = new StreamWriter(stream);
-                if (torn) writer.WriteLine();
-                foreach (var line in waiting) writer.WriteLine(line);
-                writer.Flush();
-                stream.Flush(flushToDisk: true);
-                _pending.Remove(path);
+                _pending.Remove(id);
+                continue;
             }
-        });
+
+            waiting.Why = LastReason!;
+            all = patient = false;
+        }
+
+        return all;
+    }
+
+    // Writes a model's lines at the end of its log, all of them or none: some left there by a write that failed part
+    // way, as when the disk is full, would be there twice after the next try.
+    private bool Write(string path, Waiting waiting)
+    {
+        Directory.CreateDirectory(_folder);
+        // A crash can leave the last line cut short: what follows starts on a line of its own, so it is not lost with it.
+        var torn = CutShort(path);
+        using var stream = new FileStream(path, FileMode.Append, FileAccess.Write, FileShare.Read);
+        var before = stream.Position;
+        try
+        {
+            var text = (torn ? Environment.NewLine : "")
+                       + string.Concat(waiting.Lines.Select(l => l.Line + Environment.NewLine));
+            stream.Write(System.Text.Encoding.UTF8.GetBytes(text));
+            stream.Flush(flushToDisk: true);
+            Written?.Invoke();
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            stream.SetLength(before);
+            throw;
+        }
+
+        return true;
     }
 
     // The file ends part way through a line.
@@ -264,7 +344,7 @@ public sealed class PointingModelStorage
 
         return Attempt(path, () =>
         {
-            var waiting = _pending.TryGetValue(path, out var lines) ? lines : [];
+            var waiting = _pending.TryGetValue(_model, out var there) ? there.Lines.Select(l => l.Line) : [];
             var all = (File.Exists(path) ? File.ReadAllLines(path) : []).Concat(waiting).Where(l => !string.IsNullOrWhiteSpace(l));
             var temporary = path + ".tmp";
             Directory.CreateDirectory(_folder);
@@ -278,21 +358,28 @@ public sealed class PointingModelStorage
 
             if (File.Exists(path)) File.Replace(temporary, path, path + ".bak");
             else File.Move(temporary, path);
-            _pending.Remove(path);
+            _pending.Remove(_model);
         });
     }
 
     /// <summary>Reads the points log. A last line cut short by a crash is dropped, with a note; any other bad line is skipped with one.</summary>
     /// <param name="notes">What was dropped.</param>
     /// <param name="patient">Whether to try again for about a second while another program holds the log.</param>
-    public List<MeasurementRecord> LoadPoints(List<string> notes, bool patient = false)
+    public List<MeasurementRecord> LoadPoints(List<string> notes, bool patient = false) =>
+        LoadPoints(_model, PointsFile, notes, patient);
+
+    /// <summary>As <see cref="LoadPoints(List{string}, bool)"/>, of any model, with its lines that still wait.</summary>
+    internal List<MeasurementRecord> LoadPoints(Guid model, string file, List<string> notes, bool patient)
     {
         using var held = PointingModelFolderHold.Enter(Hold);
         var records = new List<MeasurementRecord>();
-        if (!File.Exists(PointsPath)) return records;
-        var lines = patient
-            ? Settings.JsonStore<object>.Patiently(() => File.ReadAllLines(PointsPath), Wait)
-            : File.ReadAllLines(PointsPath);
+        var path = Path.Combine(_folder, file);
+        string[] lines = [];
+        if (File.Exists(path))
+            lines = patient
+                ? Settings.JsonStore<object>.Patiently(() => File.ReadAllLines(path), Wait)
+                : File.ReadAllLines(path);
+        if (_pending.TryGetValue(model, out var waiting)) lines = [.. lines, .. waiting.Lines.Select(l => l.Line)];
         for (var i = 0; i < lines.Length; i++)
         {
             if (string.IsNullOrWhiteSpace(lines[i])) continue;
