@@ -106,6 +106,7 @@ public static class VersionChange
                 // A put that a run was stopped in may be finished, and is then still to be said.
                 start.Settle();
                 if (start.Aside is { } aside) start.Keep(n => n.Set(aside));
+                start.OwnIsLeft = true;
                 result = Decide(start);
             }
             else
@@ -121,6 +122,9 @@ public static class VersionChange
                                + $"as they were: {e.Message}");
         }
 
+        // Whatever the cause: the first write would otherwise bring that set up to date with another's curves.
+        if (start.OwnIsLeft) start.SetApart();
+
         var message = Joined(result.Message, start.Aside);
         // After a put it is there already.
         if (message is not null) start.Keep(n => n.Pending == message || n.Set(message));
@@ -133,6 +137,8 @@ public static class VersionChange
     {
         private bool _saidUnkept;
         private bool _settled;
+        private bool _apart;
+        private int? _number;
 
         public VersionFolders Folders => folders;
         public string DataFolder => dataFolder;
@@ -142,6 +148,18 @@ public static class VersionChange
 
         // What is to be said of settings that the mending put aside.
         public string? Aside { get; set; }
+
+        // The live files are another version's, or it cannot be told whose, and this version's own set, if it has one,
+        // is not in their place.
+        public bool OwnIsLeft { get; set; }
+
+        // Has this version's own set filed at the first write, once. Gives the number it will have in Earlier, or null.
+        public int? SetApart()
+        {
+            if (!_apart) _number = folders.SetApart(now);
+            _apart = true;
+            return _number;
+        }
 
         // Settles what a stopped run intended. While the live settings are there and cannot be read it is left on file,
         // for a later call or the next start.
@@ -166,7 +184,11 @@ public static class VersionChange
         var (folders, now) = (start.Folders, start.Now);
 
         // Missing or damaged: the settings loader has its own way with that.
-        if (Read(start.DataFolder, folders.Pause) is not { } live) return VersionChangeResult.Nothing;
+        if (Read(start.DataFolder, folders.Pause) is not { } live)
+        {
+            start.OwnIsLeft = false;
+            return VersionChangeResult.Nothing;
+        }
         // Held a moment ago, perhaps, and not now: the settings may be saved in this run, and could not be told again.
         start.Settle();
 
@@ -175,11 +197,14 @@ public static class VersionChange
               && BuildVersion.TryParse(text, out var was)))
             return new(folders.LiveIsNewer() ? VersionChangeKind.ReadOnly : VersionChangeKind.KeptLive);
 
-        // A folder that was never written has not been deleted.
         if (was == now)
+        {
+            start.OwnIsLeft = false;
+            // A folder that was never written has not been deleted.
             return !Directory.Exists(folders.FolderOf(now)) && folders.WasWritten(now)
                 ? BringForward(start, live)
                 : VersionChangeResult.Nothing;
+        }
 
         // Putting a set in place deletes the live curves and models, so nothing is replaced that has not been filed.
         var filed = folders.FileLive(was);
@@ -212,12 +237,13 @@ public static class VersionChange
     {
         var (folders, now) = (start.Folders, start.Now);
         var folder = Relative(folders.FolderOf(now), start.DataFolder);
-        var own = folders.SetApart(now) is { } number
-            ? $"in {Path.Combine(folder, "Earlier", number.ToString(CultureInfo.InvariantCulture))}, or, if that is "
-              + $"not there, in {folder} itself"
-            : $"still in {folder}";
+        var earlier = Path.Combine(folder, "Earlier");
+        var own = start.SetApart() is { } number
+            ? $"{Path.Combine(earlier, number.ToString(CultureInfo.InvariantCulture))}, or, if that is not there, in "
+              + $"{folder} itself"
+            : $"{folder}, or in a folder of {earlier}";
         return $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in "
-               + $"use. Its own are {own}. The log says why. {CheckMounts}";
+               + $"use. Its own are in {own}. That set is kept until you delete it. The log says why. {CheckMounts}";
     }
 
     // The user has deleted the running version's folder, to have the settings of the version before under this one.
@@ -235,14 +261,20 @@ public static class VersionChange
                      + "deleted.";
         // The live files are kept in the new folder before they are replaced.
         string? why = null;
-        if (folders.BeginAgain(now, from) is { } kept && folders.Usable(now, out why) is { } set)
+        var lacking = new List<string>();
+        if (folders.BeginAgain(now, from, lacking) is { } kept && folders.Usable(now, out why) is { } set)
             return Put(start, set,
-                new(VersionChangeKind.BroughtForward, Told(start, from, now, kept,
-                        "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "),
+                new(VersionChangeKind.BroughtForward, Told(start, from, now, kept, lacking.Count == 0
+                        ? "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "
+                        : $"That set lacks what was in {Listed(lacking)}, which could not be reached, and is kept "
+                          + "until you delete it. "),
                     NtfyServerDiffers(live, set, folders.Pause)),
                 () => VersionChangeResult.Nothing, failed);
         start.Warnings.Add($"{failed} {AsTheyWere}{(why is null ? "" : " " + why)}");
         return VersionChangeResult.Nothing;
+
+        string Listed(List<string> paths) =>
+            string.Join(" and ", paths.Select(p => Relative(p, start.DataFolder)));
     }
 
     // Puts a set in place. What is to be said is on the disk before it, so that no stop leaves settings changed with
@@ -258,6 +290,11 @@ public static class VersionChange
         if (folders.PutInPlace(set))
         {
             start.Keep(n => n.Confirm());
+            if (set.Version == start.Now)
+            {
+                start.OwnIsLeft = false;
+                folders.IsInPlace(set.Version);
+            }
             return done;
         }
 

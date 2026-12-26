@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 
@@ -29,10 +30,11 @@ public sealed record KeptSet(BuildVersion Version, string Folder, int Number, Da
 /// <summary>
 /// The copies of the settings kept for each version of this program (docs/specs/settings-backups.md): one folder for
 /// each version in <c>BackupSettings</c> in the data folder, holding that version's newest set and, in
-/// <c>Earlier</c>, the five before it by number. A folder begun again after the user deleted it also keeps there, until
-/// the user deletes it, the set of the files that were live then. A set is the settings, the sites, a manifest and the
-/// PEC curves and pointing models. It is complete, the access code's hash included, so these folders are not for
-/// handing over. Safe for use by several threads.
+/// <c>Earlier</c>, the five before it by number. Two kinds are kept there beside the five until the user deletes them:
+/// the files that were live when a folder was begun again after the user deleted it, and a version's own set that was
+/// not put in place when that version ran after another (<see cref="SetApart"/>). A set is the settings, the sites, a
+/// manifest and the PEC curves and pointing models. It is complete, the access code's hash included, so these folders
+/// are not for handing over. Safe for use by several threads.
 /// <para>
 /// A new set is built in a <c>.tmp-</c> folder and then takes the place of the newest in steps, each of which is one
 /// rename. The newest set's parts go out to <c>.leaving</c>; that folder is renamed <c>.left</c> once it has them all;
@@ -56,7 +58,7 @@ public sealed class VersionFolders
 
     /// <summary>
     /// The sets kept for a version besides its newest, not counting one that <see cref="BeginAgain"/> made of the live
-    /// files.
+    /// files or that was <see cref="SetApart"/>.
     /// </summary>
     public const int KeptEarlier = 5;
 
@@ -65,6 +67,10 @@ public sealed class VersionFolders
     // earlier versions, and must never change.
     private const string FolderDeleted = "folder-deleted";
 
+    // The trigger given to a version's own set that was not put in place, when it is filed. It too may be the only copy
+    // of its curves and models, is read from sets written by earlier versions, and must never change.
+    private const string NotPutBack = "not-put-back";
+
     internal const string Settings = "settings.json";
     internal const string Sites = "sites.json";
     private const string About = "manifest.json";
@@ -72,6 +78,11 @@ public sealed class VersionFolders
 
     // There from the first change to a set's curves or models until its manifest has the time of it.
     private const string Behind = ".updating";
+
+    // There while the newest set is still to be set apart, in this run or a later one. It holds the number of that set,
+    // 0 if it has none that can be read, and nothing if a file was held and it could not be told. A set with another
+    // number came after it, so that a mark that could not be removed does no harm. The name must never change.
+    private const string Apart = ".set-apart";
 
     // The highest number believed: one above it was not given by this program, and could leave no next number.
     private const int HighestNumber = 1_000_000_000;
@@ -110,7 +121,7 @@ public sealed class VersionFolders
     private readonly HashSet<string> _written = new(StringComparer.OrdinalIgnoreCase);
     // The live folders said to be out of reach, while they are.
     private readonly HashSet<string> _saidUnreached = new(StringComparer.OrdinalIgnoreCase);
-    // The folders whose newest set the next write is to file in Earlier, whatever it holds.
+    // The folders whose newest set the next write is to set apart, for when that could not be marked on the disk.
     private readonly HashSet<string> _apart = new(StringComparer.OrdinalIgnoreCase);
     private bool _saidNewer;
     private bool _saidDeleted;
@@ -211,8 +222,10 @@ public sealed class VersionFolders
     }
 
     /// <summary>
-    /// Has the next <see cref="Write"/> file the running version's newest set in <c>Earlier</c>, and not bring it up to
-    /// date: that set could not be put in place, so the live files are another's, though the settings may be the same.
+    /// Has the next <see cref="Write"/> to the running version's folder, in this run or a later one, file its newest
+    /// set in <c>Earlier</c> and not bring it up to date: that set was not put in place, so the live files are
+    /// another's, though the settings may be the same. Filed so, it is never removed by this program. Does nothing if
+    /// the version has no set. Never throws: a failure is logged, and then only a write in this run knows of it.
     /// </summary>
     /// <param name="version">The running version.</param>
     /// <returns>The number it will have in <c>Earlier</c>; null if it has no set, or that cannot be told.</returns>
@@ -220,14 +233,99 @@ public sealed class VersionFolders
     {
         lock (_gate)
         {
-            _apart.Add(version.FolderName);
+            var folder = FolderOf(version);
             int? number = null;
-            Attempt("reading the number of the newest set", () =>
+            var mark = "";
+            try
             {
-                var folder = FolderOf(version);
-                if (Newest(folder, version) is { } newest) number = NumberInEarlier(folder, newest);
-            });
+                if (PartsIn(folder).Count == 0) return null;
+                // The rest of the set may be held or damaged: only its number is wanted.
+                var has = NumberIn(folder);
+                number = NumberInEarlier(folder, has);
+                mark = (has ?? 0).ToString(CultureInfo.InvariantCulture);
+            }
+            catch (Exception e)
+            {
+                _log(true, $"The number of the newest set of {version} cannot be read: {e.Message}");
+            }
+            _apart.Add(version.FolderName);
+            try
+            {
+                WriteOver(folder, Apart, stream => stream.Write(Encoding.ASCII.GetBytes(mark)));
+                _log(false, $"The set in {folder} was not put in place. It is to be kept in Earlier until you delete "
+                            + "it");
+            }
+            catch (Exception e)
+            {
+                _log(true, $"The set in {folder}, which was not put in place, could not be marked as one to be kept. "
+                           + $"If nothing is kept in this run, a later one may write over it: {e.Message}");
+            }
             return number;
+        }
+    }
+
+    /// <summary>
+    /// The running version's newest set has been put in place after all, and is not to be <see cref="SetApart"/>.
+    /// </summary>
+    /// <param name="version">The running version.</param>
+    public void IsInPlace(BuildVersion version)
+    {
+        lock (_gate) Unmark(version);
+    }
+
+    // Whether the newest set is one still to be set apart. A mark that is held throws: it cannot be told.
+    private bool IsApart(BuildVersion version, string folder, Set newest)
+    {
+        if (_apart.Contains(version.FolderName)) return true;
+        var path = Path.Combine(folder, Apart);
+        if (!File.Exists(path)) return false;
+        var text = "";
+        Patiently(() => text = File.ReadAllText(path));
+        // What is no number was not written whole by this program: the set is kept rather than written over.
+        return !int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var number)
+               || number == (newest.Number ?? 0);
+    }
+
+    private void Unmark(BuildVersion version)
+    {
+        _apart.Remove(version.FolderName);
+        var path = Path.Combine(FolderOf(version), Apart);
+        if (File.Exists(path)) Attempt("removing a mark", () => Patiently(() => File.Delete(path)));
+    }
+
+    // Says in the set's own manifest that it is kept, before it is filed: once filed it is safe from the next pruning.
+    private void MarkKept(string folder)
+    {
+        JsonObject manifest;
+        try
+        {
+            manifest = Read(folder, About) ?? [];
+        }
+        catch (InvalidDataException)
+        {
+            // A damaged one has nothing to tell, and could not say this.
+            manifest = [];
+        }
+        manifest["trigger"] = NotPutBack;
+        WriteOver(folder, About, stream => WriteTo(stream, manifest));
+    }
+
+    // Whole or not at all, and on the disk before it has its name.
+    private void WriteOver(string folder, string name, Action<Stream> write)
+    {
+        var made = Directory.CreateDirectory(Path.Combine(folder, PartSet + Guid.NewGuid().ToString("N"))).FullName;
+        try
+        {
+            using (var stream = new FileStream(Path.Combine(made, name), FileMode.CreateNew, FileAccess.Write))
+            {
+                write(stream);
+                stream.Flush(flushToDisk: true);
+            }
+            Patiently(() => File.Move(Path.Combine(made, name), Path.Combine(folder, name), overwrite: true));
+        }
+        finally
+        {
+            Attempt("removing a part folder", () => FolderMirror.Remove(made));
         }
     }
 
@@ -252,11 +350,14 @@ public sealed class VersionFolders
             // deleted next, and must be all there.
             var unreached = new List<string>();
             Action<string> missed = own ? unreached.Add : live => throw new IOException($"{live} cannot be reached");
-            if (newest is { Damage: null } && !_apart.Contains(version.FolderName) && !Differs(settings, sites, newest))
+            var apart = newest is not null && IsApart(version, folder, newest);
+            if (apart) MarkKept(folder);
+            if (newest is { Damage: null } && !apart && !Differs(settings, sites, newest))
                 Update(folder, version, trigger, settings, sites, newest, missed);
             else Add(folder, version, trigger, settings, sites, newest, missed);
 
-            _apart.Remove(version.FolderName);
+            // Set apart by now, or there was nothing to set apart.
+            Unmark(version);
             _written.Add(version.FolderName);
             // Looked at each time, for a run that ended between the first set and this.
             Attempt("listing the folder as written", () => List(version));
@@ -324,7 +425,7 @@ public sealed class VersionFolders
         string folder, BuildVersion version, string trigger, JsonObject settings, JsonObject? sites, Set? newest,
         Action<string> unreached)
     {
-        int? leaving = newest is null ? null : NumberInEarlier(folder, newest);
+        int? leaving = newest is null ? null : NumberInEarlier(folder, newest.Number);
         var number = (leaving ?? Highest(folder)) + 1;
         var made = Build(folder, version, trigger, settings, sites, number);
         foreach (var tree in Trees) CopyLive(tree, made, () => { }, unreached);
@@ -338,8 +439,22 @@ public sealed class VersionFolders
 
     // The number the newest set is filed under: above every number in Earlier, whatever has been done to the folder by
     // hand.
-    private static int NumberInEarlier(string folder, Set newest) =>
-        Math.Max(newest.Number ?? 0, Highest(folder) + 1);
+    private static int NumberInEarlier(string folder, int? newest) => Math.Max(newest ?? 0, Highest(folder) + 1);
+
+    // The number in the newest set's manifest; null if it is missing or damaged. One that is held is waited for.
+    private int? NumberIn(string folder)
+    {
+        int? number = null;
+        try
+        {
+            Patiently(() => number = Number(Read(folder, About)));
+        }
+        catch (InvalidDataException)
+        {
+            // It has none that can be read, as the first write will find too.
+        }
+        return number;
+    }
 
     private static int Highest(string folder) => Taken(folder).DefaultIfEmpty(0).Max();
 
@@ -591,8 +706,12 @@ public sealed class VersionFolders
     /// </summary>
     /// <param name="version">The version, which must have no folder.</param>
     /// <param name="from">The set to bring forward, which stays as it is.</param>
+    /// <param name="lacking">
+    /// Is given the full path of each live link among the curves and models that leads nowhere: what was in it is not
+    /// kept.
+    /// </param>
     /// <returns>The full path of the folder the live files are kept in; null if it failed.</returns>
-    public string? BeginAgain(BuildVersion version, KeptSet from)
+    public string? BeginAgain(BuildVersion version, KeptSet from, ICollection<string>? lacking = null)
     {
         lock (_gate)
         {
@@ -612,7 +731,7 @@ public sealed class VersionFolders
                 var settings = Live(Settings) ?? throw new IOException($"there is no {Settings}");
                 var earlier = Path.Combine(made, "Earlier", "1");
                 Fill(earlier, version, FolderDeleted, settings, Live(Sites), 1);
-                CopyTrees(_data, earlier);
+                CopyTrees(_data, earlier, lacking);
                 Fill(made, version, trigger,
                     Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
                     Read(from.Folder, Sites), 2);
@@ -634,7 +753,7 @@ public sealed class VersionFolders
 
     // A folder that cannot be listed fails it: the copy would lack what is in it. But a live link that leads nowhere
     // has nothing here to be lost, and would otherwise fail it at every start.
-    private void CopyTrees(string from, string to)
+    private void CopyTrees(string from, string to, ICollection<string>? lacking = null)
     {
         foreach (var tree in PartsIn(from).Where(p => Trees.Contains(p, StringComparer.OrdinalIgnoreCase)))
         {
@@ -648,6 +767,7 @@ public sealed class VersionFolders
             if (from != _data || !FolderMirror.IsLink(new DirectoryInfo(folder)))
                 throw new IOException($"{folder} cannot be reached");
             _log(true, $"{folder} cannot be reached, so what is in it is not kept");
+            if (lacking?.Contains(folder) == false) lacking.Add(folder);
         }
     }
 
@@ -769,9 +889,14 @@ public sealed class VersionFolders
     private static void Save(string path, JsonObject content)
     {
         using var stream = new FileStream(path, FileMode.CreateNew, FileAccess.Write);
-        using (var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true }))
-            content.WriteTo(writer);
+        WriteTo(stream, content);
         stream.Flush(flushToDisk: true);
+    }
+
+    private static void WriteTo(Stream stream, JsonObject content)
+    {
+        using var writer = new Utf8JsonWriter(stream, new JsonWriterOptions { Indented = true });
+        content.WriteTo(writer);
     }
 
     // Puts what was built in the newest set's place. What was there is filed under the number given, or removed for
@@ -886,7 +1011,7 @@ public sealed class VersionFolders
         try
         {
             return Read(set, About)?["trigger"] is JsonValue value && value.TryGetValue(out string? trigger)
-                   && trigger == FolderDeleted;
+                   && trigger is FolderDeleted or NotPutBack;
         }
         catch (InvalidDataException)
         {

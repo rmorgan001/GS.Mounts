@@ -62,7 +62,8 @@ public sealed class VersionChangeTests : IDisposable
     private static string OwnNotPut(string now, string was, int number = 1) =>
         $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in use. "
         + $@"Its own are in BackupSettings\GSMounts-{now}\Earlier\{number}, or, if that is not there, in "
-        + $@"BackupSettings\GSMounts-{now} itself. The log says why. {CheckMounts}";
+        + $@"BackupSettings\GSMounts-{now} itself. That set is kept until you delete it. The log says why. "
+        + CheckMounts;
 
     // A version saves settings, with a curve and a model of its own. The port marks them all.
     private void Save(string? version, int port, int schema = 3, int sites = 1, string server = "")
@@ -407,6 +408,245 @@ public sealed class VersionChangeTests : IDisposable
         // Set aside once: the next is brought up to date as any other.
         folders.Write(V("0.1.14"), "save").ShouldBeTrue();
         NumberOf(Set("0.1.14")).ShouldBe(3);
+    }
+
+    // --- This version's own set, when it was not put in place ---
+
+    private const string Another = "another curve, longer than the other";
+
+    // The settings and sites are those of this version's own set, so that only the curve tells the two apart.
+    private void AnotherRanWithTheSameSettings(string version = "0.1.15")
+    {
+        Save(version, 5050);
+        Put(_data.Path, Curve, Another);
+    }
+
+    // As the server does once the settings are loaded.
+    private void StampedWith(string version)
+    {
+        var settings = Json(_data.Path, "settings.json");
+        settings["appVersion"] = version;
+        File.WriteAllText(_data.File("settings.json"), settings.ToJsonString());
+    }
+
+    private string[] EarlierSets(string version) => Directory.Exists(Path.Combine(Set(version), "Earlier"))
+        ? [.. Directory.GetDirectories(Path.Combine(Set(version), "Earlier")).Select(d => Path.GetFileName(d)!)
+            .OrderBy(int.Parse)]
+        : [];
+
+    private static byte[][] BytesOf(string set) =>
+        [.. new[] { "settings.json", "sites.json", Curve, Model }.Select(f => File.ReadAllBytes(Path.Combine(set, f)))];
+
+    [Fact]
+    public void An_own_set_that_was_not_put_back_stays_beside_five_others_until_the_user_deletes_it()
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        Save("0.1.15", 5051);
+        var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+        using var link = new Junction(_data.File(@"Pec\Mount2Logs"), gone);
+        Directory.Delete(gone);
+        var folders = Folders(pause: () => { });
+
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Message.ShouldBe(OwnNotPut("0.1.14", "0.1.15"));
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        for (var port = 5061; port <= 5066; port++)
+        {
+            Save("0.1.14", port);
+            folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        }
+
+        EarlierSets("0.1.14").ShouldBe(["1", "3", "4", "5", "6", "7"]);
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+        PortOf(Set("0.1.14")).ShouldBe(5066);
+    }
+
+    [Theory]
+    [InlineData("settings.json")]
+    [InlineData("sites.json")]
+    [InlineData("manifest.json")]
+    public void An_own_set_held_all_through_the_start_is_not_written_over(string name)
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        var folders = Folders(pause: () => { });
+
+        using (HoldLiveCurve())
+        using (new FileStream(Path.Combine(Set("0.1.14"), name), FileMode.Open, FileAccess.Read, FileShare.None))
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+        Text(Set("0.1.14"), Curve).ShouldBe(Another);
+    }
+
+    // The same start as that of another program that has a file of the set open, with nothing else in the way.
+    [Fact]
+    public void An_own_set_whose_settings_alone_are_held_is_not_written_over()
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        var folders = Folders(pause: () => { });
+
+        using (new FileStream(
+                   Path.Combine(Set("0.1.14"), "settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+    }
+
+    // By this version at its next start, or by another that files what this one saved.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void An_own_set_not_put_back_in_a_run_that_kept_nothing_is_not_written_over_by_a_later_run(bool own)
+    {
+        Ran("0.1.14", 5050);
+        var kept = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        using (HoldLiveCurve()) Start("0.1.14", pause: () => { }).Message.ShouldNotBeNull();
+        StampedWith("0.1.14");
+
+        if (own)
+        {
+            var next = Folders();
+            VersionChange.Apply(next, _data.Path, V("0.1.14"), _time).ShouldBe(VersionChangeResult.Nothing);
+            next.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        }
+        else Start("0.1.15").Kind.ShouldBe(VersionChangeKind.PutBack);
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(kept);
+        Text(Set("0.1.14"), Curve).ShouldBe(Another);
+        // It is set aside once.
+        Folders().Write(V("0.1.14"), "save").ShouldBeTrue();
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
+    }
+
+    // The mark in the version's folder. Its name must never change: another version may find it.
+    private const string Mark = ".set-apart";
+
+    [Fact]
+    public void An_own_set_put_back_at_a_later_start_is_no_longer_to_be_set_aside()
+    {
+        Ran("0.1.14", 5050);
+        AnotherRanWithTheSameSettings();
+        using (HoldLiveCurve()) Start("0.1.14", pause: () => { });
+        AllFiles(Set("0.1.14")).ShouldContain(Mark);
+
+        Start("0.1.14").Kind.ShouldBe(VersionChangeKind.PutBack);
+        Folders().Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        ShouldBeOf(5050, Set("0.1.14"));
+        EarlierSets("0.1.14").ShouldBeEmpty();
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
+    }
+
+    [Fact]
+    public void With_no_place_for_the_mark_this_run_still_sets_the_set_aside_and_says_so()
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        Put(Set("0.1.14"), Path.Combine(Mark, "in the way.txt"), "a folder where the mark is to be");
+        var failures = new List<string>();
+        var folders = Folders(pause: () => { }, log: (failed, message) =>
+        {
+            if (failed) failures.Add(message);
+        });
+
+        using (HoldLiveCurve()) VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+        failures.ShouldContain(f => f.Contains("could not be marked"));
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+        // What is in the way of the mark is taken for none, and nothing is set aside again.
+        folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        Folders().Write(V("0.1.14"), "save").ShouldBeTrue();
+        EarlierSets("0.1.14").ShouldBe(["1"]);
+    }
+
+    // A set of another number than the mark's came after the one it was made for.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_mark_with_no_set_of_its_own_left_to_set_aside_is_removed_and_nothing_else_is_done(bool another)
+    {
+        if (another)
+        {
+            Ran("0.1.14", 5049);
+            Ran("0.1.14", 5050);
+        }
+        else Save("0.1.14", 5050);
+        Put(Set("0.1.14"), Mark, "1");
+
+        Folders().Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        AllFiles(Set("0.1.14")).ShouldNotContain(Mark);
+        NumberOf(Set("0.1.14")).ShouldBe(another ? 2 : 1);
+        EarlierSets("0.1.14").ShouldBe(another ? ["1"] : []);
+    }
+
+    [Theory]
+    [InlineData("settings.json")]
+    [InlineData("manifest.json")]
+    public void A_damaged_own_set_is_set_aside_once_and_kept(string damaged)
+    {
+        Ran("0.1.14", 5050);
+        File.WriteAllText(Path.Combine(Set("0.1.14"), damaged), "{ torn");
+        AnotherRanWithTheSameSettings();
+        // With a damaged manifest the set could be put back.
+        using (HoldLiveCurve()) Start("0.1.14", pause: () => { });
+        StampedWith("0.1.14");
+
+        for (var start = 1; start <= 3; start++)
+        {
+            var folders = Folders();
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).ShouldBe(VersionChangeResult.Nothing);
+            folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        }
+        for (var port = 5061; port <= 5066; port++)
+        {
+            Save("0.1.14", port);
+            Folders().Write(V("0.1.14"), "save").ShouldBeTrue();
+        }
+
+        EarlierSets("0.1.14").ShouldBe(["1", "3", "4", "5", "6", "7"]);
+        Text(Path.Combine(Set("0.1.14"), "Earlier", "1"), Curve).ShouldBe("curve of 5050");
+    }
+
+    [Fact]
+    public void Live_files_of_no_known_version_do_not_write_over_this_version_s_own_set()
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        Save(null, 5050);
+        Put(_data.Path, Curve, Another);
+        var folders = Folders();
+
+        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.KeptLive);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+    }
+
+    // Whose they are was never known, and the loader may have read them a moment later.
+    [Fact]
+    public void Live_settings_held_all_through_the_start_do_not_write_over_this_version_s_own_set()
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        var folders = Folders(pause: () => { });
+
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).Kind.ShouldBe(VersionChangeKind.Nothing);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
     }
 
     [Fact]
@@ -799,6 +1039,29 @@ public sealed class VersionChangeTests : IDisposable
         NumberOf(Set("0.1.15")).ShouldBe(2);
 
         Start("0.1.15").ShouldBe(VersionChangeResult.Nothing); // and it is done once
+    }
+
+    // The link goes when the set is put in place, and what it led to was in no reach.
+    [Theory]
+    [InlineData("PointingModels")]
+    [InlineData(@"Pec\Mount2Logs")]
+    public void What_could_not_be_reached_when_a_folder_was_begun_again_is_said_to_be_missing(string part)
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        if (Directory.Exists(_data.File(part))) Directory.Delete(_data.File(part), true);
+        var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+        using var link = new Junction(_data.File(part), gone);
+        Directory.Delete(gone);
+
+        var result = Start("0.1.15", pause: () => { });
+
+        result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were put back. "
+            + @"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\1. "
+            + $"That set lacks what was in {part}, which could not be reached, and is kept until you delete it. "
+            + CheckMounts);
     }
 
     [Fact]
