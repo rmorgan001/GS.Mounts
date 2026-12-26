@@ -433,8 +433,8 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 
 | Field | Notes |
 | --- | --- |
-| `schemaVersion` | Integer, starting at 1 |
-| `appVersion` | GS.Mounts version that last wrote it |
+| `SchemaVersion` | Integer, from 1; none means 1. The name is matched exactly and must never change |
+| `appVersion` | Not written: a model file does not say which version wrote it |
 | `modelId`, `name`, `telescope`, `note`, `setupType` | `setupType` is `portable` or `permanentPier` |
 | `defaultSiteId` | From the sites manager |
 | `fingerprint` | Driver id, firmware version, steps per revolution for both axes, counter modulus, alignment mode, hemisphere, geometry settings version |
@@ -447,20 +447,49 @@ GS.Mounts.WebUI           PointingModelCard (Polar tab), history and compare vie
 
 ### 10.3 Integrity rules
 
-- **Atomic writes**: write `{file}.tmp`, flush to disk, then `File.Replace` onto the real file keeping `{file}.bak`. The previous valid file survives any failed write. Points-log appends are flushed per line; on load a torn last line is dropped and logged. All writes happen on the slot’s worker thread after the sync has returned, never inside the counter write, so the 1 ms sync budget is untouched.
+- **Atomic writes**: write `{file}.tmp`, flush to disk, then `File.Replace` onto the real file keeping `{file}.bak`. A
+  `.bak` that is in a newer format, or held by another program, is not written over: the file is replaced and the one
+  before is not kept. The previous valid file survives any failed write. Points-log appends are flushed per line; on
+  load a torn last line is dropped and logged. All writes happen on the slot’s worker thread after the sync has
+  returned, never inside the counter write, so the 1 ms sync budget is untouched.
 - **One service on the files**: a mount’s folder is read and written by one service at a time, the one that connected last. A worker still at a long fit when its connection closed is not stopped: it goes on, and saves, until the mount connects again. The new connection’s service then takes the folder, once the write the old worker is in the middle of has ended, and the old worker ends without writing again: what it had not yet saved is given up, and the log says so with a warning. A run of writes that belong together (a series copied forward, the syncs an undo moves, a model taken for this mount) is finished before the folder changes hands or is not begun. If that write has not ended after 10 s the new service does not start, and the mount is connected without the model, as when it cannot start for any other reason.
 - **What a crash means**: writing ahead of the counter write would break the sync budget, so the spec does not promise that the frame state on disk matches the controller after a crash. Instead frame.json carries a clean-exit flag, cleared synchronously during connect: before connect returns and before any counter write is allowed, so a crash right after the first sync can’t leave a stale “clean” flag on disk. Connect has no 1 ms budget, so this costs nothing that matters. It is set only while the mount is parked or disconnected: at park, at an orderly disconnect and on every orderly shutdown of the server. It is cleared again at unpark and before the next move, so a crash while observing after an earlier park can’t look clean, and a disconnect caused by a lost link or lost power (the `IOException` of the mid-session power check) never sets it. Orderly shutdown means: the Windows session ending (logoff or shutdown), a service stop and an update restart, after the axes have been stopped and before the process exits (the same path that raises the “process is ending” notice). If the synchronous write fails, connect still succeeds but the frame is Uncertain. If it is not set at the next connect, the frame is Uncertain and is confirmed by the normal two-sync rule (section 3.3), never silently Valid.
 - **Write failure**: keep the state in memory, retry with back-off (1, 5, 30 s), raise a warning alert after 3 failures. Never delete or truncate the existing file.
-- **Validation before load**: typed deserialisation, then checks: schema version known, ids unique, every measurement’s frame exists, all numbers finite, offsets consistent with counts. A file that fails is tried from `.bak`; if that fails too, it is moved to `corrupt\` with a timestamp, the model is shown as “could not be read”, and an alert is raised. Nothing is silently discarded.
-- **Migration**: a chain of migrators from each older schema version to the current one. The pre-migration file is kept as `{file}.v{n}.bak`. Files from a newer schema version are opened read-only with a notice.
+- **Validation before load**: typed deserialisation, then checks: `SchemaVersion` known, ids unique, every measurement’s
+  frame exists, all numbers finite, offsets consistent with counts. A model file or frame.json that was read and found
+  damaged is moved to `corrupt\` with a timestamp and its `.bak` is tried; a `.bak` that is damaged goes there too. The
+  session log says so. Nothing is silently discarded.
+- **Held files** (added 2026-12-26): a model file or frame.json that is there but cannot be opened just now is left
+  where it is, its `.bak` is not used in its place, and it is said. Until then it was treated as damaged.
+- **Newer files** (built 2026-12-26; `PointingModelFormat`): a model file or frame.json with a higher `SchemaVersion` is
+  left exactly as it is: not loaded, moved or written, its `.bak` not used in its place, and it is said (the alert
+  `slot{n}.pointingmodel.files`). (This section said such a file is opened read-only; it is not opened.)
+  - A newer model is not in the list. Another model is used, or a new one is made, and it does not take the newer file’s
+    name. A deleted model’s folder that holds a newer file is not cleared after 30 days.
+  - With a newer frame.json nothing is saved over it, and the mount connects without the pointing model. The same when
+    frame.json is held, or is older and cannot be brought up to date.
+- **Older files**: a chain of steps from each older format to the current one; there are none yet. The file from before
+  is kept as `{file name}.v{n}.bak`, such as `Model 1a.json.v1.bak`. If a step is missing or fails, the file is left as
+  it is and said.
+- **A set put back**: when a change of version puts a version’s kept set back
+  ([settings-backups.md](settings-backups.md)), that version’s models and each mount’s frame.json come back with it, as
+  they were last saved. The models and frames that were live are in the other version’s set.
 - **Fingerprint mismatch** (for example the mount type or steps per revolution changed): the model opens read-only with the difference shown. **Use with this mount** starts a new frame and updates the fingerprint; old frames stay for reference and are never fitted with the new one. Historical measurements are never silently reused with a different configuration.
 
 ### 10.4 Export and import
 
-- **Export** writes one model as `{name}.gspm.json` in the same schema, through the browser download.
+- **Export** writes one model as `{name}.gspm.json` in the same schema, through the browser download. Import takes
+  `SchemaVersion` 1 only and refuses any other.
 - **Import** validates it as in 10.3, gives it a new model id if one already exists, checks the fingerprint against the slot and opens it read-only on a mismatch.
 
-**Acceptance**: killing the process during a write leaves a loadable file (current or `.bak`); a truncated file loads from `.bak`; a file with a NaN loads from `.bak` or is moved to `corrupt\` with an alert; a version-1 file migrates and its `.v1.bak` remains; export then import reproduces identical fit results; a points log with a torn last line loads with that line dropped and a log entry; killing the process at any moment leaves the frame Uncertain at the next connect, never Valid, while a logoff, a Windows shutdown, a service stop and an update restart each leave the flag set, so a parked mount is Valid at the next connect; a crash after unpark never finds the flag set; a mid-session power loss leaves it clear; over 1,000 simulated syncs on a model with 10,000 logged measurements, the disk written per sync stays under 2 KB.
+**Acceptance**: killing the process during a write leaves a loadable file (current or `.bak`); a truncated file loads
+from `.bak`; a file with a NaN loads from `.bak` or is moved to `corrupt\` and the session log says so; a version-1 file
+migrates and its `{file name}.v1.bak` remains; export then import reproduces identical fit results; a points log with a
+torn last line loads with that line dropped and a log entry; killing the process at any moment leaves the frame
+Uncertain at the next connect, never Valid, while a logoff, a Windows shutdown, a service stop and an update restart
+each leave the flag set, so a parked mount is Valid at the next connect; a crash after unpark never finds the flag set;
+a mid-session power loss leaves it clear; over 1,000 simulated syncs on a model with 10,000 logged measurements, the
+disk written per sync stays under 2 KB.
 
 ## 11. Models, frames and management
 
@@ -694,9 +723,9 @@ The Simulator also gains a settable flexure-like term for the “unmodelled patt
 
 | Test | Pass |
 | --- | --- |
-| Corrupted JSON (truncated, NaN, duplicate ids) | Loads from `.bak` or moves to `corrupt\` with an alert; never crashes |
+| Corrupted JSON (truncated, NaN, duplicate ids) | Loads from `.bak` or moves to `corrupt\`, said in the session log; never crashes |
 | Failed write (read-only folder) | Previous file intact; retries; alert after 3 failures |
-| Schema migration v1 → current | Identical fit results; `.v1.bak` kept |
+| Schema migration v1 → current | Identical fit results; `{file name}.v1.bak` kept |
 | Fingerprint mismatch | Opens read-only; “Use with this mount” starts a new frame |
 | Export then import | Identical results |
 | Multiple models; delete + Undo; compare | As in section 11 acceptance |

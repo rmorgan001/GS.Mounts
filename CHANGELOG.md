@@ -16,7 +16,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
-- **Newer files:** a pointing model or PEC curve written by a newer version of GS.Mounts is no longer put aside as damaged.
+- **Newer files:** a pointing model written by a newer version of GS.Mounts is no longer put aside as damaged, and a PEC curve written by one is left as it is. A notice says so.
+- **Files that cannot be read:** a pointing model that another program has open is no longer moved aside as damaged, and a new PEC curve no longer writes over a curve file that could not be read.
 
 ## [0.1.13] - 2026-12-25
 
