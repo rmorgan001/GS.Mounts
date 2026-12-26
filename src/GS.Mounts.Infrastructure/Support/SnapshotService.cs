@@ -182,7 +182,7 @@ public sealed partial class SnapshotService : IDisposable
         {
             remove();
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        catch (Exception e)
         {
             if (_saidKept.Add(folder)) _log(true, $"Error removing old copies in {folder}: {e.Message}");
         }
@@ -247,13 +247,14 @@ public sealed partial class SnapshotService : IDisposable
     /// <inheritdoc />
     private void TakeWaiting()
     {
-        lock (_timing)
-        {
-            if (!_waiting) return;
-            _waiting = false;
-        }
+        // The gate comes first, so that Dispose cannot find nothing waiting while a save taken up is not yet written.
         lock (_gate)
         {
+            lock (_timing)
+            {
+                if (!_waiting) return;
+                _waiting = false;
+            }
             // A curve or a model may have changed though nothing in the newest copy has.
             if (NothingToGoBackFrom()) KeepVersionSet("save");
             else Take("save");
@@ -307,11 +308,8 @@ public sealed partial class SnapshotService : IDisposable
             _timer?.Dispose();
         }
         // A save the pause had not yet ended for is not left out.
+        // One being written is finished first, as this waits for the gate.
         TakeWaiting();
-        // One being written is finished first.
-        lock (_gate)
-        {
-        }
     }
 
     // The shortest topic looked for in the text of a log: a shorter one would be found in ordinary words.
@@ -474,7 +472,9 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    // How earlier versions named a copy: 2026-12-25_193243_startup.
-    [GeneratedRegex("^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_")]
+    // The whole of a name that a released version gave a copy: 2026-12-25_193243_startup, with _2 and so on for those
+    // that fell in one second. A longer name is one a person gave, to a copy meant to be kept.
+    [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_(startup|save|migration|shutdown|support)"
+                    + @"(_([2-9]|[1-9][0-9]+))?\z")]
     private static partial Regex DatedName();
 }

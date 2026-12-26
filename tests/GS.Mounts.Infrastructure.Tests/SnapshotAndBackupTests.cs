@@ -455,14 +455,19 @@ public sealed class SnapshotAndBackupTests : IDisposable
     public void The_old_dated_folders_are_deleted_once_a_set_is_written_and_other_things_are_left()
     {
         Data();
-        Dated("BackupSettings", "2026-12-25_193243_startup");
-        Dated("BackupSettings", "2026-12-25_193243_save_2");
+        // One for each reason a released version gave a copy, and those it numbered for falling in one second.
+        foreach (var name in new[] { "startup", "save", "migration", "shutdown", "support", "save_2", "startup_13" })
+            Dated("BackupSettings", "2026-12-25_193243_" + name);
         Dated("Snapshots", "2026-11-01_101010_save");
         // Each is like a dated folder, or like a version's folder, and is neither made nor to be removed by this.
         string[] others =
         [
             "2026-12-25", "2026-12-25_19324_save", "2026-12-25_193243", "2026-12-25 193243_save",
-            "kept 2026-12-25_193243_save", "GSMounts-0.1.14", "my own notes"
+            "kept 2026-12-25_193243_save", "GSMounts-0.1.14", "my own notes",
+            // Names a user, or Explorer, gives a copy meant to be kept.
+            "2026-12-25_193243_startup - Copy", "2026-12-25_193243_my notes", "2026-12-25_193243_startupx",
+            "2026-12-25_193243_save before new gearbox", "2026-12-25_193243_save_2 - Copy", "2026-12-25_193243_save_1",
+            "x2026-12-25_193243_startup"
         ];
         foreach (var name in others) Dated("BackupSettings", name);
         var backups = Path.Combine(_root.Path, "BackupSettings");
@@ -626,8 +631,8 @@ public sealed class SnapshotAndBackupTests : IDisposable
             service.Take("save").ShouldBeNull();
 
         Directory.GetFileSystemEntries(_root.Path).ShouldBeEmpty();
-        Directory.Exists(Path.Combine(Set, "Pec")).ShouldBeFalse();
-        File.Exists(Path.Combine(Set, "settings.json")).ShouldBeFalse();
+        // The version's set failed before its folder was made.
+        Directory.Exists(Set).ShouldBeFalse();
         _log.ShouldContain(e => e.Failed && e.Message.StartsWith("Snapshot (save) failed"));
     }
 
