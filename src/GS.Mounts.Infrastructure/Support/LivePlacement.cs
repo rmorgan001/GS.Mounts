@@ -28,6 +28,12 @@ namespace GS.Mounts.Infrastructure.Support;
 /// <c>old</c> nothing live has been touched; with <c>old</c>, and the settings still in <c>new</c>, all is to be put
 /// back; and once the settings have left <c>new</c> everything is in place, and only tidying is left.
 /// </para>
+/// <para>
+/// The tidying makes each of the two files that was replaced the <c>.bak</c> of the live one. A server that runs before
+/// this is put right may save, which makes a newer <c>.bak</c>. So the <c>.bak</c> files from before are copied to
+/// <c>was</c> too, and the list says where there was none. When all is put back they are put back with it; and the
+/// tidying leaves a <c>.bak</c> that a save has made since.
+/// </para>
 /// </summary>
 /// <param name="data">The data folder.</param>
 /// <param name="patiently">Does something that a file held for a moment may stop, as often as that is worth.</param>
@@ -50,6 +56,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     private const string Copied = "copied.txt";
     private const string Part = "part";
     private const string FolderMark = "|folder";
+    private const string Backup = ".bak";
+    private const string NoneMark = "|none";
 
     /// <summary>
     /// Replaces the live files and folders by those of a set. Curves or models that the set has no folder of go too:
@@ -147,12 +155,15 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         var was = Path.Combine(work, Was);
         Directory.CreateDirectory(made);
         Directory.CreateDirectory(was);
+        var none = new List<string>();
         foreach (var name in VersionFolders.Placed)
         {
             // Without settings there is no set, and the copy fails.
             if (name != VersionFolders.Settings && !Has(set, name)) continue;
             var live = Path.Combine(data, name);
             patiently(() => Copy(Path.Combine(set, name), Path.Combine(made, name)));
+            if (!Has(data, name + Backup)) none.Add(name + Backup + NoneMark);
+            else CopyBackup(name + Backup, work);
             if (!Has(data, name)) continue;
             patiently(() => Copy(live, Path.Combine(was, name)));
             // To be as it was if it is put back.
@@ -168,9 +179,18 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         }
         using var list = new FileStream(Path.Combine(work, Copied), FileMode.CreateNew, FileAccess.Write);
         using (var writer = new StreamWriter(list, leaveOpen: true))
-            foreach (var line in Lines(made)) writer.WriteLine(line);
+            foreach (var line in Lines(made).Concat(none)) writer.WriteLine(line);
         list.Flush(flushToDisk: true);
     }
+
+    // One that cannot be read does not stop the put. There is then neither a copy of it nor a word that there was none,
+    // and it is not known what it was.
+    private void CopyBackup(string name, string work) => Attempt($"copying {name}", () => patiently(() =>
+    {
+        var part = Path.Combine(work, Part);
+        Copy(Path.Combine(data, name), part);
+        File.Move(part, Path.Combine(work, Was, name), overwrite: true);
+    }));
 
     // On the disk before it is put in place, so that a power cut leaves no empty file under a good name.
     private static void Copy(string from, string to)
@@ -205,22 +225,44 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     private void Finish(string work)
     {
         var was = Path.Combine(work, Was);
+        var whole = true;
         if (Directory.Exists(was))
             foreach (var name in VersionFolders.Placed)
-                Attempt($"keeping {name}.bak", () =>
+                whole &= Attempt($"keeping {name}{Backup}", () =>
                 {
-                    var kept = Path.Combine(data, name + ".bak");
-                    if (!Has(was, name)) return;
-                    Replace(Path.Combine(was, name), kept);
-                    // A save could not write over it.
-                    FolderMirror.MakeWritable(new FileInfo(kept));
+                    if (!Has(was, name) || IsSavedSince(name, work)) return;
+                    var replaced = Path.Combine(was, name);
+                    // First, as a save could not write over it.
+                    patiently(() => FolderMirror.MakeWritable(new FileInfo(replaced)));
+                    Replace(replaced, Path.Combine(data, name + Backup));
                 });
+        // Held for now. The file that was replaced is here until the next call.
+        if (!whole) return;
         Attempt("removing what was replaced", () =>
         {
             patiently(() => FolderMirror.Remove(was));
             patiently(() => FolderMirror.Remove(Path.Combine(work, Old)));
             patiently(() => FolderMirror.Remove(work));
         });
+    }
+
+    // A save since the set was in place has made the .bak, which is newer than the file the set replaced. It shows in
+    // the live file, no longer the set's, together with the .bak: no longer the one from before the put, or the set's
+    // file. (The two can be the same.) A live file edited by hand has had no .bak made of it.
+    private bool IsSavedSince(string name, string work)
+    {
+        var copied = File.ReadAllLines(Path.Combine(work, Copied));
+        bool IsTheSets(string file) =>
+            File.Exists(file) && copied.Contains(Line(name, new FileInfo(file)), StringComparer.Ordinal);
+
+        if (IsTheSets(Path.Combine(data, name))) return false;
+        var backup = Path.Combine(data, name + Backup);
+        var before = Path.Combine(work, Was, name + Backup);
+        if (IsTheSets(backup)) return true;
+        if (!File.Exists(before)) return File.Exists(backup) || !copied.Contains(name + Backup + NoneMark);
+        var same = false;
+        patiently(() => same = File.Exists(backup) && IsSame(backup, before));
+        return !same;
     }
 
     // The settings have not been replaced. Each step can be stopped, and the next call goes on from there.
@@ -247,15 +289,24 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
             }
             Move(tree, old, data);
         }
+        var whole = true;
         foreach (var name in VersionFolders.Placed)
-            if (Has(was, name)) PutBack(name, work);
-            else if (InPlace(name)) Move(name, data, made);
+        {
+            var had = Has(was, name);
+            // One that the set has not, or that was not live and has not come in, is no concern of the put.
+            if (!had && !InPlace(name)) continue;
+            // Before the live file, which when it has gone says no longer that this is to be done. One that is held
+            // does not leave the live files part replaced: what it was is kept.
+            whole &= Attempt($"putting {name}{Backup} back", () => PutBackupBack(name + Backup, work, copied));
+            if (had) PutBack(name, work);
+            else Move(name, data, made);
+        }
         foreach (var name in VersionFolders.Placed.Where(n => Has(was, n) && Has(data, n)))
             if (IsReadOnly(Path.Combine(was, name)))
                 MakeReadOnly(Path.Combine(data, name));
 
         // A server that ran before this was put right may have written among the new files, and that is nowhere else.
-        if (Directory.GetDirectories(work, Between + "*").Prepend(made).SelectMany(Lines)
+        if (!whole || Directory.GetDirectories(work, Between + "*").Prepend(made).SelectMany(Lines)
             .Any(l => !l.EndsWith(FolderMark, StringComparison.Ordinal) && !copied.Contains(l)))
         {
             var kept = Path.GetFullPath(Path.Combine(data, Kept + Guid.NewGuid().ToString("N")));
@@ -290,6 +341,14 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         Replace(part, live);
     }
 
+    // A server that saved meanwhile has made another, of a file that is put aside. Left alone if it is not known what
+    // it was.
+    private void PutBackupBack(string name, string work, HashSet<string> copied)
+    {
+        if (Has(Path.Combine(work, Was), name)) PutBack(name, work);
+        else if (copied.Contains(name + NoneMark) && Has(data, name)) Move(name, data, MakeBetween(work));
+    }
+
     // By what is in them: the set's file can have the length and the time of the live one.
     private static bool IsSame(string one, string other) =>
         File.ReadAllBytes(one).AsSpan().SequenceEqual(File.ReadAllBytes(other));
@@ -316,11 +375,13 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
                     Add(sub);
                 }
                 else
-                    lines.Add(string.Create(CultureInfo.InvariantCulture,
-                        $"{name}|{((FileInfo)entry).Length}|{entry.LastWriteTimeUtc.Ticks}"));
+                    lines.Add(Line(name, (FileInfo)entry));
             }
         }
     }
+
+    private static string Line(string name, FileInfo file) =>
+        string.Create(CultureInfo.InvariantCulture, $"{name}|{file.Length}|{file.LastWriteTimeUtc.Ticks}");
 
     // Of the entry itself, so that a link to nothing is there. A folder that cannot be listed, or is not there, throws:
     // nothing is taken for missing because it could not be seen.
@@ -346,15 +407,17 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
     private void Tidy(string work) =>
         Attempt("removing copies that are not needed", () => patiently(() => FolderMirror.Remove(work)));
 
-    private void Attempt(string what, Action action)
+    private bool Attempt(string what, Action action)
     {
         try
         {
             action();
+            return true;
         }
         catch (Exception e)
         {
             log(true, $"Error {what}: {e.Message}");
+            return false;
         }
     }
 }
