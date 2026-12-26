@@ -41,7 +41,7 @@
 {
     @if (_view.Around is { } around)
     {
-        <Notice>
+        <Notice Of="logs.around" About="@(around)">
             @Text["LogsAround", around.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)]
             <button type="button" class="link" @onclick="() => Show(() => _view.Around = null)" title="@Text["HintLogsAll"]">@Text["All"]</button>
         </Notice>
@@ -83,7 +83,7 @@
 
     @if (_view.File.Length == 0 && !_view.MonitorRunning)
     {
-        <Notice>
+        <Notice Of="logs.monitor">
             @Text["MonitorStopped"]
             @if (_monitor is not null)
             {

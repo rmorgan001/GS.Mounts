@@ -31,15 +31,15 @@ else
         }
         @if (state.Failure is { } failure)
         {
-            <Notice About="@(failure)">@failure</Notice>
+            <Notice Of="@($"mount{Slot}.failure")" About="@(failure)">@failure</Notice>
         }
         @if (state.Snapshot?.FaultMessage is { } fault)
         {
-            <Notice About="@(fault)">@fault</Notice>
+            <Notice Of="@($"mount{Slot}.fault")" About="@(fault)">@fault</Notice>
         }
         @if (state.Stale)
         {
-            <Notice>@Text["Stale"]</Notice>
+            <Notice Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
         }
         @if (state.Snapshot is not null && state.Capabilities is { } can)
         {

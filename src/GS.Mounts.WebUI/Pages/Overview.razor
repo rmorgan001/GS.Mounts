@@ -11,7 +11,7 @@
 <h2>@Text["Overview"]</h2>
 @if (_view?.Warning is { } warning)
 {
-    <Notice Role="alert" About="@(warning)">@warning</Notice>
+    <Notice Role="alert" Of="overview.warning" About="@(warning)">@warning</Notice>
 }
 @if (_packageMade is { } made)
 {
@@ -173,7 +173,7 @@
        for a phone are on the mount's setup page. *@
     <section class="phones" data-section="phones">
         <h3>@Text["PhoneLinksTitle"]</h3>
-        <Notice Role="alert">@(_allLocked ? Text["PinLockedOutAll"] : Text["PinLockedOut", string.Join(", ", _locked)]) @Text["PinLockedOutClear"]</Notice>
+        <Notice Role="alert" Of="pins.locked" About="@(_allLocked ? "all" : string.Join(", ", _locked))">@(_allLocked ? Text["PinLockedOutAll"] : Text["PinLockedOut", string.Join(", ", _locked)]) @Text["PinLockedOutClear"]</Notice>
     </section>
 }
 @if (_view!.EpisodesSlot is { } listed)

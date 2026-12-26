@@ -67,6 +67,30 @@ the right rule in a copy of their own. There is now one rule, `PhonePages.Addres
 mount 1's Phone access was saved as on at 18:00:19 and is on in every settings copy to 19:18, and nothing was found
 in how the Setup page loads or saves it. Asked which box, when it cleared, and for the files from that time.
 
+**Asked for by the owner the same evening, and done on the same branch:** a message at the foot of the page, closed
+with its X, was back each time he came back to the page: the one saying ConformU had changed the mount's site, which
+stays true until the site is linked again. Only the page that drew a message knew it was closed. Every message that
+only closes itself now has a name (`Of`), and the window remembers those closed (`ClosedNotices`, one for each
+browser tab). One shows again with something new to say, when taken off a page that stays and put back, and in a
+window opened afresh. **Left:** a message closed, whose reason goes and comes back the same while another page is in
+view, stays closed on coming back; the alert in the corner and on the Notices page is raised all the same.
+
+**The owner's EQ6 on the laptop, 19:32 to 20:14** (release 0.1.12, files in `12-25-26-2`). ConformU 4.1.0 on mount 6,
+a Sky-Watcher EQ6 over USB: **0 errors, 6 issues, 0 configuration alerts, 0 timing issues** (119 members timed;
+DeviceState 0.081 s). The 6 issues are the right ascension offset rate of 0.05 arc seconds a second, as in the three
+runs recorded in `POSITION-READS-VERIFICATION.md`; the 8 declination issues of those runs did not come, this ConformU
+measuring for 15 seconds where 4.6.0 measured for 10. The link was sound: status reads within 2.4 ms 99 times in 100,
+the poll rate 99.7% and over, nothing timed out, rejected or lost. Phone access for mount 6 was saved at 19:41:00, a
+phone's PIN was accepted 42 seconds later, and it is on in every settings copy after.
+
+- The false alert "the right ascension axis is not turning at the tracking speed" came on the real mount at
+  19:44:14, a second after ConformU had written six right ascension rates a second apart. The fix made after the first
+  run covers it: the sequence is a test (`Rates_written_a_second_apart_are_not_a_wrong_speed`) that fails as 0.1.12
+  has it.
+- Pulse accuracy was amber for three minutes of ConformU's pulse tests, at 2.15 ms against 2 ms. The limits stay, by
+  the owner's decision.
+- Connect was pressed twice before the mount had a site, and refused with "choose a site in Setup": as built.
+
 **Seen and left, each as built:**
 
 - **No codes for the phone.** Network access and the PIN were saved at 17:59:57 and Phone access ticked at 18:00:24,

@@ -20,7 +20,7 @@ else
     @* The Setup tab of the mount's page, which supplies the name, coordinates and connect bar above. *@
         @if (_asked is not null)
         {
-            <Notice Class="banner" About="@(_answered)">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</Notice>
+            <Notice Class="banner" Of="@($"mount{Slot}.setup.asked")" About="@(_answered)">@(_answered ? Text["SetupAnswered"] : Text["SetupAsked"])</Notice>
         }
         @if (_view.ErrorMessage is { } error)
         {
@@ -32,13 +32,13 @@ else
         }
         @if (_view.WaitingForConnection.Count > 0)
         {
-            <Notice About="@(string.Join(',', _view.WaitingForConnection))">
+            <Notice Of="@($"mount{Slot}.setup.waiting")" About="@(string.Join(',', _view.WaitingForConnection))">
                 @Text["SetupNextConnection", string.Join(", ", _view.WaitingForConnection.Select(key => Text[key].Value))]
             </Notice>
         }
         @if (_view.Connected)
         {
-            <Notice>@Text["DisconnectToChange", Slot]</Notice>
+            <Notice Of="@($"mount{Slot}.setup.connected")">@Text["DisconnectToChange", Slot]</Notice>
         }
 
         @if (_view.AskedType is not null)

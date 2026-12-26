@@ -1,6 +1,7 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @implements IDisposable
 @inject IStringLocalizer<Strings> Text
+@inject IServiceProvider Services
 
 @* Drawn at the foot of the window, by its layout, unless it belongs where it is written. *@
 @if (Foot is null)
@@ -9,7 +10,7 @@
 }
 
 @code {
-    private readonly NoticeViewModel _view = new();
+    private NoticeViewModel? _view;
     private bool _gone;
 
     [CascadingParameter]
@@ -21,11 +22,11 @@
     [Parameter]
     public bool Here { get; set; }
 
-    internal bool Showing => _view.Showing;
+    internal bool Showing => _view?.Showing == true;
 
     internal RenderFragment Box => __builder =>
     {
-        if (!_view.Showing) return;
+        if (!Showing) return;
         <div @key="this" class="@($"{Class} notice")" role="@Role">
             <div>@ChildContent</div>
             <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
@@ -45,26 +46,40 @@
     [Parameter]
     public object? About { get; set; }
 
+    /// <summary>
+    /// The name it is remembered by once closed, so that it stays closed when the page is left and come back to: for
+    /// one that only closes itself. With the mount's number, where it is about a mount.
+    /// </summary>
+    [Parameter]
+    public string? Of { get; set; }
+
     /// <summary>Lets the page forget what it was saying, so that saying it again shows it again.</summary>
     [Parameter]
     public EventCallback Dismissed { get; set; }
 
     protected override void OnParametersSet()
     {
-        _view.Show(About);
+        // A page drawn by itself, as a dialog is in a test, has no window to remember for it.
+        _view ??= new NoticeViewModel(Services.GetService(typeof(ClosedNotices)) as ClosedNotices);
+        _view.Show(About, Of, Where());
         Foot?.Put(this);
     }
 
     private async Task Close()
     {
         if (Dismissed.HasDelegate) await Dismissed.InvokeAsync();
-        else _view.Close();
+        else _view?.Close();
         if (!_gone) Foot?.Put(this);
     }
+
+    private string? Where() => Services.GetService(typeof(NavigationManager)) is NavigationManager at
+        ? at.ToBaseRelativePath(at.Uri).Split('?', '#')[0]
+        : null;
 
     public void Dispose()
     {
         _gone = true;
+        _view?.Gone(Where());
         Foot?.Remove(this);
     }
 }

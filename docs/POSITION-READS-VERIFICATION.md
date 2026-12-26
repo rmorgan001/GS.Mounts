@@ -114,6 +114,28 @@ The session logs show no errors or critical entries, no rejected positions and n
 (`:X10001`) answered within 1.2 ms. `:W1060100` and `:W2060100` were refused on each of three connections, as before.
 The first connection was again dropped within a second, and this time PEC logged no warning, as intended.
 
+### ConformU on the real mount, 2026-12-25
+
+19:37 to 20:11, ConformU 4.1.0 on slot 6 (Sky-Watcher EQ6 over USB, COM5), on the owner's laptop with release
+0.1.12 as installed: **0 errors, 6 issues, 0 configuration alerts, 0 timing issues** (119 members timed).
+
+The 6 issues are the 0.05 arc seconds a second offset rate in right ascension, this ConformU measuring for 15
+seconds, against a 5% tolerance. Declination at the same rate read 0.0479 each time, 4.3% out and so within it.
+
+| Hour angle | Rate | Out by |
+|---|---|---|
+| -9 h | Positive | 9.6% |
+| +3 h | Negative | 55% |
+| +9 h | Positive and negative | 51% and 49% |
+| -3 h | Positive and negative | 51% and 57% |
+
+All but the first read about 0.025 arc seconds a second the same way, as on 2026-12-16. The cause is still not
+established.
+
+The session log shows no rejected positions, safe stops, lost link or timeouts; 99% of the status reads (`:X10001`)
+answered within 2.4 ms. One false alert, "the right ascension axis is not turning at the tracking speed", is in
+`OPEN-ITEMS.md` with its fix.
+
 ## 2. Review these changes in behaviour
 
 | Change | Before |

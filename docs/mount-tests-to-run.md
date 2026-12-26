@@ -9,12 +9,15 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 49 tests, 5 passed, 2 run in part, 42 not run. Test with release 0.1.12 or later.
+On 2026-12-25: 50 tests, 5 passed, 2 run in part, 43 not run. Test with release 0.1.12 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
 
+- [ ] **A message closed stays closed (after 0.1.12).** With a message showing at the foot of a mount's page, such as
+  the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
+  there. Open a second window: there it shows.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it

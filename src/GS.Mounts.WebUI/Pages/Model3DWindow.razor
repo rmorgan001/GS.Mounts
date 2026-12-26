@@ -27,7 +27,7 @@ else
         }
         @if (state.Stale)
         {
-            <Notice>@Text["Stale"]</Notice>
+            <Notice Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
         }
         @if (state.Snapshot is null)
         {

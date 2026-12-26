@@ -11,7 +11,7 @@
 {
     @if (_view.Warning is { } warning)
     {
-        <Notice Role="status" About="@(warning)">@warning</Notice>
+        <Notice Role="status" Of="sites.warning" About="@(warning)">@warning</Notice>
     }
     @if (_view.ErrorMessage is { } error)
     {

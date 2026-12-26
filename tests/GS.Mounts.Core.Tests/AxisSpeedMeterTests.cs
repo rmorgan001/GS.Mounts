@@ -141,6 +141,41 @@ public class AxisSpeedMeterTests
         meter.Latest.Axis1.Motion.ShouldBe(AxisMotion.Tracking);
     }
 
+    // What ConformU did to the owner's EQ6 the same evening, which raised the alert on a real mount: it wrote six
+    // right ascension rates a second apart, with tracking on throughout: none, a little either way, 40 arcseconds a
+    // second either way, and none again. The mount did each as it was told.
+    [Theory]
+    [InlineData(.25, 0)]
+    [InlineData(.25, .05)]
+    [InlineData(.25, .1)]
+    [InlineData(.25, .15)]
+    [InlineData(.25, .2)]
+    [InlineData(.05, 0)]
+    [InlineData(.05, .02)]
+    public void Rates_written_a_second_apart_are_not_a_wrong_speed(double poll, double phase)
+    {
+        (double From, double Offset)[] written =
+            [(0, 0), (2.04, .0033), (3.08, -.0033), (4.11, 2.667), (5.15, -2.667), (6.19, 0)];
+        double Offset(double t) => written.Last(w => w.From <= t).Offset;
+        // Where the axis has got to: each rate for as long as it was asked.
+        double Arcseconds(double t) => written
+            .Select((w, i) => (w.From, To: i + 1 < written.Length ? written[i + 1].From : double.MaxValue, w.Offset))
+            .Sum(w => Sidereal * (1 - w.Offset) * Math.Clamp(t - w.From, 0, w.To - w.From));
+        var meter = new AxisSpeedMeter();
+
+        var wrong = new List<double>();
+        for (var i = 0; phase + i * poll <= 14; i++)
+        {
+            var t = phase + i * poll;
+            meter.Add(Snapshot(Start.AddSeconds(t), Arcseconds(t) / 3600, 0, true, SlewState.None, false)
+                with { RaRateOffset = Offset(t) }, Sidereal, altAz: false);
+            if (meter.Latest.Axis1.Wrong) wrong.Add(t);
+        }
+
+        wrong.ShouldBeEmpty();
+        meter.Latest.Axis1.Motion.ShouldBe(AxisMotion.Tracking);
+    }
+
     [Fact]
     public void A_wrong_speed_that_has_lasted_stays_wrong_when_what_is_asked_changes()
     {

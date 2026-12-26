@@ -10,6 +10,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Changed
 
+- **Messages at the foot of the page:** one closed with its ✕ now stays closed when you go to another page and come back. It shows again when it has something new to say, or when its reason has gone and come back, and in a window opened afresh.
 - **Installer:** "Create a desktop shortcut" is now ticked to begin with. If you are upgrading, the installer keeps what you chose last time, so tick it once to get the shortcut.
 - **Icon:** the GreenSwamp icon has a little telescope beside the tree. It shows on the shortcuts, the window, the taskbar, the tray and the browser tab.
 - **Settings copies:** only the last 20 copies in BackupSettings are kept, and they were used up in an evening: the server took one each time the mount was parked, unparked, synced or connected, and one for every Save, changed or not. A copy is now taken only after a save that changes a setting. The newest copy, in LatestSettings, is still kept up to date.
@@ -17,7 +18,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
-- **Notices:** a program that took a rate offset off the mount, switched tracking off and switched it on again, all within a couple of seconds, raised the error "the right ascension axis is not turning at the tracking speed", though the mount was doing as it was told. ConformU does this in its tests. The speed is now judged afresh after each such change, and a speed that really is wrong is still reported after two seconds.
+- **Notices:** a program that changed the right ascension rate several times a second apart, or took a rate offset off the mount, switched tracking off and switched it on again, all within a couple of seconds, raised the error "the right ascension axis is not turning at the tracking speed", though the mount was doing as it was told. ConformU does this in its tests. The speed is now judged afresh after each such change, and a speed that really is wrong is still reported after two seconds.
 - **Shortcuts:** the GreenSwamp Mounts shortcuts in the Start menu and on the desktop showed the blank picture Windows gives a program without one. They now show the GreenSwamp icon, as the window and the tray do.
 - **Phone:** on the phone's Actions page, choosing Gauges or Settings from the View menu went to the hand control instead. Both now open.
 - **Mount health:** the poll rate could show a warning for a second as a slew ended, though no poll was late: the first wait after the slew, which is the longer idle one, was judged against the short interval used while moving.

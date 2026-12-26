@@ -27,11 +27,11 @@
     }
     @if (_view.RestartNeeded)
     {
-        <Notice>@Text["RestartNeeded"]</Notice>
+        <Notice Of="settings.restart">@Text["RestartNeeded"]</Notice>
     }
     @if (_view.NetworkRestartNeeded)
     {
-        <Notice>@Text["NetworkRestartNeeded"]</Notice>
+        <Notice Of="settings.network">@Text["NetworkRestartNeeded"]</Notice>
     }
 
     <div class="cards settings server-settings" data-cards="server" data-shut-default>
@@ -105,11 +105,11 @@
             @* Who is shut out for wrong PINs, and how they are let in again: by typing the PIN in the box above. *@
             @if (_view.AllLockedOut)
             {
-                <Notice Role="alert">@Text["PinLockedOutAll"] @Text["PinLockedOutClear"]</Notice>
+                <Notice Role="alert" Of="pins.locked" About="@("all")">@Text["PinLockedOutAll"] @Text["PinLockedOutClear"]</Notice>
             }
             else if (_view.LockedOut is { Count: > 0 } locked)
             {
-                <Notice>@Text["PinLockedOut", string.Join(", ", locked)] @Text["PinLockedOutClear"]</Notice>
+                <Notice Of="pins.locked" About="@(string.Join(", ", locked))">@Text["PinLockedOut", string.Join(", ", locked)] @Text["PinLockedOutClear"]</Notice>
             }
             <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
                 <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>
