@@ -576,6 +576,111 @@ public sealed class SnapshotAndBackupTests : IDisposable
         _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain("2026-01-01_000000_save");
     }
 
+    private string[] MadeGood() =>
+        [.. _log.Where(e => !e.Failed && e.Message.StartsWith(SnapshotService.MadeGood)).Select(e => e.Message)];
+
+    private void SaveAndPause(SnapshotService service)
+    {
+        service.Saved();
+        _time.Advance(TimeSpan.FromSeconds(5));
+    }
+
+    [Theory]
+    [InlineData("the set")]
+    [InlineData("Latest")]
+    public void A_failed_copy_is_said_to_be_made_good_once_though_the_next_save_found_nothing_to_write(string what)
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+        var inTheWay = Path.Combine(what == "Latest" ? service.Latest : Set, "manifest.json");
+        using (File.Open(inTheWay, FileMode.Open, FileAccess.Read, FileShare.None)) service.Take("save");
+        _log.ShouldContain(e => e.Failed);
+        MadeGood().ShouldBeEmpty();
+        var written = Said("Snapshot (");
+
+        SaveAndPause(service);
+        SaveAndPause(service);
+
+        Said("Snapshot (").ShouldBe(written); // nothing was written to Latest
+        MadeGood().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void A_failed_copy_is_not_made_good_by_the_success_of_the_other_one()
+    {
+        Data();
+        File.WriteAllText(_data.File("BackupSettings"), "a file where the folder should be");
+        using var service = Service();
+
+        service.Take("startup").ShouldNotBeNull();
+        service.Take("save").ShouldNotBeNull();
+        MadeGood().ShouldBeEmpty();
+
+        File.Delete(_data.File("BackupSettings"));
+        service.Take("support");
+        MadeGood().ShouldHaveSingleItem().ShouldContain("(support)");
+    }
+
+    [Fact]
+    public void A_copy_with_a_file_left_out_is_a_failed_one_until_a_whole_one_is_made()
+    {
+        Data(sites: "damaged");
+        using var service = Service(versions: false);
+        service.Take("startup").ShouldNotBeNull();
+        MadeGood().ShouldBeEmpty();
+
+        Data();
+        SaveAndPause(service);
+
+        MadeGood().ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void With_nothing_failed_nothing_is_said_to_be_made_good()
+    {
+        Data(Kept());
+        using var service = Service();
+        service.Take("startup");
+        SaveAndPause(service);
+        Data(Kept(gain: .8));
+        SaveAndPause(service);
+        // Not written while the user has the folder deleted, which is no failure.
+        Directory.Delete(Set, true);
+        service.Take("save");
+        Directory.Exists(Set).ShouldBeFalse();
+        Directory.CreateDirectory(Set);
+        service.Take("shutdown");
+        NumberOf(Set).ShouldBe(1);
+
+        _log.ShouldNotContain(e => e.Failed);
+        MadeGood().ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Only_a_copy_that_could_not_be_written_is_said_as_one()
+    {
+        Data();
+        using var service = Service();
+        var held = Dated("BackupSettings", "2026-01-01_000000_save");
+        using (File.Open(Path.Combine(held, "settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            service.Take("startup");
+        // Another version's settings that could not be filed are the change of version's to tell of.
+        using (File.Open(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            service.Versions!.Write(new BuildVersion(1, 2, 2), "version-change", own: false).ShouldBeFalse();
+        var others = _log.Where(e => e.Failed).ToArray();
+        others.Length.ShouldBe(2);
+        others.ShouldAllBe(e => !service.IsFailedCopy(e.Message));
+        _log.Clear();
+
+        using (File.Open(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            service.Take("save");
+
+        var failed = _log.Where(e => e.Failed).ToArray();
+        failed.Length.ShouldBe(2); // Latest and the version's set
+        failed.ShouldAllBe(e => service.IsFailedCopy(e.Message));
+    }
+
     [Fact]
     public void The_newest_copy_under_its_earlier_folder_name_is_not_left_behind()
     {

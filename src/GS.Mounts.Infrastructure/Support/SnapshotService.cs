@@ -60,6 +60,9 @@ public sealed partial class SnapshotService : IDisposable
 
     private static readonly string[] Files = ["settings", "sites"];
 
+    /// <summary>How the message begins that says that each copy that could not be written now has been.</summary>
+    public const string MadeGood = "Every copy of the settings is up to date again";
+
     private readonly string _data;
     private readonly string _root;
     private readonly SnapshotEnvironment _environment;
@@ -72,6 +75,11 @@ public sealed partial class SnapshotService : IDisposable
     private bool _disposed;
     // A save has been made that no snapshot holds yet.
     private bool _waiting;
+    // The last try at each of the two copies failed.
+    private bool _latestFailed;
+    private bool _setFailed;
+    // Either had failed when that was last looked at.
+    private bool _behind;
     // The dated folders that could not be removed and have been said so.
     private readonly HashSet<string> _saidKept = new(StringComparer.OrdinalIgnoreCase);
 
@@ -104,6 +112,15 @@ public sealed partial class SnapshotService : IDisposable
 
     /// <summary>The version whose set is written; null if none is.</summary>
     public BuildVersion? Version { get; }
+
+    /// <summary>
+    /// True for a message, given as a failure, that says that a copy could not be written: it holds until one that
+    /// begins with <see cref="MadeGood"/>. Any other failure is of something beside the copies.
+    /// </summary>
+    /// <param name="message">What the log was given.</param>
+    public bool IsFailedCopy(string message) =>
+        message.StartsWith("Snapshot (", StringComparison.Ordinal)
+        || (Version is { } running && message.StartsWith($"Settings of {running} (", StringComparison.Ordinal));
 
     /// <summary>The folder of the newest copy.</summary>
     public string Latest => Path.Combine(_root, "LatestSettings");
@@ -138,15 +155,17 @@ public sealed partial class SnapshotService : IDisposable
                 Rename("Latest", Latest);
                 Directory.CreateDirectory(_root);
                 Tidy();
-                ReplaceLatest(trigger);
+                _latestFailed = !ReplaceLatest(trigger);
                 made = Latest;
                 _log(false, $"Snapshot ({trigger}) written to {made}");
             }
             catch (Exception e)
             {
+                _latestFailed = true;
                 _log(true, $"Snapshot ({trigger}) failed: {e.Message}");
             }
             KeepVersionSet(trigger);
+            SayMadeGood(trigger);
             return made;
         }
     }
@@ -154,7 +173,16 @@ public sealed partial class SnapshotService : IDisposable
     // The set is made from the live files, not from the cleared copy. What fails there is logged there.
     private void KeepVersionSet(string trigger)
     {
-        if (Versions is not null && Version is { } running && Versions.Write(running, trigger)) RemoveDatedFolders();
+        if (Versions is null || Version is not { } running) return;
+        if (Versions.Write(running, trigger, own: true, out _setFailed)) RemoveDatedFolders();
+    }
+
+    // Once after a failure, when neither copy is behind any more. A copy that had nothing to write is not behind.
+    private void SayMadeGood(string trigger)
+    {
+        var behind = _latestFailed || _setFailed;
+        if (_behind && !behind) _log(false, $"{MadeGood} ({trigger})");
+        _behind = behind;
     }
 
     // Earlier versions kept dated copies in these two folders, and one run after this makes them again. Nothing else
@@ -256,7 +284,11 @@ public sealed partial class SnapshotService : IDisposable
                 _waiting = false;
             }
             // A curve or a model may have changed though nothing in the newest copy has.
-            if (NothingToGoBackFrom()) KeepVersionSet("save");
+            if (NothingToGoBackFrom())
+            {
+                KeepVersionSet("save");
+                SayMadeGood("save");
+            }
             else Take("save");
         }
     }
@@ -269,7 +301,7 @@ public sealed partial class SnapshotService : IDisposable
         {
             var altered = AlteredSinceLatest();
             if (altered == SetContents.Altered.Settings) return false;
-            if (altered == SetContents.Altered.Bookkeeping) ReplaceLatest("save");
+            _latestFailed = altered == SetContents.Altered.Bookkeeping && !ReplaceLatest("save");
             return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
@@ -385,8 +417,10 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    private void Fill(string folder, string trigger)
+    // False if a file had to be left out.
+    private bool Fill(string folder, string trigger)
     {
+        var whole = true;
         var copied = new Dictionary<string, JsonObject>();
         foreach (var name in Files)
         {
@@ -403,6 +437,7 @@ public sealed partial class SnapshotService : IDisposable
             {
                 // A file that cannot be read cannot be cleared of the access code, so it is not copied.
                 _log(true, $"Snapshot ({trigger}): {name}.json is left out, as it cannot be read: {e.Message}");
+                whole = false;
                 continue;
             }
             copied[name] = root;
@@ -411,20 +446,22 @@ public sealed partial class SnapshotService : IDisposable
         Write(Path.Combine(folder, "manifest.json"), SetContents.Manifest(
             _environment, _time, trigger, copied.GetValueOrDefault("settings"), copied.GetValueOrDefault("sites"),
             _environment.AppVersion, sequence: null));
+        return whole;
     }
 
     private static void Write(string path, JsonObject content) =>
         File.WriteAllText(path, content.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
 
     // Built beside the old one and swapped in by renaming, so that Latest is never part of two copies.
-    private void ReplaceLatest(string trigger)
+    // False if a file had to be left out.
+    private bool ReplaceLatest(string trigger)
     {
         var next = Path.Combine(_root, ".latest-" + Guid.NewGuid().ToString("N"));
         var old = Path.Combine(_root, ".old-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(next);
         try
         {
-            Fill(next, trigger);
+            var whole = Fill(next, trigger);
             if (Directory.Exists(Latest)) Directory.Move(Latest, old);
             try
             {
@@ -436,6 +473,7 @@ public sealed partial class SnapshotService : IDisposable
                 if (Directory.Exists(old)) Directory.Move(old, Latest);
                 throw;
             }
+            return whole;
         }
         finally
         {

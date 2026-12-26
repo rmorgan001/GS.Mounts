@@ -153,10 +153,19 @@ public sealed class VersionFolders
     /// counts as damaged. False files the live files to the version that wrote them, whose set is not judged so.
     /// </param>
     /// <returns>True if the newest set is now as the live files are.</returns>
-    public bool Write(BuildVersion version, string trigger, bool own = true)
+    public bool Write(BuildVersion version, string trigger, bool own = true) => Write(version, trigger, own, out _);
+
+    /// <summary>The same, telling a set that could not be written from one that there is no call to write.</summary>
+    /// <param name="version">The version whose set it is.</param>
+    /// <param name="trigger">Why it is written, for the manifest.</param>
+    /// <param name="own">The version is the running one.</param>
+    /// <param name="failed">It should have been written and could not be, which is logged as a failure.</param>
+    /// <returns>True if the newest set is now as the live files are.</returns>
+    public bool Write(BuildVersion version, string trigger, bool own, out bool failed)
     {
         lock (_gate)
         {
+            failed = false;
             var folder = FolderOf(version);
             try
             {
@@ -181,6 +190,7 @@ public sealed class VersionFolders
             }
             catch (Exception e)
             {
+                failed = true;
                 _log(true, $"Settings of {version} ({trigger}) not kept: {e.Message}");
                 Attempt("putting the newest set back", () => PutRight(folder));
                 return false;
