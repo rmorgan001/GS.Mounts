@@ -20,6 +20,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **PEC:** a PEC resync no longer writes copy after copy of the curve while another program has its file open. It waits a moment for the file, and if it still cannot save the curve it ends and says why. A capture does the same.
 - **Pointing model:** syncs made while another program had a model's points file open could be lost with nothing said. They are now written when the file is free, or a notice says how many were lost.
+- **Pointing model:** syncs that were still waiting behind a long calculation when the mount connected again were lost with only a general line in the log. A notice now says how many were lost, and of which model.
 - **Pointing model:** a change to a model's notes or telescope is no longer lost when another program has its file open. It stays in use and is saved when the file is free, or a notice says that it was lost.
 - **Pointing model:** a rename, delete, undo, copy, export or choice of a model that cannot be done now says why on the page. Before, the page said nothing.
 - **Pointing model:** the computer going off in the middle of a rename, delete or undo no longer parts a model from its syncs.
