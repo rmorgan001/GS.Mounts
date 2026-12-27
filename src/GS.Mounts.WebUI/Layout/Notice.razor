@@ -11,6 +11,7 @@
 
 @code {
     private NoticeViewModel? _view;
+    private NavigationManager? _at;
     private bool _gone;
 
     [CascadingParameter]
@@ -61,6 +62,9 @@
     {
         // A page drawn by itself, as a dialog is in a test, has no window to remember for it.
         _view ??= new NoticeViewModel(Services.GetService(typeof(ClosedNotices)) as ClosedNotices);
+        // Asked for now and kept. A page drawn for the answer to its address is taken down after the services it was
+        // drawn with: asking them then, where the page is, is an error.
+        _at ??= Services.GetService(typeof(NavigationManager)) as NavigationManager;
         _view.Show(About, Of, Where());
         Foot?.Put(this);
     }
@@ -72,9 +76,7 @@
         if (!_gone) Foot?.Put(this);
     }
 
-    private string? Where() => Services.GetService(typeof(NavigationManager)) is NavigationManager at
-        ? at.ToBaseRelativePath(at.Uri).Split('?', '#')[0]
-        : null;
+    private string? Where() => _at is { } at ? at.ToBaseRelativePath(at.Uri).Split('?', '#')[0] : null;
 
     public void Dispose()
     {

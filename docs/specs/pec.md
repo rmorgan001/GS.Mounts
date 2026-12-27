@@ -80,10 +80,43 @@ Added by the owner while it was built (2026-12-08):
   connection's last capture or resync. After a resync over less than a whole turn that figure is a whole turn's: the
   curve at the size the resync found, with what it left unexplained (`PecResync.WholeTurnRms`). (Changed 2026-12-24:
   half a wave measured by itself read low, most of it passing for offset and drift.)
-- Models are `{data folder}\Pec\MountN\{name}.json`; the name is the file's. File names ignore case, and so do the
-  names of models: a rename that changes only the case of a name writes the one file again under the new name.
+- Models are `{data folder}\Pec\Mount{N}Logs\{name}.json`; the name is the file's. File names ignore case, and so do
+  the names of models: a rename that changes only the case of a name writes the one file again under the new name.
   (Changed 2026-12-25: until then such a rename erased the file it had just written, and the curve was gone at the
   next start of the server.)
+- A saved curve, and a JSON export, carries `"formatVersion": 1` (added 2026-12-26). A file with no number is format
+  1, and is not rewritten until the curve is saved. The name of the number must never change.
+  - A file in a newer format is left exactly where it is and is not listed. The alert `slot{n}.pec.files` says "The
+    PEC curve file {name} was written by a newer version of GS.Mounts and is left as it is", naming all such files.
+  - A file in an older format is brought up to date by steps (there are none yet), and the file from before is kept
+    as `{file name}.v{n}.bak`, such as `M31.json.v1.bak`. If that cannot be done, the file is left and not listed,
+    and the same alert says it could not be brought up to date.
+  - The folder is read once in a run of the server, when the curves are first asked for, so the alert comes then, not
+    at the start. At a later start, if there is no such file, the alert is cleared.
+  - A file left alone that is then removed while the server runs is forgotten (added 2026-12-26). The disk is looked
+    at before a name is held to be taken or a write is refused: the name is then free, and the alert names only the
+    files still there, or is cleared. An alert that had been read is cleared and the shorter list raised quietly in
+    its place. A file that cannot be asked after is taken to be there still.
+  - The same look works the other way. A newer file found under a name being asked about is named in the alert again, or
+    for the first time. A newer file, whatever its name, that has given way to one in a format this build knows is no
+    longer called newer or named. The disk is looked at when a curve is saved, renamed, imported or deleted, so until
+    then, or the next start, the alert goes on naming it. The file in its place is read into the list at the next
+    start, not before, and until then its name stays taken. One that cannot be told (damaged or held) is still named.
+    Only the file of the name asked about is waited for if another program holds it; the others are tried once.
+  - A damaged file, or one another program holds at that reading, is left and not listed, and there is no alert. The
+    log says that a file could not be read when it cannot be opened or is not sound JSON, which one with half a
+    character in a property's name is not. The other curves are listed all the same. A file that reads as JSON
+    but holds no curve (no harmonics) is passed over with nothing logged.
+- No new curve, whether captured, the copy "before resync", imported or renamed, takes the name of a `.json` file in
+  the folder that the program did not load: a newer one, a damaged one or a held one. No such file is written over or
+  deleted. A new curve takes the next free name instead (beside such an `a.json`, an import named "a" becomes "a 2"),
+  and a rename onto such a name is refused. (Added 2026-12-26: until then a new curve could write over a file that
+  could not be read.)
+- A curve file that another program has open is waited for when it is written, for about a second. If it still cannot be
+  written, the capture or resync ends and says so, and the copy "before resync" made for it is removed. A rename whose
+  old file cannot be deleted leaves the old name and no new file. (Added 2026-12-26: until then a resync tried again
+  without end, and left a copy each time.)
+- Import refuses a curve written in a newer format. An older one goes through the same steps, or is refused.
 
 ## Limits
 
@@ -177,7 +210,13 @@ Added by the owner while it was built (2026-12-08):
   memory for the present connection only, an unparked start was not noted, and at the next parked connection a curve
   was told only that the count had started afresh.)
 - The lineage, the step offset and what ended the lineages before say how the mount stands and has stood, and are no
-  one's choice: nothing that brings settings in changes them. A mount's settings file read onto a slot
+  one's choice: nothing that imports or resets settings changes them. The one exception is a version's kept set put
+  back at a change of version ([settings-backups.md](settings-backups.md), added 2026-12-26). It brings back the
+  lineage, the step offset and the list of ended lineages as that version last saved them, and with them that
+  version's curves, the whole set of them as it stood, or none if it had none. If the mount's step count has
+  since been rewritten, as by a sync under another version, a curve can count as in step and be at the wrong place on
+  the worm: resync it. A
+  mount's settings file read onto a slot
   (`ISettingsFiles.ImportSlot`) keeps that slot's own, whichever mount the file was written from; the import from
   another mount or a file (mount-import.md) and its Undo take nothing of PEC; Reset to defaults keeps them. (Changed
   2026-12-24: until then a mount's file brought back the lineage and offset it was written with, and a curve of that

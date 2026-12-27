@@ -57,8 +57,10 @@ public sealed class AlertCatalogTests : IDisposable
     {
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        // What begins server.phoneAlerts. is the place of a setting.
         var written = new Regex(
-            """\.(Raise|Note)\(\s*\$?"|"(slot\{|(server|support)\.(?!json)|voice\.|settings\.(file|load)|sites\.(file|load))""");
+            """\.(Raise|Note)\(\s*\$?"|"(slot\{|(server|support)\.(?!json|phoneAlerts\.)|voice\.|"""
+            + """(settings|sites)\.(file|load))""");
 
         var found = Directory.EnumerateFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories)
             .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
@@ -97,6 +99,9 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("slot1.adapter", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.site.missing", HealthImpact.None, AlertKind.Condition)]
     [InlineData("slot1.site.none", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot1.pointingmodel.files", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot1.pointingmodel.lost", HealthImpact.None, AlertKind.Event)]
+    [InlineData("slot1.pec.files", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.site.hemisphere", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.autohome", HealthImpact.None, AlertKind.Event)]
     [InlineData("slot1.woke", HealthImpact.None, AlertKind.Event)]
@@ -106,6 +111,7 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("server.emergencyStop", HealthImpact.None, AlertKind.Event)]
     [InlineData("settings.file", HealthImpact.None, AlertKind.Condition)]
     [InlineData("sites.load.3", HealthImpact.None, AlertKind.Event)]
+    [InlineData("settings.version.changed", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.supportData", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.monitorLog", HealthImpact.None, AlertKind.Condition)]
     [InlineData("server.liveViewFile", HealthImpact.None, AlertKind.Condition)]

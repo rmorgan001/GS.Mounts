@@ -13,7 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using System.Text.Json;
@@ -32,9 +31,11 @@ public sealed record SnapshotEnvironment(
     string AppVersion, string WindowsVersion, string DotNetVersion, Func<string?> AscomPlatformVersion);
 
 /// <summary>
-/// Copies of the settings and sites in the user's Documents (spec section 14.1.5), for support: the newest in
-/// <c>LatestSettings</c> and timestamped ones in <c>BackupSettings</c>. The access code's hash is never copied. A snapshot is
-/// complete or absent, and one that fails is logged and holds nothing up.
+/// The copy of the settings and sites in the user's Documents (spec section 14.1.5), for support: the newest, in
+/// <c>LatestSettings</c>. The access code's hash is never copied to it. It is complete or absent, and one that fails is
+/// logged and holds nothing up. Whenever it is written, the running version's set of the live files, which is complete,
+/// is written too (<see cref="VersionFolders"/>), and the dated folders that earlier versions kept beside
+/// <c>LatestSettings</c> are then removed.
 /// </summary>
 public sealed partial class SnapshotService : IDisposable
 {
@@ -51,9 +52,6 @@ public sealed partial class SnapshotService : IDisposable
             .SelectMany(folder => Directory.GetFiles(folder, EnvironmentPrefix + "*.log"))
             .OrderByDescending(Path.GetFileName, StringComparer.Ordinal);
 
-    /// <summary>The newest timestamped snapshots kept.</summary>
-    public const int Kept = 20;
-
     /// <summary>How long saving must pause before a save is snapshotted.</summary>
     public static readonly TimeSpan UsualDebounce = TimeSpan.FromSeconds(5);
 
@@ -61,6 +59,9 @@ public sealed partial class SnapshotService : IDisposable
     private static readonly TimeSpan PackagedLogs = TimeSpan.FromDays(2);
 
     private static readonly string[] Files = ["settings", "sites"];
+
+    /// <summary>How the message begins that says that each copy that could not be written now has been.</summary>
+    public const string MadeGood = "Every copy of the settings is up to date again";
 
     private readonly string _data;
     private readonly string _root;
@@ -74,6 +75,13 @@ public sealed partial class SnapshotService : IDisposable
     private bool _disposed;
     // A save has been made that no snapshot holds yet.
     private bool _waiting;
+    // The last try at each of the two copies failed.
+    private bool _latestFailed;
+    private bool _setFailed;
+    // Either had failed when that was last looked at.
+    private bool _behind;
+    // The dated folders that could not be removed and have been said so.
+    private readonly HashSet<string> _saidKept = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Snapshots of a data folder, written under a root.</summary>
     /// <param name="dataFolder">The folder of settings.json and sites.json.</param>
@@ -82,23 +90,40 @@ public sealed partial class SnapshotService : IDisposable
     /// <param name="log">Takes what happened; true marks a failure.</param>
     /// <param name="time">The clock.</param>
     /// <param name="debounce">How long saving must pause; the usual five seconds if not given.</param>
+    /// <param name="versions">The sets kept for each version; none are written without it and the version.</param>
+    /// <param name="version">The running version.</param>
     public SnapshotService(
         string dataFolder, string root, SnapshotEnvironment environment, Action<bool, string> log,
-        TimeProvider? time = null, TimeSpan? debounce = null)
+        TimeProvider? time = null, TimeSpan? debounce = null, VersionFolders? versions = null,
+        BuildVersion? version = null)
     {
+        Versions = versions;
+        Version = version;
         _data = dataFolder;
         _root = root;
-        _environment = environment;
+        _environment = SetContents.Forgiving(environment, log);
         _log = log;
         _time = time ?? TimeProvider.System;
         _debounce = debounce ?? UsualDebounce;
     }
 
+    /// <summary>The sets kept for each version; null if none are kept.</summary>
+    public VersionFolders? Versions { get; }
+
+    /// <summary>The version whose set is written; null if none is.</summary>
+    public BuildVersion? Version { get; }
+
+    /// <summary>
+    /// True for a message, given as a failure, that says that a copy could not be written: it holds until one that
+    /// begins with <see cref="MadeGood"/>. Any other failure is of something beside the copies.
+    /// </summary>
+    /// <param name="message">What the log was given.</param>
+    public bool IsFailedCopy(string message) =>
+        message.StartsWith("Snapshot (", StringComparison.Ordinal)
+        || (Version is { } running && message.StartsWith($"Settings of {running} (", StringComparison.Ordinal));
+
     /// <summary>The folder of the newest copy.</summary>
     public string Latest => Path.Combine(_root, "LatestSettings");
-
-    /// <summary>The folder of the timestamped copies.</summary>
-    public string Snapshots => Path.Combine(_root, "BackupSettings");
 
     /// <summary>The folder support packages are written to.</summary>
     public string Root => _root;
@@ -115,36 +140,89 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    /// <summary>Takes a snapshot now. Returns its folder, or null if it failed, which is logged. Never throws.</summary>
+    /// <summary>
+    /// Takes a snapshot now. Returns the folder of the newest copy, or null if it could not be written, which is
+    /// logged. The version's set is written whether it could or not. Never throws.
+    /// </summary>
     public string? Take(string trigger)
     {
         lock (_gate)
         {
-            string? temporary = null;
+            string? made = null;
             try
             {
-                // The folders' earlier names: what was kept there is kept on.
-                Rename("Snapshots", Snapshots);
+                // The folder's earlier name.
                 Rename("Latest", Latest);
-                Directory.CreateDirectory(Snapshots);
+                Directory.CreateDirectory(_root);
                 Tidy();
-                temporary = Path.Combine(Snapshots, ".tmp-" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(temporary);
-                Fill(temporary, trigger);
-                var made = Unused(Snapshots, $"{_time.GetLocalNow():yyyy-MM-dd_HHmmss}_{trigger}", "");
-                Directory.Move(temporary, made);
-                temporary = null;
-                Attempt("keeping the newest copy", () => ReplaceLatest(made));
-                Attempt("removing old snapshots", Prune);
+                _latestFailed = !ReplaceLatest(trigger);
+                made = Latest;
                 _log(false, $"Snapshot ({trigger}) written to {made}");
-                return made;
             }
             catch (Exception e)
             {
+                _latestFailed = true;
                 _log(true, $"Snapshot ({trigger}) failed: {e.Message}");
-                if (temporary is not null) Attempt("removing a part snapshot", () => Directory.Delete(temporary, true));
-                return null;
             }
+            KeepVersionSet(trigger);
+            SayMadeGood(trigger);
+            return made;
+        }
+    }
+
+    // The set is made from the live files, not from the cleared copy. What fails there is logged there.
+    private void KeepVersionSet(string trigger)
+    {
+        if (Versions is null || Version is not { } running) return;
+        if (Versions.Write(running, trigger, own: true, out _setFailed)) RemoveDatedFolders();
+    }
+
+    // Once after a failure, when neither copy is behind any more. A copy that had nothing to write is not behind.
+    private void SayMadeGood(string trigger)
+    {
+        var behind = _latestFailed || _setFailed;
+        if (_behind && !behind) _log(false, $"{MadeGood} ({trigger})");
+        _behind = behind;
+    }
+
+    // Earlier versions kept dated copies in these two folders, and one run after this makes them again. Nothing else
+    // there is touched: the data folder may be the root, and then the versions' folders are in the first of them.
+    private void RemoveDatedFolders()
+    {
+        foreach (var name in new[] { VersionFolders.Name, "Snapshots" })
+        {
+            var parent = Path.Combine(_root, name);
+            RemoveOnce(parent, () =>
+            {
+                if (!Directory.Exists(parent)) return;
+                foreach (var folder in Directory.GetDirectories(parent))
+                    RemoveOnce(folder, () =>
+                    {
+                        if (DatedName().IsMatch(Path.GetFileName(folder)) || IsStoppedCopy(folder))
+                            Directory.Delete(folder, true);
+                    });
+                if (!Directory.EnumerateFileSystemEntries(parent).Any()) Directory.Delete(parent);
+            });
+        }
+    }
+
+    // A dated copy that an earlier version was stopped in the middle of, before it had its name. It holds nothing but
+    // the files that version put there: with anything else in it, someone has used it, and it stays.
+    private static bool IsStoppedCopy(string folder) =>
+        StoppedName().IsMatch(Path.GetFileName(folder))
+        && new DirectoryInfo(folder).EnumerateFileSystemInfos()
+            .All(e => e is FileInfo && e.Name is "settings.json" or "sites.json" or "manifest.json");
+
+    // Said once, as this is tried at every save.
+    private void RemoveOnce(string folder, Action remove)
+    {
+        try
+        {
+            remove();
+        }
+        catch (Exception e)
+        {
+            if (_saidKept.Add(folder)) _log(true, $"Error removing old copies in {folder}: {e.Message}");
         }
     }
 
@@ -207,90 +285,61 @@ public sealed partial class SnapshotService : IDisposable
     /// <inheritdoc />
     private void TakeWaiting()
     {
-        lock (_timing)
-        {
-            if (!_waiting) return;
-            _waiting = false;
-        }
-        if (!NothingToGoBackFrom()) Take("save");
-    }
-
-    // What a save altered since the newest copy.
-    private enum Altered
-    {
-        Nothing,
-        Bookkeeping,
-        Settings
-    }
-
-    // What the server saves in a mount's settings for itself: whether the mount is parked, and what the PEC's step
-    // count counts from. They change at every park, sync and connection, and are no setting to go back to.
-    private static readonly (string Part, string[] Names)[] Bookkeeping =
-    [
-        ("park", ["atPark"]),
-        ("pec", ["lineage", "stepOffset", "lineagesEnded"])
-    ];
-
-    // Only twenty copies are kept. A save that altered nothing takes none, and a save of the server's own bookkeeping
-    // brings the newest copy up to date and takes none, so that a night's parks and syncs do not push out the copies
-    // from before a setting was changed. If it cannot be told, a copy is taken as before.
-    private bool NothingToGoBackFrom()
-    {
+        // The gate comes first, so that Dispose cannot find nothing waiting while a save taken up is not yet written.
         lock (_gate)
         {
-            string? temporary = null;
-            try
+            lock (_timing)
             {
-                var altered = AlteredSinceLatest();
-                if (altered == Altered.Settings) return false;
-                if (altered == Altered.Nothing) return true;
-                Directory.CreateDirectory(Snapshots);
-                temporary = Path.Combine(Snapshots, ".tmp-" + Guid.NewGuid().ToString("N"));
-                Directory.CreateDirectory(temporary);
-                Fill(temporary, "save");
-                ReplaceLatest(temporary);
-                return true;
+                if (!_waiting) return;
+                _waiting = false;
             }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
-                                          or ArgumentException or InvalidOperationException)
+            // A curve or a model may have changed though nothing in the newest copy has.
+            if (NothingToGoBackFrom())
             {
-                return false;
+                KeepVersionSet("save");
+                SayMadeGood("save");
             }
-            finally
-            {
-                if (temporary is not null) Attempt("removing a part snapshot", () => Directory.Delete(temporary, true));
-            }
+            else Take("save");
         }
     }
 
-    private Altered AlteredSinceLatest()
+    // True if the newest copy needs no new snapshot: nothing in it was altered, or only the server's own bookkeeping,
+    // with which it is then brought up to date. If it cannot be told, a snapshot is taken.
+    private bool NothingToGoBackFrom()
     {
-        var altered = Altered.Nothing;
+        try
+        {
+            var altered = AlteredSinceLatest();
+            if (altered == SetContents.Altered.Settings) return false;
+            _latestFailed = altered == SetContents.Altered.Bookkeeping && !ReplaceLatest("save");
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException
+                                      or ArgumentException or InvalidOperationException)
+        {
+            return false;
+        }
+    }
+
+    private SetContents.Altered AlteredSinceLatest()
+    {
+        var altered = SetContents.Altered.Nothing;
         foreach (var name in Files)
         {
             var source = Path.Combine(_data, name + ".json");
             var copy = Path.Combine(Latest, name + ".json");
-            if (File.Exists(source) != File.Exists(copy)) return Altered.Settings;
+            if (File.Exists(source) != File.Exists(copy)) return SetContents.Altered.Settings;
             if (!File.Exists(source)) continue;
             if (JsonNode.Parse(File.ReadAllText(source)) is not JsonObject now
-                || JsonNode.Parse(File.ReadAllText(copy)) is not JsonObject before) return Altered.Settings;
+                || JsonNode.Parse(File.ReadAllText(copy)) is not JsonObject before)
+                return SetContents.Altered.Settings;
             // As it would be copied.
-            Strip(now);
-            if (JsonNode.DeepEquals(now, before)) continue;
-            WithoutBookkeeping(now);
-            WithoutBookkeeping(before);
-            if (!JsonNode.DeepEquals(now, before)) return Altered.Settings;
-            altered = Altered.Bookkeeping;
+            SetContents.Strip(now);
+            var found = SetContents.Compare(now, before);
+            if (found == SetContents.Altered.Settings) return found;
+            if (found == SetContents.Altered.Bookkeeping) altered = found;
         }
         return altered;
-    }
-
-    private static void WithoutBookkeeping(JsonObject root)
-    {
-        foreach (var slot in (root["slots"] as JsonArray ?? []).OfType<JsonObject>())
-            foreach (var (part, names) in Bookkeeping)
-                if (slot[part] is JsonObject held)
-                    foreach (var name in names) held.Remove(name);
     }
 
     public void Dispose()
@@ -301,11 +350,8 @@ public sealed partial class SnapshotService : IDisposable
             _timer?.Dispose();
         }
         // A save the pause had not yet ended for is not left out.
+        // One being written is finished first, as this waits for the gate.
         TakeWaiting();
-        // One being written is finished first.
-        lock (_gate)
-        {
-        }
     }
 
     // The shortest topic looked for in the text of a log: a shorter one would be found in ordinary words.
@@ -350,7 +396,7 @@ public sealed partial class SnapshotService : IDisposable
             root = JsonNode.Parse(File.ReadAllText(file)) as JsonObject
                    ?? throw new JsonException("The file does not hold an object");
             Topics(root, topics);
-            Strip(root);
+            SetContents.Strip(root);
         }
         catch (Exception e) when (e is JsonException or ArgumentException or IOException)
         {
@@ -381,10 +427,11 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    private void Fill(string folder, string trigger)
+    // False if a file had to be left out.
+    private bool Fill(string folder, string trigger)
     {
-        var versions = new Dictionary<string, JsonNode?>();
-        var slots = new JsonArray();
+        var whole = true;
+        var copied = new Dictionary<string, JsonObject>();
         foreach (var name in Files)
         {
             var source = Path.Combine(_data, name + ".json");
@@ -394,95 +441,37 @@ public sealed partial class SnapshotService : IDisposable
             {
                 root = JsonNode.Parse(File.ReadAllText(source)) as JsonObject
                        ?? throw new JsonException("The file does not hold an object");
-                Strip(root);
+                SetContents.Strip(root);
             }
             catch (Exception e) when (e is JsonException or ArgumentException)
             {
                 // A file that cannot be read cannot be cleared of the access code, so it is not copied.
                 _log(true, $"Snapshot ({trigger}): {name}.json is left out, as it cannot be read: {e.Message}");
+                whole = false;
                 continue;
             }
-            versions[name] = root["schemaVersion"]?.DeepClone();
-            if (name == "settings")
-                foreach (var slot in (root["slots"] as JsonArray ?? []).OfType<JsonObject>())
-                    slots.Add(new JsonObject
-                    {
-                        ["slot"] = slot["slot"]?.DeepClone(), ["driverId"] = slot["driverId"]?.DeepClone()
-                    });
+            copied[name] = root;
             Write(Path.Combine(folder, name + ".json"), root);
         }
-        Write(Path.Combine(folder, "manifest.json"), new JsonObject
-        {
-            ["appVersion"] = _environment.AppVersion,
-            ["settingsSchemaVersion"] = versions.GetValueOrDefault("settings"),
-            ["sitesSchemaVersion"] = versions.GetValueOrDefault("sites"),
-            ["trigger"] = trigger,
-            ["createdUtc"] = _time.GetUtcNow().UtcDateTime.ToString("O", CultureInfo.InvariantCulture),
-            ["windowsVersion"] = _environment.WindowsVersion,
-            ["dotNetVersion"] = _environment.DotNetVersion,
-            ["ascomPlatformVersion"] = Ascom(),
-            ["slots"] = slots
-        });
-    }
-
-    private string? Ascom()
-    {
-        try
-        {
-            return _environment.AscomPlatformVersion();
-        }
-        catch (Exception e)
-        {
-            _log(true, $"The ASCOM Platform's version could not be read: {e.Message}");
-            return null;
-        }
-    }
-
-    // Switched off, and without the ntfy topic, which works as a password.
-    private static void Quieten(JsonObject phone)
-    {
-        foreach (var name in phone.Select(p => p.Key).ToList())
-            if (name.Equals("on", StringComparison.OrdinalIgnoreCase)) phone[name] = false;
-            else if (name.Equals("ntfy", StringComparison.OrdinalIgnoreCase) && phone[name] is JsonObject ntfy)
-                foreach (var key in ntfy.Select(p => p.Key)
-                             .Where(k => k.Equals("topic", StringComparison.OrdinalIgnoreCase)).ToList())
-                    ntfy[key] = "";
-    }
-
-    // Wherever it is, and however its name is typed.
-    private static void Strip(JsonNode? node)
-    {
-        switch (node)
-        {
-            case JsonObject o:
-                foreach (var name in o.Select(p => p.Key)
-                             .Where(k => k.Equals("accessCodeHash", StringComparison.OrdinalIgnoreCase)).ToList())
-                    o.Remove(name);
-                // Run from a copy, the alerts would go to the phone of the person it was copied from.
-                foreach (var phone in o.Where(p => p.Key.Equals("phoneAlerts", StringComparison.OrdinalIgnoreCase))
-                             .Select(p => p.Value).OfType<JsonObject>().ToList())
-                    Quieten(phone);
-                foreach (var property in o) Strip(property.Value);
-                break;
-            case JsonArray a:
-                foreach (var item in a) Strip(item);
-                break;
-        }
+        Write(Path.Combine(folder, "manifest.json"), SetContents.Manifest(
+            _environment, _time, trigger, copied.GetValueOrDefault("settings"), copied.GetValueOrDefault("sites"),
+            _environment.AppVersion, sequence: null));
+        return whole;
     }
 
     private static void Write(string path, JsonObject content) =>
         File.WriteAllText(path, content.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
 
     // Built beside the old one and swapped in by renaming, so that Latest is never part of two copies.
-    private void ReplaceLatest(string from)
+    // False if a file had to be left out.
+    private bool ReplaceLatest(string trigger)
     {
         var next = Path.Combine(_root, ".latest-" + Guid.NewGuid().ToString("N"));
         var old = Path.Combine(_root, ".old-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(next);
         try
         {
-            foreach (var file in Directory.GetFiles(from))
-                File.Copy(file, Path.Combine(next, Path.GetFileName(file)));
+            var whole = Fill(next, trigger);
             if (Directory.Exists(Latest)) Directory.Move(Latest, old);
             try
             {
@@ -494,6 +483,7 @@ public sealed partial class SnapshotService : IDisposable
                 if (Directory.Exists(old)) Directory.Move(old, Latest);
                 throw;
             }
+            return whole;
         }
         finally
         {
@@ -503,23 +493,10 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    // Only folders named as snapshots are named are counted or removed.
-    private void Prune()
-    {
-        foreach (var folder in Directory.GetDirectories(Snapshots)
-                     .Where(d => SnapshotName().IsMatch(Path.GetFileName(d)))
-                     .OrderByDescending(Directory.GetCreationTimeUtc)
-                     .ThenByDescending(Path.GetFileName, StringComparer.Ordinal)
-                     .Skip(Kept))
-            Directory.Delete(folder, true);
-    }
-
     // What a process that ended part way left behind.
     private void Tidy()
     {
-        var left = Directory.GetDirectories(Snapshots, ".tmp-*")
-            .Concat(Directory.GetDirectories(_root, ".latest-*"))
-            .Concat(Directory.GetDirectories(_root, ".old-*"));
+        var left = Directory.GetDirectories(_root, ".latest-*").Concat(Directory.GetDirectories(_root, ".old-*"));
         foreach (var folder in left) Attempt("removing a part snapshot", () => Directory.Delete(folder, true));
     }
 
@@ -543,6 +520,13 @@ public sealed partial class SnapshotService : IDisposable
         }
     }
 
-    [GeneratedRegex(@"^\d{4}-\d{2}-\d{2}_\d{6}_")]
-    private static partial Regex SnapshotName();
+    // The whole of a name that a released version gave a copy: 2026-12-25_193243_startup, with _2 and so on for those
+    // that fell in one second. A longer name is one a person gave, to a copy meant to be kept.
+    [GeneratedRegex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{6}_(startup|save|migration|shutdown|support)"
+                    + @"(_([2-9]|[1-9][0-9]+))?\z")]
+    private static partial Regex DatedName();
+
+    // The whole of the name a released version gave a copy while it wrote it: a GUID, in small letters with no dashes.
+    [GeneratedRegex(@"^\.tmp-[0-9a-f]{32}\z")]
+    private static partial Regex StoppedName();
 }

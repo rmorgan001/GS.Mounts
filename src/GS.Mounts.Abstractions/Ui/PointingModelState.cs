@@ -154,8 +154,8 @@ public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, 
     /// <summary>Its score, by its latest series that can be judged.</summary>
     public ModelScoreState Score { get; init; } = new(0, "TooFewSyncs", null, 0);
 
-    /// <summary>Every sync in the model.</summary>
-    public int Syncs { get; init; }
+    /// <summary>Every sync in the model, or null while another program holds its points log.</summary>
+    public int? Syncs { get; init; }
 
     /// <summary>Its latest setup's fit, as a frame is compared; null with no sync in use.</summary>
     public FrameState? Latest { get; init; }
@@ -167,8 +167,11 @@ public sealed record PointingModelEntry(Guid Id, string Name, string Telescope, 
     public double DeclinationSpanDegrees { get; init; }
 }
 
-/// <summary>A deleted model that can still be brought back.</summary>
-public sealed record DeletedModelState(Guid Id, string Name, DateTimeOffset DeletedUtc, int Measurements);
+/// <summary>
+/// A deleted model that can still be brought back. Its measurements are null while another program holds its points
+/// log.
+/// </summary>
+public sealed record DeletedModelState(Guid Id, string Name, DateTimeOffset DeletedUtc, int? Measurements);
 
 /// <summary>The pointing model of one mount as its card shows it: nothing while the server's switch is off or the mount is not connected.</summary>
 public sealed record PointingModelState
@@ -190,6 +193,9 @@ public sealed record PointingModelState
 
     /// <summary>The active model's name.</summary>
     public string ModelName { get; init; } = "";
+
+    /// <summary>The active model has a change that is in use and could not be saved to its file yet.</summary>
+    public bool ModelUnsaved { get; init; }
 
     /// <summary>Every sync in the active model, of every setup.</summary>
     public int ModelMeasurements { get; init; }

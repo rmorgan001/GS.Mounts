@@ -408,6 +408,151 @@ public sealed class SiteManagerTests : IDisposable
         Open().GetAll().Count.ShouldBe(1);
     }
 
+    // The sites are there to be used, and neither file changes.
+    [Fact]
+    public void A_damaged_file_of_a_newer_version_leaves_the_sites_of_a_good_backup_in_use_and_nothing_is_written()
+    {
+        const string text = "{ \"schemaVersion\": 99, \"sites\": [ torn";
+        Open().Create(Input("a"));
+        File.Move(FilePath, _folder.File("sites.json.bak"), overwrite: true);
+        var backup = File.ReadAllText(_folder.File("sites.json.bak"));
+        File.WriteAllText(FilePath, text);
+        var files = Directory.GetFiles(_folder.Path).Order(StringComparer.Ordinal).ToArray();
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["a"]);
+        sites.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            w => w.ShouldContain("newer version (schema 99)"),
+            w => w.ShouldContain("The contents come from sites.json.bak"));
+        foreach (var name in new[] { "b", "c" }) sites.Create(Input(name));
+        Directory.GetFiles(_folder.Path).Order(StringComparer.Ordinal).ShouldBe(files);
+        File.ReadAllText(FilePath).ShouldBe(text);
+        File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(backup);
+    }
+
+    [Fact]
+    public void The_warning_of_a_damaged_newer_backup_of_the_sites_says_how_to_save_changes_again()
+    {
+        const string text = "{ \"schemaVersion\": 99, torn";
+        Open().Create(Input("a"));
+        File.Move(FilePath, _folder.File("sites.v1.bak"));
+        File.WriteAllText(_folder.File("sites.json.bak"), text);
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["a"]);
+        sites.IsReadOnly.ShouldBeTrue();
+        sites.Warning.ShouldNotBeNull().ShouldEndWith(
+            " To save changes again, move sites.json.bak to another folder, copy sites.v1.bak to a new sites.json.bak, "
+            + "and restart GS.Mounts.");
+        File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(text);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ torn")]
+    public void With_a_backup_of_the_sites_of_a_newer_version_in_use_the_warning_says_that_no_site_is_saved(string? file)
+    {
+        const string text = """
+            { "schemaVersion": 99, "nextId": 2,
+              "sites": [ { "id": 1, "name": "a", "latitudeDeg": 51, "longitudeDeg": 0, "elevationM": 0 } ] }
+            """;
+        File.WriteAllText(_folder.File("sites.json.bak"), text);
+        if (file is not null) File.WriteAllText(FilePath, file);
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["a"]);
+        sites.IsReadOnly.ShouldBeTrue();
+        sites.Warning.ShouldNotBeNull().ShouldEndWith(
+            " The contents come from sites.json.bak. That was written by a newer version (schema 99), so changes won't "
+            + "be saved. To save changes again, install the newest version of GS.Mounts that you have used.");
+        foreach (var name in new[] { "b", "c" }) sites.Create(Input(name));
+        File.Exists(FilePath).ShouldBeFalse();
+        File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(text);
+    }
+
+    // An entry that cannot be used stays in the file. What is no list has no place in the file that is written.
+    [Fact]
+    public void Sites_that_are_no_list_are_kept_in_a_file_no_save_replaces()
+    {
+        const string text = """{ "schemaVersion": 1, "nextId": 4, "sites": { "id": 3, "name": "lost" } }""";
+        File.WriteAllText(FilePath, text);
+
+        var sites = new SiteManager(_folder.Path, _settings, _time, appVersion: "0.1.14");
+        foreach (var name in new[] { "a", "b" }) sites.Create(Input(name));
+
+        var kept = Directory.GetFiles(_folder.Path, "sites.dropped-*.json").ShouldHaveSingleItem();
+        File.ReadAllText(kept).ShouldBe(text);
+        sites.LoadMessages.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            m => m.ShouldContain("\"lost\""), m => m.ShouldContain(Path.GetFileName(kept)));
+    }
+
+    [Fact]
+    public void A_site_whose_number_is_used_twice_stays_in_the_file_through_every_save()
+    {
+        File.WriteAllText(FilePath, """
+            { "schemaVersion": 1, "sites": [
+              { "id": 1, "name": "first", "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3 },
+              { "id": 1, "name": "second", "latitudeDeg": 4, "longitudeDeg": 5, "elevationM": 6 } ] }
+            """);
+
+        var sites = new SiteManager(_folder.Path, _settings, _time, appVersion: "0.1.14");
+        foreach (var name in new[] { "a", "b" }) sites.Create(Input(name));
+
+        File.ReadAllText(FilePath).ShouldContain("\"second\"");
+        sites.Warning.ShouldNotBeNull().ShouldContain("1 site in sites.json cannot be used");
+        Directory.GetFiles(_folder.Path, "sites.dropped-*").ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("latitudeDeg", "1e400")]
+    [InlineData("elevationM", "-1e400")]
+    [InlineData("id", "1e30")]
+    [InlineData("id", "99999999999999999999")]
+    [InlineData("horizon", "[ null ]")]
+    [InlineData("horizon", """[ { "azimuthDegrees": 1e400, "altitudeDegrees": 1 } ]""")]
+    public void A_site_with_a_value_that_cannot_be_read_stays_in_the_file_and_the_others_are_used(
+        string name, string value)
+    {
+        var entry = new JsonObject
+        {
+            ["id"] = 1, ["name"] = "bad", ["latitudeDeg"] = 1, ["longitudeDeg"] = 2, ["elevationM"] = 3
+        };
+        entry[name] = "VALUE";
+        File.WriteAllText(FilePath, $$"""
+            { "schemaVersion": 1, "sites": [ {{entry.ToJsonString().Replace("\"VALUE\"", value)}},
+              { "id": 2, "name": "good", "latitudeDeg": 4, "longitudeDeg": 5, "elevationM": 6 } ] }
+            """);
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["good"]);
+        sites.LoadMessages[0].ShouldContain(JsonNode.Parse(value)!.ToJsonString());
+        sites.Create(Input()).Id.ShouldBe(3);
+        File.ReadAllText(FilePath).ShouldContain("\"bad\"");
+        Open().GetAll().Count.ShouldBe(2);
+    }
+
+    [Theory]
+    [InlineData("1", "2147483647")]
+    [InlineData("2147483647", "1")]
+    public void A_new_site_gets_a_free_number_when_the_highest_there_can_be_is_used(string id, string nextId)
+    {
+        File.WriteAllText(FilePath, $$"""
+            { "schemaVersion": 1, "nextId": {{nextId}}, "sites": [
+              { "id": {{id}}, "name": "first", "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3 },
+              { "id": 2, "name": "second", "latitudeDeg": 1, "longitudeDeg": 2, "elevationM": 3 } ] }
+            """);
+        var sites = Open();
+
+        foreach (var name in new[] { "a", "b" }) sites.Create(Input(name));
+
+        Open().GetAll().Count.ShouldBe(4);
+        sites.GetAll().Select(s => s.Id).ShouldBeUnique();
+    }
+
     [Fact]
     public void A_newer_file_is_read_but_never_written()
     {

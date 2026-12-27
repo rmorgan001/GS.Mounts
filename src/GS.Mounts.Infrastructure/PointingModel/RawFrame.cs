@@ -171,6 +171,9 @@ public sealed class RawFrame
         return true;
     }
 
+    /// <summary>Whether a write of an axis (0 or 1) is waiting for its sync.</summary>
+    internal bool IsWritten(int axis) => _written[axis];
+
     /// <summary>Forgets that writes are waiting for a sync: ones that no capture followed (a ReSync, a failed sync).</summary>
     public void ClearWrites() => _written[0] = _written[1] = false;
 

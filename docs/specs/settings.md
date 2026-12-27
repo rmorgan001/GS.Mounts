@@ -5,7 +5,9 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 ## Location
 - One file: %ProgramData%\GreenSwampMounts\settings.json. Only GS.Mounts.LocalServer writes it.
 - Never store settings in the install folder. The installer never installs, overwrites or deletes settings.json;
-  uninstall leaves the folder (optional unchecked "remove settings" task only).
+  uninstall always leaves the folder (there is no box to remove it, from 0.1.14).
+- Copies of the settings, sites, PEC curves and pointing models by version, and what happens at a change of version:
+  [settings-backups.md](settings-backups.md).
 - ASCOM Profile stores only the Chooser registration/description per ProgID, nothing else.
 
 ## Structure
@@ -48,6 +50,9 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - Added 2026-12-25, from the review of those fixes: the same when loading changes the position a slot is parked at
   without removing it (a number in it that cannot be read is dropped alone, which leaves other angles). A slot
   parked at one position stays parked when another is changed.
+- Added 2026-12-26, the exception: a set put back at a change of version (settings-backups.md) comes back as it was
+  saved. Whether each mount is parked, PEC's note of what its step count counts from and each mount's frame.json are
+  as the set has them, and the user is told to check where each mount stands before moving it.
 - A park or unpark that cannot be saved raises an alert until a later one is saved.
 - A mount's settings file (`ISettingsFiles.ImportSlot`) never says how the mount stands now: whether it is parked,
   and what its step count counts from for PEC (`PecSettings.Lineage`, `StepOffset`), stay the slot's own, whichever
@@ -78,7 +83,36 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   warning on Overview ("written by a newer version; changes won't be saved").
 - Preserve unknown JSON fields when saving.
 - Corrupt JSON: rename to settings.corrupt-{yyyyMMdd-HHmmss}.json, try newest .bak, else defaults; log and show on
-  Overview.
+  Overview. The same is done with a file holding text with half of a character that takes two (such as "\ud800"), and
+  with one whose reading fails in any way not foreseen: no file can stop the server starting. A file with a newer
+  schemaVersion is left in place all the same, as above, if that number can still be read: it has to come before the
+  place where the file is damaged. The newest good .bak is then used for that run, or else defaults, and nothing is
+  saved; the warning says that a newer version wrote the file, and which .bak was used. A damaged
+  settings.json.bak that a newer version wrote is not written over either: whatever is used in its place, nothing is
+  saved in that run, and the warning says that too. It ends with how to save changes again. With a backup in use that
+  is not of a newer version (here settings.v2.bak): "To save changes again, move settings.json.bak to another
+  folder, copy settings.v2.bak to a new settings.json.bak, and restart GS.Mounts." With defaults in use: "To save
+  changes again, move settings.json.bak to another folder and restart GS.Mounts." A damaged settings.v{N}.bak of a newer
+  version does not stop saving, as no save writes over it.
+- When the .bak in use in place of a missing or damaged file was itself written by a newer version, nothing is saved in
+  that run either, and the warning now says so: "The contents come from settings.json.bak. That was written by a newer
+  version (schema 99), so changes won't be saved. To save changes again, install the newest version of GS.Mounts that
+  you have used." Beside a damaged newer settings.json.bak it says: "The contents come from settings.v98.bak. That and
+  settings.json.bak, which cannot be read, were written by a newer version, so changes won't be saved.", and then the
+  same advice.
+- All of this advice on how to save changes again is left out while another program holds one of the other backups, as
+  that one may be read at the next start. The same holds for sites.json, with its own names. With every mount simulated
+  nothing is saved in any case, whatever is moved or copied; a separate alert says so.
+- A number too large to read (such as 1e400) is reset alone, as any other value that cannot be read. A site holding one
+  stays in sites.json unused, as any other site that cannot be used.
+- A mount entry whose slot number is already used or is not 1 to 6, one that is reset whole to defaults, and mounts
+  or sites that are not a list have no place in the file a save writes. The file as it was is therefore first kept
+  beside it as settings.dropped-{yyyyMMdd-HHmmss}.json (sites.dropped-... for sites.json). This is done at the start
+  that finds such a thing, before anything is saved, and the start's warning names the file. Nothing the program does
+  replaces or removes such a file; an identical one that is already there is used again. Until it can be made, nothing
+  is saved.
+- If settings.v{old}.bak cannot be written, the file is not upgraded: its contents are used in memory, nothing is saved
+  in that run, and the warning names the .bak. The same copy is made of an older .bak that is recovered from.
 - A migration step throws: stop, leave the original file untouched, use backup or defaults, log. Never write a
   half-migrated file.
 

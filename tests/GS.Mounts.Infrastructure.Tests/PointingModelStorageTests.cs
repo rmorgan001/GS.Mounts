@@ -13,8 +13,11 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.PointingModel;
+using GS.Mounts.Infrastructure.Tests.Fakes;
 using Shouldly;
 
 namespace GS.Mounts.Infrastructure.Tests;
@@ -107,13 +110,14 @@ public sealed class PointingModelStorageTests : IDisposable
     public void A_frame_file_that_is_not_a_valid_frame_is_moved_aside_and_nothing_loads()
     {
         Directory.CreateDirectory(_folder);
-        File.WriteAllText(Path.Combine(_folder, "frame.json"), "{\"SchemaVersion\":7,\"Raw\":[1]}");
+        File.WriteAllText(Path.Combine(_folder, "frame.json"), "{\"SchemaVersion\":1,\"FrameId\":\"\"}");
 
         var loaded = new PointingModelStorage(_folder).LoadFrame(out var problem);
 
         loaded.ShouldBeNull();
         problem.ShouldNotBeNull();
         File.Exists(Path.Combine(_folder, "frame.json")).ShouldBeFalse();
+        Directory.GetFiles(Path.Combine(_folder, "corrupt")).ShouldHaveSingleItem();
     }
 
     [Fact]
@@ -267,5 +271,207 @@ public sealed class PointingModelStorageTests : IDisposable
         {
             File.SetAttributes(Path.Combine(_folder, "frame.json"), FileAttributes.Normal);
         }
+    }
+
+    private const string NewerFrame = """{ "SchemaVersion": 2, "FrameId": "another shape", "Raw": { "ra": 1 } }""";
+    private const string LeftFrame =
+        "The pointing frame was written by a newer version of GS.Mounts and is left as it is";
+
+    private string Frame => Path.Combine(_folder, "frame.json");
+
+    private sealed class Step(Action<JsonObject> apply) : ISettingsMigration
+    {
+        public int From => 1;
+        public void Apply(JsonObject root) => apply(root);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // a backup this build could read
+    public void A_frame_file_in_a_newer_format_is_left_where_it_is_and_nothing_is_saved_over_it(bool olderBackup)
+    {
+        if (olderBackup)
+        {
+            new PointingModelStorage(_folder).SaveFrame(State(1));
+            File.Move(Frame, Frame + ".bak");
+        }
+
+        FolderState.Put(Frame, NewerFrame);
+        var before = FolderState.Of(_folder);
+        var storage = new PointingModelStorage(_folder);
+
+        storage.LoadFrame(out var problem).ShouldBeNull();
+        problem.ShouldBe(LeftFrame);
+        storage.FrameIsNewer.ShouldBeTrue();
+        storage.SaveFrame(State(2)).ShouldBeFalse();
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_newer_backup_of_a_damaged_frame_is_left_where_it_is_and_no_frame_is_saved()
+    {
+        FolderState.Put(Frame, "{ not json");
+        FolderState.Put(Frame + ".bak", NewerFrame);
+        var before = FolderState.Of(_folder, name => name == "frame.json.bak");
+        var storage = new PointingModelStorage(_folder);
+
+        storage.LoadFrame(out _).ShouldBeNull();
+        storage.FrameIsNewer.ShouldBeTrue();
+        storage.SaveFrame(State()).ShouldBeFalse();
+
+        File.Exists(Frame).ShouldBeFalse();
+        FolderState.Of(_folder, name => name.StartsWith("frame", StringComparison.Ordinal)).ShouldBe(before);
+    }
+
+    [Theory]
+    [InlineData(false)] // gone
+    [InlineData(true)]  // one this build can read in its place
+    public void Frames_are_saved_again_only_after_a_load_finds_no_newer_frame(bool replaced)
+    {
+        FolderState.Put(Frame, NewerFrame);
+        var storage = new PointingModelStorage(_folder);
+        storage.LoadFrame(out _);
+        File.Delete(Frame);
+        if (replaced) new PointingModelStorage(_folder).SaveFrame(State(1)).ShouldBeTrue();
+
+        storage.SaveFrame(State(2)).ShouldBeFalse("nothing has been loaded since");
+        storage.FrameIsNewer.ShouldBeTrue();
+        (storage.LoadFrame(out var problem) is not null).ShouldBe(replaced);
+
+        problem.ShouldBeNull();
+        storage.FrameIsNewer.ShouldBeFalse();
+        storage.SaveFrame(State(3)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void A_newer_frame_no_load_has_seen_is_not_saved_over()
+    {
+        FolderState.Put(Frame, NewerFrame);
+        var before = FolderState.Of(_folder);
+        var storage = new PointingModelStorage(_folder);
+
+        storage.SaveFrame(State()).ShouldBeFalse();
+
+        storage.FrameIsNewer.ShouldBeTrue();
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_newer_backup_beside_a_frame_in_use_is_not_written_over()
+    {
+        var storage = new PointingModelStorage(_folder);
+        storage.SaveFrame(State(1));
+        FolderState.Put(Frame + ".bak", NewerFrame);
+        var before = FolderState.Of(_folder, name => name == "frame.json.bak");
+
+        storage.SaveFrame(State(2)).ShouldBeTrue();
+
+        storage.LoadFrame(out _)!.Raw.ShouldBe([2, 6]);
+        FolderState.Of(_folder, name => name == "frame.json.bak").ShouldBe(before);
+    }
+
+    [Fact]
+    public void An_older_frame_is_brought_up_to_date_when_there_is_a_step()
+    {
+        new PointingModelStorage(_folder).SaveFrame(State());
+        var before = File.ReadAllBytes(Frame);
+        var storage = new PointingModelStorage(_folder)
+        {
+            Format = 2, Steps = [new Step(root => root["StartReason"] = "stepped")],
+        };
+
+        var loaded = storage.LoadFrame(out var problem);
+
+        problem.ShouldBeNull();
+        (loaded!.SchemaVersion, loaded.StartReason).ShouldBe((2, "stepped"));
+        File.ReadAllBytes(Frame + ".v1.bak").ShouldBe(before);
+        storage.SaveFrame(State(9)).ShouldBeTrue();
+        JsonNode.Parse(File.ReadAllText(Frame))!["SchemaVersion"]!.GetValue<int>().ShouldBe(2);
+        storage.LoadFrame(out _)!.Raw.ShouldBe([9, 6]);
+    }
+
+    [Fact]
+    public void An_older_frame_with_no_step_is_left_where_it_is_and_nothing_is_saved_over_it()
+    {
+        new PointingModelStorage(_folder).SaveFrame(State());
+        var before = FolderState.Of(_folder);
+        var storage = new PointingModelStorage(_folder) { Format = 2 };
+
+        storage.LoadFrame(out var problem).ShouldBeNull();
+        problem.ShouldBe("The pointing frame could not be brought up to date and is left as it is");
+        storage.FrameIsNewer.ShouldBeFalse();
+        storage.SaveFrame(State(2)).ShouldBeFalse();
+
+        FolderState.Of(_folder).ShouldBe(before);
+    }
+
+    [Theory]
+    [InlineData(FileShare.None, false)]
+    [InlineData(FileShare.Delete, false)] // one that lets the file be moved
+    [InlineData(FileShare.None, true)]
+    [InlineData(FileShare.Delete, true)]
+    public void A_frame_another_program_holds_is_left_where_it_is_and_is_read_when_let_go(FileShare share, bool backup)
+    {
+        // Either the frame, with a backup of another beside it, or the backup alone.
+        var saved = State(2);
+        new PointingModelStorage(_folder).SaveFrame(State(1));
+        new PointingModelStorage(_folder).SaveFrame(saved);
+        if (backup) File.Move(Frame, Frame + ".bak", overwrite: true);
+        var before = FolderState.Of(_folder);
+        var waits = 0;
+        var storage = new PointingModelStorage(_folder) { Wait = () => waits++ };
+
+        using (new FileStream(backup ? Frame + ".bak" : Frame, FileMode.Open, FileAccess.Read, share))
+        {
+            storage.LoadFrame(out var problem).ShouldBeNull("the backup is not to be used in its place");
+            problem.ShouldBe("The pointing frame could not be read just now and is left as it is");
+            storage.FrameLeft.ShouldBe(problem);
+            storage.FrameIsNewer.ShouldBeFalse("it is not known to be");
+            storage.SaveFrame(State(3)).ShouldBeFalse();
+        }
+
+        waits.ShouldBe(9);
+        storage.SaveFrame(State(3)).ShouldBeFalse("nothing has been loaded since");
+        FolderState.Of(_folder).ShouldBe(before);
+        storage.LoadFrame(out var none)!.FrameId.ShouldBe(saved.FrameId);
+        none.ShouldBeNull();
+        storage.SaveFrame(State(4)).ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Why_a_step_for_the_frame_failed_is_in_the_log()
+    {
+        new PointingModelStorage(_folder).SaveFrame(State());
+        var lines = new List<string>();
+        var storage = new PointingModelStorage(_folder)
+        {
+            Format = 2, Steps = [new Step(_ => throw new InvalidOperationException("no such axis"))],
+        };
+        storage.Report += lines.Add;
+
+        storage.LoadFrame(out _).ShouldBeNull();
+
+        lines.ShouldHaveSingleItem().ShouldContain("no such axis");
+        lines[0].ShouldStartWith("file|left|file=frame.json|error=");
+    }
+
+    [Fact]
+    public void A_sync_that_is_in_the_log_twice_counts_once_and_a_change_made_to_it_stands()
+    {
+        const string log = "points.jsonl";
+        var storage = new PointingModelStorage(_folder);
+        var (first, second) = (Sync(), Sync());
+        storage.Append(first).ShouldBeTrue();
+        var line = File.ReadAllText(Path.Combine(_folder, log));
+        storage.Append(first with { Id = Guid.NewGuid(), Changes = first.Id, Pinned = true }).ShouldBeTrue();
+        storage.Append(second).ShouldBeTrue();
+        File.AppendAllText(Path.Combine(_folder, log), line);
+
+        var read = storage.LoadPoints([]);
+
+        read.Select(r => (r.Id, r.Pinned)).ShouldBe([(first.Id, true), (second.Id, false)]);
+
+        static MeasurementRecord Sync() => new() { Id = Guid.NewGuid(), FrameId = Guid.NewGuid() };
     }
 }

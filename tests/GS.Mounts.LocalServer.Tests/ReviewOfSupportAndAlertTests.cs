@@ -123,6 +123,37 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
         _alerts.All().ShouldNotContain(a => a.Message == loaded.Settings.Warning && a.Key != "settings.file");
     }
 
+    // The backup says that a mount is parked and has a site that cannot be used: more is said after each warning.
+    [Fact]
+    public void What_to_do_about_a_damaged_newer_backup_is_said_once_for_each_file_wherever_it_is_shown()
+    {
+        var data = Directory.CreateDirectory(_folder).FullName;
+        foreach (var name in new[] { "settings", "sites" })
+            File.WriteAllText(Path.Combine(data, name + ".json.bak"), "{ \"schemaVersion\": 99, torn");
+        File.WriteAllText(Path.Combine(data, "settings.v2.bak"),
+            """{ "schemaVersion": 3, "slots": [ { "slot": 1, "driverId": "Simulator", "park": { "atPark": true } } ] }""");
+        File.WriteAllText(Path.Combine(data, "sites.v1.bak"),
+            """{ "schemaVersion": 1, "nextId": 2, "sites": [ { "id": 1, "name": "bad", "latitudeDeg": 999 } ] }""");
+        using var loaded = ServerData.Open(
+            new DataLocation(data, null, null, null), [new SimulatorDriverFactory()]);
+        using var watcher = new AlertWatcher(_h.Slots, loaded.Settings, loaded.Sites, _alerts);
+
+        loaded.RaiseLoadWarnings(_alerts);
+        watcher.Look();
+
+        loaded.Settings.Warning.ShouldNotBeNull().ShouldContain("No longer taken to be parked");
+        loaded.Sites.Warning.ShouldNotBeNull().ShouldContain("1 site in sites.json cannot be used");
+        var shown = new SlotDirectory(_h.Slots, loaded.Settings, sites: loaded.Sites).Warning.ShouldNotBeNull();
+        foreach (var name in new[] { "settings", "sites" })
+        {
+            var toDo = $"To save changes again, move {name}.json.bak to another folder";
+            shown.Split(toDo).Length.ShouldBe(2);
+            _alerts.All().Where(a => a.Message.Contains(toDo)).ShouldHaveSingleItem().Key.ShouldBe(name + ".file");
+        }
+
+        _alerts.All().Count(a => a.Message.Contains("No longer taken to be parked")).ShouldBe(1);
+    }
+
     // ---- What resolves a mount's alerts -----------------------------------------------------------------
 
     private SlotManager Connected()

@@ -159,7 +159,7 @@ public sealed class PointingModelTwoServicesTests : IDisposable
         var (first, free) = Outlasting(service =>
         {
             model = service.Result!.ModelId;
-            service.ChangeModel(model, "Renamed", "", "");
+            _ = service.ChangeModel(model, "Renamed", "", "");
         });
 
         var second = Service();

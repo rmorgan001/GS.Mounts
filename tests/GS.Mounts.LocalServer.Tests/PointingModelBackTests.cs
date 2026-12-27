@@ -135,6 +135,151 @@ public sealed class PointingModelBackTests
     }
 
     [Fact]
+    public async Task A_change_in_use_and_not_yet_in_the_file_is_not_said_to_be_saved()
+    {
+        var details = new PointingDetails();
+        await Drawn(State(Refractor), details);
+        details.Acknowledged = true;
+
+        (await Drawn(State(Refractor) with { ModelUnsaved = true }, details)).ShouldNotContain("Model saved");
+    }
+
+    [Theory]
+    [InlineData("Delete")]
+    [InlineData("Undo")]
+    [InlineData("New")]
+    [InlineData("Copy")]
+    [InlineData("Reset")]
+    [InlineData("Choose")]
+    [InlineData("Export")]
+    public async Task What_is_refused_is_said_under_the_buttons(string action)
+    {
+        const string why = "The pointing model Refractor was refused: another program holds Refractor.json";
+        ((Recorded)(object)_panel).Refusal = why;
+
+        var (page, script) = await Pressed(action, why);
+
+        page.ShouldContain($"<p class=\"error\" role=\"alert\">{why}</p>");
+        script.ShouldBeEmpty();
+    }
+
+    // The browser says of a download that is refused only that it failed: the server is asked first, and the file is
+    // fetched once it has said yes.
+    [Fact]
+    public async Task An_export_is_asked_for_first_and_then_fetched()
+    {
+        var (page, script) = await Pressed("Export");
+
+        page.ShouldNotContain("role=\"alert\"");
+        _calls.ShouldBe([$"PointingExportModel {Refractor}"]);
+        script.ShouldBe([$"gsmWindow.download export/pointingmodel/1/{Refractor}"]);
+        Source("PointingModelList.razor").ShouldContain("download @onclick=\"Export\" @onclick:preventDefault");
+        Source("../wwwroot/theme.js").ShouldContain("download: function (address)");
+    }
+
+    // The page after what a button does, once its question is answered with yes, and what was asked of the browser.
+    private async Task<(string Page, List<string> Script)> Pressed(string action, string? notBefore = null)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        var script = new NoScript();
+        services.AddSingleton<IJSRuntime>(script);
+        var made = new Made();
+        services.AddSingleton<IComponentActivator>(made);
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var parameters = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            ["State"] = State(Refractor, new DeletedModelState(Guid.NewGuid(), "Old", DateTimeOffset.UtcNow, 4)),
+            ["Details"] = new PointingDetails(), ["Panel"] = _panel, ["Slot"] = 1,
+        });
+
+        var page = await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            var root = await renderer.RenderComponentAsync<PointingModelList>(parameters);
+            if (notBefore is not null) root.ToHtmlString().ShouldNotContain(notBefore);
+            await (Task)typeof(PointingModelList).GetMethod(action, BindingFlags.NonPublic | BindingFlags.Instance)!
+                .Invoke(made.List,
+                    action == "Choose" ? [new ChangeEventArgs { Value = Reflector.ToString() }] : null)!;
+            typeof(ComponentBase).GetMethod("StateHasChanged", BindingFlags.NonPublic | BindingFlags.Instance)!
+                .Invoke(made.List, null);
+            return root.ToHtmlString();
+        });
+        return (page, script.Calls);
+    }
+
+    [Fact]
+    public async Task While_the_model_is_saved_nothing_can_be_typed_and_the_button_cannot_be_pressed_again()
+    {
+        var disabled = new System.Text.RegularExpressions.Regex(
+            "<(?:input|button)(?=[^>]*(?:name=\"pmModel(?:Name|Telescope|Note|Pier)\"|class=\"go\"))[^>]*\\sdisabled[^>]*>");
+
+        disabled.Matches(await Drawn(State(Refractor))).ShouldBeEmpty();
+        var page = await Drawn(State(Refractor), saving: true);
+
+        disabled.Matches(page).Count.ShouldBe(5, page);
+        page.ShouldMatch("<select[^>]*name=\"pmModelSite\"[^>]*\\sdisabled");
+    }
+
+    // What is typed is what was there when the button was pressed; what comes after it is kept.
+    [Fact]
+    public async Task What_is_typed_while_the_model_is_saved_is_kept_and_a_second_press_saves_nothing_twice()
+    {
+        var details = new PointingDetails();
+        details.Follow(State(Refractor));
+        details.Note = "first";
+        using var asked = new ManualResetEventSlim();
+        using var free = new ManualResetEventSlim();
+        ((Recorded)(object)_panel).Asked = () =>
+        {
+            asked.Set();
+            free.Wait(TimeSpan.FromMinutes(2));
+        };
+
+        var saving = details.SaveAsync(_panel, State(Refractor));
+        asked.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        details.Saving.ShouldBeTrue();
+        await details.SaveAsync(_panel, State(Refractor));
+        details.Note = "second";
+        free.Set();
+        await saving;
+
+        _calls.ShouldBe([$"PointingChangeModel {Refractor} Refractor 80 mm first False"]);
+        (details.Saving, details.Note, details.Acknowledged).ShouldBe((false, "second", false));
+        details.Follow(State(Refractor));
+        details.Note.ShouldBe("second");
+        await details.SaveAsync(_panel, State(Refractor));
+        details.Acknowledged.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_save_that_is_refused_keeps_what_is_typed_and_can_be_pressed_again()
+    {
+        var details = new PointingDetails();
+        details.Follow(State(Refractor));
+        details.Note = "typed";
+        ((Recorded)(object)_panel).Refusal = "refused";
+
+        await Should.ThrowAsync<InvalidOperationException>(() => details.SaveAsync(_panel, State(Refractor)));
+
+        (details.Saving, details.Note, details.Acknowledged).ShouldBe((false, "typed", false));
+    }
+
+    // Keeps the list of models that was made for a page, to press its buttons.
+    private sealed class Made : IComponentActivator
+    {
+        public PointingModelList? List { get; private set; }
+
+        public IComponent CreateInstance(Type componentType)
+        {
+            var made = (IComponent)Activator.CreateInstance(componentType)!;
+            List = made as PointingModelList ?? List;
+            return made;
+        }
+    }
+
+    [Fact]
     public void The_cards_own_save_is_for_the_settings_and_will_not_drop_what_is_typed_for_the_model()
     {
         var tab = Source("PointsTab.razor");
@@ -207,18 +352,20 @@ public sealed class PointingModelBackTests
         return File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", page));
     }
 
-    private async Task<string> Drawn(PointingModelState state, PointingDetails? details = null)
+    private async Task<string> Drawn(PointingModelState state, PointingDetails? details = null, bool saving = false)
     {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddLocalization();
         services.AddSingleton<IJSRuntime>(new NoScript());
+        details ??= new PointingDetails();
+        if (saving) details.Saving = true;
         await using var provider = services.BuildServiceProvider();
         await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
         return await renderer.Dispatcher.InvokeAsync(async () => (await renderer.RenderComponentAsync<PointingModelList>(
             ParameterView.FromDictionary(new Dictionary<string, object?>
             {
-                ["State"] = state, ["Details"] = details ?? new PointingDetails(), ["Panel"] = _panel, ["Slot"] = 1,
+                ["State"] = state, ["Details"] = details, ["Panel"] = _panel, ["Slot"] = 1,
             }))).ToHtmlString());
     }
 
@@ -302,7 +449,14 @@ public sealed class PointingModelBackTests
 
     private sealed class NoScript : IJSRuntime
     {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        public List<string> Calls { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Calls.Add($"{identifier} {string.Join(' ', args ?? [])}");
+            return default;
+        }
+
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
@@ -310,9 +464,17 @@ public sealed class PointingModelBackTests
     {
         public List<string> Calls { get; set; } = [];
 
+        /// <summary>Called as each thing is asked, before it is done.</summary>
+        public Action? Asked { get; set; }
+
+        /// <summary>What everything asked is refused with, or null.</summary>
+        public string? Refusal { get; set; }
+
         protected override object? Invoke(MethodInfo? method, object?[]? args)
         {
             Calls.Add($"{method!.Name} {string.Join(' ', args ?? [])}");
+            Asked?.Invoke();
+            if (Refusal is { } refusal) throw new InvalidOperationException(refusal);
             return method.ReturnType is { IsValueType: true } type && type != typeof(void) ? Activator.CreateInstance(type) : null;
         }
     }

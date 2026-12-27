@@ -109,7 +109,7 @@
                 mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
                 <strong>Shared</strong>: both may. These pages can always command the mount.</dd>
             <dt>Notices</dt>
-            <dd>A tick for each level of notice. On this mount’s pages and pop-out windows, the badge and the corner messages show only the ticked ones, from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. The Notices page keeps them all; see <a href="help#notices">Notices</a>.</dd>
+            <dd>A tick for each level of notice. On this mount’s pages and pop-out windows, the badge and the corner messages show only the ticked ones, from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Whatever is ticked, the notice of a change of version shows as a message on every page on the computer until it is closed or marked read. The Notices page keeps them all; see <a href="help#notices">Notices</a>.</dd>
             <dt>Voice</dt>
             <dd>How the mount is announced. With <strong>Voice announcements</strong>
                 ticked (off to start with) the server's computer says what this mount does: parking, tracking and its
@@ -579,7 +579,7 @@
         <p>Notices gathers what you should know of, in one place: <strong>Information</strong> for an advisory, a <strong>Warning</strong> that something is degraded or an action was refused, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again, until the notice is marked read; after that it is listed anew.</p>
         <dl>
             <dt>on a mount’s pages</dt>
-            <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge.</dd>
+            <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Whatever is ticked, the notice of a change of version shows as a message on every page on the computer until it is closed or marked read. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge.</dd>
             <dt>Menu and badge</dt>
             <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page shows them by level: errors and critical ones in red, warnings in amber, information in grey (a mount’s own pages count only the levels ticked on its Setup tab); a click goes to the Notices page. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
             <dt>Pop-up messages</dt>
@@ -617,9 +617,11 @@
             <li><code>sites.json</code>: the saved sites.</li>
             <li><code>*.bak</code>: earlier copies. A file from an older version is backed up before it is updated.</li>
         </ul>
-        <p>Uninstalling keeps this folder unless you chose to remove your settings.</p>
+        <p>Uninstalling keeps this folder.</p>
         <p>The session, error, monitor and chart logs are in <code>Documents\GS.Mounts</code>, kept for 7 days (or as many as are set on the <strong>Settings</strong> page). Their lines are laid out as GSServer’s, so GSServer’s log tools read them; after the time come an ID number, which names the entry in every log, and the mount. Uninstalling leaves them. Each mount has its own session and error logs, numbered by slot and kept in a folder of its own, such as <code>Mount1Logs\GSSessionLog1-…</code>; <code>ServerLogs</code> holds those of the server itself.</p>
-        <p>Copies of the settings and sites are kept there too: the newest in <code>LatestSettings</code> and the last 20 in <code>BackupSettings</code>, taken at start, after a save that changes a setting, before an upgrade, and at a clean exit. What the server saves for itself when the mount is parked, synced or connected takes no copy. <strong>Create support package</strong>, on the Settings page, the tray menu and the head of this help’s contents, takes a fresh copy and zips it with two days of logs. The copies and the package hold your site locations, never the access code.</p>
+        <p>A copy of the settings and sites is kept there too, in <code>LatestSettings</code>, for looking at and for support. <strong>Create support package</strong>, on the Settings page, the tray menu and the head of this help’s contents, takes a fresh copy and zips it with two days of logs. The copy and the package hold your site locations, never the access code.</p>
+        <p>The copies that can be put back are kept beside the settings themselves, in <code>C:\ProgramData\GreenSwampMounts\BackupSettings</code>. There is one folder for each version of GS.Mounts that has run on this computer, such as <code>GSMounts-0.1.14</code>, with that version’s settings, sites, PEC curves and pointing models, and the five sets before it in <code>Earlier</code>, numbered: the higher the number, the newer. A version that has run here before starts again from its own folder, and says so; a version new to this computer carries on with what the last one left. Send a support package, never this folder: it holds the access code’s line and the alert topic.</p>
+        <p>To put a set back by hand, stop GS.Mounts, copy the files and the two folders of a set in the running version’s folder into <code>C:\ProgramData\GreenSwampMounts</code>, and start it. Check where each mount stands before moving it: the parked record comes back as that set has it. To have the settings of the version before instead of this version’s own, stop GS.Mounts, delete this version’s folder in <code>BackupSettings</code>, and start it. To start over with new settings, or after uninstalling to remove everything, stop GS.Mounts and delete everything inside <code>C:\ProgramData\GreenSwampMounts</code>; to remove the logs, the latest copy and the support packages as well, delete <code>Documents\GS.Mounts</code>.</p>
         <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written to the Server folder of the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
     </section>
 
@@ -631,8 +633,11 @@
             <dt>A script is told the mount is read-only</dt>
             <dd>Set the mount's Control to <strong>Shared</strong> or <strong>API only</strong>.</dd>
             <dt>A message on the Overview about the settings file</dt>
-            <dd>A damaged file is renamed and the newest backup used. A file written by a newer version is read but not
-                changed.</dd>
+            <dd>A damaged file is renamed and the newest backup used. If a newer version wrote the
+                file in a format this one does not know, this version starts from a set it can use, its own or else
+                the nearest, and a notice says so; only if there is none is the newer file read, and not changed. PEC
+                curve and pointing model files in a newer format are left as they are and not used, and a notice names
+                them.</dd>
             <dt>An application's Chooser does not list the mounts, or shows other names</dt>
             <dd>Disconnect every mount, then open <strong>Settings</strong> and press <strong>Check
                 registration</strong> or <strong>Register</strong>.</dd>

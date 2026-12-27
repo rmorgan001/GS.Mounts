@@ -101,7 +101,7 @@ public sealed class InstallerTests
         CommandLine.Parse(["/unregister", "/unprofile"]).Unprofile.ShouldBeTrue();
     }
 
-    // The user's settings belong to the server: setup never writes them, and keeps them unless asked.
+    // The user's settings belong to the server: setup never writes them, and always keeps them.
     [Fact]
     public void It_leaves_the_users_settings_alone()
     {
@@ -117,28 +117,34 @@ public sealed class InstallerTests
             folder.Value.ShouldContain("Permissions: users-modify");
             folder.Value.ShouldContain("uninsneveruninstall");
         }
-        Regex.Match(Section("Tasks"), "^Name: \"removesettings\".*$", RegexOptions.Multiline).Value
-            .ShouldContain("unchecked");
     }
 
-    // An upgrade removes the old version first, which must not take the settings with it.
+    // The copies of the settings are in the data folder, so there is no box to remove it any more.
+    [Fact]
+    public void Uninstalling_never_removes_the_settings()
+    {
+        Section("Tasks").ShouldNotContain("removesettings");
+        Section("Registry").ShouldNotContain("RemoveSettings");
+        Section("Code").ShouldNotContain("DelTree");
+        Section("Code").ShouldNotContain("InitializeUninstall");
+        File.ReadAllText(ScriptPath).ShouldNotContain("RemoveSettings=");
+    }
+
+    // An upgrade removes the old version first. The uninstaller of 0.1.13 or earlier, installed with its box to
+    // remove the settings ticked, would delete them unless it is told to keep them.
     [Fact]
     public void An_upgrade_tells_the_old_uninstaller_to_keep_the_settings()
     {
-        var code = Section("Code");
-
-        code.ShouldContain("'/VERYSILENT /SUPPRESSMSGBOXES /KEEPSETTINGS'");
-        code.ShouldContain("CompareText(ParamStr(I), '/KEEPSETTINGS')");
+        Section("Code").ShouldContain("'/VERYSILENT /SUPPRESSMSGBOXES /KEEPSETTINGS'");
     }
 
-    // The owner's choice, 2026-12-25. Removing the settings stays a box to tick.
+    // The owner's choice, 2026-12-25.
     [Fact]
     public void A_desktop_shortcut_is_offered_ticked_and_made_only_if_it_stays_ticked()
     {
         var tasks = Section("Tasks").Split('\n').Select(l => l.Trim()).Where(l => l.StartsWith("Name:")).ToList();
 
         tasks.Single(t => t.Contains("\"desktopicon\"")).ShouldNotContain("unchecked");
-        tasks.Single(t => t.Contains("\"removesettings\"")).ShouldContain("Flags: unchecked");
         Section("Icons").ShouldContain("Name: \"{autodesktop}\\{#MyAppName}\"; Filename: \"{app}\\{#MyAppExe}\"; "
                                        + "Tasks: desktopicon");
     }

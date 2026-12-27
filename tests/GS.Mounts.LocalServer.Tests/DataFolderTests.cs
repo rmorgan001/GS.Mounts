@@ -21,7 +21,10 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Logging;
+using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Sites;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Web;
@@ -221,27 +224,79 @@ public sealed class DataFolderTests : IDisposable
         Everything(_normal).ShouldBeEmpty();
     }
 
+    // As left by 0.1.13, whose file says no version: this start writes it, and leaves the second entry out.
+    [Fact]
+    public void A_mount_entry_the_first_start_of_a_version_leaves_out_is_warned_of_with_the_file_that_has_it()
+    {
+        var text = $$"""
+            { "schemaVersion": {{SettingsService.CurrentVersion}}, "slots": [
+              { "slot": 1, "driverId": "Simulator", "displayName": "used" },
+              { "slot": 1, "driverId": "Simulator", "displayName": "left out" } ] }
+            """;
+        File.WriteAllText(Path.Combine(_normal, "settings.json"), text);
+        var environment = new SnapshotEnvironment("1.2.3", "w", "n", () => null);
+        using var alerts = new AlertService(_h.Monitor);
+
+        using var data = Open(Resolve(), folder => new SnapshotService(
+            folder, _logs, environment, (_, _) => { },
+            versions: new VersionFolders(
+                folder, environment, SettingsService.CurrentVersion, SiteManager.CurrentVersion, (_, _) => { }),
+            version: new BuildVersion(1, 2, 3)));
+        data.RaiseLoadWarnings(alerts);
+
+        data.Settings.GetSlot(1).DisplayName.ShouldBe("used");
+        File.ReadAllText(Path.Combine(_normal, "settings.json")).ShouldNotContain("left out");
+        var kept = Directory.GetFiles(_normal, "settings.dropped-*.json").ShouldHaveSingleItem();
+        File.ReadAllText(kept).ShouldBe(text);
+        var alert = alerts.All().ShouldHaveSingleItem();
+        alert.Severity.ShouldBe(AlertSeverity.Warning);
+        alert.Message.ShouldContain("left out");
+        alert.Message.ShouldContain(Path.GetFileName(kept));
+    }
+
     [Fact]
     public void Usual_data_is_snapshotted_before_an_upgrade_and_after_saves()
     {
         File.WriteAllText(Path.Combine(_normal, "settings.json"),
             "{ \"schemaVersion\": 1, \"slots\": [] }");
 
-        using var data = Open(Resolve(), folder => new SnapshotService(
-            folder, _logs, new SnapshotEnvironment("1", "w", "n", () => null), (_, _) => { },
-            debounce: TimeSpan.FromMilliseconds(50)));
+        var environment = new SnapshotEnvironment("1.2.3", "w", "n", () => null);
+        List<string> said = [];
+        void Log(bool failed, string message)
+        {
+            lock (said) said.Add(message);
+        }
 
-        var before = Directory.GetDirectories(Path.Combine(_logs, "BackupSettings")).ShouldHaveSingleItem();
-        before.ShouldEndWith("_migration");
-        JsonNode.Parse(File.ReadAllText(Path.Combine(before, "settings.json")))!["schemaVersion"]!.GetValue<int>()
-            .ShouldBe(1);
-        int Saves() => Directory.GetDirectories(Path.Combine(_logs, "BackupSettings"), "*_save*").Length;
+        using var data = Open(Resolve(), folder => new SnapshotService(
+            folder, _logs, environment, Log, debounce: TimeSpan.FromMilliseconds(50),
+            versions: new VersionFolders(
+                folder, environment, SettingsService.CurrentVersion, SiteManager.CurrentVersion, Log),
+            version: new BuildVersion(1, 2, 3)));
+
+        var latest = Path.Combine(_logs, "LatestSettings");
+        JsonNode Read(string copy, string name) => JsonNode.Parse(File.ReadAllText(Path.Combine(copy, name)))!;
+        Read(latest, "manifest.json")["trigger"]!.GetValue<string>().ShouldBe("migration");
+        Read(latest, "settings.json")["schemaVersion"]!.GetValue<int>().ShouldBe(1);
+
+        // The version's set is written last, so its word is that the whole copy has been made. Nothing is read
+        // before then, as a file held open would keep the copy from being replaced.
+        int Saves()
+        {
+            lock (said) return said.Count(m => m.Contains("(save) kept as set"));
+        }
+
         data.Settings.UpdateSlot(1, s => s with { DisplayName = "saved" });
         SessionHarness.Until(() => Saves() == 1, "the slot's snapshot");
+        Read(latest, "settings.json")["slots"]![0]!["displayName"]!.GetValue<string>().ShouldBe("saved");
+        // What was there before the upgrade is still to be had.
+        var before = Path.Combine(_normal, "BackupSettings", "GSMounts-1.2.3", "Earlier", "1");
+        Read(before, "settings.json")["schemaVersion"]!.GetValue<int>().ShouldBe(1);
         data.Settings.UpdateServer(data.Settings.Server with { Language = "de-DE" });
         SessionHarness.Until(() => Saves() == 2, "the server's snapshot");
+        Read(latest, "settings.json")["server"]!["language"]!.GetValue<string>().ShouldBe("de-DE");
         data.Sites.Create(new SiteInput("Here", 51, 0, 10, 10));
         SessionHarness.Until(() => Saves() == 3, "the site's snapshot");
+        File.ReadAllText(Path.Combine(latest, "sites.json")).ShouldContain("Here");
     }
 
     // ---- Simulate all -----------------------------------------------------------------------------------

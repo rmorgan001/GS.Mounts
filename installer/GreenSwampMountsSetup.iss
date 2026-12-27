@@ -64,11 +64,6 @@ Name: "it"; MessagesFile: "compiler:Languages\Italian.isl"
 Name: "zh"; MessagesFile: "Languages\ChineseSimplified.isl"
 
 [CustomMessages]
-en.RemoveSettings=Remove my settings when uninstalling
-fr.RemoveSettings=Supprimer mes réglages à la désinstallation
-de.RemoveSettings=Meine Einstellungen beim Deinstallieren entfernen
-it.RemoveSettings=Rimuovi le mie impostazioni alla disinstallazione
-zh.RemoveSettings=卸载时删除我的设置
 en.PreviousVersion=Setup will now remove the previous version. Your settings are kept.
 fr.PreviousVersion=Le programme d'installation va supprimer la version précédente. Vos réglages sont conservés.
 de.PreviousVersion=Das Setup entfernt nun die vorherige Version. Ihre Einstellungen bleiben erhalten.
@@ -89,10 +84,10 @@ zh.OldPlatform=需要 ASCOM Platform 7 或更高版本，当前安装的是 %1�
 ; Ticked unless the user unticks it: the owner looked for the shortcut after a first install on a laptop,
 ; 2026-12-25. An upgrade keeps what was chosen at the last install, so there the box must be ticked once.
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "removesettings"; Description: "{cm:RemoveSettings}"; Flags: unchecked
 
 [Dirs]
-; The server's settings. Never removed by the uninstaller itself. Logs go to each user's Documents\GS.Mounts.
+; The server's settings and the copies of them. Never removed by the uninstaller.
+; Logs go to each user's Documents\GS.Mounts.
 Name: "{commonappdata}\GreenSwampMounts"; Permissions: users-modify; Flags: uninsneveruninstall
 
 [Files]
@@ -106,8 +101,6 @@ Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExe}"; Tasks: deskto
 ; Start with Windows is the server's own entry, written when the person turns it on. Removed for whoever uninstalls;
 ; another person's own entry is not reachable from here.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "GreenSwampMounts"; Flags: uninsdeletevalue dontcreatekey
-; Read by the uninstaller.
-Root: HKLM; Subkey: "Software\GreenSwamp\Mounts"; ValueType: dword; ValueName: "RemoveSettings"; ValueData: "1"; Tasks: removesettings; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#MyAppExe}"; Parameters: "/register /{language}"; Flags: waituntilterminated
@@ -118,9 +111,6 @@ Filename: "{app}\{#MyAppExe}"; Parameters: "/unregister /unprofile"; Flags: wait
 [Code]
 const
   REQUIRED_PLATFORM = 7;
-
-var
-  RemoveSettings: Boolean;
 
 // The version is text such as 7.1; only its first number matters, and it is read without regard to locale.
 function InitializeSetup(): Boolean;
@@ -156,6 +146,7 @@ begin
     if RegQueryStringValue(HKLM, Key, 'UninstallString', Uninstaller) then
     begin
       SuppressibleMsgBox(CustomMessage('PreviousVersion'), mbInformation, MB_OK, IDOK);
+      // /KEEPSETTINGS is for the uninstaller of 0.1.13 or earlier, which could be set to remove the settings.
       Exec(RemoveQuotes(Uninstaller), '/VERYSILENT /SUPPRESSMSGBOXES /KEEPSETTINGS', '', SW_SHOWNORMAL,
         ewWaitUntilTerminated, ResultCode);
       Sleep(1000);
@@ -163,22 +154,4 @@ begin
   end;
   if CurStep = ssDone then
     FileCopy(ExpandConstant('{log}'), ExpandConstant('{app}\') + ExtractFileName(ExpandConstant('{log}')), False);
-end;
-
-function InitializeUninstall(): Boolean;
-var
-  Chosen: Cardinal;
-  I: Integer;
-begin
-  RemoveSettings := RegQueryDWordValue(HKLM, 'Software\GreenSwamp\Mounts', 'RemoveSettings', Chosen) and (Chosen = 1);
-  for I := 1 to ParamCount do
-    if CompareText(ParamStr(I), '/KEEPSETTINGS') = 0 then
-      RemoveSettings := False;
-  Result := True;
-end;
-
-procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
-begin
-  if (CurUninstallStep = usPostUninstall) and RemoveSettings then
-    DelTree(ExpandConstant('{commonappdata}\GreenSwampMounts'), True, True, True);
 end;

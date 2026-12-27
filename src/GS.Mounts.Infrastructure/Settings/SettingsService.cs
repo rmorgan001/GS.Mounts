@@ -48,10 +48,12 @@ public sealed class SettingsService : ISettingsService
     /// <param name="drivers">The installed drivers' settings.</param>
     /// <param name="upgrading">Called before an upgrade changes the file.</param>
     /// <param name="memoryOnly">The file is read and never changed; changes are held until the server closes.</param>
+    /// <param name="appVersion">The running version, which the file is to say wrote it; null writes none.</param>
     public SettingsService(
         string directory, IReadOnlyList<IDriverSettingsSchema>? drivers = null, Action? upgrading = null,
-        bool memoryOnly = false)
-        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2(), new V2ToV3()], upgrading, memoryOnly)
+        bool memoryOnly = false, string? appVersion = null)
+        : this(directory, drivers ?? [], CurrentVersion, [new V1ToV2(), new V2ToV3()], upgrading, memoryOnly,
+            appVersion)
     {
     }
 
@@ -80,12 +82,13 @@ public sealed class SettingsService : ISettingsService
     /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
     internal SettingsService(
         string? directory, IReadOnlyList<IDriverSettingsSchema> drivers, int currentVersion,
-        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false)
+        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false,
+        string? appVersion = null)
     {
         _drivers = drivers;
         _store = new JsonStore<SettingsData>(
             directory, "settings", currentVersion, steps, new SettingsData(new ServerSettings(), []),
-            new SettingsReader(drivers).Read, Write, upgrading, memoryOnly, _read);
+            new SettingsReader(drivers).Read, Write, upgrading, memoryOnly, _read, appVersion);
         if (_store.Recovered || _store.Newer) ForgetOldParks();
     }
 

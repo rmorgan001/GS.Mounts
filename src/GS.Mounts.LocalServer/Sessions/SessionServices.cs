@@ -78,6 +78,24 @@ public sealed record SessionServices
     /// <summary>Where each slot keeps its PEC models, in a folder of its own; null keeps them in memory only.</summary>
     public string? PecFolder { get; init; }
 
+    /// <summary>
+    /// The format the PEC engine takes as this build's own. The product leaves it be; a test sets it to stand in for a
+    /// later build.
+    /// </summary>
+    internal int PecFormat { get; init; } = Core.Pec.PecModel.CurrentFormat;
+
+    /// <summary>
+    /// The steps that bring an older PEC curve up to date, each to the next format. There is none yet: the first is
+    /// put here when the format changes.
+    /// </summary>
+    internal IReadOnlyList<ISettingsMigration> PecSteps { get; init; } = [];
+
+    /// <summary>
+    /// What the PEC engine does before it tries again to replace a curve's file that another program has open, or to
+    /// tell the format of one; null waits a moment. A test lets go of the file here.
+    /// </summary>
+    internal Action? PecWait { get; init; }
+
     /// <summary>Where each slot keeps its pointing model, in a folder of its own; null leaves the pointing model off.</summary>
     public string? PointingModelFolder { get; init; }
 

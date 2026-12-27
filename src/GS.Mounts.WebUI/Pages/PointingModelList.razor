@@ -1,10 +1,12 @@
 ﻿@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
+@inject IJSRuntime Browser
 @using System.Globalization
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 @using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
 
 @* The mount's pointing models, one for each telescope. What is typed or ticked is written by Save model and dropped by the card's
    Cancel; the buttons, and the choice of the model in use, act at once. None of it can move the mount. *@
@@ -20,7 +22,7 @@
     <div class="pm-section-body">
     <FieldHelp About="@Text["PmModel"]" Note="@Text["TipPmModel"]">
         <label>@Text["PmModel"]
-            <select name="pmModel" @onchange="Choose">
+            <select name="pmModel" @key="_choices" @onchange="Choose">
                 @foreach (var model in State.Models)
                 {
                     <option value="@model.Id" selected="@(model.Id == State.ModelId)">@model.Name</option>
@@ -29,16 +31,16 @@
         </label>
     </FieldHelp>
     <FieldHelp About="@Text["PmModelName"]" Note="@Text["PmHelpModelName"]">
-        <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" @bind="Details.Name" /></label>
+        <label>@Text["PmModelName"] <input type="text" name="pmModelName" maxlength="64" disabled="@Details.Saving" @bind="Details.Name" /></label>
     </FieldHelp>
     <FieldHelp About="@Text["PmModelTelescope"]" Note="@Text["PmHelpModelTelescope"]">
-        <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" @bind="Details.Telescope" /></label>
+        <label>@Text["PmModelTelescope"] <input type="text" name="pmModelTelescope" maxlength="64" disabled="@Details.Saving" @bind="Details.Telescope" /></label>
     </FieldHelp>
     @if (State.Sites.Count > 0)
     {
         <FieldHelp About="@Text["PmModelSite"]" Note="@Text["PmHelpModelSite"]">
             <label>@Text["PmModelSite"]
-                <select name="pmModelSite" @onchange="ChooseSite">
+                <select name="pmModelSite" disabled="@Details.Saving" @onchange="ChooseSite">
                     <option value="" selected="@(Details.Site is null)">—</option>
                     @foreach (var site in State.Sites)
                     {
@@ -49,16 +51,16 @@
         </FieldHelp>
     }
     <FieldHelp About="@Text["PmModelNote"]" Note="@Text["PmHelpModelNote"]">
-        <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" @bind="Details.Note" /></label>
+        <label>@Text["PmModelNote"] <input type="text" name="pmModelNote" maxlength="200" disabled="@Details.Saving" @bind="Details.Note" /></label>
     </FieldHelp>
     <FieldHelp About="@Text["PmModelPier"]" Note="@Text["TipPmModelPier"]">
-        <label class="check"><input type="checkbox" name="pmModelPier" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
+        <label class="check"><input type="checkbox" name="pmModelPier" disabled="@Details.Saving" @bind="Details.PermanentPier" /> @Text["PmModelPier"]</label>
     </FieldHelp>
     <div class="pm-buttons pm-model-buttons pm-model-save">
         <FieldHelp About="@Text["PmModelSave"]" Note="@Text["HintPmModelSave"]">
-            <button type="button" class="go" @onclick="() => Saved.InvokeAsync()" title="@Text["HintPmModelSave"]">@Text["PmModelSave"]</button>
+            <button type="button" class="go" disabled="@Details.Saving" @onclick="() => Saved.InvokeAsync()" title="@Text["HintPmModelSave"]">@Text["PmModelSave"]</button>
         </FieldHelp>
-        @if (Details.Acknowledged && !Details.Changed(State))
+        @if (Details.Acknowledged && !Details.Changed(State) && !State.ModelUnsaved)
         {
             <span class="pm-saved" role="status">@Text["PmModelSaved"]</span>
         }
@@ -70,7 +72,7 @@
                 <select name="pmDeleted" @onchange="e => _deleted = Guid.TryParse(e.Value?.ToString(), out var id) ? id : Guid.Empty">
                     @foreach (var gone in State.DeletedModels)
                     {
-                        <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, gone.Measurements, gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
+                        <option value="@gone.Id" selected="@(gone.Id == deleted.Id)">@Text["PmModelDeleted", gone.Name, Count(gone.Measurements), gone.DeletedUtc.ToLocalTime().ToString("d", CultureInfo.CurrentCulture)]</option>
                     }
                 </select>
             </label>
@@ -95,14 +97,14 @@
                            Question="@Text["ConfirmPmModelDelete", State.ModelName, State.ModelMeasurements]" Confirmed="Delete" />
         </FieldHelp>
         <FieldHelp About="@Text["PmModelExport"]" Note="@Text["HintPmModelExport"]">
-            <a class="button" href="export/pointingmodel/@Slot/@State.ModelId" download title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
+            <a class="button" href="@ExportAddress(State.ModelId)" download @onclick="Export" @onclick:preventDefault title="@Text["HintPmModelExport"]">@Text["PmModelExport"]</a>
         </FieldHelp>
         <FieldHelp About="@Text["PmModelImport"]" Note="@Text["HintPmModelImport"]">
             <label class="button file" title="@Text["HintPmModelImport"]">@Text["PmModelImport"]<InputFile @key="_imports" OnChange="Import" accept=".json" /></label>
         </FieldHelp>
         <FieldHelp About="@Text["PmModelUndo"]" Note="@Text["HintPmModelUndo"]">
             <ConfirmButton Class="" Disabled="deleted is null" Label="@Text["PmModelUndo"]" Yes="@Text["PmModelUndo"]" Hint="@Text["HintPmModelUndo"]"
-                           Question="@(deleted is null ? "" : Text["ConfirmPmModelUndo", deleted.Name, deleted.Measurements].Value)" Confirmed="Undo" />
+                           Question="@(deleted is null ? "" : Text["ConfirmPmModelUndo", deleted.Name, Count(deleted.Measurements)].Value)" Confirmed="Undo" />
         </FieldHelp>
     </div>
     <div class="pm-after-buttons"></div>
@@ -143,7 +145,7 @@
                         }
                     }
                     <tr><th>@Text["PmHistRms"]</th><td>@Rms(active)</td><td>@Rms(other)</td><td></td><td></td></tr>
-                    <tr><th>@Text["PmModelSyncs"]</th><td>@active.Syncs</td><td>@other.Syncs</td><td></td><td></td></tr>
+                    <tr><th>@Text["PmModelSyncs"]</th><td>@Count(active.Syncs)</td><td>@Count(other.Syncs)</td><td></td><td></td></tr>
                     <tr><th>@Text["PmHistCount"]</th><td>@(active.Latest?.Included ?? 0)</td><td>@(other.Latest?.Included ?? 0)</td><td></td><td></td></tr>
                     <tr><th>@Text["PmModelCoverage"]</th><td>@Coverage(active)</td><td>@Coverage(other)</td><td></td><td></td></tr>
                 </tbody>
@@ -156,7 +158,7 @@
 
 @code {
     private Guid _other, _deleted;
-    private int _imports;
+    private int _imports, _choices;
     private string? _refused;
     // Room for some tens of thousands of syncs.
     private const long LargestFile = 32 * 1024 * 1024;
@@ -180,10 +182,16 @@
 
     protected override void OnParametersSet() => Details.Follow(State);
 
-    private void Choose(ChangeEventArgs e)
+    private async Task Choose(ChangeEventArgs e)
     {
-        if (Guid.TryParse(e.Value?.ToString(), out var id)) Panel.PointingSelectModel(id);
+        if (!Guid.TryParse(e.Value?.ToString(), out var id)) return;
+        await Asked(() => Panel.PointingSelectModel(id));
+        // A new box, which shows the model still in use and not the one that was refused.
+        if (_refused is not null) _choices++;
     }
+
+    // A number of syncs, not known while another program holds the file they are in.
+    private static string Count(int? syncs) => syncs?.ToString(CultureInfo.CurrentCulture) ?? "?";
 
     private void ChooseSite(ChangeEventArgs e) =>
         Details.Site = int.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var id) ? id : null;
@@ -191,22 +199,53 @@
     // A name still that of the model showing is numbered by the server.
     private Task New()
     {
-        Panel.PointingNewModel(Details.Name, Details.Telescope);
-        return Task.CompletedTask;
+        var (name, telescope) = (Details.Name, Details.Telescope);
+        return Asked(() => Panel.PointingNewModel(name, telescope));
     }
 
     private Task Copy()
     {
-        Panel.PointingCopyModel(State.ModelId, Details.Name);
-        return Task.CompletedTask;
+        var (model, name) = (State.ModelId, Details.Name);
+        return Asked(() => Panel.PointingCopyModel(model, name));
     }
 
-    private Task Undo()
+    private async Task Undo()
     {
         if ((State.DeletedModels.FirstOrDefault(d => d.Id == _deleted) ?? State.DeletedModels.FirstOrDefault()) is { } gone)
-            Panel.PointingUndoDelete(gone.Id);
-        _deleted = Guid.Empty;
-        return Task.CompletedTask;
+            await Asked(() => Panel.PointingUndoDelete(gone.Id));
+        if (_refused is null) _deleted = Guid.Empty;
+    }
+
+    // Asks the server, which can take a second or more over a file, and says why if it is refused.
+    private async Task Asked(Action ask)
+    {
+        try
+        {
+            await Task.Run(ask);
+            _refused = null;
+        }
+        catch (Exception e)
+        {
+            _refused = e.Message;
+        }
+    }
+
+    private string ExportAddress(Guid model) => $"export/pointingmodel/{Slot}/{model}";
+
+    // Asked for here first: of a download that is refused the browser says only that it failed, and not why.
+    private async Task Export()
+    {
+        var model = State.ModelId;
+        await Asked(() => Panel.PointingExportModel(model));
+        if (_refused is not null) return;
+        try
+        {
+            await Browser.InvokeVoidAsync("gsmWindow.download", ExportAddress(model));
+        }
+        catch (JSDisconnectedException)
+        {
+            // The page has gone.
+        }
     }
 
     private async Task Import(InputFileChangeEventArgs chosen)
@@ -226,11 +265,7 @@
         _imports++;
     }
 
-    private Task Reset()
-    {
-        Panel.PointingResetModel();
-        return Task.CompletedTask;
-    }
+    private Task Reset() => Asked(Panel.PointingResetModel);
 
     private static string Value(PointingTermState term) =>
         PointingCardView.Signed(term.ValueArcsec) + (term.ErrorArcsec is { } e ? " ± " + PointingCardView.Angle(e) : "");
@@ -244,7 +279,7 @@
 
     private Task Delete()
     {
-        Panel.PointingDeleteModel(State.ModelId);
-        return Task.CompletedTask;
+        var model = State.ModelId;
+        return Asked(() => Panel.PointingDeleteModel(model));
     }
 }

@@ -51,10 +51,11 @@ public sealed class SiteManager : ISiteManager
     /// <param name="time">The clock for the times of creation and change.</param>
     /// <param name="upgrading">Called before an upgrade changes the file.</param>
     /// <param name="memoryOnly">The file is read and never changed.</param>
+    /// <param name="appVersion">The running version, which the file is to say wrote it; null writes none.</param>
     public SiteManager(
         string directory, ISettingsService settings, TimeProvider? time = null, Action? upgrading = null,
-        bool memoryOnly = false)
-        : this(directory, settings, time, CurrentVersion, [], upgrading, memoryOnly)
+        bool memoryOnly = false, string? appVersion = null)
+        : this(directory, settings, time, CurrentVersion, [], upgrading, memoryOnly, appVersion)
     {
     }
 
@@ -64,12 +65,13 @@ public sealed class SiteManager : ISiteManager
     /// <summary>Test seam: the version to write and the steps that lead to it.</summary>
     internal SiteManager(
         string? directory, ISettingsService settings, TimeProvider? time, int version,
-        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false)
+        IReadOnlyList<ISettingsMigration> steps, Action? upgrading = null, bool memoryOnly = false,
+        string? appVersion = null)
     {
         _settings = settings;
         _time = time ?? TimeProvider.System;
         _store = new JsonStore<Data>(directory, "sites", version, steps, new Data(Following(1, [], []), [], []),
-            Read, Write, upgrading, memoryOnly);
+            Read, Write, upgrading, memoryOnly, appVersion: appVersion);
     }
 
     /// <summary>What loading changed or could not do, for the log.</summary>
@@ -216,6 +218,8 @@ public sealed class SiteManager : ISiteManager
         {
             try
             {
+                // A list in JSON can hold a null, whatever its type says.
+                if (input.Horizon.Any(p => p is null)) throw new ArgumentException("A point of the horizon is empty");
                 horizon = HorizonProfile.Tidy(input.Horizon);
             }
             catch (ArgumentException e)
@@ -237,8 +241,11 @@ public sealed class SiteManager : ISiteManager
         var used = sites.Select(s => s.Id)
             .Concat(unusable.Select(Id).OfType<int>())
             .Concat(Enumerable.Range(1, SlotSettings.SlotCount)
-                .Select(slot => _settings.GetSlot(slot).Site?.SiteId).OfType<int>());
-        return Math.Max(Math.Max(stored, 1), used.DefaultIfEmpty(0).Max() + 1);
+                .Select(slot => _settings.GetSlot(slot).Site?.SiteId).OfType<int>())
+            .ToHashSet();
+        var next = Math.Max(Math.Max(stored, 1), used.DefaultIfEmpty(0).Max() + 1L);
+        // Past the highest number there is none: the lowest that nothing in the files uses.
+        return next < int.MaxValue ? (int)next : Enumerable.Range(1, int.MaxValue - 1).First(id => !used.Contains(id));
     }
 
     private static int? Id(JsonNode? entry) =>
@@ -251,6 +258,10 @@ public sealed class SiteManager : ISiteManager
         var messages = new List<string>();
         var sites = new List<Site>();
         var unusable = new List<JsonNode?>();
+        // What is no list has no place in the file that is written; an entry that cannot be used stays in it.
+        var dropped = new List<string>();
+        if (root["sites"] is { } other and not JsonArray)
+            dropped.Add($"The sites in sites.json are not a list and are left out: {SettingsJson.Show(other)}.");
         var list = root["sites"] as JsonArray ?? [];
         foreach (var entry in list)
         {
@@ -280,7 +291,8 @@ public sealed class SiteManager : ISiteManager
             }
         }
         var stored = root["nextId"] is JsonValue number && number.TryGetValue(out int next) ? next : 1;
-        return new StoreContent<Data>(new Data(Following(stored, sites, unusable), sites, unusable), messages);
+        return new StoreContent<Data>(new Data(Following(stored, sites, unusable), sites, unusable), messages,
+            Dropped: dropped);
     }
 
     private static string Unused(string name, List<Site> sites)

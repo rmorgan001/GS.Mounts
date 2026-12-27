@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-25: 51 tests, 5 passed, 2 run in part, 44 not run. Test with release 0.1.13 or later.
+On 2026-12-27: 56 tests, 10 passed, 2 run in part, 44 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -36,6 +36,42 @@ No mount is needed. A simulator slot will do.
   *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
 - [ ] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
   Sweeper.
+
+**Two installers: settings kept by version (new in 0.1.14)**
+
+The first four tests are one run, in this order. They need two installers built on the development computer from the
+same code, numbered 0.1.14 and 0.1.15, unsigned and not released: add `-p:Version=0.1.15` to both `dotnet publish`
+commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start from an installed 0.1.13. *If the data
+folder already has a `GSMounts-0.1.14` folder from an earlier try, the first start over the files of 0.1.13 can give one
+warning, which is on the Notices page, and keep that set for good. Delete `BackupSettings` first for a clean test.*
+
+- [x] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
+  `C:\ProgramData\GreenSwampMounts\BackupSettings\GSMounts-0.1.14` is there, and the old dated folders in
+  `Documents\GS.Mounts\BackupSettings` are gone.
+  *Passed on the simulator, 2026-12-27: the folder was made and the old dated folders were gone.*
+- [x] **A version new to the computer.** Change a setting that is easy to see, then install 0.1.15: the change carried
+  on, and `GSMounts-0.1.15` appears beside `GSMounts-0.1.14`. Change the setting again. On a simulator slot, capture
+  or import a PEC curve and build a small pointing model.
+  *Passed on the simulator, 2026-12-27: the change carried on, no notice, and the folder of 0.1.15 was there.*
+- [x] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were
+  restored and are now in use, and stays, through a restart too, until you close it or mark it read. It shows in the
+  corner of every page on the computer, a mount's own pages too, and on the Notices page. Look for it on the computer,
+  not on the phone's hand control. The setting is what 0.1.14 had. The curve and the model made under 0.1.15 are not in
+  use, and are in `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check where the mount stands.
+  *Passed on the simulator, 2026-12-27, with installers that still said "were put back": the notice showed, stayed
+  through a restart and went once closed; the setting was that of 0.1.14; no curve and no syncs were listed. Where the
+  mount stood was not looked at, and the hand control was not tried.*
+- [x] **A version's folder deleted.** Install 0.1.15 again: a notice says the settings of GS.Mounts 0.1.15 were restored
+  and are now in use, and its setting, the curve and the model are back. Stop it, delete `GSMounts-0.1.15` and start
+  it: the notice says the settings of GS.Mounts 0.1.14 were restored and are now in use (they were brought forward to
+  0.1.15). The setting is what 0.1.14 had, and the curve and the model are not in use. `GSMounts-0.1.15\Earlier\1` holds
+  what 0.1.15 had, the curve and the model too, and is kept however many sets come after it.
+  *Passed on the simulator, 2026-12-27: both notices showed, the curve and the points came back with 0.1.15, and
+  after the folder was deleted the setting was that of 0.1.14 and `Earlier\1` held the files. Not tried: that
+  `Earlier\1` is still there after six or seven more saves.*
+- [x] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
+  window: the file is saved as before. *Passed on the simulator, 2026-12-27, in the desktop window and in a
+  browser.*
 
 ## 2. At the desk, with PHD2 and the simulator
 

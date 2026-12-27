@@ -136,6 +136,11 @@ Error are ticked to start with. The ticks only hide: warnings still pop up only 
 never pops up. The Notices page, the menu count, the menu dots and the tray are unchanged, so on a mount's page the
 badge's total can be less than the menu's.
 
+One notice is outside these choices (2026-12-26): that of a change of version
+([settings-backups.md](settings-backups.md)). Its message shows on every page on the computer, whatever is
+ticked and though warnings do not pop up, until it is closed or marked read. Closing it marks it read. The badge
+follows the ticks as before. The phone hand control (`/hc`) shows no notices, this one included, as before.
+
 While Critical is unticked the card says so (2026-12-24): that mount's pages and pop-outs will show no badge and no
 corner message for a safety stop or a mount that may still be moving, and the Notices page and the menu still show
 them. The tick is still the owner's to take off.
@@ -152,7 +157,8 @@ them. The tick is still the owner's to take off.
   if the last of them fails.
 - A damaged or unreadable file starts an empty list and raises one warning; it never stops the server.
 - At startup, saved conditions are marked ended; any still present is raised afresh. Numbering continues.
-- Saved notices produce no corner message or Windows notification at startup.
+- Saved notices produce no corner message or Windows notification at startup. The notice of a change of version is
+  raised afresh at each start until it is read, and does have a message.
 - Included in support packages.
 
 ## Monitor log

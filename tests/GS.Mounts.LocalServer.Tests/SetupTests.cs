@@ -18,6 +18,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Sockets;
 using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Setup;
 using GS.Mounts.Core.Domain;
@@ -312,6 +313,24 @@ public sealed class SetupTests : IDisposable
         plain.ShouldNotContain("Opened by an ASCOM application");
         asked.ShouldContain("Opened by an ASCOM application");
         asked.ShouldContain("Cancel");
+        _coordinator.Complete(1, Opened(1), SetupResult.Cancelled);
+        await request;
+    }
+
+    // The page an application's setup call opens has a message on it from its first drawing: see PageTakenDownTests.
+    [Fact]
+    public async Task A_page_served_with_a_message_on_it_logs_no_error_when_its_answer_has_gone()
+    {
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            Setup, _coordinator);
+        var request = Request(1);
+
+        (await PageTakenDownTests.ReadToItsEnd(host.Address, $"/mount/1/setup?session={Opened(1)}"))
+            .ShouldContain("Opened by an ASCOM application");
+
+        _h.Monitor.Entries.Where(e => e.Type == MonitorType.Error).Select(e => e.Message).ShouldBeEmpty();
         _coordinator.Complete(1, Opened(1), SetupResult.Cancelled);
         await request;
     }

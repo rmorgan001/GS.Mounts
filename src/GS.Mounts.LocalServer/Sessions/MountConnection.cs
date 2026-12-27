@@ -91,6 +91,10 @@ internal sealed class MountConnection : IDisposable
     // The pointing model, while the server's switch is on (spec 12.4). Changed under _pointingGate.
     private PointingModelService? _pointing;
     private readonly Lock _pointingGate = new();
+    // The model did not start on this connection, since files of it were left as they are. The settings are applied
+    // straight after a connect, and at every save: it is not tried again at each, but when the mount next connects or
+    // the server's switch is turned off and on.
+    private bool _pointingLeft;
     // The model chosen last, a Guid in its box, until it is in the settings.
     private object? _chosenModel;
 
@@ -472,8 +476,10 @@ internal sealed class MountConnection : IDisposable
             // A connection being closed takes its model down itself, as left in order: a settings change still on its
             // way neither starts one nor retires the one there is, as it would for the switch going off.
             if (_closing) return;
+            if (!wanted) _pointingLeft = false;
             if (wanted && _pointing is null)
             {
+                if (_pointingLeft) return;
                 var service = new PointingModelService(PointingModelSettingsMap.Apply(new PointingModelOptions
                 {
                     Slot = _slot,
@@ -486,13 +492,28 @@ internal sealed class MountConnection : IDisposable
                 }, _services.Settings.GetSlot(_slot).Polar.PointingModel), _services.Time);
                 service.Notice += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
                 service.Detail += (_, text) => Log(MonitorType.Information, $"PointingModel|{text}");
-                service.StorageWarning += (_, text) => Warn(AlertCatalog.PointingModelFiles(_slot), text);
+                var warned = false;
+                service.StorageWarning += (_, text) =>
+                {
+                    warned = true;
+                    Warn(AlertCatalog.PointingModelFiles(_slot), text);
+                };
+                service.StorageMended += (_, still) =>
+                {
+                    Log(MonitorType.Information, "PointingModel|file|mended");
+                    _services.Alerts?.Resolve(AlertCatalog.PointingModelFiles(_slot));
+                    // It has been told of once: it is listed, and no more.
+                    if (still is not null) Warn(AlertCatalog.PointingModelFiles(_slot), still, quiet: true);
+                };
+                service.StorageLost += (_, text) => WarnOfLoss(AlertCatalog.PointingModelLost(_slot), text);
                 service.WorkGivenUp += (_, text) => Log(MonitorType.Warning, $"PointingModel|{text}");
                 service.ResultChanged += (_, result) => Log(MonitorType.Information, PointingModelLine(result));
                 service.ModelChanged += (_, id) => ModelChosen(id);
                 try
                 {
                     service.Connect(state.ReadFreshPosition(), controllerLostPower: null);
+                    // What an earlier connection told of its files is over: this one found nothing wrong.
+                    if (!warned) _services.Alerts?.Resolve(AlertCatalog.PointingModelFiles(_slot));
                     // Counter writes made while the switch was off went unseen.
                     if (midSession) service.NewFrame("switchOn");
                     service.Attach(layer);
@@ -500,7 +521,10 @@ internal sealed class MountConnection : IDisposable
                 catch (Exception e)
                 {
                     service.Dispose();
-                    Log(MonitorType.Error, $"The pointing model could not start: {e.Message}");
+                    // Already told by an alert when its files were left; an error in the log would raise another.
+                    _pointingLeft = e.GetBaseException() is PointingModelFilesLeftException;
+                    Log(_pointingLeft ? MonitorType.Warning : MonitorType.Error,
+                        $"The pointing model could not start: {e.GetBaseException().Message}");
                     return;
                 }
 
@@ -832,10 +856,28 @@ internal sealed class MountConnection : IDisposable
     }
 
     // Logged, and noted for the owner to read.
-    private void Warn(string key, string message)
+    private void Warn(string key, string message, bool quiet = false)
     {
         Log(MonitorType.Warning, message);
-        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message);
+        _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet);
+    }
+
+    // The worker of a connection that has ended may tell of a loss as the next one does.
+    private static readonly Lock Losing = new();
+
+    // As Warn, but what an alert not yet read says is lost stays in it: nothing makes that good, and an alert brought
+    // up to date has the new message in place of the old one.
+    private void WarnOfLoss(string key, string message)
+    {
+        Log(MonitorType.Warning, message);
+        if (_services.Alerts is not { } alerts) return;
+        lock (Losing)
+        {
+            var unread = alerts.All().FirstOrDefault(
+                a => a.Key == key && a is { Resolved: false, Acknowledged: false } && a.Id > alerts.LastSaved);
+            alerts.Note(key, AlertSeverity.Warning, _slot, "Settings",
+                unread is null ? message : $"{unread.Message}. {message}");
+        }
     }
 
     private void Log(MonitorType type, string message) =>

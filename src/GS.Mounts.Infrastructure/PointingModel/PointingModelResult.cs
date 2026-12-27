@@ -87,6 +87,9 @@ public sealed record PointingModelResult(
     /// <summary>The series being copied forward into the current one, or null.</summary>
     public CopyState? Copying { get; init; }
 
+    /// <summary>The active model has a change that is in use and could not be saved to its file yet.</summary>
+    public bool Unsaved { get; init; }
+
     /// <summary>The setup the person asked for, while it has no sync yet; so that the press is seen to have done something.</summary>
     public AskedSetup? Asked { get; init; }
 

@@ -14,6 +14,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -42,11 +44,19 @@ public sealed class PecResyncEngineTests : IDisposable
         });
     }
 
-    public void Dispose() => _h.Dispose();
+    private readonly List<SlotManager> _others = [];
 
-    private PecEngine ConnectAndTrack(out MountSession session)
+    public void Dispose()
     {
-        session = _h.Session();
+        foreach (var slots in _others) slots.Dispose();
+        _h.Dispose();
+    }
+
+    // With something of the services changed for the engine, if that is given.
+    private PecEngine ConnectAndTrack(out MountSession session, SessionServices? services = null)
+    {
+        if (services is not null) _others.Add(new SlotManager(services));
+        session = services is null ? _h.Session() : _others[^1][1];
         session.Connect(1);
         session.Command(layer => layer.Tracking = true);
         var pec = session.Pec;
@@ -114,18 +124,26 @@ public sealed class PecResyncEngineTests : IDisposable
     // too few samples for a curve: that says nothing of what these tests are about, and the turn is captured again.
     private static string Capture(PecEngine pec)
     {
+        var capture = CaptureToItsEnd(pec);
+        capture.Stage.ShouldBe(PecCaptureStage.Done, capture.Message);
+        return capture.ModelName!;
+    }
+
+    // The same, to whatever end it comes with the samples it needs. Something can be held from when it has begun.
+    private static PecCaptureState CaptureToItsEnd(PecEngine pec, Func<IDisposable>? held = null)
+    {
         PecCaptureState capture;
         var tries = 0;
         do
         {
             pec.StartCapture(PecSource.Simulator, 1);
-            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
-                "a worm turn to be captured", 120);
+            using (held?.Invoke())
+                Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+                    "a worm turn to be captured", 120);
             capture = pec.Read().Capture;
         } while (capture.Stage == PecCaptureStage.Failed && ++tries < 4
                  && capture.Message?.Contains("samples are needed", StringComparison.Ordinal) == true);
-        capture.Stage.ShouldBe(PecCaptureStage.Done, capture.Message);
-        return capture.ModelName!;
+        return capture;
     }
 
     // Playback is off, so that what the tab says about the curve's step is read for the curve and not for the playing.
@@ -184,6 +202,147 @@ public sealed class PecResyncEngineTests : IDisposable
         var kept = after.Models.Single(m => m.Name == name + " before resync").Name;
         JsonSerializer.Deserialize<PecModel>(pec.Export(kept, pemPro: false).Contents, Json)!
             .ZeroPhaseSteps.ShouldBe(moved.ZeroPhaseSteps);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_resync_of_a_curve_whose_file_has_become_a_newer_one_writes_nothing()
+    {
+        var pec = ConnectAndTrack(out _);
+        var name = Capture(pec);
+        var folder = Path.Combine(_h.Services.PecFolder!, Infrastructure.Logging.LogFiles.FolderOf(1));
+        const string newer = """{ "formatVersion": 2, "a": { "sine": [8] } }""";
+        File.WriteAllText(Path.Combine(folder, name + ".json"), newer);
+
+        var ended = Resync(pec);
+
+        ended.Stage.ShouldBe(PecCaptureStage.Failed);
+        ended.Message.ShouldNotBeNull().ShouldContain(name + ".json");
+        Directory.GetFiles(folder).Select(Path.GetFileName).ShouldBe([name + ".json"]);
+        File.ReadAllText(Path.Combine(folder, name + ".json")).ShouldBe(newer);
+        pec.Read().Models.Select(m => m.Name).ShouldBe([name]);
+    }
+
+    // Resyncs the chosen curve over a worm turn, as far as the writing of it. A busy computer may give the resync too
+    // few samples or a poor fit: it then never comes to writing, and is made again.
+    private static PecCaptureState Resync(PecEngine pec)
+    {
+        PecCaptureState ended;
+        var tries = 0;
+        do
+        {
+            pec.StartResync(PecSource.Simulator, 1);
+            Wait(() => pec.Read().Capture.Stage is PecCaptureStage.Done or PecCaptureStage.Failed,
+                "the resync to end", 120);
+            ended = pec.Read().Capture;
+        } while (ended is { Stage: PecCaptureStage.Failed, Resync: not { Good: true } } && ++tries < 4);
+
+        ended.Resync.ShouldNotBeNull(ended.Message).Good.ShouldBeTrue(ended.Message);
+        return ended;
+    }
+
+    private string CurveFolder => Path.Combine(_h.Services.PecFolder!, Infrastructure.Logging.LogFiles.FolderOf(1));
+
+    private string[] CurveFiles() => [.. Directory.GetFileSystemEntries(CurveFolder).Select(p => Path.GetFileName(p))];
+
+    // As a backup program or this program's own copier reads it: Windows replaces no file that anything has open.
+    private FileStream ReadShared(string name) => new(Path.Combine(CurveFolder, name + ".json"), FileMode.Open,
+        FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_resync_waits_for_a_curve_file_that_is_being_read_and_is_not_lost()
+    {
+        FileStream? reader = null;
+        var waited = 0;
+        var pec = ConnectAndTrack(out _, _h.Services with
+        {
+            PecWait = () =>
+            {
+                if (reader is null) return;
+                waited++;
+                reader.Dispose();
+            }
+        });
+        var name = Capture(pec);
+
+        using (reader = ReadShared(name))
+        {
+            var ended = Resync(pec);
+            ended.Stage.ShouldBe(PecCaptureStage.Done, ended.Message);
+        }
+
+        waited.ShouldBeGreaterThan(0);
+        CurveFiles().ShouldBe([name + ".json", name + " before resync.json"], ignoreOrder: true);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_resync_whose_curve_file_stays_open_elsewhere_ends_and_leaves_no_copies()
+    {
+        var pec = ConnectAndTrack(out _, _h.Services with { PecWait = () => { } });
+        var name = Capture(pec);
+        var before = File.ReadAllText(Path.Combine(CurveFolder, name + ".json"));
+
+        using (ReadShared(name))
+        {
+            var ended = Resync(pec);
+
+            ended.Stage.ShouldBe(PecCaptureStage.Failed);
+            ended.Message.ShouldNotBeNull().ShouldContain(name + ".json");
+            ended.Message.ShouldContain("another program");
+            pec.IsCapturing.ShouldBeFalse(); // so no later look can write another
+            CurveFiles().ShouldBe([name + ".json"]);
+        }
+
+        File.ReadAllText(Path.Combine(CurveFolder, name + ".json")).ShouldBe(before);
+        pec.Read().Models.Select(m => m.Name).ShouldBe([name]);
+        // Let go of, it can be made again.
+        Resync(pec).Stage.ShouldBe(PecCaptureStage.Done);
+        CurveFiles().ShouldBe([name + ".json", name + " before resync.json"], ignoreOrder: true);
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_capture_whose_curve_may_not_be_written_ends()
+    {
+        var pec = ConnectAndTrack(out _);
+        var folder = Directory.CreateDirectory(CurveFolder);
+        var refused = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles,
+            AccessControlType.Deny);
+        var access = folder.GetAccessControl();
+        access.AddAccessRule(refused);
+        folder.SetAccessControl(access);
+        try
+        {
+            var ended = CaptureToItsEnd(pec);
+
+            ended.Stage.ShouldBe(PecCaptureStage.Failed);
+            ended.Message.ShouldNotBeNull().ShouldContain("could not be written");
+            pec.IsCapturing.ShouldBeFalse();
+        }
+        finally
+        {
+            access.RemoveAccessRule(refused);
+            folder.SetAccessControl(access);
+        }
+        CurveFiles().ShouldBeEmpty();
+    }
+
+    [Fact]
+    [Trait("Category", "Slow")]
+    public void A_capture_whose_choice_of_curve_cannot_be_saved_ends_and_keeps_one_curve()
+    {
+        var pec = ConnectAndTrack(out _);
+
+        // Held once it has begun, as beginning saves the settings too.
+        var ended = CaptureToItsEnd(pec,
+            () => new FileStream(_h.SettingsFile, FileMode.Open, FileAccess.Read, FileShare.Read));
+
+        ended.Stage.ShouldBe(PecCaptureStage.Failed);
+        ended.Message.ShouldNotBeNull().ShouldContain("settings.json");
+        pec.IsCapturing.ShouldBeFalse();
+        CurveFiles().ShouldHaveSingleItem();
     }
 
     [Fact]

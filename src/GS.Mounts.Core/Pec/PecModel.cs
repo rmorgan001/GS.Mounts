@@ -38,6 +38,15 @@ public sealed record PecModel
     /// <summary>The usual number of harmonics: 1× to 5× the worm's own frequency.</summary>
     public const int DefaultHarmonics = 5;
 
+    /// <summary>The format of a curve's file as this build writes it.</summary>
+    public const int CurrentFormat = 1;
+
+    /// <summary>
+    /// The format of the file the curve is in. A file with no number is in the first format, so this stays 1 when
+    /// <see cref="CurrentFormat"/> moves on; a curve is given the current one as it is written.
+    /// </summary>
+    public int FormatVersion { get; init; } = 1;
+
     /// <summary>Name, unique within the slot.</summary>
     public string Name { get; init; } = "";
 
