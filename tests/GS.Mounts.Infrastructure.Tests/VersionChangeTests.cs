@@ -1763,6 +1763,37 @@ public sealed class VersionChangeTests : IDisposable
         ShouldBeOf(kind == VersionChangeKind.PutBack ? 5050 : 5051, _data.Path);
     }
 
+    // The .bak from before the put cannot be put back, and is kept with what the put left. Only a save made meanwhile is
+    // news for the user.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Settings_are_said_to_be_put_aside_only_if_some_were_saved_while_a_change_was_unfinished(bool saved)
+    {
+        Ran("0.1.15", 5051);
+        Put(_data.Path, "settings.json.bak", "from before");
+        StopAPutPartWay(_data.Path);
+        foreach (var name in new[] { "settings.json", "settings.json.bak" })
+            File.Copy(_data.File(name), _data.File(Path.Combine(".gsmounts-put-0123", "was", name)));
+        var before = Text(_data.Path, "settings.json");
+        if (saved) File.WriteAllText(_data.File("settings.json"), before.Replace("5051", "5060"));
+
+        VersionChangeResult result;
+        using (new FileStream(_data.File("settings.json.bak"), FileMode.Open, FileAccess.Read, FileShare.None))
+            result = Start("0.1.15", pause: () => { }, note: Note());
+
+        var kept = Directory.GetDirectories(_data.Path, ".gsmounts-kept-*").ShouldHaveSingleItem();
+        Text(kept, @"was\settings.json.bak").ShouldBe("from before");
+        var said = saved
+            ? "Settings saved while a change of version was unfinished were put aside in "
+              + $"{Path.GetFileName(kept)}. The settings from before are in use. {CheckMounts}"
+            : null;
+        result.ShouldBe(VersionChangeResult.Nothing with { Message = said });
+        Note().Pending.ShouldBe(said);
+        Start("0.1.15", note: Note()).Message.ShouldBeNull(); // nor later
+        Text(_data.Path, "settings.json").ShouldBe(before);
+    }
+
     [Fact]
     public void Anything_unexpected_becomes_a_warning()
     {

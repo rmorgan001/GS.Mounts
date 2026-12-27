@@ -173,7 +173,8 @@ public sealed class VersionChangeNote
         return Change(c => c with { Message = null }, l => l with { HasMessage = true, Message = null });
     }
 
-    // In a folder of settings put aside, once the user has read where it is. The name must never change.
+    // In a folder of settings put aside, once the user has read where it is, or if nothing saved is in it. The name must
+    // never change.
     private const string ToldName = ".told";
 
     /// <summary>
@@ -197,7 +198,11 @@ public sealed class VersionChangeNote
         }
     }
 
-    private static void MarkTold(string folder)
+    /// <summary>
+    /// Marks a folder of settings put aside as one that the user need not be told of, or has been. Never throws.
+    /// </summary>
+    /// <param name="folder">The full path of the folder.</param>
+    internal static void MarkTold(string folder)
     {
         try
         {

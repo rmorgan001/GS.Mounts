@@ -810,6 +810,23 @@ public sealed class LivePlacementTests : IDisposable
         ShouldHaveBackupsOf("back");
     }
 
+    [Fact]
+    public void The_list_of_an_earlier_put_held_by_another_program_does_not_stop_the_next_put()
+    {
+        using var newest = new TempDirectory();
+        Fill(newest.Path, "newest");
+        PutWithBackupsHeld(["1"], _set.Path);
+        var list = _data.File(Path.Combine(LivePlacement.Working + "1", "copied.txt"));
+
+        using (new FileStream(list, FileMode.Open, FileAccess.Read, FileShare.None))
+            Placement().Put(newest.Path).ShouldBeTrue();
+
+        File.ReadAllText(_data.File("settings.json")).ShouldBe("settings newest");
+        _log.ShouldContain(e => e.Failed && e.Message.Contains(list));
+        Placement().Mend().ShouldBeTrue();
+        ShouldHaveBackupsOf("new");
+    }
+
     [Theory]
     [InlineData("1", "2")]
     [InlineData("2", "1")]

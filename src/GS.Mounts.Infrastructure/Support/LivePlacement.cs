@@ -157,12 +157,14 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         }
     }
 
-    // The number of a put among those whose work is still there. Without one it is from before there were any.
+    // The number of a put among those whose work is still there. Without one it is from before there were any. A list
+    // that cannot be read counts as one without: no put is refused for it, and only a .bak could be the wrong one.
     private int Order(string work)
     {
         var list = Path.Combine(work, Copied);
         string[] lines = [];
-        patiently(() => lines = File.Exists(list) ? File.ReadAllLines(list) : []);
+        Attempt($"reading {list}", () =>
+            patiently(() => lines = File.Exists(list) ? File.ReadAllLines(list) : []));
         return lines.Where(l => l.StartsWith(OrderMark, StringComparison.Ordinal))
             .Select(l => int.TryParse(l[OrderMark.Length..], CultureInfo.InvariantCulture, out var order) ? order : 0)
             .FirstOrDefault();
@@ -302,7 +304,7 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
 
     // The settings have not been replaced. Each step can be stopped, and the next call goes on from there.
     // Returns the folder that what was written meanwhile was put aside in, if anything was. One that is kept only for a
-    // .bak that could not be put back is in the log, and is no news for the user.
+    // .bak that could not be put back is in the log, and is no news for the user: it is marked as told of.
     private string? Undo(string work)
     {
         var made = Path.Combine(work, New);
@@ -348,6 +350,8 @@ internal sealed class LivePlacement(string data, Action<Action> patiently, Actio
         {
             var kept = Path.GetFullPath(Path.Combine(data, Kept + Guid.NewGuid().ToString("N")));
             patiently(() => Directory.Move(work, kept));
+            // After the rename: a stop between the two leaves a notice too many, and never one too few.
+            if (!written) VersionChangeNote.MarkTold(kept);
             log(true, "The live files were part replaced and are put back. "
                       + (written ? "What was written meanwhile" : $"The {Backup} from before, which could not be,")
                       + $" is in {kept}");
