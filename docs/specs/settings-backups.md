@@ -453,7 +453,9 @@ What the design said or left open, what was built instead, and why.
   are used. A damaged file in a newer format is left in place, and nothing is saved over it, if its format number can
   still be read: the number has to come before the damage. The mounts and sites of a good backup are used meanwhile, or
   the defaults if there is none. A damaged `.bak` of that kind is not written over either: if another backup is used, or
-  the defaults, nothing is saved in that run, and the warning says so.
+  the defaults, nothing is saved in that run, and the warning says so and how to save changes again. That is so of
+  `settings.json.bak` and `sites.json.bak` only: no save writes over a copy from before an upgrade, so a damaged
+  `settings.v<n>.bak` of a newer version does not stop saving.
 - **The copy made before an upgrade is on the disk whole before the file is replaced.** If `settings.v<n>.bak` cannot be
   written, the settings are used as they are, in memory; nothing is saved in that run, and the warning names the copy.
   An older `.bak` that is recovered from is copied in the same way. A copy of that name that is already there is
@@ -502,12 +504,19 @@ that only an older version leaves, or turn on something that cannot be known. No
   next start. Nothing is lost, and the notice says so.
 - While Windows refuses access to a live curve or model, a change of version cannot file the live files, and they stay
   in use. A set cannot be brought forward either until it can be read.
+- A live curve or model that is waiting to be deleted while another program still has it open is taken for one that
+  Windows refuses access to, and is not waited for. At a change of version in that moment this version's own set is not
+  put back, and the next start does not try again: the other version's settings stay in use. The notice says so, and
+  that the set is kept, and where. Nothing is lost.
 - A settings.json or sites.json of a newer version that is damaged before the place where it gives its format number is
   taken for an ordinary damaged file and renamed. The file is kept.
 - If the server is killed, or the power goes, within a quarter of a second of your acknowledging the notice, it is shown
   once more at the next start. Two faults at once, a stop and a held file, can still lose or repeat the notice.
 - If the server is killed in the instant between filing a set that is kept for good and raising the warning of it, the
   warning is not shown. The set is in `Earlier` and is kept, and the log usually says so.
+- If a settings.json of a newer version is damaged but can still say which version wrote it, and this version's own set
+  is not put back, the notice can say that the settings of the newer version are in use. The alert says, rightly, that
+  the contents come from `settings.json.bak`.
 - A newer PEC curve file that is made usable while the server runs is named in the alert until a curve is next saved,
   renamed, imported or deleted, or the server is started again.
 - The reasons the server gives when it refuses to rename, delete, copy or choose a pointing model are in English in

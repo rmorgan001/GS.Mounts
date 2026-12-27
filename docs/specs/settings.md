@@ -87,9 +87,14 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   with one whose reading fails in any way not foreseen: no file can stop the server starting. A file with a newer
   schemaVersion is left in place all the same, as above, if that number can still be read: it has to come before the
   place where the file is damaged. The newest good .bak is then used for that run, or else defaults, and nothing is
-  saved; the warning says that a newer version wrote the file, and which .bak was used. A damaged .bak that a newer
-  version wrote is not written over either: whatever is used in its place, nothing is saved in that run, and the
-  warning says that too.
+  saved; the warning says that a newer version wrote the file, and which .bak was used. A damaged
+  settings.json.bak that a newer version wrote is not written over either: whatever is used in its place, nothing is
+  saved in that run, and the warning says that too. It ends with how to save changes again. With an older backup in use
+  (here settings.v2.bak): "To save changes again, move settings.json.bak to another folder, copy settings.v2.bak to a
+  new settings.json.bak, and restart GS.Mounts." With defaults in use: "To save changes again, move settings.json.bak to
+  another folder and restart GS.Mounts." This last is left out while another program holds one of the other backups, as
+  that one may be read at the next start. The same holds for sites.json, with its own names. A damaged
+  settings.v{N}.bak of a newer version does not stop saving, as no save writes over it.
 - A number too large to read (such as 1e400) is reset alone, as any other value that cannot be read. A site holding one
   stays in sites.json unused, as any other site that cannot be used.
 - A mount entry whose slot number is already used or is not 1 to 6, one that is reset whole to defaults, and mounts
