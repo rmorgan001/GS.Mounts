@@ -1551,6 +1551,50 @@ public sealed class VersionChangeTests : IDisposable
         ShouldBeOf(5099, _data.Path);
     }
 
+    // The text of a file in each of the sets kept for good of the live files.
+    private string[] TextsKeptOfDeleted(string file) =>
+    [
+        .. EarlierSets("0.1.15").Select(n => Path.Combine(Set("0.1.15"), "Earlier", n))
+            .Where(s => Json(s, "manifest.json")["trigger"]!.GetValue<string>() == "folder-deleted")
+            .Select(s => Text(s, file))
+    ];
+
+    // The set is ready and only waits to be put in place. The program that held the curve saves it as it closes, and
+    // nothing is written to the sets before the next start.
+    [Fact]
+    public void A_curve_changed_after_a_set_could_not_be_brought_forward_is_kept_before_it_is_replaced()
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+        Put(_data.Path, Curve, "saved by the other program", minute: 12);
+
+        Start("0.1.15").Kind.ShouldBe(VersionChangeKind.BroughtForward);
+
+        ShouldBeOf(5050, _data.Path);
+        TextsKeptOfDeleted(Curve).ShouldBe(["curve of 5051", "saved by the other program"]);
+    }
+
+    // The run after the failure writes its set, and is killed when the settings and a curve have changed since.
+    [Fact]
+    public void What_changed_after_the_last_set_of_a_run_that_was_killed_is_kept_before_a_set_is_brought_forward()
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+        Folders().Write(V("0.1.15"), "startup").ShouldBeTrue();
+        Save("0.1.15", 5099);
+        Put(_data.Path, Curve, "captured just before the kill", minute: 15);
+
+        Start("0.1.15").Kind.ShouldBe(VersionChangeKind.BroughtForward);
+
+        ShouldBeOf(5050, _data.Path);
+        TextsKeptOfDeleted(Curve).ShouldBe(["curve of 5051", "captured just before the kill"]);
+        KeptOfDeleted().ShouldBe([5051, 5099]);
+    }
+
     // With the same settings and sites as the live files, only the curves show whether it was put in place. A start is
     // stopped before each step on the disk, by taking all there is then and going on from that.
     [Theory]
@@ -1887,7 +1931,8 @@ public sealed class VersionChangeTests : IDisposable
         var hash = HashOf(_data.Path);
         File.Delete(_data.File("settings.json"));
 
-        Start("0.1.14", note: Note()).Message.ShouldBeNull();
+        Start("0.1.14", note: Note()).ShouldBe(new VersionChangeResult(
+            VersionChangeKind.Nothing, KeptApart: KeptApart(MissingOrDamaged, sure: false)));
 
         var note = Note();
         note.Settle(hash);
