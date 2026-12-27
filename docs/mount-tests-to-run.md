@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-27: 56 tests, 7 passed, 2 run in part, 47 not run. Test with release 0.1.13 or later.
+On 2026-12-27: 56 tests, 7 passed, 3 run in part, 46 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -65,7 +65,8 @@ warning, which is on the Notices page, and keep that set for good. Delete `Backu
   0.1.15). The setting is what 0.1.14 had, and the curve and the model are not in use. `GSMounts-0.1.15\Earlier\1` holds
   what 0.1.15 had, the curve and the model too, and is kept however many sets come after it.
 - [ ] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
-  window: the file is saved as before. *New code that nobody has tried in a browser.*
+  window: the file is saved as before. *Passed in a browser on the simulator, 2026-12-27. The desktop window is still
+  to be confirmed.*
 
 ## 2. At the desk, with PHD2 and the simulator
 
