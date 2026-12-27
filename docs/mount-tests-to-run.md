@@ -43,7 +43,7 @@ The first four tests are one run, in this order. They need two installers built 
 same code, numbered 0.1.14 and 0.1.15, unsigned and not released: add `-p:Version=0.1.15` to both `dotnet publish`
 commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start from an installed 0.1.13. *If the data
 folder already has a `GSMounts-0.1.14` folder from an earlier try, the first start over the files of 0.1.13 can give one
-warning and keep that set for good. Delete `BackupSettings` first for a clean test.*
+warning, which is on the Notices page, and keep that set for good. Delete `BackupSettings` first for a clean test.*
 
 - [ ] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
   `C:\ProgramData\GreenSwampMounts\BackupSettings\GSMounts-0.1.14` is there, and the old dated folders in
