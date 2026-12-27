@@ -51,17 +51,24 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
     }
 
-    private PointingModelService Connected(Action? wait = null, Guid? active = null)
+    private PointingModelService Connected(Action? wait = null, Guid? active = null, string? driver = null)
+    {
+        var service = Made(wait, active, driver);
+        service.Connect(new AxisPosition(10, 20), false);
+        return service;
+    }
+
+    private PointingModelService Made(Action? wait = null, Guid? active = null, string? driver = null)
     {
         var service = new PointingModelService(new PointingModelOptions
         {
             Slot = 1, Folder = _folder, Geometry = _geometry, StepsPerRevolution = [Steps, Steps], ActiveModel = active,
+            DriverId = driver,
         }, TimeProvider.System) { HeldWait = wait ?? (() => { }), AnswerWait = TimeSpan.FromMinutes(5) };
         service.StorageWarning += (_, text) => _warnings.Add(text);
         service.StorageLost += (_, text) => _lost.Add(text);
         service.StorageMended += (_, still) => _mended.Add(still);
         _services.Add(service);
-        service.Connect(new AxisPosition(10, 20), false);
         return service;
     }
 
@@ -87,12 +94,17 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         {
             var at = new AxisPosition(10 + _syncs * 3, 20 + _syncs * 2);
             _syncs++;
-            var there = _geometry.ToEquatorial(_geometry.MountToApp(at), 6);
             service.OnCounterWritten(null, Unmoved(Axis.Axis1, at.Axis1Degrees));
             service.OnCounterWritten(null, Unmoved(Axis.Axis2, at.Axis2Degrees));
-            service.OnSyncCaptured(null, new SyncCapture(
-                DateTimeOffset.UtcNow, 6, there, there, at, at, PierSide.East, false, 0, 0, 0, 0));
+            Capture(service, at);
         }
+    }
+
+    private void Capture(PointingModelService service, AxisPosition at)
+    {
+        var there = _geometry.ToEquatorial(_geometry.MountToApp(at), 6);
+        service.OnSyncCaptured(null, new SyncCapture(
+            DateTimeOffset.UtcNow, 6, there, there, at, at, PierSide.East, false, 0, 0, 0, 0));
     }
 
     private int _syncs;
@@ -419,6 +431,144 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         service.WorkerEnded(Limit).ShouldBeTrue();
 
         _lost.ShouldBeEmpty();
+        GC.KeepAlive(next);
+    }
+
+    // The files take so long to read that the mount is connected without waiting for them, and the start is still at
+    // them when the next connection takes the folder. The alert of the first said that the model has these syncs.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // the user has asked that none be recorded
+    public void Syncs_taken_while_the_model_was_still_starting_are_said_to_be_lost(bool recording)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(In("frame.json"), "{ torn"); // said between two reads of the folder
+        using var at = new ManualResetEventSlim();
+        using var free = new ManualResetEventSlim();
+        var service = Made();
+        service.Configure(options => options with { RecordMeasurements = recording });
+        service.ConnectWait = TimeSpan.Zero;
+        service.Notice += (_, text) =>
+        {
+            if (!text.StartsWith("The saved pointing frame was not usable", StringComparison.Ordinal)) return;
+            at.Set();
+            free.Wait(TimeSpan.FromMinutes(2));
+        };
+        service.Connect(new AxisPosition(10, 20), false);
+        _warnings.ShouldHaveSingleItem().ShouldContain("has the syncs taken until then");
+        at.Wait(Limit).ShouldBeTrue();
+        Tell(service, 3);
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        if (recording)
+            _lost.ShouldHaveSingleItem().ShouldBe("3 syncs taken while the pointing model was still starting were not "
+                                                  + "recorded and are lost: the mount had connected again");
+        else _lost.ShouldBeEmpty();
+        service.Result.ShouldBeNull();
+        GC.KeepAlive(next);
+    }
+
+    // As a sync at which one of the counters was not written, or was written unseen: it is never recorded.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // at the first one a write failed
+    public async Task A_queued_sync_whose_counter_writes_were_not_seen_is_not_counted_as_lost(bool failed)
+    {
+        var service = Connected();
+        await Sync(service);
+        var free = Busy(service);
+        if (failed)
+        {
+            service.OnCounterWritten(null, Unmoved(Axis.Axis1, 10));
+            service.OnCounterWritten(null, Unmoved(Axis.Axis2, 20));
+            service.OnCounterWriteFailed(null, Axis.Axis2);
+        }
+        Capture(service, new AxisPosition(10, 20));
+        Tell(service, 2);
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        _lost.ShouldHaveSingleItem().ShouldStartWith("2 syncs taken while the pointing model Model 1a was still busy");
+        GC.KeepAlive(next);
+    }
+
+    // The recording is turned off or on behind the fit too, and syncs come before and after that.
+    [Theory]
+    [InlineData(true, "1 sync")]
+    [InlineData(false, "2 syncs")]
+    public async Task Queued_syncs_are_counted_by_the_recording_there_was_to_be_when_they_were_come_to(
+        bool first, string said)
+    {
+        var service = Connected();
+        service.Configure(options => options with { RecordMeasurements = first });
+        await Done(service);
+        var free = Busy(service);
+        Tell(service, 1);
+        service.Configure(options => options with { RecordMeasurements = !first });
+        Tell(service, 2);
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        _lost.ShouldHaveSingleItem().ShouldStartWith(said + " taken while the pointing model Model 1a was still busy");
+        GC.KeepAlive(next);
+    }
+
+    // They would have gone to another model than the one in use, and which one is not known until it has been read.
+    [Fact]
+    public async Task Syncs_queued_behind_a_change_of_model_are_said_to_be_lost_with_no_model_named()
+    {
+        var service = Connected();
+        await Sync(service);
+        var free = Busy(service);
+        var made = service.CreateModel("Other", "");
+        Tell(service, 2);
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        await Should.ThrowAsync<InvalidOperationException>(() => made);
+        _lost.ShouldHaveSingleItem().ShouldBe("2 syncs taken while the pointing model was still busy were not recorded "
+                                              + "and are lost: the mount had connected again");
+        GC.KeepAlive(next);
+    }
+
+    // The model was made on another mount, so none is recorded until the user says that it is for this one too, or
+    // chooses another.
+    [Theory]
+    [InlineData("nothing")]
+    [InlineData("use with this mount")]
+    [InlineData("another model")]
+    public async Task Syncs_with_a_model_of_another_mount_are_lost_only_behind_what_would_have_had_them_recorded(
+        string asked)
+    {
+        var first = Connected(driver: "One");
+        await Sync(first);
+        End(first);
+        var service = Connected(driver: "Two");
+        await Done(service);
+        service.Result!.MountDiffers.ShouldNotBeEmpty();
+        var free = Busy(service);
+        Task? made = null;
+        if (asked == "use with this mount") service.UseWithThisMount();
+        if (asked == "another model") made = service.CreateModel("Other", "");
+        Tell(service, 2);
+
+        var next = Connected(driver: "Two");
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        if (made is not null) await Should.ThrowAsync<InvalidOperationException>(() => made);
+        if (asked == "nothing") _lost.ShouldBeEmpty();
+        else _lost.ShouldHaveSingleItem().ShouldStartWith("2 syncs taken while the pointing model "
+            + (made is null ? "Model 1a was" : "was"));
         GC.KeepAlive(next);
     }
 

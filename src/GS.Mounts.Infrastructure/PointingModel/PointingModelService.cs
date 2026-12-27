@@ -38,9 +38,17 @@ public sealed class PointingModelService : IDisposable
     // The mount's folder is this service's from its connect until the mount's next connection takes it. A worker that
     // outlasts its dispose would otherwise go on saving beside the service of that connection, each over the other.
     private readonly PointingModelFolderHold _hold;
-    private readonly BlockingCollection<(Action Work, bool Sync)> _queue = [];
+    private readonly BlockingCollection<Queued> _queue = [];
     private readonly Thread _worker;
     private readonly List<TaskCompletionSource> _waiters = [];
+
+    // What an event does, as far as it decides whether a sync behind it is recorded.
+    private enum Does { Nothing, Write, WriteFailed, Sync, StartFrame, UseMount, ChangeModel, Configure }
+
+    // An event for the worker; with the axis of a write, or with how the options are changed.
+    private sealed record Queued(
+        Action Work, Does Does = Does.Nothing, int Axis = 0,
+        Func<PointingModelOptions, PointingModelOptions>? Change = null);
 
     private PointingLayer? _layer;
     private readonly PointingModelLibrary _library;
@@ -133,7 +141,7 @@ public sealed class PointingModelService : IDisposable
         _fitDirty = true;
         _carryStale = true;
         if (_frame is not null) Publish();
-    });
+    }, Does.Configure, change: change);
 
     /// <summary>The result changed. Raised on the worker thread.</summary>
     public event EventHandler<PointingModelResult>? ResultChanged;
@@ -202,7 +210,7 @@ public sealed class PointingModelService : IDisposable
             Action("select", id);
             Use(chosen);
         };
-    });
+    }, Does.ChangeModel);
 
     // The new syncs a series being copied forward waits for.
     private const int CopyNeeds = 3;
@@ -392,7 +400,7 @@ public sealed class PointingModelService : IDisposable
             Action("new", made.Model.Id);
             Use(made);
         };
-    });
+    }, Does.ChangeModel);
 
     /// <summary>Copies a model, measurements and all, without changing which is active.</summary>
     /// <returns>As for <see cref="ChangeModel"/>.</returns>
@@ -492,7 +500,7 @@ public sealed class PointingModelService : IDisposable
 
     // Has the worker do what a person asked, and tells them if it was refused. The work gives what follows once it is
     // done, which is no longer a refusal if it fails. A refusal after the wait has run out is told by an alert.
-    private async Task Asked(Func<Action?> work)
+    private async Task Asked(Func<Action?> work, Does does = Does.Nothing)
     {
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var settled = 0;
@@ -529,7 +537,7 @@ public sealed class PointingModelService : IDisposable
                 Interlocked.Exchange(ref settled, 1);
                 done.SetResult();
             }
-        });
+        }, does);
         if (!taken)
         {
             _requests.TryRemove(done, out _);
@@ -597,7 +605,7 @@ public sealed class PointingModelService : IDisposable
             RefreshModels();
             Publish();
         };
-    });
+    }, Does.ChangeModel);
 
     // The oldest model that can be read, other than the one in use, or null when there is no other.
     private Loaded? Another()
@@ -636,7 +644,7 @@ public sealed class PointingModelService : IDisposable
 
         RefreshModels();
         StartFrame("hardwareChanged");
-    });
+    }, Does.UseMount);
 
     private MountFingerprint? Mount() => _options.DriverId is not { } driver
         ? null
@@ -1237,20 +1245,24 @@ public sealed class PointingModelService : IDisposable
     }
 
     // Raised on the thread doing the write, which may hold the layer's lock: copy and queue, nothing more.
-    internal void OnCounterWritten(object? sender, CounterWrite write) => Post(() => OnWrite(write));
+    internal void OnCounterWritten(object? sender, CounterWrite write) =>
+        Post(() => OnWrite(write), Does.Write, (int)write.Axis);
 
-    private void OnCounterWriteFailed(object? sender, Axis axis) => Post(() => OnWriteFailed());
+    internal void OnCounterWriteFailed(object? sender, Axis axis) => Post(OnWriteFailed, Does.WriteFailed);
 
-    internal void OnSyncCaptured(object? sender, SyncCapture capture) => Post(() => OnCapture(capture), sync: true);
+    internal void OnSyncCaptured(object? sender, SyncCapture capture) =>
+        Post(() => OnCapture(capture), Does.Sync);
 
     // Whether the work was taken. Once disposed nothing more is: an event that comes late is dropped, as its sender
     // cannot know.
-    private bool Post(Action work, bool sync = false)
+    private bool Post(
+        Action work, Does does = Does.Nothing, int axis = 0,
+        Func<PointingModelOptions, PointingModelOptions>? change = null)
     {
         if (Volatile.Read(ref _disposed) != 0) return false;
         try
         {
-            _queue.Add((work, sync));
+            _queue.Add(new Queued(work, does, axis, change));
             return true;
         }
         catch (InvalidOperationException)
@@ -1287,6 +1299,7 @@ public sealed class PointingModelService : IDisposable
             catch (Exception e)
             {
                 failed = e;
+                _startStopped = e is PointingModelFolderTakenException;
             }
 
             lock (telling)
@@ -1405,7 +1418,7 @@ public sealed class PointingModelService : IDisposable
     public void ConfigurationChanged() => NewFrame("geometry");
 
     /// <summary>The reference is lost for a reason of the caller's: a new frame starts at once from the counts last seen.</summary>
-    public void NewFrame(string reason) => Post(() => StartFrame(reason));
+    public void NewFrame(string reason) => Post(() => StartFrame(reason), Does.StartFrame);
 
     /// <summary>
     /// The pointing model is being switched off, so counter writes will go unseen: the saved frame is marked Invalid, and the next
@@ -1444,21 +1457,21 @@ public sealed class PointingModelService : IDisposable
     {
         try
         {
-            foreach (var (work, sync) in _queue.GetConsumingEnumerable())
+            foreach (var next in _queue.GetConsumingEnumerable())
             {
-                _syncInHand = sync;
+                (_inHand, _syncTaken) = (next, false);
                 // Looked at before each event, and again at every read and write of the folder within one.
                 if (_hold.Lost) throw new PointingModelFolderTakenException();
                 try
                 {
-                    work();
+                    next.Work();
                 }
                 catch (Exception e) when (e is not PointingModelFolderTakenException)
                 {
                     Raise($"The pointing model failed on one event and went on: {e.Message}");
                 }
 
-                _syncInHand = false;
+                _inHand = null;
                 if (_queue.Count == 0) Idle();
             }
 
@@ -1500,20 +1513,90 @@ public sealed class PointingModelService : IDisposable
                                   + "the mount has connected again and the files are the new connection's");
     }
 
-    // Whether the event the worker is at is a sync that is not yet in the storage's hands. Worker only.
-    private bool _syncInHand;
+    // The event the worker is at, until it is done with, or is a sync that is in the storage's hands. Worker only.
+    private Queued? _inHand;
+
+    // That event is a sync, and the frame has given what it was taken at.
+    private bool _syncTaken;
+
+    // The mount connected again while this service was still starting.
+    private bool _startStopped;
 
     // What to say of the syncs given up before they were recorded, or null when none would have been. Those that were
     // recorded and not written are the storage's to tell of.
     private string? Unrecorded()
     {
-        var count = _queue.Count(w => w.Sync) + (_syncInHand ? 1 : 0);
-        if (count == 0 || _model is null || _frame is null || !_options.RecordMeasurements || Differences().Count > 0)
-            return null;
-        var model = Shown(_model.Id);
-        Line($"measurement|lost|reason=connectedAgain|model={Plain(model)}|syncs={count}");
-        return $"{(count == 1 ? "1 sync" : $"{count} syncs")} taken while the pointing model {model} was still busy "
+        // A start that failed for another reason has said that no sync is recorded.
+        if (_frame is null && !_startStopped) return null;
+        var (count, sameModel) = CountUnrecorded();
+        if (count == 0) return null;
+        var model = _frame is not null && _model is not null && sameModel ? Shown(_model.Id) : null;
+        Line($"measurement|lost|reason=connectedAgain|model={Plain(model ?? "")}|syncs={count}");
+        return $"{(count == 1 ? "1 sync" : $"{count} syncs")} taken while the pointing model"
+               + $"{(model is null ? "" : $" {model}")} was still {(_frame is null ? "starting" : "busy")} "
                + $"{(count == 1 ? "was not recorded and is" : "were not recorded and are")} lost: the mount had connected again";
+    }
+
+    // How many syncs would have been recorded had the worker gone on, by the same tests as OnCapture, and whether that
+    // would have been in the model in use. Nothing is done: the events are only gone through.
+    private (int Syncs, bool SameModel) CountUnrecorded()
+    {
+        bool[] written = [_frame?.IsWritten(0) ?? false, _frame?.IsWritten(1) ?? false];
+        bool[] declare = [.. _declare];
+        var (options, otherMount) = (_options, Differences().Count > 0);
+        var changes = new List<Func<PointingModelOptions, PointingModelOptions>>();
+        var (count, changed, sameModel) = (0, false, true);
+        foreach (var next in _inHand is null ? _queue : _queue.Prepend(_inHand))
+            switch (next.Does)
+            {
+                case Does.Write when declare[next.Axis]:
+                    declare[next.Axis] = false;
+                    break;
+                case Does.Write:
+                    written[next.Axis] = true;
+                    break;
+                case Does.WriteFailed or Does.StartFrame:
+                    written = [false, false];
+                    break;
+                case Does.UseMount:
+                    written = [false, false];
+                    otherMount = false;
+                    break;
+                case Does.ChangeModel:
+                    // Which mount that one was made on is not known: its file is the next connection's.
+                    changed = true;
+                    otherMount = false;
+                    break;
+                case Does.Configure:
+                    changes.Add(next.Change!);
+                    break;
+                case Does.Sync:
+                    var taken = (ReferenceEquals(next, _inHand) && _syncTaken) || (written[0] && written[1]);
+                    if (!taken) break;
+                    written = [false, false];
+                    foreach (var change in changes) options = Changed(options, change);
+                    changes.Clear();
+                    if (!options.RecordMeasurements || otherMount) break;
+                    count++;
+                    sameModel &= !changed;
+                    break;
+            }
+
+        return (count, sameModel);
+
+        // One that fails changes nothing, as when the worker comes to it.
+        static PointingModelOptions Changed(
+            PointingModelOptions options, Func<PointingModelOptions, PointingModelOptions> change)
+        {
+            try
+            {
+                return change(options);
+            }
+            catch (Exception)
+            {
+                return options;
+            }
+        }
     }
 
     // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.
@@ -1641,7 +1724,7 @@ public sealed class PointingModelService : IDisposable
     private void Append(MeasurementRecord record)
     {
         _storage.Append(record);
-        _syncInHand = false;
+        _inHand = null;
         _syncsTried = true;
         TellOfSyncs(tried: true);
     }
@@ -1929,6 +2012,7 @@ public sealed class PointingModelService : IDisposable
             return;
         }
 
+        _syncTaken = true;
         TakeMount();
         if (Differences() is { Count: > 0 } differences)
         {
