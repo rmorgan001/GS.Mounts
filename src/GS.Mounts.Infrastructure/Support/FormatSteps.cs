@@ -36,11 +36,8 @@ public static class FormatSteps
     /// <param name="property">The top-level property that holds the number.</param>
     /// <param name="current">The format this build writes.</param>
     /// <param name="found">The file's format, or 0 if it is missing or unreadable.</param>
-    public static FormatOf Of(string path, string property, int current, out int found) =>
-        Read(path, property, current, null, out found, out _);
-
-    // For a test: told each time a held file is about to be tried again, in place of the wait.
-    internal static FormatOf Of(string path, string property, int current, out int found, Action wait) =>
+    /// <param name="wait">For a test: what is done in place of the wait before a held file is tried again.</param>
+    public static FormatOf Of(string path, string property, int current, out int found, Action? wait = null) =>
         Read(path, property, current, wait, out found, out _);
 
     /// <summary>
@@ -138,7 +135,9 @@ public static class FormatSteps
                 && !(node is JsonValue value && value.TryGetValue(out number) && number >= 1))
                 return FormatOf.Unreadable;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        // A name with half of a character that takes two is found out here too, as an InvalidOperationException.
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException
+                                      or InvalidOperationException)
         {
             return FormatOf.Unreadable;
         }

@@ -1324,7 +1324,7 @@ public sealed class PecEngine : IDisposable
         var name = Path.GetFileNameWithoutExtension(file);
         try
         {
-            switch (FormatSteps.Of(file, FormatProperty, _services.PecFormat, out _))
+            switch (FormatSteps.Of(file, FormatProperty, _services.PecFormat, out _, _services.PecWait))
             {
                 case FormatOf.Newer:
                     Leave(newer: true);
@@ -1385,22 +1385,21 @@ public sealed class PecEngine : IDisposable
         _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet: again && !news);
     }
 
-    // Looks at the disk before the files left alone are consulted, for the name asked about and for those already
-    // named. A file that has gone is forgotten, and so is a newer one that has given way to a file in a format this
-    // build knows, so that nothing is refused as newer for it and the alert no longer names it. A newer file found
-    // that the alert does not name is named. Nothing is read into the list, or changed on the disk.
+    // Looks at the disk before the files left alone are consulted. One that has gone is forgotten. Only the file of the
+    // name asked about is read, as each that another program holds would be waited for: a newer one that has given way
+    // to a file in a format this build knows is forgotten too, so that nothing is refused as newer for it and the alert
+    // no longer names it, and a newer one that the alert does not name is named. Nothing is read into the list, or
+    // changed on the disk.
     private void LookAgain(string name)
     {
         if (Folder is not { } folder) return;
         List<string> gone =
-        [
-            .. _left.Where(f => IsGone(Path.Combine(folder, f.Value.File))
-                                || f.Value.Newer && FormatAt(Path.Combine(folder, f.Value.File)) == FileFormat.Known)
-                .Select(f => f.Key)
-        ];
+            [.. _left.Where(f => IsGone(Path.Combine(folder, f.Value.File))).Select(f => f.Key)];
+        var format = FormatAt(Path.Combine(folder, name + ".json"));
+        var named = _left.TryGetValue(name, out var left) && left.Newer && !gone.Contains(name, _left.Comparer);
+        if (named && format == FileFormat.Known) gone.Add(name);
         foreach (var one in gone) _left.Remove(one);
-        var found = !(_left.TryGetValue(name, out var left) && left.Newer)
-                    && FormatAt(Path.Combine(folder, name + ".json")) == FileFormat.Newer;
+        var found = !named && format == FileFormat.Newer;
         // The file's own name, which may differ in its case from the one asked about.
         if (found)
         {
@@ -1415,7 +1414,7 @@ public sealed class PecEngine : IDisposable
     // Told as it is when the folder is read: by the number alone, and by the curve where that does not say newer.
     private FileFormat FormatAt(string path)
     {
-        var format = FormatSteps.Of(path, FormatProperty, _services.PecFormat, out _);
+        var format = FormatSteps.Of(path, FormatProperty, _services.PecFormat, out _, _services.PecWait);
         if (format is FormatOf.Newer) return FileFormat.Newer;
         if (format is FormatOf.Missing) return FileFormat.CannotTell;
         try
@@ -1473,7 +1472,8 @@ public sealed class PecEngine : IDisposable
     private bool IsLeft(string name) => _left.ContainsKey(name) || NewerAt(name);
 
     private bool NewerAt(string name) => Folder is { } folder && FormatSteps.Of(
-        Path.Combine(folder, name + ".json"), FormatProperty, _services.PecFormat, out _) == FormatOf.Newer;
+        Path.Combine(folder, name + ".json"), FormatProperty, _services.PecFormat, out _, _services.PecWait)
+        == FormatOf.Newer;
 
     /// <summary>What there is on the disk under a curve's name.</summary>
     private enum FileIs

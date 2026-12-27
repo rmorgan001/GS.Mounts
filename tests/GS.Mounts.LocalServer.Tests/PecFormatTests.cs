@@ -587,6 +587,49 @@ public sealed class PecFormatTests : IDisposable
         Names(Fresh()).ShouldBe(["a", "a 2", "mine"]);
     }
 
+    // Each is asked only whether it is still there: it may be on a slow disk, or held by another program for good.
+    [Fact]
+    public void Other_newer_files_that_another_program_holds_are_not_waited_for()
+    {
+        foreach (var name in new[] { "a", "b", "c" }) Put(name + ".json", Newer(name));
+        Put("mine.json", Text("mine", 1));
+        var waits = 0;
+        var pec = Fresh(_h.Services with { PecWait = () => waits++ });
+        Names(pec).ShouldBe(["mine"]);
+
+        FileStream Hold(string name) => new(Path.Combine(_folder, name), FileMode.Open, FileAccess.Read, FileShare.None);
+        using (Hold("a.json"))
+        using (Hold("b.json"))
+        using (Hold("c.json"))
+        {
+            pec.Rename("mine", "moved");
+            waits.ShouldBe(0);
+            // The one asked about is waited for, and its name stays taken.
+            Should.Throw<InvalidOperationException>(() => pec.Rename("moved", "a")).Message.ShouldContain("cannot use");
+            waits.ShouldBeGreaterThan(0);
+        }
+
+        Names(pec).ShouldBe(["moved"]);
+        Raised().ShouldHaveSingleItem().Message.ShouldContain("a.json, b.json and c.json");
+        foreach (var name in new[] { "a", "b", "c" }) ShouldBeAsPut(name + ".json", Newer(name));
+    }
+
+    // Half of a character that takes two, in the name of a property: JSON as it is written, and no text can be made of
+    // it. The files are read in the order of their names.
+    [Fact]
+    public void A_curve_file_with_a_name_in_it_that_is_no_text_does_not_keep_the_others_out_of_the_list()
+    {
+        Put("a.json", Text("a", 1));
+        var text = Put("b.json", Text("b", 1).Insert(1, "\"\\ud800\": 1, "));
+        Put("c.json", Text("c", 1));
+
+        Names(Fresh()).ShouldBe(["a", "c"]);
+
+        File.ReadAllText(text).ShouldContain("ud800");
+        _h.Monitor.Entries.ShouldContain(e => e.Message.StartsWith("PEC: b.json could not be read"));
+    }
+
+    // One made usable is known for that once its own name is asked about.
     [Fact]
     public void The_alert_goes_on_naming_the_files_still_newer_when_one_has_been_made_usable()
     {
@@ -596,7 +639,7 @@ public sealed class PecFormatTests : IDisposable
         Names(pec).ShouldBeEmpty();
         Put("a.json", Text("a"));
 
-        pec.Import(Text("c"));
+        pec.Import(Text("a")).ShouldBe("a 2");
 
         Raised().ShouldHaveSingleItem().Message.ShouldBe(
             "The PEC curve file b.json was written by a newer version of GS.Mounts and is left as it is");

@@ -99,6 +99,17 @@ public sealed class FormatStepsTests : IDisposable
         format.ShouldBe(0);
     }
 
+    // Half of a character that takes two: no text can be made of that name.
+    [Fact]
+    public void A_file_with_a_name_that_is_no_text_is_unreadable()
+    {
+        var file = _folder.File("x.json");
+        File.WriteAllText(file, "{ \"\\ud800\": 1, \"formatVersion\": 1 }");
+
+        FormatSteps.Of(file, "formatVersion", 1, out var found).ShouldBe(FormatOf.Unreadable);
+        found.ShouldBe(0);
+    }
+
     [Fact]
     public void The_format_is_read_from_the_property_asked_for()
     {

@@ -91,8 +91,8 @@ public sealed record SessionServices
     internal IReadOnlyList<ISettingsMigration> PecSteps { get; init; } = [];
 
     /// <summary>
-    /// What the PEC engine does before it tries again to replace a curve's file that another program has open; null
-    /// waits a moment. A test lets go of the file here.
+    /// What the PEC engine does before it tries again to replace a curve's file that another program has open, or to
+    /// tell the format of one; null waits a moment. A test lets go of the file here.
     /// </summary>
     internal Action? PecWait { get; init; }
 
