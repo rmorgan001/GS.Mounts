@@ -110,13 +110,15 @@ support package, and when a save of the server's own notes brings `LatestSetting
   its number. A night's syncs must not push out the earlier sets.
 - A folder's first set is number 1. Numbers are per version and are never used twice. The higher is the newer.
 - An earlier set's folder is named by its number alone, with no padding and no date. The date is in its manifest.
-- A set is written whole or not at all. A failure is logged and holds nothing up, as today.
+- A set is written whole or not at all, but for a curve or model that cannot be read: see the departures below. A
+  failure is logged and holds nothing up, as today.
 - A newest set in the running version's own folder that cannot be read, or that carries another version's line,
   is not written over. At the next write it moves to `Earlier` under the next number, so that it can be looked
   at, and the new set takes the number after. Where its manifest cannot give its number, the next number is one
   more than the highest in `Earlier`, or 1.
 - The running version's own set that was not put in place at a change of version is never brought up to date in place.
-  The next write files it in `Earlier`, where it is kept: see the departures below. (Added as built.)
+  The next write files it in `Earlier`, where it is kept, unless it holds nothing new: see the departures below. (Added
+  as built.)
 - While the live settings are in a format this build cannot save, and so are read and never written, no set is
   written to the running version's folder: there is nothing of its own to keep. (Second reading.)
 - A folder that this version has written and then finds gone is not made again in that run. The user has deleted
@@ -160,7 +162,8 @@ The live files it replaces are kept first, as set 1 in `Earlier` of the folder b
 forward is number 2. The alert names that place. (Second reading: as first written they were kept nowhere, so
 that anyone who deleted the folder for any reason, to tidy up for one, lost every setting, curve and model since
 the other version last ran.) With no other version's folder, the live files are kept and the folder is begun
-again from them.
+again from them. If bringing the set forward fails or is stopped, the next start goes on with it: see the departures
+below. (Added as built.)
 
 This must never be set off by a folder that was never written. A copy that failed to write, at one start or at
 many, leaves the live files alone: the program has to be able to tell "deleted" from "never made", and when it
@@ -295,6 +298,9 @@ What the design said or left open, what was built instead, and why.
 - **Closing its message marks it read**, so it is not raised at the next start, and it goes from the other pages.
   Closing the message of any other alert still leaves that alert unread.
 - **What a start itself did is what it says**, though the notice's file is held then or still has an earlier text.
+- **What changes while that file is held is kept beside it**, in `version-change.later.json`, until the file is free. So
+  a notice that you closed meanwhile does not come back.
+- **Settings that were put aside are told of at each start until you acknowledge it**, though a stop came first.
 
 **When a set is written**
 
@@ -305,18 +311,29 @@ What the design said or left open, what was built instead, and why.
 - **Curves and models in the newest set are brought up to date file by file.** A new numbered set is put in place
   whole, but the newest one is not copied again at each save, which could take seconds with many models. A stop part
   way can leave a set with curves or models from two moments. The next write finishes it.
+- **A curve or model that cannot be read stops nothing else.** The settings, the sites and the other curves and models
+  are kept, and the set keeps the copy it had of that file. The copy counts as a failed one until the file can be read,
+  and you are told so once. Filing the live files at a change of version is as strict as before: it fails if anything
+  is left out.
+- **A new numbered set has from the set before what cannot be reached or read just then**, so it is not lost when that
+  set is removed in its turn. A live `Pec` or `PointingModels` folder that is gone altogether is not carried over: it
+  takes nothing out of the newest set, but a new numbered set is made without it.
 - **A version's own set that was not put back is set apart and kept.** This is so whatever the cause: the set could not
-  be put in place, the live files could not be filed first, the set itself was held or damaged, or it could not be told
-  which version the live files are of. The next write files it in `Earlier`, though only curves or models differ, as it
-  may be the only copy of them. It is then never removed by the program and is not one of the five. Its manifest has
-  the trigger `not-put-back`, by which it is known. A manifest that is damaged is replaced by one that says only that.
-  It is not filed if the live files are the same, the curves and models too: there is then nothing to lose. What cannot
-  be compared counts as differing.
+  be put in place, the live files could not be filed first, the set itself was held or damaged, the live settings.json
+  was missing or damaged, or it could not be told which version the live files are of. The next write files it in
+  `Earlier`, though only curves or models differ, as it may be the only copy of them. It is then never removed by the
+  program and is not one of the five. Its manifest has the trigger `not-put-back`, by which it is known. A manifest that
+  is damaged is replaced by one that says only that.
+- **It is not filed again when nothing in it is new**: when the live files are the same, the curves and models too, or
+  when a set kept so before has all that it has. What cannot be compared counts as differing.
 - **That it is still to be filed is marked on the disk**, in `.set-apart` in the version's folder, so that a later run
-  does it if this one keeps nothing. The mark goes when the set has been filed, or has been put back after all.
-- **A curves or models folder that is gone or cannot be reached takes nothing out of the newest set.** A new numbered
-  set made at that time lacks those files, and the set before keeps its own. Links in the live folders are followed,
-  except one that leads back to a folder it is in. A link inside a set is never followed when a set is written, so
+  does it if this one keeps nothing. If the mark cannot be written, the set is copied to `Earlier` at once; if that
+  fails too, it is noted in `BackupSettings\set-apart.txt`. The mark goes when the set has been filed, or has been put
+  back after all.
+- **Links in the live folders are followed, but for two kinds.** One leads back to a folder it is in. The other points
+  at `BackupSettings`, into it, or at a folder that it is in, such as the data folder: the sets would be copied into
+  themselves. You are told of such a link, and while it is there the copy counts as a failed one and no change of
+  version files the live files, so none puts a set back. A link inside a set is never followed when a set is written, so
   nothing outside the set is changed or deleted through it.
 - **More kinds of damage set the newest set aside**: a sites.json that cannot be read or carries another version's
   line, and a manifest with no number. Without this, that folder could never be written again.
@@ -328,14 +345,17 @@ What the design said or left open, what was built instead, and why.
 - **They are removed whenever the version's set has been brought up to date**, after a save too, not only at a start.
 - **Only folders named as the program named them are removed**: date, time and reason, such as
   `2026-12-25_193243_startup`. A folder you copied or renamed stays, since a deletion cannot be undone.
+- **A copy that 0.1.13 was stopped in the middle of goes with them**: a folder named `.tmp-` and 32 hex digits, with
+  nothing in it but settings.json, sites.json and manifest.json. With anything else in it, it stays.
 
 **At a change of version**
 
 - **Live files with no version line are never filed and never replaced.** If their format is newer than this version
   writes, they are read and not written.
 - **Nothing is replaced unless the live files were filed first.** Putting a set back deletes the live curves and
-  models. The filing is tried for about a second, as an antivirus often holds a file for a moment. It fails if any of
-  the live curves or models cannot be reached.
+  models. The filing waits only for a file that is held, as an antivirus often holds one for a moment, and for about
+  two seconds in all. What waiting does not mend, such as a folder that cannot be listed, fails it at once. It fails if
+  any of the live curves or models cannot be reached.
 - **A set with no `Pec` or `PointingModels` folder means that version had none, and the live folder goes.** It was
   filed first, in the other version's set, and is back when that version runs again. Otherwise a curve of one version
   would be in use under another, and be copied into its set. The cost is with a live folder that is absent: that takes
@@ -344,18 +364,30 @@ What the design said or left open, what was built instead, and why.
 - **If this version has a set it could use and cannot put it back, the notice says so.** The next start would not
   try again, and you would not otherwise know that the other version's settings are in use. It gives the place where
   the version's own set is filed, says that it may still be in the version's folder itself, and says that it is kept
-  until you delete it. A set of its own that is damaged, or held all through the start, is only reported in the log,
-  though it is kept in the same way.
+  until you delete it. If that set is the same as the settings in use, the notice says so instead, and that nothing is
+  missing.
+- **When the notice does not tell of a set kept so, a warning at that start does**: where it is, and why it was not put
+  in place. That is so when the set is damaged or held, when the settings in use do not say which version wrote them, or
+  when settings.json was missing, damaged or held at the start. It is a warning of that start alone.
 - **A change left half done by a stop is finished or undone at the next start.** Anything saved in between is put
   aside in a folder in the data folder whose name begins `.gsmounts-kept-`, and the notice names it. If the change
   can be neither finished nor undone, nothing more is changed, and the notice says the files in use may be a mixture
   of two versions.
+- **The `.bak` files are put right with the live ones**: put back when the change is undone, and not replaced by an
+  older one when a save has made a newer. If a `.bak` is held at the time of the tidying, a later start puts it right,
+  also after several changes of version. If one is held while a change is undone, it is kept in a `.gsmounts-kept-`
+  folder, and only the log says so, as no settings were put aside.
 - **A set with no sites.json leaves the live sites as they are**, as the design says. If those are in a newer format,
   the settings are put back but the sites are still read and not written.
 - **A live `Pec` or `PointingModels` folder that is a link becomes an ordinary folder** when a set is put back. What
   the link pointed at is left alone.
 - **After you delete a version's folder**, the new folder holds the files that were live as `Earlier\1`, and the set
   brought forward as number 2. The notice says those settings "were put back".
+- **A set that could not be brought forward, or a start that was stopped in the middle of it, is seen to at the next
+  start**, and at each one after that until it is done or another version has run. If the live files have changed since
+  they were filed, they are filed again first and kept in the same way, so the numbers can then be higher. Each time it
+  cannot be done the notice says so, that the settings in use are unchanged, and that it will be tried again. If another
+  version's folder cannot be read just then, the deleted folder is not forgotten.
 - **That `Earlier\1` is never removed by the program**, and is not counted among the five kept. It holds the only copy
   of the curves and models made under the version since the other one ran, and five saves would have removed it. Its
   manifest has the trigger `folder-deleted`, by which it is known. The notice says it is kept until you delete it. (To
@@ -377,6 +409,15 @@ What the design said or left open, what was built instead, and why.
 - **A file another program holds is not written over, and neither is a damaged one.** It is left where it is. Only a
   pointing model or frame.json that was read and found damaged is moved to `corrupt`, as before. No new PEC curve
   takes the name of a `.json` file that the program did not load.
+- **What cannot be written to a pointing model just now is kept and written later**: a sync, or a change to a model. If
+  it still cannot be written when the mount disconnects, a notice says what was lost.
+- **A rename, delete, undo or other request about a pointing model that is refused says why on the page**, and one that
+  is stopped part way does not part a model from its syncs.
+- **A pointing model that is held when the mount connects is not replaced by a new, empty one.** Another model is used
+  and named, or the mount connects without the pointing model.
+- **What is said of a newer PEC curve file follows the disk.** One that is removed while the server runs is forgotten
+  and its name is free; one that is put back is named again.
+- The detail of these four is in [pointing-model.md](pointing-model.md), section 10.3, and [pec.md](pec.md).
 
 **Versions and the version line**
 
@@ -386,42 +427,78 @@ What the design said or left open, what was built instead, and why.
 - **Writing the line at a start is an ordinary save.** If it cannot be written, the usual warning that the file could
   not be written shows at that start.
 
+**The settings and sites files**
+
+- **When a load leaves out something you wrote, the file as it was is kept first**, as
+  `settings.dropped-<date>-<time>.json` (`sites.dropped-...` for sites.json), and the warning names it. That is so for a
+  mount entry with a repeated or impossible number, one that is reset whole to defaults, and mounts or sites that are
+  not a list. Until it can be kept, the settings are not saved. A single value that is reset is only said in its
+  warning, with the value it had.
+- **No value in settings.json or sites.json can stop the server starting.** A number too large to read is reset alone. A
+  file that cannot be read for any other reason is a damaged one: it is renamed, and the newest `.bak` or the defaults
+  are used. A file in a newer format is left in place whatever is wrong with it.
+- **The copy made before an upgrade is on the disk whole before the file is replaced.** If `settings.v<n>.bak` cannot be
+  written, the settings are used as they are, in memory; nothing is saved in that run, and the warning names the copy.
+  An older `.bak` that is recovered from is copied in the same way. A copy of that name that is already there is
+  replaced, without judging which of the two is the better: the new one is always of a file that could be read, and the
+  earlier settings are in the versions' sets.
+
+### Marks the program keeps for itself
+
+You may leave all of these alone. Do not copy them into a set, or with a set when you put one back by hand.
+
+In a version's folder in `BackupSettings`:
+
+- `.set-apart`: the newest set was not put in place, and the next write is to file it in `Earlier` and keep it. It goes
+  when that is done, when nothing in the set proves to be new, or when it has been put in place after all.
+- `.bring-forward`: the newest set was brought forward from another version after you deleted the folder, and is still
+  to be put in place. It goes when it is, or when another version has run.
+- `.brought-forward`: beside the one above when that cannot be deleted, to say that it is done with.
+
+In `BackupSettings` itself:
+
+- `written.txt`: the version folders that have been written, by which one you deleted is told from one never made.
+- `set-apart.txt`: does the work of `.set-apart` for a version whose mark could not be written, if the set could not be
+  copied to `Earlier` either. A version's line goes when its set has been seen to, and the file with its last line.
+
+In the data folder:
+
+- `version-change.json`: what the notice has to say. It goes when you acknowledge the notice, unless the saved ntfy
+  token is still to be removed.
+- `version-change.later.json`: what changed while that file was held or could not be written. It is made part of it, and
+  goes, as soon as that can be done.
+- `.gsmounts-put-...`: the work folder of a set being put in place. It goes when the set is in place, or the change has
+  been undone and nothing was saved meanwhile. After a stop, or with a file held, it stays until a later start.
+- `.gsmounts-kept-...`: what was saved while a change of version was half done, or a `.bak` that could not be put back.
+  The program never removes it. You can delete it once you have what you want from it.
+- `.told`, an empty file in such a folder: there is nothing more to tell you of it.
+- `settings.dropped-<date>-<time>.json` and `sites.dropped-<date>-<time>.json`: the file as it was before something in
+  it was left out. The program never removes one. You can delete it when you no longer want it.
+
 ## Known small faults left for later
 
-- A live curve that another program holds with no sharing stops the whole set, settings included, until the next
-  write.
-- Files left out while a folder could not be reached are in no set after five newer numbered sets.
-- The first start of a new version drops a mount entry with a repeated or out-of-range number from the live settings.
-  Where the file had no version line, the original is only in settings.json.bak.
-- A `.tmp-` folder left by an interrupted 0.1.13 keeps the old `Documents\GS.Mounts\BackupSettings` folder.
-- If bringing a set forward after a deleted folder fails or is stopped, the next start does not try again. Delete the
-  folder once more. If another version's folder could not be read just then, the live files are used to begin again.
-- A failure to bring a set forward is told only in the log, not in the notice.
-- If a version's own set was not put back, the mark for it could not be written, and nothing is kept in that run, a
-  later run can write over its curves and models. The log warns of it.
-- With the live settings.json missing or damaged at the start, and a .bak from another version with the same settings,
-  the running version's own set can be written over with that version's curves and models.
-- If another program holds the live settings.json all through a start, or it has no version line and cannot be
-  written, and something in it, a curve or a model has changed since the version's set was last written, or a folder
-  among the curves or models cannot be reached, that set is kept in `Earlier` for good, at each such start, although
-  it may not have been another version that changed it. Only the log says so.
-- If a version's own set was not put back and is the same as the live files, it is not filed. The notice still says that
-  it is kept until you delete it, though later saves bring it up to date like any other newest set.
-- A link in the live `Pec` or `PointingModels` folder that points into `BackupSettings` would copy a set into itself.
-- A change of version that cannot file the live files can delay the start by ten seconds or more.
-- In rare cases, with a file held or a stop at the wrong moment, the notice is lost or is not raised again at the next
-  start, is shown once more after it was acknowledged, or says a set was put back when it was not.
-- A settings.json.bak or sites.json.bak can be older than expected after a half-done change is put right.
-- The copy kept before settings.json or sites.json is upgraded is not forced to disk, so a power cut could lose it.
-- A pointing model rename, delete or undo that is refused shows only in the log.
-- An edit to a pointing model whose file another program holds for longer than about a second, while the mount is
-  connected, is dropped with nothing said.
-- A model saved beside a backup that is newer or held keeps no new backup, with nothing said.
-- A model file held for a moment at connect can leave another, or a new empty, model in use, and the alert does not
-  say so.
-- A frame.json left as it is can raise two alerts and delay the connection twice. One first found at a save is silent.
-- After a newer PEC curve file is removed while the server runs, a refusal can still speak of it as there.
-- The help says a file written by a newer version is "read but not changed", which is now too broad.
+- If bringing a set forward after a deleted folder fails at every start, one more set is kept for good at each start
+  that follows a run with changes. Nothing is lost, and the notice says each time that it could not be done.
+- A curve or model that another program holds for a moment is not waited for when a set is brought forward. The notice
+  says it could not be done, and the next start does it. Nothing is lost.
+- After a second try at bringing a set forward, the notice can no longer name a link that led nowhere at the first try.
+  It then says that the curves and models are all in the set that was kept.
+- A stop between marking a set as one to be kept and filing it can keep one set for good without need. Nothing is lost.
+- A set in `Earlier` that is kept for good is known by its manifest. If that manifest is damaged later, the set counts
+  as one of the five and is removed in its turn.
+- A live curve or model that Windows refuses access to for good looks like one that is held. Each change of version then
+  waits about two seconds for it, and the live files stay in use, as they could not be filed.
+- If the server is killed, or the power goes, within a quarter of a second of your acknowledging the notice, it is shown
+  once more at the next start. Two faults at once, a stop and a held file, can still lose or repeat the notice.
+- The reasons the server gives when it refuses to rename, delete, copy or choose a pointing model are in English in
+  every language, as those of a refused import are.
+- After a stop part way through the delete of a pointing model, a spare copy of its points log can stay in the `deleted`
+  folder for good. One can stay in the mount's own folder too, and a new model of that name is then called "Mine (2)".
+  Nothing is lost.
+- If 0.1.13 or earlier was stopped part way through the undo of a deleted pointing model, and there is a copy of that
+  model, a second undo brings it back without its syncs. They are still in the points log it left, and in the copy.
+- If a mount connects again while its pointing model is still at a long fit, or a slow start, from the connection
+  before, the syncs that waited behind it are not recorded. Only a general warning in the log says so.
 
 ## Tests
 
@@ -434,6 +511,9 @@ What the design said or left open, what was built instead, and why.
   and a curve in a newer format left alone, the token, the alert and its lasting through a restart, the old dated
   folders at a later start, nothing done with the data folder overridden or every mount simulated, and the
   installer script without the box.
+- Added with the mending of the small faults: a stop at every step of putting a set in place and of bringing one
+  forward, the `.bak` files after each, a curve that cannot be read, a link to the sets, a mark that cannot be written,
+  a filing that waits no longer than it should, and a bad value in every place of settings.json and sites.json.
 - Each new test is seen to fail with the behaviour it covers broken.
 - By the owner: two installers built on the development computer from the same code, numbered 0.1.14 and 0.1.15,
   unsigned and not released. Install 0.1.14 and change a setting; install 0.1.15 and change another; install
