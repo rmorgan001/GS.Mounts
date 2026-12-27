@@ -59,10 +59,11 @@ warning, which is on the Notices page, and keep that set for good. Delete `Backu
   not on the phone's hand control. The setting is what 0.1.14 had. The curve and the model made under 0.1.15 are not in
   use, and are in `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check where the mount stands. *The two test
   installers built on 2026-12-26 still say "were put back".*
-- [ ] **A version's folder deleted.** Install 0.1.15 again: its setting, the curve and the model are back. Stop it,
-  delete `GSMounts-0.1.15` and start it: the notice says the settings of GS.Mounts 0.1.14 were restored and are now in
-  use (they were brought forward to 0.1.15). `GSMounts-0.1.15\Earlier\1` holds what 0.1.15 had, the curve and the model
-  too, and is kept however many sets come after it.
+- [ ] **A version's folder deleted.** Install 0.1.15 again: a notice says the settings of GS.Mounts 0.1.15 were restored
+  and are now in use, and its setting, the curve and the model are back. Stop it, delete `GSMounts-0.1.15` and start
+  it: the notice says the settings of GS.Mounts 0.1.14 were restored and are now in use (they were brought forward to
+  0.1.15). The setting is what 0.1.14 had, and the curve and the model are not in use. `GSMounts-0.1.15\Earlier\1` holds
+  what 0.1.15 had, the curve and the model too, and is kept however many sets come after it.
 - [ ] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
   window: the file is saved as before. *New code that nobody has tried in a browser.*
 
