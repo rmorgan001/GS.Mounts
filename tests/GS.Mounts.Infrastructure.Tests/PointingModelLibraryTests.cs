@@ -942,8 +942,13 @@ public sealed class PointingModelLibraryTests : IDisposable
         Library().Delete(model.Id);
         var folder = Directory.GetDirectories(In("deleted")).ShouldHaveSingleItem();
         File.Move(Path.Combine(folder, "Mine.points.jsonl"), In("Mine.points.jsonl"));
+        var library = Library();
+        var lines = new List<string>();
+        library.Report += lines.Add;
 
-        Library().Undo(model.Id).ShouldBeTrue();
+        library.Undo(model.Id).ShouldBeTrue();
+
+        lines.ShouldBeEmpty();
 
         Library().List().ShouldHaveSingleItem().Name.ShouldBe("Mine");
         IsWhole(model.Id, 0);
@@ -960,9 +965,14 @@ public sealed class PointingModelLibraryTests : IDisposable
         library.Change(full.Id, "Renamed", "Esprit", "");
         // As the rename leaves it when it is stopped before its last step.
         FolderState.Put(In("Mine.points.jsonl"), Night);
+        var lines = new List<string>();
+        library.Report += lines.Add;
 
         library.Undo(empty.Id).ShouldBeTrue();
 
+        // Should it have been the model's own after all, the log says where it is.
+        lines.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            l => l.ShouldStartWith("file|left|file=Mine.points.jsonl|"), l => l.ShouldContain("Renamed.points.jsonl"));
         library.List().Single(m => m.Id == empty.Id).Name.ShouldBe("Mine (2)");
         File.Exists(In(library.PointsFile(empty.Id))).ShouldBeFalse();
         File.ReadAllText(In(library.PointsFile(full.Id))).ShouldBe(Night);

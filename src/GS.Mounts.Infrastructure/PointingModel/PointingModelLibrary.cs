@@ -1030,7 +1030,12 @@ public sealed class PointingModelLibrary
                          Path.Combine(d.Folder, d.Stem + PointsSuffix)).Where(File.Exists)))
             {
                 log = other;
-                if (Within(there, other)) return false;
+                if (!Within(there, other)) continue;
+                // Should it have been this model's own after all, its syncs are found by this line.
+                Report?.Invoke($"file|left|file={Path.GetFileName(there)}|error=The model brought back has no points log "
+                               + $"of its own, and this one was taken for another's: {Path.GetRelativePath(_folder, other)} "
+                               + "begins with the same syncs");
+                return false;
             }
 
             return true;
