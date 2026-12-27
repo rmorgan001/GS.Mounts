@@ -108,6 +108,11 @@ The body below is the plan as approved and is left as it was. The design's depar
   damaged settings file of a newer version is left where it is.
 - In the same round, syncs not yet recorded when the mount connects again are said to be lost, with how many. What is
   still so is in the design's list.
+- That round was re-checked: no serious finding, four small ones. The ordinary path, from 0.1.13 through both installers
+  and a deleted folder, was walked again and left no mark behind.
+- A further round took what was left on the design's list and in the re-check. What could be mended was, such as copies
+  kept at each failed try, sets lost for a damaged manifest, and syncs lost unsaid while the model was starting.
+- What is on the list now is limits, and the design's section is called "Known limits".
 
 ## Global Constraints
 
