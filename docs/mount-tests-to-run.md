@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-26: 55 tests, 5 passed, 2 run in part, 48 not run. Test with release 0.1.13 or later.
+On 2026-12-26: 56 tests, 5 passed, 2 run in part, 49 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -39,9 +39,11 @@ No mount is needed. A simulator slot will do.
 
 **Two installers: settings kept by version (new in 0.1.14)**
 
-The four tests are one run, in this order. They need two installers built on the development computer from the same
-code, numbered 0.1.14 and 0.1.15, unsigned and not released: add `-p:Version=0.1.15` to both `dotnet publish`
-commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start from an installed 0.1.13.
+The first four tests are one run, in this order. They need two installers built on the development computer from the
+same code, numbered 0.1.14 and 0.1.15, unsigned and not released: add `-p:Version=0.1.15` to both `dotnet publish`
+commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start from an installed 0.1.13. *If the data
+folder already has a `GSMounts-0.1.14` folder from an earlier try, the first start over the files of 0.1.13 can give one
+warning and keep that set for good. Delete `BackupSettings` first for a clean test.*
 
 - [ ] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
   `C:\ProgramData\GreenSwampMounts\BackupSettings\GSMounts-0.1.14` is there, and the old dated folders in
@@ -58,6 +60,8 @@ commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start fro
   delete `GSMounts-0.1.15` and start it: the notice says the settings of GS.Mounts 0.1.14 were put back (brought
   forward to 0.1.15). `GSMounts-0.1.15\Earlier\1` holds what 0.1.15 had, the curve and the model too, and is kept
   however many sets come after it.
+- [ ] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
+  window: the file is saved as before. *New code that nobody has tried in a browser.*
 
 ## 2. At the desk, with PHD2 and the simulator
 
