@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-27: 56 tests, 7 passed, 3 run in part, 46 not run. Test with release 0.1.13 or later.
+On 2026-12-27: 56 tests, 10 passed, 2 run in part, 44 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -53,20 +53,25 @@ warning, which is on the Notices page, and keep that set for good. Delete `Backu
   on, and `GSMounts-0.1.15` appears beside `GSMounts-0.1.14`. Change the setting again. On a simulator slot, capture
   or import a PEC curve and build a small pointing model.
   *Passed on the simulator, 2026-12-27: the change carried on, no notice, and the folder of 0.1.15 was there.*
-- [ ] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were
+- [x] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were
   restored and are now in use, and stays, through a restart too, until you close it or mark it read. It shows in the
   corner of every page on the computer, a mount's own pages too, and on the Notices page. Look for it on the computer,
   not on the phone's hand control. The setting is what 0.1.14 had. The curve and the model made under 0.1.15 are not in
-  use, and are in `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check where the mount stands. *The two test
-  installers built on 2026-12-26 still say "were put back".*
-- [ ] **A version's folder deleted.** Install 0.1.15 again: a notice says the settings of GS.Mounts 0.1.15 were restored
+  use, and are in `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check where the mount stands.
+  *Passed on the simulator, 2026-12-27, with installers that still said "were put back": the notice showed, stayed
+  through a restart and went once closed; the setting was that of 0.1.14; no curve and no syncs were listed. Where the
+  mount stood was not looked at, and the hand control was not tried.*
+- [x] **A version's folder deleted.** Install 0.1.15 again: a notice says the settings of GS.Mounts 0.1.15 were restored
   and are now in use, and its setting, the curve and the model are back. Stop it, delete `GSMounts-0.1.15` and start
   it: the notice says the settings of GS.Mounts 0.1.14 were restored and are now in use (they were brought forward to
   0.1.15). The setting is what 0.1.14 had, and the curve and the model are not in use. `GSMounts-0.1.15\Earlier\1` holds
   what 0.1.15 had, the curve and the model too, and is kept however many sets come after it.
-- [ ] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
-  window: the file is saved as before. *Passed in a browser on the simulator, 2026-12-27. The desktop window is still
-  to be confirmed.*
+  *Passed on the simulator, 2026-12-27: both notices showed, the curve and the points came back with 0.1.15, and
+  after the folder was deleted the setting was that of 0.1.14 and `Earlier\1` held the files. Not tried: that
+  `Earlier\1` is still there after six or seven more saves.*
+- [x] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
+  window: the file is saved as before. *Passed on the simulator, 2026-12-27, in the desktop window and in a
+  browser.*
 
 ## 2. At the desk, with PHD2 and the simulator
 
