@@ -37,8 +37,10 @@ public static class FormatSteps
     /// <param name="current">The format this build writes.</param>
     /// <param name="found">The file's format, or 0 if it is missing or unreadable.</param>
     /// <param name="wait">For a test: what is done in place of the wait before a held file is tried again.</param>
-    public static FormatOf Of(string path, string property, int current, out int found, Action? wait = null) =>
-        Read(path, property, current, wait, out found, out _);
+    /// <param name="once">A file that another program holds is not waited for, and is unreadable.</param>
+    public static FormatOf Of(
+        string path, string property, int current, out int found, Action? wait = null, bool once = false) =>
+        Read(path, property, current, wait, out found, out _, once);
 
     /// <summary>
     /// Brings an older file up to date. A file already current is left alone. The file as it was is kept beside it in
@@ -119,7 +121,8 @@ public static class FormatSteps
         }, wait);
 
     private static FormatOf Read(
-        string path, string property, int current, Action? wait, out int found, out JsonObject? root)
+        string path, string property, int current, Action? wait, out int found, out JsonObject? root,
+        bool once = false)
     {
         found = 0;
         root = null;
@@ -127,7 +130,7 @@ public static class FormatSteps
         var number = 1;
         try
         {
-            var text = Files.Patiently(() => File.ReadAllText(path), wait);
+            var text = once ? File.ReadAllText(path) : Files.Patiently(() => File.ReadAllText(path), wait);
             root = JsonNode.Parse(text) as JsonObject;
             if (root is null) return FormatOf.Unreadable;
             // A name given twice at the top shows itself here, as an ArgumentException.

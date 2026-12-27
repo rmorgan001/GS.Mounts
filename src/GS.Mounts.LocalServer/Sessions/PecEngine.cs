@@ -1385,16 +1385,21 @@ public sealed class PecEngine : IDisposable
         _services.Alerts?.Note(key, AlertSeverity.Warning, _slot, "Settings", message, quiet: again && !news);
     }
 
-    // Looks at the disk before the files left alone are consulted. One that has gone is forgotten. Only the file of the
-    // name asked about is read, as each that another program holds would be waited for: a newer one that has given way
-    // to a file in a format this build knows is forgotten too, so that nothing is refused as newer for it and the alert
-    // no longer names it, and a newer one that the alert does not name is named. Nothing is read into the list, or
-    // changed on the disk.
+    // Looks at the disk before the files left alone are consulted. One that has gone is forgotten, and so is a newer one
+    // that has given way to a file in a format this build knows, so that nothing is refused as newer for it and the
+    // alert no longer names it. The file of the name asked about is waited for if another program holds it, and named
+    // if it is a newer one that the alert does not name. The others are tried once: one that is held stays named.
+    // Nothing is read into the list, or changed on the disk.
     private void LookAgain(string name)
     {
         if (Folder is not { } folder) return;
         List<string> gone =
-            [.. _left.Where(f => IsGone(Path.Combine(folder, f.Value.File))).Select(f => f.Key)];
+        [
+            .. _left.Where(f => Path.Combine(folder, f.Value.File) is var path
+                                && (IsGone(path) || (f.Value.Newer && !_left.Comparer.Equals(f.Key, name)
+                                                                  && FormatAt(path, once: true) == FileFormat.Known)))
+                .Select(f => f.Key)
+        ];
         var format = FormatAt(Path.Combine(folder, name + ".json"));
         var named = _left.TryGetValue(name, out var left) && left.Newer && !gone.Contains(name, _left.Comparer);
         if (named && format == FileFormat.Known) gone.Add(name);
@@ -1412,9 +1417,9 @@ public sealed class PecEngine : IDisposable
     private enum FileFormat { CannotTell, Known, Newer }
 
     // Told as it is when the folder is read: by the number alone, and by the curve where that does not say newer.
-    private FileFormat FormatAt(string path)
+    private FileFormat FormatAt(string path, bool once = false)
     {
-        var format = FormatSteps.Of(path, FormatProperty, _services.PecFormat, out _, _services.PecWait);
+        var format = FormatSteps.Of(path, FormatProperty, _services.PecFormat, out _, _services.PecWait, once);
         if (format is FormatOf.Newer) return FileFormat.Newer;
         if (format is FormatOf.Missing) return FileFormat.CannotTell;
         try

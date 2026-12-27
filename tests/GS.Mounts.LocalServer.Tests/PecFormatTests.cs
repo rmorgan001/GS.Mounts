@@ -587,7 +587,7 @@ public sealed class PecFormatTests : IDisposable
         Names(Fresh()).ShouldBe(["a", "a 2", "mine"]);
     }
 
-    // Each is asked only whether it is still there: it may be on a slow disk, or held by another program for good.
+    // Each is tried once and never waited for: another program may hold it for good.
     [Fact]
     public void Other_newer_files_that_another_program_holds_are_not_waited_for()
     {
@@ -629,7 +629,6 @@ public sealed class PecFormatTests : IDisposable
         _h.Monitor.Entries.ShouldContain(e => e.Message.StartsWith("PEC: b.json could not be read"));
     }
 
-    // One made usable is known for that once its own name is asked about.
     [Fact]
     public void The_alert_goes_on_naming_the_files_still_newer_when_one_has_been_made_usable()
     {
@@ -639,7 +638,7 @@ public sealed class PecFormatTests : IDisposable
         Names(pec).ShouldBeEmpty();
         Put("a.json", Text("a"));
 
-        pec.Import(Text("a")).ShouldBe("a 2");
+        pec.Import(Text("c")).ShouldBe("c");
 
         Raised().ShouldHaveSingleItem().Message.ShouldBe(
             "The PEC curve file b.json was written by a newer version of GS.Mounts and is left as it is");
