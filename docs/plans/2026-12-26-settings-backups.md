@@ -78,6 +78,31 @@ The body below is the plan as approved and is left as it was. The design's depar
 - A PEC capture or resync always ends, waits about a second for a held file, and leaves no "before resync" copy when
   it fails. An edit to a pointing model waits in the same way.
 
+**After the owner asked for the known small faults to be fixed (2026-12-26)**
+
+- The design listed 22 small faults left for later. Four fixers mended them side by side: the sets and the change of
+  version; the settings stores, old folders and `.bak` files; the pointing models; PEC and the help. Each part was
+  reviewed and re-checked. One of the 22 is mended but for a rare case, which the design still lists.
+- A curve or model that cannot be read stops nothing else being kept, and a new set has what the one before had of it.
+- A link in a live folder that points at, into or above `BackupSettings` is not followed.
+- Bringing a set forward that failed or was stopped is finished at the next start, with the live files filed first if
+  they changed. The notice says when it could not be done.
+- A version's own set that was not put in place is set apart also when settings.json was missing or damaged. It is not
+  kept again when nothing in it is new, and a warning at the start says when one is kept.
+- The filing at a change of version waits only for a held file, and two seconds in all.
+- What changes while the notice's file is held is kept in a second file. Settings put aside are told of until
+  acknowledged.
+- The file as it was is kept as `settings.dropped-<date>-<time>.json` when a load leaves out something the user wrote.
+- The copy before an upgrade is on the disk whole first. If it cannot be made, the settings are used and not saved.
+- A `.tmp-` folder of 0.1.13 goes with the old dated folders, and each `.bak` is put right after a half-done change.
+- A PEC curve file removed or put back while the server runs is seen, and the help says what is done with newer files.
+- No value in settings.json or sites.json can stop the start. Those that could were found on the way; none was on the
+  list.
+- The reviews found and mended more in the pointing-model code than the list had. Chiefly, syncs waiting for a held
+  points log could be lost with nothing said: they are now written later, or are said to be lost. A rename, delete or
+  undo that was stopped part way could part a model from its syncs, and a held points log of any model stopped the
+  pointing model at a connect.
+
 ## Global Constraints
 
 - Work on a local branch `settings-backups`. Push nothing, open no pull request, tag nothing: the owner's hold on
