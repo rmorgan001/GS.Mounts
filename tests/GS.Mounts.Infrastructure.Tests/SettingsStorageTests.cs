@@ -464,6 +464,58 @@ public sealed class SettingsStorageTests : IDisposable
         File.ReadAllText(Directory.GetFiles(_folder.Path, "settings.corrupt-*").ShouldHaveSingleItem()).ShouldBe(text);
     }
 
+    // Whatever else is wrong with it, the version that wrote it has its own way with that.
+    [Theory]
+    [InlineData("\"schemaVersion\": 99, \"unknown\": \"\\ud800\"")]
+    [InlineData("\"unknown\": { \"\\ud800\": 1 }, \"schemaVersion\": 99")]
+    [InlineData("\"\\ud800\": 1, \"schemaVersion\": 99")]
+    [InlineData("\"schemaVersion\": 99, \"a\": 1, \"a\": 2")]
+    [InlineData("\"schemaVersion\": 99, \"a\": { \"b\": 1, \"b\": 2 }")]
+    [InlineData("\"schemaVersion\": 99, \"a\": { \"schemaVersion\": 1 }, torn")]
+    public void A_damaged_file_of_a_newer_version_is_left_where_it_is(string inside)
+    {
+        var text = "{ " + inside + " }";
+        File.WriteAllText(FilePath, text);
+
+        var settings = OpenAs("0.1.14");
+        settings.UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = "in memory" });
+
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.Warning.ShouldNotBeNull().ShouldContain("newer version (schema 99)");
+        File.ReadAllText(FilePath).ShouldBe(text);
+        Directory.GetFiles(_folder.Path).ShouldHaveSingleItem();
+    }
+
+    // Nor is its backup written over, when the file itself is gone or damaged.
+    [Fact]
+    public void A_damaged_backup_of_a_newer_version_is_not_written_over_by_the_defaults()
+    {
+        const string text = "{ \"schemaVersion\": 99, \"unknown\": \"\\ud800\" }";
+        File.WriteAllText(Backup, text);
+
+        var settings = OpenAs("0.1.14");
+        for (var save = 1; save <= 2; save++)
+            settings.UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = $"in memory {save}" });
+
+        settings.IsReadOnly.ShouldBeTrue();
+        File.ReadAllText(Backup).ShouldBe(text);
+    }
+
+    // Not one of these says a newer version for certain, so each is a damaged file as before.
+    [Theory]
+    [InlineData("\"a\": { \"schemaVersion\": 99 }, \"b\": \"\\ud800\"")]
+    [InlineData("\"schemaVersion\": \"99\", \"b\": \"\\ud800\"")]
+    [InlineData("\"schemaVersion\": 1, \"b\": \"\\ud800\"")]
+    public void A_damaged_file_that_does_not_say_a_newer_version_is_moved_aside(string inside)
+    {
+        File.WriteAllText(FilePath, "{ " + inside + " }");
+
+        OpenAs("0.1.14").IsReadOnly.ShouldBeFalse();
+
+        File.ReadAllText(Directory.GetFiles(_folder.Path, "settings.corrupt-*").ShouldHaveSingleItem())
+            .ShouldBe("{ " + inside + " }");
+    }
+
     // No value found in a file does this today. A fault in the reading must still not stop the start.
     [Theory]
     [InlineData(1)]

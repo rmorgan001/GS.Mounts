@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -298,13 +299,19 @@ internal sealed class JsonStore<T> where T : class
         }
         catch (Exception e)
         {
-            Recover(e.Message);
+            if (NewerVersion(text) is { } wrote)
+            {
+                // Whatever is wrong with it, the version that wrote it has its own way with that.
+                Failed = true;
+                _messages.Add($"{_name}.json cannot be read: {e.Message}");
+                LeaveNewer(wrote);
+            }
+            else Recover(e.Message);
             return;
         }
 
         if (version > _version)
         {
-            Newer = true;
             try
             {
                 Adopt(root, version, _path);
@@ -314,7 +321,7 @@ internal sealed class JsonStore<T> where T : class
                 Failed = true;
                 _messages.Add(e.Message);
             }
-            Abandon($"{_name}.json was written by a newer version (schema {version}); changes won't be saved.");
+            LeaveNewer(version);
             return;
         }
         try
@@ -349,6 +356,32 @@ internal sealed class JsonStore<T> where T : class
                     + (source is null ? "Defaults are used" : $"The contents of {source} are used")
                     + ", and changes won't be saved.");
         }
+    }
+
+    private void LeaveNewer(int version)
+    {
+        Newer = true;
+        Abandon($"{_name}.json was written by a newer version (schema {version}); changes won't be saved.");
+    }
+
+    // The schema version of a text that cannot be used as a file, if it is one above this build's; null if it is not,
+    // or if the text does not come to say. Nothing else in it is judged, and no name or text in it is made.
+    private int? NewerVersion(string text)
+    {
+        var reader = new Utf8JsonReader(Encoding.UTF8.GetBytes(text));
+        try
+        {
+            while (reader.Read())
+                if (reader.TokenType == JsonTokenType.PropertyName && reader.CurrentDepth == 1
+                    && reader.ValueSpan.SequenceEqual("schemaVersion"u8))
+                    return reader.Read() && reader.TokenType == JsonTokenType.Number
+                           && reader.TryGetInt32(out var version) && version > _version ? version : null;
+        }
+        catch (JsonException)
+        {
+            // Torn before it says.
+        }
+        return null;
     }
 
     // The file does not say that this version of the program wrote it last.
@@ -549,16 +582,19 @@ internal sealed class JsonStore<T> where T : class
             .ThenByDescending(f => f.LastWriteTimeUtc);
         foreach (var backup in backups)
         {
+            var text = "";
             try
             {
-                var (root, version) = Parse(Patiently(() => File.ReadAllText(backup.FullName)));
+                text = Patiently(() => File.ReadAllText(backup.FullName));
+                var (root, version) = Parse(text);
                 _olderFrom = Adopt(root, version, backup.FullName) ? (version, backup.FullName) : null;
                 if (version > _version) IsReadOnly = true;
                 return backup.Name;
             }
             catch (Exception e)
             {
-                _blocked |= e is IOException or UnauthorizedAccessException;
+                // Nor is one of a newer version to be written over.
+                _blocked |= e is IOException or UnauthorizedAccessException || NewerVersion(text) is not null;
                 _messages.Add($"{backup.Name} cannot be used: {e.Message}");
             }
         }
