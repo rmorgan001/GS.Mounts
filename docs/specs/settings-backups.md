@@ -453,9 +453,9 @@ What the design said or left open, what was built instead, and why.
   are used. A damaged file in a newer format is left in place, and nothing is saved over it, if its format number can
   still be read: the number has to come before the damage. The mounts and sites of a good backup are used meanwhile, or
   the defaults if there is none. A damaged `.bak` of that kind is not written over either: if another backup is used, or
-  the defaults, nothing is saved in that run, and the warning says so and how to save changes again. That is so of
-  `settings.json.bak` and `sites.json.bak` only: no save writes over a copy from before an upgrade, so a damaged
-  `settings.v<n>.bak` of a newer version does not stop saving.
+  the defaults, nothing is saved in that run, and the warning says so and, unless a program holds another backup,
+  how to save changes again. That is so of `settings.json.bak` and `sites.json.bak` only: no save writes over a copy
+  from before an upgrade, so a damaged `settings.v<n>.bak` of a newer version does not stop saving.
 - **The copy made before an upgrade is on the disk whole before the file is replaced.** If `settings.v<n>.bak` cannot be
   written, the settings are used as they are, in memory; nothing is saved in that run, and the warning names the copy.
   An older `.bak` that is recovered from is copied in the same way. A copy of that name that is already there is

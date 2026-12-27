@@ -116,6 +116,8 @@ The body below is the plan as approved and is left as it was. The design's depar
 - The further round was re-checked: no serious finding, with a kill tried at each of 58 steps of bringing a set forward,
   and the ordinary path the same line for line. Two small mends followed: the warning of a damaged newer backup says how
   to save changes again, and is one alert; and a damaged newer copy from before an upgrade no longer stops saving.
+- The check of those two found the new advice untrue in one case, with a backup of a newer version in use. That was
+  mended and checked again.
 
 ## Global Constraints
 

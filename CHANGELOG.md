@@ -27,6 +27,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Pointing model:** if another program has a model's file open as the mount connects, a notice now says which file could not be read, and which model is in use instead or that none is. Before, the points file of any one model, held so, stopped the pointing model.
 - **Settings file:** a settings or sites file with a value that cannot be read, such as a number far too large, no longer stops the server starting.
 - **Settings file:** if it has two entries for one mount, or one with an impossible number, the file is now kept as it was before the entry is left out, and the warning says under what name.
+- **Settings file:** when the settings in use come from a backup that a newer version wrote, the warning now says that changes won't be saved, and how to save them again.
 - **Newer files:** a pointing model written by a newer version of GS.Mounts is no longer put aside as damaged, and a PEC curve written by one is left as it is. A notice says so.
 - **Files that cannot be read:** a pointing model that another program has open is no longer moved aside as damaged, and a new PEC curve no longer writes over a curve file that could not be read.
 
