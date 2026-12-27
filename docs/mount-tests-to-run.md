@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-26: 56 tests, 5 passed, 2 run in part, 49 not run. Test with release 0.1.13 or later.
+On 2026-12-27: 56 tests, 7 passed, 2 run in part, 47 not run. Test with release 0.1.13 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -45,12 +45,14 @@ commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start fro
 folder already has a `GSMounts-0.1.14` folder from an earlier try, the first start over the files of 0.1.13 can give one
 warning, which is on the Notices page, and keep that set for good. Delete `BackupSettings` first for a clean test.*
 
-- [ ] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
+- [x] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
   `C:\ProgramData\GreenSwampMounts\BackupSettings\GSMounts-0.1.14` is there, and the old dated folders in
   `Documents\GS.Mounts\BackupSettings` are gone.
-- [ ] **A version new to the computer.** Change a setting that is easy to see, then install 0.1.15: the change carried
+  *Passed on the simulator, 2026-12-27: the folder was made and the old dated folders were gone.*
+- [x] **A version new to the computer.** Change a setting that is easy to see, then install 0.1.15: the change carried
   on, and `GSMounts-0.1.15` appears beside `GSMounts-0.1.14`. Change the setting again. On a simulator slot, capture
   or import a PEC curve and build a small pointing model.
+  *Passed on the simulator, 2026-12-27: the change carried on, no notice, and the folder of 0.1.15 was there.*
 - [ ] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were put
   back and stays, through a restart too, until you close it or mark it read. It shows in the corner of every page on
   the computer, a mount's own pages too, and on the Notices page. Look for it on the computer, not on the phone's hand
