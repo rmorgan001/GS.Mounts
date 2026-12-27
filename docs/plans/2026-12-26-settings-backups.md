@@ -102,6 +102,12 @@ The body below is the plan as approved and is left as it was. The design's depar
   points log could be lost with nothing said: they are now written later, or are said to be lost. A rename, delete or
   undo that was stopped part way could part a model from its syncs, and a held points log of any model stopped the
   pointing model at a connect.
+- What the reviews of the four parts left was mended in one last round on the whole branch: 13 points, two of them tests
+  only. Among them: a set kept apart is compared with every one kept before, and its warning comes only once it is known
+  to be kept; a held curve is waited for when a set is brought forward; a refused link is told in its own words; a
+  damaged settings file of a newer version is left where it is.
+- In the same round, syncs not yet recorded when the mount connects again are said to be lost, with how many. What is
+  still so is in the design's list.
 
 ## Global Constraints
 
