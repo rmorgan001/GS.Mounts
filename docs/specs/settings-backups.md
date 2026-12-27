@@ -104,7 +104,8 @@ live files: at start, after a save has paused five seconds, before a format upgr
 support package, and when a save of the server's own notes brings `LatestSettings` up to date.
 
 - If a setting differs from the folder's newest set, that set moves to `Earlier\<its number>` and the new one
-  takes the next number. `Earlier` keeps the five highest numbers.
+  takes the next number. `Earlier` keeps the five highest numbers, and beside them the sets that are
+  kept for good and any whose manifest is damaged: see the departures below. (Added as built.)
 - If nothing differs, or only the server's own notes differ (`park.atPark`, `pec.lineage`, `pec.stepOffset`,
   `pec.lineagesEnded`), or only curves and models differ, the newest set is brought up to date in place and keeps
   its number. A night's syncs must not push out the earlier sets.
@@ -289,7 +290,7 @@ What the design said or left open, what was built instead, and why.
   second mechanism. The warning about the settings file is not sent either.
 - **It normally outlasts a stop.** What is to be said is written to `version-change.json` in the data folder before
   the kept set is put in place, and stays there until you acknowledge it. If the server stops in between, the next
-  start sees whether the set went in. It can still be lost in rare cases: see "Known small faults" below.
+  start sees whether the set went in. It can still be lost in rare cases: see "Known limits" below.
 - **An unread notice is listed once**, not once for each start since.
 - **It shows as a message in the corner of every page on the computer**, before any other message, until you close it
   or mark it read. The phone hand control shows no notices, as before. A mount's own pages show it too, and it shows
@@ -325,8 +326,12 @@ What the design said or left open, what was built instead, and why.
   program and is not one of the five. Its manifest has the trigger `not-put-back`, by which it is known. A manifest that
   is damaged is replaced by one that says only that.
 - **It is not filed again when nothing in it is new**: when the live files are the same, the curves and models too, or
-  when any set kept so before has all that it has. The server's own notes, such as whether a mount is parked, do not
-  count in the comparison with those sets. What cannot be compared counts as differing.
+  when any set that is kept for good has all that it has. The server's own notes, such as whether a mount is parked, do
+  not count in the comparison with those sets. What cannot be compared counts as differing. If the server was stopped as
+  it was about to file the set, and there proves to be no need to, its manifest no longer says that it is to be kept.
+- **A set in `Earlier` whose manifest is damaged, gone or does not say why the set was written is never removed by the
+  program**, and is not one of the five, as it cannot be told whether it was one to be kept. An ordinary set stays so
+  too, until you delete it.
 - **That it is still to be filed is marked on the disk**, in `.set-apart` in the version's folder, so that a later run
   does it if this one keeps nothing. If the mark cannot be written, the set is copied to `Earlier` at once; if that
   fails too, it is noted in `BackupSettings\set-apart.txt`. The mark goes when the set has been filed, or has been put
@@ -355,10 +360,10 @@ What the design said or left open, what was built instead, and why.
 
 - **Live files with no version line are never filed and never replaced.** If their format is newer than this version
   writes, they are read and not written.
-- **Nothing is replaced unless the live files were filed first.** Putting a set back deletes the live curves and
-  models. The filing waits only for a file that is held, as an antivirus often holds one for a moment, and for about
-  two seconds in all. What waiting does not mend, such as a folder that cannot be listed, fails it at once. It fails if
-  any of the live curves or models cannot be reached.
+- **Nothing is replaced unless the live files were filed first.** Putting a set back deletes the live curves and models.
+  The filing waits only for a file that is held, as an antivirus often holds one for a moment, and for about two seconds
+  in all. What waiting does not mend, such as a folder that cannot be listed, or a curve or model that Windows does not
+  let the program read, fails it at once. It fails if any of the live curves or models cannot be reached.
 - **A set with no `Pec` or `PointingModels` folder means that version had none, and the live folder goes.** It was
   filed first, in the other version's set, and is back when that version runs again. Otherwise a curve of one version
   would be in use under another, and be copied into its set. The cost is with a live folder that is absent: that takes
@@ -390,10 +395,13 @@ What the design said or left open, what was built instead, and why.
   brought forward as number 2. The notice says those settings "were put back".
 - **A set that could not be brought forward, or a start that was stopped in the middle of it, is seen to at the next
   start**, and at each one after that until it is done or another version has run. If the live files have changed since
-  they were filed, they are filed again first and kept in the same way, so the numbers can then be higher. Each time it
-  cannot be done the notice says so, that the settings in use are unchanged, and that it will be tried again. If another
-  version's folder cannot be read just then, the deleted folder is not forgotten. A curve or model that is held is
-  waited for, for about two seconds, as when the live files are filed.
+  they were filed, they are filed again first, so the numbers can then be higher. Each time it cannot be done
+  the notice says so, that the settings in use are unchanged, and that it will be tried again. If another version's
+  folder cannot be read just then, the deleted folder is not forgotten. A curve or model that is held is waited for, for
+  about two seconds, as when the live files are filed, and one that may not be read is not waited for.
+- **Tries that fail do not fill `Earlier` with copies.** The live files are kept for good again only if they have
+  something that no set kept for good has. If only the server's own notes differ, they are filed as an ordinary set, one
+  of the five. The set that waits to be put in place is not kept there a second time.
 - **That `Earlier\1` is never removed by the program**, and is not counted among the five kept. It holds the only copy
   of the curves and models made under the version since the other one ran, and five saves would have removed it. Its
   manifest has the trigger `folder-deleted`, by which it is known. The notice says it is kept until you delete it. (To
@@ -443,8 +451,9 @@ What the design said or left open, what was built instead, and why.
 - **No value in settings.json or sites.json can stop the server starting.** A number too large to read is reset alone. A
   file that cannot be read for any other reason is a damaged one: it is renamed, and the newest `.bak` or the defaults
   are used. A damaged file in a newer format is left in place, and nothing is saved over it, if its format number can
-  still be read: the number has to come before the damage. A damaged `.bak` of that kind is not written over by the
-  defaults either.
+  still be read: the number has to come before the damage. The mounts and sites of a good backup are used meanwhile, or
+  the defaults if there is none. A damaged `.bak` of that kind is not written over either: if another backup is used, or
+  the defaults, nothing is saved in that run, and the warning says so.
 - **The copy made before an upgrade is on the disk whole before the file is replaced.** If `settings.v<n>.bak` cannot be
   written, the settings are used as they are, in memory; nothing is saved in that run, and the warning names the copy.
   An older `.bak` that is recovered from is copied in the same way. A copy of that name that is already there is
@@ -484,26 +493,23 @@ In the data folder:
 - `settings.dropped-<date>-<time>.json` and `sites.dropped-<date>-<time>.json`: the file as it was before something in
   it was left out. The program never removes one. You can delete it when you no longer want it.
 
-## Known small faults left for later
+## Known limits
 
-- If bringing a set forward after a deleted folder fails at every start, one more set is kept for good at each start
-  that follows a run with changes. Nothing is lost, and the notice says each time that it could not be done.
+These are limits, and not faults that wait to be mended. Most need two faults at once, a stop at one instant or a state
+that only an older version leaves, or turn on something that cannot be known. None loses a file.
+
 - A curve or model that another program holds for longer than about two seconds puts bringing a set forward off to the
   next start. Nothing is lost, and the notice says so.
-- After a second try at bringing a set forward, the notice can no longer name a link that led nowhere at the first try.
-  It then says that the curves and models are all in the set that was kept.
-- A stop between marking a set as one to be kept and filing it can keep one set for good without need. Nothing is lost.
-- A set in `Earlier` that is kept for good is known by its manifest. If that manifest is damaged later, the set counts
-  as one of the five and is removed in its turn.
-- A live curve or model that Windows refuses access to for good looks like one that is held. Each change of version,
-  and each start that tries to bring a set forward, then waits about two seconds for it, and the live files stay in use,
-  as they could not be filed.
+- While Windows refuses access to a live curve or model, a change of version cannot file the live files, and they stay
+  in use. A set cannot be brought forward either until it can be read.
 - A settings.json or sites.json of a newer version that is damaged before the place where it gives its format number is
   taken for an ordinary damaged file and renamed. The file is kept.
-- A newer PEC curve file that is made usable while the server runs is still named in the alert until something is done
-  with a curve of that name, or the server is started again.
 - If the server is killed, or the power goes, within a quarter of a second of your acknowledging the notice, it is shown
   once more at the next start. Two faults at once, a stop and a held file, can still lose or repeat the notice.
+- If the server is killed in the instant between filing a set that is kept for good and raising the warning of it, the
+  warning is not shown. The set is in `Earlier` and is kept, and the log usually says so.
+- A newer PEC curve file that is made usable while the server runs is named in the alert until a curve is next saved,
+  renamed, imported or deleted, or the server is started again.
 - The reasons the server gives when it refuses to rename, delete, copy or choose a pointing model are in English in
   every language, as those of a refused import are.
 - After a stop part way through the delete of a pointing model, a spare copy of its points log can stay in the `deleted`
@@ -512,10 +518,9 @@ In the data folder:
 - If 0.1.13 or earlier was stopped part way through the undo of a deleted pointing model, and there is a copy of that
   model, a second undo brings it back without its syncs, and only the log says so. They are still in the points log it
   left, which the log names, and in the copy.
-- When a mount connects again while its pointing model is still busy from the connection before, the number of lost
-  syncs that the alert gives can be too high: a sync that would not have been recorded in any case is counted too.
-- If the pointing model takes over 30 seconds to start, and the mount connects again before its files have been read,
-  the syncs taken meanwhile are not recorded. Only a general warning in the log says so, with no number.
+- When a mount connects again while its pointing model is still busy or starting, the number of lost syncs in the alert
+  can be too high: if the model they were for was made on another mount, or if the mount had just been switched on and
+  the model was still starting. The model's files had not been read, so it cannot be known.
 
 ## Tests
 
