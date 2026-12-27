@@ -445,7 +445,7 @@ public sealed class VersionFolders
             foreach (var part in PartsIn(folder))
                 FolderMirror.Fill(Path.Combine(folder, part), Path.Combine(made, part),
                     held => throw new OutOfReachException($"{held} cannot be reached"));
-            MarkKept(made, NotPutBack);
+            MarkFor(made, NotPutBack);
             var to = Path.Combine(MakeFolder(Path.Combine(folder, "Earlier")),
                 number.Value.ToString(CultureInfo.InvariantCulture));
             MoveFolder(made, to);
@@ -483,15 +483,18 @@ public sealed class VersionFolders
     private static bool IsFor(string line, BuildVersion version) =>
         line.StartsWith(version.FolderName + '|', StringComparison.OrdinalIgnoreCase);
 
-    // The number in Earlier of a set that was filed there as one not put back and has all that the newest set has, but
-    // for what the server notes for itself: that changes from run to run, and is nothing to go back to. Null if there
-    // is none, or if that cannot be told.
-    private static int? KeptBefore(string folder, Set newest)
+    // The number in Earlier of a set that is kept for good and has all that the newest set has, but for what the server
+    // notes for itself: that changes from run to run, and is nothing to go back to. Null if there is none, or if that
+    // cannot be told.
+    private static int? KeptBefore(string folder, Set newest) => KeptBefore(folder, folder, newest);
+
+    // The same of a set in another folder.
+    private static int? KeptBefore(string folder, string of, Set set)
     {
         try
         {
             foreach (var (path, number) in Numbered(folder).OrderByDescending(e => e.Number))
-                if (Holds(path, NotPutBack, SetContents.Altered.Bookkeeping, folder, newest)) return number;
+                if (Holds(path, SetContents.Altered.Bookkeeping, of, set, onlyKept: true)) return number;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
@@ -500,15 +503,15 @@ public sealed class VersionFolders
         return null;
     }
 
-    // Whether a set in Earlier was filed with a trigger and has all that the newest set has. The settings may differ in
-    // what is named.
+    // Whether a set in Earlier has all that the newest set has, and is one kept for good if only those are asked for.
+    // The settings may differ in what is named.
     private static bool Holds(
-        string path, string trigger, SetContents.Altered settingsMayDiffer, string folder, Set newest)
+        string path, SetContents.Altered settingsMayDiffer, string folder, Set newest, bool onlyKept)
     {
         if (newest.Damage is not null) return false;
         try
         {
-            return TriggerOf(path) == trigger
+            return (!onlyKept || TriggerOf(path) is FolderDeleted or NotPutBack)
                    && Newest(path, null) is { Damage: null } kept
                    && SetContents.Compare(newest.Settings, kept.Settings) <= settingsMayDiffer
                    && (newest.Sites is null
@@ -522,11 +525,39 @@ public sealed class VersionFolders
         }
     }
 
-    private static (string Path, int Number)? LastKept(string folder, string trigger)
+    // Where the live files are among the sets kept for good, or all of them but what the server notes for itself. Null
+    // unless they are in a set in Earlier to the letter.
+    private string? KeptAsLive(string folder, JsonObject settings, JsonObject? sites)
     {
-        foreach (var set in Numbered(folder).OrderByDescending(e => e.Number))
-            if (TriggerOf(set.Path) == trigger) return set;
+        foreach (var (path, _) in Numbered(folder).OrderByDescending(e => e.Number))
+            try
+            {
+                if (Newest(path, null) is not { } filed || !IsAsLive(path, settings, sites, filed)) continue;
+                if (filed.Trigger is FolderDeleted or NotPutBack) return path;
+                if (KeptBefore(folder, path, filed) is { } number)
+                    return Path.Combine(folder, "Earlier", number.ToString(CultureInfo.InvariantCulture));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+                // Not one that can be counted on, then.
+            }
         return null;
+    }
+
+    // Removes the sets that turn over and are the same as the newest: a set that waits to be put in place is filed by
+    // each run that writes one, and then copied again.
+    private void RemoveCopies(string folder)
+    {
+        if (Newest(folder, null) is not { Damage: null } newest) return;
+        foreach (var (path, _) in Numbered(folder))
+            Attempt("removing a copy of the newest set", () =>
+            {
+                if (IsForTheUserToDelete(path) || Newest(path, null) is not { Damage: null } copy
+                    || !Holds(path, SetContents.Altered.Nothing, folder, newest, onlyKept: false)
+                    || (newest.Sites is null && copy.Sites is not null)
+                    || !Trees.All(t => FolderMirror.Holds(Path.Combine(folder, t), Path.Combine(path, t)))) return;
+                Remove(folder, path);
+            });
     }
 
     /// <summary>
@@ -539,6 +570,12 @@ public sealed class VersionFolders
         {
             Unmark(version);
             EndForward(version);
+            // As at a write: there is no more need to keep it.
+            var folder = FolderOf(version);
+            Attempt("taking back that a set is to be kept", () => Patiently(() =>
+            {
+                if (TriggerOf(folder) is NotPutBack or FolderDeleted) MarkFor(folder, "version-change");
+            }));
         }
     }
 
@@ -618,8 +655,9 @@ public sealed class VersionFolders
         }
     }
 
-    // Says in the set's own manifest that it is kept, before it is filed: once filed it is safe from the next pruning.
-    private void MarkKept(string folder, string trigger)
+    // Says in the set's own manifest why it is there. For one to be kept that is before it is filed: once filed it is
+    // safe from the next pruning.
+    private void MarkFor(string folder, string trigger)
     {
         JsonObject manifest;
         try
@@ -682,11 +720,15 @@ public sealed class VersionFolders
             // deleted next, and must be all there.
             if (own) missed = new Missed([], []);
             var decided = false;
-            var apart = newest is not null && IsApart(version, folder, newest, out decided)
-                        && (decided || !IsAsLive(folder, settings, sites, newest))
-                        && KeptBefore(folder, newest) is null;
+            var marked = newest is not null && IsApart(version, folder, newest, out decided);
+            var apart = marked
+                        && (decided || !IsAsLive(folder, settings, sites, newest!))
+                        && KeptBefore(folder, newest!) is null;
+            // A run that was stopped as it was about to file the set for good, for which there is no need any more.
+            if (!apart && (newest?.Trigger == FolderDeleted || (marked && newest?.Trigger == NotPutBack)))
+                Attempt("taking back that a set is to be kept", () => MarkFor(folder, trigger));
             int? filed = apart ? NumberInEarlier(folder, newest!.Number) : null;
-            if (apart) MarkKept(folder, NotPutBack);
+            if (apart) MarkFor(folder, NotPutBack);
             // One still to be put in place would seem to be, once it is as the live files are.
             var waiting = newest is not null && IsWaiting(folder, newest)
                                              && !IsAsLive(folder, settings, sites, newest);
@@ -879,7 +921,10 @@ public sealed class VersionFolders
 
         void Unread(string file)
         {
-            if (missed!.FoldersOnly) throw new IOException($"{file} cannot be read", FolderMirror.InUse);
+            if (missed!.FoldersOnly)
+                throw FolderMirror.IsRefused(file)
+                    ? new OutOfReachException($"{file} may not be read")
+                    : new IOException($"{file} cannot be read", FolderMirror.InUse);
             missed.Files.Add(file);
         }
     }
@@ -1220,9 +1265,8 @@ public sealed class VersionFolders
                             return new(ForwardState.Done, mark);
                         }
                         // The live files may have been changed since they were filed.
-                        if (LastKept(folder, FolderDeleted) is { } kept && Newest(kept.Path, null) is { } filed
-                                                                        && IsAsLive(kept.Path, settings, sites, filed))
-                            return new(ForwardState.Ready, mark, kept.Path);
+                        if (KeptAsLive(folder, settings, sites) is { } kept)
+                            return new(ForwardState.Ready, mark, kept);
                     }
                 }
                 from = Nearest(version, out var cannotTell);
@@ -1246,8 +1290,10 @@ public sealed class VersionFolders
         }
     }
 
-    // The folder has been made again and written to since. The live files become its newest set, which is then filed to
-    // be kept, and the other version's takes its place. Gives where the live files are.
+    // The folder has been made again and written to since. The live files become its newest set, which is then filed,
+    // and the other version's takes its place. They are kept for good if they have anything that no set kept so has,
+    // but for what the server notes for itself: with that alone they are one of the sets that turn over. Gives where
+    // they are among those kept for good.
     private string ForwardAgain(BuildVersion version, string folder, KeptSet from, ICollection<string> lacking)
     {
         var missed = new Missed([], []) { FoldersOnly = true };
@@ -1266,11 +1312,13 @@ public sealed class VersionFolders
             if (!lacking.Contains(live)) lacking.Add(live);
         }
         var newest = Newest(folder, null)!;
+        var before = KeptBefore(folder, newest);
         // An earlier start that got no further may have filed the same.
-        int? before = LastKept(folder, FolderDeleted) is var (path, kept)
-                      && Holds(path, FolderDeleted, SetContents.Altered.Nothing, folder, newest) ? kept : null;
-        int? leaving = before is null ? NumberInEarlier(folder, newest.Number) : null;
-        if (leaving is not null) MarkKept(folder, FolderDeleted);
+        int? leaving = before is not null && Numbered(folder).Any(e =>
+            Holds(e.Path, SetContents.Altered.Nothing, folder, newest, onlyKept: false))
+            ? null
+            : NumberInEarlier(folder, newest.Number);
+        if (before is null) MarkFor(folder, FolderDeleted);
         var number = Math.Max(leaving ?? newest.Number ?? 0, Highest(folder)) + 1;
         var made = Build(folder, version, "version-change",
             Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
@@ -1280,6 +1328,7 @@ public sealed class VersionFolders
         WriteOver(folder, ToForward, stream => stream.Write(Encoding.ASCII.GetBytes(Waiting(number, from))));
         Replace(folder, Whole, made, leaving);
         Attempt("removing a mark", () => File.Delete(Path.Combine(folder, Behind)));
+        Attempt("removing copies of the newest set", () => RemoveCopies(folder));
         Attempt("removing the oldest sets", () => Prune(folder));
         _log(false, $"The set in {from.Folder} is set {number} in {folder}, to be put in place");
         return Path.Combine(folder, "Earlier", (before ?? leaving!.Value).ToString(CultureInfo.InvariantCulture));
@@ -1413,7 +1462,7 @@ public sealed class VersionFolders
     }
 
     // A set as it was found. One that is damaged says in what way, and may have no number or settings.
-    private sealed record Set(int? Number, JsonObject? Settings, JsonObject? Sites, string? Damage);
+    private sealed record Set(int? Number, JsonObject? Settings, JsonObject? Sites, string? Damage, string? Trigger);
 
     // The newest set, or null if no part of one is there. A file that another program holds is no damage: that throws.
     // With an owner, a file with another version's line is damage too.
@@ -1421,21 +1470,23 @@ public sealed class VersionFolders
     {
         if (PartsIn(folder).Count == 0) return null;
         int? number = null;
+        string? trigger = null;
         JsonObject? settings = null;
         JsonObject? sites = null;
         try
         {
-            number = Number(Read(folder, About));
+            var manifest = Read(folder, About);
+            (number, trigger) = (Number(manifest), Trigger(manifest));
             settings = Read(folder, Settings) ?? throw new InvalidDataException($"it has no {Settings}");
             sites = Read(folder, Sites);
             if (owner is { } version && (OfAnother(settings, version) || OfAnother(sites, version)))
                 throw new InvalidDataException("it has another version's line");
             if (number is null) throw new InvalidDataException("it has no number");
-            return new Set(number, settings, sites, null);
+            return new Set(number, settings, sites, null, trigger);
         }
         catch (InvalidDataException e)
         {
-            return new Set(number, settings, sites, e.Message);
+            return new Set(number, settings, sites, e.Message, trigger);
         }
     }
 
@@ -1638,23 +1689,25 @@ public sealed class VersionFolders
             Remove(folder, path);
     }
 
-    // Throws if the manifest is held: it cannot be told, and nothing is removed this time.
-    private static bool IsForTheUserToDelete(string set) => TriggerOf(set) is FolderDeleted or NotPutBack;
+    // Throws if the manifest is held: it cannot be told, and nothing is removed this time. One that is damaged or gone
+    // may have said that the set is kept, and nothing else says so.
+    private static bool IsForTheUserToDelete(string set) => TriggerOf(set) is null or FolderDeleted or NotPutBack;
 
     // Why a set was written, or why it is kept; null if its manifest does not say. Throws if that is held.
     private static string? TriggerOf(string set)
     {
         try
         {
-            return Read(set, About)?["trigger"] is JsonValue value && value.TryGetValue(out string? trigger)
-                ? trigger
-                : null;
+            return Trigger(Read(set, About));
         }
         catch (InvalidDataException)
         {
             return null;
         }
     }
+
+    private static string? Trigger(JsonObject? manifest) =>
+        manifest?["trigger"] is JsonValue value && value.TryGetValue(out string? trigger) ? trigger : null;
 
     // The sets in Earlier. A folder not named as this program names one is not a set.
     private static List<(string Path, int Number)> Numbered(string folder)

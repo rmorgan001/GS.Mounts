@@ -16,6 +16,7 @@
 using System.Security.AccessControl;
 using System.Security.Cryptography;
 using System.Security.Principal;
+using System.Text.Json.Nodes;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Microsoft.Extensions.Time.Testing;
@@ -1810,6 +1811,269 @@ public sealed class VersionChangeTests : IDisposable
         }
     }
 
+    // Windows lets nobody read it, as with a file of another user. It is there, and can be moved.
+    private Refusal RefuseLiveCurve() => new(new FileInfo(_data.File(Curve)));
+
+    private sealed class Refusal : IDisposable
+    {
+        private readonly FileInfo _file;
+        private readonly FileSystemAccessRule _refused = new(
+            WindowsIdentity.GetCurrent().User!, FileSystemRights.ReadData, AccessControlType.Deny);
+
+        public Refusal(FileInfo file)
+        {
+            _file = file;
+            var access = file.GetAccessControl();
+            access.AddAccessRule(_refused);
+            file.SetAccessControl(access);
+        }
+
+        public void Dispose()
+        {
+            var access = _file.GetAccessControl();
+            access.RemoveAccessRule(_refused);
+            _file.SetAccessControl(access);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // the folder was made again by an earlier start, which failed
+    public void A_curve_that_may_not_be_read_is_not_waited_for_when_a_set_is_brought_forward(bool again)
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        if (again)
+        {
+            using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+            Put(_data.Path, Curve, "changed since", minute: 9);
+        }
+        var pauses = 0;
+
+        using (RefuseLiveCurve())
+        {
+            var result = Start("0.1.15", pause: () => pauses++);
+            result.Message.ShouldBe(NotForwarded);
+            ShouldWarnOnce(result, "settings of 0.1.14 could not be brought forward to 0.1.15", "left as they were");
+        }
+
+        pauses.ShouldBe(0);
+        PortOf(_data.Path).ShouldBe(5051);
+        Start("0.1.15").Kind.ShouldBe(VersionChangeKind.BroughtForward); // and once it is mended
+        TextsKeptOfDeleted(Curve)[^1].ShouldBe(again ? "changed since" : "curve of 5051");
+    }
+
+    // The link led nowhere at the first try too, at which the set was got ready and not put in place.
+    [Theory]
+    [InlineData("PointingModels", false)]
+    [InlineData("PointingModels", true)]
+    [InlineData(@"Pec\Mount2Logs", false)]
+    [InlineData(@"Pec\Mount2Logs", true)]
+    public void What_could_not_be_reached_at_the_first_try_is_said_to_be_missing_after_the_second(
+        string part, bool written)
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        if (Directory.Exists(_data.File(part))) Directory.Delete(_data.File(part), true);
+        var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+        using var link = new Junction(_data.File(part), gone);
+        Directory.Delete(gone);
+        using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+        if (written) Folders(pause: () => { }).Write(V("0.1.15"), "startup").ShouldBeTrue();
+
+        var result = Start("0.1.15", pause: () => { });
+
+        result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        result.Message.ShouldNotBeNull().ShouldContain($"That set lacks what was in {part}, which could not be reached");
+    }
+
+    // As the reviewer's probe: the set of the version before is never put in place, and what each run does with the
+    // settings is all that differs.
+    [Fact]
+    public void A_set_that_can_never_be_brought_forward_has_only_what_a_user_changed_kept_for_good()
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        void Run(int port, bool parked)
+        {
+            using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+            Folders().Write(V("0.1.15"), "startup").ShouldBeTrue();
+            Save("0.1.15", port);
+            Put(_data.Path, "settings.json", Text(_data.Path, "settings.json").Replace("\"slots\": []",
+                $"\"slots\": [ {{ \"slot\": 1, \"park\": {{ \"atPark\": {(parked ? "true" : "false")} }} }} ]"));
+            Folders().Write(V("0.1.15"), "save").ShouldBeTrue();
+        }
+        int CopiesOfTheOther() => EarlierSets("0.1.15")
+            .Count(n => PortOf(Path.Combine(Set("0.1.15"), "Earlier", n)) == 5050);
+
+        Run(6001, false); // a change
+        Run(6001, true); // the server's own note alone
+        Run(6001, false);
+        Run(6002, false); // a change
+        Run(6001, true); // back to what is kept already
+        Run(6001, true); // nothing
+        using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+
+        // With no slot there is no note either.
+        KeptOfDeleted().ShouldBe([5051, 6001, 6002]);
+        CopiesOfTheOther().ShouldBe(0); // it is the newest set, which waits
+        for (var run = 0; run < 7; run++)
+        {
+            Run(6001, run % 2 == 0);
+            CopiesOfTheOther().ShouldBe(1); // that one, as the run wrote another
+        }
+        KeptOfDeleted().ShouldBe([5051, 6001, 6002]);
+        var live = Text(_data.Path, "settings.json");
+
+        var result = Start("0.1.15");
+
+        // The files that are replaced are in a set to the letter, and what is named is one that stays.
+        result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        var sets = EarlierSets("0.1.15").Select(n => Path.Combine(Set("0.1.15"), "Earlier", n)).ToArray();
+        sets.ShouldContain(s => JsonNode.DeepEquals(Json(s, "settings.json"), JsonNode.Parse(live)));
+        var kept = sets.Single(s => PortOf(s) == 6001
+                                    && Json(s, "manifest.json")["trigger"]!.GetValue<string>() == "folder-deleted");
+        result.Message.ShouldNotBeNull().ShouldContain(
+            $@"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\{Path.GetFileName(kept)}. ");
+        ShouldBeOf(5050, _data.Path);
+    }
+
+    // Its manifest is what says that it is kept.
+    [Theory]
+    [InlineData(true, "{ torn")]
+    [InlineData(false, "{ torn")]
+    [InlineData(true, "")]
+    [InlineData(true, "{}")]
+    [InlineData(true, null)] // there is none
+    public void A_set_that_is_kept_for_good_outlasts_the_five_with_its_manifest_damaged(
+        bool notPutBack, string? manifest)
+    {
+        var version = notPutBack ? "0.1.14" : "0.1.15";
+        Ran("0.1.14", 5050);
+        if (notPutBack)
+        {
+            AnotherRanWithTheSameSettings();
+            using (HoldLiveCurve()) Start("0.1.14", pause: () => { });
+            Folders().Write(V("0.1.14"), "startup").ShouldBeTrue();
+        }
+        else
+        {
+            Ran("0.1.15", 5051);
+            Directory.Delete(Set("0.1.15"), true);
+            Start("0.1.15").Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        }
+        var kept = Path.Combine(Set(version), "Earlier", "1");
+        var own = BytesOf(kept);
+        if (manifest is null) File.Delete(Path.Combine(kept, "manifest.json"));
+        else File.WriteAllText(Path.Combine(kept, "manifest.json"), manifest);
+
+        for (var port = 5061; port <= 5068; port++) Ran(version, port);
+
+        // The newest is 10.
+        EarlierSets(version).ShouldBe(["1", "5", "6", "7", "8", "9"]);
+        BytesOf(kept).ShouldBe(own);
+    }
+
+    // At the start it could not be told whether the set is to be kept. The write that files it as one that is, is
+    // stopped before each of its steps. Then the live files are made the same as the set, or not.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stop_as_a_set_is_marked_to_be_kept_keeps_it_only_if_there_is_still_need(bool need)
+    {
+        Ran("0.1.14", 5050);
+        var own = BytesOf(Set("0.1.14"));
+        AnotherRanWithTheSameSettings();
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Start("0.1.14", pause: () => { }).WhyOwnNotPut.ShouldBe(NotTold);
+        StampedWith("0.1.14");
+        using var stops = new TempDirectory();
+        var count = 0;
+        new VersionFolders(_data.Path,
+            new SnapshotEnvironment("9.9.9", "Windows test", ".NET test", () => "7.1"), 3, 1, (_, _) => { }, _time)
+        {
+            Step = () => CopyFolder(_data.Path, stops.File($"{count++}"))
+        }.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        var marked = 0;
+
+        for (var stop = 0; stop < count; stop++)
+        {
+            GoBackTo(stops.File($"{stop}"));
+            var at = $"stopped at {stop} of {count}";
+            var filed = EarlierSets("0.1.14").Length > 0;
+            if (!filed && File.Exists(Path.Combine(Set("0.1.14"), "manifest.json"))
+                       && Json(Set("0.1.14"), "manifest.json")["trigger"]!.GetValue<string>() == "not-put-back")
+                marked++;
+            // As when the user puts the curve back.
+            if (!need) Put(_data.Path, Curve, "curve of 5050");
+            for (var write = 1; write <= 2; write++) Folders().Write(V("0.1.14"), "startup").ShouldBeTrue(at);
+            Ran("0.1.14", 5061);
+
+            var kept = EarlierSets("0.1.14").Select(n => Path.Combine(Set("0.1.14"), "Earlier", n))
+                .Where(s => Json(s, "manifest.json")["trigger"]!.GetValue<string>() == "not-put-back").ToArray();
+            kept.Length.ShouldBe(need || filed ? 1 : 0, at);
+            foreach (var set in kept) BytesOf(set).ShouldBe(own, at);
+        }
+        marked.ShouldBeGreaterThan(0);
+    }
+
+    // As such a stop leaves it. Another version runs then, and this one's own set is put back after all.
+    [Fact]
+    public void A_set_marked_to_be_kept_that_is_put_back_after_all_is_not_kept_for_good_later()
+    {
+        Ran("0.1.14", 5050);
+        var manifest = Json(Set("0.1.14"), "manifest.json");
+        manifest["trigger"] = "not-put-back";
+        Put(Set("0.1.14"), "manifest.json", manifest.ToJsonString());
+        Put(Set("0.1.14"), Mark, "1");
+        Save("0.1.15", 5051);
+
+        Start("0.1.14").Kind.ShouldBe(VersionChangeKind.PutBack);
+        for (var port = 5061; port <= 5067; port++) Ran("0.1.14", port);
+
+        EarlierSets("0.1.14").ShouldBe(["3", "4", "5", "6", "7"]);
+    }
+
+    // The same as the live files are filed before another try to bring a set forward. Then the user deletes the other
+    // version's folder, and there is nothing to bring.
+    [Fact]
+    public void A_stop_as_the_live_files_are_filed_keeps_them_for_good_only_if_they_were_filed()
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+        Ran("0.1.15", 5052);
+        using var stops = new TempDirectory();
+        var count = 0;
+        VersionChange.Apply(new VersionFolders(_data.Path,
+            new SnapshotEnvironment("9.9.9", "Windows test", ".NET test", () => "7.1"), 3, 1, (_, _) => { }, _time)
+        {
+            Step = () => CopyFolder(_data.Path, stops.File($"{count++}"))
+        }, _data.Path, V("0.1.15"), _time).Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        var marked = 0;
+
+        for (var stop = 0; stop < count; stop++)
+        {
+            GoBackTo(stops.File($"{stop}"));
+            if (PortOf(_data.Path) != 5052) break; // the set is being put in place
+            if (KeptOfDeleted().Length > 1) continue; // they were filed
+            if (File.Exists(Path.Combine(Set("0.1.15"), "manifest.json"))
+                && Json(Set("0.1.15"), "manifest.json")["trigger"]!.GetValue<string>() == "folder-deleted") marked++;
+            Directory.Delete(Set("0.1.14"), true);
+
+            Start("0.1.15").ShouldBe(VersionChangeResult.Nothing);
+            Ran("0.1.15", 5053);
+            Ran("0.1.15", 5054);
+
+            KeptOfDeleted().ShouldBe([5051], $"stopped at {stop} of {count}");
+        }
+        marked.ShouldBeGreaterThan(0);
+    }
+
     private static void CopyFolder(string from, string to)
     {
         Directory.CreateDirectory(to);
@@ -2268,6 +2532,7 @@ public sealed class VersionChangeTests : IDisposable
     [InlineData("a file where the version's folder is to be")]
     [InlineData("a folder that may not be listed")]
     [InlineData("a version's folder that may not be listed")]
+    [InlineData("a curve that may not be read")]
     public void What_waiting_does_not_mend_fails_the_filing_at_once(string what)
     {
         Ran("0.1.14", 5050);
@@ -2290,6 +2555,9 @@ public sealed class VersionChangeTests : IDisposable
                 File.WriteAllText(Set("0.1.15"), "in the way");
                 result = Started();
                 File.Delete(Set("0.1.15"));
+                break;
+            case "a curve that may not be read":
+                using (RefuseLiveCurve()) result = Started();
                 break;
             default:
                 var folder = what.Contains("version")

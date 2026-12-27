@@ -19,7 +19,9 @@ using Microsoft.Win32.SafeHandles;
 
 namespace GS.Mounts.Infrastructure.Support;
 
-/// <summary>A folder is there and cannot be listed: waiting a moment does not mend that.</summary>
+/// <summary>
+/// A folder is there and cannot be listed, or a file may not be read: waiting a moment does not mend that.
+/// </summary>
 /// <param name="message">What cannot be reached, and why.</param>
 /// <param name="cause">What was thrown.</param>
 internal sealed class OutOfReachException(string message, Exception? cause = null) : IOException(message, cause);
@@ -310,6 +312,28 @@ internal static partial class FolderMirror
     private static partial uint GetFinalPathNameByHandle(
         SafeFileHandle handle, [Out] char[] path, uint size, uint flags);
 
+    /// <summary>
+    /// True for a file that Windows lets nobody like this program read, and not for one that another program holds.
+    /// </summary>
+    /// <param name="file">The full path of the file.</param>
+    public static bool IsRefused(string file)
+    {
+        try
+        {
+            using var opened = new FileStream(
+                file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            return false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return true;
+        }
+        catch (IOException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>True for a link, whether or not what it points at is there; false if there is nothing.</summary>
     /// <param name="entry">The file or folder.</param>
     public static bool IsLink(FileSystemInfo entry) =>
@@ -417,6 +441,10 @@ internal static partial class FolderMirror
         {
             unread(from.FullName);
             return true;
+        }
+        catch (UnauthorizedAccessException e)
+        {
+            throw new OutOfReachException(e.Message, e);
         }
         using (source)
         {
