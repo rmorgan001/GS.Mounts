@@ -155,13 +155,17 @@ public sealed class ServerData : IDisposable
     public void RaiseLoadWarnings(IAlertService alerts)
     {
         var ofSettings = 0;
-        foreach (var message in Settings.LoadMessages.Where(m => m != Settings.Warning)) RaiseOfSettings(message);
+        foreach (var message in Settings.LoadMessages.Where(m => !IsIn(m, Settings.Warning))) RaiseOfSettings(message);
         if (Change.KeptApart is { } kept) RaiseOfSettings(kept);
         var ofSites = 0;
-        foreach (var message in Sites.LoadMessages.Where(m => m != Sites.Warning))
+        foreach (var message in Sites.LoadMessages.Where(m => !IsIn(m, Sites.Warning)))
             Raise(AlertCatalog.Load("sites", ++ofSites), message);
         Snapshots?.Versions?.TellOfKept((version, keptIn) => RaiseOfSettings(
             VersionChange.Kept(version == Snapshots.Version ? Change.WhyOwnNotPut : null, version, keptIn)));
+
+        // The warning of a file can have more after it, such as which mounts are no longer taken to be parked.
+        static bool IsIn(string message, string? warning) =>
+            warning?.Contains(message, StringComparison.Ordinal) == true;
 
         void RaiseOfSettings(string message) => Raise(AlertCatalog.Load("settings", ++ofSettings), message);
 
