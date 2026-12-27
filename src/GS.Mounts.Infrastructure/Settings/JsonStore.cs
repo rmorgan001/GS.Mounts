@@ -78,7 +78,7 @@ internal sealed class JsonStore<T> where T : class
     private JsonObject _root = [];
     // A backup was there and another program would not let it be read.
     private bool _blocked;
-    // The name of a backup that a newer version wrote and that cannot be used: no save may write over it.
+    // The name of the backup that a save replaces, if a newer version wrote it and it cannot be used: no save may.
     private string? _newerBackup;
     // What the content leaves out of the file it came from; that file, while it is still to be kept; and its copy.
     private IReadOnlyList<string> _dropped = [];
@@ -563,8 +563,11 @@ internal sealed class JsonStore<T> where T : class
         Failed = true;
         if (source is null)
         {
-            // A backup another program is holding is not to be written over by what is saved from the defaults.
-            if (_blocked) Abandon($"{problem}. Its backup cannot be read, so defaults are used and changes won't be saved.");
+            // A backup another program is holding is not to be written over by what is saved from the defaults, and nor
+            // is one of a newer version. One that is held may be read at the next start, so nothing is to be moved.
+            if (_blocked || _newerBackup is not null)
+                Abandon($"{problem}. Its backup cannot be read, so defaults are used and changes won't be saved."
+                        + (_blocked ? "" : $" To save changes again, move {_newerBackup} to another folder and restart GS.Mounts."));
             else Warn($"{problem}. Defaults are used.");
             return;
         }
@@ -573,7 +576,10 @@ internal sealed class JsonStore<T> where T : class
         if (_newerBackup is { } newer)
         {
             Abandon($"{said} {newer} was written by a newer version and cannot be read. So that it is not written over, "
-                    + "changes won't be saved.");
+                    // Beside no other file the backup used would be passed over, and as settings.json it would be taken
+                    // to be up to date. In the place of the damaged one it is recovered from.
+                    + $"changes won't be saved. To save changes again, move {newer} to another folder, copy {source} "
+                    + $"to a new {newer}, and restart GS.Mounts.");
             return;
         }
         if (save && _olderFrom is { } older && !IsReadOnly
@@ -607,9 +613,10 @@ internal sealed class JsonStore<T> where T : class
             }
             catch (Exception e)
             {
-                // Nor is one of a newer version to be written over.
-                if (NewerVersion(text) is not null) _newerBackup ??= backup.Name;
-                _blocked |= e is IOException or UnauthorizedAccessException || _newerBackup is not null;
+                // A save writes over the previous one, and never over a copy from before an upgrade.
+                if (backup.Name.Equals(_name + ".json.bak", StringComparison.OrdinalIgnoreCase)
+                    && NewerVersion(text) is not null) _newerBackup = backup.Name;
+                _blocked |= e is IOException or UnauthorizedAccessException;
                 _messages.Add($"{backup.Name} cannot be used: {e.Message}");
             }
         }

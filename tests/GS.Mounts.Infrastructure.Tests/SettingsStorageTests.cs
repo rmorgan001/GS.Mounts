@@ -499,6 +499,12 @@ public sealed class SettingsStorageTests : IDisposable
 
         settings.IsReadOnly.ShouldBeTrue();
         File.ReadAllText(Backup).ShouldBe(text);
+        settings.Warning.ShouldNotBeNull().ShouldEndWith(
+            " To save changes again, move settings.json.bak to another folder and restart GS.Mounts.");
+
+        File.Move(Backup, _folder.File("elsewhere"));
+        OpenAs("0.1.14").UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = "saved" });
+        OpenAs("0.1.14").GetSlot(2).DisplayName.ShouldBe("saved");
     }
 
     // The copy from before an upgrade is good, and is what is used.
@@ -525,6 +531,63 @@ public sealed class SettingsStorageTests : IDisposable
             w => w.ShouldContain("settings.json.bak was written by a newer version"),
             w => w.ShouldContain("won't be saved"));
         File.Exists(FilePath).ShouldBeFalse();
+    }
+
+    // The older backup alone would be passed over, as with a new installation: it has to take the place of the other.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ torn")]
+    public void What_the_warning_of_a_damaged_newer_backup_says_to_do_has_the_mounts_back_and_changes_saved(string? file)
+    {
+        Open().UpdateSlot(2, new SlotSettings
+        {
+            Slot = 2, DisplayName = "from before the upgrade", Park = new ParkSettings { AtPark = true }
+        });
+        File.Move(FilePath, _folder.File("settings.v2.bak"));
+        File.WriteAllText(Backup, "{ \"schemaVersion\": 99, torn");
+        if (file is not null) File.WriteAllText(FilePath, file);
+
+        var told = OpenAs("0.1.14");
+        told.Warning.ShouldNotBeNull().ShouldContain(
+            " To save changes again, move settings.json.bak to another folder, copy settings.v2.bak to a new "
+            + "settings.json.bak, and restart GS.Mounts.");
+        told.LoadMessages.Count(m => m.Contains("To save changes again")).ShouldBe(1);
+
+        File.Move(Backup, _folder.File("elsewhere"));
+        File.Copy(_folder.File("settings.v2.bak"), Backup);
+        var settings = OpenAs("0.1.14");
+        settings.IsReadOnly.ShouldBeFalse();
+        settings.GetSlot(2).DisplayName.ShouldBe("from before the upgrade");
+        settings.GetSlot(2).Park.AtPark.ShouldBeFalse(); // it may be out of date
+        settings.UpdateSlot(2, s => s with { DisplayName = "saved" });
+        var again = OpenAs("0.1.14");
+        again.GetSlot(2).DisplayName.ShouldBe("saved");
+        again.Warning.ShouldBeNull();
+    }
+
+    // No save writes over a copy from before an upgrade.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // the defaults are used
+    public void A_damaged_upgrade_copy_of_a_newer_version_does_not_stop_changes_being_saved(bool another)
+    {
+        const string text = "{ \"schemaVersion\": 99, torn";
+        Open().UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = "from before the upgrade" });
+        if (another) File.Move(FilePath, _folder.File("settings.v2.bak"));
+        else File.Delete(FilePath);
+        File.WriteAllText(Backup, "{ \"schemaVersion\": 3, torn");
+        var newer = _folder.File("settings.v98.bak");
+        File.WriteAllText(newer, text);
+
+        var settings = OpenAs("0.1.14");
+        settings.IsReadOnly.ShouldBeFalse();
+        settings.Warning.ShouldNotBeNull().ShouldNotContain("won't be saved");
+        if (another) settings.GetSlot(2).DisplayName.ShouldBe("from before the upgrade");
+        for (var save = 1; save <= 2; save++)
+            settings.UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = $"saved {save}" });
+
+        OpenAs("0.1.14").GetSlot(2).DisplayName.ShouldBe("saved 2");
+        File.ReadAllText(newer).ShouldBe(text);
     }
 
     // The mounts are there to be used, and nothing on the disk changes: not the newer file, nor the backup.

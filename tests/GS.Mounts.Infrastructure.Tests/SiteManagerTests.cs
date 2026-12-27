@@ -431,6 +431,24 @@ public sealed class SiteManagerTests : IDisposable
         File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(backup);
     }
 
+    [Fact]
+    public void The_warning_of_a_damaged_newer_backup_of_the_sites_says_how_to_save_changes_again()
+    {
+        const string text = "{ \"schemaVersion\": 99, torn";
+        Open().Create(Input("a"));
+        File.Move(FilePath, _folder.File("sites.v1.bak"));
+        File.WriteAllText(_folder.File("sites.json.bak"), text);
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["a"]);
+        sites.IsReadOnly.ShouldBeTrue();
+        sites.Warning.ShouldNotBeNull().ShouldEndWith(
+            " To save changes again, move sites.json.bak to another folder, copy sites.v1.bak to a new sites.json.bak, "
+            + "and restart GS.Mounts.");
+        File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(text);
+    }
+
     // An entry that cannot be used stays in the file. What is no list has no place in the file that is written.
     [Fact]
     public void Sites_that_are_no_list_are_kept_in_a_file_no_save_replaces()
