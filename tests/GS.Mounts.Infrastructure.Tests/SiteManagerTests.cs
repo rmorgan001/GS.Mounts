@@ -408,6 +408,29 @@ public sealed class SiteManagerTests : IDisposable
         Open().GetAll().Count.ShouldBe(1);
     }
 
+    // The sites are there to be used, and neither file changes.
+    [Fact]
+    public void A_damaged_file_of_a_newer_version_leaves_the_sites_of_a_good_backup_in_use_and_nothing_is_written()
+    {
+        const string text = "{ \"schemaVersion\": 99, \"sites\": [ torn";
+        Open().Create(Input("a"));
+        File.Move(FilePath, _folder.File("sites.json.bak"), overwrite: true);
+        var backup = File.ReadAllText(_folder.File("sites.json.bak"));
+        File.WriteAllText(FilePath, text);
+        var files = Directory.GetFiles(_folder.Path).Order(StringComparer.Ordinal).ToArray();
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["a"]);
+        sites.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            w => w.ShouldContain("newer version (schema 99)"),
+            w => w.ShouldContain("The contents come from sites.json.bak"));
+        foreach (var name in new[] { "b", "c" }) sites.Create(Input(name));
+        Directory.GetFiles(_folder.Path).Order(StringComparer.Ordinal).ShouldBe(files);
+        File.ReadAllText(FilePath).ShouldBe(text);
+        File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(backup);
+    }
+
     // An entry that cannot be used stays in the file. What is no list has no place in the file that is written.
     [Fact]
     public void Sites_that_are_no_list_are_kept_in_a_file_no_save_replaces()
