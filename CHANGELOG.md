@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.14] - 2026-12-27
+
 ### Changed
 
 - **Settings copies:** the copies that can be put back are now in `C:\ProgramData\GreenSwampMounts\BackupSettings`, with one folder for each version of GS.Mounts, such as `GSMounts-0.1.14`, holding that version's settings, sites, PEC curves and pointing models, and the five sets before. The old dated folders in `Documents\GS.Mounts\BackupSettings` are removed. `LatestSettings` and the support package are as before.

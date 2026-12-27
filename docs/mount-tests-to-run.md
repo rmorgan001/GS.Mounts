@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-27: 56 tests, 10 passed, 2 run in part, 44 not run. Test with release 0.1.13 or later.
+On 2026-12-27: 56 tests, 10 passed, 2 run in part, 44 not run. Test with release 0.1.14 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
