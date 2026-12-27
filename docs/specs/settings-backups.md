@@ -325,16 +325,19 @@ What the design said or left open, what was built instead, and why.
   program and is not one of the five. Its manifest has the trigger `not-put-back`, by which it is known. A manifest that
   is damaged is replaced by one that says only that.
 - **It is not filed again when nothing in it is new**: when the live files are the same, the curves and models too, or
-  when a set kept so before has all that it has. What cannot be compared counts as differing.
+  when any set kept so before has all that it has. The server's own notes, such as whether a mount is parked, do not
+  count in the comparison with those sets. What cannot be compared counts as differing.
 - **That it is still to be filed is marked on the disk**, in `.set-apart` in the version's folder, so that a later run
   does it if this one keeps nothing. If the mark cannot be written, the set is copied to `Earlier` at once; if that
   fails too, it is noted in `BackupSettings\set-apart.txt`. The mark goes when the set has been filed, or has been put
   back after all.
 - **Links in the live folders are followed, but for two kinds.** One leads back to a folder it is in. The other points
   at `BackupSettings`, into it, or at a folder that it is in, such as the data folder: the sets would be copied into
-  themselves. You are told of such a link, and while it is there the copy counts as a failed one and no change of
-  version files the live files, so none puts a set back. A link inside a set is never followed when a set is written, so
-  nothing outside the set is changed or deleted through it.
+  themselves. For either kind you are told that it is not followed, and why, and to remove it. While it is there this
+  version's set is written without it and the copy counts as a failed one, and no change of version files the live
+  files, so none puts a set back. Bringing a set forward goes on without it. What the link points at stays as it is. A
+  link inside a set is never followed when a set is written, so nothing outside the set is changed or deleted through
+  it.
 - **More kinds of damage set the newest set aside**: a sites.json that cannot be read or carries another version's
   line, and a manifest with no number. Without this, that folder could never be written again.
 - **A set that cannot be written raises the same alert as a failed copy** of the settings, and so does one that lacks
@@ -366,9 +369,11 @@ What the design said or left open, what was built instead, and why.
   the version's own set is filed, says that it may still be in the version's folder itself, and says that it is kept
   until you delete it. If that set is the same as the settings in use, the notice says so instead, and that nothing is
   missing.
-- **When the notice does not tell of a set kept so, a warning at that start does**: where it is, and why it was not put
-  in place. That is so when the set is damaged or held, when the settings in use do not say which version wrote them, or
-  when settings.json was missing, damaged or held at the start. It is a warning of that start alone.
+- **When the notice does not tell of a set kept so, a warning does**: where it is, and why it was not put in place. That
+  is so when the set is damaged or held, when the settings in use do not say which version wrote them, or when
+  settings.json was missing, damaged or held at the start. It is raised only once it is known that the set is kept: at
+  the start if the set can be compared then, and otherwise by the write that files it, which may be in a later run. It
+  is not raised again at the starts after that.
 - **A change left half done by a stop is finished or undone at the next start.** Anything saved in between is put
   aside in a folder in the data folder whose name begins `.gsmounts-kept-`, and the notice names it. If the change
   can be neither finished nor undone, nothing more is changed, and the notice says the files in use may be a mixture
@@ -387,7 +392,8 @@ What the design said or left open, what was built instead, and why.
   start**, and at each one after that until it is done or another version has run. If the live files have changed since
   they were filed, they are filed again first and kept in the same way, so the numbers can then be higher. Each time it
   cannot be done the notice says so, that the settings in use are unchanged, and that it will be tried again. If another
-  version's folder cannot be read just then, the deleted folder is not forgotten.
+  version's folder cannot be read just then, the deleted folder is not forgotten. A curve or model that is held is
+  waited for, for about two seconds, as when the live files are filed.
 - **That `Earlier\1` is never removed by the program**, and is not counted among the five kept. It holds the only copy
   of the curves and models made under the version since the other one ran, and five saves would have removed it. Its
   manifest has the trigger `folder-deleted`, by which it is known. The notice says it is kept until you delete it. (To
@@ -436,7 +442,9 @@ What the design said or left open, what was built instead, and why.
   warning, with the value it had.
 - **No value in settings.json or sites.json can stop the server starting.** A number too large to read is reset alone. A
   file that cannot be read for any other reason is a damaged one: it is renamed, and the newest `.bak` or the defaults
-  are used. A file in a newer format is left in place whatever is wrong with it.
+  are used. A damaged file in a newer format is left in place, and nothing is saved over it, if its format number can
+  still be read: the number has to come before the damage. A damaged `.bak` of that kind is not written over by the
+  defaults either.
 - **The copy made before an upgrade is on the disk whole before the file is replaced.** If `settings.v<n>.bak` cannot be
   written, the settings are used as they are, in memory; nothing is saved in that run, and the warning names the copy.
   An older `.bak` that is recovered from is copied in the same way. A copy of that name that is already there is
@@ -471,7 +479,8 @@ In the data folder:
   been undone and nothing was saved meanwhile. After a stop, or with a file held, it stays until a later start.
 - `.gsmounts-kept-...`: what was saved while a change of version was half done, or a `.bak` that could not be put back.
   The program never removes it. You can delete it once you have what you want from it.
-- `.told`, an empty file in such a folder: there is nothing more to tell you of it.
+- `.told`, an empty file in such a folder: you have acknowledged being told of it, or no settings that were saved
+  meanwhile are in it, only a `.bak`. It stays as long as the folder does.
 - `settings.dropped-<date>-<time>.json` and `sites.dropped-<date>-<time>.json`: the file as it was before something in
   it was left out. The program never removes one. You can delete it when you no longer want it.
 
@@ -479,15 +488,20 @@ In the data folder:
 
 - If bringing a set forward after a deleted folder fails at every start, one more set is kept for good at each start
   that follows a run with changes. Nothing is lost, and the notice says each time that it could not be done.
-- A curve or model that another program holds for a moment is not waited for when a set is brought forward. The notice
-  says it could not be done, and the next start does it. Nothing is lost.
+- A curve or model that another program holds for longer than about two seconds puts bringing a set forward off to the
+  next start. Nothing is lost, and the notice says so.
 - After a second try at bringing a set forward, the notice can no longer name a link that led nowhere at the first try.
   It then says that the curves and models are all in the set that was kept.
 - A stop between marking a set as one to be kept and filing it can keep one set for good without need. Nothing is lost.
 - A set in `Earlier` that is kept for good is known by its manifest. If that manifest is damaged later, the set counts
   as one of the five and is removed in its turn.
-- A live curve or model that Windows refuses access to for good looks like one that is held. Each change of version then
-  waits about two seconds for it, and the live files stay in use, as they could not be filed.
+- A live curve or model that Windows refuses access to for good looks like one that is held. Each change of version,
+  and each start that tries to bring a set forward, then waits about two seconds for it, and the live files stay in use,
+  as they could not be filed.
+- A settings.json or sites.json of a newer version that is damaged before the place where it gives its format number is
+  taken for an ordinary damaged file and renamed. The file is kept.
+- A newer PEC curve file that is made usable while the server runs is still named in the alert until something is done
+  with a curve of that name, or the server is started again.
 - If the server is killed, or the power goes, within a quarter of a second of your acknowledging the notice, it is shown
   once more at the next start. Two faults at once, a stop and a held file, can still lose or repeat the notice.
 - The reasons the server gives when it refuses to rename, delete, copy or choose a pointing model are in English in
@@ -496,9 +510,12 @@ In the data folder:
   folder for good. One can stay in the mount's own folder too, and a new model of that name is then called "Mine (2)".
   Nothing is lost.
 - If 0.1.13 or earlier was stopped part way through the undo of a deleted pointing model, and there is a copy of that
-  model, a second undo brings it back without its syncs. They are still in the points log it left, and in the copy.
-- If a mount connects again while its pointing model is still at a long fit, or a slow start, from the connection
-  before, the syncs that waited behind it are not recorded. Only a general warning in the log says so.
+  model, a second undo brings it back without its syncs, and only the log says so. They are still in the points log it
+  left, which the log names, and in the copy.
+- When a mount connects again while its pointing model is still busy from the connection before, the number of lost
+  syncs that the alert gives can be too high: a sync that would not have been recorded in any case is counted too.
+- If the pointing model takes over 30 seconds to start, and the mount connects again before its files have been read,
+  the syncs taken meanwhile are not recorded. Only a general warning in the log says so, with no number.
 
 ## Tests
 
