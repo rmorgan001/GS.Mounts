@@ -501,6 +501,64 @@ public sealed class SettingsStorageTests : IDisposable
         File.ReadAllText(Backup).ShouldBe(text);
     }
 
+    // The copy from before an upgrade is good, and is what is used.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ torn")]
+    public void A_damaged_backup_of_a_newer_version_is_not_written_over_when_another_backup_is_used(string? file)
+    {
+        const string text = "{ \"schemaVersion\": 99, \"unknown\": \"\\ud800\" }";
+        Open().UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = "from before the upgrade" });
+        File.Move(FilePath, _folder.File("settings.v2.bak"));
+        File.WriteAllText(Backup, text);
+        if (file is not null) File.WriteAllText(FilePath, file);
+
+        var settings = OpenAs("0.1.14");
+        settings.GetSlot(2).DisplayName.ShouldBe("from before the upgrade");
+        for (var save = 1; save <= 2; save++)
+            settings.UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = $"in memory {save}" });
+
+        settings.IsReadOnly.ShouldBeTrue();
+        File.ReadAllText(Backup).ShouldBe(text);
+        settings.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            w => w.ShouldContain("The contents come from settings.v2.bak"),
+            w => w.ShouldContain("settings.json.bak was written by a newer version"),
+            w => w.ShouldContain("won't be saved"));
+        File.Exists(FilePath).ShouldBeFalse();
+    }
+
+    // The mounts are there to be used, and nothing on the disk changes: not the newer file, nor the backup.
+    [Theory]
+    [InlineData(3)]
+    [InlineData(1)] // one that would be copied before it is brought up to date
+    public void A_damaged_file_of_a_newer_version_leaves_the_settings_of_a_good_backup_in_use_and_nothing_is_written(
+        int version)
+    {
+        const string text = "{ \"schemaVersion\": 99, \"slots\": [ torn";
+        File.WriteAllText(FilePath, text);
+        var backup = $$"""
+            { "schemaVersion": {{version}}, "slots": [
+                { "slot": 2, "displayName": "from the backup", "park": { "atPark": true } },
+                { "slot": 2, "displayName": "one that is left out" } ] }
+            """;
+        File.WriteAllText(Backup, backup);
+
+        var settings = OpenAs("0.1.14");
+
+        settings.GetSlot(2).DisplayName.ShouldBe("from the backup");
+        settings.GetSlot(2).Park.AtPark.ShouldBeFalse(); // it may be out of date
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+            w => w.ShouldStartWith("settings.json was written by a newer version (schema 99); changes won't be saved."),
+            w => w.ShouldContain("The contents come from settings.json.bak."));
+        for (var save = 1; save <= 2; save++) settings.UpdateSlot(2, s => s with { DisplayName = $"in memory {save}" });
+        settings.GetSlot(2).DisplayName.ShouldBe("in memory 2");
+        Directory.GetFiles(_folder.Path).Select(f => Path.GetFileName(f)!).Order(StringComparer.Ordinal)
+            .ShouldBe(["settings.json", "settings.json.bak"]);
+        File.ReadAllText(FilePath).ShouldBe(text);
+        File.ReadAllText(Backup).ShouldBe(backup);
+    }
+
     // Not one of these says a newer version for certain, so each is a damaged file as before.
     [Theory]
     [InlineData("\"a\": { \"schemaVersion\": 99 }, \"b\": \"\\ud800\"")]

@@ -78,6 +78,8 @@ internal sealed class JsonStore<T> where T : class
     private JsonObject _root = [];
     // A backup was there and another program would not let it be read.
     private bool _blocked;
+    // The name of a backup that a newer version wrote and that cannot be used: no save may write over it.
+    private string? _newerBackup;
     // What the content leaves out of the file it came from; that file, while it is still to be kept; and its copy.
     private IReadOnlyList<string> _dropped = [];
     private string? _droppedFrom;
@@ -304,7 +306,7 @@ internal sealed class JsonStore<T> where T : class
                 // Whatever is wrong with it, the version that wrote it has its own way with that.
                 Failed = true;
                 _messages.Add($"{_name}.json cannot be read: {e.Message}");
-                LeaveNewer(wrote);
+                LeaveNewer(wrote, useBackup: true);
             }
             else Recover(e.Message);
             return;
@@ -312,16 +314,18 @@ internal sealed class JsonStore<T> where T : class
 
         if (version > _version)
         {
+            var usable = true;
             try
             {
                 Adopt(root, version, _path);
             }
             catch (Exception e) when (e is MigrationException or JsonException)
             {
+                usable = false;
                 Failed = true;
                 _messages.Add(e.Message);
             }
-            LeaveNewer(version);
+            LeaveNewer(version, useBackup: !usable);
             return;
         }
         try
@@ -358,10 +362,14 @@ internal sealed class JsonStore<T> where T : class
         }
     }
 
-    private void LeaveNewer(int version)
+    // With contents that cannot be used, those of a backup serve for this run. Taking them writes nothing.
+    private void LeaveNewer(int version, bool useBackup)
     {
         Newer = true;
-        Abandon($"{_name}.json was written by a newer version (schema {version}); changes won't be saved.");
+        var source = useBackup ? FromBackup() : null;
+        Recovered = source is not null;
+        Abandon($"{_name}.json was written by a newer version (schema {version}); changes won't be saved."
+                + (source is null ? "" : $" It cannot be read. The contents come from {source}."));
     }
 
     // The schema version of a text that cannot be used as a file, if it is one above this build's; null if it is not,
@@ -562,6 +570,12 @@ internal sealed class JsonStore<T> where T : class
         }
         Recovered = true;
         var said = $"{problem}. The contents come from {source}.";
+        if (_newerBackup is { } newer)
+        {
+            Abandon($"{said} {newer} was written by a newer version and cannot be read. So that it is not written over, "
+                    + "changes won't be saved.");
+            return;
+        }
         if (save && _olderFrom is { } older && !IsReadOnly
             && KeepBeforeUpgrade(older.Version, older.Path) is { } unkept)
         {
@@ -594,7 +608,8 @@ internal sealed class JsonStore<T> where T : class
             catch (Exception e)
             {
                 // Nor is one of a newer version to be written over.
-                _blocked |= e is IOException or UnauthorizedAccessException || NewerVersion(text) is not null;
+                if (NewerVersion(text) is not null) _newerBackup ??= backup.Name;
+                _blocked |= e is IOException or UnauthorizedAccessException || _newerBackup is not null;
                 _messages.Add($"{backup.Name} cannot be used: {e.Message}");
             }
         }
