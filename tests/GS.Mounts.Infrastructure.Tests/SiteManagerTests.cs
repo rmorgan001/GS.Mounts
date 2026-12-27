@@ -449,6 +449,30 @@ public sealed class SiteManagerTests : IDisposable
         File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(text);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("{ torn")]
+    public void With_a_backup_of_the_sites_of_a_newer_version_in_use_the_warning_says_that_no_site_is_saved(string? file)
+    {
+        const string text = """
+            { "schemaVersion": 99, "nextId": 2,
+              "sites": [ { "id": 1, "name": "a", "latitudeDeg": 51, "longitudeDeg": 0, "elevationM": 0 } ] }
+            """;
+        File.WriteAllText(_folder.File("sites.json.bak"), text);
+        if (file is not null) File.WriteAllText(FilePath, file);
+
+        var sites = Open();
+
+        sites.GetAll().Select(s => s.Name).ShouldBe(["a"]);
+        sites.IsReadOnly.ShouldBeTrue();
+        sites.Warning.ShouldNotBeNull().ShouldEndWith(
+            " The contents come from sites.json.bak. That was written by a newer version (schema 99), so changes won't "
+            + "be saved. To save changes again, install the newest version of GS.Mounts that you have used.");
+        foreach (var name in new[] { "b", "c" }) sites.Create(Input(name));
+        File.Exists(FilePath).ShouldBeFalse();
+        File.ReadAllText(_folder.File("sites.json.bak")).ShouldBe(text);
+    }
+
     // An entry that cannot be used stays in the file. What is no list has no place in the file that is written.
     [Fact]
     public void Sites_that_are_no_list_are_kept_in_a_file_no_save_replaces()

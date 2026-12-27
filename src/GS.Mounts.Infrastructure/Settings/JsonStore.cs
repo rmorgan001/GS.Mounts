@@ -80,6 +80,8 @@ internal sealed class JsonStore<T> where T : class
     private bool _blocked;
     // The name of the backup that a save replaces, if a newer version wrote it and it cannot be used: no save may.
     private string? _newerBackup;
+    // The version of the backup the content came from, if it is above this build's.
+    private int? _newerSource;
     // What the content leaves out of the file it came from; that file, while it is still to be kept; and its copy.
     private IReadOnlyList<string> _dropped = [];
     private string? _droppedFrom;
@@ -573,13 +575,28 @@ internal sealed class JsonStore<T> where T : class
         }
         Recovered = true;
         var said = $"{problem}. The contents come from {source}.";
+        // What to do is left out while another backup is held: a start that can read it may be all that is needed.
+        if (_newerSource is { } wrote)
+        {
+            Abandon($"{said} That "
+                    + (_newerBackup is { } other
+                        ? $"and {other}, which cannot be read, were written by a newer version"
+                        : $"was written by a newer version (schema {wrote})")
+                    + ", so changes won't be saved."
+                    // The newest one knows the format of both.
+                    + (_blocked ? "" : " To save changes again, install the newest version of GS.Mounts that you have used."));
+            return;
+        }
         if (_newerBackup is { } newer)
         {
             Abandon($"{said} {newer} was written by a newer version and cannot be read. So that it is not written over, "
+                    + "changes won't be saved."
                     // Beside no other file the backup used would be passed over, and as settings.json it would be taken
                     // to be up to date. In the place of the damaged one it is recovered from.
-                    + $"changes won't be saved. To save changes again, move {newer} to another folder, copy {source} "
-                    + $"to a new {newer}, and restart GS.Mounts.");
+                    + (_blocked
+                        ? ""
+                        : $" To save changes again, move {newer} to another folder, copy {source} to a new {newer}, and "
+                          + "restart GS.Mounts."));
             return;
         }
         if (save && _olderFrom is { } older && !IsReadOnly
@@ -608,7 +625,7 @@ internal sealed class JsonStore<T> where T : class
                 text = Patiently(() => File.ReadAllText(backup.FullName));
                 var (root, version) = Parse(text);
                 _olderFrom = Adopt(root, version, backup.FullName) ? (version, backup.FullName) : null;
-                if (version > _version) IsReadOnly = true;
+                if (version > _version) (IsReadOnly, _newerSource) = (true, version);
                 return backup.Name;
             }
             catch (Exception e)

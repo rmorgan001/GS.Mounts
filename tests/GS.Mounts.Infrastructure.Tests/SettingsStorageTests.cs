@@ -565,6 +565,82 @@ public sealed class SettingsStorageTests : IDisposable
         again.Warning.ShouldBeNull();
     }
 
+    // Copied in the place of the damaged one it would be no more to be written over than that is.
+    [Theory]
+    [InlineData(null, true)]
+    [InlineData("{ torn", true)]
+    [InlineData(null, false)] // the previous save is good, and is what is used
+    [InlineData("{ torn", false)]
+    public void With_a_backup_of_a_newer_version_in_use_the_warning_says_that_nothing_is_saved_and_which_version_can(
+        string? file, bool damaged)
+    {
+        const string good = """{ "schemaVersion": 98, "slots": [ { "slot": 2, "displayName": "from later on" } ] }""";
+        const string torn = "{ \"schemaVersion\": 99, torn";
+        var copy = _folder.File("settings.v98.bak");
+        File.WriteAllText(Backup, damaged ? torn : good);
+        if (damaged) File.WriteAllText(copy, good);
+        if (file is not null) File.WriteAllText(FilePath, file);
+
+        var settings = OpenAs("0.1.14");
+        settings.GetSlot(2).DisplayName.ShouldBe("from later on");
+        settings.IsReadOnly.ShouldBeTrue();
+        settings.Warning.ShouldNotBeNull().ShouldEndWith((damaged
+                ? " The contents come from settings.v98.bak. That and settings.json.bak, which cannot be read, were "
+                  + "written by a newer version, so changes won't be saved."
+                : " The contents come from settings.json.bak. That was written by a newer version (schema 98), so "
+                  + "changes won't be saved.")
+            + " To save changes again, install the newest version of GS.Mounts that you have used.");
+        settings.LoadMessages.Count(m => m.Contains("To save changes again")).ShouldBe(1);
+        for (var save = 1; save <= 2; save++) settings.UpdateSlot(2, s => s with { DisplayName = $"in memory {save}" });
+        File.Exists(FilePath).ShouldBeFalse();
+        File.ReadAllText(Backup).ShouldBe(damaged ? torn : good);
+        if (damaged) File.ReadAllText(copy).ShouldBe(good);
+
+        // The version whose format is the highest of the two.
+        SettingsService Newest() => new(_folder.Path, [], 99, [new From98()], appVersion: "9.9.9");
+        var newest = Newest();
+        newest.IsReadOnly.ShouldBeFalse();
+        newest.GetSlot(2).DisplayName.ShouldBe("from later on");
+        newest.UpdateSlot(2, s => s with { DisplayName = "saved" });
+        Newest().GetSlot(2).DisplayName.ShouldBe("saved");
+    }
+
+    private sealed class From98 : ISettingsMigration
+    {
+        public int From => 98;
+
+        public void Apply(JsonObject file)
+        {
+        }
+    }
+
+    // It is newer than the one used, and may well be read at the next start.
+    [Fact]
+    public void Nothing_is_to_be_copied_while_another_backup_is_held()
+    {
+        const string text = "{ \"schemaVersion\": 99, torn";
+        Open().UpdateSlot(2, new SlotSettings { Slot = 2, DisplayName = "older" });
+        File.Move(FilePath, _folder.File("settings.v1.bak"));
+        var held = _folder.File("settings.v2.bak");
+        File.Copy(_folder.File("settings.v1.bak"), held);
+        File.SetLastWriteTimeUtc(_folder.File("settings.v1.bak"), new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+        File.WriteAllText(Backup, text);
+
+        using (new FileStream(held, FileMode.Open, FileAccess.Read, FileShare.None))
+        {
+            var settings = OpenAs("0.1.14");
+            settings.IsReadOnly.ShouldBeTrue();
+            settings.Warning.ShouldNotBeNull().ShouldSatisfyAllConditions(
+                w => w.ShouldContain("The contents come from settings.v1.bak."),
+                w => w.ShouldEndWith("So that it is not written over, changes won't be saved."));
+            for (var save = 1; save <= 2; save++)
+                settings.UpdateSlot(2, s => s with { DisplayName = $"in memory {save}" });
+        }
+
+        File.ReadAllText(Backup).ShouldBe(text);
+        OpenAs("0.1.14").Warning.ShouldNotBeNull().ShouldContain("copy settings.v2.bak to a new settings.json.bak");
+    }
+
     // No save writes over a copy from before an upgrade.
     [Theory]
     [InlineData(true)]
