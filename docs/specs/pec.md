@@ -97,12 +97,15 @@ Added by the owner while it was built (2026-12-08):
     at before a name is held to be taken or a write is refused: the name is then free, and the alert names only the
     files still there, or is cleared. An alert that had been read is cleared and the shorter list raised quietly in
     its place. A file that cannot be asked after is taken to be there still.
-  - The same look works the other way. A newer file found under a name being asked about is named in the alert
-    again, or for the first time. A newer file that has given way to one in a format this build knows is no longer
-    called newer or named. That file is read into the list at the next start, not before; until then its name stays
-    taken. One that cannot be told (damaged or held) is still named.
+  - The same look works the other way, but only for the name being asked about: no other file is read, as each that
+    another program holds would be waited for. A newer file found under that name is named in the alert again, or for
+    the first time. One that has given way to a file in a format this build knows is no longer called newer or named;
+    until its name is asked about, or the server is started again, the alert goes on naming it. The file in its place is
+    read into the list at the next start, not before, and until then its name stays taken. One that cannot be told
+    (damaged or held) is still named.
   - A damaged file, or one another program holds at that reading, is left and not listed, and there is no alert. The
-    log says that a file could not be read when it cannot be opened or is not sound JSON. A file that reads as JSON
+    log says that a file could not be read when it cannot be opened or is not sound JSON, which one with half a
+    character in a property's name is not. The other curves are listed all the same. A file that reads as JSON
     but holds no curve (no harmonics) is passed over with nothing logged.
 - No new curve, whether captured, the copy "before resync", imported or renamed, takes the name of a `.json` file in
   the folder that the program did not load: a newer one, a damaged one or a held one. No such file is written over or
