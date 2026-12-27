@@ -84,7 +84,8 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - Preserve unknown JSON fields when saving.
 - Corrupt JSON: rename to settings.corrupt-{yyyyMMdd-HHmmss}.json, try newest .bak, else defaults; log and show on
   Overview. The same is done with a file holding text with half of a character that takes two (such as "\ud800"), and
-  with one whose reading fails in any way not foreseen: no file can stop the server starting.
+  with one whose reading fails in any way not foreseen: no file can stop the server starting. A file with a newer
+  schemaVersion is left in place all the same, as above.
 - A number too large to read (such as 1e400) is reset alone, as any other value that cannot be read. A site holding one
   stays in sites.json unused, as any other site that cannot be used.
 - A mount entry whose slot number is already used or is not 1 to 6, one that is reset whole to defaults, and mounts
