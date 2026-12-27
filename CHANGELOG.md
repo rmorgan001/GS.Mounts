@@ -12,12 +12,20 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **Settings copies:** the copies that can be put back are now in `C:\ProgramData\GreenSwampMounts\BackupSettings`, with one folder for each version of GS.Mounts, such as `GSMounts-0.1.14`, holding that version's settings, sites, PEC curves and pointing models, and the five sets before. The old dated folders in `Documents\GS.Mounts\BackupSettings` are removed. `LatestSettings` and the support package are as before.
 - **Changing versions:** a version of GS.Mounts that has run on this computer before now starts again from its own settings, sites, PEC curves and pointing models, and says so in a notice that shows on every page on the computer until you close it or mark it read. The phone's hand control shows no notices, as before.
+- **Changing versions, when something is in the way:** if a version's own settings cannot be put back, they are kept until you delete them, and a notice says where they are.
+- **Starting a version again from another's settings:** stop the server, delete that version's folder in `BackupSettings` and start it. It takes the settings of the nearest other version, and the ones it had are kept. If that cannot be done, a notice says so and it is tried again at the next start.
 - **Installer:** the uninstaller no longer offers to remove your settings. Uninstalling always keeps them.
 
 ### Fixed
 
 - **PEC:** a PEC resync no longer writes copy after copy of the curve while another program has its file open. It waits a moment for the file, and if it still cannot save the curve it ends and says why. A capture does the same.
-- **Pointing model:** a change to a model's name or notes is no longer lost when another program has its file open for a moment.
+- **Pointing model:** syncs made while another program had a model's points file open could be lost with nothing said. They are now written when the file is free, or a notice says how many were lost.
+- **Pointing model:** a change to a model's notes or telescope is no longer lost when another program has its file open. It stays in use and is saved when the file is free, or a notice says that it was lost.
+- **Pointing model:** a rename, delete, undo, copy, export or choice of a model that cannot be done now says why on the page. Before, the page said nothing.
+- **Pointing model:** the computer going off in the middle of a rename, delete or undo no longer parts a model from its syncs.
+- **Pointing model:** if another program has a model's file open as the mount connects, a notice now says which file could not be read, and which model is in use instead or that none is. Before, the points file of any one model, held so, stopped the pointing model.
+- **Settings file:** a settings or sites file with a value that cannot be read, such as a number far too large, no longer stops the server starting.
+- **Settings file:** if it has two entries for one mount, or one with an impossible number, the file is now kept as it was before the entry is left out, and the warning says under what name.
 - **Newer files:** a pointing model written by a newer version of GS.Mounts is no longer put aside as damaged, and a PEC curve written by one is left as it is. A notice says so.
 - **Files that cannot be read:** a pointing model that another program has open is no longer moved aside as damaged, and a new PEC curve no longer writes over a curve file that could not be read.
 
