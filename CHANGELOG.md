@@ -30,6 +30,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Settings file:** when the settings in use come from a backup that a newer version wrote, the warning now says that changes won't be saved, and how to save them again.
 - **Newer files:** a pointing model written by a newer version of GS.Mounts is no longer put aside as damaged, and a PEC curve written by one is left as it is. A notice says so.
 - **Files that cannot be read:** a pointing model that another program has open is no longer moved aside as damaged, and a new PEC curve no longer writes over a curve file that could not be read.
+- **Notices:** a page that opens with a message already on it no longer logs an error and leaves a long error notice on the Server tab of the Notices page. It happened when a program opened the setup page of a mount that was connected, and when such a page was reloaded.
 
 ## [0.1.13] - 2026-12-25
 
