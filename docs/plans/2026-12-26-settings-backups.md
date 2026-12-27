@@ -113,6 +113,9 @@ The body below is the plan as approved and is left as it was. The design's depar
 - A further round took what was left on the design's list and in the re-check. What could be mended was, such as copies
   kept at each failed try, sets lost for a damaged manifest, and syncs lost unsaid while the model was starting.
 - What is on the list now is limits, and the design's section is called "Known limits".
+- The further round was re-checked: no serious finding, with a kill tried at each of 58 steps of bringing a set forward,
+  and the ordinary path the same line for line. Two small mends followed: the warning of a damaged newer backup says how
+  to save changes again, and is one alert; and a damaged newer copy from before an upgrade no longer stops saving.
 
 ## Global Constraints
 
