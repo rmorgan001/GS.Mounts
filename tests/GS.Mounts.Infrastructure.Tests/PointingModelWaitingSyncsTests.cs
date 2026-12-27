@@ -74,8 +74,14 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         service.WorkerEnded(Limit).ShouldBeTrue();
     }
 
-    // As the pointing layer tells of a sync: both counters written, and then the capture.
     private async Task Sync(PointingModelService service, int count = 1)
+    {
+        Tell(service, count);
+        await Done(service);
+    }
+
+    // As the pointing layer tells of a sync: both counters written, and then the capture.
+    private void Tell(PointingModelService service, int count)
     {
         for (var i = 0; i < count; i++)
         {
@@ -87,8 +93,6 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
             service.OnSyncCaptured(null, new SyncCapture(
                 DateTimeOffset.UtcNow, 6, there, there, at, at, PierSide.East, false, 0, 0, 0, 0));
         }
-
-        await Done(service);
     }
 
     private int _syncs;
@@ -321,6 +325,100 @@ public sealed class PointingModelWaitingSyncsTests : IDisposable
         said.ShouldStartWith("The last 2 syncs of the pointing model Model 1a could not be saved and are lost: ");
         said.ShouldEndWith(". What was last asked of the pointing model was not done: the mount had connected again. "
                            + "Ask for it again");
+        GC.KeepAlive(next);
+    }
+
+    // Taken behind a long fit, and never come to: the next connection has the folder. Those before the fit are on the
+    // disk, or waiting for a log that is held.
+    [Theory]
+    [InlineData(1, false)]
+    [InlineData(3, false)]
+    [InlineData(3, true)]
+    public async Task Syncs_still_queued_when_the_next_connection_takes_the_folder_are_said_to_be_lost(
+        int queued, bool waiting)
+    {
+        var service = Connected();
+        await Sync(service);
+        if (waiting)
+        {
+            Hold(share: FileShare.Read);
+            await Sync(service, 2);
+        }
+        var free = Busy(service);
+        Tell(service, queued);
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        var what = queued == 1 ? "1 sync" : $"{queued} syncs";
+        var were = queued == 1 ? "was" : "were";
+        var said = $"{what} taken while the pointing model Model 1a was still busy {were} not recorded and "
+                   + $"{(queued == 1 ? "is" : "are")} lost: the mount had connected again";
+        if (waiting)
+            _lost.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+                l => l.ShouldStartWith("The last 2 syncs of the pointing model Model 1a could not be saved and are lost"),
+                l => l.ShouldEndWith(". " + said));
+        else _lost.ShouldHaveSingleItem().ShouldBe(said);
+        LetGo();
+        OnDisk().ShouldBe(1);
+        GC.KeepAlive(next);
+    }
+
+    // The one the worker is at, held just before it is recorded or just after, with another behind it.
+    [Theory]
+    [InlineData(false, 2)]
+    [InlineData(true, 1)]
+    public async Task The_sync_being_dealt_with_is_said_to_be_lost_only_if_it_was_not_yet_recorded(
+        bool recorded, int lost)
+    {
+        var service = Connected();
+        await Sync(service);
+        using var at = new ManualResetEventSlim();
+        using var free = new ManualResetEventSlim();
+        void Held()
+        {
+            if (at.IsSet) return;
+            at.Set();
+            free.Wait(TimeSpan.FromMinutes(2));
+        }
+
+        if (recorded) service.ResultChanged += (_, _) => Held();
+        else service.Detail += (_, line) =>
+        {
+            if (line.StartsWith("measurement|id=", StringComparison.Ordinal)) Held();
+        };
+        Tell(service, 2);
+        at.Wait(Limit).ShouldBeTrue();
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        _lost.ShouldHaveSingleItem().ShouldStartWith(lost == 1 ? "1 sync taken" : $"{lost} syncs taken");
+        OnDisk().ShouldBe(3 - lost);
+        GC.KeepAlive(next);
+    }
+
+    // A sync that was dealt with is not counted, whatever became of it, and with none queued there is nothing to say.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)] // the user has asked that none be recorded
+    public async Task With_no_sync_queued_that_would_be_recorded_none_is_said_to_be_lost(bool recording)
+    {
+        var service = Connected();
+        await Sync(service, 2);
+        service.Configure(options => options with { RecordMeasurements = recording });
+        await Done(service);
+        var free = Busy(service);
+        if (recording) service.Observe(new AxisPosition(10.1, 20));
+        else Tell(service, 2);
+
+        var next = Connected();
+        free.Set();
+        service.WorkerEnded(Limit).ShouldBeTrue();
+
+        _lost.ShouldBeEmpty();
         GC.KeepAlive(next);
     }
 

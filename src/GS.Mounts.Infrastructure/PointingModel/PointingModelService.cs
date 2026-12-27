@@ -38,7 +38,7 @@ public sealed class PointingModelService : IDisposable
     // The mount's folder is this service's from its connect until the mount's next connection takes it. A worker that
     // outlasts its dispose would otherwise go on saving beside the service of that connection, each over the other.
     private readonly PointingModelFolderHold _hold;
-    private readonly BlockingCollection<Action> _queue = [];
+    private readonly BlockingCollection<(Action Work, bool Sync)> _queue = [];
     private readonly Thread _worker;
     private readonly List<TaskCompletionSource> _waiters = [];
 
@@ -1241,16 +1241,16 @@ public sealed class PointingModelService : IDisposable
 
     private void OnCounterWriteFailed(object? sender, Axis axis) => Post(() => OnWriteFailed());
 
-    internal void OnSyncCaptured(object? sender, SyncCapture capture) => Post(() => OnCapture(capture));
+    internal void OnSyncCaptured(object? sender, SyncCapture capture) => Post(() => OnCapture(capture), sync: true);
 
     // Whether the work was taken. Once disposed nothing more is: an event that comes late is dropped, as its sender
     // cannot know.
-    private bool Post(Action work)
+    private bool Post(Action work, bool sync = false)
     {
         if (Volatile.Read(ref _disposed) != 0) return false;
         try
         {
-            _queue.Add(work);
+            _queue.Add((work, sync));
             return true;
         }
         catch (InvalidOperationException)
@@ -1444,8 +1444,9 @@ public sealed class PointingModelService : IDisposable
     {
         try
         {
-            foreach (var work in _queue.GetConsumingEnumerable())
+            foreach (var (work, sync) in _queue.GetConsumingEnumerable())
             {
+                _syncInHand = sync;
                 // Looked at before each event, and again at every read and write of the folder within one.
                 if (_hold.Lost) throw new PointingModelFolderTakenException();
                 try
@@ -1457,6 +1458,7 @@ public sealed class PointingModelService : IDisposable
                     Raise($"The pointing model failed on one event and went on: {e.Message}");
                 }
 
+                _syncInHand = false;
                 if (_queue.Count == 0) Idle();
             }
 
@@ -1480,17 +1482,38 @@ public sealed class PointingModelService : IDisposable
     {
         Volatile.Write(ref _disposed, 1);
         _queue.CompleteAdding();
+        var unrecorded = Unrecorded();
         var gone = new ObjectDisposedException(nameof(PointingModelService));
         foreach (var waiter in _waiters) waiter.TrySetException(gone);
         _waiters.Clear();
         var untold = false;
         foreach (var tell in _requests.Values) untold |= !tell();
         _requests.Clear();
-        SayLost(untold
-            ? "What was last asked of the pointing model was not done: the mount had connected again. Ask for it again"
-            : null);
+        SayLost(
+        [
+            .. unrecorded is null ? Array.Empty<string>() : [unrecorded],
+            .. untold
+                ? ["What was last asked of the pointing model was not done: the mount had connected again. Ask for it again"]
+                : Array.Empty<string>(),
+        ]);
         WorkGivenUp?.Invoke(this, "The pointing model of the connection before stopped with work unsaved: "
                                   + "the mount has connected again and the files are the new connection's");
+    }
+
+    // Whether the event the worker is at is a sync that is not yet in the storage's hands. Worker only.
+    private bool _syncInHand;
+
+    // What to say of the syncs given up before they were recorded, or null when none would have been. Those that were
+    // recorded and not written are the storage's to tell of.
+    private string? Unrecorded()
+    {
+        var count = _queue.Count(w => w.Sync) + (_syncInHand ? 1 : 0);
+        if (count == 0 || _model is null || _frame is null || !_options.RecordMeasurements || Differences().Count > 0)
+            return null;
+        var model = Shown(_model.Id);
+        Line($"measurement|lost|reason=connectedAgain|model={Plain(model)}|syncs={count}");
+        return $"{(count == 1 ? "1 sync" : $"{count} syncs")} taken while the pointing model {model} was still busy "
+               + $"{(count == 1 ? "was not recorded and is" : "were not recorded and are")} lost: the mount had connected again";
     }
 
     // Nothing more waits: fit what has arrived, save, publish, and let anything waiting go.
@@ -1618,6 +1641,7 @@ public sealed class PointingModelService : IDisposable
     private void Append(MeasurementRecord record)
     {
         _storage.Append(record);
+        _syncInHand = false;
         _syncsTried = true;
         TellOfSyncs(tried: true);
     }
@@ -1701,7 +1725,7 @@ public sealed class PointingModelService : IDisposable
     }
 
     // All of it as one text, which one alert carries.
-    private void SayLost(string? andAlso = null)
+    private void SayLost(IReadOnlyList<string>? andAlso = null)
     {
         var syncs = _storage.Unwritten;
         foreach (var (model, count, changes, why) in syncs)
@@ -1713,7 +1737,7 @@ public sealed class PointingModelService : IDisposable
             .. syncs.Select(s => $"{What(s.Syncs, Shown(s.Model))} lost: {s.Why}"),
             .. lost.Select(u =>
                 $"The last change to the pointing model {u.Name} could not be saved and is lost: {u.Why}"),
-            .. andAlso is null ? Array.Empty<string>() : [andAlso],
+            .. andAlso ?? [],
         ];
         if (said.Length > 0) StorageLost?.Invoke(this, string.Join(". ", said));
 
