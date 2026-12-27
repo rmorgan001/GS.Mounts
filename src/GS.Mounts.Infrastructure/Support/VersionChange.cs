@@ -54,11 +54,16 @@ public enum VersionChangeKind
 /// <param name="Warnings">For the log: what could not be done. Null if there is nothing.</param>
 /// <param name="KeptApart">
 /// For the user, as a warning of this start alone: that this version's own set was not put in place and is kept, where
-/// and why. Null if none is, or if <paramref name="Message"/> says it.
+/// and why. Null if none is, if <paramref name="Message"/> says it, or if that is not known yet.
+/// </param>
+/// <param name="WhyOwnNotPut">
+/// Why this version's own set was not put in place, as the beginning of a sentence, if only the first write of the set
+/// can tell whether it is kept: <see cref="VersionFolders.TellOfKept"/> then says so, and
+/// <see cref="VersionChange.Kept"/> has the words for the user. Null otherwise.
 /// </param>
 public sealed record VersionChangeResult(
     VersionChangeKind Kind, string? Message = null, bool NtfyServerChanged = false,
-    IReadOnlyList<string>? Warnings = null, string? KeptApart = null)
+    IReadOnlyList<string>? Warnings = null, string? KeptApart = null, string? WhyOwnNotPut = null)
 {
     /// <summary>Nothing was done, and nothing is to be said.</summary>
     public static readonly VersionChangeResult Nothing = new(VersionChangeKind.Nothing);
@@ -125,7 +130,7 @@ public static class VersionChange
         }
 
         // Whatever the cause: the first write would otherwise bring that set up to date with another's curves.
-        var apart = start.OwnIsLeft ? KeptApart(start) : null;
+        var (apart, whyNotPut) = start.OwnIsLeft ? KeptApart(start) : default;
 
         var message = result.Message is null ? start.StillAside : Joined(result.Message, start.Aside);
         // After a put it is there already.
@@ -136,20 +141,34 @@ public static class VersionChange
             // Said once: the notice has it, unless something worse took its place there.
             KeptApart = start.OwnSaid is { } said && message?.Contains(said, StringComparison.Ordinal) == true
                 ? null
-                : apart
+                : apart,
+            WhyOwnNotPut = whyNotPut
         };
     }
 
-    // Has this version's own set filed at the first write, and gives what is to be said of it if it will be.
-    private static string? KeptApart(Start start)
-    {
-        var own = start.SetApart(decide: false, out var number);
+    /// <summary>
+    /// What is to be said of a version's own set that was not put in place, once it is known to be kept.
+    /// </summary>
+    /// <param name="why">
+    /// Why it was not put in place, as the beginning of a sentence; null if that was at an earlier start.
+    /// </param>
+    /// <param name="version">The version whose set it is.</param>
+    /// <param name="keptIn">Where it is, within the data folder.</param>
+    public static string Kept(string? why, BuildVersion version, string keptIn) =>
+        $"{(why ?? $"At an earlier start of GS.Mounts {version} it could not be told which version wrote the settings "
+                   + "then in use").TrimEnd('.')}, so the settings GS.Mounts {version} kept for itself were not put in "
+        + $"place. They are kept in {keptIn}, until you delete them.";
+
+    // Has this version's own set filed at the first write, and gives what is to be said of it if it will be, or why it
+    // was not put in place if only that write can tell.
+    private static (string? Said, string? Why) KeptApart(Start start) =>
         // With the files a mixture, the next start tries again.
-        if (start.IsMixture || own is not (OwnSet.Kept or OwnSet.Unsure)) return null;
-        return $"{start.WhyLeft.TrimEnd('.')}, so the settings GS.Mounts {start.Now} kept for itself were not put in "
-               + $"place. They are kept in {WhereKept(start, number)}, until you delete them"
-               + (own == OwnSet.Kept ? "." : ", unless they prove to be the same as the settings in use.");
-    }
+        (start.SetApart(decide: false, out var number), start.IsMixture) switch
+        {
+            (OwnSet.Kept, false) => (Kept(start.WhyLeft, start.Now, WhereKept(start, number)), null),
+            (OwnSet.Unsure, false) => (null, start.WhyLeft),
+            _ => default
+        };
 
     // Until the first write is made the set is where it was, and with the live files in a newer format nothing is
     // written.

@@ -315,15 +315,36 @@ public sealed class VersionChangeAtStartTests : IDisposable
 
         using var data = Open("0.1.14");
         data.RaiseLoadWarnings(alerts);
+        alerts.All().ShouldBeEmpty(); // it is not known yet
+        data.Snapshots!.Take("startup");
 
         var alert = alerts.All().ShouldHaveSingleItem();
         (alert.Key, alert.Severity, alert.Lasting).ShouldBe(
             (AlertCatalog.Load("settings", 1), AlertSeverity.Warning, false));
-        alert.Message.ShouldBe(data.Change.KeptApart.ShouldNotBeNull());
-        data.Snapshots!.Take("startup");
         var kept = Path.Combine("BackupSettings", "GSMounts-0.1.14", "Earlier", "2");
-        alert.Message.ShouldContain($"They are kept in {kept}, or");
+        alert.Message.ShouldBe("settings.json was missing or damaged at this start, so the settings GS.Mounts 0.1.14 "
+                               + $"kept for itself were not put in place. They are kept in {kept}, until you delete them.");
         Port(LiveFile(kept)).ShouldBe(5051);
+    }
+
+    // The settings are damaged, and the loader takes the backup, which is as this version's own set.
+    [Fact]
+    public void With_no_set_kept_apart_after_all_a_start_warns_of_none()
+    {
+        Name("theirs");
+        Ran("0.1.14", 5051);
+        File.Copy(LiveFile("settings.json"), LiveFile("settings.json.bak"), overwrite: true);
+        File.WriteAllText(LiveFile("settings.json"), "{ torn");
+        using var alerts = new AlertService(new RecordingMonitor(), _time);
+
+        using var data = Open("0.1.14");
+        data.RaiseLoadWarnings(alerts);
+        data.Snapshots!.Take("startup");
+
+        alerts.All().ShouldBeEmpty();
+        Port(Set("0.1.14")).ShouldBe(5051);
+        Directory.GetDirectories(Path.Combine(Set("0.1.14"), "Earlier"))
+            .ShouldAllBe(s => Json(s, "manifest.json")["trigger"]!.GetValue<string>() != "not-put-back");
     }
 
     [Fact]

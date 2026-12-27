@@ -65,7 +65,8 @@ public enum OwnSet
     KeptBefore,
 
     /// <summary>
-    /// It could not be compared with the live files. The first write does that, and keeps it unless it is the same.
+    /// It could not be compared with the live files. The first write does that, and keeps it unless it is the same;
+    /// <see cref="VersionFolders.TellOfKept"/> tells of it then.
     /// </summary>
     Unsure
 }
@@ -188,6 +189,10 @@ public sealed class VersionFolders
     private readonly Dictionary<string, bool> _apart = new(StringComparer.OrdinalIgnoreCase);
     // The folders whose mark on the disk has been seen to, though it may still be there.
     private readonly HashSet<string> _seenTo = new(StringComparer.OrdinalIgnoreCase);
+    // The sets found by a write to be ones that are kept, each with its version and its path in the data folder, while
+    // there is nobody to tell.
+    private readonly List<(BuildVersion Version, string Path)> _untold = [];
+    private Action<BuildVersion, string>? _tellOfKept;
     private bool _saidNewer;
     private bool _saidDeleted;
     // There while live files are filed at a change of version.
@@ -387,6 +392,21 @@ public sealed class VersionFolders
                 MarkElsewhere(version, folder, mark);
             }
             return found;
+        }
+    }
+
+    /// <summary>
+    /// Has it told when a <see cref="Write"/> keeps a set of which <see cref="SetApart"/> could not tell whether it is
+    /// to be kept: at once of those kept already, and then of each as it is filed, while the write goes on.
+    /// </summary>
+    /// <param name="tell">Is given the version whose set it is, and where it is within the data folder.</param>
+    public void TellOfKept(Action<BuildVersion, string> tell)
+    {
+        lock (_gate)
+        {
+            _tellOfKept = tell;
+            foreach (var (version, path) in _untold) tell(version, path);
+            _untold.Clear();
         }
     }
 
@@ -661,7 +681,8 @@ public sealed class VersionFolders
             // The settings are kept without what cannot be read. But what is filed at a change of version may be
             // deleted next, and must be all there.
             if (own) missed = new Missed([], []);
-            var apart = newest is not null && IsApart(version, folder, newest, out var decided)
+            var decided = false;
+            var apart = newest is not null && IsApart(version, folder, newest, out decided)
                         && (decided || !IsAsLive(folder, settings, sites, newest))
                         && KeptBefore(folder, newest) is null;
             int? filed = apart ? NumberInEarlier(folder, newest!.Number) : null;
@@ -675,6 +696,14 @@ public sealed class VersionFolders
 
             // Set apart by now, or there was nothing to set apart.
             Unmark(version, filed);
+            // Of one that was decided at the start the user has been told.
+            if (apart && !decided)
+            {
+                var kept = Path.Combine(Name, version.FolderName, "Earlier",
+                    filed!.Value.ToString(CultureInfo.InvariantCulture));
+                if (_tellOfKept is null) _untold.Add((version, kept));
+                else Attempt("telling of a set that is kept", () => _tellOfKept(version, kept));
+            }
             _written.Add(version.FolderName);
             // Looked at each time, for a run that ended between the first set and this.
             Attempt("listing the folder as written", () => List(version));

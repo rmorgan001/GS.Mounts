@@ -74,11 +74,23 @@ public sealed class VersionChangeTests : IDisposable
         + $"missing. The log says why. {CheckMounts}";
 
     // The warning at a start of a set that is kept, when no lasting notice says it.
-    private static string KeptApart(string why, string version = "0.1.14", int number = 1, bool sure = true) =>
+    private static string KeptApart(string why, string version = "0.1.14", int number = 1) =>
         $"{why}, so the settings GS.Mounts {version} kept for itself were not put in place. They are kept in "
         + $@"BackupSettings\GSMounts-{version}\Earlier\{number}, or, if that is not there, in "
-        + $@"BackupSettings\GSMounts-{version} itself, until you delete them"
-        + (sure ? "." : ", unless they prove to be the same as the settings in use.");
+        + $@"BackupSettings\GSMounts-{version} itself, until you delete them.";
+
+    // The same, of a set that only the first write could tell to be one that is kept.
+    private static string KeptAfterAll(string why, int number = 1) =>
+        $"{why}, so the settings GS.Mounts 0.1.14 kept for itself were not put in place. They are kept in "
+        + $@"BackupSettings\GSMounts-0.1.14\Earlier\{number}, until you delete them.";
+
+    // What a server that has started so tells the user of sets that are kept, but for what the result has.
+    private static List<string> ToldOfKept(VersionFolders folders, VersionChangeResult result)
+    {
+        var told = new List<string>();
+        folders.TellOfKept((version, keptIn) => told.Add(VersionChange.Kept(result.WhyOwnNotPut, version, keptIn)));
+        return told;
+    }
 
     private const string NoLine = "The settings in use do not say which version of GS.Mounts wrote them";
     private const string MissingOrDamaged = "settings.json was missing or damaged at this start";
@@ -254,7 +266,7 @@ public sealed class VersionChangeTests : IDisposable
         var before = AllText(_data.Path);
 
         Start("0.1.14").ShouldBe(new VersionChangeResult(
-            VersionChangeKind.Nothing, KeptApart: KeptApart(MissingOrDamaged, sure: false)));
+            VersionChangeKind.Nothing, WhyOwnNotPut: MissingOrDamaged));
 
         AllText(_data.Path).ShouldBe(before);
         Text(_data.Path, Curve).ShouldBe("curve of 5051");
@@ -280,11 +292,15 @@ public sealed class VersionChangeTests : IDisposable
         if (content is not null) File.WriteAllText(_data.File("settings.json"), content);
         var folders = Folders(pause: () => { });
 
-        VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+        var result = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+        var told = ToldOfKept(folders, result);
+        told.ShouldBeEmpty(); // it is not known yet
         File.Copy(_data.File("settings.json.bak"), _data.File("settings.json"), overwrite: true);
         StampedWith("0.1.14");
-        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+        for (var write = 1; write <= 2; write++) folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
 
+        result.KeptApart.ShouldBeNull();
+        told.ShouldBe(differs ? [KeptAfterAll(MissingOrDamaged)] : []);
         EarlierSets("0.1.14").ShouldBe(differs ? ["1"] : []);
         if (differs) BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
     }
@@ -531,7 +547,7 @@ public sealed class VersionChangeTests : IDisposable
     [InlineData(true)] // and the settings are held all through each start
     public void A_set_that_holds_nothing_new_is_not_kept_again_at_each_start(bool held)
     {
-        string Said(int number) => KeptApart(held ? NotTold : NoLine, number: number, sure: !held);
+        string Said(int number) => held ? KeptAfterAll(NotTold, number) : KeptApart(NoLine, number: number);
         Ran("0.1.14", 5050);
         var own = BytesOf(Set("0.1.14"));
         Save(null, 5050);
@@ -543,13 +559,14 @@ public sealed class VersionChangeTests : IDisposable
         string? Started()
         {
             var folders = Folders(pause: () => { });
-            string? said;
+            VersionChangeResult result;
             using (held
                        ? new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None)
                        : null)
-                said = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time).KeptApart;
+                result = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
             folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
-            return said;
+            // Written before there was anyone to tell.
+            return ToldOfKept(folders, result).Append(result.KeptApart).SingleOrDefault(s => s is not null);
         }
 
         // The other curve was in no set that is kept, at the second.
@@ -1016,11 +1033,32 @@ public sealed class VersionChangeTests : IDisposable
         {
             var result = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
             result.Kind.ShouldBe(VersionChangeKind.Nothing);
-            result.KeptApart.ShouldBe(KeptApart(NotTold, sure: false));
+            result.KeptApart.ShouldBeNull();
+            result.WhyOwnNotPut.ShouldBe(NotTold);
         }
         folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
 
         BytesOf(Path.Combine(Set("0.1.14"), "Earlier", "1")).ShouldBe(own);
+    }
+
+    // It could not be told whether the set is to be kept, and the run ended before anything was written.
+    [Fact]
+    public void A_set_that_only_a_later_run_finds_to_be_kept_is_told_of_by_that_one()
+    {
+        Ran("0.1.14", 5050);
+        AnotherRanWithTheSameSettings();
+        using (new FileStream(_data.File("settings.json"), FileMode.Open, FileAccess.Read, FileShare.None))
+            Start("0.1.14", pause: () => { }).WhyOwnNotPut.ShouldBe(NotTold);
+        StampedWith("0.1.14");
+        var folders = Folders();
+
+        var result = VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+        var told = ToldOfKept(folders, result);
+        folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+
+        result.ShouldBe(VersionChangeResult.Nothing);
+        told.ShouldHaveSingleItem().ShouldBe(KeptAfterAll("At an earlier start of GS.Mounts 0.1.14 it could not be told "
+            + "which version wrote the settings then in use"));
     }
 
     [Fact]
@@ -2088,7 +2126,7 @@ public sealed class VersionChangeTests : IDisposable
         File.Delete(_data.File("settings.json"));
 
         Start("0.1.14", note: Note()).ShouldBe(new VersionChangeResult(
-            VersionChangeKind.Nothing, KeptApart: KeptApart(MissingOrDamaged, sure: false)));
+            VersionChangeKind.Nothing, WhyOwnNotPut: MissingOrDamaged));
 
         var note = Note();
         note.Settle(hash);

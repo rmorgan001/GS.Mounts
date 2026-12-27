@@ -149,23 +149,24 @@ public sealed class ServerData : IDisposable
     /// <summary>
     /// Raises a warning for each thing loading had to change or leave out, such as a value reset to its default, and
     /// for this version's own settings if they were kept and not put in place. What is wrong with a whole file is the
-    /// watcher's to raise.
+    /// watcher's to raise. If it takes the first copy of this version's settings to tell whether its own were kept, the
+    /// warning is raised when that is made, and only if they were.
     /// </summary>
     public void RaiseLoadWarnings(IAlertService alerts)
     {
-        foreach (var (file, messages, whole) in new[]
-                 {
-                     ("settings", Change.KeptApart is { } kept
-                         ? Settings.LoadMessages.Append(kept)
-                         : Settings.LoadMessages, Settings.Warning),
-                     ("sites", Sites.LoadMessages, Sites.Warning)
-                 })
-        {
-            var number = 0;
-            foreach (var message in messages.Where(m => m != whole))
-                alerts.Raise(AlertCatalog.Load(file, ++number), AlertSeverity.Warning, null, "Settings", message,
-                    lasting: false);
-        }
+        var ofSettings = 0;
+        foreach (var message in Settings.LoadMessages.Where(m => m != Settings.Warning)) RaiseOfSettings(message);
+        if (Change.KeptApart is { } kept) RaiseOfSettings(kept);
+        var ofSites = 0;
+        foreach (var message in Sites.LoadMessages.Where(m => m != Sites.Warning))
+            Raise(AlertCatalog.Load("sites", ++ofSites), message);
+        Snapshots?.Versions?.TellOfKept((version, keptIn) => RaiseOfSettings(
+            VersionChange.Kept(version == Snapshots.Version ? Change.WhyOwnNotPut : null, version, keptIn)));
+
+        void RaiseOfSettings(string message) => Raise(AlertCatalog.Load("settings", ++ofSettings), message);
+
+        void Raise(string key, string message) =>
+            alerts.Raise(key, AlertSeverity.Warning, null, "Settings", message, lasting: false);
     }
 
     public void Dispose() => Snapshots?.Dispose();
