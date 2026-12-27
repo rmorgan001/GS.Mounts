@@ -323,7 +323,7 @@ public sealed class VersionChangeAtStartTests : IDisposable
             (AlertCatalog.Load("settings", 1), AlertSeverity.Warning, false));
         var kept = Path.Combine("BackupSettings", "GSMounts-0.1.14", "Earlier", "2");
         alert.Message.ShouldBe("settings.json was missing or damaged at this start, so the settings GS.Mounts 0.1.14 "
-                               + $"kept for itself were not put in place. They are kept in {kept}, until you delete them.");
+                               + $"kept for itself were not restored. They are kept in {kept}, until you delete them.");
         Port(LiveFile(kept)).ShouldBe(5051);
     }
 

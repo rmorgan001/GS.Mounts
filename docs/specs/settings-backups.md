@@ -392,7 +392,7 @@ What the design said or left open, what was built instead, and why.
 - **A live `Pec` or `PointingModels` folder that is a link becomes an ordinary folder** when a set is put back. What
   the link pointed at is left alone.
 - **After you delete a version's folder**, the new folder holds the files that were live as `Earlier\1`, and the set
-  brought forward as number 2. The notice says those settings "were put back".
+  brought forward as number 2. The notice says those settings "were restored and are now in use".
 - **A set that could not be brought forward, or a start that was stopped in the middle of it, is seen to at the next
   start**, and at each one after that until it is done or another version has run. If the live files have changed since
   they were filed, they are filed again first, so the numbers can then be higher. Each time it cannot be done

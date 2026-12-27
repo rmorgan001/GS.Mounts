@@ -156,8 +156,8 @@ public static class VersionChange
     /// <param name="keptIn">Where it is, within the data folder.</param>
     public static string Kept(string? why, BuildVersion version, string keptIn) =>
         $"{(why ?? $"At an earlier start of GS.Mounts {version} it could not be told which version wrote the settings "
-                   + "then in use").TrimEnd('.')}, so the settings GS.Mounts {version} kept for itself were not put in "
-        + $"place. They are kept in {keptIn}, until you delete them.";
+                   + "then in use").TrimEnd('.')}, so the settings GS.Mounts {version} kept for itself were not "
+        + $"restored. They are kept in {keptIn}, until you delete them.";
 
     // Has this version's own set filed at the first write, and gives what is to be said of it if it will be, or why it
     // was not put in place if only that write can tell.
@@ -305,7 +305,7 @@ public static class VersionChange
             new(VersionChangeKind.PutBack, Told(start, set, was, folders.FolderOf(was)),
                 NtfyServerDiffers(live, set, folders.Pause)),
             () => new(otherwise, own is null ? null : OwnNotPut(start, was)),
-            $"The kept settings of {set.Version} could not be put back.");
+            $"The kept settings of {set.Version} could not be restored.");
     }
 
     // Said when this version has a set of its own and goes on without it: the next start finds its own version in the
@@ -318,7 +318,7 @@ public static class VersionChange
             ? "Those it kept are the same as the settings in use, the PEC curves and pointing models too, so nothing "
               + "is missing."
             : $"Its own are in {WhereKept(start, number)}. That set is kept until you delete it.";
-        return start.OwnSaid = $"GS.Mounts {start.Now} could not put back the settings it kept for itself, so the "
+        return start.OwnSaid = $"GS.Mounts {start.Now} could not restore the settings it kept for itself, so the "
                                + $"settings of {was} are in use. {own} The log says why. {CheckMounts}";
     }
 
@@ -390,8 +390,8 @@ public static class VersionChange
     {
         var saved = TimeZoneInfo.ConvertTime(set.SavedUtc, start.Time.LocalTimeZone)
             .ToString("d MMMM yyyy HH:mm", CultureInfo.InvariantCulture);
-        return $"The settings of GS.Mounts {set.Version}, last saved {saved}, were put back. The settings {replaced} "
-               + $"had are in {Relative(keptIn, start.DataFolder)}. {more}{CheckMounts}";
+        return $"The settings of GS.Mounts {set.Version}, last saved {saved}, were restored and are now in use. "
+               + $"The settings {replaced} had are in {Relative(keptIn, start.DataFolder)}. {more}{CheckMounts}";
     }
 
     private static string? PutAside(IReadOnlyList<string> folders, string dataFolder) => folders.Count == 0

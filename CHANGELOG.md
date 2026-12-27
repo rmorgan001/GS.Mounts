@@ -12,7 +12,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **Settings copies:** the copies that can be put back are now in `C:\ProgramData\GreenSwampMounts\BackupSettings`, with one folder for each version of GS.Mounts, such as `GSMounts-0.1.14`, holding that version's settings, sites, PEC curves and pointing models, and the five sets before. The old dated folders in `Documents\GS.Mounts\BackupSettings` are removed. `LatestSettings` and the support package are as before.
 - **Changing versions:** a version of GS.Mounts that has run on this computer before now starts again from its own settings, sites, PEC curves and pointing models, and says so in a notice that shows on every page on the computer until you close it or mark it read. The phone's hand control shows no notices, as before.
-- **Changing versions, when something is in the way:** if a version's own settings cannot be put back, they are kept until you delete them, and a notice says where they are.
+- **Changing versions, when something is in the way:** if a version's own settings cannot be restored, they are kept until you delete them, and a notice says where they are.
 - **Starting a version again from another's settings:** stop the server, delete that version's folder in `BackupSettings` and start it. It takes the settings of the nearest other version, and the ones it had are kept. If that cannot be done, a notice says so and it is tried again at the next start.
 - **Installer:** the uninstaller no longer offers to remove your settings. Uninstalling always keeps them.
 

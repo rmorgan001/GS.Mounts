@@ -63,26 +63,26 @@ public sealed class VersionChangeTests : IDisposable
     // Where its own are once the running version's first write has set them aside; and where they still are if that
     // write fails too.
     private static string OwnNotPut(string now, string was, int number = 1) =>
-        $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in use. "
+        $"GS.Mounts {now} could not restore the settings it kept for itself, so the settings of {was} are in use. "
         + $@"Its own are in BackupSettings\GSMounts-{now}\Earlier\{number}, or, if that is not there, in "
         + $@"BackupSettings\GSMounts-{now} itself. That set is kept until you delete it. The log says why. "
         + CheckMounts;
 
     // Said when the settings of the running version's own set are those in use already.
     private static string OwnIsTheSame(string now, string was) =>
-        $"GS.Mounts {now} could not put back the settings it kept for itself, so the settings of {was} are in use. "
+        $"GS.Mounts {now} could not restore the settings it kept for itself, so the settings of {was} are in use. "
         + "Those it kept are the same as the settings in use, the PEC curves and pointing models too, so nothing is "
         + $"missing. The log says why. {CheckMounts}";
 
     // The warning at a start of a set that is kept, when no lasting notice says it.
     private static string KeptApart(string why, string version = "0.1.14", int number = 1) =>
-        $"{why}, so the settings GS.Mounts {version} kept for itself were not put in place. They are kept in "
+        $"{why}, so the settings GS.Mounts {version} kept for itself were not restored. They are kept in "
         + $@"BackupSettings\GSMounts-{version}\Earlier\{number}, or, if that is not there, in "
         + $@"BackupSettings\GSMounts-{version} itself, until you delete them.";
 
     // The same, of a set that only the first write could tell to be one that is kept.
     private static string KeptAfterAll(string why, int number = 1) =>
-        $"{why}, so the settings GS.Mounts 0.1.14 kept for itself were not put in place. They are kept in "
+        $"{why}, so the settings GS.Mounts 0.1.14 kept for itself were not restored. They are kept in "
         + $@"BackupSettings\GSMounts-0.1.14\Earlier\{number}, until you delete them.";
 
     // What a server that has started so tells the user of sets that are kept, but for what the result has.
@@ -349,7 +349,8 @@ public sealed class VersionChangeTests : IDisposable
         result.Kind.ShouldBe(VersionChangeKind.PutBack);
         ShouldBeOf(5050, _data.Path);
         ShouldBeOf(5051, Set("0.1.15")); // filed first
-        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were put back. "
+        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were restored "
+            + "and are now in use. "
             + "The settings 0.1.15 had are in BackupSettings\\GSMounts-0.1.15. "
             + "Check where each mount stands before moving it.");
         result.NtfyServerChanged.ShouldBeFalse();
@@ -1157,7 +1158,7 @@ public sealed class VersionChangeTests : IDisposable
             Note().Pending.ShouldBe(result.Message);
             Note().RemoveNtfyToken.ShouldBeFalse();
             result.NtfyServerChanged.ShouldBeFalse();
-            ShouldWarnOnce(result, "settings of 0.1.14 could not be put back", "left as they were");
+            ShouldWarnOnce(result, "settings of 0.1.14 could not be restored", "left as they were");
         }
 
         ShouldBeUntouched(before, 5051);
@@ -1177,8 +1178,8 @@ public sealed class VersionChangeTests : IDisposable
     }
 
     [Theory]
-    [InlineData("0.1.14", 3, false, VersionChangeKind.KeptLive, "settings of 0.1.14 could not be put back")]
-    [InlineData("0.1.14", 4, true, VersionChangeKind.ReadOnly, "settings of 0.1.13 could not be put back")]
+    [InlineData("0.1.14", 3, false, VersionChangeKind.KeptLive, "settings of 0.1.14 could not be restored")]
+    [InlineData("0.1.14", 4, true, VersionChangeKind.ReadOnly, "settings of 0.1.13 could not be restored")]
     [InlineData("0.1.15", 3, true, VersionChangeKind.Nothing, "settings of 0.1.13 could not be brought forward")]
     public void When_the_live_files_cannot_even_be_put_back_the_user_is_told_they_may_be_a_mixture(
         string now, int schema, bool deleted, VersionChangeKind kind, string said)
@@ -1236,7 +1237,7 @@ public sealed class VersionChangeTests : IDisposable
         result.Message.ShouldBe($"{OwnNotPut("0.1.14", "0.1.15")} "
             + "Settings saved while a change of version was unfinished were put aside in "
             + $"{kept}. The settings from before are in use. {CheckMounts}");
-        ShouldWarnOnce(result, "settings of 0.1.14 could not be put back", "left as they were");
+        ShouldWarnOnce(result, "settings of 0.1.14 could not be restored", "left as they were");
         AllText(_data.Path).Where(l => !l.StartsWith('.')).ShouldBe(before);
     }
 
@@ -1331,7 +1332,8 @@ public sealed class VersionChangeTests : IDisposable
         var result = Start("0.1.14");
 
         result.Kind.ShouldBe(VersionChangeKind.PutBack);
-        result.Message.ShouldBe("The settings of GS.Mounts 0.1.13, last saved 28 November 2026 10:00, were put back. "
+        result.Message.ShouldBe("The settings of GS.Mounts 0.1.13, last saved 28 November 2026 10:00, were restored "
+            + "and are now in use. "
             + $@"The settings 0.1.17 had are in BackupSettings\GSMounts-0.1.17. {CheckMounts}");
         result.Warnings.ShouldBeNull();
         ShouldBeOf(5013, _data.Path);
@@ -1398,7 +1400,7 @@ public sealed class VersionChangeTests : IDisposable
             File.ReadAllText(_data.File("version-change.json")).ShouldNotContain("GS.Mounts 0.1.13");
             result.Message.ShouldBeNull();
             result.NtfyServerChanged.ShouldBeFalse();
-            ShouldWarnOnce(result, "settings of 0.1.13 could not be put back", "left as they were");
+            ShouldWarnOnce(result, "settings of 0.1.13 could not be restored", "left as they were");
         }
 
         ShouldBeUntouched(before, 5051);
@@ -1443,7 +1445,8 @@ public sealed class VersionChangeTests : IDisposable
 
         result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
         // The version and the time are those of the set it came from.
-        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were put back. "
+        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were restored "
+            + "and are now in use. "
             + @"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\1. "
             + "Its PEC curves and pointing models are there too, and that set is kept until you delete it. "
             + CheckMounts);
@@ -1475,7 +1478,8 @@ public sealed class VersionChangeTests : IDisposable
         var result = Start("0.1.15", pause: () => { });
 
         result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
-        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were put back. "
+        result.Message.ShouldBe("The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were restored "
+            + "and are now in use. "
             + @"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\1. "
             + $"That set lacks what was in {part}, which could not be reached, and is kept until you delete it. "
             + CheckMounts);
@@ -2170,7 +2174,7 @@ public sealed class VersionChangeTests : IDisposable
     [InlineData("0.1.15", VersionChangeKind.Nothing, "")]
     [InlineData("0.1.16", VersionChangeKind.KeptLive, "")]
     [InlineData("0.1.14", VersionChangeKind.PutBack,
-        "The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were put back. "
+        "The settings of GS.Mounts 0.1.14, last saved 28 November 2026 10:00, were restored and are now in use. "
         + "The settings 0.1.15 had are in BackupSettings\\GSMounts-0.1.15. " + CheckMounts + " ")]
     public void What_was_saved_while_a_change_was_unfinished_is_said_whatever_else_is_done(
         string now, VersionChangeKind kind, string first)
@@ -2689,7 +2693,7 @@ public sealed class VersionChangeTests : IDisposable
         Save("0.1.14", 5060);
 
         using (HoldLiveCurve())
-            Start("0.1.15", pause: () => { }).Message.ShouldNotBeNull().ShouldContain("could not put back");
+            Start("0.1.15", pause: () => { }).Message.ShouldNotBeNull().ShouldContain("could not restore");
         StampedWith("0.1.15");
         Folders().Write(V("0.1.15"), "startup").ShouldBeTrue();
 
