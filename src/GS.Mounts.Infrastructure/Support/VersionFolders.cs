@@ -332,8 +332,8 @@ public sealed class VersionFolders
     /// Has the next <see cref="Write"/> to the running version's folder, in this run or a later one, file its newest
     /// set in <c>Earlier</c> and not bring it up to date: that set was not put in place, so the live files are
     /// another's, though the settings may be the same. Filed so, it is never removed by this program. That is not done
-    /// with a set that is the same as the live files, curves and models too, nor with one that holds nothing that the
-    /// last set filed so does not: there is nothing to lose. If this cannot be marked on the disk, the set is copied to
+    /// with a set that is the same as the live files, curves and models too, nor with one of which all is in a set that
+    /// was filed so before, but for the server's own notes: there is nothing to lose. If this cannot be marked on the disk, the set is copied to
     /// <c>Earlier</c> at once. Never throws: a failure is logged.
     /// </summary>
     /// <param name="version">The running version.</param>
@@ -397,7 +397,7 @@ public sealed class VersionFolders
         try
         {
             var newest = Newest(folder, version)!;
-            if (HeldBy(folder, newest, NotPutBack) is { } before)
+            if (KeptBefore(folder, newest) is { } before)
             {
                 number = before;
                 found = OwnSet.KeptBefore;
@@ -463,26 +463,42 @@ public sealed class VersionFolders
     private static bool IsFor(string line, BuildVersion version) =>
         line.StartsWith(version.FolderName + '|', StringComparison.OrdinalIgnoreCase);
 
-    // The number in Earlier of the last set there with a trigger, if that one has all that the newest set has. Null if
-    // there is none, or if that cannot be told.
-    private static int? HeldBy(string folder, Set newest, string trigger)
+    // The number in Earlier of a set that was filed there as one not put back and has all that the newest set has, but
+    // for what the server notes for itself: that changes from run to run, and is nothing to go back to. Null if there
+    // is none, or if that cannot be told.
+    private static int? KeptBefore(string folder, Set newest)
     {
-        if (newest.Damage is not null) return null;
         try
         {
-            return LastKept(folder, trigger) is var (path, number)
+            foreach (var (path, number) in Numbered(folder).OrderByDescending(e => e.Number))
+                if (Holds(path, NotPutBack, SetContents.Altered.Bookkeeping, folder, newest)) return number;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // As in the comparison.
+        }
+        return null;
+    }
+
+    // Whether a set in Earlier was filed with a trigger and has all that the newest set has. The settings may differ in
+    // what is named.
+    private static bool Holds(
+        string path, string trigger, SetContents.Altered settingsMayDiffer, string folder, Set newest)
+    {
+        if (newest.Damage is not null) return false;
+        try
+        {
+            return TriggerOf(path) == trigger
                    && Newest(path, null) is { Damage: null } kept
-                   && SetContents.Compare(newest.Settings, kept.Settings) == SetContents.Altered.Nothing
+                   && SetContents.Compare(newest.Settings, kept.Settings) <= settingsMayDiffer
                    && (newest.Sites is null
                        || SetContents.Compare(newest.Sites, kept.Sites) == SetContents.Altered.Nothing)
-                   && Trees.All(t => FolderMirror.Holds(Path.Combine(path, t), Path.Combine(folder, t)))
-                ? number
-                : null;
+                   && Trees.All(t => FolderMirror.Holds(Path.Combine(path, t), Path.Combine(folder, t)));
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             // Kept once too often, then, and not once too few.
-            return null;
+            return false;
         }
     }
 
@@ -647,7 +663,7 @@ public sealed class VersionFolders
             if (own) missed = new Missed([], []);
             var apart = newest is not null && IsApart(version, folder, newest, out var decided)
                         && (decided || !IsAsLive(folder, settings, sites, newest))
-                        && HeldBy(folder, newest, NotPutBack) is null;
+                        && KeptBefore(folder, newest) is null;
             int? filed = apart ? NumberInEarlier(folder, newest!.Number) : null;
             if (apart) MarkKept(folder, NotPutBack);
             // One still to be put in place would seem to be, once it is as the live files are.
@@ -794,10 +810,17 @@ public sealed class VersionFolders
     // by its full path.
     private sealed record Missed(HashSet<string> Folders, HashSet<string> Files)
     {
+        // Those of the folders that are links not followed because of where they lead.
+        public HashSet<string> Refused { get; } = [];
+
+        // A file that cannot be read is not noted but thrown, for a caller that waits for it.
+        public bool FoldersOnly { get; init; }
+
         public IEnumerable<string> All() => Folders.Concat(Files);
 
         public void Clear()
         {
+            Refused.Clear();
             Folders.Clear();
             Files.Clear();
         }
@@ -807,8 +830,8 @@ public sealed class VersionFolders
     private void CopyLive(string tree, string set, Action changing, Missed? missed)
     {
         var live = Path.Combine(_data, tree);
-        FolderMirror.Update(live, Path.Combine(set, tree), changing, Unreached,
-            missed is null ? null : file => missed.Files.Add(file), apart: Root);
+        FolderMirror.Update(live, Path.Combine(set, tree), changing, Unreached, missed is null ? null : Unread,
+            apart: Root, refused: Refused);
         // The mirror takes a link to nowhere for a folder that is not there.
         if (FolderMirror.IsLinkToNowhere(live)) Unreached(live);
 
@@ -817,7 +840,25 @@ public sealed class VersionFolders
             if (missed is null) throw new OutOfReachException($"{folder} cannot be reached");
             missed.Folders.Add(folder);
         }
+
+        void Refused(string link)
+        {
+            if (missed is null) throw new OutOfReachException($"{link}: {NotFollowed}");
+            missed.Folders.Add(link);
+            missed.Refused.Add(link);
+        }
+
+        void Unread(string file)
+        {
+            if (missed!.FoldersOnly) throw new IOException($"{file} cannot be read", FolderMirror.InUse);
+            missed.Files.Add(file);
+        }
     }
+
+    // What is said of a link among the live curves and models that leads to where the sets are, to a folder those are
+    // in, or back to a folder it is in itself.
+    private const string NotFollowed = "it is a link that leads to where the kept settings are, or back to a folder "
+        + "it is in, so it is not followed. Remove the link";
 
     // Each is said once until it is reached again, as the settings may be saved many times before that. The message
     // begins as that of a set that could not be written, by which SnapshotService knows a failed copy.
@@ -826,6 +867,7 @@ public sealed class VersionFolders
         foreach (var live in missed.All().Where(u => !_saidUnreached.Contains(u)))
             _log(true, $"Settings of {version} ({trigger}) kept without "
                        + (missed.Files.Contains(live) ? $"{live} as it is now, as it cannot be read. "
+                           : missed.Refused.Contains(live) ? $"{live}: {NotFollowed}. "
                            : $"what is in {live}, which cannot be reached. ")
                        + "What the copy before had of it is kept");
         _saidUnreached.Clear();
@@ -1057,7 +1099,8 @@ public sealed class VersionFolders
     /// <param name="from">The set to bring forward, which stays as it is.</param>
     /// <param name="lacking">
     /// Is given the full path of each live link among the curves and models that leads nowhere: what was in it is not
-    /// kept.
+    /// kept. One that is not followed because it leads to where the sets are, or back to a folder it is in, is only
+    /// logged: what is behind it stays where it is.
     /// </param>
     /// <returns>The full path of the folder the live files are kept in; null if it failed.</returns>
     public string? BeginAgain(BuildVersion version, KeptSet from, ICollection<string>? lacking = null)
@@ -1080,11 +1123,11 @@ public sealed class VersionFolders
                 var settings = Live(Settings) ?? throw new IOException($"there is no {Settings}");
                 var earlier = Path.Combine(made, "Earlier", "1");
                 Fill(earlier, version, FolderDeleted, settings, Live(Sites), 1);
-                CopyTrees(_data, earlier, lacking);
+                CopyTreesPatiently(_data, earlier, lacking);
                 Fill(made, version, trigger,
                     Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
                     Read(from.Folder, Sites), 2);
-                CopyTrees(from.Folder, made);
+                CopyTreesPatiently(from.Folder, made);
                 WriteOver(made, ToForward, stream => stream.Write(Encoding.ASCII.GetBytes(Waiting(2, from))));
                 MoveFolder(made, folder);
             }
@@ -1178,26 +1221,32 @@ public sealed class VersionFolders
     // be kept, and the other version's takes its place. Gives where the live files are.
     private string ForwardAgain(BuildVersion version, string folder, KeptSet from, ICollection<string> lacking)
     {
-        var missed = new Missed([], []);
+        var missed = new Missed([], []) { FoldersOnly = true };
         if (!FileLive(version, missed)) throw new IOException("the live files could not be kept");
         // As when the folder is made again: only a link may lead nowhere.
-        foreach (var live in missed.All())
+        foreach (var live in missed.Folders)
         {
-            if (missed.Files.Contains(live) || !FolderMirror.IsLink(new DirectoryInfo(live)))
+            if (missed.Refused.Contains(live))
+            {
+                _log(true, $"{live}: {NotFollowed}");
+                continue;
+            }
+            if (!FolderMirror.IsLink(new DirectoryInfo(live)))
                 throw new OutOfReachException($"{live} cannot be reached");
             _log(true, $"{live} cannot be reached, so what is in it is not kept");
             if (!lacking.Contains(live)) lacking.Add(live);
         }
         var newest = Newest(folder, null)!;
         // An earlier start that got no further may have filed the same.
-        var before = HeldBy(folder, newest, FolderDeleted);
+        int? before = LastKept(folder, FolderDeleted) is var (path, kept)
+                      && Holds(path, FolderDeleted, SetContents.Altered.Nothing, folder, newest) ? kept : null;
         int? leaving = before is null ? NumberInEarlier(folder, newest.Number) : null;
         if (leaving is not null) MarkKept(folder, FolderDeleted);
         var number = Math.Max(leaving ?? newest.Number ?? 0, Highest(folder)) + 1;
         var made = Build(folder, version, "version-change",
             Read(from.Folder, Settings) ?? throw new IOException($"{from.Folder} has no {Settings}"),
             Read(from.Folder, Sites), number);
-        CopyTrees(from.Folder, made);
+        CopyTreesPatiently(from.Folder, made);
         // Before the set is there: until then it has the number of none.
         WriteOver(folder, ToForward, stream => stream.Write(Encoding.ASCII.GetBytes(Waiting(number, from))));
         Replace(folder, Whole, made, leaving);
@@ -1269,14 +1318,32 @@ public sealed class VersionFolders
         }
     }
 
+    // A file held for a moment is waited for, as when live files are filed. What has been copied is not copied again.
+    private void CopyTreesPatiently(string from, string to, ICollection<string>? lacking = null)
+    {
+        // Each link is said once, however often this is tried.
+        var said = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        _filing = new Filing(to);
+        try
+        {
+            Patiently(() => CopyTrees(from, to, lacking, said));
+        }
+        finally
+        {
+            _filing = null;
+        }
+    }
+
     // A folder that cannot be listed fails it: the copy would lack what is in it. But a live link that leads nowhere
     // has nothing here to be lost, and would otherwise fail it at every start.
-    private void CopyTrees(string from, string to, ICollection<string>? lacking = null)
+    private void CopyTrees(string from, string to, ICollection<string>? lacking, HashSet<string> said)
     {
+        var refused = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var tree in PartsIn(from).Where(p => Trees.Contains(p, StringComparer.OrdinalIgnoreCase)))
         {
             FolderMirror.Update(Path.Combine(from, tree), Path.Combine(to, tree), () => { }, Unreached,
-                apart: from == _data ? Root : null);
+                apart: from == _data ? Root : null, refused: Refused);
+            if (refused.Contains(Path.Combine(from, tree))) continue;
             // The mirror takes a folder that has gone, or a link to nowhere, for no difference.
             if (!PartsIn(from).Contains(tree) || !PartsIn(to).Contains(tree)) Unreached(Path.Combine(from, tree));
         }
@@ -1285,8 +1352,15 @@ public sealed class VersionFolders
         {
             if (from != _data || !FolderMirror.IsLink(new DirectoryInfo(folder)))
                 throw new IOException($"{folder} cannot be reached");
-            _log(true, $"{folder} cannot be reached, so what is in it is not kept");
+            if (said.Add(folder)) _log(true, $"{folder} cannot be reached, so what is in it is not kept");
             if (lacking?.Contains(folder) == false) lacking.Add(folder);
+        }
+
+        void Refused(string link)
+        {
+            if (from != _data) throw new IOException($"{link}: {NotFollowed}");
+            refused.Add(link);
+            if (said.Add(link)) _log(true, $"{link}: {NotFollowed}");
         }
     }
 

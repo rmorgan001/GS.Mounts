@@ -566,6 +566,54 @@ public sealed class VersionChangeTests : IDisposable
         Text(Path.Combine(Set("0.1.14"), "Earlier", EarlierSets("0.1.14")[^1]), Curve).ShouldBe("captured since");
     }
 
+    // Two lasting faults: the live files never get a version line, and a folder of curves is out of reach. The mount is
+    // parked in one run and not in the next, and the settings go to and fro between two states.
+    [Fact]
+    public void A_set_that_differs_from_a_kept_one_only_in_the_server_s_notes_is_not_kept_again()
+    {
+        void SaveWith(int port, bool parked)
+        {
+            Save(null, port);
+            Put(_data.Path, Curve, "the one curve");
+            Put(_data.Path, Model, "the one model");
+            Put(_data.Path, "settings.json", Text(_data.Path, "settings.json").Replace("\"slots\": []",
+                $"\"slots\": [ {{ \"slot\": 1, \"park\": {{ \"atPark\": {(parked ? "true" : "false")} }} }} ]"));
+        }
+        void Run(int port, bool parked)
+        {
+            var folders = Folders(pause: () => { });
+            VersionChange.Apply(folders, _data.Path, V("0.1.14"), _time);
+            folders.Write(V("0.1.14"), "startup").ShouldBeTrue();
+            SaveWith(port, parked);
+            folders.Write(V("0.1.14"), "save").ShouldBeTrue();
+        }
+        SaveWith(5050, false);
+        var gone = Directory.CreateDirectory(_data.File("gone")).FullName;
+        using var link = new Junction(_data.File(@"Pec\Mount2Logs"), gone);
+        Directory.Delete(gone);
+
+        for (var run = 0; run < 8; run++) Run(run % 4 < 2 ? 5050 : 5060, run % 2 == 0);
+
+        int[] Kept() => [.. EarlierSets("0.1.14").Select(n => Path.Combine(Set("0.1.14"), "Earlier", n))
+            .Where(s => Json(s, "manifest.json")["trigger"]!.GetValue<string>() == "not-put-back").Select(PortOf)];
+        Kept().ShouldBe([5050, 5060]);
+
+        // A setting, a site, a curve or a model that is in none of them is kept.
+        Put(Set("0.1.14"), Model, "another model", minute: 3);
+        Run(5050, false);
+        Kept().Length.ShouldBe(3);
+        Put(Set("0.1.14"), Curve, "another curve", minute: 3);
+        Run(5050, false);
+        Kept().Length.ShouldBe(4);
+        Put(Set("0.1.14"), "sites.json", Text(Set("0.1.14"), "sites.json").Replace("5050", "7"));
+        Run(5050, false);
+        Kept().Length.ShouldBe(5);
+        PortOf(Set("0.1.14")).ShouldBe(5050);
+        Put(Set("0.1.14"), "settings.json", Text(Set("0.1.14"), "settings.json").Replace("5050", "5055"));
+        Run(5050, false);
+        Kept().ShouldBe([5050, 5060, 5060, 5050, 5050, 5055]);
+    }
+
     // Nothing here is changed by an ordinary write either, but it cannot be told that nothing differs.
     [Theory]
     [InlineData("gone")]
@@ -1392,6 +1440,83 @@ public sealed class VersionChangeTests : IDisposable
             + @"The settings 0.1.15 had are in BackupSettings\GSMounts-0.1.15\Earlier\1. "
             + $"That set lacks what was in {part}, which could not be reached, and is kept until you delete it. "
             + CheckMounts);
+    }
+
+    // Behind the link are the sets themselves, or a folder that is copied anyway: nothing is lacking.
+    [Theory]
+    [InlineData("BackupSettings")]
+    [InlineData("Pec")]
+    public void A_link_that_is_not_followed_when_a_set_is_brought_forward_is_not_said_to_be_lacking(string target)
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        using var link = new Junction(_data.File(@"Pec\link"), _data.File(target));
+        var failures = new List<string>();
+        var pauses = 0;
+
+        // A model held for a moment has all of it gone through again, and the link is still said once.
+        VersionChangeResult result;
+        using (var held = new FileStream(_data.File(Model), FileMode.Open, FileAccess.Read, FileShare.None))
+            result = VersionChange.Apply(Folders(pause: () =>
+            {
+                if (++pauses == 2) held.Dispose();
+            }, log: (failed, message) =>
+            {
+                if (failed) failures.Add(message);
+            }), _data.Path, V("0.1.15"), _time);
+
+        pauses.ShouldBe(2);
+        result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        result.Message.ShouldNotBeNull().ShouldContain(
+            "Its PEC curves and pointing models are there too, and that set is kept until you delete it.");
+        result.Message.ShouldNotContain("lacks");
+        failures.ShouldHaveSingleItem().ShouldSatisfyAllConditions(
+            f => f.ShouldContain(_data.File(@"Pec\link")), f => f.ShouldContain("Remove the link"),
+            f => f.ShouldNotContain("cannot be reached"));
+        ShouldBeOf(5051, Path.Combine(Set("0.1.15"), "Earlier", "1"));
+    }
+
+    // The clock moves only in the pauses. The curve is let go in one of them, or never.
+    [Theory]
+    [InlineData(false, 3)]
+    [InlineData(true, 3)] // the folder was made again by an earlier start, which failed
+    [InlineData(false, 0)]
+    [InlineData(true, 0)]
+    public void A_curve_held_for_a_moment_is_waited_for_when_a_set_is_brought_forward(bool again, int letGoAt)
+    {
+        Ran("0.1.14", 5050);
+        Ran("0.1.15", 5051);
+        Directory.Delete(Set("0.1.15"), true);
+        if (again)
+        {
+            using (HoldLiveCurve()) Start("0.1.15", pause: () => { }).Message.ShouldBe(NotForwarded);
+            Put(_data.Path, Curve, "changed since", minute: 9);
+        }
+        var before = AllText(_data.Path);
+        var pauses = 0;
+
+        VersionChangeResult result;
+        using (var held = new FileStream(_data.File(Curve), FileMode.Open, FileAccess.Read, FileShare.None))
+            result = Start("0.1.15", pause: () =>
+            {
+                _time.Advance(TimeSpan.FromMilliseconds(400));
+                if (++pauses == letGoAt) held.Dispose();
+            });
+
+        if (letGoAt > 0)
+        {
+            pauses.ShouldBe(letGoAt);
+            result.Kind.ShouldBe(VersionChangeKind.BroughtForward);
+            TextsKeptOfDeleted(Curve)[^1].ShouldBe(again ? "changed since" : "curve of 5051");
+            ShouldBeOf(5050, _data.Path);
+            return;
+        }
+        pauses.ShouldBe(5); // two seconds in all
+        result.Message.ShouldBe(NotForwarded);
+        AllText(_data.Path).ShouldBe(before);
+        Start("0.1.15").Kind.ShouldBe(VersionChangeKind.BroughtForward);
+        TextsKeptOfDeleted(Curve)[^1].ShouldBe(again ? "changed since" : "curve of 5051");
     }
 
     [Fact]

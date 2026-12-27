@@ -802,7 +802,15 @@ public sealed class VersionFoldersTests : IDisposable
         AllFiles(Path.Combine(Set("0.1.14"), "Pec")).ShouldBe(at == "Pec"
             ? [@"Mount1Logs\a.json", "of the set.json"]
             : [@"Mount1Logs\a.json"]);
-        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain(_data.File(at));
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldSatisfyAllConditions(
+            m => m.ShouldStartWith($"Settings of 0.1.14 (save) kept without {_data.File(at)}: "),
+            m => m.ShouldContain("Remove the link"), m => m.ShouldNotContain("cannot be reached"));
+
+        // Nor is it called out of reach when the live files are to be filed for another version.
+        Folders().FileLive(V("0.1.15")).ShouldBeFalse();
+        _log[^1].Message.ShouldSatisfyAllConditions(
+            m => m.ShouldContain(_data.File(at)), m => m.ShouldContain("Remove the link"),
+            m => m.ShouldNotContain("cannot be reached"));
     }
 
     [Fact]
@@ -2113,7 +2121,8 @@ public sealed class VersionFoldersTests : IDisposable
 
         Folders().BeginAgain(V("0.1.14"), UsableSet("0.1.13"), lacking).ShouldNotBeNull();
 
-        lacking.ShouldBe([_data.File(@"Pec\link")]);
+        lacking.ShouldBeEmpty(); // what is behind it is where it was
+        _log.Where(e => e.Failed).ShouldHaveSingleItem().Message.ShouldContain(_data.File(@"Pec\link"));
         ShouldHaveCurvesOf(5001, Earlier(1));
         // To file the live files for another version, all must be there.
         Folders().Write(V("0.1.15"), "version-change", own: false).ShouldBeFalse();

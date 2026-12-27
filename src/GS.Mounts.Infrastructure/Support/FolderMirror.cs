@@ -69,18 +69,22 @@ internal static partial class FolderMirror
     /// A folder that is no part of the source, if there is one: a link to it, into it, or to a folder it is in is not
     /// followed, and counts as one that cannot be listed.
     /// </param>
+    /// <param name="refused">
+    /// Called in place of <paramref name="unreached"/> for a link that is not followed because of where it leads. Null
+    /// has both told alike.
+    /// </param>
     /// <exception cref="IOException">The source could not be listed, or a file copied or removed.</exception>
     /// <exception cref="UnauthorizedAccessException">The same.</exception>
     public static int Update(
         string source, string target, Action changing, Action<string> unreached, Action<string>? unread = null,
-        string? apart = null)
+        string? apart = null, Action<string>? refused = null)
     {
         var told = false;
         var kept = apart is null ? null : RealPath(apart);
         if (kept is not null && IsLink(new DirectoryInfo(source)) && RealPath(source) is { } place
             && (IsWithin(place, kept) || IsWithin(kept, place)))
         {
-            unreached(source);
+            (refused ?? unreached)(source);
             return 0;
         }
         for (var pass = 1; pass <= Passes; pass++)
@@ -105,7 +109,8 @@ internal static partial class FolderMirror
             // is refused is there to stay.
             if (wanted.Unreached.Count > wanted.Refused.Count && pass < PassesToReach) continue;
             RemoveOthers(target, wanted, Changing);
-            foreach (var name in wanted.Unreached) unreached(Path.Combine(source, name));
+            foreach (var name in wanted.Unreached)
+                (wanted.Refused.Contains(name) ? refused ?? unreached : unreached)(Path.Combine(source, name));
             foreach (var file in missed) unread!(file);
             return pass;
         }
