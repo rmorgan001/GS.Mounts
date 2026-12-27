@@ -966,6 +966,8 @@ Cartelle di assistenza recenti: sceglie una cartella già usata.
 Simula tutte le montature: rende ogni montatura un simulatore.
 Usa i miei dati: torna ai propri dati; compare finché una delle scelte precedenti è fatta o in uso.
 Una modifica ha effetto al riavvio del server.</value></data>
+  <data name="TestNotices" xml:space="preserve"><value>Crea notifiche di prova</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Non è andato storto nulla quando compaiono.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Usa dati di assistenza...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
@@ -1039,6 +1041,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
   <data name="HintExportNotices" xml:space="preserve"><value>Salva le notifiche di questa scheda in un foglio di calcolo. Solo quelle ancora conservate: per scheda, le ultime 99 rosse e 99 gialle.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
+  <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Segna le notifiche come lette</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (sempre per quelle critiche)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Voci entro cinque minuti da {0}</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>Notifiche ({0})</value></data>
@@ -1374,6 +1377,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>Questa curva è stata creata dopo un Auto Home: esegui Auto Home dalla scheda Azioni e torna in fase, senza risincronizzare.</value></data>
   <data name="TipServerLanguage" xml:space="preserve"><value>La lingua delle pagine, del menu nell'area di notifica, dei messaggi parlati e della guida.</value></data>
   <data name="TipToastWarnings" xml:space="preserve"><value>Gli avvisi compaiono anche brevemente come messaggio nella pagina, oltre all'elenco delle notifiche.</value></data>
+  <data name="TipMarkReadOnClose" xml:space="preserve"><value>Le notifiche vengono segnate come lette quando sono chiuse nelle pagine delle schede. Senza la spunta, chiudere una notifica la toglie soltanto dalla pagina: resta non letta nella pagina Notifiche, e la notifica di un cambio di versione ricompare al prossimo avvio finché non viene segnata come letta lì.</value></data>
   <data name="TipNotifyErrors" xml:space="preserve"><value>Gli errori generano anche una notifica di Windows. Le notifiche critiche lo fanno sempre, qualunque sia questa impostazione.</value></data>
   <data name="TipClockOffset" xml:space="preserve"><value>Di quanto l'orologio del server anticipa quello di Windows. È la correzione usata per puntamento e inseguimento.</value></data>
   <data name="TipGpsPort" xml:space="preserve"><value>La porta seriale a cui è collegato il ricevitore GPS.</value></data>

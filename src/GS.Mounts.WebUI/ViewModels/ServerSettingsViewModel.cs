@@ -39,6 +39,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>Warnings show as messages in the corner.</summary>
     public bool ToastWarnings { get; set; }
 
+    /// <summary>A notice closed on a page is marked read.</summary>
+    public bool MarkReadOnClose { get; set; } = true;
+
     /// <summary>Windows is told of errors.</summary>
     public bool NotifyErrors { get; set; } = true;
 
@@ -284,6 +287,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         var saved = _setup.Get();
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
+        MarkReadOnClose = saved.MarkReadOnClose;
         (CheckUpdates, IncludePreReleases) = (saved.Updates.CheckDaily, saved.Updates.IncludePreReleases);
         OpenOnStartup = saved.OpenOnStartup;
         StartWithWindows = saved.StartWithWindows;
@@ -331,6 +335,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
                 : on.AccessCodeHash ?? (_setup.PinSet ? "set" : null),
             Language = Language,
             ToastWarnings = ToastWarnings,
+            MarkReadOnClose = MarkReadOnClose,
             NotifyErrors = NotifyErrors,
             Updates = on.Updates with { CheckDaily = CheckUpdates, IncludePreReleases = IncludePreReleases },
             OpenOnStartup = OpenOnStartup,

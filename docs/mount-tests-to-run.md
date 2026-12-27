@@ -9,7 +9,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-27: 56 tests, 10 passed, 2 run in part, 44 not run. Test with release 0.1.14 or later.
+On 2026-12-27: 58 tests, 10 passed, 2 run in part, 46 not run. Test with release 0.1.14 or later; the two marked
+"after 0.1.14" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -24,6 +25,14 @@ No mount is needed. A simulator slot will do.
 - [ ] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
   the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
   there. Open a second window: there it shows.
+- [ ] **Closing a notice marks it read (after 0.1.14).** In Server Settings tick **Show developer options** and press
+  **Make test notices**: a critical notice and an error show in the corner of the page (a warning too, if warnings
+  are shown as pop-up messages), and a message at the foot of the page. Close the critical one and the message at
+  the foot with their X. On the Notices page, Server tab, both are under **All**, as read. The error, which goes by
+  itself after 15 seconds, and the warning are still under **Unread**.
+- [ ] **Mark notices as Read, unticked (after 0.1.14).** In Server Settings untick **Mark notices as Read** and save.
+  Press **Make test notices** again and close the critical one and the message at the foot: on the Notices page all
+  four of the new ones are under **Unread**. Tick it again and save.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it

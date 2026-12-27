@@ -49,7 +49,8 @@
                             }
                             <p>@toast.Alert.Message</p>
                         </div>
-                        <button type="button" aria-label="@Text["Close"]" @onclick="() => _toasts.Dismiss(toast.Alert.Id)" title="@Text["HintDismiss"]">✕</button>
+                        <button type="button" aria-label="@Text["Close"]" title="@Text["HintDismiss"]"
+                                @onclick="() => _toasts.Dismiss(toast.Alert.Id, ClosingReads())">✕</button>
                     </div>
                 }
                 @if (_toasts.More > 0)
@@ -145,6 +146,10 @@
     };
 
     private void GoToNotices() => Navigation.NavigateTo("notices");
+
+    // Asked at each closing, as it is changed on the settings page.
+    private bool ClosingReads() =>
+        (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ClosingReads != false;
 
     public void Dispose()
     {

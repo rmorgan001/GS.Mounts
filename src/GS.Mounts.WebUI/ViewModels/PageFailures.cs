@@ -24,6 +24,33 @@ public static class PageFailures
     public static Action<string> FailuresOf(this IServiceProvider services, int? slot) => message =>
         (services.GetService(typeof(IAlertService)) as IAlertService)?.Failed(slot, message);
 
+    /// <summary>
+    /// The user of a page has closed a message on it, and so has read what it said: the notice of it is marked read,
+    /// unless the owner has chosen that closing only takes a message off the page. Never throws.
+    /// </summary>
+    /// <param name="services">The page's services.</param>
+    /// <param name="where">The page's address, which names its mount if it is a mount's.</param>
+    /// <param name="said">What the message said. Anything but words is nothing a notice tells of.</param>
+    public static void Closed(this IServiceProvider services, string? where, object? said)
+    {
+        if (said is not string words || words.Length == 0) return;
+        try
+        {
+            if ((services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ClosingReads == false) return;
+            (services.GetService(typeof(IAlertService)) as IAlertService)?.FailureRead(MountOf(where), words);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("A page's closed message could not be marked read: {0}", e.Message);
+        }
+    }
+
+    /// <summary>The mount whose page an address is, as "mount/2/pec" and "hc/2" are of mount 2, or null.</summary>
+    public static int? MountOf(string? where) =>
+        where?.Split('/') is ["mount" or "hc", var number, ..] && AlertsViewModel.SlotNamed(number) is > 0 and var slot
+            ? slot
+            : null;
+
     // A report that fails must change nothing for the page.
     internal static void Report(Action<string>? to, string message)
     {

@@ -966,6 +966,8 @@ Dossiers d’assistance récents : choisir un dossier déjà utilisé.
 Simuler toutes les montures : faire de chaque monture un simulateur.
 Utiliser mes données : revenir à vos données ; affiché tant que l’un des choix précédents est fait ou en cours.
 Un changement prend effet au redémarrage du serveur.</value></data>
+  <data name="TestNotices" xml:space="preserve"><value>Créer des notifications d’essai</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>Crée une notification critique, une erreur, un avertissement et un message sur cette page, tous du serveur, pour essayer comment les notifications s’affichent et se ferment. Rien ne s’est mal passé quand elles apparaissent.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Utiliser des données d’assistance...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Dossiers d’assistance récents</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Simuler toutes les montures</value></data>
@@ -1039,6 +1041,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Exporter en CSV</value></data>
   <data name="HintExportNotices" xml:space="preserve"><value>Enregistrer les notifications de cet onglet dans un fichier de tableur. Seules celles encore conservées : par onglet, les 99 dernières rouges et 99 ambre.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Afficher les avertissements en messages</value></data>
+  <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Marquer les notifications comme lues</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifications Windows pour les erreurs (les critiques toujours)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Entrées à cinq minutes de {0}</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>Notifications ({0})</value></data>
@@ -1374,6 +1377,7 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>Cette courbe a été faite après un Auto Home : lancez Auto Home depuis la carte Actions et elle est de nouveau en phase, sans resynchronisation.</value></data>
   <data name="TipServerLanguage" xml:space="preserve"><value>La langue des pages, du menu de la zone de notification, des messages parlés et de l'aide.</value></data>
   <data name="TipToastWarnings" xml:space="preserve"><value>Les avertissements apparaissent aussi brièvement sous forme de message sur la page, en plus de la liste des notices.</value></data>
+  <data name="TipMarkReadOnClose" xml:space="preserve"><value>Les notifications sont marquées comme lues quand elles sont fermées sur les pages des onglets. Case décochée, fermer une notification la retire seulement de la page : elle reste non lue sur la page Notifications, et la notification d’un changement de version réapparaît au prochain démarrage jusqu’à ce qu’elle y soit marquée comme lue.</value></data>
   <data name="TipNotifyErrors" xml:space="preserve"><value>Les erreurs déclenchent aussi une notification Windows. Les notices critiques le font toujours, quel que soit ce réglage.</value></data>
   <data name="TipClockOffset" xml:space="preserve"><value>De combien l'horloge du serveur avance sur celle de Windows. C'est la correction utilisée pour le pointage et le suivi.</value></data>
   <data name="TipGpsPort" xml:space="preserve"><value>Le port série sur lequel est branché le récepteur GPS.</value></data>

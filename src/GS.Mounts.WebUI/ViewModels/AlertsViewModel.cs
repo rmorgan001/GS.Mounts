@@ -376,13 +376,15 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
     }
 
     /// <summary>
-    /// Takes one down. The alert itself is not marked read, but for that of a change of version: it is raised again at
-    /// every start until it is read, and who closes it has read it.
+    /// Takes one down. Who closes a message has read it, so its alert is marked read, unless the owner has chosen that
+    /// closing only takes a message off the page. Left unread, that of a change of version shows again in the next
+    /// window and at the next start: it is raised at every start until it is read.
     /// </summary>
-    public void Dismiss(long id)
+    /// <param name="id">The alert's number.</param>
+    /// <param name="read">Closing a notice on a page marks it read.</param>
+    public void Dismiss(long id, bool read)
     {
-        var read = _toasts.Exists(t => t.Alert.Id == id && t.Alert.Key == AlertCatalog.SettingsVersionChange);
-        _toasts.RemoveAll(t => t.Alert.Id == id);
-        if (read) alerts.Acknowledge(id);
+        var showing = _toasts.RemoveAll(t => t.Alert.Id == id) > 0;
+        if (showing && read) alerts.Acknowledge(id);
     }
 }

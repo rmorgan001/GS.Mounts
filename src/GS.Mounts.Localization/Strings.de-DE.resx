@@ -966,6 +966,8 @@ Letzte Supportordner: einen schon benutzten Ordner wählen.
 Alle Montierungen simulieren: jede Montierung zum Simulator machen.
 Eigene Daten verwenden: zu den eigenen Daten zurückkehren; erscheint, solange eines davon gewählt oder in Gebrauch ist.
 Eine Änderung gilt nach einem Neustart des Servers.</value></data>
+  <data name="TestNotices" xml:space="preserve"><value>Testmeldungen erzeugen</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>Erzeugt eine kritische Meldung, einen Fehler, eine Warnung und eine Meldung auf dieser Seite, alle für den Server, um auszuprobieren, wie Meldungen erscheinen und sich schließen lassen. Es ist nichts schiefgegangen, wenn sie erscheinen.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Supportdaten verwenden...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Letzte Supportordner</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Alle Montierungen simulieren</value></data>
@@ -1039,6 +1041,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Als CSV exportieren</value></data>
   <data name="HintExportNotices" xml:space="preserve"><value>Die Meldungen dieses Tabs als Tabellendatei speichern. Nur die noch vorhandenen: je Tab die letzten 99 roten und 99 gelben.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Warnungen als Einblendung zeigen</value></data>
+  <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Meldungen als gelesen markieren</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows-Benachrichtigung bei Fehlern (kritische immer)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Einträge bis fünf Minuten um {0}</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>Meldungen ({0})</value></data>
@@ -1374,6 +1377,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>Diese Kurve entstand nach einem Auto-Home: Auto-Home auf der Aktionen-Karte ausführen, dann passt sie wieder, ohne Synchronisierung.</value></data>
   <data name="TipServerLanguage" xml:space="preserve"><value>Die Sprache der Seiten, des Tray-Menüs, der gesprochenen Meldungen und der Hilfe.</value></data>
   <data name="TipToastWarnings" xml:space="preserve"><value>Warnungen erscheinen zusätzlich zur Liste der Hinweise kurz als Meldung auf der Seite.</value></data>
+  <data name="TipMarkReadOnClose" xml:space="preserve"><value>Meldungen werden als gelesen markiert, wenn sie auf den Seiten der Reiter geschlossen werden. Ohne Haken nimmt das Schließen eine Meldung nur von der Seite: Sie bleibt auf der Seite „Meldungen“ ungelesen, und die Meldung über einen Versionswechsel erscheint beim nächsten Start erneut, bis sie dort als gelesen markiert wird.</value></data>
   <data name="TipNotifyErrors" xml:space="preserve"><value>Fehler lösen zusätzlich eine Windows-Benachrichtigung aus. Kritische Hinweise tun das immer, egal wie dies eingestellt ist.</value></data>
   <data name="TipClockOffset" xml:space="preserve"><value>Wie weit die Uhr des Servers der Windows-Uhr vorausgeht. Diese Korrektur wird für Ausrichtung und Nachführung verwendet.</value></data>
   <data name="TipGpsPort" xml:space="preserve"><value>Der serielle Anschluss, an dem der GPS-Empfänger hängt.</value></data>

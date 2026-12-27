@@ -121,6 +121,9 @@
             <FieldHelp About="@(Text["AlertToastWarnings"])" Note="@Text["TipToastWarnings"]">
                 <label class="check"><input type="checkbox" name="ToastWarnings" @bind="_view.ToastWarnings" /> @Text["AlertToastWarnings"]</label>
             </FieldHelp>
+            <FieldHelp About="@(Text["AlertMarkReadOnClose"])" Note="@Text["TipMarkReadOnClose"]">
+                <label class="check"><input type="checkbox" name="MarkReadOnClose" @bind="_view.MarkReadOnClose" /> @Text["AlertMarkReadOnClose"]</label>
+            </FieldHelp>
             <FieldHelp About="@(Text["AlertNotifyErrors"])" Note="@Text["TipNotifyErrors"]">
                 <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
             </FieldHelp>
@@ -192,6 +195,13 @@
                 <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
                                                 @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
             </FieldHelp>
+                @* For trying how notices show and close. *@
+                @if (_support.ShowDeveloperOptions && _notices is not null)
+                {
+                    <FieldHelp About="@(Text["TestNotices"])" Note="@Text["HintTestNotices"]">
+                        <button type="button" name="TestNotices" title="@Text["HintTestNotices"]" @onclick="MakeTestNotices">@Text["TestNotices"]</button>
+                    </FieldHelp>
+                }
             }
         </section>
 
@@ -277,6 +287,10 @@
     {
         <Notice Role="alert" Dismissed="@(() => _packageError = null)" About="@(failed)">@failed</Notice>
     }
+    @if (_testNotice is { } test)
+    {
+        <Notice Role="alert" Dismissed="@(() => _testNotice = null)" About="@(test)">@test</Notice>
+    }
     @if (_packageMade is { } made)
     {
         <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)">@made</Notice>
@@ -306,6 +320,8 @@
     private bool _packing;
     private string? _packageMade;
     private string? _packageError;
+    private GS.Mounts.Abstractions.Monitoring.IAlertService? _notices;
+    private string? _testNotice;
     private SettingsFileViewModel? _file;
     private bool _saved;
     private PhoneAlertsCard? _phone;
@@ -323,6 +339,8 @@
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
         _support = Services.GetService(typeof(ISupport)) as ISupport;
+        _notices = Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IAlertService))
+            as GS.Mounts.Abstractions.Monitoring.IAlertService;
         try
         {
             _voices = (Services.GetService(typeof(ISpeech)) as ISpeech)?.Voices() ?? [];
@@ -438,6 +456,13 @@
         {
             Fail(e.Message);
         }
+    }
+
+    // One of each kind, the last of them on this page and told to the notices as a failure of the page is.
+    private void MakeTestNotices()
+    {
+        _testNotice = TestNotices.Make(_notices!);
+        Services.FailuresOf(null)(_testNotice);
     }
 
     // Shown on the page, and told to the notices.

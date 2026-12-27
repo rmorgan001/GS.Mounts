@@ -8,6 +8,15 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Added
+
+- **Server Settings, Mark notices as Read:** a new tick in the Notices section, on to start with. Notices are marked as read when closed on the tab pages. Unticked, closing a notice only takes it off the page, and it stays unread on the Notices page.
+- **Server Settings, Make test notices:** with **Show developer options** ticked, a button that makes a critical notice, an error, a warning and a message on the page, for trying how notices show and close.
+
+### Changed
+
+- **Notices:** closing a pop-up message in the corner of a page, or a message at the foot of a page, now marks its notice read. Before, only the notice of a change of version was marked read by closing it. A notice marked read stays on the Notices page under **All** until you press **Remove read**. An error you closed that happens again shows as a new message.
+
 ## [0.1.14] - 2026-12-27
 
 ### Changed

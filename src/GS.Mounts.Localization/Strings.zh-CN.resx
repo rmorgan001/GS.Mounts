@@ -966,6 +966,8 @@
 模拟全部赤道仪：把每台赤道仪都变为模拟器。
 使用自己的数据：恢复自己的数据；仅在上述某项已选或正在使用时显示。
 更改在服务器重新启动后生效。</value></data>
+  <data name="TestNotices" xml:space="preserve"><value>生成测试通知</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>生成一条严重通知、一条错误、一条警告和本页上的一条消息，均属于服务器，用来试验通知如何显示和关闭。它们出现并不表示出了问题。</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>使用支持数据...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>最近的支持文件夹</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
@@ -1039,6 +1041,7 @@
   <data name="AlertExport" xml:space="preserve"><value>导出 CSV</value></data>
   <data name="HintExportNotices" xml:space="preserve"><value>把此标签页显示的通知保存为电子表格文件。只能保存仍保留的：每个标签页最近 99 条红色和 99 条黄色。</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>以弹出消息显示警告</value></data>
+  <data name="AlertMarkReadOnClose" xml:space="preserve"><value>将通知标为已读</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>错误时发送 Windows 通知（严重通知总是发送）</value></data>
   <data name="LogsAround" xml:space="preserve"><value>{0} 前后五分钟内的记录</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>通知（{0}）</value></data>
@@ -1374,6 +1377,7 @@
   <data name="PecHomeWouldSync" xml:space="preserve"><value>此曲线在自动归位后制作：在操作卡上执行自动归位即可恢复同步，无需重新同步。</value></data>
   <data name="TipServerLanguage" xml:space="preserve"><value>页面、托盘菜单、语音提示和帮助所用的语言。</value></data>
   <data name="TipToastWarnings" xml:space="preserve"><value>除通知列表外,警告还会在页面上以弹出消息的形式短暂显示。</value></data>
+  <data name="TipMarkReadOnClose" xml:space="preserve"><value>在标签页上关闭通知时，会将其标为已读。取消勾选后，关闭通知只是把它从页面上移走：它在“通知”页面上仍为未读，而版本变更的通知会在下次启动时再次出现，直到在那里把它标为已读。</value></data>
   <data name="TipNotifyErrors" xml:space="preserve"><value>错误同时会触发 Windows 通知。无论如何设置,严重通知总是会通知。</value></data>
   <data name="TipClockOffset" xml:space="preserve"><value>服务器时钟比 Windows 时钟快多少。这是用于指向和跟踪的修正值。</value></data>
   <data name="TipGpsPort" xml:space="preserve"><value>GPS 接收器所连接的串口。</value></data>

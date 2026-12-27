@@ -71,6 +71,8 @@
 
     private async Task Close()
     {
+        // Who closes it has read what it said.
+        Services.Closed(Where(), About);
         if (Dismissed.HasDelegate) await Dismissed.InvokeAsync();
         else _view?.Close();
         if (!_gone) Foot?.Put(this);

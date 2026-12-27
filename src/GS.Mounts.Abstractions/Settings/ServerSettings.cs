@@ -94,6 +94,12 @@ public sealed record ServerSettings
     public bool ToastWarnings { get; init; }
 
     /// <summary>
+    /// A notice closed on a page is marked read. Without it, closing only takes the message off the page, and its
+    /// notice stays unread.
+    /// </summary>
+    public bool MarkReadOnClose { get; init; } = true;
+
+    /// <summary>
     /// The master switch for the voice: off, no mount speaks, whatever its own voice setting says. Beeps are not
     /// affected.
     /// </summary>

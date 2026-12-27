@@ -278,7 +278,7 @@ public sealed class AlertTests : IDisposable
         Later(3600);
         toasts.Refresh();
         toasts.Shown.ShouldHaveSingleItem();
-        toasts.Dismiss(toasts.Shown[0].Alert.Id);
+        toasts.Dismiss(toasts.Shown[0].Alert.Id, read: false);
 
         toasts.Shown.ShouldBeEmpty();
         _alerts.All().Count(a => a.Open).ShouldBe(3);
@@ -309,7 +309,8 @@ public sealed class AlertTests : IDisposable
 
         (toasts.Shown.Count, toasts.More).ShouldBe((3, 2));
         toasts.Shown[0].Alert.Count.ShouldBe(2);
-        toasts.Dismiss(toasts.Shown[0].Alert.Id);
+        // Closed and left unread, it is still the one alert, and a repeat of it only counts.
+        toasts.Dismiss(toasts.Shown[0].Alert.Id, read: false);
         Raise("k5", AlertSeverity.Critical);
         toasts.Refresh();
         toasts.Shown.ShouldNotContain(t => t.Alert.Key == "k5");
@@ -1269,5 +1270,6 @@ public sealed class AlertTests : IDisposable
         var server = _h.Settings.Server;
 
         (server.ToastWarnings, server.NotifyErrors).ShouldBe((false, true));
+        server.MarkReadOnClose.ShouldBeTrue();
     }
 }

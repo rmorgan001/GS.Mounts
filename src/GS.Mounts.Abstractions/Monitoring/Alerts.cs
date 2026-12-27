@@ -91,7 +91,16 @@ public sealed record Alert(
 /// <summary>What the owner has chosen about alerts, as the pages need it.</summary>
 /// <param name="ToastWarnings">Warnings show as messages in the corner.</param>
 /// <param name="OnMountPage">What shows on the pages of the mount in a slot, or null for everything.</param>
-public sealed record AlertPreferences(Func<bool> ToastWarnings, Func<int, Settings.PageNoticeSettings>? OnMountPage = null);
+/// <param name="MarkReadOnClose">A notice closed on a page is marked read, or null for yes, as it starts.</param>
+public sealed record AlertPreferences(
+    Func<bool> ToastWarnings, Func<int, Settings.PageNoticeSettings>? OnMountPage = null,
+    Func<bool>? MarkReadOnClose = null)
+{
+    /// <summary>
+    /// Closing a notice on a page marks it read. Asked each time, as it is changed on the settings page.
+    /// </summary>
+    public bool ClosingReads => MarkReadOnClose?.Invoke() != false;
+}
 
 /// <summary>The alerts of this run.</summary>
 public interface IAlertService
@@ -111,6 +120,14 @@ public interface IAlertService
 
     /// <summary>An action on a page was refused or failed. Never throws.</summary>
     void Failed(int? slot, string message);
+
+    /// <summary>
+    /// The user of a page has closed its message of something told with <see cref="Failed"/>: the notice that tells of
+    /// it is marked read. That is the page's own report, or the alert or log line that said the same in its place.
+    /// A page of a mount marks that mount's and the server's; with no slot, every mount's. Words no page has told of
+    /// mark nothing. Never throws.
+    /// </summary>
+    void FailureRead(int? slot, string message);
 
     /// <summary>The condition has cleared: its alert stops counting and stays in the history.</summary>
     void Resolve(string key);

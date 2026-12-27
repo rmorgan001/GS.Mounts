@@ -966,6 +966,8 @@ Recent support folders: pick a folder used before.
 Simulate all mounts: make every mount a simulator.
 Use my own data: go back to your own data; shown while one of the above is chosen or in use.
 A change takes effect when the server restarts.</value></data>
+  <data name="TestNotices" xml:space="preserve"><value>Make test notices</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>Makes a critical notice, an error, a warning and a message on this page, all of the server, so that you can try how notices show and close. Nothing has gone wrong when they appear.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Use support data...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Recent support folders</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Simulate all mounts</value></data>
@@ -1039,6 +1041,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Export CSV</value></data>
   <data name="HintExportNotices" xml:space="preserve"><value>Save the notices shown on this tab as a spreadsheet file. Only those still held can be saved: the last 99 red and 99 amber of this tab.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Show warnings as pop-up messages</value></data>
+  <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Mark notices as Read</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows notifications for errors (critical notices always notify)</value></data>
   <data name="LogsAround" xml:space="preserve"><value>Entries within five minutes of {0}</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>Notices ({0})</value></data>
@@ -1374,6 +1377,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecHomeWouldSync" xml:space="preserve"><value>This curve was made after an Auto Home: run Auto Home on the Actions card and it is in step again, with no resync.</value></data>
   <data name="TipServerLanguage" xml:space="preserve"><value>The language of the pages, the tray menu, spoken messages and help.</value></data>
   <data name="TipToastWarnings" xml:space="preserve"><value>Warnings also appear briefly as a pop-up message on the page, in addition to the notices list.</value></data>
+  <data name="TipMarkReadOnClose" xml:space="preserve"><value>Notices are marked as read when closed on the tab pages. Unticked, closing a notice only takes it off the page: it stays unread on the Notices page, and the notice of a change of version shows again at the next start until it is marked read there.</value></data>
   <data name="TipNotifyErrors" xml:space="preserve"><value>Errors also raise a Windows notification. Critical notices always do, whatever this is set to.</value></data>
   <data name="TipClockOffset" xml:space="preserve"><value>How far the server's clock runs ahead of Windows' own clock. It is the correction used for pointing and tracking.</value></data>
   <data name="TipGpsPort" xml:space="preserve"><value>The serial port the GPS receiver is on.</value></data>
