@@ -123,16 +123,17 @@ public interface IAlertService
 
     /// <summary>
     /// The user of a page has closed its message of something told with <see cref="Failed"/>: the notice that tells of
-    /// it is marked read. That is the page's own report, or the alert or log line that said the same in its place.
-    /// A page of a mount marks that mount's and the server's; with no slot, every mount's. Words no page has told of
-    /// mark nothing. Never throws.
+    /// it is marked read. That is the page's own report, or the alert or log line that said the same in its place; and
+    /// an alert in just the words of the message, as a mount's fault is shown in its alert's words. A page of a mount
+    /// marks that mount's and the server's; with no slot, every mount's. Words no notice tells of mark nothing. Never
+    /// throws.
     /// </summary>
     void FailureRead(int? slot, string message);
 
     /// <summary>
     /// The level of the notice that tells of something a page told with <see cref="Failed"/>, matched as
     /// <see cref="FailureRead"/> matches it, so that the page can draw its message in the same colour. The worst, where
-    /// more than one tells of it; null for words no page has told of. Never throws.
+    /// more than one tells of it; null for words no notice tells of. Never throws.
     /// </summary>
     AlertSeverity? LevelOf(int? slot, string message);
 

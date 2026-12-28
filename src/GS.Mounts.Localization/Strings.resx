@@ -1003,7 +1003,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Not supported</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Alerts" xml:space="preserve"><value>Notices</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Unread notices: {0} errors, {1} warnings, {2} information</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Unread notices: {0} critical, {1} errors, {2} warnings, {3} information</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Severity</value></data>
   <data name="AlertTabUnread" xml:space="preserve"><value>Unread ({0})</value></data>
   <data name="AlertTabRead" xml:space="preserve"><value>Read ({0})</value></data>
@@ -1023,8 +1023,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="AlertAgoMinutes" xml:space="preserve"><value>{0} min ago</value></data>
   <data name="AlertAgoHours" xml:space="preserve"><value>{0} h ago</value></data>
   <data name="AlertAgoDays" xml:space="preserve"><value>{0} d ago</value></data>
-  <data name="AlertCapRed" xml:space="preserve"><value>Red notices are full: the last {0} are kept, and the oldest goes as a new one comes.</value></data>
-  <data name="AlertCapAmber" xml:space="preserve"><value>Amber notices are full: the last {0} are kept, and the oldest goes as a new one comes.</value></data>
+  <data name="AlertCapRed" xml:space="preserve"><value>Critical and error notices are full: the last {0} are kept, and the oldest goes as a new one comes.</value></data>
+  <data name="AlertCapAmber" xml:space="preserve"><value>Warnings are full: the last {0} are kept, and the oldest goes as a new one comes.</value></data>
   <data name="AlertCopyPath" xml:space="preserve"><value>Copy</value></data>
   <data name="HintCopyPath" xml:space="preserve"><value>Copy the path of this folder</value></data>
   <data name="AlertOrder" xml:space="preserve"><value>Order</value></data>
@@ -1039,7 +1039,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} more</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Current problems</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Export CSV</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>Save the notices of this tab, unread and read, as a spreadsheet file. Only those still held can be saved: the last 99 red and 99 amber of this tab.</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Save the notices of this tab, unread and read, as a spreadsheet file. Only those still held can be saved: the last 99 critical and error notices and 99 warnings of this tab.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Show warnings as pop-up messages</value></data>
   <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Mark notices as Read</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows notifications for errors (critical notices always notify)</value></data>
@@ -2271,7 +2271,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Press “Tour”, beside the help button, for a guided tour of the page you are on, or of “How to use the phone”.</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>The server's tray icon</value></data>
   <data name="TourTrayIconTitle" xml:space="preserve"><value>The server's icon</value></data>
-  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts runs as a server, and this icon is where you find it: in the Windows system tray beside the clock (if you cannot see it, look under the ^ arrow). While it is there the server is running, whether or not a browser window is open. Rest the pointer on it to read its state; a gold or red mark on it means a warning or an error to look at.</value></data>
+  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts runs as a server, and this icon is where you find it: in the Windows system tray beside the clock (if you cannot see it, look under the ^ arrow). While it is there the server is running, whether or not a browser window is open. Rest the pointer on it to read its state; a yellow, orange or red mark on it means a warning, an error or a critical notice to look at.</value></data>
   <data name="TourTrayMenuTitle" xml:space="preserve"><value>Right-click for the menu</value></data>
   <data name="TourTrayMenuBody" xml:space="preserve"><value>Right-click the icon to open this menu. It has what you need to run the server without a browser window: stopping the mounts, opening the pages, the setup of each mount, support and exit.</value></data>
   <data name="TourTrayStopTitle" xml:space="preserve"><value>Stop All Movement</value></data>
@@ -2388,7 +2388,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>“Create support package” (on the Settings page, in the tray’s Support menu and in the help) makes the zip file beside the folders: a fresh copy of the settings and the last two days of logs, with a file describing the computer. Send it when you ask for help. It holds your site locations.</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>How notices work</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>The notice badge</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>When the server notices something, a badge appears in the top bar with a count for each kind: red for errors, amber for warnings and a third colour for information. Click it to go to the Notices page. With nothing to report there is no badge, so this step is passed over. On a mount’s own pages only the levels ticked on its Setup tab are counted.</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>When the server notices something, a badge appears in the top bar with a count for each kind: critical notices, errors, warnings and information, each in its own colour (red, orange, yellow and blue in the Day and Dark themes). Click it to go to the Notices page. With nothing to report there is no badge, so this step is passed over. On a mount’s own pages only the levels ticked on its Setup tab are counted.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Unread and All</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>“Unread” shows the notices of this tab you have not marked read, and “Read” the ones you have, each with how many there are. A notice you mark read moves to “Read”. The search box, the severity list and the order work on both.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Search and narrow the list</value></data>
@@ -2400,13 +2400,13 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Tidying up</value></data>
   <data name="TourNoticesTidyBody" xml:space="preserve"><value>“Mark all read” marks as read the notices of this tab, but not those the search box or the severity list hides. “Remove read” deletes the read notices of this tab that are over; one whose cause is still there stays under “Read”.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Saving the list</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>“Export CSV” saves this tab’s notices as a file you can open in a spreadsheet or send with a question. Only the notices still held can be saved: each tab keeps its last 99 red and 99 amber, and the oldest goes as a new one comes. A line above the list says when a colour is full.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>“Export CSV” saves this tab’s notices as a file you can open in a spreadsheet or send with a question. Only the notices still held can be saved: each tab keeps its last 99 critical and error notices and 99 warnings, and the oldest goes as a new one comes. A line above the list says when one of these is full.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Pop-ups and Windows notifications</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>This card chooses how notices reach you without opening the list. Warnings can also appear briefly as a pop-up message on the page, and errors can also raise a Windows notification. Critical notices always do.</value></data>
   <data name="TourNoticesLogsTitle" xml:space="preserve"><value>Where they are logged</value></data>
   <data name="TourNoticesLogsBody" xml:space="preserve"><value>Every notice is also written once to the session log. This line shows the folder of that tab’s logs on this computer, and Copy puts the path on the clipboard. The server’s own notices are in the ServerLogs folder.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>The tray</value></data>
-  <data name="TourNoticesTrayBody" xml:space="preserve"><value>The tray menu has a Notices entry with the number open, here “Notices (0)”. It opens the Notices page. A gold or red mark on the tray icon says there is a warning or an error to look at.</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>The tray menu has a Notices entry with the number open, here “Notices (0)”. It opens the Notices page. A yellow, orange or red mark on the tray icon says there is a warning, an error or a critical notice to look at.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Example</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>The mount stopped answering.</value></data>
   <data name="TabPolar" xml:space="preserve"><value>Polar</value></data>

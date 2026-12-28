@@ -21,6 +21,15 @@
     --red-ink: #1b0405;      /* text on red */
     --green-soft: color-mix(in srgb, var(--green) 14%, transparent);
 
+    /* A colour for each level of notice (owner, 2026-12-28), and the text on it: critical red, errors orange,
+       warnings yellow, information blue, any other message green. These are the Dark theme's; Day has its own, and
+       Dusk, Night and Custom keep to their theme's colours, further down. */
+    --level-critical: var(--red);   --level-critical-ink: var(--red-ink);
+    --level-error: #f5852a;         --level-error-ink: #1c0d00;
+    --level-warning: #f5d33f;       --level-warning-ink: #1a1400;
+    --level-info: #55a8ee;          --level-info-ink: #03121f;
+    --level-other: var(--green);
+
     --font: "Barlow", "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
     --font-display: "Barlow Condensed", "Barlow", "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
     --font-code: "Cascadia Mono", Consolas, ui-monospace, monospace;
@@ -388,10 +397,13 @@ td.poll-Error { color: var(--red); }
 .health-links { display: flex; flex-wrap: wrap; gap: 16px; }
 .health-note { color: var(--mare); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.message { border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); border-left: 4px solid var(--red); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--panel); }
+.message { border: 1px solid color-mix(in srgb, var(--level-other) 45%, transparent); border-left: 4px solid var(--level-other); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--panel); }
 .message.ok { border-color: color-mix(in srgb, var(--green) 45%, transparent); border-left-color: var(--green); }
-/* A message whose notice is a warning, in the amber that notice has on the Notices page. */
-.message.warning { border-color: color-mix(in srgb, var(--yellow) 45%, transparent); border-left-color: var(--yellow); }
+/* A message of a level, in the colour its notice has on the Notices page. */
+.message.critical { border-color: color-mix(in srgb, var(--level-critical) 45%, transparent); border-left-color: var(--level-critical); }
+.message.error { border-color: color-mix(in srgb, var(--level-error) 45%, transparent); border-left-color: var(--level-error); }
+.message.warning { border-color: color-mix(in srgb, var(--level-warning) 45%, transparent); border-left-color: var(--level-warning); }
+.message.info { border-color: color-mix(in srgb, var(--level-info) 45%, transparent); border-left-color: var(--level-info); }
 .banner { background: var(--green); color: var(--green-ink); padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 600; }
 /* A notification and the X that closes it. */
 .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: .9em 0; }
@@ -897,6 +909,9 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
     --moon: #14202a; --mare: #51636f;
     --green: #1f7a52; --green-hover: #16633f; --green-ink: #ffffff;
     --yellow: #8a6100; --red: #b3261e; --red-ink: #ffffff;
+    --level-error: #e8710a;         --level-error-ink: #14202a;
+    --level-warning: #e0b400;       --level-warning-ink: #14202a;
+    --level-info: #1565c0;          --level-info-ink: #ffffff;
 }
 :root[data-theme="dusk"] {
     color-scheme: dark;
@@ -931,6 +946,14 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
     --yellow: var(--c-warn);
     --red: var(--c-fail);
     --red-ink: var(--c-bg);
+}
+/* These keep to their own colours: Night is red only, to keep night vision, and each notice names its level. */
+:root[data-theme="dusk"], :root[data-theme="night"], :root[data-theme="custom"] {
+    --level-critical: var(--red);     --level-critical-ink: var(--red-ink);
+    --level-error: var(--red);        --level-error-ink: var(--red-ink);
+    --level-warning: var(--yellow);   --level-warning-ink: var(--sky);
+    --level-info: var(--mare);        --level-info-ink: var(--sky);
+    --level-other: var(--red);
 }
 
 /* The tabs of the connect bar: they stand on its lower edge, and the one chosen opens onto the page beneath. */
@@ -1091,16 +1114,24 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .alert-centre { display: contents; }
 .alert-badge { gap: 4px; padding: 0 .3rem; border: 0; background: transparent; }
 .alert-badge .badge { min-width: 1.4em; padding: 0 .4em; border-radius: 999px; font-weight: 700; line-height: 1.4em; }
-.badge.red { background: var(--red); color: var(--red-ink); }
-.badge.amber { background: var(--yellow); color: var(--sky); }
-.badge.info { background: var(--mare); color: var(--sky); }
+.badge.critical { background: var(--level-critical); color: var(--level-critical-ink); }
+.badge.error { background: var(--level-error); color: var(--level-error-ink); }
+.badge.warning { background: var(--level-warning); color: var(--level-warning-ink); }
+.badge.info { background: var(--level-info); color: var(--level-info-ink); }
 .alert-centre.floating .alert-badge { position: fixed; top: 6px; right: 6px; z-index: 800; }
+/* A narrow window, such as the hand control's, has no room for four counts beside its name: there only errors and
+   critical notices are counted, where there are any (owner, 2026-12-28). */
+@media (max-width: 360px) {
+    .alert-centre.floating .alert-badge:has(.badge.critical, .badge.error) .badge.warning,
+    .alert-centre.floating .alert-badge:has(.badge.critical, .badge.error) .badge.info { display: none; }
+}
 .alert-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .alert-filters select { width: auto; }
 .alert-rows { margin: 0; padding: 0; list-style: none; }
-.alert-row { margin-bottom: 6px; padding: 6px 10px; border: 1px solid var(--line); border-left: 4px solid var(--yellow); border-radius: var(--radius-sm); white-space: normal; }
-.alert-row.error, .alert-row.critical { border-left-color: var(--red); }
-.alert-row.critical .alert-severity { color: var(--red); font-weight: 700; }
+.alert-row { margin-bottom: 6px; padding: 6px 10px; border: 1px solid var(--line); border-left: 4px solid var(--level-warning); border-radius: var(--radius-sm); white-space: normal; }
+.alert-row.critical { border-left-color: var(--level-critical); }
+.alert-row.error { border-left-color: var(--level-error); }
+.alert-row.critical .alert-severity { color: var(--level-critical); font-weight: 700; }
 .alert-row.resolved { opacity: .65; }
 .alert-row.unread { cursor: pointer; }
 .alert-row.unread:hover { background: var(--panel-raised); }
@@ -1109,21 +1140,23 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .alert-line, .alert-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
 .alert-line time, .alert-slot, .alert-count, .alert-resolved { color: var(--mare); }
 .toasts { position: fixed; right: 12px; bottom: 44px; z-index: 880; display: flex; flex-direction: column-reverse; gap: 8px; width: min(22rem, calc(100% - 24px)); text-align: left; font-size: .85rem; }
-.toast { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--panel-raised); border: 1px solid var(--line-strong); border-left: 4px solid var(--yellow); border-radius: var(--radius-sm); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .8); white-space: normal; }
+.toast { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; background: var(--panel-raised); border: 1px solid var(--line-strong); border-left: 4px solid var(--level-warning); border-radius: var(--radius-sm); box-shadow: 0 10px 30px -14px rgba(0, 0, 0, .8); white-space: normal; }
 /* In a small window a long text scrolls within its message, so that the ✕ beside it stays in view. */
 .toast { max-height: calc(100vh - 56px); }
 .toast > div { overflow-y: auto; }
-.toast.error, .toast.critical { border-left-color: var(--red); }
-.toast.critical { border-color: var(--red); }
+.toast.error { border-left-color: var(--level-error); }
+.toast.critical { border-color: var(--level-critical); border-left-color: var(--level-critical); }
 .toast p { margin: 2px 0 0; overflow-wrap: anywhere; }
 .toast button { align-self: flex-start; padding: 0 .4rem; background: transparent; border: 0; }
 .alert-dot { position: absolute; left: -6px; top: -4px; width: 9px; height: 9px; border-radius: 50%; }
-.alert-dot.red { background: var(--red); }
-.alert-dot.amber { background: var(--yellow); }
-.alert-row.info { border-left-color: var(--mare); }
-.notice-count.red { background: var(--red); color: var(--red-ink); }
-.notice-count.amber { background: var(--yellow); color: var(--sky); }
-.notice-count.info { background: var(--mare); color: var(--sky); }
+.alert-dot.critical { background: var(--level-critical); }
+.alert-dot.error { background: var(--level-error); }
+.alert-dot.warning { background: var(--level-warning); }
+.alert-row.info { border-left-color: var(--level-info); }
+.notice-count.critical { background: var(--level-critical); color: var(--level-critical-ink); }
+.notice-count.error { background: var(--level-error); color: var(--level-error-ink); }
+.notice-count.warning { background: var(--level-warning); color: var(--level-warning-ink); }
+.notice-count.info { background: var(--level-info); color: var(--level-info-ink); }
 .notice-tabs { display: inline-flex; gap: 2px; margin-right: 6px; }
 .notice-tabs button[aria-pressed="true"] { border-color: var(--green); background: var(--green-soft); font-weight: 600; }
 /* Tabs joined to the panel below: the chosen one is the panel's own colour and has no line between them. */
@@ -1132,9 +1165,10 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .notice-slot-tab { flex: 1 1 0; min-width: 5rem; justify-content: center; display: inline-flex; align-items: center; gap: 6px; margin-bottom: -1px; padding: .35rem .8rem; border-bottom: 1px solid var(--line-strong); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: transparent; color: var(--mare); }
 .notice-slot-tab[aria-selected="true"] { background: var(--panel); color: var(--moon); font-weight: 600; border-color: var(--line-strong); border-top: 2px solid var(--green); border-bottom-color: var(--panel); }
 .notice-slot-tab .tab-count { min-width: 1.25rem; padding: 0 .35rem; border-radius: 999px; font-size: .75rem; font-weight: 600; text-align: center; line-height: 1.25rem; }
-.notice-slot-tab .tab-count.red { background: var(--red); color: var(--red-ink); }
-.notice-slot-tab .tab-count.amber { background: var(--yellow); color: var(--sky); }
-.notice-slot-tab .tab-count.info { background: var(--mare); color: var(--sky); }
+.notice-slot-tab .tab-count.critical { background: var(--level-critical); color: var(--level-critical-ink); }
+.notice-slot-tab .tab-count.error { background: var(--level-error); color: var(--level-error-ink); }
+.notice-slot-tab .tab-count.warning { background: var(--level-warning); color: var(--level-warning-ink); }
+.notice-slot-tab .tab-count.info { background: var(--level-info); color: var(--level-info-ink); }
 .notice-count { position: absolute; left: 12px; top: -7px; min-width: 1.5em; box-sizing: border-box; padding: 0 .35em; border-radius: 999px; font-size: .65rem; font-weight: 700; line-height: 1.5em; text-align: center; }
 .alerts-page { max-width: none; width: 100%; }
 .notice-search { min-width: 12rem; }
@@ -1142,8 +1176,8 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .notice-more button { margin-left: 8px; padding: .1rem .6rem; }
 .alert-ago { color: var(--mare); font-size: .8rem; }
 .notice-cap { margin: 0 0 8px; padding: 2px 8px; border-left: 4px solid; font-size: .85rem; }
-.notice-cap-red { border-color: #c62828; }
-.notice-cap-amber { border-color: #f9a825; }
+.notice-cap-errors { border-color: var(--level-error); }
+.notice-cap-warnings { border-color: var(--level-warning); }
 .copy-path { margin-left: 8px; padding: .05rem .5rem; font-size: .8rem; }
 .notice-slot-tab.empty:not([aria-selected="true"]) { opacity: .6; }
 .notice-log-path { margin: 0 0 8px; color: var(--mare); font-size: .85rem; overflow-wrap: anywhere; }

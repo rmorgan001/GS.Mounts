@@ -139,38 +139,39 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>Which levels the counts below take in: every one, unless the page is a mount's own.</summary>
     public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
 
-    /// <summary>Unread errors and critical notices: the red badge.</summary>
-    public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error && Shows(a.Severity));
+    /// <summary>Unread critical notices: their badge.</summary>
+    public int Criticals => Count(AlertSeverity.Critical);
 
-    /// <summary>Unread warnings: the amber badge.</summary>
-    public int Warnings => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Warning && Shows(a.Severity));
+    /// <summary>Unread errors: their badge.</summary>
+    public int Errors => Count(AlertSeverity.Error);
 
-    /// <summary>Unread information: the plain badge.</summary>
-    public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info && Shows(a.Severity));
+    /// <summary>Unread warnings: their badge.</summary>
+    public int Warnings => Count(AlertSeverity.Warning);
+
+    /// <summary>Unread information: its badge.</summary>
+    public int Infos => Count(AlertSeverity.Info);
+
+    private int Count(AlertSeverity level) =>
+        alerts.All().Count(a => a.Unread && a.Severity == level && Shows(a.Severity));
 
     /// <summary>
-    /// The unread errors and critical notices (red), warnings (amber) and information of each mount, and of the server
-    /// with 0: the numbers on the tabs, in one pass.
+    /// The unread critical notices, errors, warnings and information of each mount, and of the server with 0: the
+    /// numbers on the tabs, in one pass.
     /// </summary>
-    public IReadOnlyDictionary<int, (int Red, int Amber, int Info)> TabCounts()
+    public IReadOnlyDictionary<int, (int Critical, int Error, int Warning, int Info)> TabCounts()
     {
-        var counts = new Dictionary<int, (int Red, int Amber, int Info)>();
+        var counts = new Dictionary<int, (int Critical, int Error, int Warning, int Info)>();
         foreach (var a in alerts.All().Where(a => a.Unread))
         {
-            var (red, amber, info) = counts.GetValueOrDefault(a.Slot ?? 0);
-            if (a.Severity >= AlertSeverity.Error) red++;
-            else if (a.Severity == AlertSeverity.Warning) amber++;
+            var (critical, error, warning, info) = counts.GetValueOrDefault(a.Slot ?? 0);
+            if (a.Severity == AlertSeverity.Critical) critical++;
+            else if (a.Severity == AlertSeverity.Error) error++;
+            else if (a.Severity == AlertSeverity.Warning) warning++;
             else info++;
-            counts[a.Slot ?? 0] = (red, amber, info);
+            counts[a.Slot ?? 0] = (critical, error, warning, info);
         }
         return counts;
     }
-
-    /// <summary>Unread errors and critical notices of a mount, or of the server with 0.</summary>
-    public int Red(int slot) => TabCounts().GetValueOrDefault(slot).Red;
-
-    /// <summary>Unread warnings of a mount, or of the server with 0.</summary>
-    public int Amber(int slot) => TabCounts().GetValueOrDefault(slot).Amber;
 
     /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
     public AlertSeverity? Worst(int slot) =>
@@ -246,8 +247,11 @@ public sealed class AlertsViewModel(IAlertService alerts)
         return terms;
     }
 
-    /// <summary>How many red and amber notices are held, read or not, of a mount, or of the server with 0.</summary>
-    public (int Red, int Amber) Held(int slot)
+    /// <summary>
+    /// How many are held of each group that has a cap of its own, critical with errors and then warnings, read or not,
+    /// of a mount, or of the server with 0.
+    /// </summary>
+    public (int Errors, int Warnings) Held(int slot)
     {
         var all = alerts.All().Where(a => (a.Slot ?? 0) == slot).ToList();
         return (all.Count(a => a.Severity >= AlertSeverity.Error), all.Count(a => a.Severity == AlertSeverity.Warning));

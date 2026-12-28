@@ -1003,7 +1003,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Non supportato</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Alerts" xml:space="preserve"><value>Notifiche</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Notifiche non lette: {0} errori, {1} avvertimenti, {2} informazioni</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Notifiche non lette: {0} critiche, {1} errori, {2} avvertimenti, {3} informazioni</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Gravità</value></data>
   <data name="AlertTabUnread" xml:space="preserve"><value>Non lette ({0})</value></data>
   <data name="AlertTabRead" xml:space="preserve"><value>Lette ({0})</value></data>
@@ -1023,8 +1023,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="AlertAgoMinutes" xml:space="preserve"><value>{0} min fa</value></data>
   <data name="AlertAgoHours" xml:space="preserve"><value>{0} h fa</value></data>
   <data name="AlertAgoDays" xml:space="preserve"><value>{0} g fa</value></data>
-  <data name="AlertCapRed" xml:space="preserve"><value>Le notifiche rosse sono al massimo: si conservano le ultime {0} e la più vecchia esce quando ne arriva una nuova.</value></data>
-  <data name="AlertCapAmber" xml:space="preserve"><value>Le notifiche gialle sono al massimo: si conservano le ultime {0} e la più vecchia esce quando ne arriva una nuova.</value></data>
+  <data name="AlertCapRed" xml:space="preserve"><value>Le notifiche critiche e di errore sono al massimo: si conservano le ultime {0} e la più vecchia esce quando ne arriva una nuova.</value></data>
+  <data name="AlertCapAmber" xml:space="preserve"><value>Gli avvertimenti sono al massimo: si conservano gli ultimi {0} e il più vecchio esce quando ne arriva uno nuovo.</value></data>
   <data name="AlertCopyPath" xml:space="preserve"><value>Copia</value></data>
   <data name="HintCopyPath" xml:space="preserve"><value>Copia il percorso di questa cartella</value></data>
   <data name="AlertOrder" xml:space="preserve"><value>Ordine</value></data>
@@ -1039,7 +1039,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} altri</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Problemi in corso</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>Salva le notifiche di questa scheda, non lette e lette, in un foglio di calcolo. Solo quelle ancora conservate: per scheda, le ultime 99 rosse e 99 gialle.</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Salva le notifiche di questa scheda, non lette e lette, in un foglio di calcolo. Solo quelle ancora conservate: per scheda, le ultime 99 notifiche critiche e di errore e gli ultimi 99 avvertimenti.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
   <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Segna le notifiche come lette</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (sempre per quelle critiche)</value></data>
@@ -2271,7 +2271,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Premi «Visita», accanto al pulsante della guida, per una visita guidata della pagina in cui ti trovi, oppure di «Come usare il telefono».</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>L’icona del server nell’area di notifica</value></data>
   <data name="TourTrayIconTitle" xml:space="preserve"><value>L’icona del server</value></data>
-  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts funziona come un server, e questa icona è dove lo trovi: nell’area di notifica di Windows accanto all’orologio (se non la vedi, guarda sotto la freccia ^). Finché è lì, il server è in funzione, con o senza una finestra del browser aperta. Fermati con il puntatore sull’icona per leggerne lo stato; un segno dorato o rosso indica un avviso o un errore.</value></data>
+  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts funziona come un server, e questa icona è dove lo trovi: nell’area di notifica di Windows accanto all’orologio (se non la vedi, guarda sotto la freccia ^). Finché è lì, il server è in funzione, con o senza una finestra del browser aperta. Fermati con il puntatore sull’icona per leggerne lo stato; un segno giallo, arancione o rosso indica un avviso, un errore o una notifica critica.</value></data>
   <data name="TourTrayMenuTitle" xml:space="preserve"><value>Clic destro per il menu</value></data>
   <data name="TourTrayMenuBody" xml:space="preserve"><value>Fai clic con il pulsante destro sull’icona per aprire questo menu. Contiene quanto serve per usare il server senza una finestra del browser: fermare le montature, aprire le pagine, la configurazione di ogni montatura, il supporto e l’uscita.</value></data>
   <data name="TourTrayStopTitle" xml:space="preserve"><value>FERMA TUTTO</value></data>
@@ -2388,7 +2388,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>«Crea pacchetto di assistenza» (nella pagina Impostazioni, nel menu Assistenza dell’icona e nella guida) crea il file zip accanto alle cartelle: una copia aggiornata delle impostazioni e i registri degli ultimi due giorni, con un file che descrive il computer. Invialo quando chiedi aiuto. Contiene le posizioni dei tuoi siti.</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>Come funzionano le notifiche</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Il badge delle notifiche</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Quando il server nota qualcosa, nella barra in alto compare un badge con un conteggio per ogni tipo: rosso per gli errori, ambra per gli avvertimenti e un terzo colore per le informazioni. Fai clic per andare alla pagina delle notifiche. Se non c’è nulla da segnalare il badge non c’è, e questo passaggio viene saltato. Nelle pagine di una montatura sono contati solo i livelli spuntati nella sua configurazione.</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Quando il server nota qualcosa, nella barra in alto compare un badge con un conteggio per ogni tipo: critiche, errori, avvertimenti e informazioni, ciascuno nel suo colore (rosso, arancione, giallo e blu nei temi Giorno e Scuro). Fai clic per andare alla pagina delle notifiche. Se non c’è nulla da segnalare il badge non c’è, e questo passaggio viene saltato. Nelle pagine di una montatura sono contati solo i livelli spuntati nella sua configurazione.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Non lette e Tutte</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>«Non lette» mostra le notifiche di questa scheda che non hai segnato come lette, e «Lette» quelle già lette, ciascuna con il suo numero. Una notifica segnata come letta passa in «Lette». La ricerca, l’elenco di gravità e l’ordine valgono per entrambe.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Cerca e restringi l’elenco</value></data>
@@ -2400,13 +2400,13 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Mettere in ordine</value></data>
   <data name="TourNoticesTidyBody" xml:space="preserve"><value>«Segna tutto come letto» segna come lette le notifiche di questa scheda, ma non quelle che la ricerca o l’elenco di gravità nascondono. «Rimuovi lette» elimina le notifiche lette di questa scheda che sono concluse; quella la cui causa è ancora presente resta in «Lette».</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Salvare l’elenco</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>«Esporta CSV» salva le notifiche di questa scheda in un file che puoi aprire in un foglio di calcolo o inviare con una domanda. Si possono salvare solo le notifiche ancora conservate: ogni scheda conserva le ultime 99 rosse e 99 gialle, e la più vecchia esce quando ne arriva una nuova. Una riga sopra l’elenco dice quando un colore è pieno.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>«Esporta CSV» salva le notifiche di questa scheda in un file che puoi aprire in un foglio di calcolo o inviare con una domanda. Si possono salvare solo le notifiche ancora conservate: ogni scheda conserva le ultime 99 notifiche critiche e di errore e gli ultimi 99 avvertimenti, e il più vecchio esce quando ne arriva uno nuovo. Una riga sopra l’elenco dice quando uno dei due è pieno.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Messaggi e notifiche di Windows</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Questo riquadro sceglie come le notifiche ti raggiungono senza aprire l’elenco. Gli avvertimenti possono comparire anche brevemente come messaggio nella pagina, e gli errori possono generare anche una notifica di Windows. Quelle critiche lo fanno sempre.</value></data>
   <data name="TourNoticesLogsTitle" xml:space="preserve"><value>Dove sono registrate</value></data>
   <data name="TourNoticesLogsBody" xml:space="preserve"><value>Ogni notifica è scritta anche una volta nel registro di sessione. Questa riga mostra la cartella dei log di questa scheda su questo computer, e Copia mette il percorso negli appunti. Le notifiche del server sono nella cartella ServerLogs.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>L’area di notifica</value></data>
-  <data name="TourNoticesTrayBody" xml:space="preserve"><value>Il menu dell’icona ha una voce Notifiche con il numero di quelle aperte, qui «Notifiche (0)». Apre la pagina Notifiche. Un segno dorato o rosso sull’icona indica un avvertimento o un errore da controllare.</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>Il menu dell’icona ha una voce Notifiche con il numero di quelle aperte, qui «Notifiche (0)». Apre la pagina Notifiche. Un segno giallo, arancione o rosso sull’icona indica un avvertimento, un errore o una notifica critica da controllare.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Esempio</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>La montatura non risponde più.</value></data>
   <data name="TabPolar" xml:space="preserve"><value>Polare</value></data>

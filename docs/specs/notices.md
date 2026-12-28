@@ -89,7 +89,7 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 ## Screens
 
 Menu, just above Logs: `Notices (3)`. No number when nothing is unread. The number takes the colour of the most
-serious unread notice: red for Error or Critical, amber for Warning, grey for Info.
+serious unread notice (see **Colours of the levels** below).
 
 ```
 Notices                    [Mark all read] [Remove read] [Export]
@@ -108,9 +108,9 @@ Server                                              [Mark read]
 - Each row keeps the go-to-mount and go-to-logs links, details, count, and an ended mark.
 - **Tabs** (owner, 2026-12-21): the Notices page has one tab for each mount and one for the server, in place of the
   mount filter and the groups. A tab shows one circle with how many unread notices it holds, in the colour of the most
-  serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most red, then
-  amber, then information, else on Mount 1 (or on the mount the address names; an address whose `slot` is not a mount or the server names none,
-  here and on the Logs page). Mark all read,
+  serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most critical
+  notices, then errors, then warnings, then information, else on Mount 1 (or on the mount the address names; an
+  address whose `slot` is not a mount or the server names none, here and on the Logs page). Mark all read,
   Remove read, the Unread and Read tabs, the severity filter and Export CSV all act on the tab you are on, and the
   export file is named for it. The header badge (and the "more" button of the corner messages) goes to the Notices
   page (owner, 2026-12-21); the slide-over panel is gone.
@@ -133,11 +133,24 @@ Server                                              [Mark read]
   for its own, so that the page does not show through the gaps between several messages, and it ends beside the
   messages in the corner with the bar that scrolls it at its own edge. The developer's Make test notices button adds
   one more message at the foot with each press, so that many can be had at once.
-- **A message and its notice have one colour** (owner's report, 2026-12-28): a message box at the foot of a page is
-  amber where the notice that tells of it is a warning, as a page's own report is, and red where that notice is an
-  error or critical. A box that no notice tells of keeps its own colour.
+- **Colours of the levels** (owner, 2026-12-28; before, errors and critical notices shared one red): in the Day and
+  Dark themes critical is red, errors orange, warnings yellow, information blue, and any other message green. Dusk,
+  Night and Custom keep to their theme's colours (Night is red only, to keep night vision; each notice names its
+  level). The colours are one set of names in the style sheet (`--level-critical`, `--level-error` and so on), used by
+  the Notices rows, the messages at the foot of a page, the pop-up messages, every count, and the dot beside a mount.
+  The tray picture's spot is red, orange or gold for the worst thing still so. The mounts' health colours are a
+  different thing and are unchanged.
+- **A message and its notice have one colour** (owner's report, 2026-12-28): a message box at the foot of a page has
+  the colour of the notice that tells of it: what the page told of its own failure, or an alert in just the same words,
+  as a mount's fault is. Closing such a box marks that notice read. A box that no notice tells of has the level the
+  page gives it: a mount's failure an error, its fault critical, a stale position and other cautions a warning, a
+  refusal or failure a warning, and a hint none (green). A success stays green.
 - The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
-  unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
+  unread, with a count of its own for critical, errors, warnings and information (owner, 2026-12-28; four fit the
+  header of a 900-pixel window). Its total equals the menu's. A pop-out window has no header, and the counts float
+  in its corner: at 360 pixels wide or less (the hand control, actions and gauges windows) four would cover the
+  mount's name, so only the critical and error counts show where there are any (owner: "if not just show errors and
+  critical"). The button's tip still tells all four.
 - Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread
   conditions not yet ended, Warning or worse, and this run's unread events that are Error or Critical, such as
   logged errors and the emergency stop. Warning events, page failures, Info and anything saved by an earlier run
@@ -163,10 +176,11 @@ them. The tick is still the owner's to take off.
 
 ## Saving
 
-- `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 red (Error or Critical) and the last 99
-  amber (Warning), and 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its colour goes first (first in, first out), read or not.
+- `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 Error or
+  Critical, the last 99 Warning and the last 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its
+  group goes first (first in, first out), read or not.
   A condition that has not ended is passed over (2026-12-24): it may be colouring its mount's health, and nothing would
-  raise it again. So a colour holding 99 conditions that are all still present grows past 99 until they end.
+  raise it again. So a group holding 99 conditions that are all still present grows past 99 until they end.
 - Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
 - A save that fails, as when another program has the file open, is tried again every 10 s until it is made, and one
   warning is logged. The save at shutdown is tried five times in all, half a second apart, and one warning is logged

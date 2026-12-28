@@ -202,8 +202,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
         }
     }
 
-    // Called with _gate held. The numbers of the notices that tell of what a page told in these words. A mount's page
-    // may show what was told of the server, and a page of no mount what was told of any.
+    // Called with _gate held. The numbers of the notices that tell of a page's message in these words: what was told
+    // of it, and any alert in just these words, as a mount's fault is shown. A mount's page may show what is of the
+    // server, and a page of no mount what is of any.
     private long[] Telling(int? slot, string message)
     {
         var words = Numbers().Replace(message, "#");
@@ -211,7 +212,11 @@ public sealed partial class AlertService : IAlertService, IDisposable
         [
             .. _reported
                 .Where(r => r.Key.Words == words && (slot is null || r.Key.Slot == slot || r.Key.Slot == 0))
-                .Select(r => r.Value).Distinct()
+                .Select(r => r.Value)
+                .Concat(_alerts
+                    .Where(a => a.Message == message && (slot is null || a.Slot is null || a.Slot == slot))
+                    .Select(a => a.Id))
+                .Distinct()
         ];
     }
 

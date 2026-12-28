@@ -25,15 +25,16 @@
             }
             @foreach (var slot in Tabs)
             {
-                var (red, amber, info) = counts.GetValueOrDefault(slot);
-                var unread = red + amber + info;
+                var (critical, error, warning, info) = counts.GetValueOrDefault(slot);
+                var unread = critical + error + warning + info;
+                var worst = critical > 0 ? "critical" : error > 0 ? "error" : warning > 0 ? "warning" : "info";
                 <button type="button" role="tab" class="notice-slot-tab@(unread == 0 ? " empty" : "")" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
                         title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (unread == 0 ? "" : $": {Text["AlertTabUnread", unread]}"))"
                         @onclick="() => _view.Slot = slot">
                     @ShortName(slot)
                     @if (unread > 0)
                     {
-                        <span class="tab-count @(red > 0 ? "red" : amber > 0 ? "amber" : "info")">@unread</span>
+                        <span class="tab-count @worst">@unread</span>
                     }
                 </button>
             }
@@ -47,13 +48,13 @@
         @{
             var held = _view.Held(_view.Slot ?? 0);
         }
-        @if (held.Red >= AlertLimit.Each)
+        @if (held.Errors >= AlertLimit.Each)
         {
-            <p class="notice-cap notice-cap-red">@Text["AlertCapRed", AlertLimit.Each]</p>
+            <p class="notice-cap notice-cap-errors">@Text["AlertCapRed", AlertLimit.Each]</p>
         }
-        @if (held.Amber >= AlertLimit.Each)
+        @if (held.Warnings >= AlertLimit.Each)
         {
-            <p class="notice-cap notice-cap-amber">@Text["AlertCapAmber", AlertLimit.Each]</p>
+            <p class="notice-cap notice-cap-warnings">@Text["AlertCapAmber", AlertLimit.Each]</p>
         }
         <AlertList View="_view" Changed="StateHasChanged">
             <a class="button export" title="@Text["HintExportNotices"]" download="@($"GS.Mounts-Notices-{(_view.Slot == 0 ? "Server" : "Mount" + _view.Slot)}-{DateTime.Now.ToString("yyyyMMdd-HHmmss", CultureInfo.InvariantCulture)}.csv")"
@@ -101,7 +102,8 @@
         // With none named, the tab with the most red, then amber, then information, unread; else the first mount.
         var counts = _view.TabCounts();
         _view.Slot = named is { } asked ? asked : Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
-            .Where(t => t.Counts != default).OrderByDescending(t => t.Counts.Red).ThenByDescending(t => t.Counts.Amber)
+            .Where(t => t.Counts != default).OrderByDescending(t => t.Counts.Critical)
+            .ThenByDescending(t => t.Counts.Error).ThenByDescending(t => t.Counts.Warning)
             .ThenByDescending(t => t.Counts.Info).Select(t => t.Slot).FirstOrDefault(1);
     }
 

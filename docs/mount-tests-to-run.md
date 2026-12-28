@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-27: 60 tests, 10 passed, 2 run in part, 48 not run. Test with release 0.1.14 or later; the four marked
+On 2026-12-28: 61 tests, 10 passed, 2 run in part, 49 not run. Test with release 0.1.14 or later; the five marked
 "after 0.1.14" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
@@ -42,8 +42,13 @@ No mount is needed. A simulator slot will do.
 - [ ] **Many messages at the foot of a page (after 0.1.14).** In Server Settings press **Make test notices** eight
   times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
   pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
-  pop-up messages, also while the page is scrolled behind them. Each of them is amber, as its notice is on the
-  Notices page.
+  pop-up messages, also while the page is scrolled behind them. Each of them has the colour of its notice on the
+  Notices page, yellow in the Day and Dark themes.
+- [ ] **A colour for each level (after 0.1.14).** In the Dark theme press **Make test notices**: the top of the page
+  counts the critical notice in red, the error in orange and the warning in yellow, each on its own; the pop-up
+  messages and the rows on the Notices page are edged the same, and the message at the foot of the page is yellow.
+  The tray icon's mark is red; read the critical notice and it is orange. Look again in the Day theme. In Night
+  everything stays red.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it

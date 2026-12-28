@@ -16,12 +16,14 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Changed
 
 - **Notices:** closing a pop-up message in the corner of a page, or a message at the foot of a page, now marks its notice read. Before, only the notice of a change of version was marked read by closing it. A notice marked read is on the Notices page under **Read** until you press **Remove read**. An error you closed that happens again shows as a new message.
+- **Notices, a colour for each level:** in the Day and Dark themes critical notices are red, errors orange, warnings yellow and information blue, wherever a notice shows; other messages are green. Before, errors and critical notices shared one red. The top of a page counts critical notices and errors separately, and the tray icon's mark is red, orange or gold for the worst. A narrow window, such as the hand control's, counts only critical notices and errors when there are any. Dusk, Night and Custom keep their own colours.
 - **Notices page, Unread and Read:** the two buttons are now **Unread (N)** and **Read (N)**, in place of Unread and All. Unread lists only the notices not yet read, and Read only those read. A notice you mark read moves from Unread to Read at once; before, it stayed on the Unread list, dimmed, so that the button could say Unread (0) over a full list. The search, the severity list and the order work on both lists, and each number is what its list shows. **Export CSV** saves both lists.
 
 ### Fixed
 
 - **Messages at the foot of a page:** with several messages, the page behind showed through the gaps between them, and between them and the pop-up messages in the corner. The strip that holds them now has a background of its own and ends beside the pop-up messages, with its scroll bar at its own edge.
-- **Messages at the foot of a page, colour:** a message could be red at the foot of a page and amber on the Notices page. It now has the colour of its notice: amber for a warning, which is what most are, and red for an error or a critical notice.
+- **Messages at the foot of a page, colour:** a message could be red at the foot of a page and amber on the Notices page. It now has the colour of its notice.
+- **A mount's fault, closed:** closing the message of a mount's fault at the foot of a page now marks its notice read, as closing other messages does.
 
 ## [0.1.14] - 2026-12-27
 

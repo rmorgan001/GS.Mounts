@@ -47,11 +47,11 @@ else
         }
         @if (state.Failure is { } failure)
         {
-            <Notice Of="@($"mount{Slot}.failure")" About="@(failure)">@failure</Notice>
+            <Notice Level="AlertSeverity.Error" Of="@($"mount{Slot}.failure")" About="@(failure)">@failure</Notice>
         }
         @if (s?.FaultMessage is { } fault)
         {
-            <Notice Of="@($"mount{Slot}.fault")" About="@(fault)">@fault</Notice>
+            <Notice Level="AlertSeverity.Critical" Of="@($"mount{Slot}.fault")" About="@(fault)">@fault</Notice>
         }
         @if (state.SiteChangedBy is { } changer)
         {
@@ -59,7 +59,7 @@ else
         }
         @if (state.Stale)
         {
-            <Notice Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
+            <Notice Level="AlertSeverity.Warning" Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
         }
 
         @{

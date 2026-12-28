@@ -117,16 +117,16 @@ public sealed class AlertTests : IDisposable
         Raise("b", AlertSeverity.Warning, slot: 2);
         Raise("c", AlertSeverity.Critical, slot: null);
         var view = new AlertsViewModel(_alerts);
-        (view.Errors, view.Warnings).ShouldBe((2, 1));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((1, 1, 1));
 
         _alerts.Acknowledge(one.Id);
-        (view.Errors, view.Warnings).ShouldBe((1, 1));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((1, 0, 1));
         _alerts.AcknowledgeAll(2);
-        (view.Errors, view.Warnings).ShouldBe((1, 0));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((1, 0, 0));
         view.Slot = 0;
         view.AcknowledgeAll();
 
-        (view.Errors, view.Warnings).ShouldBe((0, 0));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((0, 0, 0));
     }
 
     [Fact]
@@ -370,6 +370,7 @@ public sealed class AlertTests : IDisposable
     [Theory]
     [InlineData(TrayLevel.Warning)]
     [InlineData(TrayLevel.Error)]
+    [InlineData(TrayLevel.Critical)]
     public void Each_level_has_its_own_picture(TrayLevel level)
     {
         var size = new System.Drawing.Size(32, 32);
@@ -514,8 +515,8 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/notices?slot=1");
 
-        page.ShouldContain("notice-cap-red");
-        page.ShouldNotContain("notice-cap-amber");
+        page.ShouldContain("notice-cap-errors");
+        page.ShouldNotContain("notice-cap-warnings");
         new AlertsViewModel(_alerts).Held(1).ShouldBe((99, 1));
         new AlertsViewModel(_alerts).Held(2).ShouldBe((0, 0));
     }
@@ -524,12 +525,13 @@ public sealed class AlertTests : IDisposable
     [InlineData(16)]
     [InlineData(32)]
     [InlineData(48)]
-    public void The_amber_and_red_spots_are_the_same_size_and_in_the_same_place(int pixels)
+    public void The_spots_of_every_level_are_the_same_size_and_in_the_same_place(int pixels)
     {
         var size = new System.Drawing.Size(pixels, pixels);
         using var usual = TrayIcon.AlertPicture(size, TrayLevel.Normal, false).ToBitmap();
         using var amber = TrayIcon.AlertPicture(size, TrayLevel.Warning, false).ToBitmap();
         using var red = TrayIcon.AlertPicture(size, TrayLevel.Error, false).ToBitmap();
+        using var critical = TrayIcon.AlertPicture(size, TrayLevel.Critical, false).ToBitmap();
 
         // The pixels each spot changed, by how much of the picture it covers.
         List<(int X, int Y)> Changed(System.Drawing.Bitmap marked) =>
@@ -543,20 +545,26 @@ public sealed class AlertTests : IDisposable
         var amberAt = Changed(amber);
         amberAt.ShouldNotBeEmpty();
         Changed(red).ShouldBe(amberAt);
+        Changed(critical).ShouldBe(amberAt);
     }
 
     [Theory]
     [InlineData(TrayLevel.Warning)]
     [InlineData(TrayLevel.Error)]
+    [InlineData(TrayLevel.Critical)]
     public void The_spot_for_notices_is_small_so_the_icon_stays_recognisable(TrayLevel level)
     {
         var size = new System.Drawing.Size(32, 32);
         using var marked = TrayIcon.AlertPicture(size, level, false).ToBitmap();
 
-        // The spot is drawn in plain red or gold; count what is that colour, and where.
-        bool Spot(System.Drawing.Color c) => level == TrayLevel.Error
-            ? c.A > 200 && c.R > 220 && c.G < 40 && c.B < 40
-            : c.A > 200 && c.R > 220 && c.G is > 190 and < 230 && c.B < 40;
+        // The spot is drawn in plain red, orange or gold; count what is that colour, and where.
+        var (from, to) = level switch
+        {
+            TrayLevel.Critical => (0, 40),
+            TrayLevel.Error => (120, 160),
+            _ => (190, 230)
+        };
+        bool Spot(System.Drawing.Color c) => c.A > 200 && c.R > 220 && c.G >= from && c.G < to && c.B < 40;
         var spots = new List<(int X, int Y)>();
         for (var x = 0; x < marked.Width; x++)
             for (var y = 0; y < marked.Height; y++)
@@ -686,8 +694,9 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page(path);
 
-        Regex.IsMatch(page, "<span class=\"badge red\">2</span>").ShouldBeTrue();
-        Regex.IsMatch(page, "<span class=\"badge amber\">1</span>").ShouldBeTrue();
+        // Critical, errors and warnings, each with a count of its own and in that order.
+        Regex.IsMatch(page, "<span class=\"badge critical\">1</span>\\s*<span class=\"badge error\">1</span>"
+                            + "\\s*<span class=\"badge warning\">1</span>").ShouldBeTrue(page);
     }
 
     [Theory]
@@ -754,8 +763,9 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/");
 
-        Regex.Matches(page, "class=\"alert-dot amber\"").Count.ShouldBe(1);
-        page.ShouldNotContain("class=\"alert-dot red\"");
+        Regex.Matches(page, "class=\"alert-dot warning\"").Count.ShouldBe(1);
+        page.ShouldNotContain("class=\"alert-dot error\"");
+        page.ShouldNotContain("class=\"alert-dot critical\"");
     }
 
     [Fact]
@@ -973,7 +983,7 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public void A_mount_s_red_and_amber_counts_are_its_unread_errors_and_warnings()
+    public void A_mount_s_tab_counts_are_its_unread_notices_of_each_level()
     {
         Raise("e1", AlertSeverity.Error, slot: 2);
         Raise("e2", AlertSeverity.Critical, slot: 2);
@@ -984,10 +994,11 @@ public sealed class AlertTests : IDisposable
         _alerts.Note("info", AlertSeverity.Info, 2, "Server", "m");
         var view = new AlertsViewModel(_alerts);
 
-        (view.Red(2), view.Amber(2)).ShouldBe((2, 1));
-        (view.Red(3), view.Amber(3)).ShouldBe((1, 0));
-        (view.Red(0), view.Amber(0)).ShouldBe((0, 1));
-        (view.Red(4), view.Amber(4)).ShouldBe((0, 0));
+        var counts = view.TabCounts();
+        counts[2].ShouldBe((1, 1, 1, 1));
+        counts[3].ShouldBe((0, 1, 0, 0));
+        counts[0].ShouldBe((0, 0, 1, 0));
+        counts.ContainsKey(4).ShouldBeFalse();
     }
 
     [Fact]
@@ -1136,9 +1147,9 @@ public sealed class AlertTests : IDisposable
         three.ShouldContain("aria-selected=\"true\"");
         // One circle, with all that is unread, in the colour of the worst.
         Regex.Matches(three, "<span class=\"tab-count").Count.ShouldBe(1, three);
-        Regex.IsMatch(three, "class=\"tab-count red\"[^>]*>\\s*2\\s*<").ShouldBeTrue(three);
+        Regex.IsMatch(three, "class=\"tab-count error\"[^>]*>\\s*2\\s*<").ShouldBeTrue(three);
         var four = Regex.Match(page, "<button[^>]*data-tab=\"4\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
-        Regex.IsMatch(four, "class=\"tab-count amber\"[^>]*>\\s*1\\s*<").ShouldBeTrue(four);
+        Regex.IsMatch(four, "class=\"tab-count warning\"[^>]*>\\s*1\\s*<").ShouldBeTrue(four);
         var one = Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
         one.ShouldNotContain("tab-count");
         // "Mount 1" without the GS, to keep the tabs small: the tooltip has the whole name.
@@ -1248,7 +1259,7 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/");
 
-        page.ShouldContain("<span class=\"notice-count red\">2</span>");
+        page.ShouldContain("<span class=\"notice-count error\">2</span>");
         var entry = page.IndexOf("href=\"notices\"", StringComparison.Ordinal);
         var settings = page.IndexOf("href=\"settings\"", StringComparison.Ordinal);
         var logs = page.IndexOf("href=\"logs\"", StringComparison.Ordinal);
@@ -1258,9 +1269,9 @@ public sealed class AlertTests : IDisposable
     }
 
     [Theory]
-    [InlineData(AlertSeverity.Critical, "red")]
-    [InlineData(AlertSeverity.Error, "red")]
-    [InlineData(AlertSeverity.Warning, "amber")]
+    [InlineData(AlertSeverity.Critical, "critical")]
+    [InlineData(AlertSeverity.Error, "error")]
+    [InlineData(AlertSeverity.Warning, "warning")]
     [InlineData(AlertSeverity.Info, "info")]
     public async Task The_menu_s_number_takes_the_colour_of_the_worst_unread(AlertSeverity worst, string colour)
     {

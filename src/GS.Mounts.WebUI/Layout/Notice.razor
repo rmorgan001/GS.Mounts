@@ -28,9 +28,11 @@
     internal RenderFragment Box => __builder =>
     {
         if (!Showing) return;
-        // In the colour of the notice that tells of it, where one does: red only for what is red on the Notices page.
-        var level = Services.LevelOfSaid(Where(), About);
-        var colour = level == GS.Mounts.Abstractions.Monitoring.AlertSeverity.Warning ? "warning " : "";
+        // In the colour of the notice that tells of it, where one does, as it has on the Notices page.
+        var level = Class.Contains("ok") ? null
+            : Services.LevelOfSaid(Where(), About) ?? Level
+              ?? (Role == "alert" ? AlertSeverity.Warning : null);
+        var colour = level is { } shown ? shown.ToString().ToLowerInvariant() + " " : "";
         <div @key="this" class="@($"{Class} {colour}notice")" role="@Role">
             <div>@ChildContent</div>
             <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
@@ -45,6 +47,13 @@
 
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; } = default!;
+
+    /// <summary>
+    /// The level to draw it at where no notice tells of it: a mount's fault or a stale position, say. Without one, a
+    /// refusal or a failure (an alert) is a warning, and any other message has no level and is green.
+    /// </summary>
+    [Parameter]
+    public AlertSeverity? Level { get; set; }
 
     /// <summary>What it says, if that can change: a changed one shows again after being closed.</summary>
     [Parameter]

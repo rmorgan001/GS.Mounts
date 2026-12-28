@@ -21,12 +21,8 @@
     private int _unread;
     private AlertSeverity _worst;
 
-    private string Colour => _worst switch
-    {
-        AlertSeverity.Info => "info",
-        AlertSeverity.Warning => "amber",
-        _ => "red"
-    };
+    // The class of the level: each has its own colour.
+    private string Colour => _worst.ToString().ToLowerInvariant();
 
     private string Title => _unread > 0 ? Text["TrayAlerts", _unread] : Text["Alerts"];
 

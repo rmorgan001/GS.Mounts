@@ -109,7 +109,9 @@
             }
             else if (_view.LockedOut is { Count: > 0 } locked)
             {
-                <Notice Of="pins.locked" About="@(string.Join(", ", locked))">@Text["PinLockedOut", string.Join(", ", locked)] @Text["PinLockedOutClear"]</Notice>
+                <Notice Level="AlertSeverity.Warning" Of="pins.locked" About="@(string.Join(", ", locked))">
+                    @Text["PinLockedOut", string.Join(", ", locked)] @Text["PinLockedOutClear"]
+                </Notice>
             }
             <FieldHelp About="@(Text["LogRetentionDays"])" Note="@Text["HintLogRetentionDays"]">
                 <label>@Text["LogRetentionDays"] <input type="text" inputmode="numeric" name="LogRetentionDays" @bind="_view.LogRetentionDays" /></label>

@@ -24,7 +24,7 @@ else
         }
         @if (state.Stale)
         {
-            <Notice Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
+            <Notice Level="AlertSeverity.Warning" Of="@($"mount{Slot}.stale")">@Text["Stale"]</Notice>
         }
         <div class="cards dash">
             @ChildContent(_view)

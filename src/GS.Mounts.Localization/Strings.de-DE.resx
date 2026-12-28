@@ -1003,7 +1003,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="NotSupported" xml:space="preserve"><value>Nicht unterstützt</value></data>
   <data name="Ok" xml:space="preserve"><value>OK</value></data>
   <data name="Alerts" xml:space="preserve"><value>Meldungen</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>Ungelesene Meldungen: {0} Fehler, {1} Warnungen, {2} Informationen</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>Ungelesene Meldungen: {0} kritische, {1} Fehler, {2} Warnungen, {3} Informationen</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Schweregrad</value></data>
   <data name="AlertTabUnread" xml:space="preserve"><value>Ungelesen ({0})</value></data>
   <data name="AlertTabRead" xml:space="preserve"><value>Gelesen ({0})</value></data>
@@ -1023,8 +1023,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="AlertAgoMinutes" xml:space="preserve"><value>vor {0} Min.</value></data>
   <data name="AlertAgoHours" xml:space="preserve"><value>vor {0} Std.</value></data>
   <data name="AlertAgoDays" xml:space="preserve"><value>vor {0} Tg.</value></data>
-  <data name="AlertCapRed" xml:space="preserve"><value>Rote Meldungen sind voll: die letzten {0} bleiben erhalten, die älteste entfällt, wenn eine neue kommt.</value></data>
-  <data name="AlertCapAmber" xml:space="preserve"><value>Gelbe Meldungen sind voll: die letzten {0} bleiben erhalten, die älteste entfällt, wenn eine neue kommt.</value></data>
+  <data name="AlertCapRed" xml:space="preserve"><value>Kritische und Fehlermeldungen sind voll: die letzten {0} bleiben erhalten, die älteste entfällt, wenn eine neue kommt.</value></data>
+  <data name="AlertCapAmber" xml:space="preserve"><value>Warnungen sind voll: die letzten {0} bleiben erhalten, die älteste entfällt, wenn eine neue kommt.</value></data>
   <data name="AlertCopyPath" xml:space="preserve"><value>Kopieren</value></data>
   <data name="HintCopyPath" xml:space="preserve"><value>Den Pfad dieses Ordners kopieren</value></data>
   <data name="AlertOrder" xml:space="preserve"><value>Reihenfolge</value></data>
@@ -1039,7 +1039,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} weitere</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Aktuelle Probleme</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Als CSV exportieren</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>Die Meldungen dieses Tabs, ungelesene und gelesene, als Tabellendatei speichern. Nur die noch vorhandenen: je Tab die letzten 99 roten und 99 gelben.</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Die Meldungen dieses Tabs, ungelesene und gelesene, als Tabellendatei speichern. Nur die noch vorhandenen: je Tab die letzten 99 kritischen und Fehlermeldungen und 99 Warnungen.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Warnungen als Einblendung zeigen</value></data>
   <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Meldungen als gelesen markieren</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Windows-Benachrichtigung bei Fehlern (kritische immer)</value></data>
@@ -2271,7 +2271,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Drücken Sie „Rundgang“ neben der Hilfeschaltfläche für einen geführten Rundgang durch die Seite, auf der Sie sind, oder zu „So benutzen Sie das Telefon“.</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>Das Taskleistensymbol des Servers</value></data>
   <data name="TourTrayIconTitle" xml:space="preserve"><value>Das Symbol des Servers</value></data>
-  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts läuft als Server, und dieses Symbol zeigt, wo er ist: im Infobereich der Windows-Taskleiste neben der Uhr (ist es nicht zu sehen, schauen Sie unter dem Pfeil ^ nach). Solange es dort ist, läuft der Server, auch ohne geöffnetes Browserfenster. Halten Sie den Zeiger darüber, um den Zustand zu lesen; eine goldene oder rote Markierung bedeutet eine Warnung oder einen Fehler.</value></data>
+  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts läuft als Server, und dieses Symbol zeigt, wo er ist: im Infobereich der Windows-Taskleiste neben der Uhr (ist es nicht zu sehen, schauen Sie unter dem Pfeil ^ nach). Solange es dort ist, läuft der Server, auch ohne geöffnetes Browserfenster. Halten Sie den Zeiger darüber, um den Zustand zu lesen; eine gelbe, orange oder rote Markierung bedeutet eine Warnung, einen Fehler oder eine kritische Meldung.</value></data>
   <data name="TourTrayMenuTitle" xml:space="preserve"><value>Rechtsklick für das Menü</value></data>
   <data name="TourTrayMenuBody" xml:space="preserve"><value>Klicken Sie mit der rechten Maustaste auf das Symbol, um dieses Menü zu öffnen. Es bietet alles, um den Server ohne Browserfenster zu bedienen: die Montierungen stoppen, die Seiten öffnen, die Einrichtung jeder Montierung, Support und Beenden.</value></data>
   <data name="TourTrayStopTitle" xml:space="preserve"><value>ALLE STOPPEN</value></data>
@@ -2388,7 +2388,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourLogSupportBody" xml:space="preserve"><value>„Supportpaket erstellen“ (auf der Seite Einstellungen, im Support-Menü des Symbols und in der Hilfe) erzeugt die Zip-Datei neben den Ordnern: eine frische Kopie der Einstellungen und die Protokolle der letzten zwei Tage samt einer Datei, die den Computer beschreibt. Senden Sie sie, wenn Sie um Hilfe bitten. Sie enthält Ihre Standorte.</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>So funktionieren Meldungen</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Das Meldungs-Symbol</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Bemerkt der Server etwas, erscheint in der oberen Leiste ein Zähler für jede Art: rot für Fehler, bernsteinfarben für Warnungen und eine dritte Farbe für Informationen. Ein Klick führt zur Meldungsseite. Gibt es nichts zu melden, fehlt das Symbol, und dieser Schritt wird übersprungen. Auf den Seiten einer Montierung zählen nur die Stufen, die in ihrem Reiter „Einrichtung“ angehakt sind.</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Bemerkt der Server etwas, erscheint in der oberen Leiste ein Zähler für jede Art: kritische Meldungen, Fehler, Warnungen und Informationen, jede in eigener Farbe (in den Designs Tag und Dunkel rot, orange, gelb und blau). Ein Klick führt zur Meldungsseite. Gibt es nichts zu melden, fehlt das Symbol, und dieser Schritt wird übersprungen. Auf den Seiten einer Montierung zählen nur die Stufen, die in ihrem Reiter „Einrichtung“ angehakt sind.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Ungelesen und Alle</value></data>
   <data name="TourNoticesTabsBody" xml:space="preserve"><value>„Ungelesen“ zeigt die Meldungen dieses Reiters, die Sie noch nicht als gelesen markiert haben, und „Gelesen“ die gelesenen, jeweils mit ihrer Zahl. Eine Meldung, die Sie als gelesen markieren, wandert nach „Gelesen“. Suche, Schwere-Liste und Reihenfolge gelten für beide.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Suchen und die Liste eingrenzen</value></data>
@@ -2400,13 +2400,13 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Aufräumen</value></data>
   <data name="TourNoticesTidyBody" xml:space="preserve"><value>„Alle als gelesen markieren“ markiert die Meldungen dieses Reiters als gelesen, aber nicht die, die Suche oder Schwere-Liste verbergen. „Gelesene entfernen“ löscht die gelesenen Meldungen dieses Reiters, die vorbei sind; eine, deren Ursache noch besteht, bleibt unter „Gelesen“.</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Die Liste speichern</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>„CSV exportieren“ speichert die Meldungen dieses Reiters als Datei, die Sie in einer Tabellenkalkulation öffnen oder mit einer Frage senden können. Nur die noch behaltenen Meldungen lassen sich speichern: jeder Reiter behält seine letzten 99 roten und 99 gelben, die älteste entfällt, wenn eine neue kommt. Eine Zeile über der Liste sagt, wann eine Farbe voll ist.</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>„CSV exportieren“ speichert die Meldungen dieses Reiters als Datei, die Sie in einer Tabellenkalkulation öffnen oder mit einer Frage senden können. Nur die noch behaltenen Meldungen lassen sich speichern: jeder Reiter behält seine letzten 99 kritischen und Fehlermeldungen und 99 Warnungen, die älteste entfällt, wenn eine neue kommt. Eine Zeile über der Liste sagt, wann eines davon voll ist.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Einblendungen und Windows-Benachrichtigungen</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>Diese Karte bestimmt, wie Meldungen Sie erreichen, ohne dass Sie die Liste öffnen. Warnungen können zusätzlich kurz als Einblendung auf der Seite erscheinen, und Fehler können zusätzlich eine Windows-Benachrichtigung auslösen. Kritische Meldungen tun das immer.</value></data>
   <data name="TourNoticesLogsTitle" xml:space="preserve"><value>Wo sie protokolliert werden</value></data>
   <data name="TourNoticesLogsBody" xml:space="preserve"><value>Jede Meldung wird auch einmal in das Sitzungsprotokoll geschrieben. Diese Zeile zeigt den Ordner der Protokolle dieses Reiters auf diesem Computer; Kopieren legt den Pfad in die Zwischenablage. Die Meldungen des Servers selbst stehen im Ordner ServerLogs.</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>Der Infobereich</value></data>
-  <data name="TourNoticesTrayBody" xml:space="preserve"><value>Das Menü des Symbols hat einen Eintrag „Meldungen“ mit der Zahl der offenen, hier „Meldungen (0)“. Er öffnet die Seite Meldungen. Eine goldene oder rote Markierung am Symbol zeigt eine Warnung oder einen Fehler an.</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>Das Menü des Symbols hat einen Eintrag „Meldungen“ mit der Zahl der offenen, hier „Meldungen (0)“. Er öffnet die Seite Meldungen. Eine gelbe, orange oder rote Markierung am Symbol zeigt eine Warnung, einen Fehler oder eine kritische Meldung an.</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>Beispiel</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>Die Montierung antwortet nicht mehr.</value></data>
   <data name="TabPolar" xml:space="preserve"><value>Polausrichtung</value></data>

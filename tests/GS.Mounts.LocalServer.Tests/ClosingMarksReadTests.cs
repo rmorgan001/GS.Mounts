@@ -450,21 +450,6 @@ public sealed class ClosingMarksReadTests : IDisposable
         (await BoxOf("Test notice 28: a message on the page.", "mount/2/pec")).Is("warning").ShouldBeFalse();
     }
 
-    [Fact]
-    public void A_warning_message_has_the_amber_of_a_warning_notice()
-    {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
-        var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
-
-        var box = Regex.Match(css, @"^\.message\.warning \{([^}]*)\}", RegexOptions.Multiline);
-        box.Success.ShouldBeTrue();
-        box.Groups[1].Value.ShouldContain("border-left-color: var(--yellow)");
-        // The colour of a row on the Notices page that is neither red level.
-        Regex.IsMatch(css, @"^\.alert-row \{[^}]*border-left: 4px solid var\(--yellow\)", RegexOptions.Multiline)
-            .ShouldBeTrue();
-    }
-
     // ---- The Notices page ----------------------------------------------------------------------------------------
 
     // Asked for by the owner, 2026-12-27: Unread (N) holds only the unread and Read (N) only the read, and a notice

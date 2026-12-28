@@ -192,7 +192,7 @@ public sealed class NoticeServiceTests : IDisposable
     [InlineData(AlertSeverity.Warning, false, TrayLevel.Normal)]
     [InlineData(AlertSeverity.Warning, true, TrayLevel.Warning)]
     [InlineData(AlertSeverity.Error, false, TrayLevel.Error)]
-    [InlineData(AlertSeverity.Critical, false, TrayLevel.Error)]
+    [InlineData(AlertSeverity.Critical, false, TrayLevel.Critical)]
     public void Only_what_is_still_so_and_this_run_s_errors_colour_the_tray_and_dots(
         AlertSeverity severity, bool lasting, TrayLevel expected)
     {
