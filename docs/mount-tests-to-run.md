@@ -9,8 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-28: 61 tests, 10 passed, 2 run in part, 49 not run. Test with release 0.1.14 or later; the five marked
-"after 0.1.14" need the release that follows it.
+On 2026-12-28: 61 tests, 10 passed, 2 run in part, 49 not run. Test with release 0.1.15 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -25,26 +24,26 @@ No mount is needed. A simulator slot will do.
 - [ ] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
   the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
   there. Open a second window: there it shows.
-- [ ] **Closing a notice marks it read (after 0.1.14).** In Server Settings tick **Show developer options** and press
+- [ ] **Closing a notice marks it read (new in 0.1.15).** In Server Settings tick **Show developer options** and press
   **Make test notices**: a critical notice and an error show in the corner of the page (a warning too, if warnings
   are shown as pop-up messages), and a message at the foot of the page. Close the critical one and the message at
   the foot with their X. On the Notices page, Server tab, both are under **Read** and neither is under **Unread**.
   The error, which goes by itself after 15 seconds, and the warning are still under **Unread**.
-- [ ] **Mark notices as Read, unticked (after 0.1.14).** In Server Settings untick **Mark notices as Read** and save.
+- [ ] **Mark notices as Read, unticked (new in 0.1.15).** In Server Settings untick **Mark notices as Read** and save.
   Press **Make test notices** again and close the critical one and the message at the foot: on the Notices page all
   four of the new ones are under **Unread**. Tick it again and save.
-- [ ] **Unread and Read lists (after 0.1.14).** On the Notices page, Server tab, with some test notices unread: the
+- [ ] **Unread and Read lists (new in 0.1.15).** On the Notices page, Server tab, with some test notices unread: the
   buttons say **Unread (N)** and **Read (N)**. Click a notice under **Unread**: it goes from that list at once, the
   first number falls by one, the second rises by one, and the notice is under **Read**. Press **Mark all read**: the
   button says **Unread (0)** and its list is empty. Under **Read**, type a word in the search box, choose a severity
   and change the order: the list and both numbers follow, as they do under **Unread**. Press **Remove read**: the
   test notices under **Read** are gone.
-- [ ] **Many messages at the foot of a page (after 0.1.14).** In Server Settings press **Make test notices** eight
+- [ ] **Many messages at the foot of a page (new in 0.1.15).** In Server Settings press **Make test notices** eight
   times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
   pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
   pop-up messages, also while the page is scrolled behind them. Each of them has the colour of its notice on the
   Notices page, yellow in the Day and Dark themes.
-- [ ] **A colour for each level (after 0.1.14).** In the Dark theme press **Make test notices**: the top of the page
+- [ ] **A colour for each level (new in 0.1.15).** In the Dark theme press **Make test notices**: the top of the page
   counts the critical notice in red, the error in orange and the warning in yellow, each on its own; the pop-up
   messages and the rows on the Notices page are edged the same, and the message at the foot of the page is yellow.
   The tray icon's mark is red; read the critical notice and it is orange. Look again in the Day theme. In Night
