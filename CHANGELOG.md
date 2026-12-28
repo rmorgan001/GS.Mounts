@@ -22,6 +22,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **Messages at the foot of a page:** with several messages, the page behind showed through the gaps between them, and between them and the pop-up messages in the corner. The strip that holds them now has a background of its own and ends beside the pop-up messages, with its scroll bar at its own edge.
+- **Park:** for a moment at the end of a park the mount said it was parked while it still refused commands, so a program that unparked or moved it at once could be told it was parking. It now says parked only once the park is over.
 - **Messages at the foot of a page, colour:** a message could be red at the foot of a page and amber on the Notices page. It now has the colour of its notice.
 - **A mount's fault, closed:** closing the message of a mount's fault at the foot of a page now marks its notice read, as closing other messages does.
 

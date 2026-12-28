@@ -388,8 +388,11 @@ public sealed class PointingLayer : IDisposable
     // The last reading of a tracking mount was past a limit. Written with _apply held.
     private bool _pastLimit;
 
-    /// <summary>Parked.</summary>
-    public bool AtPark => _parking.AtPark;
+    /// <summary>
+    /// Parked, and the park is over. The mount is marked parked, and that saved, a moment before the park ends, and
+    /// until it ends commands are refused: a caller who reads this as true may command the mount at once.
+    /// </summary>
+    public bool AtPark => _parking.AtPark && !_parking.Slewing;
 
     /// <summary>
     /// The fewest degrees left to any limit in force, zero or less once reached; null with limits off, none that
