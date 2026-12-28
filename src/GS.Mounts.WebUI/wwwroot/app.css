@@ -390,6 +390,8 @@ td.poll-Error { color: var(--red); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .message { border: 1px solid color-mix(in srgb, var(--red) 45%, transparent); border-left: 4px solid var(--red); border-radius: var(--radius-sm); padding: 8px 12px; background: var(--panel); }
 .message.ok { border-color: color-mix(in srgb, var(--green) 45%, transparent); border-left-color: var(--green); }
+/* A message whose notice is a warning, in the amber that notice has on the Notices page. */
+.message.warning { border-color: color-mix(in srgb, var(--yellow) 45%, transparent); border-left-color: var(--yellow); }
 .banner { background: var(--green); color: var(--green-ink); padding: 10px 14px; border-radius: var(--radius-sm); font-weight: 600; }
 /* A notification and the X that closes it. */
 .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: .9em 0; }

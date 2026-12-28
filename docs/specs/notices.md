@@ -133,6 +133,9 @@ Server                                              [Mark read]
   for its own, so that the page does not show through the gaps between several messages, and it ends beside the
   messages in the corner with the bar that scrolls it at its own edge. The developer's Make test notices button adds
   one more message at the foot with each press, so that many can be had at once.
+- **A message and its notice have one colour** (owner's report, 2026-12-28): a message box at the foot of a page is
+  amber where the notice that tells of it is a warning, as a page's own report is, and red where that notice is an
+  error or critical. A box that no notice tells of keeps its own colour.
 - The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
   unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
 - Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread

@@ -591,6 +591,7 @@ public sealed class VersionChangeAlertTests : IDisposable
 
         public void Failed(int? slot, string message) => _inner.Failed(slot, message);
         public void FailureRead(int? slot, string message) => _inner.FailureRead(slot, message);
+        public AlertSeverity? LevelOf(int? slot, string message) => _inner.LevelOf(slot, message);
         public void Acknowledge(long id) => _inner.Acknowledge(id);
         public void AcknowledgeAll(int? slot = null, Func<Alert, bool>? which = null) =>
             _inner.AcknowledgeAll(slot, which);

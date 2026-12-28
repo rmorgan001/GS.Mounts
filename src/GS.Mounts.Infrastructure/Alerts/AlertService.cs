@@ -175,23 +175,44 @@ public sealed partial class AlertService : IAlertService, IDisposable
         try
         {
             long[] told;
-            lock (_gate)
-            {
-                var words = Numbers().Replace(message, "#");
-                // A mount's page may show what was told of the server, and a page of no mount what was told of any.
-                told =
-                [
-                    .. _reported
-                        .Where(r => r.Key.Words == words && (slot is null || r.Key.Slot == slot || r.Key.Slot == 0))
-                        .Select(r => r.Value).Distinct()
-                ];
-            }
+            lock (_gate) told = Telling(slot, message);
             foreach (var id in told) Acknowledge(id);
         }
         catch (Exception e)
         {
             System.Diagnostics.Trace.TraceWarning("A page's closed message could not be marked read: {0}", e.Message);
         }
+    }
+
+    /// <inheritdoc />
+    public AlertSeverity? LevelOf(int? slot, string message)
+    {
+        try
+        {
+            lock (_gate)
+            {
+                var told = Telling(slot, message);
+                return _alerts.Where(a => told.Contains(a.Id)).Select(a => (AlertSeverity?)a.Severity).Max();
+            }
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("The level of a page's message could not be told: {0}", e.Message);
+            return null;
+        }
+    }
+
+    // Called with _gate held. The numbers of the notices that tell of what a page told in these words. A mount's page
+    // may show what was told of the server, and a page of no mount what was told of any.
+    private long[] Telling(int? slot, string message)
+    {
+        var words = Numbers().Replace(message, "#");
+        return
+        [
+            .. _reported
+                .Where(r => r.Key.Words == words && (slot is null || r.Key.Slot == slot || r.Key.Slot == 0))
+                .Select(r => r.Value).Distinct()
+        ];
     }
 
     /// <summary>

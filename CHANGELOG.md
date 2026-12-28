@@ -21,6 +21,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **Messages at the foot of a page:** with several messages, the page behind showed through the gaps between them, and between them and the pop-up messages in the corner. The strip that holds them now has a background of its own and ends beside the pop-up messages, with its scroll bar at its own edge.
+- **Messages at the foot of a page, colour:** a message could be red at the foot of a page and amber on the Notices page. It now has the colour of its notice: amber for a warning, which is what most are, and red for an error or a critical notice.
 
 ## [0.1.14] - 2026-12-27
 

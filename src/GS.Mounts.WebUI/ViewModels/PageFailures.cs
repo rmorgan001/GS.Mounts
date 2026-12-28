@@ -45,6 +45,27 @@ public static class PageFailures
         }
     }
 
+    /// <summary>
+    /// The level of the notice that tells of a message on a page, or null where none does, so that the message can be
+    /// drawn in that notice's colour. Never throws.
+    /// </summary>
+    /// <param name="services">The page's services.</param>
+    /// <param name="where">The page's address, which names its mount if it is a mount's.</param>
+    /// <param name="said">What the message says. Anything but words is nothing a notice tells of.</param>
+    public static AlertSeverity? LevelOfSaid(this IServiceProvider services, string? where, object? said)
+    {
+        if (said is not string words || words.Length == 0) return null;
+        try
+        {
+            return (services.GetService(typeof(IAlertService)) as IAlertService)?.LevelOf(MountOf(where), words);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("The level of a page's message could not be told: {0}", e.Message);
+            return null;
+        }
+    }
+
     /// <summary>The mount whose page an address is, as "mount/2/pec" and "hc/2" are of mount 2, or null.</summary>
     public static int? MountOf(string? where) =>
         where?.Split('/') is ["mount" or "hc", var number, ..] && AlertsViewModel.SlotNamed(number) is > 0 and var slot

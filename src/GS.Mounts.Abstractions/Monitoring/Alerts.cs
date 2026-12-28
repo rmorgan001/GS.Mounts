@@ -129,6 +129,13 @@ public interface IAlertService
     /// </summary>
     void FailureRead(int? slot, string message);
 
+    /// <summary>
+    /// The level of the notice that tells of something a page told with <see cref="Failed"/>, matched as
+    /// <see cref="FailureRead"/> matches it, so that the page can draw its message in the same colour. The worst, where
+    /// more than one tells of it; null for words no page has told of. Never throws.
+    /// </summary>
+    AlertSeverity? LevelOf(int? slot, string message);
+
     /// <summary>The condition has cleared: its alert stops counting and stays in the history.</summary>
     void Resolve(string key);
 

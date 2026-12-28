@@ -388,6 +388,83 @@ public sealed class ClosingMarksReadTests : IDisposable
         throw new TimeoutException($"Waited for {what}: {WebUtility.HtmlDecode((await pages.Read()).Html)}");
     }
 
+    // ---- The colour of a message at the foot of a page -----------------------------------------------------------
+
+    // The box of these words on the page of an address, as drawn.
+    private async Task<TestRenderer.Element> BoxOf(string words, string where = "mount/1/pec")
+    {
+        await using var services = Services(true, where);
+        using var pages = new TestRenderer(services);
+        await pages.Show(builder =>
+        {
+            builder.OpenComponent<Notice>(0);
+            builder.AddComponentParameter(1, nameof(Notice.About), words);
+            builder.AddComponentParameter(
+                2, nameof(Notice.ChildContent), (RenderFragment)(content => content.AddContent(0, words)));
+            builder.CloseComponent();
+        });
+        return (await pages.Read()).Elements.Single(e => e.Is("notice"));
+    }
+
+    // Reported by the owner, 2026-12-28: a message that was red at the foot of the page was amber on the Notices page.
+    // A box takes the colour of the notice that tells of it.
+    [Fact]
+    public async Task A_message_at_the_foot_is_amber_where_its_notice_is_a_warning()
+    {
+        _alerts.Failed(1, Said);
+        Of(Said).Severity.ShouldBe(AlertSeverity.Warning);
+
+        (await BoxOf(Said)).Is("warning").ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(AlertSeverity.Error)]
+    [InlineData(AlertSeverity.Critical)]
+    public async Task A_message_at_the_foot_stays_red_where_its_notice_is_red(AlertSeverity severity)
+    {
+        // Told by an alert before the page told it: the page's own report is not made, and the alert's level is its.
+        _alerts.Raise(AlertCatalog.Slew(1), severity, 1, "Mount", Said);
+        _alerts.Failed(1, Said);
+
+        var box = await BoxOf(Said);
+
+        box.Is("message").ShouldBeTrue();
+        box.Is("warning").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_message_that_no_notice_tells_of_keeps_its_own_colour()
+    {
+        var box = await BoxOf("Disconnect the mount to change these settings.");
+
+        box.Is("warning").ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_level_goes_by_the_page_s_mount_and_by_words_whatever_their_numbers()
+    {
+        _alerts.Failed(1, "Test notice 28: a message on the page.");
+
+        (await BoxOf("Test notice 29: a message on the page.")).Is("warning").ShouldBeTrue();
+        // Another mount's page has not been told it.
+        (await BoxOf("Test notice 28: a message on the page.", "mount/2/pec")).Is("warning").ShouldBeFalse();
+    }
+
+    [Fact]
+    public void A_warning_message_has_the_amber_of_a_warning_notice()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+
+        var box = Regex.Match(css, @"^\.message\.warning \{([^}]*)\}", RegexOptions.Multiline);
+        box.Success.ShouldBeTrue();
+        box.Groups[1].Value.ShouldContain("border-left-color: var(--yellow)");
+        // The colour of a row on the Notices page that is neither red level.
+        Regex.IsMatch(css, @"^\.alert-row \{[^}]*border-left: 4px solid var\(--yellow\)", RegexOptions.Multiline)
+            .ShouldBeTrue();
+    }
+
     // ---- The Notices page ----------------------------------------------------------------------------------------
 
     // Asked for by the owner, 2026-12-27: Unread (N) holds only the unread and Read (N) only the read, and a notice

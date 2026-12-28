@@ -28,7 +28,10 @@
     internal RenderFragment Box => __builder =>
     {
         if (!Showing) return;
-        <div @key="this" class="@($"{Class} notice")" role="@Role">
+        // In the colour of the notice that tells of it, where one does: red only for what is red on the Notices page.
+        var level = Services.LevelOfSaid(Where(), About);
+        var colour = level == GS.Mounts.Abstractions.Monitoring.AlertSeverity.Warning ? "warning " : "";
+        <div @key="this" class="@($"{Class} {colour}notice")" role="@Role">
             <div>@ChildContent</div>
             <button type="button" class="notice-close" title="@Text["Close"]" aria-label="@Text["Close"]" @onclick="Close">✕</button>
         </div>

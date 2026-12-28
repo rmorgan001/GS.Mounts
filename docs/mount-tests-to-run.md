@@ -42,7 +42,8 @@ No mount is needed. A simulator slot will do.
 - [ ] **Many messages at the foot of a page (after 0.1.14).** In Server Settings press **Make test notices** eight
   times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
   pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
-  pop-up messages, also while the page is scrolled behind them.
+  pop-up messages, also while the page is scrolled behind them. Each of them is amber, as its notice is on the
+  Notices page.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
