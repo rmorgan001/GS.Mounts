@@ -209,7 +209,10 @@ public sealed class NoticeServiceTests : IDisposable
         _alerts.Resolve("ended");
         _alerts.Failed(1, "refused");
         _alerts.Acknowledge(Raise("read").Id);
+        using var lifetime = new ServerLifetime(_h.Clock, false, () => false, () => null, () => { });
+        var menu = new TrayMenu(_h.Slots, lifetime, _ => true, _ => { }, null, alerts: _alerts);
 
-        _alerts.All().Count(a => a.Unread).ShouldBe(2);
+        // The one that has ended and the page's refusal, and not the one that has been read.
+        menu.AlertsEntry.ShouldBe("Notices (2)");
     }
 }

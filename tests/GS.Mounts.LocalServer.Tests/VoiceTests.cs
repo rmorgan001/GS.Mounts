@@ -231,9 +231,8 @@ public sealed class VoiceTests : IDisposable
     [Fact]
     public void Windows_voices_are_each_listed_once()
     {
-        using var speech = new WindowsSpeech();
-
-        speech.Voices().ShouldBeUnique();
+        // What a computer that keeps one of its voices in two places answers, and one with no name.
+        WindowsSpeech.Listed(["Hazel", "Zira", "Hazel", null]).ShouldBe(["Hazel", "Zira"]);
     }
 
     // ---- What gives way --------------------------------------------------------------------------------

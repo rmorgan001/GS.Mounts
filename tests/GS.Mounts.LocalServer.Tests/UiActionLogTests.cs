@@ -31,8 +31,14 @@ public sealed class UiActionLogTests : IDisposable
         public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) =>
             type != MonitorType.Data || Collect;
         public bool Collect { get; set; }
+        /// <summary>Told of each message as it is logged, so that how things stood then can be looked at.</summary>
+        public Action<string>? Noted { get; set; }
         void IMonitor.Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
-            string method) => Lines.Add((device, category, type, slot, message, method));
+            string method)
+        {
+            Lines.Add((device, category, type, slot, message, method));
+            Noted?.Invoke(message);
+        }
         public void Pulse(PulseEntry pulse) { }
         public IEnumerable<string> Messages => Lines.Select(l => l.Message);
     }
@@ -77,9 +83,19 @@ public sealed class UiActionLogTests : IDisposable
     [Fact]
     public void Stop_all_is_logged_before_it_stops()
     {
+        _h.Slots[1].Connect(1);
+        _h.Slots[1].Command(layer => layer.Tracking = true);
+        var trackingWhenLogged = new List<bool>();
+        _log.Noted = message =>
+        {
+            if (message == "StopAllMounts") trackingWhenLogged.Add(_h.Slots[1].Mount.Layer.Tracking);
+        };
+
         new SlotDirectory(_h.Slots, _h.Settings, monitor: _log).StopAll();
 
-        _log.Messages.ShouldContain("StopAllMounts");
+        // Logged once, while the mount was still tracking; the stop, which ends that, came after.
+        trackingWhenLogged.ShouldBe([true]);
+        _h.Slots[1].Mount.Layer.Tracking.ShouldBeFalse();
     }
 
     [Fact]

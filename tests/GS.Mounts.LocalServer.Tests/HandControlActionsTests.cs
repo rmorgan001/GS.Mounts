@@ -166,8 +166,8 @@ public sealed class HandControlActionsTests : IDisposable
         var page = await Get("/hc/1/settings");
 
         page.ShouldContain("class=\"hc-links\"");
-        page.ShouldContain("Phone");
-        page.ShouldContain("Desktop");
+        page.ShouldContain("<span class=\"hc-link-name\">Phone</span>");
+        page.ShouldContain("<span class=\"hc-link-name\">Desktop</span>");
         page.ShouldContain("class=\"hc-red-toggle\"");
         page.ShouldContain("class=\"hc-settings-open current\"");
     }
@@ -185,28 +185,6 @@ public sealed class HandControlActionsTests : IDisposable
         // The menu is three bars, and it leads to the settings.
         page.ShouldContain("class=\"hc-bars\"");
         page.ShouldContain("hc-settings-open");
-    }
-
-    [Fact]
-    public async Task A_message_is_only_ever_in_the_bottom_bar_and_that_is_there_only_when_there_is_one()
-    {
-        // The harness's mount is connected from another client, not this phone, so the pad has no message to give.
-        var page = await Get("/hc/1");
-
-        page.ShouldNotContain("hc-note\">Connect first");
-        var source = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "HcStatusBar.razor"));
-        source.ShouldContain("StateWord(state, state.Snapshot)");
-        source.ShouldContain("@if (messages.Count > 0)");
-        source.ShouldContain("Text[\"HcConnectFirst\"]");
-        foreach (var name in new[] { "HcMount", "HcActions", "HcSettings" })
-        {
-            // The state word is the bar's, not the page's.
-            File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", name + ".razor")).ShouldNotContain("class=\"hc-state");
-            var markup = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", name + ".razor"));
-            markup.ShouldContain("<HcStatusBar");
-            markup.ShouldNotContain("Text[\"HcConnectFirst\"]");
-            markup.ShouldNotContain("class=\"hc-note");
-        }
     }
 
     [Fact]
@@ -296,18 +274,6 @@ public sealed class HandControlActionsTests : IDisposable
         page.ShouldContain("Text[\"Axis2\"]");
         page.ShouldContain("snap.Axis1.Degrees:F4");
         page.ShouldContain("snap.Axis2.Degrees:F4");
-    }
-
-    [Fact]
-    public async Task The_home_page_has_one_list_of_move_rates_and_no_rate_buttons()
-    {
-        var page = await Get("/hc/1");
-
-        page.ShouldContain("class=\"hc-rate-list\"");
-        // Rate 1 up to the mount's own rates, to ten at most.
-        page.ShouldContain("<option value=\"1\"");
-        page.ShouldNotContain("<option value=\"11\"");
-        System.Text.RegularExpressions.Regex.IsMatch(page, "class=\"hc-rates\"[^>]*>\\s*<button").ShouldBeFalse();
     }
 
     [Fact]

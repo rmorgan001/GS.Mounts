@@ -88,7 +88,8 @@ public sealed class HandControlPageTests : IDisposable
         {
             var name = method!.Name;
             Calls.Enqueue(args is [bool flag] ? $"{name}({flag})" : name);
-            if (Held.TryGetValue(name, out var gate)) gate.Wait(TimeSpan.FromSeconds(30));
+            // Until the test lets it go, which the end of every test does.
+            if (Held.TryGetValue(name, out var gate)) gate.Wait();
             if (Refused.TryGetValue(name, out var refusal)) throw refusal;
             if (Instead.TryGetValue(name, out var instead)) return instead(args);
             try
@@ -186,12 +187,12 @@ public sealed class HandControlPageTests : IDisposable
     private Task Call(Action act) => _page.Dispatcher.InvokeAsync(act);
 
     // In time: a page that is held up by a command does not answer. Asked from another thread, since the page's own
-    // would do the work there and then, and the wait would be the test's. A command held up is held for thirty seconds,
-    // so an answer within fifteen was not held up by it, however busy the computer.
+    // would do the work there and then, and the wait would be the test's. A command held up is held until the test lets
+    // it go, so a page held up by it never answers: how long is allowed is only for how busy the computer may be.
     private static async Task Promptly(Func<Task> act, string what)
     {
         var task = Task.Run(act);
-        (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(15)))).ShouldBe(task, $"{what} was held up");
+        (await Task.WhenAny(task, Task.Delay(TimeSpan.FromSeconds(30)))).ShouldBe(task, $"{what} was held up");
         await task;
     }
 
@@ -231,12 +232,14 @@ public sealed class HandControlPageTests : IDisposable
             builder.AddComponentParameter(1, "Slot", 1);
             builder.CloseComponent();
         });
-        await slow.Asked.Task.WaitAsync(TimeSpan.FromSeconds(10));
-        // The answer is the test's to give and has not been given, so the pad cannot come to life however long is
-        // waited: the pause only gives a page that drew it too soon the time to do so.
-        await Task.Delay(600);
-
-        Pad((await page.Read()).Elements, usable: false).ShouldBeTrue();
+        await slow.Asked.Task.WaitAsync(TimeSpan.FromSeconds(30));
+        // The answer is the test's to give and has not been given. A tap on Park draws the page again meanwhile, so a
+        // page that took itself for ready too soon shows it here.
+        var waiting = await page.Find<HcMount>();
+        await page.Dispatcher.InvokeAsync(waiting.ParkTap);
+        var early = (await page.Read()).Elements;
+        early.ShouldContain(e => e.Is("hc-sheet"));
+        Pad(early, usable: false).ShouldBeTrue();
 
         asked.SetResult("3");
         for (var i = 0; i < 600 && !Pad((await page.Read()).Elements, usable: true); i++) await Task.Delay(50);
@@ -264,6 +267,64 @@ public sealed class HandControlPageTests : IDisposable
         private async Task<T> Wait<T>() => (T)(object)(await rate)!;
 
         public ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken token, object?[]? args) => InvokeAsync<T>(identifier, args);
+    }
+
+    // ---- The rate list and the bottom bar ---------------------------------------------------------------------
+
+    [Fact]
+    public async Task The_home_page_has_one_list_of_move_rates_and_no_rate_buttons()
+    {
+        Connect();
+        // More rates than the list holds. The settings keep ten, so the panel is made to tell of twelve.
+        _panel.Instead[nameof(IMountPanel.Read)] =
+            _ => Real.Read() with { MoveRates = [.. Enumerable.Range(1, 12).Select(n => n / 10.0)] };
+        await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        var drawn = await Elements();
+        var list = drawn.Single(e => e.Is("hc-rate-list"));
+        list.Name.ShouldBe("select");
+        System.Text.RegularExpressions.Regex.Matches(list.Inner, "<option value=\"(\\d+)\"")
+            .Select(m => m.Groups[1].Value).ShouldBe(Enumerable.Range(1, 10).Select(n => n.ToString()));
+        drawn.Single(e => e.Is("hc-rates")).Inner.ShouldNotContain("<button");
+    }
+
+    [Theory]
+    [InlineData("home")]
+    [InlineData("actions")]
+    [InlineData("settings")]
+    public async Task A_message_is_only_ever_in_the_bottom_bar_and_that_is_there_only_when_there_is_one(string which)
+    {
+        const string connectFirst = "Connect it with the Connect button on the Home page.";
+        static int Times(string html, string what) => html.Split(what).Length - 1;
+        Task opened = which switch
+        {
+            "home" => Open<HcMount>(),
+            "actions" => Open<HcActions>(),
+            _ => Open<HcSettings>()
+        };
+        await opened;
+        await Until(all => all.Any(e => e.Is("hc-message")), "the message");
+
+        var drawn = await Elements();
+        var html = await Html();
+        var bar = drawn.Single(e => e.Name == "section" && e.Is("hc-statusbar"));
+        drawn.Where(e => e.Is("hc-message")).ShouldHaveSingleItem().Inner.ShouldBe(connectFirst);
+        // What the whole page has of these, the bar has: none of it is anywhere else.
+        foreach (var what in new[] { connectFirst, "hc-message", "class=\"hc-state" })
+        {
+            (what, Times(html, what)).ShouldBe((what, Times(bar.Inner, what)));
+        }
+
+        // Connected, and with nothing to say: no message at all, not an empty one.
+        Connect();
+        SessionHarness.Until(() => Real.Read() is { Snapshot: not null, Capabilities: not null }, "the mount's state");
+        var read = Real.Read();
+        var linked = read.Snapshot! with { Link = LinkState.Connected };
+        var calm = read with { Stale = false, Headroom = null, Snapshot = linked };
+        _panel.Instead[nameof(IMountPanel.Read)] = _ => calm;
+        await Until(all => !all.Any(e => e.Is("hc-message")), "the message to go");
+        (await Html()).ShouldNotContain("hc-message");
     }
 
     // ---- Stop is always there, and acts as it is touched (the earlier review's 10; this one's 4 and 6) ---------
@@ -464,9 +525,7 @@ public sealed class HandControlPageTests : IDisposable
         Pad(gone, usable: false).ShouldBeTrue();
         _panel.Calls.Clear();
         await Call(() => page.Hold(1, 1));
-        // A press that is refused is refused on the page's own thread, before the call above comes back: the pause
-        // decides nothing.
-        await Task.Delay(100);
+        // A press that is let through has been sent by the time the call above comes back.
         _panel.Calls.ShouldNotContain("MoveAxis");
 
         // A moment later the pad is the pad again.
@@ -551,8 +610,7 @@ public sealed class HandControlPageTests : IDisposable
         await Call(() => page.Hold(1, 1));
         await Call(page.StopNow);
         await Call(page.ParkHold);
-        // Each is refused on the page's own thread, before its call above comes back: the pause decides nothing.
-        await Task.Delay(200);
+        // One that was let through would have done its work by the time its call above came back.
         _panel.Calls.ShouldNotContain("MoveAxis");
         _panel.Calls.ShouldNotContain("Abort");
         (await Elements()).ShouldNotContain(e => e.Is("hc-sheet"));

@@ -429,6 +429,7 @@ public sealed class ClosingMarksReadTests : IDisposable
         var box = await BoxOf(Said);
 
         box.Is("message").ShouldBeTrue();
+        box.Is(severity.ToString().ToLowerInvariant()).ShouldBeTrue();
         box.Is("warning").ShouldBeFalse();
     }
 

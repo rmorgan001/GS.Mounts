@@ -91,8 +91,8 @@ public sealed class HandControlPolarTests : IDisposable
         page.ShouldNotContain("hc-dot");
         var settings = await Page("GermanPolar", "/hc/1/settings");
         settings.ShouldContain("class=\"hc-dot bad\"");
-        settings.ShouldContain("Phone");
-        settings.ShouldContain("Desktop");
+        settings.ShouldContain("<span class=\"hc-link-name\">Phone</span>");
+        settings.ShouldContain("<span class=\"hc-link-name\">Desktop</span>");
         settings.ShouldNotContain("Mount</span>");
     }
 

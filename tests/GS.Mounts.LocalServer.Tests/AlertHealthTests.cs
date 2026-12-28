@@ -248,7 +248,9 @@ public sealed class AlertHealthTests : IDisposable
     [Fact]
     public void An_emergency_stop_colours_nothing()
     {
-        _alerts.Raise(AlertCatalog.EmergencyStop, AlertSeverity.Critical, null, "Safety", "stopped", lasting: false);
+        // The server raises it for no mount, which colours none. Its key has no colour of its own either: raised for
+        // this mount, as here, and as serious as it can be, it still colours nothing.
+        _alerts.Raise(AlertCatalog.EmergencyStop, AlertSeverity.Critical, 1, "Safety", "stopped", lasting: false);
 
         Impact().ShouldBe(HealthImpact.None);
     }

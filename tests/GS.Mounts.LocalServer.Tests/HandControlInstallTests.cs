@@ -177,14 +177,7 @@ public sealed class HandControlInstallTests : IDisposable
         css.ShouldContain(".hc-rates button small { display:block;");
     }
 
-    private static bool HasLan() => System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
-        .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
-                    && n.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
-        .SelectMany(n => n.GetIPProperties().UnicastAddresses)
-        .Any(a => a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
-                  && !a.Address.ToString().StartsWith("169.254", StringComparison.Ordinal));
-
-    private async Task<(WebUiHost Host, HttpClient Client)> StartServed(bool phoneAccess)
+    private async Task<(WebUiHost Host, HttpClient Client)> StartServed(bool phoneAccess, bool secure = true)
     {
         _h.Configure(1, s => s with { PhoneAccess = phoneAccess });
         var pin = new AccessPin(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
@@ -192,14 +185,14 @@ public sealed class HandControlInstallTests : IDisposable
         var host = await WebUiHost.StartAsync(
             TestPort.Next(), new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
             setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), settings: _h.Settings, access: pin,
-            server: new ServerSetup(_h.Settings, _h.Clock, 5050, pin: pin, network: true, httpsPort: 5443, authority: true));
+            server: new ServerSetup(_h.Settings, _h.Clock, 5050, pin: pin, network: true,
+                httpsPort: secure ? 5443 : null, authority: true));
         return (host, new HttpClient { BaseAddress = host.Address });
     }
 
-    [Fact]
+    [LanFact]
     public async Task The_code_for_a_mount_is_on_its_setup_page_beside_the_phone_access_switch()
     {
-        if (!HasLan()) return;
         var (host, client) = await StartServed(phoneAccess: true);
         await using var _ = host;
         using var __ = client;
@@ -212,15 +205,37 @@ public sealed class HandControlInstallTests : IDisposable
         (await client.GetStringAsync("")).ShouldNotContain("data-qr=");
     }
 
-    [Fact]
+    [LanFact]
     public async Task A_mount_that_is_not_let_in_has_no_code()
     {
-        if (!HasLan()) return;
         var (host, client) = await StartServed(phoneAccess: false);
         await using var _ = host;
         using var __ = client;
 
         (await client.GetStringAsync("mount/1/setup")).ShouldNotContain("data-qr=");
+    }
+
+    // A code is read by whoever sees the screen, so what it holds gets a phone no further than the keypad.
+    [LanFact]
+    public async Task No_address_on_a_code_carries_the_PIN()
+    {
+        var found = new List<string>();
+        foreach (var secure in new[] { true, false })
+        {
+            var (host, client) = await StartServed(phoneAccess: true, secure);
+            await using var _ = host;
+            using var __ = client;
+            foreach (var path in new[] { "mount/1/setup", "settings" })
+            {
+                found.AddRange(System.Text.RegularExpressions.Regex
+                    .Matches(await client.GetStringAsync(path), "data-url=\"([^\"]*)\"")
+                    .Select(m => m.Groups[1].Value));
+            }
+        }
+
+        // Each is the address of a page and no more: nothing after it for the PIN to ride on.
+        found.Select(u => System.Text.RegularExpressions.Regex.Replace(u, @"\d+\.\d+\.\d+\.\d+", "this"))
+            .ShouldBe(["https://this:5443/hc/1", "http://this:5050/ca.crt", "http://this:5050/hc/1"]);
     }
 
     private static string Root()
@@ -323,10 +338,9 @@ public sealed class HandControlInstallTests : IDisposable
         GS.Mounts.WebUI.ViewModels.PhoneLinks.Missing(saved, listening, address).ShouldBe(words);
     }
 
-    [Fact]
+    [LanFact]
     public async Task The_code_to_trust_this_server_is_on_the_Server_Settings_page()
     {
-        if (!HasLan()) return;
         var (host, client) = await StartServed(phoneAccess: true);
         await using var _ = host;
         using var __ = client;

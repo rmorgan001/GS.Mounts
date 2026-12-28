@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Collections.Concurrent;
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -134,16 +135,30 @@ public sealed class BeepTests : IDisposable
         _beeper.Beeps.ToArray().ShouldBe([(900, 150)]);
     }
 
+    // How fast the simulated mount slews: it sets how long the slew of these tests takes.
+    private void Speed(double degreesASecond) => _h.Configure(1, s => s with
+    {
+        DriverSettings = new JsonObject { ["maximumRate"] = degreesASecond, ["acceleration"] = 20 }
+    });
+
+    private SlewState SlewNow => _slots[1].Mount.State.Current.Slew;
+
     [Fact]
     public void A_slew_that_is_aborted_does_not_beep_even_with_the_voice_off()
     {
         _h.Settings.UpdateServer(_h.Settings.Server with { AllowBeeps = true, BeepFrequency = 900, BeepDuration = 150 });
+        // A minute of slewing: it is aborted, so it costs nothing, and is not over before it has been looked at.
+        Speed(0.5);
         Slew();
-        _voice.Say(1, MountAnnouncement.Abort);
-        _slots[1].Command(layer => layer.AbortSlew());
+        SessionHarness.Until(() => SlewNow == SlewState.RaDec, "the slew to be read");
+        _voice.Watch(_slots);
+        // Still under way after that look, so the look saw it.
+        SlewNow.ShouldBe(SlewState.RaDec);
 
-        var until = DateTime.UtcNow.AddSeconds(4);
-        while (DateTime.UtcNow < until) _voice.Watch(_slots);
+        _slots[1].Command(layer => layer.AbortSlew());
+        SessionHarness.Until(() => SlewNow == SlewState.None, "the mount to come to rest");
+        // The look that finds it at rest is the one that would beep, and it beeps before it returns.
+        _voice.Watch(_slots);
 
         _beeper.Beeps.ShouldBeEmpty();
     }
@@ -151,11 +166,19 @@ public sealed class BeepTests : IDisposable
     [Fact]
     public void Nothing_beeps_while_beeps_are_not_allowed()
     {
+        // The mount's voice is on, so the slew is followed to its end and only the setting keeps the beep back.
+        Speed(20);
+        _h.Settings.UpdateSlot(1, s => s with { Voice = true });
         Slew();
 
-        var until = DateTime.UtcNow.AddSeconds(4);
-        while (DateTime.UtcNow < until) _voice.Watch(_slots);
+        SessionHarness.Until(() =>
+        {
+            _voice.Watch(_slots);
+            return _h.Monitor.Entries.Any(
+                e => e.Message.StartsWith("Voice: SlewComplete said", StringComparison.Ordinal));
+        }, "the slew to be said to be complete");
 
+        // A beep comes with those words, in the same look: none was made.
         _beeper.Beeps.ShouldBeEmpty();
     }
 

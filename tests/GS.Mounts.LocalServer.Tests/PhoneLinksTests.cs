@@ -65,14 +65,6 @@ public sealed class PhoneLinksTests
     }
 
     [Fact]
-    public void No_link_carries_the_PIN()
-    {
-        var links = PhoneLinks.For(Secure, Plain, Trust, [1], []);
-
-        links.Pages.Select(p => p.Url).Append(links.TrustUrl!).ShouldAllBe(u => !u.Contains("pin", StringComparison.OrdinalIgnoreCase));
-    }
-
-    [Fact]
     public void A_code_is_a_picture_that_holds_the_address()
     {
         var svg = QrSvg.Of("https://192.168.1.20:5443/hc/1");

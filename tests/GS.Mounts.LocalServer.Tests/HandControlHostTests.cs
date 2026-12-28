@@ -23,6 +23,18 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
+/// <summary>
+/// A test that reaches this computer by its network address. A computer with none has nothing to prove it with, and
+/// the test is shown as skipped.
+/// </summary>
+public sealed class LanFactAttribute : FactAttribute
+{
+    public LanFactAttribute()
+    {
+        if (HandControlHostTests.LanAddress() is null) Skip = "This computer has no network address to try";
+    }
+}
+
 /// <summary>The hand control pages, served over a real socket to an address that is not this computer's loopback.</summary>
 public sealed class HandControlHostTests : IDisposable
 {
@@ -30,9 +42,8 @@ public sealed class HandControlHostTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    // This computer, as a phone would reach it. Null when it has no network address to try: the tests then have nothing
-    // to prove, and pass.
-    private static IPAddress? LanAddress() => NetworkInterface.GetAllNetworkInterfaces()
+    // This computer, as a phone would reach it, or null when it has no network address.
+    internal static IPAddress? LanAddress() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
         .SelectMany(n => n.GetIPProperties().UnicastAddresses)
         .Select(a => a.Address)
@@ -55,10 +66,9 @@ public sealed class HandControlHostTests : IDisposable
         return (host, pin, client, local);
     }
 
-    [Fact]
+    [LanFact]
     public async Task A_phone_is_shown_the_keypad_then_the_page_after_the_PIN_and_nothing_else_is_there()
     {
-        if (LanAddress() is null) return;
         var (host, _, lan, local) = await Start();
         await using var _ = host;
         using var __ = lan;
@@ -87,10 +97,9 @@ public sealed class HandControlHostTests : IDisposable
         (await local.GetAsync("settings")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [Fact]
+    [LanFact]
     public async Task A_mount_that_is_off_for_phones_is_not_on_the_network_but_is_on_this_computer()
     {
-        if (LanAddress() is null) return;
         var (host, _, lan, local) = await Start(phones: false);
         await using var _ = host;
         using var __ = lan;
@@ -101,10 +110,9 @@ public sealed class HandControlHostTests : IDisposable
         (await local.GetStringAsync("hc/1")).ShouldContain("hc-pad");
     }
 
-    [Fact]
+    [LanFact]
     public async Task The_list_a_phone_is_shown_holds_only_the_mounts_that_let_phones_in()
     {
-        if (LanAddress() is null) return;
         var (host, _, lan, local) = await Start(phones: false);
         await using var _ = host;
         using var __ = lan;
@@ -119,10 +127,9 @@ public sealed class HandControlHostTests : IDisposable
         computer.RequestMessage!.RequestUri!.AbsolutePath.ShouldBe("/hc/1");
     }
 
-    [Fact]
+    [LanFact]
     public async Task A_phone_cannot_open_the_full_pages_by_asking_for_them_inside_a_page_it_has()
     {
-        if (LanAddress() is null) return;
         var (host, _, lan, local) = await Start();
         await using var _ = host;
         using var __ = lan;
@@ -133,10 +140,9 @@ public sealed class HandControlHostTests : IDisposable
         (await lan.GetAsync("settings")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    [Fact]
+    [LanFact]
     public async Task Without_network_access_the_server_does_not_listen_on_the_network()
     {
-        if (LanAddress() is null) return;
         var (host, _, lan, local) = await Start(network: false);
         await using var _ = host;
         using var __ = lan;
@@ -146,10 +152,9 @@ public sealed class HandControlHostTests : IDisposable
         (await local.GetAsync("hc/1")).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 
-    [Fact]
+    [LanFact]
     public async Task One_configured_mount_is_where_the_list_goes()
     {
-        if (LanAddress() is null) return;
         var (host, _, lan, local) = await Start();
         await using var _ = host;
         using var __ = lan;
@@ -158,9 +163,9 @@ public sealed class HandControlHostTests : IDisposable
 
         var list = await lan.GetAsync("hc");
 
-        // With one mount the page sends the browser on to it; with several it lists them.
-        var configured = new SlotDirectory(_h.Slots, _h.Settings).Overview().Count(o => o.DriverId is not null);
-        if (configured == 1) list.Headers.Location?.ToString().ShouldEndWith("hc/1");
-        else list.StatusCode.ShouldBe(HttpStatusCode.OK);
+        // With one mount the page sends the browser on to it.
+        new SlotDirectory(_h.Slots, _h.Settings).Overview().Count(o => o.DriverId is not null).ShouldBe(1);
+        list.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        list.Headers.Location.ShouldNotBeNull().ToString().ShouldEndWith("hc/1");
     }
 }

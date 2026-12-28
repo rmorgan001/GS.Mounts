@@ -56,8 +56,7 @@ public sealed class LostLinkTests : IDisposable
         Should.Throw<MountNotConnectedException>(() => _ = session.Mount);
 
         factory.Gone = false;
-        faults.DropPercent = 0;
-        Thread.Sleep(3500); // the silence runs out
+        // The simulated mount connected to now is a new one, with none of the old one's faults or silence.
         session.Connect(1);
         session.IsConnected(1).ShouldBeTrue();
         session.IsConnected(2).ShouldBeFalse();

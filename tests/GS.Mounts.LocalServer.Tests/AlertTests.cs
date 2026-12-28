@@ -25,7 +25,10 @@ using GS.Mounts.LocalServer.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Layout;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -322,7 +325,7 @@ public sealed class AlertTests : IDisposable
     public void The_tray_follows_the_open_alerts()
     {
         TrayState Now() => TrayState.Of(_alerts.All());
-        Now().ShouldBe(new TrayState(TrayLevel.Normal, "GreenSwamp Mounts", 0) with { Tooltip = Now().Tooltip });
+        Now().ShouldBe(new TrayState(TrayLevel.Normal, "GreenSwamp Mounts", 0));
         Raise("w1", AlertSeverity.Warning);
         Raise("w2", AlertSeverity.Warning);
         (Now().Level, Now().Tooltip).ShouldBe((TrayLevel.Warning, "GS Mounts - 2 warnings"));
@@ -742,9 +745,33 @@ public sealed class AlertTests : IDisposable
         var page = await Page("/");
         var button = Regex.Match(page, "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
 
+        button.ShouldNotBeEmpty();
         button.ShouldNotContain("aria-expanded");
         button.ShouldNotContain("gsmOpenNotices");
         page.ShouldNotContain("alert-panel");
+
+        // Pressed, as a page runs it, it goes to the Notices page.
+        var at = new Moves();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<NavigationManager>(at).AddSingleton<IAlertService>(_alerts).BuildServiceProvider();
+        using var drawn = new TestRenderer(services);
+        await drawn.Show(builder =>
+        {
+            builder.OpenComponent<AlertCentre>(0);
+            builder.CloseComponent();
+        });
+        await drawn.Fire((await drawn.Read()).Elements.Single(e => e.Is("alert-badge")));
+
+        at.Went.ShouldBe(["notices"]);
+        drawn.Failures.ShouldBeEmpty();
+    }
+
+    // Keeps the addresses a page asked to go to.
+    private sealed class Moves : NavigationManager
+    {
+        public List<string> Went { get; } = [];
+        public Moves() => Initialize("http://localhost:5050/", "http://localhost:5050/");
+        protected override void NavigateToCore(string uri, NavigationOptions options) => Went.Add(uri);
     }
 
     [Fact]
@@ -1202,11 +1229,21 @@ public sealed class AlertTests : IDisposable
         // The card on a mount's setup that says which levels its pages show.
         steps.Single(x => x.Key == "NoticesMount").ShouldSatisfyAllConditions(
             x => x.Page.ShouldBe("mount/{slot}/setup"), x => x.Selector.ShouldBe("[data-card=\"notices\"]"));
-        // Each part the tour points at on this page is there to point at.
-        foreach (var step in steps.Where(x => x.Page == "notices" && x.Selector.Length > 0))
+        // Each part the tour points at on this page is there to point at: for each name in its selector, an element of
+        // that tag with those classes among its own.
+        var elements = Regex.Matches(page, "<(?<tag>[a-z][a-z0-9]*)\\b[^<>]*?\\sclass=\"(?<classes>[^\"]*)\"")
+            .Select(m => (Tag: m.Groups["tag"].Value, Classes: m.Groups["classes"].Value.Split(' ')))
+            .ToList();
+        var here = steps.Where(x => x.Page == "notices" && x.Selector.Length > 0).ToList();
+        here.ShouldNotBeEmpty();
+        foreach (var step in here)
         {
-            var cls = System.Text.RegularExpressions.Regex.Match(step.Selector, @"\.([a-z-]+)(?!.*\.)").Groups[1].Value;
-            page.ShouldContain(cls, customMessage: step.Key);
+            foreach (var part in step.Selector.Split(' '))
+            {
+                var names = part.Split('.');
+                elements.Any(e => (names[0].Length == 0 || e.Tag == names[0]) && names[1..].All(e.Classes.Contains))
+                    .ShouldBeTrue($"{step.Key}: {part}");
+            }
         }
     }
 
