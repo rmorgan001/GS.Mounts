@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.Net;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -72,8 +73,10 @@ public sealed class SiteMapLinkTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/sites"));
 
-        page.ShouldContain("href=\"https://www.google.com/maps?q=51.5,-1.25\"");
-        page.ShouldContain("target=\"_blank\"");
-        page.ShouldContain("rel=\"noopener noreferrer\"");
+        // The link to the site's place itself: the menu has links of its own with these attributes.
+        var link = Regex.Matches(page, "<a [^>]*>").Select(m => m.Value)
+            .Single(a => a.Contains("href=\"https://www.google.com/maps?q=51.5,-1.25\""));
+        link.ShouldContain("target=\"_blank\"");
+        link.ShouldContain("rel=\"noopener noreferrer\"");
     }
 }

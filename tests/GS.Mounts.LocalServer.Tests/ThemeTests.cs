@@ -94,10 +94,15 @@ public sealed class ThemeTests : IAsyncLifetime
         var night = Regex.Match(style, ":root\\[data-theme=\"night\"\\]\\s*\\{(.*?)\\}", RegexOptions.Singleline)
             .Groups[1].Value;
 
-        var colours = Regex.Matches(night, "#([0-9a-fA-F]{6})").Select(m => m.Groups[1].Value).ToList();
+        // All it sets, but for the one that is no colour and only makes the browser draw its own controls dark.
+        var set = Regex.Replace(night, @"/\*.*?\*/", "", RegexOptions.Singleline)
+            .Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Where(d => d != "color-scheme: dark").ToList();
 
-        colours.Count.ShouldBeGreaterThan(10);
-        colours.ShouldAllBe(c => c.EndsWith("0000"));
+        set.Count.ShouldBeGreaterThan(10);
+        // Each a hex colour with no green or blue in it, however it is written: a name or an rgb() would be refused.
+        set.Where(d => !Regex.IsMatch(d, @"^--[\w-]+:\s*#([0-9a-f]00|[0-9a-f]{2}0000)$", RegexOptions.IgnoreCase))
+            .ShouldBeEmpty();
     }
 
     [Fact]

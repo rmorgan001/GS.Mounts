@@ -53,7 +53,9 @@ public sealed class HeaderTests : IDisposable
         var header = Header(await Page());
 
         var version = header.IndexOf("brand-version", StringComparison.Ordinal);
-        version.ShouldBeGreaterThan(header.IndexOf(">STOP ALL MOUNTS</button>", StringComparison.Ordinal));
+        var stop = header.IndexOf(">STOP ALL MOUNTS</button>", StringComparison.Ordinal);
+        stop.ShouldBeGreaterThan(0);
+        version.ShouldBeGreaterThan(stop);
         version.ShouldBeLessThan(header.IndexOf("class=\"help-button\"", StringComparison.Ordinal));
         var shown = Regex.Match(header, "<span class=\"brand-version\"[^>]*>v([\\d.]+)</span>").Groups[1].Value;
 

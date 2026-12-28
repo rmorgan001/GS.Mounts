@@ -63,10 +63,13 @@ public sealed class ServerSetupTests : IDisposable
 
     // ---- Network access and its PIN ---------------------------------------------------------------------
 
+    private const string Lan = "192.168.1.20";
+
+    // The computer's network address is the test's own, so that no test depends on the network it is run on.
     private ServerSetup SetupWithPin(AccessPin pin, bool network = false, int? httpsPort = null, bool authority = false,
-        GS.Mounts.Abstractions.Settings.ISecretStore? secrets = null) =>
+        GS.Mounts.Abstractions.Settings.ISecretStore? secrets = null, string? lan = Lan) =>
         new(_h.Settings, _h.Clock, listeningPort: 5050, pin: pin, network: network, httpsPort: httpsPort,
-            authority: authority, secrets: secrets);
+            authority: authority, secrets: secrets, lanAddress: () => lan);
 
     private static AccessPin NewPin() => new(new GS.Mounts.Infrastructure.Settings.DpapiSecretStore(null), TimeProvider.System);
 
@@ -131,10 +134,10 @@ public sealed class ServerSetupTests : IDisposable
     {
         new ServerSettingsViewModel(SetupWithPin(NewPin(), network: false)).PhoneAddress.ShouldBeNull();
 
+        new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true)).PhoneAddress
+            .ShouldBe($"http://{Lan}:5050/hc");
         // A computer with no network address has none to give.
-        var address = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true)).PhoneAddress;
-
-        if (address is not null) address.ShouldMatch(@"^http://\d+\.\d+\.\d+\.\d+:5050/hc$");
+        new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true, lan: null)).PhoneAddress.ShouldBeNull();
     }
 
     [Fact]
@@ -161,10 +164,13 @@ public sealed class ServerSetupTests : IDisposable
 
         var on = new ServerSettingsViewModel(SetupWithPin(NewPin(), network: true, httpsPort: 5443, authority: true));
 
+        on.SecureAddress.ShouldBe($"https://{Lan}:5443/hc");
+        on.AuthorityAddress.ShouldBe($"http://{Lan}:5050/ca.crt");
         // A computer with no network address has none to give.
-        if (on.SecureAddress is null) return;
-        on.SecureAddress.ShouldMatch(@"^https://\d+\.\d+\.\d+\.\d+:5443/hc$");
-        on.AuthorityAddress.ShouldNotBeNull().ShouldMatch(@"^http://\d+\.\d+\.\d+\.\d+:5050/ca\.crt$");
+        var none = new ServerSettingsViewModel(
+            SetupWithPin(NewPin(), network: true, httpsPort: 5443, authority: true, lan: null));
+        none.SecureAddress.ShouldBeNull();
+        none.AuthorityAddress.ShouldBeNull();
     }
 
     [Fact]
@@ -426,7 +432,9 @@ public sealed class ServerSetupTests : IDisposable
         var page = await client.GetStringAsync("/settings");
 
         page.ShouldContain("Web port");
-        page.ShouldContain("restart");
+        // Each of the two settings that waits for a restart says so beside it.
+        page.ShouldContain("A new port is used after a restart.");
+        page.ShouldContain("It needs a PIN, and a restart to take effect.");
         page.ShouldNotContain("Categories");
         page.ShouldNotContain("<h3>Monitor</h3>");
         page.ShouldContain("href=\"settings\"");

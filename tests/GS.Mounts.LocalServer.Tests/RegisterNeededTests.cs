@@ -15,6 +15,7 @@
  */
 using System.Diagnostics;
 using System.Net;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.LocalServer.Com;
@@ -213,8 +214,8 @@ public sealed class RegisterNeededTests : IDisposable
 
         page.ShouldContain(">Register</button>");
         page.ShouldContain(">Check registration</button>");
-        page.ShouldNotContain(">Register names again</button>");
-        page.ShouldNotContain(">Register server</button>");
+        // One button registers everything.
+        Regex.Count(page, "<button[^>]*>\\s*Register[^<]*</button>").ShouldBe(1);
         page.ShouldNotContain("registration-dialog");
         _started.ShouldBeEmpty();
     }

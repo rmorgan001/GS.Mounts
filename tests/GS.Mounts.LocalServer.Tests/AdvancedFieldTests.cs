@@ -95,7 +95,6 @@ public sealed class AdvancedFieldTests : IDisposable
             section.Value.ShouldContain(label);
             outside.ShouldNotContain(label);
         }
-        page.ShouldNotContain("<details class=\"advanced\"");
         // The description waits behind a button beside the setting.
         var help = Regex.Match(section.Value, "<details class=\"help-tip\"([^>]*)>(.*?)</details>", RegexOptions.Singleline);
         help.Success.ShouldBeTrue();

@@ -89,7 +89,9 @@ public sealed class GuidedTourTests : IDisposable
         var page = await Page("/settings", on: true);
 
         page.ShouldContain("name=\"WizardGuide\"");
-        page.IndexOf("name=\"GuidedTours\"", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("name=\"WizardGuide\"", StringComparison.Ordinal));
+        var tours = page.IndexOf("name=\"GuidedTours\"", StringComparison.Ordinal);
+        tours.ShouldBeGreaterThan(0);
+        tours.ShouldBeLessThan(page.IndexOf("name=\"WizardGuide\"", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -174,8 +176,8 @@ public sealed class GuidedTourTests : IDisposable
         var on = await Page("/quickstart", on: true);
         var off = await Page("/quickstart", on: false);
 
-        on.ShouldContain("quick-start-tour");
-        on.ShouldContain("Tour");
+        // What it says names the button to press.
+        Regex.Match(on, "<p class=\"quick-start-tour\">(.*?)</p>").Groups[1].Value.ShouldContain("“Tour”");
         off.ShouldNotContain("quick-start-tour");
     }
 
@@ -259,7 +261,6 @@ public sealed class GuidedTourTests : IDisposable
     {
         var topic = TourSteps.Topics.Single(t => t.Name == "Phone");
 
-        topic.Name.ShouldBe("Phone");
         topic.Steps.Select(s => TourSteps.PageOf(s, 2)).Distinct().ShouldBe(["settings", "mount/2/setup", "hc/2"]);
         // In the order things must be done. The code for a mount is not on its setup page until the server has been
         // restarted with network access on, and a step whose part is not on the page is passed over without a word:

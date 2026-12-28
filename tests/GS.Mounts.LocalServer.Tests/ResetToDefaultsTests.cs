@@ -16,7 +16,10 @@
 using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Timing;
+using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
@@ -26,7 +29,7 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The move rates, pulse rates and driver settings dialogs each go back to their defaults.</summary>
 public sealed class ResetToDefaultsTests : IDisposable
 {
-    private readonly SessionHarness _h = new();
+    private readonly SessionHarness _h = new(new DriverWithADialog());
 
     public ResetToDefaultsTests() => _h.Configure(1, s => s with
     {
@@ -70,15 +73,29 @@ public sealed class ResetToDefaultsTests : IDisposable
         Saved.MoveRates[0].ShouldBe(0.5);
     }
 
+    // Neither of the server's drivers has a setting for a dialog of its own now, so the tests bring one that does:
+    // without it the dialog's reset would have nothing to change.
+    private void ChooseTheDriverWithADialog() => _h.Settings.UpdateSlot(1, s => s with
+    {
+        DriverId = DriverWithADialog.Id,
+        DriverSettings = new JsonObject { [DriverWithADialog.Field] = 9, ["maximumRate"] = 9, ["unlisted"] = 1 }
+    });
+
     [Fact]
     public void Driver_settings_go_back_to_the_driver_s_defaults_keeping_what_it_does_not_list()
     {
+        ChooseTheDriverWithADialog();
         var view = View();
+        view.DialogFields.Select(f => f.Key).ShouldBe([DriverWithADialog.Field]);
+        view.Fields[DriverWithADialog.Field].ShouldBe("9");
+
         view.ResetPart(SetupPart.Driver);
 
+        view.Fields[DriverWithADialog.Field].ShouldBe("4");
         // The advanced settings are on the page, with a button of their own.
         view.Fields["maximumRate"].ShouldBe("9");
         view.Save().ShouldBeTrue(view.ErrorMessage);
+        ((int)Saved.DriverSettings[DriverWithADialog.Field]!).ShouldBe(4);
         ((int)Saved.DriverSettings["unlisted"]!).ShouldBe(1);
     }
 
@@ -88,13 +105,18 @@ public sealed class ResetToDefaultsTests : IDisposable
     [InlineData(SetupPart.Driver)]
     public void Cancel_undoes_a_reset(SetupPart part)
     {
+        ChooseTheDriverWithADialog();
         var view = View();
+        (string, string, string, string, string) Boxes() => (view.MoveRates[0], view.PulseRows[0].Rate,
+            view.PulseRows[0].Duration, view.Fields[DriverWithADialog.Field], view.Fields["maximumRate"]);
+        var before = Boxes();
         var undo = view.Remember(part);
 
         view.ResetPart(part);
+        Boxes().ShouldNotBe(before); // there is something to undo
         undo();
 
-        (view.MoveRates[0], view.PulseRows[0].Duration, view.Fields["maximumRate"]).ShouldBe(("0.5", "250", "9"));
+        Boxes().ShouldBe(before);
     }
 
     // A box that cannot be typed in is not changed behind the person's back.
@@ -122,5 +144,28 @@ public sealed class ResetToDefaultsTests : IDisposable
 
         // The driver dialog, the health thresholds and the advanced section; the rate cards have a plain Reset.
         Regex.Count(page, "<button [^>]*>Reset to defaults</button>").ShouldBe(3);
+    }
+
+    /// <summary>The simulator with one more setting, which its setup offers in a dialog.</summary>
+    private sealed class DriverWithADialog : IMountDriverFactory, IDriverSettingsDescriptor
+    {
+        public const string Id = "Dialog";
+        public const string Field = "dialogNumber";
+
+        private readonly SimulatorDriverFactory _simulator = new();
+
+        public string DriverId => Id;
+
+        public bool UsesPort => false;
+
+        public IDriverSettingsDescriptor Settings => this;
+
+        public IReadOnlyList<DriverSettingField> Fields =>
+            [.. _simulator.Settings.Fields, new(Field, SettingFieldType.Integer, "DialogNumber", Default: "4")];
+
+        public void Validate(SlotSettings slot) => _simulator.Validate(slot);
+
+        public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter) =>
+            _simulator.Create(slot, clock, waiter);
     }
 }

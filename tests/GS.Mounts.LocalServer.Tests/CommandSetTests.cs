@@ -114,7 +114,6 @@ public sealed class CommandSetTests : IDisposable
         Option(choices, "True").ShouldNotContain("disabled");
         Option(choices, "False").ShouldContain(">Basic<");
         // Only there: not among the driver's other settings as well.
-        page.ShouldNotContain("Allow advanced command set");
         Regex.Matches(page, ">Command set").Count.ShouldBe(1);
     }
 

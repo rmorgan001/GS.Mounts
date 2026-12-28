@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
@@ -401,11 +402,10 @@ public sealed class DataFolderTests : IDisposable
 
         var page = await Page("/settings", new SupportTools(snapshots, _logs, null, false, _ => { }, Choices));
 
-        // Said once, above the button, and not again on it.
+        // Said once, in the button's own help.
         page.ShouldContain("observing site locations");
+        Regex.Count(page, "site locations", RegexOptions.IgnoreCase).ShouldBe(1);
         page.ShouldContain("Create support package</button>");
-        page.ShouldNotContain("support copy");
-        page.ShouldNotContain("includes site locations");
         page.ShouldNotContain("Using support data");
         page.ShouldNotContain("class=\"support-package\" disabled");
     }

@@ -247,12 +247,11 @@ public sealed class MountOptionTests : IDisposable
 
         var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
 
-        foreach (var words in new[]
-                 {
-                     "Refraction", "Temperature", "Tracking rates (″/s)", "Sidereal", "Solar", "Lunar", "King",
-                     "Reset", "Sync limit on"
-                 })
+        foreach (var words in new[] { "Refraction", "Temperature", "Tracking rates (″/s)", "Reset", "Sync limit on" })
             page.ShouldContain(words);
+        // Each rate by its box: a name alone may be part of another word, as "King" is of "Tracking".
+        foreach (var rate in new[] { "Sidereal", "Solar", "Lunar", "King" })
+            Regex.IsMatch(page, $"<label>{rate} <input ").ShouldBeTrue(rate);
         Regex.IsMatch(page, "<select[^>]*class=\"temperature-unit\"").ShouldBeTrue();
     }
 }

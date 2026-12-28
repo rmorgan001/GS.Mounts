@@ -39,12 +39,16 @@ namespace GS.Mounts.LocalServer.Web;
 /// <param name="removeUserRegistration">
 /// Removes this user's own registration; the real one if not given and processes are real.
 /// </param>
+/// <param name="lanAddress">
+/// This computer's address on the network, or null for none; asked of Windows if not given.
+/// </param>
 public sealed class ServerSetup(
     ISettingsService settings, IMountClock clock, int listeningPort, IAscomProfile? profile = null,
     RegistrationCheck? check = null, Func<bool>? administrator = null,
     Func<ProcessStartInfo, int>? run = null, SlotManager? slots = null,
     Action? removeUserRegistration = null, AccessPin? pin = null, bool network = false,
-    int? httpsPort = null, bool authority = false, ISecretStore? secrets = null, IMonitor? monitor = null) : IServerSetup
+    int? httpsPort = null, bool authority = false, ISecretStore? secrets = null, IMonitor? monitor = null,
+    Func<string?>? lanAddress = null) : IServerSetup
 {
     public IReadOnlyList<string> ConnectedMounts =>
         slots is null ? [] : [.. slots.Sessions.Where(s => s.IsRunning).Select(s => SlotLabel.ChooserName(s.Slot))];
@@ -114,8 +118,10 @@ public sealed class ServerSetup(
     public bool PinSet => pin?.IsSet ?? false;
 
     // The address a phone reaches this computer at, or null with no network to serve or none to be reached on.
-    private string? LanAddress => network
-        ? System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
+    private string? LanAddress => network ? (lanAddress ?? FirstLanAddress)() : null;
+
+    private static string? FirstLanAddress() =>
+        System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces()
             .Where(n => n.OperationalStatus == System.Net.NetworkInformation.OperationalStatus.Up
                         && n.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Loopback)
             .SelectMany(n => n.GetIPProperties().UnicastAddresses)
@@ -123,8 +129,7 @@ public sealed class ServerSetup(
             .Where(a => a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
                         && !a.ToString().StartsWith("169.254", StringComparison.Ordinal))
             .Select(a => a.ToString())
-            .FirstOrDefault()
-        : null;
+            .FirstOrDefault();
 
     public string? PhoneAddress => LanAddress is { } lan ? $"http://{lan}:{listeningPort}/hc" : null;
 

@@ -137,7 +137,7 @@ public sealed class CoordinateBarTests : IDisposable
             head.ShouldContain(word);
         Regex.Matches(page, "class=\"cp-state\"").Count.ShouldBe(1);
         // The coordinates are in the bar only.
-        Regex.Matches(page, "<dt>Right ascension</dt>").ShouldBeEmpty();
+        Regex.Matches(page, "<dt>(Ra|Right ascension)</dt>").Count.ShouldBe(1);
         page.ShouldContain("<dt>Axis 1</dt>");
     }
 

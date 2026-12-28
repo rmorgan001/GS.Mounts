@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Net.Sockets;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
@@ -312,7 +313,8 @@ public sealed class DashboardTests : IDisposable
 
         overview.ShouldContain("href=\"mount/1\"");
         page.ShouldContain("GS Mount 1");
-        page.ShouldContain("Connect");
+        // The button itself: "Connect" is also part of "Disconnect" and of "connected".
+        Regex.IsMatch(page, "<button [^>]*>\\s*Connect\\s*</button>").ShouldBeTrue(page);
         (await absent.Content.ReadAsStringAsync()).ShouldContain("no such mount", Case.Insensitive);
     }
 }
