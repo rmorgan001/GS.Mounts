@@ -8,6 +8,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+## [0.1.15] - 2026-12-28
+
 ### Added
 
 - **Server Settings, Mark notices as Read:** a new tick in the Notices section, on to start with. Notices are marked as read when closed on the tab pages. Unticked, closing a notice only takes it off the page, and it stays unread on the Notices page.
