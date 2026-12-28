@@ -572,14 +572,17 @@ public sealed class TelescopeTests : IDisposable
         telescope.Connected = true;
 
         // The mount stands still, so its right ascension goes on with the sidereal time: the state's is looked for
-        // between a reading made before it and one made after, however long apart this computer makes them.
+        // between a reading made before it and one made after, however long apart this computer makes them. A new
+        // sample reports the moment it was measured, a little before the one a position carried forward was worked
+        // out for, so a reading may step back by that much: 0.01 h is far more than that, and far less than the hour
+        // between the epochs.
         var before = telescope.RightAscension;
         var state = Items<IStateValue>(telescope.DeviceState.GetEnumerator()).ToDictionary(v => v.Name, v => v.Value);
         var after = telescope.RightAscension;
 
         var ra = (double)state["RightAscension"]!;
-        Angles.Normalize12(ra - before).ShouldBeGreaterThan(-1e-6);
-        Angles.Normalize12(after - ra).ShouldBeGreaterThan(-1e-6);
+        Angles.Normalize12(ra - before).ShouldBeGreaterThan(-0.01);
+        Angles.Normalize12(after - ra).ShouldBeGreaterThan(-0.01);
         // At home the mount points at the pole, which the moved sky puts five degrees off in J2000.
         var declination = (double)state["Declination"]!;
         declination.ShouldBe(system == Core.Domain.EquatorialSystem.J2000 ? -85 : -90, 0.001);
