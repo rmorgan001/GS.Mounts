@@ -234,7 +234,6 @@ public sealed class MountApiTests : IDisposable
         simulator.MaximumRate = 0.5;
         simulator.LatencyMilliseconds = 30;
         api.AxisSlew(2, -4);
-        Thread.Sleep(1000);
 
         // A rate comes from two samples a moment apart, so a busy computer can put one reading out.
         Wait(() => Math.Abs(api.GetSnapshot().Axis2Rate - -0.5) <= 0.05, "axis 2 to move at the new maximum rate");

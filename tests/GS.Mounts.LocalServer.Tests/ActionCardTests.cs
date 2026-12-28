@@ -67,8 +67,8 @@ public sealed class ActionCardTests : IDisposable
     {
         var page = await Dashboard();
 
-        page.ShouldNotContain("card-target");
-        page.ShouldNotContain("<h3>Target</h3>");
+        // No boxes to type a target into, under whatever heading.
+        page.ShouldNotContain("Right ascension (h)");
         page.ShouldNotContain("goto-dialog");
         page.ShouldNotContain("<h3>Tracking</h3>");
     }

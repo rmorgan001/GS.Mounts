@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Net;
+using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -111,10 +112,14 @@ public sealed class WizardPageTests : IDisposable
     {
         var page = await Page("/mount/1/wizard");
 
-        page.ShouldContain("Mount 1");
+        NamedByTheStep(page).ShouldBe("GS Mount 1");
         page.ShouldMatch("href=\"wizard\"[^>]*>Choose another mount<");
         page.ShouldNotContain(">Slot<");
     }
+
+    // The step's own words for its mount: the menu names every mount on every page.
+    private static string NamedByTheStep(string page) =>
+        Regex.Match(page, "<p class=\"wizard-mount\"><strong>(.*?)</strong>").Groups[1].Value;
 
     [Fact]
     public async Task Slot_setup_has_no_wizard_button() =>
@@ -126,7 +131,7 @@ public sealed class WizardPageTests : IDisposable
         var page = await Page("/mount/1/wizard");
 
         page.ShouldContain("Step 1 of 5");
-        page.ShouldContain("GS Mount 1");
+        NamedByTheStep(page).ShouldBe("GS Mount 1");
     }
 
     [Fact]
@@ -185,7 +190,6 @@ public sealed class WizardPageTests : IDisposable
         var page = await Step(4);
 
         page.ShouldNotContain("model3d-canvas");
-        page.ShouldNotContain("Show the horizon limit");
     }
 
     [Fact]

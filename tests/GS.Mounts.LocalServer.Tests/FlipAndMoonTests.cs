@@ -13,7 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using System.Net;
 using System.Text.RegularExpressions;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
@@ -23,26 +22,8 @@ using Shouldly;
 namespace GS.Mounts.LocalServer.Tests;
 
 /// <summary>The Flip SoP action, and the moon behind a mount not connected.</summary>
-public sealed class FlipAndMoonTests : IDisposable
+public sealed class FlipAndMoonTests : ActionsPageTest
 {
-    private readonly SessionHarness _h = new();
-
-    public void Dispose() => _h.Dispose();
-
-    private MountPanel Panel() => new(_h.Slots[1], _h.Settings, new PulseHistory());
-
-    private async Task<T> Served<T>(Func<HttpClient, Task<T>> get)
-    {
-        var port = TestPort.Next();
-        await using var host = await WebUiHost.StartAsync(
-            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
-        using var client = new HttpClient { BaseAddress = host.Address };
-        return await get(client);
-    }
-
-    private Task<string> Page(string path) =>
-        Served(async c => WebUtility.HtmlDecode(await c.GetStringAsync(path)));
-
     [Theory]
     [InlineData("/mount/1")]
     [InlineData("/mount/1/actions")]
@@ -91,115 +72,6 @@ public sealed class FlipAndMoonTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/mount/1")]
-    [InlineData("/mount/1/actions")]
-    public async Task The_park_button_is_marked_while_the_mount_is_parked(string path)
-    {
-        _h.Slots[1].Connect(MountPanel.Client);
-        (await Page(path)).ShouldNotContain("park-parked");
-
-        Panel().Park();
-        SessionHarness.Until(() => Panel().Read().Snapshot is { AtPark: true }, "the park", 60);
-        var page = await Page(path);
-
-        Regex.IsMatch(page, "<span class=\"action-state park-state park-parked\" title=\"Parked\"").ShouldBeTrue(page);
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Parked\">✔</span>").ShouldBeTrue(page);
-        Regex.Count(page, "class=\"action-mark\"").ShouldBe(1);
-    }
-
-    [Theory]
-    [InlineData("/mount/1")]
-    [InlineData("/mount/1/actions")]
-    [Trait("Category", "Slow")]
-    public async Task The_GoTo_button_is_marked_while_a_goto_is_under_way(string path)
-    {
-        _h.Slots[1].Connect(MountPanel.Client);
-        var panel = Panel();
-        panel.SetTracking(true);
-        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
-        (await Page(path)).ShouldNotContain("goto-running");
-
-        // Far from home, so that the page is read while the mount is still on its way.
-        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 4) % 24, 0));
-        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.RaDec }, "the slew to start");
-        var page = await Page(path);
-
-        Regex.IsMatch(page, "<span class=\"action-state goto-state goto-running\" title=\"GoTo in progress\"").ShouldBeTrue(page);
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"GoTo in progress\">✔</span>").ShouldBeTrue(page);
-
-        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "the slew to end", 120);
-        (await Page(path)).ShouldNotContain("goto-running");
-    }
-
-    [Theory]
-    [InlineData("/mount/1")]
-    [InlineData("/mount/1/actions")]
-    public async Task The_tracking_button_is_marked_while_tracking(string path)
-    {
-        _h.Slots[1].Connect(MountPanel.Client);
-        var panel = Panel();
-        (await Page(path)).ShouldNotContain("tracking-on");
-
-        panel.SetTracking(true);
-        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
-        var page = await Page(path);
-
-        Regex.IsMatch(page, "<span class=\"action-state tracking-state tracking-on\" title=\"Tracking on\"").ShouldBeTrue(page);
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Tracking on\">✔</span>").ShouldBeTrue(page);
-    }
-
-    [Theory]
-    [InlineData("/mount/1")]
-    [InlineData("/mount/1/actions")]
-    [Trait("Category", "Slow")]
-    public async Task The_Find_home_button_is_marked_while_the_mount_goes_home(string path)
-    {
-        _h.Slots[1].Connect(MountPanel.Client);
-        var panel = Panel();
-        panel.SetTracking(true);
-        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
-        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 4) % 24, 0));
-        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "the slew away", 120);
-        (await Page(path)).ShouldNotContain("homing");
-
-        panel.FindHome();
-        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.Home }, "the way home");
-        var page = await Page(path);
-
-        Regex.IsMatch(page, "<span class=\"action-state home-state homing\" title=\"Finding home\"").ShouldBeTrue(page);
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Finding home\">✔</span>").ShouldBeTrue(page);
-        page.ShouldNotContain("auto-homing");
-
-        SessionHarness.Until(() => panel.Read().Snapshot is { Slew: SlewState.None }, "home", 120);
-        (await Page(path)).ShouldNotContain("homing");
-    }
-
-    [Theory]
-    [InlineData("/mount/1")]
-    [InlineData("/mount/1/actions")]
-    public async Task The_Auto_home_button_is_marked_while_an_auto_home_runs(string path)
-    {
-        _h.Slots[1].Connect(MountPanel.Client);
-        var panel = Panel();
-        (await Page(path)).ShouldNotContain("auto-homing");
-
-        panel.AutoHome();
-        SessionHarness.Until(() =>
-        {
-            var seen = panel.Read().Snapshot!;
-            if (seen.Slew == SlewState.Home) seen.AutoHoming.ShouldBeTrue();
-            return seen.AutoHoming;
-        }, "the auto home");
-        var page = await Page(path);
-
-        Regex.IsMatch(page, "<span class=\"action-state auto-home-state auto-homing\" title=\"Auto home running\"").ShouldBeTrue(page);
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Auto home running\">✔</span>").ShouldBeTrue(page);
-        // Find home is not what is under way.
-        page.ShouldNotContain("title=\"Finding home\"");
-        panel.Abort();
-    }
-
-    [Theory]
     [InlineData("/mount/1", EquatorialSystem.Topocentric, "Topocentric")]
     [InlineData("/mount/1", EquatorialSystem.J2000, "J2000")]
     public async Task The_coordinates_in_use_are_shown_beside_the_time_at_the_foot(string path, EquatorialSystem system, string words)
@@ -210,39 +82,6 @@ public sealed class FlipAndMoonTests : IDisposable
         var page = await Page(path);
 
         Regex.IsMatch(page, $"<dt>UTC</dt><dd>[^<]*</dd></div>\\s*<div><dt>Coordinates</dt><dd>{words}</dd>").ShouldBeTrue(page);
-    }
-
-    [Theory]
-    [InlineData("/mount/1")]
-    [InlineData("/mount/1/actions")]
-    [Trait("Category", "Slow")]
-    public async Task The_button_is_marked_while_the_mount_is_being_flipped(string path)
-    {
-        _h.Settings.UpdateSlot(1, s => s with { Limits = new(-90, 45, 45) });
-        _h.Slots[1].Connect(MountPanel.Client);
-        var panel = Panel();
-        panel.SetTracking(true);
-        SessionHarness.Until(() => panel.Read().Snapshot is { Tracking: true }, "tracking");
-        panel.Slew(new EquatorialCoordinates((panel.Read().Snapshot!.SiderealTimeHours + 1) % 24, 40));
-        SessionHarness.Until(() => panel.Read() is { Snapshot.Slew: SlewState.None, FlipAvailable: true }, "the flip zone", 90);
-
-        panel.FlipSideOfPier();
-        SessionHarness.Until(() => panel.Read().Snapshot is { Flipping: true }, "the flip to start");
-        var page = await Page(path);
-
-        Regex.IsMatch(page, "<span class=\"action-state flip-sop flip-running\" title=\"[^\"]*Flip in progress\"").ShouldBeTrue(page);
-        Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Flip in progress\">✔</span>").ShouldBeTrue(page);
-        // The slew is the flip, not a goto of its own.
-        page.ShouldNotContain("goto-running");
-
-        SessionHarness.Until(() =>
-        {
-            var seen = panel.Read().Snapshot!;
-            // Never a slew without its kind, which would mark GoTo for a moment.
-            if (seen.Slew is SlewState.RaDec or SlewState.AltAz) seen.Flipping.ShouldBeTrue();
-            return seen is { Slew: SlewState.None, Flipping: false };
-        }, "the flip to end", 120);
-        (await Page(path)).ShouldNotContain("flip-running");
     }
 
     [Fact]

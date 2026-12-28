@@ -89,11 +89,11 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 ## Screens
 
 Menu, just above Logs: `Notices (3)`. No number when nothing is unread. The number takes the colour of the most
-serious unread notice: red for Error or Critical, amber for Warning, grey for Info.
+serious unread notice (see **Colours of the levels** below).
 
 ```
 Notices                    [Mark all read] [Remove read] [Export]
-[Unread (3)] [All]         Mount: All v    Level: All v
+[Unread (3)] [Read (5)]    Mount: All v    Level: All v
 
 Mount 1                                             [Mark read]
   Error    22:14  Slew timed out
@@ -108,10 +108,10 @@ Server                                              [Mark read]
 - Each row keeps the go-to-mount and go-to-logs links, details, count, and an ended mark.
 - **Tabs** (owner, 2026-12-21): the Notices page has one tab for each mount and one for the server, in place of the
   mount filter and the groups. A tab shows one circle with how many unread notices it holds, in the colour of the most
-  serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most red, then
-  amber, then information, else on Mount 1 (or on the mount the address names; an address whose `slot` is not a mount or the server names none,
-  here and on the Logs page). Mark all read,
-  Remove read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
+  serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most critical
+  notices, then errors, then warnings, then information, else on Mount 1 (or on the mount the address names; an
+  address whose `slot` is not a mount or the server names none, here and on the Logs page). Mark all read,
+  Remove read, the Unread and Read tabs, the severity filter and Export CSV all act on the tab you are on, and the
   export file is named for it. The header badge (and the "more" button of the corner messages) goes to the Notices
   page (owner, 2026-12-21); the slide-over panel is gone.
 - **No "Go to" link, and the logs link opens the session log** (owner, 2026-12-21): a notice no longer links to its
@@ -120,8 +120,37 @@ Server                                              [Mark read]
 - **A click marks a notice read** (owner, 2026-12-21); a notice has no Mark read button of its own. An unread notice
   says so when pointed at, and can be marked from the keyboard with Enter or Space. A click on one of its links marks
   it too. **(call)** The buttons at the head of a group and "Mark all read" stay.
+- **Unread and Read** (owner, 2026-12-27): the two buttons are **Unread (N)** and **Read (N)**, in place of Unread
+  and All. A notice is on one list or the other: Unread holds only those not yet read, and Read only those read, one
+  whose message was closed on a page among them. A notice marked read goes to Read at once. This withdraws the rule
+  of 2026-12-21, under which one marked read on the page stayed on the Unread list, dimmed, until Remove read: the
+  owner found the button saying "Unread (0)" over a list of dimmed notices. The order, the search and the severity
+  list apply to both lists (owner, 2026-12-27), and each button's number is what its list holds as the search and the
+  severity list narrow it. **(call)** A read notice that colours its mount again is on Unread, where a click quietens
+  it; Mark all read is disabled on Read; Export CSV writes both lists, narrowed alike, since neither list now holds
+  everything; a row is no longer dimmed for being read, only for having ended.
+- **Messages at the foot of a page** (owner's report, 2026-12-27): the strip that holds them has the page's colour
+  for its own, so that the page does not show through the gaps between several messages, and it ends beside the
+  messages in the corner with the bar that scrolls it at its own edge. The developer's Make test notices button adds
+  one more message at the foot with each press, so that many can be had at once.
+- **Colours of the levels** (owner, 2026-12-28; before, errors and critical notices shared one red): in the Day and
+  Dark themes critical is red, errors orange, warnings yellow, information blue, and any other message green. Dusk,
+  Night and Custom keep to their theme's colours (Night is red only, to keep night vision; each notice names its
+  level). The colours are one set of names in the style sheet (`--level-critical`, `--level-error` and so on), used by
+  the Notices rows, the messages at the foot of a page, the pop-up messages, every count, and the dot beside a mount.
+  The tray picture's spot is red, orange or gold for the worst thing still so. The mounts' health colours are a
+  different thing and are unchanged.
+- **A message and its notice have one colour** (owner's report, 2026-12-28): a message box at the foot of a page has
+  the colour of the notice that tells of it: what the page told of its own failure, or an alert in just the same words,
+  as a mount's fault is. Closing such a box marks that notice read. A box that no notice tells of has the level the
+  page gives it: a mount's failure an error, its fault critical, a stale position and other cautions a warning, a
+  refusal or failure a warning, and a hint none (green). A success stays green.
 - The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
-  unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
+  unread, with a count of its own for critical, errors, warnings and information (owner, 2026-12-28; four fit the
+  header of a 900-pixel window). Its total equals the menu's. A pop-out window has no header, and the counts float
+  in its corner: at 360 pixels wide or less (the hand control, actions and gauges windows) four would cover the
+  mount's name, so only the critical and error counts show where there are any (owner: "if not just show errors and
+  critical"). The button's tip still tells all four.
 - Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread
   conditions not yet ended, Warning or worse, and this run's unread events that are Error or Critical, such as
   logged errors and the emergency stop. Warning events, page failures, Info and anything saved by an earlier run
@@ -147,10 +176,11 @@ them. The tick is still the owner's to take off.
 
 ## Saving
 
-- `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 red (Error or Critical) and the last 99
-  amber (Warning), and 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its colour goes first (first in, first out), read or not.
+- `notices.json` in the data folder, holding the same limit: for each mount, and for the server, the last 99 Error or
+  Critical, the last 99 Warning and the last 99 Info (owner, 2026-12-21). As a new notice is added the oldest of its
+  group goes first (first in, first out), read or not.
   A condition that has not ended is passed over (2026-12-24): it may be colouring its mount's health, and nothing would
-  raise it again. So a colour holding 99 conditions that are all still present grows past 99 until they end.
+  raise it again. So a group holding 99 conditions that are all still present grows past 99 until they end.
 - Saved shortly after a change and at shutdown. Not written under `/simulate-all` or a bad data folder override.
 - A save that fails, as when another program has the file open, is tried again every 10 s until it is made, and one
   warning is logged. The save at shutdown is tried five times in all, half a second apart, and one warning is logged

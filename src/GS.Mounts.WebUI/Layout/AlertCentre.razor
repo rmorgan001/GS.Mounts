@@ -12,22 +12,26 @@
    script alone, and shows the notices in the window that opened it. *@
 @if (_view is not null)
 {
+    var criticals = _view.Criticals;
     var errors = _view.Errors;
     var warnings = _view.Warnings;
     var infos = _view.Infos;
     <div class="alert-centre @(Floating ? "floating" : "")">
-        @if (errors + warnings + infos > 0)
+        @if (criticals + errors + warnings + infos > 0)
         {
-            <button type="button" class="alert-badge"
-                    aria-label="@Text["AlertsOpen", errors, warnings, infos]" title="@Text["AlertsOpen", errors, warnings, infos]"
-                    @attributes="Click(GoToNotices)">
+            var told = Text["AlertsOpen", criticals, errors, warnings, infos];
+            <button type="button" class="alert-badge" aria-label="@told" title="@told" @attributes="Click(GoToNotices)">
+                @if (criticals > 0)
+                {
+                    <span class="badge critical">@criticals</span>
+                }
                 @if (errors > 0)
                 {
-                    <span class="badge red">@errors</span>
+                    <span class="badge error">@errors</span>
                 }
                 @if (warnings > 0)
                 {
-                    <span class="badge amber">@warnings</span>
+                    <span class="badge warning">@warnings</span>
                 }
                 @if (infos > 0)
                 {
@@ -49,7 +53,8 @@
                             }
                             <p>@toast.Alert.Message</p>
                         </div>
-                        <button type="button" aria-label="@Text["Close"]" @onclick="() => _toasts.Dismiss(toast.Alert.Id)" title="@Text["HintDismiss"]">✕</button>
+                        <button type="button" aria-label="@Text["Close"]" title="@Text["HintDismiss"]"
+                                @onclick="() => _toasts.Dismiss(toast.Alert.Id, ClosingReads())">✕</button>
                     </div>
                 }
                 @if (_toasts.More > 0)
@@ -118,7 +123,7 @@
         _toasts.Warnings = (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ToastWarnings() == true;
         ChooseLevels();
         _toasts.Refresh();
-        var now = $"{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
+        var now = $"{_view.Criticals}|{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
                   + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"));
         if (now == _drawn) return;
         _drawn = now;
@@ -145,6 +150,10 @@
     };
 
     private void GoToNotices() => Navigation.NavigateTo("notices");
+
+    // Asked at each closing, as it is changed on the settings page.
+    private bool ClosingReads() =>
+        (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ClosingReads != false;
 
     public void Dispose()
     {

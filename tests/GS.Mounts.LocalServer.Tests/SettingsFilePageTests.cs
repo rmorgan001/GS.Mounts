@@ -75,23 +75,22 @@ public sealed class SettingsFilePageTests : IDisposable
         (await client.GetAsync(path)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
-    [Theory]
-    [InlineData("/settings", "export/server", false)]
-    public async Task The_page_offers_export_and_import(string path, string export, bool connected)
+    [Fact]
+    public async Task The_page_offers_export_and_import()
     {
-        if (connected) _h.Slots[1].Connect(1);
+        // The server's own file touches no mount, so it is offered even while one is connected.
+        _h.Slots[1].Connect(1);
         var (host, client) = await Serving();
         await using var _ = host;
         using var __ = client;
 
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync(path));
+        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/settings"));
 
-        Regex.IsMatch(page, $"<a [^>]*href=\"{export}\"[^>]*download").ShouldBeTrue("no export link");
+        Regex.IsMatch(page, "<a [^>]*href=\"export/server\"[^>]*download").ShouldBeTrue("no export link");
         var input = Regex.Matches(page, "<input [^>]*>").Select(m => m.Value)
             .SingleOrDefault(i => i.Contains("type=\"file\"") && i.Contains("accept=\".json\""));
         input.ShouldNotBeNull(string.Join(' ', Regex.Matches(page, "<input [^>]*file[^>]*>").Select(m => m.Value)));
-        input.Contains("disabled").ShouldBe(connected);
-        page.Contains("Disconnect GS Mount 1 to import").ShouldBe(connected);
+        input.ShouldNotContain("disabled");
         page.ShouldNotContain("Replace the settings");
     }
 

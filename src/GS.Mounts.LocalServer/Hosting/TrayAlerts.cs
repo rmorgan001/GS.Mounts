@@ -22,7 +22,8 @@ public enum TrayLevel
 {
     Normal,
     Warning,
-    Error
+    Error,
+    Critical
 }
 
 /// <summary>The tray as the present problems make it.</summary>
@@ -36,7 +37,10 @@ public sealed record TrayState(TrayLevel Level, string Tooltip, int Open)
         var open = alerts.Where(a => a.Problem).ToList();
         var errors = open.Count(a => a.Severity >= AlertSeverity.Error);
         var warnings = open.Count - errors;
-        var level = errors > 0 ? TrayLevel.Error : warnings > 0 ? TrayLevel.Warning : TrayLevel.Normal;
+        var level = open.Any(a => a.Severity == AlertSeverity.Critical) ? TrayLevel.Critical
+            : errors > 0 ? TrayLevel.Error
+            : warnings > 0 ? TrayLevel.Warning
+            : TrayLevel.Normal;
         return new TrayState(level, TrayText.Tooltip(errors, warnings), open.Count);
     }
 }

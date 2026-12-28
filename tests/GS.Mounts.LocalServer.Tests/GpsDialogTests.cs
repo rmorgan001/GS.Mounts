@@ -22,7 +22,10 @@ using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Shouldly;
+using SitesPage = GS.Mounts.WebUI.Pages.Sites;
 
 namespace GS.Mounts.LocalServer.Tests;
 
@@ -185,5 +188,33 @@ public sealed class GpsDialogTests : IDisposable
         // The GPS is a lookup on the sites page, not on the mount's card.
         Regex.IsMatch(page, "<button[^>]*>GPS</button>").ShouldBeFalse();
         page.ShouldNotContain("gps-dialog");
+        // There it is offered beside a site being typed in, when there is a receiver to ask.
+        (await ButtonsForANewSite(reader)).Contains("GPS").ShouldBe(reader);
+    }
+
+    // The sites page as it stands once "Add site" is pressed: what its buttons say.
+    private async Task<string[]> ButtonsForANewSite(bool reader)
+    {
+        var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<IJSRuntime>(new NoBrowser()).AddSingleton<ISiteManager>(_h.Sites);
+        if (reader) services.AddSingleton<IGpsReader>(_receiver);
+        using var renderer = new TestRenderer(services.BuildServiceProvider());
+        await renderer.Show(builder =>
+        {
+            builder.OpenComponent<SitesPage>(0);
+            builder.CloseComponent();
+        });
+        var (_, shown, _) = await renderer.Read();
+        await renderer.Fire(shown.Single(e => e.Name == "button" && e.Inner.Trim() == "Add site"));
+        var (_, form, _) = await renderer.Read();
+        renderer.Failures.ShouldBeEmpty();
+        return [.. form.Where(e => e.Name == "button").Select(e => e.Inner.Trim())];
+    }
+
+    private sealed class NoBrowser : IJSRuntime
+    {
+        public ValueTask<T> InvokeAsync<T>(string identifier, object?[]? args) => default;
+
+        public ValueTask<T> InvokeAsync<T>(string identifier, CancellationToken token, object?[]? args) => default;
     }
 }

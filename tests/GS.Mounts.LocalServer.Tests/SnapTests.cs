@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -33,7 +34,8 @@ public sealed class SnapTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private SnapSequencer Sequencer() => new(
+    // Timed by the computer's clock, unless a test gives a clock of its own.
+    private SnapSequencer Sequencer(TimeProvider? time = null) => new(
         (port, on) =>
         {
             if (_refuses(port, on)) throw new InvalidOperationException("The mount refused");
@@ -44,7 +46,7 @@ public sealed class SnapTests : IDisposable
             Interlocked.Increment(ref _dithers);
             return _dither();
         },
-        TimeProvider.System, (_, _) => { });
+        time ?? TimeProvider.System, (_, _) => { });
 
     private static SnapSettings Quick(
         int loops, double timer = 0.01, bool dither = false, int every = 1) => new()
@@ -104,19 +106,30 @@ public sealed class SnapTests : IDisposable
     [Fact]
     public void A_pause_holds_before_the_next_exposure()
     {
-        using var snap = Sequencer();
-        // An exposure long enough that the pause is asked for during the first, on a computer that sets this thread
-        // aside for a while between the two calls: asked for during the second, there would be no next to hold before.
+        // The test's own clock: the first exposure lasts until the test lets it pass.
+        var time = new FakeTimeProvider();
+        using var snap = Sequencer(time);
+        int Exposures() => _switched.Count(s => s is (1, true));
+        // Lets the clock go on until something is so.
+        void PassUntil(Func<bool> condition, string what) => SessionHarness.Until(() =>
+        {
+            time.Advance(TimeSpan.FromMilliseconds(100));
+            return condition();
+        }, what);
         snap.Start(1, Quick(loops: 2, timer: 1));
-        snap.Pause(1);
+        SessionHarness.Until(() => Exposures() == 1, "the first exposure");
 
-        SessionHarness.Until(() => snap.Read().Port1.Phase == SnapPhase.Paused, "the pause");
-        var taken = snap.Read().Port1.Taken;
-        taken.ShouldBeLessThan(2);
         snap.Pause(1);
-        Finished(snap);
+        PassUntil(() => snap.Read().Port1.Phase == SnapPhase.Paused, "the pause");
 
-        snap.Read().Port1.Taken.ShouldBe(2);
+        (snap.Read().Port1.Taken, Exposures()).ShouldBe((1, 1));
+        // However long it is left, nothing more is exposed.
+        time.Advance(TimeSpan.FromHours(1));
+        (snap.Read().Port1.Phase, Exposures()).ShouldBe((SnapPhase.Paused, 1));
+
+        snap.Pause(1);
+        PassUntil(() => !snap.Read().Port1.Running, "the sequence to end");
+        (snap.Read().Port1.Taken, Exposures()).ShouldBe((2, 2));
     }
 
     [Fact]

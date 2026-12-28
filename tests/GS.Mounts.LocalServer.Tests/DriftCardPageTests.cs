@@ -119,9 +119,12 @@ public sealed class DriftCardPageTests
     [InlineData(DriftPhase.Idle)]
     public async Task An_error_that_no_longer_stands_is_said_as_the_last_measured_and_never_with_a_way_to_turn(DriftPhase phase)
     {
+        // The way to turn and the turn at the base are in the state, as they are left there: the card does not say
+        // them of an error that no longer stands.
         var page = await Front(new DriftState
         {
             Stage = DriftStage.Azimuth, Phase = phase, LastErrorArcminutes = 1.5,
+            Advice = NudgeAdvice.KeepTurning, BaseTurnArcminutes = 2.4,
             Azimuth = new DriftStageState(DriftStatus.Adjusting, 1.5)
         });
 

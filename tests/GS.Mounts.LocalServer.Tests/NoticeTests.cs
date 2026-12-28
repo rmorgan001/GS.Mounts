@@ -204,6 +204,26 @@ public sealed class NoticeTests : IDisposable
         Regex.Matches(page, "Disconnect GS Mount 1").Count.ShouldBe(1);
     }
 
+    // Seen by the owner, 2026-12-27: with many messages at the foot of a page, the page behind showed through the
+    // gaps between them. The strip that holds them has the page's colour for its own, scrolls, and ends beside the
+    // messages in the corner, where before it ran on beneath them with the bar that scrolls it.
+    [Fact]
+    public void The_strip_of_messages_at_the_foot_is_solid_and_ends_beside_the_messages_in_the_corner()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+
+        var strip = Regex.Match(css, @"^\.page-notices \{([^}]*)\}", RegexOptions.Multiline);
+        strip.Success.ShouldBeTrue();
+        strip.Groups[1].Value.ShouldContain("background: var(--sky)");
+        strip.Groups[1].Value.ShouldContain("overflow-y: auto");
+        var beside = Regex.Match(css, @"^body:has\(\.toasts\) \.page-notices \{([^}]*)\}", RegexOptions.Multiline);
+        beside.Success.ShouldBeTrue();
+        beside.Groups[1].Value.ShouldContain("margin-right:");
+        beside.Groups[1].Value.ShouldNotContain("padding");
+    }
+
     // At the foot of the page it would lie behind the dialog that it is about.
     [Theory]
     [InlineData("ActionDialogs", "refused")]

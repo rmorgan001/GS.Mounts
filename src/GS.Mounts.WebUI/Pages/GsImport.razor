@@ -81,7 +81,7 @@
                     </label>
                     @if (group.Blocked is { } blocked)
                     {
-                        <Notice About="@(blocked)" Here="true">@blocked</Notice>
+                        <Notice Level="AlertSeverity.Warning" About="@(blocked)" Here="true">@blocked</Notice>
                     }
                     <table>
                         <tbody>

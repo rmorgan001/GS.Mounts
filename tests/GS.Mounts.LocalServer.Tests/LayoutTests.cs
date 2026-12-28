@@ -59,15 +59,21 @@ public sealed class LayoutTests : IDisposable
     }
 
     [Fact]
-    public async Task The_dashboard_shows_its_state_as_chips_and_groups_its_buttons()
+    public async Task The_dashboard_shows_its_state_as_lights_and_groups_its_buttons()
     {
         _h.Slots[1].Connect(1);
 
         var page = await Page("/mount/1");
 
-        page.ShouldNotContain("<span class=\"chip"); // the clients are a badge on the button
+        // A light to each part of the mount's state: just connected, it stands at home and does nothing.
+        var lights = Regex.Matches(page,
+            "<span class=\"flag (\\w*)\"><span class=\"dot\"[^>]*></span><span aria-hidden=\"true\">([^<]+)</span>");
+        lights.Select(m => (m.Groups[2].Value, m.Groups[1].Value)).ShouldBe(
+            [("Tracking", ""), ("Slewing", ""), ("Parked", ""), ("At home", "on"), ("Guiding", "")]);
+        // The clients are a badge on the connect button.
+        Regex.IsMatch(page, "<span class=\"client-badge\"[^>]*>1</span>").ShouldBeTrue(page);
+        page.ShouldNotContain("<span class=\"chip");
         Regex.Matches(page, "<div class=\"buttons\">").Count.ShouldBe(0);
         Regex.Matches(page, "<div class=\"stack\">").Count.ShouldBe(1);
-
     }
 }

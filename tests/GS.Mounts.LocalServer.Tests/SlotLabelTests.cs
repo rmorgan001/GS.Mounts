@@ -55,13 +55,13 @@ public sealed class SlotLabelTests : IDisposable
     public void The_third_line_says_what_the_slot_is(string name, string? driver, string? port, string line) =>
         SlotLabel.Details(2, name, driver, port, "(not configured)").ShouldBe(line);
 
-    private async Task<string> Page(string path)
+    private async Task<string> Page(string path, LogSource? logs = null)
     {
         _h.Configure(1, s => s with { DisplayName = "EQ6-R" });
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
-            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers));
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), logs: logs);
         using var client = new HttpClient { BaseAddress = host.Address };
         return WebUtility.HtmlDecode(await client.GetStringAsync(path));
     }
@@ -123,9 +123,22 @@ public sealed class SlotLabelTests : IDisposable
     [Fact]
     public async Task The_logs_filter_names_the_slots()
     {
-        var page = await Page("/logs");
+        // The page has its filters only where there are logs.
+        var folder = Directory.CreateTempSubdirectory("gsm-mon-").FullName;
+        try
+        {
+            using var monitor = new Infrastructure.Logging.MountMonitor(folder, _h.Clock, new MonitorSettings());
 
-        page.ShouldNotContain(">Mount 1<");
+            var page = await Page("/logs", new LogSource(monitor, folder));
+
+            var filter = Regex.Match(page, "data-filter=\"slot\".*?</details>", RegexOptions.Singleline).Value;
+            Regex.Matches(filter, "<input type=\"checkbox\"[^>]*>([^<]*)</label>").Select(m => m.Groups[1].Value.Trim())
+                .ShouldBe(["Server", .. Enumerable.Range(1, SlotSettings.SlotCount).Select(n => $"GS Mount {n}")]);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Fact]

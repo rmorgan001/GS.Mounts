@@ -48,8 +48,9 @@ public sealed class HelpTests : IDisposable
         link.Value.ShouldContain("href=\"help\"");
         link.Value.ShouldContain("target=\"gs-mounts-help\"");
         link.Value.ShouldContain("aria-label=\"Help\"");
-        header.IndexOf(link.Value, StringComparison.Ordinal)
-            .ShouldBeGreaterThan(header.IndexOf("STOP ALL", StringComparison.Ordinal));
+        var stop = header.IndexOf(">STOP ALL MOUNTS</button>", StringComparison.Ordinal);
+        stop.ShouldBeGreaterThan(0);
+        header.IndexOf(link.Value, StringComparison.Ordinal).ShouldBeGreaterThan(stop);
     }
 
     [Fact]
@@ -58,7 +59,8 @@ public sealed class HelpTests : IDisposable
         var page = await Page("/help");
 
         page.ShouldNotContain("<nav class=\"menu\"");
-        page.ShouldNotContain("STOP ALL</button>");
+        // The guide's words name the button, so it is the button itself that must not be there.
+        Regex.IsMatch(page, "<button[^>]*>\\s*STOP ALL MOUNTS\\s*</button>").ShouldBeFalse();
         var links = Regex.Matches(page, "href=\"help#([\\w-]+)\"").Select(m => m.Groups[1].Value).ToList();
         var sections = Regex.Matches(page, "<section id=\"([\\w-]+)\"").Select(m => m.Groups[1].Value).ToList();
         links.Count.ShouldBeGreaterThan(8);

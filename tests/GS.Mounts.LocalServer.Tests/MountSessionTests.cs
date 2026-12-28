@@ -13,9 +13,12 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Timing;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Infrastructure.Link;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Sessions;
@@ -111,16 +114,53 @@ public sealed class MountSessionTests : IDisposable
     [Fact]
     public async Task Connecting_is_reported_while_it_happens()
     {
-        _h.Configure(1, s => s with { DriverSettings = new() { ["latencyMilliseconds"] = 100 } });
-        var session = _h.Session();
+        // The mount is not made until the test says so: the connection is still under way when it is asked about,
+        // however long this computer takes to ask.
+        using var held = new HeldSimulator();
+        using var h = new SessionHarness(held);
+        h.Configure(1, s => s with { DriverId = held.DriverId });
+        var session = h.Session();
 
         var connecting = session.ConnectAsync(1);
 
-        session.IsConnecting(1).ShouldBeTrue();
-        session.IsConnected(1).ShouldBeFalse();
+        try
+        {
+            session.IsConnecting(1).ShouldBeTrue();
+            session.IsConnected(1).ShouldBeFalse();
+        }
+        finally
+        {
+            // A failure above ends the test at once, not when the mount stops waiting.
+            held.Release();
+        }
         await connecting;
         session.IsConnecting(1).ShouldBeFalse();
         session.IsConnected(1).ShouldBeTrue();
+    }
+
+    /// <summary>The simulator, except that it makes no mount until it is released.</summary>
+    private sealed class HeldSimulator : IMountDriverFactory, IDisposable
+    {
+        private readonly SimulatorDriverFactory _simulator = new();
+        private readonly ManualResetEventSlim _released = new();
+
+        public string DriverId => "Held";
+
+        public bool UsesPort => false;
+
+        public IDriverSettingsDescriptor Settings => _simulator.Settings;
+
+        public void Validate(SlotSettings slot) => _simulator.Validate(slot);
+
+        public void Release() => _released.Set();
+
+        // The limit keeps a test that fails before the release from waiting for ever.
+        public MountDevice Create(SlotSettings slot, IMountClock clock, IHighResolutionWaiter waiter) =>
+            _released.Wait(TimeSpan.FromSeconds(30))
+                ? _simulator.Create(slot, clock, waiter)
+                : throw new TimeoutException("The mount was not released to be made");
+
+        public void Dispose() => _released.Dispose();
     }
 
     [Fact]

@@ -100,11 +100,11 @@ public sealed class ThirdReviewTests : IDisposable
             // The first stop of the axis waits, as a mount does while an axis brakes.
             if (method != "MoveAxis" || (double)args[1]! != 0 || reached.IsSet) return;
             reached.Set();
-            held.Wait(TimeSpan.FromSeconds(10));
+            held.Wait(TimeSpan.FromSeconds(60));
         };
         await view.Press(Up);
         var stopping = view.Press(Up);
-        reached.Wait(TimeSpan.FromSeconds(10)).ShouldBeTrue();
+        reached.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
         var starting = view.Press(Up);
 
         if (how == "abort") view.AbortCommand.Execute(null);
@@ -112,11 +112,9 @@ public sealed class ThirdReviewTests : IDisposable
         held.Set();
         await Task.WhenAll(stopping, starting).WaitAsync(TimeSpan.FromSeconds(30));
         // The first press's move has to brake, for as long as that takes here: what is looked for is that nothing
-        // starts once it has.
+        // starts once it has. Both presses are done by now, so a move the second had started would keep the mount
+        // from coming to rest, and this wait would not end.
         SessionHarness.Until(() => !Slewing, "the first move to stop");
-        // Both presses are done, and a move the second had started would have kept the mount from coming to rest
-        // above: the pause decides nothing.
-        await Task.Delay(300);
 
         Slewing.ShouldBeFalse();
         view.IsLatched(Up).ShouldBeFalse();

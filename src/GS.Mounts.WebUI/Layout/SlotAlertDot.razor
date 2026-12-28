@@ -8,7 +8,7 @@
 @* A mount's dot in the menu while it has open alerts. *@
 @if (_worst is { } worst)
 {
-    <span class="alert-dot @(worst == AlertSeverity.Warning ? "amber" : "red")" role="img"
+    <span class="alert-dot @worst.ToString().ToLowerInvariant()" role="img"
           aria-label="@Text["AlertDot"]" title="@Text["AlertDot"]"></span>
 }
 

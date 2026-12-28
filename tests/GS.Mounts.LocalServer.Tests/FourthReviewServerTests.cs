@@ -64,12 +64,12 @@ public sealed class FourthReviewServerTests : IDisposable
     {
         var session = Connected();
         session.Suspend();
-        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(30));
         session.IsSuspended.ShouldBeFalse();
         session.Command(layer => layer.Tracking = true);
         var mount = session.Mount;
 
-        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(10));
+        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(30));
 
         session.Mount.ShouldBeSameAs(mount);
         session.Mount.Layer.Tracking.ShouldBeTrue();

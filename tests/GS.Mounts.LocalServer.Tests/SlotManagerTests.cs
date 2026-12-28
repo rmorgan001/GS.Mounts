@@ -72,7 +72,8 @@ public sealed class SlotManagerTests : IDisposable
         _h.Slots[1].Command(layer => layer.Tracking = true);
         _h.Slots.AnyPulseActive.ShouldBeFalse();
 
-        _h.Slots[1].Command(layer => layer.PulseGuide(GuideDirection.North, 2000));
+        // As long a pulse as there is, so that it is still running when asked about, however long this computer takes.
+        _h.Slots[1].Command(layer => layer.PulseGuide(GuideDirection.North, 30_000));
 
         _h.Slots.AnyPulseActive.ShouldBeTrue();
     }

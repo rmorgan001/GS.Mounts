@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Net;
 using System.Net.Sockets;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.LocalServer.Web;
@@ -33,7 +34,7 @@ public sealed class PageTakenDownTests : IDisposable
 
     /// <summary>
     /// Reads a page, and returns once the server has finished with the request, the taking down of what drew the page
-    /// too.
+    /// too. The answer is a page: a request that was turned away or found nothing drew none to take down.
     /// </summary>
     internal static async Task<string> ReadToItsEnd(Uri server, string path)
     {
@@ -50,6 +51,7 @@ public sealed class PageTakenDownTests : IDisposable
         };
         using var client = new HttpClient(handler) { BaseAddress = server };
         using var answer = await client.GetAsync(path);
+        answer.StatusCode.ShouldBe(HttpStatusCode.OK, path);
         var page = await answer.Content.ReadAsStringAsync();
         // The server takes one request of a connection at a time, and takes down what drew a page before it reads the
         // next: so once this is answered over the same connection, that is done and anything it logged is in the log.

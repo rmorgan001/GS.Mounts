@@ -718,7 +718,7 @@
   <data name="HintDismiss" xml:space="preserve"><value>关闭此通知</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>打开全部通知</value></data>
   <data name="HintUnread" xml:space="preserve"><value>显示未读通知</value></data>
-  <data name="HintAllNotices" xml:space="preserve"><value>显示所有通知</value></data>
+  <data name="HintReadNotices" xml:space="preserve"><value>显示已读通知</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>移除此标签页上已读且已结束的通知</value></data>
   <data name="HintAck" xml:space="preserve"><value>点击将此通知标为已读</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>确定执行</value></data>
@@ -966,6 +966,8 @@
 模拟全部赤道仪：把每台赤道仪都变为模拟器。
 使用自己的数据：恢复自己的数据；仅在上述某项已选或正在使用时显示。
 更改在服务器重新启动后生效。</value></data>
+  <data name="TestNotices" xml:space="preserve"><value>生成测试通知</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>生成一条严重通知、一条错误、一条警告和本页上的一条消息，均属于服务器，用来试验通知如何显示和关闭。每按一次，页面底部就多一条消息。它们出现并不表示出了问题。</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>使用支持数据...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>最近的支持文件夹</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
@@ -1001,10 +1003,10 @@
   <data name="NotSupported" xml:space="preserve"><value>不支持</value></data>
   <data name="Ok" xml:space="preserve"><value>确定</value></data>
   <data name="Alerts" xml:space="preserve"><value>通知</value></data>
-  <data name="AlertsOpen" xml:space="preserve"><value>未读通知：错误 {0}，警告 {1}，信息 {2}</value></data>
+  <data name="AlertsOpen" xml:space="preserve"><value>未读通知：严重 {0}，错误 {1}，警告 {2}，信息 {3}</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>严重程度</value></data>
   <data name="AlertTabUnread" xml:space="preserve"><value>未读（{0}）</value></data>
-  <data name="AlertTabAll" xml:space="preserve"><value>全部</value></data>
+  <data name="AlertTabRead" xml:space="preserve"><value>已读（{0}）</value></data>
   <data name="AlertInfo" xml:space="preserve"><value>信息</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>警告</value></data>
   <data name="AlertError" xml:space="preserve"><value>错误</value></data>
@@ -1021,8 +1023,8 @@
   <data name="AlertAgoMinutes" xml:space="preserve"><value>{0} 分钟前</value></data>
   <data name="AlertAgoHours" xml:space="preserve"><value>{0} 小时前</value></data>
   <data name="AlertAgoDays" xml:space="preserve"><value>{0} 天前</value></data>
-  <data name="AlertCapRed" xml:space="preserve"><value>红色通知已满：保留最近 {0} 条，新通知到来时最旧的会被移除。</value></data>
-  <data name="AlertCapAmber" xml:space="preserve"><value>黄色通知已满：保留最近 {0} 条，新通知到来时最旧的会被移除。</value></data>
+  <data name="AlertCapRed" xml:space="preserve"><value>严重和错误通知已满：保留最近 {0} 条，新通知到来时最旧的会被移除。</value></data>
+  <data name="AlertCapAmber" xml:space="preserve"><value>警告已满：保留最近 {0} 条，新通知到来时最旧的会被移除。</value></data>
   <data name="AlertCopyPath" xml:space="preserve"><value>复制</value></data>
   <data name="HintCopyPath" xml:space="preserve"><value>复制此文件夹的路径</value></data>
   <data name="AlertOrder" xml:space="preserve"><value>排序</value></data>
@@ -1037,8 +1039,9 @@
   <data name="AlertMore" xml:space="preserve"><value>另有 {0} 条</value></data>
   <data name="AlertDot" xml:space="preserve"><value>当前问题</value></data>
   <data name="AlertExport" xml:space="preserve"><value>导出 CSV</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>把此标签页显示的通知保存为电子表格文件。只能保存仍保留的：每个标签页最近 99 条红色和 99 条黄色。</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>把此标签页的通知（未读和已读）保存为电子表格文件。只能保存仍保留的：每个标签页最近 99 条严重和错误通知以及 99 条警告。</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>以弹出消息显示警告</value></data>
+  <data name="AlertMarkReadOnClose" xml:space="preserve"><value>将通知标为已读</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>错误时发送 Windows 通知（严重通知总是发送）</value></data>
   <data name="LogsAround" xml:space="preserve"><value>{0} 前后五分钟内的记录</value></data>
   <data name="TrayAlerts" xml:space="preserve"><value>通知（{0}）</value></data>
@@ -1374,6 +1377,7 @@
   <data name="PecHomeWouldSync" xml:space="preserve"><value>此曲线在自动归位后制作：在操作卡上执行自动归位即可恢复同步，无需重新同步。</value></data>
   <data name="TipServerLanguage" xml:space="preserve"><value>页面、托盘菜单、语音提示和帮助所用的语言。</value></data>
   <data name="TipToastWarnings" xml:space="preserve"><value>除通知列表外,警告还会在页面上以弹出消息的形式短暂显示。</value></data>
+  <data name="TipMarkReadOnClose" xml:space="preserve"><value>在标签页上关闭通知时，会将其标为已读。取消勾选后，关闭通知只是把它从页面上移走：它在“通知”页面上仍为未读，而版本变更的通知会在下次启动时再次出现，直到在那里把它标为已读。</value></data>
   <data name="TipNotifyErrors" xml:space="preserve"><value>错误同时会触发 Windows 通知。无论如何设置,严重通知总是会通知。</value></data>
   <data name="TipClockOffset" xml:space="preserve"><value>服务器时钟比 Windows 时钟快多少。这是用于指向和跟踪的修正值。</value></data>
   <data name="TipGpsPort" xml:space="preserve"><value>GPS 接收器所连接的串口。</value></data>
@@ -1382,7 +1386,7 @@
   <data name="TipGpsGga" xml:space="preserve"><value>使用 GGA 语句,其中含位置和海拔高度。</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>使用 RMC 语句,其中含位置、日期和时间。</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>服务器及各赤道仪所做的事,每条一行。来源:实时视图,或以前运行留下的日志文件。插槽、设备、类别和类型用于缩小显示的行。重新加载会再次读取文件。顶部的“实时视图”用于开启实时视图，“实时视图写入文件”会把它显示的内容写入实时视图日志文件。监视器用于选择记录的内容，以及是否保存监视日志。</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。每台赤道仪和服务器各有一个标签页，其上的圆点统计未读通知，颜色取其中最严重的级别。未读显示尚未标为已读的通知；全部也显示已读的。点击一条通知即可标为已读：它会变暗并留在列表中，直到您按移除已读。列表可限定为某种严重程度。全部标为已读、移除已读和导出 CSV 都只针对当前标签页；全部标为已读不处理被搜索框或严重程度列表隐藏的通知。通知的链接会打开当时的会话日志。搜索会把列表缩小到包含你所输入词的通知。每个标签页只保留最近 99 条红色和 99 条黄色通知；新通知到来时最旧的会被移除。赤道仪页面显示哪些级别，在其设置页的“通知”卡片上选择。</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>服务器发现的问题和事件。每台赤道仪和服务器各有一个标签页，其上的圆点统计未读通知，颜色取其中最严重的级别。未读显示尚未标为已读的通知，已读显示已标为已读的通知；每个按钮上都有其数量。点击一条通知即可标为已读：它会移到已读。搜索、严重程度列表和排序对两者都起作用。列表可限定为某种严重程度。全部标为已读、移除已读和导出 CSV 都只针对当前标签页；全部标为已读不处理被搜索框或严重程度列表隐藏的通知。通知的链接会打开当时的会话日志。搜索会把列表缩小到包含你所输入词的通知。每个标签页只保留最近 99 条红色和 99 条黄色通知；新通知到来时最旧的会被移除。赤道仪页面显示哪些级别，在其设置页的“通知”卡片上选择。</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>全部展开</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>全部折叠</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>此站点的名称。它会显示在列表中,以及赤道仪选择站点的地方。</value></data>
@@ -2267,7 +2271,7 @@
   <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>服务器的托盘图标</value></data>
   <data name="TourTrayIconTitle" xml:space="preserve"><value>服务器的图标</value></data>
-  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts 以服务器方式运行，这个图标就是它的所在：位于 Windows 系统托盘中、时钟旁边（看不到时，请查看 ^ 箭头下方）。只要它在那里，服务器就在运行，无论是否打开了浏览器窗口。将指针停在图标上可查看状态；图标上出现金色或红色标记，表示有警告或错误需要查看。</value></data>
+  <data name="TourTrayIconBody" xml:space="preserve"><value>GreenSwamp Mounts 以服务器方式运行，这个图标就是它的所在：位于 Windows 系统托盘中、时钟旁边（看不到时，请查看 ^ 箭头下方）。只要它在那里，服务器就在运行，无论是否打开了浏览器窗口。将指针停在图标上可查看状态；图标上出现黄色、橙色或红色标记，表示有警告、错误或严重通知需要查看。</value></data>
   <data name="TourTrayMenuTitle" xml:space="preserve"><value>右键打开菜单</value></data>
   <data name="TourTrayMenuBody" xml:space="preserve"><value>右键单击该图标即可打开此菜单。无需浏览器窗口，就能用它操作服务器：停止赤道仪、打开页面、各赤道仪的设置、支持和退出。</value></data>
   <data name="TourTrayStopTitle" xml:space="preserve"><value>全部停止</value></data>
@@ -2384,9 +2388,9 @@
   <data name="TourLogSupportBody" xml:space="preserve"><value>“创建支持包”（在“设置”页、托盘的“技术支持”菜单和帮助中）会在这些文件夹旁生成 zip 文件：设置的最新副本、最近两天的日志，以及一个描述这台电脑的文件。求助时请发送它。它包含您的站点位置。</value></data>
   <data name="TourTopicNotices" xml:space="preserve"><value>通知如何工作</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>通知徽标</value></data>
-  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>服务器注意到情况时，顶部栏会出现徽标，并按类别显示数量：红色表示错误，琥珀色表示警告，第三种颜色表示信息。单击它可转到通知页面。没有可报告的内容时不会有徽标，此步骤会被跳过。在赤道仪自己的页面上，只统计其设置页中勾选的级别。</value></data>
+  <data name="TourNoticesBadgeBody" xml:space="preserve"><value>服务器注意到情况时，顶部栏会出现徽标，并按类别显示数量：严重、错误、警告和信息，各用一种颜色（在日间和深色主题中分别为红色、橙色、黄色和蓝色）。单击它可转到通知页面。没有可报告的内容时不会有徽标，此步骤会被跳过。在赤道仪自己的页面上，只统计其设置页中勾选的级别。</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>未读与全部</value></data>
-  <data name="TourNoticesTabsBody" xml:space="preserve"><value>“未读”显示此标签页中您尚未标为已读的通知及其数量。“全部”也显示您已读过的通知。标为已读的通知会变暗并留在“未读”中，直到您按“移除已读”。</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>“未读”显示此标签页中您尚未标为已读的通知，“已读”显示您已读过的通知，各带其数量。标为已读的通知会移到“已读”。搜索、严重程度列表和排序对两者都起作用。</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>搜索并缩小列表</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>输入文字，只看文字、类别或赤道仪名称包含全部这些词的通知。 用“双引号”括起的词会作为整体查找。旁边的列表可把通知限制在某一严重程度，从信息到严重。排序列表可让最新、最旧或最严重的排在前面；列表很长时一次显示 50 条，其余用“显示更多”。</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>阅读一条通知</value></data>
@@ -2394,15 +2398,15 @@
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>每台赤道仪一个标签页</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>每台赤道仪和服务器各有一个标签页。标签页上的圆点统计其未读通知，颜色取其中最严重的级别，页面会打开在最严重的标签页。下面的按钮和导出都只针对当前标签页。没有未读通知的标签页会变暗。</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把此标签页的通知标为已读，但不包括被搜索框或严重程度列表隐藏的通知。“移除已读”会把已读的通知从“未读”中移走，并删除其中同时已结束的通知。</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>“全部标为已读”会把此标签页的通知标为已读，但不包括被搜索框或严重程度列表隐藏的通知。“移除已读”会删除此标签页上已读且已结束的通知；原因仍然存在的通知会留在“已读”中。</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>保存列表</value></data>
-  <data name="TourNoticesExportBody" xml:space="preserve"><value>“导出 CSV”会把此标签页的通知保存为文件，可在电子表格中打开，或连同问题一起发送。只能保存仍保留的通知：每个标签页保留最近 99 条红色和 99 条黄色通知，新通知到来时最旧的会被移除。列表上方有一行会说明某种颜色是否已满。</value></data>
+  <data name="TourNoticesExportBody" xml:space="preserve"><value>“导出 CSV”会把此标签页的通知保存为文件，可在电子表格中打开，或连同问题一起发送。只能保存仍保留的通知：每个标签页保留最近 99 条严重和错误通知以及 99 条警告，新通知到来时最旧的会被移除。列表上方有一行会说明哪一类已满。</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>弹出消息与 Windows 通知</value></data>
   <data name="TourNoticesDeliveryBody" xml:space="preserve"><value>此卡片决定通知无需打开列表就能送达您的方式。警告还可在页面上短暂显示为弹出消息，错误还可触发 Windows 通知。严重通知总是如此。</value></data>
   <data name="TourNoticesLogsTitle" xml:space="preserve"><value>它们记录在哪里</value></data>
   <data name="TourNoticesLogsBody" xml:space="preserve"><value>每条通知也会在会话日志中记录一次。这一行显示此标签页的日志在这台电脑上的文件夹，“复制”会把路径放入剪贴板。服务器自己的通知在 ServerLogs 文件夹中。</value></data>
   <data name="TourNoticesTrayTitle" xml:space="preserve"><value>托盘</value></data>
-  <data name="TourNoticesTrayBody" xml:space="preserve"><value>托盘图标的菜单有一个“通知”项，显示未处理的数量，这里是“通知（0）”。它会打开“通知”页。图标上出现金色或红色标记，表示有警告或错误需要查看。</value></data>
+  <data name="TourNoticesTrayBody" xml:space="preserve"><value>托盘图标的菜单有一个“通知”项，显示未处理的数量，这里是“通知（0）”。它会打开“通知”页。图标上出现黄色、橙色或红色标记，表示有警告、错误或严重通知需要查看。</value></data>
   <data name="TourNoticesExample" xml:space="preserve"><value>示例</value></data>
   <data name="TourNoticesExampleMessage" xml:space="preserve"><value>赤道仪不再响应。</value></data>
   <data name="TabPolar" xml:space="preserve"><value>极轴</value></data>

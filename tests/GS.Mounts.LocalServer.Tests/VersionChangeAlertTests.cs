@@ -443,7 +443,7 @@ public sealed class VersionChangeAlertTests : IDisposable
 
             var shown = corner.Shown.ShouldHaveSingleItem();
             (shown.Alert.Message, shown.Until).ShouldBe(("Put back.", null));
-            corner.Dismiss(shown.Alert.Id);
+            corner.Dismiss(shown.Alert.Id, read: true);
             Told();
 
             corner.Shown.ShouldBeEmpty();
@@ -482,7 +482,7 @@ public sealed class VersionChangeAlertTests : IDisposable
     }
 
     [Fact]
-    public void Others_raised_before_the_page_opened_are_not_shown_and_closing_another_s_message_acknowledges_nothing()
+    public void Others_raised_before_the_page_opened_are_not_shown_and_closing_another_s_message_leaves_this_unread()
     {
         using var alerts = Service();
         ChangeOfVersion("Put back.");
@@ -493,11 +493,40 @@ public sealed class VersionChangeAlertTests : IDisposable
 
         var later = alerts.Raise(AlertCatalog.Phone("ntfy"), AlertSeverity.Error, null, "Phone", "Not sent");
         corner.Refresh();
-        corner.Dismiss(later.Id);
+        corner.Dismiss(later.Id, read: true);
 
-        corner.Shown.ShouldHaveSingleItem();
-        alerts.All().Count(a => a.Unread).ShouldBe(3);
+        corner.Shown.ShouldHaveSingleItem().Alert.Key.ShouldBe(AlertCatalog.SettingsVersionChange);
+        alerts.All().Where(a => a.Unread).Select(a => a.Key)
+            .ShouldBe([AlertCatalog.SettingsVersionChange, AlertCatalog.ServerClock], ignoreOrder: true);
         Note().Pending.ShouldBe("Put back.");
+    }
+
+    // With "Mark notices as Read" unticked on the settings page.
+    [Fact]
+    public void Closed_where_closing_does_not_mark_read_it_stays_unread_and_shows_in_the_next_window_and_next_start()
+    {
+        using (var first = Service())
+        {
+            ChangeOfVersion("Put back.");
+            Start(first);
+            var corner = Page(first);
+
+            corner.Dismiss(corner.Shown.ShouldHaveSingleItem().Alert.Id, read: false);
+            Told();
+
+            // It stays closed in the window it was closed in.
+            corner.Refresh();
+            corner.Shown.ShouldBeEmpty();
+            Said(first).ShouldHaveSingleItem().Unread.ShouldBeTrue();
+            Note().Pending.ShouldBe("Put back.");
+            Page(first).Shown.ShouldHaveSingleItem().Alert.Message.ShouldBe("Put back.");
+        }
+
+        using var next = Service();
+        Start(next);
+
+        Unread(next).ShouldHaveSingleItem().Message.ShouldBe("Put back.");
+        Page(next).Shown.ShouldHaveSingleItem().Alert.Message.ShouldBe("Put back.");
     }
 
     [Fact]
@@ -561,6 +590,8 @@ public sealed class VersionChangeAlertTests : IDisposable
             bool quiet = false) => _inner.Note(key, severity, slot, category, message, quiet);
 
         public void Failed(int? slot, string message) => _inner.Failed(slot, message);
+        public void FailureRead(int? slot, string message) => _inner.FailureRead(slot, message);
+        public AlertSeverity? LevelOf(int? slot, string message) => _inner.LevelOf(slot, message);
         public void Acknowledge(long id) => _inner.Acknowledge(id);
         public void AcknowledgeAll(int? slot = null, Func<Alert, bool>? which = null) =>
             _inner.AcknowledgeAll(slot, which);

@@ -25,7 +25,10 @@ using GS.Mounts.LocalServer.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Layout;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -117,16 +120,16 @@ public sealed class AlertTests : IDisposable
         Raise("b", AlertSeverity.Warning, slot: 2);
         Raise("c", AlertSeverity.Critical, slot: null);
         var view = new AlertsViewModel(_alerts);
-        (view.Errors, view.Warnings).ShouldBe((2, 1));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((1, 1, 1));
 
         _alerts.Acknowledge(one.Id);
-        (view.Errors, view.Warnings).ShouldBe((1, 1));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((1, 0, 1));
         _alerts.AcknowledgeAll(2);
-        (view.Errors, view.Warnings).ShouldBe((1, 0));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((1, 0, 0));
         view.Slot = 0;
         view.AcknowledgeAll();
 
-        (view.Errors, view.Warnings).ShouldBe((0, 0));
+        (view.Criticals, view.Errors, view.Warnings).ShouldBe((0, 0, 0));
     }
 
     [Fact]
@@ -278,7 +281,7 @@ public sealed class AlertTests : IDisposable
         Later(3600);
         toasts.Refresh();
         toasts.Shown.ShouldHaveSingleItem();
-        toasts.Dismiss(toasts.Shown[0].Alert.Id);
+        toasts.Dismiss(toasts.Shown[0].Alert.Id, read: false);
 
         toasts.Shown.ShouldBeEmpty();
         _alerts.All().Count(a => a.Open).ShouldBe(3);
@@ -309,7 +312,8 @@ public sealed class AlertTests : IDisposable
 
         (toasts.Shown.Count, toasts.More).ShouldBe((3, 2));
         toasts.Shown[0].Alert.Count.ShouldBe(2);
-        toasts.Dismiss(toasts.Shown[0].Alert.Id);
+        // Closed and left unread, it is still the one alert, and a repeat of it only counts.
+        toasts.Dismiss(toasts.Shown[0].Alert.Id, read: false);
         Raise("k5", AlertSeverity.Critical);
         toasts.Refresh();
         toasts.Shown.ShouldNotContain(t => t.Alert.Key == "k5");
@@ -321,7 +325,7 @@ public sealed class AlertTests : IDisposable
     public void The_tray_follows_the_open_alerts()
     {
         TrayState Now() => TrayState.Of(_alerts.All());
-        Now().ShouldBe(new TrayState(TrayLevel.Normal, "GreenSwamp Mounts", 0) with { Tooltip = Now().Tooltip });
+        Now().ShouldBe(new TrayState(TrayLevel.Normal, "GreenSwamp Mounts", 0));
         Raise("w1", AlertSeverity.Warning);
         Raise("w2", AlertSeverity.Warning);
         (Now().Level, Now().Tooltip).ShouldBe((TrayLevel.Warning, "GS Mounts - 2 warnings"));
@@ -369,6 +373,7 @@ public sealed class AlertTests : IDisposable
     [Theory]
     [InlineData(TrayLevel.Warning)]
     [InlineData(TrayLevel.Error)]
+    [InlineData(TrayLevel.Critical)]
     public void Each_level_has_its_own_picture(TrayLevel level)
     {
         var size = new System.Drawing.Size(32, 32);
@@ -513,8 +518,8 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/notices?slot=1");
 
-        page.ShouldContain("notice-cap-red");
-        page.ShouldNotContain("notice-cap-amber");
+        page.ShouldContain("notice-cap-errors");
+        page.ShouldNotContain("notice-cap-warnings");
         new AlertsViewModel(_alerts).Held(1).ShouldBe((99, 1));
         new AlertsViewModel(_alerts).Held(2).ShouldBe((0, 0));
     }
@@ -523,12 +528,13 @@ public sealed class AlertTests : IDisposable
     [InlineData(16)]
     [InlineData(32)]
     [InlineData(48)]
-    public void The_amber_and_red_spots_are_the_same_size_and_in_the_same_place(int pixels)
+    public void The_spots_of_every_level_are_the_same_size_and_in_the_same_place(int pixels)
     {
         var size = new System.Drawing.Size(pixels, pixels);
         using var usual = TrayIcon.AlertPicture(size, TrayLevel.Normal, false).ToBitmap();
         using var amber = TrayIcon.AlertPicture(size, TrayLevel.Warning, false).ToBitmap();
         using var red = TrayIcon.AlertPicture(size, TrayLevel.Error, false).ToBitmap();
+        using var critical = TrayIcon.AlertPicture(size, TrayLevel.Critical, false).ToBitmap();
 
         // The pixels each spot changed, by how much of the picture it covers.
         List<(int X, int Y)> Changed(System.Drawing.Bitmap marked) =>
@@ -542,20 +548,26 @@ public sealed class AlertTests : IDisposable
         var amberAt = Changed(amber);
         amberAt.ShouldNotBeEmpty();
         Changed(red).ShouldBe(amberAt);
+        Changed(critical).ShouldBe(amberAt);
     }
 
     [Theory]
     [InlineData(TrayLevel.Warning)]
     [InlineData(TrayLevel.Error)]
+    [InlineData(TrayLevel.Critical)]
     public void The_spot_for_notices_is_small_so_the_icon_stays_recognisable(TrayLevel level)
     {
         var size = new System.Drawing.Size(32, 32);
         using var marked = TrayIcon.AlertPicture(size, level, false).ToBitmap();
 
-        // The spot is drawn in plain red or gold; count what is that colour, and where.
-        bool Spot(System.Drawing.Color c) => level == TrayLevel.Error
-            ? c.A > 200 && c.R > 220 && c.G < 40 && c.B < 40
-            : c.A > 200 && c.R > 220 && c.G is > 190 and < 230 && c.B < 40;
+        // The spot is drawn in plain red, orange or gold; count what is that colour, and where.
+        var (from, to) = level switch
+        {
+            TrayLevel.Critical => (0, 40),
+            TrayLevel.Error => (120, 160),
+            _ => (190, 230)
+        };
+        bool Spot(System.Drawing.Color c) => c.A > 200 && c.R > 220 && c.G >= from && c.G < to && c.B < 40;
         var spots = new List<(int X, int Y)>();
         for (var x = 0; x < marked.Width; x++)
             for (var y = 0; y < marked.Height; y++)
@@ -685,8 +697,9 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page(path);
 
-        Regex.IsMatch(page, "<span class=\"badge red\">2</span>").ShouldBeTrue();
-        Regex.IsMatch(page, "<span class=\"badge amber\">1</span>").ShouldBeTrue();
+        // Critical, errors and warnings, each with a count of its own and in that order.
+        Regex.IsMatch(page, "<span class=\"badge critical\">1</span>\\s*<span class=\"badge error\">1</span>"
+                            + "\\s*<span class=\"badge warning\">1</span>").ShouldBeTrue(page);
     }
 
     [Theory]
@@ -732,9 +745,33 @@ public sealed class AlertTests : IDisposable
         var page = await Page("/");
         var button = Regex.Match(page, "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
 
+        button.ShouldNotBeEmpty();
         button.ShouldNotContain("aria-expanded");
         button.ShouldNotContain("gsmOpenNotices");
         page.ShouldNotContain("alert-panel");
+
+        // Pressed, as a page runs it, it goes to the Notices page.
+        var at = new Moves();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<NavigationManager>(at).AddSingleton<IAlertService>(_alerts).BuildServiceProvider();
+        using var drawn = new TestRenderer(services);
+        await drawn.Show(builder =>
+        {
+            builder.OpenComponent<AlertCentre>(0);
+            builder.CloseComponent();
+        });
+        await drawn.Fire((await drawn.Read()).Elements.Single(e => e.Is("alert-badge")));
+
+        at.Went.ShouldBe(["notices"]);
+        drawn.Failures.ShouldBeEmpty();
+    }
+
+    // Keeps the addresses a page asked to go to.
+    private sealed class Moves : NavigationManager
+    {
+        public List<string> Went { get; } = [];
+        public Moves() => Initialize("http://localhost:5050/", "http://localhost:5050/");
+        protected override void NavigateToCore(string uri, NavigationOptions options) => Went.Add(uri);
     }
 
     [Fact]
@@ -753,8 +790,9 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/");
 
-        Regex.Matches(page, "class=\"alert-dot amber\"").Count.ShouldBe(1);
-        page.ShouldNotContain("class=\"alert-dot red\"");
+        Regex.Matches(page, "class=\"alert-dot warning\"").Count.ShouldBe(1);
+        page.ShouldNotContain("class=\"alert-dot error\"");
+        page.ShouldNotContain("class=\"alert-dot critical\"");
     }
 
     [Fact]
@@ -768,7 +806,7 @@ public sealed class AlertTests : IDisposable
 
         foreach (var words in new[]
                  {
-                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Remove read",
+                     "it broke", "GS Mount 3", "Ended", "Unread (1)", "Read (0)", "Mark all read", "Remove read",
                      "Export CSV"
                  })
             page.ShouldContain(words);
@@ -794,26 +832,142 @@ public sealed class AlertTests : IDisposable
         rows[0].ShouldContain("Click to mark this notice read");
     }
 
+    // Asked for by the owner, 2026-12-27: with every notice marked read on the page, the button said "Unread (0)"
+    // and its list still showed them all, dimmed. Unread holds only the unread, and Read only the read.
     [Fact]
-    public void A_notice_marked_read_stays_on_the_unread_tab_until_the_read_ones_are_removed()
+    public void A_notice_marked_read_goes_from_the_Unread_list_to_the_Read_list_at_once()
     {
         var a = Raise("a", slot: 1);
         var b = Raise("b", slot: 1);
         var c = Raise("c", slot: 1);
         var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        (view.UnreadHere, view.ReadHere).ShouldBe((3, 0));
 
         view.Acknowledge(a.Id);
-        _alerts.Acknowledge(c.Id); // read somewhere else: not kept here
-        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "b"]);
-        view.UnreadHere.ShouldBe(1);
+        _alerts.Acknowledge(c.Id); // read somewhere else, as by closing its message on a page
 
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 2));
+        view.Tab = NoticeTab.Read;
+        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "c"]);
+        view.Shown.ShouldAllBe(x => x.Acknowledged);
+
+        view.Tab = NoticeTab.Unread;
         view.AcknowledgeAll();
-        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "b"]);
-        view.UnreadHere.ShouldBe(0);
 
-        view.ClearRead();
         view.Shown.ShouldBeEmpty();
-        b.Key.ShouldBe("b");
+        (view.UnreadHere, view.ReadHere).ShouldBe((0, 3));
+        view.Tab = NoticeTab.Read;
+        view.Shown.Count.ShouldBe(3);
+
+        // Remove read takes those that are over; one whose cause is still there stays under Read.
+        _alerts.Resolve("a");
+        _alerts.Resolve("c");
+        view.ClearRead();
+
+        view.Shown.ShouldHaveSingleItem().Id.ShouldBe(b.Id);
+        (view.UnreadHere, view.ReadHere).ShouldBe((0, 1));
+    }
+
+    // A notice is on one list or the other, never both and never neither.
+    [Fact]
+    public void Every_notice_is_on_just_one_of_the_two_lists()
+    {
+        Raise("unread", slot: 1);
+        _alerts.Acknowledge(Raise("read", slot: 1).Id);
+        Raise("ended", slot: 1);
+        _alerts.Resolve("ended");
+        _alerts.Acknowledge(Raise("ended and read", slot: 1).Id);
+        _alerts.Resolve("ended and read");
+        _alerts.Note("info", AlertSeverity.Info, 1, "Mount", "for your information");
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+
+        var unread = view.Shown.Select(a => a.Key).ToList();
+        view.Tab = NoticeTab.Read;
+        var read = view.Shown.Select(a => a.Key).ToList();
+
+        unread.Order().ShouldBe(["ended", "info", "unread"]);
+        read.Order().ShouldBe(["ended and read", "read"]);
+        (view.UnreadHere, view.ReadHere).ShouldBe((3, 2));
+    }
+
+    // Asked for by the owner, 2026-12-27: the order, the search and the severity list apply to both lists, and so do
+    // the numbers on their buttons.
+    [Fact]
+    public void The_search_and_the_severity_list_narrow_both_lists_and_the_numbers_on_their_buttons()
+    {
+        Raise("a", AlertSeverity.Critical, slot: 1, message: "limit reached");
+        Raise("b", AlertSeverity.Error, slot: 1, message: "voltage low");
+        _alerts.Acknowledge(Raise("c", AlertSeverity.Error, slot: 1, message: "voltage failed").Id);
+        _alerts.Acknowledge(Raise("d", AlertSeverity.Warning, slot: 1, message: "voltage sagging").Id);
+        _alerts.Acknowledge(Raise("e", AlertSeverity.Error, slot: 1, message: "slew failed").Id);
+        Raise("f", AlertSeverity.Error, slot: 2, message: "voltage low on another mount");
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        (view.UnreadHere, view.ReadHere).ShouldBe((2, 3));
+
+        view.Search = "voltage";
+
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 2));
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        view.Tab = NoticeTab.Read;
+        view.Shown.Select(x => x.Key).Order().ShouldBe(["c", "d"]);
+
+        view.Severity = AlertSeverity.Error;
+
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 1));
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("c");
+        view.Tab = NoticeTab.Unread;
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+
+        view.Search = "";
+
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 2));
+    }
+
+    [Theory]
+    [InlineData(NoticeOrder.Newest, "late warning,middle critical,early error")]
+    [InlineData(NoticeOrder.Oldest, "early error,middle critical,late warning")]
+    [InlineData(NoticeOrder.Worst, "middle critical,early error,late warning")]
+    public void The_order_applies_to_the_Read_list_as_to_the_Unread_one(NoticeOrder order, string expected)
+    {
+        void Both(string name, AlertSeverity severity)
+        {
+            Raise("unread " + name, severity, slot: 1, message: name);
+            _alerts.Acknowledge(Raise("read " + name, severity, slot: 1, message: name).Id);
+            Later();
+        }
+        Both("early error", AlertSeverity.Error);
+        Both("middle critical", AlertSeverity.Critical);
+        Both("late warning", AlertSeverity.Warning);
+        var view = new AlertsViewModel(_alerts) { Slot = 1, Order = order };
+
+        string.Join(',', view.Shown.Select(a => a.Message)).ShouldBe(expected);
+        view.Shown.ShouldAllBe(a => a.Unread);
+        view.Tab = NoticeTab.Read;
+        string.Join(',', view.Shown.Select(a => a.Message)).ShouldBe(expected);
+        view.Shown.ShouldAllBe(a => a.Acknowledged);
+    }
+
+    // A file for someone else is not cut in two by which list is showing.
+    [Theory]
+    [InlineData(NoticeTab.Unread)]
+    [InlineData(NoticeTab.Read)]
+    public void The_export_holds_both_lists_as_the_search_and_the_severity_list_narrow_them(NoticeTab showing)
+    {
+        Raise("a", AlertSeverity.Error, slot: 1, message: "voltage low");
+        _alerts.Acknowledge(Raise("b", AlertSeverity.Error, slot: 1, message: "voltage failed").Id);
+        _alerts.Acknowledge(Raise("c", AlertSeverity.Error, slot: 1, message: "slew failed").Id);
+        Raise("d", AlertSeverity.Warning, slot: 1, message: "voltage sagging");
+        var view = new AlertsViewModel(_alerts)
+        {
+            Slot = 1, Tab = showing, Search = "voltage", Severity = AlertSeverity.Error
+        };
+
+        var lines = view.Csv().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+        lines.Length.ShouldBe(3);
+        lines.Skip(1).Count(l => l.Contains("\"voltage low\"") && l.Contains(",False,")).ShouldBe(1);
+        lines.Skip(1).Count(l => l.Contains("\"voltage failed\"") && l.Contains(",True,")).ShouldBe(1);
     }
 
     [Fact]
@@ -856,7 +1010,7 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public void A_mount_s_red_and_amber_counts_are_its_unread_errors_and_warnings()
+    public void A_mount_s_tab_counts_are_its_unread_notices_of_each_level()
     {
         Raise("e1", AlertSeverity.Error, slot: 2);
         Raise("e2", AlertSeverity.Critical, slot: 2);
@@ -867,10 +1021,11 @@ public sealed class AlertTests : IDisposable
         _alerts.Note("info", AlertSeverity.Info, 2, "Server", "m");
         var view = new AlertsViewModel(_alerts);
 
-        (view.Red(2), view.Amber(2)).ShouldBe((2, 1));
-        (view.Red(3), view.Amber(3)).ShouldBe((1, 0));
-        (view.Red(0), view.Amber(0)).ShouldBe((0, 1));
-        (view.Red(4), view.Amber(4)).ShouldBe((0, 0));
+        var counts = view.TabCounts();
+        counts[2].ShouldBe((1, 1, 1, 1));
+        counts[3].ShouldBe((0, 1, 0, 0));
+        counts[0].ShouldBe((0, 0, 1, 0));
+        counts.ContainsKey(4).ShouldBeFalse();
     }
 
     [Fact]
@@ -972,8 +1127,8 @@ public sealed class AlertTests : IDisposable
         view.AcknowledgeAll();
 
         _alerts.All().Where(a => a.Unread).Select(a => a.Key).ShouldBe(["late"]);
-        // Drawn with the rest, the next click takes it.
-        view.Groups.Sum(g => g.Rows.Count).ShouldBe(3);
+        // The two read have gone to the Read list; drawn alone, the next click takes it.
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(1);
         view.AcknowledgeAll();
         _alerts.All().ShouldNotContain(a => a.Unread);
     }
@@ -1019,9 +1174,9 @@ public sealed class AlertTests : IDisposable
         three.ShouldContain("aria-selected=\"true\"");
         // One circle, with all that is unread, in the colour of the worst.
         Regex.Matches(three, "<span class=\"tab-count").Count.ShouldBe(1, three);
-        Regex.IsMatch(three, "class=\"tab-count red\"[^>]*>\\s*2\\s*<").ShouldBeTrue(three);
+        Regex.IsMatch(three, "class=\"tab-count error\"[^>]*>\\s*2\\s*<").ShouldBeTrue(three);
         var four = Regex.Match(page, "<button[^>]*data-tab=\"4\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
-        Regex.IsMatch(four, "class=\"tab-count amber\"[^>]*>\\s*1\\s*<").ShouldBeTrue(four);
+        Regex.IsMatch(four, "class=\"tab-count warning\"[^>]*>\\s*1\\s*<").ShouldBeTrue(four);
         var one = Regex.Match(page, "<button[^>]*data-tab=\"1\"[^>]*>.*?</button>", RegexOptions.Singleline).Value;
         one.ShouldNotContain("tab-count");
         // "Mount 1" without the GS, to keep the tabs small: the tooltip has the whole name.
@@ -1038,15 +1193,15 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public async Task Only_read_notices_are_dimmed_an_ended_one_that_is_unread_is_not()
+    public async Task An_unread_notice_is_not_dimmed_though_it_has_ended()
     {
         Raise("ended", slot: 3, message: "ended unread");
         _alerts.Resolve("ended");
         Raise("read", slot: 3, message: "already read");
         _alerts.Acknowledge(_alerts.All().Single(a => a.Key == "read").Id);
         Raise("open", slot: 3, message: "open unread");
-        var view = new AlertsViewModel(_alerts) { Slot = 3, Tab = NoticeTab.All };
-        view.UnreadHere.ShouldBe(2);
+        var view = new AlertsViewModel(_alerts) { Slot = 3 };
+        (view.UnreadHere, view.ReadHere).ShouldBe((2, 1));
 
         var page = await Page("/notices?slot=3");
 
@@ -1074,11 +1229,21 @@ public sealed class AlertTests : IDisposable
         // The card on a mount's setup that says which levels its pages show.
         steps.Single(x => x.Key == "NoticesMount").ShouldSatisfyAllConditions(
             x => x.Page.ShouldBe("mount/{slot}/setup"), x => x.Selector.ShouldBe("[data-card=\"notices\"]"));
-        // Each part the tour points at on this page is there to point at.
-        foreach (var step in steps.Where(x => x.Page == "notices" && x.Selector.Length > 0))
+        // Each part the tour points at on this page is there to point at: for each name in its selector, an element of
+        // that tag with those classes among its own.
+        var elements = Regex.Matches(page, "<(?<tag>[a-z][a-z0-9]*)\\b[^<>]*?\\sclass=\"(?<classes>[^\"]*)\"")
+            .Select(m => (Tag: m.Groups["tag"].Value, Classes: m.Groups["classes"].Value.Split(' ')))
+            .ToList();
+        var here = steps.Where(x => x.Page == "notices" && x.Selector.Length > 0).ToList();
+        here.ShouldNotBeEmpty();
+        foreach (var step in here)
         {
-            var cls = System.Text.RegularExpressions.Regex.Match(step.Selector, @"\.([a-z-]+)(?!.*\.)").Groups[1].Value;
-            page.ShouldContain(cls, customMessage: step.Key);
+            foreach (var part in step.Selector.Split(' '))
+            {
+                var names = part.Split('.');
+                elements.Any(e => (names[0].Length == 0 || e.Tag == names[0]) && names[1..].All(e.Classes.Contains))
+                    .ShouldBeTrue($"{step.Key}: {part}");
+            }
         }
     }
 
@@ -1131,7 +1296,7 @@ public sealed class AlertTests : IDisposable
 
         var page = await Page("/");
 
-        page.ShouldContain("<span class=\"notice-count red\">2</span>");
+        page.ShouldContain("<span class=\"notice-count error\">2</span>");
         var entry = page.IndexOf("href=\"notices\"", StringComparison.Ordinal);
         var settings = page.IndexOf("href=\"settings\"", StringComparison.Ordinal);
         var logs = page.IndexOf("href=\"logs\"", StringComparison.Ordinal);
@@ -1141,9 +1306,9 @@ public sealed class AlertTests : IDisposable
     }
 
     [Theory]
-    [InlineData(AlertSeverity.Critical, "red")]
-    [InlineData(AlertSeverity.Error, "red")]
-    [InlineData(AlertSeverity.Warning, "amber")]
+    [InlineData(AlertSeverity.Critical, "critical")]
+    [InlineData(AlertSeverity.Error, "error")]
+    [InlineData(AlertSeverity.Warning, "warning")]
     [InlineData(AlertSeverity.Info, "info")]
     public async Task The_menu_s_number_takes_the_colour_of_the_worst_unread(AlertSeverity worst, string colour)
     {
@@ -1209,8 +1374,8 @@ public sealed class AlertTests : IDisposable
         (view.Unread, view.Errors, view.Warnings, view.Infos).ShouldBe((2, 1, 0, 1));
         view.Tab.ShouldBe(NoticeTab.Unread);
         view.Shown.Count.ShouldBe(2);
-        view.Tab = NoticeTab.All;
-        view.Shown.Count.ShouldBe(3);
+        view.Tab = NoticeTab.Read;
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("read");
     }
 
     [Fact]
@@ -1227,8 +1392,10 @@ public sealed class AlertTests : IDisposable
         view.AcknowledgeAll();
         view.Slot = null;
 
-        // Each stays listed, as read, until the read ones are removed; only the mount left is still unread.
-        view.Groups.Select(g => g.Slot).ShouldBe([1, 2, null]);
+        // Only the mount left is still unread; the others are on the Read list.
+        view.Groups.Select(g => g.Slot).ShouldBe([1]);
+        view.Tab = NoticeTab.Read;
+        view.Groups.Select(g => g.Slot).ShouldBe([2, null]);
         view.Unread.ShouldBe(1);
         _alerts.All().Single(x => x.Unread).Slot.ShouldBe(1);
     }
@@ -1269,5 +1436,6 @@ public sealed class AlertTests : IDisposable
         var server = _h.Settings.Server;
 
         (server.ToastWarnings, server.NotifyErrors).ShouldBe((false, true));
+        server.MarkReadOnClose.ShouldBeTrue();
     }
 }

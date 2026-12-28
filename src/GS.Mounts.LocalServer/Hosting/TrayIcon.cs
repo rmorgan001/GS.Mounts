@@ -147,7 +147,9 @@ internal sealed class TrayIcon : IDisposable
         };
     }
 
-    /// <summary>A picture with a spot at the top for open warnings, amber, or errors, red.</summary>
+    /// <summary>
+    /// A picture with a spot at the top: yellow for open warnings, orange for errors, red for critical.
+    /// </summary>
     internal static System.Drawing.Icon AlertPicture(System.Drawing.Size size, TrayLevel level, bool supportData)
     {
         using var plain = supportData ? SupportPicture(size) : Picture(size);
@@ -158,9 +160,13 @@ internal sealed class TrayIcon : IDisposable
             pen.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             // Small, so that the Green Swamp icon stays recognisable beneath it.
             var spot = drawn.Width * 0.35f;
-            pen.FillEllipse(
-                level == TrayLevel.Error ? System.Drawing.Brushes.Red : System.Drawing.Brushes.Gold,
-                drawn.Width - spot, 0, spot - 1, spot - 1);
+            var colour = level switch
+            {
+                TrayLevel.Critical => System.Drawing.Brushes.Red,
+                TrayLevel.Error => System.Drawing.Brushes.DarkOrange,
+                _ => System.Drawing.Brushes.Gold
+            };
+            pen.FillEllipse(colour, drawn.Width - spot, 0, spot - 1, spot - 1);
         }
         return System.Drawing.Icon.FromHandle(drawn.GetHicon());
     }

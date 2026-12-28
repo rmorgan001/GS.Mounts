@@ -479,7 +479,11 @@ internal static class Server
                     network: settings.Server.LanEnabled, httpsPort: https is null ? null : settings.Server.HttpsPort,
                     authority: https?.Authority is not null, secrets: secrets, monitor: monitor),
                 new LogSource(monitor, location.LogFolder ?? ""), Language, sites, speech,
-                files, supportTools, alerts, new AlertPreferences(() => settings.Server.ToastWarnings, slot => settings.GetSlot(slot).PageNotices), Warn, gamepad, settings,
+                files, supportTools, alerts,
+                new AlertPreferences(
+                    () => settings.Server.ToastWarnings, slot => settings.GetSlot(slot).PageNotices,
+                    () => settings.Server.MarkReadOnClose),
+                Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
                 new PhoneSetup(settings, secrets, senders, phone.Status, monitor, phone.Unblock, staged ? null : alerts,
                     () => StaleNtfyToken.Saved(data.Note, line => Log(MonitorType.Warning, line))),

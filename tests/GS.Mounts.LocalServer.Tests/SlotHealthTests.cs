@@ -366,11 +366,16 @@ public sealed class SlotHealthTests : IDisposable
     public void Evaluating_raises_no_alert()
     {
         Session.Connect(1);
-        var before = _alerts.All().Count;
+        // Something for the health to find fault with: a mount with no site.
+        _h.Configure(1, s => s with { Site = null });
+        List<(string, int)> Listed() => [.. _alerts.All().Select(a => (a.Key, a.Count))];
+        var before = Listed();
 
-        for (var i = 0; i < 5; i++) Evaluate();
+        for (var i = 0; i < 5; i++)
+            Check(Evaluate(), HealthCheckNames.Configuration).Status.ShouldBe(HealthStatus.Error);
 
-        _alerts.All().Count.ShouldBe(before);
+        // Nothing new, and nothing counted again.
+        Listed().ShouldBe(before);
     }
 
     [Theory]

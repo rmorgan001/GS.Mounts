@@ -842,6 +842,9 @@ public sealed class DriftAlignTests : IDisposable
     [Fact]
     public void Closing_the_server_mid_measurement_restores_the_guide_mode()
     {
+        // Closing waits no longer than this for PHD2 to be put back, and what it put back is looked at straight after:
+        // long enough that a slow computer is not left part way through it.
+        _fast = _fast with { RestoreTimeout = TimeSpan.FromSeconds(30) };
         _world.DecMode = "Auto";
         Measuring();
         Feed(1, minutes: 1);

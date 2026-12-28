@@ -20,6 +20,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
 using AscomInvalidOperation = ASCOM.InvalidOperationException;
 using AscomNotConnected = ASCOM.NotConnectedException;
@@ -210,7 +211,11 @@ public sealed class TelescopeTests : IDisposable
         telescope.SiteLatitude.ShouldBe(-33);
         telescope.SiteLongitude.ShouldBe(150);
         telescope.SiteElevation.ShouldBe(40);
-        Math.Abs((telescope.UTCDate - DateTime.UtcNow).TotalSeconds).ShouldBeLessThan(2);
+        // Windows's clock is read before and after, so that a computer that holds the test up between the readings
+        // widens what is allowed rather than failing it.
+        var before = DateTime.UtcNow;
+        var utc = telescope.UTCDate;
+        utc.ShouldBeInRange(before.AddSeconds(-2), DateTime.UtcNow.AddSeconds(2));
         telescope.TrackingRates.Count.ShouldBe(4);
         Items<DriveRates>(telescope.TrackingRates.GetEnumerator()).ShouldBe(
             [DriveRates.driveSidereal, DriveRates.driveLunar, DriveRates.driveSolar, DriveRates.driveKing]);
@@ -447,10 +452,17 @@ public sealed class TelescopeTests : IDisposable
         telescope.GuideRateDeclination = 0.002;
         telescope.GuideRateDeclination.ShouldBe(0.002);
 
-        telescope.PulseGuide(GuideDirections.guideNorth, 500);
+        // The pulse is half a second long and is asked about at once. A computer that holds the test up for longer
+        // than that between the two finds it already over, so there are several goes.
+        var seenGuiding = false;
+        for (var go = 0; go < 10 && !seenGuiding; go++)
+        {
+            telescope.PulseGuide(GuideDirections.guideNorth, 500);
+            seenGuiding = telescope.IsPulseGuiding;
+            Wait(() => !telescope.IsPulseGuiding, "the pulse");
+        }
 
-        telescope.IsPulseGuiding.ShouldBeTrue();
-        Wait(() => !telescope.IsPulseGuiding, "the pulse");
+        seenGuiding.ShouldBeTrue();
     }
 
     [Fact]
@@ -552,15 +564,45 @@ public sealed class TelescopeTests : IDisposable
     public void Device_state_gives_right_ascension_and_declination_in_the_epoch_the_properties_use(
         Core.Domain.EquatorialSystem system)
     {
-        var telescope = Connected(s => s with { Site = new Core.Domain.ObservingSite(-33, 150, 40), EquatorialSystem = system });
+        _h.Configure(1, s => s with { Site = new Core.Domain.ObservingSite(-33, 150, 40), EquatorialSystem = system });
+        // The harness's transform leaves the sky where it is, so that J2000 and topocentric are the same numbers:
+        // this mount's moves it.
+        using var slots = new SlotManager(_h.Services with { Celestial = new SkyMoved() });
+        var telescope = new Telescope1(new ComContext(_lifetime, slots, _h.Monitor, _h.Settings, _h.Clock));
+        telescope.Connected = true;
 
+        // The mount stands still, so its right ascension goes on with the sidereal time: the state's is looked for
+        // between a reading made before it and one made after, however long apart this computer makes them. A new
+        // sample reports the moment it was measured, a little before the one a position carried forward was worked
+        // out for, so a reading may step back by that much: 0.01 h is far more than that, and far less than the hour
+        // between the epochs.
+        var before = telescope.RightAscension;
         var state = Items<IStateValue>(telescope.DeviceState.GetEnumerator()).ToDictionary(v => v.Name, v => v.Value);
+        var after = telescope.RightAscension;
 
-        // The mount stands still, so the two readings are of the same place; a few arcseconds allows for the sky moving.
-        Math.Abs((double)state["RightAscension"]! - telescope.RightAscension).ShouldBeLessThan(0.001);
-        Math.Abs((double)state["Declination"]! - telescope.Declination).ShouldBeLessThan(0.001);
+        var ra = (double)state["RightAscension"]!;
+        Angles.Normalize12(ra - before).ShouldBeGreaterThan(-0.01);
+        Angles.Normalize12(after - ra).ShouldBeGreaterThan(-0.01);
+        // At home the mount points at the pole, which the moved sky puts five degrees off in J2000.
+        var declination = (double)state["Declination"]!;
+        declination.ShouldBe(system == Core.Domain.EquatorialSystem.J2000 ? -85 : -90, 0.001);
+        telescope.Declination.ShouldBe(declination, 0.001);
         telescope.EquatorialSystem.ShouldBe(system == Core.Domain.EquatorialSystem.J2000
             ? EquatorialCoordinateType.equJ2000 : EquatorialCoordinateType.equTopocentric);
+    }
+
+    /// <summary>A transform that moves the sky: the two epochs are an hour and five degrees apart.</summary>
+    private sealed class SkyMoved : ICelestialTransform
+    {
+        public Core.Domain.EquatorialCoordinates J2000ToTopocentric(
+            Core.Domain.EquatorialCoordinates j2000, Core.Domain.ObservingSite site, DateTime utc,
+            bool refraction = false) =>
+            new(Angles.Normalize24(j2000.RightAscensionHours - 1), j2000.DeclinationDegrees - 5);
+
+        public Core.Domain.EquatorialCoordinates TopocentricToJ2000(
+            Core.Domain.EquatorialCoordinates topocentric, Core.Domain.ObservingSite site, DateTime utc,
+            bool refraction = false) =>
+            new(Angles.Normalize24(topocentric.RightAscensionHours + 1), topocentric.DeclinationDegrees + 5);
     }
 
     private (MonitorType Type, string Method, string Message)[] DriverRecords() =>

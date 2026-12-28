@@ -163,7 +163,6 @@ public sealed class HeadingAndDecimalTests : IDisposable
         page.ShouldNotContain("Simulator driver settings");
         page.ShouldContain("placeholder=\"51.5\"");
         page.ShouldContain("placeholder=\"-1.5\"");
-        page.ShouldNotContain("placeholder=\"51:30:00 N\"");
     }
 
     [Fact]

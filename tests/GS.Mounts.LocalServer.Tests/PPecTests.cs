@@ -136,7 +136,7 @@ public sealed class PPecTests : IDisposable
 
         SessionHarness.Until(
             () => _h.Monitor.Entries.Any(e => e.Message.StartsWith("PEC: starting PEC playback on connecting")),
-            "playback to be refused", 15);
+            "playback to be refused");
         _h.Monitor.Entries.Single(e => e.Message.StartsWith("PEC: starting PEC playback on connecting"))
             .Message.ShouldContain("PPEC training");
         _slots[6].Pec.IsPlaying.ShouldBeFalse();

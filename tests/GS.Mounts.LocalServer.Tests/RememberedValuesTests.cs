@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
@@ -156,14 +157,15 @@ public sealed class RememberedValuesTests : IDisposable
     }
 
     [Fact]
-    public async Task The_server_settings_hold_them()
+    public void The_server_settings_hold_them()
     {
         var server = _h.Settings.Server;
         _h.Settings.UpdateServer(server with { GpsPort = "COM7", GpsBaud = 9600, GpsTimeout = 45 });
 
-        _h.Settings.Server.GpsPort.ShouldBe("COM7");
-        _h.Settings.Server.GpsTimeout.ShouldBe(45);
-        await Task.CompletedTask;
+        // As the server finds them when it next starts: read again from the file.
+        var read = new SettingsService(Path.GetDirectoryName(_h.SettingsFile)!, [_h.Simulator]).Server;
+
+        (read.GpsPort, read.GpsBaud, read.GpsTimeout).ShouldBe(("COM7", 9600, 45));
     }
 
     [Fact]

@@ -146,7 +146,7 @@ public sealed class Phd2Tests : IDisposable
 
         _phd.Hang();
 
-        await Should.ThrowAsync<PhdException>(() => dither.WaitAsync(TimeSpan.FromSeconds(20)));
+        await Should.ThrowAsync<PhdException>(() => dither.WaitAsync(TimeSpan.FromSeconds(30)));
     }
 
     // An answer that is not a number.

@@ -25,6 +25,15 @@ using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
+/// <summary>A test that needs a private network address of this computer's, and is skipped without one.</summary>
+public sealed class PrivateLanFactAttribute : FactAttribute
+{
+    public PrivateLanFactAttribute()
+    {
+        if (HttpsHostTests.LanAddress() is null) Skip = "This computer has no private network address to try";
+    }
+}
+
 /// <summary>The hand control pages over HTTPS, with the local authority a phone has been told to trust.</summary>
 public sealed class HttpsHostTests : IDisposable
 {
@@ -52,7 +61,7 @@ public sealed class HttpsHostTests : IDisposable
         return (host, certificates, port);
     }
 
-    private static IPAddress? LanAddress() => NetworkInterface.GetAllNetworkInterfaces()
+    internal static IPAddress? LanAddress() => NetworkInterface.GetAllNetworkInterfaces()
         .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
         .SelectMany(n => n.GetIPProperties().UnicastAddresses)
         .Select(a => a.Address)
@@ -104,11 +113,11 @@ public sealed class HttpsHostTests : IDisposable
         await Should.ThrowAsync<HttpRequestException>(() => strange.GetAsync($"https://localhost:{port}/ca.crt"));
     }
 
-    [Fact]
+    [PrivateLanFact]
     public async Task The_cookie_for_the_PIN_is_secure_when_it_is_given_over_the_secure_pages_and_not_when_over_the_plain()
     {
         // From this computer's own address, as a phone is: loopback is not asked for the PIN.
-        if (LanAddress() is not { } lan) return;
+        var lan = LanAddress()!;
         var (host, certificates, port) = await Start();
         await using var _ = host;
         using var client = Trusting(certificates.AuthorityCertificate!, cookies: false);

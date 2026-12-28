@@ -59,6 +59,12 @@ public sealed class HandControlOptionTests : IDisposable
 
     private void Still(string what = "the mount to stop") => SessionHarness.Until(() => !Slewing, what);
 
+    // A page's commands reach the mount one after another, so one that moves nothing is done after all those before it.
+    private static Task Sent(MountDashboardViewModel view) => view.StartMoves([]);
+
+    // The rate the mount has been told to move an axis at: 0 as soon as a stop has been taken, though it brakes on.
+    private double Told(Axis axis) => _h.Slots[1].Mount.Layer.MoveRate(axis);
+
     // ---- Switching directions --------------------------------------------------------------------------
 
     [Theory]
@@ -106,10 +112,9 @@ public sealed class HandControlOptionTests : IDisposable
 
         await view.Press(Up);
         await view.Release(Up);
-        // The press and the release are both done, and the mount itself is asked: a release that stopped it would show
-        // at once. The pause decides nothing.
-        await Task.Delay(200);
-        Slewing.ShouldBeTrue();
+        // Still told to move, after anything the release gave the mount.
+        await Sent(view);
+        Told(Axis.Axis2).ShouldNotBe(0);
         view.IsLatched(Up).ShouldBeTrue();
 
         await view.Press(Up);
@@ -128,14 +133,13 @@ public sealed class HandControlOptionTests : IDisposable
         await view.Press(Up);
 
         await view.Press(Left);
+        await Sent(view);
 
+        // Neither axis is told to move: the first was stopped and no second move was started.
+        (Told(Axis.Axis1), Told(Axis.Axis2)).ShouldBe((0, 0));
         Still();
         view.IsLatched(Up).ShouldBeFalse();
         view.IsLatched(Left).ShouldBeFalse();
-        // Both presses are done and the mount is at rest: a move the second had started would have kept it from
-        // coming to rest above. The pause decides nothing.
-        await Task.Delay(200);
-        Slewing.ShouldBeFalse();
     }
 
     [Theory]

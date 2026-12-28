@@ -10,8 +10,8 @@
     <span class="notice-tabs">
         <button type="button" class="tab-unread" aria-pressed="@(View.Tab == NoticeTab.Unread ? "true" : "false")"
                 @onclick="() => Show(() => View.Tab = NoticeTab.Unread)" title="@Text["HintUnread"]">@Text["AlertTabUnread", View.UnreadHere]</button>
-        <button type="button" class="tab-all" aria-pressed="@(View.Tab == NoticeTab.All ? "true" : "false")"
-                @onclick="() => Show(() => View.Tab = NoticeTab.All)" title="@Text["HintAllNotices"]">@Text["AlertTabAll"]</button>
+        <button type="button" class="tab-read" aria-pressed="@(View.Tab == NoticeTab.Read ? "true" : "false")"
+                @onclick="() => Show(() => View.Tab = NoticeTab.Read)" title="@Text["HintReadNotices"]">@Text["AlertTabRead", View.ReadHere]</button>
     </span>
     <select class="notice-order" aria-label="@Text["AlertOrder"]" title="@Text["HintOrder"]" @onchange="e => Show(() => View.Order = Enum.TryParse<NoticeOrder>(e.Value?.ToString(), out var o) ? o : NoticeOrder.Newest)">
         @foreach (var order in Enum.GetValues<NoticeOrder>())
@@ -28,7 +28,8 @@
             <option value="@severity" selected="@(View.Severity == severity)">@Text["Alert" + severity]</option>
         }
     </select>
-    <button type="button" class="ack-all" @onclick="() => Show(View.AcknowledgeAll)" title="@Text["HintAckShown"]">@Text["AlertAcknowledgeAll"]</button>
+    @* On the Read list there is nothing left to mark. *@
+    <button type="button" class="ack-all" disabled="@(View.Tab == NoticeTab.Read)" @onclick="() => Show(View.AcknowledgeAll)" title="@Text["HintAckShown"]">@Text["AlertAcknowledgeAll"]</button>
     <button type="button" class="clear-read" @onclick="() => Show(View.ClearRead)" title="@Text["HintClearResolved"]">@Text["AlertClearResolved"]</button>
     @ChildContent
 </div>
@@ -46,7 +47,7 @@
             @foreach (var alert in group.Rows)
             {
                 @* A click on a notice that is unread, or colouring again, marks it read: no button of its own. *@
-                var open = alert.Unread || alert.ColoursAgain;
+                var open = AlertsViewModel.Open(alert);
                 <li @key="alert.Id" class="alert-row @alert.Severity.ToString().ToLowerInvariant() @(alert.Resolved && !open ? "resolved" : "") @(alert.Acknowledged && !open ? "seen" : "") @(open ? "unread" : "")"
                     title="@(open ? Text["HintAck"].Value : null)" tabindex="@(open ? "0" : null)"
                     @onclick="() => Read(alert.Id, open)" @onkeydown="e => Key(e, alert.Id, open)">

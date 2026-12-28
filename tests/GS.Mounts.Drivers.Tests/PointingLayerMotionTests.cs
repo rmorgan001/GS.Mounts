@@ -27,6 +27,26 @@ public sealed class PointingLayerMotionTests
 {
     private static double Declination(double latitude) => latitude > 0 ? 20 : -5;
 
+    // A park marks the mount parked and saves that before it is over, and until it is over an unpark is refused. A
+    // caller who reads "parked" and commands the mount at once must not be refused, so it is not said until then.
+    [Fact]
+    public async Task A_mount_is_not_said_to_be_parked_until_it_can_be_unparked()
+    {
+        using var h = new LayerHarness();
+        bool? saidWhileSaving = null;
+        h.Layer.ParkedChanged += (_, parked) =>
+        {
+            if (parked) saidWhileSaving = h.Layer.AtPark;
+        };
+
+        await h.Layer.Park();
+
+        saidWhileSaving.ShouldBe(false);
+        h.Layer.AtPark.ShouldBeTrue();
+        h.Layer.Unpark();
+        h.Layer.AtPark.ShouldBeFalse();
+    }
+
     [Theory]
     [MemberData(nameof(PointingLayerTrackingTests.Mounts), MemberType = typeof(PointingLayerTrackingTests))]
     public void A_slew_ends_on_target_and_tracking_continues(AlignmentMode mode, double latitude)

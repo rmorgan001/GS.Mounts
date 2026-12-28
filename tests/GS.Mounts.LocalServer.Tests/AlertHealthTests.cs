@@ -201,9 +201,11 @@ public sealed class AlertHealthTests : IDisposable
         Later(TimeSpan.FromSeconds(1));
         view.Acknowledge(again.Id);
 
-        // Read from the page, it stays listed, as read, until the read ones are removed.
-        view.Shown.ShouldHaveSingleItem().Unread.ShouldBeFalse();
+        // Read from the page, it goes to the Read list, with the one read before, until the read ones are removed.
+        view.Shown.ShouldBeEmpty();
         view.UnreadHere.ShouldBe(0);
+        view.Tab = WebUI.ViewModels.NoticeTab.Read;
+        view.Shown.Count.ShouldBe(2);
         view.ClearRead();
         view.Shown.ShouldBeEmpty();
     }
@@ -246,7 +248,9 @@ public sealed class AlertHealthTests : IDisposable
     [Fact]
     public void An_emergency_stop_colours_nothing()
     {
-        _alerts.Raise(AlertCatalog.EmergencyStop, AlertSeverity.Critical, null, "Safety", "stopped", lasting: false);
+        // The server raises it for no mount, which colours none. Its key has no colour of its own either: raised for
+        // this mount, as here, and as serious as it can be, it still colours nothing.
+        _alerts.Raise(AlertCatalog.EmergencyStop, AlertSeverity.Critical, 1, "Safety", "stopped", lasting: false);
 
         Impact().ShouldBe(HealthImpact.None);
     }

@@ -20,13 +20,13 @@ using GS.Mounts.Abstractions.Monitoring;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
-/// <summary>Which notices to show.</summary>
+/// <summary>Which notices to show: a notice is on one list or the other.</summary>
 public enum NoticeTab
 {
     /// <summary>Those not yet marked read.</summary>
     Unread,
-    /// <summary>Every one.</summary>
-    All
+    /// <summary>Those marked read.</summary>
+    Read
 }
 
 /// <summary>The order of the list.</summary>
@@ -64,7 +64,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>The severity to show, or null for all.</summary>
     public AlertSeverity? Severity { get => _severity; set { _severity = value; Filtered(); } }
 
-    /// <summary>Unread, or all.</summary>
+    /// <summary>The unread, or the read.</summary>
     public NoticeTab Tab { get => _tab; set { _tab = value; Filtered(); } }
 
     /// <summary>Words the notice must hold, in its message, details, category or mount's name; empty for all.</summary>
@@ -76,20 +76,18 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>How many of the notices are drawn: more after "Show more", and the first page again when the list changes.</summary>
     public int Limit { get; private set; } = PageSize;
 
-    /// <summary>The notices that pass the filters, in the order chosen.</summary>
-    public IReadOnlyList<Alert> Shown
-    {
-        get
+    /// <summary>The notices of the list chosen that pass the filters, in the order chosen.</summary>
+    public IReadOnlyList<Alert> Shown => InOrder(alerts.All().Where(Passes));
+
+    private IReadOnlyList<Alert> InOrder(IEnumerable<Alert> passing) =>
+    [
+        .. Order switch
         {
-            var passing = alerts.All().Where(Passes);
-            return [.. Order switch
-            {
-                NoticeOrder.Oldest => passing.Reverse(),
-                NoticeOrder.Worst => passing.OrderByDescending(a => a.Severity),
-                _ => passing
-            }];
+            NoticeOrder.Oldest => passing.Reverse(),
+            NoticeOrder.Worst => passing.OrderByDescending(a => a.Severity),
+            _ => passing
         }
-    }
+    ];
 
     /// <summary>How many pass the filters, drawn or not.</summary>
     public int Total => alerts.All().Count(Passes);
@@ -129,58 +127,58 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>All not yet read: the menu's number.</summary>
     public int Unread => alerts.All().Count(a => a.Unread);
 
-    /// <summary>Those not yet read, of the slot chosen or of all with none: the number on the Unread button.</summary>
-    public int UnreadHere => alerts.All().Count(a => a.Unread && InSlot(a, Slot));
+    /// <summary>
+    /// How many the Unread list holds as the search and the severity list now narrow it, of the slot chosen or of all
+    /// with none: the number on the Unread button.
+    /// </summary>
+    public int UnreadHere => alerts.All().Count(a => Open(a) && Narrowed(a));
+
+    /// <summary>How many the Read list holds, narrowed likewise: the number on the Read button.</summary>
+    public int ReadHere => alerts.All().Count(a => !Open(a) && Narrowed(a));
 
     /// <summary>Which levels the counts below take in: every one, unless the page is a mount's own.</summary>
     public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
 
-    /// <summary>Unread errors and critical notices: the red badge.</summary>
-    public int Errors => alerts.All().Count(a => a.Unread && a.Severity >= AlertSeverity.Error && Shows(a.Severity));
+    /// <summary>Unread critical notices: their badge.</summary>
+    public int Criticals => Count(AlertSeverity.Critical);
 
-    /// <summary>Unread warnings: the amber badge.</summary>
-    public int Warnings => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Warning && Shows(a.Severity));
+    /// <summary>Unread errors: their badge.</summary>
+    public int Errors => Count(AlertSeverity.Error);
 
-    /// <summary>Unread information: the plain badge.</summary>
-    public int Infos => alerts.All().Count(a => a.Unread && a.Severity == AlertSeverity.Info && Shows(a.Severity));
+    /// <summary>Unread warnings: their badge.</summary>
+    public int Warnings => Count(AlertSeverity.Warning);
+
+    /// <summary>Unread information: its badge.</summary>
+    public int Infos => Count(AlertSeverity.Info);
+
+    private int Count(AlertSeverity level) =>
+        alerts.All().Count(a => a.Unread && a.Severity == level && Shows(a.Severity));
 
     /// <summary>
-    /// The unread errors and critical notices (red), warnings (amber) and information of each mount, and of the server
-    /// with 0: the numbers on the tabs, in one pass.
+    /// The unread critical notices, errors, warnings and information of each mount, and of the server with 0: the
+    /// numbers on the tabs, in one pass.
     /// </summary>
-    public IReadOnlyDictionary<int, (int Red, int Amber, int Info)> TabCounts()
+    public IReadOnlyDictionary<int, (int Critical, int Error, int Warning, int Info)> TabCounts()
     {
-        var counts = new Dictionary<int, (int Red, int Amber, int Info)>();
+        var counts = new Dictionary<int, (int Critical, int Error, int Warning, int Info)>();
         foreach (var a in alerts.All().Where(a => a.Unread))
         {
-            var (red, amber, info) = counts.GetValueOrDefault(a.Slot ?? 0);
-            if (a.Severity >= AlertSeverity.Error) red++;
-            else if (a.Severity == AlertSeverity.Warning) amber++;
+            var (critical, error, warning, info) = counts.GetValueOrDefault(a.Slot ?? 0);
+            if (a.Severity == AlertSeverity.Critical) critical++;
+            else if (a.Severity == AlertSeverity.Error) error++;
+            else if (a.Severity == AlertSeverity.Warning) warning++;
             else info++;
-            counts[a.Slot ?? 0] = (red, amber, info);
+            counts[a.Slot ?? 0] = (critical, error, warning, info);
         }
         return counts;
     }
-
-    /// <summary>Unread errors and critical notices of a mount, or of the server with 0.</summary>
-    public int Red(int slot) => TabCounts().GetValueOrDefault(slot).Red;
-
-    /// <summary>Unread warnings of a mount, or of the server with 0.</summary>
-    public int Amber(int slot) => TabCounts().GetValueOrDefault(slot).Amber;
 
     /// <summary>The worst open alert of a slot, or null with none: its dot in the menu.</summary>
     public AlertSeverity? Worst(int slot) =>
         alerts.All().Where(a => a.Problem && a.Slot == slot).Select(a => (AlertSeverity?)a.Severity).Max();
 
-    // Read from here, they stay on the Unread tab, as read, until the read ones are removed.
-    private readonly HashSet<long> _kept = [];
-
-    /// <summary>Marks one read.</summary>
-    public void Acknowledge(long id)
-    {
-        _kept.Add(id);
-        alerts.Acknowledge(id);
-    }
+    /// <summary>Marks one read: it goes from the Unread list to the Read one.</summary>
+    public void Acknowledge(long id) => alerts.Acknowledge(id);
 
     /// <summary>
     /// Marks read every notice the filters showed when the list was last drawn, on its first page or past it: one the
@@ -191,30 +189,26 @@ public sealed class AlertsViewModel(IAlertService alerts)
         // Never drawn, or the filters changed since: what they show now.
         var seen = _drawn ?? [.. alerts.All().Where(Passes).Select(a => a.Id)];
         bool Seen(Alert a) => seen.Contains(a.Id);
-        Keep(Seen);
         alerts.AcknowledgeAll(Slot, Seen);
     }
 
-    private void Keep(Func<Alert, bool> which)
-    {
-        foreach (var a in alerts.All().Where(a => (a.Unread || a.ColoursAgain) && which(a))) _kept.Add(a.Id);
-    }
-
     /// <summary>Removes those that are read and over: those of the slot chosen, or all with none.</summary>
-    public void ClearRead()
-    {
-        _kept.Clear();
-        alerts.ClearRead(Slot);
-    }
+    public void ClearRead() => alerts.ClearRead(Slot);
 
     // Of the slot, 0 for the server; with none, of all.
     private static bool InSlot(Alert a, int? slot) => slot is null || (a.Slot ?? 0) == slot;
 
-    private bool Passes(Alert a) =>
-        InSlot(a, Slot)
-        && (Severity is null || a.Severity == Severity)
-        && (Tab == NoticeTab.All || a.Unread || a.ColoursAgain || _kept.Contains(a.Id))
-        && Matches(a);
+    /// <summary>
+    /// To be read: not yet marked read, or read and colouring its mount again. Such a one is on the Unread list, and
+    /// every other on the Read list.
+    /// </summary>
+    public static bool Open(Alert a) => a.Unread || a.ColoursAgain;
+
+    // Of the slot, the severity and the words asked for: what narrows both lists alike.
+    private bool Narrowed(Alert a) =>
+        InSlot(a, Slot) && (Severity is null || a.Severity == Severity) && Matches(a);
+
+    private bool Passes(Alert a) => Open(a) == (Tab == NoticeTab.Unread) && Narrowed(a);
 
     // Every word typed, and every phrase in quotes, is somewhere in the notice, whatever its case.
     private bool Matches(Alert a)
@@ -253,8 +247,11 @@ public sealed class AlertsViewModel(IAlertService alerts)
         return terms;
     }
 
-    /// <summary>How many red and amber notices are held, read or not, of a mount, or of the server with 0.</summary>
-    public (int Red, int Amber) Held(int slot)
+    /// <summary>
+    /// How many are held of each group that has a cap of its own, critical with errors and then warnings, read or not,
+    /// of a mount, or of the server with 0.
+    /// </summary>
+    public (int Errors, int Warnings) Held(int slot)
     {
         var all = alerts.All().Where(a => (a.Slot ?? 0) == slot).ToList();
         return (all.Count(a => a.Severity >= AlertSeverity.Error), all.Count(a => a.Severity == AlertSeverity.Warning));
@@ -266,13 +263,16 @@ public sealed class AlertsViewModel(IAlertService alerts)
         : age < TimeSpan.FromDays(1) ? ("AlertAgoHours", (int)age.TotalHours)
         : ("AlertAgoDays", (int)age.TotalDays);
 
-    /// <summary>The alerts shown, as comma separated values.</summary>
+    /// <summary>
+    /// The alerts of both lists, as the slot, the search and the severity list narrow them and in the order chosen, as
+    /// comma separated values: a file for someone else is not cut in two by which list is showing.
+    /// </summary>
     public string Csv()
     {
         var csv = new StringBuilder(
             "Id,Severity,Slot,Category,Message,Details,FirstUtc,LastUtc,Count,Acknowledged,Resolved,ResolvedUtc\r\n");
         static string Time(DateTime? t) => t?.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture) ?? "";
-        foreach (var a in Shown)
+        foreach (var a in InOrder(alerts.All().Where(Narrowed)))
             csv.AppendJoin(',',
                     a.Id.ToString(CultureInfo.InvariantCulture), a.Severity.ToString(), Field(Label(a.Slot)),
                     Field(a.Category), Field(a.Message), Field(a.Details ?? ""), Time(a.FirstUtc), Time(a.LastUtc),
@@ -376,13 +376,15 @@ public sealed class ToastsViewModel(IAlertService alerts, TimeProvider? time = n
     }
 
     /// <summary>
-    /// Takes one down. The alert itself is not marked read, but for that of a change of version: it is raised again at
-    /// every start until it is read, and who closes it has read it.
+    /// Takes one down. Who closes a message has read it, so its alert is marked read, unless the owner has chosen that
+    /// closing only takes a message off the page. Left unread, that of a change of version shows again in the next
+    /// window and at the next start: it is raised at every start until it is read.
     /// </summary>
-    public void Dismiss(long id)
+    /// <param name="id">The alert's number.</param>
+    /// <param name="read">Closing a notice on a page marks it read.</param>
+    public void Dismiss(long id, bool read)
     {
-        var read = _toasts.Exists(t => t.Alert.Id == id && t.Alert.Key == AlertCatalog.SettingsVersionChange);
-        _toasts.RemoveAll(t => t.Alert.Id == id);
-        if (read) alerts.Acknowledge(id);
+        var showing = _toasts.RemoveAll(t => t.Alert.Id == id) > 0;
+        if (showing && read) alerts.Acknowledge(id);
     }
 }

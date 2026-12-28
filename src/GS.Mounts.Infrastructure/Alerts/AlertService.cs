@@ -71,6 +71,10 @@ public sealed partial class AlertService : IAlertService, IDisposable
     private readonly Lock _gate = new();
     // Oldest first.
     private readonly List<Alert> _alerts = [];
+    // What the pages have told of, by mount (0 for the server) and by its words without their numbers, and the notice
+    // that tells of each: the page's own report, or the alert or log line that said the same in its place. Of this
+    // run only, as a page's message is.
+    private readonly Dictionary<(int Slot, string Words), long> _reported = [];
     private long _id;
     private ITimer? _later;
     private bool _waiting;
@@ -109,8 +113,9 @@ public sealed partial class AlertService : IAlertService, IDisposable
         lock (_gate)
         {
             var now = _time.GetUtcNow().UtcDateTime;
-            DropPageReport(slot, message, now);
+            var gone = DropPageReport(slot, message, now);
             (alert, log) = Hold(key, severity, slot, category, message, details, now, lasting, quiet: false);
+            Stands(gone, alert.Id);
         }
         if (log)
             monitor.Log(slot is null ? MonitorDevice.Server : MonitorDevice.Telescope, MonitorCategory.Server,
@@ -145,10 +150,16 @@ public sealed partial class AlertService : IAlertService, IDisposable
             lock (_gate)
             {
                 var now = _time.GetUtcNow().UtcDateTime;
+                var words = Numbers().Replace(message, "#");
                 // Already told, by an alert or by the log.
-                if (_alerts.Exists(a => !a.Quiet && SameFailure(a, slot, message, now))) return;
-                Hold(Key(AlertCatalog.Page(slot, Numbers().Replace(message, "#"))), AlertSeverity.Warning, slot, "Page",
-                    message, null, now, lasting: false, quiet: true);
+                if (_alerts.FindLast(a => !a.Quiet && SameFailure(a, slot, message, now)) is { } told)
+                {
+                    _reported[(slot ?? 0, words)] = told.Id;
+                    return;
+                }
+                _reported[(slot ?? 0, words)] = Hold(
+                    Key(AlertCatalog.Page(slot, words)), AlertSeverity.Warning, slot, "Page", message, null, now,
+                    lasting: false, quiet: true).Alert.Id;
             }
             Announce();
         }
@@ -156,6 +167,57 @@ public sealed partial class AlertService : IAlertService, IDisposable
         {
             System.Diagnostics.Trace.TraceWarning("A page's failure could not be noted: {0}", e.Message);
         }
+    }
+
+    /// <inheritdoc />
+    public void FailureRead(int? slot, string message)
+    {
+        try
+        {
+            long[] told;
+            lock (_gate) told = Telling(slot, message);
+            foreach (var id in told) Acknowledge(id);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("A page's closed message could not be marked read: {0}", e.Message);
+        }
+    }
+
+    /// <inheritdoc />
+    public AlertSeverity? LevelOf(int? slot, string message)
+    {
+        try
+        {
+            lock (_gate)
+            {
+                var told = Telling(slot, message);
+                return _alerts.Where(a => told.Contains(a.Id)).Select(a => (AlertSeverity?)a.Severity).Max();
+            }
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceWarning("The level of a page's message could not be told: {0}", e.Message);
+            return null;
+        }
+    }
+
+    // Called with _gate held. The numbers of the notices that tell of a page's message in these words: what was told
+    // of it, and any alert in just these words, as a mount's fault is shown. A mount's page may show what is of the
+    // server, and a page of no mount what is of any.
+    private long[] Telling(int? slot, string message)
+    {
+        var words = Numbers().Replace(message, "#");
+        return
+        [
+            .. _reported
+                .Where(r => r.Key.Words == words && (slot is null || r.Key.Slot == slot || r.Key.Slot == 0))
+                .Select(r => r.Value)
+                .Concat(_alerts
+                    .Where(a => a.Message == message && (slot is null || a.Slot is null || a.Slot == slot))
+                    .Select(a => a.Id))
+                .Distinct()
+        ];
     }
 
     /// <summary>
@@ -173,9 +235,10 @@ public sealed partial class AlertService : IAlertService, IDisposable
         lock (_gate)
         {
             var now = _time.GetUtcNow().UtcDateTime;
-            DropPageReport(slot, entry.Message, now);
-            Hold(key, dropped ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Log", entry.Message, entry.Method,
-                now, lasting: false, quiet: false);
+            var gone = DropPageReport(slot, entry.Message, now);
+            Stands(gone, Hold(
+                key, dropped ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Log", entry.Message, entry.Method,
+                now, lasting: false, quiet: false).Alert.Id);
         }
         Announce();
     }
@@ -204,7 +267,11 @@ public sealed partial class AlertService : IAlertService, IDisposable
     {
         UiLog.Write(monitor, slot ?? 0, "ClearReadAlerts");
         int removed;
-        lock (_gate) removed = _alerts.RemoveAll(a => ReadAndOver(a) && (slot is null || (a.Slot ?? 0) == slot));
+        lock (_gate)
+        {
+            removed = _alerts.RemoveAll(a => ReadAndOver(a) && (slot is null || (a.Slot ?? 0) == slot));
+            if (removed > 0) Forget();
+        }
         if (removed > 0) Announce();
     }
 
@@ -436,9 +503,33 @@ public sealed partial class AlertService : IAlertService, IDisposable
         && (a.Message.Contains(message, StringComparison.Ordinal)
             || message.Contains(a.Message, StringComparison.Ordinal));
 
-    // Called with _gate held. The page's report gives way to the fuller one.
-    private void DropPageReport(int? slot, string message, DateTime now) => _alerts.RemoveAll(
-        a => a.Quiet && a.Key.StartsWith(PageKey, StringComparison.Ordinal) && SameFailure(a, slot, message, now));
+    // Called with _gate held. The page's report gives way to the fuller one. Gives the numbers of those that went.
+    private List<long> DropPageReport(int? slot, string message, DateTime now)
+    {
+        var gone = _alerts
+            .Where(a => a.Quiet && a.Key.StartsWith(PageKey, StringComparison.Ordinal)
+                        && SameFailure(a, slot, message, now))
+            .Select(a => a.Id).ToList();
+        if (gone.Count > 0) _alerts.RemoveAll(a => gone.Contains(a.Id));
+        return gone;
+    }
+
+    // Called with _gate held. What a page told of is told from now on by the alert that took its report's place.
+    private void Stands(List<long> gone, long id)
+    {
+        if (gone.Count == 0) return;
+        foreach (var said in _reported.Where(r => gone.Contains(r.Value)).Select(r => r.Key).ToList())
+            _reported[said] = id;
+    }
+
+    // Called with _gate held, after notices have gone: what the pages told of them goes too.
+    private void Forget()
+    {
+        if (_reported.Count == 0) return;
+        var held = _alerts.Select(a => a.Id).ToHashSet();
+        foreach (var said in _reported.Where(r => !held.Contains(r.Value)).Select(r => r.Key).ToList())
+            _reported.Remove(said);
+    }
 
     // Called with _gate held. First in, first out within each colour of each mount (and the server): the oldest
     // raised goes, read or not. A condition that is still so is passed over, for it may be colouring the mount's
@@ -446,6 +537,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
     // that many conditions still so is therefore longer than its limit until they end.
     private void Trim()
     {
+        var before = _alerts.Count;
         foreach (var colour in _alerts.GroupBy(a => (a.Slot ?? 0, a.Severity switch { >= AlertSeverity.Error => 2, AlertSeverity.Warning => 1, _ => 0 }))
                      .Where(g => g.Count() > KeptEach))
         {
@@ -453,6 +545,7 @@ public sealed partial class AlertService : IAlertService, IDisposable
                 .ToHashSet();
             _alerts.RemoveAll(over.Contains);
         }
+        if (_alerts.Count < before) Forget();
     }
 
     // At once if nothing was told lately; otherwise once the quarter second is up.

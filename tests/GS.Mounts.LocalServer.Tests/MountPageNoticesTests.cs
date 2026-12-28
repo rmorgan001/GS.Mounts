@@ -62,10 +62,10 @@ public sealed class MountPageNoticesTests : IDisposable
         return WebUtility.HtmlDecode(await client.GetStringAsync(path));
     }
 
-    private static (string Red, string Amber, string Info) Badge(string page)
+    private static (string Critical, string Error, string Warning, string Info) Badge(string page)
     {
-        string Count(string colour) => Regex.Match(page, $"class=\"badge {colour}\"[^>]*>(\\d+)<").Groups[1].Value;
-        return (Count("red"), Count("amber"), Count("info"));
+        string Count(string level) => Regex.Match(page, $"class=\"badge {level}\"[^>]*>(\\d+)<").Groups[1].Value;
+        return (Count("critical"), Count("error"), Count("warning"), Count("info"));
     }
 
     private void Choose(int slot, PageNoticeSettings shown) => _h.Settings.UpdateSlot(slot, s => s with { PageNotices = shown });
@@ -86,7 +86,7 @@ public sealed class MountPageNoticesTests : IDisposable
     {
         RaiseOneOfEach();
 
-        Badge(await Get(path)).ShouldBe(("2", "", ""));
+        Badge(await Get(path)).ShouldBe(("1", "1", "", ""));
     }
 
     [Theory]
@@ -96,7 +96,7 @@ public sealed class MountPageNoticesTests : IDisposable
     {
         RaiseOneOfEach();
 
-        Badge(await Get(path)).ShouldBe(("2", "1", "1"));
+        Badge(await Get(path)).ShouldBe(("1", "1", "1", "1"));
     }
 
     [Fact]
@@ -105,8 +105,8 @@ public sealed class MountPageNoticesTests : IDisposable
         RaiseOneOfEach();
         Choose(2, new PageNoticeSettings { Critical = true, Error = false, Warning = true, Info = true });
 
-        Badge(await Get("/mount/2")).ShouldBe(("1", "1", "1"));
-        Badge(await Get("/mount/1")).ShouldBe(("2", "", ""));
+        Badge(await Get("/mount/2")).ShouldBe(("1", "", "1", "1"));
+        Badge(await Get("/mount/1")).ShouldBe(("1", "1", "", ""));
     }
 
     [Fact]

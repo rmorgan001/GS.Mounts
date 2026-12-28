@@ -374,13 +374,17 @@ public sealed class HandControlSessionTests : IDisposable
     {
         var (session, view) = Open();
         await session.Hold(Axis.Axis1, 1);
+        SessionHarness.Until(() => Slewing, "the move to begin");
         var goTo = view.State.Snapshot! with { Slew = SlewState.RaDec };
 
         session.Update(goTo);
         _time.Advance(TimeSpan.FromSeconds(1));
         session.Sweep();
+        await Sent(view);
 
-        // Nothing is left for the dead-man to find, so the log has no lost heartbeat for a move that was ended already.
+        // The move is stopped, and the log has no lost heartbeat for it: the GoTo had ended it.
+        Moves(Axis.Axis1).Last().ShouldBe(0);
+        SessionHarness.Until(() => !Slewing, "the move to end");
         _lost.ShouldBeEmpty();
     }
 }

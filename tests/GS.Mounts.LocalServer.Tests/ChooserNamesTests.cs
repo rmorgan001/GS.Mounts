@@ -111,7 +111,7 @@ public sealed class ChooserNamesTests : IDisposable
 
     [Fact]
     public void The_rights_are_read_from_Windows_if_not_given() =>
-        Should.NotThrow(() => new ServerSetup(_h.Settings, _h.Clock, 5050).HasAdministratorRights);
+        new ServerSetup(_h.Settings, _h.Clock, 5050).HasAdministratorRights.ShouldBe(Environment.IsPrivilegedProcess);
 
     [Fact]
     public async Task The_settings_page_offers_it_and_registers_nothing_by_itself()

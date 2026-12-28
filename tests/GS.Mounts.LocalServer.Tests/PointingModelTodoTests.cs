@@ -158,7 +158,10 @@ public sealed class PointingModelTodoTests
         at.ShouldAllBe(i => i > 0, list);
         at.ShouldBe(at.Order());
         page.IndexOf("<ol", StringComparison.Ordinal).ShouldBeGreaterThan(from);
-        page.ShouldNotContain("class=\"pm-header\"");
+        // Said in that list and nowhere else: nothing above the model says how it stands as well.
+        foreach (var line in lines)
+            page.LastIndexOf(line, StringComparison.Ordinal)
+                .ShouldBe(page.IndexOf(line, StringComparison.Ordinal), line);
     }
 
     // A fit has a standing to name; only a model still collecting has none.
@@ -348,23 +351,45 @@ public sealed class PointingModelTodoTests
     [Fact]
     public async Task The_cards_gear_turns_it_back_and_drops_the_changes()
     {
-        const System.Reflection.BindingFlags hidden = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
-        var card = new FlipCard();
         var (opened, dropped) = (0, 0);
-        typeof(FlipCard).GetProperty(nameof(FlipCard.Opened))!.SetValue(card, EventCallback.Factory.Create(this, () => opened++));
-        typeof(FlipCard).GetProperty(nameof(FlipCard.Cancel))!.SetValue(card, (Action)(() => dropped++));
-        Task Press() => (Task)typeof(FlipCard).GetMethod("Turn", hidden)!.Invoke(card, null)!;
-        bool Turned() => (bool)typeof(FlipCard).GetField("_turned", hidden)!.GetValue(card)!;
+        await using var provider = Services();
+        using var pages = new TestRenderer(provider);
+        RenderFragment nothing = _ => { };
+        async Task<IReadOnlyList<TestRenderer.Element>> Draw(bool canFlip)
+        {
+            await pages.Show(builder =>
+            {
+                builder.OpenComponent<FlipCard>(0);
+                builder.AddComponentParameter(1, nameof(FlipCard.Title), "Pointing model");
+                builder.AddComponentParameter(2, nameof(FlipCard.Front), nothing);
+                builder.AddComponentParameter(3, nameof(FlipCard.Back), nothing);
+                builder.AddComponentParameter(4, nameof(FlipCard.CanFlip), canFlip);
+                builder.AddComponentParameter(
+                    5, nameof(FlipCard.Opened), EventCallback.Factory.Create(this, () => opened++));
+                builder.AddComponentParameter(6, nameof(FlipCard.Cancel), (Action)(() => dropped++));
+                builder.CloseComponent();
+            });
+            return (await pages.Read()).Elements;
+        }
+        static TestRenderer.Element Gear(IReadOnlyList<TestRenderer.Element> page) => page.Single(e => e.Is("turn"));
+        static bool Turned(IReadOnlyList<TestRenderer.Element> page) =>
+            page.Single(e => e.Is("flip-card")).Is("turned");
 
-        await Press();
-        (opened, dropped, Turned()).ShouldBe((1, 0, true));
-        await Press();
-        (opened, dropped, Turned()).ShouldBe((1, 1, false));
+        await pages.Fire(Gear(await Draw(canFlip: true)));
+        // What the card is doing no longer lets it be turned over: it can still be turned back.
+        var back = await Draw(canFlip: false);
+        (opened, dropped, Turned(back)).ShouldBe((1, 0, true));
 
-        // And it can be pressed: it is not shut off with the face it turned away from.
-        var source = Source("Pages", "FlipCard.razor");
-        source.ShouldNotContain("inert=\"@_turned\" @onclick=\"Turn\"");
-        source.ShouldContain("disabled=\"@(!CanFlip && !_turned)\"");
+        // And the gear can be pressed: not disabled, and in nothing shut off, as the face turned away from is.
+        Gear(back)["disabled"].ShouldBeNull();
+        var shut = back.Where(e => e["inert"] is not null).ToList();
+        shut.ShouldHaveSingleItem().Is("front").ShouldBeTrue();
+        shut[0].Inner.ShouldNotContain("class=\"turn\"");
+
+        await pages.Fire(Gear(back));
+        var front = await Draw(canFlip: false);
+        (opened, dropped, Turned(front)).ShouldBe((1, 1, false));
+        Gear(front)["disabled"].ShouldNotBeNull("on its front, a card that may not be turned cannot be");
     }
 
     [Fact]

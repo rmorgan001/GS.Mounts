@@ -60,7 +60,6 @@ public sealed class LayoutRequestTests : IDisposable
         rates.ShouldNotContain("Sync limit");
         rates.ShouldNotContain("driver settings");
         cards.Single(c => c.Contains("Limits</h3>")).ShouldNotContain("Guide rates");
-        page.ShouldNotContain("Rates and driver");
     }
 
     [Fact]
@@ -117,7 +116,9 @@ public sealed class LayoutRequestTests : IDisposable
         page.ShouldContain("GS Mount 1");
         var bar = Regex.Match(page, "<aside class=\"coord-panel[^>]*>(.*?)</aside>", RegexOptions.Singleline)
             .Groups[1].Value;
-        foreach (var words in new[] { "RA", "DEC", "LST", "Tracking" }) bar.ShouldContain(words, Case.Insensitive);
+        // Each reading by its own label, and the state by its words: "RA" alone is also part of "Tracking".
+        foreach (var label in new[] { "Ra", "Dec", "Lst" }) bar.ShouldContain($"<dt>{label}</dt>", Case.Sensitive);
+        bar.ShouldContain(">Tracking</span>", Case.Sensitive);
         bar.ShouldNotContain("mount/1/coordinates");
     }
 

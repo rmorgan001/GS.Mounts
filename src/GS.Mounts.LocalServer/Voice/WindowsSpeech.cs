@@ -42,12 +42,11 @@ public sealed class WindowsSpeech : ISpeech, IDisposable
         return Installed(listing);
     }
 
-    // Each once: Windows lists a voice for each place it keeps it.
     private static string[] Installed(SpeechSynthesizer synthesizer) =>
-    [
-        .. synthesizer.GetInstalledVoices().Where(v => v.Enabled).Select(v => v.VoiceInfo.Name).OfType<string>()
-            .Distinct()
-    ];
+        Listed(synthesizer.GetInstalledVoices().Where(v => v.Enabled).Select(v => v.VoiceInfo.Name));
+
+    /// <summary>The names to offer, each once: Windows lists a voice for each place it keeps it.</summary>
+    internal static string[] Listed(IEnumerable<string?> names) => [.. names.OfType<string>().Distinct()];
 
     /// <inheritdoc />
     public void Say(string text, string voice, int volume) => Speak(text, voice, volume, urgent: false);
