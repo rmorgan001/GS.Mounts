@@ -769,7 +769,7 @@ public sealed class AlertTests : IDisposable
 
         foreach (var words in new[]
                  {
-                     "it broke", "GS Mount 3", "Ended", "Unread (1)", ">All<", "Mark all read", "Remove read",
+                     "it broke", "GS Mount 3", "Ended", "Unread (1)", "Read (0)", "Mark all read", "Remove read",
                      "Export CSV"
                  })
             page.ShouldContain(words);
@@ -795,26 +795,142 @@ public sealed class AlertTests : IDisposable
         rows[0].ShouldContain("Click to mark this notice read");
     }
 
+    // Asked for by the owner, 2026-12-27: with every notice marked read on the page, the button said "Unread (0)"
+    // and its list still showed them all, dimmed. Unread holds only the unread, and Read only the read.
     [Fact]
-    public void A_notice_marked_read_stays_on_the_unread_tab_until_the_read_ones_are_removed()
+    public void A_notice_marked_read_goes_from_the_Unread_list_to_the_Read_list_at_once()
     {
         var a = Raise("a", slot: 1);
         var b = Raise("b", slot: 1);
         var c = Raise("c", slot: 1);
         var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        (view.UnreadHere, view.ReadHere).ShouldBe((3, 0));
 
         view.Acknowledge(a.Id);
-        _alerts.Acknowledge(c.Id); // read somewhere else: not kept here
-        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "b"]);
-        view.UnreadHere.ShouldBe(1);
+        _alerts.Acknowledge(c.Id); // read somewhere else, as by closing its message on a page
 
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 2));
+        view.Tab = NoticeTab.Read;
+        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "c"]);
+        view.Shown.ShouldAllBe(x => x.Acknowledged);
+
+        view.Tab = NoticeTab.Unread;
         view.AcknowledgeAll();
-        view.Shown.Select(x => x.Key).Order().ShouldBe(["a", "b"]);
-        view.UnreadHere.ShouldBe(0);
 
-        view.ClearRead();
         view.Shown.ShouldBeEmpty();
-        b.Key.ShouldBe("b");
+        (view.UnreadHere, view.ReadHere).ShouldBe((0, 3));
+        view.Tab = NoticeTab.Read;
+        view.Shown.Count.ShouldBe(3);
+
+        // Remove read takes those that are over; one whose cause is still there stays under Read.
+        _alerts.Resolve("a");
+        _alerts.Resolve("c");
+        view.ClearRead();
+
+        view.Shown.ShouldHaveSingleItem().Id.ShouldBe(b.Id);
+        (view.UnreadHere, view.ReadHere).ShouldBe((0, 1));
+    }
+
+    // A notice is on one list or the other, never both and never neither.
+    [Fact]
+    public void Every_notice_is_on_just_one_of_the_two_lists()
+    {
+        Raise("unread", slot: 1);
+        _alerts.Acknowledge(Raise("read", slot: 1).Id);
+        Raise("ended", slot: 1);
+        _alerts.Resolve("ended");
+        _alerts.Acknowledge(Raise("ended and read", slot: 1).Id);
+        _alerts.Resolve("ended and read");
+        _alerts.Note("info", AlertSeverity.Info, 1, "Mount", "for your information");
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+
+        var unread = view.Shown.Select(a => a.Key).ToList();
+        view.Tab = NoticeTab.Read;
+        var read = view.Shown.Select(a => a.Key).ToList();
+
+        unread.Order().ShouldBe(["ended", "info", "unread"]);
+        read.Order().ShouldBe(["ended and read", "read"]);
+        (view.UnreadHere, view.ReadHere).ShouldBe((3, 2));
+    }
+
+    // Asked for by the owner, 2026-12-27: the order, the search and the severity list apply to both lists, and so do
+    // the numbers on their buttons.
+    [Fact]
+    public void The_search_and_the_severity_list_narrow_both_lists_and_the_numbers_on_their_buttons()
+    {
+        Raise("a", AlertSeverity.Critical, slot: 1, message: "limit reached");
+        Raise("b", AlertSeverity.Error, slot: 1, message: "voltage low");
+        _alerts.Acknowledge(Raise("c", AlertSeverity.Error, slot: 1, message: "voltage failed").Id);
+        _alerts.Acknowledge(Raise("d", AlertSeverity.Warning, slot: 1, message: "voltage sagging").Id);
+        _alerts.Acknowledge(Raise("e", AlertSeverity.Error, slot: 1, message: "slew failed").Id);
+        Raise("f", AlertSeverity.Error, slot: 2, message: "voltage low on another mount");
+        var view = new AlertsViewModel(_alerts) { Slot = 1 };
+        (view.UnreadHere, view.ReadHere).ShouldBe((2, 3));
+
+        view.Search = "voltage";
+
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 2));
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+        view.Tab = NoticeTab.Read;
+        view.Shown.Select(x => x.Key).Order().ShouldBe(["c", "d"]);
+
+        view.Severity = AlertSeverity.Error;
+
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 1));
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("c");
+        view.Tab = NoticeTab.Unread;
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("b");
+
+        view.Search = "";
+
+        (view.UnreadHere, view.ReadHere).ShouldBe((1, 2));
+    }
+
+    [Theory]
+    [InlineData(NoticeOrder.Newest, "late warning,middle critical,early error")]
+    [InlineData(NoticeOrder.Oldest, "early error,middle critical,late warning")]
+    [InlineData(NoticeOrder.Worst, "middle critical,early error,late warning")]
+    public void The_order_applies_to_the_Read_list_as_to_the_Unread_one(NoticeOrder order, string expected)
+    {
+        void Both(string name, AlertSeverity severity)
+        {
+            Raise("unread " + name, severity, slot: 1, message: name);
+            _alerts.Acknowledge(Raise("read " + name, severity, slot: 1, message: name).Id);
+            Later();
+        }
+        Both("early error", AlertSeverity.Error);
+        Both("middle critical", AlertSeverity.Critical);
+        Both("late warning", AlertSeverity.Warning);
+        var view = new AlertsViewModel(_alerts) { Slot = 1, Order = order };
+
+        string.Join(',', view.Shown.Select(a => a.Message)).ShouldBe(expected);
+        view.Shown.ShouldAllBe(a => a.Unread);
+        view.Tab = NoticeTab.Read;
+        string.Join(',', view.Shown.Select(a => a.Message)).ShouldBe(expected);
+        view.Shown.ShouldAllBe(a => a.Acknowledged);
+    }
+
+    // A file for someone else is not cut in two by which list is showing.
+    [Theory]
+    [InlineData(NoticeTab.Unread)]
+    [InlineData(NoticeTab.Read)]
+    public void The_export_holds_both_lists_as_the_search_and_the_severity_list_narrow_them(NoticeTab showing)
+    {
+        Raise("a", AlertSeverity.Error, slot: 1, message: "voltage low");
+        _alerts.Acknowledge(Raise("b", AlertSeverity.Error, slot: 1, message: "voltage failed").Id);
+        _alerts.Acknowledge(Raise("c", AlertSeverity.Error, slot: 1, message: "slew failed").Id);
+        Raise("d", AlertSeverity.Warning, slot: 1, message: "voltage sagging");
+        var view = new AlertsViewModel(_alerts)
+        {
+            Slot = 1, Tab = showing, Search = "voltage", Severity = AlertSeverity.Error
+        };
+
+        var lines = view.Csv().Split("\r\n", StringSplitOptions.RemoveEmptyEntries);
+
+        lines.Length.ShouldBe(3);
+        lines.Skip(1).Count(l => l.Contains("\"voltage low\"") && l.Contains(",False,")).ShouldBe(1);
+        lines.Skip(1).Count(l => l.Contains("\"voltage failed\"") && l.Contains(",True,")).ShouldBe(1);
     }
 
     [Fact]
@@ -973,8 +1089,8 @@ public sealed class AlertTests : IDisposable
         view.AcknowledgeAll();
 
         _alerts.All().Where(a => a.Unread).Select(a => a.Key).ShouldBe(["late"]);
-        // Drawn with the rest, the next click takes it.
-        view.Groups.Sum(g => g.Rows.Count).ShouldBe(3);
+        // The two read have gone to the Read list; drawn alone, the next click takes it.
+        view.Groups.Sum(g => g.Rows.Count).ShouldBe(1);
         view.AcknowledgeAll();
         _alerts.All().ShouldNotContain(a => a.Unread);
     }
@@ -1039,15 +1155,15 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public async Task Only_read_notices_are_dimmed_an_ended_one_that_is_unread_is_not()
+    public async Task An_unread_notice_is_not_dimmed_though_it_has_ended()
     {
         Raise("ended", slot: 3, message: "ended unread");
         _alerts.Resolve("ended");
         Raise("read", slot: 3, message: "already read");
         _alerts.Acknowledge(_alerts.All().Single(a => a.Key == "read").Id);
         Raise("open", slot: 3, message: "open unread");
-        var view = new AlertsViewModel(_alerts) { Slot = 3, Tab = NoticeTab.All };
-        view.UnreadHere.ShouldBe(2);
+        var view = new AlertsViewModel(_alerts) { Slot = 3 };
+        (view.UnreadHere, view.ReadHere).ShouldBe((2, 1));
 
         var page = await Page("/notices?slot=3");
 
@@ -1210,8 +1326,8 @@ public sealed class AlertTests : IDisposable
         (view.Unread, view.Errors, view.Warnings, view.Infos).ShouldBe((2, 1, 0, 1));
         view.Tab.ShouldBe(NoticeTab.Unread);
         view.Shown.Count.ShouldBe(2);
-        view.Tab = NoticeTab.All;
-        view.Shown.Count.ShouldBe(3);
+        view.Tab = NoticeTab.Read;
+        view.Shown.ShouldHaveSingleItem().Key.ShouldBe("read");
     }
 
     [Fact]
@@ -1228,8 +1344,10 @@ public sealed class AlertTests : IDisposable
         view.AcknowledgeAll();
         view.Slot = null;
 
-        // Each stays listed, as read, until the read ones are removed; only the mount left is still unread.
-        view.Groups.Select(g => g.Slot).ShouldBe([1, 2, null]);
+        // Only the mount left is still unread; the others are on the Read list.
+        view.Groups.Select(g => g.Slot).ShouldBe([1]);
+        view.Tab = NoticeTab.Read;
+        view.Groups.Select(g => g.Slot).ShouldBe([2, null]);
         view.Unread.ShouldBe(1);
         _alerts.All().Single(x => x.Unread).Slot.ShouldBe(1);
     }

@@ -11,11 +11,16 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Added
 
 - **Server Settings, Mark notices as Read:** a new tick in the Notices section, on to start with. Notices are marked as read when closed on the tab pages. Unticked, closing a notice only takes it off the page, and it stays unread on the Notices page.
-- **Server Settings, Make test notices:** with **Show developer options** ticked, a button that makes a critical notice, an error, a warning and a message on the page, for trying how notices show and close.
+- **Server Settings, Make test notices:** with **Show developer options** ticked, a button that makes a critical notice, an error, a warning and a message on the page, for trying how notices show and close. Each press adds one more message at the foot of the page.
 
 ### Changed
 
-- **Notices:** closing a pop-up message in the corner of a page, or a message at the foot of a page, now marks its notice read. Before, only the notice of a change of version was marked read by closing it. A notice marked read stays on the Notices page under **All** until you press **Remove read**. An error you closed that happens again shows as a new message.
+- **Notices:** closing a pop-up message in the corner of a page, or a message at the foot of a page, now marks its notice read. Before, only the notice of a change of version was marked read by closing it. A notice marked read is on the Notices page under **Read** until you press **Remove read**. An error you closed that happens again shows as a new message.
+- **Notices page, Unread and Read:** the two buttons are now **Unread (N)** and **Read (N)**, in place of Unread and All. Unread lists only the notices not yet read, and Read only those read. A notice you mark read moves from Unread to Read at once; before, it stayed on the Unread list, dimmed, so that the button could say Unread (0) over a full list. The search, the severity list and the order work on both lists, and each number is what its list shows. **Export CSV** saves both lists.
+
+### Fixed
+
+- **Messages at the foot of a page:** with several messages, the page behind showed through the gaps between them, and between them and the pop-up messages in the corner. The strip that holds them now has a background of its own and ends beside the pop-up messages, with its scroll bar at its own edge.
 
 ## [0.1.14] - 2026-12-27
 

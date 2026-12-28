@@ -287,9 +287,9 @@
     {
         <Notice Role="alert" Dismissed="@(() => _packageError = null)" About="@(failed)">@failed</Notice>
     }
-    @if (_testNotice is { } test)
+    @foreach (var test in _testNotices)
     {
-        <Notice Role="alert" Dismissed="@(() => _testNotice = null)" About="@(test)">@test</Notice>
+        <Notice @key="test" Role="alert" Dismissed="@(() => _testNotices.Remove(test))" About="@(test)">@test</Notice>
     }
     @if (_packageMade is { } made)
     {
@@ -321,7 +321,7 @@
     private string? _packageMade;
     private string? _packageError;
     private GS.Mounts.Abstractions.Monitoring.IAlertService? _notices;
-    private string? _testNotice;
+    private readonly List<string> _testNotices = [];
     private SettingsFileViewModel? _file;
     private bool _saved;
     private PhoneAlertsCard? _phone;
@@ -458,11 +458,13 @@
         }
     }
 
-    // One of each kind, the last of them on this page and told to the notices as a failure of the page is.
+    // One of each kind, the last of them on this page and told to the notices as a failure of the page is. Each press
+    // adds its message to those still open, so that many can be had at the foot of the page at once.
     private void MakeTestNotices()
     {
-        _testNotice = TestNotices.Make(_notices!);
-        Services.FailuresOf(null)(_testNotice);
+        var said = TestNotices.Make(_notices!);
+        _testNotices.Add(said);
+        Services.FailuresOf(null)(said);
     }
 
     // Shown on the page, and told to the notices.

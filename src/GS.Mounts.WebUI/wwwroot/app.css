@@ -397,10 +397,13 @@ td.poll-Error { color: var(--red); }
 .notice button.notice-close:hover { opacity: 1; }
 /* Along the foot of the window, above the status bar, and in sight however long the page is. */
 .page-foot { position: sticky; bottom: 0; z-index: 45; margin-top: auto; }
-.page-notices { zoom: .75; max-height: 40vh; overflow-y: auto; padding: 0 1.5rem; }
+/* The page's own colour behind its messages: with several, the page beneath showed through the gaps between them. */
+.page-notices { zoom: .75; max-height: 40vh; overflow-y: auto; padding: .15em 1.5rem; border-top: 1px solid var(--line); background: var(--sky); }
 .page-notices .notice { margin: .5em 0; }
-/* Beside the messages in the corner, so that neither covers the other. */
-body:has(.toasts) .page-notices { padding-right: min(31rem, 50%); }
+/* Beside the messages in the corner, so that neither covers the other: it ends where they begin, with the bar that
+   scrolls it at its own edge and not beneath them. Their width and their distance from the edge, as this smaller
+   scale counts them, less a hair so that no strip of the page is left between the two. */
+body:has(.toasts) .page-notices { margin-right: min(calc(29.2rem + 16px), 50%); }
 
 /* ===== Dashboard ===== */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; }
@@ -1096,7 +1099,7 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .alert-row { margin-bottom: 6px; padding: 6px 10px; border: 1px solid var(--line); border-left: 4px solid var(--yellow); border-radius: var(--radius-sm); white-space: normal; }
 .alert-row.error, .alert-row.critical { border-left-color: var(--red); }
 .alert-row.critical .alert-severity { color: var(--red); font-weight: 700; }
-.alert-row.resolved, .alert-row.seen { opacity: .65; }
+.alert-row.resolved { opacity: .65; }
 .alert-row.unread { cursor: pointer; }
 .alert-row.unread:hover { background: var(--panel-raised); }
 .alert-row p { margin: 2px 0; overflow-wrap: anywhere; }

@@ -718,7 +718,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintDismiss" xml:space="preserve"><value>Nascondi questo avviso</value></data>
   <data name="HintOpenNotices" xml:space="preserve"><value>Apri tutti gli avvisi</value></data>
   <data name="HintUnread" xml:space="preserve"><value>Mostra gli avvisi non letti</value></data>
-  <data name="HintAllNotices" xml:space="preserve"><value>Mostra tutti gli avvisi</value></data>
+  <data name="HintReadNotices" xml:space="preserve"><value>Mostra gli avvisi letti</value></data>
   <data name="HintClearResolved" xml:space="preserve"><value>Rimuovi gli avvisi di questa scheda già letti e conclusi</value></data>
   <data name="HintAck" xml:space="preserve"><value>Fai clic per segnare questo avviso come letto</value></data>
   <data name="HintConfirmYes" xml:space="preserve"><value>Sì, procedi</value></data>
@@ -967,7 +967,7 @@ Simula tutte le montature: rende ogni montatura un simulatore.
 Usa i miei dati: torna ai propri dati; compare finché una delle scelte precedenti è fatta o in uso.
 Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Crea notifiche di prova</value></data>
-  <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Non è andato storto nulla quando compaiono.</value></data>
+  <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Ogni pressione aggiunge un altro messaggio in fondo alla pagina. Non è andato storto nulla quando compaiono.</value></data>
   <data name="TrayUseSupportData" xml:space="preserve"><value>Usa dati di assistenza...</value></data>
   <data name="TrayRecentFolders" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
   <data name="TraySimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
@@ -1006,7 +1006,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="AlertsOpen" xml:space="preserve"><value>Notifiche non lette: {0} errori, {1} avvertimenti, {2} informazioni</value></data>
   <data name="AlertSeverity" xml:space="preserve"><value>Gravità</value></data>
   <data name="AlertTabUnread" xml:space="preserve"><value>Non lette ({0})</value></data>
-  <data name="AlertTabAll" xml:space="preserve"><value>Tutte</value></data>
+  <data name="AlertTabRead" xml:space="preserve"><value>Lette ({0})</value></data>
   <data name="AlertInfo" xml:space="preserve"><value>Informazione</value></data>
   <data name="AlertWarning" xml:space="preserve"><value>Avvertimento</value></data>
   <data name="AlertError" xml:space="preserve"><value>Errore</value></data>
@@ -1039,7 +1039,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="AlertMore" xml:space="preserve"><value>+{0} altri</value></data>
   <data name="AlertDot" xml:space="preserve"><value>Problemi in corso</value></data>
   <data name="AlertExport" xml:space="preserve"><value>Esporta CSV</value></data>
-  <data name="HintExportNotices" xml:space="preserve"><value>Salva le notifiche di questa scheda in un foglio di calcolo. Solo quelle ancora conservate: per scheda, le ultime 99 rosse e 99 gialle.</value></data>
+  <data name="HintExportNotices" xml:space="preserve"><value>Salva le notifiche di questa scheda, non lette e lette, in un foglio di calcolo. Solo quelle ancora conservate: per scheda, le ultime 99 rosse e 99 gialle.</value></data>
   <data name="AlertToastWarnings" xml:space="preserve"><value>Mostra gli avvertimenti come messaggi</value></data>
   <data name="AlertMarkReadOnClose" xml:space="preserve"><value>Segna le notifiche come lette</value></data>
   <data name="AlertNotifyErrors" xml:space="preserve"><value>Notifiche di Windows per gli errori (sempre per quelle critiche)</value></data>
@@ -1386,7 +1386,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipGpsGga" xml:space="preserve"><value>Usa la frase GGA, che contiene la posizione e l'altezza sul livello del mare.</value></data>
   <data name="TipGpsRmc" xml:space="preserve"><value>Usa la frase RMC, che contiene posizione, data e ora.</value></data>
   <data name="HelpLogs" xml:space="preserve"><value>Cosa hanno fatto il server e le sue montature, una riga per voce. Origine: la vista live o un file di registro di un'esecuzione precedente. Slot, Dispositivi, Categoria e Tipi restringono le righe mostrate. Ricarica rilegge un file. Vista live, in alto, attiva la vista live, e Vista live su file scrive ciò che mostra nel file di registro della vista live. Monitor sceglie cosa viene registrato e se si tiene un log del monitor.</value></data>
-  <data name="HelpNotices" xml:space="preserve"><value>Problemi ed eventi rilevati dal server. Ogni montatura, e il server, ha una scheda, e il cerchio su di essa conta le sue notifiche non lette, nel colore della più grave. Non lette mostra ciò che non hai segnato come letto; Tutte mostra anche il resto. Fai clic su una notifica per segnarla come letta: resta nell’elenco, attenuata, finché non premi Rimuovi lette. L’elenco si limita a una gravità. Segna tutto come letto, Rimuovi lette ed Esporta CSV riguardano la scheda aperta; Segna tutto come letto lascia ciò che la ricerca o l’elenco di gravità nascondono. Il collegamento di una notifica apre il log di sessione di quel momento. La ricerca limita l’elenco alle notifiche con le tue parole. Per scheda si conservano solo le ultime 99 rosse e 99 gialle; le più vecchie escono man mano che ne arrivano di nuove. I livelli mostrati nelle pagine di una montatura si scelgono nel riquadro Notifiche della sua configurazione.</value></data>
+  <data name="HelpNotices" xml:space="preserve"><value>Problemi ed eventi rilevati dal server. Ogni montatura, e il server, ha una scheda, e il cerchio su di essa conta le sue notifiche non lette, nel colore della più grave. Non lette mostra ciò che non hai segnato come letto, e Lette ciò che hai letto; ogni pulsante dice quante ne contiene. Fai clic su una notifica per segnarla come letta: passa in Lette. La ricerca, l’elenco di gravità e l’ordine valgono per entrambe. L’elenco si limita a una gravità. Segna tutto come letto, Rimuovi lette ed Esporta CSV riguardano la scheda aperta; Segna tutto come letto lascia ciò che la ricerca o l’elenco di gravità nascondono. Il collegamento di una notifica apre il log di sessione di quel momento. La ricerca limita l’elenco alle notifiche con le tue parole. Per scheda si conservano solo le ultime 99 rosse e 99 gialle; le più vecchie escono man mano che ne arrivano di nuove. I livelli mostrati nelle pagine di una montatura si scelgono nel riquadro Notifiche della sua configurazione.</value></data>
   <data name="ExpandAll" xml:space="preserve"><value>Espandi tutto</value></data>
   <data name="CollapseAll" xml:space="preserve"><value>Comprimi tutto</value></data>
   <data name="TipSitesName" xml:space="preserve"><value>Un nome per questo sito. Compare nell'elenco e dove una montatura sceglie il proprio sito.</value></data>
@@ -2390,7 +2390,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesBadgeTitle" xml:space="preserve"><value>Il badge delle notifiche</value></data>
   <data name="TourNoticesBadgeBody" xml:space="preserve"><value>Quando il server nota qualcosa, nella barra in alto compare un badge con un conteggio per ogni tipo: rosso per gli errori, ambra per gli avvertimenti e un terzo colore per le informazioni. Fai clic per andare alla pagina delle notifiche. Se non c’è nulla da segnalare il badge non c’è, e questo passaggio viene saltato. Nelle pagine di una montatura sono contati solo i livelli spuntati nella sua configurazione.</value></data>
   <data name="TourNoticesTabsTitle" xml:space="preserve"><value>Non lette e Tutte</value></data>
-  <data name="TourNoticesTabsBody" xml:space="preserve"><value>«Non lette» mostra le notifiche di questa scheda che non hai segnato come lette, con il loro numero. «Tutte» mostra anche quelle già lette. Una notifica segnata come letta resta in «Non lette», attenuata, finché non premi «Rimuovi lette».</value></data>
+  <data name="TourNoticesTabsBody" xml:space="preserve"><value>«Non lette» mostra le notifiche di questa scheda che non hai segnato come lette, e «Lette» quelle già lette, ciascuna con il suo numero. Una notifica segnata come letta passa in «Lette». La ricerca, l’elenco di gravità e l’ordine valgono per entrambe.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Cerca e restringi l’elenco</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>Scrivi delle parole per vedere solo le notifiche che le contengono tutte, nel testo, nella categoria o nel nome della montatura. Le parole tra «virgolette» vengono cercate insieme. L’elenco accanto limita le notifiche a una gravità, da Informazione a Critica. L’elenco dell’ordine mette prima le più recenti, le più vecchie o le più gravi; un elenco lungo ne mostra 50 alla volta, il resto con «Mostra altre».</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Leggere una notifica</value></data>
@@ -2398,7 +2398,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Una scheda per montatura</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Ogni montatura, e il server, ha la sua scheda. Il cerchio di una scheda conta le sue notifiche non lette, nel colore della più grave, e la pagina si apre sulla scheda più grave. Tutto ciò che sta sotto, i pulsanti e l’esportazione, riguarda la scheda aperta. Una scheda senza non lette è attenuata.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Mettere in ordine</value></data>
-  <data name="TourNoticesTidyBody" xml:space="preserve"><value>«Segna tutto come letto» segna come lette le notifiche di questa scheda, ma non quelle che la ricerca o l’elenco di gravità nascondono. «Rimuovi lette» toglie le notifiche lette da Non lette ed elimina quelle anche concluse.</value></data>
+  <data name="TourNoticesTidyBody" xml:space="preserve"><value>«Segna tutto come letto» segna come lette le notifiche di questa scheda, ma non quelle che la ricerca o l’elenco di gravità nascondono. «Rimuovi lette» elimina le notifiche lette di questa scheda che sono concluse; quella la cui causa è ancora presente resta in «Lette».</value></data>
   <data name="TourNoticesExportTitle" xml:space="preserve"><value>Salvare l’elenco</value></data>
   <data name="TourNoticesExportBody" xml:space="preserve"><value>«Esporta CSV» salva le notifiche di questa scheda in un file che puoi aprire in un foglio di calcolo o inviare con una domanda. Si possono salvare solo le notifiche ancora conservate: ogni scheda conserva le ultime 99 rosse e 99 gialle, e la più vecchia esce quando ne arriva una nuova. Una riga sopra l’elenco dice quando un colore è pieno.</value></data>
   <data name="TourNoticesDeliveryTitle" xml:space="preserve"><value>Messaggi e notifiche di Windows</value></data>

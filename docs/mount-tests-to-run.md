@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-27: 58 tests, 10 passed, 2 run in part, 46 not run. Test with release 0.1.14 or later; the two marked
+On 2026-12-27: 60 tests, 10 passed, 2 run in part, 48 not run. Test with release 0.1.14 or later; the four marked
 "after 0.1.14" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
@@ -28,11 +28,21 @@ No mount is needed. A simulator slot will do.
 - [ ] **Closing a notice marks it read (after 0.1.14).** In Server Settings tick **Show developer options** and press
   **Make test notices**: a critical notice and an error show in the corner of the page (a warning too, if warnings
   are shown as pop-up messages), and a message at the foot of the page. Close the critical one and the message at
-  the foot with their X. On the Notices page, Server tab, both are under **All**, as read. The error, which goes by
-  itself after 15 seconds, and the warning are still under **Unread**.
+  the foot with their X. On the Notices page, Server tab, both are under **Read** and neither is under **Unread**.
+  The error, which goes by itself after 15 seconds, and the warning are still under **Unread**.
 - [ ] **Mark notices as Read, unticked (after 0.1.14).** In Server Settings untick **Mark notices as Read** and save.
   Press **Make test notices** again and close the critical one and the message at the foot: on the Notices page all
   four of the new ones are under **Unread**. Tick it again and save.
+- [ ] **Unread and Read lists (after 0.1.14).** On the Notices page, Server tab, with some test notices unread: the
+  buttons say **Unread (N)** and **Read (N)**. Click a notice under **Unread**: it goes from that list at once, the
+  first number falls by one, the second rises by one, and the notice is under **Read**. Press **Mark all read**: the
+  button says **Unread (0)** and its list is empty. Under **Read**, type a word in the search box, choose a severity
+  and change the order: the list and both numbers follow, as they do under **Unread**. Press **Remove read**: the
+  test notices under **Read** are gone.
+- [ ] **Many messages at the foot of a page (after 0.1.14).** In Server Settings press **Make test notices** eight
+  times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
+  pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
+  pop-up messages, also while the page is scrolled behind them.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it

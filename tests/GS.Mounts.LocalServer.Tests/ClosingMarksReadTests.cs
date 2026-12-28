@@ -388,6 +388,77 @@ public sealed class ClosingMarksReadTests : IDisposable
         throw new TimeoutException($"Waited for {what}: {WebUtility.HtmlDecode((await pages.Read()).Html)}");
     }
 
+    // ---- The Notices page ----------------------------------------------------------------------------------------
+
+    // Asked for by the owner, 2026-12-27: Unread (N) holds only the unread and Read (N) only the read, and a notice
+    // closed on a page is under Read. The list itself, with its notices and its buttons pressed.
+    [Fact]
+    public async Task On_the_Notices_page_a_notice_clicked_goes_from_Unread_to_Read_and_so_does_one_closed_on_a_page()
+    {
+        _alerts.Raise(AlertCatalog.Slew(1), AlertSeverity.Error, 1, "Mount", "The slew failed");
+        _alerts.Raise(AlertCatalog.ServerClock, AlertSeverity.Error, null, "Server", "The clock is out");
+        _alerts.Failed(1, Said);
+        var view = new AlertsViewModel(_alerts);
+        await using var services = Services(true, "notices");
+        using var pages = new TestRenderer(services);
+        // Drawn again as the page draws it after each press.
+        async Task<IReadOnlyList<TestRenderer.Element>> Draw()
+        {
+            await pages.Show(builder =>
+            {
+                builder.OpenComponent<AlertList>(0);
+                builder.AddComponentParameter(1, nameof(AlertList.View), view);
+                builder.CloseComponent();
+            });
+            return (await pages.Read()).Elements;
+        }
+        static List<TestRenderer.Element> Rows(IReadOnlyList<TestRenderer.Element> page) =>
+            [.. page.Where(e => e.Is("alert-row"))];
+        static string Button(IReadOnlyList<TestRenderer.Element> page, string name) =>
+            page.Single(e => e.Is(name)).Inner.Trim();
+
+        var page = await Draw();
+        Rows(page).Count.ShouldBe(3);
+        (Button(page, "tab-unread"), Button(page, "tab-read")).ShouldBe(("Unread (3)", "Read (0)"));
+
+        // One clicked on the list, and one whose message is closed on its mount's page.
+        await pages.Fire(Rows(page).Single(r => r.Inner.Contains("The clock is out")));
+        services.Closed("mount/1/pec", Said);
+        page = await Draw();
+
+        Rows(page).ShouldHaveSingleItem().Inner.ShouldContain("The slew failed");
+        (Button(page, "tab-unread"), Button(page, "tab-read")).ShouldBe(("Unread (1)", "Read (2)"));
+        page.Single(e => e.Is("ack-all")).Attributes.ContainsKey("disabled").ShouldBeFalse();
+
+        await pages.Fire(page.Single(e => e.Is("tab-read")));
+        page = await Draw();
+
+        pages.Failures.ShouldBeEmpty();
+        Rows(page).Count.ShouldBe(2);
+        Rows(page).ShouldAllBe(r => r.Is("seen") && !r.Is("unread"));
+        Rows(page).ShouldContain(r => r.Inner.Contains(Said));
+        Rows(page).ShouldContain(r => r.Inner.Contains("The clock is out"));
+        // Nothing is left to mark on the list of the read.
+        page.Single(e => e.Is("ack-all")).Attributes.ContainsKey("disabled").ShouldBeTrue();
+
+        await pages.Fire(page.Single(e => e.Is("tab-unread")));
+        page = await Draw();
+
+        Rows(page).ShouldHaveSingleItem().Is("unread").ShouldBeTrue();
+    }
+
+    // Read rows are in a list of their own, and are not dimmed for being read; one that has ended still is.
+    [Fact]
+    public void A_read_notice_is_not_dimmed_and_an_ended_one_is()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var css = File.ReadAllText(Path.Combine(root, "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+
+        css.ShouldContain(".alert-row.resolved { opacity: .65; }");
+        Regex.IsMatch(css, """\.alert-row\.seen[^{]*\{[^}]*opacity""").ShouldBeFalse();
+    }
+
     // ---- The setting ---------------------------------------------------------------------------------------------
 
     private ServerSetup Setup(int port = 5050) => new(_h.Settings, _h.Clock, port, slots: _h.Slots);
@@ -500,6 +571,21 @@ public sealed class ClosingMarksReadTests : IDisposable
 
         Of(message).Acknowledged.ShouldBeTrue();
         _alerts.All().Count(a => a.Unread).ShouldBe(3);
+    }
+
+    // So that many messages can be had at the foot of the page at once, to see how they are drawn together. Read
+    // from the page as written: it takes a press, which no page fetched by its address can be given.
+    [Fact]
+    public void Each_press_of_the_test_button_adds_a_message_to_those_still_open_on_the_page()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var page = File.ReadAllText(
+            Path.Combine(root, "src", "GS.Mounts.WebUI", "Pages", "ServerSettings.razor"));
+
+        page.ShouldContain("_testNotices.Add(said);");
+        page.ShouldContain("@foreach (var test in _testNotices)");
+        page.ShouldContain("Dismissed=\"@(() => _testNotices.Remove(test))\"");
     }
 
     [Fact]

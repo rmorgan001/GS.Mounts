@@ -93,7 +93,7 @@ serious unread notice: red for Error or Critical, amber for Warning, grey for In
 
 ```
 Notices                    [Mark all read] [Remove read] [Export]
-[Unread (3)] [All]         Mount: All v    Level: All v
+[Unread (3)] [Read (5)]    Mount: All v    Level: All v
 
 Mount 1                                             [Mark read]
   Error    22:14  Slew timed out
@@ -111,7 +111,7 @@ Server                                              [Mark read]
   serious (owner, 2026-12-24; before, a red and an amber count), and the page opens on the tab with the most red, then
   amber, then information, else on Mount 1 (or on the mount the address names; an address whose `slot` is not a mount or the server names none,
   here and on the Logs page). Mark all read,
-  Remove read, the Unread and All tabs, the severity filter and Export CSV all act on the tab you are on, and the
+  Remove read, the Unread and Read tabs, the severity filter and Export CSV all act on the tab you are on, and the
   export file is named for it. The header badge (and the "more" button of the corner messages) goes to the Notices
   page (owner, 2026-12-21); the slide-over panel is gone.
 - **No "Go to" link, and the logs link opens the session log** (owner, 2026-12-21): a notice no longer links to its
@@ -120,6 +120,19 @@ Server                                              [Mark read]
 - **A click marks a notice read** (owner, 2026-12-21); a notice has no Mark read button of its own. An unread notice
   says so when pointed at, and can be marked from the keyboard with Enter or Space. A click on one of its links marks
   it too. **(call)** The buttons at the head of a group and "Mark all read" stay.
+- **Unread and Read** (owner, 2026-12-27): the two buttons are **Unread (N)** and **Read (N)**, in place of Unread
+  and All. A notice is on one list or the other: Unread holds only those not yet read, and Read only those read, one
+  whose message was closed on a page among them. A notice marked read goes to Read at once. This withdraws the rule
+  of 2026-12-21, under which one marked read on the page stayed on the Unread list, dimmed, until Remove read: the
+  owner found the button saying "Unread (0)" over a list of dimmed notices. The order, the search and the severity
+  list apply to both lists (owner, 2026-12-27), and each button's number is what its list holds as the search and the
+  severity list narrow it. **(call)** A read notice that colours its mount again is on Unread, where a click quietens
+  it; Mark all read is disabled on Read; Export CSV writes both lists, narrowed alike, since neither list now holds
+  everything; a row is no longer dimmed for being read, only for having ended.
+- **Messages at the foot of a page** (owner's report, 2026-12-27): the strip that holds them has the page's colour
+  for its own, so that the page does not show through the gaps between several messages, and it ends beside the
+  messages in the corner with the bar that scrolls it at its own edge. The developer's Make test notices button adds
+  one more message at the foot with each press, so that many can be had at once.
 - The header badge and its panel stay (separate windows rely on them), grouped the same way. The badge shows
   unread: errors and critical in red, warnings in amber, Info in a neutral colour. Its total equals the menu's.
 - Menu dots and the tray picture mean "something needs attention now" (owner, 2026-11-30). They count unread
