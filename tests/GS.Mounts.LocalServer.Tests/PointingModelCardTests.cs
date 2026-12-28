@@ -394,10 +394,15 @@ public sealed class PointingModelCardTests : IDisposable
     public async Task The_polar_tab_has_no_pointing_model_card_while_the_switch_is_off()
     {
         var page = await PolarPage("polar");
+        // The model's own tab, asked for by its address, as a page kept from when the switch was on would ask.
+        var asked = await PolarPage();
 
         page.ShouldContain("drift-card");
         page.ShouldNotContain("pointing-card");
         page.ShouldNotContain("tab=points");
+        asked.ShouldNotContain("pointing-card");
+        // The Main tab is shown instead.
+        asked.ShouldContain("pulse-rate");
     }
 
     [Fact]

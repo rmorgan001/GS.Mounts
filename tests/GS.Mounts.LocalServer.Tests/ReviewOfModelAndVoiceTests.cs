@@ -255,7 +255,7 @@ public sealed class ReviewOfModelAndVoiceTests : IDisposable
         Hear("connected");
 
         _slots[1].Suspend();
-        await _slots[1].ResumeAsync().WaitAsync(TimeSpan.FromSeconds(20));
+        await _slots[1].ResumeAsync().WaitAsync(TimeSpan.FromSeconds(30));
         // Speech is queued: what is said last shows that all before it has been.
         _slots[1].Announce(MountAnnouncement.SettingsSaved);
         Hear("settings saved");

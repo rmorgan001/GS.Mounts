@@ -72,6 +72,7 @@ public sealed class Model3DCameraTests : IDisposable
             .Select(m => $"{m.Groups[1].Value}={m.Groups[2].Value}").ToArray();
         figures.ShouldBe(["Rotation=152.5°", "Tilt=60°", "Zoom=38.5", $"Pan={pan}"]);
         section.ShouldNotContain("No saved view");
+        Button(section, "Clear saved view").ShouldNotBeEmpty();
         Button(section, "Clear saved view").ShouldNotContain("disabled");
     }
 }

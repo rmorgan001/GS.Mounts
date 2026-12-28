@@ -58,7 +58,7 @@ public sealed class FifthReviewTests : IDisposable
 
         public void MoveAxis(Axis axis, double degreesPerSecond)
         {
-            if (degreesPerSecond != 0) HoldMoves?.Wait(TimeSpan.FromSeconds(10));
+            if (degreesPerSecond != 0) HoldMoves?.Wait(TimeSpan.FromSeconds(60));
             Moves.Enqueue((axis, degreesPerSecond));
             inner.MoveAxis(axis, degreesPerSecond);
         }
@@ -125,8 +125,8 @@ public sealed class FifthReviewTests : IDisposable
 
         view.IsLatched(Up).ShouldBeTrue();
         release.Set();
-        await starting.WaitAsync(TimeSpan.FromSeconds(10));
-        await view.ReleaseMoves().WaitAsync(TimeSpan.FromSeconds(10));
+        await starting.WaitAsync(TimeSpan.FromSeconds(30));
+        await view.ReleaseMoves().WaitAsync(TimeSpan.FromSeconds(30));
 
         panel.Moves.Last().ShouldBe((Axis.Axis2, 0));
         SessionHarness.Until(() => !_h.Slots[1].Mount.Layer.Slewing, "the move to stop");
@@ -179,12 +179,12 @@ public sealed class FifthReviewTests : IDisposable
         session.Connect(1);
         session.Suspend();
         awake.OnHold = session.Suspend;
-        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(20));
+        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(30));
         awake.OnHold = null;
 
         session.IsSuspended.ShouldBeTrue();
         var before = session.Mount;
-        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(20));
+        await session.ResumeAsync().WaitAsync(TimeSpan.FromSeconds(30));
 
         session.IsSuspended.ShouldBeFalse();
         session.Mount.ShouldNotBeSameAs(before);

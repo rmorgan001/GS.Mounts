@@ -189,9 +189,22 @@ public sealed class PerformanceActionTests : IDisposable
     public void Calling_every_action_many_times_is_safe()
     {
         var telescope = Connected();
+        telescope.Tracking = true;
+        telescope.PulseGuide(GuideDirections.guideEast, 100);
+        int Timed() => Json(telescope.Action("gs.pulsetimings", "")).GetProperty("ra").GetProperty("count").GetInt32();
+        SessionHarness.Until(() => Timed() == 1, "the pulse to be timed", 30);
+        _h.Process.Sample();
+        var checks = Json(telescope.Action("gs.health", "")).GetArrayLength();
+        checks.ShouldBeGreaterThan(5);
 
+        // Reading takes nothing away: the fiftieth time each still tells what it told the first.
         for (var i = 0; i < 50; i++)
-            foreach (var name in new[] { "gs.linkstatistics", "gs.pulsetimings", "gs.health", "gs.process" })
-                Json(telescope.Action(name, "")).ValueKind.ShouldNotBe(JsonValueKind.Undefined);
+        {
+            Json(telescope.Action("gs.linkstatistics", "")).GetProperty("normal").GetProperty("timeouts").ValueKind
+                .ShouldBe(JsonValueKind.Number);
+            Timed().ShouldBe(1);
+            Json(telescope.Action("gs.health", "")).GetArrayLength().ShouldBe(checks);
+            Json(telescope.Action("gs.process", "")).GetProperty("workingSetMb").GetDouble().ShouldBeGreaterThan(0);
+        }
     }
 }

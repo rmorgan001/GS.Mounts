@@ -34,14 +34,17 @@ public sealed class PoleClockPanelTests : IDisposable
     [Fact]
     public void The_clock_works_without_a_connected_mount()
     {
+        var before = DateTime.UtcNow;
         var state = Panel().ReadPoleClock();
+        var after = DateTime.UtcNow;
 
         state.Available.ShouldBeTrue();
         state.Reading!.Star.ShouldBe(PoleStar.Polaris);
         (state.LatitudeDegrees, state.LongitudeDegrees).ShouldBe((51.5, 0));
         state.RaOffsetFromHomeDegrees.ShouldBeNull();
         state.RaAwayFromHome.ShouldBeFalse();
-        Math.Abs((DateTime.UtcNow - state.Utc).TotalSeconds).ShouldBeLessThan(5);
+        // The clock's time is that of the reading: between the times taken either side of it, however long it took.
+        state.Utc.ShouldBeInRange(before, after);
     }
 
     [Fact]

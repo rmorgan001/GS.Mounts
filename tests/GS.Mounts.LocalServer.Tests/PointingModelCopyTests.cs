@@ -264,9 +264,11 @@ public sealed class PointingModelCopyTests
         rows[1].ShouldNotContain("pm-copy-forward");
         rows[0].ShouldContain("pm-copy-forward");
         Regex.Matches(page, "class=\"pm-cancel-copy\"").Count.ShouldBe(1);
-        // Said once, by the row under the one marked now.
-        page.ShouldNotContain("pm-copying");
-        page.ShouldNotContain("new syncs so far");
+        // Said once, by the row under the one marked now: the card has no other line that tells of something, such as
+        // one above the table's sections.
+        Regex.Matches(page, "<(\\w+)[^>]*role=\"(?:status|alert)\"")
+            .ShouldHaveSingleItem().Groups[1].Value.ShouldBe("td");
+        Regex.Matches(page, "1 so far").Count.ShouldBe(1);
         PointingCardView.Todo(state).Select(t => t.Key).ShouldBe(["PmCoordinatesTopocentric", "PmNeedsCopySyncs"]);
         page.ShouldContain("Sync 2 more times, at least 15° apart, to bring the old series forward");
         GetSource(Path.Combine("..", "wwwroot", "app.css")).ShouldContain(".hist-frames button.pm-cancel-copy { padding: .1rem .5rem;");

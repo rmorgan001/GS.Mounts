@@ -61,6 +61,13 @@ public sealed class Model3DCoordinateTests : IDisposable
     private static string[] Labels(string front) =>
         [.. Regex.Matches(front, "<(?:span class=\"label\"|dt)[^>]*>(Ra|Dec|Az|Alt|Lha|Lst)<").Select(m => m.Groups[1].Value)];
 
+    // Every button on the front, to the end of its opening tag. The compass is the only one the card has there.
+    private static string[] Buttons(string front) => [.. Regex.Matches(front, "<button\\b[^>]*>").Select(m => m.Value)];
+
+    // Nothing on the front to connect or leave by.
+    private static void HasNoConnectionButton(string front) =>
+        Buttons(front).ShouldHaveSingleItem().ShouldContain("class=\"heading ");
+
     // ---- The choices ------------------------------------------------------------------------------------
 
     [Fact]
@@ -100,8 +107,7 @@ public sealed class Model3DCoordinateTests : IDisposable
         Labels(front).ShouldBeEmpty();
         front.ShouldNotContain("mount-state");
         front.ShouldNotContain("class=\"coord-grid");
-        front.ShouldNotContain("connect-btn");
-        front.ShouldNotContain(">Disconnect<");
+        HasNoConnectionButton(front);
     }
 
     [Fact]
@@ -117,8 +123,7 @@ public sealed class Model3DCoordinateTests : IDisposable
         var state = Regex.Match(front, "<div class=\"mount-state[^\"]*\".*", RegexOptions.Singleline).Value;
         foreach (var words in new[] { "Tracking", "Slewing", "Parked", "At home", "Guiding", "Pier side", "UTC" })
             state.ShouldContain(words);
-        front.ShouldNotContain("connect-btn");
-        front.ShouldNotContain(">Disconnect<");
+        HasNoConnectionButton(front);
         front.ShouldNotContain("class=\"coord-grid");
     }
 
@@ -152,8 +157,7 @@ public sealed class Model3DCoordinateTests : IDisposable
 
         Labels(front).ShouldBeEmpty();
         front.ShouldNotContain("mount-state");
-        front.ShouldNotContain("connect-btn");
-        front.ShouldNotContain(">Disconnect<");
+        HasNoConnectionButton(front);
     }
 
     [Fact]
@@ -176,8 +180,7 @@ public sealed class Model3DCoordinateTests : IDisposable
 
         var front = Front(await Page("/mount/1/model", connected: false));
 
-        front.ShouldNotContain("connect-btn");
-        front.ShouldNotContain(">Connect<");
+        HasNoConnectionButton(front);
         front.ShouldContain("--");
         front.ShouldNotContain("mount-state");
     }

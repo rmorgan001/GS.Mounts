@@ -18,6 +18,7 @@ using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Settings;
@@ -53,12 +54,23 @@ public sealed class PulseRateTests : IDisposable
         {
             GuidePulses = Rows((i, row) => i == 0 ? new GuidePulse(0.01, duration, interval) : row)
         });
-        var view = new MountDashboardViewModel(Directory.Panel(1));
+        var (panel, meddle) = MeddledPanel.Around(Directory.Panel(1));
+        meddle.Before = (method, _) =>
+        {
+            if (method == nameof(IMountPanel.PulseGuide)) Interlocked.Increment(ref _asked);
+        };
+        var view = new MountDashboardViewModel(panel);
         view.ConnectCommand.Execute(null);
         view.ToggleTrackingCommand.Execute(null);
         view.ErrorMessage.ShouldBeNull();
         return view;
     }
+
+    // The pulses the page has asked its mount for, counted as it asks. It asks for none once its repeating has ended,
+    // so the count is then the whole of them, however late this computer is in writing a pulse down.
+    private int _asked;
+
+    private int Asked => Volatile.Read(ref _asked);
 
     private PulseEntry[] Sent => [.. _h.Monitor.Pulses];
 
@@ -66,20 +78,6 @@ public sealed class PulseRateTests : IDisposable
     {
         SessionHarness.Until(() => Sent.Length >= count, $"{count} pulses");
         return Sent;
-    }
-
-    // No more pulses come. One that was on its way when the repeating ended may be logged a moment later on a slow
-    // computer, so the count is watched until it has stayed the same for a while; pulses that went on coming would
-    // never leave it the same.
-    private async Task<int> NoMorePulses(int quietMilliseconds = 700)
-    {
-        for (var go = 0; go < 20; go++)
-        {
-            var count = Sent.Length;
-            await Task.Delay(quietMilliseconds);
-            if (Sent.Length == count) return count;
-        }
-        throw new TimeoutException("Pulses went on being sent");
     }
 
     // ---- The settings ----------------------------------------------------------------------------------
@@ -204,10 +202,10 @@ public sealed class PulseRateTests : IDisposable
         var repeating = view.StartPulses(GuideDirection.North);
         view.StopPulses(GuideDirection.North);
         await repeating.WaitAsync(TimeSpan.FromSeconds(30));
-        Wait(1);
-        await Task.Delay(500);
 
-        Sent.Length.ShouldBe(1);
+        Asked.ShouldBe(1);
+        // And it reached the mount.
+        Wait(1).Length.ShouldBe(1);
     }
 
     [Fact]
@@ -219,9 +217,11 @@ public sealed class PulseRateTests : IDisposable
         var repeating = view.StartPulses(GuideDirection.East);
         var pulses = Wait(3);
         view.StopPulses(GuideDirection.East);
+        var letGo = Asked;
         await repeating.WaitAsync(TimeSpan.FromSeconds(30));
-        await NoMorePulses();
 
+        // One that was on its way as the button came up may still go, and none after it.
+        Asked.ShouldBeLessThanOrEqualTo(letGo + 1);
         view.ErrorMessage.ShouldBeNull();
         for (var i = 1; i < 3; i++)
             (pulses[i].Utc - pulses[i - 1].Utc).TotalMilliseconds.ShouldBeGreaterThan(270);
@@ -239,9 +239,10 @@ public sealed class PulseRateTests : IDisposable
 
         if (how == "abort") view.AbortCommand.Execute(null);
         else await view.ReleaseMoves();
+        var stopped = Asked;
 
         await repeating.WaitAsync(TimeSpan.FromSeconds(30));
-        await NoMorePulses(500);
+        Asked.ShouldBeLessThanOrEqualTo(stopped + 1);
     }
 
     // Such as tracking turned off by an application. A stop ends the repeating without being refused.
@@ -282,13 +283,14 @@ public sealed class PulseRateTests : IDisposable
         list.ShouldContain("4 °/s");
         list.ShouldNotContain("%");
         dashboard.ShouldContain("1000 ms, 1000 ms apart");
-        dashboard.ShouldNotContain("(0.5 s)");
+        // The headings promise no one length of pulse, and no share of the sidereal rate.
+        Regex.IsMatch(dashboard, "<h3[^>]*>Guide pulse</h3>").ShouldBeTrue("the Move card's heading");
 
         var chart = Regex.Match(setup, "<table class=\"pulse-chart\">(.*?)</table>", RegexOptions.Singleline)
             .Groups[1].Value;
         foreach (var heading in new[] { "Rate (°/s)", "Duration (ms)", "Interval (ms)" })
             chart.ShouldContain(heading);
         Regex.Matches(chart, "<input").Count.ShouldBe(30);
-        setup.ShouldNotContain("% of sidereal");
+        Regex.IsMatch(setup, "<h3[^>]*>Pulse rates</h3>").ShouldBeTrue("the chart's heading");
     }
 }
