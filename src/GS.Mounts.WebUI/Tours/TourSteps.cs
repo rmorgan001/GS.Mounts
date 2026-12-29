@@ -164,6 +164,7 @@ public static partial class TourSteps
         new("[data-card=\"phone\"]", "SettingsPhone", "settings"),
         new("[data-card=\"gamepad\"]", "SettingsGamepad", "settings"),
         new("[data-card=\"ascom\"]", "SettingsAscom", "settings"),
+        new("[data-card=\"developer\"]", "SettingsDeveloper", "settings"),
         new(".row.actions.sticky", "SettingsSave", "settings")
     ];
 

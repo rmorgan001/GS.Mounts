@@ -960,20 +960,23 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Supportpaket gespeichert in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Nicht verfügbar, solange Supportdaten verwendet oder alle Montierungen simuliert werden.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Entwickleroptionen anzeigen</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Ergänzt das Support-Menü im Infobereich: Supportdaten verwenden, alle Montierungen simulieren und zu den eigenen Daten zurückkehren.
-Supportdaten verwenden...: den Server mit einem Ordner voller Supportdaten starten, der eine settings.json enthält.
-Letzte Supportordner: einen schon benutzten Ordner wählen.
-Alle Montierungen simulieren: jede Montierung zum Simulator machen.
-Eigene Daten verwenden: zu den eigenen Daten zurückkehren; erscheint, solange eines davon gewählt oder in Gebrauch ist.
-Eine Änderung gilt nach einem Neustart des Servers.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Zeigt auf dieser Karte die Werkzeuge für Entwickler: Testmeldungen, den Betrieb mit einer Kopie der Daten eines Benutzers und das Simulieren aller Montierungen. Es ändert sich nichts, bis eines davon benutzt wird.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Testmeldungen erzeugen</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Erzeugt eine kritische Meldung, einen Fehler, eine Warnung und eine Meldung auf dieser Seite, alle für den Server, um auszuprobieren, wie Meldungen erscheinen und sich schließen lassen. Jeder Druck fügt eine weitere Meldung am Fuß der Seite hinzu. Es ist nichts schiefgegangen, wenn sie erscheinen.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Supportdaten verwenden...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Letzte Supportordner</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Alle Montierungen simulieren</value></data>
+  <data name="Developer" xml:space="preserve"><value>Entwickler</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Supportdaten-Ordner</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>Der vollständige Pfad eines Ordners mit der settings.json eines Benutzers, etwa der Ordner LatestSettings eines entpackten Supportpakets. Ab dem nächsten Start liest und schreibt der Server diesen Ordner; die eigenen Daten bleiben unberührt.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Supportdaten verwenden</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Letzte Supportordner</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>Ein schon benutzter Ordner: ein Klick verwendet ihn ab dem nächsten Start.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Alle Montierungen simulieren</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>Ab dem nächsten Start ist jede eingerichtete Montierung ein Simulator, und nichts wird gespeichert.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Kehrt ab dem nächsten Start zu den eigenen Daten und Montierungen zurück.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>Nach einem Neustart: Supportdaten aus {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Starten Sie den Server neu, damit dies gilt: über sein Symbol im Infobereich beenden, dann wieder starten.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>Keine settings.json gefunden: Geben Sie den vollständigen Pfad eines Ordners an, der eine enthält.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>Das ist der eigene Datenordner des Servers</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Eigene Daten verwenden</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>Keine settings.json in diesem Ordner</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>Das ist der eigene Datenordner des Servers</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Jetzt neu starten? Mit Nein gilt die Änderung ab dem nächsten Start.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>Diese Clients sind verbunden und werden getrennt:
 {0}</value></data>
@@ -2297,6 +2300,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Nur sichtbar, wo ein Gamepad benutzt werden kann. Es ist das eigene Feld des Gamepads, mit einer Schaltfläche in der Ecke, die es in einem eigenen kleinen Fenster öffnet.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM- und Windows-Registrierungen</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>„Registrieren“ trägt die Treiber des Servers in Windows ein, damit Programme wie Planetariumssoftware sie in der ASCOM-Auswahl finden. Es verlangt die Zustimmung eines Administrators und lässt sich nicht benutzen, solange eine Montierung verbunden ist. „Registrierung prüfen“ zeigt in einem Dialog, was Windows für jeden Treiber gespeichert hat, und ändert nichts.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Entwickler</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Werkzeuge für Entwickler, sichtbar, sobald „Entwickleroptionen anzeigen“ angekreuzt ist: Testmeldungen, der Betrieb mit einem Ordner voller Supportdaten eines Benutzers und das Simulieren aller Montierungen. Ein Wechsel der Daten gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Speichern, Importieren und Exportieren</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>„Einstellungen speichern“ speichert jede Änderung auf der Seite, und „Änderungen verwerfen“ stellt das Gespeicherte wieder her. „Einstellungen importieren“ liest eine Einstellungsdatei, nachdem es gefragt hat; „Einstellungen exportieren“ speichert sie in eine Datei. „Supportpaket erstellen“ fasst die Einstellungen und die Protokolle der letzten zwei Tage in einer Zip-Datei zusammen, die Sie mit einer Frage schicken können.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>So funktioniert die Registerkarte Plots</value></data>

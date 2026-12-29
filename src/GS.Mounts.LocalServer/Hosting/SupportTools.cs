@@ -29,11 +29,30 @@ public sealed class SupportTools(
     SnapshotService? snapshots, string logFolder, string? supportPath, bool simulatingAll,
     Action<string> openFolder, SupportChoices choices) : ISupport
 {
+    // What this start was asked for: a later choice that differs from it waits for a restart.
+    private readonly OverrideRequest _atStart = Asked(choices);
+
+    private static OverrideRequest Asked(SupportChoices choices) => choices.Requested ?? new OverrideRequest("", false);
+
     public bool ShowDeveloperOptions
     {
         get => choices.ShowDeveloperOptions;
         set => choices.ShowDeveloperOptions = value;
     }
+
+    public IReadOnlyList<string> RecentSupportFolders => choices.Recent;
+
+    public string? NextSupportFolder => Asked(choices).Path is { Length: > 0 } path ? path : null;
+
+    public bool NextSimulatingAll => Asked(choices).SimulateAll;
+
+    public bool RestartNeeded => Asked(choices) != _atStart;
+
+    public FolderProblem? UseSupportFolder(string folder) => choices.Use(folder);
+
+    public void SetSimulateAll(bool on) => choices.SetSimulateAll(on);
+
+    public void UseOwnData() => choices.UseOwnData();
 
     public string? SupportDataPath => supportPath;
 

@@ -960,20 +960,23 @@ Stop the mounts and exit?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Support package written to {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Not available while using support data or simulating all mounts.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Show developer options</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Adds to the tray’s Support menu: use support data, simulate all mounts and go back to your own data.
-Use support data...: start the server on a folder of support data, one that holds a settings.json.
-Recent support folders: pick a folder used before.
-Simulate all mounts: make every mount a simulator.
-Use my own data: go back to your own data; shown while one of the above is chosen or in use.
-A change takes effect when the server restarts.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Shows the developer’s tools on this card: test notices, running on a copy of a user’s data, and simulating every mount. Nothing changes until one of them is used.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Make test notices</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Makes a critical notice, an error, a warning and a message on this page, all of the server, so that you can try how notices show and close. Each press adds one more message at the foot of the page. Nothing has gone wrong when they appear.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Use support data...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Recent support folders</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Simulate all mounts</value></data>
+  <data name="Developer" xml:space="preserve"><value>Developer</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Support data folder</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>The full path of a folder that holds a user’s settings.json, such as the LatestSettings folder of an unzipped support package. From the next start the server reads and writes that folder, and your own data is not touched.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Use support data</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Recent support folders</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>A folder used before: press it to use it from the next start.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Simulate all mounts</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>From the next start every configured mount is a simulator, and no changes are saved.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Goes back to your own data and mounts from the next start.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>After a restart: support data from {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Restart the server to apply this: exit it from its tray icon, then start it again.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>No settings.json found: give the full path of a folder that holds one.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>That is the server’s own data folder</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Use my own data</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>No settings.json in this folder</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>That is the server’s own data folder</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Restart now? Choose No to apply the change on the next start.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>These clients are connected and will be disconnected:
 {0}</value></data>
@@ -2297,6 +2300,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Shown only where a gamepad can be used. It is the gamepad’s own panel, with a button at its corner that opens it in a small window of its own.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM and Windows registrations</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“Register” adds the server’s drivers to Windows so that programs such as planetarium software find them in the ASCOM Chooser. It asks for administrator approval, and it cannot be used while a mount is connected. “Check registration” shows, in a dialog, what Windows has recorded for each driver, and changes nothing.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Developer</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Tools for a developer, shown once “Show developer options” is ticked: test notices, running on a folder of a user’s support data, and simulating every mount. A change of data takes effect when the server is restarted.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Saving, importing and exporting</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“Save settings” saves every change on the page, and “Discard changes” puts back what was saved. “Import settings” reads a settings file, after asking; “Export settings” saves them to a file. “Create support package” gathers the settings and the last two days of logs into one zip file to send with a question.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>How the Plots tab works</value></data>

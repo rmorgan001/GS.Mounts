@@ -15,6 +15,16 @@
  */
 namespace GS.Mounts.Abstractions.Ui;
 
+/// <summary>Why a folder cannot be used as support data.</summary>
+public enum FolderProblem
+{
+    /// <summary>It holds no settings.json, or is not named by its full path.</summary>
+    NoSettings,
+
+    /// <summary>It is the server's own data folder, or inside it.</summary>
+    OwnFolder
+}
+
 /// <summary>Help for support: packages to send, and what a developer's run is using.</summary>
 public interface ISupport
 {
@@ -24,8 +34,34 @@ public interface ISupport
     /// <summary>Every mount is simulated and no file is changed.</summary>
     bool SimulatingAll { get; }
 
-    /// <summary>The tray's Support menu shows the developer entries. Setting it may throw if it cannot be saved.</summary>
+    /// <summary>
+    /// The developer's tools show on the settings page. Setting it may throw if it cannot be saved.
+    /// </summary>
     bool ShowDeveloperOptions { get; set; }
+
+    /// <summary>The support folders last used, newest first.</summary>
+    IReadOnlyList<string> RecentSupportFolders { get; }
+
+    /// <summary>The support folder the next start is asked to use, or null for the usual data.</summary>
+    string? NextSupportFolder { get; }
+
+    /// <summary>The next start is asked to simulate every mount.</summary>
+    bool NextSimulatingAll { get; }
+
+    /// <summary>A choice made since this start waits for the server to be restarted.</summary>
+    bool RestartNeeded { get; }
+
+    /// <summary>
+    /// Takes up a support folder from the next start, typed or pasted, perhaps in quotes. Returns why it cannot be
+    /// used, or null once taken. Throws if the choice cannot be saved.
+    /// </summary>
+    FolderProblem? UseSupportFolder(string folder);
+
+    /// <summary>Every mount is simulated from the next start, or not. Throws if the choice cannot be saved.</summary>
+    void SetSimulateAll(bool on);
+
+    /// <summary>The usual data and mounts from the next start. Throws if the choice cannot be saved.</summary>
+    void UseOwnData();
 
     /// <summary>Copies can be made, and so packages.</summary>
     bool CanCopy { get; }

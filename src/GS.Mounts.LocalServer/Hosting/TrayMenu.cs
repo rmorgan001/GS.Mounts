@@ -103,52 +103,21 @@ public sealed class TrayMenu(
         }
     }
 
-    /// <summary>The developer entries show. Read each time, as it is changed on the settings page.</summary>
-    public bool ShowDeveloperOptions => developer?.Choices.ShowDeveloperOptions == true;
-
-    /// <summary>Support folders last used.</summary>
-    public IReadOnlyList<string> RecentFolders => developer?.Choices.Recent ?? [];
-
-    /// <summary>The next start is to simulate every mount.</summary>
-    public bool SimulateAllChosen => developer?.Choices.Requested?.SimulateAll == true;
-
-    /// <summary>An override is in force now, or waiting for the next start.</summary>
+    /// <summary>Support data or simulating every mount is in force now, or waiting for the next start.</summary>
     public bool OverrideActive =>
-        developer is { } menu && (menu.Overridden || menu.Choices.Requested is { Path.Length: > 0 });
+        developer is { } menu
+        && (menu.Overridden || menu.Choices.Requested is { Path.Length: > 0 } or { SimulateAll: true });
 
-    /// <summary>Takes up a support folder. Returns what to tell the user if it cannot be used, else null.</summary>
-    public string? UseSupportData(string folder) => Choose(choices => choices.Use(folder) switch
-    {
-        FolderProblem.NoSettings => TrayText.NoSettings,
-        FolderProblem.OwnFolder => TrayText.OwnFolder,
-        _ => null
-    });
-
-    /// <summary>Turns simulating every mount on or off from the next start.</summary>
-    public string? ToggleSimulateAll()
-    {
-        var on = !SimulateAllChosen;
-        return Choose(choices =>
-        {
-            choices.SetSimulateAll(on);
-            return null;
-        });
-    }
-
-    /// <summary>Goes back to the usual data from the next start.</summary>
-    public string? UseOwnData() => Choose(choices =>
-    {
-        choices.UseOwnData();
-        return null;
-    });
-
-    // A change, then the question whether to restart for it. A problem is returned and nothing is asked.
-    private string? Choose(Func<SupportChoices, string?> change)
+    /// <summary>
+    /// Goes back to the usual data from the next start, and asks about a restart for it. Returns what to tell the user
+    /// if the choice cannot be removed, else null.
+    /// </summary>
+    public string? UseOwnData()
     {
         if (developer is null) return null;
         try
         {
-            if (change(developer.Choices) is { } problem) return problem;
+            developer.Choices.UseOwnData();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

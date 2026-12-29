@@ -56,17 +56,7 @@ public static class TrayText
 
     public static string Support => Get("Support");
 
-    public static string UseSupportData => Get("TrayUseSupportData");
-
-    public static string RecentFolders => Get("TrayRecentFolders");
-
-    public static string SimulateAll => Get("TraySimulateAll");
-
     public static string UseOwnData => Get("TrayUseOwnData");
-
-    public static string NoSettings => Get("TrayNoSettings");
-
-    public static string OwnFolder => Get("TrayOwnFolder");
 
     /// <summary>The question after a change, with the COM clients a restart would disconnect, if any.</summary>
     public static string Restart(string clients) => clients.Length == 0

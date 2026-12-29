@@ -960,20 +960,23 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Paquet d’assistance écrit dans {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Indisponible avec des données d’assistance ou quand toutes les montures sont simulées.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Afficher les options développeur</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Ajoute au menu Assistance de la zone de notification : utiliser des données d’assistance, simuler toutes les montures et revenir à vos données.
-Utiliser des données d’assistance... : démarrer le serveur sur un dossier de données d’assistance, contenant un settings.json.
-Dossiers d’assistance récents : choisir un dossier déjà utilisé.
-Simuler toutes les montures : faire de chaque monture un simulateur.
-Utiliser mes données : revenir à vos données ; affiché tant que l’un des choix précédents est fait ou en cours.
-Un changement prend effet au redémarrage du serveur.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Affiche sur cette carte les outils du développeur : notifications d’essai, fonctionnement sur une copie des données d’un utilisateur et simulation de toutes les montures. Rien ne change tant qu’aucun n’est utilisé.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Créer des notifications d’essai</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Crée une notification critique, une erreur, un avertissement et un message sur cette page, tous du serveur, pour essayer comment les notifications s’affichent et se ferment. Chaque appui ajoute un message de plus au pied de la page. Rien ne s’est mal passé quand elles apparaissent.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Utiliser des données d’assistance...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Dossiers d’assistance récents</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Simuler toutes les montures</value></data>
+  <data name="Developer" xml:space="preserve"><value>Développeur</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Dossier de données d’assistance</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>Le chemin complet d’un dossier contenant le settings.json d’un utilisateur, par exemple le dossier LatestSettings d’un paquet d’assistance décompressé. Au prochain démarrage, le serveur lit et écrit dans ce dossier, et vos données ne sont pas touchées.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Utiliser des données d’assistance</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Dossiers d’assistance récents</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>Un dossier déjà utilisé : appuyez dessus pour l’utiliser au prochain démarrage.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Simuler toutes les montures</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>Au prochain démarrage, chaque monture configurée est un simulateur et rien n’est enregistré.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Revient à vos données et à vos montures au prochain démarrage.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>Après un redémarrage : données d’assistance depuis {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Redémarrez le serveur pour appliquer ce choix : quittez-le depuis son icône de la zone de notification, puis relancez-le.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>Aucun settings.json trouvé : donnez le chemin complet d’un dossier qui en contient un.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>C’est le dossier de données du serveur</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Utiliser mes données</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>Aucun settings.json dans ce dossier</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>C’est le dossier de données du serveur</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Redémarrer maintenant ? Répondez Non pour appliquer au prochain démarrage.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>Ces clients sont connectés et seront déconnectés :
 {0}</value></data>
@@ -2297,6 +2300,8 @@ Un changement prend effet au redémarrage du serveur.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Visible seulement là où une manette peut servir. C’est le panneau propre à la manette, avec un bouton dans son coin qui l’ouvre dans une petite fenêtre à part.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>Inscriptions ASCOM et Windows</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>« Inscrire » ajoute les pilotes du serveur à Windows pour que des programmes comme un logiciel de planétarium les trouvent dans le sélecteur ASCOM. Cela demande l’accord d’un administrateur et ne peut pas servir tant qu’une monture est connectée. « Vérifier l’inscription » montre, dans une boîte, ce que Windows a enregistré pour chaque pilote, et ne change rien.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Développeur</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Des outils pour le développeur, affichés une fois « Afficher les options développeur » coché : notifications d’essai, fonctionnement sur un dossier de données d’assistance d’un utilisateur et simulation de toutes les montures. Un changement de données prend effet au redémarrage du serveur.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Enregistrer, importer et exporter</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>« Enregistrer les réglages » enregistre toutes les modifications de la page, et « Abandonner les modifications » remet ce qui était enregistré. « Importer des réglages » lit un fichier de réglages, après avoir demandé ; « Exporter les réglages » les enregistre dans un fichier. « Créer un paquet d’assistance » réunit les réglages et les journaux des deux derniers jours dans un fichier zip à envoyer avec une question.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>Comment fonctionne l’onglet Tracés</value></data>

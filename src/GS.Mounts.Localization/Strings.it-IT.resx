@@ -960,20 +960,23 @@ Fermare le montature e uscire?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Aggiunge al menu Assistenza nell’area di notifica: usare i dati di assistenza, simulare tutte le montature e tornare ai propri dati.
-Usa dati di assistenza...: avvia il server su una cartella di dati di assistenza, che contiene un settings.json.
-Cartelle di assistenza recenti: sceglie una cartella già usata.
-Simula tutte le montature: rende ogni montatura un simulatore.
-Usa i miei dati: torna ai propri dati; compare finché una delle scelte precedenti è fatta o in uso.
-Una modifica ha effetto al riavvio del server.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Mostra in questa scheda gli strumenti per lo sviluppatore: notifiche di prova, funzionamento su una copia dei dati di un utente e simulazione di tutte le montature. Nulla cambia finché non se ne usa uno.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Crea notifiche di prova</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Ogni pressione aggiunge un altro messaggio in fondo alla pagina. Non è andato storto nulla quando compaiono.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Usa dati di assistenza...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
+  <data name="Developer" xml:space="preserve"><value>Sviluppatore</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Cartella dei dati di assistenza</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>Il percorso completo di una cartella che contiene il settings.json di un utente, per esempio la cartella LatestSettings di un pacchetto di assistenza decompresso. Dal prossimo avvio il server legge e scrive in quella cartella, e i propri dati non vengono toccati.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Usa dati di assistenza</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>Una cartella già usata: premila per usarla dal prossimo avvio.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>Dal prossimo avvio ogni montatura configurata è un simulatore e nulla viene salvato.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Torna ai propri dati e alle proprie montature dal prossimo avvio.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>Dopo un riavvio: dati di assistenza da {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Riavvia il server per applicare la scelta: esci dalla sua icona nell’area di notifica, poi avvialo di nuovo.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>Nessun settings.json trovato: indica il percorso completo di una cartella che ne contiene uno.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>È la cartella dati del server</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Usa i miei dati</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>Nessun settings.json in questa cartella</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>È la cartella dati del server</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Riavviare ora? Con No la modifica vale dal prossimo avvio.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>Questi client sono collegati e verranno scollegati:
 {0}</value></data>
@@ -2297,6 +2300,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Visibile solo dove si può usare un gamepad. È il pannello proprio del gamepad, con un pulsante nell’angolo che lo apre in una piccola finestra a parte.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>Registrazioni ASCOM e Windows</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>«Registra» aggiunge i driver del server a Windows, così programmi come il software per planetario li trovano nel selettore ASCOM. Chiede l’approvazione di un amministratore e non si può usare mentre una montatura è connessa. «Verifica registrazione» mostra, in una finestra, ciò che Windows ha registrato per ogni driver, e non cambia nulla.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Sviluppatore</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Strumenti per lo sviluppatore, mostrati quando «Mostra le opzioni sviluppatore» è selezionato: notifiche di prova, funzionamento su una cartella di dati di assistenza di un utente e simulazione di tutte le montature. Un cambio di dati ha effetto al riavvio del server.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Salvare, importare ed esportare</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>«Salva impostazioni» salva ogni modifica della pagina, e «Annulla le modifiche» rimette ciò che era salvato. «Importa impostazioni» legge un file di impostazioni, dopo aver chiesto; «Esporta impostazioni» le salva in un file. «Crea pacchetto di assistenza» riunisce le impostazioni e i log degli ultimi due giorni in un file zip da inviare con una domanda.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>Come funziona la scheda Grafici</value></data>

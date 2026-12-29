@@ -15,6 +15,7 @@
  */
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.LocalServer.Hosting;
 
@@ -37,15 +38,6 @@ public sealed record OverrideRequest(string Path, bool SimulateAll)
     }
 }
 
-/// <summary>Why a folder cannot be used as support data.</summary>
-public enum FolderProblem
-{
-    /// <summary>It holds no settings.json.</summary>
-    NoSettings,
-    /// <summary>It is the server's own data folder, or inside it.</summary>
-    OwnFolder
-}
-
 /// <summary>
 /// A developer's choices, kept in the usual data folder and read in every mode, as settings.json may be the one
 /// overridden: whether the developer options show and the recent support folders (support.json), and what the next
@@ -65,7 +57,7 @@ public sealed class SupportChoices(string folder)
 
     private string OverridePath => Path.Combine(folder, DataLocation.OverrideFile);
 
-    /// <summary>The developer entries show in the tray's Support menu; off to start with.</summary>
+    /// <summary>The developer's tools show on the settings page; off to start with.</summary>
     public bool ShowDeveloperOptions
     {
         get => Read()["showDeveloperOptions"] is JsonValue value && value.TryGetValue(out bool on) && on;
@@ -100,7 +92,11 @@ public sealed class SupportChoices(string folder)
     /// <exception cref="IOException">A file cannot be written.</exception>
     public FolderProblem? Use(string support)
     {
-        if (!File.Exists(Path.Combine(support, "settings.json"))) return FolderProblem.NoSettings;
+        // As copied from Explorer, perhaps in quotes. Only a full path: the server does not know where one that is not
+        // was meant to start from.
+        support = support.Trim().Trim('"').Trim();
+        if (!Path.IsPathFullyQualified(support) || !File.Exists(Path.Combine(support, "settings.json")))
+            return FolderProblem.NoSettings;
         if (DataLocation.Within(support, folder)) return FolderProblem.OwnFolder;
         var full = Path.GetFullPath(support);
         Write(new OverrideRequest(full, Requested?.SimulateAll == true));
@@ -124,7 +120,11 @@ public sealed class SupportChoices(string folder)
 
     /// <summary>Removes the override, so that the next start uses the usual data.</summary>
     /// <exception cref="IOException">The file cannot be removed.</exception>
-    public void UseOwnData() => File.Delete(OverridePath);
+    public void UseOwnData()
+    {
+        // With nothing ever chosen there is no file, and there may be no folder to look for it in.
+        if (File.Exists(OverridePath)) File.Delete(OverridePath);
+    }
 
     private void Write(OverrideRequest request)
     {

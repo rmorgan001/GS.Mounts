@@ -9,7 +9,8 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-29: 63 tests, 10 passed, 2 run in part, 51 not run. Test with release 0.1.15 or later.
+On 2026-12-29: 64 tests, 10 passed, 2 run in part, 52 not run. Test with release 0.1.15 or later; the one marked
+"after 0.1.15" needs the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -56,6 +57,13 @@ No mount is needed. A simulator slot will do.
   notice, an error and a warning unread, open that mount's hand control in its own window: the notice button counts
   the critical notices and errors only, and does not cover the mount's name. Make the window about twice as wide: the
   warnings are counted too. Put the tick back as it was.
+- [ ] **The Developer card (after 0.1.15).** At the bottom of Server Settings, in **Developer**, tick **Show developer
+  options**: the card shows **Make test notices**, a box for a support folder and **Simulate all mounts**. Tick that:
+  the card says to restart the server, and the tray's **Support** menu has **Use my own data** and no other developer
+  entry. Exit from the tray and start again: a banner says all mounts are simulated. Press **Use my own data** on the
+  card and restart: the banner is gone. Type a folder that is not there and press **Use support data**: it is refused
+  in words. Make a support package, unzip it, copy the path of its `LatestSettings` folder (**Copy as path**), paste it
+  in the box, press **Use support data** and restart: the banner names that folder. Go back to your own data.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it

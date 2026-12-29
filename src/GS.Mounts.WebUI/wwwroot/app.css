@@ -877,6 +877,13 @@ main { width: 100%; max-width: 1360px; margin: 0 auto; }
 .cards .ppec button.on { border-color: var(--green); color: var(--green); }
 /* The server's settings stand as tall as one another. */
 .cards.server-settings { align-items: stretch; }
+/* The Developer card: a folder's path wants the width, so its box is under its name, and a path used before is broken
+   where it must be rather than cut off. */
+.cards.settings section[data-card="developer"] .setting-help label:not(.check) { flex-direction: column; align-items: stretch; }
+.cards.settings section[data-card="developer"] .setting-help label:not(.check) > input { width: 100%; flex-basis: auto; }
+.recent-folders { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.recent-folders button { text-align: left; overflow-wrap: anywhere; }
+.developer-restart { color: var(--level-warning); }
 .toolbar { padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 14px; }
 /* The bar's own buttons only: not those of a question one of them asks, which keeps its red yes. */
 .toolbar > button { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }

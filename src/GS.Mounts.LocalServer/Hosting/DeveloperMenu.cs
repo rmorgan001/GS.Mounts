@@ -15,7 +15,7 @@
  */
 namespace GS.Mounts.LocalServer.Hosting;
 
-/// <summary>What the developer entries of the tray's Support menu work from.</summary>
+/// <summary>What the developer's entry of the tray's Support menu, the way back, works from.</summary>
 /// <param name="Choices">The developer's choices.</param>
 /// <param name="Overridden">This run is using, or was refused, an override.</param>
 public sealed record DeveloperMenu(SupportChoices Choices, bool Overridden);

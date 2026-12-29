@@ -960,20 +960,23 @@
   <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>在托盘“技术支持”菜单中加入：使用支持数据、模拟全部赤道仪、恢复自己的数据。
-使用支持数据...：用一个包含 settings.json 的支持数据文件夹启动服务器。
-最近的支持文件夹：选择以前用过的文件夹。
-模拟全部赤道仪：把每台赤道仪都变为模拟器。
-使用自己的数据：恢复自己的数据；仅在上述某项已选或正在使用时显示。
-更改在服务器重新启动后生效。</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>在此卡片上显示开发者工具：测试通知、使用用户数据的副本运行，以及模拟全部赤道仪。在使用其中任何一项之前，不会有任何改变。</value></data>
   <data name="TestNotices" xml:space="preserve"><value>生成测试通知</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>生成一条严重通知、一条错误、一条警告和本页上的一条消息，均属于服务器，用来试验通知如何显示和关闭。每按一次，页面底部就多一条消息。它们出现并不表示出了问题。</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>使用支持数据...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>最近的支持文件夹</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
+  <data name="Developer" xml:space="preserve"><value>开发者</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>支持数据文件夹</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>包含用户 settings.json 的文件夹的完整路径，例如解压后的支持包中的 LatestSettings 文件夹。从下次启动起，服务器读写该文件夹，您自己的数据不会被改动。</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>使用支持数据</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>最近的支持文件夹</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>以前用过的文件夹：按一下，从下次启动起使用它。</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>从下次启动起，每台已配置的赤道仪都是模拟器，更改不会保存。</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>从下次启动起恢复您自己的数据和赤道仪。</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>重新启动后：使用来自 {0} 的支持数据</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>重新启动服务器后生效：从托盘图标退出，然后再次启动。</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>未找到 settings.json：请填写包含该文件的文件夹的完整路径。</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>这是服务器自己的数据文件夹</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>使用自己的数据</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>此文件夹中没有 settings.json</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>这是服务器自己的数据文件夹</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>现在重新启动吗？选择“否”则在下次启动时生效。</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>以下客户端已连接，将被断开：
 {0}</value></data>
@@ -2297,6 +2300,8 @@
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>只在可使用游戏手柄的地方显示。这是游戏手柄自己的面板，角上有个按钮，可在单独的小窗口中打开它。</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM 与 Windows 注册</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“注册”会把服务器的驱动程序添加到 Windows，使星图软件等程序能在 ASCOM 选择器中找到它们。它需要管理员批准，并且在赤道仪已连接时不能使用。“检查注册”会在对话框中显示 Windows 为每个驱动程序记录的内容，不会更改任何东西。</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>开发者</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>开发者工具，勾选“显示开发者选项”后出现：测试通知、使用用户的支持数据文件夹运行，以及模拟全部赤道仪。数据的更改在服务器重新启动后生效。</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>保存、导入和导出</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“保存设置”保存页面上的所有更改，“放弃更改”恢复已保存的内容。“导入设置”读取设置文件，读取前会先询问；“导出设置”把设置保存为文件。“创建支持包”把设置和最近两天的日志打包成一个 zip 文件，便于附上问题发送。</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>“曲线图”选项卡如何使用</value></data>

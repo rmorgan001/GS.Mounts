@@ -122,6 +122,12 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   lockedWhileConnected) rendered by one generic editor. WebUI never references driver projects.
 - MountApiN changes only the live session, not saved settings (except control mode if allowed).
 - Phase 1b: "Import from GSServer" button copies site, park positions, guide rates, port, limits into a slot.
+- **Developer tools (SPEC.md section 14.1.5), changed 2026-12-29 at the owner's word:** they are on the Developer card
+  of /settings, not in the tray's Support menu: the tick, the test notices, a typed support folder, the recent
+  folders, simulate all, and use my own data. A choice is for the next start; the page restarts nothing and asks for
+  nothing. The folder is typed or pasted, as a web page has no folder chooser that gives the server a path. The tray
+  keeps only Use my own data, with its Restart now? question, so that there is a way back when the pages do not work.
+  It shows whether the tick is on or not, and now for simulation alone too.
 
 ## Tests
 - tests/GS.Mounts.Infrastructure.Tests/SettingsFixtures/v1.json, v2.json, ... one sample file per released schema

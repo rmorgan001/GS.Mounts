@@ -527,7 +527,7 @@ internal static class Server
                 }
             }
 
-            var developer = new DeveloperMenu(choices, location.Overridden);
+            var developer = new DeveloperMenu(choices, location.Overridden || location.SimulateAll);
             using var tray = ShowTray(slots, lifetime, ui?.Address, supportTools, developer, alerts, settings, Warn);
 
             var context = new ComContext(lifetime, slots, monitor, settings, clock, new WindowsProcessTable())

@@ -711,6 +711,8 @@ rename, and a name that matches none is refused; the monitor runs without logs i
   `<path>\Logs`. A bad override runs on defaults and writes nothing. No snapshots with an override.
 - `/simulate-all` (`ServerData.Simulated`): no settings or sites file is written, and no snapshots are taken.
 - Tray **Support** submenu: package (no separate copy button, there or on the Settings page), and with
+  **Changed 2026-12-29:** these entries are now on the Developer card of the Settings page, and the tray keeps only use
+  my own data (docs/specs/settings.md). As first built: with
   **Show developer options** (`support.json` in the usual folder, off by default): use support data, recent folders (5), simulate all (line 2 of `datadir.override`), use my
   own data; then Restart now? (clean shutdown, started again with only the language argument).
   **Differs from the first support spec, to confirm:** `datadir.override` is now read by every run, not only
