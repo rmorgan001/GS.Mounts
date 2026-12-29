@@ -1,0 +1,213 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
+using Shouldly;
+using static GS.Mounts.Drivers.Tests.GotoSideLayerTests;
+
+namespace GS.Mounts.Drivers.Tests;
+
+/// <summary>
+/// The limit that a message names: east or west by the setting's own name, north and south of the equator, and the axis
+/// of a fork.
+/// </summary>
+public sealed class LimitSideTests
+{
+    private static readonly LimitPark Safe = new("Safe", new AxisPosition(90, 60));
+
+    // A German mount that may go 5 degrees past the meridian in the east and 12 in the west.
+    private static LayerHarness German(double latitude, Func<PointingOptions, PointingOptions>? more = null) =>
+        Harness(GotoSide.KeepCurrent, latitude, margin: 0, trackingLimit: 0, more: o =>
+        {
+            var options = o with
+            {
+                Geometry = o.Geometry with { HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 12 }
+            };
+            return more?.Invoke(options) ?? options;
+        });
+
+    // Axis 1 may turn 100 degrees either way, and axis 2 from -10 to 80.
+    private static LayerHarness Fork(Func<PointingOptions, PointingOptions>? more = null, double lowest = -90) =>
+        new(AlignmentMode.Polar, slot: s => s with
+        {
+            AxisTravel = new(100, -10, 80), Limits = new LimitSettings(lowest, 20, 20)
+        }, options: more);
+
+    // A tenth of a degree short of one of the limits, counterweight up, and tracking towards it.
+    private static void TrackTowards(LayerHarness h, bool east)
+    {
+        Stand(h, Up(h, (east ? -4.9 : 11.9) / 15));
+        // Tracking goes west by itself. Told to follow something that moves east faster than the sky goes west, the
+        // mount goes the other way.
+        if (east) h.Layer.RightAscensionRate = 11;
+    }
+
+    // Tracking down in the west, less than a minute of sky above a horizon limit of 30 degrees.
+    private static void TrackTowardsTheHorizon(LayerHarness h)
+    {
+        var hourAngle = 0.0;
+        while (h.Geometry.ToHorizontal(h.Geometry.MountToApp(Normal(h, hourAngle))).AltitudeDegrees > 30.1)
+            hourAngle += 0.001;
+        Stand(h, Normal(h, hourAngle));
+    }
+
+    private static string Passed(string limit) => $"The {limit} limit was passed; the mount was stopped";
+
+    [Theory]
+    [InlineData(44, false)]
+    [InlineData(44, true)]
+    [InlineData(-44, false)]
+    [InlineData(-44, true)]
+    public void The_side_passed_by_tracking_is_named(double latitude, bool east)
+    {
+        using var h = German(latitude);
+        TrackTowards(h, east);
+
+        h.Elapse(east ? 20 : 60);
+
+        h.Faults.ShouldBe([Passed(east ? "east hour angle" : "west hour angle")]);
+    }
+
+    [Theory]
+    [InlineData(44, 2, "west")]
+    [InlineData(44, -2, "east")]
+    [InlineData(-44, 2, "east")]
+    [InlineData(-44, -2, "west")]
+    public void The_side_passed_by_a_move_is_named(double latitude, double degreesPerSecond, string side)
+    {
+        using var h = German(latitude);
+        h.Layer.MoveAxis(Axis.Axis2, -2);
+        h.Elapse(5);
+        h.Layer.MoveAxis(Axis.Axis2, 0);
+
+        h.Layer.MoveAxis(Axis.Axis1, degreesPerSecond);
+        h.Elapse(80, 0.25);
+
+        h.Faults.ShouldBe([Passed($"{side} hour angle")]);
+    }
+
+    [Theory]
+    [InlineData(44)]
+    [InlineData(-44)]
+    public void The_side_is_named_while_settling(double latitude)
+    {
+        using var h = German(latitude);
+        h.Layer.SlewSettleTime = TimeSpan.FromSeconds(100);
+        Stand(h, Up(h, 10.0 / 15));
+
+        Should.Throw<InvalidOperationException>(() => h.Layer.SlewToCoordinates(At(h, 11.9 / 15)))
+            .Message.ShouldBe(Passed("west hour angle"));
+
+        h.Faults.ShouldBe([Passed("west hour angle")]);
+    }
+
+    // The rate is of the axis named, in degrees a second; none is tracking.
+    [Theory]
+    [InlineData(99.9, 20, null, "axis 1")]
+    [InlineData(95, 20, 2.0, "axis 1")]
+    [InlineData(0, 75, 2.0, "axis 2")]
+    [InlineData(0, -5, -2.0, "axis 2")]
+    public void The_axis_passed_is_named(double axis1, double axis2, double? move, string axis)
+    {
+        using var h = Fork();
+        h.Layer.ReSyncToPark(new AxisPosition(axis1, axis2));
+
+        if (move is { } rate) h.Layer.MoveAxis(axis == "axis 1" ? Axis.Axis1 : Axis.Axis2, rate);
+        else h.Layer.Tracking = true;
+        h.Elapse(120);
+
+        h.Faults.ShouldBe([Passed(axis)]);
+    }
+
+    [Theory]
+    [InlineData(44, LimitKind.HourAngleWest)]
+    [InlineData(44, LimitKind.HourAngleEast)]
+    [InlineData(-44, LimitKind.HourAngleWest)]
+    [InlineData(-44, LimitKind.HourAngleEast)]
+    [InlineData(51.5, LimitKind.Axis1)]
+    [InlineData(51.5, LimitKind.Horizon)]
+    public void A_limit_that_parks_tells_which_it_was(double latitude, LimitKind kind)
+    {
+        var parksAtTheMeridian = (PointingOptions o) =>
+            o with { MeridianAction = LimitAction.Park, MeridianPark = Safe };
+        using var h = kind switch
+        {
+            LimitKind.Horizon => Fork(o => o with { HorizonAction = LimitAction.Park, HorizonPark = Safe }, lowest: 30),
+            LimitKind.Axis1 => Fork(parksAtTheMeridian),
+            _ => German(latitude, parksAtTheMeridian)
+        };
+        var parks = new List<LimitParking>();
+        h.Layer.ParkingAtLimit += (_, parking) => parks.Add(parking);
+        if (kind == LimitKind.Horizon) TrackTowardsTheHorizon(h);
+        else if (kind == LimitKind.Axis1) Stand(h, new AxisPosition(99.9, 20));
+        else TrackTowards(h, kind == LimitKind.HourAngleEast);
+
+        h.ElapseUntilStoppedByALimit(120, step: 0.5);
+
+        // Asked for on this thread, and made on another, which tells of it before it counts it as settled.
+        h.Layer.LimitParksAsked.ShouldBeGreaterThan(0, "the limit asked for no park");
+        SpinWait.SpinUntil(() => h.Layer.LimitParksSettled == h.Layer.LimitParksAsked, TimeSpan.FromSeconds(30))
+            .ShouldBeTrue("the park the limit asked for was neither made nor let go");
+        parks.ShouldBe([new LimitParking("Safe", kind)]);
+    }
+
+    [Theory]
+    [InlineData(false, "Meridian Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
+    [InlineData(true, "Horizon Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
+    public void The_GSServer_lines_stay_as_they_were(bool horizon, string line)
+    {
+        using var h = horizon ? Fork(lowest: 30) : German(44);
+        var notes = new List<LayerNote>();
+        h.Layer.Noted += (_, note) => notes.Add(note);
+        if (horizon) TrackTowardsTheHorizon(h);
+        else TrackTowards(h, east: false);
+
+        h.Elapse(120);
+
+        notes.Where(n => n.Method is "set_LimitAlarm" or "CheckAxisLimits")
+            .Select(n => (n.Method, n.Message, n.Level))
+            .ShouldBe([("set_LimitAlarm", "True", NoteLevel.Warning), ("CheckAxisLimits", line, NoteLevel.Warning)]);
+    }
+
+    [Theory]
+    [InlineData(51.5, "east")]
+    [InlineData(-33, "west")]
+    public void A_pulse_that_would_pass_a_limit_names_it(double latitude, string side)
+    {
+        using var h = new LayerHarness(
+            latitude: latitude, slot: s => s with { Limits = new LimitSettings(-90, 5, 5) });
+
+        Should.Throw<InvalidOperationException>(() => h.Layer.PulseAxis(Axis.Axis1, -4, 30_000))
+            .Message.ShouldBe($"The pulse would pass the {side} hour angle limit");
+    }
+
+    // A guide button's pulse at a speed of its own: right ascension falls as the mount goes west.
+    [Theory]
+    [InlineData(44, GuideDirection.West, "west")]
+    [InlineData(44, GuideDirection.East, "east")]
+    [InlineData(-44, GuideDirection.West, "west")]
+    [InlineData(-44, GuideDirection.East, "east")]
+    public void A_guide_pulse_that_would_pass_a_limit_names_it(double latitude, GuideDirection direction, string side)
+    {
+        using var h = German(latitude);
+        // A degree past the meridian on that side.
+        Stand(h, Up(h, (direction == GuideDirection.East ? -1.0 : 1.0) / 15));
+
+        Should.Throw<InvalidOperationException>(() => h.Layer.PulseGuide(direction, 30_000, 1))
+            .Message.ShouldBe($"The pulse would pass the {side} hour angle limit");
+    }
+}

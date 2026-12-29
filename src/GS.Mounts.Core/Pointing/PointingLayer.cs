@@ -162,7 +162,7 @@ public sealed class PointingLayer : IDisposable
     private TimeSpan _refreshAfter;
     private LimitExcess _moveExcess;
     // Where a limit just reached wants the mount parked, until it has been asked to.
-    private LimitPark? _limitPark;
+    private ParkAtLimit? _limitPark;
     // A park asked for by a limit is dropped if any stop overlaps or follows the look that found the limit: the
     // count moves as each stop begins and as it ends, and the other says that one is under way.
     private long _halts;
@@ -292,7 +292,7 @@ public sealed class PointingLayer : IDisposable
     public event EventHandler<MountAnnouncement>? Commanded;
 
     /// <summary>A limit has started a park at the named position; the owner saves it as the chosen one.</summary>
-    public event EventHandler<string>? ParkingAtLimit;
+    public event EventHandler<LimitParking>? ParkingAtLimit;
 
     /// <summary>How many parks limits have asked for. Each is made or let go away from the look that found it.
     /// </summary>
@@ -632,10 +632,14 @@ public sealed class PointingLayer : IDisposable
         Report(unstopped);
     }
 
+    // A park that a limit wants, and the limit.
+    private sealed record ParkAtLimit(LimitPark Park, LimitKind Limit);
+
     // Away from the caller, which may be a poll that a command is waiting for.
     private void ParkIfAsked(string? fault)
     {
-        if (Interlocked.Exchange(ref _limitPark, null) is not { } park) return;
+        if (Interlocked.Exchange(ref _limitPark, null) is not { } asked) return;
+        var park = asked.Park;
         var halts = Interlocked.Read(ref _limitHalts);
         Interlocked.Increment(ref _limitParksAsked);
         ThreadPool.QueueUserWorkItem(_ =>
@@ -652,7 +656,7 @@ public sealed class PointingLayer : IDisposable
                     _parkPosition = park.Position;
                     _ = Park();
                 }
-                ParkingAtLimit?.Invoke(this, park.Name);
+                ParkingAtLimit?.Invoke(this, new LimitParking(park.Name, asked.Limit));
             }
             catch (Exception e)
             {
@@ -741,14 +745,14 @@ public sealed class PointingLayer : IDisposable
             // being moved cannot be given that long.
             var doubted = passed is not null && !moving && !_pastLimit;
             _pastLimit = doubted;
-            if (passed is not null && !doubted)
+            if (passed is { } limit && !doubted)
             {
-                NoteLimit(passed, park);
-                fault = StopWithFault($"The {passed} limit was passed; the mount was stopped", FaultKind.Limit);
+                NoteLimit(limit, park);
+                fault = StopWithFault(LimitWords.Passed(limit), FaultKind.Limit);
                 if (!halting)
                 {
                     Interlocked.Exchange(ref _limitHalts, halts);
-                    _limitPark = park;
+                    _limitPark = park is null ? null : new ParkAtLimit(park, limit);
                 }
             }
             else if (passed is null)
@@ -1301,7 +1305,7 @@ public sealed class PointingLayer : IDisposable
                 {
                     // The poll leaves limits to the motion in progress, so settling has to watch them.
                     if (_options.LimitsOn && Reached(Measure(_position(), tracking: true)) is { Passed: { } passed, Park: null })
-                        throw new LimitPassedException($"The {passed} limit was passed; the mount was stopped");
+                        throw new LimitPassedException(LimitWords.Passed(passed));
                     Refresh(arriving: true);
                 }
             }
@@ -1667,7 +1671,7 @@ public sealed class PointingLayer : IDisposable
             var degrees = axis == Axis.Axis1 ? current.Axis1Degrees : current.Axis2Degrees;
             var end = With(current, axis, degrees + degreesPerSecond * milliseconds / 1000);
             if (Measure(end, tracking: false).WorseThan(Measure(current, tracking: false)) is { } limit)
-                throw new InvalidOperationException($"The pulse would pass the {limit} limit");
+                throw new InvalidOperationException(LimitWords.PulseRefused(limit));
             lock (_apply)
             {
                 Superseded(axis);
@@ -2141,7 +2145,7 @@ public sealed class PointingLayer : IDisposable
                         && altitude.Then < lowest)
                     {
                         untimed(UntimedPulseKind.Refused, 0);
-                        throw new InvalidOperationException("The pulse would pass the horizon limit");
+                        throw new InvalidOperationException(LimitWords.PulseRefused(LimitKind.Horizon));
                     }
                 }
                 PulseTarget(axis, positive ? rate : -rate, TimeSpan.FromMilliseconds(milliseconds), receivedTicks);
@@ -2218,7 +2222,7 @@ public sealed class PointingLayer : IDisposable
             ? current with { Axis1Degrees = current.Axis1Degrees + degrees }
             : current with { Axis2Degrees = current.Axis2Degrees + degrees };
         if (Measure(end, tracking: false).WorseThan(Measure(current, tracking: false)) is { } limit)
-            throw new InvalidOperationException($"The pulse would pass the {limit} limit");
+            throw new InvalidOperationException(LimitWords.PulseRefused(limit));
     }
 
     // The altitude now and after the target has moved by a pulse.
@@ -2613,7 +2617,7 @@ public sealed class PointingLayer : IDisposable
 
     // While an axis moves by command, that axis is stopped as soon as it goes further past a limit. What the other
     // axis does by tracking is judged as tracking is: with its allowance and the actions chosen.
-    private (string? Passed, LimitPark? Park) ReachedWhileMoving(AxisPosition at, LimitExcess now)
+    private (LimitKind? Passed, LimitPark? Park) ReachedWhileMoving(AxisPosition at, LimitExcess now)
     {
         // As things would be had the commanded axes stayed where they were.
         var held = new AxisPosition(
@@ -2625,13 +2629,14 @@ public sealed class PointingLayer : IDisposable
     }
 
     // The limit a tracking mount must act on, if any, and where it is to park. The meridian comes first.
-    private (string? Passed, LimitPark? Park) Reached(LimitExcess excess)
+    private (LimitKind? Passed, LimitPark? Park) Reached(LimitExcess excess)
     {
-        var meridian = excess.HourAngle > _options.TrackingLimitDegrees ? "hour angle"
-            : excess.Axis > 0 ? "axis"
+        LimitKind? meridian = excess.HourAngle > _options.TrackingLimitDegrees ? excess.HourAngleKind
+            : excess.Axis > 0 ? excess.AxisKind
             : null;
         if (_options.MeridianAction == LimitAction.Nothing) meridian = null;
-        var horizon = excess.Horizon > 0 && _options.HorizonAction != LimitAction.Nothing ? "horizon" : null;
+        LimitKind? horizon =
+            excess.Horizon > 0 && _options.HorizonAction != LimitAction.Nothing ? LimitKind.Horizon : null;
         var parkMeridian = meridian is not null && _options.MeridianAction == LimitAction.Park;
         var parkHorizon = horizon is not null && _options.HorizonAction == LimitAction.Park;
         if (parkMeridian) return (meridian, _options.MeridianPark);
@@ -2682,12 +2687,12 @@ public sealed class PointingLayer : IDisposable
     }
 
     // The mount is being stopped; it parks only if what met the limit said where.
-    private void NoteLimit(string passed, LimitPark? park)
+    private void NoteLimit(LimitKind passed, LimitPark? park)
     {
         _limitAlarm = true;
         NoteWords("set_LimitAlarm", "True", NoteLevel.Warning);
         Note("CheckAxisLimits",
-            $"{(passed == "horizon" ? "Horizon" : "Meridian")} Limit Alarm: Park: {park is not null} | Position: {park?.Name} | Stop Tracking: True",
+            $"{(passed == LimitKind.Horizon ? "Horizon" : "Meridian")} Limit Alarm: Park: {park is not null} | Position: {park?.Name} | Stop Tracking: True",
             NoteLevel.Warning);
     }
 

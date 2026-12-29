@@ -18,25 +18,32 @@ using GS.Mounts.Core.Domain;
 namespace GS.Mounts.Core.Pointing;
 
 /// <summary>How far, in degrees, a position is past each limit; zero within it.</summary>
-internal readonly record struct LimitExcess(double HourAngle, double Horizon, double Axis)
+/// <param name="HourAngle">Past the hour angle limit of a German mount.</param>
+/// <param name="Horizon">Past the horizon limit.</param>
+/// <param name="Axis">Past the travel of a fork or altazimuth mount's axes: the axis further past.</param>
+/// <param name="HourAngleKind">Which hour angle limit <paramref name="HourAngle"/> is of: the nearer.</param>
+/// <param name="AxisKind">Which axis <paramref name="Axis"/> is of.</param>
+internal readonly record struct LimitExcess(
+    double HourAngle, double Horizon, double Axis, LimitKind HourAngleKind = LimitKind.HourAngleEast,
+    LimitKind AxisKind = LimitKind.Axis1)
 {
     // Rounding in the conversions must not count as passing a limit.
     private const double Tolerance = 1.0 / 3600;
 
-    /// <summary>The limit passed, for a fault message, or null.</summary>
-    public string? Passed => HourAngle > 0 ? "hour angle" : Horizon > 0 ? "horizon" : Axis > 0 ? "axis" : null;
-
     /// <summary>The limit that is further passed now than before, or null.</summary>
-    public string? WorseThan(LimitExcess before) =>
-        HourAngle > before.HourAngle ? "hour angle"
-        : Horizon > before.Horizon ? "horizon"
-        : Axis > before.Axis ? "axis"
+    public LimitKind? WorseThan(LimitExcess before) =>
+        HourAngle > before.HourAngle ? HourAngleKind
+        : Horizon > before.Horizon ? LimitKind.Horizon
+        : Axis > before.Axis ? AxisKind
         : null;
 
     // Only what has grown since before; the rest counts as nothing.
-    public LimitExcess GrownSince(LimitExcess before) => new(
-        HourAngle > before.HourAngle ? HourAngle : 0, Horizon > before.Horizon ? Horizon : 0,
-        Axis > before.Axis ? Axis : 0);
+    public LimitExcess GrownSince(LimitExcess before) => this with
+    {
+        HourAngle = HourAngle > before.HourAngle ? HourAngle : 0,
+        Horizon = Horizon > before.Horizon ? Horizon : 0,
+        Axis = Axis > before.Axis ? Axis : 0
+    };
 
     /// <summary>Measures a position against the limits.</summary>
     /// <param name="geometry">Axis geometry.</param>
@@ -51,7 +58,11 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
     {
         var (hourAngle, horizon, axis) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
         static double Beyond(double? value) => value > Tolerance ? value.Value : 0;
-        return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis));
+        var (east, west) = geometry.HourAngleHeadroom(mount.Axis1Degrees);
+        var (axis1, axis2) = PastTravel(geometry.Options, mount);
+        return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis),
+            west < east ? LimitKind.HourAngleWest : LimitKind.HourAngleEast,
+            axis2 > axis1 ? LimitKind.Axis2 : LimitKind.Axis1);
     }
 
     /// <summary>
@@ -124,10 +135,8 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
         }
         else
         {
-            axis = Math.Max(
-                Math.Abs(mount.Axis1Degrees) - options.AxisLimitXDegrees,
-                Math.Max(options.LowerLimitYDegrees - mount.Axis2Degrees,
-                    mount.Axis2Degrees - options.UpperLimitYDegrees));
+            var (axis1, axis2) = PastTravel(options, mount);
+            axis = Math.Max(axis1, axis2);
         }
 
         if (minimumAltitudeDegrees is { } minimum
@@ -136,4 +145,10 @@ internal readonly record struct LimitExcess(double HourAngle, double Horizon, do
 
         return (hourAngle, horizon, axis);
     }
+
+    // How far each axis of a fork or altazimuth mount is past its travel, negative while within it.
+    private static (double Axis1, double Axis2) PastTravel(GeometryOptions options, AxisPosition mount) =>
+        (Math.Abs(mount.Axis1Degrees) - options.AxisLimitXDegrees,
+            Math.Max(options.LowerLimitYDegrees - mount.Axis2Degrees,
+                mount.Axis2Degrees - options.UpperLimitYDegrees));
 }

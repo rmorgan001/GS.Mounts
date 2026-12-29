@@ -328,12 +328,12 @@ internal sealed class MountConnection : IDisposable
             if (Save(slot => WithPark(slot, position))) _services.Voice?.Say(_slot, MountAnnouncement.ParkSet);
         };
         // The position a limit parks at becomes the chosen one, so that what is saved says where the mount stands.
-        layer.ParkingAtLimit += (_, name) =>
+        layer.ParkingAtLimit += (_, parking) =>
         {
             Alert(AlertCatalog.Fault(_slot, "Park"), AlertSeverity.Critical, "Safety",
-                $"A limit was reached; parking at {name}");
+                LimitWords.Parking(parking.Limit, parking.Name));
             _services.Voice?.Say(_slot, MountAnnouncement.LimitReached);
-            Save(slot => slot with { Park = slot.Park with { Name = name } });
+            Save(slot => slot with { Park = slot.Park with { Name = parking.Name } });
         };
         // The same for a park the watchdog makes at another position: the next connection must not take the mount
         // to be where the old choice is.
