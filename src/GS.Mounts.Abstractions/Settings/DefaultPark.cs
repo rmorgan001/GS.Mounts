@@ -44,7 +44,7 @@ public static class DefaultPark
 
     /// <summary>
     /// The name of the position the mount parks at: the chosen one if it is saved, otherwise Default. Not for a wizard's
-    /// draft, where "Home" may be chosen before it is saved.
+    /// draft, where "Home" may be chosen before it is saved. It is for settings already read and checked.
     /// </summary>
     public static string NameOf(ParkSettings park) =>
         park.Name is { } name && park.Positions.Any(p => p.Name == name) ? name : Name;
@@ -52,6 +52,7 @@ public static class DefaultPark
     /// <summary>
     /// The position a park name stands for: Default's own for the reserved name, otherwise the saved position of exactly
     /// that name. Null when there is none, and for no name: what that stands for is the caller's to say.
+    /// It is for settings already read and checked.
     /// </summary>
     /// <param name="park">The slot's park positions.</param>
     /// <param name="name">The name to look up.</param>
@@ -82,7 +83,10 @@ public static class DefaultPark
     public static AxisPosition? PositionOf(SlotSettings slot, double? latitude) =>
         slot.IsConfigured ? Position(HemisphereTurn.ModeOf(slot), latitude) : null;
 
-    /// <summary>The positions to choose from: Default first, then the saved ones in their order.</summary>
+    /// <summary>
+    /// The positions to choose from: Default first, then the saved ones in their order. It is for settings already read
+    /// and checked.
+    /// </summary>
     /// <param name="saved">The saved positions.</param>
     /// <param name="usual">Default's own position for the mount, or null when it is not known.</param>
     public static IReadOnlyList<ParkChoice> Choices(IReadOnlyList<ParkPosition> saved, AxisPosition? usual) =>
@@ -95,7 +99,8 @@ public static class DefaultPark
     /// <param name="positions">The positions, as they are named now.</param>
     /// <param name="onto">
     /// The positions of the mount they are to be added to. A numbered Default of its own at the same place gives its
-    /// name, so that the same import twice adds nothing; the other numbers it has are left to it.
+    /// name, as the mount spells it, so that the same import twice adds nothing; the other numbers it has are left to
+    /// it.
     /// </param>
     public static IReadOnlyList<string> Renamed(
         IReadOnlyList<ParkPosition> positions, IReadOnlyList<ParkPosition>? onto = null)

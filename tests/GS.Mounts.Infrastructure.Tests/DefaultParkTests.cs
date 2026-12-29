@@ -60,6 +60,8 @@ public sealed class DefaultParkTests
     [InlineData(new[] { "default1" }, "Default2")]
     [InlineData(new[] { "Default2" }, "Default1")]
     [InlineData(new[] { "Default10" }, "Default1")]
+    [InlineData(new[] { "Default0", "Default01" }, "Default1")]
+    [InlineData(new[] { "Default1", "Default 2", "Default2b" }, "Default2")]
     public void The_lowest_free_number_is_given(string[] taken, string next) =>
         DefaultPark.NextName(taken).ShouldBe(next);
 
@@ -72,6 +74,17 @@ public sealed class DefaultParkTests
         DefaultPark.Position(AlignmentMode.Polar, null).ShouldBeNull();
         DefaultPark.Position(AlignmentMode.Polar, 51.5).ShouldBe(UsualFork(51.5));
         DefaultPark.Position(AlignmentMode.Polar, 10).ShouldNotBe(UsualFork(51.5));
+    }
+
+    // The southern horizon on the meridian: hour angle nought, and as far below the equator as the pole is from
+    // overhead.
+    [Fact]
+    public void For_a_fork_it_looks_at_the_horizon_towards_the_equator()
+    {
+        var at = DefaultPark.Position(AlignmentMode.Polar, 51.5).ShouldNotBeNull();
+
+        at.Axis1Degrees.ShouldBe(0, 1e-9);
+        at.Axis2Degrees.ShouldBe(-38.5, 1e-9);
     }
 
     [Fact]
@@ -156,6 +169,35 @@ public sealed class DefaultParkTests
     }
 
     [Fact]
+    public void The_horizon_limits_position_follows_too()
+    {
+        var slot = Slot(new ParkSettings { Positions = [new("Default", new(10, 20))] }) with
+        {
+            LimitActions = new LimitActionSettings { HorizonPark = "Default" }
+        };
+
+        var settled = DefaultPark.Settle(slot);
+
+        settled.LimitActions.HorizonPark.ShouldBe("Default1");
+        settled.LimitActions.MeridianPark.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Of_two_spelled_the_same_each_gets_a_number_and_what_named_them_follows_the_first()
+    {
+        var slot = Slot(new ParkSettings
+        {
+            Positions = [new("Default", new(1, 1)), new("Default", new(2, 2))], Name = "Default"
+        }) with { Watchdog = new WatchdogSettings { ParkName = "Default" } };
+
+        var settled = DefaultPark.Settle(slot);
+
+        settled.Park.Positions.ShouldBe([new("Default1", new(1, 1)), new("Default2", new(2, 2))]);
+        settled.Park.Name.ShouldBe("Default1");
+        settled.Watchdog.ParkName.ShouldBe("Default1");
+    }
+
+    [Fact]
     public void Both_spellings_get_a_number_in_their_order()
     {
         var slot = Slot(new ParkSettings
@@ -191,10 +233,17 @@ public sealed class DefaultParkTests
     public void A_spelling_that_does_not_match_does_not_follow()
     {
         var settled = DefaultPark.Settle(
-            Slot(new ParkSettings { Positions = [new("Default", new(10, 20))], Name = "default" }));
+            Slot(new ParkSettings { Positions = [new("Default", new(10, 20))], Name = "default" }) with
+            {
+                LimitActions = new LimitActionSettings { MeridianPark = "default", HorizonPark = "DEFAULT" },
+                Watchdog = new WatchdogSettings { ParkName = "dEFAULT" }
+            });
 
         settled.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
         settled.Park.Name.ShouldBeNull();
+        settled.LimitActions.MeridianPark.ShouldBe("Default");
+        settled.LimitActions.HorizonPark.ShouldBe("Default");
+        settled.Watchdog.ParkName.ShouldBe("Default");
     }
 
     [Fact]
@@ -220,6 +269,14 @@ public sealed class DefaultParkTests
         DefaultPark.Renamed([new("Default", new(1, 1)), new("default", new(1, 1))], [new("Default4", new(1, 1))])
             .ShouldBe(["Default4", "Default1"]);
     }
+
+    [Theory]
+    [InlineData("Default0", "Default0")]
+    [InlineData("default01", "default01")]
+    [InlineData("Default 2", "Default1")]
+    [InlineData("Default2b", "Default1")]
+    public void Onto_a_mount_only_Default_and_digits_is_a_numbered_one(string own, string name) =>
+        DefaultPark.Renamed([new("Default", new(90, 90))], [new(own, new(90, 90))]).ShouldBe([name]);
 
     [Fact]
     public void Settled_onto_a_mount_the_chosen_name_follows_to_the_mounts_number()
