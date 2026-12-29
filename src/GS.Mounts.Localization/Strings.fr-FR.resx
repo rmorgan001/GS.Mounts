@@ -2685,7 +2685,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="DriftBarBothDone" xml:space="preserve"><value>L’azimut et la hauteur sont terminés</value></data>
   <data name="DriftBarOnceMore" xml:space="preserve"><value>Tourner la vis de hauteur peut déplacer un peu l’azimut. Appuyez encore une fois sur « {0} » pour le vérifier.</value></data>
   <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>Le ciel a porté l’étoile là où elle montre moins de la moitié de l’erreur : ce chiffre n’est donc pas sûr. Appuyez de nouveau sur « {0} » pour le mesurer avec une nouvelle étoile.</value></data>
+  <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0} : terminé, mais à vérifier</value></data>
   <data name="DriftBarDetail" xml:space="preserve"><value>Détails : {0}</value></data>
+  <data name="DriftBarPuttingBack" xml:space="preserve"><value>Attendez : PHD2 est remis dans son état précédent</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Pas commencé</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Mesure en cours</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Réglage</value></data>
@@ -2694,22 +2696,23 @@ Arrêter les montures et quitter ?</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0} : erreur {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0} : dernière mesure {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Lancez une étape pour mesurer son erreur.</value></data>
+  <data name="DriftReadoutNoFigure" xml:space="preserve"><value>Pas encore de valeur.</value></data>
   <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>continuez à tourner dans ce sens</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>tournez dans l’autre sens</value></data>
   <data name="DriftAdviceUnclear" xml:space="preserve"><value>pas de changement net : tournez un peu plus, puis mesurez de nouveau</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 indique : {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 ne répond pas. Lancez PHD2, connectez sa caméra et sa monture, puis appuyez sur « {0} » pour réessayer.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 ne répond pas. Lancez PHD2, activez son serveur (Tools, Enable Server), connectez sa caméra et sa monture, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 n’est pas connecté à sa caméra et à sa monture. Connectez-les dans PHD2, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 n’est pas calibré, et GS.Mounts ne le lui demande jamais. Calibrez-le dans PHD2, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 n’a pas pu faire ce qui lui était demandé : {0}. Regardez dans PHD2, corrigez cela, puis appuyez sur « {1} » pour réessayer.</value></data>
   <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>Le guidage a été arrêté dans PHD2. Appuyez sur « {0} » pour réessayer.</value></data>
-  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 a essayé {0} fois sans pouvoir garder une étoile stable. Faites la mise au point de la caméra de guidage ou allongez la pose dans PHD2, pour qu’il puisse choisir une étoile plus brillante, puis appuyez sur « {1} » pour réessayer.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 a essayé {0} fois sans pouvoir garder une étoile stable. Faites la mise au point de la caméra de guidage ou allongez la pose dans PHD2, puis appuyez sur « {1} » pour réessayer.</value></data>
   <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 n’a pris aucune nouvelle image. Vérifiez que sa caméra est connectée et prend des images, et n’arrêtez pas les poses dans PHD2 pendant la recherche d’une étoile. Appuyez ensuite sur « {0} » pour réessayer.</value></data>
-  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 n’a trouvé aucune étoile. Découvrez la caméra de guidage, faites la mise au point ou allongez la pose dans PHD2, puis appuyez sur « {0} » pour réessayer.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 n’a trouvé aucune étoile. Vérifiez s’il y a un cache, des nuages ou de la buée, faites la mise au point de la caméra de guidage ou allongez la pose dans PHD2, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNoteNoMount" xml:space="preserve"><value>Aucune monture n’est connectée. Connectez-la, puis appuyez sur « {0} » pour réessayer.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’alignement par dérive est pour les montures équatoriales. Si c’en est une, réglez son type dans la configuration, puis appuyez sur « {0} » pour réessayer.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’alignement par dérive est pour les montures équatoriales. Si c’en est une, déconnectez-la, réglez le type de monture dans la configuration, reconnectez-la, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Le suivi est arrêté. Activez-le, puis appuyez sur « {0} » pour réessayer.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La monture ne pointera pas cette étoile : {0}. Corrigez cela, ou changez au dos de la carte l’endroit où l’étoile est prise, puis appuyez sur « {1} » pour réessayer.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La monture ne peut pas pointer cette étoile : {0}. Corrigez cela, ou changez le choix de l’étoile au dos de la carte (hauteur : côté ou hauteur visée ; azimut : tolérance en Dec), puis appuyez sur « {1} » pour réessayer.</value></data>
   <data name="DriftNoteNoTarget" xml:space="preserve"><value>Aucune étoile n’est utilisable à cette latitude avec cette hauteur. Choisissez l’autre côté ou baissez la hauteur visée au dos de la carte, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Le pointage a échoué : {0}. Vérifiez la monture, puis appuyez sur « {1} » pour réessayer.</value></data>
   <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 a perdu l’étoile. Vérifiez s’il y a des nuages ou de la buée ; la mesure recommence quand PHD2 retrouve l’étoile.</value></data>
@@ -2768,7 +2771,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Les deux étapes</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut utilise une étoile près du méridien, la hauteur une étoile basse à l’est ou à l’ouest. Chacune indique si elle n’est pas commencée, en mesure, en réglage ou terminée, et la dernière erreur mesurée en minutes d’arc. Faites l’azimut d’abord, puis la hauteur.</value></data>
   <data name="TourDriftBarTitle" xml:space="preserve"><value>Ce qui se passe et ce qu’il faut faire</value></data>
-  <data name="TourDriftBarBody" xml:space="preserve"><value>Cette barre dit où en est l’étape et ce qu’il faut faire ensuite. Un sablier, bleu : elle travaille, vous n’avez qu’à attendre. Une flèche, jaune : c’est à vous. Deux barres, orange : elle est en pause et rien ne bouge. Une croix, rouge : l’étape est terminée, avec la raison et ce qu’il faut faire. Une coche, vert : terminé. Certains thèmes ont moins de couleurs, et Nuit seulement du rouge : fiez-vous alors à l’icône et au texte. Le bouton à presser ensuite a un bord épais et une petite pointe de flèche.</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>Cette barre dit où en est l’étape et ce qu’il faut faire ensuite. Un sablier, bleu : elle travaille, vous n’avez qu’à attendre. Une flèche, jaune : c’est à vous. Deux traits verticaux, orange : elle est en pause et rien ne bouge. Une croix, rouge : l’étape s’est arrêtée, avec la raison et ce qu’il faut faire. Une coche, vert : terminé. Certains thèmes ont moins de couleurs, et Nuit seulement du rouge : fiez-vous alors à l’icône et au texte. Le bouton sur lequel appuyer ensuite a un bord épais et une petite pointe de flèche.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>L’erreur et le sens de rotation</value></data>
   <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’erreur en minutes d’arc, verte dès qu’elle passe sous votre précision visée. Après avoir tourné une vis et mesuré de nouveau, il indique s’il faut continuer dans ce sens ou tourner dans l’autre, sans dépendre de l’orientation de la caméra. Au-dessus de 10′, il demande d’utiliser d’abord l’horloge de l’étoile polaire. Si vous dépassez le pôle, elle dit de revenir en arrière. Quand l’erreur ne se distingue pas de zéro, il indique « aussi près que cette mesure permet de le dire ». Après « Mesurer de nouveau », et après l’arrêt ou l’échec d’une étape, le chiffre est donné comme « dernière mesure », sans sens de rotation, jusqu’au résultat de la mesure suivante.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Le graphique de dérive</value></data>

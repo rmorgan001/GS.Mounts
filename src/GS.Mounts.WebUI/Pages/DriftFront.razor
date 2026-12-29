@@ -53,9 +53,13 @@
             {
                 <p class="drift-bar-detail">@detail</p>
             }
+            @if (DriftBarText.Wait(Text, State) is { } wait)
+            {
+                <p class="drift-bar-wait">@wait</p>
+            }
         </div>
     </div>
-    <FieldHelp About="@Text["DriftReadoutNone"]" Note="@Text["DriftHelpReadout"]">
+    <FieldHelp About="@Text["TourDriftReadoutTitle"]" Note="@Text["DriftHelpReadout"]">
     @if (State.ErrorArcminutes is { } error)
     {
         <p class="drift-readout @(accurate ? "ok" : null)">
@@ -73,7 +77,7 @@
     }
     else
     {
-        <p class="drift-readout">@Text["DriftReadoutNone"]</p>
+        <p class="drift-readout">@Text[DriftCardView.NoFigureKey(State)]</p>
     }
     </FieldHelp>
     @if (State.ErrorArcminutes is not null && State.BaseTurnArcminutes is { } turn)

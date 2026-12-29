@@ -93,6 +93,63 @@ public sealed partial class DriftAlignTests
             + "no more tries");
     }
 
+    private void Loses(string why, PhdEventKind kind = PhdEventKind.StarLost) => Guide.Say(new PhdEvent(kind, why));
+
+    [Fact]
+    public void PHD2s_last_reason_for_losing_the_star_goes_with_its_reason_for_not_settling()
+    {
+        _world.GuideAsked = n =>
+        {
+            _world.Unsettled = TimedOut();
+            if (n < 3) Loses($"Star lost - reason {n}");
+            // PHD2 gives no reason with this one.
+            else Loses("", PhdEventKind.LockPositionLost);
+        };
+
+        Confirmed();
+
+        FailedWith("PHD2 did not settle: timed-out waiting for guider to settle; Star lost - reason 2",
+            DriftNote.PhdNotSettled);
+    }
+
+    [Fact]
+    public void A_reason_for_losing_the_star_is_not_kept_for_the_next_stage()
+    {
+        _world.GuideAsked = _ =>
+        {
+            _world.Unsettled = TimedOut();
+            Loses("Star lost - low HFD");
+        };
+        Confirmed();
+        FailedWith("PHD2 did not settle: timed-out waiting for guider to settle; Star lost - low HFD",
+            DriftNote.PhdNotSettled);
+        _world.GuideAsked = null;
+
+        Confirmed();
+
+        FailedWith("PHD2 did not settle: timed-out waiting for guider to settle", DriftNote.PhdNotSettled);
+    }
+
+    // It was another star, or the knob being turned.
+    [Fact]
+    public void A_star_lost_before_the_tries_began_is_not_given_as_the_reason()
+    {
+        Measuring();
+        Loses("Star lost - while measuring");
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        _world.Unsettled = TimedOut();
+        var loops = Asked("loop");
+        _world.LoopAsked = _ =>
+        {
+            if (Asked("loop") == loops + 1) Loses("Star lost - as the knob was turned");
+        };
+
+        Service.MeasureAgain();
+
+        FailedWith("PHD2 did not settle: timed-out waiting for guider to settle", DriftNote.PhdNotSettled);
+    }
+
     [Fact]
     public void Three_tries_are_made_unless_told_otherwise() => new DriftOptions().SettleAttempts.ShouldBe(3);
 

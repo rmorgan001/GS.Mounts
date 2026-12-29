@@ -89,7 +89,94 @@ public sealed class DriftBarTests
         };
 
         (DriftCardView.BarKind(state), DriftCardView.NextButton(state)).ShouldBe((kind, next));
-        (await Bar(state)).Title.ShouldBe(title);
+        var bar = await Bar(state);
+        bar.Title.ShouldBe(title);
+        bar.Note.ShouldBe(azimuth && altitude
+            ? "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to check it."
+            : "");
+    }
+
+    // What the last report said to do is of the reading before: turning a knob now would spoil the star being settled
+    // on.
+    [Theory]
+    [InlineData(DriftPhase.Preparing)]
+    [InlineData(DriftPhase.Slewing)]
+    [InlineData(DriftPhase.Acquiring)]
+    [InlineData(DriftPhase.Settling)]
+    public async Task A_working_bar_does_not_go_on_with_what_the_last_report_said(DriftPhase phase)
+    {
+        foreach (var note in new[] { DriftNote.LargeError, DriftNote.Noisy, DriftNote.StarShowsTooLittle })
+        {
+            var bar = await Bar(At(phase) with { Note = note, SettleTry = 1, SettleTries = 3 });
+
+            (bar.Kind, bar.Note).ShouldBe(("working", ""), note.ToString());
+        }
+    }
+
+    // ---- While PHD2 is put back ----
+
+    private const string PuttingBack = "Wait: PHD2 is being put back as it was";
+
+    [Theory]
+    [InlineData(DriftPhase.Adjusting)]
+    [InlineData(DriftPhase.AwaitingConfirm)]
+    [InlineData(DriftPhase.Acquiring)]
+    [InlineData(DriftPhase.Paused)]
+    [InlineData(DriftPhase.Idle)]
+    public async Task A_stage_that_was_stopped_says_that_PHD2_is_being_put_back(DriftPhase phase)
+    {
+        var state = At(phase) with
+        {
+            Ending = true, Note = DriftNote.LargeError, SettleTry = 2, SettleTries = 3, Azimuth = Finished,
+            Altitude = Finished
+        };
+
+        var bar = await Bar(state);
+        (bar.Kind, bar.Title, bar.Note, bar.Wait).ShouldBe(("working", PuttingBack, "", ""));
+        var page = await Front(state);
+        Marked(page).ShouldBeEmpty();
+        page.ShouldNotContain("drift-confirm", Case.Sensitive, "a question whose answer does nothing");
+        DriftCardView.CanMeasureAgain(state).ShouldBeFalse();
+    }
+
+    [Theory]
+    [InlineData(DriftPhase.Failed, "ended", "Azimuth: the stage has stopped",
+        "Guiding was stopped in PHD2. Press Start azimuth to try again.")]
+    [InlineData(DriftPhase.Done, "done", "Azimuth is done", "Press Start altitude next.")]
+    public async Task A_stage_that_ended_by_itself_keeps_its_message_and_adds_that_PHD2_is_being_put_back(
+        DriftPhase phase, string kind, string title, string note)
+    {
+        var state = At(phase) with
+        {
+            Note = phase == DriftPhase.Failed ? DriftNote.PhdGuidingStopped : DriftNote.None, Azimuth = Finished
+        };
+
+        var ending = await Bar(state with { Ending = true });
+        (ending.Kind, ending.Title, ending.Note, ending.Wait).ShouldBe((kind, title, note, PuttingBack));
+        ending.Html.TrimEnd().ShouldMatch(PuttingBack + "</p>\\s*</div>\\s*</div>$", "it is the last line");
+        (await Bar(state)).Wait.ShouldBe("");
+    }
+
+    // ---- The place of the figure ----
+
+    [Fact]
+    public async Task Only_a_card_on_which_nothing_has_run_says_to_start_a_stage_for_the_figure()
+    {
+        const string start = "Start a stage to measure its error.", none = "No figure yet.";
+        (await Front(new DriftState())).ShouldContain(start);
+        (await Front(new DriftState())).ShouldNotContain(none);
+
+        foreach (var phase in new[]
+                 {
+                     DriftPhase.Preparing, DriftPhase.Settling, DriftPhase.Measuring, DriftPhase.Failed, DriftPhase.Idle
+                 })
+        {
+            var page = await Front(At(phase));
+            page.ShouldContain(none, Case.Sensitive, phase.ToString());
+            page.ShouldNotContain(start, Case.Sensitive, phase.ToString());
+        }
+        (await Front(At(DriftPhase.Adjusting) with { ErrorArcminutes = 4 })).ShouldNotContain(none);
+        (await Front(At(DriftPhase.Measuring) with { LastErrorArcminutes = 4 })).ShouldNotContain(none);
     }
 
     // ---- The bar on the page ----
@@ -201,7 +288,8 @@ public sealed class DriftBarTests
 
         DriftCardView.NextButton(state).ShouldBe(next);
         var bar = await Bar(state);
-        bar.Title.ShouldBe($"{(stage == DriftStage.Azimuth ? "Azimuth" : "Altitude")} is done");
+        (bar.Kind, bar.Icon).ShouldBe(("yourturn", "arrow"));
+        bar.Title.ShouldBe($"{(stage == DriftStage.Azimuth ? "Azimuth" : "Altitude")}: done, but check it");
         bar.Note.ShouldContain($"Press {button} again");
         bar.Note.ShouldNotContain("Measure again");
     }
@@ -344,7 +432,7 @@ public sealed class DriftBarTests
     // ---- Reading the page ----
 
     private sealed record Shown(
-        string Kind, string Role, string Icon, string Title, string Note, string Detail, string Html);
+        string Kind, string Role, string Icon, string Title, string Note, string Detail, string Wait, string Html);
 
     private static async Task<Shown> Bar(DriftState state)
     {
@@ -355,7 +443,7 @@ public sealed class DriftBarTests
             Regex.Match(bar.Value, $"<p class=\"drift-bar-{name}\">(.*?)</p>", RegexOptions.Singleline).Groups[1].Value;
         return new Shown(bar.Groups[1].Value, bar.Groups[2].Value,
             Regex.Match(bar.Value, "<svg class=\"icon (\\w+)\"").Groups[1].Value,
-            Line("title"), Line("note"), Line("detail"), bar.Value);
+            Line("title"), Line("note"), Line("detail"), Line("wait"), bar.Value);
     }
 
     // The words of every button marked; one that is greyed fails the test.

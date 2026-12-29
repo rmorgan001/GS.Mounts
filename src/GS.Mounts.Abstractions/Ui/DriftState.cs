@@ -242,8 +242,9 @@ public sealed record DriftState
     public DriftStageState Altitude { get; init; } = DriftStageState.None;
 
     /// <summary>
-    /// The stage is done or has failed, and PHD2 is still being put back as it was: no stage starts until that is over,
-    /// which takes a moment, or some seconds when PHD2 does not answer.
+    /// The stage is done, has failed or was stopped, and PHD2 is still being put back as it was: no stage starts until
+    /// that is over, which takes a moment, or some seconds when PHD2 does not answer. One that was stopped keeps its
+    /// phase until then.
     /// </summary>
     public bool Ending { get; init; }
 

@@ -31,6 +31,9 @@ public static class DriftBarText
         var again = state.Note == DriftNote.StarShowsTooLittle;
         return state.Phase switch
         {
+            _ when DriftCardView.PuttingBack(state) => text["DriftBarPuttingBack"],
+            // Ahead of both being done: this one is to be run again first.
+            DriftPhase.Done when again => text["DriftBarDoneCheck", Stage(text, state)],
             DriftPhase.Idle when DriftCardView.BothDone(state) => text["DriftBarBothDone"],
             DriftPhase.Idle when state.Azimuth.Status == DriftStatus.Done =>
                 text["DriftBarAltitudeNext", Button(text, DriftButton.StartAltitude)],
@@ -39,7 +42,7 @@ public static class DriftBarText
             DriftPhase.Acquiring when state.SettleTry > 1 => text["DriftBarFindingAgain"],
             // The figure is no ground for turning a knob, and the note under this says why.
             DriftPhase.Adjusting when again => text["DriftBarMeasureFresh", Button(text, DriftButton.MeasureAgain)],
-            DriftPhase.Done when DriftCardView.BothDone(state) && !again => text["DriftBarBothDone"],
+            DriftPhase.Done when DriftCardView.BothDone(state) => text["DriftBarBothDone"],
             DriftPhase.Done or DriftPhase.Failed => text[DriftCardView.PhaseKey(state.Phase), Stage(text, state)],
             _ => text[DriftCardView.PhaseKey(state.Phase)]
         };
@@ -48,8 +51,11 @@ public static class DriftBarText
     /// <summary>The second line, or null when the first says it all.</summary>
     public static string? Note(IStringLocalizer<Strings> text, DriftState state)
     {
+        if (DriftCardView.PuttingBack(state)) return null;
         if (state is { Phase: DriftPhase.Acquiring or DriftPhase.Settling, SettleTry: > 1 })
             return text["DriftBarTry", state.SettleTry, state.SettleTries];
+        // What the last report said is of the reading before, and is no longer to be acted on.
+        if (DriftCardView.BarKind(state) == DriftBarKind.Working) return null;
         if (DriftCardView.DoneOnAStarThatShowedTooLittle(state))
             return text["DriftBarDoneShowsLittle", Start(text, state)];
         if (DriftCardView.NoteKey(state.Note) is { } key)
@@ -72,6 +78,13 @@ public static class DriftBarText
     /// </summary>
     public static string? Detail(IStringLocalizer<Strings> text, DriftState state) =>
         state is { Note: DriftNote.PhdNotSettled, Detail: { } detail } ? text["DriftBarDetail", detail].Value : null;
+
+    /// <summary>
+    /// That PHD2 is still being put back, as the last line under the message of a stage that is done or has failed, or
+    /// null: until that is over the button the message names cannot be pressed.
+    /// </summary>
+    public static string? Wait(IStringLocalizer<Strings> text, DriftState state) =>
+        state.Ending && !DriftCardView.PuttingBack(state) ? text["DriftBarPuttingBack"].Value : null;
 
     // Named by its own words, so that what is said to press is what the button says.
     private static string Button(IStringLocalizer<Strings> text, DriftButton button) =>

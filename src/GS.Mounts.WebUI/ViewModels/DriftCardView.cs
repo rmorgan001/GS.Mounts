@@ -93,14 +93,22 @@ public static class DriftCardView
     /// <summary>A stage may be started: nothing is running or waiting, and the last stage has done with PHD2.</summary>
     public static bool CanStart(DriftState state) => !state.Running && !state.Ending;
 
-    /// <summary>The knob has been turned and the stage can measure again.</summary>
-    public static bool CanMeasureAgain(DriftState state) => state.Phase == DriftPhase.Adjusting;
+    /// <summary>The knob has been turned and the stage, which nobody has stopped, can measure again.</summary>
+    public static bool CanMeasureAgain(DriftState state) => state is { Phase: DriftPhase.Adjusting, Ending: false };
+
+    /// <summary>
+    /// The stage was stopped and has nothing more to say, but PHD2 is still being put back as it was. One that is done
+    /// or has failed says that instead.
+    /// </summary>
+    public static bool PuttingBack(DriftState state) =>
+        state.Ending && state.Phase is not (DriftPhase.Done or DriftPhase.Failed);
 
     /// <summary>A stage is running, waiting for a confirmation or paused, so Stop ends it.</summary>
     public static bool CanStop(DriftState state) => state.Running;
 
     /// <summary>The slew is waiting for the person to confirm it.</summary>
-    public static bool Confirming(DriftState state) => state.Phase == DriftPhase.AwaitingConfirm && state.Target is not null;
+    public static bool Confirming(DriftState state) =>
+        state is { Phase: DriftPhase.AwaitingConfirm, Target: not null, Ending: false };
 
     /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
@@ -140,9 +148,15 @@ public static class DriftCardView
     /// <summary>The key for PHD2's link.</summary>
     public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
 
+    /// <summary>The key of what stands in the place of the figure when there is none.</summary>
+    public static string NoFigureKey(DriftState state) =>
+        state.Stage is null && !state.Running ? "DriftReadoutNone" : "DriftReadoutNoFigure";
+
     /// <summary>What the message bar is about.</summary>
     public static DriftBarKind BarKind(DriftState state) => state.Phase switch
     {
+        _ when PuttingBack(state) => DriftBarKind.Working,
+        _ when DoneOnAStarThatShowedTooLittle(state) => DriftBarKind.YourTurn,
         DriftPhase.Idle => BothDone(state) ? DriftBarKind.Done : DriftBarKind.YourTurn,
         DriftPhase.AwaitingConfirm or DriftPhase.Adjusting => DriftBarKind.YourTurn,
         DriftPhase.Paused => DriftBarKind.Paused,
@@ -163,12 +177,12 @@ public static class DriftCardView
 
     /// <summary>
     /// The button to press next, which the card marks; null while there is none, and while the one it would be is
-    /// greyed, as the Start buttons are until PHD2 has been put back.
+    /// greyed, as all are until PHD2 has been put back.
     /// </summary>
     public static DriftButton? NextButton(DriftState state) => state.Phase switch
     {
         DriftPhase.AwaitingConfirm => Confirming(state) ? DriftButton.Slew : null,
-        DriftPhase.Adjusting => DriftButton.MeasureAgain,
+        DriftPhase.Adjusting => CanMeasureAgain(state) ? DriftButton.MeasureAgain : null,
         _ => CanStart(state) ? NextStart(state) : null
     };
 

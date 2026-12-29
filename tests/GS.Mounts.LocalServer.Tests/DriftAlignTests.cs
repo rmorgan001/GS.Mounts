@@ -2152,6 +2152,30 @@ public sealed partial class DriftAlignTests : IDisposable
         Service.Read().Altitude.Status.ShouldBe(DriftStatus.Measuring);
     }
 
+    // The phase stays as it was until PHD2 has been put back, so the card would still offer Measure again.
+    [Fact]
+    public void A_stage_stopped_while_it_waits_for_the_knob_says_that_it_is_ending()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().Ending.ShouldBeFalse();
+        var stops = _world.Made().Count(c => c == "stop_capture");
+        var hold = _world.HoldStop = new TaskCompletionSource();
+
+        Service.Stop();
+        Until(() => _world.Made().Count(c => c == "stop_capture") > stops, "the stage to be stopping PHD2");
+
+        var state = Service.Read();
+        (state.Phase, state.Ending, Service.PuttingBack).ShouldBe((DriftPhase.Adjusting, true, true));
+        WebUI.ViewModels.DriftCardView.CanMeasureAgain(state).ShouldBeFalse();
+        WebUI.ViewModels.DriftCardView.NextButton(state).ShouldBeNull();
+        hold.SetResult();
+        Ended();
+        state = Service.Read();
+        (state.Phase, state.Ending, Service.PuttingBack).ShouldBe((DriftPhase.Idle, false, false));
+    }
+
     // PHD2's socket dropped in the instant before the stage ended by itself. The reconnection went on after the stage
     // had put the guide mode back, turned it off again and set PHD2 guiding, with nothing left noted as owed.
     [Fact]

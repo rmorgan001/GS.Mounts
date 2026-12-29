@@ -172,6 +172,8 @@ public sealed class DriftAlignService : IDisposable
     }
     // Which try at settling on a star is being made, from 1, and 0 when none is.
     private int _try;
+    // PHD2's last reason for losing the star during those tries, or null when it has given none.
+    private string? _lostWhy;
     private DriftNote _note;
     private string? _detail, _alert;
     private DriftTargetState? _target;
@@ -287,8 +289,9 @@ public sealed class DriftAlignService : IDisposable
     private bool Running => Phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
                             || _run is { IsCompleted: false };
 
-    // Called with _gate held. A stage that is done or has failed says so at once, before it has put PHD2 back.
-    private bool Ending => Phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed
+    // Called with _gate held. A stage that is done or has failed says so at once, before it has put PHD2 back. One that
+    // was stopped keeps its phase until it has.
+    private bool Ending => (_stopping || Phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
                            && _run is { IsCompleted: false };
 
     /// <summary>
@@ -329,8 +332,8 @@ public sealed class DriftAlignService : IDisposable
     }
 
     /// <summary>
-    /// PHD2 is being put back as it was, by the card's button or by a stage that is done or has failed: a stage cannot
-    /// start until that is over.
+    /// PHD2 is being put back as it was, by the card's button or by a stage that is done, has failed or was stopped: a
+    /// stage cannot start until that is over.
     /// </summary>
     public bool PuttingBack
     {
@@ -807,6 +810,7 @@ public sealed class DriftAlignService : IDisposable
     // is not to have it started again. Nor is a request PHD2 refuses, or a connection that has gone.
     private async Task Settle(IPhdGuide client, DriftSettings settings, CancellationToken token)
     {
+        lock (_gate) _lostWhy = null;
         for (var attempt = 1; ; attempt++)
         {
             lock (_gate)
@@ -861,8 +865,22 @@ public sealed class DriftAlignService : IDisposable
             var more = attempt < _options.SettleAttempts;
             Log($"Drift {_stage}: settling on a star, {which} failed: {why.Unnamed}; "
                 + (more ? "finding a star again" : "no more tries"));
-            if (!more) throw why;
+            if (!more) throw WithReason(why);
         }
+    }
+
+    // A settle that failed, with why PHD2 last lost the star after it: the settle's own error says only that the time
+    // ran out.
+    private PhdException WithReason(PhdException why)
+    {
+        string? lost;
+        lock (_gate) lost = _lostWhy;
+        return why.Failure == PhdFailure.NotSettled && lost is not null
+            ? new PhdException($"{why.Message}; {lost}", why.Code, $"{why.Unnamed}; {lost}", why.Failure)
+            {
+                GuidingBegan = why.GuidingBegan
+            }
+            : why;
     }
 
     // PHD2's state after a settle that failed, or null when it cannot be read: the failure then stands as it is.
@@ -1335,6 +1353,10 @@ public sealed class DriftAlignService : IDisposable
             {
                 case PhdEventKind.StarLost or PhdEventKind.LockPositionLost:
                     _link = DriftPhdLink.StarLost;
+                    // In the first try's search it is still the star of before, lost as the knob was turned.
+                    if ((Phase == DriftPhase.Settling || (Phase == DriftPhase.Acquiring && _try > 1))
+                        && !string.IsNullOrWhiteSpace(notice.Message))
+                        _lostWhy = notice.Message.Trim();
                     if (Phase == DriftPhase.Measuring && _lostTimer is null)
                         _lostTimer = _time.CreateTimer(_ => StarLostFor(), null, _options.StarLostLimit, Timeout.InfiniteTimeSpan);
                     break;

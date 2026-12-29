@@ -165,11 +165,15 @@ public sealed class DriftCardTests
     [Fact]
     public void Every_word_the_card_can_say_is_in_each_language()
     {
-        var keys = new List<string> { "DriftReadoutNone", "DriftReadoutLast", "DriftConfirmQuestion", "DriftConfirmSide", "DriftFit", "DriftProgress" };
+        var keys = new List<string>
+        {
+            "DriftReadoutNone", "DriftReadoutNoFigure", "DriftReadoutLast", "DriftConfirmQuestion", "DriftConfirmSide",
+            "DriftFit", "DriftProgress"
+        };
         keys.AddRange(new[]
             {
                 "BothDone", "AltitudeNext", "FindingAgain", "MeasureFresh", "Try", "DoneShowsLittle", "OnceMore", "Next",
-                "Detail"
+                "Detail", "DoneCheck", "PuttingBack"
             }
             .Select(n => "DriftBar" + n));
         keys.AddRange(Enum.GetValues<DriftPhase>().Select(DriftCardView.PhaseKey));
