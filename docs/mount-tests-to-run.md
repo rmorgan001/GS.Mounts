@@ -9,55 +9,64 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-29: 64 tests, 10 passed, 2 run in part, 52 not run. Test with release 0.1.15 or later; the one marked
+On 2026-12-29: 64 tests, 24 passed, 2 run in part, 38 not run. Test with release 0.1.15 or later; the one marked
 "after 0.1.15" needs the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
 
-- [ ] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
+- [x] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
   Setup page and tick **Phone access**: a pop-up says network access is off; OK closes it and the tick stays. In
   Server Settings tick **Network access**, set a PIN and save, and do not restart. Untick and tick **Phone access**
   again: the pop-up now says to restart the server. Restart it and tick once more: no pop-up, and the code for the
   phone shows under the box. The help has a new section, "Phones and tablets", and the tour "How to use the phone"
   begins at network access and the restart.
-- [ ] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
+  *Passed on the simulator, 2026-12-29.*
+- [x] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
   the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
   there. Open a second window: there it shows.
-- [ ] **Closing a notice marks it read (new in 0.1.15).** In Server Settings tick **Show developer options** and press
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Closing a notice marks it read (new in 0.1.15).** In Server Settings tick **Show developer options** and press
   **Make test notices**: a critical notice and an error show in the corner of the page (a warning too, if warnings
   are shown as pop-up messages), and a message at the foot of the page. Close the critical one and the message at
   the foot with their X. On the Notices page, Server tab, both are under **Read** and neither is under **Unread**.
   The error, which goes by itself after 15 seconds, and the warning are still under **Unread**.
-- [ ] **Mark notices as Read, unticked (new in 0.1.15).** In Server Settings untick **Mark notices as Read** and save.
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Mark notices as Read, unticked (new in 0.1.15).** In Server Settings untick **Mark notices as Read** and save.
   Press **Make test notices** again and close the critical one and the message at the foot: on the Notices page all
   four of the new ones are under **Unread**. Tick it again and save.
-- [ ] **Unread and Read lists (new in 0.1.15).** On the Notices page, Server tab, with some test notices unread: the
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Unread and Read lists (new in 0.1.15).** On the Notices page, Server tab, with some test notices unread: the
   buttons say **Unread (N)** and **Read (N)**. Click a notice under **Unread**: it goes from that list at once, the
   first number falls by one, the second rises by one, and the notice is under **Read**. Press **Mark all read**: the
   button says **Unread (0)** and its list is empty. Under **Read**, type a word in the search box, choose a severity
   and change the order: the list and both numbers follow, as they do under **Unread**. Press **Remove read**: the
   test notices under **Read** are gone.
-- [ ] **Many messages at the foot of a page (new in 0.1.15).** In Server Settings press **Make test notices** eight
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Many messages at the foot of a page (new in 0.1.15).** In Server Settings press **Make test notices** eight
   times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
   pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
   pop-up messages, also while the page is scrolled behind them. Each of them has the colour of its notice on the
   Notices page, yellow in the Day and Dark themes.
-- [ ] **A colour for each level (new in 0.1.15).** In the Dark theme press **Make test notices**: the top of the page
+  *Passed on the simulator, 2026-12-29.*
+- [x] **A colour for each level (new in 0.1.15).** In the Dark theme press **Make test notices**: the top of the page
   counts the critical notice in red, the error in orange and the warning in yellow, each on its own; the pop-up
   messages and the rows on the Notices page are edged the same, and the message at the foot of the page is yellow.
   The tray icon's mark is red; read the critical notice and it is orange. Look again in the Day theme. In Night
   everything stays red.
-- [ ] **An information notice is blue (new in 0.1.15).** On a connected simulator mount press **Park** (unpark it first
+  *Passed on the simulator, 2026-12-29.*
+- [x] **An information notice is blue (new in 0.1.15).** On a connected simulator mount press **Park** (unpark it first
   if it is parked). When it is parked, open the Notices page: the top of the page counts its notice in blue, and on
   that mount's tab "Parked at …" is edged in blue, in the Day and Dark themes. No pop-up message comes for it.
-- [ ] **A narrow window counts what matters (new in 0.1.15).** On a mount's Setup page, under **Notices**, tick
+  *Passed on the simulator, 2026-12-29.*
+- [x] **A narrow window counts what matters (new in 0.1.15).** On a mount's Setup page, under **Notices**, tick
   **Warning** and save: it starts unticked, and without it the mount's own pages count no warnings. With a critical
   notice, an error and a warning unread, open that mount's hand control in its own window: the notice button counts
   the critical notices and errors only, and does not cover the mount's name. Make the window about twice as wide: the
   warnings are counted too. Put the tick back as it was.
-- [ ] **The Developer card (after 0.1.15).** At the bottom of Server Settings, in **Developer**, tick **Show developer
+  *Passed on the simulator, 2026-12-29.*
+- [x] **The Developer card (after 0.1.15).** At the bottom of Server Settings, in **Developer**, tick **Show developer
   options**: the card shows **Make test notices**, a box for a support folder and **Simulate all mounts**. Tick that:
   the card says to restart the server, and the tray's **Support** menu has **Use my own data** and no other developer
   entry. Exit from the tray and start again: a banner says all mounts are simulated. Press **Use my own data** on the
@@ -67,18 +76,24 @@ No mount is needed. A simulator slot will do.
   data** in the tray's **Support** menu: it asks to restart now, and after that the banner is gone. The folder is still
   listed under **Recent support folders**: press it there, and the card says it will be used after a restart. Press
   **Use my own data** on the card to undo that. The Settings page tour has a **Developer** step.
-- [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
-  button: the main window goes to Notices, also when the main window shows no badge of its own.
-- [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Pop-out's notice button.** With an unread critical or error notice, open a mount's page in the desktop window
+  and press the "Open in its own window" icon on its hand control card. Press the notice button in that small window:
+  the main window goes to Notices and the small window stays as it is. Then put the main window on a second mount's
+  page with its notice levels unticked on its Setup tab, so that it shows no badge, and press the button again: the
+  main window still goes to Notices. Put the ticks back as they were.
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
   (STOP ALL, the language menu, a help "?", an unread notice, a box to type in) and press Space, Enter, an arrow or a
   letter: the key goes to that and the game is put away, as a click there does. With the keyboard still on the game,
   Space fires and presses nothing behind it.
-  *Tried in Node with stand-ins for the browser's objects; never tried in a browser.*
-- [ ] **The moon's story, Unmute.** On a mount not connected, click five times on the moon, press Mute, wait ten
+  *Passed on the simulator, 2026-12-29.*
+- [x] **The moon's story, Unmute.** On a mount not connected, click five times on the moon, press Mute, wait ten
   seconds and press Unmute: the music is heard at once, not after a second and a half.
-  *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
-- [ ] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
+  *Passed on the simulator, 2026-12-29.*
+- [x] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
   Sweeper.
+  *Passed on the simulator, 2026-12-29.*
 
 **Two installers: settings kept by version (new in 0.1.14)**
 

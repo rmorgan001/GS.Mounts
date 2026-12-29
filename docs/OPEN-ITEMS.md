@@ -423,7 +423,7 @@ held to two processor cores and to one.
     the same run is not counted; pulse latency has no limit in milliseconds.
   - Polar tab: altitude refraction is reported, not removed; nothing tried with PHD2 or on a mount.
   - Rate fault test: its fixes were run against a stand-in only, and `stash@{1}` is left as it is.
-  - Notices: the pop-out's notice button fix has not been tried in the desktop window.
+  - Notices: the pop-out's notice button fix passed in the desktop window on 2026-12-29.
   - Setup wizard and settings: the limits and the trade-off written under their findings.
 - ~~**Reviews not made.** The fixes that followed the spec reviews have not been reviewed, but for the pointing model's.~~
   Reviewed and fixed on 2026-12-24; see "Fix reviews" above.
