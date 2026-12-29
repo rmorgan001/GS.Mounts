@@ -79,30 +79,33 @@ public sealed class PageSaveTests : IDisposable
     }
 
     [Fact]
-    public void A_save_of_the_Setup_page_keeps_the_three()
+    public void A_save_of_the_Setup_page_writes_what_the_fields_of_the_three_hold()
     {
         _h.Configure(1, s => s with
         {
             Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3 },
             LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 20 }
         });
-        void AreKept()
-        {
-            Saved.Limits.ShouldNotBeNull().GotoSideNearMeridian.ShouldBe(GotoSide.NormalKeepSmall);
-            Saved.Limits.KeepSideMaxMoveDegrees.ShouldBe(3);
-            Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
-        }
+        void Are(GotoSide side, double move, double margin) =>
+            (Saved.Limits!.GotoSideNearMeridian, Saved.Limits.KeepSideMaxMoveDegrees,
+                Saved.LimitActions.TrackingLimitMarginMinutes).ShouldBe((side, move, margin));
 
+        // Left as they are shown while others change.
         var view = new SlotSetupViewModel(Setup, 1) { HourAngleEast = "5", TrackingLimit = "4" };
         view.Save().ShouldBeTrue(view.ErrorMessage);
         (Saved.Limits!.HourAngleLimitEastDegrees, Saved.LimitActions.TrackingLimitDegrees).ShouldBe((5, 4));
-        AreKept();
+        Are(GotoSide.NormalKeepSmall, 3, 20);
 
-        // Emptied, the boxes put the limits back to their defaults, and these are not among the boxes.
+        (view.KeepSideMove, view.TrackingMargin) = ("8", "0");
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Are(GotoSide.NormalKeepSmall, 8, 0);
+
+        // The boxes above them emptied, the rest of the limits go back to their defaults, and these do not.
         (view.MinimumAltitude, view.HourAngleEast, view.HourAngleWest) = ("", "", "");
+        view.GotoSide = GotoSide.Shortest;
         view.Save().ShouldBeTrue(view.ErrorMessage);
         Saved.Limits!.HourAngleLimitEastDegrees.ShouldBe(15);
-        AreKept();
+        Are(GotoSide.Shortest, 8, 0);
     }
 
     [Fact]
@@ -118,6 +121,50 @@ public sealed class PageSaveTests : IDisposable
         stale.Save().ShouldBeTrue(stale.ErrorMessage);
 
         Saved.Limits.ShouldBe(new LimitSettings { GotoSideNearMeridian = GotoSide.Normal });
+    }
+
+    // With no limits saved when the page was opened, the page's are taken whole.
+    [Fact]
+    public void First_limits_of_a_page_do_not_put_back_a_GoTo_side_chosen_since_it_was_opened()
+    {
+        _h.Configure(1, s => s with { Limits = null });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        var other = new SlotSetupViewModel(Setup, 1)
+        {
+            GotoSide = GotoSide.NormalKeepSmall, KeepSideMove = "3", TrackingMargin = "20"
+        };
+        other.Save().ShouldBeTrue(other.ErrorMessage);
+
+        stale.HourAngleEast = "5";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings(-90, 5)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
+        });
+        Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+        (stale.GotoSide, stale.KeepSideMove, stale.TrackingMargin).ShouldBe((GotoSide.NormalKeepSmall, "3", "20"));
+    }
+
+    [Fact]
+    public void A_GoTo_side_chosen_on_the_page_is_saved_over_one_chosen_since_it_was_opened()
+    {
+        _h.Configure(1, s => s with { Limits = null });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 20 }
+        });
+
+        (stale.GotoSide, stale.KeepSideMove, stale.TrackingMargin) = (GotoSide.NormalKeepSmall, "8", "30");
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 8
+        });
+        Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(30);
     }
 
     [Fact]

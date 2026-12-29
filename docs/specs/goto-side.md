@@ -617,8 +617,18 @@ wording there differs from the wording above, use the words there.
   With every limits box emptied no limits are saved, as before, unless a GoTo side or its small move has been chosen:
   that is kept, with the defaults of the rest. The wizard keeps the three of a slot whose driver was taken away, where
   the other limits start at the wizard's defaults (Task 6).
-- 2026-12-29: limits copied from another mount bring its three values with them, but the preview and the log of such a
-  copy do not name them yet, as mount-import.md says they should: Task 6 adds no words (Task 6).
+- 2026-12-29: limits copied from another mount bring its three values with them (Task 6), and the preview and the log of
+  such a copy name them, as mount-import.md says they should. The rows were added in Task 8, in English as every other
+  row there is. A mount file from before this version has none of the three and brings the defaults, which the preview
+  shows (Task 8).
 - 2026-12-29: the validator also refuses an unknown GoTo side near the meridian, with "The GoTo side near the meridian
   cannot be used", as it refuses the unknown values of the limit actions beside it. The plan did not list the check
   (Task 6).
+- 2026-12-29: The margin's field is labelled "Keep clear of the meridian limit by (min)", and not "Tracking limit
+  margin", which readers took for "Meridian tracking limit"; the setting keeps its name, `TrackingLimitMarginMinutes`.
+  The notes of "Meridian tracking limit" and "At the meridian limit" are written anew, to say which limit they mean. The
+  help's first list gains lines for a user who does not know how the program flips and for one whose mount nothing
+  flips, and says what a wrong choice costs (Tasks 1 and 8).
+- 2026-12-29: the line saying where the choice applies is put together by the page and not by its view model, which
+  holds no words of the interface. A value of the three that the page shows as it was loaded, or does not show, is saved
+  as it is in the settings at that moment, so a page left open does not put back what was chosen elsewhere (Task 8).

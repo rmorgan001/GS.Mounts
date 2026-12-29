@@ -23,6 +23,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
@@ -61,6 +62,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     private string _shownAltitude = "";
     private string _shownEast = "";
     private string _shownWest = "";
+    private GotoSide _shownGotoSide;
+    private string _shownKeepSideMove = "";
+    private string _shownTrackingMargin = "";
     private string _shownRa = "";
     private string _shownDec = "";
 
@@ -648,6 +652,32 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string MinimumAltitude { get; set; } = "";
     public string HourAngleEast { get; set; } = "";
     public string HourAngleWest { get; set; } = "";
+
+    /// <summary>Which side of the pier a GoTo near the meridian ends on.</summary>
+    public GotoSide GotoSide { get; set; }
+
+    /// <summary>The options, in the order they are offered.</summary>
+    public static IReadOnlyList<GotoSide> GotoSides { get; } =
+        [GotoSide.NormalKeepSmall, GotoSide.Normal, GotoSide.KeepCurrent, GotoSide.Shortest];
+
+    /// <summary>Degrees across the sky below which a GoTo keeps the side, as typed.</summary>
+    public string KeepSideMove { get; set; } = "";
+
+    /// <summary>Minutes a GoTo keeps clear of the meridian limit, as typed.</summary>
+    public string TrackingMargin { get; set; } = "";
+
+    /// <summary>The mount type on the page is German equatorial, the only one with a side to choose.</summary>
+    public bool German => ShownMode == AlignmentMode.GermanPolar;
+
+    /// <summary>The move that keeps the side means something: the mount and the option chosen both use it.</summary>
+    public bool KeepSideMoveUsed => German && GotoSide == GotoSide.NormalKeepSmall;
+
+    /// <summary>Both flip angles are 0, so that a GoTo never has a choice of side.</summary>
+    public bool NoFlipAngles => IsNought(HourAngleEast) && IsNought(HourAngleWest);
+
+    private static bool IsNought(string angle) =>
+        double.TryParse(angle, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees) && degrees == 0;
+
     public string SyncLimit { get; set; } = "";
 
     /// <summary>A sync to coordinates across the meridian is refused.</summary>
@@ -921,12 +951,15 @@ public sealed class SlotSetupViewModel : ObservableObject
         if (s.Limits is null && s.DriverId is null) MinimumAltitude = _shownAltitude = HorizonOffered;
         HourAngleEast = _shownEast = Text(limits.HourAngleLimitEastDegrees);
         HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
+        GotoSide = _shownGotoSide = limits.GotoSideNearMeridian;
+        KeepSideMove = _shownKeepSideMove = Text(limits.KeepSideMaxMoveDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
         NoSyncPastMeridian = s.NoSyncPastMeridian;
         _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
         var actions = s.LimitActions;
         LimitsOn = actions.On;
         TrackingLimit = Text(actions.TrackingLimitDegrees);
+        TrackingMargin = _shownTrackingMargin = Text(actions.TrackingLimitMarginMinutes);
         (MeridianAction, MeridianPark) = (actions.Meridian, actions.MeridianPark ?? "");
         (HorizonAction, HorizonPark) = (actions.Horizon, actions.HorizonPark ?? "");
         HorizonLimitsSlews = actions.HorizonLimitsSlews;
@@ -1016,8 +1049,12 @@ public sealed class SlotSetupViewModel : ObservableObject
         var typed = Edited(loaded);
         var next = ThreeWay.Merge(shown, typed, latest, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
             nameof(SlotSettings.AxisTravel), nameof(SlotSettings.GuideRates));
-        // Boxes emptied here do not take away a GoTo side chosen elsewhere since.
-        if (next.Limits is null) next = next with { Limits = Emptied(latest.Limits) };
+        // Limits first saved, or emptied, on this page are taken whole. That does not put back a GoTo side, or its
+        // small move, chosen elsewhere since.
+        next = next with
+        {
+            Limits = next.Limits is null ? SideAlone(latest.Limits) : WithSide(next.Limits, latest.Limits)
+        };
         // One driver's settings mean nothing to another.
         if (typed.DriverId != shown.DriverId) return next with { DriverSettings = typed.DriverSettings };
         return latest.DriverId != shown.DriverId ? next with { DriverSettings = latest.DriverSettings } : next;
@@ -1134,16 +1171,26 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
     }
 
-    // Limits with every box emptied: none are saved, unless a GoTo side or its small move has been chosen, which is
-    // kept with the defaults of the rest.
-    private static LimitSettings? Emptied(LimitSettings? limits)
+    // Limits with the GoTo side and its small move as this page has them. What the page does not show, or shows as it
+    // was loaded, is as saved now.
+    private LimitSettings WithSide(LimitSettings limits, LimitSettings? saved)
     {
-        if (limits is null) return null;
-        var unchosen = new LimitSettings();
-        var kept = unchosen with
+        saved ??= new LimitSettings();
+        return limits with
         {
-            GotoSideNearMeridian = limits.GotoSideNearMeridian, KeepSideMaxMoveDegrees = limits.KeepSideMaxMoveDegrees
+            GotoSideNearMeridian = German && GotoSide != _shownGotoSide ? GotoSide : saved.GotoSideNearMeridian,
+            KeepSideMaxMoveDegrees = KeepSideMoveUsed && KeepSideMove != _shownKeepSideMove
+                ? Number(KeepSideMove, "Keep the side for moves under")
+                : saved.KeepSideMaxMoveDegrees
         };
+    }
+
+    // Limits with every other box emptied: none are saved, unless a GoTo side or its small move has been chosen, which
+    // is kept with the defaults of the rest.
+    private LimitSettings? SideAlone(LimitSettings? saved)
+    {
+        var unchosen = new LimitSettings();
+        var kept = WithSide(unchosen, saved);
         return kept == unchosen ? null : kept;
     }
 
@@ -1158,19 +1205,19 @@ public sealed class SlotSetupViewModel : ObservableObject
         var altitude = Optional(MinimumAltitude, "Horizon limit");
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");
         var west = Optional(HourAngleWest, "Flip Angle West of meridian");
+        var side = SideAlone(latest.Limits);
         // Defaults left on show are not choices.
         var untouched = latest.Limits is null && !SettingUp(latest, DriverId) && MinimumAltitude == _shownAltitude
-                        && HourAngleEast == _shownEast && HourAngleWest == _shownWest;
+                        && HourAngleEast == _shownEast && HourAngleWest == _shownWest && side is null;
         var unchosen = new LimitSettings();
-        // The GoTo side and its small move are not on the page, and stay as they are saved.
         var limits = untouched ? null
-            : altitude is null && east is null && west is null ? Emptied(latest.Limits)
-            : (latest.Limits ?? unchosen) with
+            : altitude is null && east is null && west is null ? side
+            : WithSide((latest.Limits ?? unchosen) with
             {
                 MinimumAltitudeDegrees = altitude ?? NoAltitudeLimit,
                 HourAngleLimitEastDegrees = east ?? unchosen.HourAngleLimitEastDegrees,
                 HourAngleLimitWestDegrees = west ?? unchosen.HourAngleLimitWestDegrees
-            };
+            }, latest.Limits);
 
         var one = Optional(Axis1Travel, "Axis 1 travel");
         var low = Optional(Axis2Lower, "Axis 2 lower travel");
@@ -1264,8 +1311,9 @@ public sealed class SlotSetupViewModel : ObservableObject
                 Horizon = HorizonAction,
                 HorizonPark = HorizonPark.Length == 0 ? null : HorizonPark,
                 HorizonLimitsSlews = HorizonLimitsSlews,
-                // Not on the page.
-                TrackingLimitMarginMinutes = latest.LimitActions.TrackingLimitMarginMinutes
+                TrackingLimitMarginMinutes = German && TrackingMargin != _shownTrackingMargin
+                    ? Number(TrackingMargin, "Keep clear of the meridian limit by")
+                    : latest.LimitActions.TrackingLimitMarginMinutes
             },
             AxisTravel = travel,
             GuideRates = rates,

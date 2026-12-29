@@ -836,6 +836,11 @@ body:not(:has([data-cards="setup"][data-all-shut])) .cards-all .expand-all[oncli
 .cards.settings .setting-help label:not(.check) > input, .cards.settings .setting-help label:not(.check) > select { width: 8.5rem; flex-basis: 8.5rem; }
 .cards.settings .setting-help label:not(.check) > .temperature { width: 8.5rem; flex-basis: 8.5rem; }
 .cards.settings p.equals { margin-right: calc(1.35rem + 8px); }
+/* A list whose choices are too long to stand beside its name goes under it, as wide as the card. */
+.cards.settings .setting-help label.long-choice:not(.check) { flex-direction: column; align-items: stretch; gap: 4px; }
+.cards.settings .setting-help label.long-choice:not(.check) > select { width: 100%; flex-basis: auto; }
+/* What the choice above it means, in the page's words. */
+.cards.settings p.setting-note { margin: -2px calc(1.35rem + 8px) 10px 0; font-size: .85rem; color: var(--mare); }
 /* In the table of thresholds the words span the card, not the cell they are asked for in; the buttons come first, clear of them. */
 .cards.settings section[data-card="health"] { position: relative; }
 .health-thresholds .setting-help { position: static; }

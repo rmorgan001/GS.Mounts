@@ -1208,15 +1208,15 @@
   <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。“默认”为常用停放位置；命名位置列于下方。赤道仪停放中时，须解除停放后才能更改。</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>解除停放后立即开始跟踪。</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。低于它的转向会被拒绝，运动越过时会停止。“无限制”则关闭。</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>德式赤道仪在东侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>德式赤道仪在西侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标到达子午线之前的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更早时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时手动移动的德式赤道仪也会在此角度停下。</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标越过子午线之后的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更晚时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时，德式赤道仪可以跟踪目标到此角度加上“中天跟踪限制”为止：这就是它的中天限制。</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>开启或关闭最大同步量检查。数值会保留，重新开启时恢复。</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>会使位置偏移超过此值的同步将被拒绝，以防对错误目标同步。</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>不允许越过子午线同步</value></data>
   <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>若按坐标同步会使位置落在赤道仪所指方向的子午线另一侧，则该同步会被拒绝。按高度和方位的同步不受影响。</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>关闭后，跟踪或运动中的赤道仪会越过所有限位。转向和同步仍会检查。</value></data>
-  <data name="TipTrackingLimit" xml:space="preserve"><value>德式赤道仪跟踪时可超过翻转角多少度后才执行限位动作。通常为 0°。</value></data>
-  <data name="TipMeridianAction" xml:space="preserve"><value>到达子午线限位（或叉臂式、经纬仪的轴限位）时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>配重（杆上的重物）在上方时，德式赤道仪可以越过“子午线以西翻转角”继续跟踪目标多少度。两个角度相加就是中天限制，赤道仪在此处停止、停放或继续，由您选择。通常为 0°。1° 为 4 分钟。只有当望远镜到那里为止都不会碰到立柱（赤道仪下方的柱子或三脚架）时，才可调大。</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>到达中天限制（“子午线以西翻转角”加上“中天跟踪限制”），或叉臂式、经纬仪的轴限位时跟踪的处理：停止（常用）、不处理或停放。选择“不处理”时赤道仪会继续运行，望远镜可能撞到立柱。手动移动到限位时总会停止。</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>到达最低高度时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
   <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的已保存位置。它同时成为选定的停放位置。</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>勾选后，转向不得在最低高度以下结束。</value></data>
@@ -3282,4 +3282,20 @@
   <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>在之前的某次连接期间，赤道仪的步数计数发生了跳变，例如其控制器重新启动，或用它自带的手控器快速转动时。</value></data>
   <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>在之前的某次连接期间，轴的重新同步（ReSync）重设了赤道仪的步数计数。</value></data>
   <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>在之前的某次连接期间，自动归位根据归位传感器重设了赤道仪的步数计数。</value></data>
+  <data name="GotoSide" xml:space="preserve"><value>子午线附近 GoTo 使用的一侧</value></data>
+  <data name="KeepSideMove" xml:space="preserve"><value>移动小于此值时保持原侧（°）</value></data>
+  <data name="TrackingMargin" xml:space="preserve"><value>与中天限制保持的时间（分钟）</value></data>
+  <data name="GotoSideNormalKeepSmall" xml:space="preserve"><value>正常侧，小幅移动不换侧</value></data>
+  <data name="GotoSideNormal" xml:space="preserve"><value>正常侧</value></data>
+  <data name="GotoSideKeepCurrent" xml:space="preserve"><value>保持当前侧（默认）</value></data>
+  <data name="GotoSideShortest" xml:space="preserve"><value>最短移动</value></data>
+  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>5° 或以上的 GoTo（可在下方更改）结束时，配重（杆上的重物）在下方。更短的 GoTo，例如为使目标居中而做的小修正，通常不会换侧。最适合由摄影软件替您做中天翻转的情况：目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。如果软件是通过再次发送同一个 GoTo 来翻转，请改选“正常侧”。</value></data>
+  <data name="GotoSideAboutNormal" xml:space="preserve"><value>GoTo 结束时配重（杆上的重物）在下方，即使是很小的 GoTo 也是如此。如果您的软件通过再次发送同一个 GoTo 来做中天翻转，也就是在目标越过最高点后让望远镜转到赤道仪的另一侧，请选择此项。</value></data>
+  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>只要可能，望远镜就留在赤道仪当前所在的一侧，与以前的版本相同。如果您做目视观测，或没有摄影软件替您让望远镜转到另一侧，或您不知道是否有软件会这样做，请保留此项。如果有软件会这样做，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="GotoSideAboutShortest" xml:space="preserve"><value>赤道仪走较短的路径到达目标。适合目视观测。不适合在目标越过最高点后替您让望远镜转到另一侧（中天翻转）的摄影软件：它可能会发现无需翻转。</value></data>
+  <data name="GotoSideApplies" xml:space="preserve"><value>此选择只影响子午线以东 {0}° 到以西 {1}° 之间的目标。子午线是从北到南经过天空最高处的线。在其他位置，赤道仪只有一种指向方式。</value></data>
+  <data name="TipGotoSide" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线。在它附近，望远镜可以从赤道仪的任一侧指向目标；此项决定 GoTo 使用哪一侧。“保持当前侧”是默认选项，适合目视观测。如果摄影软件替您做中天翻转（目标越过子午线后让望远镜转到另一侧），请选择“正常侧，小幅移动不换侧”；如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您的软件会翻转，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="TipKeepSideMove" xml:space="preserve"><value>仅在选择“正常侧，小幅移动不换侧”时使用。短于此度数的 GoTo，例如为使目标居中而做的小修正，通常不会改变望远镜在赤道仪的哪一侧。5° 约为十个满月并排的宽度。如果不换侧，赤道仪很快就必须在中天限制处停下，或者目标只能从另一侧到达，那么短的 GoTo 仍会换侧。</value></data>
+  <data name="TipTrackingMargin" xml:space="preserve"><value>配重（杆上的重物）在上方时，赤道仪越过子午线（目标在此处最高）后只能跟踪目标到中天限制为止，即“子午线以西翻转角”加上“中天跟踪限制”。如果剩余时间会少于此分钟数，GoTo 就不使用那一侧。当剩余时间少于此值而还没有要求中天翻转（望远镜转到另一侧）时，还会有通知提醒您。如果有软件替您翻转，请把此值设得比软件在子午线后的等待时间加上您的最长曝光时间更长；例如等待 5 分钟、曝光 5 分钟，请设为 15。等待时间加曝光时间还必须短于从子午线到中天限制的时间（15° 和 0° 时为一小时），否则赤道仪会在翻转之前停下。设为 0 则同时关闭此规则和通知。</value></data>
+  <data name="FieldHelpMore" xml:space="preserve"><value>在帮助中了解更多</value></data>
 </root>
