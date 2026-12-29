@@ -57,6 +57,11 @@ public sealed partial class DriftAlignTests : IDisposable
         public Action<int>? GuideAsked;
         // As the real call does: a wait to settle that is held gives up at once when its caller is cancelled.
         public bool GuideHeedsCancel;
+        // PHD2's state once it has not settled: it guides on, unless it was stopped there.
+        public string UnsettledState = "Guiding";
+        // What a read of its state is held by, giving up when its caller is cancelled, or ends with.
+        public TaskCompletionSource? HoldState;
+        public Exception? NoState;
         // What looping is refused with, when it is to be.
         public PhdException? NoLoop;
         // PHD2 takes no picture of itself after it is asked to loop: the test does, by Picture.
@@ -125,10 +130,15 @@ public sealed partial class DriftAlignTests : IDisposable
 
         public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Scale);
 
-        public Task<string> GetAppStateAsync(CancellationToken cancellationToken = default)
+        public async Task<string> GetAppStateAsync(CancellationToken cancellationToken = default)
         {
             Alive();
-            return Task.FromResult(_world.AppState);
+            if (_world.HoldState is { } hold)
+            {
+                _world.Call("get_app_state");
+                await hold.Task.WaitAsync(cancellationToken);
+            }
+            return _world.NoState is { } none ? throw none : _world.AppState;
         }
 
         public Task<bool> GetConnectedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Connected);
@@ -189,7 +199,11 @@ public sealed partial class DriftAlignTests : IDisposable
             _world.GuideAsked?.Invoke(_world.Made().Count(c => c.StartsWith("guide:")));
             if (_world.HoldGuide is { } hold)
                 await (_world.GuideHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
-            if (_world.Unsettled is { } unsettled) throw unsettled;
+            if (_world.Unsettled is { } unsettled)
+            {
+                if (unsettled.Failure == PhdFailure.NotSettled) _world.AppState = _world.UnsettledState;
+                throw unsettled;
+            }
             _world.AppState = "Guiding";
         }
 
@@ -336,6 +350,8 @@ public sealed partial class DriftAlignTests : IDisposable
     {
         Mark.Value = null;
         _service?.Dispose();
+        // After the service, which would try to connect again to a port that another test may have by then.
+        _phd?.Dispose();
     }
 
     private async Task<IPhdGuide> Connect(DriftSettings settings, CancellationToken token)

@@ -103,8 +103,10 @@ public sealed record DriftOptions
     /// <summary>The exposure reckoned with when PHD2 did not say how long it exposes: a long one.</summary>
     public TimeSpan UnknownExposure { get; init; } = TimeSpan.FromSeconds(15);
 
-    /// <summary>Tries at having PHD2 settle on a star, each on a star found afresh, before the stage gives up.</summary>
-    public int SettleAttempts { get; init; } = 3;
+    /// <summary>
+    /// Tries at having PHD2 settle on a star, each on a star found afresh, before the stage gives up. One at least.
+    /// </summary>
+    public int SettleAttempts { get; init => field = Math.Max(1, value); } = 3;
 
     /// <summary>The first wait before reconnecting to PHD2; it doubles, up to <see cref="ReconnectLongest"/>.</summary>
     public TimeSpan ReconnectDelay { get; init; } = TimeSpan.FromSeconds(1);
@@ -463,6 +465,7 @@ public sealed class DriftAlignService : IDisposable
         }
         catch (PhdException e)
         {
+            if (e.Failure is { } kind) Log($"Drift {stage}: what failed in PHD2: {kind}");
             Fail(DriftNote.PhdFailed, e.Message);
         }
         catch (DriftStopException e)
@@ -812,23 +815,48 @@ public sealed class DriftAlignService : IDisposable
                     .ConfigureAwait(false);
                 return;
             }
-            catch (PhdException e) when (e.Failure == PhdFailure.GuidingStopped)
-            {
-                Log($"Drift {_stage}: guiding was stopped in PHD2 on try {attempt} of {_options.SettleAttempts}");
-                throw;
-            }
             // With no star at all on the first try the stage ends. Once PHD2 has had one, none found is a try failed.
-            catch (PhdException e) when (e.Failure == PhdFailure.NotSettled
+            catch (PhdException e) when (e.Failure is PhdFailure.NotSettled or PhdFailure.GuidingStopped
                                          || (finding && attempt > 1 && !client.Closed.IsCompleted))
             {
                 why = e;
             }
-            var more = attempt < _options.SettleAttempts;
-            Log($"Drift {_stage}: settling on a star, try {attempt} of {_options.SettleAttempts} failed: {why.Unnamed}; "
-                + (more ? "finding a star again" : "no more tries"));
-            // Stopped, or ended by the watch on the mount, as the try failed: that is what ends the stage.
+            var state = "";
+            // PHD2 guides on when it has not settled. One that does not was stopped there, whether or not it has said
+            // so, and in whatever language: the order it says things in is not relied on.
+            if (why.Failure == PhdFailure.NotSettled
+                && await StateForFailure(client, token).ConfigureAwait(false) is
+                    ("Stopped" or "Looping" or "Selected" or "Paused") and var ended)
+            {
+                why = new PhdException(why.Message, why.Code, why.Unnamed, PhdFailure.GuidingStopped);
+                state = $": PHD2's state is {ended}";
+            }
+            // Stopped here, or ended by the watch on the mount, as the try failed: that is what ends the stage.
             token.ThrowIfCancellationRequested();
+            var which = $"try {attempt} of {_options.SettleAttempts}";
+            if (why.Failure == PhdFailure.GuidingStopped)
+            {
+                Log($"Drift {_stage}: guiding was stopped in PHD2 on {which}{state}");
+                throw why;
+            }
+            var more = attempt < _options.SettleAttempts;
+            Log($"Drift {_stage}: settling on a star, {which} failed: {why.Unnamed}; "
+                + (more ? "finding a star again" : "no more tries"));
             if (!more) throw why;
+        }
+    }
+
+    // PHD2's state after a settle that failed, or null when it cannot be read: the failure then stands as it is.
+    private static async Task<string?> StateForFailure(IPhdGuide client, CancellationToken token)
+    {
+        try
+        {
+            return await client.GetAppStateAsync(token).ConfigureAwait(false);
+        }
+        catch (Exception e) when (e is not OperationCanceledException)
+        {
+            // Logged.
+            return null;
         }
     }
 

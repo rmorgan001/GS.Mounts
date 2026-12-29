@@ -24,6 +24,17 @@ public sealed partial class DriftAlignTests
     private static PhdException TimedOut(string said = "timed-out waiting for guider to settle") =>
         new($"PHD2 did not settle: {said}", failure: PhdFailure.NotSettled);
 
+    // A stand-in for PHD2 on a socket, for a test of the service with the real connection.
+    private Phd2Tests.FakePhd? _phd;
+
+    private Phd2Tests.FakePhd OnASocket()
+    {
+        var phd = _phd = new Phd2Tests.FakePhd();
+        _world.ConnectInstead = async token =>
+            await Phd2Client.ConnectAsync("127.0.0.1", phd.Port, cancellationToken: token);
+        return phd;
+    }
+
     private int Asked(string call) => _world.Made().Count(c => c == call || c.StartsWith(call + ":"));
 
     private void Confirmed()
@@ -60,11 +71,13 @@ public sealed partial class DriftAlignTests
     }
 
     [Theory]
-    [InlineData(1)]
-    [InlineData(3)]
-    public void A_stage_whose_every_star_fails_to_settle_gives_up_after_the_tries_it_has(int tries)
+    [InlineData(1, 1)]
+    [InlineData(3, 3)]
+    [InlineData(0, 1)]
+    [InlineData(-2, 1)]
+    public void A_stage_whose_every_star_fails_to_settle_gives_up_after_the_tries_it_has(int set, int tries)
     {
-        _fast = _fast with { SettleAttempts = tries };
+        _fast = _fast with { SettleAttempts = set };
         _world.GuideAsked = n => _world.Unsettled = TimedOut($"reason {n}");
 
         Confirmed();
@@ -72,6 +85,7 @@ public sealed partial class DriftAlignTests
         FailedWith($"PHD2 did not settle: reason {tries}");
         (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((tries, tries, tries));
         Lines("finding a star again").Length.ShouldBe(tries - 1);
+        Lines("what failed in PHD2: NotSettled").ShouldHaveSingleItem();
         Lines("no more tries").ShouldHaveSingleItem().ShouldBe(
             $"Drift Azimuth: settling on a star, try {tries} of {tries} failed: PHD2 did not settle: reason {tries}; "
             + "no more tries");
@@ -172,14 +186,63 @@ public sealed partial class DriftAlignTests
         FailedWith("PHD2 did not settle: angehalten");
         (Asked("loop"), Asked("guide")).ShouldBe((1, 1));
         Lines("guiding was stopped in PHD2 on try 1 of 3").ShouldHaveSingleItem();
+        Lines("what failed in PHD2: GuidingStopped").ShouldHaveSingleItem();
     }
 
-    // What the second try is at when Stop is pressed. A settle may fail at the same moment as the stop: that is no
-    // ground for a third try either.
+    // The settle failed as one whose time ran out does: PHD2 has not said that guiding stopped, or not yet, and its
+    // words are in another language. Its state tells.
+    [Theory]
+    [InlineData("Stopped", 1)]
+    [InlineData("Looping", 1)]
+    [InlineData("Selected", 1)]
+    [InlineData("Paused", 1)]
+    [InlineData("Stopped", 3)] // after the last try too: what ended the stage is to be right
+    public void A_PHD2_that_guides_no_more_after_a_settle_that_failed_was_stopped_there(string state, int at)
+    {
+        _world.GuideAsked = n =>
+            (_world.Unsettled, _world.UnsettledState) = (TimedOut("Zeit abgelaufen"), n == at ? state : "Guiding");
+
+        Confirmed();
+
+        FailedWith("PHD2 did not settle: Zeit abgelaufen");
+        (Asked("loop"), Asked("guide")).ShouldBe((at, at));
+        Lines($"guiding was stopped in PHD2 on try {at} of 3").ShouldHaveSingleItem().ShouldContain($"state is {state}");
+        Lines("what failed in PHD2: GuidingStopped").ShouldHaveSingleItem();
+        Lines("no more tries").ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("Guiding")]
+    [InlineData("LostLock")]
+    [InlineData("Calibrating")]
+    [InlineData("SomethingNew")]
+    [InlineData(null)] // it cannot be read
+    public void A_PHD2_that_guides_on_or_does_not_say_is_given_another_star(string? state)
+    {
+        _world.GuideAsked = n =>
+        {
+            _world.Unsettled = n == 1 ? TimedOut() : null;
+            if (state is null) _world.NoState = new InvalidOperationException("not to be had");
+            else _world.UnsettledState = state;
+        };
+
+        Measuring();
+
+        Asked("guide").ShouldBe(2);
+        Lines(state is null
+            ? "PHD2 failed get_app_state: InvalidOperationException"
+            : $"PHD2 answered get_app_state: {state}").ShouldHaveSingleItem();
+        InOrder("get_app_state", "try 1 of 3 failed", "phase Measuring");
+    }
+
+    // What the second try is at when Stop is pressed. A settle may fail at the same moment as the stop, or guiding be
+    // stopped in PHD2 too: that is no ground for a third try either, nor for a stage said to have failed.
     [Theory]
     [InlineData("finding")]
     [InlineData("settling")]
     [InlineData("failing to settle")]
+    [InlineData("stopped in PHD2")]
+    [InlineData("reading the state")]
     public void Stop_during_the_second_try_ends_the_stage_with_no_third(string at)
     {
         var hold = new TaskCompletionSource();
@@ -188,14 +251,22 @@ public sealed partial class DriftAlignTests
         {
             _world.Unsettled = TimedOut();
             if (n == 1 && at == "finding") _world.HoldFind = hold;
-            if (n == 2) _world.HoldGuide = hold;
+            if (n == 2 && at == "stopped in PHD2")
+                _world.Unsettled = new PhdException("PHD2 did not settle", failure: PhdFailure.GuidingStopped);
+            if (n == 2 && at == "reading the state") _world.HoldState = hold;
+            else if (n == 2) _world.HoldGuide = hold;
         };
         Confirmed();
-        Until(() => at == "finding" ? Asked("find_star") == 2 : Asked("guide") == 2, "the second try");
+        Until(() => at switch
+        {
+            "finding" => Asked("find_star") == 2,
+            "reading the state" => Asked("get_app_state") == 1,
+            _ => Asked("guide") == 2
+        }, "the second try");
 
         Service.Stop();
-        // In the other two cases nothing lets go but the stop itself.
-        if (at == "failing to settle") hold.SetResult();
+        // In the other cases nothing lets go but the stop itself.
+        if (at is "failing to settle" or "stopped in PHD2") hold.SetResult();
         Ended();
 
         Service.Read().Phase.ShouldBe(DriftPhase.Idle);
@@ -253,7 +324,7 @@ public sealed partial class DriftAlignTests
     public void Guiding_that_stops_because_the_stage_asks_PHD2_to_loop_is_not_taken_for_a_stop_in_PHD2(
         string when, string error)
     {
-        using var phd = new Phd2Tests.FakePhd();
+        var phd = OnASocket();
         var guided = 0;
         const string stopped = """{"Event":"GuidingStopped"}""";
         // Two settles fail, so that a stop reported for the second loop has a failure to be mistaken in.
@@ -265,12 +336,13 @@ public sealed partial class DriftAlignTests
             "guide" => ++guided > 1 && when == "after guide is answered"
                 ? [Answer(request, "0"), stopped, .. Settles(guided == 3 ? null : error)]
                 : [Answer(request, "0"), .. Settles(guided == 3 ? null : error)],
+            "get_app_state" when guided > 0 => [Answer(request, "\"Guiding\"")],
             _ => Plain(request)
         };
-        _world.ConnectInstead = async token =>
-            await Phd2Client.ConnectAsync("127.0.0.1", phd.Port, cancellationToken: token);
 
         Measuring();
+        Service.Stop();
+        Ended();
 
         phd.Asked.Count(r => Method(r) == "guide").ShouldBe(3);
         Lines("PHD2 reports GuidingStopped").Length.ShouldBe(2);
@@ -280,7 +352,7 @@ public sealed partial class DriftAlignTests
     [Fact]
     public void Guiding_stopped_by_hand_in_a_PHD2_that_is_not_in_English_ends_the_stage_on_the_second_try()
     {
-        using var phd = new Phd2Tests.FakePhd();
+        var phd = OnASocket();
         var guided = 0;
         const string stopped = """{"Event":"GuidingStopped"}""";
         phd.Answer = request => Method(request) switch
@@ -288,10 +360,9 @@ public sealed partial class DriftAlignTests
             "loop" when guided > 0 => [stopped, .. Plain(request)],
             "guide" when ++guided == 1 => [Answer(request, "0"), .. Settles("Zeit abgelaufen")],
             "guide" => [Answer(request, "0"), .. Settles("angehalten", stopped)],
+            "get_app_state" when guided > 0 => [Answer(request, "\"Guiding\"")],
             _ => Plain(request)
         };
-        _world.ConnectInstead = async token =>
-            await Phd2Client.ConnectAsync("127.0.0.1", phd.Port, cancellationToken: token);
 
         Confirmed();
         WaitFor(DriftPhase.Failed);
