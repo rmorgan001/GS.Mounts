@@ -39,8 +39,8 @@ public static class MenuItems
     ];
 
     /// <summary>
-    /// The list hides this item. Letter case is ignored, as a person may type it. Only a name in <see cref="All"/> can
-    /// be hidden.
+    /// The list hides this item. The letter case of the list's entries is ignored, as a person may type them. The
+    /// <paramref name="name"/> must be exactly as in <see cref="All"/>: no other can be hidden.
     /// </summary>
     public static bool IsHidden(IReadOnlyList<string> hidden, string name) =>
         All.Contains(name) && hidden.Any(entry => Same(entry, name));

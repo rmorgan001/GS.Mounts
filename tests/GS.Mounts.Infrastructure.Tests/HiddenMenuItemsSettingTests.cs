@@ -39,9 +39,9 @@ public sealed class HiddenMenuItemsSettingTests : IDisposable
     private SettingsService OpenHiding(string value) =>
         Open($$"""{ "schemaVersion": 3, "server": { "kestrelPort": 6000, "hiddenMenuItems": {{value}} } }""");
 
-    private IEnumerable<string> InTheFile() =>
+    private IEnumerable<string?> InTheFile() =>
         JsonNode.Parse(File.ReadAllText(Saved))!["server"]!["hiddenMenuItems"]!.AsArray()
-            .Select(name => name!.GetValue<string>());
+            .Select(name => name?.GetValue<string>());
 
     [Fact]
     public void A_file_from_before_the_setting_hides_nothing()
@@ -50,6 +50,7 @@ public sealed class HiddenMenuItemsSettingTests : IDisposable
 
         settings.Server.KestrelPort.ShouldBe(6000);
         settings.Server.HiddenMenuItems.ShouldBeEmpty();
+        settings.LoadMessages.ShouldBeEmpty();
     }
 
     [Fact]
@@ -74,6 +75,19 @@ public sealed class HiddenMenuItemsSettingTests : IDisposable
         settings.UpdateServer(settings.Server with { KestrelPort = 6001 });
 
         InTheFile().ShouldBe(["settings", "gallery", "logs"]);
+    }
+
+    [Fact]
+    public void A_null_in_the_list_is_kept_and_nothing_is_said_of_it()
+    {
+        var settings = OpenHiding("""[null, "logs"]""");
+
+        settings.Server.HiddenMenuItems.ShouldBe([null!, "logs"]);
+        settings.LoadMessages.ShouldBeEmpty();
+
+        settings.UpdateServer(settings.Server with { KestrelPort = 6001 });
+
+        InTheFile().ShouldBe([null, "logs"]);
     }
 
     [Theory]
