@@ -591,8 +591,12 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29, Tests: the names of the pier sides are not exchanged at 44° S, as this spec said. The normal side has the
   same name in both hemispheres, and the sentence is corrected (Task 2).
 - 2026-12-29: the choice is made by a new member, `AxisGeometry.Decide`, which returns the reason with the target.
-  `SlewTarget` keeps its form and always keeps the current side (Task 2).
+  `GermanTarget`, named above, is now `GermanDecision`. `SlewTarget` keeps its form and always uses the Keep current
+  side rule (Task 2).
 - 2026-12-29: the plan tested that Shortest move skips the rule for the pole by a GoTo from home to 20 minutes east,
   ending counterweight-up. From home, with the RA axis at 90°, the normal side is always the nearer one (85° against
   95° there). The test starts at the pole with the RA axis at 30° (150° in the south). No rule or table row changed
   (Task 2).
+- 2026-12-29: a slew to altitude and azimuth on a German mount now keeps the side first chosen through its corrections,
+  as a slew to coordinates always did. Before, a flip that ended within about half a degree of the pole could be undone
+  by its own correction: the mount turned back to the side it had left, and the flip was reported as done (Task 3).

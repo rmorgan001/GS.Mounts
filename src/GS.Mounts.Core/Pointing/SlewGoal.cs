@@ -46,11 +46,19 @@ public sealed class SlewGoal
     /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
     public static SlewGoal Horizontal(AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip)
     {
-        AxisPosition? Solve(AxisPosition current, bool flip) =>
-            geometry.SlewTarget(geometry.PrimaryFromHorizontal(target), current, flip);
-
-        // The flip is chosen once, as for an equatorial goal.
-        return new SlewGoal((_, current) => Solve(current, forceFlip), (_, current) => Solve(current, false));
+        // A German mount's side is chosen once, as for an equatorial goal. A correction that chose again could undo a
+        // flip ending near the pole, where a small error in landing puts the mount on the other side. The others choose
+        // again from where they are.
+        AxisPosition? chosen = null;
+        return new SlewGoal(
+            (_, current) => chosen = geometry.SlewTarget(geometry.PrimaryFromHorizontal(target), current, forceFlip),
+            (_, current) =>
+            {
+                var primary = geometry.PrimaryFromHorizontal(target);
+                return chosen is { } side
+                    ? geometry.SameSide(primary, side, current)
+                    : geometry.SlewTarget(primary, current);
+            });
     }
 
     /// <summary>A position on the sky, which moves across the mount as time passes.</summary>

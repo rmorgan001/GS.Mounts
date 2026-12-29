@@ -143,6 +143,32 @@ public sealed class SlewPlannerTests
         later.Axis2Degrees.ShouldBe(first.Axis2Degrees, 0.01);
     }
 
+    // So near the pole, landing short leaves axis 2 on the other side of it, and the mount seems to be on the side of
+    // the pier it has just left.
+    [Theory]
+    [InlineData(44)]
+    [InlineData(-44)]
+    public void A_flip_that_lands_short_near_the_pole_is_not_undone_by_its_correction(double latitude)
+    {
+        var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.GermanPolar, latitude)
+        {
+            HourAngleLimitEastDegrees = 15, HourAngleLimitWestDegrees = 15
+        });
+        var normal = geometry.PrimaryFromHourAngle(5.0 / 15, Math.Sign(latitude) * 89.995);
+        var other = geometry.Alternate(normal);
+        _mount.Position = normal;
+        _mount.Undershoot = 0.01;
+
+        var result = Planner().Run(
+            SlewGoal.Horizontal(geometry, geometry.ToHorizontal(geometry.MountToApp(normal)), forceFlip: true),
+            CancellationToken.None);
+
+        _mount.Position.Axis1Degrees.ShouldBe(other.Axis1Degrees, 0.01);
+        _mount.Position.Axis2Degrees.ShouldBe(other.Axis2Degrees, 0.001);
+        result.OnTarget.ShouldBeTrue();
+        result.Corrections.ShouldBeGreaterThan(0);
+    }
+
     [Fact]
     public void A_slew_to_fixed_axis_angles_arrives()
     {
