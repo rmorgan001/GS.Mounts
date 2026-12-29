@@ -516,7 +516,11 @@ public sealed class GuidedTourTests : IDisposable
     }
 
     // The Tour button of an open page on the Overview, used on the page's own dispatcher.
-    private async Task<(Script Script, Sent Sent)> WithButton(Func<TourButton, Task> use)
+    private Task<(Script Script, Sent Sent)> WithButton(Func<TourButton, Task> use) =>
+        WithButton((button, _) => use(button));
+
+    // The same, with the page's services as well, for a test that takes them away.
+    private async Task<(Script Script, Sent Sent)> WithButton(Func<TourButton, ServiceProvider, Task> use)
     {
         var (script, sent) = (new Script(), new Sent());
         var services = new ServiceCollection().AddLogging().AddLocalization()
@@ -531,7 +535,7 @@ public sealed class GuidedTourTests : IDisposable
             Action<TourButton> keep = drawn => button = drawn;
             await renderer.RenderComponentAsync<Holder>(ParameterView.FromDictionary(
                 new Dictionary<string, object?> { [nameof(Holder.Drawn)] = keep }));
-            await use(button.ShouldNotBeNull());
+            await use(button.ShouldNotBeNull(), provider);
         });
         return (script, sent);
     }
@@ -575,7 +579,8 @@ public sealed class GuidedTourTests : IDisposable
         foreach (var name in MenuItems.All) menu.ShouldContain($"data-menu=\"{name}\"");
     }
 
-    // Every tour the button starts, of a page or a topic, goes to the browser through Show.
+    // Show is called here as StartTour and Pick call it, with steps of the test's own: no tour the site has points at a
+    // single menu item yet.
     [Fact]
     public async Task The_button_starts_a_tour_without_the_step_that_points_at_a_hidden_item()
     {
@@ -585,6 +590,30 @@ public sealed class GuidedTourTests : IDisposable
         Hide("logs");
 
         (await WithButton(button => button.Show(AroundLogs, 0))).Script.Started("selector").ShouldBe([all[0], all[2]]);
+    }
+
+    [Fact]
+    public async Task The_offers_Show_me_starts_the_tour_of_the_page()
+    {
+        (await WithButton(button => button.StartTour())).Script.Started("selector")
+            .ShouldBe(TourSteps.For("/", "").Steps.Select(step => step.Selector));
+    }
+
+    // As a page closes its services may go before the button does: a tour asked for then is not worth a fault.
+    [Fact]
+    public async Task A_tour_asked_for_as_the_page_closes_does_nothing_and_is_no_fault()
+    {
+        var (script, _) = await WithButton(async (button, services) =>
+        {
+            await services.DisposeAsync();
+            Should.Throw<ObjectDisposedException>(() => services.GetService(typeof(ISettingsService)));
+
+            await button.StartTour();
+            await button.Pick("LogsPage");
+            await button.Show(AroundLogs, 0);
+        });
+
+        script.Calls.ShouldNotContain(call => call.Name == "gsmTour.start");
     }
 
     // The same rule as the menu's: a hidden mount that is connected is in the menu, and so is its step.

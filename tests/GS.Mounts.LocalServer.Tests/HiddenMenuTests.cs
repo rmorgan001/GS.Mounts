@@ -57,6 +57,47 @@ public sealed class HiddenMenuTests : IDisposable
             string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
+    // The settings, counting who listens for a save.
+    private sealed class Counted(ISettingsService inner) : ISettingsService
+    {
+        private int _listeners;
+
+        public int Listeners => Volatile.Read(ref _listeners);
+
+        public ServerSettings Server => inner.Server;
+        public string? Warning => inner.Warning;
+        public bool IsReadOnly => inner.IsReadOnly;
+
+        public event EventHandler<int>? SlotChanged
+        {
+            add => inner.SlotChanged += value;
+            remove => inner.SlotChanged -= value;
+        }
+
+        public event EventHandler? ServerChanged
+        {
+            add
+            {
+                inner.ServerChanged += value;
+                Interlocked.Increment(ref _listeners);
+            }
+            remove
+            {
+                inner.ServerChanged -= value;
+                Interlocked.Decrement(ref _listeners);
+            }
+        }
+
+        public SlotSettings GetSlot(int slot) => inner.GetSlot(slot);
+        public void UpdateSlot(int slot, SlotSettings settings) => inner.UpdateSlot(slot, settings);
+
+        public SlotSettings UpdateSlot(int slot, Func<SlotSettings, SlotSettings> change) =>
+            inner.UpdateSlot(slot, change);
+
+        public void UpdateServer(ServerSettings settings) => inner.UpdateServer(settings);
+        public void WatchSessions(Func<int, bool> isRunning) => inner.WatchSessions(isRunning);
+    }
+
     private readonly SessionHarness _h = new();
 
     public static TheoryData<string> Items => [.. MenuItems.All];
@@ -180,17 +221,20 @@ public sealed class HiddenMenuTests : IDisposable
         _h.Configure(2);
         _h.Slots[2].Connect(1);
         await using var host = await Host();
-        static string Listed(string page) =>
-            Regex.Match(page, "<div class=\"hc-list\">.*?</div>", RegexOptions.Singleline).Value;
+        // The mounts the phones are listed, by address: the words beside them follow the link, which may falter.
+        static List<string> Listed(string page) =>
+            [.. Regex.Matches(page, "href=\"(hc/\\d+)\"").Select(link => link.Groups[1].Value)];
         var before = Listed(await Page(host, "/hc"));
-        before.ShouldContain("href=\"hc/2\"");
+        before.ShouldContain("hc/2");
+        var mount = _h.Slots[2].ActiveOrNull.ShouldNotBeNull();
 
         Hide("mount2");
 
-        _h.Slots[2].ActiveOrNull.ShouldNotBeNull();
         var table = Regex.Match(await Page(host), "<table class=\"overview.*?</table>", RegexOptions.Singleline).Value;
         table.ShouldContain("href=\"mount/2\"");
         Listed(await Page(host, "/hc")).ShouldBe(before);
+        // The very mount that was connected, not one connected again: neither the save nor a page let it go.
+        _h.Slots[2].ActiveOrNull.ShouldBeSameAs(mount);
     }
 
     [Fact]
@@ -247,15 +291,18 @@ public sealed class HiddenMenuTests : IDisposable
 
     // ---- A window that is open ----------------------------------------------------------------------------------
 
+    private ServiceProvider ForWindow(ISettingsService settings) =>
+        new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<ISlotDirectory>(Directory).AddSingleton(settings)
+            .AddSingleton<NavigationManager>(new At()).AddSingleton<IJSRuntime>(new NoScript())
+            .BuildServiceProvider();
+
     // This renderer never calls OnAfterRender, so the layout's two-second redraw is not running: only what the settings
     // tell of a save can have drawn it again.
     [Fact]
     public async Task An_open_window_follows_a_save()
     {
-        var services = new ServiceCollection().AddLogging().AddLocalization()
-            .AddSingleton<ISlotDirectory>(Directory).AddSingleton<ISettingsService>(_h.Settings)
-            .AddSingleton<NavigationManager>(new At()).AddSingleton<IJSRuntime>(new NoScript());
-        await using var provider = services.BuildServiceProvider();
+        await using var provider = ForWindow(_h.Settings);
         await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
         var window = await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<MainLayout>());
         List<string> Drawn() =>
@@ -269,5 +316,21 @@ public sealed class HiddenMenuTests : IDisposable
         Hide();
         SessionHarness.Until(() => Drawn().Contains("logs"), "the open window to show Logs again");
         Drawn().ShouldBe(Thirteen);
+    }
+
+    // A window still listening would be kept, with all it holds, for as long as the server runs.
+    [Fact]
+    public async Task A_closed_window_no_longer_listens_for_saves()
+    {
+        var settings = new Counted(_h.Settings);
+        await using var provider = ForWindow(settings);
+        var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        await using (renderer)
+        {
+            await renderer.Dispatcher.InvokeAsync(() => renderer.RenderComponentAsync<MainLayout>());
+            settings.Listeners.ShouldBeGreaterThan(0);
+        }
+
+        settings.Listeners.ShouldBe(0);
     }
 }

@@ -74,18 +74,19 @@
             ? Quietly(() => Browsing.InvokeVoidAsync("gsmTour.offer", Tour().Name, Labels(), _self).AsTask())
             : Task.CompletedTask;
 
-    private Task Start() => Show(Tour().Steps, 0);
+    private Task Start() => Quietly(() => Show(Tour().Steps, 0));
 
     /// <summary>
     /// Starts a tour of these steps, for a mount. A step that points at a menu item that is not in the menu is left out.
     /// </summary>
-    public Task Show(IReadOnlyList<TourStep> steps, int slot)
+    public Task Show(IReadOnlyList<TourStep> steps, int slot) => Quietly(() =>
     {
+        // Looked up in here too: the page's services may be gone, as it closes.
         var mounts = (Services.GetService(typeof(ISlotDirectory)) as ISlotDirectory)?.Overview() ?? [];
         var there = TourSteps.InMenu(steps, MenuItems.Shown(Settings?.Server, mounts));
-        return Quietly(() => Browsing.InvokeVoidAsync(
-            "gsmTour.start", there.Select(step => Describe(step, slot)), Labels(), _self, Here()).AsTask());
-    }
+        return Browsing.InvokeVoidAsync(
+            "gsmTour.start", there.Select(step => Describe(step, slot)), Labels(), _self, Here()).AsTask();
+    });
 
     // The Tour button offers this page's tour and each topic.
     private Task Menu() => Quietly(() => Browsing.InvokeVoidAsync("gsmTour.menu", Choices(), Labels(), _self).AsTask());
