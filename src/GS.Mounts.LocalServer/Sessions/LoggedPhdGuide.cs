@@ -131,6 +131,13 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     }
 
     /// <inheritdoc />
+    public event Action<PhdPicture>? Picture
+    {
+        add => _guide.Picture += value;
+        remove => _guide.Picture -= value;
+    }
+
+    /// <inheritdoc />
     public Task Closed => _guide.Closed;
 
     /// <inheritdoc />
@@ -164,8 +171,8 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         Told("set_dec_guide_mode", $" {mode}", () => _guide.SetDecGuideModeAsync(mode, cancellationToken));
 
     /// <inheritdoc />
-    public Task LoopAsync(CancellationToken cancellationToken = default) =>
-        Told("loop", "", () => _guide.LoopAsync(cancellationToken), starts: true);
+    public Task<int> LoopAsync(CancellationToken cancellationToken = default) =>
+        Told("loop", "", () => _guide.LoopAsync(cancellationToken), _ => "ok", starts: true);
 
     /// <inheritdoc />
     public Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default) => Told(

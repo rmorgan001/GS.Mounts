@@ -16,6 +16,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- **Drift alignment, the guide star:** PHD2 could pick its star in a picture taken before the slew, and then had no star there to guide on. A stage now waits for a new picture before it has PHD2 find a star: after a slew, on each further try, on **Measure again** and after reconnecting to PHD2. If PHD2 takes no new picture in time, the stage ends and says so.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
 
 ## [0.1.15] - 2026-12-28

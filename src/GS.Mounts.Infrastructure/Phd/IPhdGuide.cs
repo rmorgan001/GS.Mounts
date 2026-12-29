@@ -24,6 +24,9 @@ public interface IPhdGuide : IDisposable
     /// <summary>An event as PHD2 sent it, for the log.</summary>
     event Action<PhdReport>? Report;
 
+    /// <summary>A picture PHD2 took while it looped.</summary>
+    event Action<PhdPicture>? Picture;
+
     /// <summary>Ends when the connection does.</summary>
     Task Closed { get; }
 
@@ -48,8 +51,11 @@ public interface IPhdGuide : IDisposable
     /// <summary>Sets how PHD2 guides in declination.</summary>
     Task SetDecGuideModeAsync(string mode, CancellationToken cancellationToken = default);
 
-    /// <summary>Starts exposures.</summary>
-    Task LoopAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Starts exposures. Gives the number of this loop, which the pictures PHD2 reports after its answer carry
+    /// (<see cref="PhdPicture.Loop"/>).
+    /// </summary>
+    Task<int> LoopAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Picks a guide star.</summary>
     Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default);

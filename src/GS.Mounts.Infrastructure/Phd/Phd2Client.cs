@@ -21,25 +21,27 @@ using System.Text.Json.Nodes;
 
 namespace GS.Mounts.Infrastructure.Phd;
 
-/// <summary>Why PHD2 reported that it had not settled.</summary>
-public enum PhdSettleFailure
+/// <summary>What failed, where that is told apart from a request PHD2 refused.</summary>
+public enum PhdFailure
 {
-    /// <summary>PHD2 gave up by itself: its time ran out, or it kept losing the star.</summary>
+    /// <summary>PHD2 reported that it had not settled: its time ran out, or it kept losing the star.</summary>
     NotSettled,
     /// <summary>Guiding was stopped in PHD2 while it settled: Stop or Loop was clicked there.</summary>
-    GuidingStopped
+    GuidingStopped,
+    /// <summary>PHD2 took no new picture after it was asked to loop.</summary>
+    NoPicture
 }
 
 /// <summary>PHD2 refused a request, failed to settle, or went away.</summary>
 /// <param name="message">What went wrong.</param>
 /// <param name="code">PHD2's own error code, when it gave one.</param>
 /// <param name="unnamed">The message without the host's name or address, where it has one.</param>
-/// <param name="settle">Why PHD2 had not settled, when it is that which it reported.</param>
+/// <param name="failure">What failed, when it is one of those told apart.</param>
 public sealed class PhdException(
-    string message, int? code = null, string? unnamed = null, PhdSettleFailure? settle = null) : Exception(message)
+    string message, int? code = null, string? unnamed = null, PhdFailure? failure = null) : Exception(message)
 {
-    /// <summary>Why PHD2 had not settled; null when it is not that which failed.</summary>
-    public PhdSettleFailure? Settle { get; } = settle;
+    /// <summary>What failed, when it is one of those told apart; else null.</summary>
+    public PhdFailure? Failure { get; } = failure;
 
     /// <summary>PHD2's own error code, when it gave one.</summary>
     public int? Code { get; } = code;
@@ -77,6 +79,14 @@ public sealed record PhdEvent(PhdEventKind Kind, string Message);
 /// <param name="Status">Its Status alone, which for a lost star is the reason; empty if it has none.</param>
 public sealed record PhdReport(string Name, string Details, string Status = "");
 
+/// <summary>A picture PHD2 took while it looped, reported once it was taken.</summary>
+/// <param name="Frame">PHD2's number for it, if it gave one.</param>
+/// <param name="Loop">
+/// The last loop asked on this connection that PHD2 had answered when it reported the picture, by the number
+/// <see cref="IPhdGuide.LoopAsync"/> gives; 0 before any.
+/// </param>
+public sealed record PhdPicture(int? Frame, int Loop);
+
 /// <summary>One guide frame's error, as the drift measurement uses it.</summary>
 /// <param name="Timestamp">When PHD2 took it, seconds since 1970 (PHD2's Timestamp).</param>
 /// <param name="RaPixels">Right ascension error in guide camera pixels.</param>
@@ -102,11 +112,16 @@ public sealed class Phd2Client : IPhdGuide
     private readonly TcpClient _tcp;
     private readonly NetworkStream _stream;
     private readonly SemaphoreSlim _writing = new(1, 1);
-    private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonObject>> _asked = new();
+    private readonly ConcurrentDictionary<int, Question> _asked = new();
     private readonly CancellationTokenSource _closing = new();
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile Settle? _settle;
     private int _id;
+    // The last loop PHD2 has answered. Read and written on the reading thread alone, so that the pictures are parted by
+    // that answer just as PHD2 sent them.
+    private int _loop;
+
+    private sealed record Question(string Method, TaskCompletionSource<JsonObject> Answer);
 
     // A guide or a dither that waits for PHD2 to settle.
     private sealed class Settle
@@ -147,6 +162,9 @@ public sealed class Phd2Client : IPhdGuide
     /// An event as PHD2 sent it, for the log. Raised on the reading thread, before anything is done about the event.
     /// </summary>
     public event Action<PhdReport>? Report;
+
+    /// <summary>A picture PHD2 took while it looped. Raised on the reading thread.</summary>
+    public event Action<PhdPicture>? Picture;
 
     /// <summary>Ends when the connection does.</summary>
     public Task Closed => _closed.Task;
@@ -233,8 +251,9 @@ public sealed class Phd2Client : IPhdGuide
         await Ask("set_dec_guide_mode", new JsonArray(mode), cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Starts exposures, without guiding.</summary>
-    public Task LoopAsync(CancellationToken cancellationToken = default) => Ask("loop", null, cancellationToken);
+    /// <summary>Starts exposures, without guiding. Gives the number that pictures reported after it carry.</summary>
+    public async Task<int> LoopAsync(CancellationToken cancellationToken = default) =>
+        (int)Number((await Ask("loop", null, cancellationToken).ConfigureAwait(false))["id"])!.Value;
 
     /// <summary>Picks a guide star from the frames PHD2 is taking, and says where it is, in pixels.</summary>
     public async Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default) =>
@@ -281,7 +300,7 @@ public sealed class Phd2Client : IPhdGuide
         // stopped: they may be in the language PHD2 is used in.
         var stopped = settle.Stopped || string.Equals(error, "Guiding stopped", StringComparison.OrdinalIgnoreCase);
         throw new PhdException($"PHD2 did not settle: {error}",
-            settle: stopped ? PhdSettleFailure.GuidingStopped : PhdSettleFailure.NotSettled);
+            failure: stopped ? PhdFailure.GuidingStopped : PhdFailure.NotSettled);
     }
 
     private async Task<bool> Flag(string method, CancellationToken cancellationToken) =>
@@ -302,7 +321,7 @@ public sealed class Phd2Client : IPhdGuide
     {
         var id = Interlocked.Increment(ref _id);
         var answer = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _asked[id] = answer;
+        _asked[id] = new Question(method, answer);
         try
         {
             if (_closed.Task.IsCompleted) throw new PhdException("The connection to PHD2 has closed");
@@ -357,7 +376,7 @@ public sealed class Phd2Client : IPhdGuide
         {
             _closed.TrySetResult();
             var gone = new PhdException("The connection to PHD2 has closed");
-            foreach (var waiting in _asked.Values) waiting.TrySetException(gone);
+            foreach (var waiting in _asked.Values) waiting.Answer.TrySetException(gone);
             _settle?.Done.TrySetException(gone);
         }
     }
@@ -377,7 +396,10 @@ public sealed class Phd2Client : IPhdGuide
         if (message["jsonrpc"] is not null)
         {
             if (Number(message["id"]) is { } id && _asked.TryGetValue((int)id, out var waiting))
-                waiting.TrySetResult(message);
+            {
+                if (waiting.Method == "loop" && message["error"] is null) _loop = (int)id;
+                waiting.Answer.TrySetResult(message);
+            }
             return;
         }
         var name = message["Event"]?.ToString();
@@ -391,6 +413,9 @@ public sealed class Phd2Client : IPhdGuide
                 Sample?.Invoke(new PhdSample(
                     Number(message["Timestamp"]) ?? double.NaN, ra, dec,
                     Number(message["SNR"]), Number(message["StarMass"]), Number(message["HFD"])));
+                break;
+            case "LoopingExposures":
+                Picture?.Invoke(new PhdPicture((int?)Number(message["Frame"]), _loop));
                 break;
             case "StarLost":
                 Notice?.Invoke(new PhdEvent(PhdEventKind.StarLost, message["Status"]?.ToString() ?? ""));

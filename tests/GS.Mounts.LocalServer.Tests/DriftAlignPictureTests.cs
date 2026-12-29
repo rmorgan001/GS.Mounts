@@ -1,0 +1,197 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Phd;
+using GS.Mounts.LocalServer.Sessions;
+using Microsoft.Extensions.Time.Testing;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The guide star is found in a picture begun after PHD2 was asked to loop, never in an older one.</summary>
+public sealed partial class DriftAlignTests
+{
+    private const string Waiting = "waiting for a picture begun after PHD2 was asked to loop";
+
+    // The clock is moved by nothing but the test while this waits.
+    private void WaitsForAPicture(int times = 1) =>
+        SessionHarness.Until(() => Lines(Waiting).Length == times, $"wait {times} for a picture");
+
+    // The stage is at its first wait for a picture, with PHD2 taking none but those the test has it take.
+    private void WaitingForTheFirst()
+    {
+        _time = new FakeTimeProvider();
+        _world.HoldPictures = true;
+        Confirmed();
+        WaitsForAPicture();
+    }
+
+    // From the hand test of 2026-12-29: PHD2 answers find_star from its last picture, which was from before the slew.
+    [Theory]
+    [InlineData("Stopped")]
+    [InlineData("Looping")]
+    public void The_star_is_found_in_a_picture_begun_after_PHD2_was_asked_to_loop(string before)
+    {
+        _time = new FakeTimeProvider();
+        _world.HoldPictures = true;
+        _world.Star = (10, 10);
+        // One that is already looping reports pictures up to its answer. They are all from before it was asked.
+        if (before == "Looping")
+            _world.LoopAsked = guide =>
+            {
+                for (var frame = 1; frame <= 3; frame++) guide.Take(frame);
+            };
+        Confirmed();
+        WaitsForAPicture();
+        _time.Advance(TimeSpan.FromSeconds(4));
+
+        // The one under way as it was asked, and the one begun after that, which alone holds the star of the new place.
+        Guide.Take(4);
+        _world.Star = (200, 200);
+        Guide.Take(5);
+        // With the clock still, so that the time logged is the time let by above.
+        SessionHarness.Until(() => Asked("find_star") == 1, "PHD2 to be asked for a star");
+        WaitFor(DriftPhase.Measuring);
+
+        string[] old = before == "Looping" ? ["picture:1", "picture:2", "picture:3"] : [];
+        _world.Made().SkipWhile(c => c != "loop").ShouldBe(
+            ["loop", .. old, "picture:4", "picture:5", "find_star", "guide:1.5:10:60"]);
+        Lines("PHD2 answered find_star").ShouldHaveSingleItem().ShouldContain("star at 200.00, 200.00");
+        InOrder("PHD2 answered loop", $"{Waiting}, 21.0 s at most", "the picture came after 4.0 s, frame 5",
+            "to PHD2: find_star");
+    }
+
+    // None at all, or no more than the one that may have been under way when PHD2 was asked.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void A_stage_ends_when_PHD2_takes_no_new_picture_in_the_time_allowed(int pictures)
+    {
+        WaitingForTheFirst();
+        for (var frame = 1; frame <= pictures; frame++) Guide.Take(frame);
+
+        _time!.Advance(TimeSpan.FromSeconds(21));
+
+        FailedWith("PHD2 took no new picture in 21.0 s after it was asked to loop");
+        (Asked("loop"), Asked("find_star")).ShouldBe((1, 0), "it is not tried again");
+        Lines("no new picture").ShouldNotBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(30_000, "105.0 s at most")]
+    [InlineData(0, "60.0 s at most")] // no exposure is of no length: PHD2 has not said
+    [InlineData(null, "60.0 s at most")]
+    public void A_picture_is_waited_for_longer_when_PHD2_exposes_for_long_or_does_not_say(int? exposure, string limit)
+    {
+        if (exposure is { } known) _world.Exposure = known;
+        else _world.NoExposure = new PhdException("PHD2 did not say how long it exposes");
+        WaitingForTheFirst();
+
+        // Well past the 21 seconds that the usual exposure is given.
+        _time!.Advance(TimeSpan.FromSeconds(50));
+        Guide.Take(1);
+        Guide.Take(2);
+        WaitFor(DriftPhase.Measuring);
+
+        Lines(Waiting).ShouldHaveSingleItem().ShouldContain(limit);
+    }
+
+    [Fact]
+    public void Stop_while_a_picture_is_waited_for_ends_the_stage_and_puts_the_guide_mode_back()
+    {
+        WaitingForTheFirst();
+
+        Service.Stop();
+        Ended();
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        Asked("find_star").ShouldBe(0);
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+    }
+
+    [Fact]
+    public void A_connection_lost_while_a_picture_is_waited_for_ends_the_stage()
+    {
+        _world.DeadWhenDropped = true;
+        WaitingForTheFirst();
+
+        Guide.Drop();
+
+        FailedWith("The connection to PHD2 has closed");
+        Asked("find_star").ShouldBe(0);
+    }
+
+    [Fact]
+    public void Each_further_try_finds_its_star_in_a_new_picture()
+    {
+        _world.GuideAsked = n => (_world.Unsettled, _world.HoldPictures) = (n < 3 ? TimedOut() : null, true);
+        Confirmed();
+        for (var wait = 2; wait <= 3; wait++)
+        {
+            WaitsForAPicture(wait);
+            Guide.Take(10 * wait);
+            Guide.Take(10 * wait + 1);
+        }
+        WaitFor(DriftPhase.Measuring);
+
+        _world.Made().SkipWhile(c => c != "loop").Where(c => !c.StartsWith("guide")).ShouldBe(
+        [
+            "loop", "find_star", "loop", "picture:20", "picture:21", "find_star",
+            "loop", "picture:30", "picture:31", "find_star"
+        ]);
+    }
+
+    [Fact]
+    public void Measure_again_finds_its_star_in_a_new_picture()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        _world.HoldPictures = true;
+
+        Service.MeasureAgain();
+        WaitsForAPicture(2);
+        Guide.Take(20);
+        Guide.Take(21);
+        WaitFor(DriftPhase.Measuring);
+
+        _world.Made().TakeLast(5).ShouldBe(["loop", "picture:20", "picture:21", "find_star", "guide:1.5:10:60"]);
+    }
+
+    // The PHD2 that comes back may expose for longer, in another profile: its own exposure is what counts.
+    [Fact]
+    public void A_reconnection_that_gets_no_new_picture_fails_and_the_next_finds_the_star_in_one()
+    {
+        _time = new FakeTimeProvider();
+        Measuring();
+        (_world.AppState, _world.HoldPictures, _world.Exposure) = ("Stopped", true, 5000);
+        Guide.Drop();
+        Until(() => Lines(Waiting).Length == 2, "the first try to wait");
+        var before = Asked("find_star");
+        Lines(Waiting).Last().ShouldContain("30.0 s at most");
+
+        _time.Advance(TimeSpan.FromSeconds(30));
+        Until(() => Lines(Waiting).Length == 3, "the second try to wait");
+
+        Lines("reconnection try 1 failed at loop").ShouldHaveSingleItem().ShouldContain("no new picture in 30.0 s");
+        Asked("find_star").ShouldBe(before);
+        Guide.Take(1);
+        Guide.Take(2);
+        Until(() => Lines("got through").Length == 1, "the reconnection");
+        _world.Made().TakeLast(5).ShouldBe(["loop", "picture:1", "picture:2", "find_star", "guide:1.5:10:60"]);
+    }
+
+    [Fact]
+    public void No_new_picture_is_told_apart_from_other_failures_by_its_kind() =>
+        DriftAlignService.NoPicture(TimeSpan.FromSeconds(21)).Failure.ShouldBe(PhdFailure.NoPicture);
+}

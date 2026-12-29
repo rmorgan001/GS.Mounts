@@ -22,7 +22,7 @@ namespace GS.Mounts.LocalServer.Tests;
 public sealed partial class DriftAlignTests
 {
     private static PhdException TimedOut(string said = "timed-out waiting for guider to settle") =>
-        new($"PHD2 did not settle: {said}", settle: PhdSettleFailure.NotSettled);
+        new($"PHD2 did not settle: {said}", failure: PhdFailure.NotSettled);
 
     private int Asked(string call) => _world.Made().Count(c => c == call || c.StartsWith(call + ":"));
 
@@ -165,7 +165,7 @@ public sealed partial class DriftAlignTests
     [Fact]
     public void Guiding_stopped_in_PHD2_while_it_settles_ends_the_stage_with_no_other_try()
     {
-        _world.Unsettled = new PhdException("PHD2 did not settle: angehalten", settle: PhdSettleFailure.GuidingStopped);
+        _world.Unsettled = new PhdException("PHD2 did not settle: angehalten", failure: PhdFailure.GuidingStopped);
 
         Confirmed();
 
@@ -259,8 +259,9 @@ public sealed partial class DriftAlignTests
         // Two settles fail, so that a stop reported for the second loop has a failure to be mistaken in.
         phd.Answer = request => Method(request) switch
         {
-            "loop" when guided > 0 && when == "before loop is answered" => [stopped, Answer(request, "0")],
-            "loop" when guided > 0 && when == "after loop is answered" => [Answer(request, "0"), stopped],
+            "loop" when guided > 0 && when == "before loop is answered" => [stopped, .. Plain(request)],
+            "loop" when guided > 0 && when == "after loop is answered" =>
+                [Answer(request, "0"), stopped, .. Pictures],
             "guide" => ++guided > 1 && when == "after guide is answered"
                 ? [Answer(request, "0"), stopped, .. Settles(guided == 3 ? null : error)]
                 : [Answer(request, "0"), .. Settles(guided == 3 ? null : error)],
@@ -284,7 +285,7 @@ public sealed partial class DriftAlignTests
         const string stopped = """{"Event":"GuidingStopped"}""";
         phd.Answer = request => Method(request) switch
         {
-            "loop" when guided > 0 => [stopped, Answer(request, "0")],
+            "loop" when guided > 0 => [stopped, .. Plain(request)],
             "guide" when ++guided == 1 => [Answer(request, "0"), .. Settles("Zeit abgelaufen")],
             "guide" => [Answer(request, "0"), .. Settles("angehalten", stopped)],
             _ => Plain(request)
@@ -326,6 +327,10 @@ public sealed partial class DriftAlignTests
             "get_exposure" => "2000",
             "find_star" => "[100,100]",
             _ => "0"
-        })
+        }),
+        .. Method(request) == "loop" ? Pictures : []
     ];
+
+    private static readonly string[] Pictures =
+        ["""{"Event":"LoopingExposures","Frame":1}""", """{"Event":"LoopingExposures","Frame":2}"""];
 }

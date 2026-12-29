@@ -224,6 +224,52 @@ public sealed class Phd2Tests : IDisposable
     }
 
     [Fact]
+    public async Task A_picture_is_passed_on_with_its_frame_number_and_the_loop_that_PHD2_had_answered_before_it()
+    {
+        static string Picture(int frame) => $$"""{"Event":"LoopingExposures","Frame":{{frame}}}""";
+        var asked = 0;
+        // Before its answer PHD2 reports a picture it took before it was asked.
+        _phd.Answer = request => ++asked == 2
+            ?
+            [
+                Picture(4),
+                $$"""{"jsonrpc":"2.0","error":{"code":1,"message":"busy"},"id":{{request["id"]}}}""",
+                Picture(5)
+            ]
+            : [Picture(asked), Raw(request, "0"), Picture(asked + 1)];
+        using var client = await Connect();
+        var pictures = new ConcurrentQueue<PhdPicture>();
+        client.Picture += pictures.Enqueue;
+
+        var first = await client.LoopAsync();
+        SessionHarness.Until(() => pictures.Count == 2, "the pictures of the first loop");
+        await Should.ThrowAsync<PhdException>(() => client.LoopAsync());
+        SessionHarness.Until(() => pictures.Count == 4, "the pictures of the loop that was refused");
+        var third = await client.LoopAsync();
+        SessionHarness.Until(() => pictures.Count == 6, "the pictures of the third loop");
+
+        first.ShouldNotBe(0);
+        third.ShouldNotBe(first);
+        pictures.ShouldBe([new(1, 0), new(2, first), new(4, first), new(5, first), new(3, first), new(4, third)]);
+    }
+
+    [Fact]
+    public async Task A_picture_without_a_frame_number_is_passed_on_without_one()
+    {
+        using var client = await Connect();
+        var pictures = new ConcurrentQueue<PhdPicture>();
+        client.Picture += pictures.Enqueue;
+
+        _phd.Send("""{"Event":"LoopingExposures"}""");
+        _phd.Send("""{"Event":"LoopingExposures","Frame":null}""");
+        _phd.Send("""{"Event":"LoopingExposures","Frame":"seven"}""");
+        _phd.Send("""{"Event":"LoopingExposures","Frame":8}""");
+        SessionHarness.Until(() => pictures.Count == 4, "the pictures");
+
+        pictures.Select(p => p.Frame).ShouldBe([null, null, null, 8]);
+    }
+
+    [Fact]
     public async Task No_star_found_says_so()
     {
         _phd.Answer = request => [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"no star found"},"id":{{request["id"]}}}"""];
@@ -264,17 +310,17 @@ public sealed class Phd2Tests : IDisposable
     // there. Only a stop of the guiding that this guide began counts. PHD2 may report the stop of the guiding before
     // it, which a loop asked for here ended, as late as after its answer to guide.
     [Theory]
-    [InlineData("StartGuiding,SettleBegin", "timed-out waiting for guider to settle", PhdSettleFailure.NotSettled)]
-    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Guiding stopped", PhdSettleFailure.GuidingStopped)]
+    [InlineData("StartGuiding,SettleBegin", "timed-out waiting for guider to settle", PhdFailure.NotSettled)]
+    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Guiding stopped", PhdFailure.GuidingStopped)]
     [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten",
-        PhdSettleFailure.GuidingStopped)]
-    [InlineData("StartGuiding,GuidingStopped", "Nachf\u00fchrung angehalten", PhdSettleFailure.GuidingStopped)]
-    [InlineData("SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten", PhdSettleFailure.GuidingStopped)]
-    [InlineData("StartGuiding,SettleBegin", "Guiding stopped", PhdSettleFailure.GuidingStopped)]
-    [InlineData("GuidingStopped,StartGuiding,SettleBegin", "Zeit abgelaufen", PhdSettleFailure.NotSettled)]
-    [InlineData("GuidingStopped", "Zeit abgelaufen", PhdSettleFailure.NotSettled)]
+        PhdFailure.GuidingStopped)]
+    [InlineData("StartGuiding,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped)]
+    [InlineData("SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped)]
+    [InlineData("StartGuiding,SettleBegin", "Guiding stopped", PhdFailure.GuidingStopped)]
+    [InlineData("GuidingStopped,StartGuiding,SettleBegin", "Zeit abgelaufen", PhdFailure.NotSettled)]
+    [InlineData("GuidingStopped", "Zeit abgelaufen", PhdFailure.NotSettled)]
     public async Task A_settle_that_fails_says_whether_guiding_was_stopped_in_PHD2(
-        string events, string error, PhdSettleFailure kind)
+        string events, string error, PhdFailure kind)
     {
         _phd.Answer = request =>
         [
@@ -286,7 +332,7 @@ public sealed class Phd2Tests : IDisposable
 
         var failed = await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5));
 
-        failed.Settle.ShouldBe(kind);
+        failed.Failure.ShouldBe(kind);
         failed.Message.ShouldBe($"PHD2 did not settle: {error}");
     }
 
@@ -297,7 +343,7 @@ public sealed class Phd2Tests : IDisposable
             [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"not calibrated"},"id":{{request["id"]}}}"""];
         using var client = await Connect();
 
-        (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Settle.ShouldBeNull();
+        (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Failure.ShouldBeNull();
     }
 
     [Fact]

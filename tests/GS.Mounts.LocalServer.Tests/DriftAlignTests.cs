@@ -59,6 +59,10 @@ public sealed partial class DriftAlignTests : IDisposable
         public bool GuideHeedsCancel;
         // What looping is refused with, when it is to be.
         public PhdException? NoLoop;
+        // PHD2 takes no picture of itself after it is asked to loop: the test does, by Picture.
+        public bool HoldPictures;
+        // Told on the thread that asks PHD2 to loop, before PHD2 answers.
+        public Action<FakeGuide>? LoopAsked;
         // A connection to use in place of the stand-in's.
         public Func<CancellationToken, Task<IPhdGuide>>? ConnectInstead;
         public (double X, double Y) Star = (100, 100);
@@ -97,11 +101,21 @@ public sealed partial class DriftAlignTests : IDisposable
         public event Action<PhdSample>? Sample;
         public event Action<PhdEvent>? Notice;
         public event Action<PhdReport>? Report;
+        public event Action<PhdPicture>? Picture;
         public Task Closed => _closed.Task;
         public void Emit(PhdSample sample) => Sample?.Invoke(sample);
         public void Say(PhdEvent notice) => Notice?.Invoke(notice);
         public void Tell(string name, string details = "", string status = "") =>
             Report?.Invoke(new PhdReport(name, details, status));
+        private int _loop;
+
+        // A picture that the test has PHD2 report, written down among the calls.
+        public void Take(int frame)
+        {
+            _world.Call($"picture:{frame}");
+            Picture?.Invoke(new PhdPicture(frame, _loop));
+        }
+
         public void Drop() => _closed.TrySetResult();
 
         private void Alive()
@@ -144,13 +158,17 @@ public sealed partial class DriftAlignTests : IDisposable
             return Task.CompletedTask;
         }
 
-        public Task LoopAsync(CancellationToken cancellationToken = default)
+        public Task<int> LoopAsync(CancellationToken cancellationToken = default)
         {
             Alive();
             _world.Call("loop");
             if (_world.NoLoop is { } refused) throw refused;
+            _world.LoopAsked?.Invoke(this);
             _world.AppState = "Looping";
-            return Task.CompletedTask;
+            _loop++;
+            if (!_world.HoldPictures)
+                for (var frame = 1; frame <= 2; frame++) Picture?.Invoke(new PhdPicture(frame, _loop));
+            return Task.FromResult(_loop);
         }
 
         public async Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default)
