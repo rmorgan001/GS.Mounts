@@ -2203,7 +2203,7 @@ public sealed partial class DriftAlignTests : IDisposable
         var state = Service.Read();
         (state.Phase, state.Ending, Service.PuttingBack).ShouldBe((DriftPhase.Adjusting, true, true));
         WebUI.ViewModels.DriftCardView.CanMeasureAgain(state).ShouldBeFalse();
-        WebUI.ViewModels.DriftCardView.NextButton(state).ShouldBeNull();
+        WebUI.ViewModels.DriftCardView.NextButton(state, _settings).ShouldBeNull();
         hold.SetResult();
         Ended();
         state = Service.Read();

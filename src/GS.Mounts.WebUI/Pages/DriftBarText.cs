@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Localization;
 using GS.Mounts.WebUI.ViewModels;
@@ -26,7 +27,7 @@ namespace GS.Mounts.WebUI.Pages;
 public static class DriftBarText
 {
     /// <summary>The first line.</summary>
-    public static string Title(IStringLocalizer<Strings> text, DriftState state)
+    public static string Title(IStringLocalizer<Strings> text, DriftState state, DriftSettings settings)
     {
         var again = state.Note == DriftNote.StarShowsTooLittle;
         return state.Phase switch
@@ -35,16 +36,16 @@ public static class DriftBarText
             // Ahead of both being done: this one is to be run again first.
             DriftPhase.Done when again => text["DriftBarDoneCheck", Stage(text, state)],
             DriftPhase.Idle when DriftCardView.BothDone(state) => text["DriftBarBothDone"],
-            DriftPhase.Idle when state.Azimuth.Status == DriftStatus.Done =>
+            DriftPhase.Idle when state.Azimuth.Finished =>
                 text["DriftBarAltitudeNext", Button(text, DriftButton.StartAltitude)],
             DriftPhase.Idle => text["DriftPhaseIdle", Button(text, DriftButton.StartAzimuth)],
             DriftPhase.AwaitingConfirm => text["DriftPhaseAwaitingConfirm", Button(text, DriftButton.Slew)],
             DriftPhase.Acquiring when state.SettleTry > 1 => text["DriftBarFindingAgain"],
             // The figure is no ground for turning a knob, and the note under this says why.
-            DriftPhase.Adjusting when again =>
+            DriftPhase.Adjusting when again || DriftCardView.UnderTargetButNotDone(state, settings) =>
                 text[DriftCardView.ForStage("DriftBarMeasureFresh", state.Stage),
                     Button(text, DriftButton.MeasureAgain)],
-            DriftPhase.Adjusting when DriftCardView.AsNearAsCanBeMeasured(state) =>
+            DriftPhase.Adjusting when state.AsNearAsCanBeMeasured =>
                 text[DriftCardView.PhaseKey(state), text["Stop"], Button(text, DriftButton.MeasureAgain)],
             DriftPhase.Done when DriftCardView.BothDone(state) => text["DriftBarBothDone"],
             DriftPhase.Done or DriftPhase.Failed => text[DriftCardView.PhaseKey(state), Stage(text, state)],

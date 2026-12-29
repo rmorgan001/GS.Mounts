@@ -2697,6 +2697,7 @@
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>测量中</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>调整中</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>完成</value></data>
+  <data name="DriftStatusAsNear" xml:space="preserve"><value>已到能测量的极限</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>上次误差 {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}误差 {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}上次测得 {1}′</value></data>
@@ -2711,7 +2712,7 @@
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 提示：{0}</value></data>
   <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，开启其服务器（Tools，Enable Server），连接其相机和赤道仪，然后按“{0}”重试。</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接，然后按“{0}”重试。</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准，而 GS.Mounts 从不要求它校准。请在 PHD2 中校准，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准，而 GS.Mounts 从不要求它校准。请在 PHD2 中校准，或等它完成校准，然后按“{0}”重试。</value></data>
   <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 无法完成请求：{0}。请查看 PHD2 并解决该问题，然后按“{1}”重试。</value></data>
   <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>PHD2 中的导星已停止。请按“{0}”重试。</value></data>
   <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 尝试了 {0} 次，仍无法稳定住一颗星。请为导星相机对焦，或在 PHD2 中延长曝光，然后按“{1}”重试。</value></data>
@@ -2782,15 +2783,15 @@
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 的状态</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>四种状态之一：未连接、已连接、导星中或丢星。</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>两个阶段</value></data>
-  <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中或完成，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中、完成或已到能测量的极限，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
   <data name="TourDriftBarTitle" xml:space="preserve"><value>当前情况与下一步操作</value></data>
   <data name="TourDriftBarBody" xml:space="preserve"><value>此消息栏说明阶段进行到哪里以及下一步该做什么。沙漏，蓝色：正在进行，您只需等待。箭头，黄色：轮到您操作。两条竖线，橙色：已暂停，不会移动任何东西。叉号，红色：阶段已停止，并给出原因和处理办法。对勾，绿色：完成。有些主题颜色较少，夜间主题只有红色，此时请看图标和文字。如果接下来有一个确定要按的按钮，它会有粗边框和一个小箭头。</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色，消息栏提示复查时除外。转动调节螺丝并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度且该阶段已完成时显示为绿色，消息栏提示复查时除外。转动调节螺丝并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>本次测量的赤纬偏移（角秒）随时间变化，并叠加拟合直线。其斜率即漂移；符号取决于相机，只有变化才有意义。接近零的平直线表示轴已对准。拟合不佳会标为噪声大。</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>开始、重新测量、停止</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。除非消息栏另有提示，请稍微转动当前阶段的调节螺丝，然后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。除非消息栏另有提示，请稍微转动当前阶段的调节螺丝，然后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。数值已到能测量极限的阶段，此后算作完成。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
   <data name="HcView" xml:space="preserve"><value>视图</value></data>
@@ -3222,7 +3223,7 @@
   <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动方位角调节螺丝：“重新测量”会转向一颗新星。</value></data>
   <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动高度调节螺丝：“重新测量”会转向一颗新星。</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>在赤道仪底座上相当于方位角 {0}′。</value></data>
-  <data name="DriftRefraction" xml:space="preserve"><value>此处仅大气折射就可能读作约 {0}′，应用目前还无法判断方向。约 {0}′ 或更小已是此方法能测到的极限，因此高度可能永远不会显示“完成”：到此请按“停止”。</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>此处仅大气折射就可能读作约 {0}′，应用目前还无法判断方向。约 {0}′ 或更小已是此方法能测到的极限，因此高度可能永远不会显示“完成”：到此请按“停止”，它会显示“已到能测量的极限”。</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>方位角尚未“完成”，它的误差混在这个数值里。请先做方位角，之后再复查一次。</value></data>
   <data name="DriftDecOwed" xml:space="preserve"><value>PHD2 的赤纬导星仍处于关闭状态。请改回 {0}。</value></data>
   <data name="DriftDecRestore" xml:space="preserve"><value>改回原设置</value></data>
@@ -3245,8 +3246,8 @@
   <data name="DriftStep3" xml:space="preserve"><value>在此连接赤道仪并开启跟踪。</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>按“开始方位角”，查看赤道仪将转向何处，确认没有阻挡后按“转向”。</value></data>
   <data name="DriftStep5" xml:space="preserve"><value>等待测量完成。只稍微转动方位角调节螺丝，然后按“重新测量”。卡片会提示继续转、反向转，或已经转过头。如果提示已到能测量的极限，就不要再转：按“停止”，或按“重新测量”核对。</value></data>
-  <data name="DriftStep6" xml:space="preserve"><value>重复进行，直到方位角显示“完成”。</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>按“开始高度”，用高度调节螺丝做同样的操作。大气折射限制了高度的测量精度：数值接近卡片给出的值时即可停止。</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>重复进行，直到方位角显示“完成”，或在按“停止”后显示“已到能测量的极限”。</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>按“开始高度”，用高度调节螺丝做同样的操作。大气折射限制了高度的测量精度：卡片提示已到能测量的极限时，按“停止”。</value></data>
   <data name="DriftStep8" xml:space="preserve"><value>再测一次方位角，因为转动高度调节螺丝可能带动方位角。</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>如何判断它在起作用</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>出现以下情况说明正常：</value></data>
@@ -3260,11 +3261,11 @@
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差。转向前会征求确认。应先做这一步。</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>用东方或西方的星测量高度误差。转向前会征求确认。应在方位角之后做。</value></data>
   <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动调节螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。当消息栏提示不要转动调节螺丝，或提示已到能测量的极限时，不要转动，直接按下。如果天空已转过很多，会先询问是否转向新的星。</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：PHD2 停止，赤纬导星恢复原样，转向中止。赤道仪不归位，继续跟踪。</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：PHD2 停止，赤纬导星恢复原样，转向中止。赤道仪不归位，继续跟踪。数值已到能测量极限的阶段，此后算作完成。</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>赤道仪转向所示的星。请先确认线缆和镜筒不会受阻。</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>结束该阶段，赤道仪不移动。</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>连接 PHD2 并恢复赤纬导星。此后你自己修改过的设置保持不变。</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中或完成。完成表示低于目标精度。</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中、完成或已到能测量的极限。完成表示低于目标精度。最后一种在数值已到极限的阶段结束后显示（按“停止”或赤道仪转向），同样算作完成。</value></data>
   <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动调节螺丝前后的测量来判断方向。小到与零无法区分的误差会显示为“已到本次测量能分辨的极限”。“上次测得”表示该数值来自按下“重新测量”之前，或来自已停止或失败的阶段：它不是现在的误差，因此不给出转动方向。</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>漂移图</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>每个点是某一帧中该星的赤纬偏移；穿过它们的直线就是漂移。直线越陡，误差越大。</value></data>

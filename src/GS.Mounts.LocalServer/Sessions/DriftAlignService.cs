@@ -1192,7 +1192,9 @@ public sealed class DriftAlignService : IDisposable
             cts = _cts;
             if (problem == DriftNote.MountChanged)
                 Log($"Drift {_stage}: the mount changed: it is at {Describe(info)}, and was at {Describe(_baseline)}");
-            if (problem is { } found) Fail(found, null);
+            // Nothing was left to do in the stage, and the mount is wanted elsewhere: that ends it as Stop would.
+            if (problem == DriftNote.MountChanged && AsNearAsCanBeMeasured()) _stopping = true;
+            else if (problem is { } found) Fail(found, null);
         }
         if (problem is not null) cts?.Cancel();
     }
@@ -1314,12 +1316,18 @@ public sealed class DriftAlignService : IDisposable
             _link = DriftPhdLink.Off;
             if (Phase is not (DriftPhase.Done or DriftPhase.Failed))
             {
+                // Asked while the phase, the note and the figure still stand.
+                var near = AsNearAsCanBeMeasured();
                 Phase = DriftPhase.Idle;
                 _note = DriftNote.None;
                 Retire();
-                if (_stage is { } stage && StageState(stage).Status != DriftStatus.Done)
-                    Set(stage, new DriftStageState(DriftStatus.NotStarted, StageState(stage).ErrorArcminutes));
-                Log($"Drift {_stage}: stopped");
+                if (_stage is { } stage && !StageState(stage).Finished)
+                    Set(stage, new DriftStageState(
+                        near ? DriftStatus.AsNear : DriftStatus.NotStarted, StageState(stage).ErrorArcminutes));
+                Log($"Drift {_stage}: stopped"
+                    + (near
+                        ? FormattableString.Invariant($" as near as can be measured, error {_last:0.0} arcmin")
+                        : ""));
             }
             else if (Phase == DriftPhase.Failed && _stage is { } failed)
                 Set(failed, new DriftStageState(DriftStatus.NotStarted, StageState(failed).ErrorArcminutes));
@@ -1745,6 +1753,15 @@ public sealed class DriftAlignService : IDisposable
         if (_error is { } error) _last = error;
         (_error, _advice, _refraction, _baseTurn) = (null, null, null, null);
     }
+
+    // Called with _gate held: the stage waits for the knob with a figure that this can get no nearer, by the card's own
+    // rule. There is a figure, or advice, only while it waits so. While it is paused there for PHD2, the note is of
+    // that, and what was said of the figure is kept aside.
+    private bool AsNearAsCanBeMeasured() => new DriftState
+    {
+        Note = Phase == DriftPhase.Paused ? _resumeNote : _note, Advice = _advice, ErrorArcminutes = _error,
+        RefractionArcminutes = _refraction
+    }.AsNearAsCanBeMeasured;
 
     private bool Failed(DriftNote note)
     {

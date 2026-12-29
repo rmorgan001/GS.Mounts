@@ -118,9 +118,9 @@ public static class DriftCardView
     /// <summary>The last figure there is, for when none stands now.</summary>
     public static double? LastError(DriftState state) => state.ErrorArcminutes ?? state.LastErrorArcminutes;
 
-    /// <summary>The readout is green: under the target accuracy, by a figure that need not be checked.</summary>
+    /// <summary>The readout is green: the stage is done, by a figure that need not be checked.</summary>
     public static bool ShownAsGood(DriftState state, DriftSettings settings) =>
-        UnderTarget(state, settings) && !DoneOnAStarThatShowedTooLittle(state);
+        state.Phase == DriftPhase.Done && UnderTarget(state, settings) && !DoneOnAStarThatShowedTooLittle(state);
 
     /// <summary>The error is known and under the target accuracy.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
@@ -128,22 +128,18 @@ public static class DriftCardView
         && error + (state.RefractionArcminutes ?? 0) < settings.TargetAccuracyArcminutes;
 
     /// <summary>
+    /// The stage waits for the knob with a figure under the target, which was too noisy to end it: there is nothing to
+    /// turn, and the figure is to be measured again.
+    /// </summary>
+    public static bool UnderTargetButNotDone(DriftState state, DriftSettings settings) =>
+        state.Phase == DriftPhase.Adjusting && UnderTarget(state, settings);
+
+    /// <summary>
     /// Which way to turn is worth saying: not once under the target, nor once the figure is as small as refraction
     /// lets it be told, nor of a stage that has been stopped.
     /// </summary>
     public static bool Advises(DriftState state, DriftSettings settings) =>
-        state.Advice is not null && !PuttingBack(state) && !UnderTarget(state, settings) && !LostInRefraction(state);
-
-    // No larger than what refraction alone can read as.
-    private static bool LostInRefraction(DriftState state) => state.ErrorArcminutes <= state.RefractionArcminutes;
-
-    /// <summary>
-    /// The figure is as near as this can measure, so there is nothing to turn: the advice says so, or it is lost in
-    /// refraction, when no advice is shown. Not so by a star that showed too little, whose figure is not to be trusted.
-    /// </summary>
-    public static bool AsNearAsCanBeMeasured(DriftState state) =>
-        state.Note != DriftNote.StarShowsTooLittle
-        && (state.Advice == NudgeAdvice.AsNearAsMeasured || LostInRefraction(state));
+        state.Advice is not null && !PuttingBack(state) && !UnderTarget(state, settings) && !state.LostInRefraction;
 
     /// <summary>A stage's last error, as the panel shows it, or null before there is one.</summary>
     public static string? Error(DriftStageState stage) => stage.ErrorArcminutes is { } e ? Arcminutes(e) : null;
@@ -162,7 +158,7 @@ public static class DriftCardView
     /// </summary>
     public static string PhaseKey(DriftState state) =>
         state.Phase != DriftPhase.Adjusting ? "DriftPhase" + state.Phase
-        : AsNearAsCanBeMeasured(state) ? "DriftPhaseAdjustingAsNear"
+        : state.AsNearAsCanBeMeasured ? "DriftPhaseAdjustingAsNear"
         : ForStage(NothingToCompare(state) ? "DriftPhaseAdjustingFirst" : "DriftPhaseAdjusting", state.Stage);
 
     // The figure stands and came with no advice. Once Measure again is pressed the advice goes too, but the figure is
@@ -193,10 +189,10 @@ public static class DriftCardView
     /// <summary>
     /// The key of Measure again's tooltip, which names the knob while a stage runs, unless none is to be turned.
     /// </summary>
-    public static string MeasureAgainHintKey(DriftState state) =>
+    public static string MeasureAgainHintKey(DriftState state, DriftSettings settings) =>
         state is not { Running: true, Ending: false, Stage: { } stage } ? "HintDriftMeasureAgain"
         : state.Note == DriftNote.StarShowsTooLittle ? "HintDriftMeasureAgainFresh"
-        : AsNearAsCanBeMeasured(state) ? "HintDriftMeasureAgainCheck"
+        : UnderTargetButNotDone(state, settings) || state.AsNearAsCanBeMeasured ? "HintDriftMeasureAgainCheck"
         : ForStage("HintDriftMeasureAgain", stage);
 
     /// <summary>The key for a stage's status.</summary>
@@ -236,12 +232,15 @@ public static class DriftCardView
     /// The button to press next, which the card marks; null while there is none, and while the one it would be is
     /// greyed, as all are until PHD2 has been put back.
     /// </summary>
-    public static DriftButton? NextButton(DriftState state) => state.Phase switch
+    public static DriftButton? NextButton(DriftState state, DriftSettings settings) => state.Phase switch
     {
         DriftPhase.AwaitingConfirm => Confirming(state) ? DriftButton.Slew : null,
-        // As near as can be measured, Stop and Measure again are both right, so neither is marked.
+        // As near as can be measured, Stop and Measure again are both right, so neither is marked. Under the target the
+        // figure is to be measured again all the same: one with less noise can still end the stage as done.
         DriftPhase.Adjusting =>
-            CanMeasureAgain(state) && !AsNearAsCanBeMeasured(state) ? DriftButton.MeasureAgain : null,
+            CanMeasureAgain(state) && (UnderTargetButNotDone(state, settings) || !state.AsNearAsCanBeMeasured)
+                ? DriftButton.MeasureAgain
+                : null,
         _ => CanStart(state) ? NextStart(state) : null
     };
 
@@ -251,8 +250,8 @@ public static class DriftCardView
     public static DriftButton? NextStart(DriftState state)
     {
         if (state.Phase == DriftPhase.Failed || DoneOnAStarThatShowedTooLittle(state)) return StartOf(state.Stage);
-        if (state.Azimuth.Status != DriftStatus.Done) return DriftButton.StartAzimuth;
-        if (state.Altitude.Status != DriftStatus.Done) return DriftButton.StartAltitude;
+        if (!state.Azimuth.Finished) return DriftButton.StartAzimuth;
+        if (!state.Altitude.Finished) return DriftButton.StartAltitude;
         // Turning the altitude knob can move azimuth, so it is worth one more run, unless azimuth was the last one run.
         return state.Stage == DriftStage.Azimuth ? null : DriftButton.StartAzimuth;
     }
@@ -261,9 +260,8 @@ public static class DriftCardView
     public static DriftButton StartOf(DriftStage? stage) =>
         stage == DriftStage.Altitude ? DriftButton.StartAltitude : DriftButton.StartAzimuth;
 
-    /// <summary>Both stages are done.</summary>
-    public static bool BothDone(DriftState state) =>
-        state.Azimuth.Status == DriftStatus.Done && state.Altitude.Status == DriftStatus.Done;
+    /// <summary>Both stages are finished: each is done, or as near as can be measured.</summary>
+    public static bool BothDone(DriftState state) => state.Azimuth.Finished && state.Altitude.Finished;
 
     /// <summary>The stage is done, but by a figure not to be relied on: it is worth running again.</summary>
     public static bool DoneOnAStarThatShowedTooLittle(DriftState state) =>

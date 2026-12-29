@@ -108,6 +108,8 @@ public sealed class DriftCardPageTests
         // Already as near as it can be told: no way to turn is given.
         page.ShouldNotContain("the other way");
         (await Front(state with { Azimuth = new DriftStageState(DriftStatus.Done, 1) })).ShouldNotContain("Azimuth is not Done");
+        (await Front(state with { Azimuth = new DriftStageState(DriftStatus.AsNear, 3) }))
+            .ShouldNotContain("Azimuth is not Done");
         (await Front(state with { ErrorArcminutes = 9 })).ShouldContain("turn the altitude knob the other way");
     }
 
