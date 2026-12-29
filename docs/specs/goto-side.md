@@ -1,0 +1,581 @@
+# GS.Mounts – GoTo Side Near the Meridian
+
+Corrected copy of 29 Dec 2026, checked against the code of GS.Mounts 0.1.15. The changes from the first copy, and the
+questions still open, are listed at the end.
+
+## Summary
+
+A per-slot setting decides which pointing state a German equatorial mount uses when a GoTo or `DestinationSideOfPier`
+target lies inside the hour angle limit on its side of the meridian. The default is **Keep current side**, which is how
+GS.Mounts chooses today, so existing installs keep their choice of side. Two things change for every option, the default
+included: the tracking-limit guard, on at 10 minutes, and a SideOfPier write just past the west limit (both under Rules
+for every option). Normal side, keep for small moves is the alternative for imaging with NINA. Outside the limits there
+is only one valid pointing state, and the setting has no effect. The hour angle limits default to 15° on each side, so
+by default the setting covers targets within an hour of the meridian.
+
+## Background
+
+GSServer 1.2.2.7 chose the side with the shorter RA-axis move inside its flip angle. From a park on the west side of the
+pier (RA axis 5.75°, Dec axis 130°), a target less than an hour east of the meridian went through the pole to the
+post-flip side, so NINA never flipped. GSServer 1.2.3.7 keeps the current side instead, and a user’s tests on an EQ8-R
+(3, 4, 23 and 26 Dec 2026) confirmed it fixes that case. They also showed the cost of keep-side: from the west side of
+the pier, targets up to 45 minutes west of the meridian stayed counterweight-up, so NINA flipped almost at once.
+
+## Current behaviour in GS.Mounts
+
+GS.Mounts already implements Keep current side. The setting adds the other options without changing these parts:
+
+- `AxisGeometry.GermanTarget` keeps the current side inside the flip limits, takes the normal side from the pole
+  (`IsNearPole` and outside the flip limits), and takes the other side for a forced flip.
+- Slews and `DestinationSideOfPier` both go through `AxisGeometry.SlewTarget`.
+- `SlewGoal.Equatorial` chooses the side once per slew; `SameSide` keeps it for later corrections.
+- `PointingLayer.SideOfPier` returns without moving when the mount is already on the requested side.
+- `GeometryOptions` has separate `HourAngleLimitEastDegrees` and `HourAngleLimitWestDegrees`, 15° each by default
+  (LimitSettings in SlotSettings); TrackingLimitDegrees defaults to 0, at most 15.
+- A sync (`MountSync.Apply`) takes the nearer solution when the counterweight is up and the position is within 30°.
+  Otherwise it asks `SlewTarget`, so today it follows the keep-side rule.
+- There is no pending flip: a SideOfPier write starts its slew at once.
+- The spiral search and drift alignment slew through the ordinary GoTo (`SlewToCoordinatesAsync`). The spiral refuses a
+  point that would change side only while its Limits box is ticked (`MountPanel.WouldFlip`).
+
+## Options
+
+- **Normal side, keep for small moves**
+  - Enum value: `NormalKeepSmall`
+  - Behaviour inside the limits: Normal (counterweight-down) side, except stay on the current side when the target is
+    less than `KeepSideMaxMoveDegrees` on the sky from where the mount points
+  - Best for: Imaging with NINA, or any program that flips by writing SideOfPier: the side matches what the program
+    expects, and a re-centre never switches
+  - Cost: One threshold to explain. A flip asked for by sending the GoTo again does not happen, because that is a small
+    move
+- **Normal side**
+  - Enum value: `Normal`
+  - Behaviour inside the limits: Always the normal side
+  - Best for: Simplest rule. The only option under which sending the GoTo again after the meridian flips the mount
+  - Cost: A re-centre between the meridian and NINA’s flip flips the mount itself
+- **Keep current side (default)**
+  - Enum value: `KeepCurrent`
+  - Behaviour inside the limits: Stay on the current side whenever it is valid (today’s behaviour)
+  - Best for: Fewest pole crossings
+  - Cost: From the west side, targets up to an hour west stay counterweight-up and NINA flips at once. A GoTo sent again
+    after the meridian does not flip until the target is past the west limit
+- **Shortest move**
+  - Enum value: `Shortest`
+  - Behaviour inside the limits: The side with the smaller RA-axis move (GSServer 1.2.2.7)
+  - Best for: Visual use
+  - Cost: From park, eastern targets go to the post-flip side; NINA never flips
+
+A sync and a guide pulse (a dither) choose no side under any option.
+
+## Rules for every option
+
+- **Scope.** Only German equatorial mounts, and only when both solutions are inside the flip limits. AltAz and fork
+  paths are unchanged, and so are the horizon limit, Apply the horizon limit to slews, axis travel, the largest sync and
+  park and home (fixed axes). The east limit governs a target that has yet to cross the meridian and the west limit one
+  that has crossed it, so the setting applies only on a side whose limit is above 0. With an east limit of 0, eastern
+  targets always go to the normal side whatever the option. The same holds below the pole: a circumpolar target near
+  lower culmination is in a choice zone too. A slew to altitude and azimuth on a German mount makes the same choice,
+  without the guard.
+- **Forced flip.** A `SideOfPier` write, the UI flip button or the Mount API flip command always takes the other side. A
+  write to the side the mount is on does nothing, wherever the mount stands. With the counterweight up past the west
+  limit but within the tracking allowance, a write to the other side, which there is the normal (counterweight-down)
+  one, flips the mount instead of being refused (there is a tracking allowance only while Limits On is ticked and the
+  meridian action is not Do nothing, as in the existing limit code), so a client’s late flip still works. The flip
+  button is offered there too (`CanFlipSideOfPier`). Anywhere else outside the flip limits a write to the other side is
+  refused, as it is today: from the counterweight-down side, from past the tracking limit, and past the west limit when
+  there is no tracking allowance.
+- **At the pole.** Within 1° of the pole and outside the flip limits (home, or a park at the pole), the mount has no
+  side: use the normal side. Shortest move skips this rule.
+- **One selection.** Slews and `DestinationSideOfPier` all call `AxisGeometry.SlewTarget`. Each caller says how the side
+  is to be chosen: by the setting (a GoTo from a client or the page, and `DestinationSideOfPier`), keep the current side
+  (a sync, a spiral point), or the normal side (drift alignment, and the offer before a PEC capture). GS.Mounts has no
+  pending flip to consume: a SideOfPier write starts its slew at once, and `DestinationSideOfPier` changes nothing.
+- **Chosen once per slew.** Spiral search points always keep the current side, like a sync: with its Limits box ticked
+  the spiral refuses a point that needs a meridian flip, and a side option must not make more points need one. Its check
+  (`MountPanel.WouldFlip`) is made with the same keep-side choice. A sync never uses the option. It is resolved as it is
+  today: by the nearer solution when the counterweight is up and the position is within 30°, and otherwise by the
+  keep-side rule, because choosing the other side would move the axes’ zero by up to 180°. Precision corrections keep
+  the side chosen at the start (`SameSide`), whatever the option.
+- **Tracking-limit guard.** If the chosen side would reach the tracking limit within TrackingLimitMarginMinutes of
+  tracking (default 10, 0 turns the guard off), and the other solution would not, use the other one. The only limit
+  ahead of a tracking mount is the western one (west limit plus the tracking allowance, as in
+  DegreesAheadToHourAngleLimit), so there is no east-side check. Not applied to a forced flip, or to a slew to altitude
+  and azimuth, which ends with tracking off. `AxisGeometry` cannot work the guard out alone: it has the hour angle
+  limits, but not the tracking limit, Limits On, the meridian action or the tracking rate. `PointingLayer` passes it the
+  degrees of tracking wanted ahead (the margin at the selected tracking rate) and the allowance. That is the allowance
+  the limit headroom gauge uses (`Meridian` and `Headroom` in PointingLayer), so the guard, the gauge and the limit
+  action always agree. The guard is off with Limits On unticked or the meridian action set to Do nothing; the decision
+  line then says GuardInactive. It is not switched off by the mount being parked, or by tracking being off, when
+  `DestinationSideOfPier` is asked: the answer is for the GoTo that would follow, which tracks.
+- **Logging.** Every decision, flip request, sync and side change is written to the session log at Information, as set
+  out under Logging and diagnostics.
+
+## Settings and Setup page
+
+| Setting | Type | Default | Range |
+| --- | --- | --- | --- |
+| `GotoSideNearMeridian` | enum `GotoSide` | `KeepCurrent` | the four options |
+| `KeepSideMaxMoveDegrees` | double, degrees | 5 | 0.5 to 15 |
+| `TrackingLimitMarginMinutes` | double, minutes | 10 | 0 to 60; 0 turns the guard off |
+
+- Per slot, in `SlotSettings`: the option and the threshold with the hour angle limits (`LimitSettings`), the margin
+  with the tracking limit (`LimitActionSettings`). `PointingOptionsFactory` maps the first two into `GeometryOptions`
+  and the margin into `PointingOptions`, beside `TrackingLimitDegrees`.
+- No schema-version bump and no migration: a file without the three fields reads as the defaults, as `pec.lineagesEnded`
+  was added (docs/specs/settings.md, which gets a line for these). A bump would stop an older version of GS.Mounts
+  saving the file.
+- `SettingsValidator` checks the ranges of the threshold and the margin.
+- GSServer import: no equivalent setting, so the slot’s own values are left as they are.
+- On `/mount/{slot}/setup`, next to the hour angle limits: a dropdown with a one-line description per option, and the
+  threshold field shown only for Normal side, keep for small moves. Both are greyed out only while both hour angle
+  limits are 0. A note under them shows where the choice applies, for example “Choice applies to targets within 0° east
+  / 15° west of the meridian”. The margin sits next to the tracking limit, with the help text “Set this longer than your
+  imaging software’s delay after the meridian plus your longest exposure.”
+
+## Implementation
+
+- `src/GS.Mounts.Core/Pointing/GotoSide.cs` (new): The enum
+- `src/GS.Mounts.Core/Pointing/GeometryOptions.cs`: `GotoSideNearMeridian` and `KeepSideMaxMoveDegrees`, with defaults
+- `src/GS.Mounts.Core/Pointing/PointingOptions.cs`: `TrackingLimitMarginMinutes`, beside `TrackingLimitDegrees`
+- `src/GS.Mounts.Core/Pointing/AxisGeometry.cs`: `SlewTarget` takes how the side is to be chosen and what the guard
+  needs. `GermanTarget` switches on it after the existing checks for one solution, a target at the pole and a forced
+  flip. It returns its reason with the target and writes no log line
+- `src/GS.Mounts.Core/Pointing/SlewGoal.cs`: `Equatorial` and `Horizontal` pass the choice and the guard through, and
+  keep the reason of the first choice
+- `src/GS.Mounts.Core/Pointing/MountSync.cs`: `Apply` (line 105) asks `SlewTarget` for the keep-side choice whatever the
+  option; the `SyncSide` line
+- `src/GS.Mounts.Core/Pointing/PointingLayer.cs`: Works out the guard’s degrees and allowance. A slew entry that takes
+  the choice, for the spiral and drift alignment. SideOfPier setter and `CanFlipSideOfPier`: allow the flip to the
+  normal side within the tracking allowance (today both require IsWithinFlipLimits, lines 1307 and 1276). The
+  session-log lines from Logging and diagnostics, written once for each GoTo, question and write
+- `src/GS.Mounts.Abstractions/Settings/SlotSettings.cs`: Three settings, no schema bump
+- `src/GS.Mounts.Abstractions/Settings/SettingsValidator.cs`: The ranges of the threshold and the margin
+- `src/GS.Mounts.Infrastructure/Pointing/PointingOptionsFactory.cs`: Map the settings into `GeometryOptions` and
+  `PointingOptions`
+- `src/GS.Mounts.LocalServer/Sessions/MountConnection.cs`: The copy of settings changed while connected (about line 673)
+  takes the three new values, so a change applies to the next GoTo without a reconnect
+- `src/GS.Mounts.LocalServer/Web/MountPanel.cs`, `IMountPanel`, `MountDashboardViewModel.cs`: The spiral’s check
+  (`WouldFlip`) and its slew use the keep-side choice
+- Setup page in `src/GS.Mounts.WebUI`: Dropdown, threshold field and margin field
+- `docs/specs/settings.md`: The three fields
+
+The decision in `GermanTarget`, after the existing checks for one solution, a target at the pole and a forced flip:
+
+```csharp
+var atPole = IsNearPole(currentApp) && !IsWithinFlipLimits(current);
+var smallMove = SpiralSearch.Separation(Pointing(current), Pointing(primary))
+                < options.KeepSideMaxMoveDegrees;
+var useOther = choice switch
+{
+    GotoSide.Shortest        => IsNearerOnAxis1(other, primary, current),
+    _ when atPole            => false,
+    GotoSide.Normal          => false,
+    GotoSide.NormalKeepSmall => otherIsPresentSide && smallMove,
+    GotoSide.KeepCurrent     => otherIsPresentSide,
+    _                        => false
+};
+var chosen = useOther ? other : primary;
+var rival = useOther ? primary : other;
+if (guard is { } wanted && Ahead(chosen) < wanted && Ahead(rival) >= wanted) chosen = rival;
+return chosen;
+```
+
+- `choice` is what the caller asked for: the setting’s option, or Keep current side or Normal side when the caller fixes
+  it.
+- `Pointing(x)` is `ToEquatorial(MountToApp(x), 0)`, so the small move is measured on the sky with the helper the spiral
+  already has. RA-axis travel alone would count a 40° move in declination as small, and a 1° move at declination +85° as
+  11°.
+- `guard` is the degrees of tracking wanted ahead, null when the guard is off. `Ahead(x)` is
+  `DegreesAheadToHourAngleLimit(x.Axis1Degrees, allowance)`.
+- Shortest move is tested first, so it skips the pole rule.
+
+## Tests
+
+Run each case for every option, at latitudes 44° N and 44° S, with east and west hour angle limits of 15° and a tracking
+limit of 10°. Add them beside the existing `AxisGeometry` and `PointingLayer` tests. The park is on the west side of the
+pier: RA axis 5.75°, Dec axis 130°. At 44° S each case starts from the mirror image and ends on the same kind of side;
+only the names of the pier sides are exchanged.
+
+1. From the park, GoTo a target 30 minutes east of the meridian.
+2. From the same park, GoTo a target 30 minutes west.
+3. From home, GoTo a target 5 minutes east.
+4. On the normal side on a target 30 minutes east, write SideOfPier to flip to the counterweight-up side, then GoTo the
+   same target again. The other way, flipped from the counterweight-up side to the normal side, every option stays on
+   the normal side.
+5. A 2° re-centre near the meridian: (a) from the normal side at 1° east to a target 1° west; (b) from the
+   counterweight-up side at 3° west to a target 5° west.
+6. `DestinationSideOfPier` before each GoTo equals the side the GoTo ends on. Asked while parked, it equals the side of
+   the GoTo made after the unpark.
+7. With the tracking limit set to 0, from the pre-flip side at 13° west, GoTo a target 14° west (1°, about 4 minutes,
+   from the limit). Repeat with the margin at 0.
+8. Both hour angle limits at 0: the setting has no effect.
+9. Sync, with the option Normal side and No sync past the meridian unticked (its default): from the normal side at 2°
+   east, sync to a position 3° west. The side is unchanged and axis 1 changes by about 5°, not 175°. A sync from the
+   counterweight-up side within 30° is resolved before any option is looked at, so it cannot show this.
+10. `DestinationSideOfPier` asked while a flip is under way changes nothing: the flip ends on the side asked for.
+11. A flip asked for by the GoTo alone: from the pre-flip side at 5° west, GoTo the same target again.
+12. Below the pole: from the park, GoTo a target at declination +70° that is 30 minutes short of lower culmination.
+
+The side each case ends on, N for the normal (counterweight-down) side and U for the counterweight-up side:
+
+| Case | Keep current side | Normal side | Normal side, keep for small moves | Shortest move |
+| --- | --- | --- | --- | --- |
+| 1 | N | N | N | U |
+| 2 | U | N | N | N |
+| 3 | N | N | N | N |
+| 4 | U | N | U | U |
+| 5a | U, side kept | N, side changed | U, side kept | U, side kept |
+| 5b | U | N | U | U |
+| 7, margin 10 | N, reason Guard | N | N, reason Guard | N, reason Guard |
+| 7, margin 0 | U | N | U | U |
+| 8 | N | N | N | N |
+| 11 | U, no flip | N, flips | U, no flip | U, no flip |
+| 12 | U | N | N | U |
+
+The table was worked out by hand from `GermanTarget` as it is now and from the rules above. A test that disagrees with
+it is to be understood before either is changed.
+
+Asymmetric limits, for every option:
+
+- East 0°, west 15°: from the park, GoTo a target 30 minutes east. N under every option: there is one solution.
+- East 0°, west 15°: from the park, GoTo a target 30 minutes west. As case 2.
+- East 15°, west 0°: from the park, GoTo a target 30 minutes east. As case 1. The guard does not act: with the 10°
+  tracking limit the normal side has 70 minutes of tracking ahead.
+
+SideOfPier past the west limit (west limit 15°, tracking limit 10°):
+
+- On the pre-flip side at 18° west, counterweight up, write the other side. Expect a flip to the counterweight-down
+  side, and the flip button offered.
+- There, write the side the mount is on. Nothing happens, and it is not an error.
+- On the counterweight-down side at 18° west, write the other side. Expect it to be refused.
+- Standing at 26° west with the counterweight up, where the limit action has stopped tracking: a write to the other side
+  is refused, and a write to the side the mount is on does nothing.
+- With Limits On unticked, or the meridian action Do nothing, at 18° west on the pre-flip side: a write to the other
+  side is refused, as today.
+
+Existing tests: `AxisGeometry` tests are not affected, because the guard acts only when `PointingLayer` passes it. A
+`PointingLayer` test that slews from the pre-flip side to a target with under 10 minutes of tracking before the limit
+(12.5° to 15° west with no tracking limit) now ends on the normal side, by the guard. Such a test is changed knowingly.
+Any other failure points to a change in `GermanTarget` that alters Keep current side.
+
+## Related features
+
+### Headroom checks for long tracking jobs
+
+- **PEC capture and resync.** Before starting, compare the tracking headroom to the meridian limit with the planned
+  length (worm period × turns, plus one minute). If it is shorter, the card says how many minutes are left and offers to
+  slew to the normal side first, or to start anyway.
+- **Drift alignment.** Its GoTo always asks for the normal side, whatever the option (`SessionDriftMount.SlewTo` passes
+  that choice). It picks the star so that the stage’s planned length fits in the headroom; if no star fits, it says so
+  before slewing.
+- Both use the same headroom as the guard and the limit headroom gauge, and are skipped when that headroom is not
+  active.
+
+### Flip overdue notice
+
+- On the pre-flip side past the meridian, when the headroom falls below `TrackingLimitMarginMinutes` and no SideOfPier
+  write or flipping GoTo has been asked for, raise a Warning notice: “Meridian limit in N min — no flip requested”.
+- It goes through the existing notices, the alert centre and phone alerts, clears when the mount flips or stops
+  tracking, and is raised once per crossing.
+- Session log line `FlipOverdue` (Warning) with minutes left, hour angle, side, and the last client that slewed or
+  synced.
+- Off when the headroom is not active.
+
+### Show the side before a GoTo
+
+- The GoTo dialog on the Actions card shows the side the slew will end on and why, for example “Will end on pierWest
+  (counterweight down) — keeps the current side”, updated as the coordinates change.
+- The no-motion check that `SlewToCoordinates` already makes (`SlewProblem` in PointingLayer, the preview before it
+  moves) returns the side, the reason code, and whether the guard changed it. A preview writes no decision line.
+- The Mount API exposes the same preview, so scripts and support can see a decision without moving the mount.
+
+### GSServer import
+
+- HourAngleLimit: HourAngleLimitEastDegrees and HourAngleLimitWestDegrees, both the same value
+- AxisTrackingLimit: TrackingLimitDegrees, capped at 15
+- (no setting): GotoSideNearMeridian, KeepSideMaxMoveDegrees and TrackingLimitMarginMinutes are left as the slot has
+  them
+
+The import report lists each mapped value and says when the tracking limit was capped. The cap is new work: today a
+tracking limit over 15 fails the settings check, and the import refuses the whole limit-action item, its action and park
+position with it (`GsServerImport`, `GsServerSettingsMap.MeridianAction`).
+
+### Simulator meridian test preset
+
+- A Simulator-only button, “Meridian test”, that sets up the cases from a user’s reports: a target 10 minutes east of
+  the meridian, starting from a park on the west side of the pier, or one on the east side.
+- A second target, two minutes east, crosses the meridian while you watch. A faster Simulator clock would not help: the
+  meridian comes by the server’s clock, not the Simulator’s.
+- It logs `GotoSideSettings` and a marker line, so a test log is easy to find.
+
+### ConformU per option
+
+- `tools/verify.ps1` runs ConformU once per GoTo side option on a Simulator slot, at 44° N and 44° S, and keeps each
+  run’s report.
+- A run fails if SideOfPier and DestinationSideOfPier disagree.
+- In a ConformU log of mount 1 (ConformU_Logs, run 1), ConformU asks `DestinationSideOfPier` at 2 hours of hour angle,
+  outside a 15° zone; only its SideOfPier write test tracks through the meridian. So these runs show that nothing is
+  broken, and agreement inside the zone is shown by test 6. A run takes over 25 minutes, so eight take over three hours:
+  they are run on request, not with every verify.
+
+### Release note and help
+
+- The release notes say what the setting does, that the default keeps today’s choice of side, what changes for every
+  option (the guard and the late flip), and when to choose another option.
+- The Help section starts with a short “What changed” box linking to the full section, for the first two releases after
+  this one.
+
+## Logging and diagnostics
+
+A user’s session log alone must show why the mount went to each side, without a monitor log or a rerun. Every line below
+goes to the session log at Information (Warning where marked), so it is there at the default log level users send in.
+
+### Format
+
+- One line per event, pipe-separated fields in a fixed order, like the GSServer session log, so GS.WebTools and other
+  analyzers can read them.
+- Numbers in invariant culture (decimal point, not comma) whatever the PC’s language. Angles in degrees to 4 decimals,
+  times in UTC with milliseconds.
+- Each line names the slot and carries an id. A GoTo’s is its slew’s, a `DestinationSideOfPier` question has its own,
+  and a SideOfPier write shares one with the flip it starts and that flip’s result. A GoTo’s line also names the
+  question, if one was asked for the same coordinates (within 1 arc minute) in the minute before it, so a support reply
+  can follow one target from question to result.
+- One line for each event. The choice is worked out more than once for a slew (the check that the target can be reached,
+  the slew’s own aim, the planner), and again by the page for its flip button and by a preview. None of those writes a
+  line: `GermanTarget` returns its reason, and the caller that is the event writes it.
+- A program may ask `DestinationSideOfPier` every second. The same question with the same answer is written once, and
+  again only when the answer or its reason changes, or after a minute.
+
+### Lines
+
+- **Settings at connect and on every change**
+  - Name: `GotoSideSettings`
+  - Fields: Option, KeepSideMaxMoveDegrees, TrackingLimitMarginMinutes, east and west hour angle limits, tracking limit,
+    meridian limit action and park name, latitude, the selected park position and its side
+- **Each side decision (GoTo, DestinationSideOfPier, forced flip)**
+  - Name: `GotoSideDecision`
+  - Fields: Id, caller, target RA/Dec, hour angle, current mount and app axes, current side, both candidates (axes and
+    side), RA-axis move to each, distance on the sky, small-move result, pole rule used, headroom in minutes for each
+    candidate, guard used, chosen side, reason
+- **A target with one solution**
+  - Name: `GotoSideDecision`
+  - Fields: Same line, reason `OutsideLimits`, candidates for the other side left empty
+- **SideOfPier write**
+  - Name: `SideOfPierRequest`
+  - Fields: Id, requested side, current side, hour angle, inside flip limits, inside tracking allowance, result (`Flip`,
+    `NoChange`, `Refused`) and refusal reason
+- **Flip finished or stopped**
+  - Name: `SideOfPierResult` (Warning if not completed)
+  - Fields: Id, side before and after, seconds taken, how it ended (completed, aborted, limit action, fault)
+- **Sync**
+  - Name: `SyncSide`
+  - Fields: Side before, side kept, size of the sync on each axis
+- **Side changed, from the axes**
+  - Name: `SideOfPierChanged`
+  - Fields: Old and new side, Dec axis angle, during a slew or not, slew id
+- **DestinationSideOfPier did not match**
+  - Name: `GotoSideMismatch` (Warning)
+  - Fields: Id, the question’s id, predicted side and reason, side the GoTo ended on and reason. Written only for a GoTo
+    that names a question
+- **Approaching the meridian limit**
+  - Name: `MeridianHeadroom`
+  - Fields: Minutes left, logged when it falls below the margin, below 5 minutes, and at the limit, with the action
+    taken (Warning at the limit)
+
+Reason codes: `OutsideLimits`, `ForcedFlip`, `AtPole`, `TargetAtPole`, `KeepCurrent`, `Normal`, `SmallMove`, `Shortest`,
+`Guard`.
+
+`GuardInactive` is logged as an extra flag when the headroom is not active (Limits On unticked or meridian action Do
+nothing), and `SpiralKeepSide` when a spiral search point kept its side.
+
+### Not in the session log
+
+Precision-correction steps and position polls stay at Debug, so a night’s session log stays readable.
+
+### Support snapshot and checks
+
+- The support snapshot includes the slot’s GoTo-side settings and the last 50 decision lines.
+- Tests check that every reason code produces its line, that fields parse with invariant culture under a French locale,
+  that one GoTo writes one decision line, that a GoTo’s line names the question asked just before it, and that a flip’s
+  request and result share an id.
+
+## Help and tour
+
+A user who has never heard of “pier side” should be able to pick the right option and understand what the mount does
+near the meridian. Everything below is written in all five help languages (`HelpEn`, `HelpDe`, `HelpFr`, `HelpIt`,
+`HelpZh`) and tour resources, in short sentences that also read well through `TourSpeech`.
+
+### Field help on the Setup page
+
+Each field gets a `FieldHelp` note of one or two sentences, ending with a link to the help section.
+
+- Flip Angle East / West: How far either side of the meridian the mount may choose either side of the pier. 15° is one
+  hour.
+- GoTo side near the meridian: Which side a GoTo uses when it has a choice. Keep current side is the safe default; for
+  imaging with automatic meridian flips, Normal side, keep for small moves usually works best. If your program flips by
+  sending the GoTo again, choose Normal side.
+- Keep the side for moves under: A re-centre smaller than this on the sky never changes side.
+- Tracking limit margin: A GoTo avoids a side that would reach the meridian limit within this time. Set it longer than
+  your imaging software’s delay after the meridian plus your longest exposure. 0 turns it off.
+
+### Help page section: “GoTo side near the meridian”
+
+A new subsection under Limits (`id="goto-side"`), with:
+
+1. **The two ways to point.** A German equatorial mount can reach a target near the meridian from either side of the
+   pier: counterweight down (the normal side) or counterweight up. A drawing shows both, labelled with ASCOM’s pierEast
+   and pierWest and with plain words (“telescope east of the pier, looking west”).
+2. **Flip angles in time.** What the east and west limits mean, with a worked example: at 15°, a target is in the choice
+   zone for one hour either side of the meridian. What 0 means on each side.
+3. **Each option** with one scenario: what happens when a NINA sequence starts from park 30 minutes before the meridian,
+   and when it re-centres just after it.
+4. **Which should I choose?** A short table: imaging with a program that flips by writing SideOfPier (NINA); imaging
+   with a program that flips by sending the GoTo again (Normal side, or a west flip angle of 0 with a tracking limit);
+   visual observing; mixed use; no flip angle (0/0). SGP and APT are named in a row only once it is confirmed how each
+   flips.
+5. **How it fits with the limits.** A timeline drawing of one target from rising to setting: choice zone, meridian, the
+   imaging software’s flip, the west limit, the tracking allowance, and the meridian limit action. It shows where the
+   margin sits and why a late flip still works within the tracking allowance.
+6. **Troubleshooting.** Symptom, cause and fix for:
+   - “My imaging software says no flip is needed” (the mount is already on the post-flip side; Shortest move or a park
+     on that side).
+   - “The mount flips right after a GoTo” (Keep current side from the pre-flip side).
+   - “The mount stopped or parked at the meridian” (tracking limit, margin, or a flip that was too late).
+   - “A flip was refused” (past the tracking limit, or asked for from the counterweight-down side outside the flip
+     angle).
+   - “My imaging software’s flip did nothing” (it flips by sending the GoTo again, under an option that keeps the side).
+   - How to find the decision in the log, and what its fields mean.
+7. **Glossary.** Pier side, pointing state, counterweight up/down, meridian flip, hour angle, flip angle, tracking
+   limit.
+
+### Tours
+
+- **Setup page tour.** After `SetupLimits`, three steps for the new fields: `SetupGotoSide`, `SetupKeepSideMove`,
+  `SetupTrackingMargin`. Each card explains the field in two or three sentences and points to the Help section. Passed
+  over for fork and altazimuth mounts, where the fields are hidden.
+- **New topic tour, “Meridian flips”** (`TourTopic` named `MeridianFlips`, menu text `TourTopicMeridianFlips`), across
+  pages:
+  1. A card with no selector showing the two-pointing-states drawing.
+  2. Setup, Limits card: the flip angles east and west.
+  3. Setup: GoTo side near the meridian, with the recommendation for imaging.
+  4. Setup: the tracking limit and the margin.
+  5. Setup: the meridian limit action (stop, park or nothing).
+  6. Main tab: the flip angles dial and its countdown.
+  7. Main tab: the limit headroom gauge.
+  8. Actions card: Flip SoP and its thumbs-up and tick states.
+  9. Notices: what a limit notice looks like (sample, as `Sample: true`).
+  10. A closing card linking to the Help section.
+- **Setup wizard, Limits step.** The coach card asks “Do you image with automatic meridian flips?” Yes sets Normal side,
+  keep for small moves; No keeps Keep current side. It shows one sentence about what each choice means; the one for Yes
+  says to choose Normal side instead if the program flips by sending the GoTo again.
+
+### Done when
+
+- Every new field has a `FieldHelp` note, and its link opens the Help section at `#goto-side`.
+- The Help section, both drawings, the tour steps and the wizard text exist in all five languages.
+- The topic tour runs end to end on a German equatorial Simulator slot and passes over the German-only steps on an
+  altazimuth slot.
+- Each troubleshooting entry matches a real log line or notice text.
+
+## Decisions
+
+- Default: `KeepCurrent` (decided 29 Dec 2026). `NormalKeepSmall` stays available as an option.
+
+* Threshold defaults confirmed: 5° and 10 minutes (29 Dec 2026).
+
+Decided 29 Dec 2026, on the review of this spec:
+
+- Small moves are measured on the sky, not by RA-axis travel. The default stays 5°.
+- The margin stays at 10 minutes, so the guard acts for every option, the default included. The summary and the release
+  note say so.
+- No schema-version bump: the three fields read as their defaults when a file lacks them.
+- The four options stay as they are. A program that flips by sending the GoTo again needs Normal side, or a west flip
+  angle of 0 with a tracking limit, and the help says so. SGP and APT are not named until it is known how each flips.
+- The rest of the corrected copy is accepted as it stands, with the choices listed under Changes in this copy.
+
+## Open questions
+
+1. How do SGP and APT flip: by writing SideOfPier, or by sending the GoTo again? And does NINA write SideOfPier whenever
+   the mount allows it? This is a fact to find, not a choice: the help table names a program only once it is known. Not
+   checked.
+
+## Changes in this copy
+
+Corrections of fact, each checked in the code:
+
+- Summary, Tests and release note: the default keeps today’s choice of side, but the guard and the late flip change
+  behaviour for every option.
+- Guard: `AxisGeometry` cannot work it out, so `PointingLayer` passes it in and the margin lives in `PointingOptions`. A
+  parked mount no longer switches it off, or `DestinationSideOfPier` could differ from the GoTo after the unpark.
+- Forced flip: a write to the side the mount is on does nothing anywhere, as the code has it, so the tests past the west
+  limit are reworded. `CanFlipSideOfPier` is added, or the flip button would stay off where a write works.
+- There is no pending forced flip in GS.Mounts: the rule and the old test 9 are gone.
+- Sync: it is resolved as today, in `MountSync.cs`. The old test 8’s sync passed for another reason and could not fail;
+  test 9 replaces it.
+- Spiral: it refuses a flip only with its Limits box ticked, and goes through the ordinary GoTo, as drift alignment
+  does. So each caller passes how the side is chosen.
+- Settings: three, not two. The import leaves the slot’s values. `SettingsValidator`, `PointingOptions.cs`,
+  `SlewGoal.cs`, `MountSync.cs`, `MountConnection.cs`, the panel files and docs/specs/settings.md are added to the file
+  list.
+- Code sample: Shortest move is tested before the pole rule, as the text says.
+- Logging: lines are written by the callers, once for each event; a repeated question is not written each time; how ids
+  are shared is defined; “or parked” is removed.
+- Import: the cap on the tracking limit is new work. Today the item is refused.
+- Simulator preset: a faster Simulator clock would not bring the meridian sooner.
+- ConformU: what its tests reach, and how long eight runs take.
+- `Sample: true`, and `SlewProblem` named.
+
+Choices made in this copy, accepted on 29 Dec 2026:
+
+- Small moves are measured on the sky.
+- No schema bump.
+- A slew to altitude and azimuth on a German mount makes the same choice, without the guard.
+- A repeated `DestinationSideOfPier` question is written once a minute at most, and a GoTo names a question asked within
+  a minute for coordinates within 1 arc minute.
+- Help and options: a row for programs that flip by sending the GoTo again.
+- Tests: cases 11 and 12, the table of expected sides, and the numbering that follows from them.
+
+## Differences
+
+2026-12-29, found while reading the code for the plan this is built from; each later departure is added here with
+its date. The task numbers are those of that plan. The words a user reads are in `goto-side-words.md`; where the
+wording there differs from the wording above, use the words there.
+
+- The Mount API is a COM interface with no GoTo and no flip command. So there is no API flip to cover, and the
+  preview is a new read member, `GetGotoSide` (Task 12).
+- The help tests allow links only to whole sections. So the help is a section of its own, `id="goto-side"`,
+  after Limits and in the contents, not a subsection under Limits (Task 18).
+- A field's "?" note cannot hold a link today. `FieldHelp` gains an optional one (Task 8).
+- The help section opens with "Which should I choose?", which the spec had fourth of seven parts: the owner
+  asked on 2026-12-29 that users be able to pick the right option, so the answer comes first (Tasks 1 and 18).
+- The help has no drawings and a drawing's words would need five copies. Each drawing is one picture with
+  numbers in it, and the words are a numbered list under it (Task 18).
+- Setup cards start folded, and the tour passes over a part it cannot see. The tour opens a folded card that
+  holds the part it is about to show (Task 19).
+- The tour's sample notice is one fixed notice. It is chosen by the step, so that a limit notice can be shown
+  (Task 19).
+- The wizard's coach card holds words only. The question is asked on the Limits step by two buttons, and the
+  coach card points to it (Task 20).
+- Nothing records who made a call. A small `Caller` names it, `Ascom|<id>`, `Api|<id>`, `Page`, `Spiral`,
+  `Drift`, `Pec` or `MeridianTest`, for the decision line and the flip-overdue line (Task 9).
+- The support package already holds the settings and two days of whole logs. It gains one short file with the
+  settings line and the last 50 decisions (Task 11).
+- The ConformU script writes to the real data folder and registers the server, so Claude cannot run it. The
+  script is changed and checked as text; the owner runs it (Tasks 17 and 21).
+- Drift alignment does not search for another star. With the normal side its star has the whole west limit
+  ahead; where that is too little the stage says so before slewing (Task 14).
+- `KeepCurrent` is the first value of the enum, so that a value never set is the default. The page lists the
+  options in the spec's order.
+- A rule fixed by the caller (the spiral's keep side, drift alignment's normal side) is applied without the
+  guard: the spec does not say, and a guard that flipped a spiral point would defeat its rule.
+- Three existing sets of limit tests bring the mount to the limit on the pre-flip side by a GoTo a few minutes
+  short of it. The guard would send that GoTo to the other side, so their helpers turn the guard off (Task 6).
+- GSServer's own line for a changed side, `set_IsSideOfPier`, stays for the log tools; `SideOfPierChanged` is
+  written beside it (Task 10).
+- The margin field is hidden for fork and altazimuth mounts with the other two, as the tour expects.
+- Seen on the way, and fixed in Task 12 because the preview reads the same boxes: the GoTo dialog's tip says it
+  takes `12:30:00`, but the box takes only a plain number.
+- The decision line of the log ends with a field `Flags|`, which holds `SpiralKeepSide` when a spiral search point
+  kept its side and is empty otherwise. `GuardInactive`, above, is written as `Guard|Inactive`.
+- The GoTo dialog names the side as the mount page already names it, with "counterweight down" or "counterweight up"
+  beside it.
