@@ -1207,7 +1207,7 @@ public sealed class PointingLayer : IDisposable
             RequireIdle(name);
             if (_tracking) throw new InvalidOperationException($"{name} needs tracking to be off");
             if (SlewHorizon is { } minimum && Limits.IsBelowHorizonLimit(target, minimum))
-                throw Unreachable();
+                throw Unreachable(LimitKind.Horizon);
             // By the setting, and with no guard: the mount does not track once there.
             var choice = new GotoSideChoice();
             var goal = SlewGoal.Horizontal(_geometry, target, forceFlip: false, choice);
@@ -1217,14 +1217,14 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private static SlewException Unreachable() =>
-        new(SlewFailure.Unreachable, "The target is outside the limits of the mount");
+    private static SlewException Unreachable(LimitKind? kind) =>
+        new(SlewFailure.Unreachable, LimitWords.Unreachable(kind));
 
     private void RequireReachable(SlewGoal goal)
     {
-        var target = goal.At(Now(), _position(), first: true) ?? throw Unreachable();
+        var target = goal.At(Now(), _position(), first: true) ?? throw Unreachable(goal.Refused);
         // An altazimuth solution is not limited by the geometry, so its travel is checked here.
-        if (AltAz && !_geometry.IsWithinAxisLimits(target)) throw Unreachable();
+        if (AltAz && _geometry.AxisPassed(target) is { } passed) throw Unreachable(passed);
     }
 
     // Called with _commands held. Returns once the mount is moving. A slew that chooses a side comes with what the log
@@ -1421,7 +1421,7 @@ public sealed class PointingLayer : IDisposable
                 var app = _geometry.MountToApp(current);
                 if (_geometry.SideOfPier(app) == value) return;
                 if (!MayFlipFrom(current))
-                    throw new InvalidOperationException($"SideOfPier: {value} is outside the limits of the mount");
+                    throw new InvalidOperationException(LimitWords.FlipRefused(value, _geometry.FlipLimit(current)));
 
                 var (goal, pointing, flipped) = FlipFrom(app, current);
                 if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
@@ -1650,10 +1650,11 @@ public sealed class PointingLayer : IDisposable
             // The sky formulae repeat every turn, so they cannot tell a German mount from one wound round and round.
             var wound = _options.Geometry.Mode == AlignmentMode.GermanPolar
                         && (Math.Abs(degrees - from) > 180 || Math.Abs(degrees) > 360);
-            if (wound
-                || (_options.Geometry.Mode != AlignmentMode.GermanPolar && !_geometry.IsWithinAxisLimits(target))
-                || Measure(target, tracking: false).WorseThan(Measure(current, tracking: false)) is not null)
-                throw Unreachable();
+            // No limit is the reason for that, so none is named.
+            if (wound) throw Unreachable(null);
+            if ((_geometry.AxisPassed(target)
+                 ?? Measure(target, tracking: false).WorseThan(Measure(current, tracking: false))) is { } limit)
+                throw Unreachable(limit);
             ApplyTracking(false);
             return Slew(SlewState.MoveAxis, SlewGoal.Axes(target), null);
         }

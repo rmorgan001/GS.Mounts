@@ -42,7 +42,7 @@ public sealed class SlewPlanner(
         cancellationToken.ThrowIfCancellationRequested();
         var current = position();
         var target = goal.At(Now(), current, first: true)
-                     ?? throw new SlewException(SlewFailure.Unreachable, "The target is outside the limits of the mount");
+                     ?? throw new SlewException(SlewFailure.Unreachable, LimitWords.Unreachable(goal.Refused));
         try
         {
             StopBoth();
@@ -76,7 +76,7 @@ public sealed class SlewPlanner(
             var current = position();
             // Aim where the target will be when this correction finishes.
             var target = goal.At(Now() + lead, current, first: false)
-                         ?? throw new SlewException(SlewFailure.Unreachable, "The target left the limits of the mount");
+                         ?? throw new SlewException(SlewFailure.Unreachable, LimitWords.Left(goal.Refused));
             var error1 = Difference(target.Axis1Degrees, current.Axis1Degrees);
             var error2 = Difference(target.Axis2Degrees, current.Axis2Degrees);
             // An axis that has arrived stays put rather than chasing a moving target.

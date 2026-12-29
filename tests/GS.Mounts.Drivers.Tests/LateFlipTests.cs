@@ -419,7 +419,7 @@ public sealed class LateFlipTests
 
         h.Layer.CanFlipSideOfPier(from).ShouldBeFalse();
         Should.Throw<InvalidOperationException>(() => h.Layer.SideOfPier = other)
-            .Message.ShouldBe($"SideOfPier: {other} is outside the limits of the mount");
+            .Message.ShouldBe($"SideOfPier: {other} is outside the west hour angle limit");
 
         h.Layer.Slewing.ShouldBeFalse();
         h.Position().ShouldBe(from);

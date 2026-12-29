@@ -44,4 +44,21 @@ public sealed class LimitWordsTests
     [InlineData(LimitKind.Axis1, "The pulse would pass the axis 1 limit")]
     [InlineData(LimitKind.Axis2, "The pulse would pass the axis 2 limit")]
     public void A_pulse_refused(LimitKind kind, string words) => LimitWords.PulseRefused(kind).ShouldBe(words);
+
+    [Theory]
+    [InlineData(LimitKind.HourAngleEast, "The target is outside the east hour angle limit")]
+    [InlineData(null, "The target is outside the limits of the mount")]
+    public void A_target_out_of_reach(LimitKind? kind, string words) => LimitWords.Unreachable(kind).ShouldBe(words);
+
+    [Theory]
+    [InlineData(LimitKind.Axis2, "The target left the axis 2 limit")]
+    [InlineData(null, "The target left the limits of the mount")]
+    public void A_target_that_went_out_of_reach(LimitKind? kind, string words) =>
+        LimitWords.Left(kind).ShouldBe(words);
+
+    [Theory]
+    [InlineData(PierSide.East, LimitKind.HourAngleWest, "SideOfPier: East is outside the west hour angle limit")]
+    [InlineData(PierSide.West, null, "SideOfPier: West is outside the limits of the mount")]
+    public void A_flip_refused(PierSide side, LimitKind? kind, string words) =>
+        LimitWords.FlipRefused(side, kind).ShouldBe(words);
 }

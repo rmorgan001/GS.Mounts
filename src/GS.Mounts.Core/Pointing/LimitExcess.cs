@@ -146,7 +146,7 @@ internal readonly record struct LimitExcess(
     }
 
     // How far each axis of a fork or altazimuth mount is past its travel, negative while within it.
-    private static (double Axis1, double Axis2) PastTravel(GeometryOptions options, AxisPosition mount) =>
+    internal static (double Axis1, double Axis2) PastTravel(GeometryOptions options, AxisPosition mount) =>
         (Math.Abs(mount.Axis1Degrees) - options.AxisLimitXDegrees,
             Math.Max(options.LowerLimitYDegrees - mount.Axis2Degrees,
                 mount.Axis2Degrees - options.UpperLimitYDegrees));

@@ -43,4 +43,21 @@ public static class LimitWords
 
     /// <summary>Why a pulse that would end further past the limit is refused.</summary>
     public static string PulseRefused(LimitKind kind) => $"The pulse would pass the {Name(kind)} limit";
+
+    /// <summary>Why a slew or a move is refused.</summary>
+    /// <param name="kind">The limit its target is outside; null where no one limit is the reason.</param>
+    public static string Unreachable(LimitKind? kind) => $"The target is outside {TheLimit(kind)}";
+
+    /// <summary>Why a slew under way ends short of a target that has moved out of reach.</summary>
+    /// <param name="kind">The limit the target has passed; null where no one limit is the reason.</param>
+    public static string Left(LimitKind? kind) => $"The target left {TheLimit(kind)}";
+
+    /// <summary>Why a flip is refused.</summary>
+    /// <param name="side">The side of the pier asked for.</param>
+    /// <param name="kind">The limit the mount is outside; null where no one limit is the reason.</param>
+    public static string FlipRefused(PierSide side, LimitKind? kind) =>
+        $"SideOfPier: {side} is outside {TheLimit(kind)}";
+
+    private static string TheLimit(LimitKind? kind) =>
+        kind is { } known ? $"the {Name(known)} limit" : "the limits of the mount";
 }
