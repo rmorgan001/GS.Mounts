@@ -601,3 +601,12 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29: a slew to altitude and azimuth on a German mount now keeps the side first chosen through its corrections,
   as a slew to coordinates always did. Before, a flip that ended within about half a degree of the pole could be undone
   by its own correction: the mount turned back to the side it had left, and the flip was reported as done (Task 3).
+- 2026-12-29: Tests has the mount standing at 26° west where the limit action stopped it. With the west limit at 15°
+  and the tracking limit at 10° it is stopped just past 25°, and the test asks there (Task 5).
+- 2026-12-29: the late flip is made with tracking off as well, and tracking stays off. The spec does not say; the
+  allowance hangs on the settings, not on the mount tracking at that moment. The watch over the limits does not get in
+  the way of the flip: it leaves a mount to its slew while one is under way, and nothing there had to change (Task 5).
+- 2026-12-29: what works once the limit has stopped a mount with the counterweight up was tried on the simulator, with
+  a tracking limit of 10° and of 0°. "Find home", tracking on, then the GoTo ends with the counterweight down. A GoTo
+  with tracking off is refused. With only tracking switched on, the second look at the limits stops the mount again, in
+  less than a second, and the GoTo is refused; only a program that sends it before then is served (Task 5).

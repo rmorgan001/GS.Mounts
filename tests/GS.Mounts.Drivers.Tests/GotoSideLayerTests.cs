@@ -26,7 +26,7 @@ namespace GS.Mounts.Drivers.Tests;
 /// </summary>
 public sealed class GotoSideLayerTests
 {
-    private static readonly double[] Latitudes = [44, -44];
+    internal static readonly double[] Latitudes = [44, -44];
 
     // Each row: the case, and the side under KeepCurrent, Normal, NormalKeepSmall, Shortest, in that order.
     public static TheoryData<string, string> Sides => new()
@@ -265,7 +265,7 @@ public sealed class GotoSideLayerTests
     private static IEnumerable<(GotoSide Option, double Latitude)> Mounts() =>
         from option in Enum.GetValues<GotoSide>() from latitude in Latitudes select (option, latitude);
 
-    private static LayerHarness Harness(
+    internal static LayerHarness Harness(
         GotoSide option, double latitude, double margin = 10, double trackingLimit = 10,
         Func<PointingOptions, PointingOptions>? more = null) =>
         new(latitude: latitude, options: built =>
@@ -316,26 +316,27 @@ public sealed class GotoSideLayerTests
     }
 
     // Without moving: the mount is told that it is there.
-    private static void Stand(LayerHarness h, AxisPosition at)
+    internal static void Stand(LayerHarness h, AxisPosition at)
     {
         h.Layer.ReSyncToPark(at);
         h.Layer.Tracking = true;
     }
 
     // The south is the mirror: the same hour angle, and the declination negated. Hours, west positive.
-    private static AxisPosition Normal(LayerHarness h, double hourAngle, double declination = 20) =>
+    internal static AxisPosition Normal(LayerHarness h, double hourAngle, double declination = 20) =>
         h.Geometry.PrimaryFromHourAngle(hourAngle, Math.Sign(h.Geometry.Options.LatitudeDegrees) * declination);
 
-    private static AxisPosition Up(LayerHarness h, double hourAngle) => h.Geometry.Alternate(Normal(h, hourAngle));
+    internal static AxisPosition Up(LayerHarness h, double hourAngle, double declination = 20) =>
+        h.Geometry.Alternate(Normal(h, hourAngle, declination));
 
     // On the west side of the pier: axis 1 at 5.75 degrees and axis 2 at 130 in the north.
     private static AxisPosition Park(LayerHarness h) => Normal(h, -(12 - 23.0 / 60), 50);
 
-    private static EquatorialCoordinates At(LayerHarness h, double hourAngle, double declination = 20) =>
+    internal static EquatorialCoordinates At(LayerHarness h, double hourAngle, double declination = 20) =>
         h.At(hourAngle, Math.Sign(h.Geometry.Options.LatitudeDegrees) * declination);
 
-    private static PierSide Other(PierSide side) => side == PierSide.East ? PierSide.West : PierSide.East;
+    internal static PierSide Other(PierSide side) => side == PierSide.East ? PierSide.West : PierSide.East;
 
     // From the axes, not from the name of the pier side.
-    private static char Letter(LayerHarness h) => h.Geometry.IsCounterweightUp(h.Position()) ? 'U' : 'N';
+    internal static char Letter(LayerHarness h) => h.Geometry.IsCounterweightUp(h.Position()) ? 'U' : 'N';
 }

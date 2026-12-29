@@ -206,6 +206,17 @@ public sealed class AxisGeometry(GeometryOptions options)
         return South ? x + end : 180 + end - x;
     }
 
+    /// <summary>
+    /// A German mount that has tracked, counterweight up, to its western hour angle limit or past it, and is still
+    /// short of the end of what tracking is allowed there. Never true with the counterweight down.
+    /// </summary>
+    /// <param name="mount">Mount angles.</param>
+    /// <param name="allowanceDegrees">How far past the limit tracking is allowed.</param>
+    public bool IsPastWestLimitWithin(AxisPosition mount, double allowanceDegrees) =>
+        options.Mode == AlignmentMode.GermanPolar
+        && DegreesAheadToHourAngleLimit(mount.Axis1Degrees, 0) <= 0
+        && DegreesAheadToHourAngleLimit(mount.Axis1Degrees, allowanceDegrees) > 0;
+
     // The degrees a German mount's axis 1 is short of each hour angle limit, negative once past it.
     internal (double East, double West) HourAngleHeadroom(double axis1Degrees)
     {
@@ -273,7 +284,11 @@ public sealed class AxisGeometry(GeometryOptions options)
         return SideOfPier(MountToApp(chosen)) == side ? primary : other;
     }
 
-    /// <summary>The pier side a slew to this target would end on.</summary>
+    /// <summary>The pier side a slew to this target would end on, were the mount to keep its side.</summary>
+    /// <remarks>
+    /// The mount's setting for the side is not looked at, and <see cref="PointingLayer"/> does not use this: it asks
+    /// <see cref="DestinationDecision"/>.
+    /// </remarks>
     public PierSide DestinationSideOfPier(double hourAngleHours, double declinationDegrees, AxisPosition current)
     {
         if (options.Mode == AlignmentMode.AltAz) return PierSide.Unknown;

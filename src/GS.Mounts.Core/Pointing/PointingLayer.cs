@@ -1310,10 +1310,20 @@ public sealed class PointingLayer : IDisposable
     /// <param name="measured">A position already measured: the mount is asked nothing.</param>
     public bool CanFlipSideOfPier(AxisPosition measured)
     {
-        if (!Can.CanSetPierSide || AtPark || Slewing || !_geometry.IsWithinFlipLimits(measured)) return false;
+        if (!Can.CanSetPierSide || AtPark || Slewing || !MayFlipFrom(measured)) return false;
         var app = _geometry.MountToApp(measured);
         return FlipFrom(app, measured).There is { } there
                && _geometry.SideOfPier(_geometry.MountToApp(there)) != _geometry.SideOfPier(app);
+    }
+
+    // Within the flip limits, or tracked past the western one and not yet as far as the meridian action stops it (the
+    // allowance is the one Reached goes by). With nothing done at the meridian there is no allowance.
+    private bool MayFlipFrom(AxisPosition at)
+    {
+        var options = _options;
+        return _geometry.IsWithinFlipLimits(at)
+               || (options.LimitsOn && options.MeridianAction != LimitAction.Nothing
+                   && _geometry.IsPastWestLimitWithin(at, options.TrackingLimitDegrees));
     }
 
     // The slew that would flip the mount from here, and where it would end; null there means it cannot.
@@ -1326,7 +1336,10 @@ public sealed class PointingLayer : IDisposable
         return (goal, pointing, goal.At(Now(), current, first: true));
     }
 
-    /// <summary>The pointing state. Setting it flips the mount onto the same position, within the limits.</summary>
+    /// <summary>
+    /// The pointing state. Setting it flips the mount onto the same position, within the flip limits or where tracking
+    /// has gone past the western one and is still allowed.
+    /// </summary>
     public PierSide SideOfPier
     {
         get => _geometry.SideOfPier(_geometry.MountToApp(_position()));
@@ -1341,7 +1354,7 @@ public sealed class PointingLayer : IDisposable
                 var current = _position();
                 var app = _geometry.MountToApp(current);
                 if (_geometry.SideOfPier(app) == value) return;
-                if (!_geometry.IsWithinFlipLimits(current))
+                if (!MayFlipFrom(current))
                     throw new InvalidOperationException($"SideOfPier: {value} is outside the limits of the mount");
 
                 var (goal, pointing, flipped) = FlipFrom(app, current);
