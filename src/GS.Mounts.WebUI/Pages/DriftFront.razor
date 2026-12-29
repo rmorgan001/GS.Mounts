@@ -11,7 +11,8 @@
    to turn, the drift plot and the buttons. The mount slews only after the question here is answered. *@
 @{
     var stageName = State.Stage is { } current ? StageName(current) : "";
-    var accurate = DriftCardView.UnderTarget(State, Settings);
+    var accurate = DriftCardView.ShownAsGood(State, Settings);
+    var present = DriftCardView.PresentError(State);
     var kind = DriftCardView.BarKind(State);
 }
 <div class="drift-alignment">
@@ -60,7 +61,7 @@
         </div>
     </div>
     <FieldHelp About="@Text["TourDriftReadoutTitle"]" Note="@Text["DriftHelpReadout"]">
-    @if (State.ErrorArcminutes is { } error)
+    @if (present is { } error)
     {
         <p class="drift-readout @(accurate ? "ok" : null)">
             @Text["DriftReadout", stageName, DriftCardView.Arcminutes(error)]
@@ -70,7 +71,7 @@
             }
         </p>
     }
-    else if (State.LastErrorArcminutes is { } last)
+    else if (DriftCardView.LastError(State) is { } last)
     {
         @* Of the pole before the knob was turned, or of a stage that has ended: said as the last, with no way to turn. *@
         <p class="drift-readout">@Text["DriftReadoutLast", stageName, DriftCardView.Arcminutes(last)]</p>
@@ -80,11 +81,11 @@
         <p class="drift-readout">@Text[DriftCardView.NoFigureKey(State)]</p>
     }
     </FieldHelp>
-    @if (State.ErrorArcminutes is not null && State.BaseTurnArcminutes is { } turn)
+    @if (present is not null && State.BaseTurnArcminutes is { } turn)
     {
         <p class="drift-base-turn">@Text["DriftBaseTurn", DriftCardView.Arcminutes(turn)]</p>
     }
-    @if (State.ErrorArcminutes is not null && State.RefractionArcminutes is { } refraction)
+    @if (present is not null && State.RefractionArcminutes is { } refraction)
     {
         <p class="drift-warning" role="note">@Text["DriftRefraction", DriftCardView.Arcminutes(refraction)]</p>
     }

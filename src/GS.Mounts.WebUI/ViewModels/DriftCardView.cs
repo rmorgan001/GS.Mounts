@@ -110,17 +110,29 @@ public static class DriftCardView
     public static bool Confirming(DriftState state) =>
         state is { Phase: DriftPhase.AwaitingConfirm, Target: not null, Ending: false };
 
-    /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
+    /// <summary>
+    /// The error that stands now. While a stopped stage is put back there is none: its figure is then the last one.
+    /// </summary>
+    public static double? PresentError(DriftState state) => PuttingBack(state) ? null : state.ErrorArcminutes;
+
+    /// <summary>The last figure there is, for when none stands now.</summary>
+    public static double? LastError(DriftState state) => state.ErrorArcminutes ?? state.LastErrorArcminutes;
+
+    /// <summary>The readout is green: under the target accuracy, by a figure that need not be checked.</summary>
+    public static bool ShownAsGood(DriftState state, DriftSettings settings) =>
+        UnderTarget(state, settings) && !DoneOnAStarThatShowedTooLittle(state);
+
+    /// <summary>The error is known and under the target accuracy.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
         state.ErrorArcminutes is { } error
         && error + (state.RefractionArcminutes ?? 0) < settings.TargetAccuracyArcminutes;
 
     /// <summary>
     /// Which way to turn is worth saying: not once under the target, nor once the figure is as small as refraction
-    /// lets it be told.
+    /// lets it be told, nor of a stage that has been stopped.
     /// </summary>
     public static bool Advises(DriftState state, DriftSettings settings) =>
-        state.Advice is not null && !UnderTarget(state, settings) && !LostInRefraction(state);
+        state.Advice is not null && !PuttingBack(state) && !UnderTarget(state, settings) && !LostInRefraction(state);
 
     // No larger than what refraction alone can read as.
     private static bool LostInRefraction(DriftState state) => state.ErrorArcminutes <= state.RefractionArcminutes;

@@ -2786,7 +2786,7 @@
   <data name="TourDriftBarTitle" xml:space="preserve"><value>当前情况与下一步操作</value></data>
   <data name="TourDriftBarBody" xml:space="preserve"><value>此消息栏说明阶段进行到哪里以及下一步该做什么。沙漏，蓝色：正在进行，您只需等待。箭头，黄色：轮到您操作。两条竖线，橙色：已暂停，不会移动任何东西。叉号，红色：阶段已停止，并给出原因和处理办法。对勾，绿色：完成。有些主题颜色较少，夜间主题只有红色，此时请看图标和文字。如果接下来有一个确定要按的按钮，它会有粗边框和一个小箭头。</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动调节螺丝并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色，消息栏提示复查时除外。转动调节螺丝并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>本次测量的赤纬偏移（角秒）随时间变化，并叠加拟合直线。其斜率即漂移；符号取决于相机，只有变化才有意义。接近零的平直线表示轴已对准。拟合不佳会标为噪声大。</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>开始、重新测量、停止</value></data>

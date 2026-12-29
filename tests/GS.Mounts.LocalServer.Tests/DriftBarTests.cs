@@ -163,6 +163,54 @@ public sealed class DriftBarTests
         (await Bar(state)).Wait.ShouldBe("");
     }
 
+    // The figure is of a stage that is over, and the bar says to wait: nothing beside it may say to turn or to press.
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Azimuth: last measured 6.0′")]
+    [InlineData(DriftStage.Altitude, "Altitude: last measured 6.0′")]
+    public async Task While_a_stopped_stage_is_put_back_its_figure_is_the_last_one_with_no_way_to_turn(
+        DriftStage stage, string words)
+    {
+        var state = At(DriftPhase.Adjusting, stage) with
+        {
+            ErrorArcminutes = 6, Advice = NudgeAdvice.KeepTurning, BaseTurnArcminutes = 9, RefractionArcminutes = 1
+        };
+        var stopping = await Front(state with { Ending = true });
+
+        stopping.ShouldContain(words);
+        stopping.ShouldNotContain("error 6.0′");
+        stopping.ShouldNotContain("keep turning");
+        stopping.ShouldNotContain("At the mount’s base");
+        stopping.ShouldNotContain("Refraction alone");
+
+        var running = await Front(state);
+        running.ShouldContain("error 6.0′");
+        running.ShouldContain("keep turning");
+        running.ShouldContain("At the mount’s base");
+        running.ShouldContain("Refraction alone");
+    }
+
+    // Its figure is the present error, also in the moment before PHD2 has been put back.
+    [Fact]
+    public async Task A_stage_that_is_done_keeps_its_figure_while_PHD2_is_put_back()
+    {
+        var page = await Front(At(DriftPhase.Done) with { ErrorArcminutes = 1, Ending = true });
+
+        page.ShouldContain("Azimuth: error 1.0′");
+        page.ShouldContain("drift-readout ok");
+    }
+
+    [Fact]
+    public async Task A_figure_to_be_checked_is_not_green_though_it_is_under_the_target()
+    {
+        var done = At(DriftPhase.Done) with { ErrorArcminutes = 1 };
+
+        (await Front(done)).ShouldContain("drift-readout ok");
+        var check = await Front(done with { Note = DriftNote.StarShowsTooLittle });
+        check.ShouldContain("Azimuth: done, but check it");
+        check.ShouldContain("Azimuth: error 1.0′");
+        check.ShouldNotContain("drift-readout ok");
+    }
+
     // ---- The place of the figure ----
 
     [Fact]
