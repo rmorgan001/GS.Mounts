@@ -27,6 +27,12 @@ public sealed class GotoSideTests
 {
     private static readonly double[] Latitudes = [44, -44];
 
+    // The last counts its declination axis as a Sky-Watcher does.
+    private static readonly (double Latitude, bool Mirrored)[] Mounts = [(44, false), (-44, false), (44, true)];
+
+    // 10 minutes at the sidereal rate, and no tracking past the west limit.
+    private static readonly TrackingGuard TenMinutes = new(2.507, 0);
+
     // Each row: the case, and the side under KeepCurrent, Normal, NormalKeepSmall, Shortest, in that order.
     public static TheoryData<string, string> Sides => new()
     {
@@ -38,12 +44,182 @@ public sealed class GotoSideTests
     [Theory, MemberData(nameof(Sides))]
     public void Each_option_ends_on_the_side_the_spec_gives_north_and_south(string @case, string sides)
     {
-        foreach (var latitude in Latitudes)
+        foreach (var (latitude, mirrored) in Mounts)
         foreach (var option in Enum.GetValues<GotoSide>())
         {
-            var (geometry, current, target) = Arrange(@case, option, latitude);
+            var (geometry, current, target) = Arrange(@case, option, latitude, mirrored);
             var decision = geometry.Decide(target, current, new SideChoice())!;
-            Letter(geometry, decision.Target).ShouldBe(sides[(int)option], $"{@case} {option} {latitude}");
+            Letter(geometry, decision.Target).ShouldBe(
+                sides[(int)option], $"{@case} {option} {latitude} mirrored {mirrored}");
+        }
+    }
+
+    // Case 7: with the counterweight up, from 2 degrees short of the west limit to 1 degree short of it.
+    [Theory]
+    [InlineData(GotoSide.KeepCurrent, SideReason.Guard)]
+    [InlineData(GotoSide.NormalKeepSmall, SideReason.Guard)]
+    [InlineData(GotoSide.Shortest, SideReason.Guard)]
+    [InlineData(GotoSide.Normal, SideReason.Normal)]
+    public void A_side_that_would_reach_the_limit_too_soon_gives_way_to_the_other(GotoSide option, SideReason why)
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var (geometry, current, target) = Arrange("7", option, latitude, mirrored);
+
+            var decision = geometry.Decide(target, current, new SideChoice(null, TenMinutes))!;
+
+            Letter(geometry, decision.Target).ShouldBe('N');
+            decision.Reason.ShouldBe(why);
+            decision.Guarded.ShouldBe(why == SideReason.Guard);
+            decision.AheadOtherDegrees!.Value.ShouldBe(1, 1e-9);
+            decision.AheadNormalDegrees.ShouldBe(181, 1e-9);
+            // The guard changes the side and says so, and nothing else.
+            decision.ShouldBe(geometry.Decide(target, current)! with
+            {
+                Target = target, Reason = why, Guarded = why == SideReason.Guard
+            });
+        }
+    }
+
+    [Fact]
+    public void With_no_guard_the_same_GoTo_keeps_its_side()
+    {
+        const string sides = "UNUU";
+        foreach (var (latitude, mirrored) in Mounts)
+        foreach (var option in Enum.GetValues<GotoSide>())
+        {
+            var (geometry, current, target) = Arrange("7", option, latitude, mirrored);
+
+            var decision = geometry.Decide(target, current)!;
+
+            Letter(geometry, decision.Target).ShouldBe(sides[(int)option]);
+            decision.Guarded.ShouldBeFalse();
+        }
+    }
+
+    // The side chosen has 1 degree ahead and the other 181.
+    [Theory]
+    [InlineData(0.999, 'U')]
+    [InlineData(1.001, 'N')]
+    [InlineData(180.999, 'N')]
+    [InlineData(181.001, 'U')]
+    public void The_guard_leaves_a_side_alone_when_the_other_is_no_better(double wanted, char side)
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var (geometry, current, target) = Arrange("7", GotoSide.KeepCurrent, latitude, mirrored);
+
+            var decision = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(wanted, 0)))!;
+
+            Letter(geometry, decision.Target).ShouldBe(side);
+            decision.Guarded.ShouldBe(side == 'N');
+            decision.Reason.ShouldBe(side == 'N' ? SideReason.Guard : SideReason.KeepCurrent);
+        }
+    }
+
+    [Fact]
+    public void The_guard_counts_the_tracking_allowance()
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var (geometry, current, target) = Arrange("7", GotoSide.KeepCurrent, latitude, mirrored);
+
+            var decision = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(2.507, 10)))!;
+
+            Letter(geometry, decision.Target).ShouldBe('U');
+            decision.Guarded.ShouldBeFalse();
+            decision.AheadOtherDegrees!.Value.ShouldBe(11, 1e-9);
+        }
+    }
+
+    [Theory, MemberData(nameof(EachOption))]
+    public void The_guard_is_not_applied_to_a_forced_flip(GotoSide option)
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var (geometry, _, target) = Arrange("7", option, latitude, mirrored);
+
+            var decision = geometry.Decide(target, target, new SideChoice(null, TenMinutes), forceFlip: true)!;
+
+            Letter(geometry, decision.Target).ShouldBe('U');
+            decision.Reason.ShouldBe(SideReason.ForcedFlip);
+            decision.Guarded.ShouldBeFalse();
+        }
+    }
+
+    [Theory, MemberData(nameof(EachOption))]
+    public void With_no_west_limit_the_tracking_allowance_is_what_lies_ahead(GotoSide option)
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var (geometry, current, target) = Arrange("west0-east", option, latitude, mirrored);
+
+            var decision = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(2.507, 10)))!;
+
+            decision.Guarded.ShouldBeFalse();
+            decision.AheadNormalDegrees.ShouldBe(17.5, 1e-9);
+            decision.AheadOtherDegrees!.Value.ShouldBe(197.5, 1e-9);
+        }
+    }
+
+    // With no west limit and no allowance a target 1 degree east is 1 degree from the limit on the normal side, and has
+    // half a turn more on the other.
+    [Theory, MemberData(nameof(EachOption))]
+    public void The_guard_turns_down_the_normal_side_too(GotoSide option)
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var geometry = Geometry(option, latitude, west: 0, mirrored: mirrored);
+
+            var decision = geometry.Decide(
+                Target(geometry, -1.0 / 15), DefaultPositions.Home(geometry), new SideChoice(null, TenMinutes))!;
+
+            Letter(geometry, decision.Target).ShouldBe('U');
+            decision.Reason.ShouldBe(SideReason.Guard);
+            decision.PoleRule.ShouldBeFalse();
+            decision.AheadNormalDegrees.ShouldBe(1, 1e-9);
+            decision.AheadOtherDegrees!.Value.ShouldBe(181, 1e-9);
+        }
+    }
+
+    [Theory, MemberData(nameof(EachOption))]
+    public void The_guard_does_nothing_where_there_is_one_side(GotoSide option)
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var geometry = Geometry(option, latitude, east: 0, west: 0, mirrored: mirrored);
+            var target = Target(geometry, -1.0 / 15);
+
+            var decision = geometry.Decide(target, Park(geometry), new SideChoice(null, TenMinutes))!;
+
+            decision.Target.ShouldBe(target);
+            decision.Reason.ShouldBe(SideReason.OutsideLimits);
+            decision.Guarded.ShouldBeFalse();
+            decision.AheadNormalDegrees.ShouldBe(1, 1e-9);
+        }
+    }
+
+    // East and west change places below the pole: 14 degrees past lower culmination the hour angle is an eastern one,
+    // and there the axis is 1 degree from the west limit.
+    [Fact]
+    public void Below_the_pole_the_guard_follows_the_axis_and_not_the_hour_angle()
+    {
+        foreach (var (latitude, mirrored) in Mounts)
+        {
+            var (geometry, current, target) = Arrange("12", GotoSide.KeepCurrent, latitude, mirrored);
+
+            var before = geometry.Decide(target, current, new SideChoice(null, TenMinutes))!;
+
+            Letter(geometry, before.Target).ShouldBe('U');
+            before.Guarded.ShouldBeFalse();
+            before.AheadOtherDegrees!.Value.ShouldBe(202.5, 1e-9);
+
+            var past = Target(geometry, -(12 - 14.0 / 15), 70);
+            var after = geometry.Decide(past, geometry.Alternate(past), new SideChoice(null, TenMinutes))!;
+
+            Letter(geometry, after.Target).ShouldBe('N');
+            after.Reason.ShouldBe(SideReason.Guard);
+            after.AheadOtherDegrees!.Value.ShouldBe(1, 1e-9);
         }
     }
 
@@ -339,9 +515,11 @@ public sealed class GotoSideTests
     }
 
     private static AxisGeometry Geometry(
-        GotoSide option, double latitude, double east = 15, double west = 15, double largestMove = 5) =>
+        GotoSide option, double latitude, double east = 15, double west = 15, double largestMove = 5,
+        bool mirrored = false) =>
         new(new GeometryOptions(AlignmentMode.GermanPolar, latitude)
         {
+            NorthernDeclinationMirrored = mirrored,
             HourAngleLimitEastDegrees = east, HourAngleLimitWestDegrees = west,
             GotoSideNearMeridian = option, KeepSideMaxMoveDegrees = largestMove
         });
@@ -353,7 +531,7 @@ public sealed class GotoSideTests
     private static AxisPosition Park(AxisGeometry geometry) => Target(geometry, -(12 - 23.0 / 60), 50);
 
     private static (AxisGeometry Geometry, AxisPosition Current, AxisPosition Target) Arrange(
-        string @case, GotoSide option, double latitude)
+        string @case, GotoSide option, double latitude, bool mirrored = false)
     {
         var (east, west) = @case switch
         {
@@ -362,7 +540,7 @@ public sealed class GotoSideTests
             "west0-east" => (15, 0),
             _ => (15, 15)
         };
-        var geometry = Geometry(option, latitude, east, west);
+        var geometry = Geometry(option, latitude, east, west, mirrored: mirrored);
         AxisPosition At(double hourAngle, double declination = 20) => Target(geometry, hourAngle, declination);
         var (current, target) = @case switch
         {
@@ -371,6 +549,7 @@ public sealed class GotoSideTests
             "3" => (DefaultPositions.Home(geometry), At(-5.0 / 60)),
             "5a" => (At(-1.0 / 15), At(1.0 / 15)),
             "5b" => (geometry.Alternate(At(3.0 / 15)), At(5.0 / 15)),
+            "7" => (geometry.Alternate(At(13.0 / 15)), At(14.0 / 15)),
             "11" => (geometry.Alternate(At(5.0 / 15)), At(5.0 / 15)),
             "12" => (Park(geometry), At(11.5, 70)),
             _ => throw new ArgumentOutOfRangeException(nameof(@case), @case, "No such case")

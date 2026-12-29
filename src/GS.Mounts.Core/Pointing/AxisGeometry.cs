@@ -237,7 +237,9 @@ public sealed class AxisGeometry(GeometryOptions options)
 
     /// <summary>
     /// The mount angles a slew should go to, with the reason for the side. Only a German mount has the choice made as
-    /// asked; the others take the solution <see cref="SlewTarget"/> tells of, and have none when it is null.
+    /// asked; the others take the solution <see cref="SlewTarget"/> tells of, and have none when it is null. A guard in
+    /// the choice changes the side where the one chosen has too little tracking ahead and the other has enough, except
+    /// for a forced flip.
     /// </summary>
     /// <param name="primary">The target's first solution.</param>
     /// <param name="current">Where the mount stands.</param>
@@ -318,13 +320,22 @@ public sealed class AxisGeometry(GeometryOptions options)
             GotoSide.NormalKeepSmall when otherIsPresentSide && smallMove => (true, SideReason.SmallMove),
             _ => (false, SideReason.Normal)
         };
+        var aheadOther = DegreesAheadToHourAngleLimit(other.Axis1Degrees, allowance);
+        // A flip that is asked for is made whatever lies ahead. Where neither side has enough, the one chosen stands.
+        var (aheadChosen, aheadRival) = useOther
+            ? (aheadOther, only.AheadNormalDegrees)
+            : (only.AheadNormalDegrees, aheadOther);
+        var guarded = !forceFlip && choice.Guard is { DegreesWanted: var wanted }
+                                 && aheadChosen < wanted && aheadRival >= wanted;
+        if (guarded) (useOther, reason) = (!useOther, SideReason.Guard);
         return only with
         {
             Target = useOther ? other : primary,
             Reason = reason,
             OtherSide = other,
             PoleRule = reason == SideReason.AtPole,
-            AheadOtherDegrees = DegreesAheadToHourAngleLimit(other.Axis1Degrees, allowance)
+            AheadOtherDegrees = aheadOther,
+            Guarded = guarded
         };
     }
 

@@ -13,9 +13,11 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using Shouldly;
+using SideChoice = GS.Mounts.Core.Pointing.SideChoice;
 
 namespace GS.Mounts.Core.Tests;
 
@@ -117,6 +119,143 @@ public sealed class SlewGoalSideTests
             }
         }
     }
+
+    [Fact]
+    public void A_goal_keeps_the_decision_of_its_first_choice()
+    {
+        var choice = new SideChoice(Guard: new TrackingGuard(2.507, 0));
+        foreach (var geometry in Germans())
+        foreach (var goal in Goals(geometry, 14, forceFlip: false, choice))
+        {
+            var normal = Normal(geometry, 14, 20);
+            var other = geometry.Alternate(normal);
+            goal.Decision.ShouldBeNull();
+
+            // One degree short of the west limit on the side the mount is on, so the guard changes it.
+            var first = goal.At(Start, other, first: true)!.Value;
+
+            var decision = goal.Decision!;
+            decision.Target.ShouldBe(first);
+            decision.Reason.ShouldBe(SideReason.Guard);
+            decision.Guarded.ShouldBeTrue();
+            Letter(geometry, first).ShouldBe('N');
+            goal.At(Start.AddSeconds(40), other, first: false);
+            goal.Decision.ShouldBeSameAs(decision);
+
+            // Asked again before it moves, as a slew's log line does, it is the later answer that counts.
+            goal.At(Start, normal, first: true);
+            goal.Decision!.Reason.ShouldBe(SideReason.KeepCurrent);
+        }
+    }
+
+    [Fact]
+    public void A_goal_that_cannot_be_reached_has_no_decision()
+    {
+        var geometry = Germans().First();
+        var normal = Normal(geometry, 5, -20);
+        // 26 degrees up at the meridian from 44 north, and lower beside it.
+        var goal = SlewGoal.Equatorial(geometry, new(0, -20), _ => 5.0 / 15, 30, forceFlip: false);
+
+        goal.At(Start, normal, first: true).ShouldBeNull();
+
+        goal.Decision.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(GotoSide.KeepCurrent)]
+    [InlineData(GotoSide.Normal)]
+    [InlineData(GotoSide.NormalKeepSmall)]
+    [InlineData(GotoSide.Shortest)]
+    public void A_correction_stays_on_the_side_first_chosen_whatever_the_option(GotoSide option) =>
+        StaysOnTheSideFirstChosen(option, horizontal: false);
+
+    [Theory]
+    [InlineData(GotoSide.KeepCurrent)]
+    [InlineData(GotoSide.Normal)]
+    [InlineData(GotoSide.NormalKeepSmall)]
+    [InlineData(GotoSide.Shortest)]
+    public void A_horizontal_goal_stays_on_the_side_first_chosen_whatever_the_option(GotoSide option) =>
+        StaysOnTheSideFirstChosen(option, horizontal: true);
+
+    // The later calls are made from each side, and the first choice by the setting, by each rule of the caller's in its
+    // place, and with a forced flip.
+    private static void StaysOnTheSideFirstChosen(GotoSide option, bool horizontal)
+    {
+        SideChoice?[] choices =
+        [
+            null, new SideChoice(), new SideChoice(null, new TrackingGuard(2.507, 0)),
+            .. Enum.GetValues<GotoSide>().Select(rule => (SideChoice?)new SideChoice(rule))
+        ];
+        foreach (var geometry in Germans(option))
+        foreach (var hourAngle in new[] { -5.0, 5, 14 })
+        foreach (var choice in choices)
+        foreach (var forceFlip in new[] { false, true })
+        {
+            var normal = Normal(geometry, hourAngle, 20);
+            var other = geometry.Alternate(normal);
+            foreach (var from in new[] { normal, other })
+            {
+                var goal = Goals(geometry, hourAngle, forceFlip, choice)[horizontal ? 1 : 0];
+                var first = goal.At(Start, from, first: true)!.Value;
+                var expected = geometry.Decide(normal, from, choice ?? new(GotoSide.KeepCurrent), forceFlip)!.Target;
+                Letter(geometry, first).ShouldBe(Letter(geometry, expected));
+
+                foreach (var at in new[] { first, normal, other })
+                    Letter(geometry, goal.At(Start.AddSeconds(40), at, first: false)!.Value).ShouldBe(
+                        Letter(geometry, first), $"{option}, {choice}, forced flip {forceFlip}, at {hourAngle}");
+            }
+        }
+    }
+
+    // As the spiral does: the setting is Normal side, and the caller has the side kept.
+    [Fact]
+    public void A_goal_told_to_keep_the_counterweight_up_side_is_not_turned_back_by_the_setting()
+    {
+        foreach (var geometry in Germans(GotoSide.Normal))
+        foreach (var goal in Goals(geometry, 5, forceFlip: false, new SideChoice(GotoSide.KeepCurrent)))
+        {
+            var other = geometry.Alternate(Normal(geometry, 5, 20));
+
+            Letter(geometry, goal.At(Start, other, first: true)!.Value).ShouldBe('U');
+            goal.Decision!.Reason.ShouldBe(SideReason.KeepCurrent);
+            Letter(geometry, goal.At(Start.AddSeconds(40), other, first: false)!.Value).ShouldBe('U');
+        }
+    }
+
+    // One degree short of the limit, where a guard would act, and with the setting on Normal side.
+    [Fact]
+    public void A_goal_given_no_choice_keeps_the_side_as_before()
+    {
+        foreach (var geometry in Germans(GotoSide.Normal))
+        foreach (var goal in Goals(geometry, 14, forceFlip: false, choice: null))
+        {
+            var other = geometry.Alternate(Normal(geometry, 14, 20));
+
+            Letter(geometry, goal.At(Start, other, first: true)!.Value).ShouldBe('U');
+            goal.Decision!.Reason.ShouldBe(SideReason.KeepCurrent);
+            goal.Decision.Guarded.ShouldBeFalse();
+        }
+    }
+
+    [Fact]
+    public void A_goal_for_fixed_axes_has_no_decision()
+    {
+        var goal = SlewGoal.Axes(new(40, 20));
+
+        goal.At(Start, new(0, 0), first: true).ShouldBe(new AxisPosition(40, 20));
+
+        goal.Decision.ShouldBeNull();
+    }
+
+    // The equatorial goal and the horizontal one for a target at this hour angle and declination 20 as the slew starts.
+    private static SlewGoal[] Goals(AxisGeometry geometry, double hourAngle, bool forceFlip, SideChoice? choice) =>
+    [
+        SlewGoal.Equatorial(
+            geometry, new(0, Math.Sign(geometry.Options.LatitudeDegrees) * 20),
+            utc => Angles.Normalize24(hourAngle / 15 + (utc - Start).TotalHours * 1.0027379), null, forceFlip, choice),
+        SlewGoal.Horizontal(
+            geometry, geometry.ToHorizontal(geometry.MountToApp(Normal(geometry, hourAngle, 20))), forceFlip, choice)
+    ];
 
     // As a Sky-Watcher counts its declination axis, the last.
     private static IEnumerable<AxisGeometry> Germans(GotoSide option = GotoSide.KeepCurrent) =>
