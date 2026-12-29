@@ -579,3 +579,11 @@ wording there differs from the wording above, use the words there.
   kept its side and is empty otherwise. `GuardInactive`, above, is written as `Guard|Inactive`.
 - The GoTo dialog names the side as the mount page already names it, with "counterweight down" or "counterweight up"
   beside it.
+- 2026-12-29, after a reader who knew neither the code nor this spec read the words: the field help and the help
+  outline above keep their facts and lose some of their wording. "Safe default" is "the default". The re-centre that
+  "never changes side" is a small GoTo that "normally" leaves the side alone, because the guard and the flip angles make
+  exceptions. The flip angle, GoTo side and margin notes, the line saying where the choice applies and the wizard's
+  question explain the meridian, a meridian flip and the counterweight where they use them, because each is read alone.
+  A flip is told as the telescope swinging across to the other side of the mount. The help says that the default
+  chooses the side as earlier versions chose it, and not that nothing changes; that the late flip needs a tracking
+  limit above 0°; and how to tell which way a program flips.

@@ -8,8 +8,11 @@ How to copy from it:
 
 - After a key in `code type`, the text that follows the colon is the string, whole. Line breaks inside it are only the
   wrapping of this file. `{0}` and `{1}` are filled in by the page.
-- “Curly quotes” inside a string belong to it: they mark a name on the page. **Bold** is used only in the help.
+- “Curly quotes” inside a text belong to it: they mark a name as the page or a notice has it. **Bold** is used only in
+  the help.
 - Lines in *italics* say where a text goes. They are not shown to the user.
+- The Setup page, the wizard, each tour and the help are each read alone, so each explains its own words. A change made
+  in one may be needed in the others.
 
 ## 1. The Setup page, Limits card
 
@@ -26,63 +29,78 @@ How to copy from it:
 - `GotoSideKeepCurrent`: Keep current side (default)
 - `GotoSideShortest`: Shortest move
 
-### The sentence shown under the list for the option chosen
+### The sentences shown under the list for the option chosen
 
-- `GotoSideAboutNormalKeepSmall`: Every GoTo ends with the counterweight down, but a small re-centre never turns the
-  mount over. Best for imaging with automatic flips.
-- `GotoSideAboutNormal`: Every GoTo ends with the counterweight down. Choose it if your program flips by sending the
-  GoTo again.
-- `GotoSideAboutKeepCurrent`: The mount stays on the side of the pier it is on whenever it can. This is how GS.Mounts
-  has always worked.
-- `GotoSideAboutShortest`: The mount takes the quicker way round. Good for observing by eye; an imaging program may then
-  find no flip to make.
+- `GotoSideAboutNormalKeepSmall`: A longer GoTo ends with the counterweight (the weight on the bar) down; a small one
+  normally leaves the telescope on the side of the mount it is on. Best when an imaging program does a meridian flip for
+  you: it swings the telescope across to the other side after a target has passed its highest point.
+- `GotoSideAboutNormal`: A GoTo ends with the counterweight (the weight on the bar) down, even a small one. Choose it if
+  your program sends the same GoTo again to do a meridian flip: to swing the telescope across to the other side of the
+  mount after a target has passed its highest point.
+- `GotoSideAboutKeepCurrent`: The telescope stays on the side of the mount it is on where it can. The side is chosen as
+  earlier versions chose it. Leave it here if you observe by eye or are not sure.
+- `GotoSideAboutShortest`: The mount takes the shorter way to the target. Good for observing by eye. Not for an imaging
+  program that swings the telescope across for you after a target has passed its highest point (a meridian flip): it may
+  find no flip to do.
 
 ### The line saying where the choice applies
 
-- `GotoSideApplies`: Choice applies to targets within {0}° east / {1}° west of the meridian
+- `GotoSideApplies`: The choice matters only for targets from {0}° east to {1}° west of the meridian, the line from
+  north to south across the top of the sky. Elsewhere the mount has only one way to point.
 
 ### The notes behind the “?”
 
-- `TipGotoSide`: Which side a GoTo uses when it has a choice. Keep current side is the safe default; for imaging with
-  automatic meridian flips, Normal side, keep for small moves usually works best. If your program flips by sending the
-  GoTo again, choose Normal side.
-- `TipKeepSideMove`: A re-centre smaller than this on the sky never changes side.
-- `TipTrackingMargin`: A GoTo avoids a side that would reach the meridian limit within this time. Set it longer than
-  your imaging software's delay after the meridian plus your longest exposure. 0 turns it off.
+- `TipGotoSide`: Near the meridian, the line from north to south across the top of the sky, the telescope can point at a
+  target from either side of the mount; this says which side a GoTo uses. Keep current side is the default and suits
+  observing by eye. If an imaging program does meridian flips for you (swings the telescope across to the other side
+  after a target has crossed the meridian), choose Normal side, keep for small moves, or Normal side if it does so by
+  sending the same GoTo again.
+- `TipKeepSideMove`: A GoTo shorter than this, such as a small correction to centre a target, normally leaves the
+  telescope on the side of the mount it is on. It changes side only if the mount would soon have to stop there, or if
+  the target can be reached only from the other side.
+- `TipTrackingMargin`: With the counterweight (the weight on the bar) up, the mount can follow a target only a limited
+  way past the meridian, where the target is highest. A GoTo avoids that side if the mount would have to stop within
+  this many minutes; 0 turns this off. If an imaging program swings the telescope across for you (a meridian flip), set
+  this longer than the time it waits after the meridian plus your longest exposure.
 - `FieldHelpMore`: More in the help
 
-*The two flip angle notes keep the words they have and gain two sentences at the end.*
+*The two flip angle notes, whole. They keep what the notes say today and add the choice of side.*
 
-- `TipHourAngleEast`, added at the end: How far either side of the meridian the mount may choose either side of the
-  pier. 15° is one hour.
-- `TipHourAngleWest`, added at the end: How far either side of the meridian the mount may choose either side of the
-  pier. 15° is one hour.
+- `TipHourAngleEast`: How far past the meridian, on the east side, a German equatorial mount may go. Tracking stops at
+  the limit. The meridian is the line from north to south across the top of the sky, where a target is highest; within
+  this angle east of it, a GoTo may use either side of the mount. 15° is one hour.
+- `TipHourAngleWest`: How far past the meridian, on the west side, a German equatorial mount may go. Tracking stops at
+  the limit, or later if “Meridian tracking limit” is above 0°. The meridian is the line from north to south across the
+  top of the sky, where a target is highest; within this angle west of it, a GoTo may use either side of the mount. 15°
+  is one hour.
 
 ## 2. The setup wizard, Limits step
 
-- `WizardMeridianFlips`: Do you image with automatic meridian flips?
+- `WizardMeridianFlips`: Does an imaging program do meridian flips for you? (It swings the telescope across to the other
+  side of the mount after a target has passed its highest point.)
 - `WizardMeridianFlipsYes`: Yes
 - `WizardMeridianFlipsNo`: No
 
-*The sentence shown for each answer. Task 20 names no keys for these two; the two here are proposed.*
+*The sentences shown for each answer. Task 20 names no keys for these two; the two here are proposed.*
 
-- `WizardMeridianFlipsYesAbout`: Sets Normal side, keep for small moves: every GoTo ends with the counterweight down,
-  but a small re-centre never turns the mount over. If your program flips by sending the GoTo again, choose Normal side
-  on the Setup page instead.
-- `WizardMeridianFlipsNoAbout`: Leaves it on Keep current side: the mount stays on the side of the pier it is on
-  whenever it can. This is the right answer if you observe by eye or are not sure.
+- `WizardMeridianFlipsYesAbout`: Sets “Normal side, keep for small moves”: a longer GoTo ends with the counterweight
+  (the weight on the bar) down, and a small one normally leaves the telescope on the side it is on. If your program
+  flips by sending the same GoTo again, choose “Normal side” on the Setup page instead.
+- `WizardMeridianFlipsNoAbout`: Sets “Keep current side”: the telescope stays on the side of the mount it is on where it
+  can. This is the right answer if you observe by eye or are not sure.
 
 *The note behind the “?”.*
 
-- `TipWizardMeridianFlips`: The meridian is the line from north to south, high in the sky, that a target crosses when it
-  is highest. An automatic meridian flip is your imaging program turning the mount over soon after that, so that the
-  counterweight is down again. If no program does this for you, or you are not sure, answer No. You can change it later
-  on the Setup page.
+- `TipWizardMeridianFlips`: The meridian is the line from north to south across the top of the sky, where a target is
+  highest. Soon after a target crosses it, an imaging program can swing the telescope across to the other side of the
+  mount, so that the mount can go on following the target. If no program does this for you, or you are not sure, answer
+  No; you can change it later on the Setup page.
 
 *The coach card: the words it has, with one sentence more at the end.*
 
-- `TourWizardCoachLimitsBody`, added at the end: For a German mount, also answer whether a program turns the mount over
-  for you at the meridian; if you are not sure, choose “No”.
+- `TourWizardCoachLimitsBody`, added at the end: For a German mount, the kind with a weight on a bar, also say whether
+  an imaging program swings the telescope across for you after a target has passed its highest point; if you are not
+  sure, choose “No”.
 
 ## 3. The help section
 
@@ -92,241 +110,295 @@ Heading: **GoTo side near the meridian**
 
 ### Note at the top (`<p class="note">`)
 
-**What changed.** A new setting chooses which side of the pier a GoTo uses near the meridian. You need not do anything:
-the default, **Keep current side**, chooses the side as earlier versions did. Two things are new with every option.
-First, a GoTo now avoids a side on which the mount would soon have to stop at its meridian limit. Second, if your
-program asks a little late for the mount to be turned over, the mount now does it, as long as it is still inside its
-**Meridian tracking limit**.
+**What changed.** The setting “GoTo side near the meridian” is new. It says from which side of the mount the telescope
+points after a GoTo to a target near its highest place in the sky. Its default, “Keep current side”, chooses the side as
+earlier versions chose it. Two more things are new, whichever option you choose. The first is on from the start: a GoTo
+keeps off a side on which the mount would have to stop within 10 minutes, if the other side is better. The second works
+only if you set “Meridian tracking limit” above 0°: an imaging program can then still move the telescope to the other
+side a little later than before. Both are explained under “How it fits with the limits”.
 
 ### Which should I choose?
 
-Find the line that is most like you. The setting is on the mount's **Setup** page, on the **Limits** card.
+Find the line that is most like you. The setting is on the mount's “Setup” tab, on the “Limits” card. The words
+**meridian**, **flip** and **counterweight down** are explained just below the list.
 
-- **I take pictures, and my program flips the mount for me at the meridian (NINA and programs like it).** Choose
-  **Normal side, keep for small moves**.
-- **My program flips by sending the same GoTo again after the meridian.** Choose **Normal side**.
-- **I observe by eye.** Leave it on **Keep current side**. **Shortest move** reaches each target soonest, if nothing
-  ever flips the mount for you.
-- **I do both.** Choose **Normal side, keep for small moves**.
-- **I am not sure.** Leave it on **Keep current side**. Nothing changes from earlier versions.
+- **I take pictures, and my program flips the mount for me at the meridian (NINA and programs like it).** Choose “Normal
+  side, keep for small moves”.
+- **My program flips by sending the same GoTo again after the meridian.** Choose “Normal side”.
+- **I observe by eye.** Leave it on “Keep current side”. This is also for you if you send GoTos by hand from a
+  planetarium program. “Shortest move” gets to some targets sooner; try it only if no program flips the mount for you.
+- **I do both.** Choose “Normal side, keep for small moves”. At the eyepiece you will notice little: near the meridian,
+  a GoTo of 5° or more may swing the telescope across to the other side where “Keep current side” would have left it.
+- **I am not sure.** Leave it on “Keep current side”. The side is then chosen as earlier versions chose it.
 - **Both my flip angles are 0.** The setting does nothing. Every GoTo ends with the counterweight down.
 
-If your program flips the mount but you do not know how, start with **Normal side, keep for small moves**. If its flip
-then does nothing, change to **Normal side**.
+**The words used here**
 
-Three words used here:
+- The **meridian** is the line from north to south across the top of the sky. A target is highest when it crosses this
+  line.
+- **Counterweight down** means that the weight on the bar hangs lower than the telescope. This is the normal way.
+  **Counterweight up** means that it stands higher than the telescope.
+- A **meridian flip**, or **flip**, means that the telescope swings across to the other side of the mount and points at
+  the same target again. The counterweight is then down.
+- The **flip angles** are two settings that say how near the meridian a target must be for the mount to have a choice of
+  side.
+- The **meridian limit** is the place past the meridian where the mount may follow a target no further with the
+  counterweight up. It is “Flip Angle West of meridian” and “Meridian tracking limit” added together. To start with that
+  is 15° and 0°, which is one hour after the meridian.
 
-- The **meridian** is the line from north to south, high in the sky, that a target crosses when it is highest.
-- A **meridian flip**, or flip, is the mount turning over: the telescope moves to the other side of the pier and points
-  at the same target again.
-- The **pier** is the post or tripod the mount stands on.
+“Flip Angle East of meridian”, “Flip Angle West of meridian”, “Limits On”, “Meridian tracking limit” and “At the
+meridian limit” are all on the same “Limits” card as this setting.
+
+**How do I know how my program flips?** There are two kinds. One kind tells the mount to change side. The other kind
+sends the GoTo to the same target again and expects the mount to change side by itself. If you do not know which you
+have, choose “Normal side, keep for small moves”. Start on a target that has not reached the meridian yet, and stay for
+the first flip. Has the telescope swung across, and is the counterweight down? Then leave the setting as it is. Does
+your program say that it has flipped, but the counterweight is still up, and “Pier side” on the mount's page still says
+what it said before? Then your program sends the GoTo again: choose “Normal side”.
 
 The setting is only for German equatorial mounts, the kind with a counterweight on a bar. It is not shown for other
 mounts.
 
 ### The two ways to point
 
-A German mount can point at a target near the meridian in two ways, one from each side of the pier. The picture shows a
-mount seen from the north, pointing at the same target both ways. The target is a little west of the meridian.
+The telescope can point at a target near the meridian from either side of the mount. The picture shows one German mount
+twice, seen from the north. Both times it points at the same target, a little west of the meridian.
 
 *Picture `pier-sides.svg`, with this numbered list under it.*
 
-1. **Counterweight down: the normal side.** The telescope is east of the pier and looks west. Logs call this `pierEast`.
-   The mount can follow the target from here until it sets.
-2. **Counterweight up: turned over.** The telescope is west of the pier and points at the same target. Logs call this
-   `pierWest`. The mount can follow the target from here only for a limited time, because the telescope comes closer and
-   closer to the pier.
+1. **Counterweight down, the normal way.** The telescope is on the east side and looks west. The mount can follow the
+   target from here until it sets. The mount's page shows “Pier side: East”, and the log calls it `pierEast`.
+2. **Counterweight up.** The telescope is on the west side and points at the same target. The mount can follow the
+   target from here only as far as the meridian limit, because the telescope comes closer and closer to the pier, the
+   post or tripod that the mount stands on. The mount's page shows “Pier side: West”, and the log calls it `pierWest`.
 
-For a target east of the meridian the names change places: the counterweight is down with the telescope west of the
-pier, `pierWest`.
+“Pier side” says where the telescope is, not where it looks. It does not say by itself whether the counterweight is up.
+For a target east of the meridian, the telescope is on the west side when the counterweight is down, and the page shows
+“Pier side: West”.
 
-A mount that follows a target across the meridian starts with the counterweight down and ends with it up. That is why
-imaging programs flip the mount soon after the meridian: the counterweight is down again, and the mount can go on for
-the rest of the night.
+*Task 18: a sentence on “Pier side” south of the equator goes here, once the test in Task 2 has shown what is true.*
+
+When the mount follows a target across the meridian, it starts with the counterweight down and ends with it up. That is
+why imaging programs do a flip soon after the meridian: the counterweight is down again, and the mount can follow the
+target until it sets.
 
 ### What each option does
 
-Each option is followed by the same example: an imaging program starts from park, 30 minutes before its target reaches
-the meridian. Just after the meridian it re-centres the target, which is a very small GoTo.
+The example is the same for each option. The mount is parked, which means it is at rest in the place you chose for it.
+30 minutes before a target reaches the meridian, an imaging program sends the first GoTo. Just after the meridian the
+program sends a very small GoTo, to put the target back in the middle of the picture. This is called a re-centre.
 
 **Normal side, keep for small moves**
 
-- What it does: every GoTo ends with the counterweight down, except a small one, which stays on the side the mount is
-  on. Small means under 5°, unless you change **Keep the side for moves under**.
-- What you will notice: each new target starts with the counterweight down, and a small re-centre does not turn the
-  mount over.
+- What it does: a longer GoTo ends with the counterweight down. A small one leaves the telescope on the side it is on.
+  Small means under 5°, unless you change “Keep the side for moves under”.
+- What you will notice: a GoTo to a new target ends with the counterweight down. A re-centre does not swing the
+  telescope across, except when the mount would soon have to stop at the meridian limit.
 - When to pick it: a program flips the mount for you.
-- Example: the first GoTo ends with the counterweight down. The re-centre leaves the mount on its side. The program then
-  flips the mount once, when it is ready.
+- Example: the first GoTo ends with the counterweight down. The re-centre leaves the telescope on its present side. Then
+  the program does its flip, once.
 
 **Normal side**
 
-- What it does: every GoTo ends with the counterweight down, however small it is.
-- What you will notice: the first GoTo after the target crosses the meridian turns the mount over.
+- What it does: a GoTo ends with the counterweight down, even a small one.
+- What you will notice: the first GoTo after the target has crossed the meridian swings the telescope across.
 - When to pick it: your program flips by sending the same GoTo again.
-- Example: the first GoTo ends with the counterweight down. The re-centre just after the meridian turns the mount over
-  by itself, perhaps before your program expects it.
+- Example: the first GoTo ends with the counterweight down. The re-centre just after the meridian swings the telescope
+  across, perhaps before your program expects it.
 
 **Keep current side (default)**
 
-- What it does: the mount stays on the side of the pier it is on whenever it can.
-- What you will notice: the mount turns over less often, but a GoTo can end with the counterweight up.
+- What it does: the telescope stays on the side it is on where it can.
+- What you will notice: the telescope swings across less often, but a GoTo can end with the counterweight up.
 - When to pick it: you observe by eye, or you are not sure.
-- Example: the first GoTo keeps the side the mount was parked on, so the counterweight can end down or up. (From a park
-  that points at the pole it ends down.) The re-centre leaves the mount on that side. If the counterweight was down at
-  the start, the program flips the mount as usual. If it was up at the start, the program finds no flip to make.
+- Example: the first GoTo leaves the telescope on the side it was parked on, so the counterweight can be down or up. The
+  re-centre leaves it there too. If the counterweight was down, the program does its flip as usual. If it was up, the
+  program finds no flip to do. (If the telescope was parked pointing at the pole of the sky, the first GoTo ends with
+  the counterweight down.)
 
 **Shortest move**
 
-- What it does: the mount takes the quicker way round to the target.
-- What you will notice: GoTos are quick, but the counterweight can end up or down.
-- When to pick it: you observe by eye and nothing ever flips the mount for you.
-- Example: from some park positions the first GoTo ends with the counterweight up, although the target is still east of
-  the meridian. The program then finds no flip to make.
+- What it does: the mount takes the shorter way to the target.
+- What you will notice: some GoTos are quicker, but a GoTo can end with the counterweight up.
+- When to pick it: you observe by eye, you want the quickest GoTo, and no program flips the mount for you.
+- Example: from some park positions the first GoTo ends with the counterweight up, although the target has not reached
+  the meridian yet. The program then finds no flip to do.
 
-A sync, which tells the mount exactly where it is pointing, never changes the side, whichever option you choose.
+A sync does not change the side, whichever option you choose. A sync is what you or your program does after centring a
+target, to tell the mount exactly where it points.
 
 ### Flip angles in time
 
-The sky turns 15° in one hour, so an angle from the meridian is also a time: 15° is one hour, 10° is 40 minutes and 5°
+The sky turns 15° in one hour. So an angle from the meridian is also a time: 15° is one hour, 10° is 40 minutes and 5°
 is 20 minutes.
 
-- **Flip Angle East of meridian** is how long before the meridian the mount may already point either way.
-- **Flip Angle West of meridian** is how long after the meridian it may still point either way.
+- “Flip Angle East of meridian”: how long before a target reaches the meridian the mount begins to have a choice of
+  side.
+- “Flip Angle West of meridian”: how long after the meridian the mount still has a choice of side.
 
-Example: both are 15°, as they are to start with. A target can then be reached either way from one hour before it
-crosses the meridian until one hour after. Only during those two hours does **GoTo side near the meridian** matter. At
-any other time there is one way to point, with the counterweight down, and every option does the same.
+Example: both are 15°, as they are to start with. The mount then has a choice from one hour before the target crosses
+the meridian until one hour after. Only in those two hours does “GoTo side near the meridian” matter. At other times a
+GoTo ends with the counterweight down, whichever option you chose.
 
-An angle of 0 means no choice on that side of the meridian: a GoTo there always ends with the counterweight down. With
-both at 0, the setting does nothing.
+With an angle of 0° there is no choice on that side of the meridian, and a GoTo there ends with the counterweight down.
+If both are 0°, the setting does nothing.
 
 ### How it fits with the limits
 
-The picture shows one target's night as a line, from earlier on the left to later on the right. The mount starts with
-the counterweight down, and nobody flips it.
+The picture shows one target's night as a line, from earlier on the left to later on the right. The mount follows the
+target from before the meridian, with the counterweight down, and no flip is done.
 
-*Picture `meridian-timeline.svg`, with this numbered list under it.*
+*Picture `meridian-timeline.svg`, with this numbered list under it. It is drawn with a tracking limit above 0°.*
 
-1. **The east flip angle.** From here on, a GoTo to this target can use either side of the pier. Your option decides
-   which.
-2. **The meridian.** The target is at its highest. If the mount is not flipped, the counterweight now begins to rise
-   above the telescope. Imaging programs usually flip the mount soon after this.
-3. **The west flip angle.** From here on, a GoTo always ends with the counterweight down.
-4. **The margin.** These are the last minutes before number 5: 10 minutes, unless you change **Tracking limit margin**.
-   A GoTo no longer takes the side that is about to run out. If no flip has been asked for, a notice warns you.
-5. **The tracking limit.** The mount can follow the target no further on this side. It does what you chose under **At
-   the meridian limit**: it stops tracking, it parks, or, if you chose to do nothing, it carries on.
+1. **The east flip angle.** From here on, a GoTo to this target can use either side. Your option decides which.
+2. **The meridian.** The target is at its highest. If no flip is done, the counterweight now begins to rise above the
+   telescope.
+3. **The west flip angle.** From here on, a new GoTo to this target ends with the counterweight down.
+4. **The margin.** These are the last minutes before number 5: 10 minutes, unless you change “Tracking limit margin”. If
+   neither you nor your program has asked for a flip, a notice warns you.
+5. **The meridian limit.** What happens here is your choice under “At the meridian limit”. With “Stop tracking” the
+   mount stops. With “Park” it goes to a park position. With “Do nothing” it goes on tracking, and the telescope could
+   hit the pier.
 
-**Meridian tracking limit** says how far number 5 is after number 3. It is 0° to start with, so the two are then at the
-same place, and the margin comes just before them. With 5° the mount goes on for 20 minutes past the west flip angle.
-Raise it only if you have checked that the telescope stays clear of the pier.
+**What you have to start with.** “Limits On” is ticked and “At the meridian limit” is set to “Stop tracking”, so the
+mount stops by itself at the meridian limit. “Meridian tracking limit” is 0°, so numbers 3 and 5 are at the same place,
+one hour after the meridian. The margin is then the 10 minutes before that.
 
-**The margin works with every option.** Example: both flip angles are 15° and the tracking limit is 0°. You send a GoTo
-to a target that crossed the meridian 55 minutes ago. With the counterweight up, the mount would have to stop after 5
-minutes. So the GoTo ends with the counterweight down, even with **Keep current side** and even for a small re-centre. A
-margin of 0 turns this off.
+**If you observe with the counterweight up.** The mount follows a target until the meridian limit, one hour after the
+meridian to start with, and then it stops. You can do a flip before that: press “Flip SoP” (SoP is short for side of
+pier) on the “Actions” card. If the mount has already stopped, press “Find home”, switch “Tracking” on, and send the
+GoTo again. It ends with the counterweight down, and you can go on. If you only switch “Tracking” on, the mount stops
+again. The limits are angles; the mount cannot see the pier. Check once, in daylight, that the telescope and its cables
+stay clear of the pier with the counterweight up, as far as the limit.
 
-**A late flip still works.** If your program asks for the flip between number 3 and number 5, the mount makes it. After
-number 5 it is refused. While **Meridian tracking limit** is 0° the two are at the same place, so there is no time for a
-late flip.
+**A GoTo keeps off a side where the mount would soon have to stop.** This works with any option. Example: with the
+limits as they are to start with, the mount must stop 60 minutes after the meridian. You send a GoTo to a target that
+crossed the meridian 55 minutes ago. With the counterweight up there would be only 5 minutes left, which is less than
+the margin of 10. So the GoTo ends with the counterweight down, even with “Keep current side”, and even if it is only a
+re-centre. To turn this off, set “Tracking limit margin” to 0.
 
-The margin and the late flip need **Limits On** ticked, and **At the meridian limit** set to stop or park. Otherwise
-nothing stops the mount at number 5, and it could run into the pier.
+**A late flip.** An imaging program can also flip the mount between number 3 and number 5. For this, “Meridian tracking
+limit” must be above 0°: with 5° there are 20 minutes for it. Raise it only if the telescope stays clear of the pier
+that far.
+
+Both of these need “Limits On” ticked and “At the meridian limit” set to “Stop tracking” or “Park”.
 
 ### Troubleshooting
 
 **1. My imaging program says no flip is needed, though the target has crossed the meridian**
 
-- Why: the mount was already on the side a flip would take it to. An earlier GoTo took it there. This happens with
-  **Shortest move**, or with **Keep current side** after a park on that side. It also happens with **Normal side**, when
-  a re-centre just after the meridian has turned the mount over.
-- What to change: nothing for tonight; the mount can go on following this target. For the next nights choose **Normal
-  side, keep for small moves**.
+- Why: the telescope is already on the side where a flip would take it. An earlier GoTo took it there. This happens with
+  “Shortest move”, or with “Keep current side” if the telescope was parked on that side. It also happens with “Normal
+  side”, if a re-centre has just swung the telescope across; then all is well.
+- What to change: nothing tonight, because the mount can go on following this target if the counterweight is down. For
+  other nights choose “Normal side, keep for small moves”. If your program flips by sending the same GoTo again, choose
+  “Normal side” instead.
 
 **2. The mount flips right after a GoTo**
 
-- Why: the target had already crossed the meridian, and **Keep current side** kept the mount on the side it was on, with
-  the counterweight up. Your program saw that and flipped the mount at once.
-- What to change: choose **Normal side, keep for small moves**. The GoTo then ends with the counterweight down, and no
-  flip is needed.
+- What is normal: one flip for each target, soon after it crosses the meridian.
+- Why: if the flip comes straight after a GoTo to a new target, that target had already crossed the meridian. “Keep
+  current side” left the telescope on the side it was on, with the counterweight up. Your program saw that and did a
+  flip at once.
+- What to change: choose “Normal side, keep for small moves”, or “Normal side” if your program flips by sending the same
+  GoTo again. The first GoTo then ends with the counterweight down, and no flip is needed.
 
 **3. The mount stopped tracking, or parked, near the meridian**
 
-- Why: the mount reached its tracking limit with the counterweight up, and did what **At the meridian limit** says. This
-  protects the telescope from the pier. Either no flip was asked for, or it came too late.
-- Where to look: the **Notices** page. “Meridian limit in 9 min — no flip requested” is the warning that comes first;
-  the number is the minutes that were left. In the session log the same warning is the line `FlipOverdue`, and
-  `MeridianHeadroom` lines show the time running out.
-- What to change: check that automatic flips are switched on in your imaging program, and that it flips early enough.
-  Set **Tracking limit margin** longer than your program's delay after the meridian plus your longest exposure. If the
-  telescope stays clear of the pier, you can also raise **Meridian tracking limit**.
+- Why: the mount reached the meridian limit with the counterweight up. It did what is set under “At the meridian limit”,
+  to keep the telescope off the pier. Either nobody asked for a flip, or the flip came too late.
+- Where to look: on the “Notices” page. First comes a warning such as “Meridian limit in 9 min — no flip requested”. The
+  number is the minutes that were left. The mount's session log, on the “Logs” page, has the same warning in a line
+  named `FlipOverdue`. The lines named `MeridianHeadroom` in it say how many minutes were left as the limit came nearer.
+- What to do now: press “Find home”, switch “Tracking” on, and send the GoTo again. If the mount is parked, press
+  “Unpark” first.
+- What to change: check that flips are switched on in your imaging program. Look there for the time it waits after the
+  meridian before it flips. That time plus your longest exposure must be shorter than the time to the meridian limit,
+  one hour to start with. Set “Tracking limit margin” longer than that time plus your longest exposure, so that a GoTo
+  does not start on a side where there is no time for a flip. If the telescope stays clear of the pier, you can also
+  raise “Meridian tracking limit”.
 
 **4. A flip was refused**
 
-- Why: the flip was asked for too late, after the tracking limit. (With **Limits On** unticked, or **At the meridian
-  limit** set to do nothing, too late is already after the west flip angle.) Or the counterweight was already down and
-  the target was outside the flip angles, where there is only one way to point.
-- Where to look: the line `SideOfPierRequest` in the session log. It says `Result|Refused`, and why.
-- What to change: if it was too late, make your program flip sooner after the meridian, or raise **Meridian tracking
-  limit** if the telescope stays clear of the pier. If the counterweight was already down, no flip was needed.
+- Why, first reason: it was asked for too late, after the meridian limit. If “Limits On” is not ticked, or “At the
+  meridian limit” is set to “Do nothing”, a flip is refused earlier, from “Flip Angle West of meridian” on.
+- Why, second reason: the counterweight was already down, and the target was too far from the meridian for the mount to
+  have a choice of side. No flip was needed.
+- Where to look: in the mount's session log, on the “Logs” page, find the line named `SideOfPierRequest`. A refused flip
+  has `Result|Refused` in it, and the reason after `Why`.
+- What to change: if it was too late, set your program to flip sooner after the meridian. If the telescope stays clear
+  of the pier, you can raise “Meridian tracking limit” instead.
 
 **5. My imaging program's flip did nothing**
 
-- Why: your program flips by sending the same GoTo again, and your option keeps the mount on its side for so small a
-  move.
-- What to change: choose **Normal side**.
+- What you see: the program says that it has flipped, but the counterweight is still up, and “Pier side” on the mount's
+  page has not changed.
+- Why: your program flips by sending the same GoTo again. The mount already points there, so “Normal side, keep for
+  small moves”, “Keep current side” and “Shortest move” all leave the telescope where it is.
+- What to change: choose “Normal side”. There is also a second way, with any option: set “Flip Angle West of meridian”
+  to 0° and “Meridian tracking limit” above 0°, so that the mount has no choice of side after the meridian and has time
+  left for the flip.
 
 **6. I want to know why the mount took that side**
 
-- Where to look: the mount's session log, on the **Logs** page. Find the last line that has `GotoSideDecision` and
-  `Kind|GoTo` in it. Each GoTo writes one. A line with `Kind|Question` is only a program asking which side a GoTo would
-  take.
-- What it says: `Side` is the side the mount was on, `Chosen` is the side it went to, and `Reason` is why. The sides are
-  named `pierEast` and `pierWest`, as under the first picture.
-- `KeepCurrent`, `Normal` and `Shortest`: your option decided.
-- `SmallMove`: the move was small, so the mount stayed on its side.
-- `Guard`: the other side would have reached the meridian limit within the margin.
-- `OutsideLimits`: the target was outside the flip angles, so there was only one way to point.
-- `ForcedFlip`: a program, or the **Flip SoP** button, asked for the flip.
-- `AtPole` and `TargetAtPole`: the mount, or the target, was at the pole of the sky, where the two sides are not told
-  apart.
+- Where to look: in the mount's session log, on the “Logs” page. Find the last line that has both `GotoSideDecision` and
+  `Kind|GoTo` in it. Each GoTo writes one such line. (`Kind|Question` marks a line where a program only asked which side
+  a GoTo would use.)
+- How to read it: the line is a row of names, each followed by its value. After `Side` is the side the telescope was on,
+  and after `Chosen` the side it went to: `pierEast` or `pierWest`, as under the first picture. After `Reason` is one of
+  the words below.
+- `KeepCurrent`, `Normal` or `Shortest`: the option you chose decided.
+- `SmallMove`: it was a small move, so the telescope stayed on the side it was on.
+- `Guard`: on the other side the mount would have had to stop at the meridian limit within the margin.
+- `OutsideLimits`: the target was too far from the meridian for a choice of side.
+- `ForcedFlip`: your program, or you with the “Flip SoP” button, asked for a flip.
+- `AtPole` or `TargetAtPole`: the telescope, or the target, was at the pole of the sky, where the mount has no side to
+  keep.
 
 ### Glossary
 
-- **Counterweight down, counterweight up**: whether the counterweight hangs below the telescope or stands above it. Down
-  is the normal way.
-- **Flip angle**: how far from the meridian the mount may point either way. There is one for the east and one for the
+- **Counterweight down, counterweight up**: whether the weight on the bar hangs lower than the telescope or stands
+  higher. Down is the normal way.
+- **Flip angle**: how far from the meridian the mount has a choice of side. There is one for the east and one for the
   west.
-- **GoTo**: a command that sends the mount to a target.
-- **Hour angle**: how far a target is from the meridian, counted as time. One hour west means it crossed the meridian an
-  hour ago.
-- **Margin**: the last minutes before the tracking limit. A GoTo avoids a side that would run out within them.
-- **Meridian**: the line from north to south, high in the sky, that a target crosses when it is highest.
-- **Meridian flip**: the mount turning over to point at the same target from the other side of the pier.
-- **Pier side**: the side of the pier the telescope is on. `pierEast` means east of the pier, usually looking west.
-  `pierWest` means west of the pier, usually looking east.
+- **GoTo**: a command that sends the telescope to a target.
+- **Hour angle**: how far a target is from the meridian, counted as time. One hour west means that it crossed the
+  meridian an hour ago. The notice “The hour angle limit was passed; the mount was stopped” is about the meridian limit.
+- **Margin**: the last minutes before the meridian limit, set with “Tracking limit margin”.
+- **Meridian**: the line from north to south across the top of the sky, where a target is highest.
+- **Meridian flip**: the telescope swings across to the other side of the mount and points at the same target again.
+- **Meridian limit**: the place past the meridian where the mount may follow a target no further with the counterweight
+  up.
+- **Meridian tracking limit**: how far past “Flip Angle West of meridian” the meridian limit is. 0° to start with.
+- **Park**: to send the mount to a chosen place of rest and leave it there.
+- **Pier**: the post or tripod that the mount stands on.
+- **Pier side**: the side of the pier the telescope is on, east or west. The mount's page shows it, and the log calls it
+  `pierEast` or `pierWest`.
 - **Pointing state**: another name for pier side, used in the documents of ASCOM, the standard by which programs talk to
   mounts.
+- **Re-centre**: a very small GoTo that puts a target back in the middle of the picture.
+- **Session log**: the file in which the server writes what a mount was told and what it did. It is shown on the “Logs”
+  page.
+- **Sync**: telling the mount exactly where it points, after centring a target.
 - **Tracking**: the mount turning slowly to follow a target as the sky moves.
-- **Tracking limit**: how far past the west flip angle the mount may go on tracking with the counterweight up. There it
-  stops, parks or does nothing, as you chose.
 
 ## 4. The Setup page tour
 
 *Three cards after `SetupLimits`. A card's key is `Tour`, the step's name, and `Title` or `Body`.*
 
 - `TourSetupGotoSideTitle`: GoTo side near the meridian
-- `TourSetupGotoSideBody`: Near its highest point, a target can be reached from either side of the pier. If a program
-  flips the mount for you, which means turning it over to the other side, choose “Normal side, keep for small moves”, or
-  “Normal side” if it flips by sending the GoTo again. Otherwise leave “Keep current side”; the help has more under
-  “Which should I choose?”.
+- `TourSetupGotoSideBody`: Near its highest point, a target can be reached from either side of the mount. If an imaging
+  program does a meridian flip for you, which means that it swings the telescope across to the other side, choose
+  “Normal side, keep for small moves”, or “Normal side” if it does so by sending the same GoTo again. Otherwise leave
+  “Keep current side”; the help has more under “Which should I choose?”.
 - `TourSetupKeepSideMoveTitle`: Keep the side for moves under
-- `TourSetupKeepSideMoveBody`: A GoTo shorter than this leaves the mount on the side it is on, so a small re-centre does
-  not turn it over. Five degrees suits most people, so leave it if you are not sure. The help has more.
+- `TourSetupKeepSideMoveBody`: A GoTo shorter than this normally leaves the telescope on the side of the mount it is on,
+  so that a small correction does not swing it across. Five degrees suits most people, so leave it if you are not sure.
+  The help has more.
 - `TourSetupTrackingMarginTitle`: Tracking limit margin
-- `TourSetupTrackingMarginBody`: A GoTo avoids a side on which the mount would have to stop at its meridian limit within
-  this many minutes. If you take pictures, set it longer than your program's delay after the meridian plus your longest
+- `TourSetupTrackingMarginBody`: After a target has passed its highest point, the mount may have to stop if the
+  telescope stays on the same side. A GoTo avoids that side if the mount would have to stop within this many minutes. If
+  an imaging program swings the telescope across for you, set this longer than the time it waits first plus your longest
   exposure; otherwise leave it at 10. The help has more.
 
 ## 5. The tour “How meridian flips work”
@@ -336,38 +408,42 @@ nothing stops the mount at number 5, and it could run into the pier.
 *Ten cards, in this order. The first shows the picture `pier-sides.svg`, without the list under it.*
 
 - `TourMeridianTwoWaysTitle`: Two ways to point
-- `TourMeridianTwoWaysBody`: The meridian is the line from north to south, high in the sky, that a target crosses when
-  it is highest. Near it, a German mount can point at the same target in two ways: with the counterweight down, number
-  1, or with the counterweight up, number 2. A meridian flip is the mount turning over from one to the other.
+- `TourMeridianTwoWaysBody`: The meridian is the line from north to south across the top of the sky, where a target is
+  highest. Near it, the telescope can point at the same target from either side of the mount: with the counterweight,
+  the weight on the bar, down, as in number 1, or up, as in number 2. In a meridian flip, the telescope swings across
+  from one side to the other and points at the same target again.
 - `TourMeridianFlipAnglesTitle`: The flip angles
-- `TourMeridianFlipAnglesBody`: The two flip angles on this card say how far east and west of the meridian the mount may
-  point either way. Fifteen degrees is one hour. Outside them there is only one way to point, with the counterweight
-  down.
-- `TourMeridianGotoSideTitle`: Which side a GoTo takes
-- `TourMeridianGotoSideBody`: If a program flips the mount for you, choose “Normal side, keep for small moves”. If the
-  program flips by sending the GoTo again, choose “Normal side”. If you observe by eye, or are not sure, leave “Keep
+- `TourMeridianFlipAnglesBody`: “Flip Angle East of meridian” and “Flip Angle West of meridian”, on this card, say how
+  near the meridian a target must be for the mount to have a choice of side. Fifteen degrees is one hour. Further away,
+  a GoTo ends with the counterweight down.
+- `TourMeridianGotoSideTitle`: Which side a GoTo uses
+- `TourMeridianGotoSideBody`: If an imaging program flips the mount for you, choose “Normal side, keep for small moves”.
+  If it flips by sending the same GoTo again, choose “Normal side”. If you observe by eye, or are not sure, leave “Keep
   current side”.
-- `TourMeridianMarginTitle`: The tracking limit and its margin
-- `TourMeridianMarginBody`: “Meridian tracking limit” says how far past the west flip angle the mount may go on
-  following a target. A GoTo avoids a side that would reach that point within the margin. If you take pictures, set the
-  margin longer than your program's delay after the meridian plus your longest exposure; otherwise leave it at 10.
+- `TourMeridianMarginTitle`: The meridian limit and the margin
+- `TourMeridianMarginBody`: With the counterweight up, the mount can follow a target only as far as the meridian limit:
+  the west flip angle, and “Meridian tracking limit” added to it. A GoTo avoids that side if the mount would get there
+  within the minutes set here, the margin. If a program flips the mount for you, set it longer than the time the program
+  waits after the meridian plus your longest exposure; otherwise leave it at 10.
 - `TourMeridianActionTitle`: What happens at the limit
-- `TourMeridianActionBody`: If nobody flips the mount in time, it reaches the meridian limit, and here you choose what
-  it does then. Stop tracking is the usual choice; it can also park. With do nothing, the telescope could run into the
-  pier.
+- `TourMeridianActionBody`: If no flip is done in time, the mount reaches the meridian limit, and here you choose what
+  it does then. “Stop tracking” is set to start with, and “Park” sends it to a place of rest. With “Do nothing” it goes
+  on tracking, and the telescope could hit the pier, the post or tripod under the mount.
 - `TourMeridianDialTitle`: The flip angles dial
-- `TourMeridianDialBody`: This dial shows where the mount is, with the space between the two flip angles shaded. It
-  counts down the time until tracking reaches the limit, and says what will happen there.
-- `TourMeridianHeadroomTitle`: The room left
-- `TourMeridianHeadroomBody`: This gauge shows how far the mount is from its nearest limit, and which limit that is.
-  Green is more than 15 degrees, amber is 5 to 15, and red is less than 5.
+- `TourMeridianDialBody`: The needle shows how far the mount points from the meridian, and the shaded part is where it
+  has a choice of side. The time in the middle is what is left until tracking reaches the limit. Under it is what will
+  happen there.
+- `TourMeridianHeadroomTitle`: How far to the nearest limit
+- `TourMeridianHeadroomBody`: This gauge shows how many degrees the mount is from its nearest limit, and which limit
+  that is. Green is more than 15 degrees, amber is 5 to 15, and red is less than 5.
 - `TourMeridianFlipButtonTitle`: Flip the mount yourself
-- `TourMeridianFlipButtonBody`: “Flip SoP”, short for side of pier, asks you first, then turns the mount over and points
-  it at the same place again. A thumbs up means the mount can be flipped now. A big tick means a flip is under way.
+- `TourMeridianFlipButtonBody`: “Flip SoP”, short for side of pier, asks you first, then swings the telescope across to
+  the other side and points it at the same place again. A thumbs up means that the mount can be flipped now. A big tick
+  means that a flip is under way.
 - `TourMeridianNoticeTitle`: If the limit is reached
-- `TourMeridianNoticeBody`: This is an example of the notice you get when the mount has passed its meridian limit and
-  was stopped. The words “hour angle limit” in it mean the same limit. An earlier warning tells you how many minutes are
-  left when no flip has been asked for.
+- `TourMeridianNoticeBody`: This is an example of the notice you get when the mount has reached the meridian limit and
+  was stopped. The notice calls it by another name; it means the same limit. If nobody has asked for a flip, an earlier
+  warning tells you how many minutes are left.
 - `TourMeridianMoreTitle`: Where to read more
 - `TourMeridianMoreBody`: The help has a section named “GoTo side near the meridian”. It begins with “Which should I
   choose?”, and it says what to do when a flip does not go as you expect. If you are not sure, leave the setting as it
