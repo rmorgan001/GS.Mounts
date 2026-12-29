@@ -313,15 +313,18 @@ public sealed class Phd2Tests : IDisposable
         _phd.Send("""{"Event":"SettleDone","Host":"OBSERVATORY","Status":1,"Error":"timed-out waiting"}""");
         _phd.Send("""{"Event":"Alert","Host":"OBSERVATORY","Msg":"Camera\ndisconnected","Type":"error"}""");
         _phd.Send("""{"Event":"GuideStep","RADistanceRaw":1,"DECDistanceRaw":2}""");
+        // Nothing PHD2 is known to send; the connection is not to be lost by it.
+        _phd.Send("""{"Event":"Unknown","Nothing":null,"Nested":{"A":1}}""");
         _phd.Send("""{"Event":"LoopingExposuresStopped"}""");
         SessionHarness.Until(() => reports.Any(r => r.Name == "LoopingExposuresStopped"), "the reports");
 
         // The version is sent as the connection is made, and may come before anyone listens.
         reports.Where(r => r.Name != "Version").ShouldBe(
         [
-            new("StarLost", "Frame 7, SNR 4.25, Status Star lost - low HFD"),
-            new("SettleDone", "Status 1, Error timed-out waiting"),
+            new("StarLost", "Frame 7, SNR 4.25, Status Star lost - low HFD", "Star lost - low HFD"),
+            new("SettleDone", "Status 1, Error timed-out waiting", "1"),
             new("Alert", "Msg Camera disconnected, Type error"),
+            new("Unknown", "Nothing , Nested {   \"A\": 1 }"),
             new("LoopingExposuresStopped", "")
         ]);
     }
@@ -340,6 +343,20 @@ public sealed class Phd2Tests : IDisposable
         SessionHarness.Until(() => !samples.IsEmpty, "a sample");
 
         samples.Single().ShouldBe(new PhdSample(5, 1, 2, 6.5, 812, 1.25));
+    }
+
+    [Fact]
+    public async Task The_exposure_is_read_in_milliseconds_and_an_answer_that_is_none_is_an_error()
+    {
+        var answer = "2500";
+        _phd.Answer = request => request["method"]!.ToString() == "get_exposure" ? [Raw(request, answer)] : [];
+        using var client = await Connect();
+
+        (await client.GetExposureAsync()).ShouldBe(2500);
+
+        answer = "null";
+        (await Should.ThrowAsync<PhdException>(() => client.GetExposureAsync())).Message
+            .ShouldBe("PHD2 did not say how long it exposes");
     }
 
     [Fact]

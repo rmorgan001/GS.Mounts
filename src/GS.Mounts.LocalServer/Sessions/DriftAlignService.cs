@@ -432,6 +432,7 @@ public sealed class DriftAlignService : IDisposable
             if (stale) Owe(null);
             var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
             lock (_gate) _scale = scale;
+            await ForTheLog(client.GetExposureAsync(token)).ConfigureAwait(false);
             Log(FormattableString.Invariant(
                 $"Drift {stage}: target RA {plan.Target.Target.RightAscensionHours:0.0000} h, Dec {plan.Target.Target.DeclinationDegrees:0.0}, altitude {plan.Target.Target.AltitudeDegrees:0.0}")
                 + (plan.Target.Side is { } side ? FormattableString.Invariant($", {side} side, horizon {plan.Target.HorizonDegrees:0.#}") : ""));
@@ -1264,8 +1265,7 @@ public sealed class DriftAlignService : IDisposable
                 try
                 {
                     client = await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
-                    // For the log alone, so not waited for.
-                    _ = AskCalibrated(client, token);
+                    await ForTheLog(client.GetCalibratedAsync(token)).ConfigureAwait(false);
                     // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again
                     // and guide on.
                     var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
@@ -1331,16 +1331,17 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    // What it answers, or that it did not, is in the log: nothing else is done with it.
-    private static async Task AskCalibrated(IPhdGuide client, CancellationToken token)
+    // Something PHD2 is asked for the log alone. The connection writes the answer there, or that it failed, and nothing
+    // else comes of either.
+    private static async Task ForTheLog(Task asked)
     {
         try
         {
-            await client.GetCalibratedAsync(token).ConfigureAwait(false);
+            await asked.ConfigureAwait(false);
         }
-        catch (Exception)
+        catch (Exception e) when (e is not OperationCanceledException)
         {
-            // Logged by the connection.
+            // Logged.
         }
     }
 

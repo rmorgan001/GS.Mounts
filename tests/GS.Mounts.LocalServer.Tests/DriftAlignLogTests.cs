@@ -152,7 +152,10 @@ public sealed partial class DriftAlignTests
     public async Task What_an_ASCOM_client_reads_as_slewing_is_what_the_mount_is_said_to_report()
     {
         using var h = new SessionHarness();
-        h.Configure(1, s => s with { DriverSettings = new JsonObject { ["maximumRate"] = 20, ["acceleration"] = 20 } });
+        h.Configure(1, s => s with
+        {
+            DriverSettings = new JsonObject { ["maximumRate"] = 0.1, ["acceleration"] = 20 }
+        });
         var session = h.Session();
         session.Connect(1);
         session.Command(layer => layer.Tracking = true);
@@ -161,11 +164,15 @@ public sealed partial class DriftAlignTests
         var mount = new SessionDriftMount(session, _ => 0);
         SessionHarness.Until(() => mount.Info()!.SlewingToClients == false, "a mount at rest");
 
+        // Some 37 degrees, which at a tenth of a degree a second is over in minutes: it ends only by the abort.
         var slew = mount.SlewTo(new EquatorialCoordinates(Angles.Normalize24(layer.SiderealTimeHours + 3), 20));
 
-        // The command is over, and the mount has been measured since, with the slew only begun.
+        // The command is over, and the mount has been measured since.
         mount.Info()!.SlewingToClients.ShouldBe(true);
-        await slew.WaitAsync(TimeSpan.FromSeconds(60));
+        mount.AbortSlew();
+        // Ended or cancelled, whichever the abort makes of it.
+        _ = await Record.ExceptionAsync(() => slew.WaitAsync(TimeSpan.FromSeconds(60)));
+        slew.IsCompleted.ShouldBeTrue("the abort ends the slew");
         SessionHarness.Until(() => mount.Info()!.SlewingToClients == false, "the poll that finds the slew over");
     }
 
@@ -189,6 +196,36 @@ public sealed partial class DriftAlignTests
         half.ShouldContain("PhdException, code 3, PHD2: could not find star");
         InOrder("the connection to PHD2 closed", "reconnection try 1", "reconnection try 1 failed",
             "failed at find_star", "got through", "resumed");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_slew_that_fails_or_is_stopped_is_logged_with_its_time_and_so_is_the_stop(bool stopped)
+    {
+        _time = new FakeTimeProvider();
+        _mount.Mount = Pointing;
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        // The clock is moved by nothing but the test from here on.
+        SessionHarness.Until(() =>
+        {
+            lock (_mount.Slews) return _mount.Slews.Count == 1;
+        }, "the slew");
+        _time.Advance(TimeSpan.FromSeconds(7));
+
+        if (stopped) Service.Stop();
+        else _mount.Slew.SetException(new InvalidOperationException("The mount did not reach the target"));
+        Ended();
+
+        var over = Lines(stopped ? "the slew was ended" : "the slew failed").ShouldHaveSingleItem();
+        over.ShouldContain("after 7.0 s; the mount is at RA 6.5000 h, Dec 10.00, pier side East");
+        Lines("the slew returned").ShouldBeEmpty();
+        Lines("asked to stop").Length.ShouldBe(stopped ? 1 : 0);
+        if (stopped) InOrder("asked to stop", "the slew was ended", "phase Idle");
+        else InOrder("the slew failed", "phase Failed");
     }
 
     // Any other error ends the tries, with no more to come: the log says that they are over.
@@ -220,6 +257,122 @@ public sealed partial class DriftAlignTests
 
         InOrder("the connection to PHD2 closed", "PHD2 answered get_calibrated: no",
             "PHD2 answered get_pixel_scale: 2.500 arcsec", "PHD2 answered get_app_state: Stopped", "got through");
+    }
+
+    // One request at a time, as everywhere else: the reconnection asks nothing more until this is answered.
+    [Fact]
+    public void The_calibration_read_after_a_reconnection_is_waited_for()
+    {
+        var rest = Resting();
+        Measuring();
+        _world.AppState = "Stopped";
+        var hold = _world.HoldCalibrated = new TaskCompletionSource();
+        _world.CalibrationAsked = rest.Watch;
+
+        Guide.Drop();
+        Until(() => rest.Reached, "the reconnection to have gone as far as it can");
+
+        Lines("to PHD2:").Last().ShouldEndWith("to PHD2: get_calibrated");
+        hold.SetResult();
+        Until(() => Lines("got through").Length == 1, "the reconnection");
+    }
+
+    [Fact]
+    public void A_calibration_that_cannot_be_read_after_a_reconnection_does_not_fail_the_try()
+    {
+        Measuring();
+        _world.AppState = "Stopped";
+        _world.NoCalibration = new PhdException("PHD2 did not answer get_calibrated");
+
+        Guide.Drop();
+        Until(() => Lines("got through").Length == 1, "the reconnection");
+
+        InOrder("PHD2 failed get_calibrated: PhdException, PHD2 did not answer get_calibrated",
+            "to PHD2: get_pixel_scale", "try 1 got through");
+    }
+
+    [Fact]
+    public void PHD2s_exposure_is_logged_at_the_start()
+    {
+        Measuring();
+
+        InOrder("PHD2 answered get_pixel_scale", "to PHD2: get_exposure", "PHD2 answered get_exposure: 2000 ms",
+            "to PHD2: stop_capture");
+    }
+
+    [Fact]
+    public void An_exposure_that_cannot_be_read_is_logged_and_the_stage_goes_on()
+    {
+        _world.NoExposure = new PhdException("PHD2: method not found", -32601);
+
+        Measuring();
+
+        InOrder("PHD2 failed get_exposure: PhdException, code -32601, PHD2: method not found", "phase Measuring");
+        Service.Read().Note.ShouldBe(DriftNote.None);
+    }
+
+    [Fact]
+    public void A_star_lost_for_another_reason_is_logged_at_once_and_what_was_held_back_as_settling_ends()
+    {
+        var hold = Settling();
+
+        // All in one moment of the test's clock.
+        Guide.Tell("StarLost", "Frame 1, Status low SNR", "low SNR");
+        Guide.Tell("StarLost", "Frame 2, Status low HFD", "low HFD");
+        Guide.Tell("StarLost", "Frame 3, Status low HFD", "low HFD");
+        Guide.Tell("StarLost", "Frame 4, Status low HFD", "low HFD");
+        Lines("PHD2 reports StarLost").Length.ShouldBe(2);
+        Lines("PHD2 reports StarLost: Frame 2, Status low HFD").Length.ShouldBe(1);
+        Guide.Tell("SettleDone", "Status 1, Error timed-out", "1");
+
+        InOrder("StarLost: 2 more since the last line, the last: Frame 4, Status low HFD", "PHD2 reports SettleDone");
+        Lines("PHD2 reports StarLost").Length.ShouldBe(3, "the reason with none held back has no line more");
+        hold.SetResult();
+    }
+
+    [Fact]
+    public void What_was_held_back_of_a_lost_star_is_logged_when_the_stage_ends()
+    {
+        var hold = Settling();
+        Guide.Tell("StarLost", "Frame 1, Status low HFD", "low HFD");
+        Guide.Tell("StarLost", "Frame 2, Status low HFD", "low HFD");
+
+        Service.Stop();
+        hold.SetResult();
+        Ended();
+
+        Lines("StarLost: 1 more since the last line, the last: Frame 2, Status low HFD").Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void A_star_that_stays_lost_is_a_line_every_ten_seconds_after_the_first_minute()
+    {
+        var hold = Settling();
+        void Lose(int seconds)
+        {
+            for (var i = 0; i < seconds; i++)
+            {
+                Guide.Tell("StarLost", "Status low HFD", "low HFD");
+                _time!.Advance(TimeSpan.FromSeconds(1));
+            }
+        }
+
+        Lose(60);
+        Lines("PHD2 reports StarLost").Length.ShouldBe(60);
+        Lose(300);
+        var lines = Lines("PHD2 reports StarLost");
+        // The first of them 10 seconds after the last of the first minute.
+        lines.Length.ShouldBe(90, "one every 10 of the 300 seconds");
+        lines[60].ShouldContain("9 more since the last line");
+        Guide.Tell("StarLost", "Status low SNR", "low SNR");
+        Lines("PHD2 reports StarLost").Length.ShouldBe(91, "another reason is not held back");
+
+        // The star is seen once, and lost again: the run is broken, and each second has its line.
+        Guide.Emit(new PhdSample(_clock, 0, 0));
+        _time!.Advance(TimeSpan.FromSeconds(1));
+        Lose(20);
+        Lines("PHD2 reports StarLost").Length.ShouldBe(111);
+        hold.SetResult();
     }
 
     [Fact]
@@ -339,7 +492,7 @@ public sealed partial class DriftAlignTests
         Ended();
 
         Lines("PHD2 did not answer: ConnectionRefused").ShouldNotBeEmpty();
-        Lines("port 4400, on another computer").ShouldNotBeEmpty();
+        Lines("port 4400, on a computer not known to be this one").ShouldNotBeEmpty();
         Lines().ShouldNotContain(l => l.Contains("observatory", StringComparison.OrdinalIgnoreCase));
     }
 }

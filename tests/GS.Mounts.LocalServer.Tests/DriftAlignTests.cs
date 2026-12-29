@@ -45,6 +45,12 @@ public sealed partial class DriftAlignTests : IDisposable
         public bool RefuseRestore, SlowStop;
         public int FailFinds;
         public PhdException NoStar = new("no star"), Refusal = new("PHD2 at localhost:4400 did not answer: refused");
+        public double Exposure = 2000;
+        // What these two reads end with, when they are to fail.
+        public PhdException? NoExposure, NoCalibration;
+        // As HoldFind, and told on the thread that asks.
+        public TaskCompletionSource? HoldCalibrated;
+        public Action? CalibrationAsked;
         // What settling ends with, when it is to fail.
         public PhdException? Unsettled;
         public (double X, double Y) Star = (100, 100);
@@ -86,7 +92,8 @@ public sealed partial class DriftAlignTests : IDisposable
         public Task Closed => _closed.Task;
         public void Emit(PhdSample sample) => Sample?.Invoke(sample);
         public void Say(PhdEvent notice) => Notice?.Invoke(notice);
-        public void Tell(string name, string details = "") => Report?.Invoke(new PhdReport(name, details));
+        public void Tell(string name, string details = "", string status = "") =>
+            Report?.Invoke(new PhdReport(name, details, status));
         public void Drop() => _closed.TrySetResult();
 
         private void Alive()
@@ -104,7 +111,15 @@ public sealed partial class DriftAlignTests : IDisposable
 
         public Task<bool> GetConnectedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Connected);
 
-        public Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Calibrated);
+        public Task<double> GetExposureAsync(CancellationToken cancellationToken = default) =>
+            _world.NoExposure is { } none ? Task.FromException<double>(none) : Task.FromResult(_world.Exposure);
+
+        public async Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default)
+        {
+            _world.CalibrationAsked?.Invoke();
+            if (_world.HoldCalibrated is { } hold) await hold.Task;
+            return _world.NoCalibration is { } none ? throw none : _world.Calibrated;
+        }
 
         public Task<string> GetDecGuideModeAsync(CancellationToken cancellationToken = default)
         {

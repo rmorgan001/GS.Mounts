@@ -60,7 +60,8 @@ public sealed record PhdEvent(PhdEventKind Kind, string Message);
 /// </summary>
 /// <param name="Name">PHD2's name for it, such as StarLost or SettleDone.</param>
 /// <param name="Details">What it holds, in PHD2's words; the name of PHD2's computer is left out.</param>
-public sealed record PhdReport(string Name, string Details);
+/// <param name="Status">Its Status alone, which for a lost star is the reason; empty if it has none.</param>
+public sealed record PhdReport(string Name, string Details, string Status = "");
 
 /// <summary>One guide frame's error, as the drift measurement uses it.</summary>
 /// <param name="Timestamp">When PHD2 took it, seconds since 1970 (PHD2's Timestamp).</param>
@@ -159,6 +160,11 @@ public sealed class Phd2Client : IPhdGuide
             ? scale
             : throw new PhdException("PHD2 does not know its pixel scale");
     }
+
+    /// <summary>How long PHD2 exposes each frame, in milliseconds.</summary>
+    public async Task<double> GetExposureAsync(CancellationToken cancellationToken = default) =>
+        Number((await Ask("get_exposure", null, cancellationToken).ConfigureAwait(false))["result"])
+        ?? throw new PhdException("PHD2 did not say how long it exposes");
 
     /// <summary>Dithers and waits until PHD2 has settled.</summary>
     public Task DitherAsync(double pixels, double settlePixels, double settleSeconds, double timeoutSeconds,
@@ -339,7 +345,8 @@ public sealed class Phd2Client : IPhdGuide
             return;
         }
         var name = message["Event"]?.ToString();
-        if (name is not (null or "GuideStep")) Report?.Invoke(new PhdReport(name, Details(message)));
+        if (name is not (null or "GuideStep")) Report?.Invoke(new PhdReport(
+            name, Details(message), message["Status"]?.ToString().ReplaceLineEndings(" ") ?? ""));
         switch (name)
         {
             case "GuideStep"

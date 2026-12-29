@@ -30,6 +30,9 @@ public interface IPhdGuide : IDisposable
     /// <summary>Arc seconds of sky in one guide camera pixel.</summary>
     Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default);
 
+    /// <summary>How long PHD2 exposes each frame, in milliseconds.</summary>
+    Task<double> GetExposureAsync(CancellationToken cancellationToken = default);
+
     /// <summary>PHD2's state.</summary>
     Task<string> GetAppStateAsync(CancellationToken cancellationToken = default);
 

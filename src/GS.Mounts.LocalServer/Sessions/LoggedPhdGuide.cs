@@ -23,8 +23,10 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// </summary>
 internal sealed class LoggedPhdGuide : IPhdGuide
 {
-    // PHD2 reports these again and again while they last, and a lost star once a frame.
-    private static readonly TimeSpan BetweenProgress = TimeSpan.FromSeconds(5), BetweenLosses = TimeSpan.FromSeconds(1);
+    // PHD2 reports these again and again while they last, and a lost star once a frame. A stage may be left paused for
+    // a lost star for hours, so a star that stays lost is said less often after the first while.
+    private static readonly TimeSpan BetweenProgress = TimeSpan.FromSeconds(5), BetweenLosses = TimeSpan.FromSeconds(1),
+        LostForLong = TimeSpan.FromMinutes(1), BetweenLaterLosses = TimeSpan.FromSeconds(10);
 
     private readonly IPhdGuide _guide;
     private readonly TimeProvider _time;
@@ -32,13 +34,21 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     private readonly Lock _gate = new();
 
     // Everything below is guarded by _gate, but the last call asked.
-    private readonly Dictionary<string, (long At, int Unsaid)> _said = [];
+    private readonly Dictionary<string, Said> _progress = [];
+    // By the reason PHD2 gave, so that a star lost for another is said at once, and two that take turns are each held
+    // back.
+    private readonly Dictionary<string, Said> _losses = [];
+    // When the run of lost stars that no guide step has broken began.
+    private long? _losingSince;
     // What was last asked that starts or stops PHD2's exposures or guiding.
     private (string Call, long At)? _started;
     private PhdSample? _frame;
     private string? _state;
     private bool _looping, _disposed;
     private volatile string _lastAsked = "connect";
+
+    // When a line was last written, how many reports have been held back since, and what the last of them said.
+    private readonly record struct Said(long At, int Unsaid = 0, string Last = "");
 
     private LoggedPhdGuide(IPhdGuide guide, TimeProvider time, Action<string> log)
     {
@@ -59,7 +69,7 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     {
         // The port as MountSession works it out.
         log($"connecting to PHD2 instance {settings.Phd2Instance}, port {4400 + settings.Phd2Instance - 1}, on "
-            + (IsHere(settings.Phd2Host) ? "this computer" : "another computer"));
+            + (IsHere(settings.Phd2Host) ? "this computer" : "a computer not known to be this one"));
         var sent = time.GetTimestamp();
         try
         {
@@ -129,6 +139,11 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         scale => FormattableString.Invariant($"{scale:0.000} arcsec"));
 
     /// <inheritdoc />
+    public Task<double> GetExposureAsync(CancellationToken cancellationToken = default) => Told(
+        "get_exposure", "", () => _guide.GetExposureAsync(cancellationToken),
+        exposure => FormattableString.Invariant($"{exposure:0.###} ms"));
+
+    /// <inheritdoc />
     public Task<string> GetAppStateAsync(CancellationToken cancellationToken = default) =>
         Told("get_app_state", "", () => _guide.GetAppStateAsync(cancellationToken), state => state);
 
@@ -173,7 +188,11 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     /// <inheritdoc />
     public void Dispose()
     {
-        lock (_gate) _disposed = true;
+        lock (_gate)
+        {
+            SayHeldLosses();
+            _disposed = true;
+        }
         _guide.Report -= Reported;
         _guide.Sample -= Framed;
         _guide.Dispose();
@@ -209,13 +228,14 @@ internal sealed class LoggedPhdGuide : IPhdGuide
 
     private void Framed(PhdSample frame)
     {
-        lock (_gate) _frame = frame;
+        lock (_gate) (_frame, _losingSince) = (frame, null);
     }
 
     private void Reported(PhdReport report)
     {
         lock (_gate)
         {
+            if (_disposed) return;
             var more = "";
             switch (report.Name)
             {
@@ -238,13 +258,19 @@ internal sealed class LoggedPhdGuide : IPhdGuide
                     more = Asked();
                     break;
                 case "Settling" or "Calibrating":
-                    if (TooSoon(report.Name, BetweenProgress, ref more)) return;
+                    if (TooSoon(_progress, report.Name, BetweenProgress, report, ref more)) return;
                     more += Star();
                     break;
                 case "StarLost":
-                    if (TooSoon(report.Name, BetweenLosses, ref more)) return;
+                    var now = _time.GetTimestamp();
+                    _losingSince ??= now;
+                    var between = _time.GetElapsedTime(_losingSince.Value, now) < LostForLong
+                        ? BetweenLosses
+                        : BetweenLaterLosses;
+                    if (TooSoon(_losses, report.Status, between, report, ref more)) return;
                     break;
                 case "SettleDone":
+                    SayHeldLosses();
                     more = Star();
                     break;
             }
@@ -262,20 +288,32 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         ? $" (last guide step: {quality})"
         : "";
 
+    // The lost stars held back that no later line has counted. Called with _gate held.
+    private void SayHeldLosses()
+    {
+        foreach (var (reason, held) in _losses.ToArray())
+        {
+            if (held.Unsaid == 0) continue;
+            _log($"PHD2 reports StarLost: {held.Unsaid} more since the last line, the last: {held.Last}");
+            _losses[reason] = new Said(held.At);
+        }
+    }
+
     // Called with _gate held.
-    private bool TooSoon(string name, TimeSpan between, ref string more)
+    private bool TooSoon(
+        Dictionary<string, Said> said, string key, TimeSpan between, PhdReport report, ref string more)
     {
         var now = _time.GetTimestamp();
-        if (_said.TryGetValue(name, out var last))
+        if (said.TryGetValue(key, out var last))
         {
             if (_time.GetElapsedTime(last.At, now) < between)
             {
-                _said[name] = last with { Unsaid = last.Unsaid + 1 };
+                said[key] = last with { Unsaid = last.Unsaid + 1, Last = report.Details };
                 return true;
             }
             if (last.Unsaid > 0) more = $" ({last.Unsaid} more since the last line)";
         }
-        _said[name] = (now, 0);
+        said[key] = new Said(now);
         return false;
     }
 
