@@ -619,3 +619,6 @@ wording there differs from the wording above, use the words there.
   the other limits start at the wizard's defaults (Task 6).
 - 2026-12-29: limits copied from another mount bring its three values with them, but the preview and the log of such a
   copy do not name them yet, as mount-import.md says they should: Task 6 adds no words (Task 6).
+- 2026-12-29: the validator also refuses an unknown GoTo side near the meridian, with "The GoTo side near the meridian
+  cannot be used", as it refuses the unknown values of the limit actions beside it. The plan did not list the check
+  (Task 6).
