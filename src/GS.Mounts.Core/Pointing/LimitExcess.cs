@@ -24,8 +24,7 @@ namespace GS.Mounts.Core.Pointing;
 /// <param name="HourAngleKind">Which hour angle limit <paramref name="HourAngle"/> is of: the nearer.</param>
 /// <param name="AxisKind">Which axis <paramref name="Axis"/> is of.</param>
 internal readonly record struct LimitExcess(
-    double HourAngle, double Horizon, double Axis, LimitKind HourAngleKind = LimitKind.HourAngleEast,
-    LimitKind AxisKind = LimitKind.Axis1)
+    double HourAngle, double Horizon, double Axis, LimitKind HourAngleKind, LimitKind AxisKind)
 {
     // Rounding in the conversions must not count as passing a limit.
     private const double Tolerance = 1.0 / 3600;

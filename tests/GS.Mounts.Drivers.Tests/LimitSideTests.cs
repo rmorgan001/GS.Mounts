@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
@@ -41,8 +42,9 @@ public sealed class LimitSideTests
         });
 
     // Axis 1 may turn 100 degrees either way, and axis 2 from -10 to 80.
-    private static LayerHarness Fork(Func<PointingOptions, PointingOptions>? more = null, double lowest = -90) =>
-        new(AlignmentMode.Polar, slot: s => s with
+    private static LayerHarness Fork(
+        Func<PointingOptions, PointingOptions>? more = null, double lowest = -90, double latitude = 51.5) =>
+        new(AlignmentMode.Polar, latitude, s => s with
         {
             AxisTravel = new(100, -10, 80), Limits = new LimitSettings(lowest, 20, 20)
         }, options: more);
@@ -146,8 +148,9 @@ public sealed class LimitSideTests
             o with { MeridianAction = LimitAction.Park, MeridianPark = Safe };
         using var h = kind switch
         {
-            LimitKind.Horizon => Fork(o => o with { HorizonAction = LimitAction.Park, HorizonPark = Safe }, lowest: 30),
-            LimitKind.Axis1 => Fork(parksAtTheMeridian),
+            LimitKind.Horizon => Fork(
+                o => o with { HorizonAction = LimitAction.Park, HorizonPark = Safe }, lowest: 30, latitude),
+            LimitKind.Axis1 => Fork(parksAtTheMeridian, latitude: latitude),
             _ => German(latitude, parksAtTheMeridian)
         };
         var parks = new List<LimitParking>();
@@ -158,29 +161,65 @@ public sealed class LimitSideTests
 
         h.ElapseUntilStoppedByALimit(120, step: 0.5);
 
-        // Asked for on this thread, and made on another, which tells of it before it counts it as settled.
-        h.Layer.LimitParksAsked.ShouldBeGreaterThan(0, "the limit asked for no park");
-        SpinWait.SpinUntil(() => h.Layer.LimitParksSettled == h.Layer.LimitParksAsked, TimeSpan.FromSeconds(30))
-            .ShouldBeTrue("the park the limit asked for was neither made nor let go");
+        WaitForTheParkAskedFor(h);
         parks.ShouldBe([new LimitParking("Safe", kind)]);
     }
 
-    [Theory]
-    [InlineData(false, "Meridian Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
-    [InlineData(true, "Horizon Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
-    public void The_GSServer_lines_stay_as_they_were(bool horizon, string line)
+    // A limit asks for its park on the test's thread. It is made on another, which tells of it before it counts it as
+    // settled.
+    private static void WaitForTheParkAskedFor(LayerHarness h)
     {
-        using var h = horizon ? Fork(lowest: 30) : German(44);
-        var notes = new List<LayerNote>();
-        h.Layer.Noted += (_, note) => notes.Add(note);
-        if (horizon) TrackTowardsTheHorizon(h);
+        h.Layer.LimitParksAsked.ShouldBeGreaterThan(0, "the limit asked for no park");
+        SpinWait.SpinUntil(() => h.Layer.LimitParksSettled == h.Layer.LimitParksAsked, TimeSpan.FromSeconds(30))
+            .ShouldBeTrue("the park the limit asked for was neither made nor let go");
+    }
+
+    // Axis 1 may turn 100 degrees and axis 2 may go up to 80.
+    [Theory]
+    [InlineData(103, 82, 3, LimitKind.Axis1)]
+    [InlineData(102, 83, 3, LimitKind.Axis2)]
+    [InlineData(102, 82, 2, LimitKind.Axis1)]
+    public void Of_two_axes_past_their_travel_the_further_is_named_and_axis_1_if_they_are_equal(
+        double axis1, double axis2, double past, LimitKind kind)
+    {
+        using var h = Fork();
+
+        var excess = LimitExcess.Measure(h.Geometry, new AxisPosition(axis1, axis2), null, tracking: true);
+
+        (excess.Axis, excess.AxisKind).ShouldBe((past, kind));
+    }
+
+    [Theory]
+    [InlineData(LimitKind.HourAngleWest, false, "Meridian Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
+    [InlineData(LimitKind.HourAngleWest, true,
+        "Meridian Limit Alarm: Park: True | Position: Safe | Stop Tracking: True")]
+    [InlineData(LimitKind.Axis1, false, "Meridian Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
+    [InlineData(LimitKind.Horizon, false, "Horizon Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
+    public void The_GSServer_lines_stay_as_they_were(LimitKind kind, bool parks, string line)
+    {
+        var action = (PointingOptions o) =>
+            parks ? o with { MeridianAction = LimitAction.Park, MeridianPark = Safe } : o;
+        using var h = kind == LimitKind.HourAngleWest ? German(44, action)
+            : Fork(action, lowest: kind == LimitKind.Horizon ? 30 : -90);
+        // The park is made on another thread, which has things to note as well.
+        var notes = new ConcurrentQueue<LayerNote>();
+        h.Layer.Noted += (_, note) => notes.Enqueue(note);
+        if (kind == LimitKind.Horizon) TrackTowardsTheHorizon(h);
+        else if (kind == LimitKind.Axis1) Stand(h, new AxisPosition(99.9, 20));
         else TrackTowards(h, east: false);
 
-        h.Elapse(120);
+        h.ElapseUntilStoppedByALimit(120, step: 0.5);
+        if (parks) WaitForTheParkAskedFor(h);
+        else h.Elapse(60);
 
         notes.Where(n => n.Method is "set_LimitAlarm" or "CheckAxisLimits")
             .Select(n => (n.Method, n.Message, n.Level))
-            .ShouldBe([("set_LimitAlarm", "True", NoteLevel.Warning), ("CheckAxisLimits", line, NoteLevel.Warning)]);
+            .ShouldBe(
+            [
+                ("set_LimitAlarm", "True", NoteLevel.Warning), ("CheckAxisLimits", line, NoteLevel.Warning),
+                // The park clears the alarm as it starts.
+                .. new[] { ("set_LimitAlarm", "False", NoteLevel.Information) }.Where(_ => parks)
+            ]);
     }
 
     [Theory]

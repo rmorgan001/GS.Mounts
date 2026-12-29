@@ -291,7 +291,10 @@ public sealed class PointingLayer : IDisposable
     /// <summary>A slew or move was aborted, the mount was stopped, or it was synced: for announcing.</summary>
     public event EventHandler<MountAnnouncement>? Commanded;
 
-    /// <summary>A limit has started a park at the named position; the owner saves it as the chosen one.</summary>
+    /// <summary>
+    /// A limit has started a park at the named position; the owner saves it as the chosen one. The event names the
+    /// limit too.
+    /// </summary>
     public event EventHandler<LimitParking>? ParkingAtLimit;
 
     /// <summary>How many parks limits have asked for. Each is made or let go away from the look that found it.
