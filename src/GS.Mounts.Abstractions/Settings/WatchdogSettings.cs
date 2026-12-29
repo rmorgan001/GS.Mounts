@@ -47,7 +47,10 @@ public sealed record WatchdogSettings
     /// <summary>What it does then.</summary>
     public GoneAction GoneAction { get; init; } = GoneAction.Park;
 
-    /// <summary>The saved park position to park at; null is the one chosen for the slot.</summary>
+    /// <summary>
+    /// The park position to park at: a saved one, or <see cref="DefaultPark.Name"/> for the built-in one. Null is the
+    /// one chosen for the slot.
+    /// </summary>
     public string? ParkName { get; init; }
 
     /// <summary>A warning this many minutes before; 0 for none. 0 to 30, and below <see cref="GoneMinutes"/>.</summary>

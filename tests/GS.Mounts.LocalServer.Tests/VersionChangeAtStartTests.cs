@@ -15,6 +15,8 @@
  */
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Settings;
@@ -166,6 +168,36 @@ public sealed class VersionChangeAtStartTests : IDisposable
 
         data.Change.Kind.ShouldBe(VersionChangeKind.PutBack);
         data.Settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+    }
+
+    // The copy is as a version wrote it that let a position be called so.
+    [Fact]
+    public void A_position_saved_as_Default_in_the_set_put_back_is_moved_with_all_that_names_it()
+    {
+        Name("theirs");
+        Ran("0.1.14", 5051, d => d.Settings.UpdateSlot(1, s => s with
+        {
+            Park = new ParkSettings
+            {
+                Positions = [new("Default1", new(1, 2)), new("Roof", new(10, 20))], Name = "Roof", AtPark = true
+            },
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Roof" },
+            Watchdog = new WatchdogSettings { ParkName = "Roof" }
+        }));
+        Ran("0.1.15", 5052);
+        var kept = Path.Combine(Set("0.1.14"), "settings.json");
+        File.WriteAllText(kept, File.ReadAllText(kept).Replace("\"Roof\"", "\"Default\""));
+
+        using var data = Open("0.1.14");
+        var read = data.Settings.GetSlot(1);
+
+        data.Change.Kind.ShouldBe(VersionChangeKind.PutBack);
+        read.Park.Positions.ShouldBe([new("Default1", new(1, 2)), new("Default2", new(10, 20))]);
+        read.Park.Name.ShouldBe("Default2");
+        read.Park.AtPark.ShouldBeTrue();
+        read.LimitActions.MeridianPark.ShouldBe("Default2");
+        read.Watchdog.ParkName.ShouldBe("Default2");
+        data.Settings.ResetSlots.ShouldBeEmpty();
     }
 
     [Theory]

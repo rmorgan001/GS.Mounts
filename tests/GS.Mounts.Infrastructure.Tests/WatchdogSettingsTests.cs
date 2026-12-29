@@ -125,6 +125,13 @@ public sealed class WatchdogSettingsTests : IDisposable
             .Select(p => p.Path).ShouldContain("watchdog.parkName");
     }
 
+    [Theory]
+    [InlineData("Default")]
+    [InlineData("default")]
+    public void The_watchdog_may_name_Default_in_any_case(string name) =>
+        SettingsValidator.Check(new SlotSettings { Slot = 1, Watchdog = new() { ParkName = name } })
+            .Where(p => p.Path.StartsWith("watchdog")).ShouldBeEmpty();
+
     [Fact]
     public void A_missing_object_is_a_problem_not_a_crash() =>
         SettingsValidator.Check(new SlotSettings { Slot = 1, Watchdog = null! })

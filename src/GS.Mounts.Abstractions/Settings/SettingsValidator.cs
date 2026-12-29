@@ -294,9 +294,10 @@ public static class SettingsValidator
                 yield return new("limitActions.meridianPark", "Choose where to park at the meridian limit");
             if (actions.Horizon == LimitAction.Park && string.IsNullOrWhiteSpace(actions.HorizonPark))
                 yield return new("limitActions.horizonPark", "Choose where to park at the horizon limit");
-            // A name that matches no position would leave the mount only stopping, with nothing said.
+            // A name that matches no position would leave the mount only stopping, with nothing said. Default is always
+            // there.
             bool Missing(LimitAction action, string? name) =>
-                action == LimitAction.Park && !string.IsNullOrWhiteSpace(name)
+                action == LimitAction.Park && !string.IsNullOrWhiteSpace(name) && !DefaultPark.Is(name)
                 && slot.Park?.Positions is { } saved && saved.All(p => p?.Name != name);
             if (Missing(actions.Meridian, actions.MeridianPark))
                 yield return new("limitActions.meridianPark",
@@ -320,7 +321,7 @@ public static class SettingsValidator
         {
             foreach (var problem in Check(slot.Watchdog))
                 yield return problem;
-            if (slot.Watchdog.ParkName is { } parkName
+            if (slot.Watchdog.ParkName is { } parkName && !DefaultPark.Is(parkName)
                 && slot.Park?.Positions?.Any(p => p?.Name == parkName) != true)
                 yield return new("watchdog.parkName", $"The watchdog parks at {parkName}, which is not a saved park position");
         }

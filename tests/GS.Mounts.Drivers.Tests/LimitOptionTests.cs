@@ -110,6 +110,25 @@ public sealed class LimitOptionTests
     }
 
     [Fact]
+    public void A_limit_can_park_at_Default()
+    {
+        var (h, parked) = NearTheMeridianLimit(
+            new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" });
+        using var disposing = h;
+
+        h.ElapseUntilStoppedByALimit(180);
+
+        SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
+        h.Position().Axis1Degrees.ShouldBe(90, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(90, 0.01);
+        h.Elapse(60, 5); // the park is over: later looks at the limits ask for no other
+        h.Layer.LimitParksAsked.ShouldBe(1);
+        h.Faults.ShouldHaveSingleItem();
+        SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        parked.ShouldBe(["Default"]);
+    }
+
+    [Fact]
     public void A_park_position_since_deleted_only_stops()
     {
         var (h, parked) = NearTheMeridianLimit(

@@ -145,13 +145,30 @@ internal sealed class SettingsReader(
                          + ". Check where the mount stands before moving it.");
             slot = slot with { Park = slot.Park with { AtPark = false } };
         }
-        // Allowed, but parking would go to the mount type's own position with nothing said.
-        if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && park.Positions.All(p => p.Name != chosen))
+        // Allowed, but parking would go to the mount type's own position with nothing said. Default is that position.
+        if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && !DefaultPark.Is(chosen)
+            && park.Positions.All(p => p.Name != chosen))
             messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at its mount "
                          + "type's default until another is chosen");
-        return Driver(node["driverId"]) is { } driver && slot.IsConfigured
-            ? DriverValues.Repair(slot, driver, name, messages)
-            : slot;
+        if (Driver(node["driverId"]) is { } driver && slot.IsConfigured)
+            slot = DriverValues.Repair(slot, driver, name, messages);
+        // Last: whether the mount is parked was judged above by the names as the file has them.
+        return Settled(slot, name, messages);
+    }
+
+    // The slot with no saved position under the built-in one's name, saying what each is called now.
+    private static SlotSettings Settled(SlotSettings slot, string name, List<string> messages)
+    {
+        var settled = DefaultPark.Settle(slot);
+        foreach (var (was, now) in slot.Park.Positions.Zip(settled.Park.Positions))
+        {
+            // Not begun with the mount's name, which would mark the mount as reset (SettingsService.ResetSlots).
+            if (now.Name != was.Name)
+                messages.Add($"The saved park position {was.Name} of {name} is now called {now.Name}: "
+                             + $"{DefaultPark.Name} is the name of the built-in park position. Its angles are "
+                             + "unchanged");
+        }
+        return settled;
     }
 
     // Removes whatever cannot be read or used, one value at a time, until what is left can be. That the whole is reset
