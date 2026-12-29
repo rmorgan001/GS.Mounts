@@ -46,7 +46,10 @@ public sealed class DriftBarTests
     ];
 
     private static readonly DriftNote[] Pauses =
-        [DriftNote.StarLost, DriftNote.GuidingStopped, DriftNote.ConnectionLost, DriftNote.NoFrames];
+    [
+        DriftNote.StarLost, DriftNote.GuidingStopped, DriftNote.ConnectionLost, DriftNote.NoCalibration,
+        DriftNote.NoFrames
+    ];
 
     private static readonly DriftNote[] Others =
     [
@@ -473,6 +476,22 @@ public sealed class DriftBarTests
         var state = Ended(DriftNote.TargetRefused, DriftStage.Azimuth) with { Detail = "The mount is parked." };
 
         (await Bar(state)).Note.ShouldStartWith("The mount will not slew to that star: The mount is parked. ");
+    }
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth)]
+    [InlineData(DriftStage.Altitude)]
+    public async Task A_stage_paused_for_a_calibration_says_to_make_one_in_PHD2_and_that_it_goes_on_by_itself(
+        DriftStage stage)
+    {
+        var state = At(DriftPhase.Paused, stage) with { Note = DriftNote.NoCalibration };
+
+        var bar = await Bar(state);
+
+        (bar.Kind, bar.Icon, bar.Title).ShouldBe(("paused", "pause", "Paused: nothing will move"));
+        bar.Note.ShouldBe("PHD2 is back, but it has no calibration. Calibrate it in PHD2 without slewing the mount. "
+                          + "The stage goes on by itself when PHD2 is calibrated.");
+        Marked(await Front(state)).ShouldBeEmpty("there is nothing to press here");
     }
 
     // The detail of a PHD2 that could not be reached names its computer, and was not shown before.

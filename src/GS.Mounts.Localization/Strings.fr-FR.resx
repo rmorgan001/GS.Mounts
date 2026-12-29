@@ -2725,6 +2725,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 a perdu l’étoile. Vérifiez s’il y a des nuages ou de la buée ; la mesure recommence quand PHD2 retrouve l’étoile.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Le guidage a été arrêté dans PHD2. Relancez-le pour continuer.</value></data>
   <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connexion à PHD2 est perdue. Si PHD2 a été fermé, lancez-le et connectez sa caméra et sa monture. L’étape reprend d’elle-même au retour de PHD2.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 est de retour, mais n’est pas calibré. Calibrez-le dans PHD2 sans pointer la monture ailleurs. L’étape reprend d’elle-même dès que PHD2 est calibré.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Une autre étape est en cours.</value></data>
   <data name="DriftNoteUnexpected" xml:space="preserve"><value>Un imprévu a arrêté l’étape : {0}. Appuyez sur « {1} » pour réessayer.</value></data>
   <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Trop peu de mesures pour calculer la dérive. Réglez une durée de mesure plus longue au dos de la carte, puis appuyez sur « {0} » pour réessayer.</value></data>

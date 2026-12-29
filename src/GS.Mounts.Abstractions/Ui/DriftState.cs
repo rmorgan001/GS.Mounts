@@ -94,6 +94,11 @@ public enum DriftNote
     GuidingStopped,
     /// <summary>The connection to PHD2 dropped.</summary>
     ConnectionLost,
+    /// <summary>
+    /// PHD2 came back from a lost connection without a calibration, or is being calibrated: the stage goes on by itself
+    /// when it has one.
+    /// </summary>
+    NoCalibration,
     /// <summary>Another stage is running.</summary>
     Busy,
     /// <summary>Something unexpected stopped the stage; the detail is its message.</summary>

@@ -301,6 +301,7 @@ public sealed partial class DriftAlignTests : IDisposable
     {
         StarLostLimit = TimeSpan.FromMilliseconds(250), FindStarAttempts = 3,
         ReconnectDelay = TimeSpan.FromMilliseconds(20), ReconnectLongest = TimeSpan.FromMilliseconds(80),
+        CalibrationCheck = TimeSpan.FromMilliseconds(20),
         RestoreTimeout = TimeSpan.FromSeconds(3), MountCheck = TimeSpan.FromMilliseconds(20)
     };
 

@@ -2725,6 +2725,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 hat den Stern verloren. Prüfen Sie auf Wolken oder Tau; die Messung beginnt neu, sobald PHD2 den Stern wieder hat.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Das Guiding wurde in PHD2 gestoppt. Zum Weitermachen wieder starten.</value></data>
   <data name="DriftNoteConnectionLost" xml:space="preserve"><value>Die Verbindung zu PHD2 ist abgebrochen. Wurde PHD2 geschlossen, starten Sie es und verbinden Sie Kamera und Montierung. Die Stufe geht von selbst weiter, sobald PHD2 zurück ist.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 ist wieder da, aber nicht kalibriert. Kalibrieren Sie in PHD2, ohne die Montierung zu schwenken. Die Stufe geht von selbst weiter, sobald PHD2 kalibriert ist.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Eine andere Stufe läuft.</value></data>
   <data name="DriftNoteUnexpected" xml:space="preserve"><value>Etwas Unerwartetes hat die Stufe gestoppt: {0}. Drücken Sie „{1}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Zu wenige Messwerte für den Drift. Stellen Sie auf der Kartenrückseite eine längere Messdauer ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>

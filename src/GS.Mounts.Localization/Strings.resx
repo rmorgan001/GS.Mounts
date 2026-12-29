@@ -2725,6 +2725,7 @@ Stop the mounts and exit?</value></data>
   <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 has lost the star. Check for cloud or dew; the measurement starts again when PHD2 has the star back.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Start it again to carry on.</value></data>
   <data name="DriftNoteConnectionLost" xml:space="preserve"><value>The connection to PHD2 was lost. If PHD2 was closed, start it and connect its camera and mount. The stage goes on by itself when PHD2 is back.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 is back, but it has no calibration. Calibrate it in PHD2 without slewing the mount. The stage goes on by itself when PHD2 is calibrated.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Another stage is running.</value></data>
   <data name="DriftNoteUnexpected" xml:space="preserve"><value>Something unexpected stopped the stage: {0}. Press {1} to try again.</value></data>
   <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Too few samples to work out the drift. Set a longer measurement time on the back of the card, then press {0} to try again.</value></data>

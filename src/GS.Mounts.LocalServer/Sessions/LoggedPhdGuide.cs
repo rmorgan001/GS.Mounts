@@ -173,6 +173,18 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     public Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default) =>
         Told("get_calibrated", "", () => _guide.GetCalibratedAsync(cancellationToken), YesNo);
 
+    /// <summary>
+    /// Whether PHD2 has a calibration, and then its state, with no line in the log: for asking again and again. Whoever
+    /// asks logs what has changed.
+    /// </summary>
+    public async Task<(bool Calibrated, string State)> LookAtCalibration(CancellationToken cancellationToken)
+    {
+        _lastStep = "get_calibrated";
+        var calibrated = await _guide.GetCalibratedAsync(cancellationToken).ConfigureAwait(false);
+        _lastStep = "get_app_state";
+        return (calibrated, await _guide.GetAppStateAsync(cancellationToken).ConfigureAwait(false));
+    }
+
     /// <inheritdoc />
     public Task<string> GetDecGuideModeAsync(CancellationToken cancellationToken = default) =>
         Told("get_dec_guide_mode", "", () => _guide.GetDecGuideModeAsync(cancellationToken), mode => mode);

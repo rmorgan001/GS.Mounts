@@ -249,14 +249,13 @@ public sealed partial class DriftAlignTests
         Measuring();
         InOrder("PHD2 answered get_calibrated: yes", "PHD2 answered get_app_state: Looping",
             "PHD2 answered get_pixel_scale: 2.000 arcsec");
-        // PHD2 comes back with no calibration, as another profile may have none.
-        (_world.AppState, _world.Calibrated, _world.Scale) = ("Stopped", false, 2.5);
+        (_world.AppState, _world.Scale) = ("Stopped", 2.5);
 
         Guide.Drop();
         Until(() => Lines("got through").Length == 1, "the reconnection");
 
-        InOrder("the connection to PHD2 closed", "PHD2 answered get_calibrated: no",
-            "PHD2 answered get_pixel_scale: 2.500 arcsec", "PHD2 answered get_app_state: Stopped", "got through");
+        InOrder("the connection to PHD2 closed", "PHD2 answered get_calibrated: yes",
+            "PHD2 answered get_app_state: Stopped", "PHD2 answered get_pixel_scale: 2.500 arcsec", "got through");
     }
 
     // One request at a time, as everywhere else: the reconnection asks nothing more until this is answered.
@@ -277,18 +276,23 @@ public sealed partial class DriftAlignTests
         Until(() => Lines("got through").Length == 1, "the reconnection");
     }
 
+    // PHD2 is not told to guide while it is not known to have a calibration: guiding would have it make one.
     [Fact]
-    public void A_calibration_that_cannot_be_read_after_a_reconnection_does_not_fail_the_try()
+    public void A_calibration_that_cannot_be_read_after_a_reconnection_fails_the_try_and_the_next_is_made()
     {
         Measuring();
+        var asked = _world.Made().Length;
         _world.AppState = "Stopped";
         _world.NoCalibration = new PhdException("PHD2 did not answer get_calibrated");
 
         Guide.Drop();
+        Until(() => Lines("try 2 failed at get_calibrated").Length == 1, "two tries");
+        _world.Made().Length.ShouldBe(asked);
+        _world.NoCalibration = null;
         Until(() => Lines("got through").Length == 1, "the reconnection");
 
         InOrder("PHD2 failed get_calibrated: PhdException, PHD2 did not answer get_calibrated",
-            "to PHD2: get_pixel_scale", "try 1 got through");
+            "try 1 failed at get_calibrated", "to PHD2: loop", "got through");
     }
 
     [Fact]

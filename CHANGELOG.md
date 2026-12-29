@@ -19,6 +19,9 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **Drift alignment, the guide star:** PHD2 could pick its star in a picture taken before the slew, and then had no star there to guide on. A stage now waits for a new picture before it has PHD2 find a star: after a slew, on each further try, on **Measure again** and after reconnecting to PHD2. If PHD2 takes no new picture in time, the stage ends and says so.
+- **Drift alignment, PHD2 back without a calibration:** when PHD2 came back from a lost connection with no calibration, the stage told it to guide, which made it calibrate, and could then break that calibration off and begin again. The stage now stays paused and asks you to calibrate in PHD2, with PHD2's declination guide mode put back to yours meanwhile. It goes on by itself when PHD2 is calibrated.
+- **Drift alignment, an unexpected error while reconnecting to PHD2:** the stage stayed paused until you stopped it, with nothing to say that it had given up. It now ends and gives the reason.
+- **Drift alignment, after a pause while you turn a knob:** when the connection to PHD2 was lost and came back, the card forgot what it had said of the last figure, and could tell you to turn a knob by a figure it had said not to act on. It now says it again.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
 
 ## [0.1.15] - 2026-12-28

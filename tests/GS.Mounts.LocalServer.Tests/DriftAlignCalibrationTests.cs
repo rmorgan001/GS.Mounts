@@ -1,0 +1,402 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Phd;
+using GS.Mounts.LocalServer.Sessions;
+using Microsoft.Extensions.Time.Testing;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>PHD2 comes back from a lost connection without a calibration, or not at all as it should.</summary>
+public sealed partial class DriftAlignTests
+{
+    // As PHD2 does: told to guide with no calibration, it makes one, and settling does not wait for that.
+    private void GuidingCalibratesAPHD2WithoutOne() => _world.GuideAsked = _ =>
+    {
+        if (_world.Calibrated) return;
+        _world.UnsettledState = "Calibrating";
+        _world.Unsettled = TimedOut(began: false);
+    };
+
+    // The stage measures, and PHD2 is closed and started again as it is then.
+    private int ComesBack(string state, bool calibrated)
+    {
+        _time ??= new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        Measuring();
+        GuidingCalibratesAPHD2WithoutOne();
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Calibrated) = (state, calibrated);
+        Guide.Drop();
+        return asked;
+    }
+
+    private string[] Since(int asked) =>
+        [.. _world.Made().Skip(asked).Select(c => c.Split(':')[0] == "guide" ? "guide" : c)];
+
+    // Fault 1.
+    [Fact]
+    public void PHD2_that_comes_back_without_a_calibration_is_not_told_to_guide()
+    {
+        var asked = ComesBack("Stopped", false);
+
+        Until(() => Service.Read().Note == DriftNote.NoCalibration || Since(asked).Contains("guide"),
+            "the wait for a calibration, or PHD2 to be told to guide");
+
+        Since(asked).ShouldNotContain("guide");
+    }
+
+    // Fault 1, the loop: the next try breaks off the calibration that the last one began.
+    [Fact]
+    public void A_calibration_is_not_broken_off_by_the_next_try_at_reconnecting()
+    {
+        var asked = ComesBack("Stopped", false);
+        string? state = null;
+        _world.LoopAsked = _ => state = _world.AppState == "Calibrating" ? "Calibrating" : state;
+
+        Until(() => Service.Read().Note == DriftNote.NoCalibration || state is not null,
+            "the wait for a calibration, or PHD2 to be told to loop as it calibrates");
+
+        state.ShouldBeNull($"asked to loop as it calibrated: {string.Join(", ", Since(asked))}");
+    }
+
+    // Fault 2.
+    [Fact]
+    public void A_reconnection_that_ends_by_an_error_that_is_not_PHD2s_ends_the_stage()
+    {
+        Measuring();
+        var attempts = _world.ConnectAttempts;
+        var hold = _world.HoldConnect = new TaskCompletionSource();
+        Guide.Drop();
+        Until(() => _world.ConnectAttempts > attempts, "the reconnection to reach for PHD2");
+        Service.Read().Phase.ShouldBe(DriftPhase.Paused);
+        _world.HoldConnect = null;
+
+        hold.SetException(new InvalidOperationException("Something unforeseen"));
+        Until(() => Lines("reconnecting has ended").Length == 1, "the end of the tries");
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        (Service.Read().Note, Service.Read().Detail).ShouldBe((DriftNote.Unexpected, "Something unforeseen"));
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+    }
+
+    // Fault 3.
+    [Theory]
+    [InlineData(DriftNote.LargeError)]
+    [InlineData(DriftNote.Noisy)]
+    [InlineData(DriftNote.StarShowsTooLittle)]
+    public void A_stage_that_waits_for_the_knob_comes_back_from_a_pause_with_the_note_of_its_last_report(DriftNote note)
+    {
+        if (note == DriftNote.StarShowsTooLittle)
+        {
+            _mount.Horizon = 11.3;
+            _settings = _settings with { Side = Abstractions.Settings.AltitudeSide.East, AltitudeTargetDegrees = 20 };
+            MeasuringAltitude();
+            Carry(0.6);
+            Feed(DriftOf(8), noise: 0.1);
+        }
+        else
+        {
+            Measuring();
+            if (note == DriftNote.LargeError) Feed(4);
+            else Feed(0, noise: 6);
+        }
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().Note.ShouldBe(note);
+        var hold = _world.HoldConnect = new TaskCompletionSource();
+        Guide.Drop();
+        WaitFor(DriftPhase.Paused);
+        Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
+        _world.HoldConnect = null;
+
+        hold.SetResult();
+        WaitFor(DriftPhase.Adjusting);
+
+        Service.Read().Note.ShouldBe(note);
+    }
+
+    // The stage is paused for the calibration, and nothing has been asked of PHD2 but its own guide mode put back.
+    private void WaitsForACalibration(int asked)
+    {
+        Until(() => Service.Read().Note == DriftNote.NoCalibration, "the wait for a calibration");
+        Until(() => Since(asked).Length > 0, "the guide mode to be put back");
+        (Service.Read().Phase, Service.Read().Phd).ShouldBe((DriftPhase.Paused, DriftPhdLink.Connected));
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", "Auto"), "put back, and still owed");
+    }
+
+    // Asked again more than so many times since: what is seen after that is not of a look that was under way.
+    private void AskedAgain(int times = 2)
+    {
+        var looks = 0;
+        _world.CalibrationAsked = () => Interlocked.Increment(ref looks);
+        Until(() => Volatile.Read(ref looks) > times, "PHD2 to be asked again for its calibration");
+        _world.CalibrationAsked = null;
+    }
+
+    // Both change between two asks, never within one: a line more would be logged for the half of it.
+    private void AtTheNextAsk(string state, bool calibrated) => _world.CalibrationAsked = () =>
+    {
+        _world.CalibrationAsked = null;
+        (_world.AppState, _world.Calibrated) = (state, calibrated);
+    };
+
+    [Fact]
+    public void A_stage_goes_on_by_a_fresh_picture_once_PHD2_that_came_back_without_a_calibration_has_one()
+    {
+        var asked = ComesBack("Stopped", false);
+        WaitsForACalibration(asked);
+        AskedAgain();
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        // Another profile was chosen for it.
+        _world.Scale = 2.5;
+
+        (_world.AppState, _world.Calibrated) = ("Selected", true);
+        WaitFor(DriftPhase.Measuring);
+
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Off", "loop", "find_star", "guide"]);
+        (_world.DecMode, _owed.Mode, Service.Read().Note).ShouldBe(("Off", "Auto", DriftNote.None));
+        _world.Guides.Count.ShouldBe(2, "it waits on the connection it has");
+        Guide.Emit(new PhdSample(_clock, 0, 2));
+        Service.Read().Samples.ShouldBe([new(0, 5)], "by the scale PHD2 has now");
+        Service.Stop();
+        Ended();
+        (_world.DecMode, _owed.Mode, _world.Made().Last()).ShouldBe(("Auto", null, "stop_capture"));
+    }
+
+    // Started with PHD2's own Guide button, a calibration is followed by guiding.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // PHD2 may still say that it has the one before
+    public void PHD2_that_calibrates_is_left_alone_and_the_stage_goes_on_with_its_guiding(bool calibrated)
+    {
+        var asked = ComesBack("Calibrating", calibrated);
+        WaitsForACalibration(asked);
+        AskedAgain();
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+
+        _world.AppState = "Guiding";
+        _world.Calibrated = true;
+        WaitFor(DriftPhase.Measuring);
+
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Off"], "it guides already");
+        Service.Read().Phd.ShouldBe(DriftPhdLink.Guiding);
+        Service.Stop();
+        Ended();
+        (_world.DecMode, _world.Made().Last()).ShouldBe(("Auto", "stop_capture"));
+    }
+
+    [Fact]
+    public void The_wait_for_a_calibration_is_logged_as_it_begins_as_it_changes_and_as_it_ends()
+    {
+        var asked = ComesBack("Stopped", false);
+        WaitsForACalibration(asked);
+        AskedAgain(5);
+        AtTheNextAsk("Calibrating", false);
+        Until(() => Lines("PHD2 has no calibration, its state is Calibrating").Length == 1, "the change");
+        AskedAgain(5);
+        AtTheNextAsk("Guiding", true);
+        Until(() => Lines("got through").Length == 1, "the reconnection");
+
+        InOrder("PHD2 answered get_calibrated: no", "PHD2 is back without a calibration, its state is Stopped",
+            "to PHD2: set_dec_guide_mode Auto", "PHD2 has no calibration, its state is Calibrating",
+            "PHD2 is calibrated, its state is Guiding", ": the stage goes on",
+            "to PHD2: set_dec_guide_mode Off", "got through");
+        Lines("to PHD2: get_calibrated").Length.ShouldBe(2,
+            "at the start and as it came back: not a line for each ask");
+        Lines("its state is").Length.ShouldBe(3);
+    }
+
+    [Theory]
+    [InlineData("Stopped")]
+    [InlineData("Calibrating")]
+    public void Stop_while_the_stage_waits_for_a_calibration_leaves_PHD2_with_its_own_guide_mode_and_not_stopped(
+        string state)
+    {
+        var asked = ComesBack(state, false);
+        WaitsForACalibration(asked);
+
+        Service.Stop();
+        Ended();
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        Since(asked).ShouldAllBe(c => c == "set_dec:Auto");
+        (_world.DecMode, _owed.Mode, _world.AppState).ShouldBe(("Auto", null, state));
+        AllClosed();
+    }
+
+    // Stop comes before the reconnection has reached PHD2, and the stage's end finds it calibrating.
+    [Fact]
+    public void A_stage_stopped_before_PHD2_is_reached_again_does_not_break_off_its_calibration()
+    {
+        _world.ConnectHeedsCancel = true;
+        Measuring();
+        // The try is held, and gives up as the stage is stopped.
+        _world.HoldConnect = new TaskCompletionSource();
+        var (asked, attempts) = (_world.Made().Length, _world.ConnectAttempts);
+        (_world.AppState, _world.Calibrated) = ("Calibrating", false);
+        Guide.Drop();
+        Until(() => _world.ConnectAttempts > attempts, "the reconnection to reach for PHD2");
+        _world.HoldConnect = null;
+
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        (_world.AppState, _owed.Mode).ShouldBe(("Calibrating", null));
+    }
+
+    [Fact]
+    public void The_connection_going_again_while_a_calibration_is_waited_for_starts_the_reconnection_over()
+    {
+        var asked = ComesBack("Stopped", false);
+        WaitsForACalibration(asked);
+
+        _world.Refuse = true;
+        Guide.Drop();
+        Until(() => Service.Read() is { Note: DriftNote.ConnectionLost, Phd: DriftPhdLink.Off },
+            "PHD2 said to be gone");
+        Service.Read().Phase.ShouldBe(DriftPhase.Paused);
+        Until(() => Lines("reconnection try 2 failed").Length == 1, "tries at reconnecting");
+        Lines("reconnection try 1 failed").Length.ShouldBe(2, "counted from the first again");
+
+        _world.Refuse = false;
+        Until(() => Service.Read().Note == DriftNote.NoCalibration, "the wait for a calibration again");
+        _world.Calibrated = true;
+        WaitFor(DriftPhase.Measuring);
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Auto", "set_dec:Off", "loop", "find_star", "guide"]);
+        AllButTheLastClosed();
+    }
+
+    private void AllButTheLastClosed()
+    {
+        lock (_world.Guides) _world.Guides.SkipLast(1).ShouldAllBe(g => g.Disposed);
+    }
+
+    // Started again, PHD2 answers before its camera and mount are connected, and has no calibration to show until then.
+    [Fact]
+    public void PHD2_back_without_its_camera_and_mount_is_still_said_to_be_away_and_not_uncalibrated()
+    {
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        Measuring();
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Connected, _world.Calibrated) = ("Stopped", false, false);
+        Guide.Drop();
+
+        Until(() => Lines("try 2 failed at get_connected").Length == 1, "two tries");
+        Service.Read().Note.ShouldBe(DriftNote.ConnectionLost);
+        Since(asked).ShouldBeEmpty();
+        Lines("PHD2 is back without").ShouldBeEmpty();
+
+        // Connected, it loads the calibration it had.
+        _world.Calibrated = true;
+        _world.Connected = true;
+        WaitFor(DriftPhase.Measuring);
+        Since(asked).ShouldBe(["set_dec:Off", "loop", "find_star", "guide"]);
+    }
+
+    // The button is pressed as the connection drops: the stage is on its way when PHD2 comes back uncalibrated.
+    [Fact]
+    public void Measure_again_waits_for_a_calibration_too_and_then_measures()
+    {
+        var (connect, asked) = WaitingForPhd2ToMeasureAgain();
+        _world.Calibrated = false;
+        connect.SetResult();
+        WaitsForACalibration(asked);
+
+        _world.Calibrated = true;
+        WaitFor(DriftPhase.Measuring);
+
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Off", "loop", "find_star", "guide",
+            "set_dec:Off", "loop", "find_star", "guide"], "by the reconnection, and by the stage for the moved star");
+        _mount.Slews.Count.ShouldBe(1);
+    }
+
+    // The connection drops with the last sample, so that the report may write over the pause: the stage may be shown as
+    // waiting for the knob while the reconnection waits for a calibration. Measure again pauses it for that.
+    [Fact]
+    public void Measure_again_after_a_connection_that_dropped_as_the_measurement_ended_waits_for_a_calibration()
+    {
+        var time = new WatchedTime();
+        _time = time;
+        _world.DeadWhenDropped = true;
+        Measuring();
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Calibrated) = ("Stopped", false);
+        var (held, go) = HeldAtItsLook(1);
+        for (var t = 0; t < 180; t += 10) Guide.Emit(new PhdSample(_clock + t, 0.1, 2 * t / 60.0 / _world.Scale));
+        // With the service's lock held: the loss is found first and waits for the lock, and then the last sample comes.
+        // Which of the two is let in first rests with the threads, mostly the loss; the end is the same for both.
+        time.AtNextReading = () =>
+        {
+            Guide.Drop();
+            SessionHarness.Until(() => Lines("the connection to PHD2 closed").Length == 1, "the loss to be found");
+            Guide.Emit(new PhdSample(_clock + 180, 0.1, 6 / _world.Scale));
+        };
+        Guide.Emit(new PhdSample(_clock + 190, 0.1, 6 / _world.Scale));
+        SessionHarness.Until(() => held.IsCompleted, "the stage to look at the mount for its report");
+        SessionHarness.Until(() => Service.Read().Phd == DriftPhdLink.Off, "the loss to be seen");
+        go.SetResult();
+        WaitFor(DriftPhase.Adjusting);
+        // Found before the report, the loss began a reconnection behind the stage: let it come to its wait first.
+        if (Lines("paused, ConnectionLost").Length > 0)
+            Until(() => Lines("PHD2 is back without a calibration").Length == 1, "the reconnection to wait");
+
+        Service.MeasureAgain();
+        WaitsForACalibration(asked);
+
+        _world.Calibrated = true;
+        WaitFor(DriftPhase.Measuring);
+    }
+
+    // At the slew question the stage connects again itself, and ends for want of a calibration. The PHD2 it finds is
+    // not the one it had guide.
+    [Fact]
+    public void A_stage_that_finds_PHD2_calibrating_before_a_slew_ends_without_stopping_it()
+    {
+        AtTheQuestionWithAReconnectionHeld("connect");
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Calibrated) = ("Calibrating", false);
+
+        Service.Confirm();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        Service.Read().Note.ShouldBe(DriftNote.PhdNotCalibrated);
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        _world.AppState.ShouldBe("Calibrating");
+    }
+
+    // The same error may well come again as the stage ends and PHD2 is to be put back: the end is still finished.
+    [Fact]
+    public void A_stage_ended_by_an_error_that_keeps_coming_still_ends_with_the_guide_mode_owed()
+    {
+        Measuring();
+        var ended = 0;
+        Service.Ended += () => Interlocked.Increment(ref ended);
+        _world.ConnectInstead = _ => throw new InvalidOperationException("Something unforeseen");
+
+        Guide.Drop();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        var state = Service.Read();
+        (state.Note, state.DecModeOwed, state.Phd, ended).ShouldBe(
+            (DriftNote.Unexpected, "Auto", DriftPhdLink.Off, 1));
+        _world.ConnectInstead = null;
+        Service.Start(DriftStage.Azimuth).ShouldBeTrue();
+    }
+}

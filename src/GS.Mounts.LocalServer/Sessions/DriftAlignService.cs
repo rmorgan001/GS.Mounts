@@ -111,6 +111,9 @@ public sealed record DriftOptions
     /// <summary>The longest wait between tries at reconnecting.</summary>
     public TimeSpan ReconnectLongest { get; init; } = TimeSpan.FromSeconds(15);
 
+    /// <summary>How often a PHD2 that came back without a calibration is asked whether it has one.</summary>
+    public TimeSpan CalibrationCheck { get; init; } = TimeSpan.FromSeconds(2);
+
     /// <summary>How long putting PHD2 back as it was may take when the server closes.</summary>
     public TimeSpan RestoreTimeout { get; init; } = TimeSpan.FromSeconds(5);
 
@@ -189,6 +192,8 @@ public sealed class DriftAlignService : IDisposable
     private DriftPhdLink _link;
     private DriftStageState _azimuth = DriftStageState.None, _altitude = DriftStageState.None;
     private DriftPhase _resumeTo;
+    // The note that goes with it: what the last report said, for a stage that was waiting for the knob.
+    private DriftNote _resumeNote;
     private double? _start;
     private double _scale = 1;
     // How long PHD2 exposes each picture, when it has said: the last time it was asked and did.
@@ -215,6 +220,8 @@ public sealed class DriftAlignService : IDisposable
     // it too.
     private Task? _recovering;
     private CancellationTokenSource? _recoveryEnd;
+    // PHD2 is back and that reconnection waits for it to be calibrated.
+    private bool _uncalibrated;
     private bool _stopping, _disposed;
     // What the stage has done to PHD2, so that its end undoes that and nothing else: the guide mode turned off (or one
     // owed from an earlier run found still off), and looping or guiding started.
@@ -349,7 +356,7 @@ public sealed class DriftAlignService : IDisposable
             // would clear this one's connection and phase, and leave it slewing or waiting with nothing to stop it.
             if (_disposed || _restoring || Running) return false;
             _cts = new CancellationTokenSource();
-            (_recovering, _recoveryEnd) = (null, null);
+            (_recovering, _recoveryEnd, _uncalibrated) = (null, null, false);
             _stopping = false;
             (_modeOff, _started, _finishing, _fresh, _exposure) = (false, false, false, false, null);
             _stage = stage;
@@ -628,7 +635,13 @@ public sealed class DriftAlignService : IDisposable
     {
         if (!await client.GetConnectedAsync(token).ConfigureAwait(false)) return Failed(DriftNote.PhdNotConnected);
         // PHD2 is never asked to calibrate.
-        if (!await client.GetCalibratedAsync(token).ConfigureAwait(false)) return Failed(DriftNote.PhdNotCalibrated);
+        if (!await client.GetCalibratedAsync(token).ConfigureAwait(false))
+        {
+            // One that was started again since the stage had it guide does not guide for the stage, and may be being
+            // calibrated: it is not stopped when the stage ends.
+            lock (_gate) _started = false;
+            return Failed(DriftNote.PhdNotCalibrated);
+        }
         var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
         lock (_gate) _link = state == "Guiding" ? DriftPhdLink.Guiding : DriftPhdLink.Connected;
         return true;
@@ -1245,7 +1258,8 @@ public sealed class DriftAlignService : IDisposable
             await Task.WhenAny(recovering, Task.Delay(_options.RestoreTimeout)).ConfigureAwait(false);
         if (client is not null)
         {
-            if (client.Closed.IsCompleted && saved is not null)
+            var again = client.Closed.IsCompleted && saved is not null;
+            if (again)
             {
                 // The one that closed is let go of, whether or not another can be had.
                 client.Notice -= Noticed;
@@ -1274,7 +1288,9 @@ public sealed class DriftAlignService : IDisposable
                 using var stopping = new CancellationTokenSource(_options.RestoreTimeout);
                 try
                 {
-                    if (started) await client.StopCaptureAsync(stopping.Token).ConfigureAwait(false);
+                    // Reached afresh, it may have been started again since, and be being calibrated.
+                    if (started && !(again && await BeforeCalibration(client, stopping.Token).ConfigureAwait(false)))
+                        await client.StopCaptureAsync(stopping.Token).ConfigureAwait(false);
                 }
                 catch (Exception e) when (e is PhdException or OperationCanceledException)
                 {
@@ -1312,9 +1328,30 @@ public sealed class DriftAlignService : IDisposable
         {
             return await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
         }
-        catch (Exception e) when (e is PhdException or OperationCanceledException)
+        catch (Exception)
         {
+            // Logged. Whatever it was, the mode stays owed, and the rest of the stage's end is still to be done.
             return null;
+        }
+    }
+
+    // PHD2 has no calibration to guide by, or is making one: nothing that starts or stops its exposures or its guiding
+    // is asked of it then.
+    private static bool BeforeCalibration(bool calibrated, string state) => !calibrated || state == "Calibrating";
+
+    // The same, asked of a PHD2 that is to be stopped; false when it does not say.
+    private static async Task<bool> BeforeCalibration(IPhdGuide client, CancellationToken token)
+    {
+        try
+        {
+            return BeforeCalibration(
+                await client.GetCalibratedAsync(token).ConfigureAwait(false),
+                await client.GetAppStateAsync(token).ConfigureAwait(false));
+        }
+        catch (PhdException)
+        {
+            // Logged.
+            return false;
         }
     }
 
@@ -1394,7 +1431,7 @@ public sealed class DriftAlignService : IDisposable
     // Called with _gate held.
     private void Pause(DriftNote why)
     {
-        _resumeTo = Phase;
+        (_resumeTo, _resumeNote) = (Phase, Phase == DriftPhase.Adjusting ? _note : DriftNote.None);
         (Phase, _note) = (DriftPhase.Paused, why);
         Log($"Drift {_stage}: paused, {why}");
     }
@@ -1402,7 +1439,7 @@ public sealed class DriftAlignService : IDisposable
     // Called with _gate held: the star is back, or guiding was started again.
     private void Resume()
     {
-        _note = DriftNote.None;
+        _note = _resumeNote;
         _lastFrame = _time.GetTimestamp();
         if (_resumeTo == DriftPhase.Measuring)
         {
@@ -1426,7 +1463,7 @@ public sealed class DriftAlignService : IDisposable
             {
                 // Paused for this one's loss already, by a stage that found it gone on its way to measure again: the
                 // reconnection is under way.
-                if (_note == DriftNote.ConnectionLost) return;
+                if (_note is DriftNote.ConnectionLost or DriftNote.NoCalibration) return;
                 // Paused already, for something PHD2 said before it went: "start it again" can no longer be done there,
                 // so the pause becomes one for the connection, and where to go on from is kept.
                 Log($"Drift {_stage}: paused, {DriftNote.ConnectionLost}");
@@ -1459,10 +1496,11 @@ public sealed class DriftAlignService : IDisposable
     {
         // Ended meanwhile, by Stop or by the watch on the mount: nothing more is begun.
         if (_stopping || Phase == DriftPhase.Failed) throw new OperationCanceledException();
-        _link = DriftPhdLink.Off;
+        if (!_uncalibrated) _link = DriftPhdLink.Off;
         // In the first of the three ways the loss has paused the stage already. Either way it goes on, when PHD2 is
         // back, as a stage waiting for the knob whose button has been pressed: it comes here again.
-        if (Phase != DriftPhase.Paused) Pause(DriftNote.ConnectionLost);
+        if (Phase != DriftPhase.Paused)
+            Pause(_uncalibrated ? DriftNote.NoCalibration : DriftNote.ConnectionLost);
         if (_recovering is not { IsCompleted: false }) BeginRecovery(gone);
         return _recovering!;
     }
@@ -1492,17 +1530,29 @@ public sealed class DriftAlignService : IDisposable
                 await Task.Delay(wait, _time, token).ConfigureAwait(false);
                 wait = TimeSpan.FromTicks(Math.Min(wait.Ticks * 2, _options.ReconnectLongest.Ticks));
                 LoggedPhdGuide? client = null;
+                var waiting = false;
                 var begun = _time.GetTimestamp();
                 Log($"Drift {_stage}: reconnection try {attempt}");
                 try
                 {
                     client = await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
-                    await ForTheLog(client.GetCalibratedAsync(token)).ConfigureAwait(false);
+                    // With no camera or mount connected it may say that it has no calibration, though it has one to
+                    // load: that is still a PHD2 that is not back.
+                    if (!await client.GetConnectedAsync(token).ConfigureAwait(false))
+                        throw new PhdException("PHD2 is not connected to its camera and mount");
+                    var calibrated = await client.GetCalibratedAsync(token).ConfigureAwait(false);
+                    var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
+                    if (BeforeCalibration(calibrated, state))
+                    {
+                        waiting = true;
+                        state = await Calibrated(client, gone, calibrated, state, token).ConfigureAwait(false);
+                        waiting = false;
+                    }
                     // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again
                     // and guide on.
                     var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
                     await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
-                    if (await client.GetAppStateAsync(token).ConfigureAwait(false) != "Guiding")
+                    if (state != "Guiding")
                     {
                         await LoopAfresh(client, token).ConfigureAwait(false);
                         await FindStar(client, token).ConfigureAwait(false);
@@ -1515,8 +1565,7 @@ public sealed class DriftAlignService : IDisposable
                         // Taken up only by a stage that still wants it, and in one step with the look: a stage that
                         // has failed or is putting PHD2 back would leave it listening, never closed, and the next run
                         // would count each frame twice.
-                        if (_stopping || _disposed || _finishing || Phase == DriftPhase.Failed
-                            || token.IsCancellationRequested || !ReferenceEquals(_client, gone))
+                        if (!Wanted(gone, token))
                         {
                             Log($"Drift {_stage}: reconnection try {attempt} is no longer wanted");
                             return;
@@ -1543,6 +1592,8 @@ public sealed class DriftAlignService : IDisposable
                     // Still gone, or not yet ready: try again, after longer.
                     Log($"Drift {_stage}: reconnection try {attempt} failed at {client?.LastStep ?? "connect"} after "
                         + $"{LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}: {LoggedPhdGuide.Reason(e)}");
+                    // PHD2 was back, and has gone again as its calibration was waited for: this is another loss.
+                    if (waiting) (attempt, wait, lost) = (0, _options.ReconnectDelay, _time.GetTimestamp());
                 }
                 finally
                 {
@@ -1559,7 +1610,74 @@ public sealed class DriftAlignService : IDisposable
         catch (Exception e)
         {
             Log($"Drift {_stage}: reconnecting has ended, with no more tries: {LoggedPhdGuide.Reason(e)}");
+            CancellationTokenSource? cts = null;
+            lock (_gate)
+            {
+                // A stage paused for it would wait for ever. One that has gone on to a slew connects again itself.
+                if (Phase == DriftPhase.Paused && Wanted(gone, token))
+                {
+                    Fail(DriftNote.Unexpected, e.Message);
+                    cts = _cts;
+                }
+            }
+            cts?.Cancel();
             throw;
+        }
+    }
+
+    // Called with _gate held: the stage still waits for a connection in place of the one that has gone.
+    private bool Wanted(IPhdGuide gone, CancellationToken token) =>
+        !(_stopping || _disposed || _finishing || Phase == DriftPhase.Failed || token.IsCancellationRequested)
+        && ReferenceEquals(_client, gone);
+
+    // Waits, on the connection it has, for a PHD2 that came back without a calibration to be given one, and gives the
+    // state PHD2 is in then. GS.Mounts never has PHD2 calibrate, and guiding would: so PHD2 is asked nothing meanwhile
+    // that starts or stops its exposures or its guiding. The stage's end asks after its calibration again
+    // before it stops it.
+    private async Task<string> Calibrated(
+        LoggedPhdGuide client, IPhdGuide gone, bool calibrated, string state, CancellationToken token)
+    {
+        string? mode;
+        lock (_gate)
+        {
+            if (!Wanted(gone, token)) throw new OperationCanceledException();
+            (_uncalibrated, _link) = (true, DriftPhdLink.Connected);
+            if (Phase == DriftPhase.Paused) _note = DriftNote.NoCalibration;
+            mode = _saved;
+        }
+        var begun = _time.GetTimestamp();
+        Log($"Drift {_stage}: PHD2 is back {(calibrated ? "with a" : "without a")} calibration, its state is {state}: "
+            + "it is neither looped nor guided until it is calibrated");
+        try
+        {
+            // With declination guiding off a calibration may leave declination out. The mode stays noted as owed.
+            if (mode is not null) await client.SetDecGuideModeAsync(mode, token).ConfigureAwait(false);
+            while (BeforeCalibration(calibrated, state))
+            {
+                // Asked at once when the connection closes: the call then fails, and with it this try.
+                await Task.WhenAny(Task.Delay(_options.CalibrationCheck, _time, token), client.Closed)
+                    .ConfigureAwait(false);
+                token.ThrowIfCancellationRequested();
+                var was = (calibrated, state == "Calibrating");
+                (calibrated, state) = await client.LookAtCalibration(token).ConfigureAwait(false);
+                if (was != (calibrated, state == "Calibrating"))
+                    Log($"Drift {_stage}: PHD2 {(calibrated ? "is calibrated" : "has no calibration")}, "
+                        + $"its state is {state}");
+            }
+            Log($"Drift {_stage}: PHD2 was calibrated after "
+                + $"{LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}: the stage goes on");
+            return state;
+        }
+        finally
+        {
+            // From here it is a reconnection like any other, under way still or to be begun again.
+            lock (_gate)
+                if (ReferenceEquals(_client, gone))
+                {
+                    (_uncalibrated, _link) = (false, DriftPhdLink.Off);
+                    if (Phase == DriftPhase.Paused && _note == DriftNote.NoCalibration)
+                        _note = DriftNote.ConnectionLost;
+                }
         }
     }
 
@@ -1574,20 +1692,6 @@ public sealed class DriftAlignService : IDisposable
             // An hour is longer than any PHD2 has: not a figure to wait by.
             if (milliseconds is > 0 and < 3_600_000)
                 lock (_gate) _exposure = TimeSpan.FromMilliseconds(milliseconds);
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            // Logged.
-        }
-    }
-
-    // Something PHD2 is asked for the log alone. The connection writes the answer there, or that it failed, and nothing
-    // else comes of either.
-    private static async Task ForTheLog(Task asked)
-    {
-        try
-        {
-            await asked.ConfigureAwait(false);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
@@ -1665,6 +1769,7 @@ public sealed class DriftAlignService : IDisposable
             + $"{o.SettleAttempts} tries at settling, "
             + $"a picture within {o.PictureExposures} exposures and {o.PictureMargin.TotalSeconds} s, "
             + $"reconnect after {o.ReconnectDelay.TotalSeconds} to {o.ReconnectLongest.TotalSeconds} s, "
+            + $"calibration looked for every {o.CalibrationCheck.TotalSeconds} s, "
             + $"put back within {o.RestoreTimeout.TotalSeconds} s, "
             + $"mount looked at every {o.MountCheck.TotalSeconds} s and moved at {o.MovedDegrees} deg, "
             + $"question stale at {o.StaleQuestionDegrees} deg, star stale at {o.StaleStarDegrees} deg, "
