@@ -648,7 +648,7 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29: a GoTo's line is written from the choice the slew itself made as it set out, and not from the check that
   accepted it, as the plan had it. The choice is made anew each time, by the clock and from where the mount is, so near
   the margin of the limit, or when a GoTo replaces one still under way, the two can differ. A GoTo that fails before the
-  axes are sent has the line of the last choice made for it; one that is refused has none (Task 9).
+  axes are sent has the line of the last choice made for it; a GoTo or flip that is refused has none (Task 9).
 - 2026-12-29: in the lines on the side of the pier, right ascension, declination and hour angle are those of the
   mount's own (topocentric) system, as in `SkyGoTo`, so that they agree with each other whatever equinox a client uses.
   The client's own figures are in the entry of its call. `Mount`, `Normal` and `Other` are mount angles (Task 9).
@@ -661,4 +661,10 @@ wording there differs from the wording above, use the words there.
   another caller's, and a slew to altitude and azimuth names none. A question by the server itself with a rule of its
   own, as the spiral's look ahead, is not written (Task 9).
 - 2026-12-29: `GotoSideMismatch` is written only for a GoTo that got there: one stopped or failed on its way has not
-  ended on a side. The lines are made in a class of their own, `GotoSideLog`, which the plan did not list (Task 9).
+  ended on a side. Nor is it written for one that ended within a slew's precision of the pole, where the side read from
+  the axes turns on a hair. The lines are made in a class of their own, `GotoSideLog`, which the plan did not list
+  (Task 9).
+- 2026-12-29: a `DestinationSideOfPier` question about a target that a fork mount cannot reach writes no line: there is
+  no side to tell of, and the answer is unknown (Task 9).
+- 2026-12-29: in the lines on the side of the pier an altazimuth mount's sides are written `pierUnknown`, as
+  `DestinationSideOfPier` answers for it (Task 9).

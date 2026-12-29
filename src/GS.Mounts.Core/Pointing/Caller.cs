@@ -43,8 +43,8 @@ public static class Caller
     public static string Now => _now ?? Server;
 
     /// <summary>
-    /// Names who the calls made on this thread are for, until disposed. Not to be held over an <c>await</c>, after which
-    /// the thread may be another.
+    /// Names who the calls made on this thread are for, until disposed. Not to be held over an <c>await</c>, after
+    /// which the thread may be another.
     /// </summary>
     public static IDisposable Named(string name)
     {

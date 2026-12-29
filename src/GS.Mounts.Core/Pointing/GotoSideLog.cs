@@ -27,7 +27,7 @@ internal enum SideKind
     Flip
 }
 
-/// <summary>What the log says of the guard and of the way to the meridian limit, as they stood for one choice.</summary>
+/// <summary>What the log says of the guard and of the way to the meridian limit, as they stood for a choice.</summary>
 /// <param name="Guarded">The choice was made with a guard.</param>
 /// <param name="LimitActs">Something is done at the meridian limit, so that a guard could act.</param>
 /// <param name="AllowanceDegrees">How far past the western hour angle limit tracking is allowed.</param>
@@ -39,7 +39,7 @@ internal readonly record struct SideLimits(
 internal sealed record SideQuestion(long Id, PierSide Said, SideReason Why);
 
 /// <summary>
-/// A GoTo or a flip, from its start to its end: what is known only to the caller's thread, for the thread of the slew.
+/// A GoTo or a flip, from its start to its end: what only the caller's thread knows, for the thread of the slew.
 /// </summary>
 /// <param name="Id">The slew's number.</param>
 /// <param name="Caller">Who asked for it.</param>
@@ -51,8 +51,8 @@ internal sealed record SideRequest(
     long Id, string Caller, SideKind Kind, SideQuestion? Asked, SideLimits Limits, bool KeepsSpiralSide);
 
 /// <summary>
-/// The log's lines on the side of the pier: which was chosen, why, and who asked (docs/specs/goto-side.md, Logging). It
-/// chooses nothing: it is given what was chosen.
+/// The log's lines on the side of the pier: which was chosen, why, and who asked (docs/specs/goto-side.md, Logging).
+/// It chooses nothing: it is given what was chosen.
 /// </summary>
 /// <param name="geometry">Axis geometry.</param>
 /// <param name="time">The layer's clock.</param>
@@ -60,7 +60,7 @@ internal sealed record SideRequest(
 internal sealed class GotoSideLog(
     AxisGeometry geometry, TimeProvider time, Action<string, string, NoteLevel> note)
 {
-    /// <summary>How many questions are remembered: enough for a few programs that each ask of several targets.</summary>
+    /// <summary>How many questions are remembered: enough for a few programs, each with several targets.</summary>
     internal const int Remembered = 32;
 
     // A question is written again after this time, and a GoTo names one no older.
@@ -92,8 +92,8 @@ internal sealed class GotoSideLog(
     /// <param name="rule">How the caller wants the side chosen; null for the mount's setting.</param>
     public SideRequest Begin(
         SideKind kind, SideLimits limits, EquatorialCoordinates? target = null, GotoSide? rule = null) =>
-        new(Interlocked.Increment(ref _lastId), Caller.Now, kind, target is { } sought ? LatestOf(sought) : null, limits,
-            Caller.Now == Caller.Spiral && rule == GotoSide.KeepCurrent);
+        new(Interlocked.Increment(ref _lastId), Caller.Now, kind, target is { } sought ? LatestOf(sought) : null,
+            limits, Caller.Now == Caller.Spiral && rule == GotoSide.KeepCurrent);
 
     /// <summary>Writes where a slew was sent and why.</summary>
     /// <param name="request">The slew.</param>
@@ -109,11 +109,13 @@ internal sealed class GotoSideLog(
     /// <param name="request">The slew.</param>
     /// <param name="why">The reason for the side it was sent to.</param>
     /// <param name="at">The mount angles it ended at.</param>
-    public void Ended(SideRequest request, SideReason why, AxisPosition at)
+    /// <param name="precisionDegrees">How near to its target axis 2 has arrived.</param>
+    public void Ended(SideRequest request, SideReason why, AxisPosition at, double precisionDegrees)
     {
         if (request.Asked is not { } asked) return;
         var side = Side(at);
-        if (side == asked.Said) return;
+        // The side turns at the pole, and a slew to it may land a hair to either side: that is no change of side.
+        if (side == asked.Said || FromPole(at) <= precisionDegrees) return;
         Write("GotoSideMismatch", NoteLevel.Warning,
             "Id", Count(request.Id), "Asked", Count(asked.Id), "Said", Name(asked.Said), "SaidWhy", $"{asked.Why}",
             "Ended", Name(side), "EndedWhy", $"{why}");
@@ -205,6 +207,10 @@ internal sealed class GotoSideLog(
     private PierSide Side(AxisPosition mount) => geometry.Options.Mode == AlignmentMode.AltAz
         ? PierSide.Unknown
         : geometry.SideOfPier(geometry.MountToApp(mount));
+
+    // How far axis 2 is from pointing at the pole, whichever way it is counted.
+    private double FromPole(AxisPosition mount) =>
+        Math.Abs(Angles.Normalize360(geometry.MountToApp(mount).Axis2Degrees) % 180 - 90);
 
     // As the log's other lines name a side.
     private static string Name(PierSide side) => $"pier{side}";

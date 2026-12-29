@@ -18,6 +18,7 @@ using System.Globalization;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
+using GS.Mounts.Drivers.Simulator;
 using Shouldly;
 using Xunit.Abstractions;
 using static GS.Mounts.Drivers.Tests.GotoSideLayerTests;
@@ -446,8 +447,8 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         log.Decisions().Length.ShouldBe(GotoSideLog.Remembered + 2);
     }
 
-    // The clock stands still, so however the threads fall there is one line for each target. All ask of one at once, and
-    // there are more targets than are remembered.
+    // The clock stands still, so however the threads fall there is one line for each target. All ask of one at once,
+    // and more targets are asked of than are remembered.
     [Fact]
     public void Asked_on_several_threads_at_once_it_is_written_once()
     {
@@ -523,6 +524,109 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         h.Layer.SideOfPier.ShouldBe(Other(said));
         log.Decisions("GoTo").ShouldHaveSingleItem();
         log.Mismatches().ShouldBeEmpty();
+    }
+
+    // The stop comes as a wait of the settling ends: the slew then runs to its end, and is no less stopped.
+    [Fact]
+    public async Task A_GoTo_stopped_while_it_settles_writes_no_warning()
+    {
+        var (h, target, log) = UpWestOfTheMeridian();
+        using var _ = h;
+        var said = h.Layer.DestinationSideOfPier(target);
+        Choose(h, GotoSide.Normal);
+        h.Layer.SlewSettleTime = TimeSpan.FromSeconds(30);
+        using var stopping = new ManualResetEventSlim();
+        Task? stop = null;
+        h.AfterPause = delay =>
+        {
+            if (stop is not null || delay != h.Options.AltAzInterval) return;
+            // While the slew waits here, only the stop can tell an axis to stop, and by then it has cancelled the slew.
+            h.Link.Sending = command =>
+            {
+                if (command.StartsWith("stop", StringComparison.Ordinal)) stopping.Set();
+            };
+            stop = Task.Run(h.Layer.AbortSlew);
+            stopping.Wait(TimeSpan.FromSeconds(30));
+        };
+
+        var slew = h.Layer.SlewToCoordinatesAsync(target);
+        await slew.WaitAsync(TimeSpan.FromSeconds(30));
+
+        stopping.IsSet.ShouldBeTrue("the stop never came while the slew settled");
+        await stop.ShouldNotBeNull().WaitAsync(TimeSpan.FromSeconds(30));
+        h.Layer.SideOfPier.ShouldBe(Other(said));
+        log.Decisions("GoTo").ShouldHaveSingleItem();
+        log.Mismatches().ShouldBeEmpty();
+    }
+
+    // An axis with no step at 90 degrees: it lands some millionths of a degree beyond the pole, where the side reads
+    // the other. Beyond is more than 90 in the north, and less in the south, where the axis is counted the other way.
+    [Fact]
+    public void Landing_a_hair_past_the_pole_is_no_change_of_side()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            using var h = new LayerHarness(latitude: latitude, simulator: new SimulatorSettings
+            {
+                StepsPerRevolution = latitude > 0 ? 12_960_003 : 12_960_001
+            });
+            Stand(h, Normal(h, 3));
+            var log = new Log(h);
+            var target = At(h, 3, 90);
+            var said = h.Layer.DestinationSideOfPier(target);
+
+            h.Layer.SlewToCoordinates(target);
+
+            h.Layer.SideOfPier.ShouldNotBe(said, "it did not land past the pole");
+            log.Decisions("GoTo").ShouldHaveSingleItem()["Asked"].ShouldNotBeEmpty();
+            log.Mismatches().ShouldBeEmpty();
+        }
+    }
+
+    [Fact]
+    public void A_GoTo_that_names_a_question_asks_the_mount_no_more_than_another()
+    {
+        int Sent(double away)
+        {
+            var (h, target, log) = UpWestOfTheMeridian();
+            using var _ = h;
+            h.Layer.DestinationSideOfPier(target with { DeclinationDegrees = target.DeclinationDegrees + away });
+            var before = h.Link.SentSoFar().Length;
+            h.Layer.SlewToCoordinates(target);
+            (log.Decisions("GoTo").ShouldHaveSingleItem()["Asked"] != "").ShouldBe(away == 0);
+            return h.Link.SentSoFar().Length - before;
+        }
+
+        Sent(away: 0).ShouldBe(Sent(away: 1));
+    }
+
+    // Whoever keeps the log may fail at each of its lines. The mount does as it is told all the same.
+    [Fact]
+    public void A_line_that_cannot_be_written_fails_no_question_GoTo_or_flip()
+    {
+        var (h, target, _) = UpWestOfTheMeridian();
+        using var disposing = h;
+        var tried = new ConcurrentQueue<string>();
+        h.Layer.Noted += (_, note) =>
+        {
+            if (!note.Method.StartsWith("GotoSide", StringComparison.Ordinal)) return;
+            tried.Enqueue(note.Method);
+            throw new InvalidOperationException("The log is full");
+        };
+        var up = h.Layer.SideOfPier;
+
+        h.Layer.DestinationSideOfPier(target).ShouldBe(up);
+        Choose(h, GotoSide.Normal);
+        h.Layer.SlewToCoordinates(target);
+        h.Layer.SideOfPier.ShouldBe(Other(up));
+        h.ErrorArcseconds(target).ShouldBeLessThan(20);
+        h.Layer.SideOfPier = up;
+        h.WaitWhileSlewing();
+
+        h.Layer.SideOfPier.ShouldBe(up);
+        h.Layer.LastError.ShouldBeNull();
+        h.Faults.ShouldBeEmpty();
+        tried.ShouldBe([Decision, Decision, Mismatch, Decision]);
     }
 
     // ---- What writes nothing -----------------------------------------------------------------------------

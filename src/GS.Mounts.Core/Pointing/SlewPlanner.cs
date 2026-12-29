@@ -150,7 +150,8 @@ public sealed class SlewPlanner(
         }
     }
 
-    private double Precision(Axis axis) =>
+    // How near to its target an axis counts as arrived.
+    internal double Precision(Axis axis) =>
         Math.Max(options.PrecisionDegrees, 2 * 360.0 / mount.StepsPerRevolution(axis));
 
     private DateTime Now() => time.GetUtcNow().UtcDateTime;

@@ -72,6 +72,8 @@ public sealed class PointingLayer : IDisposable
 
         public bool IsAutoHome => Progress is not null;
         public bool IsFlip { get; init; }
+        // What the log is to say, given the mount angles it ended at, once it has got there.
+        public Action<AxisPosition>? Arrived { get; init; }
         public Task Task { get; set; } = Task.CompletedTask;
         // It did not end when asked, and was let go of: nothing it says from then on reaches the mount.
         public volatile bool LetGo;
@@ -1161,8 +1163,8 @@ public sealed class PointingLayer : IDisposable
         return new GotoSideChoice(null, new TrackingGuard(wanted, options.TrackingLimitDegrees));
     }
 
-    // What the log says of a choice: the minutes to the limit are counted as the limit gauge counts them (Meridian), but
-    // for a mount that is stopped too, as the guard's are.
+    // What the log says of a choice: the minutes to the limit are counted as the limit gauge counts them (Meridian),
+    // but for a mount that is stopped too, as the guard's are.
     private SideLimits LimitsOf(GotoSideChoice choice)
     {
         var options = _options;
@@ -1225,14 +1227,19 @@ public sealed class PointingLayer : IDisposable
         var started = new TaskCompletionSource();
         var motion = new Motion(state, target)
         {
-            Aim = at => goal.At(Now(), at, first: true), IsFlip = side?.Kind == SideKind.Flip
+            Aim = at => goal.At(Now(), at, first: true), IsFlip = side?.Kind == SideKind.Flip,
+            Arrived = at =>
+            {
+                if (side is not null && goal.Decision is { } decision)
+                    _sides.Ended(side, decision.Reason, at, _planner.Precision(Axis.Axis2));
+            }
         };
         var accepted = goal.Choice;
         var task = Begin(motion, token =>
         {
             var noted = false;
-            // The side is chosen anew as the slew sets out, from where the mount is by then, and may not be the one that
-            // was accepted. The line is of the last choice, which the axes were sent by.
+            // The side is chosen anew as the slew sets out, from where the mount is by then, and may not be the one
+            // that was accepted. The line is of the last choice, which the axes were sent by.
             void NoteSent()
             {
                 if (noted || side is null || (goal.Choice ?? accepted) is not { } choice) return;
@@ -1257,8 +1264,6 @@ public sealed class PointingLayer : IDisposable
             }
             if (AltAz && target is { } follow) CloseOn(follow, token);
             if (_settleTime > TimeSpan.Zero) Settle(target, token);
-            if (side?.Asked is not null && goal.Decision is { } decision && !token.IsCancellationRequested)
-                Attempted(() => _sides.Ended(side, decision.Reason, _position()));
         });
         Task.WaitAny(started.Task, task);
         if (task.IsFaulted && !started.Task.IsCompleted) task.GetAwaiter().GetResult();
@@ -1334,8 +1339,8 @@ public sealed class PointingLayer : IDisposable
         DestinationSide(target, GotoChoice(null), noted: true);
 
     /// <summary>
-    /// The pier side <see cref="SlewToCoordinatesAsync(EquatorialCoordinates, GotoSide)"/> would end on. The log is told
-    /// nothing: it is the server's own look ahead, as the spiral's before each point.
+    /// The pier side <see cref="SlewToCoordinatesAsync(EquatorialCoordinates, GotoSide)"/> would end on. The log is
+    /// told nothing: it is the server's own look ahead, as the spiral's before each point.
     /// </summary>
     public PierSide DestinationSideOfPier(EquatorialCoordinates target, GotoSide side) =>
         DestinationSide(target, GotoChoice(side), noted: false);
@@ -2725,6 +2730,7 @@ public sealed class PointingLayer : IDisposable
                     $"Current|{ra}|{dec}|Seconds|{_time.GetElapsedTime(motion.Started).TotalSeconds}|Target|{target.RightAscensionHours}|{target.DeclinationDegrees}");
             Note("GoToAsync",
                 $"{Named(motion.State)} finished|code|{code}|{ra}|{dec}|Actual|{at.Axis1Degrees}|{at.Axis2Degrees}");
+            if (code == 0) motion.Arrived?.Invoke(at);
         });
     }
 

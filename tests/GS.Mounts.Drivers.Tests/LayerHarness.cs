@@ -154,6 +154,9 @@ public sealed class LayerHarness : IDisposable
     /// <summary>Told of each wait of a motion before it is taken; <see cref="Run"/> reset here holds that wait.</summary>
     public Action<TimeSpan>? OnPause { get; set; }
 
+    /// <summary>Runs as a wait of a motion ends, once it is settled that the wait was not cut short.</summary>
+    public Action<TimeSpan>? AfterPause { get; set; }
+
     public LayerHarness(
         AlignmentMode mode = AlignmentMode.GermanPolar, double latitude = 51.5,
         Func<SlotSettings, SlotSettings>? slot = null, Func<PointingOptions, PointingOptions>? options = null,
@@ -200,7 +203,9 @@ public sealed class LayerHarness : IDisposable
             return false;
         }
         Clock.Advance(delay.TotalSeconds);
-        return !token.IsCancellationRequested;
+        var whole = !token.IsCancellationRequested;
+        AfterPause?.Invoke(delay);
+        return whole;
     }
 
     public double Lst() => Layer.SiderealTimeHours;
