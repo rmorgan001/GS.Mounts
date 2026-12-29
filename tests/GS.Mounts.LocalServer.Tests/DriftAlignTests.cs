@@ -10,13 +10,16 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Phd;
 using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
@@ -2600,5 +2603,48 @@ public sealed class DriftAlignTests : IDisposable
         Guide.Emit(new PhdSample(_clock + 10, 0, 2));
 
         Service.Read().Samples.ShouldBe([new(0, 3.75), new(10, 5)]);
+    }
+
+    // ---- The slew of a stage, on a slot's own mount ------------------------------------------------------------
+
+    [Theory]
+    // Counterweight up three degrees past the meridian, and a star a little further on: the side would be kept.
+    [InlineData(GotoSide.KeepCurrent, true)]
+    // From a park on the west side of the pier, and a star short of the meridian: counterweight up is the shorter move.
+    [InlineData(GotoSide.Shortest, false)]
+    public async Task A_drift_stage_slews_to_the_normal_side_whatever_the_option(GotoSide option, bool keeping)
+    {
+        using var h = new SessionHarness();
+        h.Configure(1, s => s with
+        {
+            DriverSettings = new JsonObject { ["maximumRate"] = 20, ["acceleration"] = 20 },
+            Limits = s.Limits! with { GotoSideNearMeridian = option }
+        });
+        var session = h.Session();
+        session.Connect(1);
+        session.Command(layer => layer.Tracking = true);
+        var layer = session.Mount.Layer;
+        var geometry = new AxisGeometry(layer.Options.Geometry);
+        layer.ReSyncToPark(keeping
+            ? geometry.Alternate(geometry.PrimaryFromHourAngle(0.2, 40))
+            : new AxisPosition(5.75, 130));
+        var target = new EquatorialCoordinates(
+            Angles.Normalize24(layer.SiderealTimeHours - (keeping ? 0.5 : -0.5)), 40);
+        layer.DestinationSideOfPier(target).ShouldNotBe(
+            layer.DestinationSideOfPier(target, GotoSide.Normal), "a GoTo by the setting ends counterweight up");
+
+        await new SessionDriftMount(session, _ => 0).SlewTo(target).WaitAsync(TimeSpan.FromSeconds(60));
+
+        var panel = new SlotDirectory(h.Slots, h.Settings).Panel(1);
+        MountSnapshot? at = null;
+        SessionHarness.Until(() =>
+        {
+            at = panel.Read().Snapshot;
+            return at is not null
+                   && Math.Abs(Angles.Normalize12(at.RaDec.RightAscensionHours - target.RightAscensionHours)) < 0.01
+                   && Math.Abs(at.RaDec.DeclinationDegrees - 40) < 0.1;
+        }, "the star");
+        // A German mount's counterweight is down, or level, from axis 1 at 0 to 180 (in the north).
+        (Angles.Normalize360(at!.Axis1.Degrees + 90) - 90).ShouldBeInRange(0, 180);
     }
 }

@@ -11,6 +11,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -34,7 +35,9 @@ internal sealed class SessionDriftMount(MountSession session, Func<double, doubl
         session.ActiveOrNull is { } mount ? mount.Layer.SlewProblem(target) : "No mount is connected";
 
     /// <inheritdoc />
-    public Task SlewTo(EquatorialCoordinates target) => session.Command(layer => layer.SlewToCoordinatesAsync(target));
+    public Task SlewTo(EquatorialCoordinates target) =>
+        // Counterweight down, whatever the mount's GoTo side setting: the whole of the western limit lies ahead.
+        session.Command(layer => layer.SlewToCoordinatesAsync(target, GotoSide.Normal));
 
     /// <inheritdoc />
     public void AbortSlew()

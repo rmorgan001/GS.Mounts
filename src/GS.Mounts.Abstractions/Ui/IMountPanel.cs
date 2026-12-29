@@ -257,8 +257,17 @@ public interface IMountPanel
     /// <summary>Removes a saved park position; if it was chosen, the usual one is.</summary>
     void DeleteParkPosition(string name);
 
-    /// <summary>A slew to these coordinates would change the mount's side of the pier.</summary>
+    /// <summary>
+    /// A slew to these coordinates that keeps the side of the pier where it can, as <see cref="SlewKeepingSide"/>
+    /// makes it, would change the side.
+    /// </summary>
     bool WouldFlip(EquatorialCoordinates target);
+
+    /// <summary>
+    /// Slews to these coordinates on the side of the pier the mount is on, where that side reaches them, whatever the
+    /// mount's GoTo side setting. A point of a spiral search is slewed to in this way.
+    /// </summary>
+    void SlewKeepingSide(EquatorialCoordinates target) => Slew(target);
 
     /// <summary>Starts parking.</summary>
     void Park();

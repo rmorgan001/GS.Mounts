@@ -231,7 +231,7 @@ public sealed class ThirdReviewTests : IDisposable
         using var reached = new ManualResetEventSlim();
         meddle.Before = (method, _) =>
         {
-            if (method != "Slew") return;
+            if (method != nameof(IMountPanel.SlewKeepingSide)) return;
             reached.Set();
             held.Wait(TimeSpan.FromSeconds(90));
         };

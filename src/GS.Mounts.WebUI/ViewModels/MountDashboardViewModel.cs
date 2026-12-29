@@ -917,7 +917,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var wasTracking = Tracked(now, stops);
         try
         {
-            UnlessStopped(stops, wasTracking, () => _panel.Slew(target));
+            UnlessStopped(stops, wasTracking, () => _panel.SlewKeepingSide(target));
         }
         catch when (!wasTracking && _panel.Stops == stops)
         {

@@ -849,7 +849,7 @@ public sealed class MountPanel(
 
     public bool WouldFlip(EquatorialCoordinates target) =>
         session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar
-        && mount.Layer.DestinationSideOfPier(target) != mount.Layer.SideOfPier;
+        && mount.Layer.DestinationSideOfPier(target, GotoSide.KeepCurrent) != mount.Layer.SideOfPier;
 
     public void SetTracking(bool on)
     {
@@ -864,11 +864,17 @@ public sealed class MountPanel(
         Command(layer => layer.TrackingRate = rate);
     }
 
-    public void Slew(EquatorialCoordinates target)
+    public void Slew(EquatorialCoordinates target) =>
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target));
+
+    public void SlewKeepingSide(EquatorialCoordinates target) =>
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.KeepCurrent));
+
+    private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew)
     {
         // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.
         Ui("AcceptRaGoToDialog", Invariant($"to|{target.RightAscensionHours}|{target.DeclinationDegrees}"), direct: true);
-        Command(layer => _ = layer.SlewToCoordinatesAsync(target));
+        Command(layer => _ = slew(layer));
         SetGoing();
     }
 
