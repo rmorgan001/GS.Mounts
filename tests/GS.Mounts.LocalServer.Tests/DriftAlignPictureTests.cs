@@ -284,11 +284,48 @@ public sealed partial class DriftAlignTests
         _time.Advance(TimeSpan.FromSeconds(30));
         Until(() => Lines(Waiting).Length == 3, "the second try to wait");
 
-        Lines("reconnection try 1 failed at loop").ShouldHaveSingleItem().ShouldContain("no new picture in 30.0 s");
+        Lines("reconnection try 1 failed at waiting for a picture").ShouldHaveSingleItem()
+            .ShouldContain("no new picture in 30.0 s");
         Asked("find_star").ShouldBe(before);
         Guide.Take(1);
         Guide.Take(2);
         Until(() => Lines("got through").Length == 1, "the reconnection");
         _world.Made().TakeLast(5).ShouldBe(["loop", "picture:1", "picture:2", "find_star", "guide:1.5:10:60"]);
+    }
+
+    // Whichever wait it is in, after loop or for a further look, and whether no picture comes or the connection goes:
+    // the try has failed, its line says that a picture was waited for, and the next try is made.
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_reconnection_that_ends_as_it_waits_for_a_picture_says_so_and_is_tried_again(
+        bool furtherLook, bool closed)
+    {
+        _time = new FakeTimeProvider();
+        Measuring();
+        (_world.AppState, _world.HoldPictures, _world.FailFinds) = ("Stopped", true, furtherLook ? 1 : 0);
+        var before = Asked("find_star");
+        Guide.Drop();
+        Until(() => Lines(Waiting).Length == 2, "the first try to wait");
+        if (furtherLook)
+        {
+            Guide.Take(1);
+            Guide.Take(2);
+            SessionHarness.Until(() => Lines(WaitingForTheNext).Length == 1, "the wait for the next picture");
+        }
+
+        if (closed) Guide.Drop();
+        else _time.Advance(TimeSpan.FromSeconds(21));
+        Until(() => Lines(Waiting).Length == 3, "the second try to wait");
+
+        Lines("reconnection try 1 failed at waiting for a picture after").ShouldHaveSingleItem()
+            .ShouldContain(closed ? "The connection to PHD2 has closed" : "PHD2 took no new picture in 21.0 s");
+        Asked("find_star").ShouldBe(before + (furtherLook ? 1 : 0));
+        Guide.Take(3);
+        Guide.Take(4);
+        Until(() => Lines("reconnection try 2 got through").Length == 1, "the reconnection");
+        _world.Made().TakeLast(5).ShouldBe(["loop", "picture:3", "picture:4", "find_star", "guide:1.5:10:60"]);
     }
 }

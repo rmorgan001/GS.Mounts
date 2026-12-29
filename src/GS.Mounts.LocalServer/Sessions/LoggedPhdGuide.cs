@@ -50,7 +50,7 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     private PhdSample? _frame;
     private string? _state;
     private bool _looping, _disposed;
-    private volatile string _lastAsked = "connect";
+    private volatile string _lastStep = "connect";
 
     // When a line was last written, how many reports have been held back since, and what the last of them said.
     private readonly record struct Said(long At, int Unsaid = 0, string Last = "");
@@ -89,8 +89,14 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         }
     }
 
-    /// <summary>The call last made, or connect before any.</summary>
-    public string LastAsked => _lastAsked;
+    /// <summary>
+    /// What was last begun: the call last made, connect before any, or the wait last named by
+    /// <see cref="WaitsFor"/>.
+    /// </summary>
+    public string LastStep => _lastStep;
+
+    /// <summary>Has <see cref="LastStep"/> name a wait for something PHD2 is to report, until the next call.</summary>
+    public void WaitsFor(string what) => _lastStep = $"waiting for {what}";
 
     /// <summary>
     /// Why something failed, for the log. An error that is not the connection's own is only named: what it says may
@@ -221,7 +227,7 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         string call, string with, Func<Task<T>> ask, Func<T, string> answer, bool starts = false)
     {
         var sent = _time.GetTimestamp();
-        _lastAsked = call;
+        _lastStep = call;
         if (starts)
             lock (_gate) (_started, _looping) = ((call, sent), false);
         _log($"to PHD2: {call}{with}");

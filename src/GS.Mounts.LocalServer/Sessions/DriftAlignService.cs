@@ -959,6 +959,8 @@ public sealed class DriftAlignService : IDisposable
     private async Task Take(
         IPhdGuide client, Task<PhdPicture> wanted, string what, string when, CancellationToken token)
     {
+        // The exposure was asked for last, and that is not what fails if this does.
+        (client as LoggedPhdGuide)?.WaitsFor("a picture");
         TimeSpan exposure;
         lock (_gate) exposure = _exposure ?? _options.UnknownExposure;
         var limit = exposure * _options.PictureExposures + _options.PictureMargin;
@@ -1517,7 +1519,7 @@ public sealed class DriftAlignService : IDisposable
                 catch (PhdException e)
                 {
                     // Still gone, or not yet ready: try again, after longer.
-                    Log($"Drift {_stage}: reconnection try {attempt} failed at {client?.LastAsked ?? "connect"} after "
+                    Log($"Drift {_stage}: reconnection try {attempt} failed at {client?.LastStep ?? "connect"} after "
                         + $"{LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}: {LoggedPhdGuide.Reason(e)}");
                 }
                 finally
