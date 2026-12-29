@@ -5,8 +5,15 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Layout;
 using GS.Mounts.WebUI.Tours;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -454,6 +461,158 @@ public sealed class GuidedTourTests : IDisposable
             .Where(page => !routes.Split('\n').Contains(page)).ToList();
 
         missing.ShouldBeEmpty(string.Join(", ", missing));
+    }
+
+    // ---- Hidden menu items -------------------------------------------------------------------------------
+
+    private static readonly TourStep[] AroundLogs =
+    [
+        new(".workspace > nav", "ShellMenu"), new(TourSteps.MenuSelector("logs"), "ShellColours"),
+        new("header .help-button", "ShellHelp")
+    ];
+
+    // Where the button sends the reader.
+    private sealed class Sent : NavigationManager
+    {
+        public List<string> To { get; } = [];
+        public Sent() => Initialize("http://localhost:5050/", "http://localhost:5050/");
+        protected override void NavigateToCore(string uri, NavigationOptions options) => To.Add(uri);
+    }
+
+    // What the button asks of the browser's script.
+    private sealed class Script : IJSRuntime
+    {
+        public List<(string Name, object?[] Args)> Calls { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Calls.Add((identifier, args ?? []));
+            return default;
+        }
+
+        public ValueTask<TValue> InvokeAsync<TValue>(
+            string identifier, CancellationToken cancellationToken, object?[]? args) =>
+            InvokeAsync<TValue>(identifier, args);
+
+        /// <summary>One value of each step of the only tour started.</summary>
+        public List<string?> Started(string value) =>
+        [
+            .. ((IEnumerable<object>)Calls.Where(call => call.Name == "gsmTour.start").ShouldHaveSingleItem().Args[0]!)
+                .Select(step => (string?)step.GetType().GetProperty(value)!.GetValue(step))
+        ];
+    }
+
+    // Holds the button it draws, so that a test can call it as the browser does.
+    private sealed class Holder : ComponentBase
+    {
+        [Parameter] public Action<TourButton>? Drawn { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TourButton>(0);
+            builder.AddComponentReferenceCapture(1, button => Drawn!((TourButton)button));
+            builder.CloseComponent();
+        }
+    }
+
+    // The Tour button of an open page on the Overview, used on the page's own dispatcher.
+    private async Task<(Script Script, Sent Sent)> WithButton(Func<TourButton, Task> use)
+    {
+        var (script, sent) = (new Script(), new Sent());
+        var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
+            .AddSingleton<ISettingsService>(_h.Settings)
+            .AddSingleton<NavigationManager>(sent).AddSingleton<IJSRuntime>(script);
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            TourButton? button = null;
+            Action<TourButton> keep = drawn => button = drawn;
+            await renderer.RenderComponentAsync<Holder>(ParameterView.FromDictionary(
+                new Dictionary<string, object?> { [nameof(Holder.Drawn)] = keep }));
+            await use(button.ShouldNotBeNull());
+        });
+        return (script, sent);
+    }
+
+    private void Hide(params string[] names) =>
+        _h.Settings.UpdateServer(_h.Settings.Server with { HiddenMenuItems = names });
+
+    [Fact]
+    public void A_step_that_points_at_a_hidden_menu_item_is_left_out_and_the_tour_goes_on()
+    {
+        TourSteps.MenuSelector("logs").ShouldBe(".workspace > nav [data-menu=\"logs\"]");
+
+        TourSteps.InMenu(AroundLogs, MenuItems.All.Where(name => name != "logs").ToHashSet())
+            .ShouldBe([AroundLogs[0], AroundLogs[2]]);
+        TourSteps.InMenu(AroundLogs, MenuItems.All.ToHashSet()).ShouldBe(AroundLogs);
+    }
+
+    [Fact]
+    public void A_step_that_points_at_Settings_in_the_menu_is_never_left_out()
+    {
+        TourStep[] steps = [new(TourSteps.MenuSelector("settings"), "ShellMenu")];
+
+        TourSteps.InMenu(steps, new HashSet<string>()).ShouldBe(steps);
+    }
+
+    [Fact]
+    public void A_step_that_points_at_a_page_is_never_left_out_for_a_hidden_item()
+    {
+        var none = new HashSet<string>();
+
+        foreach (var steps in new[] { TourSteps.Window, TourSteps.Overview, TourSteps.Mount }
+                     .Concat(TourSteps.Topics.Select(topic => topic.Steps)))
+            TourSteps.InMenu(steps, none).ShouldBe(steps);
+    }
+
+    [Fact]
+    public async Task The_menu_has_a_part_for_each_name_a_step_can_point_at()
+    {
+        var menu = Regex.Match(await Page("/", on: true), "<nav.*?</nav>", RegexOptions.Singleline).Value;
+
+        foreach (var name in MenuItems.All) menu.ShouldContain($"data-menu=\"{name}\"");
+    }
+
+    // Every tour the button starts, of a page or a topic, goes to the browser through Show.
+    [Fact]
+    public async Task The_button_starts_a_tour_without_the_step_that_points_at_a_hidden_item()
+    {
+        string[] all = [.. AroundLogs.Select(step => step.Selector)];
+        (await WithButton(button => button.Show(AroundLogs, 0))).Script.Started("selector").ShouldBe(all);
+
+        Hide("logs");
+
+        (await WithButton(button => button.Show(AroundLogs, 0))).Script.Started("selector").ShouldBe([all[0], all[2]]);
+    }
+
+    // The same rule as the menu's: a hidden mount that is connected is in the menu, and so is its step.
+    [Fact]
+    public async Task A_step_that_points_at_a_hidden_mount_is_shown_while_the_mount_is_connected()
+    {
+        TourStep[] steps = [AroundLogs[0], new(TourSteps.MenuSelector("mount1"), "ShellMenu")];
+        Hide("mount1");
+        (await WithButton(button => button.Show(steps, 0))).Script.Started("selector").Count.ShouldBe(1);
+
+        _h.Session().Connect(1);
+
+        (await WithButton(button => button.Show(steps, 0))).Script.Started("selector").Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task A_tour_of_a_page_that_is_hidden_runs_and_opens_the_page()
+    {
+        Hide("logs");
+
+        var (script, sent) = await WithButton(async button =>
+        {
+            await button.Pick("LogsPage");
+            await button.Go("logs");
+        });
+
+        script.Started("go").ShouldBe(TourSteps.LogsPage.Select(_ => "logs"));
+        sent.To.ShouldBe(["logs"]);
     }
 
     [Fact]
