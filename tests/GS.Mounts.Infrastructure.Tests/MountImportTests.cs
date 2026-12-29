@@ -685,6 +685,61 @@ public sealed class MountImportTests : IDisposable
     }
 
     [Fact]
+    public void The_GoTo_side_its_small_move_and_the_margin_are_shown_and_logged()
+    {
+        Target();
+        Source();
+        Change(1, s => s with { Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest } });
+        Change(2, s => s with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+        var preview = PreviewOf();
+        var shown = Group(preview, ImportGroup.Limits).Changes;
+
+        shown.ShouldContain(new ImportChange(
+            "GoTo side near the meridian", "Shortest move", "Normal side, keep for small moves"));
+        shown.ShouldContain(new ImportChange("Keep the side for moves under", "5", "3"));
+        shown.ShouldContain(new ImportChange("Keep clear of the meridian limit by", "10", "20"));
+
+        Import.Apply(preview, All);
+        _log.ShouldContain(
+            "Imported GoTo side near the meridian: Shortest move -> Normal side, keep for small moves");
+        _log.ShouldContain("Imported Keep the side for moves under: 5 -> 3");
+        _log.ShouldContain("Imported Keep clear of the meridian limit by: 10 -> 20");
+    }
+
+    // Such a file says nothing of the three, and its limits bring the defaults: a choice put back is seen beforehand.
+    [Fact]
+    public void A_file_from_before_the_GoTo_side_shows_the_choice_going_back_to_the_default()
+    {
+        Target();
+        Source();
+        var file = JsonNode.Parse(_files.ExportSlot(2))!;
+        void Drop(string part, params string[] names)
+        {
+            foreach (var name in names) file["slot"]![part]!.AsObject().Remove(name).ShouldBeTrue(name);
+        }
+        Drop("limits", "gotoSideNearMeridian", "keepSideMaxMoveDegrees");
+        Drop("limitActions", "trackingLimitMarginMinutes");
+        Change(1, s => s with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+
+        var preview = Import.PreviewFile(1, "old.json", file.ToJsonString());
+
+        var shown = Group(preview, ImportGroup.Limits).Changes;
+        shown.ShouldContain(new ImportChange("GoTo side near the meridian", "Normal side", "Keep current side"));
+        shown.ShouldContain(new ImportChange("Keep the side for moves under", "3", "5"));
+        shown.ShouldContain(new ImportChange("Keep clear of the meridian limit by", "20", "10"));
+        Import.Apply(preview, [ImportGroup.Limits]);
+        _settings.GetSlot(1).Limits!.GotoSideNearMeridian.ShouldBe(GotoSide.KeepCurrent);
+    }
+
+    [Fact]
     public void Everything_the_limits_change_is_shown_and_logged()
     {
         Target();

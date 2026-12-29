@@ -18,6 +18,7 @@ using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using static GS.Mounts.Infrastructure.Import.GsServerSettingsMap;
 
 namespace GS.Mounts.Infrastructure.Import;
@@ -139,8 +140,19 @@ internal static class MountSettingsMap
         [
             ("Lowest altitude", s => Show(s.Limits?.MinimumAltitudeDegrees)),
             ("Flip Angle East of meridian", s => Show(s.Limits?.HourAngleLimitEastDegrees)),
-            ("Flip Angle West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees))
+            ("Flip Angle West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees)),
+            ("GoTo side near the meridian", s => s.Limits is { } l ? Side(l.GotoSideNearMeridian) : NotSet),
+            ("Keep the side for moves under", s => Show(s.Limits?.KeepSideMaxMoveDegrees))
         ]);
+
+    // The options in the words of the Setup page.
+    private static string Side(GotoSide side) => side switch
+    {
+        GotoSide.NormalKeepSmall => "Normal side, keep for small moves",
+        GotoSide.Normal => "Normal side",
+        GotoSide.Shortest => "Shortest move",
+        _ => "Keep current side"
+    };
 
     private static ImportItem PositionJumpAllowance(SlotSettings from) => new(ImportGroup.Limits,
         slot => slot with { PositionJumpAllowanceDegrees = from.PositionJumpAllowanceDegrees },
@@ -170,6 +182,7 @@ internal static class MountSettingsMap
             ("At the horizon limit", s => Action(s.LimitActions.Horizon, s.LimitActions.HorizonPark)),
             ("At the meridian limit", s => Action(s.LimitActions.Meridian, s.LimitActions.MeridianPark)),
             ("Tracking past the limit", s => Show(s.LimitActions.TrackingLimitDegrees)),
+            ("Keep clear of the meridian limit by", s => Show(s.LimitActions.TrackingLimitMarginMinutes)),
             ("Horizon limit refuses slews", s => s.LimitActions.HorizonLimitsSlews ? "On" : "Off")
         ]);
 
