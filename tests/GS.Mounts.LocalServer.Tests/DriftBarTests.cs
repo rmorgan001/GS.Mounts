@@ -98,7 +98,7 @@ public sealed class DriftBarTests
             Azimuth = azimuth ? Finished : DriftStageState.None, Altitude = altitude ? Finished : DriftStageState.None
         };
 
-        (DriftCardView.BarKind(state), DriftCardView.NextButton(state, Settings)).ShouldBe((kind, next));
+        (DriftCardView.BarKind(state), DriftCardView.NextButton(state)).ShouldBe((kind, next));
         var bar = await Bar(state);
         bar.Title.ShouldBe(title);
         bar.Note.ShouldBe(azimuth && altitude
@@ -329,7 +329,7 @@ public sealed class DriftBarTests
             Altitude = both || stage == DriftStage.Altitude ? Finished : DriftStageState.None
         };
 
-        DriftCardView.NextButton(state, Settings).ShouldBe(next);
+        DriftCardView.NextButton(state).ShouldBe(next);
         var bar = await Bar(state);
         (bar.Title, bar.Note).ShouldBe((title, note));
     }
@@ -375,7 +375,7 @@ public sealed class DriftBarTests
 
         var bar = await Bar(state);
         (bar.Kind, bar.Title).ShouldBe(("done", "Azimuth and altitude are done"));
-        DriftCardView.NextButton(state, Settings)
+        DriftCardView.NextButton(state)
             .ShouldBe(stage == DriftStage.Azimuth ? null : DriftButton.StartAzimuth);
     }
 
@@ -412,7 +412,6 @@ public sealed class DriftBarTests
     [Theory]
     [InlineData(DriftStage.Azimuth, null, "azimuth")]
     [InlineData(DriftStage.Azimuth, NudgeAdvice.KeepTurning, "azimuth")]
-    [InlineData(DriftStage.Azimuth, NudgeAdvice.AsNearAsMeasured, "azimuth")]
     [InlineData(DriftStage.Altitude, null, "altitude")]
     [InlineData(DriftStage.Altitude, NudgeAdvice.TurnOtherWay, "altitude")]
     public async Task A_figure_under_the_target_that_is_too_noisy_to_count_is_measured_again_with_no_turning(
@@ -436,6 +435,28 @@ public sealed class DriftBarTests
         // PHD2 has gone for a moment: the figure is no surer for that.
         (await Front(state with { Phase = DriftPhase.Paused, Note = DriftNote.ConnectionLost }))
             .ShouldNotContain("drift-readout ok");
+    }
+
+    // Poor seeing that lasts would else have it measured for ever, though Stop finishes the stage.
+    [Theory]
+    [InlineData(DriftStage.Azimuth, NudgeAdvice.AsNearAsMeasured, null)]
+    [InlineData(DriftStage.Altitude, null, 1.5)] // lost in refraction
+    public async Task A_figure_both_under_the_target_and_as_near_as_can_be_measured_offers_Stop(
+        DriftStage stage, NudgeAdvice? advice, double? refraction)
+    {
+        var settings = Settings with { TargetAccuracyArcminutes = 4 };
+        var state = At(DriftPhase.Adjusting, stage) with
+        {
+            ErrorArcminutes = 1, Advice = advice, Note = DriftNote.Noisy, RefractionArcminutes = refraction
+        };
+        DriftCardView.UnderTarget(state, settings).ShouldBeTrue();
+
+        var page = await Front(state, settings);
+        var bar = await Bar(state, settings);
+        (bar.Kind, bar.Title).ShouldBe(("yourturn", "As near as this can measure: press Stop or Measure again"));
+        Marked(page).ShouldBeEmpty("either button is right");
+        Tooltip(page).ShouldBe("Measure the drift again without turning a knob, to check the figure");
+        page.ShouldNotContain("drift-readout ok", Case.Sensitive, "the stage is not done");
     }
 
     [Theory]
@@ -471,7 +492,7 @@ public sealed class DriftBarTests
             Note = DriftNote.StarShowsTooLittle, Azimuth = Finished, Altitude = Finished
         };
 
-        DriftCardView.NextButton(state, Settings).ShouldBe(next);
+        DriftCardView.NextButton(state).ShouldBe(next);
         var bar = await Bar(state);
         (bar.Kind, bar.Icon).ShouldBe(("yourturn", "arrow"));
         bar.Title.ShouldBe($"{(stage == DriftStage.Azimuth ? "Azimuth" : "Altitude")}: done, but check it");
@@ -842,7 +863,7 @@ public sealed class DriftBarTests
     {
         var state = At(phase, stage);
 
-        DriftCardView.NextButton(state, Settings).ShouldBe(next);
+        DriftCardView.NextButton(state).ShouldBe(next);
         Marked(await Front(state)).ShouldBe(words is null ? [] : [words]);
     }
 
@@ -854,23 +875,23 @@ public sealed class DriftBarTests
     {
         var state = At(phase) with { Ending = true };
 
-        DriftCardView.NextButton(state, Settings).ShouldBeNull();
+        DriftCardView.NextButton(state).ShouldBeNull();
         Marked(await Front(state)).ShouldBeEmpty();
         Marked(await Front(state with { Ending = false })).Length.ShouldBe(1);
     }
 
     [Fact]
     public void No_slew_is_marked_before_its_question_is_shown() =>
-        DriftCardView.NextButton(new DriftState { Phase = DriftPhase.AwaitingConfirm }, Settings).ShouldBeNull();
+        DriftCardView.NextButton(new DriftState { Phase = DriftPhase.AwaitingConfirm }).ShouldBeNull();
 
     // ---- Reading the page ----
 
     private sealed record Shown(
         string Kind, string Role, string Icon, string Title, string Note, string Detail, string Wait, string Html);
 
-    private static async Task<Shown> Bar(DriftState state)
+    private static async Task<Shown> Bar(DriftState state, DriftSettings? settings = null)
     {
-        var page = await Front(state);
+        var page = await Front(state, settings);
         var bar = Regex.Matches(page, "<div class=\"drift-bar (\\w+)\" role=\"(\\w+)\">(.*?)</div>\\s*</div>",
             RegexOptions.Singleline).ShouldHaveSingleItem();
         string Line(string name) =>
@@ -888,7 +909,7 @@ public sealed class DriftBarTests
             .Select(b => Regex.IsMatch(b.Groups[1].Value, "\\bdisabled\\b") ? "greyed" : b.Groups[2].Value)
     ];
 
-    private static async Task<string> Front(DriftState state)
+    private static async Task<string> Front(DriftState state, DriftSettings? settings = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -898,7 +919,7 @@ public sealed class DriftBarTests
         await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
         var with = ParameterView.FromDictionary(new Dictionary<string, object?>
         {
-            ["State"] = state, ["Settings"] = Settings, ["Slot"] = 1
+            ["State"] = state, ["Settings"] = settings ?? Settings, ["Slot"] = 1
         });
         return System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
             (await renderer.RenderComponentAsync<DriftFront>(with)).ToHtmlString()));

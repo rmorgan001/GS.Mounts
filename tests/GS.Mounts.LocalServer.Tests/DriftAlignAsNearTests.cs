@@ -15,6 +15,10 @@ using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Phd;
+using GS.Mounts.Localization;
+using GS.Mounts.WebUI.Pages;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
@@ -69,6 +73,14 @@ public sealed partial class DriftAlignTests
         return state.ErrorArcminutes!.Value;
     }
 
+    // The first line of the card's bar, for the stage as the service has it now.
+    private string CardTitle()
+    {
+        using var provider = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        return DriftBarText.Title(
+            provider.GetRequiredService<IStringLocalizer<Strings>>(), Service.Read(), _settings);
+    }
+
     [Theory]
     [InlineData(NearBy.AzimuthAdvice)]
     [InlineData(NearBy.AzimuthAdviceOverTheTarget)]
@@ -77,6 +89,8 @@ public sealed partial class DriftAlignTests
     public void A_stage_stopped_as_near_as_can_be_measured_ends_so_with_its_figure(NearBy by)
     {
         var error = WaitingAsNear(by);
+        // What the card says to press and what that gives are held together here.
+        CardTitle().ShouldBe("As near as this can measure: press Stop or Measure again");
 
         Service.Stop();
         Ended();

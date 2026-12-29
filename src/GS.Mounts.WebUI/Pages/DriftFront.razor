@@ -206,7 +206,7 @@
     public Action Stop { get; set; } = () => { };
 
     // The class that marks the button to press next.
-    private string? Mark(DriftButton button) => DriftCardView.NextButton(State, Settings) == button ? "next" : null;
+    private string? Mark(DriftButton button) => DriftCardView.NextButton(State) == button ? "next" : null;
 
     private string StageName(DriftStage stage) => Text[stage == DriftStage.Azimuth ? "DriftAzimuth" : "DriftAltitude"].Value;
 }

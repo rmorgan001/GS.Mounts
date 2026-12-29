@@ -129,10 +129,11 @@ public static class DriftCardView
 
     /// <summary>
     /// The stage waits for the knob with a figure under the target, which was too noisy to end it: there is nothing to
-    /// turn, and the figure is to be measured again.
+    /// turn, and the figure is to be measured again. Not so once it is as near as can be measured, when Stop will do
+    /// too: in poor seeing that lasts it would be measured again for ever.
     /// </summary>
     public static bool UnderTargetButNotDone(DriftState state, DriftSettings settings) =>
-        state.Phase == DriftPhase.Adjusting && UnderTarget(state, settings);
+        state.Phase == DriftPhase.Adjusting && UnderTarget(state, settings) && !state.AsNearAsCanBeMeasured;
 
     /// <summary>
     /// Which way to turn is worth saying: not once under the target, nor once the figure is as small as refraction
@@ -232,15 +233,12 @@ public static class DriftCardView
     /// The button to press next, which the card marks; null while there is none, and while the one it would be is
     /// greyed, as all are until PHD2 has been put back.
     /// </summary>
-    public static DriftButton? NextButton(DriftState state, DriftSettings settings) => state.Phase switch
+    public static DriftButton? NextButton(DriftState state) => state.Phase switch
     {
         DriftPhase.AwaitingConfirm => Confirming(state) ? DriftButton.Slew : null,
-        // As near as can be measured, Stop and Measure again are both right, so neither is marked. Under the target the
-        // figure is to be measured again all the same: one with less noise can still end the stage as done.
+        // As near as can be measured, Stop and Measure again are both right, so neither is marked.
         DriftPhase.Adjusting =>
-            CanMeasureAgain(state) && (UnderTargetButNotDone(state, settings) || !state.AsNearAsCanBeMeasured)
-                ? DriftButton.MeasureAgain
-                : null,
+            CanMeasureAgain(state) && !state.AsNearAsCanBeMeasured ? DriftButton.MeasureAgain : null,
         _ => CanStart(state) ? NextStart(state) : null
     };
 
