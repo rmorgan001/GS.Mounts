@@ -131,7 +131,8 @@ public sealed partial class DriftAlignTests
     private void WaitsForACalibration(int asked)
     {
         Until(() => Service.Read().Note == DriftNote.NoCalibration, "the wait for a calibration");
-        Until(() => Since(asked).Length > 0, "the guide mode to be put back");
+        // Not by the call: the stand-in writes that down before the mode is changed.
+        Until(() => _world.DecMode == "Auto", "the guide mode to be put back");
         (Service.Read().Phase, Service.Read().Phd).ShouldBe((DriftPhase.Paused, DriftPhdLink.Connected));
         Since(asked).ShouldBe(["set_dec:Auto"]);
         (_world.DecMode, _owed.Mode).ShouldBe(("Auto", "Auto"), "put back, and still owed");
@@ -364,20 +365,53 @@ public sealed partial class DriftAlignTests
 
     // At the slew question the stage connects again itself, and ends for want of a calibration. The PHD2 it finds is
     // not the one it had guide.
-    [Fact]
-    public void A_stage_that_finds_PHD2_calibrating_before_a_slew_ends_without_stopping_it()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)] // PHD2 may still say that it has the one before
+    public void A_stage_that_finds_PHD2_calibrating_before_a_slew_ends_without_stopping_it(bool calibrated)
+    {
+        AtTheQuestionWithAReconnectionHeld("connect");
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Calibrated) = ("Calibrating", calibrated);
+
+        Service.Confirm();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdNotCalibrated));
+        _mount.Slews.Count.ShouldBe(1, "the slew to the first star");
+        _world.AppState.ShouldBe("Calibrating");
+    }
+
+    // The stage has connected again at the question, and ends before PHD2 has said whether it is calibrated. It had
+    // the PHD2 of before guide, and knows nothing of this one.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_stage_that_ends_before_a_PHD2_reached_again_has_told_of_its_calibration_does_not_stop_it(
+        bool stopped)
     {
         AtTheQuestionWithAReconnectionHeld("connect");
         var asked = _world.Made().Length;
         (_world.AppState, _world.Calibrated) = ("Calibrating", false);
+        var told = new TaskCompletionSource();
+        _world.CalibrationAsked = () => told.TrySetResult();
+        if (stopped) (_world.CalibratedHeedsCancel, _world.HoldCalibrated) = (true, new TaskCompletionSource());
+        else _world.NoCalibration = new PhdException("PHD2 did not answer get_calibrated");
 
         Service.Confirm();
-        WaitFor(DriftPhase.Failed);
+        Until(() => told.Task.IsCompleted, "PHD2 to be asked for its calibration");
+        if (stopped) Service.Stop();
         Ended();
 
-        Service.Read().Note.ShouldBe(DriftNote.PhdNotCalibrated);
-        Since(asked).ShouldBe(["set_dec:Auto"]);
-        _world.AppState.ShouldBe("Calibrating");
+        Since(asked).ShouldBe(["set_dec:Auto"], "nothing that would stop a PHD2 nobody has looked at");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe(stopped
+            ? (DriftPhase.Idle, DriftNote.None)
+            : (DriftPhase.Failed, DriftNote.PhdFailed));
+        _mount.Slews.Count.ShouldBe(1);
+        (_world.AppState, _owed.Mode).ShouldBe(("Calibrating", null));
     }
 
     // The same error may well come again as the stage ends and PHD2 is to be put back: the end is still finished.

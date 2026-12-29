@@ -615,7 +615,8 @@ public sealed class DriftBarTests
         var bar = await Bar(state);
 
         (bar.Kind, bar.Icon, bar.Title).ShouldBe(("paused", "pause", "Paused: nothing will move"));
-        bar.Note.ShouldBe("PHD2 is back, but it has no calibration. Calibrate it in PHD2 without slewing the mount. "
+        bar.Note.ShouldBe("PHD2 is back, but it is not calibrated yet. Calibrate it in PHD2 with the mount left "
+                          + "where it points: slewing it ends the stage. "
                           + "The stage goes on by itself when PHD2 is calibrated.");
         Marked(await Front(state)).ShouldBeEmpty("there is nothing to press here");
     }

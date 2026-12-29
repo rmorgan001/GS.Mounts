@@ -52,6 +52,8 @@ public sealed partial class DriftAlignTests : IDisposable
         // As HoldFind, and told on the thread that asks.
         public TaskCompletionSource? HoldCalibrated;
         public Action? CalibrationAsked;
+        // As the real call does: a read of the calibration that is held gives up when its caller is cancelled.
+        public bool CalibratedHeedsCancel;
         // What settling ends with, when it is to fail.
         public PhdException? Unsettled;
         // Told on the thread that asks PHD2 to guide, with which time it is, before anything comes of it.
@@ -162,7 +164,8 @@ public sealed partial class DriftAlignTests : IDisposable
         public async Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default)
         {
             _world.CalibrationAsked?.Invoke();
-            if (_world.HoldCalibrated is { } hold) await hold.Task;
+            if (_world.HoldCalibrated is { } hold)
+                await (_world.CalibratedHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
             return _world.NoCalibration is { } none ? throw none : _world.Calibrated;
         }
 

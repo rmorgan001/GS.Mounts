@@ -2726,7 +2726,7 @@ Fermare le montature e uscire?</value></data>
   <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 ha perso la stella. Controlla se ci sono nuvole o rugiada; la misura ricomincia quando PHD2 ritrova la stella.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>La guida è stata fermata in PHD2. Riavviala per proseguire.</value></data>
   <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connessione a PHD2 è persa. Se PHD2 è stato chiuso, avvialo e collega la sua camera e la montatura. La fase riprende da sola quando PHD2 torna.</value></data>
-  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 è tornato, ma non è calibrato. Calibralo in PHD2 senza puntare la montatura altrove. La fase riprende da sola quando PHD2 è calibrato.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 è tornato, ma non è ancora calibrato. Calibralo in PHD2 lasciando la montatura dov’è: puntarla altrove termina la fase. La fase riprende da sola quando PHD2 è calibrato.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Un’altra fase è in corso.</value></data>
   <data name="DriftNoteUnexpected" xml:space="preserve"><value>Qualcosa di imprevisto ha fermato la fase: {0}. Premi «{1}» per riprovare.</value></data>
   <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Troppo pochi campioni per calcolare la deriva. Imposta un tempo di misura più lungo sul retro della scheda, poi premi «{0}» per riprovare.</value></data>

@@ -634,15 +634,11 @@ public sealed class DriftAlignService : IDisposable
     private async Task<bool> CheckPhd(IPhdGuide client, CancellationToken token)
     {
         if (!await client.GetConnectedAsync(token).ConfigureAwait(false)) return Failed(DriftNote.PhdNotConnected);
-        // PHD2 is never asked to calibrate.
-        if (!await client.GetCalibratedAsync(token).ConfigureAwait(false))
-        {
-            // One that was started again since the stage had it guide does not guide for the stage, and may be being
-            // calibrated: it is not stopped when the stage ends.
-            lock (_gate) _started = false;
-            return Failed(DriftNote.PhdNotCalibrated);
-        }
+        var calibrated = await client.GetCalibratedAsync(token).ConfigureAwait(false);
         var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
+        // PHD2 is never asked to calibrate, and a calibration it is making is not broken off: the stop before the slew
+        // would.
+        if (BeforeCalibration(calibrated, state)) return Failed(DriftNote.PhdNotCalibrated);
         lock (_gate) _link = state == "Guiding" ? DriftPhdLink.Guiding : DriftPhdLink.Connected;
         return true;
     }
@@ -708,7 +704,12 @@ public sealed class DriftAlignService : IDisposable
         gone.Dispose();
         // It may be a PHD2 closed and started again: with no camera connected, or with another profile, whose pixels
         // are another size.
+        // It may have been started again since the stage had it guide, and be being calibrated by its owner. Until it
+        // has been looked at it is not the stage's, and is not stopped if the stage ends.
+        bool started;
+        lock (_gate) (started, _started) = (_started, false);
         if (!await CheckPhd(client, token).ConfigureAwait(false)) return false;
+        lock (_gate) _started = started;
         var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
         lock (_gate) _scale = scale;
         return true;

@@ -2726,7 +2726,7 @@
   <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 丢失了导星。请检查是否有云或结露；PHD2 重新找到导星后，测量会重新开始。</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>PHD2 中的导星已停止。请重新开始以继续。</value></data>
   <data name="DriftNoteConnectionLost" xml:space="preserve"><value>与 PHD2 的连接已断开。如果 PHD2 已关闭，请启动它并连接其相机和赤道仪。PHD2 恢复后，该阶段会自动继续。</value></data>
-  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 已恢复，但尚未校准。请在 PHD2 中校准，期间不要让赤道仪转向。PHD2 校准完成后，该阶段会自动继续。</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 已恢复，但尚未校准。请在 PHD2 中校准，期间不要让赤道仪转向别处，否则该阶段会结束。PHD2 校准完成后，该阶段会自动继续。</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>另一个阶段正在运行。</value></data>
   <data name="DriftNoteUnexpected" xml:space="preserve"><value>意外情况使该阶段停止：{0}。请按“{1}”重试。</value></data>
   <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>样本太少，无法计算漂移。请在卡片背面设置更长的测量时间，然后按“{0}”重试。</value></data>
