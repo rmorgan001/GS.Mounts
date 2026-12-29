@@ -2665,18 +2665,27 @@
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2：已连接</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2：导星中</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2：丢星</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>就绪</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>按“{0}”即可开始</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>正在检查 PHD2 和赤道仪</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>等待您确认转向</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>请先确认没有阻挡，然后按“{0}”</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>正在转向恒星</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 正在选择导星</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 正在稳定</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 正在拍摄新图像并寻找导星</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 正在稳定导星</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>正在测量漂移</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>正在计算误差</value></data>
   <data name="DriftPhaseAdjusting" xml:space="preserve"><value>请转动旋钮，然后重新测量</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>完成</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0}已完成</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>已暂停：不会移动任何东西</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>已停止</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}：该阶段已停止</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>接下来请按“{0}”：方位角已完成</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>正在重新寻找导星</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 尚未稳定住任何一颗星。这是第 {0} 次尝试，共 {1} 次。</value></data>
+  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>请直接按“{0}”，不要转动旋钮</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>接下来请按“{0}”。</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>方位角和高度均已完成</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>转动高度旋钮可能会带动方位角。请再按一次“{0}”进行复查。</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半误差的位置，因此这个数值并不可靠。请再按一次“{0}”，用一颗新星重新测量。</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>详细信息：{0}</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>未开始</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>测量中</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>调整中</value></data>
@@ -2689,22 +2698,26 @@
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>向另一个方向转</value></data>
   <data name="DriftAdviceUnclear" xml:space="preserve"><value>变化不明显：再多转一点，然后重新测量</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 提示：{0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，连接其相机和赤道仪，然后重试。</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接后重试。</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准。请先在 PHD2 中校准；GS.Mounts 从不要求它校准。</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 拒绝了一个请求：{0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>没有连接赤道仪。</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>漂移校准仅适用于赤道仪。</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>跟踪已关闭。请打开后重新开始。</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>赤道仪不会转向那里：{0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>在此纬度和该高度下没有可用的星。请选择另一侧或降低目标高度。</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>转向失败：{0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 丢失了导星。在它回来之前不会移动任何东西。</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，连接其相机和赤道仪，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准，而 GS.Mounts 从不要求它校准。请在 PHD2 中校准，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 无法完成请求：{0}。请查看 PHD2 并解决该问题，然后按“{1}”重试。</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>导星已在 PHD2 中被停止。请按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 尝试了 {0} 次，仍无法稳定住一颗星。请为导星相机对焦，或在 PHD2 中延长曝光，使它能选到更亮的星，然后按“{1}”重试。</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 没有拍摄新图像。请检查其相机是否已连接并正在拍摄，寻星期间请让 PHD2 保持循环曝光。然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 没有找到星。请取下导星相机的盖子、对焦或在 PHD2 中延长曝光，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>没有连接赤道仪。请先连接，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>漂移校准仅适用于赤道式装置。如果本装置是赤道式，请在设置中选择正确的类型，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>跟踪已关闭。请打开跟踪，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>赤道仪不会转向那颗星：{0}。请解决该问题，或在卡片背面更改选星位置，然后按“{1}”重试。</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>在此纬度和该高度下没有可用的星。请在卡片背面选择另一侧或降低目标高度，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>转向失败：{0}。请检查赤道仪，然后按“{1}”重试。</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 丢失了导星。请检查是否有云或结露；PHD2 重新找到导星后，测量会重新开始。</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>PHD2 中的导星已停止。请重新开始以继续。</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>与 PHD2 的连接已断开。正在尝试重新连接。</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>与 PHD2 的连接已断开。如果 PHD2 已关闭，请启动它并连接其相机和赤道仪。PHD2 恢复后，该阶段会自动继续。</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>另一个阶段正在运行。</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>意外情况使该阶段停止：{0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>样本太少，无法计算漂移。请延长测量时间。</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>意外情况使该阶段停止：{0}。请按“{1}”重试。</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>样本太少，无法计算漂移。请在卡片背面设置更长的测量时间，然后按“{0}”重试。</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>误差较大：请先使用极星时钟。</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>拟合直线较差：噪声大。请延长测量时间。</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>确认转向</value></data>
@@ -2750,10 +2763,12 @@
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>必须保持这么近多少秒。</value></data>
   <data name="TipDriftSettleTimeout" xml:space="preserve"><value>PHD2 有多少秒来稳定，超时则该阶段放弃。</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>图表显示最近多少分钟。0 表示显示整个测量。</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 与阶段进度</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>左侧显示 PHD2 的状态：未连接、已连接、导星中或丢星。右侧显示阶段进度，例如转向、测量或等待您转动旋钮。显示已暂停时不会移动任何东西。</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 的状态</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>四种状态之一：未连接、已连接、导星中或丢星。</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>两个阶段</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中或完成，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>当前情况与下一步操作</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>此消息栏说明阶段进行到哪里以及下一步该做什么。沙漏，蓝色：正在进行，您只需等待。箭头，黄色：轮到您操作。两条竖线，橙色：已暂停，不会移动任何东西。叉号，红色：阶段已结束，并给出原因和处理办法。对勾，绿色：完成。有些主题颜色较少，夜间主题只有红色，此时请看图标和文字。接下来要按的按钮有粗边框和一个小箭头。</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
   <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动旋钮并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
@@ -3183,8 +3198,8 @@
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>已经转过头了：往回转一点</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>已到本次测量能分辨的极限：重新测量，或就此停止</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度。</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请重新开始该阶段。</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请确认它正在跟踪且没有其他程序移动它，然后按“{0}”重试。</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 有一段时间没有发送数据。请检查它是否仍在导星；恢复后测量会继续。</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>自选星以来天空已经转动，因此换了一颗新星。</value></data>
   <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动旋钮：“重新测量”会转向一颗新星。</value></data>

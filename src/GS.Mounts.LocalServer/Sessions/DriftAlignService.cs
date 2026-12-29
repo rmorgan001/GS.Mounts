@@ -165,10 +165,13 @@ public sealed class DriftAlignService : IDisposable
             if (field == value) return;
             if (field == DriftPhase.Measuring) LogFrames("measurement ended");
             field = value;
+            if (value is not (DriftPhase.Acquiring or DriftPhase.Settling)) _try = 0;
             Log($"Drift {_stage}: phase {value}");
             if (value == DriftPhase.Measuring) (_unsaid, _saidAt) = (0, _time.GetTimestamp());
         }
     }
+    // Which try at settling on a star is being made, from 1, and 0 when none is.
+    private int _try;
     private DriftNote _note;
     private string? _detail, _alert;
     private DriftTargetState? _target;
@@ -271,6 +274,7 @@ public sealed class DriftAlignService : IDisposable
             return new DriftState
             {
                 Stage = _stage, Phase = Phase, Note = _note, Detail = _detail, PhdMessage = _alert, Target = _target,
+                SettleTry = _try, SettleTries = _options.SettleAttempts,
                 Samples = [.. _samples], Fit = _fit, ErrorArcminutes = _error, LastErrorArcminutes = _last, Advice = _advice,
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
                 Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
@@ -462,7 +466,7 @@ public sealed class DriftAlignService : IDisposable
         catch (PhdException e)
         {
             if (e.Failure is { } kind) Log($"Drift {stage}: what failed in PHD2: {kind}");
-            Fail(DriftNote.PhdFailed, e.Message);
+            Fail(NoteOf(e.Failure), e.Message);
         }
         catch (DriftStopException e)
         {
@@ -477,6 +481,16 @@ public sealed class DriftAlignService : IDisposable
             await Finish().ConfigureAwait(false);
         }
     }
+
+    // What the person is told of a failure of PHD2's.
+    private static DriftNote NoteOf(PhdFailure? failure) => failure switch
+    {
+        PhdFailure.GuidingStopped => DriftNote.PhdGuidingStopped,
+        PhdFailure.NotSettled => DriftNote.PhdNotSettled,
+        PhdFailure.NoPicture => DriftNote.PhdNoPicture,
+        PhdFailure.NoStar => DriftNote.PhdNoStar,
+        _ => DriftNote.PhdFailed
+    };
 
     private sealed record Plan(DriftTargetState Target, EquatorialCoordinates Coordinates);
 
@@ -795,8 +809,12 @@ public sealed class DriftAlignService : IDisposable
     {
         for (var attempt = 1; ; attempt++)
         {
-            // The first try has it already.
-            Enter(DriftPhase.Acquiring);
+            lock (_gate)
+            {
+                // The first try has it already.
+                Enter(DriftPhase.Acquiring);
+                _try = attempt;
+            }
             await LoopAfresh(client, token).ConfigureAwait(false);
             PhdException why;
             var finding = true;
@@ -812,7 +830,8 @@ public sealed class DriftAlignService : IDisposable
             }
             // With no star at all on the first try the stage ends. Once PHD2 has had one, none found is a try failed.
             catch (PhdException e) when (e.Failure is PhdFailure.NotSettled or PhdFailure.GuidingStopped
-                                         || (finding && attempt > 1 && e.Failure is null
+                                         || (finding && attempt > 1
+                                             && e.Failure is null or PhdFailure.NoStar
                                              && !client.Closed.IsCompleted))
             {
                 why = e;

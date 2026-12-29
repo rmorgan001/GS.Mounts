@@ -82,7 +82,7 @@ public sealed partial class DriftAlignTests
 
         _time!.Advance(TimeSpan.FromSeconds(21));
 
-        FailedWith("PHD2 took no new picture in 21.0 s after it was asked to loop");
+        FailedWith("PHD2 took no new picture in 21.0 s after it was asked to loop", DriftNote.PhdNoPicture);
         (Asked("loop"), Asked("find_star")).ShouldBe((1, 0), "it is not tried again");
         Lines("what failed in PHD2: NoPicture").ShouldHaveSingleItem();
     }
@@ -166,7 +166,7 @@ public sealed partial class DriftAlignTests
 
         _time!.Advance(TimeSpan.FromSeconds(21));
 
-        FailedWith("PHD2 took no new picture in 21.0 s while a star was looked for");
+        FailedWith("PHD2 took no new picture in 21.0 s while a star was looked for", DriftNote.PhdNoPicture);
         Asked("find_star").ShouldBe(1);
         Lines("what failed in PHD2: NoPicture").ShouldHaveSingleItem();
     }
@@ -185,7 +185,7 @@ public sealed partial class DriftAlignTests
 
         _time.Advance(TimeSpan.FromSeconds(21));
 
-        FailedWith("PHD2 took no new picture in 21.0 s while a star was looked for");
+        FailedWith("PHD2 took no new picture in 21.0 s while a star was looked for", DriftNote.PhdNoPicture);
         Asked("loop").ShouldBe(2);
     }
 

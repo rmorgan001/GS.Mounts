@@ -4,18 +4,19 @@
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.Abstractions.Ui
 @using GS.Mounts.Core.Astronomy
+@using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 
-@* The drift alignment: PHD2's link, the two stages and how far each has got, the error and which way to turn, the
-   drift plot and the buttons. The mount slews only after the question here is answered. *@
+@* The drift alignment: PHD2's link, the two stages and how far each has got, what to do next, the error and which way to
+   turn, the drift plot and the buttons. The mount slews only after the question here is answered. *@
 @{
     var stageName = State.Stage is { } current ? StageName(current) : "";
     var accurate = DriftCardView.UnderTarget(State, Settings);
+    var kind = DriftCardView.BarKind(State);
 }
 <div class="drift-alignment">
     <p class="drift-header">
         <span class="drift-link @("link-" + State.Phd.ToString().ToLowerInvariant())">@Text[DriftCardView.LinkKey(State.Phd)]</span>
-        <span class="drift-phase">@Text[DriftCardView.PhaseKey(State.Phase)]</span>
     </p>
     @if (State.DecModeOwed is { } owed)
     {
@@ -38,6 +39,22 @@
         }
     </div>
     </FieldHelp>
+    @* Read out as it changes, so nothing that goes on changing, such as the seconds measured, is put in it. *@
+    <div class="drift-bar @(kind.ToString().ToLowerInvariant())"
+         role="@(kind is DriftBarKind.Paused or DriftBarKind.Ended ? "alert" : "status")">
+        <span class="drift-bar-icon"><MenuIcon Name="@DriftCardView.BarIcon(kind)" /></span>
+        <div class="drift-bar-words">
+            <p class="drift-bar-title">@DriftBarText.Title(Text, State)</p>
+            @if (DriftBarText.Note(Text, State) is { } note)
+            {
+                <p class="drift-bar-note">@note</p>
+            }
+            @if (DriftBarText.Detail(Text, State) is { } detail)
+            {
+                <p class="drift-bar-detail">@detail</p>
+            }
+        </div>
+    </div>
     <FieldHelp About="@Text["DriftReadoutNone"]" Note="@Text["DriftHelpReadout"]">
     @if (State.ErrorArcminutes is { } error)
     {
@@ -71,10 +88,6 @@
     {
         <p class="drift-warning" role="note">@Text["DriftAzimuthFirst"]</p>
     }
-    @if (DriftCardView.NoteKey(State.Note) is { } note)
-    {
-        <p class="@(DriftCardView.IsProblem(State.Note) ? "drift-note problem" : "drift-note")" role="@(DriftCardView.IsProblem(State.Note) ? "alert" : "note")">@Text[note, State.Detail ?? ""]</p>
-    }
     @if (State.PhdMessage is { Length: > 0 } message)
     {
         <p class="drift-phd-message" role="note">@Text["DriftPhdSays", message]</p>
@@ -95,7 +108,7 @@
             }
             <div class="row">
                 <FieldHelp About="@Text["DriftConfirm"]" Note="@Text["DriftHelpConfirm"]">
-                    <button type="button" class="go" @onclick="() => Confirm()" title="@Text["HintDriftConfirm"]">@Text["DriftConfirm"]</button>
+                    <button type="button" class="go @Mark(DriftButton.Slew)" @onclick="() => Confirm()" title="@Text["HintDriftConfirm"]">@Text["DriftConfirm"]</button>
                 </FieldHelp>
                 <FieldHelp About="@Text["Cancel"]" Note="@Text["DriftHelpCancel"]">
                     <button type="button" @onclick="() => Stop()" title="@Text["HintDriftConfirmCancel"]">@Text["Cancel"]</button>
@@ -126,15 +139,15 @@
     </FieldHelp>
     <div class="drift-buttons row button-help">
         <FieldHelp About="@Text["DriftStartAzimuth"]" Note="@Text["DriftHelpStartAzimuth"]">
-            <button type="button" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Azimuth)"
+            <button type="button" class="@Mark(DriftButton.StartAzimuth)" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Azimuth)"
                     title="@Text["HintDriftStartAzimuth"]">@Text["DriftStartAzimuth"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["DriftStartAltitude"]" Note="@Text["DriftHelpStartAltitude"]">
-            <button type="button" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Altitude)"
+            <button type="button" class="@Mark(DriftButton.StartAltitude)" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Altitude)"
                     title="@Text["HintDriftStartAltitude"]">@Text["DriftStartAltitude"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["DriftMeasureAgain"]" Note="@Text["DriftHelpMeasureAgain"]">
-            <button type="button" disabled="@(!DriftCardView.CanMeasureAgain(State))" @onclick="() => Again()"
+            <button type="button" class="@Mark(DriftButton.MeasureAgain)" disabled="@(!DriftCardView.CanMeasureAgain(State))" @onclick="() => Again()"
                     title="@Text["HintDriftMeasureAgain"]">@Text["DriftMeasureAgain"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["Stop"]" Note="@Text["DriftHelpStop"]">
@@ -175,6 +188,9 @@
 
     [Parameter]
     public Action Stop { get; set; } = () => { };
+
+    // The class that marks the button to press next.
+    private string? Mark(DriftButton button) => DriftCardView.NextButton(State) == button ? "next" : null;
 
     private string StageName(DriftStage stage) => Text[stage == DriftStage.Azimuth ? "DriftAzimuth" : "DriftAltitude"].Value;
 }

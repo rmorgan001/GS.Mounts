@@ -275,7 +275,22 @@ public sealed class Phd2Tests : IDisposable
         _phd.Answer = request => [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"no star found"},"id":{{request["id"]}}}"""];
         using var client = await Connect();
 
-        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Message.ShouldContain("no star found");
+        var none = await Should.ThrowAsync<PhdException>(() => client.FindStarAsync());
+
+        none.Message.ShouldContain("no star found");
+        none.Failure.ShouldBe(PhdFailure.NoStar);
+    }
+
+    // -32601 and its like are of the request itself: PHD2 did not look for a star at all.
+    [Theory]
+    [InlineData("\"error\":{\"code\":-32601,\"message\":\"method not found\"}", null)]
+    [InlineData("\"result\":null", PhdFailure.NoStar)]
+    public async Task Only_a_search_that_PHD2_made_can_find_no_star(string answer, PhdFailure? failure)
+    {
+        _phd.Answer = request => [$$"""{"jsonrpc":"2.0",{{answer}},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Failure.ShouldBe(failure);
     }
 
     [Fact]

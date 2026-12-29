@@ -1,0 +1,399 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.WebUI.Pages;
+using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>The drift card's message bar, what it says for each state, and the button marked as the next.</summary>
+public sealed class DriftBarTests
+{
+    private static readonly DriftStageState Finished = new(DriftStatus.Done, 1);
+
+    private static readonly DriftTargetState Target = new(DriftTargets.Azimuth(51.5, 6, 10), null, null);
+
+    // Every note the service ends a stage with.
+    private static readonly DriftNote[] Endings =
+    [
+        DriftNote.PhdNotRunning, DriftNote.PhdNotConnected, DriftNote.PhdNotCalibrated, DriftNote.PhdFailed,
+        DriftNote.PhdGuidingStopped, DriftNote.PhdNotSettled, DriftNote.PhdNoPicture, DriftNote.PhdNoStar,
+        DriftNote.NoMount, DriftNote.AltAzMount, DriftNote.TrackingOff, DriftNote.TargetRefused, DriftNote.NoTarget,
+        DriftNote.SlewFailed, DriftNote.Unexpected, DriftNote.TooFewSamples, DriftNote.TooNearMeridian,
+        DriftNote.MountChanged
+    ];
+
+    private static readonly DriftNote[] Pauses =
+        [DriftNote.StarLost, DriftNote.GuidingStopped, DriftNote.ConnectionLost, DriftNote.NoFrames];
+
+    private static readonly DriftNote[] Others =
+    [
+        DriftNote.None, DriftNote.LargeError, DriftNote.Noisy, DriftNote.TargetMoved, DriftNote.StarShowsTooLittle,
+        DriftNote.Busy // never said by the service
+    ];
+
+    private static DriftState At(DriftPhase phase, DriftStage stage = DriftStage.Azimuth) =>
+        new() { Phase = phase, Stage = stage, Target = Target };
+
+    private static DriftState Ended(DriftNote note, DriftStage stage) =>
+        At(DriftPhase.Failed, stage) with { Note = note, Detail = "what it said", SettleTries = 3 };
+
+    // ---- What the bar is about ----
+
+    [Theory]
+    [InlineData(DriftPhase.Preparing, DriftBarKind.Working)]
+    [InlineData(DriftPhase.Slewing, DriftBarKind.Working)]
+    [InlineData(DriftPhase.Acquiring, DriftBarKind.Working)]
+    [InlineData(DriftPhase.Settling, DriftBarKind.Working)]
+    [InlineData(DriftPhase.Measuring, DriftBarKind.Working)]
+    [InlineData(DriftPhase.Reporting, DriftBarKind.Working)]
+    [InlineData(DriftPhase.AwaitingConfirm, DriftBarKind.YourTurn)]
+    [InlineData(DriftPhase.Adjusting, DriftBarKind.YourTurn)]
+    [InlineData(DriftPhase.Paused, DriftBarKind.Paused)]
+    [InlineData(DriftPhase.Failed, DriftBarKind.Ended)]
+    [InlineData(DriftPhase.Done, DriftBarKind.Done)]
+    public void Each_phase_has_its_kind_of_bar(DriftPhase phase, DriftBarKind kind) =>
+        DriftCardView.BarKind(At(phase)).ShouldBe(kind);
+
+    [Theory]
+    [InlineData(false, false, DriftBarKind.YourTurn, DriftButton.StartAzimuth, "Press Start azimuth to begin")]
+    [InlineData(false, true, DriftBarKind.YourTurn, DriftButton.StartAzimuth, "Press Start azimuth to begin")]
+    [InlineData(true, false, DriftBarKind.YourTurn, DriftButton.StartAltitude,
+        "Press Start altitude next: azimuth is done")]
+    [InlineData(true, true, DriftBarKind.Done, DriftButton.StartAzimuth, "Azimuth and altitude are done")]
+    public async Task With_nothing_running_the_bar_says_what_to_press_next(
+        bool azimuth, bool altitude, DriftBarKind kind, DriftButton next, string title)
+    {
+        var state = new DriftState
+        {
+            Azimuth = azimuth ? Finished : DriftStageState.None, Altitude = altitude ? Finished : DriftStageState.None
+        };
+
+        (DriftCardView.BarKind(state), DriftCardView.NextButton(state)).ShouldBe((kind, next));
+        (await Bar(state)).Title.ShouldBe(title);
+    }
+
+    // ---- The bar on the page ----
+
+    [Theory]
+    [InlineData(DriftPhase.Measuring, "working", "hourglass", "status")]
+    [InlineData(DriftPhase.Adjusting, "yourturn", "arrow", "status")]
+    [InlineData(DriftPhase.Paused, "paused", "pause", "alert")]
+    [InlineData(DriftPhase.Failed, "ended", "cross", "alert")]
+    [InlineData(DriftPhase.Done, "done", "tick", "status")]
+    public async Task The_bar_is_under_the_stages_with_its_kinds_class_icon_and_role(
+        DriftPhase phase, string kind, string icon, string role)
+    {
+        var page = await Front(At(phase));
+
+        var bar = await Bar(At(phase));
+        (bar.Kind, bar.Icon, bar.Role).ShouldBe((kind, icon, role));
+        page.IndexOf("class=\"drift-stages\"", StringComparison.Ordinal)
+            .ShouldBeLessThan(page.IndexOf("class=\"drift-bar ", StringComparison.Ordinal));
+        page.IndexOf("class=\"drift-bar ", StringComparison.Ordinal)
+            .ShouldBeLessThan(page.IndexOf("class=\"drift-readout", StringComparison.Ordinal));
+        page.ShouldNotContain("drift-phase");
+        page.ShouldNotContain("drift-note");
+        // Hidden from screen readers, and drawn: a name with no drawing of its own gives an empty picture.
+        bar.Html.ShouldMatch("<svg class=\"icon \\w+\"[^>]*aria-hidden=\"true\"[^>]*>\\s*<path");
+    }
+
+    [Fact]
+    public async Task The_five_icons_differ_in_shape()
+    {
+        var shapes = new List<string>();
+        foreach (var phase in new[]
+                 {
+                     DriftPhase.Measuring, DriftPhase.Adjusting, DriftPhase.Paused, DriftPhase.Failed, DriftPhase.Done
+                 })
+            shapes.Add(Regex.Match((await Bar(At(phase))).Html, " d=\"([^\"]+)\"").Groups[1].Value);
+
+        shapes.ShouldAllBe(s => s.Length > 0);
+        shapes.Distinct().Count().ShouldBe(5);
+    }
+
+    [Fact]
+    public async Task The_first_line_tells_the_kinds_apart_with_the_colour_gone()
+    {
+        (await Bar(At(DriftPhase.Paused))).Title.ShouldBe("Paused: nothing will move");
+        (await Bar(At(DriftPhase.Failed))).Title.ShouldBe("Azimuth: the stage has stopped");
+        (await Bar(At(DriftPhase.Failed, DriftStage.Altitude))).Title.ShouldBe("Altitude: the stage has stopped");
+        (await Bar(At(DriftPhase.Done))).Title.ShouldBe("Azimuth is done");
+        (await Bar(At(DriftPhase.AwaitingConfirm))).Title.ShouldBe("Press Slew if nothing is in the way");
+        (await Bar(At(DriftPhase.Acquiring))).Title.ShouldBe("PHD2 is taking a new picture and finding a star");
+    }
+
+    // A live region that changed each second would be read out each second.
+    [Fact]
+    public async Task The_seconds_measured_are_not_in_the_bar()
+    {
+        var state = At(DriftPhase.Measuring) with { MeasureSeconds = 180, MeasuredSeconds = 41 };
+
+        (await Front(state)).ShouldContain("41 of 180 s measured");
+        (await Bar(state)).Html.ShouldBe((await Bar(state with { MeasuredSeconds = 42 })).Html);
+    }
+
+    [Fact]
+    public void The_bar_and_the_mark_take_their_colours_from_the_theme()
+    {
+        var css = File.ReadAllLines(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+
+        var rules = css.Where(l => l.Contains(".drift-bar") || l.Contains(".drift-alignment button.next")).ToArray();
+
+        rules.Length.ShouldBeGreaterThan(6);
+        rules.ShouldAllBe(l => !Regex.IsMatch(l, "#[0-9a-fA-F]{3}|rgba?\\(|hsla?\\("));
+        foreach (var level in new[] { "info", "warning", "error", "critical" })
+            rules.ShouldContain(l => l.Contains($"var(--level-{level})"));
+    }
+
+    // ---- Done ----
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, false, DriftButton.StartAltitude, "Azimuth is done", "Press Start altitude next.")]
+    [InlineData(DriftStage.Altitude, false, DriftButton.StartAzimuth, "Altitude is done", "Press Start azimuth next.")]
+    [InlineData(DriftStage.Altitude, true, DriftButton.StartAzimuth, "Azimuth and altitude are done",
+        "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to check it.")]
+    [InlineData(DriftStage.Azimuth, true, null, "Azimuth and altitude are done", "")] // it has been checked since
+    public async Task A_stage_that_is_done_says_what_comes_after_it(
+        DriftStage stage, bool both, DriftButton? next, string title, string note)
+    {
+        var state = At(DriftPhase.Done, stage) with
+        {
+            Azimuth = both || stage == DriftStage.Azimuth ? Finished : DriftStageState.None,
+            Altitude = both || stage == DriftStage.Altitude ? Finished : DriftStageState.None
+        };
+
+        DriftCardView.NextButton(state).ShouldBe(next);
+        var bar = await Bar(state);
+        (bar.Title, bar.Note).ShouldBe((title, note));
+    }
+
+    // Measure again is greyed once a stage is done, so the note may not send anyone to it.
+    [Theory]
+    [InlineData(DriftStage.Azimuth, DriftButton.StartAzimuth, "Start azimuth")]
+    [InlineData(DriftStage.Altitude, DriftButton.StartAltitude, "Start altitude")]
+    public async Task A_stage_done_by_a_star_that_showed_too_little_is_worth_running_again(
+        DriftStage stage, DriftButton next, string button)
+    {
+        var state = At(DriftPhase.Done, stage) with
+        {
+            Note = DriftNote.StarShowsTooLittle, Azimuth = Finished, Altitude = Finished
+        };
+
+        DriftCardView.NextButton(state).ShouldBe(next);
+        var bar = await Bar(state);
+        bar.Title.ShouldBe($"{(stage == DriftStage.Azimuth ? "Azimuth" : "Altitude")} is done");
+        bar.Note.ShouldContain($"Press {button} again");
+        bar.Note.ShouldNotContain("Measure again");
+    }
+
+    [Fact]
+    public async Task While_the_knob_waits_after_such_a_star_the_bar_does_not_say_to_turn_it()
+    {
+        var bar = await Bar(At(DriftPhase.Adjusting) with { Note = DriftNote.StarShowsTooLittle });
+
+        bar.Title.ShouldBe("Press Measure again without turning a knob");
+        bar.Note.ShouldContain("Do not turn a knob by it");
+    }
+
+    // ---- The messages ----
+
+    [Fact]
+    public void Every_note_is_one_that_ends_a_stage_or_pauses_it_or_neither() =>
+        Endings.Concat(Pauses).Concat(Others).Order().ShouldBe(Enum.GetValues<DriftNote>().Order());
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Start azimuth", "Start altitude")]
+    [InlineData(DriftStage.Altitude, "Start altitude", "Start azimuth")]
+    public async Task Every_message_of_a_stage_that_has_ended_says_to_press_its_own_start_button(
+        DriftStage stage, string own, string other)
+    {
+        foreach (var note in Endings)
+        {
+            var said = (await Bar(Ended(note, stage))).Note;
+
+            said.ShouldEndWith($"ress {own} to try again.", Case.Sensitive, $"{note}: {said}");
+            said.ShouldNotContain(other, Case.Sensitive, note.ToString());
+            said.ShouldNotContain("{", Case.Sensitive, note.ToString());
+            // More than what happened and the button: what to see to first. The owner's sentence and a fault of our
+            // own have nothing to see to.
+            if (note is not (DriftNote.PhdGuidingStopped or DriftNote.Unexpected))
+                said.ShouldMatch(", then press|\\. Then press", note.ToString());
+        }
+    }
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Guiding was stopped in PHD2. Press Start azimuth to try again.")]
+    [InlineData(DriftStage.Altitude, "Guiding was stopped in PHD2. Press Start altitude to try again.")]
+    public async Task Guiding_stopped_in_PHD2_is_said_in_the_owners_words(DriftStage stage, string words)
+    {
+        var bar = await Bar(Ended(DriftNote.PhdGuidingStopped, stage));
+
+        (bar.Note, bar.Detail).ShouldBe((words, ""));
+    }
+
+    [Theory]
+    [InlineData(DriftNote.PhdNotSettled, "PHD2 tried 3 times and could not hold a star steady.")]
+    [InlineData(DriftNote.PhdNoPicture, "PHD2 took no new picture.")]
+    [InlineData(DriftNote.PhdNoStar, "PHD2 found no star.")]
+    [InlineData(DriftNote.PhdFailed, "PHD2 could not do what it was asked: what it said.")]
+    public async Task Each_way_PHD2_can_fail_has_words_of_its_own(DriftNote note, string begins)
+    {
+        var bar = await Bar(Ended(note, DriftStage.Azimuth));
+
+        bar.Note.ShouldStartWith(begins);
+        // PHD2's own reason, which may be in another language, is kept as the smaller line.
+        bar.Detail.ShouldBe(note == DriftNote.PhdNotSettled ? "Details: what it said" : "");
+    }
+
+    [Fact]
+    public async Task A_detail_with_its_own_full_stop_does_not_give_two()
+    {
+        var state = Ended(DriftNote.TargetRefused, DriftStage.Azimuth) with { Detail = "The mount is parked." };
+
+        (await Bar(state)).Note.ShouldStartWith("The mount will not slew to that star: The mount is parked. ");
+    }
+
+    // The detail of a PHD2 that could not be reached names its computer, and was not shown before.
+    [Fact]
+    public async Task The_name_of_PHD2s_computer_is_not_shown()
+    {
+        var state = Ended(DriftNote.PhdNotRunning, DriftStage.Azimuth) with
+        {
+            Detail = "PHD2 at somewhere:4400 did not answer"
+        };
+
+        (await Front(state)).ShouldNotContain("somewhere");
+    }
+
+    // ---- A further try ----
+
+    [Theory]
+    [InlineData(DriftPhase.Acquiring, "Finding a star again")]
+    [InlineData(DriftPhase.Settling, "PHD2 is settling on the star")]
+    public async Task A_further_try_is_said_with_its_number(DriftPhase phase, string title)
+    {
+        var first = await Bar(At(phase) with { SettleTry = 1, SettleTries = 3 });
+        var second = await Bar(At(phase) with { SettleTry = 2, SettleTries = 3 });
+
+        first.Note.ShouldBe("");
+        (second.Kind, second.Title, second.Note).ShouldBe(
+            ("working", title, "PHD2 has not settled on a star yet. This is try 2 of 3."));
+    }
+
+    // ---- The button to press next ----
+
+    [Theory]
+    [InlineData(DriftPhase.AwaitingConfirm, DriftStage.Azimuth, DriftButton.Slew, "Slew")]
+    [InlineData(DriftPhase.Adjusting, DriftStage.Altitude, DriftButton.MeasureAgain, "Measure again")]
+    [InlineData(DriftPhase.Failed, DriftStage.Azimuth, DriftButton.StartAzimuth, "Start azimuth")]
+    [InlineData(DriftPhase.Failed, DriftStage.Altitude, DriftButton.StartAltitude, "Start altitude")]
+    [InlineData(DriftPhase.Idle, DriftStage.Altitude, DriftButton.StartAzimuth, "Start azimuth")]
+    [InlineData(DriftPhase.Preparing, DriftStage.Azimuth, null, null)]
+    [InlineData(DriftPhase.Slewing, DriftStage.Azimuth, null, null)]
+    [InlineData(DriftPhase.Acquiring, DriftStage.Azimuth, null, null)]
+    [InlineData(DriftPhase.Settling, DriftStage.Azimuth, null, null)]
+    [InlineData(DriftPhase.Measuring, DriftStage.Azimuth, null, null)]
+    [InlineData(DriftPhase.Reporting, DriftStage.Azimuth, null, null)]
+    [InlineData(DriftPhase.Paused, DriftStage.Azimuth, null, null)]
+    public async Task One_button_at_most_is_marked_as_the_next(
+        DriftPhase phase, DriftStage stage, DriftButton? next, string? words)
+    {
+        var state = At(phase, stage);
+
+        DriftCardView.NextButton(state).ShouldBe(next);
+        Marked(await Front(state)).ShouldBe(words is null ? [] : [words]);
+    }
+
+    [Theory]
+    [InlineData(DriftPhase.Failed)]
+    [InlineData(DriftPhase.Done)]
+    [InlineData(DriftPhase.Idle)]
+    public async Task A_greyed_button_is_not_marked(DriftPhase phase)
+    {
+        var state = At(phase) with { Ending = true };
+
+        DriftCardView.NextButton(state).ShouldBeNull();
+        Marked(await Front(state)).ShouldBeEmpty();
+        Marked(await Front(state with { Ending = false })).Length.ShouldBe(1);
+    }
+
+    [Fact]
+    public void No_slew_is_marked_before_its_question_is_shown() =>
+        DriftCardView.NextButton(new DriftState { Phase = DriftPhase.AwaitingConfirm }).ShouldBeNull();
+
+    // ---- Reading the page ----
+
+    private sealed record Shown(
+        string Kind, string Role, string Icon, string Title, string Note, string Detail, string Html);
+
+    private static async Task<Shown> Bar(DriftState state)
+    {
+        var page = await Front(state);
+        var bar = Regex.Matches(page, "<div class=\"drift-bar (\\w+)\" role=\"(\\w+)\">(.*?)</div>\\s*</div>",
+            RegexOptions.Singleline).ShouldHaveSingleItem();
+        string Line(string name) =>
+            Regex.Match(bar.Value, $"<p class=\"drift-bar-{name}\">(.*?)</p>", RegexOptions.Singleline).Groups[1].Value;
+        return new Shown(bar.Groups[1].Value, bar.Groups[2].Value,
+            Regex.Match(bar.Value, "<svg class=\"icon (\\w+)\"").Groups[1].Value,
+            Line("title"), Line("note"), Line("detail"), bar.Value);
+    }
+
+    // The words of every button marked; one that is greyed fails the test.
+    private static string[] Marked(string page) =>
+    [
+        .. Regex.Matches(page, "<button\\b([^>]*)>\\s*([^<]*?)\\s*</button>")
+            .Where(b => Regex.IsMatch(b.Groups[1].Value, "class=\"[^\"]*\\bnext\\b"))
+            .Select(b => Regex.IsMatch(b.Groups[1].Value, "\\bdisabled\\b") ? "greyed" : b.Groups[2].Value)
+    ];
+
+    private static async Task<string> Front(DriftState state)
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddLocalization();
+        services.AddSingleton<IJSRuntime>(new NoScript());
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        var with = ParameterView.FromDictionary(new Dictionary<string, object?>
+        {
+            ["State"] = state, ["Settings"] = new DriftSettings(), ["Slot"] = 1
+        });
+        return System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
+            (await renderer.RenderComponentAsync<DriftFront>(with)).ToHtmlString()));
+    }
+
+    private static string Root()
+    {
+        var folder = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(folder, "GS.Mounts.sln"))) folder = Path.GetDirectoryName(folder)!;
+        return folder;
+    }
+
+    private sealed class NoScript : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+
+        public ValueTask<TValue> InvokeAsync<TValue>(
+            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+    }
+}

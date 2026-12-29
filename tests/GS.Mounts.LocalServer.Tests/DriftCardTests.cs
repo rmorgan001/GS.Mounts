@@ -85,15 +85,7 @@ public sealed class DriftCardTests
     }
 
     [Fact]
-    public void Problems_are_told_as_alerts_and_the_error_notes_as_information()
-    {
-        DriftCardView.IsProblem(DriftNote.PhdNotRunning).ShouldBeTrue();
-        DriftCardView.IsProblem(DriftNote.StarLost).ShouldBeTrue();
-        DriftCardView.IsProblem(DriftNote.LargeError).ShouldBeFalse();
-        DriftCardView.IsProblem(DriftNote.Noisy).ShouldBeFalse();
-        DriftCardView.IsProblem(DriftNote.None).ShouldBeFalse();
-        DriftCardView.NoteKey(DriftNote.None).ShouldBeNull();
-    }
+    public void Nothing_to_say_has_no_words() => DriftCardView.NoteKey(DriftNote.None).ShouldBeNull();
 
     [Fact]
     public void Numbers_are_written_in_the_persons_culture()
@@ -174,6 +166,12 @@ public sealed class DriftCardTests
     public void Every_word_the_card_can_say_is_in_each_language()
     {
         var keys = new List<string> { "DriftReadoutNone", "DriftReadoutLast", "DriftConfirmQuestion", "DriftConfirmSide", "DriftFit", "DriftProgress" };
+        keys.AddRange(new[]
+            {
+                "BothDone", "AltitudeNext", "FindingAgain", "MeasureFresh", "Try", "DoneShowsLittle", "OnceMore", "Next",
+                "Detail"
+            }
+            .Select(n => "DriftBar" + n));
         keys.AddRange(Enum.GetValues<DriftPhase>().Select(DriftCardView.PhaseKey));
         keys.AddRange(Enum.GetValues<DriftNote>().Select(DriftCardView.NoteKey).OfType<string>());
         keys.AddRange(Enum.GetValues<NudgeAdvice>().Select(DriftCardView.AdviceKey));
@@ -197,9 +195,14 @@ public sealed class DriftCardTests
         var tab = File.ReadAllText(Path.Combine(pages, "PolarTab.razor"));
         var front = File.ReadAllText(Path.Combine(pages, "DriftFront.razor"));
         tab.ShouldContain("drift-card");
-        foreach (var word in new[] { "drift-header", "drift-stages", "drift-readout", "drift-plot-wrap", "drift-buttons" }) front.ShouldContain(word);
+        foreach (var word in new[]
+                 {
+                     "drift-header", "drift-stages", "drift-bar", "drift-readout", "drift-plot-wrap", "drift-buttons"
+                 })
+            front.ShouldContain(word);
         var selectors = TourSteps.Topics.Single(t => t.Name == "PolarTab").Steps.Where(s => s.Selector.Contains("drift-card")).ToList();
-        selectors.Count.ShouldBe(6);
+        selectors.Count.ShouldBe(7);
+        selectors.ShouldContain(s => s.Selector == ".drift-card .drift-bar" && s.Key == "DriftBar");
     }
 }
 

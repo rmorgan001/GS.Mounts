@@ -29,7 +29,9 @@ public enum PhdFailure
     /// <summary>Guiding was stopped in PHD2 while it settled: Stop or Loop was clicked there.</summary>
     GuidingStopped,
     /// <summary>PHD2 took no new picture after it was asked to loop.</summary>
-    NoPicture
+    NoPicture,
+    /// <summary>PHD2 looked for a star to guide on and found none.</summary>
+    NoStar
 }
 
 /// <summary>PHD2 refused a request, failed to settle, or went away.</summary>
@@ -256,11 +258,22 @@ public sealed class Phd2Client : IPhdGuide
         (int)Number((await Ask("loop", null, cancellationToken).ConfigureAwait(false))["id"])!.Value;
 
     /// <summary>Picks a guide star from the frames PHD2 is taking, and says where it is, in pixels.</summary>
-    public async Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default) =>
-        (await Ask("find_star", null, cancellationToken).ConfigureAwait(false))["result"] is JsonArray { Count: 2 } at
-        && Number(at[0]) is { } x && Number(at[1]) is { } y
+    public async Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default)
+    {
+        JsonObject answer;
+        try
+        {
+            answer = await Ask("find_star", null, cancellationToken).ConfigureAwait(false);
+        }
+        // PHD2's own codes are above 0. Those below are JSON-RPC's, of a request that was not carried out.
+        catch (PhdException e) when (e.Code > 0)
+        {
+            throw new PhdException(e.Message, e.Code, e.Unnamed, PhdFailure.NoStar);
+        }
+        return answer["result"] is JsonArray { Count: 2 } at && Number(at[0]) is { } x && Number(at[1]) is { } y
             ? (x, y)
-            : throw new PhdException("PHD2 found no star to guide on");
+            : throw new PhdException("PHD2 found no star to guide on", failure: PhdFailure.NoStar);
+    }
 
     /// <summary>Starts guiding on the selected star without calibrating, and waits until PHD2 has settled.</summary>
     public Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds,

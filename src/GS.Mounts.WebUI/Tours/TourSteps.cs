@@ -219,7 +219,7 @@ public static partial class TourSteps
 
     /// <summary>
     /// A mount's Polar tab: the pole-star clock, what it is worked out from, turning RA to home and the card's settings,
-    /// then the drift alignment's header, stages, error, plot, buttons and settings.
+    /// then the drift alignment's header, stages, message bar, error, plot, buttons and settings.
     /// The step for turning RA home is passed over while RA is at home.
     /// </summary>
     public static IReadOnlyList<TourStep> PolarTab { get; } =
@@ -232,6 +232,7 @@ public static partial class TourSteps
         new(".pole-clock-card .tools button.turn", "PolarOptions", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-header", "DriftHeader", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-stages", "DriftStages", "mount/{slot}?tab=polar"),
+        new(".drift-card .drift-bar", "DriftBar", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-readout", "DriftReadout", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-plot-wrap", "DriftPlot", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-buttons", "DriftButtons", "mount/{slot}?tab=polar"),

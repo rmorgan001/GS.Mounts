@@ -66,8 +66,16 @@ public enum DriftNote
     PhdNotConnected,
     /// <summary>PHD2 has no calibration; it is never asked for one.</summary>
     PhdNotCalibrated,
-    /// <summary>PHD2 refused or failed a call; the detail is its message.</summary>
+    /// <summary>PHD2 refused or failed a call, and it is none of those below; the detail is its message.</summary>
     PhdFailed,
+    /// <summary>Guiding was stopped in PHD2 while it settled, which ends the stage.</summary>
+    PhdGuidingStopped,
+    /// <summary>PHD2 settled on no star in all the tries it was given; the detail is its reason for the last.</summary>
+    PhdNotSettled,
+    /// <summary>PHD2 took no new picture to find a star in.</summary>
+    PhdNoPicture,
+    /// <summary>PHD2 found no star.</summary>
+    PhdNoStar,
     /// <summary>No mount is connected.</summary>
     NoMount,
     /// <summary>An altazimuth mount: drift alignment is for equatorial mounts.</summary>
@@ -82,7 +90,7 @@ public enum DriftNote
     SlewFailed,
     /// <summary>PHD2 lost the star for longer than the limit.</summary>
     StarLost,
-    /// <summary>PHD2 was stopped from guiding by hand.</summary>
+    /// <summary>PHD2 was stopped from guiding by hand while it measured, which pauses the stage.</summary>
     GuidingStopped,
     /// <summary>The connection to PHD2 dropped.</summary>
     ConnectionLost,
@@ -169,6 +177,15 @@ public sealed record DriftState
 
     /// <summary>The words that go with the note: a refusal's reason or PHD2's message. English, from where it came.</summary>
     public string? Detail { get; init; }
+
+    /// <summary>
+    /// Which try at having PHD2 settle on a star is being made, from 1; 0 when none is. Above 1, a star is being found
+    /// again because the last try failed.
+    /// </summary>
+    public int SettleTry { get; init; }
+
+    /// <summary>How many such tries a stage has before it ends.</summary>
+    public int SettleTries { get; init; }
 
     /// <summary>PHD2's own last message, for the card to show; null if it has said none.</summary>
     public string? PhdMessage { get; init; }

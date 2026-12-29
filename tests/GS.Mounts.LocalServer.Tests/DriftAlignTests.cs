@@ -44,7 +44,8 @@ public sealed partial class DriftAlignTests : IDisposable
         public bool FindHeedsCancel;
         public bool RefuseRestore, SlowStop;
         public int FailFinds;
-        public PhdException NoStar = new("no star"), Refusal = new("PHD2 at localhost:4400 did not answer: refused");
+        public PhdException NoStar = new("no star", failure: PhdFailure.NoStar),
+            Refusal = new("PHD2 at localhost:4400 did not answer: refused");
         public double Exposure = 2000;
         // What these two reads end with, when they are to fail.
         public PhdException? NoExposure, NoCalibration;
@@ -1679,7 +1680,6 @@ public sealed partial class DriftAlignTests : IDisposable
         state.Note.ShouldBe(DriftNote.StarShowsTooLittle);
         state.Advice.ShouldBeNull();
         readings.ShouldBeEmpty("it is not a reference for the pointing model");
-        WebUI.ViewModels.DriftCardView.IsProblem(DriftNote.StarShowsTooLittle).ShouldBeFalse();
     }
 
     [Fact]

@@ -2665,18 +2665,27 @@ Fermare le montature e uscire?</value></data>
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: connesso</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: in guida</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: stella persa</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>Pronto</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Premi «{0}» per iniziare</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>Controllo di PHD2 e della montatura</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>In attesa della tua conferma del puntamento</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Premi «{0}» se nulla è d’intralcio</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>Puntamento verso la stella</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 sceglie una stella</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 si sta stabilizzando</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 scatta una nuova immagine e cerca una stella</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 si sta stabilizzando sulla stella</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Misura della deriva</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Calcolo dell’errore</value></data>
   <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Gira la manopola, poi misura di nuovo</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0}: fatto</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>In pausa: nulla si muoverà</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>Fermato</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: la fase si è fermata</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Ora premi «{0}»: l’azimut è fatto</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>Si cerca di nuovo una stella</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 non si è ancora stabilizzato su una stella. Questo è il tentativo {0} di {1}.</value></data>
+  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>Premi «{0}» senza girare manopole</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>Ora premi «{0}».</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>Azimut e altezza sono fatti</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Girando la manopola dell’altezza l’azimut può spostarsi un poco. Premi ancora una volta «{0}» per controllarlo.</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà dell’errore, quindi questa cifra non è sicura. Premi di nuovo «{0}» per misurarla con una nuova stella.</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>Dettagli: {0}</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Non iniziato</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Misura in corso</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Regolazione</value></data>
@@ -2689,22 +2698,26 @@ Fermare le montature e uscire?</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>gira nell’altro verso</value></data>
   <data name="DriftAdviceUnclear" xml:space="preserve"><value>nessun cambiamento chiaro: gira ancora un po’, poi misura di nuovo</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 segnala: {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 non risponde. Avvia PHD2, collega la sua camera e la montatura, poi riprova.</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 non è connesso alla camera e alla montatura. Collegale in PHD2 e riprova.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 non è calibrato. Calibralo prima in PHD2; GS.Mounts non lo chiede mai.</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 ha rifiutato una richiesta: {0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>Nessuna montatura è connessa.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’allineamento per deriva è per montature equatoriali.</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>L’inseguimento è spento. Accendilo, poi ricomincia.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La montatura non punterebbe lì: {0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>A questa latitudine non c’è una stella utilizzabile con quell’altezza. Scegli l’altro lato o abbassa l’altezza.</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Il puntamento è fallito: {0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 ha perso la stella. Nulla si muoverà finché non torna.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 non risponde. Avvia PHD2, collega la sua camera e la montatura, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 non è connesso alla camera e alla montatura. Collegale in PHD2, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 non è calibrato, e GS.Mounts non lo chiede mai. Calibralo in PHD2, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 non ha potuto fare quanto richiesto: {0}. Guarda in PHD2 e rimedia, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>La guida è stata fermata in PHD2. Premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 ha provato {0} volte e non è riuscito a tenere ferma una stella. Metti a fuoco la camera di guida o allunga la posa in PHD2, così che possa scegliere una stella più luminosa, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 non ha scattato nessuna nuova immagine. Controlla che la sua camera sia connessa e scatti, e non fermare le pose in PHD2 mentre si cerca una stella. Poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 non ha trovato nessuna stella. Scopri la camera di guida, mettila a fuoco o allunga la posa in PHD2, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>Nessuna montatura è connessa. Collegala, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’allineamento per deriva è per montature equatoriali. Se questa lo è, imposta il tipo di montatura nella configurazione, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>L’inseguimento è spento. Accendilo, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La montatura non punterà quella stella: {0}. Rimedia, o cambia sul retro della scheda dove viene presa la stella, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>A questa latitudine non c’è una stella utilizzabile con quell’altezza. Scegli l’altro lato o abbassa l’altezza sul retro della scheda, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Il puntamento è fallito: {0}. Controlla la montatura, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 ha perso la stella. Controlla se ci sono nuvole o rugiada; la misura ricomincia quando PHD2 ritrova la stella.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>La guida è stata fermata in PHD2. Riavviala per proseguire.</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connessione a PHD2 è persa. Provo a riconnettere.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connessione a PHD2 è persa. Se PHD2 è stato chiuso, avvialo e collega la sua camera e la montatura. La fase riprende da sola quando PHD2 torna.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Un’altra fase è in corso.</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Qualcosa di imprevisto ha fermato la fase: {0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Troppi pochi campioni per calcolare la deriva. Misura più a lungo.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Qualcosa di imprevisto ha fermato la fase: {0}. Premi «{1}» per riprovare.</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Troppi pochi campioni per calcolare la deriva. Imposta un tempo di misura più lungo sul retro della scheda, poi premi «{0}» per riprovare.</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>Errore grande: usa prima l’orologio della stella polare.</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>La retta si adatta male: rumoroso. Misura più a lungo.</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>Conferma il puntamento</value></data>
@@ -2750,10 +2763,12 @@ Fermare le montature e uscire?</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Per quanti secondi deve restare così vicina.</value></data>
   <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Di quanti secondi dispone PHD2 per stabilizzarsi prima che la fase rinunci.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Quanti degli ultimi minuti mostra il grafico. 0 mostra tutta la misura.</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 e a che punto è la fase</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>A sinistra cosa fa PHD2: non connesso, connesso, in guida o stella persa. A destra a che punto è la fase: puntamento, misura o attesa che giri una manopola. Nulla si muove finché dice in pausa.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Cosa sta facendo PHD2</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Uno di quattro stati: non connesso, connesso, in guida o stella persa.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Le due fasi</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut usa una stella vicino al meridiano, l’altezza una bassa a est o a ovest. Ognuna mostra se non è iniziata, in misura, in regolazione o finita, e l’ultimo errore misurato in primi d’arco. Prima l’azimut, poi l’altezza.</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>Che cosa succede e che cosa fare</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>Questa barra dice a che punto è la fase e che cosa fare dopo. Una clessidra, blu: sta lavorando e devi solo attendere. Una freccia, giallo: tocca a te. Due barre, arancione: è in pausa e nulla si muove. Una croce, rosso: la fase è terminata, con il motivo e che cosa fare. Una spunta, verde: fatto. Alcuni temi hanno meno colori, e Notte solo il rosso: guarda allora l’icona e il testo. Il pulsante da premere dopo ha un bordo spesso e una piccola punta di freccia.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>L’errore e il verso in cui girare</value></data>
   <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’errore in primi d’arco, verde quando scende sotto la precisione richiesta. Dopo aver girato una manopola e misurato di nuovo dice se continuare in quel verso o girare dall’altra parte, senza dipendere dall’orientamento della camera. Sopra 10′ chiede di usare prima l’orologio della stella polare. Se superate il polo, dice di tornare indietro. Quando l’errore non si distingue da zero dice «più vicino di così questa misura non sa dire». Dopo «Misura di nuovo», e dopo che una fase è stata fermata o è fallita, la cifra è indicata come «ultima misura», senza verso in cui girare, fino al risultato della misura seguente.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Il grafico della deriva</value></data>
@@ -3183,8 +3198,8 @@ Fermare le montature e uscire?</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>siete andati oltre: tornate indietro un poco</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>più vicino di così questa misura non sa dire: misura di nuovo, oppure fermati qui</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>A questa latitudine una stella così alta è troppo vicina al meridiano per mostrare l’errore in altezza. Abbassate l’altezza del bersaglio sul retro della scheda.</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Riavviate la fase.</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>A questa latitudine una stella così alta è troppo vicina al meridiano per mostrare l’errore in altezza. Abbassa l’altezza del bersaglio sul retro della scheda, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Controlla che insegua e che nient’altro la muova, poi premi «{0}» per riprovare.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 non invia nulla da un po’. Controllate che stia ancora guidando; allora la misura riprende.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Il cielo si è spostato da quando è stata scelta la stella: eccone una nuova.</value></data>
   <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà di questo errore: ciò che resta dell’altro errore è ingrandito in questa cifra. Non girate nessuna manopola in base ad essa: «Misura di nuovo» punta una nuova stella.</value></data>

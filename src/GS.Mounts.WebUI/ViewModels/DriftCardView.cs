@@ -59,6 +59,34 @@ public sealed record DriftPlotView(
          HighArcseconds > LowArcseconds ? (HighArcseconds - arcseconds) / (HighArcseconds - LowArcseconds) * height : height / 2);
 }
 
+/// <summary>What the card's message bar is about: each kind has its own icon, colour and way of saying it.</summary>
+public enum DriftBarKind
+{
+    /// <summary>The stage goes on by itself.</summary>
+    Working,
+    /// <summary>It waits for the person.</summary>
+    YourTurn,
+    /// <summary>It waits for PHD2, and nothing moves.</summary>
+    Paused,
+    /// <summary>It could not go on.</summary>
+    Ended,
+    /// <summary>The error is under the target accuracy.</summary>
+    Done
+}
+
+/// <summary>The buttons of the card that can be the one to press next. Stop never is.</summary>
+public enum DriftButton
+{
+    /// <summary>Start azimuth.</summary>
+    StartAzimuth,
+    /// <summary>Start altitude.</summary>
+    StartAltitude,
+    /// <summary>Slew, which answers the question before a slew.</summary>
+    Slew,
+    /// <summary>Measure again.</summary>
+    MeasureAgain
+}
+
 /// <summary>What the drift card says and allows, worked out from the state the server gives it.</summary>
 public static class DriftCardView
 {
@@ -112,7 +140,68 @@ public static class DriftCardView
     /// <summary>The key for PHD2's link.</summary>
     public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
 
-    /// <summary>A note that the person can act on at once, and so is shown as a warning rather than as information.</summary>
-    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved
-        or DriftNote.StarShowsTooLittle);
+    /// <summary>What the message bar is about.</summary>
+    public static DriftBarKind BarKind(DriftState state) => state.Phase switch
+    {
+        DriftPhase.Idle => BothDone(state) ? DriftBarKind.Done : DriftBarKind.YourTurn,
+        DriftPhase.AwaitingConfirm or DriftPhase.Adjusting => DriftBarKind.YourTurn,
+        DriftPhase.Paused => DriftBarKind.Paused,
+        DriftPhase.Failed => DriftBarKind.Ended,
+        DriftPhase.Done => DriftBarKind.Done,
+        _ => DriftBarKind.Working
+    };
+
+    /// <summary>The bar's icon, by its name in <c>MenuIcon</c>: each kind's has a shape of its own.</summary>
+    public static string BarIcon(DriftBarKind kind) => kind switch
+    {
+        DriftBarKind.Working => "hourglass",
+        DriftBarKind.YourTurn => "arrow",
+        DriftBarKind.Paused => "pause",
+        DriftBarKind.Ended => "cross",
+        _ => "tick"
+    };
+
+    /// <summary>
+    /// The button to press next, which the card marks; null while there is none, and while the one it would be is
+    /// greyed, as the Start buttons are until PHD2 has been put back.
+    /// </summary>
+    public static DriftButton? NextButton(DriftState state) => state.Phase switch
+    {
+        DriftPhase.AwaitingConfirm => Confirming(state) ? DriftButton.Slew : null,
+        DriftPhase.Adjusting => DriftButton.MeasureAgain,
+        _ => CanStart(state) ? NextStart(state) : null
+    };
+
+    /// <summary>
+    /// The Start button that comes next, whether or not it can be pressed yet; null when none is needed.
+    /// </summary>
+    public static DriftButton? NextStart(DriftState state)
+    {
+        if (state.Phase == DriftPhase.Failed || DoneOnAStarThatShowedTooLittle(state)) return StartOf(state.Stage);
+        if (state.Azimuth.Status != DriftStatus.Done) return DriftButton.StartAzimuth;
+        if (state.Altitude.Status != DriftStatus.Done) return DriftButton.StartAltitude;
+        // Turning the altitude knob can move azimuth, so it is worth one more run, unless azimuth was the last one run.
+        return state.Stage == DriftStage.Azimuth ? null : DriftButton.StartAzimuth;
+    }
+
+    /// <summary>A stage's own Start button.</summary>
+    public static DriftButton StartOf(DriftStage? stage) =>
+        stage == DriftStage.Altitude ? DriftButton.StartAltitude : DriftButton.StartAzimuth;
+
+    /// <summary>Both stages are done.</summary>
+    public static bool BothDone(DriftState state) =>
+        state.Azimuth.Status == DriftStatus.Done && state.Altitude.Status == DriftStatus.Done;
+
+    /// <summary>The stage is done, but by a figure not to be relied on: it is worth running again.</summary>
+    public static bool DoneOnAStarThatShowedTooLittle(DriftState state) =>
+        state is { Phase: DriftPhase.Done, Note: DriftNote.StarShowsTooLittle };
+
+    /// <summary>The key of a button's own words.</summary>
+    public static string ButtonKey(DriftButton button) => button switch
+    {
+        DriftButton.StartAzimuth => "DriftStartAzimuth",
+        DriftButton.StartAltitude => "DriftStartAltitude",
+        DriftButton.Slew => "DriftConfirm",
+        _ => "DriftMeasureAgain"
+    };
 }

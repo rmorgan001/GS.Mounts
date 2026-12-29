@@ -44,12 +44,13 @@ public sealed partial class DriftAlignTests
         Service.Confirm();
     }
 
-    private void FailedWith(string detail)
+    private void FailedWith(string detail, DriftNote note = DriftNote.PhdFailed)
     {
         WaitFor(DriftPhase.Failed);
         Ended();
         var state = Service.Read();
-        (state.Phase, state.Note, state.Detail).ShouldBe((DriftPhase.Failed, DriftNote.PhdFailed, detail));
+        (state.Phase, state.Note, state.Detail).ShouldBe((DriftPhase.Failed, note, detail));
+        state.SettleTry.ShouldBe(0);
         _world.DecMode.ShouldBe("Auto");
     }
 
@@ -82,7 +83,8 @@ public sealed partial class DriftAlignTests
 
         Confirmed();
 
-        FailedWith($"PHD2 did not settle: reason {tries}");
+        FailedWith($"PHD2 did not settle: reason {tries}", DriftNote.PhdNotSettled);
+        Service.Read().SettleTries.ShouldBe(tries);
         (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((tries, tries, tries));
         Lines("finding a star again").Length.ShouldBe(tries - 1);
         Lines("what failed in PHD2: NotSettled").ShouldHaveSingleItem();
@@ -111,6 +113,50 @@ public sealed partial class DriftAlignTests
             "phase Measuring");
     }
 
+    [Fact]
+    public void The_try_being_made_is_shown_until_the_stage_measures()
+    {
+        var (find, guide) = (new TaskCompletionSource(), new TaskCompletionSource());
+        _world.GuideAsked = n =>
+        {
+            _world.Unsettled = n == 1 ? TimedOut() : null;
+            if (n == 1) _world.HoldFind = find;
+            else _world.HoldGuide = guide;
+        };
+        Confirmed();
+        Until(() => Asked("find_star") == 2, "the second look for a star");
+
+        Shown().ShouldBe((DriftPhase.Acquiring, 2, 3));
+        find.SetResult();
+        Until(() => Asked("guide") == 2, "the second try to settle");
+        Shown().ShouldBe((DriftPhase.Settling, 2, 3));
+        guide.SetResult();
+        WaitFor(DriftPhase.Measuring);
+        Shown().ShouldBe((DriftPhase.Measuring, 0, 3));
+
+        (DriftPhase, int, int) Shown()
+        {
+            var state = Service.Read();
+            return (state.Phase, state.SettleTry, state.SettleTries);
+        }
+    }
+
+    // The stop is that of the stage's own words: which stage it was is what the button they name goes by.
+    [Theory]
+    [InlineData(DriftStage.Azimuth)]
+    [InlineData(DriftStage.Altitude)]
+    public void Guiding_stopped_in_PHD2_ends_either_stage_with_a_note_of_its_own(DriftStage stage)
+    {
+        _world.Unsettled = new PhdException("PHD2 did not settle: Guiding stopped", failure: PhdFailure.GuidingStopped);
+
+        Service.Start(stage);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+
+        FailedWith("PHD2 did not settle: Guiding stopped", DriftNote.PhdGuidingStopped);
+        Service.Read().Stage.ShouldBe(stage);
+    }
+
     // As it was before there were further tries.
     [Fact]
     public void A_first_try_that_finds_no_star_ends_the_stage()
@@ -119,7 +165,7 @@ public sealed partial class DriftAlignTests
 
         Confirmed();
 
-        FailedWith("no star");
+        FailedWith("no star", DriftNote.PhdNoStar);
         (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((1, _fast.FindStarAttempts, 0));
         Lines("settling on a star").ShouldBeEmpty();
     }
@@ -135,7 +181,7 @@ public sealed partial class DriftAlignTests
 
         Confirmed();
 
-        FailedWith("no star");
+        FailedWith("no star", DriftNote.PhdNoStar);
         (Asked("loop"), Asked("guide")).ShouldBe((3, 1));
         Lines("try 3 of 3 failed: no star; no more tries").ShouldHaveSingleItem();
     }
@@ -183,7 +229,7 @@ public sealed partial class DriftAlignTests
 
         Confirmed();
 
-        FailedWith("PHD2 did not settle: angehalten");
+        FailedWith("PHD2 did not settle: angehalten", DriftNote.PhdGuidingStopped);
         (Asked("loop"), Asked("guide")).ShouldBe((1, 1));
         Lines("guiding was stopped in PHD2 on try 1 of 3").ShouldHaveSingleItem();
         Lines("what failed in PHD2: GuidingStopped").ShouldHaveSingleItem();
@@ -204,7 +250,7 @@ public sealed partial class DriftAlignTests
 
         Confirmed();
 
-        FailedWith("PHD2 did not settle: Zeit abgelaufen");
+        FailedWith("PHD2 did not settle: Zeit abgelaufen", DriftNote.PhdGuidingStopped);
         (Asked("loop"), Asked("guide")).ShouldBe((at, at));
         Lines($"guiding was stopped in PHD2 on try {at} of 3").ShouldHaveSingleItem()
             .ShouldContain($"state is {state}");
@@ -369,7 +415,8 @@ public sealed partial class DriftAlignTests
         WaitFor(DriftPhase.Failed);
         Ended();
 
-        Service.Read().Detail.ShouldBe("PHD2 did not settle: angehalten");
+        var state = Service.Read();
+        (state.Note, state.Detail).ShouldBe((DriftNote.PhdGuidingStopped, "PHD2 did not settle: angehalten"));
         phd.Asked.Count(r => Method(r) == "guide").ShouldBe(2);
         Lines("guiding was stopped in PHD2 on try 2 of 3").ShouldHaveSingleItem();
     }

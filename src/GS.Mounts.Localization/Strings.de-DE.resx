@@ -2665,18 +2665,27 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: verbunden</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: Nachführung läuft</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: Stern verloren</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>Bereit</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Drücken Sie „{0}“, um zu beginnen</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>PHD2 und Montierung werden geprüft</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Wartet auf Ihre Bestätigung des Schwenks</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Drücken Sie „{0}“, wenn nichts im Weg ist</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>Schwenkt zum Stern</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 wählt einen Stern</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 beruhigt sich</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 macht ein neues Bild und sucht einen Stern</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 beruhigt sich auf dem Stern</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Drift wird gemessen</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Fehler wird berechnet</value></data>
   <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Knopf drehen, dann erneut messen</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0}: fertig</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>Pausiert: nichts bewegt sich</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>Gestoppt</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: Die Stufe ist gestoppt</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Drücken Sie als Nächstes „{0}“: Azimut ist fertig</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>Es wird erneut ein Stern gesucht</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 hat sich noch auf keinem Stern beruhigt. Dies ist Versuch {0} von {1}.</value></data>
+  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>Drücken Sie „{0}“, ohne einen Knopf zu drehen</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>Drücken Sie als Nächstes „{0}“.</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>Azimut und Höhe sind fertig</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Beim Drehen am Höhenknopf kann sich der Azimut etwas verschieben. Drücken Sie noch einmal „{0}“, um ihn zu prüfen.</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte des Fehlers zeigt; dieser Wert ist daher nicht sicher. Drücken Sie noch einmal „{0}“, um ihn mit einem neuen Stern zu messen.</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>Einzelheiten: {0}</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Nicht gestartet</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Messung läuft</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Einstellen</value></data>
@@ -2689,22 +2698,26 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>in die andere Richtung drehen</value></data>
   <data name="DriftAdviceUnclear" xml:space="preserve"><value>keine klare Änderung: etwas weiter drehen, dann erneut messen</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 meldet: {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 antwortet nicht. PHD2 starten, Kamera und Montierung verbinden und es erneut versuchen.</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 ist nicht mit Kamera und Montierung verbunden. In PHD2 verbinden und es erneut versuchen.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 ist nicht kalibriert. Zuerst in PHD2 kalibrieren; GS.Mounts verlangt das nie.</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 hat eine Anfrage abgelehnt: {0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>Es ist keine Montierung verbunden.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Die Driftmethode ist für parallaktische Montierungen.</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Die Nachführung ist aus. Einschalten und dann erneut starten.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>Die Montierung würde dorthin nicht schwenken: {0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>Bei dieser Breite ist mit dieser Höhe kein Stern nutzbar. Die andere Seite wählen oder die Zielhöhe senken.</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Der Schwenk ist fehlgeschlagen: {0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 hat den Stern verloren. Nichts bewegt sich, bis er zurück ist.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 antwortet nicht. Starten Sie PHD2, verbinden Sie Kamera und Montierung und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 ist nicht mit Kamera und Montierung verbunden. Verbinden Sie beide in PHD2 und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 ist nicht kalibriert, und GS.Mounts verlangt das nie. Kalibrieren Sie in PHD2 und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 konnte eine Anfrage nicht ausführen: {0}. Sehen Sie in PHD2 nach, beheben Sie das und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>Die Nachführung wurde in PHD2 gestoppt. Drücken Sie „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 konnte in {0} Versuchen keinen Stern ruhig halten. Stellen Sie die Nachführkamera scharf oder belichten Sie in PHD2 länger, damit es einen helleren Stern wählen kann, und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 hat kein neues Bild gemacht. Prüfen Sie, ob die Kamera verbunden ist und Bilder macht, und stoppen Sie die Aufnahmen in PHD2 nicht, solange ein Stern gesucht wird. Drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 hat keinen Stern gefunden. Nehmen Sie den Deckel von der Nachführkamera, stellen Sie sie scharf oder belichten Sie in PHD2 länger und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>Es ist keine Montierung verbunden. Verbinden Sie sie und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Die Driftmethode ist für parallaktische Montierungen. Ist dies eine, stellen Sie in der Einrichtung den Montierungstyp ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Die Nachführung ist aus. Schalten Sie sie ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>Die Montierung schwenkt nicht zu diesem Stern: {0}. Beheben Sie das oder ändern Sie auf der Kartenrückseite, wo der Stern gewählt wird, und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>Bei dieser Breite ist mit dieser Höhe kein Stern nutzbar. Wählen Sie auf der Kartenrückseite die andere Seite oder eine geringere Zielhöhe und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Der Schwenk ist fehlgeschlagen: {0}. Sehen Sie nach der Montierung und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 hat den Stern verloren. Prüfen Sie auf Wolken oder Tau; die Messung beginnt neu, sobald PHD2 den Stern wieder hat.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Die Nachführung wurde in PHD2 gestoppt. Zum Weitermachen wieder starten.</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>Die Verbindung zu PHD2 ist abgebrochen. Es wird neu verbunden.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>Die Verbindung zu PHD2 ist abgebrochen. Wurde PHD2 geschlossen, starten Sie es und verbinden Sie Kamera und Montierung. Die Stufe geht von selbst weiter, sobald PHD2 zurück ist.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Eine andere Stufe läuft.</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Etwas Unerwartetes hat die Stufe gestoppt: {0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Zu wenige Messwerte für den Drift. Länger messen.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Etwas Unerwartetes hat die Stufe gestoppt: {0}. Drücken Sie „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Zu wenige Messwerte für den Drift. Stellen Sie auf der Kartenrückseite eine längere Messdauer ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>Großer Fehler: zuerst die Polstern-Uhr benutzen.</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>Die Gerade passt schlecht: verrauscht. Länger messen.</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>Schwenk bestätigen</value></data>
@@ -2750,10 +2763,12 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Wie viele Sekunden sie so nah bleiben muss.</value></data>
   <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Wie viele Sekunden PHD2 zum Beruhigen hat, bevor die Stufe aufgibt.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Wie viele der letzten Minuten das Diagramm zeigt. 0 zeigt die ganze Messung.</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 und wo die Stufe steht</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Links steht, was PHD2 tut: nicht verbunden, verbunden, Nachführung oder Stern verloren. Rechts steht, wo die Stufe ist, etwa Schwenken, Messen oder Warten auf das Drehen eines Knopfs. Bei „Pausiert“ bewegt sich nichts.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Was PHD2 gerade tut</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Eines von vier: nicht verbunden, verbunden, Nachführung läuft oder Stern verloren.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Die zwei Stufen</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimut nutzt einen Stern nahe dem Meridian, Höhe einen tief im Osten oder Westen. Jede zeigt, ob sie nicht gestartet ist, misst, einstellt oder fertig ist, und den zuletzt gemessenen Fehler in Bogenminuten. Zuerst Azimut, dann Höhe.</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>Was geschieht und was zu tun ist</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>Diese Leiste sagt, wo die Stufe steht und was als Nächstes zu tun ist. Sanduhr, blau: sie arbeitet, und Sie warten nur. Pfeil, gelb: Sie sind an der Reihe. Zwei Balken, orange: sie pausiert, und nichts bewegt sich. Kreuz, rot: die Stufe ist beendet, mit dem Grund und was zu tun ist. Haken, grün: fertig. Manche Farbschemata haben weniger Farben, Nacht nur Rot; richten Sie sich dann nach Symbol und Text. Die Taste, die als Nächstes zu drücken ist, hat einen dicken Rand und eine kleine Pfeilspitze.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>Der Fehler und die Drehrichtung</value></data>
   <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen eines Knopfs und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen. Drehen Sie über den Pol hinaus, sagt die Karte, zurückzudrehen. Lässt sich der Fehler nicht von null unterscheiden, steht dort „so nah, wie diese Messung es erkennen lässt“. Nach „Erneut messen“ und nachdem eine Stufe angehalten wurde oder fehlgeschlagen ist, steht die Zahl als „zuletzt gemessen“ da, ohne Drehrichtung, bis die nächste Messung meldet.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Das Driftdiagramm</value></data>
@@ -3183,8 +3198,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>Sie sind darüber hinaus: ein Stück zurückdrehen</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>so nah, wie diese Messung es erkennen lässt: erneut messen oder hier aufhören</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein.</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Starten Sie die Stufe neu.</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Prüfen Sie, dass sie nachführt und nichts anderes sie bewegt, und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 hat eine Weile nichts gesendet. Prüfen Sie, ob es noch nachführt; dann geht die Messung weiter.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Seit der Wahl des Sterns ist der Himmel weitergewandert, deshalb hier ein neuer.</value></data>
   <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie danach keinen Knopf: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>

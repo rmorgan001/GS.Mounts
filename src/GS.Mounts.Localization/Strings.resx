@@ -2665,18 +2665,27 @@ Stop the mounts and exit?</value></data>
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: connected</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: guiding</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: star lost</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>Ready</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Press {0} to begin</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>Checking PHD2 and the mount</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Waiting for you to confirm the slew</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Press {0} if nothing is in the way</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>Slewing to the star</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 is choosing a star</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 is settling</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 is taking a new picture and finding a star</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 is settling on the star</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Measuring the drift</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Working out the error</value></data>
   <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Turn the knob, then measure again</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0} is done</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>Paused: nothing will move</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>Stopped</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: the stage has stopped</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Press {0} next: azimuth is done</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>Finding a star again</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 has not settled on a star yet. This is try {0} of {1}.</value></data>
+  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>Press {0} without turning a knob</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>Press {0} next.</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>Azimuth and altitude are done</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Turning the altitude knob can move azimuth a little. Press {0} once more to check it.</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of the error, so this figure is not certain. Press {0} again to measure it with a fresh star.</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>Details: {0}</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Not started</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Measuring</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Adjusting</value></data>
@@ -2689,22 +2698,26 @@ Stop the mounts and exit?</value></data>
   <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>turn the other way</value></data>
   <data name="DriftAdviceUnclear" xml:space="preserve"><value>no clear change: turn a little more, then measure again</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 says: {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, connect its camera and mount, and try again.</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2 and try again.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 has no calibration. Calibrate it in PHD2 first; GS.Mounts never asks it to.</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 refused a request: {0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>No mount is connected.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Drift alignment is for equatorial mounts.</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Tracking is off. Turn it on, then start again.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>The mount would not slew there: {0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>No star can be used at this latitude with that height. Pick the other side or lower the target height.</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>The slew failed: {0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 has lost the star. Nothing will move until it is back.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, connect its camera and mount, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 has no calibration, and GS.Mounts never asks it to make one. Calibrate it in PHD2, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 could not do what it was asked: {0}. Look at PHD2 and put that right, then press {1} to try again.</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 tried {0} times and could not hold a star steady. Focus the guide camera or lengthen the exposure in PHD2, so that it can pick a brighter star, then press {1} to try again.</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 took no new picture. Check that its camera is connected and taking pictures, and leave PHD2 looping while a star is found. Then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 found no star. Uncover the guide camera, focus it or lengthen the exposure in PHD2, then press {0} to try again.</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>No mount is connected. Connect it, then press {0} to try again.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Drift alignment is for equatorial mounts. If this is one, set its mount type in Setup, then press {0} to try again.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Tracking is off. Turn it on, then press {0} to try again.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>The mount will not slew to that star: {0}. Put that right, or change where the star is taken on the back of the card, then press {1} to try again.</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>No star can be used at this latitude with that height. Pick the other side or lower the target height on the back of the card, then press {0} to try again.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>The slew failed: {0}. See to the mount, then press {1} to try again.</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 has lost the star. Check for cloud or dew; the measurement starts again when PHD2 has the star back.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Start it again to carry on.</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>The connection to PHD2 was lost. Trying to reconnect.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>The connection to PHD2 was lost. If PHD2 was closed, start it and connect its camera and mount. The stage goes on by itself when PHD2 is back.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Another stage is running.</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Something unexpected stopped the stage: {0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Too few samples to work out the drift. Measure longer.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Something unexpected stopped the stage: {0}. Press {1} to try again.</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Too few samples to work out the drift. Set a longer measurement time on the back of the card, then press {0} to try again.</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>Large error: use the pole-star clock first.</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>The line fits poorly: noisy. Measure longer.</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>Confirm the slew</value></data>
@@ -2750,10 +2763,12 @@ Stop the mounts and exit?</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>How many seconds it must stay that close.</value></data>
   <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before the stage gives up.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>How many of the latest minutes the plot shows. 0 shows the whole measurement.</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 and where the stage is</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>The left says what PHD2 is doing: not connected, connected, guiding or star lost. The right says where the stage has got to, such as slewing, measuring, or waiting for you to turn a knob. Nothing moves while it says paused.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>What PHD2 is doing</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>One of four: not connected, connected, guiding or star lost.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>The two stages</value></data>
   <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting or done, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>What is happening and what to do</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>This bar says where the stage is and what to do next. An hourglass, blue: it is working, and you only wait. An arrow, yellow: it is your turn. Two bars, orange: it is paused, and nothing moves. A cross, red: the stage has ended, with the reason and what to do. A tick, green: done. Some themes have fewer colours, and Night only red, so go by the icon and the words. The button to press next has a heavy edge and a small arrow head.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>The error and which way to turn</value></data>
   <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first. If you turn past the pole it says to turn back. When it cannot tell the error from none it says “as near as this measurement can tell”. After you press Measure again, and after a stage is stopped or fails, the figure is shown as “last measured”, with no way to turn, until the next measurement reports.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>The drift plot</value></data>
@@ -3183,8 +3198,8 @@ Stop the mounts and exit?</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>The check compares how fast the star drifts, not which way, and with one star it tests only part of the error. Agreement is a good sign, not proof.</value></data>
   <data name="DriftAdviceOvershot" xml:space="preserve"><value>you have gone past: turn back a little</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>as near as this measurement can tell: measure again, or stop here</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card.</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Start the stage again.</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card, then press {0} to try again.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Check that it is tracking and that nothing else moves it, then press {0} to try again.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 has sent nothing for a while. Check that it is still guiding; the measurement goes on when it does.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>The sky has moved on since that star was chosen, so here is a fresh one.</value></data>
   <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn a knob by it: Measure again slews to a fresh star.</value></data>
