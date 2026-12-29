@@ -49,6 +49,41 @@ public sealed class HourAngleExcessTests
         excess.HourAngle.ShouldBe(past, 1e-9);
     }
 
+    // The west limit is at axis 1 = 195 in the north and -15 in the south. All these angles are exact in a double.
+    [Theory]
+    [InlineData(194.5, 10, false)]
+    [InlineData(195, 10, true)]
+    [InlineData(204.5, 10, true)]
+    [InlineData(205, 10, false)]
+    [InlineData(195, 0, false)]
+    [InlineData(195.5, 0, false)]
+    [InlineData(15.5, 10, false)]   // as far west, counterweight down
+    [InlineData(-15.5, 10, false)]  // past the east limit
+    public void Past_the_west_limit_runs_from_the_limit_itself_to_short_of_the_allowance(
+        double x, double allowance, bool expected)
+    {
+        foreach (var (latitude, axis1) in new[] { (51.5, x), (-33.0, 180 - x) })
+        {
+            var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.GermanPolar, latitude)
+            {
+                HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 15
+            });
+
+            geometry.IsPastWestLimitWithin(new AxisPosition(axis1, 20), allowance).ShouldBe(expected, $"{latitude}");
+        }
+    }
+
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar, true)]
+    [InlineData(AlignmentMode.Polar, false)]
+    [InlineData(AlignmentMode.AltAz, false)]
+    public void Only_a_German_mount_is_past_a_west_limit(AlignmentMode mode, bool expected)
+    {
+        var geometry = new AxisGeometry(new GeometryOptions(mode, 51.5) { HourAngleLimitWestDegrees = 15 });
+
+        geometry.IsPastWestLimitWithin(new AxisPosition(200, 20), 10).ShouldBe(expected);
+    }
+
     [Theory]
     [InlineData(51.5, 2.0, false, false)]    // normal pointing state, well west
     [InlineData(51.5, -2.0, false, false)]   // normal pointing state, well east

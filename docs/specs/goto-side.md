@@ -610,3 +610,6 @@ wording there differs from the wording above, use the words there.
   a tracking limit of 10° and of 0°. "Find home", tracking on, then the GoTo ends with the counterweight down. A GoTo
   with tracking off is refused. With only tracking switched on, the second look at the limits stops the mount again, in
   less than a second, and the GoTo is refused; only a program that sends it before then is served (Task 5).
+- 2026-12-29: with the meridian action Park, "Unpark" and then the GoTo end with the counterweight down: "Find home" is
+  not needed, as the park has already taken the mount from the limit. "Unpark" switches tracking on unless the mount is
+  set not to track after an unpark; then tracking must be switched on first, or the GoTo is refused (Task 5).

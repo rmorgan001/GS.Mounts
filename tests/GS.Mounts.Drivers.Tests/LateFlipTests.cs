@@ -36,11 +36,33 @@ public sealed class LateFlipTests
             using var _ = h;
             var wanted = Other(h.Layer.SideOfPier);
 
-            h.Layer.SideOfPier = wanted;
-            h.WaitWhileSlewing();
+            FlipWatched(h);
 
             EndsCounterweightDown(h, target);
             h.Layer.SideOfPier.ShouldBe(wanted);
+        }
+    }
+
+    // The way over passes near the pole, here below the horizon limit, on the side where that limit counts: there the
+    // watch would stop a mount that was only tracking. Turning away from the meridian limit, it is never past that one.
+    [Fact]
+    public void The_watch_over_the_limits_leaves_a_late_flip_alone()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            const double horizon = 50;
+            var (h, target) = TrackedTo18West(latitude, o => o with { MinimumAltitudeDegrees = horizon });
+            using var _ = h;
+            h.Options.HorizonAction.ShouldBe(LimitAction.StopTracking);
+            var stopping = 0;
+
+            FlipWatched(h, at =>
+            {
+                if (LimitExcess.Reached(h.Geometry, at, horizon, tracking: true, allowance: 10).Horizon) stopping++;
+            });
+
+            stopping.ShouldBeGreaterThan(1, "the watch never saw a limit passed twice");
+            EndsCounterweightDown(h, target);
         }
     }
 
@@ -122,8 +144,7 @@ public sealed class LateFlipTests
             var before = h.Horizontal();
             h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
 
-            h.Layer.SideOfPier = Other(h.Layer.SideOfPier);
-            h.WaitWhileSlewing();
+            FlipWatched(h);
 
             Letter(h).ShouldBe('N');
             h.Horizontal().AltitudeDegrees.ShouldBe(before.AltitudeDegrees, 0.01);
@@ -146,8 +167,7 @@ public sealed class LateFlipTests
             h.Layer.Tracking.ShouldBeTrue();
             h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
 
-            h.Layer.SideOfPier = Other(h.Layer.SideOfPier);
-            h.WaitWhileSlewing();
+            FlipWatched(h);
 
             EndsCounterweightDown(h, target);
         }
@@ -168,11 +188,13 @@ public sealed class LateFlipTests
             var place = $"{degrees} up {up} tracking {tracking} {latitude}";
 
             var offered = h.Layer.CanFlipSideOfPier(h.Position());
+            var before = h.Layer.SideOfPier;
             var refused = Record.Exception(() => h.Layer.SideOfPier = Other(h.Layer.SideOfPier));
             h.WaitWhileSlewing();
 
             offered.ShouldBe(Math.Abs(degrees) < 15 || (up && degrees is > 15 and < 25), place);
             (refused is null).ShouldBe(offered, $"{place}: {refused?.Message}");
+            h.Layer.SideOfPier.ShouldBe(offered ? Other(before) : before, place);
         }
     }
 
@@ -278,6 +300,45 @@ public sealed class LateFlipTests
         }
     }
 
+    // The meridian action Park: the mount stops at the limit and goes to its park position by itself.
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(10, false)]
+    [InlineData(0, true)]
+    [InlineData(0, false)]
+    public async Task Parked_by_the_limit_unpark_then_the_GoTo_ends_counterweight_down_once_tracking_is_on(
+        double trackingLimit, bool tracksAfterUnpark)
+    {
+        foreach (var latitude in Latitudes)
+        {
+            var (h, target) = OnATarget14West(latitude, trackingLimit, o => o with
+            {
+                MeridianAction = LimitAction.Park, MeridianPark = new LimitPark("Safe", new AxisPosition(90, 60)),
+                TrackAfterUnpark = tracksAfterUnpark
+            });
+            using var _ = h;
+            h.Elapse((trackingLimit + 3) * SecondsADegree, 5);
+            SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
+            h.Faults.ShouldBe(["The hour angle limit was passed; the mount was stopped"]);
+            h.Position().Axis2Degrees.ShouldBe(60, 0.01);
+            Should.Throw<MountParkedException>(() => { h.Layer.SlewToCoordinatesAsync(target); });
+            h.Faults.Clear();
+
+            h.Layer.Unpark();
+            h.Layer.Tracking.ShouldBe(tracksAfterUnpark);
+            if (!tracksAfterUnpark)
+            {
+                AGoToIsRefusedForTracking(h, target);
+                h.Layer.Tracking = true;
+            }
+            h.Elapse(60); // a user takes a while
+            h.Layer.Tracking.ShouldBeTrue();
+            await h.Layer.SlewToCoordinatesAsync(target);
+
+            EndsCounterweightDown(h, target);
+        }
+    }
+
     // Tracking, counterweight up, on a target that has gone from 14 degrees west to 18.
     private static (LayerHarness Harness, EquatorialCoordinates Target) TrackedTo18West(
         double latitude, Func<PointingOptions, PointingOptions>? more = null)
@@ -319,6 +380,26 @@ public sealed class LateFlipTests
     private const double SecondsADegree = 3600 / 15.041;
 
     private static double West(LayerHarness h) => h.Layer.Meridian(h.Position())!.HourAngleHours * 15;
+
+    // Flips the mount with the limits looked at as often as it is waited for, as the polls do. The first look past a
+    // limit is only doubted, so at least two must find the mount still past the west one.
+    private static void FlipWatched(LayerHarness h, Action<AxisPosition>? look = null)
+    {
+        var past = 0;
+        h.OnPause = _ =>
+        {
+            var at = h.Position();
+            if (h.Geometry.IsPastWestLimitWithin(at, 10)) past++;
+            look?.Invoke(at);
+            h.Layer.Update();
+        };
+
+        h.Layer.SideOfPier = Other(h.Layer.SideOfPier);
+        h.WaitWhileSlewing();
+        h.OnPause = null;
+
+        past.ShouldBeGreaterThan(1, "the limits were not looked at twice past the west limit");
+    }
 
     // And stays there: the watch over the limits is given time to object.
     private static void EndsCounterweightDown(LayerHarness h, EquatorialCoordinates target)
