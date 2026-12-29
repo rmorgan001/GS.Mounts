@@ -56,6 +56,12 @@ public static class SlotLabel
         return string.IsNullOrEmpty(name) || name == $"Mount {slot}" || name == ChooserName(slot) ? null : name;
     }
 
+    /// <summary>
+    /// A mount's title: <paramref name="mount"/>, the words it is called by, then the name the user gave it, if any.
+    /// </summary>
+    public static string Titled(string mount, int slot, string? displayName) =>
+        OwnName(slot, displayName) is { } own ? $"{mount}: {own}" : mount;
+
     /// <summary>The mount's name, driver and port, or the words for a slot with no driver.</summary>
     public static string Details(int slot, string? displayName, string? driver, string? port, string notConfigured) =>
         driver is null

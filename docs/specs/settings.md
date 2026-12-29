@@ -11,7 +11,13 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - ASCOM Profile stores only the Chooser registration/description per ProgID, nothing else.
 
 ## Structure
-- Root: schemaVersion (int), server { language, kestrelPort, lanEnabled, accessCodeHash, logging }, slots [ ... ].
+- Root: schemaVersion (int), server { language, kestrelPort, lanEnabled, accessCodeHash, logging,
+  hiddenMenuItems }, slots [ ... ].
+- hiddenMenuItems (added 2026-12-29): the items of the left menu that are hidden, empty by default: "overview",
+  "mount1" to "mount6", "sites", "notices", "logs", "support", "donation". A name not known, and "settings", hide
+  nothing, without a message, and are kept when the file is written, so that a name from a newer version survives an
+  older one. Letter case is ignored. A list that cannot be read (null, or not a list) becomes empty, and an entry
+  that is not text is dropped, each with the usual message; a null entry is kept and ignored.
 - Each slot: slot, driverId, displayName, transport { kind, usb { vid, pid, serial }, fallbackPort, baud, udp },
   pollIntervalActiveMs, pollIntervalIdleMs, site, park, limits, guideRates, allowRawCommands, controlMode,
   driverSettings { driver-owned, own version }.
