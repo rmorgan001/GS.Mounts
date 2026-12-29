@@ -326,41 +326,66 @@ public sealed partial class DriftAlignTests
         _mount.Slews.Count.ShouldBe(1);
     }
 
-    // The connection drops with the last sample, so that the report may write over the pause: the stage may be shown as
-    // waiting for the knob while the reconnection waits for a calibration. Measure again pauses it for that.
+    // The connection drops as the last sample comes, and the report writes over the pause: the stage is shown as
+    // waiting for the knob while the reconnection waits for a calibration. Measure again pauses it for that. The order
+    // is forced: the last sample is given on the thread that pauses the stage, with the service's lock held, in the
+    // line that says that the measurement is over. So the report can begin only once the loss has been taken up.
     [Fact]
     public void Measure_again_after_a_connection_that_dropped_as_the_measurement_ended_waits_for_a_calibration()
     {
-        var time = new WatchedTime();
-        _time = time;
+        _time = new FakeTimeProvider();
         _world.DeadWhenDropped = true;
         Measuring();
         var asked = _world.Made().Length;
         (_world.AppState, _world.Calibrated) = ("Stopped", false);
-        var (held, go) = HeldAtItsLook(1);
-        for (var t = 0; t < 180; t += 10) Guide.Emit(new PhdSample(_clock + t, 0.1, 2 * t / 60.0 / _world.Scale));
-        // With the service's lock held: the loss is found first and waits for the lock, and then the last sample comes.
-        // Which of the two is let in first rests with the threads, mostly the loss; the end is the same for both.
-        time.AtNextReading = () =>
+        var first = Guide;
+        for (var t = 0; t < 180; t += 10) first.Emit(new PhdSample(_clock + t, 0.1, 2 * t / 60.0 / _world.Scale));
+        _log.Logged = line =>
         {
-            Guide.Drop();
-            SessionHarness.Until(() => Lines("the connection to PHD2 closed").Length == 1, "the loss to be found");
-            Guide.Emit(new PhdSample(_clock + 180, 0.1, 6 / _world.Scale));
+            if (!line.Contains("measurement ended")) return;
+            _log.Logged = null;
+            first.Emit(new PhdSample(_clock + 180, 0.1, 6 / _world.Scale));
         };
-        Guide.Emit(new PhdSample(_clock + 190, 0.1, 6 / _world.Scale));
-        SessionHarness.Until(() => held.IsCompleted, "the stage to look at the mount for its report");
-        SessionHarness.Until(() => Service.Read().Phd == DriftPhdLink.Off, "the loss to be seen");
-        go.SetResult();
+
+        first.Drop();
+        Until(() => Lines("PHD2 is back without a calibration").Length == 1, "the reconnection to wait");
         WaitFor(DriftPhase.Adjusting);
-        // Found before the report, the loss began a reconnection behind the stage: let it come to its wait first.
-        if (Lines("paused, ConnectionLost").Length > 0)
-            Until(() => Lines("PHD2 is back without a calibration").Length == 1, "the reconnection to wait");
+        InOrder("paused, ConnectionLost", "phase Reporting", "phase Adjusting");
 
         Service.MeasureAgain();
         WaitsForACalibration(asked);
 
         _world.Calibrated = true;
         WaitFor(DriftPhase.Measuring);
+    }
+
+    // The word of the loss comes last: the stage has found the connection gone itself, on its way to measure again, and
+    // its reconnection waits for a calibration by then.
+    [Fact]
+    public void A_late_word_of_the_lost_connection_does_not_say_that_PHD2_is_away_once_it_is_back()
+    {
+        var rest = Resting();
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        var late = _world.LateLoss = new TaskCompletionSource();
+        Measuring();
+        _world.LateLoss = null;
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Calibrated) = ("Stopped", false);
+        Guide.Drop();
+        Service.MeasureAgain();
+        WaitsForACalibration(asked);
+        // With the clock still nothing of the service's runs from here on but what the late word starts.
+        SessionHarness.Until(() => Lines("the connection to PHD2 closed").Length == 1 && rest.Inside == 0,
+            "the service to be at rest");
+        var entered = rest.Entered;
+
+        late.SetResult();
+        SessionHarness.Until(() => rest.Entered > entered && rest.Inside == 0, "the late word to be taken in");
+
+        (Service.Read().Note, Service.Read().Phd).ShouldBe((DriftNote.NoCalibration, DriftPhdLink.Connected));
     }
 
     // At the slew question the stage connects again itself, and ends for want of a calibration. The PHD2 it finds is
@@ -432,5 +457,156 @@ public sealed partial class DriftAlignTests
             (DriftNote.Unexpected, "Auto", DriftPhdLink.Off, 1));
         _world.ConnectInstead = null;
         Service.Start(DriftStage.Azimuth).ShouldBeTrue();
+    }
+
+    // Looked at and found calibrated, it is the PHD2 the stage had guide, and guides still.
+    [Fact]
+    public void A_stage_that_ends_before_a_slew_once_PHD2_is_known_to_be_calibrated_stops_its_guiding()
+    {
+        AtTheQuestionWithAReconnectionHeld("connect");
+        var asked = _world.Made().Length;
+        (_world.AppState, _world.Calibrated) = ("Guiding", true);
+        _world.NoScale = new PhdException("PHD2 did not answer get_pixel_scale");
+
+        Service.Confirm();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
+        (_world.AppState, _mount.Slews.Count).ShouldBe(("Stopped", 1));
+    }
+
+    // ---- What ends the wait, and what does not -------------------------------------------------------------
+
+    // PHD2 guides on through a dropped socket, and answers no question about its calibration as the stage ends.
+    [Fact]
+    public void A_PHD2_that_never_tells_of_its_calibration_is_still_stopped_as_the_stage_ends()
+    {
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        Measuring();
+        var asked = _world.Made().Length;
+        (_world.CalibratedHeedsCancel, _world.HoldCalibrated) = (true, new TaskCompletionSource());
+        Guide.Drop();
+        Until(() => Lines("to PHD2: get_calibrated").Length == 2, "the reconnection to ask");
+
+        Service.Stop();
+        Until(() => Service.Finished.IsCompleted, "the end of the stage");
+
+        Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
+        (_world.DecMode, _world.AppState).ShouldBe(("Auto", "Stopped"));
+    }
+
+    [Fact]
+    public void PHD2_that_refuses_its_own_guide_mode_is_waited_for_all_the_same()
+    {
+        _world.RefuseRestore = true;
+        var asked = ComesBack("Stopped", false);
+        Until(() => Service.Read().Note == DriftNote.NoCalibration, "the wait for a calibration");
+        AskedAgain(5);
+
+        Lines(": reconnection try ").ShouldHaveSingleItem().ShouldEndWith("try 1");
+        Lines("PHD2 is back without").ShouldHaveSingleItem();
+        Service.Read().Note.ShouldBe(DriftNote.NoCalibration);
+        AtTheNextAsk("Guiding", true);
+        WaitFor(DriftPhase.Measuring);
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Off"]);
+        Service.Stop();
+        Ended();
+        Service.Read().DecModeOwed.ShouldBe("Auto", "said on the card, with a button to try again");
+    }
+
+    [Fact]
+    public void An_ask_that_fails_on_an_open_connection_is_a_failed_try_and_not_another_loss()
+    {
+        var asked = ComesBack("Stopped", false);
+        WaitsForACalibration(asked);
+
+        _world.CalibrationAsked = () =>
+        {
+            _world.CalibrationAsked = null;
+            _world.NoCalibration = new PhdException("PHD2 did not answer get_calibrated");
+        };
+        Until(() => Lines("failed at get_calibrated").Length > 0, "the try to fail");
+        _world.NoCalibration = null;
+        Until(() => Lines("PHD2 is back without").Length == 2, "the next to wait");
+
+        Lines(": reconnection try ").Where(l => !l.Contains("failed")).Select(l => l[^5..]).Take(2)
+            .ShouldBe(["try 1", "try 2"]);
+    }
+
+    // Given up by something of its own, and not because the stage was stopped.
+    [Fact]
+    public void A_reconnection_given_up_with_nobody_having_stopped_it_ends_the_stage()
+    {
+        Measuring();
+        var once = 0;
+        _world.ConnectInstead = _ => Interlocked.Increment(ref once) == 1
+            ? throw new OperationCanceledException("Something gave up")
+            : Task.FromResult<IPhdGuide>(new FakeGuide(_world));
+
+        Guide.Drop();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        Service.Read().Note.ShouldBe(DriftNote.Unexpected);
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+    }
+
+    // The message of an error that is not PHD2's own may name a computer. The card shows it, and the log its type.
+    [Theory]
+    [InlineData(true, "stopped, Unexpected: InvalidOperationException, while reconnecting to PHD2")]
+    [InlineData(false, "stopped, Unexpected: InvalidOperationException, in phase Preparing")]
+    public void An_unexpected_error_is_named_in_the_log_and_told_on_the_card(bool reconnecting, string line)
+    {
+        const string said = "No such host is known: observatory-pc.example";
+        if (reconnecting) Measuring();
+        _world.ConnectInstead = _ => throw new InvalidOperationException(said);
+
+        if (reconnecting) Guide.Drop();
+        else Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        (Service.Read().Note, Service.Read().Detail).ShouldBe((DriftNote.Unexpected, said));
+        Lines("stopped, Unexpected").ShouldHaveSingleItem().ShouldEndWith(line);
+        Lines().ShouldNotContain(l => l.Contains("observatory"));
+    }
+
+    [Fact]
+    public void A_mount_that_slews_while_a_calibration_is_waited_for_ends_the_stage_and_not_the_calibration()
+    {
+        _mount.Mount = Pointing;
+        var asked = ComesBack("Calibrating", false);
+        WaitsForACalibration(asked);
+
+        _mount.Mount = Pointing with { Slewing = true };
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        Service.Read().Note.ShouldBe(DriftNote.MountChanged);
+        LeftCalibrating(asked);
+    }
+
+    [Fact]
+    public void Closing_the_server_while_a_calibration_is_waited_for_does_not_break_it_off()
+    {
+        // Closing waits no longer than this for PHD2 to be put back, and that is looked at straight after.
+        _fast = _fast with { RestoreTimeout = TimeSpan.FromSeconds(30) };
+        var asked = ComesBack("Calibrating", false);
+        WaitsForACalibration(asked);
+
+        Service.Dispose();
+
+        Service.Finished.IsCompleted.ShouldBeTrue("nothing is left running");
+        LeftCalibrating(asked);
+    }
+
+    // The stage is over with PHD2 as its owner has it.
+    private void LeftCalibrating(int asked)
+    {
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Auto"], "as the wait began, and as the stage ended");
+        (_world.DecMode, _owed.Mode, _world.AppState).ShouldBe(("Auto", null, "Calibrating"));
+        AllClosed();
     }
 }

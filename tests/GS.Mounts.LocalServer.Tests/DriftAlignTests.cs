@@ -34,6 +34,7 @@ public sealed partial class DriftAlignTests : IDisposable
         public string DecMode = "Auto", AppState = "Looping";
         public bool Connected = true, Calibrated = true;
         public double Scale = 2;
+        public PhdException? NoScale;
         public readonly List<string> Calls = [];
         public readonly List<FakeGuide> Guides = [];
         public int ConnectAttempts, ConnectsOver;
@@ -54,6 +55,9 @@ public sealed partial class DriftAlignTests : IDisposable
         public Action? CalibrationAsked;
         // As the real call does: a read of the calibration that is held gives up when its caller is cancelled.
         public bool CalibratedHeedsCancel;
+        // The service is told of the end of the next connection taken up by this, and not by the end itself: a word of
+        // it that comes late.
+        public TaskCompletionSource? LateLoss;
         // What settling ends with, when it is to fail.
         public PhdException? Unsettled;
         // Told on the thread that asks PHD2 to guide, with which time it is, before anything comes of it.
@@ -122,7 +126,13 @@ public sealed partial class DriftAlignTests : IDisposable
             }
             remove => _picture -= value;
         }
-        public Task Closed => _closed.Task;
+        private int _closedRead;
+
+        // The first to read it is the log, as the connection is made, and the second the service, to hear of its end.
+        public Task Closed => _world.LateLoss is { } late && Interlocked.Increment(ref _closedRead) == 2
+            ? late.Task
+            : _closed.Task;
+
         public void Emit(PhdSample sample) => Sample?.Invoke(sample);
         public void Say(PhdEvent notice) => Notice?.Invoke(notice);
         public void Tell(string name, string details = "", string status = "") =>
@@ -143,7 +153,8 @@ public sealed partial class DriftAlignTests : IDisposable
             if (_world.DeadWhenDropped && _closed.Task.IsCompleted) throw new PhdException("The connection to PHD2 closed");
         }
 
-        public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Scale);
+        public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) =>
+            _world.NoScale is { } none ? Task.FromException<double>(none) : Task.FromResult(_world.Scale);
 
         public async Task<string> GetAppStateAsync(CancellationToken cancellationToken = default)
         {
@@ -277,11 +288,15 @@ public sealed partial class DriftAlignTests : IDisposable
     private sealed class Recorder : IMonitor
     {
         public List<(MonitorCategory Category, string Message)> Lines { get; } = [];
+        // Told on the thread that logs, as it does.
+        public Action<string>? Logged { get; set; }
+
         public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
         void IMonitor.Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
             string method)
         {
             lock (Lines) Lines.Add((category, message));
+            Logged?.Invoke(message);
         }
         public void Pulse(PulseEntry pulse) { }
     }
@@ -342,11 +357,24 @@ public sealed partial class DriftAlignTests : IDisposable
         // The thread it is called on is the one watched, from now until it lets go.
         public void Watch() => Volatile.Write(ref _thread, Environment.CurrentManagedThreadId);
 
+        private int _inside, _entered;
+
+        // Threads that carry the service's work now, and how often one has taken it up.
+        public int Inside => Volatile.Read(ref _inside);
+        public int Entered => Volatile.Read(ref _entered);
+
+        public void Taken()
+        {
+            Interlocked.Increment(ref _inside);
+            Interlocked.Increment(ref _entered);
+        }
+
         // The thread watched has let go of the service's work.
         public bool Reached => _reached.Task.IsCompleted;
 
         public void Left()
         {
+            Interlocked.Decrement(ref _inside);
             var here = Environment.CurrentManagedThreadId;
             if (Interlocked.CompareExchange(ref _thread, 0, here) == here) _reached.TrySetResult();
         }
@@ -354,7 +382,9 @@ public sealed partial class DriftAlignTests : IDisposable
 
     private static readonly AsyncLocal<Rest?> Mark = new(change =>
     {
-        if (change is { ThreadContextChanged: true, CurrentValue: null, PreviousValue: { } rest }) rest.Left();
+        if (!change.ThreadContextChanged) return;
+        if (change is { CurrentValue: null, PreviousValue: { } left }) left.Left();
+        if (change is { CurrentValue: { } taken, PreviousValue: null }) taken.Taken();
     });
 
     // Set before the stage is started, so that the stage's threads carry it.
