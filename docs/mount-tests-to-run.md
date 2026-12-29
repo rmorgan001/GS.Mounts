@@ -63,7 +63,10 @@ No mount is needed. A simulator slot will do.
   entry. Exit from the tray and start again: a banner says all mounts are simulated. Press **Use my own data** on the
   card and restart: the banner is gone. Type a folder that is not there and press **Use support data**: it is refused
   in words. Make a support package, unzip it, copy the path of its `LatestSettings` folder (**Copy as path**), paste it
-  in the box, press **Use support data** and restart: the banner names that folder. Go back to your own data.
+  in the box, press **Use support data** and restart: the banner names that folder. This time go back with **Use my own
+  data** in the tray's **Support** menu: it asks to restart now, and after that the banner is gone. The folder is still
+  listed under **Recent support folders**: press it there, and the card says it will be used after a restart. Press
+  **Use my own data** on the card to undo that. The Settings page tour has a **Developer** step.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
@@ -176,8 +179,10 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 **Health colours**
 
 - [ ] Pull the USB cable while tracking, leave it out for a full minute, put it back and connect: the dot goes Red,
-  and stays Red until the critical notice is marked read, then turns green about 30 seconds later. Then read Axis 1 on
-  the mount's page: it shows whether the mount went on tracking while the cable was out (about 0.25° further) or not.
+  and stays Red until the critical notice is marked read, then turns green about 30 seconds later. If a message about
+  the fault stands at the foot of the mount's page, closing it with its X marks its notice read: it is then under
+  **Read** on the Notices page (new in 0.1.15). Then read Axis 1 on the mount's page: it shows whether the mount went on
+  tracking while the cable was out (about 0.25° further) or not.
   *Run in part on mount 6, 2026-12-23, out about 20 seconds: Red, then green once read. It came back reading exactly
   home, where about 0.14° of tracking was expected, so whether the mount kept tracking is not known. Amber after a
   recovery was not seen: a cable pulled by hand is out too long for the line to be recovered.*
