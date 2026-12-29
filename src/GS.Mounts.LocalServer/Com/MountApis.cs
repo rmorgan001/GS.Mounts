@@ -42,7 +42,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     // Apart from the driver's own numbering.
     private static long _rawSequence = 1_000_000_000;
 
-    private protected MountApiComBase(ComContext context, int slot) : base(context, slot)
+    private protected MountApiComBase(ComContext context, int slot) : base(context, slot, "Api")
     {
     }
 

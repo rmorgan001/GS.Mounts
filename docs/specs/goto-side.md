@@ -645,3 +645,20 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29: while both flip angles are 0, a small move that cannot be used does not stop the save, because its box is
   greyed: the saved move stays. A side, or a move that can be used, changed before the angles were set to 0 is saved
   (Task 8).
+- 2026-12-29: a GoTo's line is written from the choice the slew itself made as it set out, and not from the check that
+  accepted it, as the plan had it. The choice is made anew each time, by the clock and from where the mount is, so near
+  the margin of the limit, or when a GoTo replaces one still under way, the two can differ. A GoTo that fails before the
+  axes are sent has the line of the last choice made for it; one that is refused has none (Task 9).
+- 2026-12-29: in the lines on the side of the pier, right ascension, declination and hour angle are those of the
+  mount's own (topocentric) system, as in `SkyGoTo`, so that they agree with each other whatever equinox a client uses.
+  The client's own figures are in the entry of its call. `Mount`, `Normal` and `Other` are mount angles (Task 9).
+- 2026-12-29: `AheadNormal` and `AheadOther` count the tracking allowance that is in force, as the limit gauge does,
+  also where the choice had no guard. `Guard` is `Inactive` where limits are off or nothing is done at the meridian,
+  whoever asked; otherwise it is `Off` for a choice made without the guard. For other mounts than German ones it is
+  `Off`, and the minutes and the distance on the sky are empty (Task 9).
+- 2026-12-29: the same question is one by the same caller, within 1 arc minute. The last 32 questions are remembered, so
+  a program that asks of more targets than that in turn has each written each time. The question a GoTo names may be
+  another caller's, and a slew to altitude and azimuth names none. A question by the server itself with a rule of its
+  own, as the spiral's look ahead, is not written (Task 9).
+- 2026-12-29: `GotoSideMismatch` is written only for a GoTo that got there: one stopped or failed on its way has not
+  ended on a side. The lines are made in a class of their own, `GotoSideLog`, which the plan did not list (Task 9).

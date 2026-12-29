@@ -868,13 +868,13 @@ public sealed class MountPanel(
         GoTo(target, layer => layer.SlewToCoordinatesAsync(target));
 
     public void SlewKeepingSide(EquatorialCoordinates target) =>
-        GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.KeepCurrent));
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.KeepCurrent), Caller.Spiral);
 
-    private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew)
+    private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew, string caller = Caller.Page)
     {
         // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.
         Ui("AcceptRaGoToDialog", Invariant($"to|{target.RightAscensionHours}|{target.DeclinationDegrees}"), direct: true);
-        Command(layer => _ = slew(layer));
+        Command(layer => _ = slew(layer), caller);
         SetGoing();
     }
 
@@ -999,7 +999,11 @@ public sealed class MountPanel(
         Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond, received));
     }
 
-    private void Command(Action<PointingLayer> command) => session.Command(command);
+    private void Command(Action<PointingLayer> command, string caller = Caller.Page)
+    {
+        using var _ = Caller.Named(caller);
+        session.Command(command);
+    }
 
     // The command just given set the mount going: tracking turned on, a slew, a move, an unpark. To the watchdog
     // that is more than a use of the pages: after it has acted it is armed again, whether or not the pages count.

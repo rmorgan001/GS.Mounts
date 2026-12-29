@@ -18,6 +18,12 @@ using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Core.Pointing;
 
+/// <summary>What a slew was given to go to, and what that was worked out from.</summary>
+/// <param name="Decision">Where, and why there.</param>
+/// <param name="Utc">The moment it was worked out for.</param>
+/// <param name="From">The mount angles then.</param>
+internal sealed record SlewChoice(SideDecision Decision, DateTime Utc, AxisPosition From);
+
 /// <summary>Where a slew is going: the mount angles wanted at a given moment.</summary>
 public sealed class SlewGoal
 {
@@ -35,7 +41,10 @@ public sealed class SlewGoal
     /// Where the slew is to go and why there: its first choice, as it was last worked out. Null before then, when the
     /// target cannot be reached, and for fixed axes. Corrections leave it alone.
     /// </summary>
-    public SideDecision? Decision { get; private set; }
+    public SideDecision? Decision => Choice?.Decision;
+
+    /// <summary>The same, with what it was worked out from.</summary>
+    internal SlewChoice? Choice { get; private set; }
 
     internal AxisPosition? At(DateTime utc, AxisPosition current, bool first) =>
         first ? _first(utc, current) : _later(utc, current);
@@ -97,8 +106,9 @@ public sealed class SlewGoal
         goal = new SlewGoal(
             (utc, current) =>
             {
-                goal.Decision = accepted(utc) ? geometry.Decide(primary(utc), current, rule, forceFlip) : null;
-                return goal.Decision?.Target;
+                var decision = accepted(utc) ? geometry.Decide(primary(utc), current, rule, forceFlip) : null;
+                goal.Choice = decision is null ? null : new SlewChoice(decision, utc, current);
+                return decision?.Target;
             },
             (utc, current) => goal.Decision is { } first
                 ? geometry.SameSide(primary(utc), first.Target, current)

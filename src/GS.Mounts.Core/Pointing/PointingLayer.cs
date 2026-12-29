@@ -111,6 +111,7 @@ public sealed class PointingLayer : IDisposable
     private readonly SlewPlanner _planner;
     private readonly MountParking _parking;
     private readonly MountSync _sync;
+    private readonly GotoSideLog _sides;
 
     // _commands serialises public commands and is held while a motion is ended. _apply guards the writing of
     // tracking rates and the end of a motion; a motion's own thread takes only _apply, so ending one cannot
@@ -217,6 +218,7 @@ public sealed class PointingLayer : IDisposable
         _celestial = celestial;
         _homeSensor = homeSensor;
         _geometry = new AxisGeometry(options.Geometry);
+        _sides = new GotoSideLog(_geometry, time, NoteWords);
         _planner = new SlewPlanner(new OwnMotionOnly(mount), position, time, pause, options.Slew);
         _parking = new MountParking(_geometry, position, (goal, token) => _planner.Run(goal, token),
             () => ApplyTracking(false), options.AtPark);
@@ -1159,6 +1161,16 @@ public sealed class PointingLayer : IDisposable
         return new GotoSideChoice(null, new TrackingGuard(wanted, options.TrackingLimitDegrees));
     }
 
+    // What the log says of a choice: the minutes to the limit are counted as the limit gauge counts them (Meridian), but
+    // for a mount that is stopped too, as the guard's are.
+    private SideLimits LimitsOf(GotoSideChoice choice)
+    {
+        var options = _options;
+        var acts = options.LimitsOn && options.MeridianAction != LimitAction.Nothing;
+        return new SideLimits(
+            choice.Guard is not null, acts, acts ? options.TrackingLimitDegrees : 0, options.BaseRates.For(_rate) / 60);
+    }
+
     private Task StartEquatorial(EquatorialCoordinates target, string name, GotoSide? side = null)
     {
         InRange(target.RightAscensionHours, 0, 24, "RightAscension");
@@ -1169,10 +1181,11 @@ public sealed class PointingLayer : IDisposable
             if (!_tracking) throw new InvalidOperationException($"{name} needs tracking to be on");
             (_targetRa, _targetDec) = (target.RightAscensionHours, target.DeclinationDegrees);
             var topocentric = ToTopocentric(target);
-            var goal = SlewGoal.Equatorial(
-                _geometry, topocentric, Lst, SlewHorizon, forceFlip: false, GotoChoice(side));
+            var choice = GotoChoice(side);
+            var goal = SlewGoal.Equatorial(_geometry, topocentric, Lst, SlewHorizon, forceFlip: false, choice);
             RequireReachable(goal);
-            return Slew(SlewState.RaDec, goal, topocentric);
+            return Slew(SlewState.RaDec, goal, topocentric,
+                _sides.Begin(SideKind.GoTo, LimitsOf(choice), topocentric, side));
         }
     }
 
@@ -1187,9 +1200,11 @@ public sealed class PointingLayer : IDisposable
             if (SlewHorizon is { } minimum && Limits.IsBelowHorizonLimit(target, minimum))
                 throw Unreachable();
             // By the setting, and with no guard: the mount does not track once there.
-            var goal = SlewGoal.Horizontal(_geometry, target, forceFlip: false, new GotoSideChoice());
+            var choice = new GotoSideChoice();
+            var goal = SlewGoal.Horizontal(_geometry, target, forceFlip: false, choice);
             RequireReachable(goal);
-            return Slew(SlewState.AltAz, goal, null);
+            // It names no question: what is asked is the side of a slew to coordinates, which may have a guard.
+            return Slew(SlewState.AltAz, goal, null, _sides.Begin(SideKind.GoTo, LimitsOf(choice)));
         }
     }
 
@@ -1203,17 +1218,47 @@ public sealed class PointingLayer : IDisposable
         if (AltAz && !_geometry.IsWithinAxisLimits(target)) throw Unreachable();
     }
 
-    // Called with _commands held. Returns once the mount is moving.
-    private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target, bool flip = false)
+    // Called with _commands held. Returns once the mount is moving. A slew that chooses a side comes with what the log
+    // is to say of it.
+    private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target, SideRequest? side = null)
     {
         var started = new TaskCompletionSource();
-        var motion = new Motion(state, target) { Aim = at => goal.At(Now(), at, first: true), IsFlip = flip };
+        var motion = new Motion(state, target)
+        {
+            Aim = at => goal.At(Now(), at, first: true), IsFlip = side?.Kind == SideKind.Flip
+        };
+        var accepted = goal.Choice;
         var task = Begin(motion, token =>
         {
-            if (!_planner.Run(goal, token, () => started.TrySetResult()).OnTarget)
-                throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
+            var noted = false;
+            // The side is chosen anew as the slew sets out, from where the mount is by then, and may not be the one that
+            // was accepted. The line is of the last choice, which the axes were sent by.
+            void NoteSent()
+            {
+                if (noted || side is null || (goal.Choice ?? accepted) is not { } choice) return;
+                noted = true;
+                Attempted(() => _sides.Sent(side, choice, target, Lst(choice.Utc)));
+            }
+
+            try
+            {
+                var result = _planner.Run(goal, token, () =>
+                {
+                    NoteSent();
+                    started.TrySetResult();
+                });
+                if (!result.OnTarget)
+                    throw new SlewException(SlewFailure.Missed, "The mount did not reach the target");
+            }
+            finally
+            {
+                // One that failed before the axes were sent.
+                NoteSent();
+            }
             if (AltAz && target is { } follow) CloseOn(follow, token);
             if (_settleTime > TimeSpan.Zero) Settle(target, token);
+            if (side?.Asked is not null && goal.Decision is { } decision && !token.IsCancellationRequested)
+                Attempted(() => _sides.Ended(side, decision.Reason, _position()));
         });
         Task.WaitAny(started.Task, task);
         if (task.IsFaulted && !started.Task.IsCompleted) task.GetAwaiter().GetResult();
@@ -1282,22 +1327,31 @@ public sealed class PointingLayer : IDisposable
     }
 
     /// <summary>The pier side a slew to these coordinates would end on.</summary>
-    public PierSide DestinationSideOfPier(EquatorialCoordinates target) => DestinationSide(target, GotoChoice(null));
+    /// <remarks>
+    /// The log is told of the question. One repeated is written once a minute, and at once when its answer changes.
+    /// </remarks>
+    public PierSide DestinationSideOfPier(EquatorialCoordinates target) =>
+        DestinationSide(target, GotoChoice(null), noted: true);
 
     /// <summary>
-    /// The pier side <see cref="SlewToCoordinatesAsync(EquatorialCoordinates, GotoSide)"/> would end on.
+    /// The pier side <see cref="SlewToCoordinatesAsync(EquatorialCoordinates, GotoSide)"/> would end on. The log is told
+    /// nothing: it is the server's own look ahead, as the spiral's before each point.
     /// </summary>
     public PierSide DestinationSideOfPier(EquatorialCoordinates target, GotoSide side) =>
-        DestinationSide(target, GotoChoice(side));
+        DestinationSide(target, GotoChoice(side), noted: false);
 
-    private PierSide DestinationSide(EquatorialCoordinates target, GotoSideChoice choice)
+    private PierSide DestinationSide(EquatorialCoordinates target, GotoSideChoice choice, bool noted)
     {
         InRange(target.RightAscensionHours, 0, 24, "RightAscension");
         InRange(target.DeclinationDegrees, -90, 90, "Declination");
         var topocentric = ToTopocentric(target);
+        var sidereal = SiderealTimeHours;
+        var from = _position();
         var decision = _geometry.DestinationDecision(
-            SiderealTime.HourAngleHours(SiderealTimeHours, topocentric.RightAscensionHours),
-            topocentric.DeclinationDegrees, _position(), choice);
+            SiderealTime.HourAngleHours(sidereal, topocentric.RightAscensionHours), topocentric.DeclinationDegrees,
+            from, choice);
+        if (noted && decision is not null && Noted is not null)
+            Attempted(() => _sides.Question(topocentric, decision, from, sidereal, LimitsOf(choice)));
         return AltAz || decision is null
             ? PierSide.Unknown
             : _geometry.SideOfPier(_geometry.MountToApp(decision.Target));
@@ -1360,7 +1414,8 @@ public sealed class PointingLayer : IDisposable
                 var (goal, pointing, flipped) = FlipFrom(app, current);
                 if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
                     throw new InvalidOperationException($"SideOfPier: {value} cannot be reached from here");
-                Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null, flip: true);
+                Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null,
+                    _sides.Begin(SideKind.Flip, LimitsOf(new GotoSideChoice())));
             }
         }
     }
@@ -2597,7 +2652,7 @@ public sealed class PointingLayer : IDisposable
     }
 
     // Words with no values in them. Anything formatted goes to Note, which writes numbers the same everywhere: a
-    // string here would have been formatted for this computer's region.
+    // string here would have been formatted for this computer's region. GotoSideLog has seen to that for its own.
     private void NoteWords(string method, string message, NoteLevel level = NoteLevel.Information) =>
         Noted?.Invoke(this, new LayerNote(method, message, level));
 

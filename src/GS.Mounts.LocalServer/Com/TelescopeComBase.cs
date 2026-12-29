@@ -50,7 +50,7 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
 
     private DriverRecords? _records;
 
-    private protected TelescopeComBase(ComContext context, int slot) : base(context, slot)
+    private protected TelescopeComBase(ComContext context, int slot) : base(context, slot, "Ascom")
     {
         Records.Write(MonitorType.Information, ".ctor",
             $"Instance ID|{InstanceId}|Driver ID|{ComRegistration.Description(slot)}");

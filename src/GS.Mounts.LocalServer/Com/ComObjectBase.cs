@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Com;
@@ -26,12 +27,15 @@ namespace GS.Mounts.LocalServer.Com;
 public abstract class ComObjectBase
 {
     private readonly ComContext _context;
+    // By which the log knows who asked: the kind of client and its number.
+    private readonly string _caller;
 
-    private protected ComObjectBase(ComContext context, int slot)
+    private protected ComObjectBase(ComContext context, int slot, string kind)
     {
         _context = context;
         Slot = slot;
         InstanceId = context.Lifetime.ObjectCreated();
+        _caller = Text($"{kind}|{InstanceId}");
     }
 
     // Not visible to COM clients: the classes expose only their interfaces.
@@ -60,6 +64,7 @@ public abstract class ComObjectBase
     // Every COM call: translated errors, and entries before and after it (spec section 11.7).
     private protected T Call<T>(MemberKind kind, string member, string arguments, Func<T> body)
     {
+        using var _ = Caller.Named(_caller);
         var start = _context.Clock.GetTimestamp();
         // Any call by a client is a sign that it is there, and one that is still running is too.
         var clients = _context.Slots[Slot].Clients;
