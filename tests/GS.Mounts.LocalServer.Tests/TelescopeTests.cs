@@ -197,6 +197,7 @@ public sealed class TelescopeTests : IDisposable
         ((IDisposable)telescope).Dispose();
 
         _h.Session().IsOpen.ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     // ---- Facts about the mount -------------------------------------------------------------------------
@@ -739,5 +740,6 @@ public sealed class TelescopeTests : IDisposable
         (enter[0], enter[2]).ShouldBe(("Axis1", "50"));
         var exit = _h.Monitor.Records.Single(r => r.Method == "AxisPulse_Exit").Message.Split('|');
         exit[1..].ShouldBe(enter);
+        GC.KeepAlive(telescope);
     }
 }

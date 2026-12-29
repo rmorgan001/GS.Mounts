@@ -48,6 +48,8 @@ public sealed class SettingsLiveTests : IDisposable
         return telescope;
     }
 
+    // A mount takes up a save on the thread that makes it, unless a poll gets to the new options first: it may then
+    // apply them a little after Save has returned. So what a save changes is waited for.
     private void Save(Func<SlotSettings, SlotSettings> change) => _h.Settings.UpdateSlot(1, change);
 
     [Fact]
@@ -72,11 +74,12 @@ public sealed class SettingsLiveTests : IDisposable
 
         Save(s => s with { Site = new ObservingSite(48, 11, 500) });
 
-        telescope.SiteLatitude.ShouldBe(48);
-        telescope.SiteLongitude.ShouldBe(11);
-        telescope.SiteElevation.ShouldBe(500);
+        SessionHarness.Until(
+            () => (telescope.SiteLatitude, telescope.SiteLongitude, telescope.SiteElevation) == (48, 11, 500),
+            "the new site");
         var east = telescope.SiderealTime;
         Save(s => s with { Site = new ObservingSite(48, -4, 500) });
+        SessionHarness.Until(() => telescope.SiteLongitude == -4, "the new longitude");
         var difference = (east - telescope.SiderealTime + 24) % 24;
         difference.ShouldBe(1, 0.01); // 15 degrees of longitude
     }
@@ -89,6 +92,8 @@ public sealed class SettingsLiveTests : IDisposable
         var low = new EquatorialCoordinates(telescope.SiderealTime, -20); // about 18 degrees up from 51.5 north
 
         Save(s => s with { Limits = new LimitSettings(40, 20, 20) });
+        SessionHarness.Until(
+            () => _h.Slots[1].Mount.Layer.Options.MinimumAltitudeDegrees == 40, "the new horizon limit");
 
         Should.Throw<Exception>(() =>
             telescope.SlewToCoordinatesAsync(low.RightAscensionHours, low.DeclinationDegrees));
@@ -118,7 +123,9 @@ public sealed class SettingsLiveTests : IDisposable
 
         Save(s => s with { Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.KeepCurrent } });
 
-        telescope.DestinationSideOfPier(target.RightAscensionHours, target.DeclinationDegrees).ShouldBe(kept);
+        SessionHarness.Until(
+            () => telescope.DestinationSideOfPier(target.RightAscensionHours, target.DeclinationDegrees) == kept,
+            "the new GoTo side");
         telescope.SlewToCoordinatesAsync(target.RightAscensionHours, target.DeclinationDegrees);
         SessionHarness.Until(() => !telescope.Slewing, "the slew", 120);
         telescope.RightAscension.ShouldBe(target.RightAscensionHours, 0.01);
@@ -138,10 +145,10 @@ public sealed class SettingsLiveTests : IDisposable
         Asked().ShouldNotBe(kept, "the usual ten minutes");
 
         Save(s => s with { LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 0 } });
-        Asked().ShouldBe(kept);
+        SessionHarness.Until(() => Asked() == kept, "no margin");
 
         Save(s => s with { LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 30 } });
-        Asked().ShouldNotBe(kept);
+        SessionHarness.Until(() => Asked() != kept, "a margin of thirty minutes");
     }
 
     [Fact]
@@ -157,10 +164,13 @@ public sealed class SettingsLiveTests : IDisposable
         });
 
         _h.Slots[1].Mount.ShouldBeSameAs(before);
-        var options = before.Layer.Options;
-        options.Geometry.GotoSideNearMeridian.ShouldBe(GotoSide.NormalKeepSmall);
-        options.Geometry.KeepSideMaxMoveDegrees.ShouldBe(3);
-        options.TrackingLimitMarginMinutes.ShouldBe(20);
+        SessionHarness.Until(
+            () => before.Layer.Options is
+            {
+                Geometry: { GotoSideNearMeridian: GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees: 3 },
+                TrackingLimitMarginMinutes: 20
+            },
+            "the three in the options in use");
     }
 
     [Fact]
@@ -179,8 +189,9 @@ public sealed class SettingsLiveTests : IDisposable
         var telescope = Telescope();
 
         Save(s => s with { GuideRates = new GuideRateSettings(0.001, 0.0015) });
-        telescope.GuideRateRightAscension.ShouldBe(0.001);
-        telescope.GuideRateDeclination.ShouldBe(0.0015);
+        SessionHarness.Until(
+            () => (telescope.GuideRateRightAscension, telescope.GuideRateDeclination) == (0.001, 0.0015),
+            "the new guide rates");
 
         telescope.GuideRateRightAscension = 0.003;
         Save(s => s with { DisplayName = "renamed" });

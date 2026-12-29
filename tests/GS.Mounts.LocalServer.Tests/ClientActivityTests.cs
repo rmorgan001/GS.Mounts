@@ -193,6 +193,7 @@ public sealed class ClientActivityTests : IDisposable
         var session = _h.Session(1);
         session.Clients.LastCall(telescope.InstanceId).ShouldNotBeNull();
         session.Clients.InCall(telescope.InstanceId).ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -205,6 +206,7 @@ public sealed class ClientActivityTests : IDisposable
         var session = _h.Session(1);
         session.Clients.LastCall(telescope.InstanceId).ShouldNotBeNull();
         session.Clients.InCall(telescope.InstanceId).ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -216,5 +218,6 @@ public sealed class ClientActivityTests : IDisposable
         _ = telescope.Name;
 
         _h.Session(1).Clients.Snapshot().ShouldBeEmpty();
+        GC.KeepAlive(telescope);
     }
 }

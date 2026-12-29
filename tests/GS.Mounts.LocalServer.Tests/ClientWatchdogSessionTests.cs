@@ -115,6 +115,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
             Wait(() => Alerts(AlertCatalog.WatchdogExited(1)).Count > 0, "the exit to be said");
             Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("ping");
             Session.Clients.Contains(telescope.InstanceId).ShouldBeTrue();
+            GC.KeepAlive(telescope);
         }
         finally
         {
@@ -139,6 +140,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         Wait(() => Rate == 0, "the axis to be stopped");
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
+        GC.KeepAlive(telescope);
     }
 
     // NINA crashes while PHD2 stays: Windows may release NINA's object before the watchdog's next check.
@@ -187,6 +189,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         warning.Message.ShouldContain("another program keeps calling");
         Session.Mount.Layer.Tracking.ShouldBeTrue();
         GC.KeepAlive(nina);
+        GC.KeepAlive(phd);
     }
 
     // The watchdog checks on a thread of its own, and a client is released on the session's.
@@ -367,6 +370,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         telescope.MoveAxis(TelescopeAxes.axisPrimary, 0);
         Rate.ShouldBe(0);
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -387,6 +391,8 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         }
 
         Rate.ShouldBe(0);
+        GC.KeepAlive(mover);
+        GC.KeepAlive(poller);
     }
 
     [Fact]
@@ -621,6 +627,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Rate.ShouldBe(1.0);
         Session.Clients.Snapshot().ShouldBeEmpty();
         Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -657,6 +664,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         target.Parked.ShouldBeTrue();
         target.Tracking.ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     // A park ends the same way for both; only a fault leaves one behind, and only that is a failed park.
@@ -678,6 +686,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         if (fault) (await Should.ThrowAsync<InvalidOperationException>(parking)).Message.ShouldContain("Serial fault");
         else await Should.ThrowAsync<OperationCanceledException>(parking);
         Session.Mount.Layer.AtPark.ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -696,6 +705,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         Session.Mount.State.Refresh();
         Session.Mount.State.Read().Axis2.Degrees.ShouldBe(60, 1);
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -718,6 +728,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         // Else the next connection takes the counters to be at Home, 30 degrees from where the tube is.
         _h.Settings.GetSlot(1).Park.Name.ShouldBe("Roof");
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -742,6 +753,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Session.Mount.State.Refresh();
         Session.Mount.State.Read().Axis2.Degrees.ShouldBe(90, 1);
         _h.Settings.GetSlot(1).Park.Name.ShouldBe("Home");
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -779,6 +791,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Target().StopTracking();
 
         Target().Tracking.ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -820,6 +833,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         (await target.StopAxisAsync(Axis.Axis1)).ShouldBeTrue();
 
         target.MoveRate(Axis.Axis1).ShouldBe(0);
+        GC.KeepAlive(telescope);
     }
 
     // What the target says of an auto home, a PEC capture and a drift alignment is in WatchdogHoldSessionTests.
@@ -1002,5 +1016,6 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         await Should.ThrowAsync<MountSuspendedException>(() => Target().ParkAsync(null));
 
         await Session.ResumeAsync();
+        GC.KeepAlive(telescope);
     }
 }

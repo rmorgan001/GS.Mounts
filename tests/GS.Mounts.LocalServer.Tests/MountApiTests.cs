@@ -93,6 +93,8 @@ public sealed class MountApiTests : IDisposable
         api.IsConnected.ShouldBeFalse();
         telescope.Connected.ShouldBeTrue();
         _lifetime.Objects.ShouldBe(2);
+        GC.KeepAlive(api);
+        GC.KeepAlive(telescope);
     }
 
     [Fact]

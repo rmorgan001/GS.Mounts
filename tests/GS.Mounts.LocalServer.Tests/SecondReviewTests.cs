@@ -207,6 +207,7 @@ public sealed class SecondReviewTests : IDisposable
         state.Axis1.Degrees.ShouldBe(70, 0.1);
         state.Axis2.Degrees.ShouldBe(60, 0.1);
         _h.Slots[1].Mount.Options.TrackAfterUnpark.ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]

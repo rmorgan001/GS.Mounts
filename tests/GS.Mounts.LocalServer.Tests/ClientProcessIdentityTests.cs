@@ -39,16 +39,23 @@ public sealed class ClientProcessIdentityTests : IDisposable
 
     public void Dispose()
     {
+        GC.KeepAlive(_telescopes);
         _lifetime.Dispose();
         _h.Dispose();
     }
+
+    // A telescope that is no longer referred to is collected, and its activity is forgotten with it: in a Release build
+    // that may be in the middle of a test, after its last use there. So the class refers to them until it is over.
+    private readonly List<Telescope1> _telescopes = [];
 
     private Telescope1 Client(bool watchProcesses = true)
     {
         _h.Configure(1, c => c with { Watchdog = new WatchdogSettings { On = true, WatchProcesses = watchProcesses } });
         _h.Session(1).Clients.WatchProcesses = watchProcesses;
         var context = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, _table, () => _caller);
-        return new Telescope1(context);
+        var telescope = new Telescope1(context);
+        _telescopes.Add(telescope);
+        return telescope;
     }
 
     [Fact]
