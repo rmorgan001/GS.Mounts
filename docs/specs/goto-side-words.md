@@ -43,7 +43,8 @@ How to copy from it:
   mount after a target has passed its highest point.
 - `GotoSideAboutKeepCurrent`: The telescope stays on the side of the mount it is on where it can, as in earlier
   versions. Leave it here if you observe by eye, if no imaging program swings the telescope across for you, or if you do
-  not know whether one does. If one does but you do not know how, choose Normal side, keep for small moves.
+  not know whether one does. If one does but you do not know how, choose Normal side, keep for small moves, and see “How
+  do I know how my program flips?” in the help.
 - `GotoSideAboutShortest`: The mount takes the shorter way to the target. Good for observing by eye. Not for an imaging
   program that swings the telescope across for you after a target has passed its highest point (a meridian flip): it may
   find no flip to do.
@@ -116,17 +117,20 @@ limit they mean. The wizard shows the first three too.*
 - `TipWizardMeridianFlips`: The meridian is the line from north to south across the top of the sky, where a target is
   highest. Soon after a target crosses it, an imaging program can swing the telescope across to the other side of the
   mount, so that the mount can go on following the target. If no program does this for you, or you do not know whether
-  one does, answer No. If one does but you do not know how, answer Yes. With “Limits On” ticked and “At the meridian or
-  axis limit” set to “Stop” or “Park”, the worst that a wrong answer does is a flip you did not expect, or tracking that
-  stops and imaging time lost. With “Limits On” not ticked, or with “Carry on”, nothing stops the mount there, whatever
-  you answer: a telescope left with the counterweight, the weight on the bar, up goes on turning and can hit the pier,
-  the post or tripod under the mount. You can change it later on the Setup page.
+  one does, answer No. If one does but you do not know how, answer Yes and see “How do I know how my program flips?” in
+  the help. With “Limits On” ticked, “At the meridian or axis limit” set to “Stop” or “Park”, and a telescope that stays
+  clear of the pier (the post or tripod under the mount) as far as your flip angles and the meridian limit, the worst
+  that a wrong answer does is a flip you did not expect, or tracking that stops and imaging time lost. The limits are
+  only angles: the mount cannot see the pier. With “Limits On” not ticked, or with “Carry on”, nothing stops the mount
+  at the meridian limit, whatever you answer: a telescope left with the counterweight, the weight on the bar, up goes on
+  turning and can hit the pier. You can change it later on the Setup page.
 
-*The coach card: the words it has, with one sentence more at the end.*
+*The coach card: the words it has, with three sentences more at the end.*
 
 - `TourWizardCoachLimitsBody`, added at the end: For a German mount, the kind with a weight on a bar, also say whether
-  an imaging program swings the telescope across for you after a target has passed its highest point; if you do not
-  know, choose “No”.
+  an imaging program swings the telescope across for you after a target has passed its highest point. If you do not know
+  whether one does, choose “No”. If one does but you do not know how, choose “Yes” and see “How do I know how my program
+  flips?” in the help.
 
 ## 3. The help section
 
@@ -173,9 +177,9 @@ Find the line that is most like you. The setting is on the mount's “Setup” p
 By itself it cannot send the telescope where your flip angles do not allow it. What can go wrong depends on your limits:
 
 - **“Limits On” is ticked, and “At the meridian limit” is set to “Stop tracking” or “Park”.** This is how they are to
-  start with. The worst that a wrong choice does is a flip that you did not expect, or tracking that stops at the
-  meridian limit and imaging time that is lost. This holds if the telescope stays clear of the pier as far as the
-  meridian limit, so check that once.
+  start with. If the telescope stays clear of the pier as far as your flip angles and the meridian limit, the worst that
+  a wrong choice does is a flip that you did not expect, or tracking that stops at the meridian limit and imaging time
+  that is lost. Check once that it stays clear: the limits are only angles, and the mount cannot see the pier.
 - **“Limits On” is not ticked, or “At the meridian limit” is set to “Do nothing”.** Nothing stops the mount at the
   meridian limit, whatever you choose here. A telescope left with the counterweight up goes on turning and can hit the
   pier. No choice of side protects you from that.
@@ -200,7 +204,12 @@ meridian limit” are all on the same “Limits” card as this setting.
 
 **How do I know how my program flips?** There are two kinds of program. One kind tells the mount to change side. The
 other kind sends the GoTo to the same target again and expects the mount to change side by itself. To find out which you
-have, watch one flip:
+have, watch one flip.
+
+Before you begin, look at the “Limits” card. “Limits On” should be ticked, and “At the meridian limit” set to “Stop
+tracking” or “Park”, as they are to start with: the mount then stops tracking or parks at the meridian limit if no flip
+is made. If they are not set so, nothing stops the mount and no notice warns you. In that case, or if you have not yet
+checked that the telescope stays clear of the pier as far as the meridian limit, do not leave the mount during the test.
 
 1. Choose “Normal side, keep for small moves”, and save. Only then send the GoTo to a target that has not reached the
    meridian yet, well away from where the telescope points now. Look at the mount: the counterweight is down.
@@ -210,8 +219,12 @@ have, watch one flip:
 4. If the telescope is where it was, the counterweight is up, and “Pier side” on the mount's page has not changed, the
    flip was not made. Your program sends the GoTo again. Choose “Normal side”, save, and send the GoTo to the target
    again. Or press “Flip SoP” on the mount's “Actions” card for tonight, and choose “Normal side” for the next night.
-5. If your program has said nothing about a flip when the warning notice comes, do not wait longer. If the counterweight
-   is up, press “Flip SoP”. Then check that flips are switched on in your program, and watch again another night.
+5. If your program has said nothing about a flip when the warning notice comes, do not wait longer. To start with, the
+   meridian limit is one hour after the meridian (15°) and the notice comes 10 minutes before it: 50 minutes after the
+   target crossed the meridian. If your meridian limit is different, count 4 minutes for each degree. If that time comes
+   and there has been neither a flip nor a notice, do not wait for the notice. In both cases, if the counterweight is
+   up, press “Flip SoP”; if the flip is refused, press “Find home” and see “A flip was refused” under “Troubleshooting”.
+   Then check that flips are switched on in your program, and watch again another night.
 
 There is time for this. With the limits as they are to start with, the mount goes on following the target for one hour
 after the meridian and then stops tracking. When 10 minutes are left, a notice warns you.
