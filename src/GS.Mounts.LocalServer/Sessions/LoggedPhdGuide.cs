@@ -28,6 +28,11 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     private static readonly TimeSpan BetweenProgress = TimeSpan.FromSeconds(5), BetweenLosses = TimeSpan.FromSeconds(1),
         LostForLong = TimeSpan.FromMinutes(1), BetweenLaterLosses = TimeSpan.FromSeconds(10);
 
+    // PHD2's reasons for a lost star that are told apart. Any more share a key, so that a text that is another at each
+    // frame is held back all the same. No reason is that key: PhdReport's status is on one line.
+    private const int MostReasons = 16;
+    private const string OtherReasons = "\n";
+
     private readonly IPhdGuide _guide;
     private readonly TimeProvider _time;
     private readonly Action<string> _log;
@@ -274,7 +279,10 @@ internal sealed class LoggedPhdGuide : IPhdGuide
                     var between = _time.GetElapsedTime(_losingSince.Value, now) < LostForLong
                         ? BetweenLosses
                         : BetweenLaterLosses;
-                    if (TooSoon(_losses, report.Status, between, report, ref more)) return;
+                    var reason = _losses.ContainsKey(report.Status) || _losses.Count < MostReasons
+                        ? report.Status
+                        : OtherReasons;
+                    if (TooSoon(_losses, reason, between, report, ref more)) return;
                     break;
                 case "SettleDone":
                     SayHeldLosses();

@@ -375,6 +375,29 @@ public sealed partial class DriftAlignTests
         hold.SetResult();
     }
 
+    // A reason with a figure in it is another text at each frame.
+    [Fact]
+    public void Reasons_for_a_lost_star_that_never_repeat_are_held_back_as_one_after_the_first_sixteen()
+    {
+        var hold = Settling();
+
+        // Four a second, all within the first minute.
+        for (var i = 0; i < 200; i++)
+        {
+            Guide.Tell("StarLost", $"Frame {i}, Status mass {i}", $"mass {i}");
+            _time!.Advance(TimeSpan.FromSeconds(0.25));
+        }
+
+        var lines = Lines("PHD2 reports StarLost");
+        lines.Length.ShouldBe(16 + 46, "the first 16 at once, and the other 184 as one reason: one in four");
+        lines[17].ShouldEndWith("StarLost: Frame 20, Status mass 20 (3 more since the last line)");
+        Guide.Tell("SettleDone", "Status 1, Error timed-out", "1");
+        InOrder("StarLost: 3 more since the last line, the last: Frame 199, Status mass 199",
+            "PHD2 reports SettleDone");
+        Lines("PHD2 reports StarLost").Length.ShouldBe(16 + 46 + 1);
+        hold.SetResult();
+    }
+
     [Fact]
     public void What_PHD2_reports_while_it_settles_is_logged_in_its_own_words()
     {
