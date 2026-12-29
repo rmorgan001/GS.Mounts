@@ -66,7 +66,7 @@
             @Text["DriftReadout", stageName, DriftCardView.Arcminutes(error)]
             @if (DriftCardView.Advises(State, Settings) && State.Advice is { } advice)
             {
-                <span class="drift-advice"> — @Text[DriftCardView.AdviceKey(advice)]</span>
+                <span class="drift-advice"> — @Text[DriftCardView.AdviceKey(advice, State.Stage)]</span>
             }
         </p>
     }
@@ -152,7 +152,7 @@
         </FieldHelp>
         <FieldHelp About="@Text["DriftMeasureAgain"]" Note="@Text["DriftHelpMeasureAgain"]">
             <button type="button" class="@Mark(DriftButton.MeasureAgain)" disabled="@(!DriftCardView.CanMeasureAgain(State))" @onclick="() => Again()"
-                    title="@Text["HintDriftMeasureAgain"]">@Text["DriftMeasureAgain"]</button>
+                    title="@Text[DriftCardView.MeasureAgainHintKey(State)]">@Text["DriftMeasureAgain"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["Stop"]" Note="@Text["DriftHelpStop"]">
             <button type="button" class="stop" disabled="@(!DriftCardView.CanStop(State))" @onclick="() => Stop()"

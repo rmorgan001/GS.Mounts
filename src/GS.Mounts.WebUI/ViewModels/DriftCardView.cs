@@ -133,14 +133,44 @@ public static class DriftCardView
     public static string Hms(double hours) =>
         TimeSpan.FromHours(((hours % 24) + 24) % 24).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
 
-    /// <summary>The resource key of the words for a phase.</summary>
-    public static string PhaseKey(DriftPhase phase) => "DriftPhase" + phase;
+    /// <summary>
+    /// The resource key of the words for the phase. While adjusting they name the stage's knob, and after a result with
+    /// nothing before it to be compared with, they say that it may be turned either way.
+    /// </summary>
+    public static string PhaseKey(DriftState state) =>
+        state.Phase != DriftPhase.Adjusting ? "DriftPhase" + state.Phase
+        : ForStage(NothingToCompare(state) ? "DriftPhaseAdjustingFirst" : "DriftPhaseAdjusting", state.Stage);
+
+    // The figure stands and came with no advice. Once Measure again is pressed the advice goes too, but the figure is
+    // then the last one.
+    private static bool NothingToCompare(DriftState state) =>
+        state.Advice is null && state.LastErrorArcminutes is null;
+
+    /// <summary>
+    /// The key of a text that names the knob to turn: each stage has a sentence of its own, since the knob's name
+    /// cannot be dropped into one sentence in every language.
+    /// </summary>
+    public static string ForStage(string key, DriftStage? stage) =>
+        key + (stage == DriftStage.Altitude ? "Altitude" : "Azimuth");
 
     /// <summary>The key for a note, or null when there is nothing to say.</summary>
-    public static string? NoteKey(DriftNote note) => note == DriftNote.None ? null : "DriftNote" + note;
+    public static string? NoteKey(DriftNote note, DriftStage? stage) => note switch
+    {
+        DriftNote.None => null,
+        DriftNote.StarShowsTooLittle => ForStage("DriftNote" + note, stage),
+        _ => "DriftNote" + note
+    };
 
     /// <summary>The key for a nudge answer.</summary>
-    public static string AdviceKey(NudgeAdvice advice) => "DriftAdvice" + advice;
+    public static string AdviceKey(NudgeAdvice advice, DriftStage? stage) =>
+        // The one that turns nothing names no knob.
+        advice == NudgeAdvice.AsNearAsMeasured ? "DriftAdvice" + advice : ForStage("DriftAdvice" + advice, stage);
+
+    /// <summary>The key of Measure again's tooltip, which names the knob while a stage runs.</summary>
+    public static string MeasureAgainHintKey(DriftState state) =>
+        state is { Running: true, Ending: false, Stage: { } stage }
+            ? ForStage("HintDriftMeasureAgain", stage)
+            : "HintDriftMeasureAgain";
 
     /// <summary>The key for a stage's status.</summary>
     public static string StatusKey(DriftStatus status) => "DriftStatus" + status;

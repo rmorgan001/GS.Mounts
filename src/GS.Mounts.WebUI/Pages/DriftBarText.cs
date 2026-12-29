@@ -41,10 +41,12 @@ public static class DriftBarText
             DriftPhase.AwaitingConfirm => text["DriftPhaseAwaitingConfirm", Button(text, DriftButton.Slew)],
             DriftPhase.Acquiring when state.SettleTry > 1 => text["DriftBarFindingAgain"],
             // The figure is no ground for turning a knob, and the note under this says why.
-            DriftPhase.Adjusting when again => text["DriftBarMeasureFresh", Button(text, DriftButton.MeasureAgain)],
+            DriftPhase.Adjusting when again =>
+                text[DriftCardView.ForStage("DriftBarMeasureFresh", state.Stage),
+                    Button(text, DriftButton.MeasureAgain)],
             DriftPhase.Done when DriftCardView.BothDone(state) => text["DriftBarBothDone"],
-            DriftPhase.Done or DriftPhase.Failed => text[DriftCardView.PhaseKey(state.Phase), Stage(text, state)],
-            _ => text[DriftCardView.PhaseKey(state.Phase)]
+            DriftPhase.Done or DriftPhase.Failed => text[DriftCardView.PhaseKey(state), Stage(text, state)],
+            _ => text[DriftCardView.PhaseKey(state)]
         };
     }
 
@@ -58,7 +60,7 @@ public static class DriftBarText
         if (DriftCardView.BarKind(state) == DriftBarKind.Working) return null;
         if (DriftCardView.DoneOnAStarThatShowedTooLittle(state))
             return text["DriftBarDoneShowsLittle", Start(text, state)];
-        if (DriftCardView.NoteKey(state.Note) is { } key)
+        if (DriftCardView.NoteKey(state.Note, state.Stage) is { } key)
             return state.Note switch
             {
                 // The detail comes with or without its full stop, and the text goes on after it.

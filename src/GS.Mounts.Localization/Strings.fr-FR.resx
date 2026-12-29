@@ -2673,14 +2673,18 @@ Arrêter les montures et quitter ?</value></data>
   <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 se stabilise sur l’étoile</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Mesure de la dérive</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Calcul de l’erreur</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Tournez la vis, puis mesurez de nouveau</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>Tournez un peu la vis d’azimut, dans un sens ou dans l’autre, puis mesurez de nouveau</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>Tournez un peu la vis de hauteur, dans un sens ou dans l’autre, puis mesurez de nouveau</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>Tournez la vis d’azimut, puis mesurez de nouveau</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>Tournez la vis de hauteur, puis mesurez de nouveau</value></data>
   <data name="DriftPhaseDone" xml:space="preserve"><value>{0} : terminé</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>En pause : rien ne bougera</value></data>
   <data name="DriftPhaseFailed" xml:space="preserve"><value>{0} : l’étape s’est arrêtée</value></data>
   <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Appuyez ensuite sur « {0} » : l’azimut est terminé</value></data>
   <data name="DriftBarFindingAgain" xml:space="preserve"><value>Nouvelle recherche d’une étoile</value></data>
   <data name="DriftBarTry" xml:space="preserve"><value>PHD2 ne s’est encore stabilisé sur aucune étoile. C’est l’essai {0} sur {1}.</value></data>
-  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>Appuyez sur « {0} » sans tourner de vis</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>Appuyez sur « {0} » sans tourner la vis d’azimut</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>Appuyez sur « {0} » sans tourner la vis de hauteur</value></data>
   <data name="DriftBarNext" xml:space="preserve"><value>Appuyez ensuite sur « {0} ».</value></data>
   <data name="DriftBarBothDone" xml:space="preserve"><value>L’azimut et la hauteur sont terminés</value></data>
   <data name="DriftBarOnceMore" xml:space="preserve"><value>Tourner la vis de hauteur peut déplacer un peu l’azimut. Appuyez encore une fois sur « {0} » pour le vérifier.</value></data>
@@ -2697,9 +2701,12 @@ Arrêter les montures et quitter ?</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0} : dernière mesure {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Lancez une étape pour mesurer son erreur.</value></data>
   <data name="DriftReadoutNoFigure" xml:space="preserve"><value>Pas encore de valeur.</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>continuez à tourner dans ce sens</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>tournez dans l’autre sens</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>pas de changement net : tournez un peu plus, puis mesurez de nouveau</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>continuez à tourner la vis d’azimut dans ce sens</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>continuez à tourner la vis de hauteur dans ce sens</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>tournez la vis d’azimut dans l’autre sens</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>tournez la vis de hauteur dans l’autre sens</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>pas de changement net : tournez la vis d’azimut un peu plus, puis mesurez de nouveau</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>pas de changement net : tournez la vis de hauteur un peu plus, puis mesurez de nouveau</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 indique : {0}</value></data>
   <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 ne répond pas. Lancez PHD2, activez son serveur (Tools, Enable Server), connectez sa caméra et sa monture, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 n’est pas connecté à sa caméra et à sa monture. Connectez-les dans PHD2, puis appuyez sur « {0} » pour réessayer.</value></data>
@@ -2740,6 +2747,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Calculer l’erreur d’azimut avec une étoile près du méridien</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>Calculer l’erreur de hauteur avec une étoile basse à l’est ou à l’ouest</value></data>
   <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Mesurer de nouveau la dérive après avoir tourné la vis, et comparer</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>Mesurer de nouveau la dérive après avoir tourné la vis d’azimut, et comparer</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>Mesurer de nouveau la dérive après avoir tourné la vis de hauteur, et comparer</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>Terminer l’étape, rétablir le guidage en déclinaison de PHD2 et arrêter tout pointage commencé</value></data>
   <data name="DriftHost" xml:space="preserve"><value>Hôte PHD2</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>Instance PHD2</value></data>
@@ -2777,7 +2786,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Le graphique de dérive</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Écart en déclinaison en secondes d’arc en fonction du temps pour cette mesure, avec la droite ajustée. Sa pente est la dérive ; le signe dépend de votre caméra, seul le changement compte. Une droite plate près de zéro indique un axe aligné. Un mauvais ajustement est signalé comme bruité.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Lancer, mesurer de nouveau, arrêter</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un bouton de lancement demande à PHD2 et à la monture s’ils sont prêts, détermine l’étoile et demande de confirmer le pointage avant que rien ne bouge. Tournez un peu la vis et appuyez sur Mesurer de nouveau. Arrêter termine l’étape, remet le guidage en déclinaison de PHD2 comme avant et arrête tout pointage commencé. Il ne gare pas et n’arrête pas le suivi. Chaque bouton a un ? à côté, et Pour commencer donne les étapes et comment savoir que cela fonctionne.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un bouton de lancement demande à PHD2 et à la monture s’ils sont prêts, détermine l’étoile et demande de confirmer le pointage avant que rien ne bouge. Tournez un peu la vis de l’étape en cours et appuyez sur Mesurer de nouveau. Arrêter termine l’étape, remet le guidage en déclinaison de PHD2 comme avant et arrête tout pointage commencé. Il ne gare pas et n’arrête pas le suivi. Chaque bouton a un ? à côté, et Pour commencer donne les étapes et comment savoir que cela fonctionne.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Réglages de l’alignement par dérive</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’engrenage retourne la carte sur : où se trouve PHD2, la durée de chaque mesure, la précision visée, la tolérance de l’étoile d’azimut, le côté et la hauteur, la confirmation de chaque pointage, les valeurs de stabilisation de PHD2 et la fenêtre du graphique. Impossible de la retourner pendant qu’une étape tourne.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vue</value></data>
@@ -3199,13 +3208,15 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0}. Appuyez ensuite sur {1} dans l’onglet Points.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Pour corriger, déplacez l’axe polaire vers {0} et {1}. Appuyez ensuite sur {2} dans l’onglet Points.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La vérification compare la vitesse de dérive de l’étoile, pas son sens, et avec une seule étoile elle ne teste qu’une partie de l’erreur. Un accord est bon signe, pas une preuve.</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>vous avez dépassé : revenez un peu en arrière</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>vous avez dépassé : tournez la vis d’azimut un peu en arrière</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>vous avez dépassé : tournez la vis de hauteur un peu en arrière</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>aussi près que cette mesure permet de le dire : mesurez de nouveau, ou arrêtez-vous là</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>À cette latitude, une étoile aussi haute est trop près du méridien pour montrer l’erreur en hauteur. Abaissez la hauteur visée au dos de la carte, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>La monture a pointé ailleurs, s’est retournée, a bougé ou a arrêté le suivi : la mesure est terminée. Vérifiez que le suivi est actif et que rien d’autre ne la déplace, puis appuyez sur « {0} » pour réessayer.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 n’envoie plus rien depuis un moment. Vérifiez qu’il guide toujours ; la mesure reprendra alors.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Le ciel a tourné depuis le choix de l’étoile : en voici une nouvelle.</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Le ciel a porté l’étoile là où elle montre moins de la moitié de cette erreur : ce qui reste de l’autre erreur est grossi dans ce chiffre. Ne tournez aucune vis d’après lui : « Mesurer de nouveau » pointe une nouvelle étoile.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>Le ciel a porté l’étoile là où elle montre moins de la moitié de cette erreur : ce qui reste de l’autre erreur est grossi dans ce chiffre. Ne tournez pas la vis d’azimut d’après lui : « Mesurer de nouveau » pointe une nouvelle étoile.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>Le ciel a porté l’étoile là où elle montre moins de la moitié de cette erreur : ce qui reste de l’autre erreur est grossi dans ce chiffre. Ne tournez pas la vis de hauteur d’après lui : « Mesurer de nouveau » pointe une nouvelle étoile.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>À la base de la monture, cela fait {0}′ d’azimut.</value></data>
   <data name="DriftRefraction" xml:space="preserve"><value>La réfraction à elle seule peut compter ici pour environ {0}′, et l’application ne sait pas encore dans quel sens. Une valeur d’environ {0}′ ou moins est le mieux que l’on puisse mesurer ainsi ; la hauteur peut donc ne jamais afficher Terminé : appuyez alors sur Arrêter.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>L’azimut n’est pas Terminé : son erreur se mêle à cette valeur. Faites d’abord l’azimut, puis vérifiez-le à nouveau ensuite.</value></data>

@@ -85,7 +85,7 @@ public sealed class DriftCardTests
     }
 
     [Fact]
-    public void Nothing_to_say_has_no_words() => DriftCardView.NoteKey(DriftNote.None).ShouldBeNull();
+    public void Nothing_to_say_has_no_words() => DriftCardView.NoteKey(DriftNote.None, null).ShouldBeNull();
 
     [Fact]
     public void Numbers_are_written_in_the_persons_culture()
@@ -168,17 +168,23 @@ public sealed class DriftCardTests
         var keys = new List<string>
         {
             "DriftReadoutNone", "DriftReadoutNoFigure", "DriftReadoutLast", "DriftConfirmQuestion", "DriftConfirmSide",
-            "DriftFit", "DriftProgress"
+            "DriftFit", "DriftProgress", DriftCardView.MeasureAgainHintKey(DriftState.None)
         };
         keys.AddRange(new[]
             {
-                "BothDone", "AltitudeNext", "FindingAgain", "MeasureFresh", "Try", "DoneShowsLittle", "OnceMore", "Next",
+                "BothDone", "AltitudeNext", "FindingAgain", "MeasureFreshAzimuth", "MeasureFreshAltitude", "Try", "DoneShowsLittle", "OnceMore", "Next",
                 "Detail", "DoneCheck", "PuttingBack"
             }
             .Select(n => "DriftBar" + n));
-        keys.AddRange(Enum.GetValues<DriftPhase>().Select(DriftCardView.PhaseKey));
-        keys.AddRange(Enum.GetValues<DriftNote>().Select(DriftCardView.NoteKey).OfType<string>());
-        keys.AddRange(Enum.GetValues<NudgeAdvice>().Select(DriftCardView.AdviceKey));
+        foreach (var stage in Enum.GetValues<DriftStage>())
+        {
+            var states = Enum.GetValues<DriftPhase>().Select(p => new DriftState { Phase = p, Stage = stage }).ToList();
+            keys.AddRange(states.Select(DriftCardView.PhaseKey));
+            keys.AddRange(states.Select(s => DriftCardView.PhaseKey(s with { Advice = NudgeAdvice.Unclear })));
+            keys.AddRange(states.Select(DriftCardView.MeasureAgainHintKey));
+            keys.AddRange(Enum.GetValues<DriftNote>().Select(n => DriftCardView.NoteKey(n, stage)).OfType<string>());
+            keys.AddRange(Enum.GetValues<NudgeAdvice>().Select(a => DriftCardView.AdviceKey(a, stage)));
+        }
         keys.AddRange(Enum.GetValues<DriftStatus>().Select(DriftCardView.StatusKey));
         keys.AddRange(Enum.GetValues<DriftPhdLink>().Select(DriftCardView.LinkKey));
         var folder = AppContext.BaseDirectory;

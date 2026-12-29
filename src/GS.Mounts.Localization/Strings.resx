@@ -2673,14 +2673,18 @@ Stop the mounts and exit?</value></data>
   <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 is settling on the star</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Measuring the drift</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Working out the error</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Turn the knob, then measure again</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>Turn the azimuth knob a little, either way, then measure again</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>Turn the altitude knob a little, either way, then measure again</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>Turn the azimuth knob, then measure again</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>Turn the altitude knob, then measure again</value></data>
   <data name="DriftPhaseDone" xml:space="preserve"><value>{0} is done</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>Paused: nothing will move</value></data>
   <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: the stage has stopped</value></data>
   <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Press {0} next: azimuth is done</value></data>
   <data name="DriftBarFindingAgain" xml:space="preserve"><value>Finding a star again</value></data>
   <data name="DriftBarTry" xml:space="preserve"><value>PHD2 has not settled on a star yet. This is try {0} of {1}.</value></data>
-  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>Press {0} without turning a knob</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>Press {0} without turning the azimuth knob</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>Press {0} without turning the altitude knob</value></data>
   <data name="DriftBarNext" xml:space="preserve"><value>Press {0} next.</value></data>
   <data name="DriftBarBothDone" xml:space="preserve"><value>Azimuth and altitude are done</value></data>
   <data name="DriftBarOnceMore" xml:space="preserve"><value>Turning the altitude knob can move azimuth a little. Press {0} once more to check it.</value></data>
@@ -2697,9 +2701,12 @@ Stop the mounts and exit?</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: last measured {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Start a stage to measure its error.</value></data>
   <data name="DriftReadoutNoFigure" xml:space="preserve"><value>No figure yet.</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>keep turning this way</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>turn the other way</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>no clear change: turn a little more, then measure again</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>keep turning the azimuth knob this way</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>keep turning the altitude knob this way</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>turn the azimuth knob the other way</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>turn the altitude knob the other way</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>no clear change: turn the azimuth knob a little more, then measure again</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>no clear change: turn the altitude knob a little more, then measure again</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 says: {0}</value></data>
   <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, turn on its server (Tools, Enable Server), connect its camera and mount, then press {0} to try again.</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2, then press {0} to try again.</value></data>
@@ -2740,6 +2747,8 @@ Stop the mounts and exit?</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Work out the azimuth error with a star near the meridian</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>Work out the altitude error with a star low in the east or west</value></data>
   <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Measure the drift again after turning the knob, and compare</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>Measure the drift again after turning the azimuth knob, and compare</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>Measure the drift again after turning the altitude knob, and compare</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>End the stage, put PHD2’s declination guiding back and stop any slew it began</value></data>
   <data name="DriftHost" xml:space="preserve"><value>PHD2 host</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>PHD2 instance</value></data>
@@ -2777,7 +2786,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>The drift plot</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Declination offset in arc seconds against time for this measurement, with the straight line fitted through it. Its slope is the drift; the sign depends on your camera, so only the change matters. A flat line near zero is an aligned axis. A poor fit is flagged as noisy.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Start, measure again, stop</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob of the stage running a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
   <data name="HcView" xml:space="preserve"><value>View</value></data>
@@ -3199,13 +3208,15 @@ Stop the mounts and exit?</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>To correct it, move the polar axis {0}. Then press {1} on the Points tab.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}. Then press {2} on the Points tab.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>The check compares how fast the star drifts, not which way, and with one star it tests only part of the error. Agreement is a good sign, not proof.</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>you have gone past: turn back a little</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>you have gone past: turn the azimuth knob back a little</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>you have gone past: turn the altitude knob back a little</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>as near as this measurement can tell: measure again, or stop here</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card, then press {0} to try again.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Check that it is tracking and that nothing else moves it, then press {0} to try again.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 has sent nothing for a while. Check that it is still guiding; the measurement goes on when it does.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>The sky has moved on since that star was chosen, so here is a fresh one.</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn a knob by it: Measure again slews to a fresh star.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn the azimuth knob by it: Measure again slews to a fresh star.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn the altitude knob by it: Measure again slews to a fresh star.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>At the mount’s base that is {0}′ of azimuth.</value></data>
   <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimuth is not Done, so its error is mixed into this figure. Do azimuth first, and check it again afterwards.</value></data>
@@ -3216,7 +3227,7 @@ Stop the mounts and exit?</value></data>
   <data name="DriftWhatTitle" xml:space="preserve"><value>What is drift alignment?</value></data>
   <data name="DriftWhat" xml:space="preserve"><value>It is a way of pointing the mount’s polar axis at the celestial pole by watching a star. An equatorial mount follows the sky only if that axis is aimed at the pole.</value></data>
   <data name="DriftHowTitle" xml:space="preserve"><value>How it works</value></data>
-  <data name="DriftHow" xml:space="preserve"><value>If the axis is off, a tracked star slowly creeps north or south (declination). PHD2 records that creep while the mount tracks. A star near the meridian shows the azimuth error; a star rising in the east or setting in the west shows mostly the altitude error. The rate of creep gives the size of the error. You turn the adjusters on the mount’s base and measure again.</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>If the axis is off, a tracked star slowly creeps north or south (declination). PHD2 records that creep while the mount tracks. A star near the meridian shows the azimuth error; a star rising in the east or setting in the west shows mostly the altitude error. The rate of creep gives the size of the error. You turn the knobs on the mount’s base and measure again.</value></data>
   <data name="DriftWhyTitle" xml:space="preserve"><value>Why you need it</value></data>
   <data name="DriftWhy" xml:space="preserve"><value>With a poor polar alignment, stars trail in long exposures, the picture slowly turns around the guide star, go-tos miss and guiding has to keep correcting declination. Visual observing needs only a rough alignment; imaging needs a good one.</value></data>
   <data name="DriftTermsTitle" xml:space="preserve"><value>Words used</value></data>
@@ -3229,28 +3240,28 @@ Stop the mounts and exit?</value></data>
   <data name="DriftStep2" xml:space="preserve"><value>In PHD2, connect the guide camera and the mount and calibrate once. Turn on PHD2’s server (Tools, Enable Server).</value></data>
   <data name="DriftStep3" xml:space="preserve"><value>Connect the mount here and turn tracking on.</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>Press Start azimuth, read where the mount will slew, check that nothing is in the way, and press Slew.</value></data>
-  <data name="DriftStep5" xml:space="preserve"><value>Wait for the measurement. Turn only the azimuth adjusters a little, then press Measure again. The card says to keep turning, to turn the other way, or that you have gone past.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Wait for the measurement. Turn only the azimuth knobs a little, then press Measure again. The card says to keep turning, to turn the other way, or that you have gone past.</value></data>
   <data name="DriftStep6" xml:space="preserve"><value>Repeat until azimuth says Done.</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude adjusters. Refraction limits how well altitude can be read: stop when the figure is near the one the card gives.</value></data>
-  <data name="DriftStep8" xml:space="preserve"><value>Run azimuth once more, since turning the altitude adjusters can nudge azimuth.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude knobs. Refraction limits how well altitude can be read: stop when the figure is near the one the card gives.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Run azimuth once more, since turning the altitude knobs can nudge azimuth.</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>How to know it is working</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>It is working when:</value></data>
   <data name="DriftWorking1" xml:space="preserve"><value>PHD2 shows as guiding at the top of the card, and the plot gains a dot with each of its frames.</value></data>
   <data name="DriftWorking2" xml:space="preserve"><value>The dots lie close to the fitted line (R² near 1 while the error is large).</value></data>
-  <data name="DriftWorking3" xml:space="preserve"><value>Each turn of an adjuster changes the figure, and the card says which way to go.</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>Each turn of a knob changes the figure, and the card says which way to go.</value></data>
   <data name="DriftWorking4" xml:space="preserve"><value>The figure gets smaller from one measurement to the next.</value></data>
   <data name="DriftWorking5" xml:space="preserve"><value>Measured twice without touching anything, it reads about the same.</value></data>
   <data name="DriftWorking6" xml:space="preserve"><value>Afterwards, guiding needs only small declination corrections and a long exposure shows round stars.</value></data>
-  <data name="DriftWorkingNot" xml:space="preserve"><value>It is not working if the figure jumps about between measurements, or turning an adjuster changes nothing: check that the camera is focused on a star, the tripod is firm and the adjusters are tightened, then measure for longer (back of the card).</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>It is not working if the figure jumps about between measurements, or turning a knob changes nothing: check that the camera is focused on a star, the tripod is firm and the knobs are tightened, then measure for longer (back of the card).</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Measures the azimuth error with a star near the meridian. You are asked before the mount slews. Do this first.</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Measures the altitude error with a star in the east or west. You are asked before the mount slews. Do it after azimuth.</value></data>
-  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Press it after turning an adjuster a little: a star is found again, the drift measured, and the card says which way to turn. If the sky has moved on far, you are asked to slew to a fresh star first.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Press it after turning a knob a little: a star is found again, the drift measured, and the card says which way to turn. If the sky has moved on far, you are asked to slew to a fresh star first.</value></data>
   <data name="DriftHelpStop" xml:space="preserve"><value>Ends the stage: PHD2 stops and its Dec guiding goes back as it was. A slew is stopped. The mount is not parked and goes on tracking.</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>The mount slews to the star shown. Check first that cables and the tube assembly are clear.</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>Ends the stage without moving the mount.</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>Connects to PHD2 and sets Dec guiding back. A setting you have changed yourself since is left alone.</value></data>
   <data name="DriftHelpStages" xml:space="preserve"><value>Each panel keeps its stage’s state and last figure: Not started, Measuring, Adjusting or Done. Done means under the target accuracy.</value></data>
-  <data name="DriftHelpReadout" xml:space="preserve"><value>The size of the polar axis error from the last measurement, in arc minutes. It has no direction of its own: the card finds the direction by comparing measurements after you turn an adjuster. An error too small to tell from none reads “as near as this measurement can tell”. “Last measured” means the figure is from before you pressed Measure again, or from a stage that was stopped or failed: it is not the error now, so no way to turn is given.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>The size of the polar axis error from the last measurement, in arc minutes. It has no direction of its own: the card finds the direction by comparing measurements after you turn a knob. An error too small to tell from none reads “as near as this measurement can tell”. “Last measured” means the figure is from before you pressed Measure again, or from a stage that was stopped or failed: it is not the error now, so no way to turn is given.</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Drift plot</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>Each dot is the star’s declination offset in one PHD2 frame; the line through them is the drift. A steeper line is a larger error.</value></data>
   <data name="PoleClockByEye" xml:space="preserve"><value>Drawn as seen by eye, not through the polar scope.</value></data>

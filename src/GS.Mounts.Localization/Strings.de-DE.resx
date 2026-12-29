@@ -2673,17 +2673,21 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 wartet, bis der Stern ruhig steht</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Drift wird gemessen</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Fehler wird berechnet</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Knopf drehen, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>Azimutschraube ein wenig drehen, egal in welche Richtung, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>Höhenschraube ein wenig drehen, egal in welche Richtung, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>Azimutschraube drehen, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>Höhenschraube drehen, dann erneut messen</value></data>
   <data name="DriftPhaseDone" xml:space="preserve"><value>{0}: fertig</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>Pausiert: nichts bewegt sich</value></data>
   <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: Die Stufe ist gestoppt</value></data>
   <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Drücken Sie als Nächstes „{0}“: Azimut ist fertig</value></data>
   <data name="DriftBarFindingAgain" xml:space="preserve"><value>Es wird erneut ein Stern gesucht</value></data>
   <data name="DriftBarTry" xml:space="preserve"><value>PHD2 konnte noch keinen Stern ruhig halten. Dies ist Versuch {0} von {1}.</value></data>
-  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>Drücken Sie „{0}“, ohne einen Knopf zu drehen</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>Drücken Sie „{0}“, ohne die Azimutschraube zu drehen</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>Drücken Sie „{0}“, ohne die Höhenschraube zu drehen</value></data>
   <data name="DriftBarNext" xml:space="preserve"><value>Drücken Sie als Nächstes „{0}“.</value></data>
   <data name="DriftBarBothDone" xml:space="preserve"><value>Azimut und Höhe sind fertig</value></data>
-  <data name="DriftBarOnceMore" xml:space="preserve"><value>Beim Drehen am Höhenknopf kann sich der Azimut etwas verschieben. Drücken Sie noch einmal „{0}“, um ihn zu prüfen.</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Beim Drehen der Höhenschraube kann sich der Azimut etwas verschieben. Drücken Sie noch einmal „{0}“, um ihn zu prüfen.</value></data>
   <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte des Fehlers zeigt; dieser Wert ist daher nicht sicher. Drücken Sie noch einmal „{0}“, um ihn mit einem neuen Stern zu messen.</value></data>
   <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0}: fertig, aber bitte prüfen</value></data>
   <data name="DriftBarDetail" xml:space="preserve"><value>Einzelheiten: {0}</value></data>
@@ -2697,9 +2701,12 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: zuletzt gemessen {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Eine Stufe starten, um ihren Fehler zu messen.</value></data>
   <data name="DriftReadoutNoFigure" xml:space="preserve"><value>Noch kein Wert.</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>weiter in diese Richtung drehen</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>in die andere Richtung drehen</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>keine klare Änderung: etwas weiter drehen, dann erneut messen</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>die Azimutschraube weiter in diese Richtung drehen</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>die Höhenschraube weiter in diese Richtung drehen</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>die Azimutschraube in die andere Richtung drehen</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>die Höhenschraube in die andere Richtung drehen</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>keine klare Änderung: die Azimutschraube etwas weiter drehen, dann erneut messen</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>keine klare Änderung: die Höhenschraube etwas weiter drehen, dann erneut messen</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 meldet: {0}</value></data>
   <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 antwortet nicht. Starten Sie PHD2, schalten Sie seinen Server ein (Tools, Enable Server), verbinden Sie Kamera und Montierung und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 ist nicht mit Kamera und Montierung verbunden. Verbinden Sie beide in PHD2 und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
@@ -2739,7 +2746,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriftMeasureAgain" xml:space="preserve"><value>Erneut messen</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Den Azimutfehler mit einem Stern nahe dem Meridian bestimmen</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>Den Höhenfehler mit einem tiefen Stern im Osten oder Westen bestimmen</value></data>
-  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Nach dem Drehen des Knopfs den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Nach dem Drehen der Schraube den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>Nach dem Drehen der Azimutschraube den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>Nach dem Drehen der Höhenschraube den Drift erneut messen und vergleichen</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>Die Stufe beenden, das Deklinations-Guiding von PHD2 zurücksetzen und einen begonnenen Schwenk stoppen</value></data>
   <data name="DriftHost" xml:space="preserve"><value>PHD2-Rechner</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>PHD2-Instanz</value></data>
@@ -2773,11 +2782,11 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourDriftBarTitle" xml:space="preserve"><value>Was geschieht und was zu tun ist</value></data>
   <data name="TourDriftBarBody" xml:space="preserve"><value>Diese Leiste sagt, wo die Stufe steht und was als Nächstes zu tun ist. Sanduhr, blau: sie arbeitet, und Sie warten nur. Pfeil, gelb: Sie sind an der Reihe. Zwei senkrechte Striche, orange: sie pausiert, und nichts bewegt sich. Kreuz, rot: die Stufe ist gestoppt, mit dem Grund und was zu tun ist. Haken, grün: fertig. Manche Farbschemata haben weniger Farben, Nacht nur Rot; richten Sie sich dann nach Symbol und Text. Die Taste, die als Nächstes zu drücken ist, hat einen dicken Rand und eine kleine Pfeilspitze.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>Der Fehler und die Drehrichtung</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen eines Knopfs und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen. Drehen Sie über den Pol hinaus, sagt die Karte, zurückzudrehen. Lässt sich der Fehler nicht von null unterscheiden, steht dort „so nah, wie diese Messung es erkennen lässt“. Nach „Erneut messen“ und nachdem eine Stufe angehalten wurde oder fehlgeschlagen ist, steht die Zahl als „zuletzt gemessen“ da, ohne Drehrichtung, bis die nächste Messung meldet.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen einer Schraube und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen. Drehen Sie über den Pol hinaus, sagt die Karte, zurückzudrehen. Lässt sich der Fehler nicht von null unterscheiden, steht dort „so nah, wie diese Messung es erkennen lässt“. Nach „Erneut messen“ und nachdem eine Stufe angehalten wurde oder fehlgeschlagen ist, steht die Zahl als „zuletzt gemessen“ da, ohne Drehrichtung, bis die nächste Messung meldet.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Das Driftdiagramm</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Deklinationsabweichung in Bogensekunden über der Zeit dieser Messung, mit der angepassten Geraden. Ihre Steigung ist der Drift; das Vorzeichen hängt von der Kamera ab, nur die Änderung zählt. Eine flache Gerade nahe null bedeutet eine ausgerichtete Achse. Eine schlechte Anpassung wird als verrauscht markiert.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Starten, erneut messen, stoppen</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt das Deklinations-Guiding von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht. Neben jedem Knopf steht ein ?, und Erste Schritte nennt die Schritte und woran man sieht, dass es funktioniert.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Die Schraube der laufenden Stufe etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt das Deklinations-Guiding von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht. Neben jedem Knopf steht ein ?, und Erste Schritte nennt die Schritte und woran man sieht, dass es funktioniert.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
   <data name="HcView" xml:space="preserve"><value>Ansicht</value></data>
@@ -3199,13 +3208,15 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} bewegen. Dann auf dem Reiter Points {1} drücken.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Points {2} drücken.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>Sie sind darüber hinaus: ein Stück zurückdrehen</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>Sie sind darüber hinaus: die Azimutschraube ein Stück zurückdrehen</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>Sie sind darüber hinaus: die Höhenschraube ein Stück zurückdrehen</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>so nah, wie diese Messung es erkennen lässt: erneut messen oder hier aufhören</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Prüfen Sie, dass sie nachführt und nichts anderes sie bewegt, und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 hat eine Weile nichts gesendet. Prüfen Sie, ob das Guiding noch läuft; dann geht die Messung weiter.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Seit der Wahl des Sterns ist der Himmel weitergewandert, deshalb hier ein neuer.</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie danach keinen Knopf: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie die Azimutschraube nicht nach dieser Zahl: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie die Höhenschraube nicht nach dieser Zahl: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>Am Sockel der Montierung sind das {0}′ Azimut.</value></data>
   <data name="DriftRefraction" xml:space="preserve"><value>Allein die Refraktion kann hier etwa {0}′ ausmachen, und die App erkennt noch nicht, in welche Richtung. Ein Wert von etwa {0}′ oder weniger ist das Beste, was sich so messen lässt; die Höhe zeigt daher vielleicht nie Fertig: drücken Sie dann Stoppen.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimut ist nicht Fertig, sein Fehler steckt daher in diesem Wert. Erledigen Sie zuerst den Azimut und prüfen Sie ihn danach noch einmal.</value></data>

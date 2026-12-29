@@ -2673,17 +2673,21 @@
   <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 正在稳定导星</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>正在测量漂移</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>正在计算误差</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>请转动旋钮，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>请稍微转动方位角调节螺丝，朝哪个方向都可以，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>请稍微转动高度调节螺丝，朝哪个方向都可以，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>请转动方位角调节螺丝，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>请转动高度调节螺丝，然后重新测量</value></data>
   <data name="DriftPhaseDone" xml:space="preserve"><value>{0}已完成</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>已暂停：不会移动任何东西</value></data>
   <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}：该阶段已停止</value></data>
   <data name="DriftBarAltitudeNext" xml:space="preserve"><value>接下来请按“{0}”：方位角已完成</value></data>
   <data name="DriftBarFindingAgain" xml:space="preserve"><value>正在重新寻找导星</value></data>
   <data name="DriftBarTry" xml:space="preserve"><value>PHD2 尚未稳定住任何一颗星。这是第 {0} 次尝试，共 {1} 次。</value></data>
-  <data name="DriftBarMeasureFresh" xml:space="preserve"><value>请直接按“{0}”，不要转动旋钮</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>请直接按“{0}”，不要转动方位角调节螺丝</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>请直接按“{0}”，不要转动高度调节螺丝</value></data>
   <data name="DriftBarNext" xml:space="preserve"><value>接下来请按“{0}”。</value></data>
   <data name="DriftBarBothDone" xml:space="preserve"><value>方位角和高度均已完成</value></data>
-  <data name="DriftBarOnceMore" xml:space="preserve"><value>转动高度旋钮可能会带动方位角。请再按一次“{0}”进行复查。</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>转动高度调节螺丝可能会带动方位角。请再按一次“{0}”进行复查。</value></data>
   <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半误差的位置，因此这个数值并不可靠。请再按一次“{0}”，用一颗新星重新测量。</value></data>
   <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0}已完成，但请复查</value></data>
   <data name="DriftBarDetail" xml:space="preserve"><value>详细信息：{0}</value></data>
@@ -2697,9 +2701,12 @@
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}上次测得 {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>开始一个阶段以测量其误差。</value></data>
   <data name="DriftReadoutNoFigure" xml:space="preserve"><value>尚无数值。</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>继续朝这个方向转</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>向另一个方向转</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>变化不明显：再多转一点，然后重新测量</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>继续朝这个方向转动方位角调节螺丝</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>继续朝这个方向转动高度调节螺丝</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>向另一个方向转动方位角调节螺丝</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>向另一个方向转动高度调节螺丝</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>变化不明显：再把方位角调节螺丝多转一点，然后重新测量</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>变化不明显：再把高度调节螺丝多转一点，然后重新测量</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 提示：{0}</value></data>
   <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，开启其服务器（Tools，Enable Server），连接其相机和赤道仪，然后按“{0}”重试。</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接，然后按“{0}”重试。</value></data>
@@ -2739,7 +2746,9 @@
   <data name="DriftMeasureAgain" xml:space="preserve"><value>重新测量</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>用东侧或西侧低处的星测量高度误差</value></data>
-  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>转动旋钮后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>转动调节螺丝后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>转动方位角调节螺丝后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>转动高度调节螺丝后重新测量漂移并比较</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>结束该阶段，恢复 PHD2 的赤纬导星并停止已开始的转向</value></data>
   <data name="DriftHost" xml:space="preserve"><value>PHD2 主机</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>PHD2 实例</value></data>
@@ -2773,11 +2782,11 @@
   <data name="TourDriftBarTitle" xml:space="preserve"><value>当前情况与下一步操作</value></data>
   <data name="TourDriftBarBody" xml:space="preserve"><value>此消息栏说明阶段进行到哪里以及下一步该做什么。沙漏，蓝色：正在进行，您只需等待。箭头，黄色：轮到您操作。两条竖线，橙色：已暂停，不会移动任何东西。叉号，红色：阶段已停止，并给出原因和处理办法。对勾，绿色：完成。有些主题颜色较少，夜间主题只有红色，此时请看图标和文字。接下来要按的按钮有粗边框和一个小箭头。</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动旋钮并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动调节螺丝并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>本次测量的赤纬偏移（角秒）随时间变化，并叠加拟合直线。其斜率即漂移；符号取决于相机，只有变化才有意义。接近零的平直线表示轴已对准。拟合不佳会标为噪声大。</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>开始、重新测量、停止</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动旋钮后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动当前阶段的调节螺丝后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
   <data name="HcView" xml:space="preserve"><value>视图</value></data>
@@ -3199,13 +3208,15 @@
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在 Points 页按“{1}”。</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>已经转过头了：往回转一点</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>已经转过头了：把方位角调节螺丝往回转一点</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>已经转过头了：把高度调节螺丝往回转一点</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>已到本次测量能分辨的极限：重新测量，或就此停止</value></data>
   <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度，然后按“{0}”重试。</value></data>
   <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请确认它正在跟踪且没有其他程序移动它，然后按“{0}”重试。</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 有一段时间没有发送数据。请检查它是否仍在导星；恢复后测量会继续。</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>自选星以来天空已经转动，因此换了一颗新星。</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动旋钮：“重新测量”会转向一颗新星。</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动方位角调节螺丝：“重新测量”会转向一颗新星。</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动高度调节螺丝：“重新测量”会转向一颗新星。</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>在赤道仪底座上相当于方位角 {0}′。</value></data>
   <data name="DriftRefraction" xml:space="preserve"><value>此处仅大气折射就可能读作约 {0}′，应用目前还无法判断方向。约 {0}′ 或更小已是此方法能测到的极限，因此高度可能永远不会显示“完成”：到此请按“停止”。</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>方位角尚未“完成”，它的误差混在这个数值里。请先做方位角，之后再复查一次。</value></data>
@@ -3232,25 +3243,25 @@
   <data name="DriftStep5" xml:space="preserve"><value>等待测量完成。只稍微转动方位角调节螺丝，然后按“重新测量”。卡片会提示继续转、反向转，或已经转过头。</value></data>
   <data name="DriftStep6" xml:space="preserve"><value>重复进行，直到方位角显示“完成”。</value></data>
   <data name="DriftStep7" xml:space="preserve"><value>按“开始高度”，用高度调节螺丝做同样的操作。大气折射限制了高度的测量精度：数值接近卡片给出的值时即可停止。</value></data>
-  <data name="DriftStep8" xml:space="preserve"><value>再测一次方位角，因为转动高度螺丝可能带动方位角。</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>再测一次方位角，因为转动高度调节螺丝可能带动方位角。</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>如何判断它在起作用</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>出现以下情况说明正常：</value></data>
   <data name="DriftWorking1" xml:space="preserve"><value>卡片顶部显示 PHD2 正在导星，图表随每一帧增加一个点。</value></data>
   <data name="DriftWorking2" xml:space="preserve"><value>各点贴近拟合直线（误差较大时 R² 接近 1）。</value></data>
-  <data name="DriftWorking3" xml:space="preserve"><value>每次转动螺丝数值都会变化，卡片会给出方向。</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>每次转动调节螺丝数值都会变化，卡片会给出方向。</value></data>
   <data name="DriftWorking4" xml:space="preserve"><value>数值一次比一次小。</value></data>
   <data name="DriftWorking5" xml:space="preserve"><value>什么都不动时连续测两次，结果大致相同。</value></data>
   <data name="DriftWorking6" xml:space="preserve"><value>之后导星只需很小的赤纬修正，长曝光得到圆形星点。</value></data>
-  <data name="DriftWorkingNot" xml:space="preserve"><value>如果数值在各次测量间跳动，或转动螺丝毫无变化，则说明不正常：请检查相机是否对星合焦、三脚架是否稳固、螺丝是否锁紧，然后延长测量时间（卡片背面）。</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>如果数值在各次测量间跳动，或转动调节螺丝毫无变化，则说明不正常：请检查相机是否对星合焦、三脚架是否稳固、调节螺丝是否锁紧，然后延长测量时间（卡片背面）。</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差。转向前会征求确认。应先做这一步。</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>用东方或西方的星测量高度误差。转向前会征求确认。应在方位角之后做。</value></data>
-  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。如果天空已转过很多，会先询问是否转向新的星。</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动调节螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。如果天空已转过很多，会先询问是否转向新的星。</value></data>
   <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：PHD2 停止，赤纬导星恢复原样，转向中止。赤道仪不归位，继续跟踪。</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>赤道仪转向所示的星。请先确认线缆和镜筒不会受阻。</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>结束该阶段，赤道仪不移动。</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>连接 PHD2 并恢复赤纬导星。此后你自己修改过的设置保持不变。</value></data>
   <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中或完成。完成表示低于目标精度。</value></data>
-  <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动螺丝前后的测量来判断方向。小到与零无法区分的误差会显示为“已到本次测量能分辨的极限”。“上次测得”表示该数值来自按下“重新测量”之前，或来自已停止或失败的阶段：它不是现在的误差，因此不给出转动方向。</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动调节螺丝前后的测量来判断方向。小到与零无法区分的误差会显示为“已到本次测量能分辨的极限”。“上次测得”表示该数值来自按下“重新测量”之前，或来自已停止或失败的阶段：它不是现在的误差，因此不给出转动方向。</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>漂移图</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>每个点是某一帧中该星的赤纬偏移；穿过它们的直线就是漂移。直线越陡，误差越大。</value></data>
   <data name="PoleClockByEye" xml:space="preserve"><value>按肉眼所见绘制，不是极轴镜中的样子。</value></data>

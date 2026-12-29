@@ -10,10 +10,13 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Localization;
 using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
 using Microsoft.AspNetCore.Components;
@@ -294,14 +297,125 @@ public sealed class DriftBarTests
         bar.Note.ShouldNotContain("Measure again");
     }
 
-    [Fact]
-    public async Task While_the_knob_waits_after_such_a_star_the_bar_does_not_say_to_turn_it()
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "azimuth")]
+    [InlineData(DriftStage.Altitude, "altitude")]
+    public async Task While_the_knob_waits_after_such_a_star_the_bar_says_not_to_turn_that_stages_knob(
+        DriftStage stage, string knob)
     {
-        var bar = await Bar(At(DriftPhase.Adjusting) with { Note = DriftNote.StarShowsTooLittle });
+        var bar = await Bar(At(DriftPhase.Adjusting, stage) with { Note = DriftNote.StarShowsTooLittle });
 
-        bar.Title.ShouldBe("Press Measure again without turning a knob");
-        bar.Note.ShouldContain("Do not turn a knob by it");
+        bar.Title.ShouldBe($"Press Measure again without turning the {knob} knob");
+        bar.Note.ShouldEndWith(
+            $" Do not turn the {knob} knob by it: Measure again slews to a fresh star.");
     }
+
+    // ---- The knob to turn ----
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Turn the azimuth knob a little, either way, then measure again")]
+    [InlineData(DriftStage.Altitude, "Turn the altitude knob a little, either way, then measure again")]
+    public async Task After_a_stages_first_result_its_knob_is_to_be_turned_either_way(DriftStage stage, string words) =>
+        (await Bar(At(DriftPhase.Adjusting, stage) with { ErrorArcminutes = 6 })).Title.ShouldBe(words);
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Turn the azimuth knob, then measure again")]
+    [InlineData(DriftStage.Altitude, "Turn the altitude knob, then measure again")]
+    public async Task After_a_later_result_the_bar_names_the_knob_and_leaves_the_way_to_the_advice(
+        DriftStage stage, string words)
+    {
+        foreach (var advice in Enum.GetValues<NudgeAdvice>())
+            (await Bar(At(DriftPhase.Adjusting, stage) with { ErrorArcminutes = 6, Advice = advice }))
+                .Title.ShouldBe(words, advice.ToString());
+        // Measure again has just been pressed: the figure is the last one, and the way to turn has gone with it.
+        (await Bar(At(DriftPhase.Adjusting, stage) with { LastErrorArcminutes = 6 })).Title.ShouldBe(words);
+    }
+
+    [Theory]
+    [InlineData(NudgeAdvice.KeepTurning, "keep turning the {0} knob this way")]
+    [InlineData(NudgeAdvice.TurnOtherWay, "turn the {0} knob the other way")]
+    [InlineData(NudgeAdvice.Unclear, "no clear change: turn the {0} knob a little more, then measure again")]
+    [InlineData(NudgeAdvice.Overshot, "you have gone past: turn the {0} knob back a little")]
+    [InlineData(NudgeAdvice.AsNearAsMeasured,
+        "as near as this measurement can tell: measure again, or stop here")] // turns nothing
+    public async Task Each_advice_names_the_knob_of_the_stage_running(NudgeAdvice advice, string words)
+    {
+        foreach (var (stage, knob) in new[] { (DriftStage.Azimuth, "azimuth"), (DriftStage.Altitude, "altitude") })
+        {
+            var page = await Front(At(DriftPhase.Adjusting, stage) with { ErrorArcminutes = 6, Advice = advice });
+
+            Regex.Match(page, "<span class=\"drift-advice\"> — (.*?)</span>").Groups[1].Value
+                .ShouldBe(string.Format(CultureInfo.InvariantCulture, words, knob));
+        }
+    }
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Measure the drift again after turning the azimuth knob, and compare")]
+    [InlineData(DriftStage.Altitude, "Measure the drift again after turning the altitude knob, and compare")]
+    public async Task The_measure_again_tooltip_names_the_knob_only_while_its_stage_runs(DriftStage stage, string words)
+    {
+        const string neither = "Measure the drift again after turning the knob, and compare";
+
+        Tooltip(await Front(At(DriftPhase.Adjusting, stage))).ShouldBe(words);
+        Tooltip(await Front(At(DriftPhase.Measuring, stage))).ShouldBe(words);
+        foreach (var state in new[]
+                 {
+                     new DriftState(), At(DriftPhase.Idle, stage), At(DriftPhase.Done, stage),
+                     At(DriftPhase.Failed, stage), At(DriftPhase.Adjusting, stage) with { Ending = true }
+                 })
+            Tooltip(await Front(state)).ShouldBe(neither, state.Phase.ToString());
+
+        static string Tooltip(string page) =>
+            Regex.Match(page, "<button\\b[^>]*title=\"([^\"]*)\"[^>]*>\\s*Measure again\\s*</button>").Groups[1].Value;
+    }
+
+    // One word for the knob in each language, wherever a text is for one stage.
+    [Theory]
+    [InlineData("", "azimuth knob", "altitude knob")]
+    [InlineData("de-DE", "Azimutschraube", "Höhenschraube")]
+    [InlineData("fr-FR", "vis d’azimut", "vis de hauteur")]
+    [InlineData("it-IT", "manopola dell’azimut", "manopola dell’altezza")]
+    [InlineData("zh-CN", "方位角调节螺丝", "高度调节螺丝")]
+    public void Each_text_for_one_stage_names_its_knob_in_every_language(
+        string language, string azimuth, string altitude)
+    {
+        var said = DriftTexts(language);
+        string[] names =
+        [
+            "DriftPhaseAdjusting", "DriftPhaseAdjustingFirst", "DriftBarMeasureFresh", "HintDriftMeasureAgain",
+            "DriftNoteStarShowsTooLittle", "DriftAdviceKeepTurning", "DriftAdviceTurnOtherWay", "DriftAdviceUnclear",
+            "DriftAdviceOvershot"
+        ];
+        foreach (var name in names)
+        {
+            said.ShouldContainKey(name + "Azimuth");
+            said[name + "Azimuth"].ShouldContain(azimuth, Case.Sensitive, name);
+            said[name + "Azimuth"].ShouldNotContain(altitude, Case.Sensitive, name);
+            said[name + "Altitude"].ShouldContain(altitude, Case.Sensitive, name);
+            said[name + "Altitude"].ShouldNotContain(azimuth, Case.Sensitive, name);
+        }
+    }
+
+    [Fact]
+    public void The_drift_alignment_text_says_knob_and_never_adjuster()
+    {
+        var said = DriftTexts("");
+        said.Count.ShouldBeGreaterThan(100);
+        said.Where(t => t.Value.Contains("adjuster", StringComparison.OrdinalIgnoreCase)).Select(t => t.Key).ShouldBeEmpty();
+
+        var help = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", "HelpEn.razor"));
+        var section = Regex.Match(help, "<h3>Drift alignment</h3>(.*?)<h3>", RegexOptions.Singleline).Groups[1].Value;
+        section.ShouldContain("knob");
+        section.ShouldNotContain("adjuster");
+    }
+
+    // The drift alignment's own strings, by their names.
+    private static Dictionary<string, string> DriftTexts(string language) =>
+        new System.Resources.ResourceManager(typeof(Strings))
+            .GetResourceSet(CultureInfo.GetCultureInfo(language), createIfNotExists: true, tryParents: false)!
+            .Cast<DictionaryEntry>()
+            .Where(e => Regex.IsMatch((string)e.Key, "^(Hint|Tip|Tour)?Drift"))
+            .ToDictionary(e => (string)e.Key, e => (string)e.Value!);
 
     // ---- The messages ----
 

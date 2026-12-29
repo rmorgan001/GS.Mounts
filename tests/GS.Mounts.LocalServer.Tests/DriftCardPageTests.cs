@@ -106,9 +106,9 @@ public sealed class DriftCardPageTests
         page.ShouldContain("Refraction alone can read as about 3.9′ here");
         page.ShouldContain("Azimuth is not Done");
         // Already as near as it can be told: no way to turn is given.
-        page.ShouldNotContain("turn the other way");
+        page.ShouldNotContain("the other way");
         (await Front(state with { Azimuth = new DriftStageState(DriftStatus.Done, 1) })).ShouldNotContain("Azimuth is not Done");
-        (await Front(state with { ErrorArcminutes = 9 })).ShouldContain("turn the other way");
+        (await Front(state with { ErrorArcminutes = 9 })).ShouldContain("turn the altitude knob the other way");
     }
 
     // From the review of 2026-12-24.
