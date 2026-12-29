@@ -18,6 +18,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Infrastructure.Settings;
 
@@ -130,8 +131,10 @@ internal sealed class SettingsReader(
                 ? positions.FirstOrDefault(p => Text((p as JsonObject)?["name"]) == at)
                 : null;
         var was = Saved()?.DeepClone();
-        var slot = Usable(node, name, check ?? SettingsValidator.Check, () => new SlotSettings { Slot = number },
-            messages, dropped);
+        var defaults = SavedDefaults(node);
+        var slot = Usable(node, name,
+            s => (check ?? SettingsValidator.Check)(s).Concat(NamingALostDefault(s, defaults)),
+            () => new SlotSettings { Slot = number }, messages, dropped);
         // Parked at a position that reading has taken away or changed (a number it could not read is dropped alone,
         // which leaves other angles): connecting would write the mount type's default park position, or the changed
         // one, into a mount that stands somewhere else.
@@ -154,6 +157,29 @@ internal sealed class SettingsReader(
             slot = DriverValues.Repair(slot, driver, name, messages);
         // Last: whether the mount is parked was judged above by the names as the file has them.
         return Settled(slot, name, messages);
+    }
+
+    // The names of the positions the file has under the built-in one's, as each is spelled.
+    private static HashSet<string> SavedDefaults(JsonObject node) =>
+    [
+        .. ((node["park"] as JsonObject)?["positions"] as JsonArray ?? [])
+            .Select(p => Text((p as JsonObject)?["name"])).OfType<string>().Where(DefaultPark.Is)
+    ];
+
+    // A limit or the watchdog that named a position saved as Default, which reading has had to take away, is reset as
+    // for a position of any other name. Its name now stands for the built-in one, and a mount that would have stopped
+    // must not slew there by itself. A name that no position in the file had is the built-in one's, by the spelling
+    // that DefaultPark.Settle goes by.
+    private static IEnumerable<SettingsProblem> NamingALostDefault(SlotSettings slot, HashSet<string> defaults)
+    {
+        bool Lost(string? name) =>
+            name is not null && defaults.Contains(name) && slot.Park.Positions.All(p => p.Name != name);
+        const string why = "The Default park position it named could not be read";
+        if (slot.LimitActions.Meridian == LimitAction.Park && Lost(slot.LimitActions.MeridianPark))
+            yield return new("limitActions.meridianPark", why);
+        if (slot.LimitActions.Horizon == LimitAction.Park && Lost(slot.LimitActions.HorizonPark))
+            yield return new("limitActions.horizonPark", why);
+        if (Lost(slot.Watchdog.ParkName)) yield return new("watchdog.parkName", why);
     }
 
     // The slot with no saved position under the built-in one's name, saying what each is called now.

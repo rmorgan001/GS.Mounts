@@ -240,6 +240,68 @@ public sealed class SettingsValueTests : IDisposable
         settings.LoadMessages.ShouldBeEmpty();
     }
 
+    // A mount that used to stop must not start to slew by itself to a place its owner did not choose.
+    [Fact]
+    public void A_limit_and_the_watchdog_that_named_a_Default_too_damaged_to_read_do_not_park_at_the_built_in_one()
+    {
+        Content(NamingDefault(Position("Default", 450, 20), "Default"));
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.Park.Positions.ShouldBeEmpty();
+        read.LimitActions.ShouldBe(new LimitActionSettings());
+        read.LimitActions.Meridian.ShouldBe(LimitAction.StopTracking);
+        read.LimitActions.Horizon.ShouldBe(LimitAction.StopTracking);
+        read.Watchdog.ParkName.ShouldBeNull();
+        read.Park.Name.ShouldBeNull();
+        read.Park.AtPark.ShouldBeFalse("still parked, at angles that could not be used");
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 park.positions[0]"));
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 limitActions.meridianPark: \"Default\" -> "));
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 watchdog.parkName: \"Default\" -> "));
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 is no longer taken to be parked"));
+        settings.ResetSlots.ShouldBe([1]);
+    }
+
+    [Theory]
+    [InlineData("meridian")]
+    [InlineData("horizon")]
+    public void One_limit_alone_that_named_a_Default_too_damaged_to_read_stops(string limit)
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher", "park": { "positions": [ {{Position("Default", 450, 20)}} ] },
+              "limitActions": { "{{limit}}": "park", "{{limit}}Park": "Default" } }
+            """);
+
+        Open().GetSlot(1).LimitActions.ShouldBe(new LimitActionSettings());
+    }
+
+    // It never named the damaged one: with that spelling it has always been no saved position.
+    [Theory]
+    [InlineData("Roof", "Default")]
+    [InlineData("Default", "default")]
+    public void A_Default_that_named_no_position_in_the_file_is_the_built_in_one_though_one_is_damaged(
+        string damaged, string named)
+    {
+        Content(NamingDefault(Position(damaged, 450, 20), named));
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Positions.ShouldBeEmpty();
+        (read.LimitActions.Meridian, read.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default"));
+        (read.LimitActions.Horizon, read.LimitActions.HorizonPark).ShouldBe((LimitAction.Park, "Default"));
+        read.Watchdog.ParkName.ShouldBe("Default");
+    }
+
+    // One position is saved, and everything that can name one gives the same name.
+    private static string NamingDefault(string position, string named) => $$"""
+        { "slot": 1, "driverId": "SkyWatcher",
+          "park": { "positions": [ {{position}} ], "name": "{{named}}", "atPark": true },
+          "limitActions": { "meridian": "park", "meridianPark": "{{named}}",
+                            "horizon": "park", "horizonPark": "{{named}}" },
+          "watchdog": { "parkName": "{{named}}" } }
+        """;
+
     [Fact]
     public void Reading_again_gives_the_same()
     {
