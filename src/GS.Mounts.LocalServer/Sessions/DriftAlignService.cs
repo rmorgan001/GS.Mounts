@@ -1138,6 +1138,9 @@ public sealed class DriftAlignService : IDisposable
         var hidden = shows < PolarError.LeastShown;
         var done = Under(settings.TargetAccuracyArcminutes, refraction);
         var reference = !hidden && Under(Math.Max(settings.TargetAccuracyArcminutes, refraction), 0);
+        // Under the target by itself, refraction counted, but not by what the noise could hide: it is the noise that
+        // keeps the stage from being done, and the card, which has it measured again, says so.
+        var held = !done && error + refraction < settings.TargetAccuracyArcminutes;
         var latitude = Math.Cos(info.LatitudeDegrees * Math.PI / 180);
         NudgeAdvice? advice;
         lock (_gate)
@@ -1151,7 +1154,7 @@ public sealed class DriftAlignService : IDisposable
             _refraction = altitude ? refraction : null;
             _baseTurn = !altitude && latitude > 0.05 ? error / latitude : null;
             _note = hidden ? DriftNote.StarShowsTooLittle
-                : fit.Noisy && !reference ? DriftNote.Noisy
+                : fit.Noisy && (!reference || held) ? DriftNote.Noisy
                 : error > PolarError.LargeArcminutes ? DriftNote.LargeError : DriftNote.None;
             Phase = done ? DriftPhase.Done : DriftPhase.Adjusting;
             if (!done) _again = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

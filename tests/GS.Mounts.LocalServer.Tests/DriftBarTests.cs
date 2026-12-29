@@ -689,6 +689,13 @@ public sealed class DriftBarTests
 
         foreach (var name in new[] { "DriftRefraction", "DriftHelpStages", "DriftStep6" })
             said[name].ShouldContain(status, Case.Sensitive, name);
+        // A whole sentence in these: bare among other words it would read as a remark.
+        var marked = language switch
+        {
+            "de-DE" => $"„{status}“", "fr-FR" => $"« {status} »", "it-IT" => $"«{status}»", _ => status
+        };
+        said["DriftHelpStages"].ShouldContain(marked);
+        said["DriftStep6"].ShouldContain(marked);
         var section = heading is null
             ? File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", $"Help{help}.razor"))
             : HelpSection(help, heading);
@@ -706,6 +713,9 @@ public sealed class DriftBarTests
 
         (await Front(state)).ShouldContain("press Stop there, and it shows As near as can be measured.");
         (await Front(state with { Note = DriftNote.StarShowsTooLittle })).ShouldNotContain("press Stop there");
+        // The note is of PHD2 while it is gone, whatever the star showed.
+        (await Front(state with { Phase = DriftPhase.Paused, Note = DriftNote.ConnectionLost }))
+            .ShouldNotContain("press Stop there");
     }
 
     // The mount's tracking is another thing, and goes on.

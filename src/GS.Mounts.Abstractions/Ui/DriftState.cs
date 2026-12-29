@@ -64,7 +64,7 @@ public enum DriftNote
     PhdNotRunning,
     /// <summary>PHD2 is not connected to its camera and mount.</summary>
     PhdNotConnected,
-    /// <summary>PHD2 has no calibration; it is never asked for one.</summary>
+    /// <summary>PHD2 has no calibration, or is making one; it is never asked for one.</summary>
     PhdNotCalibrated,
     /// <summary>PHD2 refused or failed a call, and it is none of those below; the detail is its message.</summary>
     PhdFailed,

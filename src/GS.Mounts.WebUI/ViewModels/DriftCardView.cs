@@ -70,7 +70,7 @@ public enum DriftBarKind
     Paused,
     /// <summary>It could not go on.</summary>
     Ended,
-    /// <summary>The error is under the target accuracy.</summary>
+    /// <summary>The stage is done, or none runs and both are done or as near as can be measured.</summary>
     Done
 }
 

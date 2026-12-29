@@ -3265,7 +3265,7 @@
   <data name="DriftHelpConfirm" xml:space="preserve"><value>赤道仪转向所示的星。请先确认线缆和镜筒不会受阻。</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>结束该阶段，赤道仪不移动。</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>连接 PHD2 并恢复赤纬导星。此后你自己修改过的设置保持不变。</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中、完成或已到能测量的极限。完成表示低于目标精度。最后一种在数值已到极限的阶段结束后显示（按“停止”或赤道仪转向），同样算作完成。</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中、完成或已到能测量的极限。完成表示低于目标精度。数值已到能测量极限的阶段，无论是按“停止”，还是因赤道仪被移动或停止跟踪而结束，都会显示最后这种状态，同样算作完成。</value></data>
   <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动调节螺丝前后的测量来判断方向。小到与零无法区分的误差会显示为“已到本次测量能分辨的极限”。“上次测得”表示该数值来自按下“重新测量”之前，或来自已停止或失败的阶段：它不是现在的误差，因此不给出转动方向。</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>漂移图</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>每个点是某一帧中该星的赤纬偏移；穿过它们的直线就是漂移。直线越陡，误差越大。</value></data>

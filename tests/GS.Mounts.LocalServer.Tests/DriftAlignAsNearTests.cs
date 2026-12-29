@@ -105,6 +105,25 @@ public sealed partial class DriftAlignTests
                 $"Drift {StageOf(by)}: stopped as near as can be measured, error {error:0.0} arcmin")]);
     }
 
+    // Over refraction and under the target with refraction against it, but the noise could hide more than what is left:
+    // the card has it measured again, and the note is its reason.
+    [Fact]
+    public void An_altitude_figure_under_the_target_that_noise_keeps_from_being_done_is_said_to_be_noisy()
+    {
+        _time = new FakeTimeProvider();
+        _settings = _settings with { TargetAccuracyArcminutes = 10 };
+        MeasuringAltitude();
+        Feed(DriftOf(5), noise: 1.5);
+        WaitFor(DriftPhase.Adjusting);
+
+        var state = Service.Read();
+        state.Fit!.Noisy.ShouldBeTrue();
+        state.AsNearAsCanBeMeasured.ShouldBeFalse();
+        (state.ErrorArcminutes!.Value + state.RefractionArcminutes!.Value).ShouldBeLessThan(10);
+        CardTitle().ShouldBe("Press Measure again without turning the altitude knob");
+        state.Note.ShouldBe(DriftNote.Noisy);
+    }
+
     [Fact]
     public void A_stage_stopped_with_an_ordinary_figure_is_not_finished()
     {
