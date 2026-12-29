@@ -248,9 +248,11 @@ public sealed class DriftBarTests
     [Fact]
     public void The_bar_and_the_mark_take_their_colours_from_the_theme()
     {
-        var css = File.ReadAllLines(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
+        var css = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", "app.css"));
 
-        var rules = css.Where(l => l.Contains(".drift-bar") || l.Contains(".drift-alignment button.next")).ToArray();
+        // Whole rules, which may run over several lines.
+        var rules = Regex.Matches(css, @"^[^\r\n{}]*(\.drift-bar|\.drift-alignment button\.next)[^{}]*\{[^}]*\}",
+            RegexOptions.Multiline).Select(m => m.Value).ToArray();
 
         rules.Length.ShouldBeGreaterThan(6);
         rules.ShouldAllBe(l => !Regex.IsMatch(l, "#[0-9a-fA-F]{3}|rgba?\\(|hsla?\\("));
@@ -327,12 +329,65 @@ public sealed class DriftBarTests
     public async Task After_a_later_result_the_bar_names_the_knob_and_leaves_the_way_to_the_advice(
         DriftStage stage, string words)
     {
-        foreach (var advice in Enum.GetValues<NudgeAdvice>())
+        foreach (var advice in Enum.GetValues<NudgeAdvice>().Except([NudgeAdvice.AsNearAsMeasured]))
             (await Bar(At(DriftPhase.Adjusting, stage) with { ErrorArcminutes = 6, Advice = advice }))
                 .Title.ShouldBe(words, advice.ToString());
         // Measure again has just been pressed: the figure is the last one, and the way to turn has gone with it.
         (await Bar(At(DriftPhase.Adjusting, stage) with { LastErrorArcminutes = 6 })).Title.ShouldBe(words);
     }
+
+    // The bar and the words beside the figure must not disagree: here those say to stop, or say no way to turn.
+    [Theory]
+    [InlineData(DriftStage.Azimuth)]
+    [InlineData(DriftStage.Altitude)]
+    public async Task A_figure_as_near_as_can_be_measured_turns_nothing_and_marks_neither_button(DriftStage stage)
+    {
+        var state = At(DriftPhase.Adjusting, stage) with { ErrorArcminutes = 3 };
+        DriftState[] near =
+        [
+            state with { Advice = NudgeAdvice.AsNearAsMeasured },
+            state with { RefractionArcminutes = 3 }, // a first result
+            state with { RefractionArcminutes = 3.9, Advice = NudgeAdvice.TurnOtherWay }
+        ];
+        foreach (var at in near)
+        {
+            var page = await Front(at);
+            var bar = await Bar(at);
+            (bar.Kind, bar.Title).ShouldBe(
+                ("yourturn", "As near as this can measure: press Stop or Measure again"), at.ToString());
+            Marked(page).ShouldBeEmpty("either button is right");
+            page.ShouldNotContain("the other way");
+            Tooltip(page).ShouldBe("Measure the drift again without turning a knob, to check the figure");
+        }
+
+        // More than refraction can read as: there is something to turn again.
+        var over = state with { RefractionArcminutes = 2.9 };
+        (await Bar(over)).Title.ShouldStartWith($"Turn the {stage.ToString().ToLowerInvariant()} knob a little");
+        Marked(await Front(over)).ShouldBe(["Measure again"]);
+    }
+
+    // Its figure is not to be trusted, however small it is: a fresh star comes first.
+    [Theory]
+    [InlineData(DriftStage.Azimuth)]
+    [InlineData(DriftStage.Altitude)]
+    public async Task After_a_star_that_showed_too_little_measuring_again_is_with_a_fresh_star(DriftStage stage)
+    {
+        var state = At(DriftPhase.Adjusting, stage) with
+        {
+            Note = DriftNote.StarShowsTooLittle, ErrorArcminutes = 3, RefractionArcminutes = 4
+        };
+
+        var page = await Front(state);
+
+        Tooltip(page).ShouldBe("Measure the drift again with a fresh star");
+        Marked(page).ShouldBe(["Measure again"]);
+        (await Bar(state)).Title.ShouldStartWith("Press Measure again without turning");
+        Tooltip(await Front(state with { Phase = DriftPhase.Idle }))
+            .ShouldBe("Measure the drift again after turning the knob, and compare");
+    }
+
+    private static string Tooltip(string page) =>
+        Regex.Match(page, "<button\\b[^>]*title=\"([^\"]*)\"[^>]*>\\s*Measure again\\s*</button>").Groups[1].Value;
 
     [Theory]
     [InlineData(NudgeAdvice.KeepTurning, "keep turning the {0} knob this way")]
@@ -367,9 +422,6 @@ public sealed class DriftBarTests
                      At(DriftPhase.Failed, stage), At(DriftPhase.Adjusting, stage) with { Ending = true }
                  })
             Tooltip(await Front(state)).ShouldBe(neither, state.Phase.ToString());
-
-        static string Tooltip(string page) =>
-            Regex.Match(page, "<button\\b[^>]*title=\"([^\"]*)\"[^>]*>\\s*Measure again\\s*</button>").Groups[1].Value;
     }
 
     // One word for the knob in each language, wherever a text is for one stage.
@@ -404,12 +456,38 @@ public sealed class DriftBarTests
     {
         var said = DriftTexts("");
         said.Count.ShouldBeGreaterThan(100);
-        said.Where(t => t.Value.Contains("adjuster", StringComparison.OrdinalIgnoreCase)).Select(t => t.Key).ShouldBeEmpty();
+        said.Where(t => t.Value.Contains("adjuster", StringComparison.OrdinalIgnoreCase))
+            .Select(t => t.Key).ShouldBeEmpty();
 
-        var help = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", "HelpEn.razor"));
-        var section = Regex.Match(help, "<h3>Drift alignment</h3>(.*?)<h3>", RegexOptions.Singleline).Groups[1].Value;
+        var section = HelpSection("En", "Drift alignment");
         section.ShouldContain("knob");
         section.ShouldNotContain("adjuster");
+    }
+
+    [Fact]
+    public void The_help_says_when_to_turn_nothing()
+    {
+        HelpSection("En", "Drift alignment").ShouldContain("Turn nothing when the card says so");
+        var said = DriftTexts("");
+        said["DriftHelpMeasureAgain"].ShouldContain("press it without turning anything");
+        said["DriftStep5"].ShouldContain("turn no more");
+        said["TourDriftButtonsBody"].ShouldContain("Unless the bar says otherwise");
+        said["TourDriftBarBody"].ShouldContain("When one button comes next");
+    }
+
+    // The mount's tracking is another thing, and goes on.
+    [Fact]
+    public void The_German_help_calls_PHD2s_guiding_Guiding()
+    {
+        var section = HelpSection("De", "Driftmethode");
+        section.ShouldContain("das Guiding gestoppt wird");
+        section.ShouldNotMatch("Deklinations-?[Nn]achführung");
+    }
+
+    private static string HelpSection(string language, string heading)
+    {
+        var help = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", $"Help{language}.razor"));
+        return Regex.Match(help, $"<h3>{heading}</h3>(.*?)</ol>", RegexOptions.Singleline).Groups[1].Value;
     }
 
     // The drift alignment's own strings, by their names.

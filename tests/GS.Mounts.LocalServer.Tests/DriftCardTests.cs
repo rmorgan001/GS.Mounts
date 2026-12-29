@@ -172,8 +172,8 @@ public sealed class DriftCardTests
         };
         keys.AddRange(new[]
             {
-                "BothDone", "AltitudeNext", "FindingAgain", "MeasureFreshAzimuth", "MeasureFreshAltitude", "Try", "DoneShowsLittle", "OnceMore", "Next",
-                "Detail", "DoneCheck", "PuttingBack"
+                "BothDone", "AltitudeNext", "FindingAgain", "MeasureFreshAzimuth", "MeasureFreshAltitude", "Try",
+                "DoneShowsLittle", "OnceMore", "Next", "Detail", "DoneCheck", "PuttingBack"
             }
             .Select(n => "DriftBar" + n));
         foreach (var stage in Enum.GetValues<DriftStage>())
@@ -182,6 +182,12 @@ public sealed class DriftCardTests
             keys.AddRange(states.Select(DriftCardView.PhaseKey));
             keys.AddRange(states.Select(s => DriftCardView.PhaseKey(s with { Advice = NudgeAdvice.Unclear })));
             keys.AddRange(states.Select(DriftCardView.MeasureAgainHintKey));
+            var near = new DriftState
+            {
+                Phase = DriftPhase.Adjusting, Stage = stage, ErrorArcminutes = 1, Advice = NudgeAdvice.AsNearAsMeasured
+            };
+            keys.AddRange([DriftCardView.PhaseKey(near), DriftCardView.MeasureAgainHintKey(near)]);
+            keys.Add(DriftCardView.MeasureAgainHintKey(near with { Note = DriftNote.StarShowsTooLittle }));
             keys.AddRange(Enum.GetValues<DriftNote>().Select(n => DriftCardView.NoteKey(n, stage)).OfType<string>());
             keys.AddRange(Enum.GetValues<NudgeAdvice>().Select(a => DriftCardView.AdviceKey(a, stage)));
         }

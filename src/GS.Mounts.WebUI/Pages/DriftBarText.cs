@@ -44,6 +44,8 @@ public static class DriftBarText
             DriftPhase.Adjusting when again =>
                 text[DriftCardView.ForStage("DriftBarMeasureFresh", state.Stage),
                     Button(text, DriftButton.MeasureAgain)],
+            DriftPhase.Adjusting when DriftCardView.AsNearAsCanBeMeasured(state) =>
+                text[DriftCardView.PhaseKey(state), text["Stop"], Button(text, DriftButton.MeasureAgain)],
             DriftPhase.Done when DriftCardView.BothDone(state) => text["DriftBarBothDone"],
             DriftPhase.Done or DriftPhase.Failed => text[DriftCardView.PhaseKey(state), Stage(text, state)],
             _ => text[DriftCardView.PhaseKey(state)]

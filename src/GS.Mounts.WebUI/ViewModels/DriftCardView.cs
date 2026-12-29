@@ -120,8 +120,18 @@ public static class DriftCardView
     /// lets it be told.
     /// </summary>
     public static bool Advises(DriftState state, DriftSettings settings) =>
-        state.Advice is not null && !UnderTarget(state, settings)
-        && !(state.ErrorArcminutes <= state.RefractionArcminutes);
+        state.Advice is not null && !UnderTarget(state, settings) && !LostInRefraction(state);
+
+    // No larger than what refraction alone can read as.
+    private static bool LostInRefraction(DriftState state) => state.ErrorArcminutes <= state.RefractionArcminutes;
+
+    /// <summary>
+    /// The figure is as near as this can measure, so there is nothing to turn: the advice says so, or it is lost in
+    /// refraction, when no advice is shown. Not so by a star that showed too little, whose figure is not to be trusted.
+    /// </summary>
+    public static bool AsNearAsCanBeMeasured(DriftState state) =>
+        state.Note != DriftNote.StarShowsTooLittle
+        && (state.Advice == NudgeAdvice.AsNearAsMeasured || LostInRefraction(state));
 
     /// <summary>A stage's last error, as the panel shows it, or null before there is one.</summary>
     public static string? Error(DriftStageState stage) => stage.ErrorArcminutes is { } e ? Arcminutes(e) : null;
@@ -135,10 +145,12 @@ public static class DriftCardView
 
     /// <summary>
     /// The resource key of the words for the phase. While adjusting they name the stage's knob, and after a result with
-    /// nothing before it to be compared with, they say that it may be turned either way.
+    /// nothing before it to be compared with, they say that it may be turned either way. With the figure as near as can
+    /// be measured they turn nothing.
     /// </summary>
     public static string PhaseKey(DriftState state) =>
         state.Phase != DriftPhase.Adjusting ? "DriftPhase" + state.Phase
+        : AsNearAsCanBeMeasured(state) ? "DriftPhaseAdjustingAsNear"
         : ForStage(NothingToCompare(state) ? "DriftPhaseAdjustingFirst" : "DriftPhaseAdjusting", state.Stage);
 
     // The figure stands and came with no advice. Once Measure again is pressed the advice goes too, but the figure is
@@ -166,11 +178,14 @@ public static class DriftCardView
         // The one that turns nothing names no knob.
         advice == NudgeAdvice.AsNearAsMeasured ? "DriftAdvice" + advice : ForStage("DriftAdvice" + advice, stage);
 
-    /// <summary>The key of Measure again's tooltip, which names the knob while a stage runs.</summary>
+    /// <summary>
+    /// The key of Measure again's tooltip, which names the knob while a stage runs, unless none is to be turned.
+    /// </summary>
     public static string MeasureAgainHintKey(DriftState state) =>
-        state is { Running: true, Ending: false, Stage: { } stage }
-            ? ForStage("HintDriftMeasureAgain", stage)
-            : "HintDriftMeasureAgain";
+        state is not { Running: true, Ending: false, Stage: { } stage } ? "HintDriftMeasureAgain"
+        : state.Note == DriftNote.StarShowsTooLittle ? "HintDriftMeasureAgainFresh"
+        : AsNearAsCanBeMeasured(state) ? "HintDriftMeasureAgainCheck"
+        : ForStage("HintDriftMeasureAgain", stage);
 
     /// <summary>The key for a stage's status.</summary>
     public static string StatusKey(DriftStatus status) => "DriftStatus" + status;
@@ -212,7 +227,9 @@ public static class DriftCardView
     public static DriftButton? NextButton(DriftState state) => state.Phase switch
     {
         DriftPhase.AwaitingConfirm => Confirming(state) ? DriftButton.Slew : null,
-        DriftPhase.Adjusting => CanMeasureAgain(state) ? DriftButton.MeasureAgain : null,
+        // As near as can be measured, Stop and Measure again are both right, so neither is marked.
+        DriftPhase.Adjusting =>
+            CanMeasureAgain(state) && !AsNearAsCanBeMeasured(state) ? DriftButton.MeasureAgain : null,
         _ => CanStart(state) ? NextStart(state) : null
     };
 

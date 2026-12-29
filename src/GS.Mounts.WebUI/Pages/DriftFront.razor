@@ -7,8 +7,8 @@
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 
-@* The drift alignment: PHD2's link, the two stages and how far each has got, what to do next, the error and which way to
-   turn, the drift plot and the buttons. The mount slews only after the question here is answered. *@
+@* The drift alignment: PHD2's link, the two stages and how far each has got, what to do next, the error and which way
+   to turn, the drift plot and the buttons. The mount slews only after the question here is answered. *@
 @{
     var stageName = State.Stage is { } current ? StageName(current) : "";
     var accurate = DriftCardView.UnderTarget(State, Settings);
@@ -112,7 +112,9 @@
             }
             <div class="row">
                 <FieldHelp About="@Text["DriftConfirm"]" Note="@Text["DriftHelpConfirm"]">
-                    <button type="button" class="go @Mark(DriftButton.Slew)" @onclick="() => Confirm()" title="@Text["HintDriftConfirm"]">@Text["DriftConfirm"]</button>
+                    <button type="button" class="go @Mark(DriftButton.Slew)"
+                            @onclick="() => Confirm()"
+                            title="@Text["HintDriftConfirm"]">@Text["DriftConfirm"]</button>
                 </FieldHelp>
                 <FieldHelp About="@Text["Cancel"]" Note="@Text["DriftHelpCancel"]">
                     <button type="button" @onclick="() => Stop()" title="@Text["HintDriftConfirmCancel"]">@Text["Cancel"]</button>
@@ -143,15 +145,21 @@
     </FieldHelp>
     <div class="drift-buttons row button-help">
         <FieldHelp About="@Text["DriftStartAzimuth"]" Note="@Text["DriftHelpStartAzimuth"]">
-            <button type="button" class="@Mark(DriftButton.StartAzimuth)" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Azimuth)"
+            <button type="button" class="@Mark(DriftButton.StartAzimuth)"
+                    disabled="@(!DriftCardView.CanStart(State))"
+                    @onclick="() => Start(DriftStage.Azimuth)"
                     title="@Text["HintDriftStartAzimuth"]">@Text["DriftStartAzimuth"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["DriftStartAltitude"]" Note="@Text["DriftHelpStartAltitude"]">
-            <button type="button" class="@Mark(DriftButton.StartAltitude)" disabled="@(!DriftCardView.CanStart(State))" @onclick="() => Start(DriftStage.Altitude)"
+            <button type="button" class="@Mark(DriftButton.StartAltitude)"
+                    disabled="@(!DriftCardView.CanStart(State))"
+                    @onclick="() => Start(DriftStage.Altitude)"
                     title="@Text["HintDriftStartAltitude"]">@Text["DriftStartAltitude"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["DriftMeasureAgain"]" Note="@Text["DriftHelpMeasureAgain"]">
-            <button type="button" class="@Mark(DriftButton.MeasureAgain)" disabled="@(!DriftCardView.CanMeasureAgain(State))" @onclick="() => Again()"
+            <button type="button" class="@Mark(DriftButton.MeasureAgain)"
+                    disabled="@(!DriftCardView.CanMeasureAgain(State))"
+                    @onclick="() => Again()"
                     title="@Text[DriftCardView.MeasureAgainHintKey(State)]">@Text["DriftMeasureAgain"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["Stop"]" Note="@Text["DriftHelpStop"]">
