@@ -74,7 +74,7 @@ public readonly record struct TrackingGuard(double DegreesWanted, double Allowan
 /// <summary>How a caller wants the side chosen.</summary>
 /// <param name="Rule">The rule to use; null for the mount's setting.</param>
 /// <param name="Guard">What is wanted before the tracking limit; null for no guard.</param>
-public readonly record struct SideChoice(GotoSide? Rule = null, TrackingGuard? Guard = null);
+public readonly record struct GotoSideChoice(GotoSide? Rule = null, TrackingGuard? Guard = null);
 
 /// <summary>Where a slew is to go, and why there.</summary>
 /// <param name="Target">The mount angles to go to.</param>

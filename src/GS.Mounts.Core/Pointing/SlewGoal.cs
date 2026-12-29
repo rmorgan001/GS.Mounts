@@ -52,7 +52,7 @@ public sealed class SlewGoal
     /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
     /// <param name="choice">How a German mount's side is chosen; null to keep its side, with no guard.</param>
     public static SlewGoal Horizontal(
-        AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip, SideChoice? choice = null) =>
+        AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip, GotoSideChoice? choice = null) =>
         ChosenOnce(geometry, _ => geometry.PrimaryFromHorizontal(target), _ => true, forceFlip, choice);
 
     /// <summary>A position on the sky, which moves across the mount as time passes.</summary>
@@ -64,7 +64,7 @@ public sealed class SlewGoal
     /// <param name="choice">How a German mount's side is chosen; null to keep its side, with no guard.</param>
     public static SlewGoal Equatorial(
         AxisGeometry geometry, EquatorialCoordinates target, Func<DateTime, double> localSiderealHours,
-        double? minimumAltitudeDegrees, bool forceFlip, SideChoice? choice = null)
+        double? minimumAltitudeDegrees, bool forceFlip, GotoSideChoice? choice = null)
     {
         double HourAngle(DateTime utc) =>
             SiderealTime.HourAngleHours(localSiderealHours(utc), target.RightAscensionHours);
@@ -86,9 +86,9 @@ public sealed class SlewGoal
     // where they are.
     private static SlewGoal ChosenOnce(
         AxisGeometry geometry, Func<DateTime, AxisPosition> primary, Func<DateTime, bool> accepted, bool forceFlip,
-        SideChoice? choice)
+        GotoSideChoice? choice)
     {
-        var rule = choice ?? new SideChoice(GotoSide.KeepCurrent);
+        var rule = choice ?? new GotoSideChoice(GotoSide.KeepCurrent);
         SlewGoal goal = null!;
         goal = new SlewGoal(
             (utc, current) =>

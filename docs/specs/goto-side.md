@@ -592,7 +592,8 @@ wording there differs from the wording above, use the words there.
   same name in both hemispheres, and the sentence is corrected (Task 2).
 - 2026-12-29: the choice is made by a new member, `AxisGeometry.Decide`, which returns the reason with the target.
   `GermanTarget`, named above, is now `GermanDecision`. `SlewTarget` keeps its form and always uses the Keep current
-  side rule (Task 2).
+  side rule (Task 2). How a caller wants the side chosen is a `GotoSideChoice`, and not the plan's `SideChoice`: drift
+  alignment already has a type of that name, and a file using both would not build (Task 3).
 - 2026-12-29: the plan tested that Shortest move skips the rule for the pole by a GoTo from home to 20 minutes east,
   ending counterweight-up. From home, with the RA axis at 90°, the normal side is always the nearer one (85° against
   95° there). The test starts at the pole with the RA axis at 30° (150° in the south). No rule or table row changed

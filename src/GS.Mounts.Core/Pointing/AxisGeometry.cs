@@ -233,7 +233,7 @@ public sealed class AxisGeometry(GeometryOptions options)
     /// </summary>
     /// <remarks>The mount's setting for the side is not looked at: see <see cref="Decide"/>.</remarks>
     public AxisPosition? SlewTarget(AxisPosition primary, AxisPosition current, bool forceFlip = false) =>
-        Decide(primary, current, new SideChoice(GotoSide.KeepCurrent), forceFlip)?.Target;
+        Decide(primary, current, new GotoSideChoice(GotoSide.KeepCurrent), forceFlip)?.Target;
 
     /// <summary>
     /// The mount angles a slew should go to, with the reason for the side. Only a German mount has the choice made as
@@ -246,7 +246,7 @@ public sealed class AxisGeometry(GeometryOptions options)
     /// <param name="choice">How the side is to be chosen; by the mount's setting and with no guard if not given.</param>
     /// <param name="forceFlip">Take the other side, where there is one.</param>
     public SideDecision? Decide(
-        AxisPosition primary, AxisPosition current, SideChoice choice = default, bool forceFlip = false)
+        AxisPosition primary, AxisPosition current, GotoSideChoice choice = default, bool forceFlip = false)
     {
         if (options.Mode == AlignmentMode.GermanPolar) return GermanDecision(primary, current, choice, forceFlip);
         var target = options.Mode == AlignmentMode.Polar
@@ -278,18 +278,18 @@ public sealed class AxisGeometry(GeometryOptions options)
     {
         if (options.Mode == AlignmentMode.AltAz) return PierSide.Unknown;
         var decision = DestinationDecision(
-            hourAngleHours, declinationDegrees, current, new SideChoice(GotoSide.KeepCurrent));
+            hourAngleHours, declinationDegrees, current, new GotoSideChoice(GotoSide.KeepCurrent));
         return decision is null ? PierSide.Unknown : SideOfPier(MountToApp(decision.Target));
     }
 
     /// <summary>Where a slew to this target would end and why; null when it cannot be reached.</summary>
     public SideDecision? DestinationDecision(
-        double hourAngleHours, double declinationDegrees, AxisPosition current, SideChoice choice) =>
+        double hourAngleHours, double declinationDegrees, AxisPosition current, GotoSideChoice choice) =>
         Decide(PrimaryFromHourAngle(hourAngleHours, declinationDegrees), current, choice);
 
     // A choice exists only when both solutions are inside the flip limits. The primary is the normal side.
     private SideDecision GermanDecision(
-        AxisPosition primary, AxisPosition current, SideChoice choice, bool forceFlip)
+        AxisPosition primary, AxisPosition current, GotoSideChoice choice, bool forceFlip)
     {
         var allowance = choice.Guard?.AllowanceDegrees ?? 0;
         var currentApp = MountToApp(current);

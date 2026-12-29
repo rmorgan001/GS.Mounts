@@ -48,7 +48,7 @@ public sealed class GotoSideTests
         foreach (var option in Enum.GetValues<GotoSide>())
         {
             var (geometry, current, target) = Arrange(@case, option, latitude, mirrored);
-            var decision = geometry.Decide(target, current, new SideChoice())!;
+            var decision = geometry.Decide(target, current, new GotoSideChoice())!;
             Letter(geometry, decision.Target).ShouldBe(
                 sides[(int)option], $"{@case} {option} {latitude} mirrored {mirrored}");
         }
@@ -66,7 +66,7 @@ public sealed class GotoSideTests
         {
             var (geometry, current, target) = Arrange("7", option, latitude, mirrored);
 
-            var decision = geometry.Decide(target, current, new SideChoice(null, TenMinutes))!;
+            var decision = geometry.Decide(target, current, new GotoSideChoice(null, TenMinutes))!;
 
             Letter(geometry, decision.Target).ShouldBe('N');
             decision.Reason.ShouldBe(why);
@@ -109,7 +109,7 @@ public sealed class GotoSideTests
         {
             var (geometry, current, target) = Arrange("7", GotoSide.KeepCurrent, latitude, mirrored);
 
-            var decision = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(wanted, 0)))!;
+            var decision = geometry.Decide(target, current, new GotoSideChoice(Guard: new TrackingGuard(wanted, 0)))!;
 
             Letter(geometry, decision.Target).ShouldBe(side);
             decision.Guarded.ShouldBe(side == 'N');
@@ -124,7 +124,7 @@ public sealed class GotoSideTests
         {
             var (geometry, current, target) = Arrange("7", GotoSide.KeepCurrent, latitude, mirrored);
 
-            var decision = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(2.507, 10)))!;
+            var decision = geometry.Decide(target, current, new GotoSideChoice(Guard: new TrackingGuard(2.507, 10)))!;
 
             Letter(geometry, decision.Target).ShouldBe('U');
             decision.Guarded.ShouldBeFalse();
@@ -139,7 +139,7 @@ public sealed class GotoSideTests
         {
             var (geometry, _, target) = Arrange("7", option, latitude, mirrored);
 
-            var decision = geometry.Decide(target, target, new SideChoice(null, TenMinutes), forceFlip: true)!;
+            var decision = geometry.Decide(target, target, new GotoSideChoice(null, TenMinutes), forceFlip: true)!;
 
             Letter(geometry, decision.Target).ShouldBe('U');
             decision.Reason.ShouldBe(SideReason.ForcedFlip);
@@ -154,7 +154,7 @@ public sealed class GotoSideTests
         {
             var (geometry, current, target) = Arrange("west0-east", option, latitude, mirrored);
 
-            var decision = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(2.507, 10)))!;
+            var decision = geometry.Decide(target, current, new GotoSideChoice(Guard: new TrackingGuard(2.507, 10)))!;
 
             decision.Guarded.ShouldBeFalse();
             decision.AheadNormalDegrees.ShouldBe(17.5, 1e-9);
@@ -172,7 +172,7 @@ public sealed class GotoSideTests
             var geometry = Geometry(option, latitude, west: 0, mirrored: mirrored);
 
             var decision = geometry.Decide(
-                Target(geometry, -1.0 / 15), DefaultPositions.Home(geometry), new SideChoice(null, TenMinutes))!;
+                Target(geometry, -1.0 / 15), DefaultPositions.Home(geometry), new GotoSideChoice(null, TenMinutes))!;
 
             Letter(geometry, decision.Target).ShouldBe('U');
             decision.Reason.ShouldBe(SideReason.Guard);
@@ -190,7 +190,7 @@ public sealed class GotoSideTests
             var geometry = Geometry(option, latitude, east: 0, west: 0, mirrored: mirrored);
             var target = Target(geometry, -1.0 / 15);
 
-            var decision = geometry.Decide(target, Park(geometry), new SideChoice(null, TenMinutes))!;
+            var decision = geometry.Decide(target, Park(geometry), new GotoSideChoice(null, TenMinutes))!;
 
             decision.Target.ShouldBe(target);
             decision.Reason.ShouldBe(SideReason.OutsideLimits);
@@ -208,14 +208,14 @@ public sealed class GotoSideTests
         {
             var (geometry, current, target) = Arrange("12", GotoSide.KeepCurrent, latitude, mirrored);
 
-            var before = geometry.Decide(target, current, new SideChoice(null, TenMinutes))!;
+            var before = geometry.Decide(target, current, new GotoSideChoice(null, TenMinutes))!;
 
             Letter(geometry, before.Target).ShouldBe('U');
             before.Guarded.ShouldBeFalse();
             before.AheadOtherDegrees!.Value.ShouldBe(202.5, 1e-9);
 
             var past = Target(geometry, -(12 - 14.0 / 15), 70);
-            var after = geometry.Decide(past, geometry.Alternate(past), new SideChoice(null, TenMinutes))!;
+            var after = geometry.Decide(past, geometry.Alternate(past), new GotoSideChoice(null, TenMinutes))!;
 
             Letter(geometry, after.Target).ShouldBe('N');
             after.Reason.ShouldBe(SideReason.Guard);
@@ -393,7 +393,7 @@ public sealed class GotoSideTests
         {
             var (geometry, current, target) = Arrange("1", GotoSide.Shortest, latitude);
 
-            var decision = geometry.Decide(target, current, new SideChoice(GotoSide.Normal))!;
+            var decision = geometry.Decide(target, current, new GotoSideChoice(GotoSide.Normal))!;
 
             Letter(geometry, decision.Target).ShouldBe('N');
             decision.Reason.ShouldBe(SideReason.Normal);
@@ -410,7 +410,7 @@ public sealed class GotoSideTests
 
             Letter(geometry, geometry.SlewTarget(target, current)!.Value).ShouldBe('U');
             geometry.DestinationSideOfPier(0.5, declination, current).ShouldBe(PierSide.West);
-            var decision = geometry.DestinationDecision(0.5, declination, current, new SideChoice())!;
+            var decision = geometry.DestinationDecision(0.5, declination, current, new GotoSideChoice())!;
             Letter(geometry, decision.Target).ShouldBe('N');
             decision.ShouldBe(geometry.Decide(target, current));
         }
@@ -432,7 +432,7 @@ public sealed class GotoSideTests
             (down.Target, down.Reason).ShouldBe((normal, SideReason.ForcedFlip));
         }
         HoldToRecord(c => c.Geometry.Options.Mode == AlignmentMode.GermanPolar && c.ForceFlip,
-            ("Decide", c => c.Geometry.Decide(c.Target, c.Current, new SideChoice(option), c.ForceFlip)?.Target));
+            ("Decide", c => c.Geometry.Decide(c.Target, c.Current, new GotoSideChoice(option), c.ForceFlip)?.Target));
     }
 
     // The real degrees, whether there is a guard or not; its allowance is added.
@@ -444,7 +444,7 @@ public sealed class GotoSideTests
             var (geometry, current, target) = Arrange("2", GotoSide.KeepCurrent, latitude);
 
             var alone = geometry.Decide(target, current)!;
-            var allowed = geometry.Decide(target, current, new SideChoice(Guard: new TrackingGuard(0, 10)))!;
+            var allowed = geometry.Decide(target, current, new GotoSideChoice(Guard: new TrackingGuard(0, 10)))!;
 
             alone.AheadNormalDegrees.ShouldBe(187.5, 1e-9);
             alone.AheadOtherDegrees!.Value.ShouldBe(7.5, 1e-9);
@@ -458,7 +458,7 @@ public sealed class GotoSideTests
     {
         HoldToRecord(c => c.Geometry.Options.Mode != AlignmentMode.GermanPolar, ("Decide", c =>
         {
-            var decision = c.Geometry.Decide(c.Target, c.Current, new SideChoice(option), c.ForceFlip);
+            var decision = c.Geometry.Decide(c.Target, c.Current, new GotoSideChoice(option), c.ForceFlip);
             if (decision is null) return null;
             decision.Reason.ShouldBe(SideReason.OutsideLimits);
             decision.OtherSide.ShouldBeNull();
@@ -469,7 +469,7 @@ public sealed class GotoSideTests
     [Fact]
     public void Keep_current_side_with_no_guard_chooses_as_the_version_before_did() => HoldToRecord(_ => true,
         ("Decide", c => c.Geometry.Decide(
-            c.Target, c.Current, new SideChoice(GotoSide.KeepCurrent), c.ForceFlip)?.Target),
+            c.Target, c.Current, new GotoSideChoice(GotoSide.KeepCurrent), c.ForceFlip)?.Target),
         ("SlewTarget", c => c.Geometry.SlewTarget(c.Target, c.Current, c.ForceFlip)));
 
     // The name goes by the side of the meridian and is the same in both hemispheres.

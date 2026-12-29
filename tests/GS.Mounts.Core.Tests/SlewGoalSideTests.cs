@@ -17,7 +17,6 @@ using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using Shouldly;
-using SideChoice = GS.Mounts.Core.Pointing.SideChoice;
 
 namespace GS.Mounts.Core.Tests;
 
@@ -123,7 +122,7 @@ public sealed class SlewGoalSideTests
     [Fact]
     public void A_goal_keeps_the_decision_of_its_first_choice()
     {
-        var choice = new SideChoice(Guard: new TrackingGuard(2.507, 0));
+        var choice = new GotoSideChoice(Guard: new TrackingGuard(2.507, 0));
         foreach (var geometry in Germans())
         foreach (var goal in Goals(geometry, 14, forceFlip: false, choice))
         {
@@ -181,10 +180,10 @@ public sealed class SlewGoalSideTests
     // place, and with a forced flip.
     private static void StaysOnTheSideFirstChosen(GotoSide option, bool horizontal)
     {
-        SideChoice?[] choices =
+        GotoSideChoice?[] choices =
         [
-            null, new SideChoice(), new SideChoice(null, new TrackingGuard(2.507, 0)),
-            .. Enum.GetValues<GotoSide>().Select(rule => (SideChoice?)new SideChoice(rule))
+            null, new GotoSideChoice(), new GotoSideChoice(null, new TrackingGuard(2.507, 0)),
+            .. Enum.GetValues<GotoSide>().Select(rule => (GotoSideChoice?)new GotoSideChoice(rule))
         ];
         foreach (var geometry in Germans(option))
         foreach (var hourAngle in new[] { -5.0, 5, 14 })
@@ -212,7 +211,7 @@ public sealed class SlewGoalSideTests
     public void A_goal_told_to_keep_the_counterweight_up_side_is_not_turned_back_by_the_setting()
     {
         foreach (var geometry in Germans(GotoSide.Normal))
-        foreach (var goal in Goals(geometry, 5, forceFlip: false, new SideChoice(GotoSide.KeepCurrent)))
+        foreach (var goal in Goals(geometry, 5, forceFlip: false, new GotoSideChoice(GotoSide.KeepCurrent)))
         {
             var other = geometry.Alternate(Normal(geometry, 5, 20));
 
@@ -248,7 +247,7 @@ public sealed class SlewGoalSideTests
     }
 
     // The equatorial goal and the horizontal one for a target at this hour angle and declination 20 as the slew starts.
-    private static SlewGoal[] Goals(AxisGeometry geometry, double hourAngle, bool forceFlip, SideChoice? choice) =>
+    private static SlewGoal[] Goals(AxisGeometry geometry, double hourAngle, bool forceFlip, GotoSideChoice? choice) =>
     [
         SlewGoal.Equatorial(
             geometry, new(0, Math.Sign(geometry.Options.LatitudeDegrees) * 20),
