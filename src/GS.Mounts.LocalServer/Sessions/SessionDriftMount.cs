@@ -27,7 +27,9 @@ internal sealed class SessionDriftMount(MountSession session, Func<double, doubl
         return new DriftMountInfo(
             mount.Options.Geometry.Mode != AlignmentMode.AltAz, mount.Options.Site.LatitudeDegrees,
             mount.Layer.SiderealTimeHours, mount.Layer.Tracking, mount.Layer.Slewing,
-            at?.SideOfPier ?? PierSide.Unknown, at?.RaDec);
+            at?.SideOfPier ?? PierSide.Unknown, at?.RaDec,
+            // As the ASCOM driver answers Slewing: true until the first poll after the slew.
+            at is null ? null : at.Slew != SlewState.None);
     }
 
     /// <inheritdoc />

@@ -21,6 +21,9 @@ public interface IPhdGuide : IDisposable
     /// <summary>Something PHD2 reported by itself.</summary>
     event Action<PhdEvent>? Notice;
 
+    /// <summary>An event as PHD2 sent it, for the log.</summary>
+    event Action<PhdReport>? Report;
+
     /// <summary>Ends when the connection does.</summary>
     Task Closed { get; }
 

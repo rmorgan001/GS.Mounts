@@ -121,7 +121,7 @@ Implementation notes
 • Drift alignment: DriftAlignService per slot owns the state machine (Idle → Slewing → Acquiring → Settling → Measuring → Reporting → Adjusting → Done) so a measurement survives the browser closing. The card subscribes for state and samples.
 • PHD2 client: Phd2Client with one TcpClient, a reader loop that splits lines, routes events to a channel, and matches method replies by id. Reconnect with back-off; time out method calls after 10 s.
 • Fit: ordinary least squares on (time, Dec offset in arcsec); show slope and R², and flag a poor fit (R² < 0.5) as “noisy: measure longer”.
-• Logging: each stage’s target, samples count, slope, error and the user’s adjust steps go to the session log with the usual high-resolution timestamps.
+• Logging: each stage’s target, samples count, slope, error and the user’s adjust steps go to the session log with the usual high-resolution timestamps. So do the settings it runs with, each phase as it is entered, each slew with its time and where the mount is, each request to PHD2 and its answer, what PHD2 reports by itself in its own words (a star lost, guiding stopped, settling, alerts), each try at reconnecting, and a line about every 10 seconds of a measurement with the star’s quality. No line added for this names the computer PHD2 is on (added 2026-12-29).
 • Simulator: test indoors with the GS.Mounts Simulator slot as PHD2’s mount and PHD2’s own camera simulator, which has a settable polar-alignment error that produces Dec drift.
 Acceptance tests
 [ ] Polar tab appears on equatorial slots; alt-az slots show the “equatorial mounts only” note.

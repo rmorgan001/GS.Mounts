@@ -10,6 +10,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -27,9 +28,11 @@ namespace GS.Mounts.LocalServer.Sessions;
 /// <param name="Slewing">The mount is moving by command.</param>
 /// <param name="Side">The pier side, when known.</param>
 /// <param name="Pointing">Where it says it points, when known.</param>
+/// <param name="SlewingToClients">What an ASCOM client, such as PHD2, reads as slewing, when known.</param>
 public sealed record DriftMountInfo(
     bool Equatorial, double LatitudeDegrees, double SiderealHours, bool Tracking, bool Slewing = false,
-    PierSide Side = PierSide.Unknown, EquatorialCoordinates? Pointing = null);
+    PierSide Side = PierSide.Unknown, EquatorialCoordinates? Pointing = null,
+    bool? SlewingToClients = null);
 
 /// <summary>
 /// Where the guide mode PHD2 is to be put back to is written down before it is turned off, so that a run that ends
@@ -126,6 +129,9 @@ public sealed record DriftOptions
 /// </summary>
 public sealed class DriftAlignService : IDisposable
 {
+    // How often the frames of a measurement are logged.
+    private static readonly TimeSpan BetweenFrameLines = TimeSpan.FromSeconds(10);
+
     private readonly int _slot;
     private readonly Func<DriftSettings> _settings;
     private readonly IDriftMount _mount;
@@ -137,7 +143,18 @@ public sealed class DriftAlignService : IDisposable
 
     // Everything below is guarded by _gate.
     private DriftStage? _stage;
-    private DriftPhase _phase;
+    private DriftPhase Phase
+    {
+        get;
+        set
+        {
+            if (field == value) return;
+            if (field == DriftPhase.Measuring) LogFrames("measurement ended");
+            field = value;
+            Log($"Drift {_stage}: phase {value}");
+            if (value == DriftPhase.Measuring) (_unsaid, _saidAt) = (0, _time.GetTimestamp());
+        }
+    }
     private DriftNote _note;
     private string? _detail, _alert;
     private DriftTargetState? _target;
@@ -165,6 +182,10 @@ public sealed class DriftAlignService : IDisposable
     private ITimer? _lostTimer, _watch;
     private DriftMountInfo? _baseline;
     private long _lastFrame;
+    // The last frame measured, the frames since the last line about them, and when that line was written.
+    private PhdSample _latest;
+    private int _unsaid;
+    private long _saidAt;
     private double? _refraction, _baseTurn;
     private readonly IDecModeNote? _noted;
     private string? _owed;
@@ -233,7 +254,7 @@ public sealed class DriftAlignService : IDisposable
         lock (_gate)
             return new DriftState
             {
-                Stage = _stage, Phase = _phase, Note = _note, Detail = _detail, PhdMessage = _alert, Target = _target,
+                Stage = _stage, Phase = Phase, Note = _note, Detail = _detail, PhdMessage = _alert, Target = _target,
                 Samples = [.. _samples], Fit = _fit, ErrorArcminutes = _error, LastErrorArcminutes = _last, Advice = _advice,
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
                 Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
@@ -243,11 +264,11 @@ public sealed class DriftAlignService : IDisposable
     }
 
     // Called with _gate held.
-    private bool Running => _phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
+    private bool Running => Phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed)
                             || _run is { IsCompleted: false };
 
     // Called with _gate held. A stage that is done or has failed says so at once, before it has put PHD2 back.
-    private bool Ending => _phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed
+    private bool Ending => Phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed
                            && _run is { IsCompleted: false };
 
     /// <summary>
@@ -270,7 +291,7 @@ public sealed class DriftAlignService : IDisposable
         IPhdGuide? client = null;
         try
         {
-            client = await _connect(_settings(), limit.Token).ConfigureAwait(false);
+            client = await Connect(_settings(), "Drift", limit.Token).ConfigureAwait(false);
             if (await client.GetDecGuideModeAsync(limit.Token).ConfigureAwait(false) == "Off")
                 await client.SetDecGuideModeAsync(owed, limit.Token).ConfigureAwait(false);
             Owe(null);
@@ -309,7 +330,7 @@ public sealed class DriftAlignService : IDisposable
             _stopping = false;
             (_modeOff, _started, _finishing, _fresh) = (false, false, false, false);
             _stage = stage;
-            (_phase, _note, _detail, _alert) = (DriftPhase.Preparing, DriftNote.None, null, null);
+            (Phase, _note, _detail, _alert) = (DriftPhase.Preparing, DriftNote.None, null, null);
             (_target, _fit, _previous, _error, _last, _advice, _start) = (null, null, null, null, null, null, null);
             (_refraction, _baseTurn, _baseline) = (null, null, null);
             _samples.Clear();
@@ -326,7 +347,7 @@ public sealed class DriftAlignService : IDisposable
     public void Confirm()
     {
         lock (_gate)
-            if (_phase == DriftPhase.AwaitingConfirm) _confirm?.TrySetResult(true);
+            if (Phase == DriftPhase.AwaitingConfirm) _confirm?.TrySetResult(true);
     }
 
     /// <summary>The person has turned a knob and wants the stage measured again.</summary>
@@ -335,7 +356,7 @@ public sealed class DriftAlignService : IDisposable
         bool adjusted;
         lock (_gate)
         {
-            adjusted = _phase == DriftPhase.Adjusting && _again is { Task.IsCompleted: false };
+            adjusted = Phase == DriftPhase.Adjusting && _again is { Task.IsCompleted: false };
             if (!adjusted) return;
             // The knob has been turned: the figure and the way to turn are of the pole as it was. The reading itself is
             // kept, for the next one to be compared with.
@@ -356,8 +377,9 @@ public sealed class DriftAlignService : IDisposable
         bool slewing;
         lock (_gate)
         {
-            if (_cts is null || _phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed) return;
-            (_stopping, cts, slewing) = (true, _cts, _phase == DriftPhase.Slewing);
+            if (_cts is null || Phase is DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed) return;
+            (_stopping, cts, slewing) = (true, _cts, Phase == DriftPhase.Slewing);
+            Log($"Drift {_stage}: asked to stop");
         }
         if (slewing) _mount.AbortSlew();
         cts.Cancel();
@@ -392,6 +414,7 @@ public sealed class DriftAlignService : IDisposable
         try
         {
             var settings = _running;
+            LogSettings(stage, settings);
             if (Prepare(stage, settings) is not { } plan) return;
             var client = await ConnectAsync(settings, token).ConfigureAwait(false);
             if (!await CheckPhd(client, token).ConfigureAwait(false)) return;
@@ -541,7 +564,7 @@ public sealed class DriftAlignService : IDisposable
         IPhdGuide client;
         try
         {
-            client = await _connect(settings, token).ConfigureAwait(false);
+            client = await Connect(settings, $"Drift {_stage}", token).ConfigureAwait(false);
         }
         catch (PhdException e)
         {
@@ -550,6 +573,10 @@ public sealed class DriftAlignService : IDisposable
         Attach(client);
         return client;
     }
+
+    // Every connection to PHD2 is made here, so that all that is asked of PHD2 is logged.
+    private Task<LoggedPhdGuide> Connect(DriftSettings settings, string who, CancellationToken token) =>
+        LoggedPhdGuide.Connect(_connect, settings, _time, line => Log($"{who}: {line}"), token);
 
     private void Attach(IPhdGuide client)
     {
@@ -646,8 +673,8 @@ public sealed class DriftAlignService : IDisposable
     {
         lock (_gate)
         {
-            if (_phase == DriftPhase.Failed) throw new OperationCanceledException();
-            _phase = phase;
+            if (Phase == DriftPhase.Failed) throw new OperationCanceledException();
+            Phase = phase;
             if (note is { } said) _note = said;
         }
     }
@@ -674,17 +701,28 @@ public sealed class DriftAlignService : IDisposable
     {
         Enter(DriftPhase.Slewing, DriftNote.None);
         token.ThrowIfCancellationRequested();
+        Log(string.Create(CultureInfo.InvariantCulture,
+            $"Drift {_stage}: slewing to RA {target.RightAscensionHours:0.0000} h, "
+            + $"Dec {target.DeclinationDegrees:0.00}; the mount is at {MountNow()}"));
+        var asked = _time.GetTimestamp();
+        // The position is the last one polled, as an ASCOM client reads it.
+        void Over(string how) => Log(
+            $"Drift {_stage}: the slew {how} after {LoggedPhdGuide.Seconds(_time.GetElapsedTime(asked))}; "
+            + $"the mount is at {MountNow()}");
         try
         {
             await _mount.SlewTo(target).WaitAsync(token).ConfigureAwait(false);
+            Over("returned");
         }
         catch (OperationCanceledException)
         {
             _mount.AbortSlew();
+            Over("was ended");
             throw;
         }
         catch (Exception e)
         {
+            Over("failed");
             throw new DriftStopException(DriftNote.SlewFailed, e.Message);
         }
     }
@@ -858,7 +896,7 @@ public sealed class DriftAlignService : IDisposable
         lock (_gate)
         {
             // Failed while it was worked out: nothing of it is published.
-            if (_phase == DriftPhase.Failed) throw new OperationCanceledException();
+            if (Phase == DriftPhase.Failed) throw new OperationCanceledException();
             advice = hidden ? null : _previous is { } before ? PolarError.Compare(before, reading) : null;
             // A figure not to be trusted is not what the next one is compared with either: the last good one stays.
             (_fit, _error, _last, _advice, _previous) = (fit, error, null, advice, hidden ? _previous : reading);
@@ -868,7 +906,7 @@ public sealed class DriftAlignService : IDisposable
             _note = hidden ? DriftNote.StarShowsTooLittle
                 : fit.Noisy && !reference ? DriftNote.Noisy
                 : error > PolarError.LargeArcminutes ? DriftNote.LargeError : DriftNote.None;
-            _phase = done ? DriftPhase.Done : DriftPhase.Adjusting;
+            Phase = done ? DriftPhase.Done : DriftPhase.Adjusting;
             if (!done) _again = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             Set(stage, new DriftStageState(done ? DriftStatus.Done : DriftStatus.Adjusting, error));
         }
@@ -896,15 +934,17 @@ public sealed class DriftAlignService : IDisposable
         DriftNote? problem = null;
         lock (_gate)
         {
-            if (_stopping || _disposed || _phase is not (DriftPhase.Acquiring or DriftPhase.Settling or DriftPhase.Measuring
+            if (_stopping || _disposed || Phase is not (DriftPhase.Acquiring or DriftPhase.Settling or DriftPhase.Measuring
                     or DriftPhase.Reporting or DriftPhase.Adjusting or DriftPhase.Paused))
                 return;
             if (info is null) problem = DriftNote.NoMount;
             else if (!info.Tracking || info.Slewing || (_baseline is { } was && Changed(was, info)))
                 problem = DriftNote.MountChanged;
-            else if (_phase == DriftPhase.Measuring && _time.GetElapsedTime(_lastFrame) > _options.NoFramesLimit)
+            else if (Phase == DriftPhase.Measuring && _time.GetElapsedTime(_lastFrame) > _options.NoFramesLimit)
                 Pause(DriftNote.NoFrames);
             cts = _cts;
+            if (problem == DriftNote.MountChanged)
+                Log($"Drift {_stage}: the mount changed: it is at {Describe(info)}, and was at {Describe(_baseline)}");
             if (problem is { } found) Fail(found, null);
         }
         if (problem is not null) cts?.Cancel();
@@ -1020,16 +1060,16 @@ public sealed class DriftAlignService : IDisposable
         {
             (_client, _saved) = (null, null);
             _link = DriftPhdLink.Off;
-            if (_phase is not (DriftPhase.Done or DriftPhase.Failed))
+            if (Phase is not (DriftPhase.Done or DriftPhase.Failed))
             {
-                _phase = DriftPhase.Idle;
+                Phase = DriftPhase.Idle;
                 _note = DriftNote.None;
                 Retire();
                 if (_stage is { } stage && StageState(stage).Status != DriftStatus.Done)
                     Set(stage, new DriftStageState(DriftStatus.NotStarted, StageState(stage).ErrorArcminutes));
                 Log($"Drift {_stage}: stopped");
             }
-            else if (_phase == DriftPhase.Failed && _stage is { } failed)
+            else if (Phase == DriftPhase.Failed && _stage is { } failed)
                 Set(failed, new DriftStageState(DriftStatus.NotStarted, StageState(failed).ErrorArcminutes));
         }
         // Outside the lock: the listener may take its own.
@@ -1041,7 +1081,7 @@ public sealed class DriftAlignService : IDisposable
     {
         try
         {
-            return await _connect(_running, token).ConfigureAwait(false);
+            return await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
         }
         catch (Exception e) when (e is PhdException or OperationCanceledException)
         {
@@ -1059,13 +1099,19 @@ public sealed class DriftAlignService : IDisposable
             _lostTimer = null;
             _link = DriftPhdLink.Guiding;
             _lastFrame = _time.GetTimestamp();
-            if (_phase == DriftPhase.Paused && _note is DriftNote.StarLost or DriftNote.GuidingStopped or DriftNote.NoFrames)
+            if (Phase == DriftPhase.Paused && _note is DriftNote.StarLost or DriftNote.GuidingStopped or DriftNote.NoFrames)
                 Resume();
-            if (_phase != DriftPhase.Measuring) return;
+            if (Phase != DriftPhase.Measuring) return;
             var at = double.IsNaN(sample.Timestamp) ? _time.GetTimestamp() / (double)_time.TimestampFrequency : sample.Timestamp;
             _start ??= at;
             var seconds = at - _start.Value;
             _samples.Add(new DriftSample(seconds, sample.DecPixels * _scale));
+            (_latest, _unsaid) = (sample, _unsaid + 1);
+            if (_time.GetElapsedTime(_saidAt, _lastFrame) >= BetweenFrameLines)
+            {
+                LogFrames("measuring");
+                (_unsaid, _saidAt) = (0, _lastFrame);
+            }
             if (seconds >= _goalSeconds) _measured?.TrySetResult();
         }
     }
@@ -1078,13 +1124,13 @@ public sealed class DriftAlignService : IDisposable
             {
                 case PhdEventKind.StarLost or PhdEventKind.LockPositionLost:
                     _link = DriftPhdLink.StarLost;
-                    if (_phase == DriftPhase.Measuring && _lostTimer is null)
+                    if (Phase == DriftPhase.Measuring && _lostTimer is null)
                         _lostTimer = _time.CreateTimer(_ => StarLostFor(), null, _options.StarLostLimit, Timeout.InfiniteTimeSpan);
                     break;
                 case PhdEventKind.GuidingStopped:
                     _link = DriftPhdLink.Connected;
                     // Stopped by hand, not by the end of the stage.
-                    if (!_stopping && _phase == DriftPhase.Measuring) Pause(DriftNote.GuidingStopped);
+                    if (!_stopping && Phase == DriftPhase.Measuring) Pause(DriftNote.GuidingStopped);
                     break;
                 case PhdEventKind.AppState:
                     _link = notice.Message switch
@@ -1107,7 +1153,7 @@ public sealed class DriftAlignService : IDisposable
         {
             _lostTimer?.Dispose();
             _lostTimer = null;
-            if (_link == DriftPhdLink.StarLost && _phase == DriftPhase.Measuring)
+            if (_link == DriftPhdLink.StarLost && Phase == DriftPhase.Measuring)
                 Pause(DriftNote.StarLost);
         }
     }
@@ -1115,8 +1161,8 @@ public sealed class DriftAlignService : IDisposable
     // Called with _gate held.
     private void Pause(DriftNote why)
     {
-        _resumeTo = _phase;
-        (_phase, _note) = (DriftPhase.Paused, why);
+        _resumeTo = Phase;
+        (Phase, _note) = (DriftPhase.Paused, why);
         Log($"Drift {_stage}: paused, {why}");
     }
 
@@ -1131,7 +1177,7 @@ public sealed class DriftAlignService : IDisposable
             _samples.Clear();
             (_start, _fit) = (null, null);
         }
-        _phase = _resumeTo;
+        Phase = _resumeTo;
         Log($"Drift {_stage}: resumed");
     }
 
@@ -1143,7 +1189,7 @@ public sealed class DriftAlignService : IDisposable
         {
             if (!ReferenceEquals(_client, gone) || _stopping || _disposed || _cts is null) return;
             _link = DriftPhdLink.Off;
-            if (_phase == DriftPhase.Paused)
+            if (Phase == DriftPhase.Paused)
             {
                 // Paused for this one's loss already, by a stage that found it gone on its way to measure again: the
                 // reconnection is under way.
@@ -1153,7 +1199,7 @@ public sealed class DriftAlignService : IDisposable
                 Log($"Drift {_stage}: paused, {DriftNote.ConnectionLost}");
                 _note = DriftNote.ConnectionLost;
             }
-            else if (_phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
+            else if (Phase is DriftPhase.Measuring or DriftPhase.Adjusting) Pause(DriftNote.ConnectionLost);
             else return;
             BeginRecovery(gone);
         }
@@ -1179,11 +1225,11 @@ public sealed class DriftAlignService : IDisposable
     private Task Reconnecting(IPhdGuide gone)
     {
         // Ended meanwhile, by Stop or by the watch on the mount: nothing more is begun.
-        if (_stopping || _phase == DriftPhase.Failed) throw new OperationCanceledException();
+        if (_stopping || Phase == DriftPhase.Failed) throw new OperationCanceledException();
         _link = DriftPhdLink.Off;
         // In the first of the three ways the loss has paused the stage already. Either way it goes on, when PHD2 is
         // back, as a stage waiting for the knob whose button has been pressed: it comes here again.
-        if (_phase != DriftPhase.Paused) Pause(DriftNote.ConnectionLost);
+        if (Phase != DriftPhase.Paused) Pause(DriftNote.ConnectionLost);
         if (_recovering is not { IsCompleted: false }) BeginRecovery(gone);
         return _recovering!;
     }
@@ -1205,16 +1251,21 @@ public sealed class DriftAlignService : IDisposable
     private async Task Recover(IPhdGuide gone, CancellationToken token)
     {
         var wait = _options.ReconnectDelay;
+        var lost = _time.GetTimestamp();
         try
         {
-            while (true)
+            for (var attempt = 1; ; attempt++)
             {
                 await Task.Delay(wait, _time, token).ConfigureAwait(false);
                 wait = TimeSpan.FromTicks(Math.Min(wait.Ticks * 2, _options.ReconnectLongest.Ticks));
-                IPhdGuide? client = null;
+                LoggedPhdGuide? client = null;
+                var begun = _time.GetTimestamp();
+                Log($"Drift {_stage}: reconnection try {attempt}");
                 try
                 {
-                    client = await _connect(_running, token).ConfigureAwait(false);
+                    client = await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
+                    // For the log alone, so not waited for.
+                    _ = AskCalibrated(client, token);
                     // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again
                     // and guide on.
                     var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
@@ -1232,9 +1283,15 @@ public sealed class DriftAlignService : IDisposable
                         // Taken up only by a stage that still wants it, and in one step with the look: a stage that
                         // has failed or is putting PHD2 back would leave it listening, never closed, and the next run
                         // would count each frame twice.
-                        if (_stopping || _disposed || _finishing || _phase == DriftPhase.Failed
+                        if (_stopping || _disposed || _finishing || Phase == DriftPhase.Failed
                             || token.IsCancellationRequested || !ReferenceEquals(_client, gone))
+                        {
+                            Log($"Drift {_stage}: reconnection try {attempt} is no longer wanted");
                             return;
+                        }
+                        Log($"Drift {_stage}: reconnection try {attempt} got through after "
+                            + $"{LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}, "
+                            + $"{LoggedPhdGuide.Seconds(_time.GetElapsedTime(lost))} after the connection was lost");
                         gone.Dispose();
                         // What was said of the star came through the connection that went. The count of a star lost
                         // then is ended, where only a frame ended it: one lost again before the first frame comes
@@ -1245,13 +1302,15 @@ public sealed class DriftAlignService : IDisposable
                         client = null; // the one in use now
                         _scale = scale;
                         _link = DriftPhdLink.Guiding;
-                        if (_phase == DriftPhase.Paused && _note == DriftNote.ConnectionLost) Resume();
+                        if (Phase == DriftPhase.Paused && _note == DriftNote.ConnectionLost) Resume();
                     }
                     return;
                 }
-                catch (PhdException)
+                catch (PhdException e)
                 {
                     // Still gone, or not yet ready: try again, after longer.
+                    Log($"Drift {_stage}: reconnection try {attempt} failed at {client?.LastAsked ?? "connect"} after "
+                        + $"{LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}: {LoggedPhdGuide.Reason(e)}");
                 }
                 finally
                 {
@@ -1263,6 +1322,25 @@ public sealed class DriftAlignService : IDisposable
         catch (OperationCanceledException)
         {
             // Stopped while waiting.
+            Log($"Drift {_stage}: the reconnection was given up");
+        }
+        catch (Exception e)
+        {
+            Log($"Drift {_stage}: reconnecting has ended, with no more tries: {LoggedPhdGuide.Reason(e)}");
+            throw;
+        }
+    }
+
+    // What it answers, or that it did not, is in the log: nothing else is done with it.
+    private static async Task AskCalibrated(IPhdGuide client, CancellationToken token)
+    {
+        try
+        {
+            await client.GetCalibratedAsync(token).ConfigureAwait(false);
+        }
+        catch (Exception)
+        {
+            // Logged by the connection.
         }
     }
 
@@ -1306,8 +1384,8 @@ public sealed class DriftAlignService : IDisposable
     {
         lock (_gate)
         {
-            if (_phase == DriftPhase.Failed) return;
-            (_phase, _note, _detail) = (DriftPhase.Failed, note, string.IsNullOrEmpty(detail) ? null : detail);
+            if (Phase == DriftPhase.Failed) return;
+            (Phase, _note, _detail) = (DriftPhase.Failed, note, string.IsNullOrEmpty(detail) ? null : detail);
             // Whatever ended it, and a mount that moved most of all, the last figure is not the present one, and the
             // next stage, which starts afresh, is not to be advised against it.
             Retire();
@@ -1316,6 +1394,71 @@ public sealed class DriftAlignService : IDisposable
             if (_stage is { } stage) Set(stage, new DriftStageState(DriftStatus.NotStarted, StageState(stage).ErrorArcminutes));
         }
         Log($"Drift {_stage}: stopped, {note}{(string.IsNullOrEmpty(detail) ? "" : ": " + detail)}");
+    }
+
+    // ---- The log -----------------------------------------------------------------------------------------
+
+    private void LogSettings(DriftStage stage, DriftSettings s)
+    {
+        Log(string.Create(CultureInfo.InvariantCulture,
+            $"Drift {stage}: settings: measure {s.MeasurementMinutes} min, target {s.TargetAccuracyArcminutes} arcmin, "
+            + $"settle within {s.SettlePixels} px for {s.SettleSeconds} s, at most {s.SettleTimeoutSeconds} s, "
+            + $"azimuth star within {s.AzimuthDecToleranceDegrees} deg of Dec 0, "
+            + $"altitude star {s.AltitudeTargetDegrees} deg up on side {s.Side}, "
+            + $"ask before each slew {(s.ConfirmEachSlew ? "yes" : "no")}, lead {Lead(s):0.000} h"));
+        var o = _options;
+        Log(string.Create(CultureInfo.InvariantCulture,
+            $"Drift {stage}: limits: star lost {o.StarLostLimit.TotalSeconds} s, "
+            + $"no frames {o.NoFramesLimit.TotalSeconds} s, "
+            + $"{o.FindStarAttempts} tries at a star {o.FindStarRetryDelay.TotalSeconds} s apart, "
+            + $"reconnect after {o.ReconnectDelay.TotalSeconds} to {o.ReconnectLongest.TotalSeconds} s, "
+            + $"put back within {o.RestoreTimeout.TotalSeconds} s, "
+            + $"mount looked at every {o.MountCheck.TotalSeconds} s and moved at {o.MovedDegrees} deg, "
+            + $"question stale at {o.StaleQuestionDegrees} deg, star stale at {o.StaleStarDegrees} deg, "
+            + $"reference from {o.MinReferenceSamples} frames with a slope error up to {o.MaxReferenceSlopeError}"));
+    }
+
+    // Called with _gate held: the frames of the measurement so far.
+    private void LogFrames(string what)
+    {
+        if (_samples.Count == 0)
+        {
+            Log($"Drift {_stage}: {what}, no frames");
+            return;
+        }
+        var quality = LoggedPhdGuide.Quality(_latest);
+        Log(string.Create(CultureInfo.InvariantCulture,
+                $"Drift {_stage}: {what}, frames: {_unsaid} new, {_samples.Count} in all, "
+                + $"over {_samples[^1].Seconds:0} s of {_goalSeconds:0} s; last RA {_latest.RaPixels:0.00} px, "
+                + $"Dec {_latest.DecPixels:0.00} px ({_samples[^1].Arcseconds:0.00} arcsec)")
+            + (DriftFit.Of(_samples) is { } fit
+                ? FormattableString.Invariant($", drift so far {fit.SlopeArcsecondsPerMinute:0.000} arcsec/min")
+                : "")
+            + (quality.Length > 0 ? $", {quality}" : ""));
+    }
+
+    // For the log alone: a mount that cannot say ends nothing.
+    private string MountNow()
+    {
+        try
+        {
+            return Describe(_mount.Info());
+        }
+        catch (Exception e)
+        {
+            return $"an unknown place ({e.GetType().Name})";
+        }
+    }
+
+    private static string Describe(DriftMountInfo? info)
+    {
+        static string YesNo(bool? yes) => yes switch { true => "yes", false => "no", null => "not known" };
+        if (info is null) return "an unknown place (no mount)";
+        var at = info.Pointing is { } p
+            ? FormattableString.Invariant($"RA {p.RightAscensionHours:0.0000} h, Dec {p.DeclinationDegrees:0.00}")
+            : "an unknown place";
+        return $"{at}, pier side {info.Side}, tracking {YesNo(info.Tracking)}, slewing {YesNo(info.Slewing)} "
+               + $"(to ASCOM clients {YesNo(info.SlewingToClients)})";
     }
 
     private void Log(string message) => _monitor?.Log(

@@ -22,7 +22,17 @@ using System.Text.Json.Nodes;
 namespace GS.Mounts.Infrastructure.Phd;
 
 /// <summary>PHD2 refused a request, failed to settle, or went away.</summary>
-public sealed class PhdException(string message) : Exception(message);
+/// <param name="message">What went wrong.</param>
+/// <param name="code">PHD2's own error code, when it gave one.</param>
+/// <param name="unnamed">The message without the host's name or address, where it has one.</param>
+public sealed class PhdException(string message, int? code = null, string? unnamed = null) : Exception(message)
+{
+    /// <summary>PHD2's own error code, when it gave one.</summary>
+    public int? Code { get; } = code;
+
+    /// <summary>The message with no host name or address in it, for a log that may be sent to others.</summary>
+    public string Unnamed { get; } = unnamed ?? message;
+}
 
 /// <summary>What PHD2 says without being asked, apart from the guide steps and the end of settling.</summary>
 public enum PhdEventKind
@@ -44,11 +54,24 @@ public enum PhdEventKind
 /// <param name="Message">The state's name, or PHD2's own words; empty if it had none.</param>
 public sealed record PhdEvent(PhdEventKind Kind, string Message);
 
+/// <summary>
+/// An event of PHD2's as it came, for the log. Every event but the guide steps is one, those that are a
+/// <see cref="PhdEvent"/> too.
+/// </summary>
+/// <param name="Name">PHD2's name for it, such as StarLost or SettleDone.</param>
+/// <param name="Details">What it holds, in PHD2's words; the name of PHD2's computer is left out.</param>
+public sealed record PhdReport(string Name, string Details);
+
 /// <summary>One guide frame's error, as the drift measurement uses it.</summary>
 /// <param name="Timestamp">When PHD2 took it, seconds since 1970 (PHD2's Timestamp).</param>
 /// <param name="RaPixels">Right ascension error in guide camera pixels.</param>
 /// <param name="DecPixels">Declination error in guide camera pixels.</param>
-public readonly record struct PhdSample(double Timestamp, double RaPixels, double DecPixels);
+/// <param name="Snr">The star's signal to noise ratio, if PHD2 gave it.</param>
+/// <param name="StarMass">The star's brightness, if PHD2 gave it.</param>
+/// <param name="Hfd">The star's half flux diameter in pixels, if PHD2 gave it.</param>
+public readonly record struct PhdSample(
+    double Timestamp, double RaPixels, double DecPixels, double? Snr = null, double? StarMass = null,
+    double? Hfd = null);
 
 /// <summary>
 /// A connection to PHD2's event server: one JSON object a line, events and the answers to JSON-RPC requests.
@@ -88,6 +111,11 @@ public sealed class Phd2Client : IPhdGuide
     /// <summary>Something PHD2 reported by itself. Raised on the reading thread.</summary>
     public event Action<PhdEvent>? Notice;
 
+    /// <summary>
+    /// An event as PHD2 sent it, for the log. Raised on the reading thread, before anything is done about the event.
+    /// </summary>
+    public event Action<PhdReport>? Report;
+
     /// <summary>Ends when the connection does.</summary>
     public Task Closed => _closed.Task;
 
@@ -106,8 +134,16 @@ public sealed class Phd2Client : IPhdGuide
         {
             tcp.Dispose();
             cancellationToken.ThrowIfCancellationRequested();
-            throw new PhdException($"PHD2 at {host}:{port} did not answer: "
-                                   + (e is OperationCanceledException ? "timed out" : e.Message));
+            // A socket's own message may hold the address.
+            var why = e switch
+            {
+                OperationCanceledException => "timed out",
+                SocketException socket => socket.SocketErrorCode.ToString(),
+                _ => e.GetType().Name
+            };
+            throw new PhdException(
+                $"PHD2 at {host}:{port} did not answer: " + (e is OperationCanceledException ? "timed out" : e.Message),
+                unnamed: $"PHD2 did not answer: {why}");
         }
         var client = new Phd2Client(tcp);
         client.GuideStep += guideStep;
@@ -254,7 +290,7 @@ public sealed class Phd2Client : IPhdGuide
                 throw new PhdException($"PHD2 did not answer {method}");
             }
             return reply["error"] is JsonObject error
-                ? throw new PhdException($"PHD2: {error["message"]}")
+                ? throw new PhdException($"PHD2: {error["message"]}", (int?)Number(error["code"]))
                 : reply;
         }
         finally
@@ -302,12 +338,16 @@ public sealed class Phd2Client : IPhdGuide
                 waiting.TrySetResult(message);
             return;
         }
-        switch (message["Event"]?.ToString())
+        var name = message["Event"]?.ToString();
+        if (name is not (null or "GuideStep")) Report?.Invoke(new PhdReport(name, Details(message)));
+        switch (name)
         {
             case "GuideStep"
                 when Number(message["RADistanceRaw"]) is { } ra && Number(message["DECDistanceRaw"]) is { } dec:
                 GuideStep?.Invoke(ra, dec);
-                Sample?.Invoke(new PhdSample(Number(message["Timestamp"]) ?? double.NaN, ra, dec));
+                Sample?.Invoke(new PhdSample(
+                    Number(message["Timestamp"]) ?? double.NaN, ra, dec,
+                    Number(message["SNR"]), Number(message["StarMass"]), Number(message["HFD"])));
                 break;
             case "StarLost":
                 Notice?.Invoke(new PhdEvent(PhdEventKind.StarLost, message["Status"]?.ToString() ?? ""));
@@ -329,6 +369,11 @@ public sealed class Phd2Client : IPhdGuide
                 break;
         }
     }
+
+    // What an event holds, as it came, on one line. Host is the name of PHD2's computer.
+    private static string Details(JsonObject message) => string.Join(", ", message
+        .Where(field => field.Key is not ("Event" or "Timestamp" or "Host" or "Inst"))
+        .Select(field => $"{field.Key} {field.Value?.ToString().ReplaceLineEndings(" ")}"));
 
     private static double? Number(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue(out double number) ? number : null;

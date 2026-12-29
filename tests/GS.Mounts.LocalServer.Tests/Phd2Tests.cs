@@ -300,6 +300,72 @@ public sealed class Phd2Tests : IDisposable
     }
 
     [Fact]
+    public async Task What_PHD2_reports_is_told_as_it_came_for_the_log_without_the_name_of_its_computer()
+    {
+        using var client = await Connect();
+        var reports = new ConcurrentQueue<PhdReport>();
+        client.Report += reports.Enqueue;
+
+        _phd.Send(
+            """
+            {"Event":"StarLost","Timestamp":1.5,"Host":"OBSERVATORY","Inst":1,"Frame":7,"SNR":4.25,"Status":"Star lost - low HFD"}
+            """);
+        _phd.Send("""{"Event":"SettleDone","Host":"OBSERVATORY","Status":1,"Error":"timed-out waiting"}""");
+        _phd.Send("""{"Event":"Alert","Host":"OBSERVATORY","Msg":"Camera\ndisconnected","Type":"error"}""");
+        _phd.Send("""{"Event":"GuideStep","RADistanceRaw":1,"DECDistanceRaw":2}""");
+        _phd.Send("""{"Event":"LoopingExposuresStopped"}""");
+        SessionHarness.Until(() => reports.Any(r => r.Name == "LoopingExposuresStopped"), "the reports");
+
+        // The version is sent as the connection is made, and may come before anyone listens.
+        reports.Where(r => r.Name != "Version").ShouldBe(
+        [
+            new("StarLost", "Frame 7, SNR 4.25, Status Star lost - low HFD"),
+            new("SettleDone", "Status 1, Error timed-out waiting"),
+            new("Alert", "Msg Camera disconnected, Type error"),
+            new("LoopingExposuresStopped", "")
+        ]);
+    }
+
+    [Fact]
+    public async Task A_guide_step_gives_how_good_the_star_is()
+    {
+        using var client = await Connect();
+        var samples = new ConcurrentQueue<PhdSample>();
+        client.Sample += samples.Enqueue;
+
+        _phd.Send(
+            """
+            {"Event":"GuideStep","Timestamp":5,"RADistanceRaw":1,"DECDistanceRaw":2,"StarMass":812,"SNR":6.5,"HFD":1.25}
+            """);
+        SessionHarness.Until(() => !samples.IsEmpty, "a sample");
+
+        samples.Single().ShouldBe(new PhdSample(5, 1, 2, 6.5, 812, 1.25));
+    }
+
+    [Fact]
+    public async Task A_refusal_keeps_PHD2s_code()
+    {
+        _phd.Answer = request =>
+            [$$"""{"jsonrpc":"2.0","error":{"code":3,"message":"no star found"},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Code.ShouldBe(3);
+    }
+
+    [Fact]
+    public async Task A_connection_refused_can_be_said_without_the_name_or_address_of_the_computer()
+    {
+        var port = _phd.Port;
+        _phd.Dispose();
+
+        var refused = await Should.ThrowAsync<PhdException>(() => Phd2Client.ConnectAsync("127.0.0.1", port));
+
+        refused.Message.ShouldContain("127.0.0.1");
+        refused.Unnamed.ShouldStartWith("PHD2 did not answer: ");
+        refused.Unnamed.ShouldNotContain("127.0.0.1");
+    }
+
+    [Fact]
     public async Task A_guide_step_without_a_time_gives_not_a_number_for_it()
     {
         using var client = await Connect();

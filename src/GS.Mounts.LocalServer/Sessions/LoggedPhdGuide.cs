@@ -1,0 +1,288 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Net;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Phd;
+
+namespace GS.Mounts.LocalServer.Sessions;
+
+/// <summary>
+/// A connection to PHD2 that writes to the log every call made through it, as it is sent and as it is answered, and
+/// what PHD2 reports by itself. It changes nothing: each call, answer, error and event is passed on as it is. The
+/// log can be sent to others, so no line names the computer PHD2 is on.
+/// </summary>
+internal sealed class LoggedPhdGuide : IPhdGuide
+{
+    // PHD2 reports these again and again while they last, and a lost star once a frame.
+    private static readonly TimeSpan BetweenProgress = TimeSpan.FromSeconds(5), BetweenLosses = TimeSpan.FromSeconds(1);
+
+    private readonly IPhdGuide _guide;
+    private readonly TimeProvider _time;
+    private readonly Action<string> _log;
+    private readonly Lock _gate = new();
+
+    // Everything below is guarded by _gate, but the last call asked.
+    private readonly Dictionary<string, (long At, int Unsaid)> _said = [];
+    // What was last asked that starts or stops PHD2's exposures or guiding.
+    private (string Call, long At)? _started;
+    private PhdSample? _frame;
+    private string? _state;
+    private bool _looping, _disposed;
+    private volatile string _lastAsked = "connect";
+
+    private LoggedPhdGuide(IPhdGuide guide, TimeProvider time, Action<string> log)
+    {
+        (_guide, _time, _log) = (guide, time, log);
+        guide.Report += Reported;
+        guide.Sample += Framed;
+        _ = guide.Closed.ContinueWith(_ =>
+        {
+            lock (_gate)
+                if (!_disposed) _log("the connection to PHD2 closed");
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>Connects, and logs that too.</summary>
+    public static async Task<LoggedPhdGuide> Connect(
+        Func<DriftSettings, CancellationToken, Task<IPhdGuide>> connect, DriftSettings settings, TimeProvider time,
+        Action<string> log, CancellationToken token)
+    {
+        // The port as MountSession works it out.
+        log($"connecting to PHD2 instance {settings.Phd2Instance}, port {4400 + settings.Phd2Instance - 1}, on "
+            + (IsHere(settings.Phd2Host) ? "this computer" : "another computer"));
+        var sent = time.GetTimestamp();
+        try
+        {
+            var guide = await connect(settings, token).ConfigureAwait(false);
+            log($"PHD2 connected, after {Seconds(time.GetElapsedTime(sent))}");
+            return new LoggedPhdGuide(guide, time, log);
+        }
+        catch (Exception e)
+        {
+            log($"PHD2 did not connect: {Reason(e)}, after {Seconds(time.GetElapsedTime(sent))}");
+            throw;
+        }
+    }
+
+    /// <summary>The call last made, or connect before any.</summary>
+    public string LastAsked => _lastAsked;
+
+    /// <summary>
+    /// Why something failed, for the log. An error that is not the connection's own is only named: what it says may
+    /// hold the name of a computer.
+    /// </summary>
+    public static string Reason(Exception e) => e switch
+    {
+        PhdException phd => $"{nameof(PhdException)}{(phd.Code is { } code ? $", code {code}" : "")}, {phd.Unnamed}",
+        OperationCanceledException => "given up here",
+        _ => e.GetType().Name
+    };
+
+    /// <summary>A length of time as the lines give it.</summary>
+    public static string Seconds(TimeSpan time) => FormattableString.Invariant($"{time.TotalSeconds:0.0##} s");
+
+    /// <summary>How good the star was in a frame, as far as PHD2 said; empty if it did not.</summary>
+    public static string Quality(PhdSample frame) => string.Join(", ", new[]
+    {
+        frame.Snr is { } snr ? FormattableString.Invariant($"SNR {snr:0.0}") : null,
+        frame.StarMass is { } mass ? FormattableString.Invariant($"mass {mass:0}") : null,
+        frame.Hfd is { } hfd ? FormattableString.Invariant($"HFD {hfd:0.00}") : null
+    }.Where(part => part is not null));
+
+    /// <inheritdoc />
+    public event Action<PhdSample>? Sample
+    {
+        add => _guide.Sample += value;
+        remove => _guide.Sample -= value;
+    }
+
+    /// <inheritdoc />
+    public event Action<PhdEvent>? Notice
+    {
+        add => _guide.Notice += value;
+        remove => _guide.Notice -= value;
+    }
+
+    /// <inheritdoc />
+    public event Action<PhdReport>? Report
+    {
+        add => _guide.Report += value;
+        remove => _guide.Report -= value;
+    }
+
+    /// <inheritdoc />
+    public Task Closed => _guide.Closed;
+
+    /// <inheritdoc />
+    public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) => Told(
+        "get_pixel_scale", "", () => _guide.GetPixelScaleAsync(cancellationToken),
+        scale => FormattableString.Invariant($"{scale:0.000} arcsec"));
+
+    /// <inheritdoc />
+    public Task<string> GetAppStateAsync(CancellationToken cancellationToken = default) =>
+        Told("get_app_state", "", () => _guide.GetAppStateAsync(cancellationToken), state => state);
+
+    /// <inheritdoc />
+    public Task<bool> GetConnectedAsync(CancellationToken cancellationToken = default) =>
+        Told("get_connected", "", () => _guide.GetConnectedAsync(cancellationToken), YesNo);
+
+    /// <inheritdoc />
+    public Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default) =>
+        Told("get_calibrated", "", () => _guide.GetCalibratedAsync(cancellationToken), YesNo);
+
+    /// <inheritdoc />
+    public Task<string> GetDecGuideModeAsync(CancellationToken cancellationToken = default) =>
+        Told("get_dec_guide_mode", "", () => _guide.GetDecGuideModeAsync(cancellationToken), mode => mode);
+
+    /// <inheritdoc />
+    public Task SetDecGuideModeAsync(string mode, CancellationToken cancellationToken = default) =>
+        Told("set_dec_guide_mode", $" {mode}", () => _guide.SetDecGuideModeAsync(mode, cancellationToken));
+
+    /// <inheritdoc />
+    public Task LoopAsync(CancellationToken cancellationToken = default) =>
+        Told("loop", "", () => _guide.LoopAsync(cancellationToken), starts: true);
+
+    /// <inheritdoc />
+    public Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default) => Told(
+        "find_star", "", () => _guide.FindStarAsync(cancellationToken),
+        star => FormattableString.Invariant($"star at {star.X:0.00}, {star.Y:0.00}"));
+
+    /// <inheritdoc />
+    public Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds,
+        CancellationToken cancellationToken = default) => Told(
+        "guide",
+        FormattableString.Invariant(
+            $", settle within {settlePixels} px for {settleSeconds} s, at most {timeoutSeconds} s"),
+        () => _guide.GuideAsync(settlePixels, settleSeconds, timeoutSeconds, cancellationToken), "settled",
+        starts: true);
+
+    /// <inheritdoc />
+    public Task StopCaptureAsync(CancellationToken cancellationToken = default) =>
+        Told("stop_capture", "", () => _guide.StopCaptureAsync(cancellationToken), starts: true);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        lock (_gate) _disposed = true;
+        _guide.Report -= Reported;
+        _guide.Sample -= Framed;
+        _guide.Dispose();
+    }
+
+    private Task Told(string call, string with, Func<Task> ask, string answer = "ok", bool starts = false) =>
+        Told(call, with, async () =>
+        {
+            await ask().ConfigureAwait(false);
+            return true;
+        }, _ => answer, starts);
+
+    private async Task<T> Told<T>(
+        string call, string with, Func<Task<T>> ask, Func<T, string> answer, bool starts = false)
+    {
+        var sent = _time.GetTimestamp();
+        _lastAsked = call;
+        if (starts)
+            lock (_gate) (_started, _looping) = ((call, sent), false);
+        _log($"to PHD2: {call}{with}");
+        try
+        {
+            var got = await ask().ConfigureAwait(false);
+            _log($"PHD2 answered {call}: {answer(got)}, after {Seconds(_time.GetElapsedTime(sent))}");
+            return got;
+        }
+        catch (Exception e)
+        {
+            _log($"PHD2 failed {call}: {Reason(e)}, after {Seconds(_time.GetElapsedTime(sent))}");
+            throw;
+        }
+    }
+
+    private void Framed(PhdSample frame)
+    {
+        lock (_gate) _frame = frame;
+    }
+
+    private void Reported(PhdReport report)
+    {
+        lock (_gate)
+        {
+            var more = "";
+            switch (report.Name)
+            {
+                case "LoopingExposures":
+                    // One comes with each frame: the first says that looping has started.
+                    if (_looping) return;
+                    _looping = true;
+                    more = Asked();
+                    break;
+                case "LoopingExposuresStopped" or "GuidingStopped":
+                    _looping = false;
+                    more = Asked();
+                    break;
+                case "StartGuiding":
+                    _looping = false;
+                    break;
+                case "AppState":
+                    if (_state == report.Details) return;
+                    _state = report.Details;
+                    more = Asked();
+                    break;
+                case "Settling" or "Calibrating":
+                    if (TooSoon(report.Name, BetweenProgress, ref more)) return;
+                    more += Star();
+                    break;
+                case "StarLost":
+                    if (TooSoon(report.Name, BetweenLosses, ref more)) return;
+                    break;
+                case "SettleDone":
+                    more = Star();
+                    break;
+            }
+            _log($"PHD2 reports {report.Name}{(report.Details.Length > 0 ? ": " + report.Details : "")}{more}");
+        }
+    }
+
+    // Tells a stop or a start made in PHD2 itself from one asked for here. Called with _gate held.
+    private string Asked() => _started is { } last
+        ? $" (last asked here: {last.Call}, {Seconds(_time.GetElapsedTime(last.At))} before)"
+        : " (nothing of the kind asked on this connection)";
+
+    // The star as the last guide step had it. Called with _gate held.
+    private string Star() => _frame is { } frame && Quality(frame) is { Length: > 0 } quality
+        ? $" (last guide step: {quality})"
+        : "";
+
+    // Called with _gate held.
+    private bool TooSoon(string name, TimeSpan between, ref string more)
+    {
+        var now = _time.GetTimestamp();
+        if (_said.TryGetValue(name, out var last))
+        {
+            if (_time.GetElapsedTime(last.At, now) < between)
+            {
+                _said[name] = last with { Unsaid = last.Unsaid + 1 };
+                return true;
+            }
+            if (last.Unsaid > 0) more = $" ({last.Unsaid} more since the last line)";
+        }
+        _said[name] = (now, 0);
+        return false;
+    }
+
+    private static string YesNo(bool yes) => yes ? "yes" : "no";
+
+    private static bool IsHere(string host) =>
+        host.Equals("localhost", StringComparison.OrdinalIgnoreCase)
+        || host.Equals(Environment.MachineName, StringComparison.OrdinalIgnoreCase)
+        || (IPAddress.TryParse(host, out var address) && IPAddress.IsLoopback(address));
+}

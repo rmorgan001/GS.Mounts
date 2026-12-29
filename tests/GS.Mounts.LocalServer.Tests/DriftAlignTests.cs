@@ -26,7 +26,7 @@ using Shouldly;
 namespace GS.Mounts.LocalServer.Tests;
 
 /// <summary>The drift alignment's stages, against a stand-in for PHD2 and for the mount.</summary>
-public sealed class DriftAlignTests : IDisposable
+public sealed partial class DriftAlignTests : IDisposable
 {
     // What PHD2 holds, shared by every connection to it.
     private sealed class World
@@ -44,6 +44,10 @@ public sealed class DriftAlignTests : IDisposable
         public bool FindHeedsCancel;
         public bool RefuseRestore, SlowStop;
         public int FailFinds;
+        public PhdException NoStar = new("no star"), Refusal = new("PHD2 at localhost:4400 did not answer: refused");
+        // What settling ends with, when it is to fail.
+        public PhdException? Unsettled;
+        public (double X, double Y) Star = (100, 100);
         // Held here until released, whatever the token says: a call already on its way when the stage is ended.
         public TaskCompletionSource? HoldGuide, HoldFind, HoldConnect;
         // What the caller of the last call to guide can give it up by.
@@ -78,9 +82,11 @@ public sealed class DriftAlignTests : IDisposable
         public bool Disposed { get; private set; }
         public event Action<PhdSample>? Sample;
         public event Action<PhdEvent>? Notice;
+        public event Action<PhdReport>? Report;
         public Task Closed => _closed.Task;
         public void Emit(PhdSample sample) => Sample?.Invoke(sample);
         public void Say(PhdEvent notice) => Notice?.Invoke(notice);
+        public void Tell(string name, string details = "") => Report?.Invoke(new PhdReport(name, details));
         public void Drop() => _closed.TrySetResult();
 
         private void Alive()
@@ -127,10 +133,10 @@ public sealed class DriftAlignTests : IDisposable
         {
             Alive();
             _world.Call("find_star");
-            if (_world.FailFinds-- > 0) throw new PhdException("no star");
+            if (_world.FailFinds-- > 0) throw _world.NoStar;
             if (_world.HoldFind is { } hold)
                 await (_world.FindHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
-            return (100.0, 100.0);
+            return _world.Star;
         }
 
         public async Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds, CancellationToken cancellationToken = default)
@@ -139,6 +145,7 @@ public sealed class DriftAlignTests : IDisposable
             _world.GuideCaller = cancellationToken;
             _world.Call($"guide:{settlePixels}:{settleSeconds}:{timeoutSeconds}");
             if (_world.HoldGuide is { } hold) await hold.Task;
+            if (_world.Unsettled is { } unsettled) throw unsettled;
             _world.AppState = "Guiding";
         }
 
@@ -150,6 +157,7 @@ public sealed class DriftAlignTests : IDisposable
             // Never by itself: it ends when its caller gives it up, and so is no wait of a length.
             if (_world.SlowStop) await Task.Delay(Timeout.Infinite, cancellationToken);
             _world.AppState = "Stopped";
+            Tell("GuidingStopped");
             Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
         }
 
@@ -291,7 +299,7 @@ public sealed class DriftAlignTests : IDisposable
         Interlocked.Increment(ref _world.ConnectAttempts);
         try
         {
-            if (_world.Refuse) throw new PhdException("PHD2 at localhost:4400 did not answer: refused");
+            if (_world.Refuse) throw _world.Refusal;
             if (_world.HoldConnect is { } hold)
                 await (_world.ConnectHeedsCancel ? hold.Task.WaitAsync(token) : hold.Task);
             return new FakeGuide(_world);
