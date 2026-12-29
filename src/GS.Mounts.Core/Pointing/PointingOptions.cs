@@ -77,6 +77,12 @@ public sealed record PointingOptions
     /// <summary>How far past the hour angle limit a German mount may go on tracking, in degrees.</summary>
     public double TrackingLimitDegrees { get; init; }
 
+    /// <summary>
+    /// The minutes of tracking a GoTo wants ahead of it, up to the hour angle limit and the allowance past it. A German
+    /// mount avoids a side with less, when the other has enough. 0 for no such check.
+    /// </summary>
+    public double TrackingLimitMarginMinutes { get; init; }
+
     /// <summary>What a tracking mount does at its meridian or axis limit.</summary>
     public LimitAction MeridianAction { get; init; }
 

@@ -1076,6 +1076,16 @@ public sealed class PointingLayer : IDisposable
         return StartEquatorial(target, nameof(SlewToCoordinatesAsync));
     }
 
+    /// <summary>
+    /// The same, with the side of the pier chosen by a rule of the caller's, whatever the mount's setting. How much
+    /// tracking there is before the limit is not looked at.
+    /// </summary>
+    public Task SlewToCoordinatesAsync(EquatorialCoordinates target, GotoSide side)
+    {
+        Require(Can.CanSlewAsync, nameof(SlewToCoordinatesAsync));
+        return StartEquatorial(target, nameof(SlewToCoordinatesAsync), side);
+    }
+
     /// <summary>Slews to the target and returns when there, or when aborted.</summary>
     public void SlewToTarget()
     {
@@ -1108,8 +1118,8 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>
     /// Why a slew to these coordinates would be refused now, or null if it would not. It is the check
-    /// <see cref="SlewToCoordinatesAsync"/> makes before it moves, made without moving: the limits, a flip zone and a
-    /// target below the horizon limit all show here.
+    /// <see cref="SlewToCoordinatesAsync(EquatorialCoordinates)"/> makes before it moves, made without moving: the
+    /// limits, a flip zone and a target below the horizon limit all show here.
     /// </summary>
     public string? SlewProblem(EquatorialCoordinates target)
     {
@@ -1122,7 +1132,8 @@ public sealed class PointingLayer : IDisposable
             {
                 RequireIdle(nameof(SlewToCoordinatesAsync));
                 if (!_tracking) return "Tracking must be on to slew to coordinates";
-                var goal = SlewGoal.Equatorial(_geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false);
+                var goal = SlewGoal.Equatorial(
+                    _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, GotoChoice(null));
                 RequireReachable(goal);
             }
             return null;
@@ -1134,7 +1145,21 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
-    private Task StartEquatorial(EquatorialCoordinates target, string name)
+    // How a GoTo has its side of the pier chosen: by a rule of the caller's, or by the mount's setting and with the
+    // guard. The guard counts as the limit gauge does (Meridian), but for a mount that is stopped or parked too: the
+    // answer is for the GoTo that follows, which tracks.
+    private GotoSideChoice GotoChoice(GotoSide? rule)
+    {
+        var options = _options;
+        if (rule is not null) return new GotoSideChoice(rule);
+        var margin = options.TrackingLimitMarginMinutes;
+        if (!options.LimitsOn || options.MeridianAction == LimitAction.Nothing || margin <= 0)
+            return new GotoSideChoice();
+        var wanted = margin * 60 * options.BaseRates.For(_rate) / 3600;
+        return new GotoSideChoice(null, new TrackingGuard(wanted, options.TrackingLimitDegrees));
+    }
+
+    private Task StartEquatorial(EquatorialCoordinates target, string name, GotoSide? side = null)
     {
         InRange(target.RightAscensionHours, 0, 24, "RightAscension");
         InRange(target.DeclinationDegrees, -90, 90, "Declination");
@@ -1145,7 +1170,7 @@ public sealed class PointingLayer : IDisposable
             (_targetRa, _targetDec) = (target.RightAscensionHours, target.DeclinationDegrees);
             var topocentric = ToTopocentric(target);
             var goal = SlewGoal.Equatorial(
-                _geometry, topocentric, Lst, SlewHorizon, forceFlip: false);
+                _geometry, topocentric, Lst, SlewHorizon, forceFlip: false, GotoChoice(side));
             RequireReachable(goal);
             return Slew(SlewState.RaDec, goal, topocentric);
         }
@@ -1161,7 +1186,8 @@ public sealed class PointingLayer : IDisposable
             if (_tracking) throw new InvalidOperationException($"{name} needs tracking to be off");
             if (SlewHorizon is { } minimum && Limits.IsBelowHorizonLimit(target, minimum))
                 throw Unreachable();
-            var goal = SlewGoal.Horizontal(_geometry, target, forceFlip: false);
+            // By the setting, and with no guard: the mount does not track once there.
+            var goal = SlewGoal.Horizontal(_geometry, target, forceFlip: false, new GotoSideChoice());
             RequireReachable(goal);
             return Slew(SlewState.AltAz, goal, null);
         }
@@ -1256,14 +1282,25 @@ public sealed class PointingLayer : IDisposable
     }
 
     /// <summary>The pier side a slew to these coordinates would end on.</summary>
-    public PierSide DestinationSideOfPier(EquatorialCoordinates target)
+    public PierSide DestinationSideOfPier(EquatorialCoordinates target) => DestinationSide(target, GotoChoice(null));
+
+    /// <summary>
+    /// The pier side <see cref="SlewToCoordinatesAsync(EquatorialCoordinates, GotoSide)"/> would end on.
+    /// </summary>
+    public PierSide DestinationSideOfPier(EquatorialCoordinates target, GotoSide side) =>
+        DestinationSide(target, GotoChoice(side));
+
+    private PierSide DestinationSide(EquatorialCoordinates target, GotoSideChoice choice)
     {
         InRange(target.RightAscensionHours, 0, 24, "RightAscension");
         InRange(target.DeclinationDegrees, -90, 90, "Declination");
         var topocentric = ToTopocentric(target);
-        return _geometry.DestinationSideOfPier(
+        var decision = _geometry.DestinationDecision(
             SiderealTime.HourAngleHours(SiderealTimeHours, topocentric.RightAscensionHours),
-            topocentric.DeclinationDegrees, _position());
+            topocentric.DeclinationDegrees, _position(), choice);
+        return AltAz || decision is null
+            ? PierSide.Unknown
+            : _geometry.SideOfPier(_geometry.MountToApp(decision.Target));
     }
 
     /// <summary>

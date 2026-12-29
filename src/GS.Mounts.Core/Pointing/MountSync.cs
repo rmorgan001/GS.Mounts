@@ -101,6 +101,8 @@ public sealed class MountSync(
     private void Apply(AxisPosition primary, bool restoreTracking, Func<AxisPosition, SyncCapture>? capture = null)
     {
         var current = position();
+        // SlewTarget keeps the side the mount is on, and a sync must never take the mount's setting for a GoTo in its
+        // place: the mount does not move, so the other side would put the axes' zero up to 180 degrees out.
         var target = Nearby(primary, current)
                      ?? geometry.SlewTarget(primary, current)
                      ?? throw new SyncRefusedException("The position is outside the limits of the mount");

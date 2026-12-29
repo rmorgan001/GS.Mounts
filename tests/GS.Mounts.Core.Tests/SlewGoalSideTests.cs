@@ -100,7 +100,7 @@ public sealed class SlewGoalSideTests
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
-    public void A_correction_of_a_horizontal_goal_made_from_the_other_side_stays_on_the_side_first_chosen(bool forceFlip)
+    public void A_correction_of_a_horizontal_goal_made_from_the_other_side_stays_where_first_chosen(bool forceFlip)
     {
         foreach (var geometry in Germans())
         foreach (var declination in new[] { 20, 89.995 })
@@ -151,11 +151,14 @@ public sealed class SlewGoalSideTests
     public void A_goal_that_cannot_be_reached_has_no_decision()
     {
         var geometry = Germans().First();
-        var normal = Normal(geometry, 5, -20);
-        // 26 degrees up at the meridian from 44 north, and lower beside it.
-        var goal = SlewGoal.Equatorial(geometry, new(0, -20), _ => 5.0 / 15, 30, forceFlip: false);
+        var normal = Normal(geometry, 5, 20);
+        // From 44 north the target is 65 degrees up at first, and 7 degrees up when it is asked for again.
+        var goal = SlewGoal.Equatorial(
+            geometry, new(0, 20), utc => (utc == Start ? 5.0 : 100) / 15, 30, forceFlip: false);
+        goal.At(Start, normal, first: true).ShouldNotBeNull();
+        goal.Decision.ShouldNotBeNull();
 
-        goal.At(Start, normal, first: true).ShouldBeNull();
+        goal.At(Start.AddHours(6), normal, first: true).ShouldBeNull();
 
         goal.Decision.ShouldBeNull();
     }

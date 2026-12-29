@@ -50,7 +50,11 @@ public sealed class SlewGoal
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="target">Where to point.</param>
     /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
-    /// <param name="choice">How a German mount's side is chosen; null to keep its side, with no guard.</param>
+    /// <param name="choice">
+    /// How a German mount's side is chosen; null to keep its side, with no guard. A guard given is used, but a slew to
+    /// altitude and azimuth is to have none (docs/specs/goto-side.md), as it ends with tracking off: the pointing layer
+    /// gives none.
+    /// </param>
     public static SlewGoal Horizontal(
         AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip, GotoSideChoice? choice = null) =>
         ChosenOnce(geometry, _ => geometry.PrimaryFromHorizontal(target), _ => true, forceFlip, choice);
@@ -81,9 +85,9 @@ public sealed class SlewGoal
     }
 
     // A German mount's side of the pier is chosen once. A correction that chose again could turn into a meridian flip
-    // when the target drifts past a flip limit (the tracking limit deals with that drift), or undo a flip that ends near
-    // the pole, where a small error in landing puts the mount on the other side. The other mounts choose again from
-    // where they are.
+    // when the target drifts past a flip limit (the tracking limit deals with that drift), or undo a flip that ends
+    // near the pole, where a small error in landing puts the mount on the other side. The other mounts choose again
+    // from where they are.
     private static SlewGoal ChosenOnce(
         AxisGeometry geometry, Func<DateTime, AxisPosition> primary, Func<DateTime, bool> accepted, bool forceFlip,
         GotoSideChoice? choice)
