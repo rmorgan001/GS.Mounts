@@ -156,7 +156,7 @@ public sealed partial class DriftAlignTests
         Guide.Drop();
         _world.HoldFind!.SetException(new PhdException("The connection to PHD2 closed"));
 
-        FailedWith("The connection to PHD2 closed");
+        FailedWith("The connection to PHD2 has closed");
         Asked("loop").ShouldBe(2);
         Lines("settling on a star").ShouldHaveSingleItem("the first try's").ShouldContain("try 1 of 3");
     }
@@ -206,7 +206,8 @@ public sealed partial class DriftAlignTests
 
         FailedWith("PHD2 did not settle: Zeit abgelaufen");
         (Asked("loop"), Asked("guide")).ShouldBe((at, at));
-        Lines($"guiding was stopped in PHD2 on try {at} of 3").ShouldHaveSingleItem().ShouldContain($"state is {state}");
+        Lines($"guiding was stopped in PHD2 on try {at} of 3").ShouldHaveSingleItem()
+            .ShouldContain($"state is {state}");
         Lines("what failed in PHD2: GuidingStopped").ShouldHaveSingleItem();
         Lines("no more tries").ShouldBeEmpty();
     }

@@ -84,7 +84,7 @@ public sealed partial class DriftAlignTests
 
         FailedWith("PHD2 took no new picture in 21.0 s after it was asked to loop");
         (Asked("loop"), Asked("find_star")).ShouldBe((1, 0), "it is not tried again");
-        Lines("no new picture").ShouldNotBeEmpty();
+        Lines("what failed in PHD2: NoPicture").ShouldHaveSingleItem();
     }
 
     [Theory]
@@ -104,6 +104,107 @@ public sealed partial class DriftAlignTests
         WaitFor(DriftPhase.Measuring);
 
         Lines(Waiting).ShouldHaveSingleItem().ShouldContain(limit);
+    }
+
+    // PHD2's automatic exposure goes up when the star is lost, which is when a star is found again.
+    [Theory]
+    [InlineData(10_000, "45.0 s at most")]
+    [InlineData(null, "18.0 s at most")] // not to be read this time: the last answer stands
+    public void The_exposure_is_read_afresh_for_each_try(int? then, string limit)
+    {
+        _time = new FakeTimeProvider();
+        _world.Exposure = 1000;
+        _world.GuideAsked = n =>
+        {
+            (_world.Unsettled, _world.HoldPictures) = (n == 1 ? TimedOut() : null, true);
+            if (then is { } longer) _world.Exposure = longer;
+            else _world.NoExposure = new PhdException("PHD2 did not say how long it exposes");
+        };
+        Confirmed();
+        WaitsForAPicture(2);
+
+        // Past the 18 seconds that go with the first exposure, when there is a longer one.
+        _time.Advance(TimeSpan.FromSeconds(then is null ? 5 : 25));
+        Guide.Take(1);
+        Guide.Take(2);
+        WaitFor(DriftPhase.Measuring);
+
+        Lines(Waiting).Select(l => l[(l.LastIndexOf(", ") + 2)..]).ShouldBe(["18.0 s at most", limit]);
+    }
+
+    private const string WaitingForTheNext = "waiting for the next picture to find a star in";
+
+    // PHD2 has found no star in the first new picture, and takes no other but by the test.
+    private void NoStarInTheFirst()
+    {
+        WaitingForTheFirst();
+        _world.FailFinds = 1;
+        Guide.Take(1);
+        Guide.Take(2);
+        SessionHarness.Until(() => Lines(WaitingForTheNext).Length == 1, "the wait for the next picture");
+    }
+
+    [Fact]
+    public void A_further_look_for_a_star_is_made_in_the_next_picture()
+    {
+        NoStarInTheFirst();
+        // A second was all that was let by before, and the look was then in the same picture.
+        _time!.Advance(TimeSpan.FromSeconds(5));
+
+        Guide.Take(3);
+        WaitFor(DriftPhase.Measuring);
+
+        _world.Made().SkipWhile(c => c != "loop").ShouldBe(
+            ["loop", "picture:1", "picture:2", "find_star", "picture:3", "find_star", "guide:1.5:10:60"]);
+        Lines(WaitingForTheNext).ShouldHaveSingleItem().ShouldContain("21.0 s at most");
+    }
+
+    [Fact]
+    public void A_further_look_that_gets_no_picture_ends_the_stage()
+    {
+        NoStarInTheFirst();
+
+        _time!.Advance(TimeSpan.FromSeconds(21));
+
+        FailedWith("PHD2 took no new picture in 21.0 s while a star was looked for");
+        Asked("find_star").ShouldBe(1);
+        Lines("what failed in PHD2: NoPicture").ShouldHaveSingleItem();
+    }
+
+    // It is PHD2's camera that is at fault, not the star: no try at another is made.
+    [Fact]
+    public void A_further_look_that_gets_no_picture_on_a_further_try_ends_the_stage_too()
+    {
+        _time = new FakeTimeProvider();
+        _world.GuideAsked = _ => (_world.Unsettled, _world.FailFinds, _world.HoldPictures) = (TimedOut(), 1, true);
+        Confirmed();
+        WaitsForAPicture(2);
+        Guide.Take(1);
+        Guide.Take(2);
+        SessionHarness.Until(() => Lines(WaitingForTheNext).Length == 1, "the wait for the next picture");
+
+        _time.Advance(TimeSpan.FromSeconds(21));
+
+        FailedWith("PHD2 took no new picture in 21.0 s while a star was looked for");
+        Asked("loop").ShouldBe(2);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_further_look_that_waits_for_a_picture_ends_with_Stop_or_with_the_connection(bool stopped)
+    {
+        _world.DeadWhenDropped = true;
+        NoStarInTheFirst();
+
+        if (stopped) Service.Stop();
+        else Guide.Drop();
+        Ended();
+
+        Service.Read().Phase.ShouldBe(stopped ? DriftPhase.Idle : DriftPhase.Failed);
+        Service.Read().Detail.ShouldBe(stopped ? null : "The connection to PHD2 has closed");
+        Asked("find_star").ShouldBe(1);
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
     }
 
     [Fact]
@@ -190,8 +291,4 @@ public sealed partial class DriftAlignTests
         Until(() => Lines("got through").Length == 1, "the reconnection");
         _world.Made().TakeLast(5).ShouldBe(["loop", "picture:1", "picture:2", "find_star", "guide:1.5:10:60"]);
     }
-
-    [Fact]
-    public void No_new_picture_is_told_apart_from_other_failures_by_its_kind() =>
-        DriftAlignService.NoPicture(TimeSpan.FromSeconds(21)).Failure.ShouldBe(PhdFailure.NoPicture);
 }

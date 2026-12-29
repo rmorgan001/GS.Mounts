@@ -292,12 +292,11 @@ public sealed partial class DriftAlignTests
     }
 
     [Fact]
-    public void PHD2s_exposure_is_logged_at_the_start()
+    public void PHD2s_exposure_is_logged_before_it_is_asked_to_loop()
     {
         Measuring();
 
-        InOrder("PHD2 answered get_pixel_scale", "to PHD2: get_exposure", "PHD2 answered get_exposure: 2000 ms",
-            "to PHD2: stop_capture");
+        InOrder("the slew returned", "to PHD2: get_exposure", "PHD2 answered get_exposure: 2000 ms", "to PHD2: loop");
     }
 
     [Fact]

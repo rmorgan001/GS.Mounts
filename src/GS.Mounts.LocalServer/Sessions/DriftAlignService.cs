@@ -85,15 +85,12 @@ public sealed record DriftOptions
     /// <summary>How long PHD2 may be without its star before the stage pauses.</summary>
     public TimeSpan StarLostLimit { get; init; } = TimeSpan.FromSeconds(30);
 
-    /// <summary>Tries at choosing a star, since PHD2 needs a frame first.</summary>
+    /// <summary>Tries at choosing a star, each in a newer picture than the last.</summary>
     public int FindStarAttempts { get; init; } = 5;
 
-    /// <summary>Between those tries.</summary>
-    public TimeSpan FindStarRetryDelay { get; init; } = TimeSpan.FromSeconds(1);
-
     /// <summary>
-    /// How many of PHD2's exposures a fresh picture is waited for after PHD2 is asked to loop: the one under way, the
-    /// one after it, which is fresh, and one to spare.
+    /// How many of PHD2's exposures a picture is waited for. After PHD2 is asked to loop these are the one under way,
+    /// the one after it, which is fresh, and one to spare.
     /// </summary>
     public int PictureExposures { get; init; } = 3;
 
@@ -189,7 +186,7 @@ public sealed class DriftAlignService : IDisposable
     private DriftPhase _resumeTo;
     private double? _start;
     private double _scale = 1;
-    // How long PHD2 exposes each picture, when it has said.
+    // How long PHD2 exposes each picture, when it has said: the last time it was asked and did.
     private TimeSpan? _exposure;
     private double _goalSeconds;
     private DriftSettings _running = new();
@@ -347,7 +344,7 @@ public sealed class DriftAlignService : IDisposable
             _cts = new CancellationTokenSource();
             (_recovering, _recoveryEnd) = (null, null);
             _stopping = false;
-            (_modeOff, _started, _finishing, _fresh) = (false, false, false, false);
+            (_modeOff, _started, _finishing, _fresh, _exposure) = (false, false, false, false, null);
             _stage = stage;
             (Phase, _note, _detail, _alert) = (DriftPhase.Preparing, DriftNote.None, null, null);
             (_target, _fit, _previous, _error, _last, _advice, _start) = (null, null, null, null, null, null, null);
@@ -451,7 +448,6 @@ public sealed class DriftAlignService : IDisposable
             if (stale) Owe(null);
             var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
             lock (_gate) _scale = scale;
-            await ReadExposure(client, token).ConfigureAwait(false);
             Log(FormattableString.Invariant(
                 $"Drift {stage}: target RA {plan.Target.Target.RightAscensionHours:0.0000} h, Dec {plan.Target.Target.DeclinationDegrees:0.0}, altitude {plan.Target.Target.AltitudeDegrees:0.0}")
                 + (plan.Target.Side is { } side ? FormattableString.Invariant($", {side} side, horizon {plan.Target.HorizonDegrees:0.#}") : ""));
@@ -681,11 +677,10 @@ public sealed class DriftAlignService : IDisposable
         gone.Sample -= Sampled;
         gone.Dispose();
         // It may be a PHD2 closed and started again: with no camera connected, or with another profile, whose pixels
-        // are another size and which exposes for another time.
+        // are another size.
         if (!await CheckPhd(client, token).ConfigureAwait(false)) return false;
         var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
         lock (_gate) _scale = scale;
-        await ReadExposure(client, token).ConfigureAwait(false);
         return true;
     }
 
@@ -817,7 +812,8 @@ public sealed class DriftAlignService : IDisposable
             }
             // With no star at all on the first try the stage ends. Once PHD2 has had one, none found is a try failed.
             catch (PhdException e) when (e.Failure is PhdFailure.NotSettled or PhdFailure.GuidingStopped
-                                         || (finding && attempt > 1 && !client.Closed.IsCompleted))
+                                         || (finding && attempt > 1 && e.Failure is null
+                                             && !client.Closed.IsCompleted))
             {
                 why = e;
             }
@@ -868,67 +864,102 @@ public sealed class DriftAlignService : IDisposable
     // during the slew. The cost of never guessing is one exposure.
     private async Task LoopAfresh(IPhdGuide client, CancellationToken token)
     {
-        var gate = new Lock();
-        var fresh = new TaskCompletionSource<PhdPicture>(TaskCreationOptions.RunContinuationsAsynchronously);
-        List<PhdPicture> taken = [];
-        int? asked = null;
-        // Called with the gate held.
-        void Look()
-        {
-            if (asked is { } loop && taken.Where(p => p.Loop == loop).Skip(1).FirstOrDefault() is { } second)
-                fresh.TrySetResult(second);
-        }
-        void Took(PhdPicture picture)
-        {
-            lock (gate)
-            {
-                taken.Add(picture);
-                Look();
-            }
-        }
+        await ReadExposure(client, token).ConfigureAwait(false);
         // Listened for from before PHD2 is asked: a picture may be reported before its answer has been taken in here.
-        client.Picture += Took;
-        try
+        using var pictures = new Pictures(client);
+        var loop = await client.LoopAsync(token).ConfigureAwait(false);
+        await Take(client, pictures.Of(loop, 2), "a picture begun after PHD2 was asked to loop",
+            "after it was asked to loop", token).ConfigureAwait(false);
+    }
+
+    // Waits for the next picture of a PHD2 that is looping. One is enough: it was begun while PHD2 looped.
+    private async Task NextPicture(IPhdGuide client, CancellationToken token)
+    {
+        using var pictures = new Pictures(client);
+        await ReadExposure(client, token).ConfigureAwait(false);
+        await Take(client, pictures.Of(null, 1), "the next picture to find a star in", "while a star was looked for",
+            token).ConfigureAwait(false);
+    }
+
+    // The pictures PHD2 reports, from when this is made until it is let go of.
+    private sealed class Pictures : IDisposable
+    {
+        private readonly IPhdGuide _guide;
+        private readonly Lock _taking = new();
+        private readonly List<PhdPicture> _taken = [];
+        private readonly TaskCompletionSource<PhdPicture> _wanted =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // Which picture is wanted, once that is known: the first, the second and so on, of one loop or of any.
+        private (int? Loop, int Count)? _which;
+
+        public Pictures(IPhdGuide guide)
         {
-            var loop = await client.LoopAsync(token).ConfigureAwait(false);
-            lock (gate)
+            _guide = guide;
+            guide.Picture += Took;
+        }
+
+        // Ends with the picture of that number, from 1, among those of a loop or of any. It may have come already.
+        // Asked once.
+        public Task<PhdPicture> Of(int? loop, int count)
+        {
+            lock (_taking)
             {
-                asked = loop;
+                _which = (loop, count);
                 Look();
             }
-            TimeSpan exposure;
-            lock (_gate) exposure = _exposure ?? _options.UnknownExposure;
-            var limit = exposure * _options.PictureExposures + _options.PictureMargin;
-            var begun = _time.GetTimestamp();
-            var wait = Task.WhenAny(fresh.Task, client.Closed).WaitAsync(limit, _time, token);
-            // Said once the limit runs.
-            Log($"Drift {_stage}: waiting for a picture begun after PHD2 was asked to loop, "
-                + $"{LoggedPhdGuide.Seconds(limit)} at most");
-            try
-            {
-                await wait.ConfigureAwait(false);
-            }
-            catch (TimeoutException)
-            {
-                var none = NoPicture(limit);
-                Log($"Drift {_stage}: {none.Unnamed}");
-                throw none;
-            }
-            if (!fresh.Task.IsCompletedSuccessfully) throw new PhdException("The connection to PHD2 has closed");
-            var picture = await fresh.Task.ConfigureAwait(false);
-            Log($"Drift {_stage}: the picture came after {LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}, "
-                + (picture.Frame is { } frame ? $"frame {frame}" : "with no frame number"));
+            return _wanted.Task;
         }
-        finally
+
+        public void Dispose() => _guide.Picture -= Took;
+
+        private void Took(PhdPicture picture)
         {
-            client.Picture -= Took;
+            lock (_taking)
+            {
+                _taken.Add(picture);
+                Look();
+            }
+        }
+
+        // Called with _taking held.
+        private void Look()
+        {
+            if (_which is not { } which) return;
+            var picture = _taken.Where(p => which.Loop is not { } loop || p.Loop == loop)
+                .ElementAtOrDefault(which.Count - 1);
+            if (picture is not null) _wanted.TrySetResult(picture);
         }
     }
 
-    internal static PhdException NoPicture(TimeSpan waited) => new(
-        $"PHD2 took no new picture in {LoggedPhdGuide.Seconds(waited)} after it was asked to loop",
-        failure: PhdFailure.NoPicture);
+    // Waits for a picture, for as long as PHD2's exposure makes reasonable. Stop ends the wait, and so does the
+    // connection closing.
+    private async Task Take(
+        IPhdGuide client, Task<PhdPicture> wanted, string what, string when, CancellationToken token)
+    {
+        TimeSpan exposure;
+        lock (_gate) exposure = _exposure ?? _options.UnknownExposure;
+        var limit = exposure * _options.PictureExposures + _options.PictureMargin;
+        var begun = _time.GetTimestamp();
+        var wait = Task.WhenAny(wanted, client.Closed).WaitAsync(limit, _time, token);
+        // Said once the limit runs.
+        Log($"Drift {_stage}: waiting for {what}, {LoggedPhdGuide.Seconds(limit)} at most");
+        try
+        {
+            await wait.ConfigureAwait(false);
+        }
+        catch (TimeoutException)
+        {
+            var none = $"PHD2 took no new picture in {LoggedPhdGuide.Seconds(limit)} {when}";
+            Log($"Drift {_stage}: {none}");
+            throw new PhdException(none, failure: PhdFailure.NoPicture);
+        }
+        if (!wanted.IsCompletedSuccessfully) throw new PhdException("The connection to PHD2 has closed");
+        var picture = await wanted.ConfigureAwait(false);
+        Log($"Drift {_stage}: the picture came after {LoggedPhdGuide.Seconds(_time.GetElapsedTime(begun))}, "
+            + (picture.Frame is { } frame ? $"frame {frame}" : "with no frame number"));
+    }
 
+    // After LoopAfresh, so that the first look is in a new picture.
     private async Task FindStar(IPhdGuide client, CancellationToken token)
     {
         for (var attempt = 1; ; attempt++)
@@ -940,9 +971,10 @@ public sealed class DriftAlignService : IDisposable
             }
             catch (PhdException) when (attempt < _options.FindStarAttempts)
             {
-                // It has a new picture, but none may show in that one, through a cloud say, and one in the next.
-                await Task.Delay(_options.FindStarRetryDelay, _time, token).ConfigureAwait(false);
+                // None may show in one picture, through a cloud say, and one in the next. To look in the same one
+                // again would find no more.
             }
+            await NextPicture(client, token).ConfigureAwait(false);
         }
     }
 
@@ -1419,10 +1451,9 @@ public sealed class DriftAlignService : IDisposable
                 {
                     client = await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
                     await ForTheLog(client.GetCalibratedAsync(token)).ConfigureAwait(false);
-                    // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale and exposure
-                    // too: ask again and guide on.
+                    // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again
+                    // and guide on.
                     var scale = await client.GetPixelScaleAsync(token).ConfigureAwait(false);
-                    await ReadExposure(client, token).ConfigureAwait(false);
                     await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
                     if (await client.GetAppStateAsync(token).ConfigureAwait(false) != "Guiding")
                     {
@@ -1485,22 +1516,22 @@ public sealed class DriftAlignService : IDisposable
         }
     }
 
-    // How long PHD2 exposes, which a picture is waited for by. A PHD2 that does not say is reckoned with as one that
-    // exposes for long, and nothing else comes of it.
+    // How long PHD2 exposes, which a picture is waited for by. Asked before each wait, for PHD2's automatic exposure
+    // goes up when the star is lost. When PHD2 does not say, its last answer stands, or a long exposure is reckoned
+    // with if it has given none, and nothing else comes of it.
     private async Task ReadExposure(IPhdGuide client, CancellationToken token)
     {
-        TimeSpan? exposure = null;
         try
         {
             var milliseconds = await client.GetExposureAsync(token).ConfigureAwait(false);
             // An hour is longer than any PHD2 has: not a figure to wait by.
-            if (milliseconds is > 0 and < 3_600_000) exposure = TimeSpan.FromMilliseconds(milliseconds);
+            if (milliseconds is > 0 and < 3_600_000)
+                lock (_gate) _exposure = TimeSpan.FromMilliseconds(milliseconds);
         }
         catch (Exception e) when (e is not OperationCanceledException)
         {
             // Logged.
         }
-        lock (_gate) _exposure = exposure;
     }
 
     // Something PHD2 is asked for the log alone. The connection writes the answer there, or that it failed, and nothing
@@ -1583,9 +1614,9 @@ public sealed class DriftAlignService : IDisposable
         Log(string.Create(CultureInfo.InvariantCulture,
             $"Drift {stage}: limits: star lost {o.StarLostLimit.TotalSeconds} s, "
             + $"no frames {o.NoFramesLimit.TotalSeconds} s, "
-            + $"{o.FindStarAttempts} tries at a star {o.FindStarRetryDelay.TotalSeconds} s apart, "
+            + $"{o.FindStarAttempts} tries at a star, a picture apart, "
             + $"{o.SettleAttempts} tries at settling, "
-            + $"a new picture within {o.PictureExposures} exposures and {o.PictureMargin.TotalSeconds} s, "
+            + $"a picture within {o.PictureExposures} exposures and {o.PictureMargin.TotalSeconds} s, "
             + $"reconnect after {o.ReconnectDelay.TotalSeconds} to {o.ReconnectLongest.TotalSeconds} s, "
             + $"put back within {o.RestoreTimeout.TotalSeconds} s, "
             + $"mount looked at every {o.MountCheck.TotalSeconds} s and moved at {o.MovedDegrees} deg, "
