@@ -124,7 +124,7 @@ public sealed class PageSaveTests : IDisposable
         Saved.Limits.ShouldBe(new LimitSettings { GotoSideNearMeridian = GotoSide.Normal });
     }
 
-    // With no limits saved when the page was opened, the page's are taken whole.
+    // With no limits saved, the page shows the defaults: only what was changed on it is saved over another tab's.
     [Fact]
     public void First_limits_of_a_page_do_not_put_back_a_GoTo_side_chosen_since_it_was_opened()
     {

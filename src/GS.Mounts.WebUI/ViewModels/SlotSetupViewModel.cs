@@ -667,10 +667,14 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <see cref="KeepSideMove"/> for a sentence on the page: the saved move while the box holds none that can be used.
     /// </summary>
     public string KeepSideMoveNamed =>
+        UsableMove is { } degrees ? Text(degrees) : _shownKeepSideMove;
+
+    // The move as typed, or null if it is not a number in its range.
+    private double? UsableMove =>
         double.TryParse(KeepSideMove, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees)
         && degrees is >= LimitSettings.SmallestKeepSideMove and <= LimitSettings.LargestKeepSideMove
-            ? Text(degrees)
-            : _shownKeepSideMove;
+            ? degrees
+            : null;
 
     /// <summary>Minutes a GoTo keeps clear of the meridian limit, as typed.</summary>
     public string TrackingMargin { get; set; } = "";
@@ -1185,7 +1189,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     }
 
     // Limits with the GoTo side and its small move as this page has them. What the page does not show, or shows as it
-    // was loaded, is as saved now.
+    // was loaded, is as saved now. So is a move that cannot be used in a greyed box, where nobody could put it right.
     private LimitSettings WithSide(LimitSettings limits, LimitSettings? saved)
     {
         saved ??= new LimitSettings();
@@ -1193,6 +1197,7 @@ public sealed class SlotSetupViewModel : ObservableObject
         {
             GotoSideNearMeridian = German && GotoSide != _shownGotoSide ? GotoSide : saved.GotoSideNearMeridian,
             KeepSideMaxMoveDegrees = KeepSideMoveUsed && KeepSideMove != _shownKeepSideMove
+                                     && (!NoFlipAngles || UsableMove is not null)
                 ? Number(KeepSideMove, "Keep the side for moves under")
                 : saved.KeepSideMaxMoveDegrees
         };

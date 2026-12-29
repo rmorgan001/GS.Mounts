@@ -640,3 +640,8 @@ wording there differs from the wording above, use the words there.
   (Task 8).
 - 2026-12-29: on a page opened while the mount had no limits saved, a save now changes only the limits that were changed
   on the page: the lowest altitude and the flip angles saved elsewhere since then stay, as the GoTo side does (Task 8).
+  The other way round, where limits were saved when the page was opened and have been cleared elsewhere since, the save
+  does not bring the old ones back: those not changed on the page are the defaults.
+- 2026-12-29: while both flip angles are 0, a small move that cannot be used does not stop the save, because its box is
+  greyed: the saved move stays. A side, or a move that can be used, changed before the angles were set to 0 is saved
+  (Task 8).

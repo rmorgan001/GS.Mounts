@@ -160,6 +160,26 @@ public sealed class GotoSidePageTests : IDisposable
     }
 
     [Theory]
+    [InlineData("abc", 3)]
+    [InlineData("99", 3)]
+    [InlineData("8", 8)]
+    public void A_greyed_move_that_cannot_be_used_does_not_stop_the_save(string typed, double saved)
+    {
+        With(GotoSide.KeepCurrent);
+        var view = View();
+        (view.GotoSide, view.KeepSideMove) = (GotoSide.NormalKeepSmall, typed);
+        (view.HourAngleEast, view.HourAngleWest) = ("0", "0");
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        // The side chosen before the list was greyed is kept, and so is a move that can be used.
+        Saved.Limits.ShouldBe(new LimitSettings(-90, 0, 0)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = saved
+        });
+    }
+
+    [Theory]
     [InlineData(0, 0, true)]
     [InlineData(0, 15, false)]
     [InlineData(15, 0, false)]
@@ -228,6 +248,30 @@ public sealed class GotoSidePageTests : IDisposable
             GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
         });
         Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+    }
+
+    [Theory]
+    [InlineData("Polar")]
+    [InlineData("AltAz")]
+    public void A_fork_or_altazimuth_page_left_open_does_not_put_back_the_three_saved_elsewhere_since(string mount)
+    {
+        With(GotoSide.KeepCurrent, mount: mount);
+        _h.Settings.UpdateSlot(1, s => s with { Limits = null });
+        var stale = View();
+        var theirs = new LimitSettings(-90, 5, 20)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 8
+        };
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Limits = theirs, LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 30 }
+        });
+
+        stale.MinimumAltitude = "10";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(theirs with { MinimumAltitudeDegrees = 10 });
+        Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(30);
     }
 
     [Fact]
