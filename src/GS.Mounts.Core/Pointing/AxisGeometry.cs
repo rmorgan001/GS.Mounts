@@ -169,7 +169,10 @@ public sealed class AxisGeometry(GeometryOptions options)
         };
     }
 
-    // The limit to name for a mount that IsWithinFlipLimits refuses: the one it was compared with there.
+    // The limit to name for a mount that IsWithinFlipLimits refuses: the one it was compared with there. For a German
+    // mount that is the limit the flipped mount would be past, so more than 90 degrees from the meridian it is the one
+    // opposite to the side of the sky. With axis 1 at 90 degrees, the usual home, both are equally far and the side
+    // named is arbitrary: the refusal is right all the same, and no setting would allow the flip.
     internal LimitKind FlipLimit(AxisPosition mount) =>
         options.Mode != AlignmentMode.GermanPolar ? LimitKind.Axis1
         : WestOfMeridian(mount.Axis1Degrees) >= 0 ? LimitKind.HourAngleWest

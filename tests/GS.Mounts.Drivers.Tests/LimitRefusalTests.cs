@@ -73,15 +73,17 @@ public sealed class LimitRefusalTests
             () => h.Layer.SlewToCoordinates(h.At(99.999 / 15, 20)), "The target left the axis 1 limit");
     }
 
+    // From axis 1 at 90 degrees, axis 2 of a German mount turned down to 5 points it 4 degrees above the horizon.
     [Theory]
-    [InlineData(AlignmentMode.GermanPolar, 51.5, Axis.Axis1, -30, "east hour angle")]
-    [InlineData(AlignmentMode.GermanPolar, -33, Axis.Axis1, -30, "west hour angle")]
-    [InlineData(AlignmentMode.AltAz, 51.5, Axis.Axis2, 85, "axis 2")]
-    [InlineData(AlignmentMode.Polar, 51.5, Axis.Axis1, 150, "axis 1")]
+    [InlineData(AlignmentMode.GermanPolar, 51.5, -90, Axis.Axis1, -30, "east hour angle")]
+    [InlineData(AlignmentMode.GermanPolar, -33, -90, Axis.Axis1, -30, "west hour angle")]
+    [InlineData(AlignmentMode.GermanPolar, 51.5, 10, Axis.Axis2, 5, "horizon")]
+    [InlineData(AlignmentMode.AltAz, 51.5, -90, Axis.Axis2, 85, "axis 2")]
+    [InlineData(AlignmentMode.Polar, 51.5, -90, Axis.Axis1, 150, "axis 1")]
     public void An_angle_past_a_limit_says_which(
-        AlignmentMode mode, double latitude, Axis axis, double degrees, string limit)
+        AlignmentMode mode, double latitude, double lowest, Axis axis, double degrees, string limit)
     {
-        using var h = Mount(mode, lowest: -90, latitude);
+        using var h = Mount(mode, lowest, latitude);
 
         IsRefused(() => { h.Layer.MoveAxisTo(axis, degrees); }, Outside(limit));
     }
@@ -96,11 +98,16 @@ public sealed class LimitRefusalTests
             () => { h.Layer.MoveAxisTo(Axis.Axis1, 450); }, "The target is outside the limits of the mount");
     }
 
+    // Beyond 90 degrees the side is the opposite of the side of the sky: it is the limit the flipped mount would pass.
     [Theory]
     [InlineData(44, 18, "west")]
     [InlineData(44, -18, "east")]
+    [InlineData(44, 100, "east")]
+    [InlineData(44, -100, "west")]
     [InlineData(-44, 18, "west")]
     [InlineData(-44, -18, "east")]
+    [InlineData(-44, 100, "east")]
+    [InlineData(-44, -100, "west")]
     public void A_flip_refused_says_the_side(double latitude, double degreesWest, string side)
     {
         using var h = Harness(GotoSide.KeepCurrent, latitude);
