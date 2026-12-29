@@ -95,10 +95,12 @@ public sealed class LimitOptionTests
             new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Safe" });
         using var disposing = h;
 
-        h.Elapse(180, 5);
+        h.ElapseUntilStoppedByALimit(180);
 
         SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
         h.Position().Axis2Degrees.ShouldBe(60, 0.01);
+        h.Elapse(60, 5); // the park is over: later looks at the limits ask for no other
+        h.Layer.LimitParksAsked.ShouldBe(1);
         h.Faults.ShouldHaveSingleItem();
         SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         parked.ShouldBe(["Safe"]);
@@ -111,8 +113,10 @@ public sealed class LimitOptionTests
             new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Gone" });
         using var disposing = h;
 
-        h.Elapse(180, 5);
+        h.ElapseUntilStoppedByALimit(180);
 
+        // Asked for on this thread, though made on another: none asked for is none to come.
+        h.Layer.LimitParksAsked.ShouldBe(0);
         h.Layer.Tracking.ShouldBeFalse();
         h.Layer.Slewing.ShouldBeFalse();
         parked.ShouldBeEmpty();

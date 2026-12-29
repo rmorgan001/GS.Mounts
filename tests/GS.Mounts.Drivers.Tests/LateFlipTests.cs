@@ -317,7 +317,7 @@ public sealed class LateFlipTests
                 TrackAfterUnpark = tracksAfterUnpark
             });
             using var _ = h;
-            h.Elapse((trackingLimit + 3) * SecondsADegree, 5);
+            h.ElapseUntilStoppedByALimit((trackingLimit + 3) * SecondsADegree);
             SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
             h.Faults.ShouldBe(["The hour angle limit was passed; the mount was stopped"]);
             h.Position().Axis2Degrees.ShouldBe(60, 0.01);

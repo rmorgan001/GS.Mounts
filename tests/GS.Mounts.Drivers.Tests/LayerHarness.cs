@@ -233,6 +233,16 @@ public sealed class LayerHarness : IDisposable
         }
     }
 
+    /// <summary>
+    /// Lets time pass until a limit has stopped the mount, and no further. A park the limit asks for runs on a thread
+    /// of its own and moves this same clock: time let pass here meanwhile could run out the time its slew is given.
+    /// </summary>
+    public void ElapseUntilStoppedByALimit(double atMost, double step = 5)
+    {
+        for (var done = 0.0; done < atMost && Faults.Count == 0; done += step) Elapse(step, step);
+        Faults.ShouldHaveSingleItem().ShouldContain("limit was passed");
+    }
+
     /// <summary>Tracks and slews to a target.</summary>
     public void SlewTo(EquatorialCoordinates target)
     {
