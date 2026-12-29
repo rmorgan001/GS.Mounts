@@ -45,6 +45,12 @@ public sealed class PhdException(
     /// <summary>What failed, when it is one of those told apart; else null.</summary>
     public PhdFailure? Failure { get; } = failure;
 
+    /// <summary>
+    /// Whether PHD2 had reported that the guiding asked for had begun, for a settle that failed. Before that, what
+    /// PHD2 is doing says nothing of a stop.
+    /// </summary>
+    public bool GuidingBegan { get; init; }
+
     /// <summary>PHD2's own error code, when it gave one.</summary>
     public int? Code { get; } = code;
 
@@ -313,7 +319,7 @@ public sealed class Phd2Client : IPhdGuide
         // stopped: they may be in the language PHD2 is used in.
         var stopped = settle.Stopped || string.Equals(error, "Guiding stopped", StringComparison.OrdinalIgnoreCase);
         throw new PhdException($"PHD2 did not settle: {error}",
-            failure: stopped ? PhdFailure.GuidingStopped : PhdFailure.NotSettled);
+            failure: stopped ? PhdFailure.GuidingStopped : PhdFailure.NotSettled) { GuidingBegan = settle.Begun };
     }
 
     private async Task<bool> Flag(string method, CancellationToken cancellationToken) =>

@@ -21,8 +21,8 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>A star that PHD2 will not settle on: another is found, and tried, before the stage gives up.</summary>
 public sealed partial class DriftAlignTests
 {
-    private static PhdException TimedOut(string said = "timed-out waiting for guider to settle") =>
-        new($"PHD2 did not settle: {said}", failure: PhdFailure.NotSettled);
+    private static PhdException TimedOut(string said = "timed-out waiting for guider to settle", bool began = true) =>
+        new($"PHD2 did not settle: {said}", failure: PhdFailure.NotSettled) { GuidingBegan = began };
 
     // A stand-in for PHD2 on a socket, for a test of the service with the real connection.
     private Phd2Tests.FakePhd? _phd;
@@ -256,6 +256,27 @@ public sealed partial class DriftAlignTests
             .ShouldContain($"state is {state}");
         Lines("what failed in PHD2: GuidingStopped").ShouldHaveSingleItem();
         Lines("no more tries").ShouldBeEmpty();
+    }
+
+    // PHD2 may lose the star before it has begun to guide on it, and is then left looping, or with the star selected.
+    // Nobody stopped anything.
+    [Theory]
+    [InlineData("Looping")]
+    [InlineData("Selected")]
+    [InlineData("Stopped")]
+    [InlineData("Paused")]
+    public void A_settle_that_fails_before_guiding_began_is_tried_again_whatever_PHD2s_state(string state)
+    {
+        _world.GuideAsked = n =>
+            (_world.Unsettled, _world.UnsettledState) = (TimedOut($"reason {n}", began: false), state);
+
+        Confirmed();
+
+        FailedWith("PHD2 did not settle: reason 3", DriftNote.PhdNotSettled);
+        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((3, 3, 3));
+        Lines("finding a star again").Length.ShouldBe(2);
+        Lines("what failed in PHD2: NotSettled").ShouldHaveSingleItem();
+        Lines("guiding was stopped in PHD2").ShouldBeEmpty();
     }
 
     [Theory]

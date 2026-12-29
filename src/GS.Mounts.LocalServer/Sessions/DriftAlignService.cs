@@ -837,13 +837,17 @@ public sealed class DriftAlignService : IDisposable
                 why = e;
             }
             var state = "";
-            // PHD2 guides on when it has not settled. One that does not was stopped there, whether or not it has said
-            // so, and in whatever language: the order it says things in is not relied on.
-            if (why.Failure == PhdFailure.NotSettled
+            // PHD2 that had begun to guide guides on when it has not settled. One that does not was stopped there,
+            // whether or not it has said so, and in whatever language: the order it says things in is not relied on.
+            // One that had not begun may be in any state without a stop, as when it lost the star first.
+            if (why is { Failure: PhdFailure.NotSettled, GuidingBegan: true }
                 && await StateForFailure(client, token).ConfigureAwait(false) is
                     ("Stopped" or "Looping" or "Selected" or "Paused") and var ended)
             {
-                why = new PhdException(why.Message, why.Code, why.Unnamed, PhdFailure.GuidingStopped);
+                why = new PhdException(why.Message, why.Code, why.Unnamed, PhdFailure.GuidingStopped)
+                {
+                    GuidingBegan = true
+                };
                 state = $": PHD2's state is {ended}";
             }
             // Stopped here, or ended by the watch on the mount, as the try failed: that is what ends the stage.

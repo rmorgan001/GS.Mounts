@@ -323,19 +323,19 @@ public sealed class Phd2Tests : IDisposable
 
     // Which kind a settle that failed is: what PHD2 sends once it has answered guide, and whether guiding was stopped
     // there. Only a stop of the guiding that this guide began counts. PHD2 may report the stop of the guiding before
-    // it, which a loop asked for here ended, as late as after its answer to guide.
+    // it, which a loop asked for here ended, as late as after its answer to guide. And whether that guiding had begun.
     [Theory]
-    [InlineData("StartGuiding,SettleBegin", "timed-out waiting for guider to settle", PhdFailure.NotSettled)]
-    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Guiding stopped", PhdFailure.GuidingStopped)]
+    [InlineData("StartGuiding,SettleBegin", "timed-out waiting for guider to settle", PhdFailure.NotSettled, true)]
+    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Guiding stopped", PhdFailure.GuidingStopped, true)]
     [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten",
-        PhdFailure.GuidingStopped)]
-    [InlineData("StartGuiding,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped)]
-    [InlineData("SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped)]
-    [InlineData("StartGuiding,SettleBegin", "Guiding stopped", PhdFailure.GuidingStopped)]
-    [InlineData("GuidingStopped,StartGuiding,SettleBegin", "Zeit abgelaufen", PhdFailure.NotSettled)]
-    [InlineData("GuidingStopped", "Zeit abgelaufen", PhdFailure.NotSettled)]
+        PhdFailure.GuidingStopped, true)]
+    [InlineData("StartGuiding,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped, true)]
+    [InlineData("SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped, true)]
+    [InlineData("StartGuiding,SettleBegin", "Guiding stopped", PhdFailure.GuidingStopped, true)]
+    [InlineData("GuidingStopped,StartGuiding,SettleBegin", "Zeit abgelaufen", PhdFailure.NotSettled, true)]
+    [InlineData("GuidingStopped", "Zeit abgelaufen", PhdFailure.NotSettled, false)]
     public async Task A_settle_that_fails_says_whether_guiding_was_stopped_in_PHD2(
-        string events, string error, PhdFailure kind)
+        string events, string error, PhdFailure kind, bool began)
     {
         _phd.Answer = request =>
         [
@@ -347,7 +347,7 @@ public sealed class Phd2Tests : IDisposable
 
         var failed = await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5));
 
-        failed.Failure.ShouldBe(kind);
+        (failed.Failure, failed.GuidingBegan).ShouldBe((kind, began));
         failed.Message.ShouldBe($"PHD2 did not settle: {error}");
     }
 
