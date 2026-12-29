@@ -91,6 +91,9 @@ public sealed record DriftOptions
     /// <summary>Between those tries.</summary>
     public TimeSpan FindStarRetryDelay { get; init; } = TimeSpan.FromSeconds(1);
 
+    /// <summary>Tries at having PHD2 settle on a star, each on a star found afresh, before the stage gives up.</summary>
+    public int SettleAttempts { get; init; } = 3;
+
     /// <summary>The first wait before reconnecting to PHD2; it doubles, up to <see cref="ReconnectLongest"/>.</summary>
     public TimeSpan ReconnectDelay { get; init; } = TimeSpan.FromSeconds(1);
 
@@ -768,12 +771,50 @@ public sealed class DriftAlignService : IDisposable
         if (saved is not null) Owe(saved);
         // Declination is not guided, so its drift builds up; right ascension still is.
         await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
-        await client.LoopAsync(token).ConfigureAwait(false);
-        await FindStar(client, token).ConfigureAwait(false);
-        Enter(DriftPhase.Settling);
-        await client.GuideAsync(settings.SettlePixels, settings.SettleSeconds, settings.SettleTimeoutSeconds, token)
-            .ConfigureAwait(false);
+        await Settle(client, settings, token).ConfigureAwait(false);
         lock (_gate) _link = DriftPhdLink.Guiding;
+    }
+
+    // Has PHD2 find a star, guide on it and settle. PHD2 may pick a star so faint that it keeps losing it, so when one
+    // does not settle a star is found again, a few times over. Guiding stopped in PHD2 is not that: whoever stopped it
+    // is not to have it started again. Nor is a request PHD2 refuses, or a connection that has gone.
+    private async Task Settle(IPhdGuide client, DriftSettings settings, CancellationToken token)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            // The first try has it already.
+            Enter(DriftPhase.Acquiring);
+            await client.LoopAsync(token).ConfigureAwait(false);
+            PhdException why;
+            var finding = true;
+            try
+            {
+                await FindStar(client, token).ConfigureAwait(false);
+                finding = false;
+                Enter(DriftPhase.Settling);
+                await client.GuideAsync(
+                    settings.SettlePixels, settings.SettleSeconds, settings.SettleTimeoutSeconds, token)
+                    .ConfigureAwait(false);
+                return;
+            }
+            catch (PhdException e) when (e.Settle == PhdSettleFailure.GuidingStopped)
+            {
+                Log($"Drift {_stage}: guiding was stopped in PHD2 on try {attempt} of {_options.SettleAttempts}");
+                throw;
+            }
+            // With no star at all on the first try the stage ends. Once PHD2 has had one, none found is a try failed.
+            catch (PhdException e) when (e.Settle == PhdSettleFailure.NotSettled
+                                         || (finding && attempt > 1 && !client.Closed.IsCompleted))
+            {
+                why = e;
+            }
+            var more = attempt < _options.SettleAttempts;
+            Log($"Drift {_stage}: settling on a star, try {attempt} of {_options.SettleAttempts} failed: {why.Unnamed}; "
+                + (more ? "finding a star again" : "no more tries"));
+            // Stopped, or ended by the watch on the mount, as the try failed: that is what ends the stage.
+            token.ThrowIfCancellationRequested();
+            if (!more) throw why;
+        }
     }
 
     private async Task FindStar(IPhdGuide client, CancellationToken token)
@@ -1412,6 +1453,7 @@ public sealed class DriftAlignService : IDisposable
             $"Drift {stage}: limits: star lost {o.StarLostLimit.TotalSeconds} s, "
             + $"no frames {o.NoFramesLimit.TotalSeconds} s, "
             + $"{o.FindStarAttempts} tries at a star {o.FindStarRetryDelay.TotalSeconds} s apart, "
+            + $"{o.SettleAttempts} tries at settling, "
             + $"reconnect after {o.ReconnectDelay.TotalSeconds} to {o.ReconnectLongest.TotalSeconds} s, "
             + $"put back within {o.RestoreTimeout.TotalSeconds} s, "
             + $"mount looked at every {o.MountCheck.TotalSeconds} s and moved at {o.MovedDegrees} deg, "

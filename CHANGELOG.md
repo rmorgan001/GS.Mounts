@@ -12,6 +12,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 - **Developer tools in one place:** Server Settings has a **Developer** card with **Show developer options**, **Make test notices**, a box for a folder of support data, the recent folders, **Simulate all mounts** and **Use my own data**. A change of data takes effect when you restart the server. The tray's **Support** menu keeps only **Use my own data**, shown while support data or simulation is chosen or in use.
 - **Drift alignment, session log:** a stage now writes enough to tell afterwards what went wrong: each step, each slew, what PHD2 was asked and answered, the star it picked, PHD2's own reason when the star is lost, when guiding stopped and what PHD2 had last been asked, each try at reconnecting, and a line about every 10 seconds while it measures.
+- **Drift alignment, a star that will not settle:** when PHD2 cannot settle on the star it picked, such as a faint one it keeps losing, the stage now has PHD2 find a star again and tries up to two more times before it gives up. Before, it gave up at once. It still ends at once if you stop guiding in PHD2, and **Stop** works at any moment.
 
 ### Fixed
 

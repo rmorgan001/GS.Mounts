@@ -1,0 +1,331 @@
+/* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com)
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Phd;
+using GS.Mounts.LocalServer.Sessions;
+using Shouldly;
+
+namespace GS.Mounts.LocalServer.Tests;
+
+/// <summary>A star that PHD2 will not settle on: another is found, and tried, before the stage gives up.</summary>
+public sealed partial class DriftAlignTests
+{
+    private static PhdException TimedOut(string said = "timed-out waiting for guider to settle") =>
+        new($"PHD2 did not settle: {said}", settle: PhdSettleFailure.NotSettled);
+
+    private int Asked(string call) => _world.Made().Count(c => c == call || c.StartsWith(call + ":"));
+
+    private void Confirmed()
+    {
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+    }
+
+    private void FailedWith(string detail)
+    {
+        WaitFor(DriftPhase.Failed);
+        Ended();
+        var state = Service.Read();
+        (state.Phase, state.Note, state.Detail).ShouldBe((DriftPhase.Failed, DriftNote.PhdFailed, detail));
+        _world.DecMode.ShouldBe("Auto");
+    }
+
+    [Fact]
+    public void A_star_that_does_not_settle_is_followed_by_another_and_the_stage_measures()
+    {
+        _world.GuideAsked = n => _world.Unsettled = n == 1 ? TimedOut() : null;
+
+        Measuring();
+
+        _world.Made().ShouldBe(["get_dec", "stop_capture", "set_dec:Off", "loop", "find_star", "guide:1.5:10:60",
+            "loop", "find_star", "guide:1.5:10:60"]);
+        var failed = Lines("settling on a star").ShouldHaveSingleItem();
+        failed.ShouldBe("Drift Azimuth: settling on a star, try 1 of 3 failed: "
+                        + "PHD2 did not settle: timed-out waiting for guider to settle; finding a star again");
+        InOrder("phase Acquiring", "phase Settling", "PHD2 failed guide", "try 1 of 3 failed", "phase Acquiring",
+            "to PHD2: loop", "to PHD2: find_star", "phase Settling", "to PHD2: guide", "phase Measuring");
+        Service.Read().Phd.ShouldBe(DriftPhdLink.Guiding);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(3)]
+    public void A_stage_whose_every_star_fails_to_settle_gives_up_after_the_tries_it_has(int tries)
+    {
+        _fast = _fast with { SettleAttempts = tries };
+        _world.GuideAsked = n => _world.Unsettled = TimedOut($"reason {n}");
+
+        Confirmed();
+
+        FailedWith($"PHD2 did not settle: reason {tries}");
+        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((tries, tries, tries));
+        Lines("finding a star again").Length.ShouldBe(tries - 1);
+        Lines("no more tries").ShouldHaveSingleItem().ShouldBe(
+            $"Drift Azimuth: settling on a star, try {tries} of {tries} failed: PHD2 did not settle: reason {tries}; "
+            + "no more tries");
+    }
+
+    [Fact]
+    public void Three_tries_are_made_unless_told_otherwise() => new DriftOptions().SettleAttempts.ShouldBe(3);
+
+    [Fact]
+    public void A_second_try_that_finds_no_star_is_followed_by_a_third()
+    {
+        _world.GuideAsked = n =>
+        {
+            _world.Unsettled = n == 1 ? TimedOut() : null;
+            // Every look for a star of the second try.
+            if (n == 1) _world.FailFinds = _fast.FindStarAttempts;
+        };
+
+        Measuring();
+
+        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((3, 1 + _fast.FindStarAttempts + 1, 2));
+        InOrder("try 1 of 3 failed: PHD2 did not settle", "try 2 of 3 failed: no star; finding a star again",
+            "phase Measuring");
+    }
+
+    // As it was before there were further tries.
+    [Fact]
+    public void A_first_try_that_finds_no_star_ends_the_stage()
+    {
+        _world.FailFinds = int.MaxValue;
+
+        Confirmed();
+
+        FailedWith("no star");
+        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((1, _fast.FindStarAttempts, 0));
+        Lines("settling on a star").ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_last_try_that_finds_no_star_ends_the_stage_with_that()
+    {
+        _world.GuideAsked = _ =>
+        {
+            _world.Unsettled = TimedOut();
+            _world.FailFinds = int.MaxValue;
+        };
+
+        Confirmed();
+
+        FailedWith("no star");
+        (Asked("loop"), Asked("guide")).ShouldBe((3, 1));
+        Lines("try 3 of 3 failed: no star; no more tries").ShouldHaveSingleItem();
+    }
+
+    // The connection is not PHD2's to give another star through.
+    [Fact]
+    public void A_connection_lost_while_a_star_is_found_again_ends_the_stage_and_is_no_failed_try()
+    {
+        _world.DeadWhenDropped = true;
+        _world.GuideAsked = _ =>
+        {
+            _world.Unsettled = TimedOut();
+            _world.HoldFind = new TaskCompletionSource();
+        };
+        Confirmed();
+        Until(() => Asked("find_star") == 2, "the second look for a star");
+
+        Guide.Drop();
+        _world.HoldFind!.SetException(new PhdException("The connection to PHD2 closed"));
+
+        FailedWith("The connection to PHD2 closed");
+        Asked("loop").ShouldBe(2);
+        Lines("settling on a star").ShouldHaveSingleItem("the first try's").ShouldContain("try 1 of 3");
+    }
+
+    [Theory]
+    [InlineData("guide")]
+    [InlineData("loop")]
+    public void A_request_that_PHD2_refuses_is_not_tried_again(string refused)
+    {
+        var refusal = new PhdException("PHD2: refused", 1);
+        _world.GuideAsked = _ => (_world.Unsettled, _world.NoLoop) =
+            refused == "guide" ? (refusal, null) : (TimedOut(), refusal);
+
+        Confirmed();
+
+        FailedWith("PHD2: refused");
+        (Asked("loop"), Asked("guide")).ShouldBe((refused == "guide" ? 1 : 2, 1));
+    }
+
+    [Fact]
+    public void Guiding_stopped_in_PHD2_while_it_settles_ends_the_stage_with_no_other_try()
+    {
+        _world.Unsettled = new PhdException("PHD2 did not settle: angehalten", settle: PhdSettleFailure.GuidingStopped);
+
+        Confirmed();
+
+        FailedWith("PHD2 did not settle: angehalten");
+        (Asked("loop"), Asked("guide")).ShouldBe((1, 1));
+        Lines("guiding was stopped in PHD2 on try 1 of 3").ShouldHaveSingleItem();
+    }
+
+    // What the second try is at when Stop is pressed. A settle may fail at the same moment as the stop: that is no
+    // ground for a third try either.
+    [Theory]
+    [InlineData("finding")]
+    [InlineData("settling")]
+    [InlineData("failing to settle")]
+    public void Stop_during_the_second_try_ends_the_stage_with_no_third(string at)
+    {
+        var hold = new TaskCompletionSource();
+        (_world.FindHeedsCancel, _world.GuideHeedsCancel) = (true, at == "settling");
+        _world.GuideAsked = n =>
+        {
+            _world.Unsettled = TimedOut();
+            if (n == 1 && at == "finding") _world.HoldFind = hold;
+            if (n == 2) _world.HoldGuide = hold;
+        };
+        Confirmed();
+        Until(() => at == "finding" ? Asked("find_star") == 2 : Asked("guide") == 2, "the second try");
+
+        Service.Stop();
+        // In the other two cases nothing lets go but the stop itself.
+        if (at == "failing to settle") hold.SetResult();
+        Ended();
+
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        (Asked("loop"), Asked("guide")).ShouldBe((2, at == "finding" ? 1 : 2));
+        (_world.DecMode, _owed.Mode).ShouldBe(("Auto", null));
+    }
+
+    [Fact]
+    public void A_mount_that_moves_during_the_second_try_ends_the_stage_with_no_third()
+    {
+        var hold = new TaskCompletionSource();
+        _world.GuideAsked = n =>
+        {
+            _world.Unsettled = TimedOut();
+            if (n == 2) _world.HoldGuide = hold;
+        };
+        Confirmed();
+        Until(() => Asked("guide") == 2, "the second try");
+
+        _mount.Mount = _mount.Mount! with { Tracking = false };
+        WaitFor(DriftPhase.Failed);
+        // The watch has the stage end just after it has said why.
+        Until(() => _world.GuideCaller.IsCancellationRequested, "the watch to end the stage");
+        hold.SetResult();
+        Ended();
+
+        Service.Read().Note.ShouldBe(DriftNote.MountChanged);
+        (Asked("loop"), Asked("guide")).ShouldBe((2, 2));
+    }
+
+    [Fact]
+    public void Measure_again_has_the_same_tries()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        _world.GuideAsked = n => _world.Unsettled = n < 4 ? TimedOut() : null;
+
+        Service.MeasureAgain();
+        WaitFor(DriftPhase.Measuring);
+
+        Asked("guide").ShouldBe(4, "one for the first measurement and three for the second");
+        InOrder("measuring again", "try 1 of 3 failed", "try 2 of 3 failed", "phase Measuring");
+        _mount.Slews.Count.ShouldBe(1);
+    }
+
+    // With the real connection, to a stand-in for PHD2 that speaks its protocol: it says that guiding stopped when it
+    // is asked to loop while it guides, and that must not be taken for Stop or Loop clicked in PHD2. It may say so
+    // before or after it answers, up to the moment it starts to guide again.
+    [Theory]
+    [InlineData("before loop is answered", "Zeit abgelaufen")]
+    [InlineData("after loop is answered", "Zeit abgelaufen")]
+    [InlineData("after guide is answered", "Zeit abgelaufen")]
+    [InlineData("before loop is answered", "timed-out waiting for guider to settle")]
+    public void Guiding_that_stops_because_the_stage_asks_PHD2_to_loop_is_not_taken_for_a_stop_in_PHD2(
+        string when, string error)
+    {
+        using var phd = new Phd2Tests.FakePhd();
+        var guided = 0;
+        const string stopped = """{"Event":"GuidingStopped"}""";
+        // Two settles fail, so that a stop reported for the second loop has a failure to be mistaken in.
+        phd.Answer = request => Method(request) switch
+        {
+            "loop" when guided > 0 && when == "before loop is answered" => [stopped, Answer(request, "0")],
+            "loop" when guided > 0 && when == "after loop is answered" => [Answer(request, "0"), stopped],
+            "guide" => ++guided > 1 && when == "after guide is answered"
+                ? [Answer(request, "0"), stopped, .. Settles(guided == 3 ? null : error)]
+                : [Answer(request, "0"), .. Settles(guided == 3 ? null : error)],
+            _ => Plain(request)
+        };
+        _world.ConnectInstead = async token =>
+            await Phd2Client.ConnectAsync("127.0.0.1", phd.Port, cancellationToken: token);
+
+        Measuring();
+
+        phd.Asked.Count(r => Method(r) == "guide").ShouldBe(3);
+        Lines("PHD2 reports GuidingStopped").Length.ShouldBe(2);
+        InOrder("try 1 of 3 failed", "try 2 of 3 failed", "phase Measuring");
+    }
+
+    [Fact]
+    public void Guiding_stopped_by_hand_in_a_PHD2_that_is_not_in_English_ends_the_stage_on_the_second_try()
+    {
+        using var phd = new Phd2Tests.FakePhd();
+        var guided = 0;
+        const string stopped = """{"Event":"GuidingStopped"}""";
+        phd.Answer = request => Method(request) switch
+        {
+            "loop" when guided > 0 => [stopped, Answer(request, "0")],
+            "guide" when ++guided == 1 => [Answer(request, "0"), .. Settles("Zeit abgelaufen")],
+            "guide" => [Answer(request, "0"), .. Settles("angehalten", stopped)],
+            _ => Plain(request)
+        };
+        _world.ConnectInstead = async token =>
+            await Phd2Client.ConnectAsync("127.0.0.1", phd.Port, cancellationToken: token);
+
+        Confirmed();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        Service.Read().Detail.ShouldBe("PHD2 did not settle: angehalten");
+        phd.Asked.Count(r => Method(r) == "guide").ShouldBe(2);
+        Lines("guiding was stopped in PHD2 on try 2 of 3").ShouldHaveSingleItem();
+    }
+
+    private static string Method(JsonObject request) => request["method"]!.ToString();
+
+    private static string Answer(JsonObject request, string result) =>
+        $$"""{"jsonrpc":"2.0","result":{{result}},"id":{{request["id"]}}}""";
+
+    // PHD2 begins to guide and to settle, and ends well, or with an error after what comes before it.
+    private static string[] Settles(string? error, params string[] before) =>
+    [
+        """{"Event":"StartGuiding"}""", """{"Event":"SettleBegin"}""", .. before,
+        error is null
+            ? """{"Event":"SettleDone","Status":0}"""
+            : new JsonObject { ["Event"] = "SettleDone", ["Status"] = 1, ["Error"] = error }.ToJsonString()
+    ];
+
+    private static string[] Plain(JsonObject request) =>
+    [
+        Answer(request, Method(request) switch
+        {
+            "get_connected" or "get_calibrated" => "true",
+            "get_app_state" => "\"Looping\"",
+            "get_dec_guide_mode" => "\"Auto\"",
+            "get_pixel_scale" => "2.0",
+            "get_exposure" => "2000",
+            "find_star" => "[100,100]",
+            _ => "0"
+        })
+    ];
+}

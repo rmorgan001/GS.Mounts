@@ -21,12 +21,26 @@ using System.Text.Json.Nodes;
 
 namespace GS.Mounts.Infrastructure.Phd;
 
+/// <summary>Why PHD2 reported that it had not settled.</summary>
+public enum PhdSettleFailure
+{
+    /// <summary>PHD2 gave up by itself: its time ran out, or it kept losing the star.</summary>
+    NotSettled,
+    /// <summary>Guiding was stopped in PHD2 while it settled: Stop or Loop was clicked there.</summary>
+    GuidingStopped
+}
+
 /// <summary>PHD2 refused a request, failed to settle, or went away.</summary>
 /// <param name="message">What went wrong.</param>
 /// <param name="code">PHD2's own error code, when it gave one.</param>
 /// <param name="unnamed">The message without the host's name or address, where it has one.</param>
-public sealed class PhdException(string message, int? code = null, string? unnamed = null) : Exception(message)
+/// <param name="settle">Why PHD2 had not settled, when it is that which it reported.</param>
+public sealed class PhdException(
+    string message, int? code = null, string? unnamed = null, PhdSettleFailure? settle = null) : Exception(message)
 {
+    /// <summary>Why PHD2 had not settled; null when it is not that which failed.</summary>
+    public PhdSettleFailure? Settle { get; } = settle;
+
     /// <summary>PHD2's own error code, when it gave one.</summary>
     public int? Code { get; } = code;
 
@@ -91,8 +105,25 @@ public sealed class Phd2Client : IPhdGuide
     private readonly ConcurrentDictionary<int, TaskCompletionSource<JsonObject>> _asked = new();
     private readonly CancellationTokenSource _closing = new();
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
-    private volatile TaskCompletionSource<JsonObject>? _settled;
+    private volatile Settle? _settle;
     private int _id;
+
+    // A guide or a dither that waits for PHD2 to settle.
+    private sealed class Settle
+    {
+        public readonly TaskCompletionSource<JsonObject> Done =
+            new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        // Both are set on the reading thread, before Done ends, and read after it.
+        // PHD2 has reported that the guiding asked for has begun, or its settling.
+        public bool Begun;
+        // Guiding was stopped after that. A loop asked for here stops guiding too, and the report of that stop may come
+        // late, even after the answer to the guide that follows. But the guiding before is over when the next begins,
+        // so a stop reported before Begun is of the guiding before, and one after it was made in PHD2: nothing here
+        // stops PHD2 while it settles. A guide step is no sign of the beginning, for the last one of the guiding
+        // before may come as late.
+        public bool Stopped;
+    }
 
     private Phd2Client(TcpClient tcp)
     {
@@ -226,8 +257,8 @@ public sealed class Phd2Client : IPhdGuide
     private async Task Settling(string method, JsonObject parameters, double settlePixels, double settleSeconds,
         double timeoutSeconds, CancellationToken cancellationToken)
     {
-        var settled = new TaskCompletionSource<JsonObject>(TaskCreationOptions.RunContinuationsAsynchronously);
-        _settled = settled;
+        var settle = new Settle();
+        _settle = settle;
         parameters["settle"] = new JsonObject
         {
             ["pixels"] = settlePixels, ["time"] = settleSeconds, ["timeout"] = timeoutSeconds
@@ -236,7 +267,7 @@ public sealed class Phd2Client : IPhdGuide
         JsonObject done;
         try
         {
-            done = await settled.Task
+            done = await settle.Done.Task
                 .WaitAsync(TimeSpan.FromSeconds(timeoutSeconds) + SettleMargin, cancellationToken)
                 .ConfigureAwait(false);
         }
@@ -244,8 +275,13 @@ public sealed class Phd2Client : IPhdGuide
         {
             throw new PhdException("PHD2 did not report that it had settled");
         }
-        if (Number(done["Status"]) is not 0)
-            throw new PhdException($"PHD2 did not settle: {done["Error"]}");
+        if (Number(done["Status"]) is 0) return;
+        var error = done["Error"]?.ToString();
+        // PHD2's words are the second sign only, for a PHD2 that says it has not settled before it says that guiding
+        // stopped: they may be in the language PHD2 is used in.
+        var stopped = settle.Stopped || string.Equals(error, "Guiding stopped", StringComparison.OrdinalIgnoreCase);
+        throw new PhdException($"PHD2 did not settle: {error}",
+            settle: stopped ? PhdSettleFailure.GuidingStopped : PhdSettleFailure.NotSettled);
     }
 
     private async Task<bool> Flag(string method, CancellationToken cancellationToken) =>
@@ -322,7 +358,7 @@ public sealed class Phd2Client : IPhdGuide
             _closed.TrySetResult();
             var gone = new PhdException("The connection to PHD2 has closed");
             foreach (var waiting in _asked.Values) waiting.TrySetException(gone);
-            _settled?.TrySetException(gone);
+            _settle?.Done.TrySetException(gone);
         }
     }
 
@@ -362,7 +398,11 @@ public sealed class Phd2Client : IPhdGuide
             case "LockPositionLost":
                 Notice?.Invoke(new PhdEvent(PhdEventKind.LockPositionLost, ""));
                 break;
+            case "StartGuiding" or "SettleBegin":
+                if (_settle is { } begun) begun.Begun = true;
+                break;
             case "GuidingStopped":
+                if (_settle is { Begun: true } settling) settling.Stopped = true;
                 Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
                 break;
             case "AppState":
@@ -372,7 +412,7 @@ public sealed class Phd2Client : IPhdGuide
                 Notice?.Invoke(new PhdEvent(PhdEventKind.Alert, message["Msg"]?.ToString() ?? ""));
                 break;
             case "SettleDone":
-                _settled?.TrySetResult(message);
+                _settle?.Done.TrySetResult(message);
                 break;
         }
     }

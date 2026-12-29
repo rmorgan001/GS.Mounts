@@ -53,6 +53,14 @@ public sealed partial class DriftAlignTests : IDisposable
         public Action? CalibrationAsked;
         // What settling ends with, when it is to fail.
         public PhdException? Unsettled;
+        // Told on the thread that asks PHD2 to guide, with which time it is, before anything comes of it.
+        public Action<int>? GuideAsked;
+        // As the real call does: a wait to settle that is held gives up at once when its caller is cancelled.
+        public bool GuideHeedsCancel;
+        // What looping is refused with, when it is to be.
+        public PhdException? NoLoop;
+        // A connection to use in place of the stand-in's.
+        public Func<CancellationToken, Task<IPhdGuide>>? ConnectInstead;
         public (double X, double Y) Star = (100, 100);
         // Held here until released, whatever the token says: a call already on its way when the stage is ended.
         public TaskCompletionSource? HoldGuide, HoldFind, HoldConnect;
@@ -140,6 +148,7 @@ public sealed partial class DriftAlignTests : IDisposable
         {
             Alive();
             _world.Call("loop");
+            if (_world.NoLoop is { } refused) throw refused;
             _world.AppState = "Looping";
             return Task.CompletedTask;
         }
@@ -159,7 +168,9 @@ public sealed partial class DriftAlignTests : IDisposable
             Alive();
             _world.GuideCaller = cancellationToken;
             _world.Call($"guide:{settlePixels}:{settleSeconds}:{timeoutSeconds}");
-            if (_world.HoldGuide is { } hold) await hold.Task;
+            _world.GuideAsked?.Invoke(_world.Made().Count(c => c.StartsWith("guide:")));
+            if (_world.HoldGuide is { } hold)
+                await (_world.GuideHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
             if (_world.Unsettled is { } unsettled) throw unsettled;
             _world.AppState = "Guiding";
         }
@@ -317,6 +328,7 @@ public sealed partial class DriftAlignTests : IDisposable
             if (_world.Refuse) throw _world.Refusal;
             if (_world.HoldConnect is { } hold)
                 await (_world.ConnectHeedsCancel ? hold.Task.WaitAsync(token) : hold.Task);
+            if (_world.ConnectInstead is { } instead) return await instead(token);
             return new FakeGuide(_world);
         }
         finally

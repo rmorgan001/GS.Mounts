@@ -260,6 +260,46 @@ public sealed class Phd2Tests : IDisposable
         (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Message.ShouldContain("star lost");
     }
 
+    // Which kind a settle that failed is: what PHD2 sends once it has answered guide, and whether guiding was stopped
+    // there. Only a stop of the guiding that this guide began counts. PHD2 may report the stop of the guiding before
+    // it, which a loop asked for here ended, as late as after its answer to guide.
+    [Theory]
+    [InlineData("StartGuiding,SettleBegin", "timed-out waiting for guider to settle", PhdSettleFailure.NotSettled)]
+    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Guiding stopped", PhdSettleFailure.GuidingStopped)]
+    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten",
+        PhdSettleFailure.GuidingStopped)]
+    [InlineData("StartGuiding,GuidingStopped", "Nachf\u00fchrung angehalten", PhdSettleFailure.GuidingStopped)]
+    [InlineData("SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten", PhdSettleFailure.GuidingStopped)]
+    [InlineData("StartGuiding,SettleBegin", "Guiding stopped", PhdSettleFailure.GuidingStopped)]
+    [InlineData("GuidingStopped,StartGuiding,SettleBegin", "Zeit abgelaufen", PhdSettleFailure.NotSettled)]
+    [InlineData("GuidingStopped", "Zeit abgelaufen", PhdSettleFailure.NotSettled)]
+    public async Task A_settle_that_fails_says_whether_guiding_was_stopped_in_PHD2(
+        string events, string error, PhdSettleFailure kind)
+    {
+        _phd.Answer = request =>
+        [
+            FakePhd.Result(request, 0),
+            .. events.Split(',').Select(name => $$"""{"Event":"{{name}}"}"""),
+            new JsonObject { ["Event"] = "SettleDone", ["Status"] = 1, ["Error"] = error }.ToJsonString()
+        ];
+        using var client = await Connect();
+
+        var failed = await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5));
+
+        failed.Settle.ShouldBe(kind);
+        failed.Message.ShouldBe($"PHD2 did not settle: {error}");
+    }
+
+    [Fact]
+    public async Task A_guide_that_PHD2_refuses_is_not_a_settle_that_failed()
+    {
+        _phd.Answer = request =>
+            [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"not calibrated"},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Settle.ShouldBeNull();
+    }
+
     [Fact]
     public async Task Stop_capture_is_sent()
     {
