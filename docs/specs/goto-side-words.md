@@ -33,11 +33,15 @@ How to copy from it:
 
 ### The sentences shown under the list for the option chosen
 
-- `GotoSideAboutNormalKeepSmall`: A GoTo of 5° or more (you can change this below) ends with the counterweight, the
+- `GotoSideAboutNormalKeepSmall`: A GoTo of {0}° or more (you can change this below) ends with the counterweight, the
   weight on the bar, down. A shorter one, such as a small correction to centre a target, normally does not change the
   side. Best when an imaging program does a meridian flip for you: it swings the telescope across to the other side of
   the mount after a target has passed its highest point. If it does so by sending the same GoTo again, choose Normal
   side instead.
+
+  *{0} is the number in “Keep the side for moves under (°)”, written as that field writes it. While the field holds
+  something that is not a number in its range, it is the mount's saved value.*
+
 - `GotoSideAboutNormal`: A GoTo ends with the counterweight (the weight on the bar) down, even a small one. Choose it if
   your program sends the same GoTo again to do a meridian flip: to swing the telescope across to the other side of the
   mount after a target has passed its highest point.
@@ -53,6 +57,10 @@ How to copy from it:
 
 - `GotoSideApplies`: The choice matters only for targets from {0}° east to {1}° west of the meridian, the line from
   north to south across the top of the sky. Elsewhere the mount has only one way to point.
+- `GotoSideAppliesNowhere`: Both flip angles are 0, so the mount never has a choice of side and this setting has no
+  effect.
+
+*The second is shown in place of the first while both flip angles are 0.*
 
 ### The notes behind the “?”
 
@@ -95,6 +103,14 @@ limit they mean. The wizard shows the first three too.*
   limit”), or at the axis limit of a fork or altazimuth mount: stop (usual), do nothing, or park. With do nothing the
   mount goes on, and the telescope could hit the pier. Moving by hand into a limit always stops.
 
+### Messages when a value is refused
+
+*Shown in English in every language, as the validator's other messages are.*
+
+- The move: The move that keeps the side must be 0.5 to 15 degrees
+- The margin: The time to keep clear of the meridian limit must be 0 to 60 minutes
+- The option: The GoTo side near the meridian cannot be used
+
 ## 2. The setup wizard, Limits step
 
 - `WizardMeridianFlips`: Does an imaging program do meridian flips for you? (It swings the telescope across to the other
@@ -108,6 +124,9 @@ limit they mean. The wizard shows the first three too.*
   counterweight (the weight on the bar) down, and a shorter one normally does not change the side the telescope is on.
   If your program flips by sending the same GoTo again, choose “Normal side” on the Setup page instead. If you do not
   know how it flips, keep this answer and see “How do I know how my program flips?” in the help.
+
+  *5 is the value to start with; where the page can show the mount's own value it does.*
+
 - `WizardMeridianFlipsNoAbout`: Sets “Keep current side”: the telescope stays on the side of the mount it is on where it
   can. This is the right answer if you observe by eye, if no program flips for you, or if you do not know whether one
   does.
@@ -169,6 +188,9 @@ Find the line that is most like you. The setting is on the mount's “Setup” p
   flips the mount for you.
 - **I do both.** Choose “Normal side, keep for small moves”. When you observe by eye you will notice little. Near the
   meridian, a GoTo of 5° or more may swing the telescope across to the other side, where “Keep current side” would not.
+
+  *5 is the value to start with; where the page can show the mount's own value it does.*
+
 - **I do not understand any of this, or I am not sure whether anything flips the mount.** Leave it on “Keep current
   side”. The side is then chosen as earlier versions chose it.
 - **Both my flip angles are 0.** The setting does nothing. Every GoTo ends with the counterweight down.
@@ -273,6 +295,9 @@ a very small GoTo, to put the target back in the middle of the picture. This is 
 - What it does: a GoTo of 5° or more ends with the counterweight down. A shorter one normally does not change the side.
   5° is about ten full Moons side by side, or three fingers held at arm's length. You can change it with “Keep the side
   for moves under”.
+
+  *5 is the value to start with; where the page can show the mount's own value it does.*
+
 - What you will notice: a GoTo to a new target ends with the counterweight down. A re-centre does not swing the
   telescope across, except when the mount would soon have to stop at the meridian limit.
 - When to pick it: a program flips the mount for you, and it does not do so by sending the same GoTo again, or you do

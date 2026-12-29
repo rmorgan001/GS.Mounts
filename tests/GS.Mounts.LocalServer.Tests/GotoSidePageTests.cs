@@ -43,11 +43,12 @@ public sealed class GotoSidePageTests : IDisposable
     private SlotSetupViewModel View() => new(Setup, 1);
     private SlotSettings Saved => _h.Settings.GetSlot(1);
 
-    private void With(GotoSide side, double east = 15, double west = 15, string mount = "GermanPolar") =>
+    private void With(GotoSide side, double east = 15, double west = 15, string mount = "GermanPolar",
+        double move = 3) =>
         _h.Configure(1, s => s with
         {
             DriverSettings = new JsonObject { ["mountType"] = mount },
-            Limits = new LimitSettings(-90, east, west) { GotoSideNearMeridian = side, KeepSideMaxMoveDegrees = 3 },
+            Limits = new LimitSettings(-90, east, west) { GotoSideNearMeridian = side, KeepSideMaxMoveDegrees = move },
             LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
         });
 
@@ -90,7 +91,7 @@ public sealed class GotoSidePageTests : IDisposable
     }
 
     [Theory]
-    [InlineData(GotoSide.NormalKeepSmall, "A GoTo of 5° or more")]
+    [InlineData(GotoSide.NormalKeepSmall, "or more (you can change this below)")]
     [InlineData(GotoSide.Normal, "even a small one")]
     [InlineData(GotoSide.KeepCurrent, "as in earlier versions")]
     [InlineData(GotoSide.Shortest, "takes the shorter way")]
@@ -99,6 +100,36 @@ public sealed class GotoSidePageTests : IDisposable
         With(side);
 
         Note(await Card(), "goto-side").ShouldContain(says);
+    }
+
+    [Theory]
+    [InlineData("en-US", 3, "A GoTo of 3° or more")]
+    [InlineData("en-US", 2.5, "A GoTo of 2.5° or more")]
+    [InlineData("de-DE", 2.5, "2,5°")]
+    public async Task The_sentence_under_the_list_names_the_move_that_is_set(string language, double move, string says)
+    {
+        With(GotoSide.NormalKeepSmall, move: move);
+
+        Note(await Card(language), "goto-side").ShouldContain(says);
+    }
+
+    [Theory]
+    [InlineData("8", "8")]
+    [InlineData("0,5", "0,5")]
+    [InlineData("0,4", "2,5")]
+    [InlineData("16", "2,5")]
+    [InlineData("five", "2,5")]
+    [InlineData("", "2,5")]
+    public void The_sentence_follows_the_box_and_names_the_saved_move_while_that_cannot_be_used(
+        string typed, string named)
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        With(GotoSide.NormalKeepSmall, move: 2.5);
+        var view = View();
+
+        view.KeepSideMove = typed;
+
+        view.KeepSideMoveNamed.ShouldBe(named);
     }
 
     [Theory]
@@ -152,6 +183,15 @@ public sealed class GotoSidePageTests : IDisposable
         Note(await Card(), "goto-side-applies").ShouldStartWith(
             "The choice matters only for targets from 0° east to 7.5° west of the meridian");
         Note(await Card("de-DE"), "goto-side-applies").ShouldContain("7,5° westlich");
+    }
+
+    [Fact]
+    public async Task With_both_flip_angles_nothing_the_line_says_that_the_choice_applies_nowhere()
+    {
+        With(GotoSide.KeepCurrent, east: 0, west: 0);
+
+        Note(await Card(), "goto-side-applies").ShouldBe(
+            "Both flip angles are 0, so the mount never has a choice of side and this setting has no effect.");
     }
 
     [Theory]
@@ -209,8 +249,9 @@ public sealed class GotoSidePageTests : IDisposable
         Refused(v => v.KeepSideMove = "0.4").ShouldContain("The move that keeps the side must be 0.5 to 15 degrees");
         Refused(v => v.KeepSideMove = "15.1").ShouldContain("The move that keeps the side must be 0.5 to 15 degrees");
         Refused(v => v.KeepSideMove = "five").ShouldContain("Keep the side for moves under must be a number");
-        Refused(v => v.TrackingMargin = "-1").ShouldContain("The tracking limit margin must be 0 to 60 minutes");
-        Refused(v => v.TrackingMargin = "61").ShouldContain("The tracking limit margin must be 0 to 60 minutes");
+        const string margin = "The time to keep clear of the meridian limit must be 0 to 60 minutes";
+        Refused(v => v.TrackingMargin = "-1").ShouldContain(margin);
+        Refused(v => v.TrackingMargin = "61").ShouldContain(margin);
         Refused(v => v.TrackingMargin = "").ShouldContain("Keep clear of the meridian limit by must be a number");
         Saved.Limits.KeepSideMaxMoveDegrees.ShouldBe(2.5);
         Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(15);

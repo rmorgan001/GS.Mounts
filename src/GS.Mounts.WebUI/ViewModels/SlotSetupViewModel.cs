@@ -663,6 +663,15 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Degrees across the sky below which a GoTo keeps the side, as typed.</summary>
     public string KeepSideMove { get; set; } = "";
 
+    /// <summary>
+    /// <see cref="KeepSideMove"/> for a sentence on the page: the saved move while the box holds none that can be used.
+    /// </summary>
+    public string KeepSideMoveNamed =>
+        double.TryParse(KeepSideMove, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees)
+        && degrees is >= LimitSettings.SmallestKeepSideMove and <= LimitSettings.LargestKeepSideMove
+            ? Text(degrees)
+            : _shownKeepSideMove;
+
     /// <summary>Minutes a GoTo keeps clear of the meridian limit, as typed.</summary>
     public string TrackingMargin { get; set; } = "";
 
@@ -1047,18 +1056,22 @@ public sealed class SlotSetupViewModel : ObservableObject
         if (_loaded is not { IsConfigured: true } loaded || _asShown is not { } shown || ThreeWay.Same(latest, loaded))
             return Edited(latest);
         var typed = Edited(loaded);
-        var next = ThreeWay.Merge(shown, typed, latest, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
+        // No limits saved are the defaults the page shows: with those to compare, a limit changed on this page does not
+        // take with it the others, saved elsewhere since.
+        var (was, now) = typed.Limits is null || ThreeWay.Same(shown.Limits, typed.Limits)
+            ? (shown, latest)
+            : (WithLimits(shown), WithLimits(latest));
+        var next = ThreeWay.Merge(was, typed, now, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
             nameof(SlotSettings.AxisTravel), nameof(SlotSettings.GuideRates));
-        // Limits first saved, or emptied, on this page are taken whole. That does not put back a GoTo side, or its
-        // small move, chosen elsewhere since.
-        next = next with
-        {
-            Limits = next.Limits is null ? SideAlone(latest.Limits) : WithSide(next.Limits, latest.Limits)
-        };
+        // Boxes emptied here do not take away a GoTo side chosen elsewhere since.
+        if (next.Limits is null) next = next with { Limits = SideAlone(latest.Limits) };
         // One driver's settings mean nothing to another.
         if (typed.DriverId != shown.DriverId) return next with { DriverSettings = typed.DriverSettings };
         return latest.DriverId != shown.DriverId ? next with { DriverSettings = latest.DriverSettings } : next;
     }
+
+    private static SlotSettings WithLimits(SlotSettings slot) =>
+        slot with { Limits = slot.Limits ?? new LimitSettings() };
 
     // What is read once, at the connection.
     private static IEnumerable<string> Waiting(SlotSettings before, SlotSettings after)

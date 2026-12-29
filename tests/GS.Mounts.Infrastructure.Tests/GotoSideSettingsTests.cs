@@ -30,7 +30,7 @@ namespace GS.Mounts.Infrastructure.Tests;
 public sealed class GotoSideSettingsTests : IDisposable
 {
     private const string Move = "The move that keeps the side must be 0.5 to 15 degrees";
-    private const string Margin = "The tracking limit margin must be 0 to 60 minutes";
+    private const string Margin = "The time to keep clear of the meridian limit must be 0 to 60 minutes";
 
     private readonly TempDirectory _folder = new();
 

@@ -556,7 +556,7 @@ else
                             </select>
                         </label>
                     </FieldHelp>
-                    <p class="setting-note" data-note="goto-side">@Text["GotoSideAbout" + _view.GotoSide]</p>
+                    <p class="setting-note" data-note="goto-side">@Text["GotoSideAbout" + _view.GotoSide, _view.KeepSideMoveNamed]</p>
                     @if (_view.KeepSideMoveUsed)
                     {
                         <FieldHelp About="@(Text["KeepSideMove"])" Note="@Text["TipKeepSideMove"]" Link="goto-side">
@@ -567,7 +567,9 @@ else
                         </FieldHelp>
                     }
                     <p class="setting-note" data-note="goto-side-applies">
-                        @Text["GotoSideApplies", _view.HourAngleEast, _view.HourAngleWest]
+                        @(_view.NoFlipAngles
+                            ? Text["GotoSideAppliesNowhere"]
+                            : Text["GotoSideApplies", _view.HourAngleEast, _view.HourAngleWest])
                     </p>
                 }
                 <FieldHelp About="@(Text["SyncLimitOn"])" Note="@Text["TipSyncLimitOn"]">

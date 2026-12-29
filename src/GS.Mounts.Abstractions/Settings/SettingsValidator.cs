@@ -289,7 +289,7 @@ public static class SettingsValidator
                 yield return new("limitActions.trackingLimitDegrees", "The tracking limit must be 0 to 15 degrees");
             if (actions.TrackingLimitMarginMinutes is not (>= 0 and <= LimitActionSettings.LargestTrackingMargin))
                 yield return new("limitActions.trackingLimitMarginMinutes",
-                    "The tracking limit margin must be 0 to 60 minutes");
+                    "The time to keep clear of the meridian limit must be 0 to 60 minutes");
             if (actions.Meridian == LimitAction.Park && string.IsNullOrWhiteSpace(actions.MeridianPark))
                 yield return new("limitActions.meridianPark", "Choose where to park at the meridian limit");
             if (actions.Horizon == LimitAction.Park && string.IsNullOrWhiteSpace(actions.HorizonPark))

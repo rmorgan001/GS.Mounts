@@ -3289,7 +3289,7 @@
   <data name="GotoSideNormal" xml:space="preserve"><value>正常侧</value></data>
   <data name="GotoSideKeepCurrent" xml:space="preserve"><value>保持当前侧（默认）</value></data>
   <data name="GotoSideShortest" xml:space="preserve"><value>最短移动</value></data>
-  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>5° 或以上的 GoTo（可在下方更改）结束时，配重（杆上的重物）在下方。更短的 GoTo，例如为使目标居中而做的小修正，通常不会换侧。最适合由摄影软件替您做中天翻转的情况：目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。如果软件是通过再次发送同一个 GoTo 来翻转，请改选“正常侧”。</value></data>
+  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>{0}° 或以上的 GoTo（可在下方更改）结束时，配重（杆上的重物）在下方。更短的 GoTo，例如为使目标居中而做的小修正，通常不会换侧。最适合由摄影软件替您做中天翻转的情况：目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。如果软件是通过再次发送同一个 GoTo 来翻转，请改选“正常侧”。</value></data>
   <data name="GotoSideAboutNormal" xml:space="preserve"><value>GoTo 结束时配重（杆上的重物）在下方，即使是很小的 GoTo 也是如此。如果您的软件通过再次发送同一个 GoTo 来做中天翻转，也就是在目标越过最高点后让望远镜转到赤道仪的另一侧，请选择此项。</value></data>
   <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>只要可能，望远镜就留在赤道仪当前所在的一侧，与以前的版本相同。如果您做目视观测，或没有摄影软件替您让望远镜转到另一侧，或您不知道是否有软件会这样做，请保留此项。如果有软件会这样做，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
   <data name="GotoSideAboutShortest" xml:space="preserve"><value>赤道仪走较短的路径到达目标。适合目视观测。不适合在目标越过最高点后替您让望远镜转到另一侧（中天翻转）的摄影软件：它可能会发现无需翻转。</value></data>
@@ -3298,4 +3298,5 @@
   <data name="TipKeepSideMove" xml:space="preserve"><value>仅在选择“正常侧，小幅移动不换侧”时使用。短于此度数的 GoTo，例如为使目标居中而做的小修正，通常不会改变望远镜在赤道仪的哪一侧。5° 约为十个满月并排的宽度。如果不换侧，赤道仪很快就必须在中天限制处停下，或者目标只能从另一侧到达，那么短的 GoTo 仍会换侧。</value></data>
   <data name="TipTrackingMargin" xml:space="preserve"><value>配重（杆上的重物）在上方时，赤道仪越过子午线（目标在此处最高）后只能跟踪目标到中天限制为止，即“子午线以西翻转角”加上“中天跟踪限制”。如果剩余时间会少于此分钟数，GoTo 就不使用那一侧。当剩余时间少于此值而还没有要求中天翻转（望远镜转到另一侧）时，还会有通知提醒您。如果有软件替您翻转，请把此值设得比软件在子午线后的等待时间加上您的最长曝光时间更长；例如等待 5 分钟、曝光 5 分钟，请设为 15。等待时间加曝光时间还必须短于从子午线到中天限制的时间（15° 和 0° 时为一小时），否则赤道仪会在翻转之前停下。设为 0 则同时关闭此规则和通知。</value></data>
   <data name="FieldHelpMore" xml:space="preserve"><value>在帮助中了解更多</value></data>
+  <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>两个翻转角均为 0，因此赤道仪始终无法选择使用哪一侧，此设置不起作用。</value></data>
 </root>

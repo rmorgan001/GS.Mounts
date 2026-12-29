@@ -632,3 +632,11 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29: the line saying where the choice applies is put together by the page and not by its view model, which
   holds no words of the interface. A value of the three that the page shows as it was loaded, or does not show, is saved
   as it is in the settings at that moment, so a page left open does not put back what was chosen elsewhere (Task 8).
+- 2026-12-29: the plan's message "The tracking limit margin must be 0 to 60 minutes" is replaced by "The time to keep
+  clear of the meridian limit must be 0 to 60 minutes", because the field is labelled "Keep clear of the meridian limit
+  by (min)" (Task 8).
+- 2026-12-29: the sentence under the option Normal side, keep for small moves names the move that is set, and not always
+  5°. While both flip angles are 0, the line saying where the choice applies says instead that the setting has no effect
+  (Task 8).
+- 2026-12-29: on a page opened while the mount had no limits saved, a save now changes only the limits that were changed
+  on the page: the lowest altitude and the flip angles saved elsewhere since then stay, as the GoTo side does (Task 8).
