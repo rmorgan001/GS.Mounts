@@ -36,6 +36,14 @@ public sealed record GeometryOptions(AlignmentMode Mode, double LatitudeDegrees)
     /// <summary>The same limit west of the meridian.</summary>
     public double HourAngleLimitWestDegrees { get; init; }
 
+    /// <summary>How a German mount chooses its side for a target inside the hour angle limits.</summary>
+    public GotoSide GotoSideNearMeridian { get; init; }
+
+    /// <summary>
+    /// A move across the sky shorter than this is a small one, for <see cref="GotoSide.NormalKeepSmall"/>.
+    /// </summary>
+    public double KeepSideMaxMoveDegrees { get; init; } = 5;
+
     /// <summary>Axis 1 travel either side of zero, for fork and altazimuth mounts.</summary>
     public double AxisLimitXDegrees { get; init; } = 210;
 

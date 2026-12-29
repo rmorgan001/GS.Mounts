@@ -193,8 +193,9 @@ return chosen;
 
 Run each case for every option, at latitudes 44° N and 44° S, with east and west hour angle limits of 15° and a tracking
 limit of 10°. Add them beside the existing `AxisGeometry` and `PointingLayer` tests. The park is on the west side of the
-pier: RA axis 5.75°, Dec axis 130°. At 44° S each case starts from the mirror image and ends on the same kind of side;
-only the names of the pier sides are exchanged.
+pier: RA axis 5.75°, Dec axis 130°. At 44° S each case starts from the mirror image and ends on the same kind of side,
+which has the same pier-side name as in the north: the normal side is pierWest for a target east of the meridian and
+pierEast for one west of it, in both hemispheres.
 
 1. From the park, GoTo a target 30 minutes east of the meridian.
 2. From the same park, GoTo a target 30 minutes west.
@@ -587,3 +588,11 @@ wording there differs from the wording above, use the words there.
   A flip is told as the telescope swinging across to the other side of the mount. The help says that the default
   chooses the side as earlier versions chose it, and not that nothing changes; that the late flip needs a tracking
   limit above 0°; and how to tell which way a program flips.
+- 2026-12-29, Tests: the names of the pier sides are not exchanged at 44° S, as this spec said. The normal side has the
+  same name in both hemispheres, and the sentence is corrected (Task 2).
+- 2026-12-29: the choice is made by a new member, `AxisGeometry.Decide`, which returns the reason with the target.
+  `SlewTarget` keeps its form and always keeps the current side (Task 2).
+- 2026-12-29: the plan tested that Shortest move skips the rule for the pole by a GoTo from home to 20 minutes east,
+  ending counterweight-up. From home, with the RA axis at 90°, the normal side is always the nearer one (85° against
+  95° there). The test starts at the pole with the RA axis at 30° (150° in the south). No rule or table row changed
+  (Task 2).

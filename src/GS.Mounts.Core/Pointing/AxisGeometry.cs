@@ -231,13 +231,29 @@ public sealed class AxisGeometry(GeometryOptions options)
     /// forced flip takes the German mount's other side, or the farther solution. Null when a fork mount has no
     /// solution within its limits, or a forced flip has no second solution to go to.
     /// </summary>
+    /// <remarks>The mount's setting for the side is not looked at: see <see cref="Decide"/>.</remarks>
     public AxisPosition? SlewTarget(AxisPosition primary, AxisPosition current, bool forceFlip = false) =>
-        options.Mode switch
-        {
-            AlignmentMode.GermanPolar => GermanTarget(primary, current, forceFlip),
-            AlignmentMode.Polar => ForkTarget(primary, current, forceFlip),
-            _ => AltAzTarget(primary, current, forceFlip)
-        };
+        Decide(primary, current, new SideChoice(GotoSide.KeepCurrent), forceFlip)?.Target;
+
+    /// <summary>
+    /// The mount angles a slew should go to, with the reason for the side. Only a German mount has the choice made as
+    /// asked; the others take the solution <see cref="SlewTarget"/> tells of, and have none when it is null.
+    /// </summary>
+    /// <param name="primary">The target's first solution.</param>
+    /// <param name="current">Where the mount stands.</param>
+    /// <param name="choice">How the side is to be chosen; by the mount's setting and with no guard if not given.</param>
+    /// <param name="forceFlip">Take the other side, where there is one.</param>
+    public SideDecision? Decide(
+        AxisPosition primary, AxisPosition current, SideChoice choice = default, bool forceFlip = false)
+    {
+        if (options.Mode == AlignmentMode.GermanPolar) return GermanDecision(primary, current, choice, forceFlip);
+        var target = options.Mode == AlignmentMode.Polar
+            ? ForkTarget(primary, current, forceFlip)
+            : AltAzTarget(primary, current, forceFlip);
+        return target is { } mount
+            ? new(mount, SideReason.OutsideLimits, mount, null, null, false, false, 0, null, false)
+            : null;
+    }
 
     // A German mount's counterweight is down, or level, from axis 1 at 0 to 180.
     internal bool IsCounterweightUp(AxisPosition mount) =>
@@ -259,30 +275,62 @@ public sealed class AxisGeometry(GeometryOptions options)
     public PierSide DestinationSideOfPier(double hourAngleHours, double declinationDegrees, AxisPosition current)
     {
         if (options.Mode == AlignmentMode.AltAz) return PierSide.Unknown;
-        var target = SlewTarget(PrimaryFromHourAngle(hourAngleHours, declinationDegrees), current);
-        return target is { } mount ? SideOfPier(MountToApp(mount)) : PierSide.Unknown;
+        var decision = DestinationDecision(
+            hourAngleHours, declinationDegrees, current, new SideChoice(GotoSide.KeepCurrent));
+        return decision is null ? PierSide.Unknown : SideOfPier(MountToApp(decision.Target));
     }
 
+    /// <summary>Where a slew to this target would end and why; null when it cannot be reached.</summary>
+    public SideDecision? DestinationDecision(
+        double hourAngleHours, double declinationDegrees, AxisPosition current, SideChoice choice) =>
+        Decide(PrimaryFromHourAngle(hourAngleHours, declinationDegrees), current, choice);
+
     // A choice exists only when both solutions are inside the flip limits. The primary is the normal side.
-    private AxisPosition GermanTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    private SideDecision GermanDecision(
+        AxisPosition primary, AxisPosition current, SideChoice choice, bool forceFlip)
     {
-        if (!IsWithinFlipLimits(primary)) return primary;
+        var allowance = choice.Guard?.AllowanceDegrees ?? 0;
+        var currentApp = MountToApp(current);
+        // On the sky: by axis 1 a long move in declination would be small, and a short one near the pole long.
+        var skyMove = SpiralSearch.Separation(ToEquatorial(currentApp, 0), ToEquatorial(MountToApp(primary), 0));
+        var smallMove = skyMove < options.KeepSideMaxMoveDegrees;
+        var only = new SideDecision(primary, SideReason.OutsideLimits, primary, null, skyMove, smallMove, false,
+            DegreesAheadToHourAngleLimit(primary.Axis1Degrees, allowance), null, false);
+
+        if (!IsWithinFlipLimits(primary)) return only;
         var other = Alternate(primary);
-        if (!IsWithinFlipLimits(other)) return primary;
+        if (!IsWithinFlipLimits(other)) return only;
 
         var otherSide = SideOfPier(MountToApp(other));
         // A target at the pole has no other side.
-        if (otherSide == SideOfPier(MountToApp(primary))) return primary;
+        if (otherSide == SideOfPier(MountToApp(primary))) return only with { Reason = SideReason.TargetAtPole };
 
-        var currentApp = MountToApp(current);
         var otherIsPresentSide = otherSide == SideOfPier(currentApp);
-        if (forceFlip) return otherIsPresentSide ? primary : other;
-
         // At home or the pole. Inside the flip limits the mount has slewed to a target near the pole, so has a side.
-        if (IsNearPole(currentApp) && !IsWithinFlipLimits(current)) return primary;
-
-        return otherIsPresentSide ? other : primary;
+        var atPole = IsNearPole(currentApp) && !IsWithinFlipLimits(current);
+        // The order matters: a flip that is asked for comes first, and Shortest move passes over the rule for the pole.
+        var (useOther, reason) = (choice.Rule ?? options.GotoSideNearMeridian) switch
+        {
+            _ when forceFlip => (!otherIsPresentSide, SideReason.ForcedFlip),
+            GotoSide.Shortest => (IsNearerOnAxis1(other, primary, current), SideReason.Shortest),
+            _ when atPole => (false, SideReason.AtPole),
+            GotoSide.KeepCurrent => (otherIsPresentSide, SideReason.KeepCurrent),
+            GotoSide.NormalKeepSmall when otherIsPresentSide && smallMove => (true, SideReason.SmallMove),
+            _ => (false, SideReason.Normal)
+        };
+        return only with
+        {
+            Target = useOther ? other : primary,
+            Reason = reason,
+            OtherSide = other,
+            PoleRule = reason == SideReason.AtPole,
+            AheadOtherDegrees = DegreesAheadToHourAngleLimit(other.Axis1Degrees, allowance)
+        };
     }
+
+    // The axis turns through the angles between, so they are compared as they stand, not round the circle.
+    private static bool IsNearerOnAxis1(AxisPosition a, AxisPosition b, AxisPosition current) =>
+        Math.Abs(a.Axis1Degrees - current.Axis1Degrees) < Math.Abs(b.Axis1Degrees - current.Axis1Degrees);
 
     private static bool IsNearPole(AxisPosition app) =>
         Math.Abs(Math.Abs(app.Axis2Degrees) - 90) < PoleTolerance;
