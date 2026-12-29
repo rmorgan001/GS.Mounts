@@ -2394,7 +2394,7 @@
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>搜索并缩小列表</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>输入文字，只看文字、类别或赤道仪名称包含全部这些词的通知。 用“双引号”括起的词会作为整体查找。旁边的列表可把通知限制在某一严重程度，从信息到严重。排序列表可让最新、最旧或最严重的排在前面；列表很长时一次显示 50 条，其余用“显示更多”。</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>阅读一条通知</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它标为已读；它会变暗并留在列表中，直到按“移除已读”。其下，“查看当时的会话日志”会打开事发时刻的会话日志。时间旁的“3 小时前”表示它最近一次发生是多久以前。</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它标为已读；它会从“未读”移到“已读”，并留在那里，直到按“移除已读”。其下，“查看当时的会话日志”会打开事发时刻的会话日志。时间旁的“3 小时前”表示它最近一次发生是多久以前。</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>每台赤道仪一个标签页</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>每台赤道仪和服务器各有一个标签页。标签页上的圆点统计其未读通知，颜色取其中最严重的级别，页面会打开在最严重的标签页。下面的按钮和导出都只针对当前标签页。没有未读通知的标签页会变暗。</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>

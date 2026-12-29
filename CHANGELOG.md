@@ -8,6 +8,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Fixed
+
+- **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
+
 ## [0.1.15] - 2026-12-28
 
 ### Added

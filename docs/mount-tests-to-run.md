@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-28: 61 tests, 10 passed, 2 run in part, 49 not run. Test with release 0.1.15 or later.
+On 2026-12-29: 63 tests, 10 passed, 2 run in part, 51 not run. Test with release 0.1.15 or later.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -48,6 +48,14 @@ No mount is needed. A simulator slot will do.
   messages and the rows on the Notices page are edged the same, and the message at the foot of the page is yellow.
   The tray icon's mark is red; read the critical notice and it is orange. Look again in the Day theme. In Night
   everything stays red.
+- [ ] **An information notice is blue (new in 0.1.15).** On a connected simulator mount press **Park** (unpark it first
+  if it is parked). When it is parked, open the Notices page: the top of the page counts its notice in blue, and on
+  that mount's tab "Parked at …" is edged in blue, in the Day and Dark themes. No pop-up message comes for it.
+- [ ] **A narrow window counts what matters (new in 0.1.15).** On a mount's Setup page, under **Notices**, tick
+  **Warning** and save: it starts unticked, and without it the mount's own pages count no warnings. With a critical
+  notice, an error and a warning unread, open that mount's hand control in its own window: the notice button counts
+  the critical notices and errors only, and does not cover the mount's name. Make the window about twice as wide: the
+  warnings are counted too. Put the tick back as it was.
 - [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
