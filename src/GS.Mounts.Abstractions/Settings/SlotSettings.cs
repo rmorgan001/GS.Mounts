@@ -17,6 +17,7 @@ using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.Abstractions.Settings;
 
@@ -68,7 +69,24 @@ public sealed record ParkSettings
 /// <param name="HourAngleLimitEastDegrees">Hour angle limit east of the meridian.</param>
 /// <param name="HourAngleLimitWestDegrees">Hour angle limit west of the meridian.</param>
 public sealed record LimitSettings(
-    double MinimumAltitudeDegrees = -90, double HourAngleLimitEastDegrees = 15, double HourAngleLimitWestDegrees = 15);
+    double MinimumAltitudeDegrees = -90, double HourAngleLimitEastDegrees = 15, double HourAngleLimitWestDegrees = 15)
+{
+    /// <summary>The least <see cref="KeepSideMaxMoveDegrees"/> may be.</summary>
+    public const double SmallestKeepSideMove = 0.5;
+
+    /// <summary>The most it may be.</summary>
+    public const double LargestKeepSideMove = 15;
+
+    /// <summary>
+    /// How a German equatorial mount chooses its side of the pier for a GoTo to a target inside the hour angle limits.
+    /// </summary>
+    public GotoSide GotoSideNearMeridian { get; init; }
+
+    /// <summary>
+    /// A GoTo shorter than this across the sky keeps the side, for <see cref="GotoSide.NormalKeepSmall"/>.
+    /// </summary>
+    public double KeepSideMaxMoveDegrees { get; init; } = 5;
+}
 
 /// <summary>
 /// What happens at a limit, as GSServer's limit settings. The defaults stop the mount at the horizon and hour angle
@@ -84,6 +102,15 @@ public sealed record LimitActionSettings
 
     /// <summary>How far past the hour angle limit a German equatorial mount may go on tracking, in degrees.</summary>
     public double TrackingLimitDegrees { get; init; }
+
+    /// <summary>The most <see cref="TrackingLimitMarginMinutes"/> may be.</summary>
+    public const double LargestTrackingMargin = 60;
+
+    /// <summary>
+    /// A GoTo avoids a side of the pier that would reach the end of tracking at the meridian within this many minutes,
+    /// when the other would not. 0 for no such check.
+    /// </summary>
+    public double TrackingLimitMarginMinutes { get; init; } = 10;
 
     /// <summary>At the meridian limit, or a fork or altazimuth mount's axis limit.</summary>
     public LimitAction Meridian { get; init; }

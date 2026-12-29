@@ -81,6 +81,30 @@ public sealed class PointingOptionsFactoryTests
         options.EquatorialSystem.ShouldBe(EquatorialSystem.J2000);
     }
 
+    [Fact]
+    public void The_option_and_the_move_go_to_the_geometry_and_the_margin_beside_the_tracking_limit()
+    {
+        var options = From(Slot with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = new LimitActionSettings { TrackingLimitDegrees = 4, TrackingLimitMarginMinutes = 20 }
+        });
+
+        options.Geometry.GotoSideNearMeridian.ShouldBe(GotoSide.Shortest);
+        options.Geometry.KeepSideMaxMoveDegrees.ShouldBe(3);
+        (options.TrackingLimitDegrees, options.TrackingLimitMarginMinutes).ShouldBe((4, 20));
+    }
+
+    [Fact]
+    public void A_slot_that_says_nothing_of_the_three_keeps_the_side_with_a_margin_of_ten_minutes()
+    {
+        var options = From(Slot);
+
+        options.Geometry.GotoSideNearMeridian.ShouldBe(GotoSide.KeepCurrent);
+        options.Geometry.KeepSideMaxMoveDegrees.ShouldBe(5);
+        options.TrackingLimitMarginMinutes.ShouldBe(10);
+    }
+
     // GSServer's profiles give forks and altazimuth mounts different travel.
     [Theory]
     [InlineData(AlignmentMode.Polar, 115, -90, 90)]

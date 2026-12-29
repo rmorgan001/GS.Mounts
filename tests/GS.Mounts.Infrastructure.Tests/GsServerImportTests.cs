@@ -684,6 +684,30 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
+    public void GSServers_limits_leave_the_GoTo_side_the_move_and_the_margin_as_the_slot_has_them()
+    {
+        _settings.UpdateSlot(1, s => s with
+        {
+            Limits = new LimitSettings(12, 15, 15)
+            {
+                GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3
+            },
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+
+        // Its flip angles, its horizon limit and what it does at the meridian: every part that rebuilds the two.
+        var slot = Imported(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "5"), ("HzLimitSlewing", "True")));
+
+        slot.Limits.ShouldBe(new LimitSettings(8, 12, 12)
+        {
+            GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3
+        });
+        slot.LimitActions.TrackingLimitDegrees.ShouldBe(5);
+        slot.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+    }
+
+    [Fact]
     public void A_limit_that_GSServer_has_switched_off_does_not_loosen_the_slots_own()
     {
         _settings.UpdateSlot(1, s => s with { Limits = new LimitSettings(12, 15, 15) });

@@ -263,6 +263,12 @@ public static class SettingsValidator
                 yield return new("limits.hourAngleLimitEastDegrees", "Flip Angle East of meridian must be 0 to 45 degrees");
             if (limits.HourAngleLimitWestDegrees is not (>= 0 and <= 45))
                 yield return new("limits.hourAngleLimitWestDegrees", "Flip Angle West of meridian must be 0 to 45 degrees");
+            if (!Enum.IsDefined(limits.GotoSideNearMeridian))
+                yield return new("limits.gotoSideNearMeridian", "The GoTo side near the meridian cannot be used");
+            if (limits.KeepSideMaxMoveDegrees
+                is not (>= LimitSettings.SmallestKeepSideMove and <= LimitSettings.LargestKeepSideMove))
+                yield return new("limits.keepSideMaxMoveDegrees",
+                    "The move that keeps the side must be 0.5 to 15 degrees");
         }
         if (slot.AxisTravel is { } travel)
         {
@@ -281,6 +287,9 @@ public static class SettingsValidator
         {
             if (actions.TrackingLimitDegrees is not (>= 0 and <= LimitActionSettings.LargestTrackingLimit))
                 yield return new("limitActions.trackingLimitDegrees", "The tracking limit must be 0 to 15 degrees");
+            if (actions.TrackingLimitMarginMinutes is not (>= 0 and <= LimitActionSettings.LargestTrackingMargin))
+                yield return new("limitActions.trackingLimitMarginMinutes",
+                    "The tracking limit margin must be 0 to 60 minutes");
             if (actions.Meridian == LimitAction.Park && string.IsNullOrWhiteSpace(actions.MeridianPark))
                 yield return new("limitActions.meridianPark", "Choose where to park at the meridian limit");
             if (actions.Horizon == LimitAction.Park && string.IsNullOrWhiteSpace(actions.HorizonPark))

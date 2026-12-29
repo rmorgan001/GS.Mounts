@@ -64,6 +64,13 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   keeps it as it is, like any field it does not know. A list that is not one is reset to empty, and an entry that
   cannot be read is removed, each alone and logged: the rest of `pec` is kept. A reason this build does not know is
   taken out of its entry, which then claims none.
+- `limits.gotoSideNearMeridian`, `limits.keepSideMaxMoveDegrees` and `limitActions.trackingLimitMarginMinutes` (added
+  2026-12-29, with no new schema version; [goto-side.md](goto-side.md)): which side of the pier a GoTo near the
+  meridian takes (`keepCurrent`, `normal`, `normalKeepSmall`, `shortest`), the move across the sky that keeps the side
+  (0.5 to 15 degrees), and the minutes of tracking a GoTo wants before the tracking limit (0 to 60, 0 for none). A file
+  without them reads as `keepCurrent`, 5 and 10, with nothing said. A version that does not know them keeps them as they
+  are, like any field it does not know. An option this version does not know, or a number out of range, is reset to its
+  default alone and logged: the rest of the slot is kept. A change applies to a connected mount's next GoTo.
 - Park and home angles are within 360 degrees; a park position needs its angles; baud is 1200 to 921600. A chosen
   park name that is not saved is allowed and said at load.
 - A driver value that cannot be read is reset alone, the rest of the driver's settings kept.

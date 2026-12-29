@@ -678,6 +678,8 @@ internal sealed class MountConnection : IDisposable
                     LatitudeDegrees = site.LatitudeDegrees,
                     HourAngleLimitEastDegrees = saved.Geometry.HourAngleLimitEastDegrees,
                     HourAngleLimitWestDegrees = saved.Geometry.HourAngleLimitWestDegrees,
+                    GotoSideNearMeridian = saved.Geometry.GotoSideNearMeridian,
+                    KeepSideMaxMoveDegrees = saved.Geometry.KeepSideMaxMoveDegrees,
                     AxisLimitXDegrees = saved.Geometry.AxisLimitXDegrees,
                     LowerLimitYDegrees = saved.Geometry.LowerLimitYDegrees,
                     UpperLimitYDegrees = saved.Geometry.UpperLimitYDegrees
@@ -693,6 +695,7 @@ internal sealed class MountConnection : IDisposable
                 DecBacklashSteps = saved.DecBacklashSteps,
                 LimitsOn = saved.LimitsOn,
                 TrackingLimitDegrees = saved.TrackingLimitDegrees,
+                TrackingLimitMarginMinutes = saved.TrackingLimitMarginMinutes,
                 MeridianAction = saved.MeridianAction,
                 MeridianPark = saved.MeridianPark,
                 HorizonAction = saved.HorizonAction,

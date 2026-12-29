@@ -20,6 +20,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Sites;
@@ -661,6 +662,27 @@ public sealed class MountImportTests : IDisposable
     }
 
     // ---- What is shown ----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Limits_copied_from_another_mount_bring_its_GoTo_side_with_them()
+    {
+        Target();
+        Source();
+        var theirs = new LimitSettings(12, 20, 25)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
+        };
+        Change(1, s => s with { Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest } });
+        Change(2, s => s with
+        {
+            Limits = theirs, LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+
+        Import.Apply(PreviewOf(), [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).Limits.ShouldBe(theirs);
+        _settings.GetSlot(1).LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+    }
 
     [Fact]
     public void Everything_the_limits_change_is_shown_and_logged()

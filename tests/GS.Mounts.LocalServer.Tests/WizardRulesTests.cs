@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.WebUI.ViewModels.Wizard;
 using Shouldly;
 
@@ -45,6 +46,27 @@ public sealed class WizardRulesTests
         draft.Settings.LimitActions.On.ShouldBeTrue();
         draft.Settings.SyncLimitDegrees.ShouldBe(30);
         (draft.Slot, draft.Step, draft.SavedUtc).ShouldBe((2, 1, Now));
+    }
+
+    // A slot whose driver was taken away keeps its other settings, and these three are not on the wizard's pages.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("SkyWatcher")]
+    public void The_wizard_keeps_the_GoTo_side_the_move_and_the_margin_a_slot_has(string? driver)
+    {
+        var limits = new LimitSettings(0, 15, 15)
+        {
+            GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3
+        };
+        var actions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 };
+        var saved = new SlotSettings { Slot = 2, DriverId = driver, Limits = limits, LimitActions = actions };
+        var draft = WizardRules.Start(2, saved, Now);
+
+        var done = WizardRules.ApplyTo(
+            draft with { Settings = draft.Settings with { DriverId = "SkyWatcher" } }, saved, 28.5);
+
+        done.Limits.ShouldBe(limits);
+        done.LimitActions.ShouldBe(actions);
     }
 
     // Its positions are made for the site chosen, so the next connection must not turn them again.

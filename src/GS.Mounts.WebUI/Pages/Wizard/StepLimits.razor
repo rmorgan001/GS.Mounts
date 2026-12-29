@@ -12,7 +12,7 @@
 {
     <p role="status">@Text["WizardObstacleAdvice"]</p>
     <div class="row">
-        <button type="button" @onclick="() => Limits(_ => new LimitSettings(15, 5, 5))" title="@Text["HintWizardObstacle"]">@Text["WizardObstacleApply"]</button>
+        <button type="button" @onclick="Narrower" title="@Text["HintWizardObstacle"]">@Text["WizardObstacleApply"]</button>
     </div>
 }
 <FieldHelp About="@(Text["LimitsOn"])" Note="@Text["TipLimitsOn"]">
@@ -68,6 +68,11 @@
 
     private void Limits(Func<LimitSettings, LimitSettings> change) =>
         View.Change(s => s with { Limits = change(s.Limits ?? new LimitSettings(0, 15, 15)) });
+
+    private void Narrower() => Limits(l => l with
+    {
+        MinimumAltitudeDegrees = 15, HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 5
+    });
 
     private void Act(Func<LimitActionSettings, LimitActionSettings> change) =>
         View.Change(s => s with { LimitActions = change(s.LimitActions) });

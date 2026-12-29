@@ -36,6 +36,9 @@ public sealed class ReviewOfLimitsTests
     // Tracking a quarter of a degree short of the 20 degree hour angle limit, not having flipped.
     private static LayerHarness NearTheMeridianLimit(LimitActionSettings actions)
     {
+        // These tests are of the limit and not of the guard before it, which would send the second GoTo to the other
+        // side of the pier: so there is no margin.
+        actions = actions with { TrackingLimitMarginMinutes = 0 };
         var h = new LayerHarness(slot: s => s with { Park = Parks, LimitActions = actions });
         h.SlewTo(h.At(-0.5, 20));
         h.SlewTo(h.At(19.75 / 15, 20));

@@ -1016,6 +1016,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         var typed = Edited(loaded);
         var next = ThreeWay.Merge(shown, typed, latest, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
             nameof(SlotSettings.AxisTravel), nameof(SlotSettings.GuideRates));
+        // Boxes emptied here do not take away a GoTo side chosen elsewhere since.
+        if (next.Limits is null) next = next with { Limits = Emptied(latest.Limits) };
         // One driver's settings mean nothing to another.
         if (typed.DriverId != shown.DriverId) return next with { DriverSettings = typed.DriverSettings };
         return latest.DriverId != shown.DriverId ? next with { DriverSettings = latest.DriverSettings } : next;
@@ -1132,6 +1134,19 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
     }
 
+    // Limits with every box emptied: none are saved, unless a GoTo side or its small move has been chosen, which is
+    // kept with the defaults of the rest.
+    private static LimitSettings? Emptied(LimitSettings? limits)
+    {
+        if (limits is null) return null;
+        var unchosen = new LimitSettings();
+        var kept = unchosen with
+        {
+            GotoSideNearMeridian = limits.GotoSideNearMeridian, KeepSideMaxMoveDegrees = limits.KeepSideMaxMoveDegrees
+        };
+        return kept == unchosen ? null : kept;
+    }
+
     // The boxes laid over the settings as they are now: the mount may have parked since the page was opened.
     private SlotSettings Edited(SlotSettings latest)
     {
@@ -1147,10 +1162,15 @@ public sealed class SlotSetupViewModel : ObservableObject
         var untouched = latest.Limits is null && !SettingUp(latest, DriverId) && MinimumAltitude == _shownAltitude
                         && HourAngleEast == _shownEast && HourAngleWest == _shownWest;
         var unchosen = new LimitSettings();
-        var limits = untouched || (altitude is null && east is null && west is null)
-            ? null
-            : new LimitSettings(altitude ?? NoAltitudeLimit, east ?? unchosen.HourAngleLimitEastDegrees,
-                west ?? unchosen.HourAngleLimitWestDegrees);
+        // The GoTo side and its small move are not on the page, and stay as they are saved.
+        var limits = untouched ? null
+            : altitude is null && east is null && west is null ? Emptied(latest.Limits)
+            : (latest.Limits ?? unchosen) with
+            {
+                MinimumAltitudeDegrees = altitude ?? NoAltitudeLimit,
+                HourAngleLimitEastDegrees = east ?? unchosen.HourAngleLimitEastDegrees,
+                HourAngleLimitWestDegrees = west ?? unchosen.HourAngleLimitWestDegrees
+            };
 
         var one = Optional(Axis1Travel, "Axis 1 travel");
         var low = Optional(Axis2Lower, "Axis 2 lower travel");
@@ -1243,7 +1263,9 @@ public sealed class SlotSetupViewModel : ObservableObject
                 MeridianPark = MeridianPark.Length == 0 ? null : MeridianPark,
                 Horizon = HorizonAction,
                 HorizonPark = HorizonPark.Length == 0 ? null : HorizonPark,
-                HorizonLimitsSlews = HorizonLimitsSlews
+                HorizonLimitsSlews = HorizonLimitsSlews,
+                // Not on the page.
+                TrackingLimitMarginMinutes = latest.LimitActions.TrackingLimitMarginMinutes
             },
             AxisTravel = travel,
             GuideRates = rates,

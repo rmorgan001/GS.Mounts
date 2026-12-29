@@ -36,11 +36,14 @@ public static class PointingOptionsFactory
     {
         var site = slot.Site?.Custom?.ToObservingSite()
                    ?? throw new SettingsException($"{SlotLabel.ChooserName(slot.Slot)} has no observing site \u2014 open Setup");
+        var limits = slot.Limits ?? Unchosen;
         var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
         {
             NorthernDeclinationMirrored = northernDeclinationMirrored,
-            HourAngleLimitEastDegrees = (slot.Limits ?? Unchosen).HourAngleLimitEastDegrees,
-            HourAngleLimitWestDegrees = (slot.Limits ?? Unchosen).HourAngleLimitWestDegrees
+            HourAngleLimitEastDegrees = limits.HourAngleLimitEastDegrees,
+            HourAngleLimitWestDegrees = limits.HourAngleLimitWestDegrees,
+            GotoSideNearMeridian = limits.GotoSideNearMeridian,
+            KeepSideMaxMoveDegrees = limits.KeepSideMaxMoveDegrees
         }, slot.AxisTravel);
         var axes = new AxisGeometry(geometry);
         var options = new PointingOptions
@@ -89,6 +92,7 @@ public static class PointingOptionsFactory
             Slew = options.Slew with { PrecisionDegrees = slot.GotoPrecisionDegrees },
             LimitsOn = actions.On,
             TrackingLimitDegrees = actions.TrackingLimitDegrees,
+            TrackingLimitMarginMinutes = actions.TrackingLimitMarginMinutes,
             MeridianAction = actions.Meridian,
             MeridianPark = Park(actions.MeridianPark),
             HorizonAction = actions.Horizon,

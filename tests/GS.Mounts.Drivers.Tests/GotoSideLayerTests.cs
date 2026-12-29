@@ -247,6 +247,43 @@ public sealed class GotoSideLayerTests
         }
     }
 
+    [Fact]
+    public async Task A_setting_changed_during_a_GoTo_waits_for_its_end_and_leaves_it_its_side()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            var (h, target) = Arrange("5b", GotoSide.KeepCurrent, latitude);
+            using var _ = h;
+            using var held = new ManualResetEventSlim();
+            h.OnPause = _ =>
+            {
+                h.Run.Reset();
+                held.Set();
+            };
+            var slew = h.Layer.SlewToCoordinatesAsync(target);
+            held.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the slew never waited");
+            var before = h.Layer.Options;
+            var next = before with
+            {
+                TrackingLimitMarginMinutes = 20,
+                Geometry = before.Geometry with { GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3 }
+            };
+
+            h.Layer.Reconfigure(next);
+
+            h.Layer.Slewing.ShouldBeTrue();
+            h.Layer.Options.ShouldBe(before);
+            h.OnPause = null;
+            h.Run.Set();
+            await slew.WaitAsync(TimeSpan.FromSeconds(30));
+            Letter(h).ShouldBe('U');
+            h.Elapse(1); // the next poll takes the change up
+            h.Layer.Options.ShouldBe(next);
+            h.Layer.SlewToCoordinates(target);
+            Letter(h).ShouldBe('N');
+        }
+    }
+
     private static void EndsOn(string @case, string sides, Func<PointingOptions, PointingOptions>? more = null)
     {
         foreach (var (option, latitude) in Mounts())

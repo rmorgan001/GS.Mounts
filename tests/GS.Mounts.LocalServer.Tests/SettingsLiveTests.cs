@@ -16,6 +16,7 @@
 using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Web;
@@ -92,6 +93,74 @@ public sealed class SettingsLiveTests : IDisposable
         Should.Throw<Exception>(() =>
             telescope.SlewToCoordinatesAsync(low.RightAscensionHours, low.DeclinationDegrees));
         telescope.Slewing.ShouldBeFalse();
+    }
+
+    // Half an hour short of the meridian with the counterweight down, without a slew: the mount is told it is there.
+    private void StandEast(ITelescopeV4 telescope)
+    {
+        var layer = _h.Slots[1].Mount.Layer;
+        layer.ReSyncToPark(new AxisGeometry(layer.Options.Geometry).PrimaryFromHourAngle(-0.5, 40));
+        SessionHarness.Until(
+            () => Math.Abs(telescope.Declination - 40) < 0.1 && telescope.Tracking, "the new position");
+    }
+
+    [Fact]
+    public void A_changed_GoTo_side_applies_to_the_next_GoTo_of_a_connected_mount()
+    {
+        Save(s => s with { Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.Normal } });
+        var telescope = Telescope();
+        telescope.Tracking = true;
+        StandEast(telescope);
+        var kept = telescope.SideOfPier;
+        // Half an hour past the meridian the normal side is the other one.
+        var target = new EquatorialCoordinates((telescope.SiderealTime - 0.5 + 24) % 24, 40);
+        telescope.DestinationSideOfPier(target.RightAscensionHours, target.DeclinationDegrees).ShouldNotBe(kept);
+
+        Save(s => s with { Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.KeepCurrent } });
+
+        telescope.DestinationSideOfPier(target.RightAscensionHours, target.DeclinationDegrees).ShouldBe(kept);
+        telescope.SlewToCoordinatesAsync(target.RightAscensionHours, target.DeclinationDegrees);
+        SessionHarness.Until(() => !telescope.Slewing, "the slew", 120);
+        telescope.RightAscension.ShouldBe(target.RightAscensionHours, 0.01);
+        telescope.SideOfPier.ShouldBe(kept);
+    }
+
+    [Fact]
+    public void A_changed_margin_applies_to_a_connected_mount()
+    {
+        var telescope = Telescope();
+        telescope.Tracking = true;
+        // Six minutes of tracking short of the limit, which is 20 degrees west.
+        ASCOM.DeviceInterface.PierSide Asked() =>
+            telescope.DestinationSideOfPier((telescope.SiderealTime - 18.5 / 15 + 24) % 24, 40);
+        StandEast(telescope);
+        var kept = telescope.SideOfPier;
+        Asked().ShouldNotBe(kept, "the usual ten minutes");
+
+        Save(s => s with { LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 0 } });
+        Asked().ShouldBe(kept);
+
+        Save(s => s with { LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 30 } });
+        Asked().ShouldNotBe(kept);
+    }
+
+    [Fact]
+    public void A_changed_move_that_keeps_the_side_reaches_a_connected_mount_with_the_other_two()
+    {
+        _h.Slots[1].Connect(1);
+        var before = _h.Slots[1].Mount;
+
+        Save(s => s with
+        {
+            Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 20 }
+        });
+
+        _h.Slots[1].Mount.ShouldBeSameAs(before);
+        var options = before.Layer.Options;
+        options.Geometry.GotoSideNearMeridian.ShouldBe(GotoSide.NormalKeepSmall);
+        options.Geometry.KeepSideMaxMoveDegrees.ShouldBe(3);
+        options.TrackingLimitMarginMinutes.ShouldBe(20);
     }
 
     [Fact]

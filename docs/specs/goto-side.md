@@ -613,3 +613,9 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29: with the meridian action Park, "Unpark" and then the GoTo end with the counterweight down: "Find home" is
   not needed, as the park has already taken the mount from the limit. "Unpark" switches tracking on unless the mount is
   set not to track after an unpark; then tracking must be switched on first, or the GoTo is refused (Task 5).
+- 2026-12-29: until Task 8 the Setup page does not show the three settings, so its save carries them as they are saved.
+  With every limits box emptied no limits are saved, as before, unless a GoTo side or its small move has been chosen:
+  that is kept, with the defaults of the rest. The wizard keeps the three of a slot whose driver was taken away, where
+  the other limits start at the wizard's defaults (Task 6).
+- 2026-12-29: limits copied from another mount bring its three values with them, but the preview and the log of such a
+  copy do not name them yet, as mount-import.md says they should: Task 6 adds no words (Task 6).

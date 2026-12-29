@@ -86,8 +86,15 @@ public static class WizardRules
             : saved with
             {
                 DisplayName = $"GS Mount {slot}",
-                Limits = new LimitSettings(0, 15, 15),
-                LimitActions = new LimitActionSettings(),
+                // The steps do not show the GoTo side, its small move or the margin: a slot that has them keeps them.
+                Limits = (saved.Limits ?? new LimitSettings()) with
+                {
+                    MinimumAltitudeDegrees = 0, HourAngleLimitEastDegrees = 15, HourAngleLimitWestDegrees = 15
+                },
+                LimitActions = new LimitActionSettings
+                {
+                    TrackingLimitMarginMinutes = saved.LimitActions.TrackingLimitMarginMinutes
+                },
                 SyncLimitDegrees = 30
             })
     {

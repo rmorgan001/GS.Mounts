@@ -19,8 +19,11 @@ using System.Xml.Linq;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Pages.Wizard;
 using GS.Mounts.WebUI.ViewModels.Wizard;
+using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -230,6 +233,38 @@ public sealed class WizardPageTests : IDisposable
         english.Length.ShouldBeGreaterThan(20);
         foreach (var language in new[] { "de-DE", "fr-FR", "it-IT", "zh-CN" })
             Keys($"Strings.{language}.resx").ShouldBe(english, language);
+    }
+
+    [Fact]
+    public async Task The_wizards_narrower_limits_keep_the_GoTo_side_chosen()
+    {
+        _setup.Slots[1] = new SlotSettings
+        {
+            Slot = 1, DriverId = "Simulator",
+            Limits = new LimitSettings(0, 15, 15)
+            {
+                GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
+            }
+        };
+        var view = new SetupWizardViewModel(_setup, _drafts, _sites, 1, () => DateTime.UtcNow);
+        view.Answer(d => d with { ObstacleNearby = true });
+        using var page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
+            .BuildServiceProvider());
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<StepLimits>(0);
+            builder.AddAttribute(1, nameof(StepLimits.View), view);
+            builder.CloseComponent();
+        });
+
+        await page.Fire((await page.Read()).Elements
+            .Single(e => e.Name == "button" && e.Inner.Trim() == "Use narrower limits"));
+
+        page.Failures.ShouldBeEmpty();
+        view.Draft.Settings.Limits.ShouldBe(new LimitSettings(15, 5, 5)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
+        });
     }
 
     [Fact]

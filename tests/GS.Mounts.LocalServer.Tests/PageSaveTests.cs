@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -75,6 +76,62 @@ public sealed class PageSaveTests : IDisposable
 
         Saved.Limits!.MinimumAltitudeDegrees.ShouldBe(10);
         Saved.SyncLimitDegrees.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_save_of_the_Setup_page_keeps_the_three()
+    {
+        _h.Configure(1, s => s with
+        {
+            Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 20 }
+        });
+        void AreKept()
+        {
+            Saved.Limits.ShouldNotBeNull().GotoSideNearMeridian.ShouldBe(GotoSide.NormalKeepSmall);
+            Saved.Limits.KeepSideMaxMoveDegrees.ShouldBe(3);
+            Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+        }
+
+        var view = new SlotSetupViewModel(Setup, 1) { HourAngleEast = "5", TrackingLimit = "4" };
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        (Saved.Limits!.HourAngleLimitEastDegrees, Saved.LimitActions.TrackingLimitDegrees).ShouldBe((5, 4));
+        AreKept();
+
+        // Emptied, the boxes put the limits back to their defaults, and these are not among the boxes.
+        (view.MinimumAltitude, view.HourAngleEast, view.HourAngleWest) = ("", "", "");
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Saved.Limits!.HourAngleLimitEastDegrees.ShouldBe(15);
+        AreKept();
+    }
+
+    [Fact]
+    public void Emptied_limits_do_not_take_away_a_GoTo_side_chosen_since_the_page_was_opened()
+    {
+        _h.Configure(1);
+        var stale = new SlotSetupViewModel(Setup, 1)
+        {
+            MinimumAltitude = "", HourAngleEast = "", HourAngleWest = ""
+        };
+        _h.Settings.UpdateSlot(1, s => s with { Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.Normal } });
+
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings { GotoSideNearMeridian = GotoSide.Normal });
+    }
+
+    [Fact]
+    public void Emptied_limits_with_nothing_else_chosen_are_still_saved_as_none()
+    {
+        _h.Configure(1);
+        var view = new SlotSetupViewModel(Setup, 1)
+        {
+            MinimumAltitude = "", HourAngleEast = "", HourAngleWest = ""
+        };
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Limits.ShouldBeNull();
     }
 
     [Fact]
