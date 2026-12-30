@@ -1220,7 +1220,7 @@
   <data name="TipHorizonAction" xml:space="preserve"><value>到达最低高度时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
   <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的已保存位置。它同时成为选定的停放位置。</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>勾选后，转向不得在最低高度以下结束。</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。通知中称之为“axis 1 limit”。</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。通知中把轴 1 的限位称为“axis 1 limit”。</value></data>
   <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。通知中称之为“axis 2 limit”。</value></data>
   <data name="TipAxis2Upper" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最大角度（度）。通知中称之为“axis 2 limit”。</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>导星脉冲在赤经方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>

@@ -199,14 +199,13 @@
             <dd>Slews below it are refused, and motion that goes below it is stopped. <strong>No limit</strong>
                 switches it off.</dd>
             <dt>Flip Angle East of meridian, Flip Angle West of meridian</dt>
-            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the
-                limit. A notice names the one that was passed: the “east hour angle limit” is Flip Angle East of meridian, and the “west hour angle limit” is Flip Angle West of meridian, plus the Meridian tracking limit while tracking.</dd>
+            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the limit. A notice names the one that was passed: the “east hour angle limit” is Flip Angle East of meridian, and the “west hour angle limit” is Flip Angle West of meridian. While tracking, the Meridian tracking limit is added to either.</dd>
             <dt>Limits On</dt>
             <dd>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</dd>
             <dt>Meridian tracking limit</dt>
             <dd>How far past the flip angle a German equatorial mount may go on tracking, 0° unless changed.</dd>
             <dt>At the meridian limit, At the horizon limit</dt>
-            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at a saved position, which becomes the chosen park position. A stop or abort given first cancels that park; renaming that position keeps the choice, and it cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops. When a limit stops or parks the mount, the session log has two lines that begin <samp>Limit:</samp>, saying where it was, what was moving it and where it came to rest.</dd>
+            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at a saved position, which becomes the chosen park position. A stop or abort given first cancels that park; renaming that position keeps the choice, and it cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops. When a limit stops or parks the mount, the session log has two lines that begin <samp>Limit:</samp>, saying where it was, what was moving it and, unless it was moved again first, where it came to rest.</dd>
             <dt>Apply the horizon limit to slews</dt>
             <dd>Unticked, a slew may end below the lowest altitude; what tracking does there is chosen above.</dd>
             <dt>Axis travel</dt>

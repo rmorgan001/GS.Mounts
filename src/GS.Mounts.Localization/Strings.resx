@@ -1220,7 +1220,7 @@ Stop the mounts and exit?</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>What tracking does at the lowest altitude: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>
   <data name="TipLimitParkAt" xml:space="preserve"><value>The saved position the mount parks at when it reaches this limit. It also becomes the chosen park position.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Ticked, a slew may not end below the lowest altitude.</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel. A notice calls this the “axis 1 limit”.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel. A notice calls the limit of axis 1 the “axis 1 limit”.</value></data>
   <data name="TipAxis2Lower" xml:space="preserve"><value>Fork and altazimuth mounts only: the lowest angle axis 2 may reach, in degrees. A notice calls this the “axis 2 limit”.</value></data>
   <data name="TipAxis2Upper" xml:space="preserve"><value>Fork and altazimuth mounts only: the highest angle axis 2 may reach, in degrees. A notice calls this the “axis 2 limit”.</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>How fast guide pulses move the mount in right ascension, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>

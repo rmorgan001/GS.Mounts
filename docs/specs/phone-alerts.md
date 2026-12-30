@@ -123,7 +123,7 @@ One POST of a JSON body per message.
 ```json
 { "version": 1, "event": "raised", "group": "LimitHit", "key": "slot1.fault.Limit", "severity": "Critical",
   "slot": 1, "mount": "GS Mount 1", "title": "GS Mount 1 · Limit hit",
-  "message": "Horizon limit: both axes stopped", "details": "…", "count": 1,
+  "message": "The horizon limit was passed; the mount was stopped", "details": "…", "count": 1,
   "firstUtc": "2026-12-17T07:14:02Z", "lastUtc": "2026-12-17T07:14:02Z", "server": "OBS-PC" }
 ```
 
