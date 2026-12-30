@@ -545,7 +545,12 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // Made when first asked for, without a lock. What it is given waits for no lock of this session: the layer's fields
     // are read as they are, and the drift alignment's own lock is held only to look at its state.
     public SitePushes SitePushes => LazyInitializer.EnsureInitialized(ref _sitePushes, () => new SitePushes(
-        services, slot, () => ActiveOrNull?.Layer.Slewing == true, () => DriftRunning));
+        services, slot, () => ActiveOrNull?.Layer.Slewing == true, () => DriftRunning, Parked));
+
+    // A connected mount knows whether it is parked; one that is not stands as it was left.
+    private bool Parked(SlotSettings saved) => ActiveOrNull is { } mount
+        ? mount.Layer.AtPark
+        : saved.Park.AtPark && !DriverStartsAtHome(saved.DriverId);
 
     /// <summary>The mount's own PPEC is not switched on or trained under a curve of the server's.</summary>
     public void RequireNoSoftwarePec()
@@ -572,8 +577,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// The slot's mount is switched on afresh at each connection and stands at home, whatever was saved of its being
     /// parked: a simulated one.
     /// </summary>
-    public bool StartsAtHome =>
-        services.Drivers.FirstOrDefault(d => d.DriverId == services.Settings.GetSlot(slot).DriverId)?.StartsAtHome == true;
+    public bool StartsAtHome => DriverStartsAtHome(services.Settings.GetSlot(slot).DriverId);
+
+    private bool DriverStartsAtHome(string? driverId) =>
+        services.Drivers.FirstOrDefault(d => d.DriverId == driverId)?.StartsAtHome == true;
 
     /// <summary>Whether the client's connection is open.</summary>
     /// <param name="client">The client.</param>

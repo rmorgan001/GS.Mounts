@@ -521,6 +521,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     [RelayCommand]
     private void SetPark() => Try(_panel.SetPark);
 
+    /// <summary>Links the mount again to the saved site it used before a program changed its site.</summary>
+    public void GoBackToSavedSite() => Try(() => _panel.GoBackToSavedSite());
+
     [RelayCommand]
     private void FindHome() => Try(_panel.FindHome);
 

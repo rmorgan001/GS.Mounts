@@ -73,6 +73,10 @@ Added Dec 24, from the review.
   while the mount slews or a drift alignment runs, that waits until they end. If none is, the server works out what looks
   wrong, and keeps the site: a move of over 50 km, latitude and longitude both 0, a longitude whose sign looks reversed
   against the computer's time zone. The session log says what was changed and what came of it.
+- Going back (added Dec 30): while the slot's site is what the client left, the mount can be linked again to the saved
+  site it used before the push, as that site is now, which ends the push for good. It is refused while the mount slews
+  or is parked (also when it was left parked and is not connected), and while a drift alignment runs. There is nothing
+  to go back to if no saved site was used before, if it has been deleted, or if the push was linked to that very site.
 - The dashboard shows "Site changed by <client>; now custom" for as long as the slot's site is what the client left.
 - allowClientSiteChanges false: setters throw InvalidOperationException.
 - While a stage of the slot's drift alignment runs, a setter that would change the site throws InvalidOperationException

@@ -17,6 +17,7 @@ using System.Globalization;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.LocalServer.Sessions;
@@ -65,7 +66,7 @@ public sealed record SitePush
 /// The sites that ASCOM clients write to one slot. Programs set latitude, longitude and height in three calls, often
 /// in different seconds: together they are one push, and the copy of the site it gives the slot has one name. Five
 /// seconds after the last of them the push is judged: the slot is linked to the saved site it matches, or what looks
-/// wrong about it is found.
+/// wrong about it is found. Until the site is changed again, the user may go back to the saved site used before.
 /// </summary>
 /// <param name="services">What the sessions share.</param>
 /// <param name="slot">The slot.</param>
@@ -74,11 +75,15 @@ public sealed record SitePush
 /// waiting for it can hold.
 /// </param>
 /// <param name="drifting">Whether a drift alignment runs. The same holds for it, and for the settings' lock.</param>
+/// <param name="parked">
+/// Whether the mount is parked, or was left so, with the slot's settings as given. The same holds for it.
+/// </param>
 /// <remarks>
 /// The lock here is taken before the settings', never after. A save ends in <see cref="MountSession.ApplySettings"/>
 /// on the saving thread, with the lock held: neither that, nor a page, nor the alert watcher may wait for it.
 /// </remarks>
-public sealed class SitePushes(SessionServices services, int slot, Func<bool> slewing, Func<bool> drifting)
+public sealed class SitePushes(
+    SessionServices services, int slot, Func<bool> slewing, Func<bool> drifting, Func<SlotSettings, bool> parked)
     : IDisposable
 {
     // Counted from the push's first change.
@@ -190,6 +195,37 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
         Interlocked.CompareExchange(ref _known, Known.Nothing, known);
     }
 
+    /// <summary>
+    /// The push that stands as the pages show it, or null. Takes no lock of this class, so that anything may read it
+    /// at any time.
+    /// </summary>
+    public SitePushView? View()
+    {
+        if (Standing is not { } push) return null;
+        var back = SiteBefore(push);
+        return new SitePushView(
+            push.ClientName, push.Name, push.LinkedTo, push.Warnings, back?.Name,
+            // Nothing bars a button that is not there.
+            back is null ? SiteGoBackBar.None : Bar(services.Settings.GetSlot(slot)));
+    }
+
+    /// <summary>
+    /// Links the slot again to the saved site it used before the push, as that site is now, and ends the push.
+    /// </summary>
+    /// <exception cref="SettingsException">Refused, with nothing changed; the message says why.</exception>
+    public void GoBack()
+    {
+        var lines = new List<Line>();
+        try
+        {
+            lock (_gate) GoBack(lines);
+        }
+        finally
+        {
+            Log(lines);
+        }
+    }
+
     /// <summary>Forgets the push: its notice ends with the session. Nothing is judged from here on.</summary>
     public void Dispose()
     {
@@ -208,9 +244,9 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
         Log(lines);
     }
 
-    // Saves the site that a push leaves, and publishes the push. Every save of this class is made here, with _gate
-    // held. What next makes of the slot is the push, with the site in Left; null leaves the slot as it is, and is
-    // returned. A push that was saved is given to saved, also when one of those told of the save failed.
+    // Saves the site that a push leaves, and publishes the push. Every save of this class but GoBack's is made here,
+    // with _gate held. What next makes of the slot is the push, with the site in Left; null leaves the slot as it is,
+    // and is returned. A push that was saved is given to saved, also when one of those told of the save failed.
     private SitePush? Save(
         ISettingsService settings, Func<SlotSettings, SitePush?> next, Action<SitePush>? saved = null)
     {
@@ -244,6 +280,63 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
         }
         return made;
     }
+
+    // ---- Going back -------------------------------------------------------------------------------------
+
+    // Called with _gate held. Not made through Save: the site it leaves is no push's.
+    private void GoBack(List<Line> lines)
+    {
+        (SitePush Push, Site To)? back = null;
+        var returned = false;
+        try
+        {
+            // Looked at as it is saved: what a page showed may be a moment old.
+            services.Settings.UpdateSlot(slot, s =>
+            {
+                if (_known.Latest is not { } push || !Stands(push, s.Site) || SiteBefore(push) is not { } to)
+                    throw new SettingsException("There is no saved site to go back to");
+                if (Refusal(Bar(s)) is { } refusal) throw new SettingsException(refusal);
+                back = (push, to);
+                return s with { Site = SlotSite.LinkedTo(to.Id) };
+            });
+            returned = true;
+        }
+        finally
+        {
+            // A save that throws may have saved all the same, if it was one of those told of it that failed.
+            if (back is var (push, to)
+                && (returned || services.Settings.GetSlot(slot).Site == SlotSite.LinkedTo(to.Id)))
+            {
+                // One that was still to be judged is not: the log is only told what was undone.
+                if (_unjudged is { } waiting) Tell(waiting, lines);
+                _unjudged = null;
+                _timer?.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+                _known = Known.Nothing;
+                lines.Add(new(MonitorType.Information,
+                    $"Site: go back | {push.Name} to {to.Name} (saved site {to.Id})"));
+            }
+        }
+    }
+
+    // The saved site the slot used before the push, as it is now; null if there is none, or it is the one the push was
+    // linked to.
+    private Site? SiteBefore(SitePush push) =>
+        push.SiteBefore is { } id && push.Left.SiteId != id ? services.Sites.Get(id) : null;
+
+    // Slewing is looked at first: a mount that parks is marked parked before its slew ends.
+    private SiteGoBackBar Bar(SlotSettings settings) =>
+        slewing() ? SiteGoBackBar.Slewing
+        : parked(settings) ? SiteGoBackBar.Parked
+        : drifting() ? SiteGoBackBar.DriftAlignment
+        : SiteGoBackBar.None;
+
+    private static string? Refusal(SiteGoBackBar bar) => bar switch
+    {
+        SiteGoBackBar.Slewing => "The mount is slewing",
+        SiteGoBackBar.Parked => "The mount is parked: unpark it first",
+        SiteGoBackBar.DriftAlignment => "A drift alignment is running",
+        _ => null
+    };
 
     // ---- Judging ----------------------------------------------------------------------------------------
     // Each but the timer's callback is called with _gate held.

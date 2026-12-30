@@ -82,7 +82,7 @@ public sealed class MountPanel(
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Options.Capabilities,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot),
-            session.SitePushes.Standing?.ClientName,
+            session.SitePushes.View(),
             slot.MoveRates, slot.GuidePulses, slot.Park, latitude,
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
@@ -1016,6 +1016,12 @@ public sealed class MountPanel(
     {
         Ui("SaveAutoHomeSensor", sensor is { } s ? Invariant($"{s.Axis1Degrees}|{s.Axis2Degrees}") : "");
         settings.UpdateSlot(session.Slot, slot => slot with { AutoHomeSensor = sensor });
+    }
+
+    public void GoBackToSavedSite()
+    {
+        Ui("GoBackToSavedSite");
+        session.SitePushes.GoBack();
     }
 
     public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond)

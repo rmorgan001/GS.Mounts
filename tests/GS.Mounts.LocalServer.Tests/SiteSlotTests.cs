@@ -175,7 +175,7 @@ public sealed class SiteSlotTests : IDisposable
         site.SiteBefore.ShouldBe(id);
         _h.Sites.Get(id)!.LongitudeDeg.ShouldBe(11); // the shared site is not the client's to change
         _h.Slots[1].SitePushes.Standing!.ClientName.ShouldStartWith("ASCOM client");
-        Directory.Panel(1).Read().SiteChangedBy.ShouldNotBeNull().ShouldStartWith("ASCOM client");
+        Directory.Panel(1).Read().SitePush.ShouldNotBeNull().Client.ShouldStartWith("ASCOM client");
     }
 
     [Fact]

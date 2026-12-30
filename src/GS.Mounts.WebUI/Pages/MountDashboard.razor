@@ -53,7 +53,7 @@ else
         {
             <Notice Level="AlertSeverity.Critical" Of="@($"mount{Slot}.fault")" About="@(fault)">@fault</Notice>
         }
-        @if (state.SiteChangedBy is { } changer)
+        @if (state.SitePush?.Client is { } changer)
         {
             <Notice Of="@($"mount{Slot}.site")" About="@(changer)">@Text["SiteChangedBy", changer]</Notice>
         }

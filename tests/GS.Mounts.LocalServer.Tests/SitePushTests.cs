@@ -272,7 +272,7 @@ public sealed class SitePushTests : IDisposable
         var settings = new TestSettings(_h.Settings);
         // On its own, so that nothing but the reader reads these settings.
         using var pushes = new SitePushes(
-            _h.Services with { Settings = settings, SiteTime = _time }, 1, () => false, () => false);
+            _h.Services with { Settings = settings, SiteTime = _time }, 1, () => false, () => false, _ => false);
         ISiteManager sites = _h.Sites;
         pushes.Change(1, _h.Settings, s => sites.OwnCopy(s.Site)!, own => own with { LatitudeDeg = 49.1 });
         settings.BeforeRead = () => pushes.Change(

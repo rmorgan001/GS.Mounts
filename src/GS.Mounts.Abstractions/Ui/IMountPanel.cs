@@ -36,7 +36,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Mode">Mechanical arrangement, or null when not connected.</param>
 /// <param name="Link">Link counters, or null when not connected.</param>
 /// <param name="Pulses">The latest guide pulses, oldest first.</param>
-/// <param name="SiteChangedBy">The client whose change of the site still stands, or null.</param>
+/// <param name="SitePush">The site a program gave the mount, while it still stands; otherwise null.</param>
 /// <param name="MoveRates">The slot's rates for the direction buttons, in degrees a second.</param>
 /// <param name="GuidePulses">The slot's guide pulses.</param>
 /// <param name="Parking">The slot's park positions, the one chosen, and whether it is parked there.</param>
@@ -70,7 +70,7 @@ namespace GS.Mounts.Abstractions.Ui;
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
-    LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
+    LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, SitePushView? SitePush = null,
     IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null,
     ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
     bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
@@ -326,6 +326,12 @@ public interface IMountPanel
     /// <summary>Saves where a German equatorial mount's home sensors are; null is 90, 90.</summary>
     void SaveAutoHomeSensor(AxisPosition? sensor) =>
         throw new NotSupportedException("The home sensor positions cannot be saved here");
+
+    /// <summary>
+    /// Links the mount again to the saved site it used before a program changed its site, as that site is now. Refused
+    /// while the mount slews or is parked, while a drift alignment runs, and when there is no such site.
+    /// </summary>
+    void GoBackToSavedSite() => throw new NotSupportedException("This mount cannot go back to its saved site");
 
     /// <summary>
     /// Slews to the same position from the other side of the pier, or for other mounts the other way round, within
