@@ -699,8 +699,8 @@ one of three causes:
 - `TourMeridianGotoSideTitle`: Which side a GoTo uses
 - `TourMeridianGotoSideBody`: If an imaging program flips the mount for you, choose “Normal side, keep for small moves”.
   If it flips by sending the same GoTo again, choose “Normal side”. If you do not know how it flips, choose “Normal
-  side, keep for small moves” and see “How do I know how my program flips?” in the help. If you observe by eye, or no
-  program flips the mount for you, leave “Keep current side”.
+  side, keep for small moves” and see “How do I know how my program flips?” in the help. If you only observe by eye, or
+  no program flips the mount for you, leave “Keep current side”.
 - `TourMeridianMarginTitle`: The meridian limit and the margin
 - `TourMeridianMarginBody`: With the counterweight up, the mount can follow a target only as far as the meridian limit:
   the west flip angle, and “Meridian tracking limit” added to it. A GoTo does not use that side if fewer minutes would

@@ -2887,7 +2887,7 @@
   <data name="TourMeridianFlipAnglesTitle" xml:space="preserve"><value>翻转角</value></data>
   <data name="TourMeridianFlipAnglesBody" xml:space="preserve"><value>“限位”卡片上的“子午线以东翻转角”和“子午线以西翻转角”决定目标离子午线多近时赤道仪可以选择使用哪一侧。十五度为一小时。离得更远时，GoTo 结束时配重在下方。</value></data>
   <data name="TourMeridianGotoSideTitle" xml:space="preserve"><value>GoTo 使用哪一侧</value></data>
-  <data name="TourMeridianGotoSideBody" xml:space="preserve"><value>如果摄影软件替您翻转赤道仪，请选择“正常侧，小幅移动不换侧”。如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您不知道它怎样翻转，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。如果您做目视观测，或没有软件替您翻转赤道仪，请保留“保持当前侧”。</value></data>
+  <data name="TourMeridianGotoSideBody" xml:space="preserve"><value>如果摄影软件替您翻转赤道仪，请选择“正常侧，小幅移动不换侧”。如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您不知道它怎样翻转，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。如果您只做目视观测，或没有软件替您翻转赤道仪，请保留“保持当前侧”。</value></data>
   <data name="TourMeridianMarginTitle" xml:space="preserve"><value>中天限制和余量</value></data>
   <data name="TourMeridianMarginBody" xml:space="preserve"><value>配重在上方时，赤道仪只能跟踪目标到中天限制为止，即子午线以西翻转角再加上“中天跟踪限制”。如果剩余的分钟数会少于“与中天限制保持的时间”的值，也就是余量，GoTo 就不使用那一侧。如果有软件替您翻转赤道仪，请把余量设得比软件在子午线后的等待时间加上您的最长曝光时间更长；否则保留 10。等待时间、曝光时间和余量相加，必须小于从子午线到限制的时间，初始为一小时。</value></data>
   <data name="TourMeridianActionTitle" xml:space="preserve"><value>到达中天限制时会发生什么</value></data>
