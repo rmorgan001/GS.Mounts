@@ -71,8 +71,8 @@ No mount is needed. A simulator slot will do.
   *Run in part, 2026-12-30: the three help topics say what they should, in English. In the desktop window without
   **Overview** the tour ran to its end, its step on the menu true ("To start with, the menu has Overview"); the wizard's
   **Cancel**, then **Discard**, led to the Overview page; ticked again, the entry opened it. Seen beside it: the wizard's
-  guide card lies over the **Cancel** button of the question "Discard what the wizard has so far?". Still to do: another
-  language.*
+  guide card lies in front of the question "Discard what the wizard has so far?" and covers its buttons in a narrow window.
+  See `bug-wizard-card-covers-question.md`. Still to do: another language.*
 - [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
