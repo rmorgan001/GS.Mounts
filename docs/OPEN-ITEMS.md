@@ -25,6 +25,16 @@ first test" below.
 Brought up to date on 2026-12-29, for the owner's tests of the drift alignment against PHD2's simulator and what was
 changed after them: see the next section.
 
+## Left by the final review of Default park, 2026-12-30
+
+- "Set park here" on a mount's Setup page is greyed while the page has another mount type or driver than the saved
+  one. Nothing on the page or in the help says why; a sentence would be new words in five languages.
+- The phone's hand control writes the chosen park position's name under Unpark even when the mount parked where
+  no saved position stands. To show the place it stands at: keep `ParkedAt` at connection when the settings say
+  parked, carry it in `MountPanelState`, and use it in `HcMount.razor:184` (four files, one test).
+- The help's GPS entry says a reading goes into the mount's own site. GPS is on the Sites page, in a site's form,
+  and in the setup wizard; the mount's Setup page has Cartes du Ciel.
+
 ## Drift alignment after the hand tests of 2026-12-29
 
 The owner ran the drift alignment against a real PHD2 and its simulator, and sent a list of what to put right. The
