@@ -274,11 +274,11 @@ press **Find home**: the test moves the mount without slewing it.
   with both off GSServer does nothing there and no tracking limit is imported. On a simulator's Setup page press
   **Import settings**, then **Import from GSServer**. Under **Limits** the preview has a line "Tracking past the
   limit" that ends in 15, and a line "At the meridian limit" that ends in "Stop tracking" or in "Park at" and the
-  position's name. No note says that the tracking limit is more than GS.Mounts allows. With **Park** and **Limits**
-  ticked press **Apply selected**: **Meridian tracking limit** is 15°, and **At the meridian limit** and its park
-  position are those of GSServer (a position called Default there is Default1 here, or the next free number). A value
-  over 15 cannot be chosen on GSServer's page; a settings file that holds one is imported as 15°, with a note, and an
-  automatic test covers that.
+  position's name. No note says that the tracking limit is more than GS.Mounts allows. With only **Park** and
+  **Limits** ticked press **Apply selected**: **Meridian tracking limit** is 15°, and **At the meridian limit** and its
+  park position are those of GSServer (a position called Default there is Default1 here, or the next free number). A
+  value over 15 cannot be chosen on GSServer's page; a settings file that holds one is imported as 15°, with a note, and
+  an automatic test covers that.
 - [ ] **A program's flip, and the log (after 0.1.15).** Connect your imaging program to the simulator and choose
   **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
   and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
@@ -515,10 +515,9 @@ A simulator slot will do, unless the test names the mount.
   the limit's own message comes, and none that says the warning has cleared. Wait until the time before a repeat has
   passed (10 minutes unless you changed it), do it again, and flip in time: now a message says that it has cleared, if
   the phone is set to tell you so.
-- [ ] **GoTo on the phone (after 0.1.15).** On the phone's Actions page press **GoTo** and give 12:30:00 as the right
-  ascension and -23:30:00 as the declination: the question that follows **Slew** shows them, and the slew is not
-  refused because of how they are written. Note whether the phone's keyboard has a colon and a minus sign there. If it
-  has not, send word: they can then only be pasted.
+- [ ] **GoTo on the phone (after 0.1.15).** On the phone's Actions page press **GoTo** and type 12:30:00 as the right
+  ascension and -23:30:00 as the declination: the phone's full keyboard comes up, with a colon and a minus sign. The
+  question that follows **Slew** shows both as typed, and the slew is not refused because of how they are written.
 
 **Losing the connection**
 

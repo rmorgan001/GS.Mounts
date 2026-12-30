@@ -825,3 +825,5 @@ wording there differs from the wording above, use the words there.
   as said above: a notice that began with under half a minute left read "0 min" (final review).
 - 2026-12-30: whether the mount would refuse a drift star is asked with the normal side too, as its slew and its minutes
   to the limit are, and not with the mount's setting. The answer is the same for every mount there is (final review).
+- 2026-12-30: the two boxes of the phone's GoTo open the full keyboard. They asked for a number pad, which on many
+  phones has no colon and on some no minus sign, so `12:30:00` and `-23:30:00` could not be typed (final review).
