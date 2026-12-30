@@ -324,8 +324,8 @@ internal sealed class MountConnection : IDisposable
                     parked
                         ? _services.Settings.GetSlot(_slot).Park.AtPark
                             ? "The mount is parked, but that could not be saved: the settings still say it is parked "
-                              + "at an earlier park position, and the next connection would take it to be there. Park "
-                              + "it again once the settings can be saved."
+                              + "at an earlier park position, and the next connection would take it to be there. "
+                              + "Unpark it and park it again once the settings can be saved."
                             : "The mount is parked, but that could not be saved: after a restart it is not taken "
                               + "to be parked"
                         : "The mount is unparked, but that could not be saved: park and unpark it again before closing, "
