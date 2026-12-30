@@ -686,7 +686,10 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <see cref="KeepSideMove"/> for a sentence on the page: the saved move while the box holds none that can be used.
     /// </summary>
     public string KeepSideMoveNamed =>
-        UsableMove is { } degrees ? Text(degrees) : _shownKeepSideMove;
+        UsableMove is { } degrees ? MoveNamed(degrees) : _shownKeepSideMove;
+
+    /// <summary>A move that keeps the side, as a sentence on the page names it.</summary>
+    public static string MoveNamed(double degrees) => Text(degrees);
 
     // The move as typed, or null if it is not a number in its range.
     private double? UsableMove =>

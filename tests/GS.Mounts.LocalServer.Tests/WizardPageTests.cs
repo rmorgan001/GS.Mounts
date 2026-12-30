@@ -13,13 +13,16 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Net;
+using System.Resources;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.Localization;
 using GS.Mounts.WebUI.Pages.Wizard;
 using GS.Mounts.WebUI.ViewModels.Wizard;
 using Microsoft.AspNetCore.Components;
@@ -314,6 +317,114 @@ public sealed class WizardPageTests : IDisposable
         {
             GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
         });
+    }
+
+    // The wizard's own words, whatever they are.
+    private static string Words(string key, params object[] holes) => string.Format(
+        CultureInfo.CurrentCulture, new ResourceManager(typeof(Strings)).GetString(key).ShouldNotBeNull(key), holes);
+
+    // A mount set up before, with a GoTo side, a small move and a margin of its own.
+    private void SetUpWith(GotoSide side) => _setup.Slots[1] = new SlotSettings
+    {
+        Slot = 1, DriverId = "Simulator", Site = new ObservingSite(28.5, -81.4, 30),
+        Limits = new LimitSettings(0, 15, 15) { GotoSideNearMeridian = side, KeepSideMaxMoveDegrees = 2.5 },
+        LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+    };
+
+    // The question's two buttons, Yes and then No, and what is said under them.
+    private static async Task<(TestRenderer.Element Yes, TestRenderer.Element No, string? Said)> Flips(
+        TestRenderer page)
+    {
+        var all = (await page.Read()).Elements;
+        var buttons = all.Where(e => e.Name == "button" && e["aria-pressed"] is not null).ToList();
+        buttons.Select(b => b.Inner.Trim())
+            .ShouldBe([Words("WizardMeridianFlipsYes"), Words("WizardMeridianFlipsNo")]);
+        return (buttons[0], buttons[1], all.SingleOrDefault(e => e.Is("setting-note"))?.Inner.Trim());
+    }
+
+    [Theory]
+    [InlineData("GermanPolar", true)]
+    [InlineData("Polar", false)]
+    [InlineData("AltAz", false)]
+    public async Task Only_a_German_mount_is_asked_whether_a_program_flips_it(string mode, bool asked) =>
+        (await Step(4, Mode(mode))).Contains(Words("WizardMeridianFlips")).ShouldBe(asked);
+
+    [Fact]
+    public async Task Yes_chooses_normal_side_keep_for_small_moves_and_no_keeps_the_current_side()
+    {
+        SetUpWith(GotoSide.Normal);
+        var view = View();
+        var (limits, actions) = (view.Draft.Settings.Limits!, view.Draft.Settings.LimitActions);
+        using var page = await Drawn<StepLimits>(view);
+
+        await page.Fire((await Flips(page)).Yes);
+
+        view.Draft.Settings.Limits.ShouldBe(limits with { GotoSideNearMeridian = GotoSide.NormalKeepSmall });
+        var after = await Flips(page);
+        (after.Yes["aria-pressed"], after.No["aria-pressed"]).ShouldBe(("true", "false"));
+
+        await page.Fire(after.No);
+
+        view.Draft.Settings.Limits.ShouldBe(limits with { GotoSideNearMeridian = GotoSide.KeepCurrent });
+        after = await Flips(page);
+        (after.Yes["aria-pressed"], after.No["aria-pressed"]).ShouldBe(("false", "true"));
+        view.Draft.Settings.LimitActions.ShouldBe(actions);
+        page.Failures.ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(GotoSide.Normal)]
+    [InlineData(GotoSide.Shortest)]
+    public async Task An_unanswered_question_marks_neither_answer_and_keeps_an_option_chosen_on_the_Setup_page(
+        GotoSide side)
+    {
+        SetUpWith(side);
+        var (limits, actions) = (_setup.Slots[1].Limits, _setup.Slots[1].LimitActions);
+        var view = View();
+        while (view.Step < SetupWizardViewModel.Steps)
+        {
+            if (view.Step == 3) view.Answer(d => d with { HomeConfirmed = true });
+            if (view.Step == 4)
+            {
+                using var page = await Drawn<StepLimits>(view);
+                var (yes, no, said) = await Flips(page);
+                (yes["aria-pressed"], no["aria-pressed"], said).ShouldBe(("false", "false", null));
+            }
+            view.Next().ShouldBeTrue($"at step {view.Step}: {string.Join("; ", view.Problems)} {view.ErrorMessage}");
+        }
+
+        view.Finish().ShouldBeTrue(view.ErrorMessage);
+
+        _setup.Slots[1].Limits.ShouldBe(limits);
+        _setup.Slots[1].LimitActions.ShouldBe(actions);
+    }
+
+    [Fact]
+    public async Task The_marked_answer_is_explained_with_the_mounts_own_small_move()
+    {
+        SetUpWith(GotoSide.NormalKeepSmall);
+        using var page = await Drawn<StepLimits>(View());
+
+        var (_, no, said) = await Flips(page);
+        said.ShouldBe(Words("WizardMeridianFlipsYesAbout", 2.5));
+        said!.ShouldContain($"{2.5}°");
+
+        await page.Fire(no);
+        (await Flips(page)).Said.ShouldBe(Words("WizardMeridianFlipsNoAbout"));
+    }
+
+    [Fact]
+    public async Task The_summary_shows_the_GoTo_side_of_a_German_mount_only()
+    {
+        Func<SlotSettings, SlotSettings> shortest = s => s with
+        {
+            Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.Shortest }
+        };
+        var named = $"<dt>{Words("GotoSide")}</dt>";
+
+        (await Step(5, shortest)).ShouldMatch(
+            $@"{Regex.Escape(named)}\s*<dd>{Regex.Escape(Words("GotoSideShortest"))}</dd>");
+        (await Step(5, s => Mode("Polar")(shortest(s)))).ShouldNotContain(named);
     }
 
     [Fact]

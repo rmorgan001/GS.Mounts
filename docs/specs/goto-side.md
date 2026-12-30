@@ -788,3 +788,11 @@ wording there differs from the wording above, use the words there.
 - 2026-12-30: the meridian tour is about a German equatorial mount, and its first card says so. On a fork or altazimuth
   mount its steps on the settings, the flip angles dial and the flip button are passed over, and four cards are left:
   the picture, the headroom dial, the notice and where to read more (Task 19).
+- 2026-12-30: the wizard asks “Does an imaging program do meridian flips for you?” and says in brackets what a flip
+  is, for a newcomer who does not know the word (Task 20).
+- 2026-12-30: the wizard also runs over a mount that has settings, so its two buttons show what is set. With “Normal
+  side” or “Shortest move”, chosen on the Setup page, neither answer is marked and no sentence stands under them, and
+  the option stays until one of them is pressed. The summary names the option for a German mount (Task 20).
+- 2026-12-30: the sentence for Yes names the mount’s own small move and not 5°, as the Setup page’s does (Task 20).
+- 2026-12-30: the wizard’s guide card is longer by three sentences, and in a low window its buttons fell below the
+  edge. It is now never higher than the window and scrolls, as the tours’ cards do (Task 20).

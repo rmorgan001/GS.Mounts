@@ -1591,6 +1591,11 @@
   <data name="WizardActionHorizon" xml:space="preserve"><value>到达地平限位时</value></data>
   <data name="WizardActionStop" xml:space="preserve"><value>停止</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>停放</value></data>
+  <data name="WizardMeridianFlips" xml:space="preserve"><value>是否有摄影软件替您做中天翻转？（目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。）</value></data>
+  <data name="WizardMeridianFlipsYes" xml:space="preserve"><value>是</value></data>
+  <data name="WizardMeridianFlipsNo" xml:space="preserve"><value>否</value></data>
+  <data name="WizardMeridianFlipsYesAbout" xml:space="preserve"><value>设为“正常侧，小幅移动不换侧”：{0}° 或以上的 GoTo 结束时，配重（杆上的重物）在下方；更短的 GoTo 通常不会改变望远镜所在的一侧。如果您的软件通过再次发送同一个 GoTo 来翻转，请改在“设置”页面上选择“正常侧”。如果您不知道它怎样翻转，请保留此回答，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>设为“保持当前侧”：只要可能，望远镜就留在赤道仪当前所在的一侧。如果您做目视观测，或没有软件替您翻转，或您不知道是否有软件会这样做，这就是正确的回答。</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>导星速率</value></data>
   <data name="WizardImported" xml:space="preserve"><value>同时从 GSServer 导入：{0}</value></data>
   <data name="WizardImportProblems" xml:space="preserve"><value>未导入或需要检查</value></data>
@@ -1616,6 +1621,7 @@
   <data name="WizardOwnGearing" xml:space="preserve"><value>使用赤道仪自身的传动</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>删除为此位置保存的自定义每圈步数，改用赤道仪报告的步数。步数错误会使每次指向、停放位置和限位都出错。</value></data>
   <data name="TipWizardPark" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改。“停放在原点”在尚未保存任何位置时提供，它是名为 Home 的位置，以后可以更改。以后可在赤道仪页面或“设置”中选择其他位置。</value></data>
+  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。目标越过子午线后不久，摄影软件可以让望远镜转到赤道仪的另一侧，使赤道仪能继续跟踪目标。如果没有软件替您这样做，或您不知道是否有软件会这样做，请回答“否”。如果有软件会这样做，但您不知道它用什么方式，请回答“是”，并参阅帮助中的“如何知道我的软件怎样翻转？”。如果勾选了“启用限制”，“到达中天或轴限位时”设为“停止”或“停放”，并且望远镜在您的翻转角和中天限制以内都不会碰到立柱（赤道仪下方的柱子或三脚架），那么答错的最坏结果只是一次意外的翻转，或者跟踪停止并损失拍摄时间。限制只是角度：赤道仪看不到立柱。如果没有勾选“启用限制”，或选择了“继续运行”，那么无论您怎样回答，赤道仪到达中天限制时都不会停下：配重（杆上的重物）留在上方的望远镜会继续转动，可能撞到立柱。您以后可以在“设置”页面上更改。</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>删除自定义步数</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>按此设置，赤道仪越过限位后会继续运动。</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看“概览”页面上的警告。</value></data>
@@ -2280,7 +2286,7 @@
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>给赤道仪起个名字，并选择“驱动”和“架台类型”。真实赤道仪还要设置“连接方式”：它所接的串口，或它的网络地址。模拟器不需要。本步骤完成后，“下一步”才可用。</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>说明赤道仪所在的位置：选择已保存的观测地，或输入名称、纬度、经度和海拔。GPS 可以自动填写。请核对输入框下方显示的地点；西经为负数。没有观测地，赤道仪无法连接。</value></data>
   <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>按图片及其下方的说明摆放赤道仪。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定“解除停放后开始跟踪”。</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止镜筒撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止镜筒撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。如果是德式赤道仪，也就是杆上带有重物的那种，还请说明是否有摄影软件在目标越过最高点后替您让望远镜转到另一侧。如果您不知道是否有软件会这样做，请选择“否”。如果有软件会这样做，但您不知道它用什么方式，请选择“是”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>请在此核对所有内容。标题旁的“编辑”会带您回到对应步骤。确认无误后，按“完成”保存赤道仪。</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>服务器的托盘图标</value></data>

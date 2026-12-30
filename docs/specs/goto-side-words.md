@@ -119,14 +119,15 @@ limit they mean. The wizard shows the first three too.*
 - `WizardMeridianFlipsYes`: Yes
 - `WizardMeridianFlipsNo`: No
 
-*The sentences shown for each answer. Task 20 names no keys for these two; the two here are proposed.*
+*The sentence for the marked answer, under the buttons. With another option set on the Setup page neither answer is
+marked, and there is no sentence.*
 
-- `WizardMeridianFlipsYesAbout`: Sets “Normal side, keep for small moves”: a GoTo of 5° or more ends with the
+- `WizardMeridianFlipsYesAbout`: Sets “Normal side, keep for small moves”: a GoTo of {0}° or more ends with the
   counterweight (the weight on the bar) down, and a shorter one normally does not change the side the telescope is on.
   If your program flips by sending the same GoTo again, choose “Normal side” on the Setup page instead. If you do not
   know how it flips, keep this answer and see “How do I know how my program flips?” in the help.
 
-  *5 is the value to start with; where the page can show the mount's own value it does.*
+  *{0} is the mount's own number in “Keep the side for moves under (°)”, written as the Setup page writes it.*
 
 - `WizardMeridianFlipsNoAbout`: Sets “Keep current side”: the telescope stays on the side of the mount it is on where it
   can. This is the right answer if you observe by eye, if no program flips for you, or if you do not know whether one
