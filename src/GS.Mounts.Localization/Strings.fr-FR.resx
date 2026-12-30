@@ -721,6 +721,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PadPastLimit" xml:space="preserve"><value>Limite dépassée : la monture irait encore plus loin</value></data>
   <data name="PageLost" xml:space="preserve"><value>Cette page n’est plus connectée. Ce qu’elle affiche est ancien et ses boutons ne font rien, Arrêter compris.</value></data>
   <data name="PageReload" xml:space="preserve"><value>Recharger</value></data>
+  <data name="HintPageReload" xml:space="preserve"><value>Recharger cette page depuis le serveur</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>Maintenir pour envoyer des impulsions de guidage : {0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>Arrêter le mouvement aussitôt, sans confirmation</value></data>
   <data name="Pad-up" xml:space="preserve"><value>haut</value></data>
