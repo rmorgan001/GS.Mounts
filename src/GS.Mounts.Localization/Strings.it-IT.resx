@@ -2784,7 +2784,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Chiedere prima di ogni puntamento, mostrando dove va. Se disattivato, una fase punta appena parte.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>Quanto vicina, in pixel, deve essere la stella guida alla sua posizione perché PHD2 la consideri stabilizzata.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Per quanti secondi deve restare così vicina.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Di quanti secondi dispone PHD2 per stabilizzarsi prima che la fase rinunci.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Di quanti secondi dispone PHD2 per stabilizzarsi prima che si cerchi di nuovo una stella. Dopo tre tentativi la fase rinuncia.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Quanti degli ultimi minuti mostra il grafico. 0 mostra tutta la misura.</value></data>
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Cosa sta facendo PHD2</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>Uno di quattro stati: non connesso, connesso, in guida o stella persa.</value></data>

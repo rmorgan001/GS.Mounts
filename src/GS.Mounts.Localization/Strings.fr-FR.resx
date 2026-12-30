@@ -2784,7 +2784,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Demander avant chaque pointage en montrant où il va. Désactivé, une étape pointe dès son début.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>À quelle distance, en pixels, l’étoile guide doit être de sa position pour que PHD2 la juge stabilisée.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Combien de secondes elle doit rester aussi proche.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>De combien de secondes PHD2 dispose pour se stabiliser avant que l’étape abandonne.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>De combien de secondes PHD2 dispose pour se stabiliser avant qu’une étoile soit recherchée de nouveau. Après trois essais, l’étape abandonne.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Combien des dernières minutes le graphique montre. 0 montre toute la mesure.</value></data>
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Ce que fait PHD2</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>Un état parmi quatre : non connecté, connecté, guidage en cours ou étoile perdue.</value></data>

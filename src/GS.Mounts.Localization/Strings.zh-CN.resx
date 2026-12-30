@@ -2784,7 +2784,7 @@
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>每次转向前询问并显示目标位置。关闭后，阶段一开始就会转向。</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>导星必须距锁定位置多近（像素），PHD2 才认为已稳定。</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>必须保持这么近多少秒。</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>PHD2 有多少秒来稳定，超时则该阶段放弃。</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>PHD2 有多少秒来稳定，超时则重新寻星。尝试三次后该阶段放弃。</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>图表显示最近多少分钟。0 表示显示整个测量。</value></data>
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 的状态</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>四种状态之一：未连接、已连接、导星中或丢星。</value></data>

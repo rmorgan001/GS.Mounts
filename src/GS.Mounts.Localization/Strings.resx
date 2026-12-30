@@ -2784,7 +2784,7 @@ Stop the mounts and exit?</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Ask before each slew, showing where it goes. Turning this off lets a stage slew as soon as it starts.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>How close, in pixels, the guide star must be to its lock position for PHD2 to call it settled.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>How many seconds it must stay that close.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before the stage gives up.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before a star is found again. After three tries the stage gives up.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>How many of the latest minutes the plot shows. 0 shows the whole measurement.</value></data>
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>What PHD2 is doing</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>One of four: not connected, connected, guiding or star lost.</value></data>

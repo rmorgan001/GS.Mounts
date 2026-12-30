@@ -2784,7 +2784,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Vor jedem Schwenk fragen und zeigen, wohin er geht. Ausgeschaltet schwenkt eine Stufe sofort beim Start.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>Wie nah, in Pixeln, der Leitstern an seiner Position sein muss, damit PHD2 ihn als beruhigt ansieht.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Wie viele Sekunden sie so nah bleiben muss.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Wie viele Sekunden PHD2 zum Beruhigen hat, bevor die Stufe aufgibt.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Wie viele Sekunden PHD2 zum Beruhigen hat, bevor erneut ein Stern gesucht wird. Nach drei Versuchen gibt die Stufe auf.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Wie viele der letzten Minuten das Diagramm zeigt. 0 zeigt die ganze Messung.</value></data>
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Was PHD2 gerade tut</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>Eines von vier: nicht verbunden, verbunden, Guiding läuft oder Stern verloren.</value></data>
