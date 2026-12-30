@@ -208,8 +208,9 @@
         <h2>Limits and guide rates</h2>
         <dl>
             <dt>Lowest altitude</dt>
-            <dd>Slews below it are refused, and motion that goes below it is stopped. <strong>No limit</strong>
-                switches it off.</dd>
+            <dd>Slews to a target below it are refused. A move by hand or by a program is stopped as it goes below it,
+                and tracking does there what <strong>At the horizon limit</strong> says. The path of a GoTo or a park is
+                not watched: it may pass below it on the way. <strong>No limit</strong> switches it off.</dd>
             <dt>Flip Angle East of meridian, Flip Angle West of meridian</dt>
             <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the limit. A notice names the one that was passed: the “east hour angle limit” is Flip Angle East of meridian, and the “west hour angle limit” is Flip Angle West of meridian. While tracking, the Meridian tracking limit is added to either.</dd>
             <dt>Limits On</dt>

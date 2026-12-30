@@ -1220,7 +1220,7 @@
   <data name="TipVolume" xml:space="preserve"><value>本赤道仪播报的音量，0 至 100。</value></data>
   <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改或删除。您自己的位置列于下方。赤道仪停放中时，须解除停放后才能更改选择。</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>解除停放后立即开始跟踪。</value></data>
-  <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。低于它的转向会被拒绝，运动越过时会停止。“无限制”则关闭。</value></data>
+  <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。目标低于它的转向会被拒绝；手动或由程序进行的移动一旦越到其下方就会被停止。转向或停放途中的路径不受监视。“不限制”则关闭。</value></data>
   <data name="TipHourAngleEast" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标到达子午线之前的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更早时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时手动移动的德式赤道仪也会在此角度停下。通知中称之为“east hour angle limit”。</value></data>
   <data name="TipHourAngleWest" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标越过子午线之后的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更晚时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时，德式赤道仪可以跟踪目标到此角度加上“中天跟踪限制”为止：这就是它的中天限制。通知中称之为“west hour angle limit”。</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>开启或关闭最大同步量检查。数值会保留，重新开启时恢复。</value></data>
