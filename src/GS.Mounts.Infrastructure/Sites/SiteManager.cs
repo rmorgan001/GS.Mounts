@@ -186,7 +186,9 @@ public sealed class SiteManager : ISiteManager
             var copy = SlotSite.Of(CustomSite.From(site.ToObservingSite(), site.Name) with { Horizon = site.Horizon });
             // The slots first: if the site then cannot be removed, they stand where they stood.
             foreach (var slot in users)
-                _settings.UpdateSlot(slot, s => s.Site == SlotSite.LinkedTo(id) ? s with { Site = copy } : s);
+                // By the link alone, as in SlotsUsing: whatever else the setting holds, its site is going.
+                _settings.UpdateSlot(slot, s =>
+                    s.Site is { Mode: SiteMode.Linked } site && site.SiteId == id ? s with { Site = copy } : s);
             var data = _store.Value;
             _store.Save(data with { Sites = [.. data.Sites.Where(s => s.Id != id)] });
         }

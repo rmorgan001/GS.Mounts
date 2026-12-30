@@ -307,6 +307,22 @@ public sealed class SiteManagerTests : IDisposable
         }
     }
 
+    // An older version that saves over the file leaves the key it does not know beside its own link.
+    [Fact]
+    public void Detaching_gives_a_copy_to_a_linked_slot_that_still_names_a_site_used_before()
+    {
+        var sites = Open();
+        var id = sites.Create(Input("Garden", 10, 20, 30)).Id;
+        _settings.UpdateSlot(2, s => s with { Site = SlotSite.LinkedTo(id) with { SiteBefore = 7 } });
+
+        sites.Delete(id, SiteDeleteMode.DetachSlotsToCustom);
+
+        _settings.GetSlot(2).Site.ShouldBe(SlotSite.Of(new CustomSite
+        {
+            Name = "Garden", LatitudeDeg = 10, LongitudeDeg = 20, ElevationM = 30
+        }));
+    }
+
     [Fact]
     public void A_setting_resolves_to_the_sites_present_values()
     {
