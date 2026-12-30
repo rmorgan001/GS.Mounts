@@ -256,7 +256,7 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>
     /// Something done that the log records. Raised from the thread doing it, which may hold a lock, so a handler
-    /// must only queue it.
+    /// must only queue it. What a handler throws is dropped.
     /// </summary>
     public event EventHandler<LayerNote>? Noted;
 
@@ -776,8 +776,11 @@ public sealed class PointingLayer : IDisposable
             if (passed is { } limit && !doubted)
             {
                 NoteLimit(limit, park);
-                // For the log, and only copied: the stop clears the rates, and nothing here may hold it up.
-                var (rate1, rate2, sent) = (_moveRates[0], _moveRates[1], _time.GetTimestamp());
+                // For the log, and only copied: nothing here may hold the stop up. The stop clears the rates, and once
+                // it has cleared tracking another client may switch that on and be the one who asked.
+                var (rate1, rate2) = (_moveRates[0], _moveRates[1]);
+                var (trackingBy, movedBy1, movedBy2) = (_trackingBy, _movedBy[0], _movedBy[1]);
+                var sent = _time.GetTimestamp();
                 fault = StopWithFault(LimitWords.Passed(limit), FaultKind.Limit);
                 if (!halting)
                 {
@@ -789,7 +792,8 @@ public sealed class PointingLayer : IDisposable
                     : LimitCause.Move;
                 // Nothing parks a mount that was being stopped already.
                 _limitLog.Stopped(new LimitStop(limit, at, _limitLog.Last, cause, rate1, rate2,
-                    byTracking ? _trackingBy : MovedBy(rate1, rate2), halting ? null : park?.Name, _options, sent));
+                    byTracking ? trackingBy : Movers(rate1, movedBy1, rate2, movedBy2),
+                    halting ? null : park?.Name, _options, sent));
                 lookedAt ??= sent;
             }
             else if (passed is null)
@@ -816,10 +820,10 @@ public sealed class PointingLayer : IDisposable
     }
 
     // Whoever moved the axes that these rates were of; one who moved both is named once.
-    private string MovedBy(double rate1, double rate2) =>
-        rate1 == 0 ? _movedBy[1]
-        : rate2 == 0 || _movedBy[0] == _movedBy[1] ? _movedBy[0]
-        : $"{_movedBy[0]}, {_movedBy[1]}";
+    private static string Movers(double rate1, string movedBy1, double rate2, string movedBy2) =>
+        rate1 == 0 ? movedBy2
+        : rate2 == 0 || movedBy1 == movedBy2 ? movedBy1
+        : $"{movedBy1}, {movedBy2}";
 
     // A slew has found the axes at rest and is about to send them: this is the last chance to say where a limit stopped
     // them. On the slew's own thread.
@@ -2777,17 +2781,33 @@ public sealed class PointingLayer : IDisposable
 
     // ---- The log -----------------------------------------------------------------------------------------
 
+    // The one place that raises Noted. Whatever a handler throws is dropped: lines are written on the way to a stop,
+    // and a mount that must be stopped is stopped whatever becomes of the line. A handler is told only to queue it.
+    private void Raise(EventHandler<LayerNote> noted, LayerNote note)
+    {
+        try
+        {
+            noted(this, note);
+        }
+        catch (Exception)
+        {
+            // Not traced either: that would be one more thing to do, and to fail, before the stop.
+        }
+    }
+
     private void Note(string method, FormattableString message, NoteLevel level = NoteLevel.Information,
         bool ofMount = false)
     {
         if (Noted is { } noted)
-            noted(this, new LayerNote(method, FormattableString.Invariant(message), level, ofMount));
+            Raise(noted, new LayerNote(method, FormattableString.Invariant(message), level, ofMount));
     }
 
     // Words with no values in them. Anything formatted goes to Note, which writes numbers the same everywhere: a
     // string here would have been formatted for this computer's region. GotoSideLog has seen to that for its own.
-    private void NoteWords(string method, string message, NoteLevel level = NoteLevel.Information) =>
-        Noted?.Invoke(this, new LayerNote(method, message, level));
+    private void NoteWords(string method, string message, NoteLevel level = NoteLevel.Information)
+    {
+        if (Noted is { } noted) Raise(noted, new LayerNote(method, message, level));
+    }
 
     // GSServer's names for what a mount is doing.
     private static string Named(SlewState? state) => state switch

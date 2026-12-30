@@ -293,6 +293,60 @@ public sealed class LimitLogTests(ITestOutputHelper output)
         IsOfTheRest(h, rest, TimeSpan.FromSeconds(Step), "west");
     }
 
+    // The mount is held in the sending of its stop, while the phone switches tracking on again. The phone's call has
+    // cleared the alarm when it is next to say who asked; from there it can wait only for the layer to be done.
+    [Fact]
+    public void Tracking_switched_on_by_another_during_the_stop_is_not_what_met_the_limit()
+    {
+        using var h = German();
+        var lines = new Lines(h);
+        TrackPastTheWest(h, "Ascom|7");
+        using var cleared = new ManualResetEventSlim();
+        var phone = new Thread(() =>
+        {
+            using (Caller.Named("Phone")) h.Layer.Tracking = true;
+        }) { IsBackground = true };
+        h.Layer.Noted += (_, note) =>
+        {
+            if (note is { Method: "set_LimitAlarm", Message: "False" }) cleared.Set();
+        };
+        var waits = false;
+        h.Link.Sending = command =>
+        {
+            if (command != "stop|1|False" || !phone.ThreadState.HasFlag(ThreadState.Unstarted)) return;
+            phone.Start();
+            waits = cleared.Wait(Limit)
+                    && SpinWait.SpinUntil(() => phone.ThreadState.HasFlag(ThreadState.WaitSleepJoin), Limit);
+        };
+
+        h.ElapseUntilStoppedByALimit(10, Step);
+
+        waits.ShouldBeTrue("the phone did not get as far as waiting for the stop");
+        phone.Join(Limit).ShouldBeTrue("the phone's call did not end");
+        h.Layer.Tracking.ShouldBeTrue();
+        new Fields(lines.Notes[0].Message)["Asked"].ShouldBe("Ascom|7");
+    }
+
+    // The layer drops what the log throws, and so does this: it also makes the words.
+    [Fact]
+    public void A_line_that_cannot_be_written_does_not_keep_the_next_from_being()
+    {
+        using var h = German();
+        var tried = new List<string>();
+        var log = new LimitLog(h.Clock.Time, (method, _) =>
+        {
+            tried.Add(method);
+            throw new IOException("The log is full");
+        });
+        log.Stopped(new LimitStop(LimitKind.HourAngleWest, new AxisPosition(192.5, 160), null, LimitCause.Tracking,
+            0, 0, "Page", null, h.Options, h.Clock.GetTimestamp()));
+        log.Moved();
+
+        log.Flush();
+
+        tried.ShouldBe(["LimitStop", "LimitRest"]);
+    }
+
     [Fact]
     public void A_ReSync_does_not_change_who_switched_tracking_on()
     {
