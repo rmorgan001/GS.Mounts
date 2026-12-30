@@ -297,9 +297,9 @@ Any other failure points to a change in `GermanTarget` that alters Keep current 
 - (no setting): GotoSideNearMeridian, KeepSideMaxMoveDegrees and TrackingLimitMarginMinutes are left as the slot has
   them
 
-The import report lists each mapped value and says when the tracking limit was capped. The cap is new work: today a
-tracking limit over 15 fails the settings check, and the import refuses the whole limit-action item, its action and park
-position with it (`GsServerImport`, `GsServerSettingsMap.MeridianAction`).
+The import report lists each mapped value and says when the tracking limit was capped. Before this, a
+tracking limit over 15 failed the settings check, and the import refused the whole limit-action item, its action and
+park position with it (`GsServerImport`, `GsServerSettingsMap.MeridianAction`).
 
 ### Simulator meridian test preset
 

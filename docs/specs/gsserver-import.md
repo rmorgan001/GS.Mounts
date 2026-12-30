@@ -67,6 +67,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Horizon: HzLimitTracking / HzLimitPark / HzLimitSlewing give the altitude and what is done there (park at
   ParkHzLimitName if GSServer has it, else stop tracking). Meridian: LimitPark / LimitTracking / ParkLimitName /
   AxisTrackingLimit likewise. A limit GSServer has switched off leaves the slot's own, with a note.
+  An AxisTrackingLimit over 15 is imported as 15, the most a slot may hold, and the report says so.
 - CustomGearing: the custom steps a revolution (and RA tracking offset) go to the driver's fields, else a note.
 - Guiding also takes MinPulseRa, MinPulseDec and DecBacklash. PpecOn goes to the driver's pPec setting.
 - The largest sync and "no sync past meridian" are separate, so one rejected does not take the other.
