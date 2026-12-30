@@ -528,6 +528,7 @@
   <data name="SayVoiceActive" xml:space="preserve"><value>语音已启用</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}，{1}</value></data>
   <data name="SayParked" xml:space="preserve"><value>已停放在 {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>已停放</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>已解除停放</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>跟踪开启</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>跟踪关闭</value></data>

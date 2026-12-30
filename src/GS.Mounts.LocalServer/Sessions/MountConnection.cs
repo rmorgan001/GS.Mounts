@@ -51,6 +51,12 @@ public sealed record ActiveMount(
     /// </summary>
     public bool SupplyUnread { get; set; }
 
+    /// <summary>
+    /// The name of the park position the mount stood at when it last parked, or null where no name stood for that place.
+    /// Set before the layer says that the mount is parked.
+    /// </summary>
+    public string? ParkedAt { get; set; }
+
     /// <summary>The site, limits and other choices in use.</summary>
     public PointingOptions Options => Layer.Options;
 
@@ -302,6 +308,8 @@ internal sealed class MountConnection : IDisposable
         layer.ParkedChanged += (_, parked) =>
         {
             _records.Server("set_AtPark", $"{parked}");
+            // Not the place of an earlier park, should anything here fail.
+            if (parked && _mount is { } parking) parking.ParkedAt = null;
             var (at, usual) = (layer.ParkPosition, layer.UsualParkPosition);
             // An unpark that could not be saved left the old place marked, which another place could not then replace.
             if (parked && _services.Settings.GetSlot(_slot).Park.AtPark)
@@ -333,9 +341,12 @@ internal sealed class MountConnection : IDisposable
             // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask. Not under the
             // name of a place where the mount is not: the notice above has told of that park.
             var saved = _services.Settings.GetSlot(_slot);
-            if (parked && HemisphereTurn.Near(Chosen(saved) ?? usual, at))
-                _services.Alerts?.Note(AlertCatalog.ParkDone(_slot), AlertSeverity.Info, _slot, "Park",
-                    $"Parked at {DefaultPark.NameOf(saved.Park)}", quiet: true);
+            if (!parked || !HemisphereTurn.Near(Chosen(saved) ?? usual, at)) return;
+            var name = DefaultPark.NameOf(saved.Park);
+            // For the voice, which goes by the same.
+            if (_mount is { } standing) standing.ParkedAt = name;
+            _services.Alerts?.Note(AlertCatalog.ParkDone(_slot), AlertSeverity.Info, _slot, "Park",
+                $"Parked at {name}", quiet: true);
         };
         layer.ParkPositionChanged += (_, position) =>
         {

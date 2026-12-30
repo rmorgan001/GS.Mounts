@@ -528,6 +528,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>Sprachausgabe aktiv</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
   <data name="SayParked" xml:space="preserve"><value>geparkt auf {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>geparkt</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>entparkt</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>Nachführung ein</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>Nachführung aus</value></data>

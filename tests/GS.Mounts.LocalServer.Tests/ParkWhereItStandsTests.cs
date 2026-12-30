@@ -13,10 +13,13 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
+using GS.Mounts.LocalServer.Voice;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -72,6 +75,46 @@ public sealed class ParkWhereItStandsTests : IDisposable
         SessionHarness.Until(() => layer.AtPark, "the mount to park");
         Saved.AtPark.ShouldBeFalse();
         _h.Alerts!.All().ShouldContain(a => a.Key == AlertCatalog.ParkNotSaved(1) && !a.Resolved);
+    }
+
+    // Edited once the mount is slewing, the position is taken up by the layer when the park is over. The settings and the
+    // layer's park position then agree on Here, and the mount does not stand there.
+    [Fact]
+    public void A_mount_parked_where_no_saved_position_is_any_more_is_said_to_be_parked_and_no_place_is_named()
+    {
+        var layer = Standing();
+        _h.Settings.UpdateSlot(1, s => s with { Voice = true });
+        var speaker = new Speaker();
+        var voice = new VoiceAnnouncer(_h.Settings, speaker, _h.Monitor);
+        AxisPosition elsewhere = new(100, 50);
+        // Told by the thread that begins the park, which cannot end before this has returned.
+        layer.Noted += (_, note) =>
+        {
+            if (note.Method != "SlewMount") return;
+            Change(park => park with
+            {
+                Positions = [.. park.Positions.Select(p => p.Name == "Here" ? p with { Position = elsewhere } : p)]
+            });
+        };
+        // The first state seen is no news: the mount is not parked in it.
+        voice.Watch(_h.Slots);
+
+        _ = _h.Session().Command(it => it.ParkAt(Here, "Here"));
+        SessionHarness.Until(() => layer.AtPark && layer.ParkPosition == elsewhere, "the new angles to be taken up");
+
+        SessionHarness.Until(() =>
+        {
+            voice.Watch(_h.Slots);
+            return speaker.Said.Any(s => s.StartsWith("1, parked", StringComparison.Ordinal));
+        }, "the park to be said");
+        speaker.Said.Single(s => s.StartsWith("1, parked", StringComparison.Ordinal)).ShouldBe("1, parked");
+    }
+
+    private sealed class Speaker : ISpeech
+    {
+        public ConcurrentQueue<string> Said { get; } = new();
+        public IReadOnlyList<string> Voices() => [];
+        public void Say(string text, string voice, int volume) => Said.Enqueue(text);
     }
 
     private ParkSettings Saved => _h.Settings.GetSlot(1).Park;
