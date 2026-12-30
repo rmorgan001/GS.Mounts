@@ -645,7 +645,7 @@ public sealed class WizardReviewTests
     {
         _import = new Filling(s => s with
         {
-            Park = s.Park with { Positions = [new("Flat", new(1, 2)), new("Low", new(3, 4))], Name = null }
+            Park = s.Park with { Positions = [new("Flat", new(1, 2)), new("Low", new(3, 4))] }
         }, ImportGroup.Park);
         var view = View();
         view.SetDriver("Simulator");

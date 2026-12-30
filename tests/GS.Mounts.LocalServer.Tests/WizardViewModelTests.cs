@@ -320,6 +320,18 @@ public sealed class WizardViewModelTests
         _setup.Slots[1].LimitActions.MeridianPark.ShouldBe("Home");
     }
 
+    [Theory]
+    [InlineData("GermanPolar", 90, 90)]
+    [InlineData("AltAz", 0, 0)]
+    public void The_wizard_lists_Default_first(string mode, double axis1, double axis2)
+    {
+        var view = At(3, mode);
+
+        view.ParkChoices.Select(p => p.Name).ShouldBe(["Default", "Home"]);
+        view.ParkChoices[0].Position.ShouldBe(new AxisPosition(axis1, axis2));
+        view.ParkNames.ShouldBe(["Home"]);
+    }
+
     [Fact]
     public void A_fork_shows_its_own_axis_travel_and_writes_it_only_when_changed()
     {

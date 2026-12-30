@@ -641,10 +641,32 @@ public sealed class SetupWizardViewModel : ObservableObject
         || Draft.Settings.LimitActions.Horizon == LimitAction.Nothing
         || Draft.Settings.Limits is { MinimumAltitudeDegrees: <= -90 };
 
-    /// <summary>The park positions to choose from.</summary>
+    /// <summary>The names of the saved park positions, or of the Home that Finish makes while there is none.</summary>
     public IReadOnlyList<string> ParkNames => Draft.Settings.Park.Positions is { Count: > 0 } positions
         ? [.. positions.Select(p => p.Name)]
-        : ["Home"];
+        : [WizardRules.Home];
+
+    /// <summary>
+    /// The park positions to choose from: Default first, where it is for the alignment and the site chosen, then those
+    /// of <see cref="ParkNames"/>. A Home still to be made has no angles yet.
+    /// </summary>
+    public IReadOnlyList<ParkChoice> ParkChoices
+    {
+        get
+        {
+            var usual = DefaultPark.Position(WizardRules.ModeOf(Draft.Settings), Place?.LatitudeDegrees);
+            var choices = DefaultPark.Choices(Draft.Settings.Park.Positions, usual);
+            return HomeToBeMade ? [.. choices, new ParkChoice(WizardRules.Home, null)] : choices;
+        }
+    }
+
+    /// <summary>The name of the position chosen, one of <see cref="ParkChoices"/>.</summary>
+    public string ParkName => Draft.Settings.Park.Name is not { } name ? DefaultPark.Name
+        : HomeToBeMade ? WizardRules.Home
+        : name;
+
+    /// <summary>No park position is saved: Finish makes one, called Home, where the mount is at home.</summary>
+    public bool HomeToBeMade => Draft.Settings.Park.Positions.Count == 0;
 
     /// <summary>The axis travel in force: as written, or the alignment's own.</summary>
     public AxisTravelSettings Travel
