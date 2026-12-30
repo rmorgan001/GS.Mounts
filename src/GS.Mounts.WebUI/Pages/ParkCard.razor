@@ -7,7 +7,7 @@
    positions as they are changed. *@
 <section class="card-park" data-card="park">
     <h3>@Text["Park"]</h3>
-    <FieldHelp About="@(Text["ParkPosition"])" Note="@Text["TipParkPosition"]">
+    <FieldHelp About="@(Text["ParkPosition"])" Note="@Text["TipParkPosition"]" Link="limits">
         <label>@Text["ParkPosition"]
             <select @bind="View.ParkName">
                 @foreach (var choice in View.ParkChoices)

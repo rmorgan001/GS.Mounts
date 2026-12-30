@@ -31,14 +31,16 @@
     <input type="checkbox" checked="@View.Draft.HomeConfirmed" @onchange="e => View.Answer(d => d with { HomeConfirmed = e.Value is true })" />
     @Text["WizardHomeConfirm"]
 </label>
-<label>@Text["WizardPark"]
-    <select @onchange="e => View.Change(s => s with { Park = s.Park with { Name = DefaultPark.Stored((string)e.Value!) } })">
-        @foreach (var choice in View.ParkChoices)
-        {
-            <option value="@choice.Name" selected="@(choice.Name == View.ParkName)">@(View.HomeToBeMade && choice.Name == WizardRules.Home ? Text["WizardParkHome"] : ParkText.Label(choice))</option>
-        }
-    </select>
-</label>
+<FieldHelp About="@(Text["WizardPark"])" Note="@Text["TipWizardPark"]" Link="limits">
+    <label>@Text["WizardPark"]
+        <select @onchange="e => View.Change(s => s with { Park = s.Park with { Name = DefaultPark.Stored((string)e.Value!) } })">
+            @foreach (var choice in View.ParkChoices)
+            {
+                <option value="@choice.Name" selected="@(choice.Name == View.ParkName)">@(View.HomeToBeMade && choice.Name == WizardRules.Home ? Text["WizardParkHome"] : ParkText.Label(choice))</option>
+            }
+        </select>
+    </label>
+</FieldHelp>
 <label class="check">
     <input type="checkbox" checked="@View.Draft.Settings.Park.TrackAfterUnpark"
            @onchange="e => View.Change(s => s with { Park = s.Park with { TrackAfterUnpark = e.Value is true } })" />
