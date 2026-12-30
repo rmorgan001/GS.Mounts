@@ -30,6 +30,7 @@ namespace GS.Mounts.LocalServer.Tests;
 public sealed class DeveloperCardTests : IDisposable
 {
     private readonly string _base = Path.Combine(Path.GetTempPath(), "gsm-dev-" + Guid.NewGuid().ToString("N"));
+    private readonly string _here = "gsm-dev-here-" + Guid.NewGuid().ToString("N");
     private readonly SessionHarness _h = new();
     private readonly string _normal;
     private readonly List<string> _failed = [];
@@ -40,6 +41,7 @@ public sealed class DeveloperCardTests : IDisposable
     {
         _h.Dispose();
         if (Directory.Exists(_base)) Directory.Delete(_base, recursive: true);
+        if (Directory.Exists(_here)) Directory.Delete(_here, recursive: true);
     }
 
     private SupportChoices Choices => new(_normal);
@@ -54,6 +56,17 @@ public sealed class DeveloperCardTests : IDisposable
         var folder = Directory.CreateDirectory(Path.Combine(_base, name)).FullName;
         if (withSettings) File.WriteAllText(Path.Combine(folder, "settings.json"), "{ \"schemaVersion\": 2 }");
         return folder;
+    }
+
+    /// <summary>
+    /// A folder of support data under the folder the tests run from, by its name alone. The temporary folder will
+    /// not do: it may be on another drive, and no relative path leads from one drive to another.
+    /// </summary>
+    private string SupportNamedFromHere()
+    {
+        Directory.CreateDirectory(_here);
+        File.WriteAllText(Path.Combine(_here, "settings.json"), "{ \"schemaVersion\": 2 }");
+        return _here;
     }
 
     private DataLocation NextStart() =>
@@ -107,9 +120,14 @@ public sealed class DeveloperCardTests : IDisposable
             "none" => Support(withSettings: false),
             "own" => _normal,
             // A folder that is there, named from wherever the server happens to stand.
-            "relative" => Path.GetRelativePath(Environment.CurrentDirectory, Support()),
+            "relative" => SupportNamedFromHere(),
             _ => ""
         };
+        if (which == "relative")
+        {
+            Path.IsPathFullyQualified(typed).ShouldBeFalse();
+            File.Exists(Path.Combine(typed, "settings.json")).ShouldBeTrue();
+        }
         var tools = Tools();
         var view = View(tools);
         view.Folder = typed;
