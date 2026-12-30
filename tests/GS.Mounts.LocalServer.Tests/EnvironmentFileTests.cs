@@ -61,8 +61,8 @@ public sealed class EnvironmentFileTests : IDisposable
         EnvironmentFile.Mask(name).ShouldBe(masked);
 
     [Theory]
-    [InlineData(@"C:\users\Robert", @"C:\users\R****t")]
-    [InlineData(@"C:\Users\Robert\a;D:\Users\Another\b", @"C:\Users\R****t\a;D:\Users\A*****r\b")]
+    [InlineData(@"C:\users\Selene", @"C:\users\S****e")]
+    [InlineData(@"C:\Users\Selene\a;D:\Users\Another\b", @"C:\Users\S****e\a;D:\Users\A*****r\b")]
     [InlineData(@"C:\Program Files", @"C:\Program Files")]
     public void Every_user_s_name_in_a_path_is_masked(string path, string masked) =>
         EnvironmentFile.MaskPath(path).ShouldBe(masked);

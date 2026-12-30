@@ -8,7 +8,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
   ONLY, never modified.
 
 ## First step (before coding)
-- Inspect GSServer source at C:\Users\Robert\source\repos\GSServer (read-only) and find every settings store and its
+- Inspect GSServer source at C:\src\GSServer (read-only) and find every settings store and its
   format: Properties.Server, Properties.SkyTelescope, Properties.Gamepad, Properties.Alignment, Settings.Settings,
   Shared.Settings (see GSServer.SaveAllAppSettings). Record locations/formats in docs/PROGRESS.md.
 

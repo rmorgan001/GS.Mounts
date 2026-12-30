@@ -1314,7 +1314,7 @@ also counts issues. The spike implements slots 1 and 2.
   about 6 minutes, when its last object was released; the other times it was stopped by hand. The likely
   cause is COM cleaning up after a client that ended without releasing the driver. Not confirmed, and the
   client is not identified.
-- `GreenSwampAlpaca` (`C:\Users\Robert\source\repos\GreenSwampAlpaca`) is a second read-only reference,
+- `GreenSwampAlpaca` (`C:\src\GreenSwampAlpaca`) is a second read-only reference,
   already on .NET 10. Do not use its Alpaca-specific code.
 
 ## Running the spike (on branch `spike/com`, from the repo root)

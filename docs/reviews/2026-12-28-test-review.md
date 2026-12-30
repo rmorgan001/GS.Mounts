@@ -54,7 +54,7 @@ counterpart with no class named is in the same file.
 | B 5 | ComRegistration: The_ProgId_ends_in_what_it_is... | the six telescopes and six API classes tests |
 | B 8 | RegisterServer: The_settings_page_offers_it... | RegisterNeeded: one Register button, no dialog |
 | B 9 | RegistrationCheck: The_settings_page_offers_the_check | RegisterNeeded: one Register button, no dialog |
-| B 15 | EnvironmentFile: the `C:\Users\Robert\Documents` row | NameMask (Infrastructure): the same input |
+| B 15 | EnvironmentFile: the `C:\Users\<name>\Documents` row | NameMask (Infrastructure): the same input |
 | B 16 | SessionLogEntries: A_hand_control_entry_has_the_columns... | The_hand_control_writes_GSServer_s_hand... |
 | B 17 | SiteHorizon: Deleting_the_site_for_a_slot_leaves_it... | SiteHorizonKept: Deleting_the_site_leaves... |
 | B 20 | VisibleTabs: Every_tab_shows_to_start_with | Setup_keeps_the_choices |

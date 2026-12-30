@@ -43,7 +43,7 @@
       - out\ is overwritten on every run. Copy anything you want to keep first.
 
     RUNNING FROM A TERMINAL (PowerShell 7)
-      cd C:\Users\Robert\source\repos\GS.Mounts
+      cd C:\src\GS.Mounts
       pwsh tools\verify.ps1                         # quick: before each commit
       pwsh tools\verify.ps1 -Conform                # before pushing
       pwsh tools\verify.ps1 -Conform -MountTypes GermanPolar,Polar,AltAz
