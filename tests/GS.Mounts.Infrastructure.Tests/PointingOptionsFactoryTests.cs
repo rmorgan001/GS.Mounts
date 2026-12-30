@@ -155,7 +155,7 @@ public sealed class PointingOptionsFactoryTests
         {
             Meridian = LimitAction.Park, MeridianPark = name, Horizon = LimitAction.Park, HorizonPark = name
         };
-        var usual = new LimitPark("Default", new AxisPosition(90, 90));
+        var usual = new LimitPark("Default", new AxisPosition(90, 90), Usual: true);
         // The mount's own park is another place, which a limit that names Default is not to have.
         var roof = new ParkSettings { Name = "Roof", Positions = [new ParkPosition("Roof", new(3, 4))] };
 
@@ -167,7 +167,7 @@ public sealed class PointingOptionsFactoryTests
         options.HorizonPark.ShouldBe(usual);
         // By the type the driver reports, and not the one the slot was saved with.
         From(Slot with { LimitActions = At("Default") }, AlignmentMode.AltAz).MeridianPark
-            .ShouldBe(new LimitPark("Default", new AxisPosition(0, 0)));
+            .ShouldBe(new LimitPark("Default", new AxisPosition(0, 0), Usual: true));
         gone.MeridianPark.ShouldBeNull();
         gone.HorizonPark.ShouldBeNull();
     }

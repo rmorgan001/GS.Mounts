@@ -212,6 +212,59 @@ public sealed class ForkLatitudeTests : IDisposable
         ShouldStandAt(Park(10));
     }
 
+    // A latitude that waited for the mount to be at rest is taken up by the save of the park position's name, just
+    // before the park begins. Default is then the new latitude's, and not the one worked out before.
+    [Fact]
+    public void A_fork_sent_to_Default_by_name_as_its_site_moves_parks_at_the_Default_of_the_new_latitude()
+    {
+        var layer = Connected(new LimitActionSettings());
+        layer.ParkingAtNamed += (_, _) => MoveSite(60);
+
+        _h.Session().Command(it => { _ = it.ParkAt(it.UsualParkPosition, "Default", usual: true); });
+
+        ShouldBeParkedAtTheDefaultOf(60, layer);
+    }
+
+    [Fact]
+    public void A_fork_that_a_limit_parks_at_Default_as_its_site_moves_parks_at_the_Default_of_the_new_latitude()
+    {
+        var layer = Connected(new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" });
+        layer.ParkingAtLimit += (_, _) => MoveSite(60);
+        // A degree past a fork's axis travel.
+        layer.ReSyncToPark(new AxisPosition(116, 35));
+
+        layer.Tracking = true;
+
+        ShouldBeParkedAtTheDefaultOf(60, layer);
+    }
+
+    // At 10 degrees north, with Roof chosen. What a test adds to the layer's events comes after the server's own.
+    private PointingLayer Connected(LimitActionSettings actions)
+    {
+        Configure("Kept", site: 10, made: 10, "Roof", parked: false);
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            DriverSettings = new JsonObject { ["mountType"] = "Polar", ["maximumRate"] = 20, ["acceleration"] = 20 },
+            LimitActions = actions
+        });
+        _h.Session().Connect(1);
+        return _h.Session().Mount.Layer;
+    }
+
+    private void MoveSite(double latitude) => _h.Settings.UpdateSlot(1, s => s with
+    {
+        Site = SlotSite.Of(new CustomSite { LatitudeDeg = latitude, LongitudeDeg = 1 })
+    });
+
+    private void ShouldBeParkedAtTheDefaultOf(double latitude, PointingLayer layer)
+    {
+        // Saved or told of before the park ends.
+        SessionHarness.Until(() => layer.AtPark, "the mount to park", 120);
+        ShouldStandAt(Park(latitude));
+        (Saved.Park.AtPark, Saved.Park.Name, Saved.Park.Latitude).ShouldBe((true, null, latitude));
+        _h.Alerts!.All().ShouldNotContain(a => a.Key == AlertCatalog.ParkNotSaved(1) && !a.Resolved);
+    }
+
     [Fact]
     public void A_fork_parked_at_home_across_the_equator_stands_there_and_its_position_goes_home_when_unparked()
     {

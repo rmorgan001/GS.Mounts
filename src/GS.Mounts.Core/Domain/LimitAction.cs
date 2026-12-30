@@ -29,4 +29,7 @@ public enum LimitAction
 /// <summary>A park position to go to on reaching a limit.</summary>
 /// <param name="Name">Its saved name.</param>
 /// <param name="Position">Where it is.</param>
-public sealed record LimitPark(string Name, AxisPosition Position);
+/// <param name="Usual">
+/// It is the mount's own usual position: the layer works that out as the park begins, for the latitude it then has.
+/// </param>
+public sealed record LimitPark(string Name, AxisPosition Position, bool Usual = false);

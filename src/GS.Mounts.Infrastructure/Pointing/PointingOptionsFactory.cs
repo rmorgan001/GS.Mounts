@@ -81,7 +81,7 @@ public static class PointingOptionsFactory
         var actions = slot.LimitActions;
         // A position deleted since it was chosen leaves the mount only stopping, as GSServer does.
         LimitPark? Park(string? name) => name is not null && DefaultPark.Find(slot.Park, name, usualPark) is { } at
-            ? new LimitPark(DefaultPark.Is(name) ? DefaultPark.Name : name, at)
+            ? new LimitPark(DefaultPark.Is(name) ? DefaultPark.Name : name, at, Usual: DefaultPark.Is(name))
             : null;
         options = options with
         {

@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 
 using GS.Mounts.Abstractions.Ui;
@@ -158,7 +159,8 @@ public sealed class WatchdogTarget(
             ? (AxisPosition?)null
             : positions?.Invoke(position) ?? throw new InvalidOperationException($"{position} is not a saved park position");
         SameMount();
-        var parking = session.Command(layer => at is { } place ? layer.ParkAt(place, position) : layer.Park());
+        var parking = session.Command(layer =>
+            at is { } place ? layer.ParkAt(place, position, usual: DefaultPark.Is(position)) : layer.Park());
         var done = await Task.WhenAny(parking, Task.Delay(LongestPark)).ConfigureAwait(false);
         if (done != parking) return false;
         try
