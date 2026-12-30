@@ -234,11 +234,19 @@ public sealed class WizardRulesTests
         done.Park.Positions.Select(p => p.Name).ShouldBe(["Shed", "Home"]);
     }
 
+    // Such a mount parks at Default, and the wizard does not move that unasked.
     [Theory]
-    [InlineData("Shed", "Home", "Home")]
-    [InlineData("Shed", "Pier", "Shed")]
-    public void A_chosen_name_that_has_gone_gives_way_to_a_saved_one(string first, string second, string chosen) =>
-        WizardRules.Start(2, Parks("Gone", first, second), Now).Settings.Park.Name.ShouldBe(chosen);
+    [InlineData]
+    [InlineData("Shed", "Home")]
+    public void A_set_up_mount_whose_chosen_name_names_nothing_goes_on_parking_at_Default(params string[] names)
+    {
+        var saved = Parks("Gone", names);
+
+        var draft = WizardRules.Start(2, saved, Now);
+
+        draft.Settings.Park.Name.ShouldBeNull();
+        WizardRules.ApplyTo(draft, saved, 28.5).Park.Name.ShouldBeNull();
+    }
 
     [Fact]
     public void A_new_mount_gets_Home_and_parks_there()

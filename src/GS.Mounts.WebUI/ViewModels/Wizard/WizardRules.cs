@@ -79,7 +79,8 @@ public static class WizardRules
     {
         return slot with
         {
-            Park = Chosen(slot.Park),
+            // A name that names nothing is Default, where the mount parks now.
+            Park = slot.Park with { Name = DefaultPark.Stored(DefaultPark.NameOf(slot.Park)) },
             Limits = slot.Limits ?? new LimitSettings(0, 15, 15),
             SyncLimitDegrees = slot.SyncLimitDegrees ?? 30
         };

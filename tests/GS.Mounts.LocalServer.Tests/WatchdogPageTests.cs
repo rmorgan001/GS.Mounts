@@ -518,8 +518,8 @@ public sealed class WatchdogPageTests : IDisposable
         calls.Asked.ShouldNotContain(nameof(IMountPanel.KeepGoing));
 
         // A rate someone picks is a use of the page.
-        var list = (await pages.Read()).Elements.Single(e => e.Name == "select" && e.Is("hc-rate-list"));
-        await pages.Fire(list, "onchange", new ChangeEventArgs { Value = "1" });
+        await pages.Press(all => all.Single(e => e.Name == "select" && e.Is("hc-rate-list")), "onchange",
+            new ChangeEventArgs { Value = "1" });
 
         calls.Asked.ShouldContain(nameof(IMountPanel.NoteHandSpeed));
         watchdog.LastUiTouch.ShouldBeGreaterThan(0);

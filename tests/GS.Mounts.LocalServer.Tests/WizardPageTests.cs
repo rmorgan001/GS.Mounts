@@ -237,6 +237,9 @@ public sealed class WizardPageTests : IDisposable
         await Choose(page, 0, "Park");
         view.Draft.Settings.LimitActions.MeridianPark.ShouldBe("Home");
         (await List(page, 1)).Chosen.ShouldBe("Home");
+        // An import may bring other positions and no Home: the list still says what is set.
+        view.Change(s => s with { Park = s.Park with { Positions = [new("Flat", default)] } });
+        using (var again = await Drawn<StepLimits>(view)) (await List(again, 1)).Chosen.ShouldBe("Home");
         await Choose(page, 1, "Default");
 
         page.Failures.ShouldBeEmpty();

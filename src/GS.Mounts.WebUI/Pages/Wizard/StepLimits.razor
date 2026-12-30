@@ -112,6 +112,11 @@
             {
                 <label>@Text["LimitParkAt"]
                     <select @onchange="e => set(LimitAction.Park, (string)e.Value!)">
+                        @* A name that is no longer there is still what is set, until another is picked. *@
+                        @if (View.ParkChoices.All(c => c.Name != park))
+                        {
+                            <option value="@park" selected>@park</option>
+                        }
                         @foreach (var choice in View.ParkChoices)
                         {
                             <option value="@choice.Name" selected="@(choice.Name == park)">@ParkText.Label(choice)</option>

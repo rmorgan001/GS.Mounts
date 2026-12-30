@@ -640,19 +640,25 @@ public sealed class WizardReviewTests
         view.Draft.Settings.Park.Positions.Single().Name.ShouldBe("Flat");
     }
 
-    [Fact]
-    public void An_import_with_no_chosen_park_position_has_one_chosen()
+    // Home if there is one, otherwise the first.
+    [Theory]
+    [InlineData(null, "Low", "Flat")]
+    [InlineData("Gone", "Home", "Home")]
+    public void An_import_with_no_chosen_park_position_has_one_chosen(string? named, string second, string chosen)
     {
         _import = new Filling(s => s with
         {
-            Park = s.Park with { Positions = [new("Flat", new(1, 2)), new("Low", new(3, 4))] }
+            Park = s.Park with
+            {
+                Positions = [new("Flat", new(1, 2)), new(second, new(3, 4))], Name = named ?? s.Park.Name
+            }
         }, ImportGroup.Park);
         var view = View();
         view.SetDriver("Simulator");
 
         view.Import(Source);
 
-        view.Draft.Settings.Park.Name.ShouldBe("Flat");
+        view.Draft.Settings.Park.Name.ShouldBe(chosen);
     }
 
     [Fact]
