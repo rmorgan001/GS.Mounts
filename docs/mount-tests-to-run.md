@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-29: 74 tests, 26 passed, 2 run in part, 46 not run. Test with release 0.1.15 or later; those marked
+On 2026-12-29: 76 tests, 26 passed, 2 run in part, 48 not run. Test with release 0.1.15 or later; those marked
 "after 0.1.15" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
@@ -188,6 +188,18 @@ in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
   yet. Calibrate it in PHD2 with the mount left where it points: slewing it ends the stage. The stage goes on by
   itself when PHD2 is calibrated." PHD2 does not loop or guide by itself, and its Dec guide mode is your own, not Off.
   Calibrate it: when PHD2 is guiding, **Measure again** can be pressed.
+- [ ] **Park during a stage's slew (after 0.1.15).** Have **Park** at hand on the mount's page in a second window, and
+  the mount well away from the star, so that the slew takes a while. Press **Start azimuth**, then **Slew**, and while
+  the bar says "Slewing to the star" press **Park**: the mount goes on to its park position and is parked. The bar is
+  red and says "Azimuth: the stage has stopped" and "The mount slewed, flipped, moved or stopped tracking, so the
+  measurement was ended. Check that it is tracking and that nothing else moves it, then press Start azimuth to try
+  again." Before, the mount stopped, was not parked and went on tracking.
+- [ ] **PHD2 already looping at Measure again (after 0.1.15).** Run azimuth to a result. In PHD2 press Stop and then
+  Loop, and press **Measure again**: the bar says "PHD2 is taking a new picture and finding a star", "PHD2 is settling
+  on the star" and "Measuring the drift", and a new result comes. It has gone wrong if the bar is red and says
+  "Azimuth: the stage has stopped" with either "PHD2 could not do what it was asked: …", where PHD2's own words may
+  be that it could not start looping, or "PHD2 took no new picture. …". Do it once more with only Stop pressed in
+  PHD2, not Loop: it measures again too.
 - [ ] **The session log tells a stage's story (after 0.1.15).** After the tests above open the mount's session log for
   the day. Each stage has its settings, each phase, the slew with where the mount was before and after, what PHD2 was
   asked and answered ("to PHD2:", "PHD2 answered"), a line about every 10 seconds of a measurement, and why the stage

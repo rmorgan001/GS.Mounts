@@ -76,6 +76,10 @@ each is what would be seen if it is wrong.
   - PHD2 answers with an error code above 0 when it finds no star, and gives its reason for losing one as text. If
     not: a general message in place of "PHD2 found no star", or no second reason in the small print. PHD2's text is in
     the language PHD2 is used in.
+  - PHD2 may refuse `loop` while it is only looping. It is now not asked when its state is Looping or Selected, which
+    is taken to mean that it is looping. If Selected is also the state of a PHD2 that is stopped with a star chosen:
+    "PHD2 took no new picture", as no picture comes. If PHD2 loops in some other state and refuses: "PHD2 could not
+    do what it was asked". The hand test "PHD2 already looping at Measure again" settles it.
 - Calibration, and equipment not connected:
   - PHD2 says that it is calibrating while it calibrates, and is not disturbed by being asked every 2 seconds. If not:
     a stage could break a calibration off, or a calibration made while the card waits is poor.
@@ -92,6 +96,9 @@ each is what would be seen if it is wrong.
   - Whether PHD2 marks its mount as disconnected when the GS.Mounts mount is disconnected is not known. If it does, a
     stage ended by the loss of the mount relies on the rule that such a PHD2 is stopped. If that fails: PHD2 goes on
     looping or guiding after the stage has ended.
+- Session log:
+  - PHD2's own texts, its alerts and its answers to commands, go into the session log as PHD2 gives them, and are
+    taken to name nothing private. If wrong: a log sent to others holds a path of the computer PHD2 runs on.
 
 ## The owner's first test: ConformU on a laptop, 2026-12-25
 
