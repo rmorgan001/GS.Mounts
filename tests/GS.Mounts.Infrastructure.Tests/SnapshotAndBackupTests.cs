@@ -926,12 +926,16 @@ public sealed class SnapshotAndBackupTests : IDisposable
         MountLog(logs.Path, 1, "GSSessionLog1-2026-11-28-09.txt", 0,
         [
             settings, .. Decisions(31, 29), copied,
+            // Half a line, as the writer may leave at the end of a log it has not finished with.
+            "2026-11-28 10:0",
             // Neither is a decision, though each has the word in it.
             Noted(1, "GotoSideMismatch", "Id|60"), Noted(1, "Quote", "GotoSideDecision|Id|99")
         ]);
         // The monitor log holds its own copy of a line that it was ticked for.
         MountLog(logs.Path, 1, "GSMonitorLog1-2026-11-28-09.txt", 0, [copied]);
-        MountLog(logs.Path, 2, "GSSessionLog2-2026-11-28-09.txt", 0, [Noted(2, "set_Mount", "Simulator")]);
+        // Connected, and sent on no GoTo.
+        var connected = Noted(2, "GotoSideSettings", "Option|Shortest");
+        MountLog(logs.Path, 2, "GSSessionLog2-2026-11-28-09.txt", 0, [connected]);
 
         using var zip = ZipFile.OpenRead(service.Package(logs.Path));
 
@@ -939,6 +943,7 @@ public sealed class SnapshotAndBackupTests : IDisposable
         reader.ReadToEnd().Split("\r\n").ShouldBe(
         [
             "Mount1Logs", settings.Replace("my-topic", "…"), .. Decisions(11, 50), "",
+            "Mount2Logs", connected, "",
             "Mount3Logs", Decided(3, 901), ""
         ]);
     }

@@ -420,14 +420,18 @@ public sealed partial class SnapshotService : IDisposable
             if (settings is null && decisions.Count == 0) continue;
             if (found.Count > 0) found.Add("");
             found.Add(Path.GetFileName(folder));
-            if (settings is not null) found.Add(Cleared(LogFiles.Line(settings), topics));
-            found.AddRange(decisions.Select(entry => Cleared(LogFiles.Line(entry), topics)));
+            if (settings is not null) found.Add(SideLine(settings, topics));
+            found.AddRange(decisions.Select(entry => SideLine(entry, topics)));
         }
         if (found.Count == 0) return;
         using var to = zip.CreateEntry("GotoSide.txt").Open();
         using var writer = new StreamWriter(to, new UTF8Encoding(false)) { NewLine = "\r\n" };
         foreach (var line in found) writer.WriteLine(line);
     }
+
+    // Both messages are one line. What Read added to one is what the writer had not finished writing after it.
+    private static string SideLine(MonitorEntry entry, IReadOnlyCollection<string> topics) =>
+        Cleared(LogFiles.Line(entry with { Message = entry.Message.Split('\n')[0] }), topics);
 
     // The copy may have been made by an earlier version, which left more in it, if no new one could be made.
     private void AddCopy(ZipArchive zip, string file, HashSet<string> topics)

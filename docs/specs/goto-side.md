@@ -693,4 +693,5 @@ wording there differs from the wording above, use the words there.
   the limit's own two lines, and not for a mount stopped in the settle time of a slew, which has only those two.
   `Action` is `StopTracking` or `Park`: with nothing done at the limit there is no line (Task 10).
 - The support package's `GotoSide.txt` is gathered from the packaged session logs only: the monitor and live logs
-  may hold the same line a second time. With the session log switched off the file is left out (Task 11).
+  may hold the same line a second time. With the session log switched off nothing new is
+  gathered: the file holds only what was written while it was on, and is left out if there is none (Task 11).
