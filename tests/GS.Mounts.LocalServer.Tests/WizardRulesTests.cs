@@ -87,8 +87,34 @@ public sealed class WizardRulesTests
 
         var done = WizardRules.ApplyTo(WizardRules.Start(2, saved, Now), saved, 28.5);
 
-        done.GuideRates.ShouldBe(new GuideRateSettings(0.002089, 0.002089));
+        // In full: rounded, the Setup page showed it as 49.9991 %.
+        const double half = 15.0410671787 / 3600 / 2;
+        done.GuideRates.ShouldBe(new GuideRateSettings(half, half));
         done.Park.AtPark.ShouldBeFalse();
+    }
+
+    // No step asks for the guide rates, so a mount's own are not the wizard's to change.
+    [Fact]
+    public void Finish_keeps_the_guide_rates_a_mount_has()
+    {
+        var saved = Saved() with { GuideRates = new GuideRateSettings(0.0038, 0.0033) };
+
+        var done = WizardRules.ApplyTo(WizardRules.Start(2, saved, Now), saved, 28.5);
+
+        done.GuideRates.ShouldBe(saved.GuideRates);
+    }
+
+    // The model's name is not saved, only its drawing: the first step is filled from that.
+    [Theory]
+    [InlineData("GermanPolar", Model3DMount.Eq6rPro, "EQ6-R")]
+    [InlineData("GermanPolar", Model3DMount.Heq5Pro, "HEQ5")]
+    [InlineData("AltAz", Model3DMount.Eq6rPro, null)]
+    public void A_saved_mount_s_model_is_read_back(string mode, Model3DMount drawn, string? name)
+    {
+        var saved = Saved(mode: mode);
+        saved = saved with { Model3D = saved.Model3D with { Mount = drawn } };
+
+        WizardRules.Start(2, saved, Now).ModelName.ShouldBe(name);
     }
 
     [Fact]

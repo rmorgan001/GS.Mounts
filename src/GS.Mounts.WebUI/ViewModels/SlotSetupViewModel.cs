@@ -1547,8 +1547,14 @@ public sealed class SlotSetupViewModel : ObservableObject
 
     private static double? FromPercent(double? percent) => percent / 100 * Sidereal;
 
-    private static string Percent(double? degreesPerSecond) =>
-        degreesPerSecond is { } rate ? (rate / Sidereal * 100).ToString("0.####", CultureInfo.CurrentCulture) : "";
+    private static string Percent(double? degreesPerSecond)
+    {
+        if (degreesPerSecond is not { } rate) return "";
+        // A whole percentage that was saved rounded, as the setup wizard once saved half the rate, is shown whole.
+        var percent = rate / Sidereal * 100;
+        if (Math.Abs(percent - Math.Round(percent)) < 0.002) percent = Math.Round(percent);
+        return percent.ToString("0.####", CultureInfo.CurrentCulture);
+    }
 
     private static string Degrees(string percent) =>
         double.TryParse(percent, NumberStyles.Float, CultureInfo.CurrentCulture, out var value) && double.IsFinite(value)

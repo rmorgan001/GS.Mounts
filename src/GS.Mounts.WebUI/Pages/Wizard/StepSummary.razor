@@ -39,7 +39,9 @@
         {
             var rates = WizardRules.GuideRatesFor(View.Draft);
             var (ra, dec) = (rates.RightAscensionDegreesPerSecond, rates.DeclinationDegreesPerSecond);
-            return ra == WizardRules.GuideRate && dec == WizardRules.GuideRate
+            // An earlier version saved it rounded to six places.
+            static bool Half(double rate) => Math.Abs(rate - WizardRules.GuideRate) < 1e-6;
+            return Half(ra) && Half(dec)
                 ? $"{Number(ra)} °/s (0.5×)"
                 : $"RA {Number(ra)} °/s, Dec {Number(dec)} °/s";
         }
@@ -70,7 +72,7 @@
                     AlignmentMode.Polar => "WizardFork",
                     _ => "WizardAltAz"
                 }]),
-                (Text["WizardModel"], View.Draft.ModelName ?? Model(slot.Model3D.Mount)),
+                (Text["WizardModel"], View.Draft.ModelName ?? Text["WizardModelOther"].Value),
                 (Text["Connection"], View.NeedsConnection ? connection : "—"),
                 .. View.CustomGearing is { } gearing
                     ? [(Text["WizardGearing"].Value, $"{gearing.Axis1}, {gearing.Axis2}")]
@@ -116,15 +118,6 @@
             ]);
         }
     }
-
-    private string Model(Model3DMount mount) => mount switch
-    {
-        Model3DMount.Eq6rPro => "EQ6-R",
-        Model3DMount.Heq5Pro => "HEQ5",
-        Model3DMount.Eq8rPro => "EQ8-R",
-        Model3DMount.Eqm35Pro => "EQM-35",
-        _ => Text["WizardFork"]
-    };
 
     private string Action(LimitAction action, string? park) => action switch
     {

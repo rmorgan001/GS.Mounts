@@ -278,7 +278,9 @@ public sealed class WizardPageTests : IDisposable
         var page = await Step(5);
 
         page.ShouldContain("German equatorial");
-        page.ShouldContain("EQ6-R");
+        // None was chosen, and the first step says so: the drawing in 3D is not the mount's name.
+        page.ShouldContain("Another model");
+        page.ShouldNotContain("EQ6-R");
         page.ShouldNotContain("GermanPolar", Case.Sensitive);
         page.ShouldNotContain("Eq6rPro", Case.Sensitive);
     }
