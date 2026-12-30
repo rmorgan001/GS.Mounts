@@ -47,6 +47,8 @@ Owner's instructions, 2026-11-27. Implement as follows.
 ## Rules added after the review of 2026-12-23
 - Park positions and limits need a saved driver. Apply refuses park positions, limits and driver options if the slot's
   driver or mount type has changed since the preview.
+- Added 2026-12-29: Apply refuses park positions and limits if the slot's own park positions, by name or angle, have
+  changed since the preview: the names the import gives were worked out beside those there were then.
 - Polar mode with PolarMode "Left": park positions and limits are not imported; a note says why.
 - Park positions are merged: positions only the slot has are kept, same names are replaced. A list with a nameless,
   duplicate or out-of-range (-360..360) position is rejected whole.

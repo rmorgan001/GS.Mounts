@@ -681,6 +681,24 @@ public sealed class MountImportTests : IDisposable
         (slot.LimitActions.Meridian, slot.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default2"));
     }
 
+    [Theory]
+    [InlineData(ImportGroup.Park)]
+    [InlineData(ImportGroup.Limits)]
+    public void A_file_is_refused_when_a_park_position_was_saved_since_its_preview(ImportGroup group)
+    {
+        Target();
+        var preview = Import.PreviewFile(1, "old.json", OldFile("Default"));
+        Own("Default1", new AxisPosition(1, 2));
+        var before = _settings.GetSlot(1);
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [group])).Message
+            .ShouldBe("The park positions of GS Mount 1 have changed since these settings were read: read them again");
+
+        var slot = _settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Default1", new(1, 2))]);
+        (slot.Park.Name, slot.LimitActions).ShouldBe(("Default1", before.LimitActions));
+    }
+
     // The mount's driver counts its declination axis the other way, so the position is saved at other angles than the
     // file's: those are what it is known by the second time. So it is with a turn that the mount owes.
     [Theory]

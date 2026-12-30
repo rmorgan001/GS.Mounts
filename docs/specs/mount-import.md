@@ -67,6 +67,8 @@ anything of PEC, its step count's lineage and offset included (pec.md). Undo put
   owed, or no hemisphere recorded, the import is as before. So is the setup wizard's draft: the wizard makes the
   turn in its draft, and saves only with the mount disconnected (setup-wizard.md).
 - Two park positions of one name are not imported.
+- Added 2026-12-29: Apply refuses park positions and limits if the target's own park positions, by name or angle, have
+  changed since the preview: the names the import gives were worked out beside those there were then.
 - The preview and log show everything a group changes, the limit actions' park positions and tracking limit included.
 - What a file does not hold is not offered. What the source leaves unset is named, and the target keeps its own.
 - Driver options from a newer version of the driver are not offered. `mountType` and `version` are never copied,

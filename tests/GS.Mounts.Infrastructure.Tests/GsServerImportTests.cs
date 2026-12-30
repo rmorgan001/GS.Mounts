@@ -874,6 +874,108 @@ public sealed class GsServerImportTests : IDisposable
         slot.Park.Name.ShouldBe("Default2");
     }
 
+    // Set park here makes a Default1 of the mount's own while the preview is open, which gives GSServer's Default that
+    // name: saved after it, one would write over the other, or a limit would park at the wrong one.
+    [Theory]
+    [InlineData(ImportGroup.Park)]
+    [InlineData(ImportGroup.Limits)]
+    public void An_import_is_refused_when_a_park_position_was_saved_since_its_preview(ImportGroup group)
+    {
+        var preview = Preview(t => ParkingAt(t, "Default", "Default"));
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+        var before = _settings.GetSlot(1);
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [group])).Message
+            .ShouldBe("The park positions of GS Mount 1 have changed since these settings were read: read them again");
+
+        var slot = _settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        (slot.Park.Name, slot.LimitActions).ShouldBe(("Default1", before.LimitActions));
+    }
+
+    [Fact]
+    public void An_import_is_refused_when_a_park_position_was_moved_since_its_preview()
+    {
+        Own("Roof", new AxisPosition(10, 20), "Roof");
+        var preview = Preview();
+        Own("Roof", new AxisPosition(10, 21), "Roof");
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Park])).Message.ShouldContain("again");
+
+        At(_settings.GetSlot(1), "Roof").ShouldBe(new AxisPosition(10, 21));
+    }
+
+    [Fact]
+    public void What_else_has_changed_since_the_preview_refuses_no_import()
+    {
+        Own("Wall", new AxisPosition(10, 20), "Wall");
+        var shelf = new ParkPosition("Shelf", new AxisPosition(1, 2));
+        _settings.UpdateSlot(1, s => s with { Park = s.Park with { Positions = [.. s.Park.Positions, shelf] } });
+        var preview = Preview();
+        // The order of the positions is among it: one saved again at the same place goes to the end.
+        _settings.UpdateSlot(1, s => s with
+        {
+            DisplayName = "Shed",
+            Park = s.Park with { Name = null, AtPark = true, Positions = [.. s.Park.Positions.Reverse()] }
+        });
+
+        Import.Apply(preview, [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).Limits.ShouldNotBeNull();
+        _settings.GetSlot(1).DisplayName.ShouldBe("Shed");
+    }
+
+    // The other groups take no park position, so a new one is nothing to them.
+    [Fact]
+    public void Groups_without_park_positions_are_imported_though_one_was_saved_since()
+    {
+        var preview = Preview();
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+
+        Import.Apply(preview, [ImportGroup.Guiding]);
+
+        _settings.GetSlot(1).GuideRates.ShouldNotBeNull();
+    }
+
+    // What the import itself saved or put back is no change of the user's.
+    [Fact]
+    public void One_preview_may_be_applied_group_by_group_and_again_after_it_is_undone()
+    {
+        var preview = Preview(t => ParkingAt(t, "Default", "Default"));
+
+        for (var time = 0; time < 2; time++)
+        {
+            Import.Apply(preview, [ImportGroup.Park]);
+            At(_settings.GetSlot(1), "Default1").ShouldBe(new AxisPosition(90, 90));
+            Import.Undo(preview);
+            _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+        }
+        Import.Apply(preview, [ImportGroup.Park]);
+        Import.Apply(preview, [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).LimitActions.MeridianPark.ShouldBe("Default1");
+    }
+
+    // A group without positions says nothing of whether the names still hold, applied or undone.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Importing_another_group_does_not_let_the_positions_through(bool undone)
+    {
+        var preview = Preview(t => ParkingAt(t, "Default", "Default"));
+        if (undone) Import.Apply(preview, [ImportGroup.Guiding]);
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+        if (undone) Import.Undo(preview);
+        else Import.Apply(preview, [ImportGroup.Guiding]);
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Limits])).Message
+            .ShouldContain("park positions");
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Park])).Message
+            .ShouldContain("park positions");
+
+        At(_settings.GetSlot(1), "Default1").ShouldBe(new AxisPosition(10, 20));
+    }
+
     // With another spelling it names none of GSServer's positions, as "Garage" does, and not the built-in one.
     [Theory]
     [InlineData("Garage")]

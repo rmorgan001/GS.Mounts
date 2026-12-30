@@ -75,18 +75,15 @@ public sealed class SettingsFiles(
         UiLog.Write(monitor, slot, "ImportSlotFile");
     }
 
-    /// <summary>
-    /// Reads a mount's file as that mount's settings, checked as an import would, with nothing saved. A saved
-    /// site the file names is linked if the place is the same. A position saved as Default has a number, by the
-    /// file's own names (<see cref="DefaultPark.Settle"/>).
-    /// </summary>
-    /// <exception cref="SettingsException">The file cannot be used.</exception>
-    public SlotSettings ReadSlot(int slot, string json) => DefaultPark.Settle(ReadSlotOnto(slot, json));
+    // The file as it is to be saved whole: a position saved as Default has a number, by the file's own names. Private,
+    // so that an import onto a mount's own positions cannot be given it in place of ReadSlotOnto.
+    private SlotSettings ReadSlot(int slot, string json) => DefaultPark.Settle(ReadSlotOnto(slot, json));
 
     /// <summary>
-    /// Reads a mount's file as <see cref="ReadSlot"/> does, for an import that adds its positions to that mount's own.
-    /// A position saved as Default still has that name: which number it takes depends on where the mount has its own,
-    /// and only the import knows the angles the file's are saved at there. It is not to be saved as it is.
+    /// Reads a mount's file as that mount's settings, checked as an import would, with nothing saved, for an import that
+    /// adds its positions to that mount's own. A saved site the file names is linked if the place is the same. A
+    /// position saved as Default still has that name: which number it takes depends on where the mount has its own, and
+    /// only the import knows the angles the file's are saved at there. It is not to be saved as it is.
     /// </summary>
     /// <exception cref="SettingsException">The file cannot be used.</exception>
     public SlotSettings ReadSlotOnto(int slot, string json)
