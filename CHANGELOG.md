@@ -15,11 +15,18 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Changed
 
 - **The notice badge counts what you are looking at:** on a mount's pages and pop-out windows it counts that mount's unread notices, at every level, and opens that mount's tab of the **Notices** page; on the Notices page it follows the tab you choose; on the other pages it counts them all, as before. The ticks under **Notices** on a mount's **Setup** page now choose only which messages pop up in the corner of that mount's pages, and the tick for Information, which never pops up, is gone. So another mount's notices are no longer counted on a mount's pages; a critical one still pops up there while Critical is ticked.
+- **The Park button says when the mount is parked:** on the Actions card it reads **Parked** while the mount is parked, and **Park** when it is not.
 
 ### Fixed
 
 - **A Stop as a limit park begins:** if Stop came just as a limit was about to park the mount, the mount did not park, as it should not, but a critical notice and the voice still said it was parking, and the limit's park position stayed chosen, so that the next **Park** went there. Now nothing says that it parks, and the park position you had chosen is put back.
 - **Lowest altitude, the help and the tooltip:** they said that motion going below it is stopped. A GoTo or a park that is under way is not watched, and its path can pass below the lowest altitude on the way; they now say so. The mount behaves as before.
+- **Day theme:** the page behind the cards stayed nearly black on every page, so in **Day** dark text, such as the help's, could not be read, and a page colour of your own was not used. The phone hand control stays dark, as before.
+- **Tour cards in a small window:** in a window as narrow as a phone's, or low and wide, a tour's card could sit right on top of the field it was speaking of. It now finds room beside, above or below the field, and where there is none it covers as little as it can.
+- **A notice arriving, with the pages in another language:** the menu's word for **Notices**, and other words about notices, could turn into English when a new notice arrived. They now stay in the page's language.
+- **GoTo dialog:** a right ascension or declination out of range, or not a number, gave a programmer's message in English. The dialog now says in your language which box is wrong and what it takes, as you type, and **Slew**, **Sync** and **Cancel** stay put while the line above them changes. A notice of a refused command no longer begins with the program's own name for the fault.
+- **A pop-up opening at an unlucky moment:** if **GoTo** was pressed just after something on the page had changed, the page's buttons could stop working until it was loaded again. The same could happen as an auto home ended.
+- **Setup wizard, run again on a mount already set up:** **Finish** set both guide rates to 0.5×, whatever they were; it now keeps them, and a rate of 0.5× shows as 50 %, not 49.9991 %. The first step showed **Another model** although one had been chosen; it now names the model of the mount's 3D drawing, as the summary does.
 
 ## [0.1.16] - 2026-12-30
 
