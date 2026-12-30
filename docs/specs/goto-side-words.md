@@ -76,12 +76,12 @@ How to copy from it:
   meridian limit, or if the target can be reached only from the other side.
 - `TipTrackingMargin`: With the counterweight (the weight on the bar) up, the mount can follow a target past the
   meridian, where it is highest, only as far as the meridian limit: “Flip Angle West of meridian” plus “Meridian
-  tracking limit”. A GoTo does not use that side if fewer than this many minutes would be left. A notice also warns you
+  tracking limit”. A GoTo does not use that side if fewer than this many minutes would be left, and a notice warns you
   when fewer are left and no meridian flip (the telescope swinging across to the other side) has been asked for. If a
-  program flips for you, set this longer than the time it waits after the meridian plus your longest exposure; for a
-  wait of 5 minutes and exposures of 5 minutes, set 15. The wait plus the exposure must also be shorter than the time
-  from the meridian to the meridian limit (one hour with 15° and 0°), or the mount stops before the flip. 0 turns off
-  both the rule and the notice.
+  program flips for you, set this longer than its wait after the meridian plus your longest exposure; otherwise 10 is
+  enough. The wait, the exposure and this number together must be less than the time from the meridian to the meridian
+  limit (one hour with 15° and 0°). Example: 5 + 5 + 15 = 25 minutes. With 0, a GoTo may use that side however little
+  time is left, and no notice warns you.
 - `FieldHelpMore`: More in the help
 
 *Four notes of fields that are on the card today, whole. The first two gain the choice of side. All four now say which
@@ -681,6 +681,10 @@ one of three causes:
 
 *Ten cards, in this order. The first shows the picture `pier-sides.svg`, without the list under it.*
 
+- `TourMeridianTwoWaysPicture`, the picture told in words for a screen reader, as in the help: Two drawings of one mount
+  pointing at the same star. In the first the telescope is on the east side, above the counterweight. In the second the
+  telescope is on the west side, below the counterweight and closer to the pier.
+
 - `TourMeridianTwoWaysTitle`: Two ways to point
 - `TourMeridianTwoWaysBody`: The meridian is the line from north to south across the top of the sky, where a target is
   highest. Near it, the telescope can point at the same target from either side of the mount: with the counterweight,
@@ -701,15 +705,16 @@ one of three causes:
   be left than “Keep clear of the meridian limit by” says, the margin. If a program flips the mount for you, set the
   margin longer than the time the program waits after the meridian plus your longest exposure; otherwise leave it at 10.
 - `TourMeridianActionTitle`: What happens at the meridian limit
-- `TourMeridianActionBody`: If no flip is done in time, the mount reaches the meridian limit, and “At the meridian
-  limit” says what it does then. “Stop tracking” is set to start with, and “Park” sends it to a place of rest. With “Do
-  nothing” it goes on tracking, and the telescope could hit the pier, the post or tripod under the mount.
+- `TourMeridianActionBody`: If no flip is done in time, the mount reaches the meridian limit, and, while “Limits On”
+  is ticked, “At the meridian limit” says what it does then. “Stop tracking” is set to start with, and “Park” sends it
+  to a place of rest. With “Do nothing” it goes on tracking, and the telescope could hit the pier, the post or tripod
+  under the mount.
 - `TourMeridianDialTitle`: The flip angles dial
 - `TourMeridianDialBody`: This dial is on the Gauges card of the mount's page. The needle shows how far the mount points
   from the meridian, and the shaded part is where it has a choice of side. The time in the middle is how long the mount
   can go on tracking before the meridian limit, and the words below it say what the mount does there.
 - `TourMeridianHeadroomTitle`: How far to the nearest limit
-- `TourMeridianHeadroomBody`: This dial, also on the Gauges card, shows how many degrees the mount is from its nearest
+- `TourMeridianHeadroomBody`: This dial, on the Gauges card, shows how many degrees the mount is from its nearest
   limit, and which limit that is: the horizon, for example, or a flip angle. Green is more than 15 degrees, amber is 5
   to 15, and red is less than 5.
 - `TourMeridianFlipButtonTitle`: Flip the mount yourself
@@ -723,6 +728,8 @@ one of three causes:
   flip, an earlier warning says that the limit is near.
 - `TourMeridianMoreTitle`: Where to read more
 - `TourMeridianMoreBody`: The help has a section named “GoTo side near the meridian”. It begins with “Which should I
-  choose?”, and it says how to find out how your program flips and what to do when a flip does not go as you expect. If
-  you do not understand the setting, or no imaging program flips the mount for you, leave it on “Keep current side”. If
-  your program flips but you do not know how, choose “Normal side, keep for small moves”.
+  choose?”, and it says how to find out how your program flips and what to do when a flip does not go as you expect.
+  If an imaging program flips the mount for you, choose “Normal side, keep for small moves”, or “Normal side” if it
+  flips by sending the same GoTo again. If your program flips but you do not know how, choose “Normal side, keep for
+  small moves”. If no imaging program flips the mount for you, or you do not understand the setting, leave it on “Keep
+  current side”.

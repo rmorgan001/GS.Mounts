@@ -771,3 +771,14 @@ wording there differs from the wording above, use the words there.
   side-of-pier read and write tests are off (the Conform settings the script writes do not turn them on,
   and they could not be tried where the task was built); so no run tracks through the meridian, and the
   runs show that nothing is broken (Task 17).
+- 2026-12-30: the card on what happens at the meridian limit says that “At the meridian limit” counts only while
+  “Limits On” is ticked: with it unticked nothing is done there, whatever is chosen (Task 19).
+- 2026-12-30: the card on the limit headroom dial says “on the Gauges card” and not “also on the Gauges card”: for a
+  fork or altazimuth mount the card before it is passed over (Task 19).
+- 2026-12-30: the last card of the meridian tour gives all four answers, in the order of the other two cards on the
+  choice, so that a user who reads only that card can choose. It had left out a program that flips in the usual way
+  and one that sends the same GoTo again (Task 19).
+- 2026-12-30: the note behind the “?” of the margin has the rule as the help has it: the wait, the exposure and the
+  margin together must be less than the time to the meridian limit. It says what a margin of 0 turns off (Task 19).
+- 2026-12-30: the tour opens a folded card for a part inside it. A step about a card itself lights its heading, folded
+  or not, as before: otherwise the Setup and Settings tours would leave every card open (Task 19).
