@@ -104,6 +104,20 @@ public sealed class VoiceAreaTests : IDisposable
     }
 
     [Theory]
+    [InlineData(MountAnnouncement.Parked)]
+    [InlineData(MountAnnouncement.ParkSet)]
+    public void The_spoken_park_lines_name_the_place_in_every_language(MountAnnouncement what)
+    {
+        var words = new ResourceManager(typeof(Strings));
+        foreach (var language in SettingsValidator.Languages)
+        {
+            var culture = CultureInfo.GetCultureInfo(language);
+            string.Format(culture, words.GetString("Say" + what, culture).ShouldNotBeNull(), "Roof")
+                .ShouldContain("Roof", Case.Sensitive, $"{what} in {language}");
+        }
+    }
+
+    [Theory]
     [InlineData(MountAnnouncement.Connected, VoiceArea.Connection)]
     [InlineData(MountAnnouncement.Abort, VoiceArea.Slewing)]
     [InlineData(MountAnnouncement.Stop, VoiceArea.Slewing)]

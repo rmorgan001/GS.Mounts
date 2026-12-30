@@ -26,8 +26,14 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>A mount for the watchdog to stop and park, which says what it was asked.</summary>
 internal sealed class FakeWatchdogTarget : IWatchdogTarget
 {
+    // Written by the thread that a stop or a park is asked on, while a test looks at what was asked.
+    private readonly ConcurrentQueue<string> _calls = new();
+
     public double[] Rates { get; } = new double[2];
-    public List<string> Calls { get; } = [];
+
+    /// <summary>What it has been asked so far, in order: a copy, which later calls do not change.</summary>
+    public IReadOnlyList<string> Calls => [.. _calls];
+
     public bool Parked { get; set; }
     public bool Tracking { get; set; }
     public bool Moving { get; set; }
@@ -49,7 +55,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
 
     public Task<bool> StopAxisAsync(Axis axis)
     {
-        Calls.Add($"stop {axis}");
+        _calls.Enqueue($"stop {axis}");
         if (OnStopAxis is { } custom) return custom(axis);
         Rates[(int)axis] = 0;
         return Task.FromResult(true);
@@ -57,14 +63,14 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
 
     public void StopAll()
     {
-        Calls.Add("stop all");
+        _calls.Enqueue("stop all");
         Rates[0] = Rates[1] = 0;
         Tracking = false;
     }
 
     public Task<bool> ParkAsync(string? position)
     {
-        Calls.Add(position is null ? "park" : $"park {position}");
+        _calls.Enqueue(position is null ? "park" : $"park {position}");
         ParkedAt = position;
         if (OnPark is { } custom) return custom();
         Parked = true;
@@ -85,7 +91,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
 
     public void StopTracking()
     {
-        Calls.Add("stop tracking");
+        _calls.Enqueue("stop tracking");
         OnStopTracking?.Invoke();
         Tracking = false;
     }
