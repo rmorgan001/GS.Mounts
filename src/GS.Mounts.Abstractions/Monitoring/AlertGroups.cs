@@ -7,7 +7,10 @@ namespace GS.Mounts.Abstractions.Monitoring;
 /// <summary>What the user chooses to hear of on the phone.</summary>
 public enum AlertGroup
 {
-    /// <summary>A limit was reached, a park failed, or a stop could not be confirmed. Sent on every channel until unticked.</summary>
+    /// <summary>
+    /// A limit was reached, or is near with no flip asked for, a park failed, or a stop could not be confirmed. Sent on
+    /// every channel until unticked.
+    /// </summary>
     LimitHit,
     /// <summary>The mount failed to do what it was told.</summary>
     Faults,
@@ -31,7 +34,7 @@ public static class AlertGroups
     private static readonly (AlertGroup Group, string Pattern)[] Patterns =
     [
         (AlertGroup.LimitHit, "slot{n}.fault.Limit"), (AlertGroup.LimitHit, "slot{n}.fault.Park"),
-        (AlertGroup.LimitHit, "slot{n}.stop.unconfirmed"),
+        (AlertGroup.LimitHit, "slot{n}.stop.unconfirmed"), (AlertGroup.LimitHit, "slot{n}.meridian.flipOverdue"),
         (AlertGroup.Faults, "slot{n}.fault.TimedOut"), (AlertGroup.Faults, "slot{n}.fault.Pulse"),
         (AlertGroup.Faults, "slot{n}.fault.Other"), (AlertGroup.Faults, "slot{n}.motion"),
         (AlertGroup.Faults, "slot{n}.slew"), (AlertGroup.Faults, "slot{n}.park.notsaved"),

@@ -717,3 +717,14 @@ wording there differs from the wording above, use the words there.
   choice between sides was made: `OutsideLimits`, which the preview holds, would read as a refusal. While the computer
   sleeps or the server ends, the dialog and `GetGotoSide` give the reason a slew would then be refused with. A call of
   `GetGotoSide` is not in the session log, as a program may ask as often as it likes (Task 12).
+- 2026-12-30: the notice that no flip has been asked for keeps the minutes it began with. Brought up to date it would be
+  raised again each minute, and listed again for a user who has read it. The time it was raised stands beside it.
+  Minutes are rounded to the nearest whole one. The line `FlipOverdue` has them to four decimals (Task 13).
+- 2026-12-30: `PointingLayer` has a second read beside `FlipOverdueMinutes`: `FlipStaysOverdue`, whether what was once
+  told of is still so. By the minutes alone, every sync, move by command and GoTo that keeps the side would end the
+  notice and raise it again. So it lasts through those, until the mount is half a minute above the margin, as the stages
+  of `MeridianHeadroom` do. A flip, or a GoTo to the other side, ends it as it sets out; if that is stopped with the
+  mount still inside the margin, it is raised again, and the line is written again. It does not begin with no minutes
+  left, where the limit's own notice follows (Task 13).
+- 2026-12-30: `LastMover` is who asked for the last GoTo, flip or sync since the mount was connected, and is empty if
+  there has been none. A park, a search for home and a move of an axis are not counted (Task 13).

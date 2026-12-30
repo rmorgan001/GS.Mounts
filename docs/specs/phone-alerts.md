@@ -34,7 +34,7 @@ group by one line. Keys in no group are never sent.
 
 | Group | Catalog keys | Severity | Default |
 | --- | --- | --- | --- |
-| Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On; can be unticked per channel (Dec 17) |
+| Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` (Critical), `slot{n}.meridian.flipOverdue` (Warning) | Critical / Warning | On; can be unticked per channel (Dec 17) |
 | Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved`; the client watchdog's `slot{n}.watchdog.moveaxis`, `.watchdog.gone`, `.watchdog.failed` (Critical), `.watchdog.warn`, `.watchdog.exitedtracking` (Warning) | Critical / Error / Warning | On |
 | Link lost | `slot{n}.link`, `slot{n}.fault.Link`, `slot{n}.connect` | Error | On |
 | Park done | `slot{n}.park.done` (new), Info, raised quiet when a park completes | Info | Off |

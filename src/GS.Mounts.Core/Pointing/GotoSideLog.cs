@@ -92,9 +92,11 @@ internal sealed class GotoSideLog(
 
     // A question is written again after this time, and a GoTo names one no older.
     private static readonly TimeSpan Lasts = TimeSpan.FromMinutes(1);
-    // A stage of the way to the meridian limit is passed anew only by a mount that has been this far above it, or a
-    // correction of a few seconds of arc would write it again.
-    private const double AboveMinutes = 0.5;
+    /// <summary>
+    /// A stage of the way to the meridian limit is passed anew by a mount that has been this far above it, or a
+    /// correction of a few seconds of arc would write it again; and by one that a GoTo or a flip has brought there.
+    /// </summary>
+    internal const double AboveMinutes = 0.5;
     // One minute of arc: two targets nearer than this are the same.
     private const double SameTargetDegrees = 1.0 / 60;
 
@@ -116,6 +118,8 @@ internal sealed class GotoSideLog(
     private long _lastId;
     // The minutes of the last stage passed on the way to the meridian limit; none is above every stage.
     private double _stage = double.PositiveInfinity;
+    // Who asked for the last GoTo, flip or sync; empty if there has been none.
+    private volatile string _lastMover = "";
 
     /// <summary>A slew that chooses a side begins. Called on the thread of whoever asked for it.</summary>
     /// <param name="kind">A GoTo or a flip.</param>
@@ -134,10 +138,13 @@ internal sealed class GotoSideLog(
     /// <param name="choice">What was chosen, and from where and when.</param>
     /// <param name="target">Its topocentric target, if it is one on the sky.</param>
     /// <param name="siderealHours">Local sidereal time as it was chosen.</param>
-    public void Sent(SideRequest request, SlewChoice choice, EquatorialCoordinates? target, double siderealHours) =>
+    public void Sent(SideRequest request, SlewChoice choice, EquatorialCoordinates? target, double siderealHours)
+    {
+        _lastMover = request.Caller;
         Decided(request.Id, request.Caller, request.Asked?.Id, request.Kind, choice.Decision, choice.From,
             target ?? geometry.ToEquatorial(geometry.MountToApp(choice.Decision.Target), siderealHours), siderealHours,
             request.Limits, request.KeepsSpiralSide ? "SpiralKeepSide" : "");
+    }
 
     /// <summary>Writes a warning if a slew has ended on another side than the question it names was told.</summary>
     /// <param name="request">The slew.</param>
@@ -198,10 +205,7 @@ internal sealed class GotoSideLog(
     public void Requested(SideRequest request, PierSide asked, FlipAnswer answer, string why = "")
     {
         var from = request.From;
-        // With no sidereal time, the right ascension is the hour angle backwards.
-        double? hourAngle = from is { } at
-            ? Angles.Normalize12(-geometry.ToEquatorial(geometry.MountToApp(at), 0).RightAscensionHours)
-            : null;
+        double? hourAngle = from is { } at ? HourAngle(at) : null;
         Write("SideOfPierRequest", NoteLevel.Information,
             "Id", Count(request.Id), "Caller", request.Caller, "Asked", Name(asked), "Side", Name(from),
             "HA", Number(hourAngle),
@@ -227,11 +231,14 @@ internal sealed class GotoSideLog(
     /// <summary>Writes a sync: the side it kept and how far it moved each axis.</summary>
     /// <param name="from">The mount angles as it arrived.</param>
     /// <param name="to">Those the counters were set to.</param>
-    public void Synced(AxisPosition from, AxisPosition to) =>
+    public void Synced(AxisPosition from, AxisPosition to)
+    {
+        _lastMover = Caller.Now;
         Write("SyncSide", NoteLevel.Information,
             "Before", Name(from), "Kept", Name(to),
             "Axis1", Number(Angles.Normalize180(to.Axis1Degrees - from.Axis1Degrees)),
             "Axis2", Number(Angles.Normalize180(to.Axis2Degrees - from.Axis2Degrees)));
+    }
 
     /// <summary>Writes that the mount was seen on another side than before. An altazimuth mount has none.</summary>
     /// <param name="before">The side it was last seen on.</param>
@@ -254,6 +261,26 @@ internal sealed class GotoSideLog(
     public void Arrived() => _stage = double.PositiveInfinity;
 
     /// <summary>
+    /// The minutes a tracking mount has left before the meridian limit, 0 once there; null where none acts or for a
+    /// mount that is not German.
+    /// </summary>
+    /// <param name="at">The mount angles.</param>
+    /// <param name="limits">The allowance and the speed of tracking.</param>
+    public double? MinutesLeft(AxisPosition at, SideLimits limits) =>
+        geometry.Options.Mode == AlignmentMode.GermanPolar && limits.LimitActs && limits.DegreesPerMinute > 0
+            ? Math.Max(0, geometry.DegreesAheadToHourAngleLimit(at.Axis1Degrees, limits.AllowanceDegrees)
+                          / limits.DegreesPerMinute)
+            : null;
+
+    /// <summary>Writes that the meridian limit is near and that nothing has asked for a flip.</summary>
+    /// <param name="at">The mount angles.</param>
+    /// <param name="minutes">The minutes left.</param>
+    public void FlipOverdue(AxisPosition at, double minutes) =>
+        // Last, as a caller's name may hold the mark between fields.
+        Write("FlipOverdue", NoteLevel.Warning,
+            "Minutes", Number(minutes), "HA", Number(HourAngle(at)), "Side", Name(Side(at)), "LastMover", _lastMover);
+
+    /// <summary>
     /// Writes the minutes left before the meridian limit as a mount tracking by itself passes a stage: the margin, five
     /// minutes, and the limit. Past two at once only the nearer to the limit is written. Called at every look at the
     /// limits, with the layer's lock held.
@@ -265,10 +292,7 @@ internal sealed class GotoSideLog(
     /// <param name="stopped">The limit has just stopped the mount here.</param>
     public void Headroom(AxisPosition at, SideLimits limits, double marginMinutes, LimitAction action, bool stopped)
     {
-        if (geometry.Options.Mode != AlignmentMode.GermanPolar || !limits.LimitActs || !(limits.DegreesPerMinute > 0))
-            return;
-        var minutes = Math.Max(0,
-            geometry.DegreesAheadToHourAngleLimit(at.Axis1Degrees, limits.AllowanceDegrees) / limits.DegreesPerMinute);
+        if (MinutesLeft(at, limits) is not { } minutes) return;
         // The nearest to the limit that the mount is short of, or else none.
         double Stage(double left) => stopped ? 0
             : Math.Min(left < marginMinutes ? marginMinutes : double.PositiveInfinity,
@@ -353,6 +377,10 @@ internal sealed class GotoSideLog(
     private PierSide Side(AxisPosition mount) => geometry.Options.Mode == AlignmentMode.AltAz
         ? PierSide.Unknown
         : geometry.SideOfPier(geometry.MountToApp(mount));
+
+    // Hours, west positive. With no sidereal time, the right ascension is the hour angle backwards.
+    private double HourAngle(AxisPosition mount) =>
+        Angles.Normalize12(-geometry.ToEquatorial(geometry.MountToApp(mount), 0).RightAscensionHours);
 
     // How far axis 2 is from pointing at the pole, whichever way it is counted.
     private double FromPole(AxisPosition mount) =>

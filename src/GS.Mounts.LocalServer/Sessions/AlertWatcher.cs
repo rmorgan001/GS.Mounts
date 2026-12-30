@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
@@ -20,6 +21,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -169,15 +171,19 @@ public sealed class AlertWatcher : IDisposable
                 ? $"{name} has reported a low supply voltage; it may stall or reset."
                 : $"{name}'s supply voltage is low; it may stall or reset.");
 
+        AxisPosition? at = null;
         try
         {
-            mount.State.Read();
+            var snapshot = mount.State.Read();
+            at = new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees);
         }
         catch (PositionStaleException)
         {
             now[AlertCatalog.Stale(slot)] = new(AlertSeverity.Warning, slot, "Link",
                 "The position is out of date: the connection to the mount is poor");
         }
+
+        FlipOverdue(slot, mount.Layer, at, now);
 
         if (mount.Snap?.Read() is not { } snap) return;
         foreach (var (port, status) in new[] { (1, snap.Port1), (2, snap.Port2) })
@@ -186,5 +192,18 @@ public sealed class AlertWatcher : IDisposable
                 now[AlertCatalog.Snap(slot, port)] = new(
                     status.Running ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Snap",
                     $"Snap port {port}: {error}");
+    }
+
+    // Raised once, and kept in the words it began with: with the minutes brought up to date it would be told anew each
+    // minute, also to a user who has read it. With no position, a mount that still tracks is taken to be as it was.
+    private void FlipOverdue(int slot, PointingLayer layer, AxisPosition? at, Dictionary<string, Condition> now)
+    {
+        var key = AlertCatalog.FlipOverdue(slot);
+        if (_present.TryGetValue(key, out var told)
+            && (at is { } here ? layer.FlipStaysOverdue(here) : layer.Tracking))
+            now[key] = told;
+        else if (at is { } there && layer.FlipOverdueMinutes(there) is { } minutes)
+            now[key] = new(AlertSeverity.Warning, slot, "Mount", string.Create(
+                CultureInfo.InvariantCulture, $"Meridian limit in {minutes:0} min — no flip requested"));
     }
 }

@@ -72,6 +72,8 @@ public sealed class PointingLayer : IDisposable
 
         public bool IsAutoHome => Progress is not null;
         public bool IsFlip { get; init; }
+        // It is a GoTo or a flip that takes the mount to the other side of the pier.
+        public bool TurnsOver { get; init; }
         // Who asked for it, for the log.
         public string Asked { get; } = Caller.Now;
         // What the log is to say, given the mount angles it ended at, once it has got there.
@@ -194,6 +196,10 @@ public sealed class PointingLayer : IDisposable
     // _apply.
     private string? _parkName;
     private bool _sideSettingsOwed;
+    // The line that no flip has been asked for is written, and it is still so. Under _apply.
+    private bool _flipOverdue;
+    // A sync has tracking off for the moment it takes, and puts it back.
+    private volatile bool _syncTracks;
 
     private readonly struct Stopping : IDisposable
     {
@@ -515,6 +521,39 @@ public sealed class PointingLayer : IDisposable
             : null;
         return new MeridianReading(hourAngle, geometry.HourAngleLimitEastDegrees, geometry.HourAngleLimitWestDegrees,
             seconds, action);
+    }
+
+    /// <summary>
+    /// The minutes left before the meridian limit, where a German mount tracks by itself with the counterweight up past
+    /// the meridian, that limit acts, and fewer are left than the margin the user has set; otherwise null. They are the
+    /// minutes of the log's <c>MeridianHeadroom</c>. Waits for nothing.
+    /// </summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public double? FlipOverdueMinutes(AxisPosition measured) => FlipOverdue(measured, begun: false);
+
+    /// <summary>
+    /// Whether what <see cref="FlipOverdueMinutes"/> has once told of is still so. A sync, a move by command or a GoTo
+    /// that keeps the side does not end it by itself, nor does a correction that takes the mount a few seconds back
+    /// over the margin; a flip or a GoTo to the other side ends it as it sets out. Waits for nothing.
+    /// </summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public bool FlipStaysOverdue(AxisPosition measured) => FlipOverdue(measured, begun: true) is not null;
+
+    private double? FlipOverdue(AxisPosition at, bool begun)
+    {
+        var options = _options;
+        var margin = options.TrackingLimitMarginMinutes;
+        var motion = _motion;
+        var tracks = begun
+            ? (_tracking || _syncTracks) && motion is not { TurnsOver: true }
+            : TrackingByItself && motion is null;
+        // Up this near to the western limit is up past the meridian: on the other side of it, half a turn is left.
+        if (!tracks || _parking.AtPark || margin <= 0 || !_geometry.IsCounterweightUp(at)
+            || _sides.MinutesLeft(at, LimitsOf(new GotoSideChoice())) is not { } minutes) return null;
+        // It does not begin at the limit, which has a notice of its own.
+        return begun
+            ? minutes < margin + GotoSideLog.AboveMinutes ? minutes : null
+            : minutes > 0 && minutes < margin ? minutes : null;
     }
 
     // When a pulse last arrived from each direction, and last found tracking off.
@@ -858,6 +897,7 @@ public sealed class PointingLayer : IDisposable
         {
             _pastLimit = false;
             Look(looked, lookedAt);
+            NoteFlipOverdue(looked);
             return null;
         }
         var moving = MovingByCommand;
@@ -915,6 +955,8 @@ public sealed class PointingLayer : IDisposable
             else
                 foreach (var axis in BothAxes.Where(a => _unsent[(int)a])) Send(axis);
         }
+        // After any stop.
+        NoteFlipOverdue(looked);
         return fault;
     }
 
@@ -1471,9 +1513,11 @@ public sealed class PointingLayer : IDisposable
     {
         var started = new TaskCompletionSource();
         var begun = _time.GetTimestamp();
+        var accepted = goal.Choice;
         var motion = new Motion(state, target)
         {
             Aim = at => goal.At(Now(), at, first: true), IsFlip = side?.Kind == SideKind.Flip, SideId = side?.Id,
+            TurnsOver = accepted is not null && _geometry.TurnsOver(accepted.From, accepted.Decision.Target),
             Over = side is { Kind: SideKind.Flip }
                 ? (how, at) => _sides.FlipEnded(side, how, at, _time.GetElapsedTime(begun))
                 : null,
@@ -1483,7 +1527,6 @@ public sealed class PointingLayer : IDisposable
                     _sides.Ended(side, decision.Reason, at, _planner.Precision(Axis.Axis2));
             }
         };
-        var accepted = goal.Choice;
         var task = Begin(motion, token =>
         {
             var noted = false;
@@ -2362,6 +2405,7 @@ public sealed class PointingLayer : IDisposable
             RequireStill(name);
             var wasTracking = _tracking;
             _syncByHand = byHand;
+            _syncTracks = wasTracking;
             try
             {
                 _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours, position);
@@ -2373,6 +2417,10 @@ public sealed class PointingLayer : IDisposable
                 lock (_apply) fault = StopWithFault($"A sync failed and tracking was left off: {e.Message}");
                 Report(fault);
                 throw;
+            }
+            finally
+            {
+                _syncTracks = false;
             }
             PositionsChanged();
             (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
@@ -3114,6 +3162,21 @@ public sealed class PointingLayer : IDisposable
         Attempted(() => _sides.Headroom(
             at, LimitsOf(new GotoSideChoice()), _options.TrackingLimitMarginMinutes, action, stopped));
     }
+
+    // Has the log told, once for as long as it is so, that the limit is near and no flip has been asked for. With no
+    // position nothing is known but that a mount which does not track is over it. Called with _apply held.
+    private void NoteFlipOverdue(AxisPosition? looked) => Attempted(() =>
+    {
+        if (looked is not { } at)
+        {
+            _flipOverdue &= _tracking || _syncTracks;
+            return;
+        }
+        var before = _flipOverdue;
+        var minutes = FlipOverdue(at, begun: before);
+        _flipOverdue = minutes is not null;
+        if (!before && minutes is { } left) _sides.FlipOverdue(at, left);
+    });
 
     // However it ends, a flip has its line. A motion that was told to stop says nothing of where it is, and is not kept
     // to ask the mount: where it was last seen is what the line says then.
