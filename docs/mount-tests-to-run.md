@@ -33,17 +33,27 @@ that computer, ask first: it goes back to the settings it kept itself, without t
 
 ## What to do next (2026-12-30)
 
-Release 0.1.16 holds all the work since 0.1.15. None of its new tests has been run by hand yet.
+Release 0.1.16 holds all the work since 0.1.15. None of its new tests has been run by hand yet. On 2026-12-30 there
+are 70 of them, marked "new in 0.1.16": 2 above, 40 in section 1, 11 in section 2, 1 in section 3, 6 in section 4,
+5 in section 5 and 5 in section 6. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Start the two tests above in 0.1.15,** before anything newer runs on that computer.
 2. **Install 0.1.16,** or rebuild in Visual Studio from the same code, and finish them.
-3. **Work through the other entries marked "new in 0.1.16".** On 2026-12-30, 68 of them are not run: 40 in section 1
-   (the browser and the desktop window), 11 in section 2 (PHD2 and the simulator), 1 in section 3 (the N100), 6 in
-   section 4 (a phone), 5 in section 5 (the mount by day) and 5 in section 6 (the mount under the sky).
-4. **Start at the desk, in section 1,** with "The help and the tours, read as a new user", and then "Meridian test:
-   which side each option takes".
-5. **Report what you see as you go.** Each result is recorded here with its date, and anything that fails is fixed
-   for the release after.
+3. **Before you try the new setting,** do "The help and the tours, read as a new user" (section 1). There is only one
+   first look.
+4. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
+   log" with NINA, then the rest under "GoTo side near the meridian". How NINA asks for a flip has not been seen yet,
+   and it bears on which option suits you.
+5. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
+   the other entries there marked "new in 0.1.16".
+6. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
+   The two new drift alignment entries there can be done the same night.
+7. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
+8. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
+   ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
+
+At any time, when a computer without GS Mounts is free, start "ConformU with every GoTo side option" (section 3): it
+runs by itself for over three hours.
 
 ## 1. At the desk: the browser and the desktop window
 
