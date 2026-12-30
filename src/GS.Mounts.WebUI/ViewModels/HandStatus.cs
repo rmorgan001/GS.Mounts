@@ -52,10 +52,10 @@ public static class HandStatus
     /// <summary>
     /// Whether an East or West button of the phone's pad is greyed: the mount is at an hour angle limit that acts, and the
     /// button would turn axis 1 further past it. Which way that is comes from the mount, since it differs north and south
-    /// of the equator; the buttons' names say nothing of it.
+    /// of the equator, and from whether the button is turned round.
     /// </summary>
     /// <param name="buttonSign">The button's own sign for axis 1: +1 for W, -1 for E.</param>
-    /// <param name="reversed">The page's Reverse E/W is on.</param>
+    /// <param name="reversed">The button is turned round: by the page's Reverse E/W or by the sky, not both.</param>
     /// <param name="flipped">The setup's Flip E/W is on.</param>
     /// <param name="headroom">The nearest limit.</param>
     public static bool PadBlocked(int buttonSign, bool reversed, bool flipped, LimitHeadroom? headroom) =>
@@ -65,7 +65,7 @@ public static class HandStatus
     /// <summary>Whether a button of the pad would take the mount further past a limit already passed.</summary>
     /// <param name="axis">The button's axis.</param>
     /// <param name="buttonSign">The button's own sign, as in <see cref="PadBlocked"/>.</param>
-    /// <param name="reversed">The page's Reverse for this axis is on.</param>
+    /// <param name="reversed">The button is turned round, as in <see cref="PadBlocked"/>.</param>
     /// <param name="flipped">The setup's Flip for this axis is on.</param>
     /// <param name="past">The moves that a limit refuses.</param>
     public static bool PadPastLimit(Axis axis, int buttonSign, bool reversed, bool flipped, PastLimitMoves past) =>

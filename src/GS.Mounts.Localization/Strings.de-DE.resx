@@ -2272,7 +2272,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Wählen Sie, wie schnell sich die Montierung bewegt, bevor Sie das Steuerkreuz benutzen. Das sind die für diese Montierung eingerichteten Geschwindigkeiten.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Handsteuerung</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Halten Sie eine Richtung gedrückt, um die Montierung zu bewegen, und lassen Sie los, um anzuhalten. Es funktioniert, sobald die Montierung über die Taste Verbinden oben verbunden ist.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Halten Sie N, S, E oder W gedrückt, um die Montierung am Himmel in diese Richtung zu bewegen, und lassen Sie los, um anzuhalten. Es funktioniert, sobald die Montierung über die Taste Verbinden oben verbunden ist.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parken / Nachführung</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parken, Entparken und Nachführung fragen vorher nach. Halten Sie Parken eine Sekunde gedrückt oder tippen Sie darauf, um die Parkposition zu wählen; ist geparkt, wird die Taste zu Entparken.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stoppen</value></data>

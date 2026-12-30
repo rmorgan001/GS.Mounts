@@ -71,6 +71,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <see cref="IMountPanel.MeridianTest"/> can be done: the connected mount is a Simulator, and a German one.
 /// </param>
 /// <param name="PastLimit">The moves by hand that would go further past a limit already passed.</param>
+/// <param name="Sky">Which of the phone's direction buttons are turned round to go where their letters say.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -84,7 +85,21 @@ public sealed record MountPanelState(
     SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null,
     AxisReading? Speed1 = null, AxisReading? Speed2 = null, MeridianReading? Meridian = null,
     SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null,
-    WatchdogLine? Watchdog = null, bool MeridianTest = false, PastLimitMoves PastLimit = default);
+    WatchdogLine? Watchdog = null, bool MeridianTest = false, PastLimitMoves PastLimit = default,
+    SkyTurns Sky = default);
+
+/// <summary>
+/// The phone's pad is marked N, S, E and W. N and W turn their axis the positive way of
+/// <see cref="IMountPanel.MoveAxis"/> unless turned here, because on this side of the pier or in this hemisphere that
+/// would take them the other way on the sky. Neither is turned for an altazimuth mount.
+/// </summary>
+/// <param name="EastWest">W and E are turned round.</param>
+/// <param name="NorthSouth">N and S are turned round.</param>
+public readonly record struct SkyTurns(bool EastWest, bool NorthSouth)
+{
+    /// <summary>A button's sign for this axis, turned if it has to be.</summary>
+    public int Turn(Axis axis, int sign) => (axis == Axis.Axis1 ? EastWest : NorthSouth) ? -sign : sign;
+}
 
 /// <summary>Each axis and way of <see cref="IMountPanel.MoveAxis"/> that a limit already passed refuses.</summary>
 public readonly record struct PastLimitMoves(bool Axis1Plus, bool Axis1Minus, bool Axis2Plus, bool Axis2Minus)

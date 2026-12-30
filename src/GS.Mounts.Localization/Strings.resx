@@ -2272,7 +2272,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Rate</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choose how fast the mount moves before you use the pad. These are the rates set up for this mount.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Hand control</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold a direction to move the mount, and let go to stop. It works once the mount has been connected, from the Connect button above.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Press and hold N, S, E or W to move the mount that way on the sky, and let go to stop. It works once the mount has been connected, from the Connect button above.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Park / Tracking</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Park, Unpark and Tracking each ask you to confirm first. Hold Park for a second, or tap it to choose the park position; once parked the button becomes Unpark.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Stop</value></data>

@@ -2272,7 +2272,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Velocità</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Scegli a che velocità si muove la montatura prima di usare il tastierino. Sono le velocità impostate per questa montatura.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Pulsantiera</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuta una direzione per muovere la montatura e rilascia per fermarla. Funziona dopo che la montatura è stata connessa con il pulsante Connetti qui sopra.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Tieni premuto N, S, E o W per muovere la montatura in quella direzione nel cielo, e rilascia per fermarla. Funziona dopo che la montatura è stata connessa con il pulsante Connetti qui sopra.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parcheggia / Inseguimento</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Parcheggia, Togli dal parcheggio e Inseguimento chiedono prima conferma. Tieni premuto Parcheggia per un secondo, oppure toccalo per scegliere la posizione di parcheggio; una volta parcheggiata il pulsante diventa Togli dal parcheggio.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Ferma</value></data>

@@ -109,6 +109,18 @@ public sealed class SkyWatcherDeclinationTests : IDisposable
         Pad().MoveAxis(Axis.Axis2, 0);
     }
 
+    // The phone's letters go by the sky. This mount counts its declination backwards, which the pad already allows for.
+    [Fact]
+    public void A_declination_counted_backwards_does_not_turn_the_phone_s_N_round_a_second_time()
+    {
+        // Before the pole: declination 10, which this mount counts as 170.
+        _slots[6].Mount.Layer.ReSyncToPark(new AxisPosition(90, 170));
+        SessionHarness.Until(() => Pad().Read().Snapshot is { } at && Math.Abs(at.Axis2.Degrees - 170) < 0.5,
+            "a reading where it stands");
+
+        Pad().Read().Sky.ShouldBe(default);
+    }
+
     [Fact]
     public void A_mirrored_mount_is_drawn_where_it_points()
     {

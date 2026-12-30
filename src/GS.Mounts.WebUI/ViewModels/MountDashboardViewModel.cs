@@ -712,6 +712,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>The up and down buttons move axis 2 the other way.</summary>
     public bool FlipNorthSouth { get; set; }
 
+    /// <summary>The buttons are the phone's, marked N, S, E and W: they go where those are on the sky.</summary>
+    public bool LettersFollowSky { get; set; }
+
     /// <summary>
     /// A click starts a direction button's move and the next click, on any of them, stops it, as GSServer's
     /// One Click Start.
@@ -782,9 +785,17 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// <summary>A greyed button has gone down: nothing starts, but a move that a click left going ends.</summary>
     public Task PressGreyed() => OneClick && Unlatch() is { } moving ? StopMoves(moving) : Task.CompletedTask;
 
-    // The buttons' signs as the two Flip boxes of the setup turn them.
-    private (Axis Axis, int Sign)[] Turned(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
-        [.. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))];
+    // The buttons' signs as the two Flip boxes of the setup turn them, and as the sky does where the buttons go by it:
+    // from the state the page is showing, so that a press does what the page's greying says it will.
+    private (Axis Axis, int Sign)[] Turned(IReadOnlyList<(Axis Axis, int Sign)> moves)
+    {
+        var sky = LettersFollowSky ? State.Sky : default;
+        return
+        [
+            .. moves.Select(m => (m.Axis, sky.Turn(m.Axis,
+                (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign)))
+        ];
+    }
 
     /// <summary>A direction button of the pad has gone down.</summary>
     public Task Press(IReadOnlyList<(Axis Axis, int Sign)> moves)

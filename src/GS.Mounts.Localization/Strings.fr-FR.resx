@@ -2272,7 +2272,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Vitesse</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choisissez la vitesse de déplacement de la monture avant d’utiliser le pavé. Ce sont les vitesses réglées pour cette monture.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Raquette de commande</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Maintenez une direction appuyée pour déplacer la monture et relâchez pour arrêter. Cela fonctionne une fois la monture connectée, avec le bouton Connecter ci-dessus.</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>Maintenez N, S, E ou W pour déplacer la monture dans cette direction sur le ciel, et relâchez pour arrêter. Cela fonctionne une fois la monture connectée, avec le bouton Connecter ci-dessus.</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>Parquer / Suivi</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>Garer, Dégarer et Suivi demandent d’abord confirmation. Maintenez Garer une seconde, ou touchez-le pour choisir la position de parking ; une fois garée, le bouton devient Dégarer.</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>Arrêter</value></data>

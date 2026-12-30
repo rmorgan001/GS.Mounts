@@ -2272,7 +2272,7 @@
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>速率</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>使用方向键之前，先选择赤道仪的移动速度。这些是为这台赤道仪设置的速率。</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>手控器</value></data>
-  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住某个方向即可移动赤道仪，松开即停止。用上方的“连接”按钮连接赤道仪后才能使用。</value></data>
+  <data name="TourPhoneHandPadBody" xml:space="preserve"><value>按住 N、S、E 或 W，赤道仪便向天空中的该方向移动，松开即停止。用上方的“连接”按钮连接赤道仪后才能使用。</value></data>
   <data name="TourPhoneHandParkTitle" xml:space="preserve"><value>停放 / 跟踪</value></data>
   <data name="TourPhoneHandParkBody" xml:space="preserve"><value>停放、解除停放和跟踪都会先请你确认。按住“停放”一秒，或点按它来选择停放位置；停放后按钮变为“解除停放”。</value></data>
   <data name="TourPhoneHandStopTitle" xml:space="preserve"><value>停止</value></data>

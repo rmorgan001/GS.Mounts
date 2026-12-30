@@ -2675,14 +2675,23 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public event Action<UntimedPulse>? PulseUntimed;
 
-    // Which way an equatorial axis turns to go north or east (as GSServer PulseGuide).
-    private int AxisSign(Axis axis, bool positive)
+    // Axis 1 asks nothing of the mount: its way does not change with the side.
+    private int AxisSign(Axis axis, bool positive) =>
+        SignOnTheSky(axis, positive, axis == Axis.Axis1 ? PierSide.Unknown : SideOfPier);
+
+    /// <summary>
+    /// Which way an equatorial axis turns, by its sign for <see cref="MoveAxis"/>, to go north or east (as GSServer
+    /// PulseGuide).
+    /// </summary>
+    /// <param name="axis">The axis: axis 1 goes east and west, axis 2 north and south.</param>
+    /// <param name="positive">North or east; otherwise south or west.</param>
+    /// <param name="side">The side of the pier the telescope is on, which axis 2 goes by.</param>
+    public int SignOnTheSky(Axis axis, bool positive, PierSide side)
     {
         var south = _options.Geometry.LatitudeDegrees < 0;
         // Right ascension increases as the hour angle falls.
         if (axis == Axis.Axis1) return positive != south ? -1 : 1;
-        var eastSide = SideOfPier == PierSide.East;
-        var north = eastSide != south != _geometry.DeclinationMirrored ? 1 : -1;
+        var north = (side == PierSide.East) != south != _geometry.DeclinationMirrored ? 1 : -1;
         return positive ? north : -north;
     }
 

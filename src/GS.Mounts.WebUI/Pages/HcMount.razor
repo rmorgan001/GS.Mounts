@@ -36,14 +36,17 @@ else
     var quiet = _prompt.PadQuiet;
     var padBlocked = !_ready || !connected || slewing || parked || quiet;
     // At an hour angle limit the button that would turn axis 1 further past it is greyed: which one depends on the
-    // hemisphere and on both reversals, so it is worked out from the buttons' own signs (W is +1, E is -1).
-    var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom)
-        || HandStatus.PadPastLimit(Axis.Axis1, 1, _reverseEw, _view.FlipEastWest, state.PastLimit);
-    var eastGreyed = HandStatus.PadBlocked(-1, _reverseEw, _view.FlipEastWest, state.Headroom)
-        || HandStatus.PadPastLimit(Axis.Axis1, -1, _reverseEw, _view.FlipEastWest, state.PastLimit);
+    // hemisphere, the side of the pier and both reversals, so it is worked out from the buttons' own signs (W is +1, E
+    // is -1). A pair is turned round by the sky or by its Reverse, and by the two together not at all.
+    var turnedEw = _reverseEw ^ state.Sky.EastWest;
+    var turnedNs = _reverseNs ^ state.Sky.NorthSouth;
+    var westGreyed = HandStatus.PadBlocked(1, turnedEw, _view.FlipEastWest, state.Headroom)
+        || HandStatus.PadPastLimit(Axis.Axis1, 1, turnedEw, _view.FlipEastWest, state.PastLimit);
+    var eastGreyed = HandStatus.PadBlocked(-1, turnedEw, _view.FlipEastWest, state.Headroom)
+        || HandStatus.PadPastLimit(Axis.Axis1, -1, turnedEw, _view.FlipEastWest, state.PastLimit);
     // North and south are greyed too where they would go further past a limit, such as the horizon's.
-    var northGreyed = HandStatus.PadPastLimit(Axis.Axis2, 1, _reverseNs, _view.FlipNorthSouth, state.PastLimit);
-    var southGreyed = HandStatus.PadPastLimit(Axis.Axis2, -1, _reverseNs, _view.FlipNorthSouth, state.PastLimit);
+    var northGreyed = HandStatus.PadPastLimit(Axis.Axis2, 1, turnedNs, _view.FlipNorthSouth, state.PastLimit);
+    var southGreyed = HandStatus.PadPastLimit(Axis.Axis2, -1, turnedNs, _view.FlipNorthSouth, state.PastLimit);
     var guiding = HandStatus.Guiding(state.Guiding);
     // The pole-star clock is on show whether or not a mount is connected; turning the mount to its home is for an equatorial one that is.
     var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
