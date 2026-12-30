@@ -54,6 +54,8 @@ public sealed class SlewPlanner(
             if (!WaitForStop([true, true], options.CorrectionTimeout, cancellationToken))
                 throw new SlewException(SlewFailure.TimedOut, "The axes did not stop before the slew");
             AtRest?.Invoke();
+            // An axis that was turning is not sent back to an angle it has left.
+            if (goal.FromRest) target = goal.At(Now(), position(), first: true) ?? target;
 
             GoTo(Axis.Axis1, target.Axis1Degrees);
             GoTo(Axis.Axis2, target.Axis2Degrees);

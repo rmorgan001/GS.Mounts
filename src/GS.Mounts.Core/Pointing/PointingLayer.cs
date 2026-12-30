@@ -164,7 +164,6 @@ public sealed class PointingLayer : IDisposable
     private int _stopping;
     private TimeSpan _settleTime;
     private TimeSpan _refreshAfter;
-    private LimitExcess _moveExcess;
     // Where a limit just reached wants the mount parked, until it has been asked to.
     private ParkAtLimit? _limitPark;
     // A park asked for by a limit is dropped if any stop overlaps or follows the look that found the limit: the
@@ -866,7 +865,7 @@ public sealed class PointingLayer : IDisposable
                 lookedAt ??= sent;
             }
             else if (passed is null)
-                (_moveExcess, _movedFrom) = (excess, at);
+                _movedFrom = at;
         }
         else
             _pastLimit = false;
@@ -1753,10 +1752,7 @@ public sealed class PointingLayer : IDisposable
             lock (_apply)
             {
                 if (!MovingByCommand)
-                {
-                    var from = _position();
-                    (_moveExcess, _movedFrom) = (Measure(from, tracking: false), from);
-                }
+                    _movedFrom = _position();
             }
             Commanding(() =>
             {
@@ -1836,7 +1832,7 @@ public sealed class PointingLayer : IDisposable
                  ?? Measure(target, tracking: false).WorseThan(Measure(current, tracking: false))) is { } limit)
                 throw Unreachable(limit);
             ApplyTracking(false);
-            return Slew(SlewState.MoveAxis, SlewGoal.Axes(target), null);
+            return Slew(SlewState.MoveAxis, SlewGoal.OneAxis(axis, degrees), null);
         }
     }
 

@@ -258,6 +258,36 @@ public sealed class LimitSideTests
         h.Position().Axis2Degrees.ShouldBeLessThan(70);
     }
 
+    [Fact]
+    public async Task An_axis_that_is_turning_when_the_other_is_sent_to_an_angle_is_held_where_it_stops()
+    {
+        using var h = PastAxis1();
+        h.Layer.MoveAxis(Axis.Axis1, -2);
+        h.Elapse(1);
+        // It turns for half a second more before its stop takes: a degree.
+        var before = double.NaN;
+        h.Link.Alter = command =>
+        {
+            if (!double.IsNaN(before) || !command.StartsWith("stop|1", StringComparison.Ordinal)) return command;
+            before = 0;
+            before = h.Position().Axis1Degrees;
+            h.Clock.Advance(0.5);
+            return command;
+        };
+        var stopped = double.NaN;
+        h.Link.Sending = command =>
+        {
+            if (double.IsNaN(stopped) && command.StartsWith("gototarget", StringComparison.Ordinal))
+                stopped = h.Position().Axis1Degrees;
+        };
+
+        await h.Layer.MoveAxisTo(Axis.Axis2, 40);
+
+        stopped.ShouldBeLessThan(before - 0.9);
+        h.Position().Axis1Degrees.ShouldBe(stopped, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(40, 0.01);
+    }
+
     [Theory]
     [InlineData(LimitKind.HourAngleWest, false, "Meridian Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
     [InlineData(LimitKind.HourAngleWest, true,
