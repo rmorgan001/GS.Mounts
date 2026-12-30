@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 34 passed, 23 run in part, 42 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 40 passed, 29 run in part, 30 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,9 +17,9 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-four have
-passed: 22 in section 1, all of section 2 and the one in section 3. Fifteen are run in part: twelve in section 1, two in
-section 4 and one in section 5. Two more, in section 1, are marked "new after
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-six have
+passed: 22 in section 1, all of section 2, the one in section 3 and two in section 4. Seventeen are run in part: twelve
+in section 1, three in section 4 and two in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -516,31 +516,51 @@ the repository and the .NET SDK on the N100.
 
 A simulator slot will do, unless the test names the mount.
 
+*The notes of 2026-12-30 are from the phone's own pages (`/hc/1`) in a browser on the server's computer, at the size of
+a phone, with touches made by a program. No phone was used, so no PIN was asked for. What needs a real finger, keyboard
+or Wi-Fi is left open.*
+
+*Seen there: the direction buttons turn the axes, whatever way that is on the sky. North of the equator all four are
+right with pier side East; with pier side West, N goes south and S goes north. At a site south of the equator, with
+pier side East, W goes east, E goes west, N goes south and S goes north. **Reverse N/S** and **Reverse E/W** were off.*
+
 **Stop and the limits**
 
 - [ ] On the Actions, Gauges and Settings pages, touch **Stop**: the mount stops as the finger goes down, not as it
   lifts.
-- [ ] **The View menu from every page (fixed in 0.1.13).** From each of the hand control, Actions, Gauges and
+  *Run in part on the Simulator (Mount 1), 2026-12-30: in a slew at 4°/s the stop was ordered as the
+  touch went down, on each of the three pages and on the hand control, and the mount was at rest about 2 seconds later
+  with the touch still down. Still to do: a finger on a phone.*
+- [x] **The View menu from every page (fixed in 0.1.13).** From each of the hand control, Actions, Gauges and
   Settings pages, open the View menu and choose each of the other pages, the 3D model and the pole-star clock: each
   opens. *In 0.1.12, Gauges and Settings chosen from the Actions page went to the hand control: found by the owner
   on a phone, 2026-12-25.*
-- [ ] On the main page, open the park position list, then a question, then the offer to turn tracking on: a Stop
+  *Passed on the Simulator (Mount 1), 2026-12-30: all 20 ways, each to the right page.*
+- [x] On the main page, open the park position list, then a question, then the offer to turn tracking on: a Stop
   button stays on top of each.
-- [ ] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
+  *Passed on the Simulator (Mount 1), 2026-12-30: Stop is on top of the list, of "Park the mount at
+  Default?" and of "Turn tracking on?".*
+- [x] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
   is the one greyed, and the way back still works.
-- [ ] **The notice names the side, and the log tells of it (new in 0.1.16).** Hold a direction into the east limit and
+  *Passed on the Simulator (Mount 1), 2026-12-30, at latitude -34.2°: W was greyed at one limit and E
+  at the other, more presses on it moved nothing, and the way back worked. W led to the east limit and E to the west
+  one: see the note at the head of this section.*
+- [x] **The notice names the side, and the log tells of it (new in 0.1.16).** Hold a direction into the east limit and
   read the notice on the Notices page, then do the same into the west. They say “The east hour angle limit was passed;
   the mount was stopped” and “The west hour angle limit was passed; the mount was stopped”: the side whose Flip Angle
   on the Setup page was passed. Read each as it comes: while the first is unread, the second takes its place, with a
   count of 2. After that, the session log has two `Limit:` lines for each stop, with Asked `Phone` in the first of the
   two.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page at 4°/s. It stopped at
+  *On the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page at 4°/s. It stopped at
   195.09° in the west and -15.22° in the east, each side was named rightly, and the second notice took the first one's
   place and went on counting. But the page does not grey the arrow, and each new press outward moved the mount further:
   one more in the west added 0.8°, and five more in the east took it from 0.2° to 2.1° past the limit. Slower rates, the
-  horizon limit and a program's `MoveAxis` do the same. See `bug-arrows-creep-past-limit.md`. Still to do: the phone.*
-  *Run in part on the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page: two lines for each stop,
-  "LimitStop" and "LimitRest", with Asked `Page` in the first. Still to do: the phone.*
+  horizon limit and a program's `MoveAxis` do the same. See `bug-arrows-creep-past-limit.md`.*
+  *Passed on the phone's page, 2026-12-30: stopped at 195.14° and -15.19°, both sides named rightly, count 2. The phone
+  greys the button, and three more presses on it moved nothing.*
+  *On the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page: two lines for each stop,
+  "LimitStop" and "LimitRest", with Asked `Page` in the first.*
+  *Passed from the phone's page, 2026-12-30: the same two lines, with Asked `Phone` in the first.*
 - [ ] **The warning that no flip has come, on the screen and the phone (new in 0.1.16).** With phone alerts on and
   **Limit hit** among them, use a German simulator slot, connected and unparked: **Flip Angle West of meridian (°)** 3,
   **Meridian tracking limit** 0°, **Limits On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side
@@ -564,6 +584,9 @@ A simulator slot will do, unless the test names the mount.
 - [ ] **GoTo on the phone (new in 0.1.16).** On the phone's Actions page press **GoTo** and type 12:30:00 as the right
   ascension and -23:30:00 as the declination: the phone's full keyboard comes up, with a colon and a minus sign. The
   question that follows **Slew** shows both as typed, and the slew is not refused because of how they are written.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the question shows both as typed and the slew
+  started. The fields are plain text fields. With tracking off the slew is refused, with "SlewToCoordinatesAsync needs
+  tracking to be on". Still to do: the keyboard on a phone.*
 
 **Losing the connection**
 
@@ -571,8 +594,14 @@ A simulator slot will do, unless the test names the mount.
   seconds, on the hand control and on the Actions page.
   *Not run, 2026-12-23: reaching for the Wi-Fi switch lifts the finger first, which stops the mount for that reason.
   The Wi-Fi has to go away without the phone being touched, such as by unplugging the router.*
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with the network frozen by a program while E was held at 1°/s: the
+  mount was told to stop 0.3 seconds later, and the red banner came after 4.5 seconds on both pages. Still to do: a
+  phone's Wi-Fi.*
 - [ ] Let the Wi-Fi drop for a few seconds and come back: the "Disconnected" banner shows, also above the park
   position list or a question, and clears by itself without the page being loaded again.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with the network frozen by a program for 8 seconds:
+  the banner was on top of the list and of a question too, and cleared by itself within 0.1 second of the network's
+  return, on the same page. Still to do: a phone's Wi-Fi.*
 - [ ] With network access on, change the PIN on the computer: the phone goes back to the keypad.
 
 **Park positions**
@@ -586,12 +615,17 @@ A simulator slot will do, unless the test names the mount.
   there. **Unpark**, delete the saved position on the Setup page at the desk (set a limit that parks at it to another
   action first) and tap **Park** again: the list has only Default, and says "More park positions can be added on the
   full pages."
-- [ ] **Set park here while only the phone has the mount** (new in 0.1.16). With phone access set up as in the test
+  *Run in part on the Simulator (Mount 1), 2026-12-30, which has three saved positions: list, button,
+  question, "Parking to Default…" and the park are as described. Still to do: the list once no position is saved.*
+- [x] **Set park here while only the phone has the mount** (new in 0.1.16). With phone access set up as in the test
   above. On a simulator mount's Setup page at the desk, save a position called Roof (or use the one there) with angles
   unlike where the mount stands, choose it and press **Save settings**. Then disconnect at the desk and connect the
   mount from the phone only. On the Setup page at the desk choose Default without pressing **Save settings**, and
   press **Set park here**: the page refuses with "The mount is not connected", no new position appears, and Roof has
   the angles it had.
+  *Passed on the Simulator (Mount 1), 2026-12-30: "The mount is not connected", no new position, and Roof
+  as it was. The phone's Settings page went on saying "Desktop: Connected" with the desk disconnected; it says "not
+  connected" only once the phone has disconnected too.*
 
 ## 5. At the mount, by day
 
@@ -627,8 +661,11 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   going** beside it, which put it back to amber. Still to do: NINA, and a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
-- [ ] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
+- [x] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
   phone before it parks.
+  *Passed on the Simulator (Mount 1), 2026-12-30, gone time 5 minutes and warning 4: "Parking in" with
+  the time left and **Keep going** came one minute after the last call, and at 5 minutes it parked. The watchdog arms only once
+  a program has connected and called, so a program must first connect and disconnect. **Keep going** was not pressed.*
 - [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
   end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
   confirmed that it stopped".
@@ -668,6 +705,9 @@ off, what it warned and did, and why.
 - [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, parked away from home. A simulator starts unparked
+  at home, so where a parked mount is taken to stand is not known. At connecting, the park positions were turned (110° to
+  70° on axis 1), with a notice to check them, and turned back exactly with the northern site. Still to do: a real mount.*
 - [ ] On a fork mount with a park position at home, move the site to another latitude: the park position is still at
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
@@ -682,6 +722,9 @@ off, what it warned and did, and why.
   Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at Default1" and, with voice on, it says
   "parked at Default1". Close the server, start it and connect: the mount is shown as parked, at the angles where it
   stands.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, where Default1 was taken: Default2 was made at the
+  mount's angles and chosen, Default stayed, and Park ended with "Parked at Default2". Still to do: a real mount, and
+  closing the server.*
 
 **The meridian**
 
