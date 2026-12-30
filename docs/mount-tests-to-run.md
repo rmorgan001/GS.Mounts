@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 21 passed, 22 run in part, 56 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 23 passed, 22 run in part, 54 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,7 +17,7 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Twenty-one have passed
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Twenty-three have passed
 and fourteen are run in part: eleven in section 1, two in section 4 and one in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
@@ -97,17 +97,21 @@ No mount is needed. A simulator slot will do.
   Default" is right after "Sync to Home position", with X 90° and Y 90°. Press **Cancel**. Change the pages' language to
   Deutsch: the list and the ReSync dialog (**Neu abgleichen**) still say "Default".
   *Passed on the Simulator (Mount 1), 2026-12-30, in English and Deutsch.*
-- [ ] **Watchdog with only Default** (new in 0.1.16). On a simulator mount's Setup page, set any limit that parks to
+- [x] **Watchdog with only Default** (new in 0.1.16). On a simulator mount's Setup page, set any limit that parks to
   another action and press **Save settings**. Look at the saved park positions and delete any that are listed. Set the
   watchdog's **Then** to **Park the mount**. With "The selected park position" chosen, the card says "No park position
   is saved, so tracking is stopped instead. To have the mount parked, choose Default here or save a position." Choose
   Default: that note goes.
-- [ ] **The setup wizard offers Default** (new in 0.1.16). Run the wizard on a mount that is not set up, as a simulator
+  *Passed on the Simulator (Mount 2, a fork), 2026-12-30. The note comes back with "The selected park position".*
+- [x] **The setup wizard offers Default** (new in 0.1.16). Run the wizard on a mount that is not set up, as a simulator
   and a German equatorial. In step 3 the "Park position" list has "Default (90° / 90°)" first, and "Park at home" is
   chosen. Choose Default, tick "My mount is in this position" and go on. In step 4 set "At the horizon limit" to "Park":
   a list "Park at" shows, with Home chosen and Default first. Choose Default. The summary reads "Park position: Default"
   and "At the horizon limit: Park: Default". Press **Finish**. The mount's Setup page shows Default as the park position
   and for the horizon limit, and Home among the saved positions.
+  *Passed on the Simulator (Mount 2, not set up before), 2026-12-30. Seen when clearing the mount afterwards: with **Driver** at
+  Not configured and saved, the Setup page shows Simulator there again once it is loaded anew, though the mount is not set
+  up.*
 - [x] **The setup wizard leaves a mount at Default alone** (new in 0.1.16). On a simulator mount with a saved position,
   choose Default on the Setup page and press **Save settings**. Disconnect the mount: the wizard refuses a connected
   one. Go through the wizard, change nothing but the tick "My mount is in this position", and press **Finish**: the
@@ -172,8 +176,8 @@ press **Find home**: the test moves the mount without slewing it.
   at 0 and a site nearer the equator than about 40°, the park on the east side is refused with a message that says to
   start at the west one or lower that limit, and the mount has not moved.
   *Run in part on the Simulator (Mount 1), 2026-12-30: greyed while slewing and while parked, and the east park refused
-  in the dialog without moving. The pop-up for that shows a raw error name, "InvalidOperationException". Still to do: a
-  fork or altazimuth simulator, and a real mount's page.*
+  in the dialog without moving. The pop-up for that shows a raw error name, "InvalidOperationException". On a connected
+  fork (Mount 2, Simulator) the button is not there. Still to do: a real mount's page.*
 - [ ] **The line in the GoTo dialog (new in 0.1.16).** With the mount tracking, open **GoTo** and type a target a
   little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
   pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
@@ -183,14 +187,17 @@ press **Find home**: the test moves the mount without slewing it.
   follows. Turn tracking off there: the line says that tracking must be on. In German or French, in the Actions window
   of its own too, the line fits and the buttons do not jump as you type. On a fork or altazimuth simulator no
   counterweight is spoken of.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: the line was right for each target, with tracking off, and when
-  the option changed in a second window. The target two hours west was typed from 9 minutes east, not half an hour. The
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the line was right for each target, with tracking off, and when the
+  option changed in a second window. The target two hours west was typed from 9 minutes east, not half an hour. The
   pop-up for the refused slew shows a raw error name, "SlewException", and a line of three rows sits tight against the
   buttons. In German and French the line fits, on the page and in the Actions window's layout at 360 pixels, but the
   buttons move a little: 8 pixels down when the line needs a fourth row, and sideways when it first appears (11 in
   English, 7 in French). A right ascension of 25 gives an English message with a raw name, "RightAscension must be 0 to
-  24 (Parameter 'RightAscension')". See `bug-goto-dialog.md`. Still to do: typing on another computer, a real Actions
-  window, and a fork or altazimuth.*
+  24 (Parameter 'RightAscension')". See `bug-goto-dialog.md`. On a fork (Mount 2, Simulator) no line shows and no
+  counterweight is spoken of, for five targets. But five times in 45 presses, on both mounts, **GoTo** crashed the page:
+  no dialog, a clock standing still, and **Stop** without effect until the page was loaded again. All five were a script's
+  clicks; twelve by mouse were fine. See `bug-goto-crashes-page.md`. Still to do: typing on another computer, and a real
+  Actions window.*
 - [x] **A GoTo keeps clear of the limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 1 and the option
   **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east: the line
   in the dialog says the GoTo will end with the counterweight up, and that the mount will turn over, because the other
@@ -241,8 +248,8 @@ press **Find home**: the test moves the mount without slewing it.
   Setup page works" again: does a long card cover the field it speaks of? If it does, say which card.
   *Run in part on the Simulator (Mount 1), 2026-12-30: ten cards connected, eight with **Gauges** off and seven not
   connected, after 3.4 seconds. The picture is whole in Day, Dark, Dusk and Night, and as narrow as a phone (in Dark).
-  Still to do: your own colours, **Read aloud**, and the fork or altazimuth simulator. Changing Mount 1's type would
-  have removed its park positions, so that needs a spare simulator.*
+  On a fork (Mount 2, Simulator) four cards connected and three not connected, the right ones; connected, the first card
+  says "Step 1 of 8" and the second "Step 2 of 4". Still to do: your own colours, and **Read aloud**.*
   *In a small window, run in part on the Simulator (Mount 1), 2026-12-30, with a fault: yes, it does. At 375 x 740,
   Setup tour: "GoTo side near the meridian" and "Keep clear of the meridian limit by" all of it, "Observing site" two
   thirds, "Limits" a third. Flips tour: "The meridian limit and the margin" all, and about half of "Which side a GoTo
@@ -596,7 +603,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   position is saved, and the mount stops where it is. Afterwards put the positions, the choice and the limits back
   with **Import settings** (from a GS Mounts file, with Park and Limits ticked), and set the watchdog as you had it.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the first half went as
-  described, and the notice says "Parked at Default". Still to do: the second half, NINA, and a real mount.*
+  described, and the notice says "Parked at Default". The second half too, on Mount 2 (Simulator, a fork) with no saved
+  position: the warning came at 3 minutes, and at 5 tracking stopped, "and no park position is saved". **Import settings**
+  was not used. Still to do: NINA, and a real mount.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
