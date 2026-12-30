@@ -80,6 +80,10 @@ each is what would be seen if it is wrong.
     PHD2 whose state was Looping or Selected is taken to mean that it loops already, and it is asked once more if no
     picture comes. If it refuses in some other state: "PHD2 could not do what it was asked". After the hand test
     "PHD2 already looping at Measure again" the session log shows which: it has "PHD2 refused to loop", or not.
+  - After Stop is pressed in PHD2 while a stage waits for a picture, the stage may go on, and guide, where "PHD2 took no
+    new picture" was expected. That is only if PHD2 had refused the stage's `loop`: the session log then has "PHD2
+    refused to loop". It is by design, since that stop cannot be told from one that was ending. **Stop** on the card
+    ends the stage.
 - Calibration, and equipment not connected:
   - PHD2 says that it is calibrating while it calibrates, and is not disturbed by being asked every 2 seconds. If not:
     a stage could break a calibration off, or a calibration made while the card waits is poor.

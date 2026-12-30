@@ -194,6 +194,9 @@ in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
   slew and "to PHD2: find_star". Press **Stop**, start again, and press Stop in PHD2 as soon as the bar says that it
   is taking a new picture: within a minute the bar is red and says "PHD2 took no new picture. Check that its camera is
   connected, and do not press Stop in PHD2 while a star is being looked for. Then press Start azimuth to try again."
+  If the stage goes on instead, look in the mount's session log for "PHD2 refused to loop": PHD2 was then still ending
+  its own stop, and the stage asked it once more after the wait, as it is meant to; press Stop in PHD2 again during
+  the second wait to see the red message.
   Put the exposure back.
 - [ ] **As near as can be measured (after 0.1.15).** Set Dec drift to 0 and run azimuth: "Azimuth is done", and "Press
   Start altitude next." If it is not done at once the figure is noisy: press **Measure again**. Run altitude, with
