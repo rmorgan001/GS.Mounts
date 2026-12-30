@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 2 passed, 2 run in part, 95 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 19 passed, 12 run in part, 68 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,15 +17,15 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Two have passed: the
-reading of the help and tours, and ConformU with every GoTo side option. Two more, in section 1, are marked "new after
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Nineteen have passed
+and eight are run in part, nearly all in section 1. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
-2. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
-   log" with NINA, then the rest under "GoTo side near the meridian". How NINA asks for a flip has not been seen yet,
-   and it bears on which option suits you.
+2. **At the desk, on the simulator** (section 1): "A program's flip, and the log" with NINA, then what is left under
+   "GoTo side near the meridian". How NINA asks for a flip has not been seen yet, and it bears on which option suits
+   you.
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
@@ -49,9 +49,10 @@ No mount is needed. A simulator slot will do.
   Tick it again and save.
 - [ ] **Tours with items hidden (new in 0.1.16).** Under **Menu Items** untick **Logs** and save. Start the tour of the
   Logs page from the **Tour** button: it still opens the page and runs to its end. Tick it again and save.
-- [ ] **The Menu Items card on a narrow page (new in 0.1.16).** Open Server Settings in a browser window made as narrow
+- [x] **The Menu Items card on a narrow page (new in 0.1.16).** Open Server Settings in a browser window made as narrow
   as a phone, then in a wide one with the left menu folded. In both, the card's twelve boxes and their words are whole,
   nothing overlaps, and the **?** opens its note where it can be read. Do it in French too, which has the longest words.
+  *Passed 2026-12-30, in English and French, 375 pixels wide and 1024 wide with the menu folded.*
 - [ ] **The help and the menu's tour (new in 0.1.16).** In the help, "Server settings and logs" has **Menu Items**,
   "Finding your way" lists the menu's entries as they are in the menu, and "Setup wizard" says what to do when Overview
   is not in the menu. In the desktop window untick **Overview** and save. The tour of the window still runs, and its
@@ -67,19 +68,25 @@ No mount is needed. A simulator slot will do.
   says “The west hour angle limit was reached; parking at Here”, and **Park position** now reads Here while the mount
   shows as parked. On a mount that keeps its position (not a simulator, which always starts at home and unparked):
   restart the server and connect; it is still parked, **Park position** is Here, and the axis angles are as they were.
-- [ ] **Default on the Setup page** (new in 0.1.16). Connect a simulator mount and open its Setup page. Set both limits
+  *Run in part on the Simulator (Mount 1), 2026-12-30: it parked at once at Here (196.12° / 160°), with the notice as
+  given, and a second one, "The west hour angle limit was passed; the mount was stopped". A Setup page that was already
+  open went on showing Default as the park position until it was loaded again. Still to do: the restart, on a mount that
+  keeps its position.*
+- [x] **Default on the Setup page** (new in 0.1.16). Connect a simulator mount and open its Setup page. Set both limits
   to **Park** and the watchdog's **Then** to **Park the mount**. Default is first in the Park card's list. In the
   limits' **Park at** lists it comes right after "Choose a position", and in the watchdog's right after "The selected
   park position". Each shows its degrees, and Default's row has no Edit or Delete. Choose Default in both limits' lists.
   Add a position called Roof with angles unlike where the mount stands, choose it in the Park card and press **Save
   settings**. Then choose Default in the Park card without pressing **Save settings**, and press **Set park here**:
   Default1 appears and is chosen, and Roof has the angles it had.
-- [ ] **Default on the mount's page** (new in 0.1.16). Use a simulator set to German equatorial, with one saved park
+  *Passed on the Simulator (Mount 1), 2026-12-30. A Default1 was there already, so the new position was Default2.*
+- [x] **Default on the mount's page** (new in 0.1.16). Use a simulator set to German equatorial, with one saved park
   position well away from 90° / 90°, and connect. The list beside **Park** has "Default (90° / 90°)" first. Choose the
   saved position and press **Park** (answer the question if one is asked): the mount goes there. **Unpark**, choose
   Default and press **Park**: the mount moves to 90° / 90°. **Unpark** and press **ReSync**: "Sync to park position:
   Default" is right after "Sync to Home position", with X 90° and Y 90°. Press **Cancel**. Change the pages' language to
   Deutsch: the list and the ReSync dialog (**Neu abgleichen**) still say "Default".
+  *Passed on the Simulator (Mount 1), 2026-12-30, in English and Deutsch.*
 - [ ] **Watchdog with only Default** (new in 0.1.16). On a simulator mount's Setup page, set any limit that parks to
   another action and press **Save settings**. Look at the saved park positions and delete any that are listed. Set the
   watchdog's **Then** to **Park the mount**. With "The selected park position" chosen, the card says "No park position
@@ -116,13 +123,19 @@ press **Find home**: the test moves the mount without slewing it.
   meridian**, then **More in the help**: the help opens at that section. Look at it in each theme, and in a window as
   narrow as a phone: both pictures are whole and their numbers can be read and match the lists under them, and no list
   or note runs over the edge.
-- [ ] **The Setup fields (new in 0.1.16).** Under **Limits** choose each option of **GoTo side near the meridian** in
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a fault: in **Day** the page stays black, so its dark text
+  cannot be read. `handcontrol.css` sets `html, body` to #050505 on every page, over the theme's colour in `app.css`;
+  without that rule Day is right. In Dark, Dusk and Night, and as narrow as a phone (in Dark), all is as it should be.
+  A background of your own is not used either. See `bug-day-theme-background.md`. Still to do: Day and your own colours
+  once it is fixed.*
+- [x] **The Setup fields (new in 0.1.16).** Under **Limits** choose each option of **GoTo side near the meridian** in
   turn: the sentence under the list changes with it. **Keep the side for moves under (°)** shows only with **Normal
   side, keep for small moves**. Set it to 3: the sentence names 3°. Set both flip angles to 0: the list and that box
   are greyed, and a line says the setting has no effect. Put 15 back, save and load the page again: what you chose is
   there. Change the mount type to a fork: the setting and **Keep clear of the meridian limit by (min)** are gone. Do
   not save that. Look at the card in one other language too.
-- [ ] **Meridian test: which side each option takes (new in 0.1.16).** If your site is nearer the equator than about
+  *Passed on the Simulator (Mount 1), 2026-12-30: all as described, the fork and German too.*
+- [x] **Meridian test: which side each option takes (new in 0.1.16).** If your site is nearer the equator than about
   40°, first set **Lowest altitude (°)** to **No limit**. For each option: choose it on the Setup page and save, press
   **Meridian test** on the Actions card (the last button), choose the park and the target, and press **Set up the
   test**. The position jumps, tracking is on, nothing slews, and the GoTo dialog is open and filled in. Read its line,
@@ -135,14 +148,21 @@ press **Find home**: the test moves the mount without slewing it.
 
   "Down" and "Up" are the counterweight, "West" and "East" are **Pier side**. The dialog's line said the same
   before the slew.
-- [ ] **Meridian test: crossing the meridian (new in 0.1.16).** With **Keep current side**, choose the park on the west
+  *Passed on the Simulator (Mount 1), 2026-12-30: all 8 cases, and the dialog's line was right each time. Find home was
+  not pressed between them.*
+- [x] **Meridian test: crossing the meridian (new in 0.1.16).** With **Keep current side**, choose the park on the west
   side and **Target 2 minutes east: it crosses while you watch**, and press **Slew**. The mount ends with the
   counterweight down. Watch for about three minutes: the counterweight passes level and goes up, and **Pier side**
   stays West. The session log has a `MeridianTest` line and a `GotoSideDecision` line.
+  *Passed on the Simulator (Mount 1), 2026-12-30, with Flip Angle West at 3°, not 15°: it was run together with the
+  warning that no flip has come.*
 - [ ] **Meridian test: when it is not offered (new in 0.1.16).** The button is greyed while the mount is parked or
   slewing. It is not there on a fork or altazimuth simulator, nor on a real mount's page. With **Lowest altitude (°)**
   at 0 and a site nearer the equator than about 40°, the park on the east side is refused with a message that says to
   start at the west one or lower that limit, and the mount has not moved.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: greyed while slewing and while parked, and the east park refused
+  in the dialog without moving. The pop-up for that shows a raw error name, "InvalidOperationException". Still to do: a
+  fork or altazimuth simulator, and a real mount's page.*
 - [ ] **The line in the GoTo dialog (new in 0.1.16).** With the mount tracking, open **GoTo** and type a target a
   little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
   pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
@@ -152,18 +172,30 @@ press **Find home**: the test moves the mount without slewing it.
   follows. Turn tracking off there: the line says that tracking must be on. In German or French, in the Actions window
   of its own too, the line fits and the buttons do not jump as you type. On a fork or altazimuth simulator no
   counterweight is spoken of.
-- [ ] **A GoTo keeps clear of the limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 1 and the option
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the line was right for each target, with tracking off, and when
+  the option changed in a second window. The target two hours west was typed from 9 minutes east, not half an hour. The
+  pop-up for the refused slew shows a raw error name, "SlewException", and a line of three rows sits tight against the
+  buttons. In German and French the line fits, on the page and in the Actions window's layout at 360 pixels, but the
+  buttons move a little: 8 pixels down when the line needs a fourth row, and sideways when it first appears (11 in
+  English, 7 in French). A right ascension of 25 gives an English message with a raw name, "RightAscension must be 0 to
+  24 (Parameter 'RightAscension')". See `bug-goto-dialog.md`. Still to do: typing on another computer, a real Actions
+  window, and a fork or altazimuth.*
+- [x] **A GoTo keeps clear of the limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 1 and the option
   **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east: the line
   in the dialog says the GoTo will end with the counterweight up, and that the mount will turn over, because the other
   side would reach the meridian limit too soon. Press **Cancel**, set **Keep clear of the meridian limit by (min)** to
   0, save and set the test up again: now it says the counterweight will be down.
-- [ ] **A flip just past the west limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 0, **Meridian
+  *Passed on the Simulator (Mount 1), 2026-12-30.*
+- [x] **A flip just past the west limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 0, **Meridian
   tracking limit** to 1°, **Keep clear of the meridian limit by (min)** to 0 and the option **Keep current side**, and
   save. Set up **Meridian test** with the west park and the target 2 minutes east, and press **Slew**. About three
   minutes later, when the counterweight is just above level, **Flip SoP** has its thumbs-up: press it and confirm, and
   the mount turns over onto the same target, counterweight down. Do it again without flipping: about six minutes after
   the target was set the limit stops the mount, and **Flip SoP** is then refused in words.
-- [ ] **PEC: too little time before the limit (new in 0.1.16).** On the Setup page, under **Visible tabs**, tick
+  *Passed on the Simulator (Mount 1), 2026-12-30: flipped at 180.17°; without a flip, stopped at 181.00°. The pop-up for
+  the refused flip shows a raw error name, "InvalidOperationException", and Flip SoP asks "Accept to flip mount" before
+  it refuses.*
+- [x] **PEC: too little time before the limit (new in 0.1.16).** On the Setup page, under **Visible tabs**, tick
   **PEC** and save: the tab is off to start with. Set **Flip Angle West of meridian (°)** to 3 and the option **Keep
   current side**, save, set up **Meridian test** with the west park and the target 2 minutes east, and press **Slew**.
   When the counterweight is up, open the PEC tab, choose **Simulator's own error** with **Worm turns** at 3 (set on the
@@ -174,15 +206,19 @@ press **Find home**: the test moves the mount without slewing it.
   capture** to 1 and set the mount up once more. As soon as the counterweight is above level press **Start capture**:
   the meridian is not spoken of. Leave the question open for five minutes: nothing in it moves or appears. Press
   **Cancel** and **Start capture** again: the warning and the third button are there.
-- [ ] **A flip stopped half way (new in 0.1.16).** For each option: set up **Meridian test** with the west park (the
+  *Passed on the Simulator (Mount 1), 2026-12-30: 11 min to the limit and 23 needed with three worm turns; 6 and 9 with
+  one, after the five minutes. No capture was run.*
+- [x] **A flip stopped half way (new in 0.1.16).** For each option: set up **Meridian test** with the west park (the
   east one for **Shortest move**) and the target 2 minutes east, press **Slew**, wait until the counterweight is above
   level, press **Flip SoP** and confirm, and in mid-swing press **Abort**, the middle button of the hand control. Then
   **Find home**, turn tracking on, and send the GoTo to the same target again: the mount ends with the counterweight
   down under every option.
-- [ ] **The Setup tour with every card folded (new in 0.1.16).** Fold every card of the Setup page and start "How the
+  *Passed on the Simulator (Mount 1), 2026-12-30, under all four options.*
+- [x] **The Setup tour with every card folded (new in 0.1.16).** Fold every card of the Setup page and start "How the
   Setup page works": at the step on the GoTo side the card **Limits** opens and the field is lit. Load the page again:
   the card is still open. With **Normal side, keep for small moves** saved there is a step on the small move; with
   another option it is passed over.
+  *Passed on the Simulator (Mount 1), 2026-12-30: 20 steps with that option, 19 with **Keep current side**.*
 - [ ] **The tour "How meridian flips work" (new in 0.1.16).** Fold every card of the Setup page, and **Gauges** on the
   mount's page, and start the tour with the mount connected: it has ten cards, on the Setup page, the mount's page and
   the Notices page. **Limits** opens with the first flip angle lit, and **Gauges** opens at the dial. Look at the
@@ -192,7 +228,19 @@ press **Find home**: the test moves the mount without slewing it.
   simulator there are four: the picture, the headroom dial, the notice, and where to read more; not connected, three,
   without the dial. Last, make the window as narrow as a phone, and then low and wide, and take this tour and "How the
   Setup page works" again: does a long card cover the field it speaks of? If it does, say which card.
-- [ ] **The wizard's question on meridian flips (new in 0.1.16).** Disconnect the simulator and run the setup wizard on
+  *Run in part on the Simulator (Mount 1), 2026-12-30: ten cards connected, eight with **Gauges** off and seven not
+  connected, after 3.4 seconds. The picture is whole in Day, Dark, Dusk and Night, and as narrow as a phone (in Dark).
+  Still to do: your own colours, **Read aloud**, and the fork or altazimuth simulator. Changing Mount 1's type would
+  have removed its park positions, so that needs a spare simulator.*
+  *In a small window, run in part on the Simulator (Mount 1), 2026-12-30, with a fault: yes, it does. At 375 x 740,
+  Setup tour: "GoTo side near the meridian" and "Keep clear of the meridian limit by" all of it, "Observing site" two
+  thirds, "Limits" a third. Flips tour: "The meridian limit and the margin" all, and about half of "Which side a GoTo
+  uses", "What happens at the meridian limit" and "Flip the mount yourself". At 1000 x 400, Setup tour: nearly all of
+  "This mount", "Observing site", "Mount abilities", "Notices" and "Move rates", which are in the left column (the card
+  is 12 pixels too wide to stand beside them), two thirds of "Health thresholds", half of "Open and close the cards" and
+  a third of "Limits" and "Saving"; flips tour: none. See `bug-tour-card-covers-field.md`. Still to do: again once it is
+  fixed.*
+- [x] **The wizard's question on meridian flips (new in 0.1.16).** Disconnect the simulator and run the setup wizard on
   it, with the option at **Keep current side**. On the Limits step **No** is marked, with a sentence under it. Press
   **Yes**: the sentence changes and names 5°. The "?" leads to the help's section. The summary says "Normal side, keep
   for small moves"; press **Finish**, and the Setup page says the same. There choose **Normal side** and save, and run
@@ -200,6 +248,11 @@ press **Find home**: the test moves the mount without slewing it.
   and stays unless you press Yes or No, and it is still set after **Finish**. With the alignment set to a fork the
   question and the summary's line are gone. Look at the step in Italian, in Chinese and in a window as narrow as a
   phone. In a low window the guide card scrolls and its buttons can be reached.
+  *Passed on the Simulator (Mount 1), 2026-12-30, in English, Italian and Chinese, 375 pixels wide too, and 300 high in
+  English. The fork was looked at and discarded, not finished. Noticed on the way: step 1
+  shows the mount model as "Another model" while the summary says EQ6-R, which is what is saved. **Finish** stores the
+  guide rates rounded (0.002089), so the Setup page then shows "49.9991 %" in place of 50 %.
+  See `bug-wizard-model-guide-rates.md`.*
 - [ ] **The tracking limit imported from GSServer (new in 0.1.16).** In GSServer's **Limit Options** set **Tracking
   Limit (deg)** to 15, the highest its list offers, and tick **Turn off tracking** or **Park** for the same limit;
   with both off GSServer does nothing there and no tracking limit is imported. On a simulator's Setup page press
@@ -225,29 +278,45 @@ press **Find home**: the test moves the mount without slewing it.
   `Problem`, they agree with the GoTo dialog for the same target, and nothing moves. End with `$m.Disconnect()`: the
   number goes down again and the mount stays connected. If you have a program of your own that uses the mount API and
   was built before this release, run it: it works as before.
+  *Run in part on the Simulator (Mount 1), 2026-12-30. The PowerShell lines above fail in Windows PowerShell 5.1:
+  `Connect()` and `GetGotoSide()` both give "Type library is not registered" (0x80131165). The same calls from VBScript,
+  64- and 32-bit, work: for four targets the side and reason agreed with the GoTo dialog, nothing moved, and the number
+  went up by one and down again. Still to do: the PowerShell lines once that is fixed, and a program of your own.*
 
 **A site changed by a program (new in 0.1.16)**
 
-- [ ] **A site pushed by a program (new in 0.1.16).** With the simulator on a saved site, send a site more than 50 km
+- [x] **A site pushed by a program (new in 0.1.16).** With the simulator on a saved site, send a site more than 50 km
   away from a planetarium or imaging program. The mount's page says at once "Site changed by ASCOM client …; now Site
   (date time)" and the mount turns amber. About 5 seconds later the notice also says how many km it is from the site
   before. Press **Go back**: Setup shows the saved site again, the notice is gone and stays gone, and this no longer
   makes the mount amber.
-- [ ] **A pushed site that is a saved one (new in 0.1.16).** Send the values of another saved site, its elevation too,
+  *Passed on the Simulator (Mount 1), 2026-12-30, with a script as the program and a site 141 km away. The amber shows
+  on the Overview page, and went about 30 seconds after **Go back**.*
+- [x] **A pushed site that is a saved one (new in 0.1.16).** Send the values of another saved site, its elevation too,
   or use two saved sites of the same elevation. About 5 seconds later the notice says that the mount uses that site,
   Setup shows it chosen, and the mount is no longer amber because of it.
-- [ ] **The notice comes back with a warning (new in 0.1.16).** Send a site more than 50 km away and close the notice
+  *Passed on the Simulator (Mount 1), 2026-12-30: from a pushed site, a script sent the values of Launch Complex 39.*
+- [x] **The notice comes back with a warning (new in 0.1.16).** Send a site more than 50 km away and close the notice
   at once: it comes back with the distance. Close it again: it stays closed.
-- [ ] **Save as new site, a taken name (new in 0.1.16).** First save a pushed site as a new site. Then in a mount's
+  *Passed on the Simulator (Mount 1), 2026-12-30.*
+- [x] **Save as new site, a taken name (new in 0.1.16).** First save a pushed site as a new site. Then in a mount's
   Setup choose Custom, type the name of a saved site of the form "Site (12-29 16-42-05)" and press **Save as new
   site**: the new site has " (2)" after its name.
-- [ ] **The notice in a low window and in each language (new in 0.1.16).** Send 0, 0, so that there are several
+  *Passed on the Simulator (Mount 1), 2026-12-30.*
+- [x] **The notice in a low window and in each language (new in 0.1.16).** Send 0, 0, so that there are several
   warnings, and make the window low: the button is last and can be reached and pressed. In German, French, Italian and
   Chinese it fits, and the setting is named as Setup names it.
+  *Passed on the Simulator (Mount 1), 2026-12-30, in a window 300 pixels high in English and 400 in French, and in all
+  five languages at full height. Noticed on the way: in Chinese, when a new notice arrives, the menu's word for Notices
+  turns into the English "Notices" until the page is loaded again. It did so both times.
+  See `bug-menu-notices-language.md`.*
 - [ ] **The help on a changed site (new in 0.1.16).** In a mount's Setup press the "?" beside **Let applications change
   the site**, then **More in the help**: the help opens at "Observing sites". Its list under that setting says what
   you saw in the tests above. The list of six stands indented under the setting's bullet, and reads well in each
   theme.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: it opens at the right place, the six are indented and agree with
+  the tests above. It reads well in Dusk and Night, but not in **Day**: the same fault as under "The help section on
+  the screen". Still to do: Dark, Day once it is fixed, and your own colours.*
 - [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
   **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
   has its whole 15 seconds. Under **Notices**, set **Close messages after (seconds)** to 0 and save: it stays until you
@@ -414,6 +483,11 @@ A simulator slot will do, unless the test names the mount.
   each warning. Do it a third time and stop the flip in mid-swing with **Abort**: no new warning comes, because the
   counterweight is already below level. The warning also ends when you park, disconnect, untick **Limits On** or set
   **Keep clear of the meridian limit by (min)** to 0: try two of these. Press **Find home** at the end.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, on the screen only, before the phone test was joined to this one:
+  one warning, on time; no second one after a nudge or after Abort in mid-swing. It also ended when **Limits On** was
+  unticked and when the minutes were set to 0. A pop-up did come, on the Notices page though not on the mount’s own
+  page, with **Show warnings as pop-up messages** on in Settings; that box is off unless ticked, so the words above are
+  right. Still to do: the phone.*
 - [ ] **GoTo on the phone (new in 0.1.16).** On the phone's Actions page press **GoTo** and type 12:30:00 as the right
   ascension and -23:30:00 as the declination: the phone's full keyboard comes up, with a colon and a minus sign. The
   question that follows **Slew** shows both as typed, and the slew is not refused because of how they are written.
@@ -545,8 +619,11 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   chosen: the note under the curve on the PEC tab begins "The mount was not parked when it connected." If the mount
   has a hand control of its own, connect parked with a curve that is in step and slew fast from that hand control:
   playback stops, and the note says the mount's step count jumped during this connection.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the first note is as given. Still to do: the hand control.*
 - [ ] The reason is still given at the next connection (new in 0.1.12). After the test above, park, disconnect and
   connect again: the note now says "during an earlier connection" (or "when an earlier connection was made").
+  *Run in part on the Simulator (Mount 1), 2026-12-30: it said "when an earlier connection was made". Still to do: a
+  mount that is still parked when it connects again; a simulator is not.*
 
 ## 6. At the mount, under the sky
 
