@@ -25,6 +25,13 @@ first test" below.
 Brought up to date on 2026-12-29, for the owner's tests of the drift alignment against PHD2's simulator and what was
 changed after them: see the next section.
 
+## The help on the GoTo side, 2026-12-30
+
+- The note "What changed" at the head of the help's section "GoTo side near the meridian" comes out two releases
+  after the one that brings the setting, in all five languages.
+- How SGP and APT flip is still to be found. The help names only NINA; they join the list when it is known.
+- The help's entry for "Limits On" has another name than the card in German: "Grenzen aktiv" for "Grenzen ein".
+
 ## Left by the final review of Default park, 2026-12-30
 
 - "Set park here" on a mount's Setup page is greyed while the page has another mount type or driver than the saved
