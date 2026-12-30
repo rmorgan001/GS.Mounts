@@ -388,7 +388,8 @@ public sealed class WizardPageTests : IDisposable
             {
                 using var page = await Drawn<StepLimits>(view);
                 var (yes, no, said) = await Flips(page);
-                (yes["aria-pressed"], no["aria-pressed"], said).ShouldBe(("false", "false", null));
+                (yes["aria-pressed"], no["aria-pressed"]).ShouldBe(("false", "false"));
+                said.ShouldBe(Words("WizardMeridianFlipsOtherAbout", Words($"GotoSide{side}")));
             }
             view.Next().ShouldBeTrue($"at step {view.Step}: {string.Join("; ", view.Problems)} {view.ErrorMessage}");
         }

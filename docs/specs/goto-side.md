@@ -791,8 +791,11 @@ wording there differs from the wording above, use the words there.
 - 2026-12-30: the wizard asks “Does an imaging program do meridian flips for you?” and says in brackets what a flip
   is, for a newcomer who does not know the word (Task 20).
 - 2026-12-30: the wizard also runs over a mount that has settings, so its two buttons show what is set. With “Normal
-  side” or “Shortest move”, chosen on the Setup page, neither answer is marked and no sentence stands under them, and
-  the option stays until one of them is pressed. The summary names the option for a German mount (Task 20).
+  side” or “Shortest move”, chosen on the Setup page, neither answer is marked, and the option stays
+  until one of them is pressed. The summary names the option for a German mount (Task 20).
 - 2026-12-30: the sentence for Yes names the mount’s own small move and not 5°, as the Setup page’s does (Task 20).
 - 2026-12-30: the wizard’s guide card is longer by three sentences, and in a low window its buttons fell below the
   edge. It is now never higher than the window and scrolls, as the tours’ cards do (Task 20).
+- 2026-12-30: with neither answer marked, a sentence under the wizard’s buttons names the option that is set and says
+  that it stays unless Yes or No is pressed. Without it, a user whose program sends the same GoTo again could press Yes
+  only because the question looked unanswered, and lose the option the program needs (Task 20).

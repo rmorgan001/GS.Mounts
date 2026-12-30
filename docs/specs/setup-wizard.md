@@ -72,6 +72,7 @@ Limits are on (`LimitActions.On`) for every slot the wizard makes. The step show
 | --- | --- | --- | --- |
 | Hour angle east / west | German equatorial | 15° each | `Limits.HourAngleLimitEastDegrees`, `…WestDegrees` |
 | Tracking past the meridian limit | German equatorial | 0° (0–15) | `LimitActions.TrackingLimitDegrees` |
+| GoTo side, asked as a question: does an imaging program do meridian flips? | German equatorial | Keep current side | `Limits.GotoSideNearMeridian` |
 | Horizon (minimum altitude) | all | 0° | `Limits.MinimumAltitudeDegrees` |
 | Refuse slews below the horizon | all | on | `LimitActions.HorizonLimitsSlews` |
 | Axis travel | fork, alt-az | from the alignment | `AxisTravel` |

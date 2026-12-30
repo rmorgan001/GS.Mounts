@@ -46,9 +46,9 @@ How to copy from it:
   your program sends the same GoTo again to do a meridian flip: to swing the telescope across to the other side of the
   mount after a target has passed its highest point.
 - `GotoSideAboutKeepCurrent`: The telescope stays on the side of the mount it is on where it can, as in earlier
-  versions. Leave it here if you observe by eye, if no imaging program swings the telescope across for you, or if you do
-  not know whether one does. If one does but you do not know how, choose Normal side, keep for small moves, and see “How
-  do I know how my program flips?” in the help.
+  versions. Leave it here if you only observe by eye, if no imaging program swings the telescope across for you, or if
+  you do not know whether one does. If one does but you do not know how, choose Normal side, keep for small moves, and
+  see “How do I know how my program flips?” in the help.
 - `GotoSideAboutShortest`: The mount takes the shorter way to the target. Good for observing by eye. Not for an imaging
   program that swings the telescope across for you after a target has passed its highest point (a meridian flip): it may
   find no flip to do.
@@ -119,8 +119,8 @@ limit they mean. The wizard shows the first three too.*
 - `WizardMeridianFlipsYes`: Yes
 - `WizardMeridianFlipsNo`: No
 
-*The sentence for the marked answer, under the buttons. With another option set on the Setup page neither answer is
-marked, and there is no sentence. While both flip angles are 0, `GotoSideAppliesNowhere` stands there as well.*
+*The sentence for the marked answer, under the buttons. With another option set neither answer is marked, and the third
+sentence says which option it is. While both flip angles are 0, `GotoSideAppliesNowhere` stands there as well.*
 
 - `WizardMeridianFlipsYesAbout`: Sets “Normal side, keep for small moves”: a GoTo of {0}° or more ends with the
   counterweight (the weight on the bar) down, and a shorter one normally does not change the side the telescope is on.
@@ -130,8 +130,11 @@ marked, and there is no sentence. While both flip angles are 0, `GotoSideApplies
   *{0} is the mount's own number in “Keep the side for moves under (°)”, written as the Setup page writes it.*
 
 - `WizardMeridianFlipsNoAbout`: Sets “Keep current side”: the telescope stays on the side of the mount it is on where it
-  can. This is the right answer if you observe by eye, if no program flips for you, or if you do not know whether one
-  does.
+  can. This is the right answer if you only observe by eye, if no program flips for you, or if you do not know whether
+  one does.
+- `WizardMeridianFlipsOtherAbout`: “{0}” is set for this mount. It stays unless you press Yes or No.
+
+  *{0} is the name of the option that is set, as the Setup page's list has it.*
 
 *The note behind the “?”.*
 
@@ -139,12 +142,9 @@ marked, and there is no sentence. While both flip angles are 0, `GotoSideApplies
   highest. Soon after a target crosses it, an imaging program can swing the telescope across to the other side of the
   mount, so that the mount can go on following the target. If no program does this for you, or you do not know whether
   one does, answer No. If one does but you do not know how, answer Yes and see “How do I know how my program flips?” in
-  the help. With “Limits On” ticked, “At the meridian or axis limit” set to “Stop” or “Park”, and a telescope that stays
-  clear of the pier (the post or tripod under the mount) as far as your flip angles and the meridian limit, the worst
-  that a wrong answer does is a flip you did not expect, or tracking that stops and imaging time lost. The limits are
-  only angles: the mount cannot see the pier. With “Limits On” not ticked, or with “Carry on”, nothing stops the mount
-  at the meridian limit, whatever you answer: a telescope left with the counterweight, the weight on the bar, up goes on
-  turning and can hit the pier. You can change it later on the Setup page.
+  the help. Whatever you answer, the mount stops or parks at the meridian limit only if “Limits On” is ticked and “At
+  the meridian or axis limit” is “Stop” or “Park”. The limits are only angles: check once that your telescope stays
+  clear of the pier, the post or tripod under the mount, that far. You can change it later on the Setup page.
 
 *The coach card: the words it has, with three sentences more at the end.*
 

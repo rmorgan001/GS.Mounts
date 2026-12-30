@@ -46,14 +46,23 @@
             </div>
         </div>
     </FieldHelp>
-    @if (Flips)
-    {
-        <p class="setting-note" role="status">@Text["WizardMeridianFlipsYesAbout", SlotSetupViewModel.MoveNamed(Current.KeepSideMaxMoveDegrees)]</p>
-    }
-    else if (KeepsSide)
-    {
-        <p class="setting-note" role="status">@Text["WizardMeridianFlipsNoAbout"]</p>
-    }
+    @* Always there, so that a screen reader says what a press changes in it. *@
+    <div role="status">
+        @if (Flips)
+        {
+            var move = SlotSetupViewModel.MoveNamed(Current.KeepSideMaxMoveDegrees);
+            <p class="setting-note">@Text["WizardMeridianFlipsYesAbout", move]</p>
+        }
+        else if (KeepsSide)
+        {
+            <p class="setting-note">@Text["WizardMeridianFlipsNoAbout"]</p>
+        }
+        else
+        {
+            var set = Text["GotoSide" + Current.GotoSideNearMeridian].Value;
+            <p class="setting-note">@Text["WizardMeridianFlipsOtherAbout", set]</p>
+        }
+    </div>
     @if (SlotSetupViewModel.NeverAChoice(Current.HourAngleLimitEastDegrees, Current.HourAngleLimitWestDegrees))
     {
         <p class="setting-note" data-note="goto-side-applies">@Text["GotoSideAppliesNowhere"]</p>

@@ -1595,7 +1595,8 @@
   <data name="WizardMeridianFlipsYes" xml:space="preserve"><value>是</value></data>
   <data name="WizardMeridianFlipsNo" xml:space="preserve"><value>否</value></data>
   <data name="WizardMeridianFlipsYesAbout" xml:space="preserve"><value>设为“正常侧，小幅移动不换侧”：{0}° 或以上的 GoTo 结束时，配重（杆上的重物）在下方；更短的 GoTo 通常不会改变望远镜所在的一侧。如果您的软件通过再次发送同一个 GoTo 来翻转，请改在“设置”页面上选择“正常侧”。如果您不知道它怎样翻转，请保留此回答，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
-  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>设为“保持当前侧”：只要可能，望远镜就留在赤道仪当前所在的一侧。如果您做目视观测，或没有软件替您翻转，或您不知道是否有软件会这样做，这就是正确的回答。</value></data>
+  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>设为“保持当前侧”：只要可能，望远镜就留在赤道仪当前所在的一侧。如果您只做目视观测，或没有软件替您翻转，或您不知道是否有软件会这样做，这就是正确的回答。</value></data>
+  <data name="WizardMeridianFlipsOtherAbout" xml:space="preserve"><value>此赤道仪当前设置为“{0}”。只要您不按“是”或“否”，它就保持不变。</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>导星速率</value></data>
   <data name="WizardImported" xml:space="preserve"><value>同时从 GSServer 导入：{0}</value></data>
   <data name="WizardImportProblems" xml:space="preserve"><value>未导入或需要检查</value></data>
@@ -1621,7 +1622,7 @@
   <data name="WizardOwnGearing" xml:space="preserve"><value>使用赤道仪自身的传动</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>删除为此位置保存的自定义每圈步数，改用赤道仪报告的步数。步数错误会使每次指向、停放位置和限位都出错。</value></data>
   <data name="TipWizardPark" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改。“停放在原点”在尚未保存任何位置时提供，它是名为 Home 的位置，以后可以更改。以后可在赤道仪页面或“设置”中选择其他位置。</value></data>
-  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。目标越过子午线后不久，摄影软件可以让望远镜转到赤道仪的另一侧，使赤道仪能继续跟踪目标。如果没有软件替您这样做，或您不知道是否有软件会这样做，请回答“否”。如果有软件会这样做，但您不知道它用什么方式，请回答“是”，并参阅帮助中的“如何知道我的软件怎样翻转？”。如果勾选了“启用限制”，“到达中天或轴限位时”设为“停止”或“停放”，并且望远镜在您的翻转角和中天限制以内都不会碰到立柱（赤道仪下方的柱子或三脚架），那么答错的最坏结果只是一次意外的翻转，或者跟踪停止并损失拍摄时间。限制只是角度：赤道仪看不到立柱。如果没有勾选“启用限制”，或选择了“继续运行”，那么无论您怎样回答，赤道仪到达中天限制时都不会停下：配重（杆上的重物）留在上方的望远镜会继续转动，可能撞到立柱。您以后可以在“设置”页面上更改。</value></data>
+  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。目标越过子午线后不久，摄影软件可以让望远镜转到赤道仪的另一侧，使赤道仪能继续跟踪目标。如果没有软件替您这样做，或您不知道是否有软件会这样做，请回答“否”。如果有软件会这样做，但您不知道它用什么方式，请回答“是”，并参阅帮助中的“如何知道我的软件怎样翻转？”。无论您怎样回答，只有勾选了“启用限制”，并且“到达中天或轴限位时”设为“停止”或“停放”，赤道仪才会在中天限制处停下或停放。限制只是角度：请检查一次，确认望远镜到那里为止都不会碰到立柱（赤道仪下方的柱子或三脚架）。您以后可以在“设置”页面上更改。</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>删除自定义步数</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>按此设置，赤道仪越过限位后会继续运动。</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看“概览”页面上的警告。</value></data>
@@ -3372,7 +3373,7 @@
   <data name="GotoSideShortest" xml:space="preserve"><value>最短移动</value></data>
   <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>{0}° 或以上的 GoTo（可在下方更改）结束时，配重（杆上的重物）在下方。更短的 GoTo，例如为使目标居中而做的小修正，通常不会换侧。最适合由摄影软件替您做中天翻转的情况：目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。如果软件是通过再次发送同一个 GoTo 来翻转，请改选“正常侧”。</value></data>
   <data name="GotoSideAboutNormal" xml:space="preserve"><value>GoTo 结束时配重（杆上的重物）在下方，即使是很小的 GoTo 也是如此。如果您的软件通过再次发送同一个 GoTo 来做中天翻转，也就是在目标越过最高点后让望远镜转到赤道仪的另一侧，请选择此项。</value></data>
-  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>只要可能，望远镜就留在赤道仪当前所在的一侧，与以前的版本相同。如果您做目视观测，或没有摄影软件替您让望远镜转到另一侧，或您不知道是否有软件会这样做，请保留此项。如果有软件会这样做，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>只要可能，望远镜就留在赤道仪当前所在的一侧，与以前的版本相同。如果您只做目视观测，或没有摄影软件替您让望远镜转到另一侧，或您不知道是否有软件会这样做，请保留此项。如果有软件会这样做，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
   <data name="GotoSideAboutShortest" xml:space="preserve"><value>赤道仪走较短的路径到达目标。适合目视观测。不适合在目标越过最高点后替您让望远镜转到另一侧（中天翻转）的摄影软件：它可能会发现无需翻转。</value></data>
   <data name="GotoSideApplies" xml:space="preserve"><value>此选择只影响子午线以东 {0}° 到以西 {1}° 之间的目标。子午线是从北到南经过天空最高处的线。在其他位置，赤道仪只有一种指向方式。</value></data>
   <data name="TipGotoSide" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线。在它附近，望远镜可以从赤道仪的任一侧指向目标；此项决定 GoTo 使用哪一侧。“保持当前侧”是默认选项，适合目视观测。如果摄影软件替您做中天翻转（目标越过子午线后让望远镜转到另一侧），请选择“正常侧，小幅移动不换侧”；如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您的软件会翻转，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
