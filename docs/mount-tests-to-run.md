@@ -9,47 +9,28 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 108 tests, 2 run in part, 106 not run. The 26 that had passed were taken out of the list that day;
-they and their notes are in this file's history. Test with release 0.1.16 or later.
-
-## Before you install 0.1.16
-
-Do the first part of these two in 0.1.15: each needs a position saved before the update. If 0.1.16 has already run on
-that computer, ask first: it goes back to the settings it kept itself, without the position you saved in 0.1.15.
-
-- [ ] **An old position called Default, on the simulator** (new in 0.1.16; begin before the update). In 0.1.15, on the
-  Setup page of a simulator set to German equatorial, press **Add** in the Park card and save a position called
-  Default with angles unlike 90 / 90. The card's **Park position** list now has two entries called Default: choose the
-  **second**, which is yours. Set **At the horizon limit** to **Park**, choose Default in its **Park at** list, which
-  has only yours, and press **Save settings**. Close the server, update and start it: the position is Default1 at the
-  same angles, chosen, and the horizon limit parks at Default1. The Notices page, on the **Server** tab, says once
-  "The saved park position Default of GS Mount 1 is now called Default1: Default is the name of the built-in park
-  position. Its angles are unchanged" (with your mount's number). Restart: there is no second notice.
-- [ ] **An old position called Default, on the real mount** (new in 0.1.16; begin before the update). In 0.1.15 save a
-  position called Default on the real mount, with angles unlike the built-in one's. In the **Park position** list of
-  the Setup page's Park card choose the **second** Default, which is yours, and press **Save settings**. With a hand
-  on the power switch, press **Park** on the mount's page, leaving the list beside it as it is. Close the server,
-  update, start it and connect: Default1 is chosen, and the mount is still parked, at the angles where it stands.
+On 2026-12-30: 106 tests, 2 run in part, 104 not run. The 26 that had passed were taken out of the list that day;
+they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a park position of
+your own called Default: the automatic tests cover the renaming. Test with release 0.1.16 or later.
 
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. None of its new tests has been run by hand yet. On 2026-12-30 there
-are 70 of them, marked "new in 0.1.16": 2 above, 40 in section 1, 11 in section 2, 1 in section 3, 6 in section 4,
-5 in section 5 and 5 in section 6. These steps start with what could move a mount wrongly, not at the head of the list.
+are 68 of them, marked "new in 0.1.16": 40 in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in
+section 5 and 5 in section 6. These steps start with what could move a mount wrongly, not at the head of the list.
 
-1. **Start the two tests above in 0.1.15,** before anything newer runs on that computer.
-2. **Install 0.1.16,** or rebuild in Visual Studio from the same code, and finish them.
-3. **Before you try the new setting,** do "The help and the tours, read as a new user" (section 1). There is only one
+1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
+2. **Before you try the new setting,** do "The help and the tours, read as a new user" (section 1). There is only one
    first look.
-4. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
+3. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
    log" with NINA, then the rest under "GoTo side near the meridian". How NINA asks for a flip has not been seen yet,
    and it bears on which option suits you.
-5. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
+4. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
-6. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
+5. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The two new drift alignment entries there can be done the same night.
-7. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
-8. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
+6. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
+7. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
 
 At any time, when a computer without GS Mounts is free, start "ConformU with every GoTo side option" (section 3): it
