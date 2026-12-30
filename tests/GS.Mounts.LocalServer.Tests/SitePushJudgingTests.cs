@@ -250,6 +250,7 @@ public sealed class SitePushJudgingTests : IDisposable
         var push = Standing.ShouldNotBeNull();
         push.FromValues.LatitudeDeg.ShouldBe(40, "it is a push of its own");
         (push.Judged, push.Warnings.MovedKm).ShouldBe((true, km));
+        Said()[^1].Item2.Contains("moved 890 km from Garden (saved site 1)").ShouldBe(km is not null);
     }
 
     // ---- What linking waits for ------------------------------------------------------------------------
@@ -440,7 +441,7 @@ public sealed class SitePushJudgingTests : IDisposable
     [InlineData(49.1, 11.2, 510, "49.1, 11.2, 510 m", MonitorType.Information,
         " matches Hill (saved site 2): linked")]
     [InlineData(40, -50.123456, 500, "40, -50.12346, 500 m", MonitorType.Warning,
-        " warned: moved 4839 km; longitude looks reversed, 50.12346 expected")]
+        " warned: moved 4839 km from Garden (saved site 1); longitude looks reversed, 50.12346 expected")]
     [InlineData(48.1, 11.1, 510, "48.1, 11.1, 510 m", MonitorType.Information,
         ": no saved site matches, nothing to warn of")]
     public void The_log_has_one_line_for_the_push_and_one_for_what_was_judged(

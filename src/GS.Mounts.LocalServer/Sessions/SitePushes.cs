@@ -446,7 +446,8 @@ public sealed class SitePushes(
         TimeZoneInfo.ClearCachedData();
         // From the saved site that Go back returns to, if there is one. The site just before may be another push's copy:
         // measured from that, a second push to the same far place would seem not to have moved the mount.
-        var from = SiteBefore(push) is { } saved ? ValuesOf(saved) : push.From is null ? null : push.FromValues;
+        var saved = SiteBefore(push);
+        var from = saved is not null ? ValuesOf(saved) : push.From is null ? null : push.FromValues;
         var warnings = SiteCheck.Of(from, push.Values, _time.LocalTimeZone.BaseUtcOffset);
         var known = _known;
         // Not if it was forgotten just now.
@@ -456,7 +457,7 @@ public sealed class SitePushes(
         // A page's change meanwhile may have found the push replaced, and left it.
         ForgetIfEnded();
         lines.Add(warnings.Any
-            ? new(MonitorType.Warning, $"Site: judged | {push.Name} warned: {Said(warnings)}")
+            ? new(MonitorType.Warning, $"Site: judged | {push.Name} warned: {Said(warnings, saved)}")
             : new(MonitorType.Information,
                 $"Site: judged | {push.Name}: no saved site matches, nothing to warn of"));
     }
@@ -515,10 +516,13 @@ public sealed class SitePushes(
     private static string Place(CustomSite site) => string.Create(CultureInfo.InvariantCulture,
         $"{site.LatitudeDeg:0.#####}, {site.LongitudeDeg:0.#####}, {site.ElevationM:0.#####} m");
 
-    private static string Said(SiteWarnings warnings)
+    // For the log alone. The distance is from the saved site, if there is one; else from the place the line on what was
+    // changed gives.
+    private static string Said(SiteWarnings warnings, Site? saved)
     {
         var said = new List<string>();
-        if (warnings.MovedKm is { } km) said.Add(string.Create(CultureInfo.InvariantCulture, $"moved {km} km"));
+        var from = saved is null ? "" : $" from {saved.Name} (saved site {saved.Id})";
+        if (warnings.MovedKm is { } km) said.Add(string.Create(CultureInfo.InvariantCulture, $"moved {km} km{from}"));
         if (warnings.Zero) said.Add("latitude and longitude are both 0");
         if (warnings.SuggestedLongitude is { } meant)
             said.Add(string.Create(
