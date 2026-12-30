@@ -9,14 +9,15 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 108 tests, 2 passed, 2 run in part, 104 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 2 passed, 2 run in part, 95 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
-park position of your own called Default: the automatic tests cover the renaming. Test with release 0.1.16 or later.
+park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
+that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
 
 ## What to do next (2026-12-30)
 
-Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 68 tests of its own, marked "new in 0.1.16": 40
-in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in section 5 and 5 in section 6. Two have passed: the
+Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Two have passed: the
 reading of the help and tours, and ConformU with every GoTo side option. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
@@ -28,7 +29,7 @@ code for them. These steps start with what could move a mount wrongly, not at th
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
-   The two new drift alignment entries there can be done the same night.
+   The new drift alignment entry there can be done the same night.
 5. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
 6. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
@@ -73,13 +74,6 @@ No mount is needed. A simulator slot will do.
   Add a position called Roof with angles unlike where the mount stands, choose it in the Park card and press **Save
   settings**. Then choose Default in the Park card without pressing **Save settings**, and press **Set park here**:
   Default1 appears and is chosen, and Roof has the angles it had.
-- [ ] **Default cannot be replaced** (new in 0.1.16). On a simulator mount's Setup page, press **Add** in the Park card,
-  type the name "default" and 10 and 20 for the two axes, and press **Save**. It is refused with "Default is the name of
-  the built-in park position: choose another name". Press **Cancel**: the list is as it was.
-- [ ] **Default through a change of mount type** (new in 0.1.16). On a simulator mount's Setup page, disconnected, set a
-  limit to **Park** and the watchdog to **Park the mount**, choose Default in the list of each, and press **Save
-  settings**. Choose another mount type, and answer **Change the type** if it asks: both still say Default, with the new
-  type's degrees, before and after **Save settings**.
 - [ ] **Default on the mount's page** (new in 0.1.16). Use a simulator set to German equatorial, with one saved park
   position well away from 90° / 90°, and connect. The list beside **Park** has "Default (90° / 90°)" first. Choose the
   saved position and press **Park** (answer the question if one is asked): the mount goes there. **Unpark**, choose
@@ -169,21 +163,12 @@ press **Find home**: the test moves the mount without slewing it.
   minutes later, when the counterweight is just above level, **Flip SoP** has its thumbs-up: press it and confirm, and
   the mount turns over onto the same target, counterweight down. Do it again without flipping: about six minutes after
   the target was set the limit stops the mount, and **Flip SoP** is then refused in words.
-- [ ] **The warning that no flip has come (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 3 and the
-  option **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east,
-  and press **Slew**. About four minutes later the Notices page, on the mount's tab, has one warning, "Meridian limit
-  in 10 min — no flip requested". With the usual settings no pop-up comes for it. Nudge the mount with ▲ or ▼ of the
-  hand control: there is no second warning. (◀ and ▶ move it along its way to the limit: one that takes it back by
-  more than half a minute of tracking ends the warning, and a new one comes when it gets there again.) Press **Flip
-  SoP**: the warning ends as the flip begins. The session log has one `FlipOverdue` line. Do it again and stop the
-  flip in mid-swing with **Abort**: no new warning comes, because the counterweight is already below level. The
-  warning also ends when you park, disconnect, untick **Limits On** or set **Keep clear of the meridian limit by
-  (min)** to 0: try two of these.
 - [ ] **PEC: too little time before the limit (new in 0.1.16).** On the Setup page, under **Visible tabs**, tick
-  **PEC** and save: the tab is off to start with. Set the mount up as in the test above. When the counterweight is up,
-  open the PEC tab, choose **Simulator's own error** with **Worm turns** at 3 (set on the back of the card), and press
-  **Start capture**: the question gives the minutes to the meridian limit and the minutes needed, and has three
-  buttons. Look at it in a narrow window too. Press **Counterweight down first**: the mount turns over onto the same
+  **PEC** and save: the tab is off to start with. Set **Flip Angle West of meridian (°)** to 3 and the option **Keep
+  current side**, save, set up **Meridian test** with the west park and the target 2 minutes east, and press **Slew**.
+  When the counterweight is up, open the PEC tab, choose **Simulator's own error** with **Worm turns** at 3 (set on the
+  back of the card), and press **Start capture**: the question gives the minutes to the meridian limit and the minutes
+  needed, and has three buttons. Look at it in a narrow window too. Press **Counterweight down first**: the mount turns over onto the same
   target and no capture starts. Press **Start capture** again: the meridian is not spoken of. Do it once more with
   **Limits On** unticked: no word of the meridian and no third button. Last, tick it again, set **Worm turns to
   capture** to 1 and set the mount up once more. As soon as the counterweight is above level press **Start capture**:
@@ -194,10 +179,6 @@ press **Find home**: the test moves the mount without slewing it.
   level, press **Flip SoP** and confirm, and in mid-swing press **Abort**, the middle button of the hand control. Then
   **Find home**, turn tracking on, and send the GoTo to the same target again: the mount ends with the counterweight
   down under every option.
-- [ ] **The pier check, on the simulator (new in 0.1.16).** Follow "Does my telescope clear the pier?" in the help on
-  the simulator, up to step 3. Then swing it back with the other arrow, as step 3 says, and press **Find home**: the
-  mount goes home, and in the 3D view the telescope does not come near the pier on the way. The steps say what you
-  see.
 - [ ] **The Setup tour with every card folded (new in 0.1.16).** Fold every card of the Setup page and start "How the
   Setup page works": at the step on the GoTo side the card **Limits** opens and the field is lit. Load the page again:
   the card is still open. With **Normal side, keep for small moves** saved there is a step on the small move; with
@@ -209,9 +190,8 @@ press **Find home**: the test moves the mount without slewing it.
   aloud**. Then take it with **Gauges** switched off: the dials are passed over. With the mount not connected there
   are seven cards, after a wait of about three seconds at the missing ones. On a connected fork or altazimuth
   simulator there are four: the picture, the headroom dial, the notice, and where to read more; not connected, three,
-  without the dial.
-- [ ] **A long tour card in a small window (new in 0.1.16).** Make the window as narrow as a phone, and once low and
-  wide, and take both tours again: does a long card cover the field it speaks of? If it does, say which card.
+  without the dial. Last, make the window as narrow as a phone, and then low and wide, and take this tour and "How the
+  Setup page works" again: does a long card cover the field it speaks of? If it does, say which card.
 - [ ] **The wizard's question on meridian flips (new in 0.1.16).** Disconnect the simulator and run the setup wizard on
   it, with the option at **Keep current side**. On the Limits step **No** is marked, with a sentence under it. Press
   **Yes**: the sentence changes and names 5°. The "?" leads to the help's section. The summary says "Normal side, keep
@@ -258,9 +238,6 @@ press **Find home**: the test moves the mount without slewing it.
   Setup shows it chosen, and the mount is no longer amber because of it.
 - [ ] **The notice comes back with a warning (new in 0.1.16).** Send a site more than 50 km away and close the notice
   at once: it comes back with the distance. Close it again: it stays closed.
-- [ ] **Go back is off while it should be (new in 0.1.16).** With a pushed site, look at **Go back** while the
-  simulator slews, and while it is parked: it is grey and its tip says why. After the slew, or after unparking, it
-  works.
 - [ ] **Save as new site, a taken name (new in 0.1.16).** First save a pushed site as a new site. Then in a mount's
   Setup choose Custom, type the name of a saved site of the form "Site (12-29 16-42-05)" and press **Save as new
   site**: the new site has " (2)" after its name.
@@ -416,20 +393,27 @@ A simulator slot will do, unless the test names the mount.
   button stays on top of each.
 - [ ] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
   is the one greyed, and the way back still works.
-- [ ] **The notice names the side (new in 0.1.16).** Hold a direction into the east limit and read the notice on the
-  Notices page, then do the same into the west. They say “The east hour angle limit was passed; the mount was stopped”
-  and “The west hour angle limit was passed; the mount was stopped”: the side whose Flip Angle on the Setup page was
-  passed. Read each as it comes: while the first is unread, the second takes its place, with a count of 2.
-- [ ] **The log tells of a limit (new in 0.1.16).** After that, the session log has two `Limit:` lines for each stop,
-  with Asked `Phone` in the first of the two.
-- [ ] **The warning that no flip has come, on the phone (new in 0.1.16).** With phone alerts on and **Limit hit** among
-  them, use a German simulator slot: **Flip Angle West of meridian (°)** 3, **Meridian tracking limit** 0°, **Limits
-  On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side near the meridian** at **Keep current
-  side**. Press **Meridian test**, choose the west park and the target 2 minutes east, and press **Slew**. About four
-  minutes later one message comes, "Meridian limit in 10 min — no flip requested". Leave the mount alone: at the limit
-  the limit's own message comes, and none that says the warning has cleared. Wait until the time before a repeat has
-  passed (10 minutes unless you changed it), do it again, and flip in time: now a message says that it has cleared, if
-  the phone is set to tell you so.
+- [ ] **The notice names the side, and the log tells of it (new in 0.1.16).** Hold a direction into the east limit and
+  read the notice on the Notices page, then do the same into the west. They say “The east hour angle limit was passed;
+  the mount was stopped” and “The west hour angle limit was passed; the mount was stopped”: the side whose Flip Angle
+  on the Setup page was passed. Read each as it comes: while the first is unread, the second takes its place, with a
+  count of 2. After that, the session log has two `Limit:` lines for each stop, with Asked `Phone` in the first of the
+  two.
+- [ ] **The warning that no flip has come, on the screen and the phone (new in 0.1.16).** With phone alerts on and
+  **Limit hit** among them, use a German simulator slot, connected and unparked: **Flip Angle West of meridian (°)** 3,
+  **Meridian tracking limit** 0°, **Limits On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side
+  near the meridian** at **Keep current side**. Set up **Meridian test** with the west park and the target 2 minutes
+  east, and press **Slew**. About four minutes later the Notices page, on the mount's tab, has one warning, "Meridian
+  limit in 10 min — no flip requested", and one message of it comes to the phone. With the usual settings no pop-up
+  comes for it on the pages. Nudge the mount with ▲ or ▼ of the hand control: there is no second warning. (◀ and ▶ move
+  it along its way to the limit: one that takes it back by more than half a minute of tracking ends the warning, and a
+  new one comes when it gets there again.) Leave the mount alone: at the limit the limit's own message comes, and none
+  that says the warning has cleared. Press **Find home**, wait until the time before a repeat has passed (10 minutes
+  unless you changed it), do it again, and press **Flip SoP** in time: the warning ends as the flip begins, and a
+  message says that it has cleared, if the phone is set to tell you so. The session log has one `FlipOverdue` line for
+  each warning. Do it a third time and stop the flip in mid-swing with **Abort**: no new warning comes, because the
+  counterweight is already below level. The warning also ends when you park, disconnect, untick **Limits On** or set
+  **Keep clear of the meridian limit by (min)** to 0: try two of these. Press **Find home** at the end.
 - [ ] **GoTo on the phone (new in 0.1.16).** On the phone's Actions page press **GoTo** and type 12:30:00 as the right
   ascension and -23:30:00 as the declination: the phone's full keyboard comes up, with a colon and a minus sign. The
   question that follows **Slew** shows both as typed, and the slew is not refused because of how they are written.
@@ -521,8 +505,6 @@ off, what it warned and did, and why.
 - [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
-- [ ] **Go back on a real mount left parked (new in 0.1.16).** Let a program change the mount's site, park, and
-  disconnect: **Go back** is off until the mount is connected and unparked.
 - [ ] On a fork mount with a park position at home, move the site to another latitude: the park position is still at
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
@@ -603,10 +585,6 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] Watch each stage as its slew ends: the stage should go on to measure. It should not end saying the mount has
   moved. *The card takes where the mount is when the slew ends; a position that lagged the end of the slew by over 1°
   would end the stage wrongly.*
-- [ ] **Altitude ends as near as can be measured (new in 0.1.16).** Finish azimuth, then work altitude, with **Altitude
-  target height (°)** at 20 and no horizon profile, down until the bar says "As near as this can measure: press Stop or
-  Measure again" (if the refraction figure is under 2′ the stage says Done instead). Press **Stop**: the box says "As
-  near as can be measured", and the card asks for one more azimuth run, not for altitude again.
 - [ ] **No star (new in 0.1.16).** Leave the cap on the guide camera and run azimuth: after several exposures the bar
   is red and says "PHD2 found no star. Check for a cap, cloud or dew, focus the guide camera or lengthen the exposure
   in PHD2, then press Start azimuth to try again." If PHD2 takes a hot pixel for a star, it ends as a star that would
