@@ -12,6 +12,22 @@ cover any of these.
 On 2026-12-30: 134 tests, 26 passed, 2 run in part, 106 not run. Test with release 0.1.15 or later; those marked
 "after 0.1.15" need the release that follows it.
 
+## What to do next (2026-12-30)
+
+All the work since 0.1.15 is built and reviewed on the local branch `goto-side`. Nothing is pushed or released.
+
+1. **Rebuild in Visual Studio.** The folder is already on `goto-side`, so a rebuild picks everything up. Until the
+   next release exists, the tests marked "after 0.1.15" are run from that build.
+2. **Work through the entries marked "after 0.1.15".** On 2026-12-30, 70 of them are not run: 41 in section 1 (the
+   browser and the desktop window), 11 in section 2 (PHD2 and the simulator), 1 in section 3 (the N100), 6 in
+   section 4 (a phone), 6 in section 5 (the mount by day) and 5 in section 6 (the mount under the sky).
+3. **Start at the desk, in section 1,** with "The help and the tours, read as a new user", and then "Meridian test:
+   which side each option takes".
+4. **Report what you see as you go.** Each result is ticked here with its date, and anything that fails is fixed.
+5. **Say when testing is finished, or when a release is wanted.** The branch is then pushed, CI runs with the Slow
+   tests, and it is merged to `main`, tagged and released as 0.1.16. The tests at the mount and under the sky can
+   follow the release.
+
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
