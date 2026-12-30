@@ -522,7 +522,8 @@ or Wi-Fi is left open.*
 
 *Seen there: the direction buttons turn the axes, whatever way that is on the sky. North of the equator all four are
 right with pier side East; with pier side West, N goes south and S goes north. At a site south of the equator, with
-pier side East, W goes east, E goes west, N goes south and S goes north. **Reverse N/S** and **Reverse E/W** were off.*
+pier side East, W goes east, E goes west, N goes south and S goes north. **Reverse N/S** and **Reverse E/W** were off.
+See `bug-phone-directions.md`.*
 
 **Stop and the limits**
 
