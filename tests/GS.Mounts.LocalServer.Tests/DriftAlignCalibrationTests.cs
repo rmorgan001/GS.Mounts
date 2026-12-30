@@ -574,9 +574,11 @@ public sealed partial class DriftAlignTests
 
         Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
         (_world.DecMode, _world.AppState).ShouldBe(("Auto", "Stopped"));
-        // By the service's clock. A calibration broken off costs more than a slower end.
+        // The limit is 5 s by the service's clock: a calibration broken off costs more than a slower end. It begins to
+        // run a moment before the log's own count does, and the test's thread may move the clock on between the two, so
+        // that the log says a little less than 5. More than 4 is not the 2 s it once was, and does not rest on that.
         var waited = Lines("PHD2 failed get_calibrated: given up here, after ").Last().Split("after ")[1].Split(' ')[0];
-        double.Parse(waited, System.Globalization.CultureInfo.InvariantCulture).ShouldBeGreaterThanOrEqualTo(5);
+        double.Parse(waited, System.Globalization.CultureInfo.InvariantCulture).ShouldBeGreaterThan(4);
     }
 
     [Fact]
