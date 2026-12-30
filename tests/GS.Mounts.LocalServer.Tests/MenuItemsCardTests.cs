@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Net;
+using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using GS.Mounts.Abstractions.Settings;
@@ -41,6 +42,11 @@ public sealed class MenuItemsCardTests : IDisposable
     public void Dispose() => _h.Dispose();
 
     private IReadOnlyList<string> Hidden => _h.Settings.Server.HiddenMenuItems;
+
+    // What a server started again would read.
+    private IEnumerable<string?> HiddenInTheFile =>
+        JsonNode.Parse(File.ReadAllText(_h.SettingsFile))!["server"]!["hiddenMenuItems"]!.AsArray()
+            .Select(name => name?.GetValue<string>());
 
     private void Hide(params string[] names) =>
         _h.Settings.UpdateServer(_h.Settings.Server with { HiddenMenuItems = names });
@@ -230,7 +236,7 @@ public sealed class MenuItemsCardTests : IDisposable
     [Fact]
     public void Saving_something_else_leaves_the_list_as_it_was()
     {
-        Hide("settings", "gallery", "Logs");
+        Hide("settings", "gallery", null!, "Logs");
         var view = View();
 
         view.ToastWarnings = !view.ToastWarnings;
@@ -238,7 +244,21 @@ public sealed class MenuItemsCardTests : IDisposable
         Saved(view);
 
         _h.Settings.Server.ToastWarnings.ShouldBe(chosen);
-        Hidden.ShouldBe(["settings", "gallery", "Logs"]);
+        Hidden.ShouldBe(["settings", "gallery", null!, "Logs"]);
+        HiddenInTheFile.ShouldBe(["settings", "gallery", null, "Logs"]);
+    }
+
+    [Fact]
+    public void A_box_unticked_leaves_the_names_not_known_in_the_list()
+    {
+        Hide("settings", "gallery", null!, "Logs");
+        var view = View();
+
+        view.ShowMenuItem("sites", false);
+        Saved(view);
+
+        Hidden.ShouldBe(["settings", "gallery", null!, "Logs", "sites"]);
+        HiddenInTheFile.ShouldBe(["settings", "gallery", null, "Logs", "sites"]);
     }
 
     [Fact]
@@ -250,6 +270,7 @@ public sealed class MenuItemsCardTests : IDisposable
         Saved(one);
         Saved(other);
         Hidden.ShouldBe(["logs", "sites"], ignoreOrder: true);
+        HiddenInTheFile.ShouldBe(["logs", "sites"], ignoreOrder: true);
 
         (one, other) = (View(), View());
         one.ShowMenuItem("logs", true);
@@ -257,6 +278,7 @@ public sealed class MenuItemsCardTests : IDisposable
         other.ToastWarnings = !other.ToastWarnings;
         Saved(other);
         Hidden.ShouldBe(["sites"]);
+        HiddenInTheFile.ShouldBe(["sites"]);
     }
 
     // A box put back as it was is not a change of this page's, so what another page saved meanwhile stands.
