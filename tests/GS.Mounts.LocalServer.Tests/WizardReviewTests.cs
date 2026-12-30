@@ -580,6 +580,24 @@ public sealed class WizardReviewTests
         Saved.Watchdog.ParkName.ShouldBeNull();
     }
 
+    // It is worked out for whatever mount there is, so it is never one that has gone.
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar)]
+    [InlineData(AlignmentMode.AltAz)]
+    [InlineData(AlignmentMode.Polar)]
+    public void A_watchdog_set_to_park_at_Default_keeps_it_through_the_wizard(AlignmentMode mode)
+    {
+        Configured(s => s with { Watchdog = s.Watchdog with { ParkName = "Default" } });
+        var view = View();
+        view.SetAlignment(mode);
+        Onwards(view, 5);
+        view.Notes.ShouldNotContain(n => n.Contains("watchdog"));
+
+        view.Finish().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Watchdog.ParkName.ShouldBe("Default");
+    }
+
     // ---- Imports -----------------------------------------------------------------------------------------
 
     private sealed class Filling(Func<SlotSettings, SlotSettings> change, params ImportGroup[] groups) : IGsServerImport

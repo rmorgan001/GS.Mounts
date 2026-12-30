@@ -153,7 +153,7 @@ public sealed class WatchdogTarget(
     /// <inheritdoc/>
     public Task<bool> ParkAsync(string? position) => Task.Run(async () =>
     {
-        // A name that is not saved any more is a failure, not a park somewhere else.
+        // A name that is neither Default nor saved any more is a failure, not a park somewhere else.
         var at = position is null
             ? (AxisPosition?)null
             : positions?.Invoke(position) ?? throw new InvalidOperationException($"{position} is not a saved park position");

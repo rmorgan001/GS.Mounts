@@ -146,8 +146,9 @@ public static class WizardRules
             };
         else if (latest.IsConfigured && mode != ModeOf(latest))
             next = next with { AutoHomeSensor = own.AutoHomeSensor };
-        // A watchdog told to park at a position that has gone parks at the chosen one.
-        if (next.Watchdog.ParkName is { } watched && park.Positions.All(p => p.Name != watched))
+        // A watchdog told to park at a position that has gone parks at the chosen one. Default has not gone.
+        if (next.Watchdog.ParkName is { } watched
+            && DefaultPark.Find(park, watched, DefaultPark.Position(mode, latitude)) is null)
             next = next with { Watchdog = next.Watchdog with { ParkName = null } };
         // The mount is taken to stand at home, not where it was last parked.
         return next with

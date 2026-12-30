@@ -49,12 +49,12 @@ public interface IWatchdogTarget
     /// <summary>What has the mount in hand now, which is not for the watchdog to end.</summary>
     WatchdogHold Hold { get; }
 
-    /// <summary>A park position is saved for the slot.</summary>
+    /// <summary>The user has saved a park position for the slot. The built-in Default is not one.</summary>
     bool HasParkPosition { get; }
 
     /// <summary>
-    /// Parks, as a client's park would, at the named saved position or, for null, the one chosen for the slot. True
-    /// when the park completed.
+    /// Parks, as a client's park would, at the named position, a saved one or the built-in Default, or for null at the
+    /// one chosen for the slot. True when the park completed. A name that is neither fails, and parks nowhere else.
     /// </summary>
     Task<bool> ParkAsync(string? position);
 
