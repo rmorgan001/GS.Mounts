@@ -96,8 +96,8 @@ public static class WizardRules
                 DisplayName = $"GS Mount {slot}",
                 // A new mount parks at home unless Default is chosen for it, which leaves the name null.
                 Park = Chosen(saved.Park with { Name = saved.Park.Name ?? Home }),
-                // The question on meridian flips changes the GoTo side only when it is answered, and no step changes the
-                // small move or the margin: a slot that has them keeps them.
+                // The question on meridian flips changes the GoTo side only when it is answered, and no step changes
+                // the small move or the margin: a slot that has them keeps them.
                 Limits = (saved.Limits ?? new LimitSettings()) with
                 {
                     MinimumAltitudeDegrees = 0, HourAngleLimitEastDegrees = 15, HourAngleLimitWestDegrees = 15
