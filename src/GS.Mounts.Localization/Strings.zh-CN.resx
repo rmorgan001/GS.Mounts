@@ -2840,7 +2840,7 @@
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>高级</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>位置跳变容许值和驱动程序自带的高级设置。“恢复默认值”会把它们还原，驱动程序的设置会在单独的对话框中打开。</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>观测地点</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。应用程序写入的地点以日期和时间命名，几秒后会被检查，您可以通过赤道仪页面上的通知返回之前使用的已保存地点。</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。应用程序写入的地点以日期和时间命名，几秒后会被检查，如果之前使用过已保存地点，您可以通过赤道仪页面上的通知返回该地点。</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>望远镜</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>ASCOM 程序看到的这台赤道仪的名称和说明。保持原样即可使用通常的名称。</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>赤道仪功能</value></data>

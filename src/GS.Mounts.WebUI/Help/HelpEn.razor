@@ -190,9 +190,9 @@
             <li>If <strong>Let applications change the site</strong> is ticked in a mount’s <strong>Setup</strong>, an ASCOM application can give that mount a different site. The mount then uses a copy of its own, named after the date and time, such as Site (12-29 16-42-05), and a notice on the mount’s page says so. The mount is amber until you have read the notice. Applications never change saved sites. What happens next, and what you can do:
                 <ul>
                     <li>About five seconds after the application’s last value, the site is checked. If it is the same place as a saved site (within about 30 m, and 1 m in elevation), the mount is linked to that saved site, once any slew or drift alignment has ended. The notice then names the saved site, and no longer turns the mount amber.</li>
-                    <li>If the site has moved more than 50 km, is at 0, 0 or has a longitude that looks reversed, the notice asks you to check it, and comes back if you had closed it. The mount uses the site all the same, and with a wrong site its slews and limits can be wrong.</li>
+                    <li>If no saved site is at that place, and the site has moved more than 50 km, is at 0, 0 or has a longitude that looks reversed, the notice asks you to check it, and comes back if you had closed it. The mount uses the site all the same, and with a wrong site its slews and limits can be wrong.</li>
                     <li>If the site is wrong, press <strong>Go back</strong> in the notice: the mount returns to the saved site it used before, and the notice and its amber colour end. The button is off while the mount is slewing or parked, or a drift alignment is running.</li>
-                    <li>If the notice has no such button, or is gone because the server was restarted, choose the saved site in the mount’s <strong>Setup</strong> and press <strong>Save settings</strong>. If the mount is still amber, mark the notice read on the <strong>Notices</strong> page.</li>
+                    <li>If the site is wrong and the notice has no such button, or is gone because the server was restarted, choose the right saved site in the mount’s <strong>Setup</strong>, or choose <strong>Custom</strong> and type the values, and press <strong>Save settings</strong>. If the mount is still amber, mark the notice read on the <strong>Notices</strong> page.</li>
                     <li>If the site is right and you want to keep it for later, press <strong>Save as new site</strong> in the mount’s <strong>Setup</strong>.</li>
                     <li>To stop it happening again, set the right site in the application, or untick <strong>Let applications change the site</strong> and press <strong>Save settings</strong>: the application then gets an error when it writes a site.</li>
                 </ul>
@@ -459,7 +459,7 @@
             <dt>Checks</dt>
             <dd>Link state, data freshness, poll rate, round-trip time, link errors, pulse latency, pulse accuracy while guiding, notices, limits, configuration, the computer’s clock, and any the driver adds. A check that cannot be made is unknown and is ignored.</dd>
             <dt>Notices and colour</dt>
-            <dd>Only some notices colour a mount: those of that mount about something no other check measures. A lasting one colours until it ends, a one-off for 1 minute or until read, and a safety stop stays red until read. The emergency stop and STOP ALL colour nothing.</dd>
+            <dd>Only some notices colour a mount: those of that mount about something no other check measures. A lasting one colours until it ends, a one-off for 1 minute or until read, a site changed by an application until read or put right, and a safety stop stays red until read. The emergency stop and STOP ALL colour nothing.</dd>
             <dt>Thresholds</dt>
             <dd>A mount’s <strong>Setup</strong> has <strong>Health thresholds</strong>: where each figure turns amber and red, and <strong>Reset to defaults</strong>. They are saved with the mount’s other settings.</dd>
         </dl>
