@@ -157,9 +157,9 @@
             <dt>Präfix</dt>
             <dd>Was die Stimme vor jeder Ansage der Montierung sagt: anfangs ihre Nummer. Geben Sie bis zu 20 eigene Zeichen ein, oder lassen Sie das Feld leer, damit nichts vorangestellt wird.</dd>
             <dt>Anzeigen</dt>
-            <dd>Auf der Registerkarte <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster. Zwei weitere Anzeigen zeigen aus den gelesenen Positionen, wie schnell sich jede Achse wirklich dreht, als Vielfaches der siderischen Geschwindigkeit und in Grad pro Sekunde: farbig nach Stillstand, Nachführung, Guiding oder Schwenk und rot, mit Meldung, wenn sich eine Achse dreht, die stillstehen sollte, oder nicht mit dem eingestellten Tempo nachführt. Ein ST4-Autoguider arbeitet an diesem Programm vorbei; seine langen Impulse können so erscheinen. Bei einer deutschen Montierung zeigt die Wendewinkelanzeige das Fenster zwischen ihnen und zählt bis zur Grenze herunter. Die Anzeige Abstand zur Grenze zeigt, wie weit die nächste Grenze ist und welche, mit einem Balken von 0 bis 45°: grün über 15°, gelb von 5° bis 15°, rot unter 5°.</dd>
+            <dd>Auf dem Reiter <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster. Zwei weitere Anzeigen zeigen aus den gelesenen Positionen, wie schnell sich jede Achse wirklich dreht, als Vielfaches der siderischen Geschwindigkeit und in Grad pro Sekunde: farbig nach Stillstand, Nachführung, Guiding oder Schwenk und rot, mit Meldung, wenn sich eine Achse dreht, die stillstehen sollte, oder nicht mit dem eingestellten Tempo nachführt. Ein ST4-Autoguider arbeitet an diesem Programm vorbei; seine langen Impulse können so erscheinen. Bei einer deutschen Montierung zeigt die Wendewinkelanzeige das Fenster zwischen ihnen und zählt bis zur Grenze herunter. Die Anzeige Abstand zur Grenze zeigt, wie weit die nächste Grenze ist und welche, mit einem Balken von 0 bis 45°: grün über 15°, gelb von 5° bis 15°, rot unter 5°.</dd>
             <dt>3D-Modell</dt>
-            <dd>Auf der Registerkarte <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Tubus, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite kann Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Grundstellung, Korrektur, Pierseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
+            <dd>Auf dem Reiter <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Tubus, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite kann Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Ausgangsposition, Korrektur, Säulenseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
         </dl>
     </section>
 
@@ -213,7 +213,7 @@
                 Begrenzung</strong> schaltet sie ab.</dd>
             <dt>Wendewinkel östlich des Meridians, Wendewinkel westlich des Meridians</dt>
             <dd>Wie weit eine deutsche Montierung über den Meridian hinaus darf, 15°, falls nicht geändert. Die Nachführung hält an der Grenze an. Eine Meldung nennt die überschrittene Grenze auf Englisch: „east hour angle limit“ ist der Wendewinkel östlich des Meridians, „west hour angle limit“ der Wendewinkel westlich des Meridians. Beim Nachführen kommt zu beiden die Nachführgrenze am Meridian hinzu.</dd>
-            <dt>Grenzen aktiv</dt>
+            <dt>Grenzen ein</dt>
             <dd>Ausgeschaltet überschreitet eine nachführende oder bewegte Montierung jede Grenze. Schwenks und Synchronisationen werden weiterhin geprüft.</dd>
             <dt>Nachführgrenze am Meridian</dt>
             <dd>Wie weit eine deutsche Montierung über den Wendewinkel hinaus nachführen darf, 0°, falls nicht geändert.</dd>
@@ -254,7 +254,7 @@
         <dt>Teleskop</dt>
         <dd>Größen, nach denen ASCOM-Anwendungen fragen: die Öffnung, hier in Millimetern und für die Anwendung in Metern, daraus wird die Öffnungsfläche berechnet, und die Brennweite. Die Feldblende des Okulars und die Sensorgröße der Kamera gehen in den Rechner der Spiralsuche ein. Eine leere Größe ist unbekannt: ASCOM meldet die Eigenschaft als nicht implementiert. Name und Beschreibung für ASCOM-Anwendungen lassen sich ändern; leer ergibt die üblichen.</dd>
         <dt>Rückfragen und Tasten</dt>
-        <dd>Verbinden und Trennen auf diesen Seiten fragen immer zuerst nach. Parken und Home suchen können ebenfalls nachfragen, und Verbinden kann fragen, ob die Montierung in der Home-Position steht. Die Richtungstasten der Handsteuerung lassen sich während eines GoTo sperren, und das Aktualisierungsintervall einer azimutalen Montierung ist einstellbar. ASCOM-Anwendungen werden nie gefragt.</dd>
+        <dd>Verbinden und Trennen auf diesen Seiten fragen immer zuerst nach. Parken und Ausgangsposition suchen können ebenfalls nachfragen, und Verbinden kann fragen, ob die Montierung in der Home-Position steht. Die Richtungstasten der Handsteuerung lassen sich während eines GoTo sperren, und das Aktualisierungsintervall einer azimutalen Montierung ist einstellbar. ASCOM-Anwendungen werden nie gefragt.</dd>
         <dt>Kürzeste Impulse, Nachführversatz und GoTo-Genauigkeit</dt>
         <dd>In der Karte Raten: der kürzeste gesendete Guide-Impuls je Achse (ein kürzerer wird ausgelassen), ein Nachführversatz in Rektaszension und wie nah am Ziel ein GoTo endet. Die beiden, die die Nachführung ändern, der Versatz und der eigene RA-Nachführversatz einer Sky-Watcher in der Karte Erweitert, sollten nur zum Ausgleich einer bekannten Drift verändert werden.</dd>
             <dt>Sichtbare Reiter</dt>
@@ -568,7 +568,7 @@
             <dt>Koordinatenleiste</dt>
             <dd>Unter dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
                 darunter Zustand und Säulenseite. Ein Doppelklick auf die Rektaszension wechselt zwischen
-                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge. Neben der Pfeilerseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
+                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge. Neben der Säulenseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
             <dt>Koordinatenfenster</dt>
             <dd>Das Symbol rechts in der Koordinatenleiste öffnet sie in einem eigenen Fenster.</dd>
             <dt>Statusleiste</dt>
@@ -613,7 +613,7 @@
                 beginnt eine neue Spirale. Die Nachführung wird eingeschaltet. Beim Verlassen der Seite wird die Suche
                 verworfen.</dd>
             <dt>SdP umkehren</dt>
-            <dd>Auf der Aktionskarte, wie in GSServer: schwenkt nach Rückfrage von der anderen Pierseite auf dieselbe Position, innerhalb der Grenzen. Gabelmontierungen zeigen <strong>Über den Pol</strong>, azimutale <strong>Az-Seite umkehren</strong>. Nicht verfügbar im geparkten Zustand oder beim Schwenken. Ein Daumen hoch links in der gerahmten Schaltfläche zeigt, dass die Montierung jetzt umgeschlagen werden kann. Während des Umschlagens hat die Schaltfläche stattdessen ein großes Häkchen. Sonst ist sie schlicht.</dd>
+            <dd>Auf der Aktionskarte, wie in GSServer: schwenkt nach Rückfrage von der anderen Säulenseite auf dieselbe Position, innerhalb der Grenzen. Gabelmontierungen zeigen <strong>Über den Pol</strong>, azimutale <strong>Az-Seite umkehren</strong>. Nicht verfügbar im geparkten Zustand oder beim Schwenken. Ein Daumen hoch links in der gerahmten Schaltfläche zeigt, dass die Montierung jetzt umgeschlagen werden kann. Während des Umschlagens hat die Schaltfläche stattdessen ein großes Häkchen. Sonst ist sie schlicht.</dd>
             <dt>Geparkt</dt>
             <dd>Solange die Montierung geparkt ist, zeigt die Schaltfläche <strong>Parken</strong> der Aktionskarte ein großes Häkchen und einen Rahmen. Ebenso <strong>Ausgangsposition suchen</strong> während der Suche, <strong>Automatische Referenzfahrt</strong> während der Fahrt und <strong>Nachführung</strong>, solange sie an ist.</dd>
             <dt>Neu abgleichen</dt>
@@ -626,7 +626,7 @@
                 Klick sendet einen Impuls; gedrückt gehalten folgt nach jedem Impuls und seiner Pause der nächste, bis
                 Sie loslassen. Die Nachführung muss an sein.</dd>
             <dt>Plots</dt>
-            <dd>Die Registerkarte <strong>Plots</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
+            <dd>Der Reiter <strong>Plots</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
                 stehen alle Optionen. <strong>Positionen</strong> zeigt beide Achspositionen in Bogensekunden, Grad oder
                 Schritten; <strong>Normalisieren</strong> rechnet die Nachführrate aus Achse 1 heraus.
                 <strong>Impulse</strong> zeigt gesendete und abgelehnte Korrekturimpulse, die Abweichung der letzten
@@ -635,7 +635,7 @@
                 Fenster. <strong>Dec-Getriebespiel</strong> verlängert einen Dec-Impuls mit Richtungswechsel um so viele
                 Motorschritte, höchstens aber um eine Sekunde.</dd>
             <dt>Snap</dt>
-            <dd>Die Registerkarte <strong>Snap</strong> enthält die beiden Snap-Anschlüsse, die den Kameraverschluss auslösen;
+            <dd>Der Reiter <strong>Snap</strong> enthält die beiden Snap-Anschlüsse, die den Kameraverschluss auslösen;
                 die Montierung muss verbunden sein. Jeder Anschluss ist für die Belichtungszeit an, dann aus, wartet die
                 Pause und wiederholt sich. Mit <strong>Mit PHD2 dithern</strong> dithert PHD2 zwischen den Aufnahmen; ein
                 Fehler wird angezeigt und die Folge läuft weiter. Das Schließen des Fensters beendet sie nicht, das
