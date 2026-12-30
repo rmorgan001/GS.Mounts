@@ -1982,7 +1982,7 @@ Montierungen anhalten und beenden?</value></data>
     <value>Keine Daten</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Computer</value>
+    <value>Montierungsverbindung</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Telefon</value>
@@ -2268,7 +2268,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Stimme der Rundgänge</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>Die installierte Stimme, die die Rundgänge vorliest. „Vorlesen“ nutzt sie auf diesem Computer; „Standard“ ist die übliche Stimme des Computers</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Das zeigt das Telefon</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Die Taste Verbinden / Trennen fragt vorher nach. Die Taste mit den drei Strichen ist das Menü: Start, 3D-Modell, Polar-Seite, Anzeigen, Aktionen und Einstellungen; dort stehen die Verbindungen von Telefon und Computer und der Rotmodus für den Einsatz im Dunkeln. Meldungen, etwa dass die Montierung nicht verbunden ist, erscheinen unten in einer Leiste, wenn es eine gibt.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Das ist die eigene Seite des Telefons. Oben links steht die Nummer der Montierung: Tippen Sie darauf für eine Liste von 1 bis 6, um die Montierung zu wechseln. Die Taste Verbinden / Trennen fragt vorher nach. Die Taste mit den drei Strichen ist das Menü: Start, 3D-Modell, Polar-Seite, Anzeigen, Aktionen und Einstellungen; dort stehen die Anzeigen „Telefon“ und „Montierungsverbindung“ und der Rotmodus für den Einsatz im Dunkeln. Meldungen, etwa dass die Montierung nicht verbunden ist, erscheinen unten in einer Leiste, wenn es eine gibt.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Geschwindigkeit</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Wählen Sie, wie schnell sich die Montierung bewegt, bevor Sie das Steuerkreuz benutzen. Das sind die für diese Montierung eingerichteten Geschwindigkeiten.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Handsteuerung</value></data>
@@ -2824,7 +2824,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1} ausführen?</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>Aktionen öffnen: GoTo, Spiralsuche, Flip, Home, ReSync, Montierungsinfo und PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>Start</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>Einstellungen: Telefon und Computer mit der Montierung verbunden, und der Rotmodus</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Einstellungen: Verbindung des Telefons, Montierungsverbindung und der Rotmodus</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC ein</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC aus</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Auf der Startseite anzeigen</value></data>

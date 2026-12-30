@@ -1982,7 +1982,7 @@ Fermare le montature e uscire?</value></data>
     <value>Nessun dato</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Computer</value>
+    <value>Collegamento montatura</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Telefono</value>
@@ -2268,7 +2268,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voce delle visite</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voce installata che legge le visite ad alta voce. «Leggi ad alta voce» la usa su questo computer; «Predefinito» è la voce abituale del computer</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Cosa mostra il telefono</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina propria del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Il pulsante Connetti / Disconnetti chiede prima conferma. Il pulsante a tre barre è il menu: Pagina iniziale, modello 3D, pagina Polare, Indicatori, Azioni e Impostazioni, dove ci sono i collegamenti del telefono e del computer e la modalità rossa per il buio. I messaggi, come la montatura non collegata, compaiono in una barra in basso quando ce n’è uno.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>Questa è la pagina propria del telefono. In alto a sinistra c’è il numero della montatura: toccalo per un elenco da 1 a 6 e cambiare montatura. Il pulsante Connetti / Disconnetti chiede prima conferma. Il pulsante a tre barre è il menu: Pagina iniziale, modello 3D, pagina Polare, Indicatori, Azioni e Impostazioni, dove ci sono le spie Telefono e Collegamento montatura e la modalità rossa per il buio. I messaggi, come la montatura non collegata, compaiono in una barra in basso quando ce n’è uno.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Velocità</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Scegli a che velocità si muove la montatura prima di usare il tastierino. Sono le velocità impostate per questa montatura.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Pulsantiera</value></data>
@@ -2824,7 +2824,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HcActionAsk" xml:space="preserve"><value>{0}: {1}?</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>Apri le azioni: GoTo, ricerca a spirale, flip, home, ReSync, info montatura e PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>Pagina iniziale</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>Impostazioni: telefono e computer collegati alla montatura, e la modalità rossa</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Impostazioni: il collegamento del telefono, quello della montatura e la modalità rossa</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC attivo</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC spento</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Mostra nella pagina iniziale</value></data>

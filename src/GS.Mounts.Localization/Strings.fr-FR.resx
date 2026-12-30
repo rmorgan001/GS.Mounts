@@ -1982,7 +1982,7 @@ Arrêter les montures et quitter ?</value></data>
     <value>Pas de données</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>Ordinateur</value>
+    <value>Liaison monture</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>Téléphone</value>
@@ -2268,7 +2268,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourVoice" xml:space="preserve"><value>Voix des visites</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>La voix installée qui lit les visites à voix haute. « Lecture à voix haute » l’utilise sur cet ordinateur ; « Par défaut » est la voix habituelle de l’ordinateur</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>Ce que le téléphone affiche</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut à gauche, le numéro de la monture : touchez-le pour une liste de 1 à 6 et changer de monture. Le bouton Connecter / Déconnecter demande d’abord confirmation. Le bouton à trois barres est le menu : Accueil, modèle 3D, page Polaire, Cadrans, Actions et Réglages, où se trouvent les liaisons du téléphone et de l’ordinateur et le mode rouge pour le noir. Les messages, comme une monture non connectée, apparaissent dans une barre en bas quand il y en a un.</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>C’est la page propre au téléphone. En haut à gauche, le numéro de la monture : touchez-le pour une liste de 1 à 6 et changer de monture. Le bouton Connecter / Déconnecter demande d’abord confirmation. Le bouton à trois barres est le menu : Accueil, modèle 3D, page Polaire, Cadrans, Actions et Réglages, où se trouvent les voyants Téléphone et Liaison monture et le mode rouge pour le noir. Les messages, comme une monture non connectée, apparaissent dans une barre en bas quand il y en a un.</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>Vitesse</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>Choisissez la vitesse de déplacement de la monture avant d’utiliser le pavé. Ce sont les vitesses réglées pour cette monture.</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>Raquette de commande</value></data>
@@ -2824,7 +2824,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HcActionAsk" xml:space="preserve"><value>{0} : {1} ?</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>Ouvrir les actions : GoTo, recherche en spirale, flip, origine, ReSync, infos monture et PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>Accueil</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>Réglages : le téléphone et l’ordinateur connectés à la monture, et le mode rouge</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>Réglages : la liaison du téléphone, la liaison monture et le mode rouge</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC activé</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC désactivé</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>Afficher sur la page Accueil</value></data>

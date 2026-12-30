@@ -14,6 +14,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Changed
 
+- **Phone:** the line that read **Desktop** now reads **Mount link**. It shows the server's link to the mount, which the
+  phone's own connection keeps up, not whether a page at the desk is connected.
 - **The notice badge counts what you are looking at:** on a mount's pages and pop-out windows it counts that mount's unread notices, at every level, and opens that mount's tab of the **Notices** page; on the Notices page it follows the tab you choose; on the other pages it counts them all, as before. The ticks under **Notices** on a mount's **Setup** page now choose only which messages pop up in the corner of that mount's pages, and the tick for Information, which never pops up, is gone. So another mount's notices are no longer counted on a mount's pages; a critical one still pops up there while Critical is ticked.
 - **The Park button says when the mount is parked:** on the Actions card it reads **Parked** while the mount is parked, and **Park** when it is not.
 

@@ -3,7 +3,8 @@
 @using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.ViewModels
 
-@* Whether this phone is connected to the mount, and whether the desktop (the server) is: each a light and a word. *@
+@* Whether this phone is connected to the mount, and how the server's link to the mount is: each a light and a word. The
+   phone sees nothing of that link until it has connected itself. *@
 @{
     var state = View.State;
     var snap = state.Snapshot;
@@ -11,18 +12,18 @@
 <div class="hc-links" role="group" aria-label="@Text["Status"]">
     <div class="hc-link"><span class="hc-dot @(state.ConnectedHere ? "ok" : "bad")"></span><span class="hc-link-name">@Text["HcPhoneLink"]</span>
         <span class="hc-link-word">@Text[state.ConnectedHere ? "LinkConnected" : "HcNotConnectedWord"]</span></div>
-    <div class="hc-link"><span class="hc-dot @DesktopClass(snap, state.Stale)"></span><span class="hc-link-name">@Text["HcMountLink"]</span>
-        <span class="hc-link-word">@DesktopWord(snap, state.Stale)</span></div>
+    <div class="hc-link"><span class="hc-dot @MountClass(snap, state.Stale)"></span><span class="hc-link-name">@Text["HcMountLink"]</span>
+        <span class="hc-link-word">@MountWord(snap, state.Stale)</span></div>
 </div>
 
 @code {
     [Parameter, EditorRequired]
     public MountDashboardViewModel View { get; set; } = default!;
 
-    /// <summary>The light for the desktop: green while the link is up and current, amber if it is trouble or out of date.</summary>
-    public static string DesktopClass(MountSnapshot? snap, bool stale) =>
+    /// <summary>The mount's light: green while the link is up and current, amber if it is trouble or out of date.</summary>
+    public static string MountClass(MountSnapshot? snap, bool stale) =>
         snap is null ? "bad" : stale || snap.Link != LinkState.Connected ? "wait" : "ok";
 
-    private string DesktopWord(MountSnapshot? snap, bool stale) =>
+    private string MountWord(MountSnapshot? snap, bool stale) =>
         snap is null ? Text["HcNotConnectedWord"] : stale ? Text["HcNoData"] : Text["Link" + snap.Link];
 }

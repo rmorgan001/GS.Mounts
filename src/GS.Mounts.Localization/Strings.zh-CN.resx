@@ -1982,7 +1982,7 @@
     <value>无数据</value>
   </data>
   <data name="HcMountLink" xml:space="preserve">
-    <value>电脑</value>
+    <value>赤道仪链路</value>
   </data>
   <data name="HcPhoneLink" xml:space="preserve">
     <value>手机</value>
@@ -2268,7 +2268,7 @@
   <data name="TourVoice" xml:space="preserve"><value>导览语音</value></data>
   <data name="HintTourVoice" xml:space="preserve"><value>朗读导览所用的已安装语音。“朗读”在这台电脑上使用它；“默认”是电脑的常用语音</value></data>
   <data name="TourPhoneHandStatusTitle" xml:space="preserve"><value>手机上显示的内容</value></data>
-  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪的编号：点按可在 1 到 6 的列表中切换赤道仪。“连接 / 断开”按钮会先询问。三条横线的按钮是菜单：主页、3D 模型、极轴页面、仪表、操作和设置，其中有手机和电脑的连接状态以及夜间使用的红色模式。消息（例如赤道仪未连接）有时会显示在底部的栏中。</value></data>
+  <data name="TourPhoneHandStatusBody" xml:space="preserve"><value>这是手机自己的页面。左上角是赤道仪的编号：点按可在 1 到 6 的列表中切换赤道仪。“连接 / 断开”按钮会先询问。三条横线的按钮是菜单：主页、3D 模型、极轴页面、仪表、操作和设置，其中有“手机”和“赤道仪链路”两个状态灯以及夜间使用的红色模式。消息（例如赤道仪未连接）有时会显示在底部的栏中。</value></data>
   <data name="TourPhoneHandRatesTitle" xml:space="preserve"><value>速率</value></data>
   <data name="TourPhoneHandRatesBody" xml:space="preserve"><value>使用方向键之前，先选择赤道仪的移动速度。这些是为这台赤道仪设置的速率。</value></data>
   <data name="TourPhoneHandPadTitle" xml:space="preserve"><value>手控器</value></data>
@@ -2824,7 +2824,7 @@
   <data name="HcActionAsk" xml:space="preserve"><value>{0}：{1}？</value></data>
   <data name="HintHcActions" xml:space="preserve"><value>打开操作：GoTo、螺旋搜索、翻转、回零、ReSync、赤道仪信息和 PEC</value></data>
   <data name="HcHome" xml:space="preserve"><value>主页</value></data>
-  <data name="HintHcSettings" xml:space="preserve"><value>设置：手机和电脑与赤道仪的连接，以及红色模式</value></data>
+  <data name="HintHcSettings" xml:space="preserve"><value>设置：手机连接、赤道仪链路和红色模式</value></data>
   <data name="PPecOn" xml:space="preserve"><value>PPEC 开</value></data>
   <data name="PPecOff" xml:space="preserve"><value>PPEC 关</value></data>
   <data name="HcShowOnHome" xml:space="preserve"><value>在主页上显示</value></data>
