@@ -3396,6 +3396,8 @@ Fermare le montature e uscire?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano): {0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>L’ascensione retta deve essere un numero da 0 a 24 ore</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>La declinazione deve essere un numero da -90 a 90 gradi</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>Test del meridiano</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>Comunica al simulatore che si trova in una posizione di parcheggio di prova, così la sua posizione vi salta subito; attiva l’inseguimento; e compila la finestra GoTo con un bersaglio appena a est del meridiano, dove premi tu stesso «Punta».</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>Partenza da un parcheggio sul lato ovest del pilastro, contrappeso quasi orizzontale</value></data>

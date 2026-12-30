@@ -639,12 +639,14 @@ main .hand-window { zoom: 1; }
 main .confirm-backdrop, .hand-window .confirm-backdrop { zoom: 1; }
 
 /* ===== The GoTo dialog: framed in the accent, not the red of a stop ===== */
-.confirm.goto-dialog { border-color: var(--green); }
+/* One width whatever the line says, so that the buttons stay where they are. */
+.confirm.goto-dialog { border-color: var(--green); box-sizing: border-box; width: min(27rem, 100%); }
 .goto-dialog h3 { margin: 0 0 .8rem; }
 .goto-dialog h3 small { margin-left: .4rem; color: var(--mare); font-weight: 400; }
 .goto-dialog label { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
 .goto-dialog input { width: 11rem; }
-.goto-dialog .row { margin-top: .8rem; }
+/* Named with .confirm, to outweigh the margin every dialog's row is given further down. */
+.confirm.goto-dialog .row { margin-top: .8rem; }
 /* Room for three lines, so that the buttons stay where they are as it comes and goes. */
 .goto-dialog .goto-side { max-width: 24rem; min-height: 4.2em; margin: .8rem 0 0; font-size: .85rem; font-weight: 400; line-height: 1.4; }
 .goto-dialog button.go:not(:disabled) { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }

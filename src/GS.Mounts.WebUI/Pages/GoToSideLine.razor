@@ -17,8 +17,14 @@
 
     private (string RightAscension, string Declination) Typed => (View.TargetRightAscension, View.TargetDeclination);
 
+    // A box that cannot be used is named at once; an empty one only when the target is used.
+    private string? Fault => MountDashboardViewModel.TargetFault(
+        View.TargetRightAscension is { Length: > 0 } rightAscension ? rightAscension : "0",
+        View.TargetDeclination is { Length: > 0 } declination ? declination : "0");
+
     // Nothing is said of coordinates other than those in the boxes.
-    private string Line => _of != Typed || _seen is not { } seen ? ""
+    private string Line => Fault is { } fault ? Text[fault]
+        : _of != Typed || _seen is not { } seen ? ""
         : seen.Problem ?? Text["GoToWillEnd", $"pier{seen.Side}",
             Text[seen.CounterweightUp ? "GoToCounterweightUp" : "GoToCounterweightDown"].Value,
             seen.TurnsOver ? Text["GoToTurnsOver", Why(seen)].Value : Why(seen)];

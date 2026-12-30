@@ -231,6 +231,21 @@ public sealed class AlertTests : IDisposable
 
     // ---- Errors from the log ----------------------------------------------------------------------------
 
+    // A refused command is logged with the exception's name, which tells whoever pressed the button nothing.
+    [Theory]
+    [InlineData("SlewException: Tracking must be on", "Tracking must be on")]
+    [InlineData("InvalidOperationException: The mount is parked", "The mount is parked")]
+    // A fault that is not a refusal keeps its name: without it the words may say nothing.
+    [InlineData("NullReferenceException: Object reference not set", "NullReferenceException: Object reference not set")]
+    public void The_notice_of_a_refusal_says_why_without_the_exception_s_name(string logged, string said)
+    {
+        _alerts.LogError(new MonitorEntry(
+            _time.Now.UtcDateTime, 0, 1, 1, MonitorDevice.Ui, MonitorCategory.Interface, MonitorType.Error, 1,
+            "Slew", logged));
+
+        _alerts.All().ShouldHaveSingleItem().Message.ShouldBe(said);
+    }
+
     [Fact]
     public void An_error_logged_by_anything_else_becomes_one_alert_and_an_alert_s_own_entry_does_not()
     {

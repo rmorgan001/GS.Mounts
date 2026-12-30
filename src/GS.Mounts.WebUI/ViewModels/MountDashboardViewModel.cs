@@ -103,6 +103,14 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
+    /// <summary>
+    /// The key of the words for what is wrong with a target as typed, by its box; null when both can be used.
+    /// </summary>
+    public static string? TargetFault(string rightAscension, string declination) =>
+        !Within(rightAscension, RightAscensionBox, out _) ? "GoToRaRange"
+        : !Within(declination, DeclinationBox, out _) ? "GoToDecRange"
+        : null;
+
     /// <summary>The park positions to choose from: Default first, then the mount's saved ones.</summary>
     public IReadOnlyList<ParkChoice> ParkChoices =>
         DefaultPark.Choices(State.Parking?.Positions ?? [], State.UsualPark);
@@ -1192,10 +1200,19 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         TaskScheduler.Default);
 
     private EquatorialCoordinates Target() => new(
-        Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));
+        Number(TargetRightAscension, "Right ascension", RightAscensionBox),
+        Number(TargetDeclination, "Declination", DeclinationBox));
 
-    private static double Number(string text, string name) =>
-        TryNumber(text, out var value) ? value : throw new FormatException($"{name} must be a number");
+    // What each box of a target may hold.
+    private static readonly (double Least, double Most) RightAscensionBox = (0, 24), DeclinationBox = (-90, 90);
+
+    private static double Number(string text, string name, (double Least, double Most) box) =>
+        Within(text, box, out var value)
+            ? value
+            : throw new FormatException($"{name} must be a number from {box.Least} to {box.Most}");
+
+    private static bool Within(string text, (double Least, double Most) box, out double value) =>
+        TryNumber(text, out value) && value >= box.Least && value <= box.Most;
 
     private static bool TryNumber(string text, out double value) =>
         CoordinateText.TryParseNumber(text, CultureInfo.CurrentCulture, out value);

@@ -3396,6 +3396,8 @@
   <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>望远镜将转到赤道仪的另一侧（中天翻转）：{0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>赤经必须是 0 到 24 小时之间的数</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>赤纬必须是 -90 到 90 度之间的数</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>中天测试</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>告知模拟器它位于一个测试停靠位置，因此其位置会立即跳到那里；开启跟踪；并在 GoTo 对话框中填入子午线以东不远的目标，由您自己按下“转向”。</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>从立柱西侧的停靠位置开始，配重接近水平</value></data>

@@ -114,6 +114,29 @@ public sealed class GotoSidePreviewTests : IDisposable
             turnsOver ? text["GoToTurnsOver", text[reason].Value].Value : text[reason].Value];
     }
 
+    // What cannot be used is said in a sentence that names its box, not in an exception's words.
+    [Theory]
+    [InlineData(0, "25", "GoToRaRange")]
+    [InlineData(0, "abc", "GoToRaRange")]
+    [InlineData(1, "95", "GoToDecRange")]
+    public async Task The_dialog_says_what_is_wrong_with_a_box_as_it_is_typed_and_when_it_is_used(
+        int box, string typed, string key)
+    {
+        var view = Open();
+        await Show(view);
+        await TypeRightAscension(0.5);
+        await Type(1, "40");
+        await Type(box, typed);
+        var words = _services.GetRequiredService<IStringLocalizer<Strings>>()[key].Value;
+        await LineBecomes(words);
+
+        await _page.Press(elements => elements.Single(element => element.Is("go")));
+
+        WebUtility.HtmlDecode((await _page.Read()).Html).ShouldContain(words);
+        // The pop-up takes this.
+        view.ErrorMessage.ShouldNotBeNull().ShouldNotContain("Parameter");
+    }
+
     [Fact]
     public async Task The_dialog_says_where_the_GoTo_will_end_as_the_coordinates_are_typed()
     {
@@ -154,7 +177,7 @@ public sealed class GotoSidePreviewTests : IDisposable
     }
 
     [Fact]
-    public async Task With_coordinates_that_cannot_be_read_the_dialog_says_nothing()
+    public async Task With_a_box_still_empty_the_dialog_says_nothing()
     {
         var view = Open();
         await Show(view);
@@ -162,7 +185,7 @@ public sealed class GotoSidePreviewTests : IDisposable
         await Type(1, "40");
         await LineBecomes(Words(Layer.SideOfPier, "GoToCounterweightDown", "GoToReasonKeepCurrent"));
 
-        await Type(1, "north");
+        await Type(1, "");
 
         await LineBecomes("");
         view.PreviewGoTo(view.TargetRightAscension, view.TargetDeclination).ShouldBeNull();

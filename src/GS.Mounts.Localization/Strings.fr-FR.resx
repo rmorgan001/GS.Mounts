@@ -3396,6 +3396,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>le chemin le plus court, comme choisi sur la page Réglages</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’autre côté atteindrait trop tôt la limite du méridien</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>le télescope passera de l’autre côté de la monture (un retournement au méridien) : {0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>L’ascension droite doit être un nombre de 0 à 24 heures</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>La déclinaison doit être un nombre de -90 à 90 degrés</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>Test du méridien</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>Indique au simulateur qu’il est à une position de parc de test, si bien que sa position y saute aussitôt ; active le suivi ; et remplit la fenêtre GoTo avec une cible juste à l’est du méridien, où vous appuyez vous-même sur « Pointer ».</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>Départ d’une position de parc du côté ouest du pilier, contrepoids presque à l’horizontale</value></data>

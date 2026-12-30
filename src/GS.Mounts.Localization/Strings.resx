@@ -3396,6 +3396,8 @@ Stop the mounts and exit?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
+  <data name="GoToRaRange" xml:space="preserve"><value>Right ascension must be a number from 0 to 24 hours</value></data>
+  <data name="GoToDecRange" xml:space="preserve"><value>Declination must be a number from -90 to 90 degrees</value></data>
   <data name="MeridianTest" xml:space="preserve"><value>Meridian test</value></data>
   <data name="HintMeridianTest" xml:space="preserve"><value>Tells the Simulator that it stands at a test park, so its position jumps there at once; switches tracking on; and fills in the GoTo dialog with a target just east of the meridian, where you press Slew yourself.</value></data>
   <data name="MeridianTestParkWest" xml:space="preserve"><value>Start at a park on the west side of the pier, counterweight almost level</value></data>
