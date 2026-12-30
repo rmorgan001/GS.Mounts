@@ -108,11 +108,24 @@ public sealed class PointingLayerSlewProblemTests
             h.Layer.SlewToCoordinates(target);
 
             preview.ShouldBe(new SlewPreview(
-                null, h.Layer.SideOfPier, up, reason, guarded, preview.MinutesAhead), $"{west} {latitude}");
+                null, h.Layer.SideOfPier, up, reason, guarded, preview.MinutesAhead, TurnsOver: !up), $"{west} {latitude}");
             GotoSideLayerTests.Letter(h).ShouldBe(up ? 'U' : 'N', $"{west} {latitude}");
             // The ten degrees left on the side that is kept, at 15.04 degrees an hour.
             if (up) preview.MinutesAhead.ShouldNotBeNull().ShouldBe(39.9, 0.1);
         }
+    }
+
+    // The side read at the pole turns on a hair, so a GoTo to one half of the sky would seem a flip.
+    [Fact]
+    public void From_home_no_GoTo_is_said_to_turn_the_mount_over()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Tracking = true;
+
+        var (east, west) = (h.Layer.PreviewSlew(h.At(-2, 20)), h.Layer.PreviewSlew(h.At(2, 20)));
+
+        east.Side.ShouldNotBe(west.Side);
+        (east.TurnsOver, west.TurnsOver).ShouldBe((false, false));
     }
 
     [Fact]

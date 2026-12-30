@@ -3351,4 +3351,5 @@
   <data name="GoToReasonSmallMove" xml:space="preserve"><value>小幅移动，因此保持当前侧</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>望远镜将转到赤道仪的另一侧（中天翻转）：{0}</value></data>
 </root>

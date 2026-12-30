@@ -3351,4 +3351,5 @@ Fermare le montature e uscire?</value></data>
   <data name="GoToReasonSmallMove" xml:space="preserve"><value>un movimento breve, quindi mantiene il lato attuale</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano): {0}</value></data>
 </root>

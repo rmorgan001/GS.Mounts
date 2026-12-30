@@ -3351,4 +3351,5 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GoToReasonSmallMove" xml:space="preserve"><value>un petit déplacement, donc le côté actuel est gardé</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>le chemin le plus court, comme choisi sur la page Réglages</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’autre côté atteindrait trop tôt la limite du méridien</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>le télescope passera de l’autre côté de la monture (un retournement au méridien) : {0}</value></data>
 </root>

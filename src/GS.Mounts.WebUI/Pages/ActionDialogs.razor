@@ -10,12 +10,13 @@
         <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
             <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
             <FieldHelp About="@(Text["RightAscension"])" Note="@Text["TipGoToRa"]">
-                <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" @bind:event="oninput" /></label>
+                <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" @bind:event="oninput" @bind:after="View.ClearError" /></label>
             </FieldHelp>
             <FieldHelp About="@(Text["Declination"])" Note="@Text["TipGoToDec"]">
-                <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" @bind:event="oninput" /></label>
+                <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" @bind:event="oninput" @bind:after="View.ClearError" /></label>
             </FieldHelp>
-            @if (View.State.Mode == AlignmentMode.GermanPolar)
+            @* A refusal stands in its place until a box is changed: it may be for the same reason. *@
+            @if (View.State.Mode == AlignmentMode.GermanPolar && View.ErrorMessage is null)
             {
                 <GoToSideLine View="View" />
             }

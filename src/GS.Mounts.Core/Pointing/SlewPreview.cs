@@ -26,5 +26,10 @@ namespace GS.Mounts.Core.Pointing;
 /// <param name="MinutesAhead">
 /// The minutes of tracking from there to the meridian limit; null when nothing is done at one.
 /// </param>
+/// <param name="TurnsOver">
+/// A German mount would end on the other side from where it stands: a meridian flip. Not so from or to the pole, where
+/// it has no side.
+/// </param>
 public sealed record SlewPreview(
-    string? Problem, PierSide Side, bool CounterweightUp, SideReason? Reason, bool Guarded, double? MinutesAhead);
+    string? Problem, PierSide Side, bool CounterweightUp, SideReason? Reason, bool Guarded, double? MinutesAhead,
+    bool TurnsOver = false);

@@ -21,7 +21,9 @@
     private string Line => _of != Typed || _seen is not { } seen ? ""
         : seen.Problem ?? Text["GoToWillEnd", $"pier{seen.Side}",
             Text[seen.CounterweightUp ? "GoToCounterweightUp" : "GoToCounterweightDown"].Value,
-            Text["GoToReason" + seen.Reason].Value];
+            seen.TurnsOver ? Text["GoToTurnsOver", Why(seen)].Value : Why(seen)];
+
+    private string Why(SlewPreview seen) => Text["GoToReason" + seen.Reason];
 
     // With each key typed, and each time the page draws itself again: so it follows the mount and its settings too.
     protected override Task OnParametersSetAsync() => Look();

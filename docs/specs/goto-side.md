@@ -708,3 +708,8 @@ wording there differs from the wording above, use the words there.
   an exponent. The phone's boxes and a sync are read in the same way (Task 12).
 - 2026-12-29: `GetGotoSide` has the number 22 but stands last in `IMountApi`, as programs built before find the
   members by their place (Task 12).
+- 2026-12-29: where the GoTo would end on the other side from where the mount stands, the dialog's line says so before the
+  reason: "the mount will turn over (a meridian flip)". `SlewPreview` holds it as `TurnsOver`, worked out from the same
+  position as the rest. It is not said from home or the pole, nor of a target at the pole, where the mount has no side.
+  `GetGotoSide` does not give it: a program compares with `SideOfPier`. While the refusal of a pressed Slew is shown the
+  line is not; a change in a box takes the refusal away and brings the line back (Task 12).

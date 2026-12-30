@@ -107,10 +107,11 @@ public sealed class GotoSidePreviewTests : IDisposable
         _page.Failures.ShouldBeEmpty();
     }
 
-    private string Words(PierSide side, string counterweight, string reason)
+    private string Words(PierSide side, string counterweight, string reason, bool turnsOver = false)
     {
         var text = _services.GetRequiredService<IStringLocalizer<Strings>>();
-        return text["GoToWillEnd", $"pier{side}", text[counterweight].Value, text[reason].Value];
+        return text["GoToWillEnd", $"pier{side}", text[counterweight].Value,
+            turnsOver ? text["GoToTurnsOver", text[reason].Value].Value : text[reason].Value];
     }
 
     [Fact]
@@ -123,11 +124,27 @@ public sealed class GotoSidePreviewTests : IDisposable
         await Type(1, "40");
         await LineBecomes(Words(here, "GoToCounterweightDown", "GoToReasonKeepCurrent"));
 
-        // Two hours past the meridian there is one way to point, from the other side.
+        // Two hours short of the meridian there is one way to point.
+        await TypeRightAscension(-2);
+        await LineBecomes(Words(here, "GoToCounterweightDown", "GoToReasonOutsideLimits"));
+        Layer.Slewing.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task The_dialog_says_that_the_mount_will_turn_over_when_it_will_and_only_then()
+    {
+        await Show(Open());
+        var here = Layer.SideOfPier;
+        await Type(1, "40");
+
+        await TypeRightAscension(-2);
+        await LineBecomes(Words(here, "GoToCounterweightDown", "GoToReasonOutsideLimits"));
+
+        // Two hours past the meridian it can point only from the other side.
         await TypeRightAscension(2);
         await LineBecomes(Words(
-            here == PierSide.East ? PierSide.West : PierSide.East, "GoToCounterweightDown", "GoToReasonOutsideLimits"));
-        Layer.Slewing.ShouldBeFalse();
+            here == PierSide.East ? PierSide.West : PierSide.East, "GoToCounterweightDown", "GoToReasonOutsideLimits",
+            turnsOver: true));
     }
 
     [Fact]

@@ -1369,7 +1369,7 @@ public sealed class PointingLayer : IDisposable
                 var goal = SlewGoal.Equatorial(
                     _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, choice);
                 RequireReachable(goal, measured);
-                return Preview(goal.Decision!, LimitsOf(choice));
+                return Preview(goal.Choice!, LimitsOf(choice));
             }
         }
         catch (Exception e) when (e is SlewException or InvalidOperationException or ObjectDisposedException
@@ -1380,8 +1380,9 @@ public sealed class PointingLayer : IDisposable
     }
 
     // The minutes are counted as the log and the limit gauge count them.
-    private SlewPreview Preview(SideDecision decision, SideLimits limits)
+    private SlewPreview Preview(SlewChoice choice, SideLimits limits)
     {
+        var decision = choice.Decision;
         var there = decision.Target;
         var german = _geometry.Options.Mode == AlignmentMode.GermanPolar;
         double? minutes = german && limits.LimitActs && limits.DegreesPerMinute > 0
@@ -1390,7 +1391,8 @@ public sealed class PointingLayer : IDisposable
             : null;
         return new SlewPreview(
             null, AltAz ? PierSide.Unknown : _geometry.SideOfPier(_geometry.MountToApp(there)),
-            _geometry.IsCounterweightUp(there), decision.Reason, decision.Guarded, minutes);
+            _geometry.IsCounterweightUp(there), decision.Reason, decision.Guarded, minutes,
+            _geometry.TurnsOver(choice.From, there));
     }
 
     // How a GoTo has its side of the pier chosen: by a rule of the caller's, or by the mount's setting and with the

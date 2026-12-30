@@ -3351,4 +3351,5 @@ Stop the mounts and exit?</value></data>
   <data name="GoToReasonSmallMove" xml:space="preserve"><value>a small move, so it keeps the current side</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
 </root>
