@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 40 passed, 29 run in part, 30 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 42 passed, 27 run in part, 30 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,16 +17,16 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-six have
-passed: 22 in section 1, all of section 2, the one in section 3 and two in section 4. Seventeen are run in part: twelve
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-eight have
+passed: 24 in section 1, all of section 2, the one in section 3 and two in section 4. Fifteen are run in part: ten
 in section 1, three in section 4 and two in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
 2. **At the desk, on the simulator** (section 1): "A program's flip, and the log" with NINA, then what is left under
-   "GoTo side near the meridian". How NINA asks for a flip has not been seen yet, and it bears on which option suits
-   you.
+   "GoTo side near the meridian". How NINA asks for a flip was seen on 2026-12-30: it tells the mount to change side,
+   which works with every option tried (all but **Shortest move**).
 3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
@@ -39,13 +39,13 @@ code for them. These steps start with what could move a mount wrongly, not at th
 
 No mount is needed. A simulator slot will do.
 
-- [ ] **Menu Items (new in 0.1.16).** Open two windows, a browser and the desktop window. In Server Settings, under
+- [x] **Menu Items (new in 0.1.16).** Open two windows, a browser and the desktop window. In Server Settings, under
   **Menu Items**, untick **Logs** and **GS Mount 3** and press **Save settings**. Both go from the menu in both
   windows without a reload, with the menu folded and open. Type `/logs` after the address in the browser: the page
   opens. Tick them again and save: both are back in both windows.
-  *Run in part, 2026-12-30, in two browser tabs, with **GS Mount 1** in place of GS Mount 3, which was already unticked:
-  both entries went from both tabs within a second and came back the same way, and `/logs` opened by its address. Still
-  to do: the desktop window.*
+  *Passed, 2026-12-30, first in two browser tabs, with **GS Mount 1** in place of GS Mount 3, which was already unticked:
+  both entries went from both tabs within a second and came back the same way, and `/logs` opened by its address. Then
+  in the desktop window: both went and came back without a reload, with the menu folded and open.*
 - [ ] **A hidden mount that is connected (new in 0.1.16).** Under **Menu Items** untick a simulator mount and save. Open
   a second window and leave it on another page. Connect the mount from its page, which its name on the Overview page
   opens: it comes into the menu of both windows within a few seconds, without a reload. **STOP ALL MOUNTS** stops it
@@ -68,8 +68,11 @@ No mount is needed. A simulator slot will do.
   step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
   setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
   If you read German, French, Italian or Chinese, look at one of them too.
-  *Run in part, 2026-12-30: the three help topics say what they should, in English. Still to do: the desktop window
-  without **Overview**, and another language.*
+  *Run in part, 2026-12-30: the three help topics say what they should, in English. In the desktop window without
+  **Overview** the tour ran to its end, its step on the menu true ("To start with, the menu has Overview"); the wizard's
+  **Cancel**, then **Discard**, led to the Overview page; ticked again, the entry opened it. Seen beside it: the wizard's
+  guide card lies over the **Cancel** button of the question "Discard what the wizard has so far?". Still to do: another
+  language.*
 - [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
@@ -288,7 +291,7 @@ press **Find home**: the test moves the mount without slewing it.
   GSServer's meridian options off it offers no tracking limit, and says that GSServer does nothing at its meridian limit
   and that this mount's own choice is left as it is. Nothing was applied. Still to do: 15 with **Turn off tracking**
   or **Park** set in GSServer.*
-- [ ] **A program's flip, and the log (new in 0.1.16).** Connect your imaging program to the simulator and choose
+- [x] **A program's flip, and the log (new in 0.1.16).** Connect your imaging program to the simulator and choose
   **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
   and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
   change side, the mount turns over once, and in the session log `SideOfPierRequest`, `SideOfPierChanged` and
@@ -296,10 +299,14 @@ press **Find home**: the test moves the mount without slewing it.
   turns and there is no `SideOfPierRequest`, though the program says that it did its flip, it sends the GoTo again:
   that is not a fault. Choose **Normal side** and try again: the mount turns over at the GoTo. Make a support package:
   it holds `GotoSide.txt`, with the settings line and the latest choices of side.
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script as the program. Asked to change side
-  after the crossing, the mount turned over once; the three log lines came in order with the same number, the last
-  "completed". With **Normal side** the same GoTo sent again turned it over. The package holds `GotoSide.txt` as
-  described. Still to do: an imaging program of your own.*
+  *On the Simulator (Mount 1), 2026-12-30, with a PowerShell script as the program. Asked to change side after
+  the crossing, the mount turned over once; the three log lines came in order with the same number, the last "completed".
+  With **Normal side** the same GoTo sent again turned it over. The package holds `GotoSide.txt` as described.*
+  *Passed with NINA (3.2) the same day, by a sequence with its Meridian Flip trigger and no camera, so without centring. NINA
+  tells the mount to change side: about a minute after the crossing, as set, it turned tracking off, turned it on again
+  a few seconds later, and set the side of pier. The three log lines came with the same number, "completed" after 48 seconds,
+  and the mount turned over once. NINA then sent the GoTo to the target, and the mount stayed on the new side. It went
+  the same way with **Normal side** and with **Keep current side**.*
 - [ ] **GetGotoSide from a script (new in 0.1.16).** With GS Mounts installed and the simulator connected and tracking,
   run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with the simulator's number), `$m.Connect()` and
   `$m.GetGotoSide(5.5, 20)`. The script has to connect for itself, though the page has the mount connected: the number
@@ -647,10 +654,12 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 
 - [ ] Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the axis was told to
-  stop 1.0 second after the script was killed. Still to do: NINA, and a real mount.*
+  stop 1.0 second after the script was killed. With NINA (3.2), ended while its **W** was held at 4°/s: the axis was at rest 1.3
+  seconds later. Still to do: a real mount.*
 - [ ] Start a move from NINA and suspend its process: the axis stops at the timeout.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: stopped after 10
-  seconds without a call, as set. Still to do: NINA, and a real mount.*
+  seconds without a call, as set. With NINA (3.2), suspended while its **S** was held at 4°/s: the stop came 10 seconds after
+  its last call, with a notice that names NINA. Still to do: a real mount.*
 - [ ] Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager (a
   warning comes about 3 minutes later, a park at about 5) and watch the bar under the mount's name: an amber shield
   says the watchdog is armed, then counts down in red, then says what it did and how long ago. The mount's health
@@ -659,7 +668,8 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   minutes after the last call, the park began at 5. The bar was amber while armed, and afterwards said "Watchdog parked
   the mount" and how long ago. In the log, health went to warning at the first alert and back to ok once the messages
   were closed. In a second run, with the warning at 4 minutes, the countdown was red ("Parking in 3:51") with **Keep
-  going** beside it, which put it back to amber. Still to do: NINA, and a real mount.*
+  going** beside it, which put it back to amber. With NINA (3.2): the warning came at 3 minutes and the park began at 5. The amber
+  shield was seen; the red countdown and the health were not looked at in that run. Still to do: a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
 - [x] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
@@ -670,9 +680,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 - [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
   end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
   confirmed that it stopped".
-  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA and a rate offset of
-  0.5 seconds of right ascension a second: the axis stopped, tracking went on, and no such notice came. Still to do:
-  NINA, and a real mount.*
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA and a rate offset of 0.5
+  seconds of right ascension a second: the axis stopped, tracking went on, and no such notice came. With NINA (3.2), ended
+  while its **W** was held at 4°/s, the same. Still to do: a real mount.*
 - [ ] **The watchdog parks at Default** (new in 0.1.16). Keep a hand on the power switch. Before anything else, press
   **Export settings** on the mount's Setup page, and note how the watchdog is set. On that page tick **Watch the
   clients of this mount**, set **Then** to **Park the mount** and pick **Default** in the list under it, with the gone
@@ -687,7 +697,7 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the first half went as
   described, and the notice says "Parked at Default". The second half too, on Mount 2 (Simulator, a fork) with no saved
   position: the warning came at 3 minutes, and at 5 tracking stopped, "and no park position is saved". **Import settings**
-  was not used. Still to do: NINA, and a real mount.*
+  was not used. The first half with NINA (3.2) went as described, with "Parked at Default". Still to do: a real mount.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
@@ -808,8 +818,9 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] **A NINA flip under Keep current side (new in 0.1.16).** With **GoTo side near the meridian** at **Keep current
   side** and a hand on the power switch, let NINA image a target through the meridian and do its meridian flip. Note
   whether the mount turns over once, ends with the counterweight down and NINA goes on with the target, or whether
-  NINA says that no flip is needed. Send the session log: it shows how NINA asked for the flip, which has not been
-  seen yet.
+  NINA says that no flip is needed. Send the session log: it shows how NINA asked for the flip.
+  *Seen at the desk, on the simulator, 2026-12-30: NINA asked for the other side of the pier, and the mount turned over
+  once. No camera was used. This test is still to do.*
 - [ ] **A NINA flip under Normal side, keep for small moves (new in 0.1.16).** The same with that option. When NINA
   centres the target, before and after the flip, the mount does not turn over for a small correction. Send the session
   log.
