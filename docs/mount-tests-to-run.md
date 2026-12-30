@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 20 passed, 18 run in part, 61 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 21 passed, 22 run in part, 56 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,8 +17,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Twenty have passed
-and ten are run in part, nearly all in section 1. Two more, in section 1, are marked "new after
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Twenty-one have passed
+and fourteen are run in part: eleven in section 1, two in section 4 and one in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -42,13 +42,21 @@ No mount is needed. A simulator slot will do.
   **Menu Items**, untick **Logs** and **GS Mount 3** and press **Save settings**. Both go from the menu in both
   windows without a reload, with the menu folded and open. Type `/logs` after the address in the browser: the page
   opens. Tick them again and save: both are back in both windows.
+  *Run in part, 2026-12-30, in two browser tabs, with **GS Mount 1** in place of GS Mount 3, which was already unticked:
+  both entries went from both tabs within a second and came back the same way, and `/logs` opened by its address. Still
+  to do: the desktop window.*
 - [ ] **A hidden mount that is connected (new in 0.1.16).** Under **Menu Items** untick a simulator mount and save. Open
   a second window and leave it on another page. Connect the mount from its page, which its name on the Overview page
   opens: it comes into the menu of both windows within a few seconds, without a reload. **STOP ALL MOUNTS** stops it
   while it moves. Disconnect it: it goes from both menus within a few seconds, and its row on the Overview page stays.
   Tick it again and save.
-- [ ] **Tours with items hidden (new in 0.1.16).** Under **Menu Items** untick **Logs** and save. Start the tour of the
+  *Run in part on the Simulator (Mount 1), 2026-12-30, in two browser tabs: it came into both menus within about 3 seconds
+  of connecting and went about 2 seconds after disconnecting; its row on the Overview page stayed. Still to do: **STOP ALL
+  MOUNTS**, left out because a real mount is set up on the same server.*
+- [x] **Tours with items hidden (new in 0.1.16).** Under **Menu Items** untick **Logs** and save. Start the tour of the
   Logs page from the **Tour** button: it still opens the page and runs to its end. Tick it again and save.
+  *Passed, 2026-12-30, started from the Sites page: all nine cards. Seen beside it: the Logs page says "newest first", but
+  a saved log is listed oldest first, as the tour's last card says ("The newest are last").*
 - [x] **The Menu Items card on a narrow page (new in 0.1.16).** Open Server Settings in a browser window made as narrow
   as a phone, then in a wide one with the left menu folded. In both, the card's twelve boxes and their words are whole,
   nothing overlaps, and the **?** opens its note where it can be read. Do it in French too, which has the longest words.
@@ -59,6 +67,8 @@ No mount is needed. A simulator slot will do.
   step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
   setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
   If you read German, French, Italian or Chinese, look at one of them too.
+  *Run in part, 2026-12-30: the three help topics say what they should, in English. Still to do: the desktop window
+  without **Overview**, and another language.*
 - [ ] **A limit parks the mount where it already stands (new in 0.1.16).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
@@ -473,6 +483,13 @@ A simulator slot will do, unless the test names the mount.
   on the Setup page was passed. Read each as it comes: while the first is unread, the second takes its place, with a
   count of 2. After that, the session log has two `Limit:` lines for each stop, with Asked `Phone` in the first of the
   two.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page at 4°/s. It stopped at
+  195.09° in the west and -15.22° in the east, each side was named rightly, and the second notice took the first one's
+  place and went on counting. But the page does not grey the arrow, and each new press outward moved the mount further:
+  one more in the west added 0.8°, and five more in the east took it from 0.2° to 2.1° past the limit. Slower rates, the
+  horizon limit and a program's `MoveAxis` do the same. See `bug-arrows-creep-past-limit.md`. Still to do: the phone.*
+  *Run in part on the Simulator (Mount 1), 2026-12-30, from the hand control on the mount's page: two lines for each stop,
+  "LimitStop" and "LimitRest", with Asked `Page` in the first. Still to do: the phone.*
 - [ ] **The warning that no flip has come, on the screen and the phone (new in 0.1.16).** With phone alerts on and
   **Limit hit** among them, use a German simulator slot, connected and unparked: **Flip Angle West of meridian (°)** 3,
   **Meridian tracking limit** 0°, **Limits On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side
@@ -555,7 +572,8 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA. The warning came 3
   minutes after the last call, the park began at 5. The bar was amber while armed, and afterwards said "Watchdog parked
   the mount" and how long ago. In the log, health went to warning at the first alert and back to ok once the messages
-  were closed. The red countdown was not looked at. Still to do: that, NINA, and a real mount.*
+  were closed. In a second run, with the warning at 4 minutes, the countdown was red ("Parking in 3:51") with **Keep
+  going** beside it, which put it back to amber. Still to do: NINA, and a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
 - [ ] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
