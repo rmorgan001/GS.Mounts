@@ -85,10 +85,10 @@ public sealed class SitePushes(SessionServices services, int slot) : IDisposable
                 var known = _known;
                 if (known is { Latest: null, Saving: null }) return null;
                 var site = services.Settings.GetSlot(slot).Site;
-                // A save that began or ended meanwhile: the site read may be of a push not looked at.
-                if (!ReferenceEquals(known, _known)) continue;
                 if (known.Saving is { } saving && Stands(saving, site)) return saving;
-                return known.Latest is { } latest && Stands(latest, site) ? latest : null;
+                if (known.Latest is { } latest && Stands(latest, site)) return latest;
+                // Looked at again only if a client wrote between the two reads: the site is then a later push's.
+                if (ReferenceEquals(known, _known)) return null;
             }
         }
     }
@@ -108,6 +108,7 @@ public sealed class SitePushes(SessionServices services, int slot) : IDisposable
         lock (_gate)
         {
             SitePush? made = null;
+            var returned = false;
             try
             {
                 // Laid over the site as it is when saved, so that another value written meanwhile stays.
@@ -128,21 +129,26 @@ public sealed class SitePushes(SessionServices services, int slot) : IDisposable
                     _known = _known with { Saving = made };
                     return s with { Site = made.Left };
                 });
+                returned = true;
             }
-            catch when (made is not null)
+            finally
             {
-                // Saved all the same, if it was one of those told of the save that failed. If not, there is no push.
-                _known = new(Stands(made, settings.GetSlot(slot).Site) ? made : _known.Latest, null);
-                throw;
+                // A save that throws may have saved all the same, if it was one of those told of it that failed. If
+                // not, what was remembered stays.
+                if (made is not null)
+                    _known = new(
+                        returned || Stands(made, settings.GetSlot(slot).Site) ? made : _known.Latest, null);
             }
-            if (made is null) return false;
-            _known = new(made, null);
-            return true;
+            return made is not null;
         }
     }
 
     /// <summary>Forgets the push: its notice ends with the session.</summary>
-    public void Dispose() => _known = new(null, null);
+    public void Dispose()
+    {
+        // After a save under way, which would otherwise put its push back.
+        lock (_gate) _known = new(null, null);
+    }
 
     // The latest push, if this is more of it: the same client's, begun no more than 60 seconds ago, and the site as it
     // left it. Called with _gate held.
@@ -152,14 +158,19 @@ public sealed class SitePushes(SessionServices services, int slot) : IDisposable
             ? push
             : null;
 
-    private SitePush Begun(long client, SlotSite? site, CustomSite was) => new()
+    private SitePush Begun(long client, SlotSite? site, CustomSite was)
     {
-        Client = client, ClientName = $"ASCOM client {client}", Name = PushedSiteName.Of(_time.GetLocalNow()),
-        Started = _time.GetTimestamp(), From = site, FromValues = was,
-        SiteBefore = site is { Mode: SiteMode.Linked } ? site.SiteId : site?.SiteBefore,
-        // Until the client's change is laid over them.
-        Left = SlotSite.Of(was), Values = was
-    };
+        // .NET keeps the time zone it first read: a user who travels may have changed the computer's since.
+        TimeZoneInfo.ClearCachedData();
+        return new SitePush
+        {
+            Client = client, ClientName = $"ASCOM client {client}", Name = PushedSiteName.Of(_time.GetLocalNow()),
+            Started = _time.GetTimestamp(), From = site, FromValues = was,
+            SiteBefore = site is { Mode: SiteMode.Linked } ? site.SiteId : site?.SiteBefore,
+            // Until the client's change is laid over them.
+            Left = SlotSite.Of(was), Values = was
+        };
+    }
 
     // The slot's site is what the push left. Horizons are compared point by point: a record compares the lists
     // themselves, and the settings give out a new one each time they are read.

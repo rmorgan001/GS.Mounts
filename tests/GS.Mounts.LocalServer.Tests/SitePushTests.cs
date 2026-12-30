@@ -227,7 +227,7 @@ public sealed class SitePushTests : IDisposable
     [Fact]
     public void A_save_that_fails_leaves_no_push()
     {
-        var settings = new FullDisk(_h.Settings) { Full = true };
+        var settings = new TestSettings(_h.Settings) { Full = true };
         var telescope = Telescope(settings);
 
         Should.Throw<Exception>(() => telescope.SiteLatitude = 49.1).Message.ShouldContain("The disk is full");
@@ -262,6 +262,24 @@ public sealed class SitePushTests : IDisposable
 
         seen.ShouldNotBeNull().Name.ShouldBe("Site (12-29 16-42-05)");
         (seen.Values.LatitudeDeg, seen.Values.LongitudeDeg).ShouldBe((49.1, 12.2));
+    }
+
+    // A page that knows of the push before, and is held up until the client's next call has run to its end.
+    [Fact]
+    public void A_push_is_found_by_a_reader_held_up_between_its_two_reads()
+    {
+        var settings = new TestSettings(_h.Settings);
+        // On its own, so that nothing but the reader reads these settings.
+        using var pushes = new SitePushes(_h.Services with { Settings = settings, SiteTime = _time }, 1);
+        ISiteManager sites = _h.Sites;
+        pushes.Change(1, _h.Settings, s => sites.OwnCopy(s.Site)!, own => own with { LatitudeDeg = 49.1 });
+        settings.BeforeRead = () => pushes.Change(
+            1, _h.Settings, s => sites.OwnCopy(s.Site)!, own => own with { LongitudeDeg = 12.2 });
+
+        var seen = pushes.Standing;
+
+        settings.BeforeRead.ShouldBeNull();
+        seen.ShouldNotBeNull().Values.LongitudeDeg.ShouldBe(12.2);
     }
 
     [Fact]
@@ -324,10 +342,16 @@ public sealed class SitePushTests : IDisposable
         Name.ShouldBe("Site (12-29 16-42-10)");
     }
 
-    /// <summary>Settings that cannot be saved while the disk is full: a change is worked out, then lost.</summary>
-    private sealed class FullDisk(ISettingsService inner) : ISettingsService
+    /// <summary>
+    /// Settings that cannot be saved while the disk is full: a change is worked out, then lost. Something can be made
+    /// to happen before the next read.
+    /// </summary>
+    private sealed class TestSettings(ISettingsService inner) : ISettingsService
     {
         public bool Full { get; set; }
+
+        /// <summary>Done once, before the next read of a slot is answered.</summary>
+        public Action? BeforeRead { get; set; }
 
         public ServerSettings Server => inner.Server;
         public string? Warning => inner.Warning;
@@ -345,7 +369,13 @@ public sealed class SitePushTests : IDisposable
             remove => inner.ServerChanged -= value;
         }
 
-        public SlotSettings GetSlot(int slot) => inner.GetSlot(slot);
+        public SlotSettings GetSlot(int slot)
+        {
+            var first = BeforeRead;
+            BeforeRead = null;
+            first?.Invoke();
+            return inner.GetSlot(slot);
+        }
 
         public void UpdateSlot(int slot, SlotSettings settings) => inner.UpdateSlot(slot, settings);
 
