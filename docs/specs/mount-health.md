@@ -120,8 +120,8 @@ Rules (owner):
 4. Acknowledging removes an Event's colour, not an unresolved Condition's.
 5. **(call, 2026-12-30)** A client's change of the site colours for as long as it stands and is unread, not for 1 minute;
    once it has ended it colours no more, and stays in the list as unread as it was. It ends only within the same run of
-   the server: after a restart no push stands, so an unread one colours until it is read, also if the site is then
-   changed on a page.
+   the server: after a restart no push stands, so an unread one can still colour until it is read, also if the site is
+   then changed on a page.
 
 **(call)** "Acknowledge" is Mark read. An Event or Critical that happens again after being read colours again, without
 becoming unread. Saved notices keep their effect across a restart; one saved by an older version takes its impact from

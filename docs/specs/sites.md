@@ -97,7 +97,7 @@ Added Dec 24, from the review.
   When the judging adds a warning or a link, the words change: a notice closed before then shows again, and an alert
   already read is raised anew. A push that is judged and found to be neither says nothing new. The alert ends when the
   user goes back or the site is changed on a page. Neither is sent to a phone. A restart of the server ends the notice
-  and its button, but not the alert, which colours the mount until it is read (`mount-health.md`).
+  and its button, but not the alert, which can still colour the mount until it is read (`mount-health.md`).
 - allowClientSiteChanges false: setters throw InvalidOperationException.
 - While a stage of the slot's drift alignment runs, a setter that would change the site throws InvalidOperationException
   too (added Dec 25); one that writes what is there already changes nothing, as ever, and is not refused.
