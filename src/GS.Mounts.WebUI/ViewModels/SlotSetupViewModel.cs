@@ -422,11 +422,6 @@ public sealed class SlotSetupViewModel : ObservableObject
         && (saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver)
             || ShownMode != HemisphereTurn.ModeOf(saved));
 
-    /// <summary>
-    /// The saved park positions are not shown, and go with a save: they were made for the mount as it was before.
-    /// </summary>
-    public bool PositionsSetAside => _positionsSetAside;
-
     // What names Default stays, as Default is worked out for the mount there will be.
     private static SlotSettings WithoutPositions(SlotSettings slot)
     {

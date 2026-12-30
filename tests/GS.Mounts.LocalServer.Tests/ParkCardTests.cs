@@ -21,7 +21,10 @@ using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
+using SlotSetup = GS.Mounts.LocalServer.Web.SlotSetup;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -289,6 +292,64 @@ public sealed class ParkCardTests : IDisposable
         view.ErrorMessage.ShouldNotBeNull();
         Saved.Name.ShouldBe("Roof");
         Saved.Positions.ShouldBe([Park("Roof", 70, 60)]);
+    }
+
+    // The mount would take the command and write over the saved choice: the phone has it open, or it answers again.
+    [Theory]
+    [InlineData(true, "The mount is not connected")]
+    [InlineData(false, "The mount's position is out of date")]
+    public void Set_park_here_without_a_position_on_the_page_leaves_the_saved_choice_alone(bool phoneOnly, string says)
+    {
+        var (dash, _) = View(connected: false, Park("Roof", 70, 60));
+        dash.ChoosePark("Roof");
+        var (panel, meddle) = MeddledPanel.Around(Directory.Panel(1));
+        if (phoneOnly)
+        {
+            Directory.PhonePanel(1).Connect();
+        }
+        else
+        {
+            panel.Connect();
+            meddle.Report = state => state with { Stale = true };
+        }
+        var view = new ParkViewModel(panel);
+
+        view.SetHere("Default").ShouldBeFalse();
+
+        view.ErrorMessage.ShouldBe(says);
+        Saved.Name.ShouldBe("Roof");
+        Saved.Positions.ShouldBe([Park("Roof", 70, 60)]);
+    }
+
+    // The type is locked while connected, so it was chosen before, and the list shows Default alone.
+    [Fact]
+    public async Task Set_park_here_with_a_new_type_not_yet_saved_leaves_the_saved_choice_alone()
+    {
+        var (dash, view) = View(connected: false, Park("Roof", 70, 60));
+        dash.ChoosePark("Roof");
+        var setup = Setup();
+        setup.SetField("mountType", "Polar");
+        setup.AcceptType();
+        setup.ParkName.ShouldBe("Default");
+        dash.ConnectCommand.Execute(null);
+        dash.ErrorMessage.ShouldBeNull();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        using var page = new TestRenderer(services);
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<ParkCard>(0);
+            builder.AddComponentParameter(1, nameof(ParkCard.View), setup);
+            builder.AddComponentParameter(2, nameof(ParkCard.Parks), view);
+            builder.AddComponentParameter(3, nameof(ParkCard.Slot), 1);
+            builder.CloseComponent();
+        });
+
+        await page.Fire((await page.Read()).Elements.Single(e => e.Name == "button" && e.Inner == "Set park here"));
+
+        page.Failures.ShouldBeEmpty();
+        view.ErrorMessage.ShouldBeNull();
+        Saved.Positions.Select(p => p.Name).ShouldBe(["Roof", "Default1"]);
+        Saved.Positions[0].ShouldBe(Park("Roof", 70, 60));
     }
 
     // ---- The pages -------------------------------------------------------------------------------------

@@ -104,10 +104,11 @@
         return false;
     });
 
-    // The position shown is the one meant, saved or not. Set aside for another kind of mount, none of them is shown.
+    // The position shown in the list is the one meant, saved or not. With another mount type chosen and not yet saved
+    // that is Default, whatever the saved choice is.
     private Task SetHere()
     {
-        var shown = View.PositionsSetAside ? null : View.ParkName;
+        var shown = View.ParkName;
         return Do(() => Parks.SetHere(shown));
     }
 
