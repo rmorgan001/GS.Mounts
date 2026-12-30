@@ -79,6 +79,30 @@ Marked sure and left in place:
 - C D5: a merge; only this test has the refusal to start a capture while the mount's own correction is on.
 - C D9: the counterpart writes the keys out itself and does not go through `MissingKey` and `MeasurementMissingKey`.
 
+### 2026-12-30: the ones marked likely
+
+The owner asked about them, and then: "yes, remove the 16 and merge". Each was compared with its counterpart, by
+reading: 16 could go as they stood (17 cases), 23 could go once a line is added to the test that stays, and 4 are to
+be kept. The 16 are gone. The 23 have not been taken.
+
+| Test removed (class) | What stays for it |
+|---|---|
+| AlertHealth: A_logged_error_of_a_mount_is_an_event... | the repeated error; an event colours for one minute |
+| Alert: Clearing_read_from_the_page_keeps_what_is_still_so | NoticeService and Alert: clearing and reading |
+| VersionChangeAlert: Not_acknowledged_it_is_raised_again... | Three_starts_without_acknowledging... |
+| VersionChangeAlert: Acknowledged_after_it_was_raised_again... | the other three acknowledging tests |
+| ClosingMarksRead: With_the_setting_off_a_closed_message... and the `true` row | The_X_of_a_message_box... |
+| ClosingMarksRead: With_the_setting_off_closing_a_corner_message... | The_X_of_a_corner_message... |
+| PhoneReview: A_channel_switched_off_sends_nothing... | the two "No_cleared" tests of a channel off |
+| PhoneReview: Many_messages_held_by_a_limit_go_as_one | Alerts_that_came_while_a_limit_held_the_channel... |
+| Voice: The_server_s_voice_switch_is_on_unless_turned_off | Beep: The_settings_page_keeps_the_voice_switch |
+| VoiceArea: Every_area_is_spoken_unless_turned_off | the two tests of the Voice section's boxes |
+| GuidedTour: Tours_are_on_unless_switched_off | The_settings_page_keeps_the_switch |
+| GuidedTour: The_server_settings_offer_the_switch | ...offer_the_wizard_guide_beside_the_tours |
+| EnvironmentFile: the `C:\Program Files` row and the empty-name row | NameMask (Infrastructure) |
+| PecFormat: A_damaged_curve_file_is_logged_and_left_out... | the `{ not json` row, and two asserts of the log line |
+| PerformanceAction: The_five_actions_are_listed_in_order | PointingModelSwitch and Telescope: the action list |
+
 ## Totals
 
 | What | Findings | Test cases that could go |

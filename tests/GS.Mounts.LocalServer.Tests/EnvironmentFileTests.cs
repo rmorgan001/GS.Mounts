@@ -56,14 +56,12 @@ public sealed class EnvironmentFileTests : IDisposable
     [Theory]
     [InlineData("Selene", "S****e")]
     [InlineData("Al", "Al")]
-    [InlineData("", "")]
     public void A_name_keeps_its_first_and_last_letters(string name, string masked) =>
         EnvironmentFile.Mask(name).ShouldBe(masked);
 
     [Theory]
     [InlineData(@"C:\users\Selene", @"C:\users\S****e")]
     [InlineData(@"C:\Users\Selene\a;D:\Users\Another\b", @"C:\Users\S****e\a;D:\Users\A*****r\b")]
-    [InlineData(@"C:\Program Files", @"C:\Program Files")]
     public void Every_user_s_name_in_a_path_is_masked(string path, string masked) =>
         EnvironmentFile.MaskPath(path).ShouldBe(masked);
 

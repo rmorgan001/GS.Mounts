@@ -308,20 +308,6 @@ public sealed class PhoneReviewTests : IDisposable
     }
 
     [Fact]
-    public async Task Many_messages_held_by_a_limit_go_as_one()
-    {
-        var box = Box(_webhook);
-        _webhook.Answer = _ => Says(SendOutcome.RateLimited, _time.Now.UtcDateTime.AddHours(2));
-        for (var i = 1; i <= 6; i++) box.Post(Message(i));
-        await Pass(box, TimeSpan.FromSeconds(1));
-        var delivered = Up(_webhook);
-
-        await Pass(box, TimeSpan.FromHours(3));
-
-        delivered.ShouldHaveSingleItem().Title.ShouldContain("6 alerts");
-    }
-
-    [Fact]
     public async Task A_clock_set_back_does_not_hold_a_retry()
     {
         var box = Box();
@@ -334,21 +320,6 @@ public sealed class PhoneReviewTests : IDisposable
         await Minutes(box, 3);
 
         delivered.Count.ShouldBe(1);
-    }
-
-    [Fact]
-    public async Task A_channel_switched_off_sends_nothing_that_was_waiting()
-    {
-        var box = Box();
-        Down();
-        box.Post(Message(severity: AlertSeverity.Critical));
-        await Pass(box, TimeSpan.FromSeconds(3));
-        var delivered = Up();
-
-        box.Drop();
-        await Minutes(box, 10);
-
-        delivered.ShouldBeEmpty();
     }
 
     [Fact]
