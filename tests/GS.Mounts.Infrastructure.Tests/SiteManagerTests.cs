@@ -181,6 +181,18 @@ public sealed class SiteManagerTests : IDisposable
         Open().Create(Input()).Id.ShouldBe(8);
     }
 
+    // A program's push gave slot 1 its own copy, and Go back still wants the site it used before.
+    [Fact]
+    public void A_number_kept_as_the_site_before_is_not_given_out_again()
+    {
+        _settings.UpdateSlot(1, s => s with
+        {
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 1, LongitudeDeg = 2 }) with { SiteBefore = 7 }
+        });
+
+        Open().Create(Input()).Id.ShouldBe(8);
+    }
+
     [Theory]
     [InlineData("", 0, 0, 0, "Name")]
     [InlineData("   ", 0, 0, 0, "Name")]

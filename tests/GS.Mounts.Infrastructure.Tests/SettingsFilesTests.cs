@@ -372,6 +372,52 @@ public sealed class SettingsFilesTests : IDisposable
         ((int)read["maximumRate"]!, (int)read["version"]!, read.ContainsKey("speed")).ShouldBe((7, 2, false));
     }
 
+    // ---- The site before a program's push ----------------------------------------------------------------
+
+    private static SlotSite Copy(int? before) =>
+        SlotSite.Of(new CustomSite { LatitudeDeg = 48, LongitudeDeg = 11 }) with { SiteBefore = before };
+
+    // Read as a restart reads it: by a new service, from the file.
+    private int? SiteBeforeAfterARestart() => new SettingsService(_folder.File("data")).GetSlot(1).Site!.SiteBefore;
+
+    [Fact]
+    public void The_site_before_a_push_survives_a_restart()
+    {
+        _settings.UpdateSlot(1, Mount(1) with { Site = Copy(7) });
+        SiteBeforeAfterARestart().ShouldBe(7);
+
+        _settings.UpdateSlot(1, s => s with { Site = Copy(null) });
+
+        SiteBeforeAfterARestart().ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_file_without_a_site_before_reads_as_none()
+    {
+        _settings.UpdateSlot(1, Mount(1) with { Site = Copy(null) });
+        var path = Path.Combine(_folder.File("data"), "settings.json");
+        var file = JsonNode.Parse(File.ReadAllText(path))!;
+        var site = file["slots"]!.AsArray().Single(s => (int)s!["slot"]! == 1)!["site"]!.AsObject();
+        site.Remove("siteBefore");
+        File.WriteAllText(path, file.ToJsonString());
+
+        SiteBeforeAfterARestart().ShouldBeNull();
+    }
+
+    // A saved site's number means nothing elsewhere.
+    [Fact]
+    public void A_mount_file_does_not_carry_the_number_of_the_site_before()
+    {
+        _settings.UpdateSlot(1, Mount(1) with { Site = Copy(7) });
+
+        var file = JsonNode.Parse(Files.ExportSlot(1))!;
+
+        file["slot"]!["site"]!["siteBefore"].ShouldBeNull();
+        file["slot"]!["site"]!["siteBefore"] = 7;
+        Files.ImportSlot(2, file.ToJsonString());
+        _settings.GetSlot(2).Site!.SiteBefore.ShouldBeNull();
+    }
+
     // ---- The server ------------------------------------------------------------------------------------
 
     [Fact]

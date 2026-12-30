@@ -29,6 +29,9 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Linked: slot uses the site's current values; site updates apply live to every linked slot (after any slew in
   progress, and on a mount whose drift alignment is running a stage, when the stage has ended: added Dec 25).
 - Custom: own values, same validation.
+- A Custom setting may also carry "siteBefore": the number of the saved site the slot used before a program's push gave
+  it this copy, else null. Any other change of the slot's site drops it, a mount's settings file does not carry it, and
+  the number is not given to a new site.
 - Linked -> Custom pre-fills from the site. "Save as new site" creates a site from custom values and links the slot.
 - siteId not found: warning on Overview; slot cannot connect until a site is chosen.
 

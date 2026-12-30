@@ -235,13 +235,15 @@ public sealed class SiteManager : ISiteManager
             };
     }
 
-    // An id no site has had: past the stored next one, every entry in the file and every link a slot holds.
+    // An id no site has had: past the stored next one, every entry in the file, every link a slot holds and every
+    // site a slot used before a program's push.
     private int Following(int stored, IEnumerable<Site> sites, IEnumerable<JsonNode?> unusable)
     {
         var used = sites.Select(s => s.Id)
             .Concat(unusable.Select(Id).OfType<int>())
             .Concat(Enumerable.Range(1, SlotSettings.SlotCount)
-                .Select(slot => _settings.GetSlot(slot).Site?.SiteId).OfType<int>())
+                .Select(slot => _settings.GetSlot(slot).Site)
+                .SelectMany(site => new[] { site?.SiteId, site?.SiteBefore }).OfType<int>())
             .ToHashSet();
         var next = Math.Max(Math.Max(stored, 1), used.DefaultIfEmpty(0).Max() + 1L);
         // Past the highest number there is none: the lowest that nothing in the files uses.

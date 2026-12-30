@@ -73,11 +73,17 @@ public sealed record CustomSite
     /// The same place to within what writing it with fewer figures loses: about 30 m on the ground, and 1 m of height.
     /// </summary>
     public bool IsRoundingOf(CustomSite other) =>
-        Math.Abs(LatitudeDeg - other.LatitudeDeg) < 0.0003
-        && Math.Abs(Math.IEEERemainder(LongitudeDeg - other.LongitudeDeg, 360)) < 0.0003
-        && Math.Abs(ElevationM - other.ElevationM) < 1
+        IsSamePlaceAs(other)
         && this with { LatitudeDeg = 0, LongitudeDeg = 0, ElevationM = 0 }
         == other with { LatitudeDeg = 0, LongitudeDeg = 0, ElevationM = 0 };
+
+    /// <summary>
+    /// The limits of <see cref="IsRoundingOf"/> for the place alone: name, temperature and horizon are not compared.
+    /// </summary>
+    public bool IsSamePlaceAs(CustomSite other) =>
+        Math.Abs(LatitudeDeg - other.LatitudeDeg) < 0.0003
+        && Math.Abs(Math.IEEERemainder(LongitudeDeg - other.LongitudeDeg, 360)) < 0.0003
+        && Math.Abs(ElevationM - other.ElevationM) < 1;
 
     /// <summary>The site as the sky calculations use it.</summary>
     public ObservingSite ToObservingSite() => new(LatitudeDeg, LongitudeDeg, ElevationM, TemperatureC);
@@ -102,6 +108,13 @@ public sealed record SlotSite
 
     /// <summary>The slot's own values, when not.</summary>
     public CustomSite? Custom { get; init; }
+
+    /// <summary>
+    /// The saved site a mount used before a client's push gave it this copy; null if none is known. A link or a copy
+    /// made anew has none, so a change of the site anywhere else drops it. It is written to the settings file when it
+    /// is null too: a key left out of a save would come back from the old file.
+    /// </summary>
+    public int? SiteBefore { get; init; }
 
     /// <summary>A link to a saved site.</summary>
     public static SlotSite LinkedTo(int id) => new() { Mode = SiteMode.Linked, SiteId = id };

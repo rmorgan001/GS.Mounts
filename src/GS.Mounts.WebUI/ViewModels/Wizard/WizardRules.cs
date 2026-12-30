@@ -16,6 +16,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
@@ -238,9 +239,7 @@ public static class WizardRules
     /// The longitude meant when its sign disagrees with the computer's time zone by more than three hours, or null.
     /// </summary>
     public static double? SuggestedLongitude(double longitude, TimeSpan utcOffset) =>
-        Math.Abs(longitude / 15 - utcOffset.TotalHours) > 3 && Math.Abs(-longitude / 15 - utcOffset.TotalHours) <= 3
-            ? -longitude
-            : null;
+        SiteCheck.SuggestedLongitude(longitude, utcOffset);
 
     /// <summary>The step, 1 to 4, that shows a problem with a setting.</summary>
     public static int StepOf(string problemField) => problemField.Split('.', '[')[0] switch

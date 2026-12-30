@@ -52,6 +52,7 @@ public sealed class SettingsFiles(
                 Site = SlotSite.Of(CustomSite.From(place) with { Horizon = sites.Get(id)?.Horizon })
             };
         }
+        saved = saved with { Site = WithoutSiteBefore(saved.Site) };
         var file = new JsonObject
         {
             ["type"] = MountType, ["version"] = Version, ["slot"] = SettingsJson.ToNode(saved)
@@ -100,8 +101,12 @@ public sealed class SettingsFiles(
         Require(SettingsValidator.Check(read).Concat(SettingsReader.NamingNoSavedDefault(read)));
         if (read.IsConfigured && !drivers.Contains(read.DriverId!))
             throw new SettingsException($"The file's driver, {read.DriverId}, is not installed");
-        return read with { Site = Linked(read.Site, SavedSite(file)) };
+        return read with { Site = WithoutSiteBefore(Linked(read.Site, SavedSite(file))) };
     }
+
+    // The site used before a program's push is known by its number, which means nothing in a file.
+    private static SlotSite? WithoutSiteBefore(SlotSite? site) =>
+        site is null ? null : site with { SiteBefore = null };
 
     // How the mount stands now is not something a file can say, whichever mount the file was written from: whether it
     // is parked, and what its step count counts from, which PEC holds its curves against.
