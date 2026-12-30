@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-29: 76 tests, 26 passed, 2 run in part, 48 not run. Test with release 0.1.15 or later; those marked
+On 2026-12-29: 84 tests, 26 passed, 2 run in part, 56 not run. Test with release 0.1.15 or later; those marked
 "after 0.1.15" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
@@ -67,6 +67,26 @@ No mount is needed. A simulator slot will do.
   data** in the tray's **Support** menu: it asks to restart now, and after that the banner is gone. The folder is still
   listed under **Recent support folders**: press it there, and the card says it will be used after a restart. Press
   **Use my own data** on the card to undo that. The Settings page tour has a **Developer** step.
+- [ ] **Menu Items (after 0.1.15).** Open two windows, a browser and the desktop window. In Server Settings, under
+  **Menu Items**, untick **Logs** and **GS Mount 3** and press **Save settings**. Both go from the menu in both
+  windows without a reload, with the menu folded and open. Type `/logs` after the address in the browser: the page
+  opens. Tick them again and save: both are back in both windows.
+- [ ] **A hidden mount that is connected (after 0.1.15).** Under **Menu Items** untick a simulator mount and save. Open
+  a second window and leave it on another page. Connect the mount from its page, which its name on the Overview page
+  opens: it comes into the menu of both windows within a few seconds, without a reload. **STOP ALL MOUNTS** stops it
+  while it moves. Disconnect it: it goes from both menus within a few seconds, and its row on the Overview page stays.
+  Tick it again and save.
+- [ ] **Tours with items hidden (after 0.1.15).** Under **Menu Items** untick **Logs** and save. Start the tour of the
+  Logs page from the **Tour** button: it still opens the page and runs to its end. Tick it again and save.
+- [ ] **The Menu Items card on a narrow page (after 0.1.15).** Open Server Settings in a browser window made as narrow
+  as a phone, then in a wide one with the left menu folded. In both, the card's twelve boxes and their words are whole,
+  nothing overlaps, and the **?** opens its note where it can be read. Do it in French too, which has the longest words.
+- [ ] **The help and the menu's tour (after 0.1.15).** In the help, "Server settings and logs" has **Menu Items**,
+  "Finding your way" lists the menu's entries as they are in the menu, and "Setup wizard" says what to do when Overview
+  is not in the menu. In the desktop window untick **Overview** and save. The tour of the window still runs, and its
+  step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
+  setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
+  If you read German, French, Italian or Chinese, look at one of them too.
 - [x] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
 - [x] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
@@ -79,6 +99,15 @@ No mount is needed. A simulator slot will do.
   *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
 - [x] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
   Sweeper.
+- [ ] **A limit parks the mount where it already stands (after 0.1.15).** On a simulator slot with a German mount and
+  tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
+  that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
+  well above the horizon. On the Setup page, under **Park**, press **Add**, name it Here, press **Use current
+  position**, then **Save**; leave **Park position** at **Default**. Tick **Limits On**, set **At the meridian limit**
+  to **Park** and **Park at** to Here, press **Save settings** and turn tracking on. The mount parks at once, a notice
+  says “The west hour angle limit was reached; parking at Here”, and **Park position** now reads Here while the mount
+  shows as parked. On a mount that keeps its position (not a simulator, which always starts at home and unparked):
+  restart the server and connect; it is still parked, **Park position** is Here, and the axis angles are as they were.
 
 **Two installers: settings kept by version (new in 0.1.14)**
 
@@ -243,6 +272,12 @@ A simulator slot will do, unless the test names the mount.
   button stays on top of each.
 - [ ] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
   is the one greyed, and the way back still works.
+- [ ] **The notice names the side (after 0.1.15).** Hold a direction into the east limit and read the notice on the
+  Notices page, then do the same into the west. They say “The east hour angle limit was passed; the mount was stopped”
+  and “The west hour angle limit was passed; the mount was stopped”: the side whose Flip Angle on the Setup page was
+  passed. Read each as it comes: while the first is unread, the second takes its place, with a count of 2.
+- [ ] **The log tells of a limit (after 0.1.15).** After that, the session log has two `Limit:` lines for each stop,
+  with Asked `Phone` in the first of the two.
 
 **Losing the connection**
 
