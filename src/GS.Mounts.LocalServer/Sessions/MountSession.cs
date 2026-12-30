@@ -522,15 +522,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         WatchClients(settings.Watchdog);
         if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
         ApplyToMount();
-        // PEC switched off stops a curve playing; nothing else can then switch it off.
+        // PEC switched off stops a curve playing; nothing else can then switch it off. Not waited for here.
         PecEngine? pec;
         lock (_gate) pec = _pec;
-        if (!settings.ShowPecTab)
-        {
-            pec?.StopCapture();
-            pec?.SetPlayback(false);
-            pec?.SetWatch(false);
-        }
+        if (!settings.ShowPecTab) pec?.TabSwitchedOff();
     }
 
     // The drift alignment works its star out from the site, so the mount's is not changed under a running stage,
