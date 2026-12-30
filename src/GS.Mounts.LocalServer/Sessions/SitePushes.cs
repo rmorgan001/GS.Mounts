@@ -283,7 +283,14 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
         }
         catch (Exception e)
         {
-            Log([new(MonitorType.Warning, $"Site: judging failed | {e.Message}")]);
+            try
+            {
+                Log([new(MonitorType.Warning, $"Site: judging failed | {e.Message}")]);
+            }
+            catch (Exception)
+            {
+                // It may be the log that failed, and then there is nowhere left to say so.
+            }
         }
     }
 
@@ -310,10 +317,7 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
         {
             // Nothing is linked under a telescope that slews or is being aligned. Judged afresh each time: the site may
             // be edited or deleted meanwhile.
-            if (Busy() || Link(push, match.Id) is not { } linked) Wait(push, LookAgain);
-            else
-                lines.Add(new(MonitorType.Information,
-                    $"Site: judged | {push.Name} matches {linked.LinkedTo} (saved site {match.Id}): linked"));
+            if (Busy() || Link(push, match.Id, lines) is null) Wait(push, LookAgain);
             return;
         }
         // .NET keeps the time zone it first read, as for the name.
@@ -333,12 +337,15 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
                 $"Site: judged | {push.Name}: no saved site matches, nothing to warn of"));
     }
 
-    // Links the slot to a saved site, or returns null if, as it is saved, that is no longer to be done.
-    private SitePush? Link(SitePush push, int id) => Save(services.Settings, s =>
+    // Links the slot to a saved site, or returns null if, as it is saved, that is no longer to be done. The log is told
+    // of a link that was saved also when one of those told of the save failed.
+    private SitePush? Link(SitePush push, int id, List<Line> lines) => Save(services.Settings, s =>
         Stands(push, s.Site) && services.Sites.Get(id) is { } site && ValuesOf(site).IsSamePlaceAs(push.Values)
         && !Busy()
             ? push with { Left = SlotSite.LinkedTo(id), Judged = true, LinkedTo = site.Name }
-            : null);
+            : null,
+        linked => lines.Add(new(MonitorType.Information,
+            $"Site: judged | {push.Name} matches {linked.LinkedTo} (saved site {id}): linked")));
 
     private bool Busy() => slewing() || drifting();
 
@@ -372,7 +379,8 @@ public sealed class SitePushes(SessionServices services, int slot, Func<bool> sl
         var from = push.From switch
         {
             null => "no site",
-            { Mode: SiteMode.Linked, SiteId: { } id } => $"{push.FromValues.Name} (saved site {id})",
+            { Mode: SiteMode.Linked, SiteId: { } id } =>
+                $"{push.FromValues.Name ?? "a deleted site"} (saved site {id})",
             _ => push.FromValues.Name ?? "unnamed"
         };
         lines.Add(new(MonitorType.Information,

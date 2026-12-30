@@ -241,6 +241,8 @@ public sealed class SitePushJudgingTests : IDisposable
         ShouldBeACopy();
         Seconds(30);
         ShouldBeACopy();
+        // What the push changed, and not once for each look.
+        Said().Length.ShouldBe(1);
         Standing.ShouldNotBeNull().Judged.ShouldBeFalse();
         Slewing.ShouldBeTrue("the mount moved throughout");
 
@@ -399,8 +401,12 @@ public sealed class SitePushJudgingTests : IDisposable
 
         Should.NotThrow(() => Seconds(5));
 
-        Said()[^1].ShouldBe((MonitorType.Warning, "Site: judging failed | The listener failed"));
-        // It was saved all the same, and the push is known by it.
+        // It was saved all the same: the log says so before it says what failed, and the push is known by it.
+        Said()[^2..].ShouldBe(
+        [
+            (MonitorType.Information, $"Site: judged | {PushName} matches Hill (saved site 2): linked"),
+            (MonitorType.Warning, "Site: judging failed | The listener failed")
+        ]);
         Standing.ShouldNotBeNull().LinkedTo.ShouldBe("Hill");
     }
 
