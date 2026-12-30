@@ -262,7 +262,8 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>
     /// A position counter was written (sync, ReSync, auto home, the position set at connect), with the counts before and
-    /// after; for the pointing model's raw frame. Raised from the writing thread, which may hold a lock.
+    /// after; for the pointing model's raw frame. Raised from the writing thread, which may hold a lock. What a handler
+    /// throws is dropped.
     /// </summary>
     public event EventHandler<CounterWrite>? CounterWritten
     {
@@ -273,7 +274,7 @@ public sealed class PointingLayer : IDisposable
             lock (_counterListeners)
             {
                 _counterWritten += value;
-                _sync.Counters.Written = write => Volatile.Read(ref _counterWritten)?.Invoke(this, write);
+                _sync.Counters.Written = RaiseCounterWritten;
             }
         }
         remove
@@ -284,6 +285,20 @@ public sealed class PointingLayer : IDisposable
                 // With nobody listening the writer need not read the counts before a write.
                 if (_counterWritten is null) _sync.Counters.Written = null;
             }
+        }
+    }
+
+    // What a listener throws is dropped. Let go on, it would keep the other axis's counter from being written, and the
+    // limits would be watched from a place where the mount is not.
+    private void RaiseCounterWritten(CounterWrite write)
+    {
+        try
+        {
+            Volatile.Read(ref _counterWritten)?.Invoke(this, write);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceError("Telling of a position counter written: {0}", e.Message);
         }
     }
 
@@ -304,7 +319,7 @@ public sealed class PointingLayer : IDisposable
 
     /// <summary>
     /// A limit has started a park at the named position; the owner saves it as the chosen one. The event names the
-    /// limit too.
+    /// limit too. What a handler throws is dropped.
     /// </summary>
     public event EventHandler<LimitParking>? ParkingAtLimit;
 
@@ -614,9 +629,7 @@ public sealed class PointingLayer : IDisposable
             if (_limitLog.WantsPlace) _limitLog.Place(PositionForTheLog(), sentAt: null);
         }
         WriteLimitLines();
-        Report(unstopped);
-        Report(fault);
-        ParkIfAsked(fault);
+        ReportThenPark(unstopped, fault);
     }
 
     /// <summary>
@@ -639,9 +652,7 @@ public sealed class PointingLayer : IDisposable
             }
         }
         WriteLimitLines();
-        Report(unstopped);
-        Report(fault);
-        ParkIfAsked(fault);
+        ReportThenPark(unstopped, fault);
     }
 
     /// <summary>What a poll with no position to act on still does: asks again for any stop not yet obeyed.</summary>
@@ -652,6 +663,27 @@ public sealed class PointingLayer : IDisposable
         lock (_apply) unstopped = ConfirmStops();
         WriteLimitLines();
         Report(unstopped);
+    }
+
+    // What a listener throws goes on to the poll loop, but not before the other fault has been told of and the park
+    // that the limit asked for has been set going.
+    private void ReportThenPark(string? unstopped, string? fault)
+    {
+        try
+        {
+            Report(unstopped);
+        }
+        finally
+        {
+            try
+            {
+                Report(fault);
+            }
+            finally
+            {
+                ParkIfAsked(fault);
+            }
+        }
     }
 
     // A park that a limit wants, and the limit.
@@ -678,20 +710,42 @@ public sealed class PointingLayer : IDisposable
                     _parkPosition = park.Position;
                     _ = Park();
                 }
-                ParkingAtLimit?.Invoke(this, new LimitParking(park.Name, asked.Limit));
+                RaiseParkingAtLimit(new LimitParking(park.Name, asked.Limit));
             }
             catch (Exception e)
             {
                 // Held as the fault, so that it is not taken to have cleared.
                 string failed;
                 lock (_apply) failed = StopWithFault($"Parking at the limit failed: {e.Message}", FaultKind.Limit);
-                Report(failed);
+                try
+                {
+                    Report(failed);
+                }
+                catch (Exception told)
+                {
+                    // Nobody is on this thread to take it, and it would end the server, with its watch over the limits.
+                    System.Diagnostics.Trace.TraceError("Telling of a park that failed: {0}", told.Message);
+                }
             }
             finally
             {
                 Interlocked.Increment(ref _limitParksSettled);
             }
         });
+    }
+
+    // The park is under way by now. What a listener throws is dropped: taken for a failure of the park, it would stop
+    // the mount on its way.
+    private void RaiseParkingAtLimit(LimitParking parking)
+    {
+        try
+        {
+            ParkingAtLimit?.Invoke(this, parking);
+        }
+        catch (Exception e)
+        {
+            System.Diagnostics.Trace.TraceError("Telling of a park at a limit: {0}", e.Message);
+        }
     }
 
     // A stop is only a request until the axis says it is at rest: until then it is asked again. Called with
@@ -2434,10 +2488,18 @@ public sealed class PointingLayer : IDisposable
                 NoteWords("GoToAsync", "GoTo failed, axes stopped", NoteLevel.Warning);
                 NoteFinished(motion, 1);
             }
-            if (e is SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable }
-                && !motion.Cancel.IsCancellationRequested)
-                SlewFailed?.Invoke(this, e.Message);
-            Finish(motion, e);
+            try
+            {
+                if (e is SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable }
+                    && !motion.Cancel.IsCancellationRequested)
+                    SlewFailed?.Invoke(this, e.Message);
+            }
+            finally
+            {
+                // Whatever a listener throws goes on to whoever waits for the slew. A motion left set would keep the
+                // limits from being watched.
+                Finish(motion, e);
+            }
             throw;
         }
         if (!motion.Cancel.IsCancellationRequested && motion.State != SlewState.MoveAxis && !motion.IsAutoHome)

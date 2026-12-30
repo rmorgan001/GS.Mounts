@@ -27,15 +27,26 @@ namespace GS.Mounts.Drivers.Tests;
 public sealed class FailingLogTests
 {
     private const double Step = 0.5;
-    private const string Passed = "The west hour angle limit was passed; the mount was stopped";
+    internal const string Passed = "The west hour angle limit was passed; the mount was stopped";
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
 
     // A German mount that may go 12 degrees past the meridian in the west.
-    private static LayerHarness German() =>
-        Harness(GotoSide.KeepCurrent, 44, margin: 0, trackingLimit: 0, more: o => o with
+    internal static LayerHarness German(Func<PointingOptions, PointingOptions>? more = null) =>
+        Harness(GotoSide.KeepCurrent, 44, margin: 0, trackingLimit: 0, more: built =>
         {
-            Geometry = o.Geometry with { HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 12 }
+            var options = built with
+            {
+                Geometry = built.Geometry with { HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 12 }
+            };
+            return more?.Invoke(options) ?? options;
         });
+
+    // Axis 2 always ends half a degree beyond where it was sent.
+    internal static void MissEverySlew(LayerHarness h) =>
+        h.Link.Alter = command => command.StartsWith("gototarget|2|", StringComparison.Ordinal)
+            ? "gototarget|2|" + (double.Parse(command[13..], CultureInfo.InvariantCulture) + 0.5)
+                .ToString(CultureInfo.InvariantCulture)
+            : command;
 
     // From here on, until it is disposed of, the log throws: at every line, or at those of one name.
     private sealed class Failing : IDisposable
@@ -60,7 +71,7 @@ public sealed class FailingLogTests
     private static Failing FailTheLog(LayerHarness h, string? method = null) => new(h, method);
 
     // What a caller sees of a log that throws is not what is looked at here, but what becomes of the mount.
-    private static void Attempt(Action command)
+    internal static void Attempt(Action command)
     {
         try
         {
@@ -72,18 +83,18 @@ public sealed class FailingLogTests
     }
 
     // One poll, half a second after the last. The server's poll thread goes on after one that threw, so this does too.
-    private static void Poll(LayerHarness h)
+    internal static void Poll(LayerHarness h)
     {
         h.Clock.Advance(Step);
         var sent = h.Clock.GetTimestamp();
         Attempt(() => h.Layer.Update(h.Position(), sent));
     }
 
-    private static string[] StopsSince(LayerHarness h, int sent) =>
+    internal static string[] StopsSince(LayerHarness h, int sent) =>
         [.. h.Link.SentSoFar().Skip(sent).Where(c => c.StartsWith("stop|", StringComparison.Ordinal))];
 
     // Both axes have been sent one stop, the notice was given once, and the mount stands still.
-    private static void IsStopped(LayerHarness h, int sent)
+    internal static void IsStopped(LayerHarness h, int sent)
     {
         StopsSince(h, sent).ShouldBe(["stop|1|False", "stop|2|False"]);
         h.Faults.ShouldBe([Passed]);
@@ -151,11 +162,7 @@ public sealed class FailingLogTests
     public void A_slew_that_fails_is_over_and_a_limit_passed_afterwards_still_stops_the_mount()
     {
         using var h = German();
-        // Axis 2 always ends half a degree beyond where it was sent.
-        h.Link.Alter = command => command.StartsWith("gototarget|2|", StringComparison.Ordinal)
-            ? "gototarget|2|" + (double.Parse(command[13..], CultureInfo.InvariantCulture) + 0.5)
-                .ToString(CultureInfo.InvariantCulture)
-            : command;
+        MissEverySlew(h);
         h.Layer.Tracking = true;
         using var failing = FailTheLog(h);
 

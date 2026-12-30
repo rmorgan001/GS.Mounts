@@ -15,6 +15,7 @@
  */
 using System.Collections.Concurrent;
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
@@ -600,7 +601,8 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         Sent(away: 0).ShouldBe(Sent(away: 1));
     }
 
-    // Whoever keeps the log may fail at each of its lines. The mount does as it is told all the same.
+    // Whoever keeps the log may fail at each of its lines. The mount does as it is told all the same. This holds the
+    // one place that raises Noted, which drops what a handler throws; the next test holds the making of the words.
     [Fact]
     public void A_line_that_cannot_be_written_fails_no_question_GoTo_or_flip()
     {
@@ -613,6 +615,37 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
             tried.Enqueue(note.Method);
             throw new InvalidOperationException("The log is full");
         };
+
+        IsAskedSentAndFlipped(h, target);
+
+        tried.ShouldBe([Decision, Decision, Mismatch, Decision]);
+    }
+
+    [UnsafeAccessor(UnsafeAccessorKind.Field, Name = "_sides")]
+    private static extern ref GotoSideLog SidesOf(PointingLayer layer);
+
+    // The words are made before there is anything to raise, so here nothing reaches Noted.
+    [Fact]
+    public void Words_that_cannot_be_made_fail_no_question_GoTo_or_flip()
+    {
+        var (h, target, log) = UpWestOfTheMeridian();
+        using var disposing = h;
+        var tried = new ConcurrentQueue<string>();
+        SidesOf(h.Layer) = new GotoSideLog(h.Geometry, h.Clock.Time, (method, _, _) =>
+        {
+            tried.Enqueue(method);
+            throw new FormatException("The words cannot be made");
+        });
+
+        IsAskedSentAndFlipped(h, target);
+
+        tried.ShouldBe([Decision, Decision, Mismatch, Decision]);
+        log.Notes(Decision).ShouldBeEmpty();
+    }
+
+    // A question, a GoTo that ends on another side than it was told, and a flip back.
+    private static void IsAskedSentAndFlipped(LayerHarness h, EquatorialCoordinates target)
+    {
         var up = h.Layer.SideOfPier;
 
         h.Layer.DestinationSideOfPier(target).ShouldBe(up);
@@ -626,7 +659,6 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         h.Layer.SideOfPier.ShouldBe(up);
         h.Layer.LastError.ShouldBeNull();
         h.Faults.ShouldBeEmpty();
-        tried.ShouldBe([Decision, Decision, Mismatch, Decision]);
     }
 
     // ---- What writes nothing -----------------------------------------------------------------------------
