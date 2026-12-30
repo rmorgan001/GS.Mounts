@@ -522,7 +522,7 @@ public sealed partial class DriftAlignTests
         Lines().ShouldNotContain(l => l.Contains("observatory", StringComparison.OrdinalIgnoreCase));
     }
 
-    // The card, which is the user's own, says where PHD2 was looked for.
+    // The stage's state keeps the whole message, and the card shows none of it for this note.
     [Theory]
     [InlineData("start")]
     [InlineData("question")]

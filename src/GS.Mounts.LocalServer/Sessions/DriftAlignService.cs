@@ -114,7 +114,7 @@ public sealed record DriftOptions
     /// <summary>How often a PHD2 that came back without a calibration is asked whether it has one.</summary>
     public TimeSpan CalibrationCheck { get; init; } = TimeSpan.FromSeconds(2);
 
-    /// <summary>How long a PHD2 reached again as a stage ends has to tell of its calibration, before it is stopped
+    /// <summary>How long PHD2 has as a stage ends to tell of its calibration, before it is stopped
     /// without having told.</summary>
     public TimeSpan CalibrationAnswer { get; init; } = TimeSpan.FromSeconds(5);
 
@@ -638,22 +638,46 @@ public sealed class DriftAlignService : IDisposable
 
     private async Task<bool> CheckPhd(IPhdGuide client, CancellationToken token)
     {
-        if (!await client.GetConnectedAsync(token).ConfigureAwait(false)) return Failed(DriftNote.PhdNotConnected);
-        if (await StateToGuideFrom(client, token).ConfigureAwait(false) is not { } state) return false;
-        lock (_gate) _link = state == "Guiding" ? DriftPhdLink.Guiding : DriftPhdLink.Connected;
-        return true;
+        var seen = await Look(client, token).ConfigureAwait(false);
+        lock (_gate)
+        {
+            if (seen.Ready) _link = seen.State == "Guiding" ? DriftPhdLink.Guiding : DriftPhdLink.Connected;
+            // Known now not to be the stage's any more: it is not stopped as the stage ends, even if it says no more.
+            else _started = false;
+        }
+        return seen.Ready || Failed(seen.Connected ? DriftNote.PhdNotCalibrated : DriftNote.PhdNotConnected);
     }
 
-    // PHD2's state, or null after the stage has failed for want of a calibration. PHD2 is never asked to calibrate, and
-    // a calibration it is making is not broken off: the stop before the slew would, and so would the one as the stage
-    // ends.
-    private async Task<string?> StateToGuideFrom(IPhdGuide client, CancellationToken token)
+    // The one look at PHD2, on every road: before the first thing sent to it after a wait for the user, on a new
+    // connection, and as the stage ends. Without its camera and mount connected PHD2 may say that it has no
+    // calibration, though it has one to load, and so it is not asked.
+    private static async Task<Seen> Look(IPhdGuide client, CancellationToken token)
     {
+        if (!await client.GetConnectedAsync(token).ConfigureAwait(false)) return new Seen(false, false, "");
         var calibrated = await client.GetCalibratedAsync(token).ConfigureAwait(false);
-        var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
-        if (!BeforeCalibration(calibrated, state)) return state;
-        lock (_gate) _started = false;
-        return Failed<string>(DriftNote.PhdNotCalibrated);
+        return new Seen(true, calibrated, await client.GetAppStateAsync(token).ConfigureAwait(false));
+    }
+
+    // Ready is a PHD2 that may be stopped, looped and told to guide. GS.Mounts never has PHD2 calibrate, which guiding
+    // without a calibration would, and does not break off a calibration that PHD2 is making.
+    private readonly record struct Seen(bool Connected, bool Calibrated, string State)
+    {
+        public bool Ready => Connected && !BeforeCalibration(Calibrated, State);
+    }
+
+    // Before the stage measures again with no slew: whether PHD2 may be looped and guide, or the stage has failed. A
+    // connection that has gone, or goes meanwhile, is waited for, and PHD2 looked at then by the reconnection.
+    private async Task<bool> CheckHeld(CancellationToken token)
+    {
+        var client = Client;
+        try
+        {
+            return await CheckPhd(client, token).ConfigureAwait(false);
+        }
+        catch (PhdException) when (client.Closed.IsCompleted)
+        {
+            return true;
+        }
     }
 
     // How far the sky has carried the target since it was worked out, degrees.
@@ -697,7 +721,7 @@ public sealed class DriftAlignService : IDisposable
         }
         // On a connection that held, PHD2 may have been set calibrating while the question waited. One that does not
         // say ends the stage: nothing is stopped or slewed on a guess.
-        else if (await StateToGuideFrom(client, token).ConfigureAwait(false) is null) return null;
+        else if (!await CheckPhd(client, token).ConfigureAwait(false)) return null;
         // PHD2 left guiding would send pulses through the slew.
         try
         {
@@ -1092,6 +1116,8 @@ public sealed class DriftAlignService : IDisposable
                 if (await PointAt(stage, settings, plan, DriftNote.TargetMoved, token).ConfigureAwait(false) is not { } there) return;
                 star = there;
             }
+            // PHD2 may have been set calibrating while the knob was turned.
+            else if (!await CheckHeld(token).ConfigureAwait(false)) return;
             // Turning a knob throws the star out of PHD2's box, so it is found afresh. With no slew before it, which
             // would have seen to the connection, one that has gone is waited for first.
             await Acquire(settings, token, regain: !slew).ConfigureAwait(false);
@@ -1312,8 +1338,8 @@ public sealed class DriftAlignService : IDisposable
                 }
                 try
                 {
-                    // Reached afresh, it may have been started again since, and be being calibrated.
-                    if (started && !(again && await BeforeCalibration(client).ConfigureAwait(false)))
+                    // It may be being calibrated: by hand while the stage waited, or after it was started again.
+                    if (started && await MayBeStopped(client).ConfigureAwait(false))
                     {
                         using var stopping = new CancellationTokenSource(_options.RestoreTimeout);
                         await client.StopCaptureAsync(stopping.Token).ConfigureAwait(false);
@@ -1372,20 +1398,18 @@ public sealed class DriftAlignService : IDisposable
     // is asked of it then.
     private static bool BeforeCalibration(bool calibrated, string state) => !calibrated || state == "Calibrating";
 
-    // The same, asked of a PHD2 that is to be stopped; false when it does not say, or not in time.
-    private async Task<bool> BeforeCalibration(IPhdGuide client)
+    // The look as the stage ends. A PHD2 that does not say, or not in time, is stopped: it was guiding for the stage.
+    private async Task<bool> MayBeStopped(IPhdGuide client)
     {
         using var limit = new CancellationTokenSource(_options.CalibrationAnswer, _time);
         try
         {
-            return BeforeCalibration(
-                await client.GetCalibratedAsync(limit.Token).ConfigureAwait(false),
-                await client.GetAppStateAsync(limit.Token).ConfigureAwait(false));
+            return (await Look(client, limit.Token).ConfigureAwait(false)).Ready;
         }
         catch (Exception e) when (e is PhdException or OperationCanceledException)
         {
             // Logged.
-            return false;
+            return true;
         }
     }
 
@@ -1571,16 +1595,14 @@ public sealed class DriftAlignService : IDisposable
                 try
                 {
                     client = await Connect(_running, $"Drift {_stage}", token).ConfigureAwait(false);
-                    // With no camera or mount connected it may say that it has no calibration, though it has one to
-                    // load: that is still a PHD2 that is not back.
-                    if (!await client.GetConnectedAsync(token).ConfigureAwait(false))
-                        throw new PhdException("PHD2 is not connected to its camera and mount");
-                    var calibrated = await client.GetCalibratedAsync(token).ConfigureAwait(false);
-                    var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
-                    if (BeforeCalibration(calibrated, state))
+                    var seen = await Look(client, token).ConfigureAwait(false);
+                    // Still a PHD2 that is not back.
+                    if (!seen.Connected) throw new PhdException("PHD2 is not connected to its camera and mount");
+                    var state = seen.State;
+                    if (!seen.Ready)
                     {
                         waiting = true;
-                        state = await Calibrated(client, gone, calibrated, state, token).ConfigureAwait(false);
+                        state = await Calibrated(client, gone, seen.Calibrated, state, token).ConfigureAwait(false);
                         waiting = false;
                     }
                     // Whoever restarted PHD2 may have left it anywhere, another profile's pixel scale too: ask again

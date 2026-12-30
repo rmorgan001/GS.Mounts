@@ -489,6 +489,177 @@ public sealed partial class DriftAlignTests
         _mount.Slews.Count.ShouldBe(slews);
     }
 
+    // ---- One rule on every road: PHD2 is looked at after each wait for the user, and as the stage ends -------
+
+    // The stage waits for the user on a connection that holds, having had PHD2 guide.
+    private int WaitsForTheUser(string at)
+    {
+        if (at == "question") return AtTheQuestion(true);
+        Measuring();
+        if (at == "paused") Guide.Say(new PhdEvent(PhdEventKind.GuidingStopped, ""));
+        else Feed(2);
+        WaitFor(at == "paused" ? DriftPhase.Paused : DriftPhase.Adjusting);
+        return _world.Made().Length;
+    }
+
+    // What the log says the stage has sent to PHD2 since a line, the questions too.
+    private string[] SentSince(string line) =>
+        [.. Lines().SkipWhile(l => !l.Contains(line)).Where(l => l.Contains("to PHD2: "))
+            .Select(l => l.Split("to PHD2: ")[1])];
+
+    [Theory]
+    [InlineData("paused", false)]
+    [InlineData("paused", true)]
+    [InlineData("adjusting", false)]
+    [InlineData("adjusting", true)]
+    [InlineData("question", false)]
+    [InlineData("question", true)]
+    public void Stop_does_not_break_off_a_calibration_made_by_hand_while_the_stage_waits(string at, bool calibrated)
+    {
+        var asked = WaitsForTheUser(at);
+        (_world.AppState, _world.Calibrated) = ("Calibrating", calibrated);
+
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Idle, DriftNote.None));
+        (_world.AppState, _world.DecMode, _owed.Mode).ShouldBe(("Calibrating", "Auto", null));
+    }
+
+    [Fact]
+    public void Stop_looks_at_a_PHD2_that_guides_and_then_stops_it()
+    {
+        Measuring();
+
+        Service.Stop();
+        Ended();
+
+        SentSince("asked to stop").ShouldBe(
+            ["set_dec_guide_mode Auto", "get_connected", "get_calibrated", "get_app_state", "stop_capture"]);
+        (_world.AppState, _world.DecMode).ShouldBe(("Stopped", "Auto"));
+    }
+
+    [Fact]
+    public void A_PHD2_that_does_not_answer_the_look_at_the_end_is_stopped_once_its_time_is_up()
+    {
+        _time = new FakeTimeProvider();
+        var asked = WaitsForTheUser("adjusting");
+        (_world.CalibratedHeedsCancel, _world.HoldCalibrated) = (true, new TaskCompletionSource());
+
+        Service.Stop();
+        Until(() => Service.Finished.IsCompleted, "the end of the stage");
+
+        Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
+        InOrder("asked to stop", "to PHD2: get_calibrated", "PHD2 failed get_calibrated: given up here",
+            "to PHD2: stop_capture");
+    }
+
+    [Theory]
+    [InlineData("Calibrating", false)]
+    [InlineData("Calibrating", true)]
+    [InlineData("Stopped", false)]
+    public void Measure_again_does_not_break_off_a_calibration_made_by_hand_nor_have_PHD2_make_one(
+        string state, bool calibrated)
+    {
+        var asked = WaitsForTheUser("adjusting");
+        (_world.AppState, _world.Calibrated) = (state, calibrated);
+
+        Service.MeasureAgain();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdNotCalibrated));
+        _mount.Slews.Count.ShouldBe(1, "the slew to the first star");
+        (_world.AppState, _world.DecMode, _owed.Mode).ShouldBe((state, "Auto", null));
+    }
+
+    // The stage has learnt that PHD2 calibrates, and it is not asked again as the stage ends: with no answer then it
+    // would be stopped.
+    [Theory]
+    [InlineData("question")]
+    [InlineData("adjusting")]
+    public void PHD2_found_calibrating_is_left_alone_though_it_says_no_more(string at)
+    {
+        var asked = WaitsForTheUser(at);
+        _world.AppState = "Calibrating";
+        var looks = 0;
+        _world.CalibrationAsked = () =>
+        {
+            if (Interlocked.Increment(ref looks) > 1) throw new PhdException("PHD2 did not answer get_calibrated");
+        };
+
+        if (at == "adjusting") Service.MeasureAgain();
+        else Service.Confirm();
+        WaitFor(DriftPhase.Failed);
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto"]);
+        (Service.Read().Note, _world.AppState).ShouldBe((DriftNote.PhdNotCalibrated, "Calibrating"));
+    }
+
+    // As a new connection says it. Without its camera or its mount PHD2 may show no calibration either.
+    [Theory]
+    [InlineData("first question")]
+    [InlineData("question")]
+    [InlineData("adjusting")]
+    public void PHD2_that_has_lost_its_camera_or_mount_while_the_stage_waited_is_said_to_have(string at)
+    {
+        var asked = at == "first question" ? AtTheQuestion(false) : WaitsForTheUser(at);
+        var slews = _mount.Slews.Count;
+        (_world.AppState, _world.Connected, _world.Calibrated) = ("Stopped", false, false);
+
+        if (at == "adjusting") Service.MeasureAgain();
+        else Service.Confirm();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(at == "first question" ? [] : ["set_dec:Auto"]);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdNotConnected));
+        _mount.Slews.Count.ShouldBe(slews);
+    }
+
+    [Fact]
+    public void Measure_again_ends_the_stage_when_PHD2_does_not_tell_its_state()
+    {
+        var asked = WaitsForTheUser("adjusting");
+        _world.NoState = new PhdException("PHD2 did not answer get_app_state");
+
+        Service.MeasureAgain();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdFailed));
+    }
+
+    // It is a loss like any other: waited for, and looked at again by the reconnection.
+    [Fact]
+    public void A_connection_that_drops_as_PHD2_is_looked_at_for_Measure_again_does_not_end_the_stage()
+    {
+        _time = new FakeTimeProvider();
+        _world.DeadWhenDropped = true;
+        WaitsForTheUser("adjusting");
+        var first = Guide;
+        _world.CalibrationAsked = () =>
+        {
+            _world.CalibrationAsked = null;
+            first.Drop();
+            throw new PhdException("The connection to PHD2 has closed");
+        };
+
+        Service.MeasureAgain();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring && first.Disposed,
+            "the stage to end, or measure on another connection");
+
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Measuring, DriftNote.None));
+        _mount.Slews.Count.ShouldBe(1);
+    }
+
     // The stage has connected again at the question, and ends before PHD2 has said whether it is calibrated. It had
     // the PHD2 of before guide, and knows nothing of this one.
     [Theory]
