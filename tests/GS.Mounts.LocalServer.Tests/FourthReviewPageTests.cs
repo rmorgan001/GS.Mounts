@@ -58,6 +58,14 @@ public sealed class FourthReviewPageTests : IDisposable
             inner.Slew(target);
         }
 
+        // Counted as Slew is: the spiral's points come by here.
+        public void SlewKeepingSide(EquatorialCoordinates target)
+        {
+            Slews++;
+            inner.SlewKeepingSide(target);
+        }
+
+        public void SlewToNormalSide() => inner.SlewToNormalSide();
         public MountPanelState Read() => inner.Read();
         public void Connect() => inner.Connect();
         public void Disconnect() => inner.Disconnect();

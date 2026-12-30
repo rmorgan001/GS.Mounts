@@ -69,7 +69,8 @@ public sealed class GotoSidePageTests : IDisposable
         Regex.Match(card, $"<(?:select|input)[^>]* name=\"{name}\"[^>]*>") is { Success: true } tag ? tag.Value : null;
 
     private static string Note(string card, string name) =>
-        Regex.Match(card, $"<p[^>]*data-note=\"{name}\"[^>]*>(.*?)</p>", RegexOptions.Singleline).Groups[1].Value.Trim();
+        Regex.Match(card, $"<p[^>]*data-note=\"{name}\"[^>]*>(.*?)</p>", RegexOptions.Singleline)
+            .Groups[1].Value.Trim();
 
     [Fact]
     public async Task The_limits_card_offers_the_four_options_in_the_order_of_the_design()

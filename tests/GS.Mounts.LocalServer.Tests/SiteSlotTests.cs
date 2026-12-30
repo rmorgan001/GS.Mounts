@@ -103,9 +103,11 @@ public sealed class SiteSlotTests : IDisposable
 
         _h.Sites.Update(id, new SiteInput("Garden", 49, 12, 510));
 
-        telescope.SiteLatitude.ShouldBe(49);
+        // A poll that is taking up a change at that moment takes this one up too, a moment later.
+        SessionHarness.Until(() => telescope.SiteLatitude == 49, "the site's new values");
         telescope.SiteElevation.ShouldBe(510);
-        _h.Slots[2].Mount.Options.Site.ShouldBe(new ObservingSite(49, 12, 510));
+        var site = new ObservingSite(49, 12, 510);
+        SessionHarness.Until(() => _h.Slots[2].Mount.Options.Site == site, "the new values in the other slot");
     }
 
     [Fact]

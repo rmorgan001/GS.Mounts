@@ -28,9 +28,11 @@ internal static class SideRecord
 {
     public const char Primary = 'P', Alternate = 'A', Nothing = '-';
 
-    private static readonly (double East, double West)[] HourAngleLimits = [(15, 15), (0, 0), (0, 15), (15, 0), (5, 20)];
+    private static readonly (double East, double West)[] HourAngleLimits =
+        [(15, 15), (0, 0), (0, 15), (15, 0), (5, 20)];
 
-    // Degrees of hour angle: just each side of the meridian, of every limit above and of lower culmination, and between.
+    // Degrees of hour angle: just each side of the meridian, of every limit above and of lower culmination, and
+    // between.
     private static readonly double[] HourAngles =
     [
         .. new[]
@@ -67,7 +69,8 @@ internal static class SideRecord
             foreach (var upper in new[] { 190.0, 80.0 })
             foreach (var @case in Walk($"Fork at {latitude}, highest axis 2 {upper}",
                          new(new(AlignmentMode.Polar, latitude) { UpperLimitYDegrees = upper }),
-                         [new(0, 40), new(-150, 130), new(150, 130), new(90, 0), new(-90, 60), new(0, 90), new(200, 10)],
+                         [new(0, 40), new(-150, 130), new(150, 130), new(90, 0), new(-90, 60), new(0, 90),
+                             new(200, 10)],
                          [.. HourAngles, 0, 180], [-80, 5, 80, 90]))
                 yield return @case;
 
