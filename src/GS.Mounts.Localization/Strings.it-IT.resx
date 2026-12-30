@@ -3339,4 +3339,16 @@ Fermare le montature e uscire?</value></data>
   <data name="TipTrackingMargin" xml:space="preserve"><value>Con il contrappeso (il peso sulla barra) in alto, la montatura può seguire un bersaglio oltre il meridiano, dove è più alto, solo fino al limite del meridiano: «Angolo di inversione a ovest del meridiano» più «Limite di inseguimento al meridiano». Un GoTo non usa quel lato se restassero meno di questi minuti. Una notifica ti avvisa anche quando ne restano meno e non è stata chiesta alcuna inversione al meridiano (il telescopio passa dall’altro lato). Se un programma esegue l’inversione per te, imposta un tempo più lungo della sua attesa dopo il meridiano più la tua posa più lunga; per un’attesa di 5 minuti e pose di 5 minuti, imposta 15. L’attesa più la posa devono anche essere più brevi del tempo dal meridiano al limite del meridiano (un’ora con 15° e 0°), altrimenti la montatura si ferma prima dell’inversione. 0 disattiva sia la regola sia la notifica.</value></data>
   <data name="FieldHelpMore" xml:space="preserve"><value>Altro nell’aiuto</value></data>
   <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Entrambi gli angoli di inversione sono 0, quindi la montatura non può mai scegliere il lato e questa impostazione non ha effetto.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Terminerà con il {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>contrappeso in basso</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>contrappeso in alto</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>la montatura può raggiungere questo bersaglio solo da questo lato</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>è stata chiesta un’inversione al meridiano</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>il telescopio è al polo, dove non c’è un lato da mantenere</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>il bersaglio è al polo, dove non c’è un altro lato</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>mantiene il lato attuale</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>il lato normale, come scelto nella pagina Impostazioni</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>un movimento breve, quindi mantiene il lato attuale</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
 </root>

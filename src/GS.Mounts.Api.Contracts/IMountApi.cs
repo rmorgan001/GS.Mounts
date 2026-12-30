@@ -75,5 +75,13 @@ namespace GS.Mounts.Api.Contracts
 
         /// <summary>The driver's own API object, such as <see cref="ISimulatorApi"/>, or null.</summary>
         [DispId(50)] object Extension { get; }
+
+        // Members are added here, at the end, whatever their number: programs built before find the others by place.
+
+        /// <summary>
+        /// The side of the pier a slew to these coordinates would end on now and why, or why it would be refused.
+        /// Nothing moves. The coordinates are read as an ASCOM slew's are.
+        /// </summary>
+        [DispId(22)] IMountApiGotoSide GetGotoSide(double rightAscensionHours, double declinationDegrees);
     }
 }

@@ -985,6 +985,7 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         using var _ = h;
 
         h.Layer.SlewProblem(target).ShouldBeNull();
+        h.Layer.PreviewSlew(target).Side.ShouldBe(h.Layer.SideOfPier);
         h.Layer.DestinationSideOfPier(target, GotoSide.KeepCurrent).ShouldBe(h.Layer.SideOfPier);
         h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
 

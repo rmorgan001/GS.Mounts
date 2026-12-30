@@ -167,6 +167,11 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     public IMountApiPositions GetPositionsAndTime() => Call(MemberKind.Method, nameof(GetPositionsAndTime), "",
         () => (IMountApiPositions)new ApiPositions(Measured()));
 
+    public IMountApiGotoSide GetGotoSide(double rightAscensionHours, double declinationDegrees) =>
+        Call(MemberKind.Method, nameof(GetGotoSide), Text($"RA|{rightAscensionHours}|Dec|{declinationDegrees}"),
+            () => (IMountApiGotoSide)new ApiGotoSide(
+                Mount.Layer.PreviewSlew(new EquatorialCoordinates(rightAscensionHours, declinationDegrees))));
+
     public IMountApiLinkStatistics GetLinkStatistics() => Call(MemberKind.Method, nameof(GetLinkStatistics), "",
         () => (IMountApiLinkStatistics)new ApiLinkStatistics(Mount.Link.Statistics));
 

@@ -847,6 +847,13 @@ public sealed class MountPanel(
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
+    public SlewPreview? PreviewSlew(EquatorialCoordinates target)
+    {
+        if (session.ActiveOrNull is not { } mount) return null;
+        var at = mount.State.Read();
+        return mount.Layer.PreviewSlew(target, measured: new AxisPosition(at.Axis1.Degrees, at.Axis2.Degrees));
+    }
+
     public bool WouldFlip(EquatorialCoordinates target) =>
         session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar
         && mount.Layer.DestinationSideOfPier(target, GotoSide.KeepCurrent) != mount.Layer.SideOfPier;

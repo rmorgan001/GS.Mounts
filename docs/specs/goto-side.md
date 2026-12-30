@@ -580,8 +580,9 @@ wording there differs from the wording above, use the words there.
   takes `12:30:00`, but the box takes only a plain number.
 - The decision line of the log ends with a field `Flags|`, which holds `SpiralKeepSide` when a spiral search point
   kept its side and is empty otherwise. `GuardInactive`, above, is written as `Guard|Inactive`.
-- The GoTo dialog names the side as the mount page already names it, with "counterweight down" or "counterweight up"
-  beside it.
+- The GoTo dialog says first whether the counterweight will be down or up, and after it the side as the log names it:
+  "Will end with the counterweight down (pierWest) — keeps the current side", and not "Will end on pierWest
+  (counterweight down)", as above (Task 12).
 - 2026-12-29, after a reader who knew neither the code nor this spec read the words: the field help and the help
   outline above keep their facts and lose some of their wording. "Safe default" is "the default". The re-centre that
   "never changes side" is a small GoTo that "normally" leaves the side alone, because the guard and the flip angles make
@@ -695,3 +696,15 @@ wording there differs from the wording above, use the words there.
 - The support package's `GotoSide.txt` is gathered from the packaged session logs only: the monitor and live logs
   may hold the same line a second time. With the session log switched off nothing new is
   gathered: the file holds only what was written while it was on, and is left out if there is none (Task 11).
+- 2026-12-29: the GoTo dialog's line is put together by a part of the page, `GoToSideLine.razor`, and not by the view
+  model as `GoToSideLine`, because the view model holds no words of the interface: it gives the preview, by
+  `PreviewGoTo`. The line is worked out away from the page's own thread and from the last position read, so that typing
+  never waits for the mount. It follows each key typed, and the mount and its settings while the dialog is open. For a
+  GoTo that would be refused it says why. The phone's GoTo has no such line (Task 12).
+- 2026-12-29: `PreviewSlew` takes a third, optional value, a position already measured, for the dialog. Without it the
+  mount is asked where it is, as for a slew. The Mount API asks it (Task 12).
+- 2026-12-29: the coordinate bar has no reader of typed coordinates, as the plan thought. The boxes are read by
+  `CoordinateText.TryParseNumber`, taken out of the reader of the Sites page. They no longer take a number written with
+  an exponent. The phone's boxes and a sync are read in the same way (Task 12).
+- 2026-12-29: `GetGotoSide` has the number 22 but stands last in `IMountApi`, as programs built before find the
+  members by their place (Task 12).

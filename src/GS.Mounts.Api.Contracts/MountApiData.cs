@@ -83,6 +83,28 @@ namespace GS.Mounts.Api.Contracts
         [DispId(4)] double Axis2Degrees { get; }
     }
 
+    /// <summary>Where a slew would end, asked without making it.</summary>
+    [ComVisible(true), Guid(ApiIds.GotoSide), InterfaceType(ComInterfaceType.InterfaceIsDual)]
+    public interface IMountApiGotoSide
+    {
+        /// <summary>
+        /// As ASCOM's PierSide: 0 east, 1 west, -1 when the slew would be refused or the mount has no sides.
+        /// </summary>
+        [DispId(1)] int Side { get; }
+
+        /// <summary>
+        /// Why that side, in the words of the session log's GotoSideDecision line, such as KeepCurrent; empty when the
+        /// slew would be refused.
+        /// </summary>
+        [DispId(2)] string Reason { get; }
+
+        /// <summary>The side was changed because the other would reach the meridian limit too soon.</summary>
+        [DispId(3)] bool Guarded { get; }
+
+        /// <summary>Why the slew would be refused, or an empty string.</summary>
+        [DispId(4)] string Problem { get; }
+    }
+
     /// <summary>Counters of one lane of the link.</summary>
     [ComVisible(true), Guid(ApiIds.LaneStatistics), InterfaceType(ComInterfaceType.InterfaceIsDual)]
     public interface IMountApiLaneStatistics

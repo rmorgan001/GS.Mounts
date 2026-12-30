@@ -3339,4 +3339,16 @@
   <data name="TipTrackingMargin" xml:space="preserve"><value>配重（杆上的重物）在上方时，赤道仪越过子午线（目标在此处最高）后只能跟踪目标到中天限制为止，即“子午线以西翻转角”加上“中天跟踪限制”。如果剩余时间会少于此分钟数，GoTo 就不使用那一侧。当剩余时间少于此值而还没有要求中天翻转（望远镜转到另一侧）时，还会有通知提醒您。如果有软件替您翻转，请把此值设得比软件在子午线后的等待时间加上您的最长曝光时间更长；例如等待 5 分钟、曝光 5 分钟，请设为 15。等待时间加曝光时间还必须短于从子午线到中天限制的时间（15° 和 0° 时为一小时），否则赤道仪会在翻转之前停下。设为 0 则同时关闭此规则和通知。</value></data>
   <data name="FieldHelpMore" xml:space="preserve"><value>在帮助中了解更多</value></data>
   <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>两个翻转角均为 0，因此赤道仪始终无法选择使用哪一侧，此设置不起作用。</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>结束时{1}（{0}）— {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>配重在下方</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>配重在上方</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>赤道仪只能从这一侧指向此目标</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>已要求中天翻转</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>望远镜位于天极，没有可保持的一侧</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>目标位于天极，没有另一侧</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>保持当前侧</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>使用正常侧，如设置页中所选</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>小幅移动，因此保持当前侧</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
 </root>

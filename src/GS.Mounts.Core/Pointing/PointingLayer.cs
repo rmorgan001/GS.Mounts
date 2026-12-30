@@ -1341,28 +1341,56 @@ public sealed class PointingLayer : IDisposable
     /// <see cref="SlewToCoordinatesAsync(EquatorialCoordinates)"/> makes before it moves, made without moving: the
     /// limits, a flip zone and a target below the horizon limit all show here.
     /// </summary>
-    public string? SlewProblem(EquatorialCoordinates target)
+    public string? SlewProblem(EquatorialCoordinates target) => PreviewSlew(target).Problem;
+
+    /// <summary>
+    /// What a slew to these coordinates would do now: the side of the pier it would end on and why, or why it would be
+    /// refused. Nothing moves, and the log is told nothing.
+    /// </summary>
+    /// <param name="target">The coordinates, as a slew is given them.</param>
+    /// <param name="side">A rule of the caller's for the side; null for the mount's setting.</param>
+    /// <param name="measured">
+    /// A position already measured, so that the mount is asked nothing; null to ask it, as a slew does.
+    /// </param>
+    public SlewPreview PreviewSlew(
+        EquatorialCoordinates target, GotoSide? side = null, AxisPosition? measured = null)
     {
+        static SlewPreview Refused(string why) => new(why, PierSide.Unknown, false, null, false, null);
         try
         {
-            if (!Can.CanSlewAsync) return "This mount cannot slew to coordinates";
+            if (!Can.CanSlewAsync) return Refused("This mount cannot slew to coordinates");
             InRange(target.RightAscensionHours, 0, 24, "RightAscension");
             InRange(target.DeclinationDegrees, -90, 90, "Declination");
             lock (_commands)
             {
                 RequireIdle(nameof(SlewToCoordinatesAsync));
-                if (!_tracking) return "Tracking must be on to slew to coordinates";
+                if (!_tracking) return Refused("Tracking must be on to slew to coordinates");
+                var choice = GotoChoice(side);
                 var goal = SlewGoal.Equatorial(
-                    _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, GotoChoice(null));
-                RequireReachable(goal);
+                    _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, choice);
+                RequireReachable(goal, measured);
+                return Preview(goal.Decision!, LimitsOf(choice));
             }
-            return null;
         }
         catch (Exception e) when (e is SlewException or InvalidOperationException or ObjectDisposedException
                                       or RangeException)
         {
-            return e.Message;
+            return Refused(e.Message);
         }
+    }
+
+    // The minutes are counted as the log and the limit gauge count them.
+    private SlewPreview Preview(SideDecision decision, SideLimits limits)
+    {
+        var there = decision.Target;
+        var german = _geometry.Options.Mode == AlignmentMode.GermanPolar;
+        double? minutes = german && limits.LimitActs && limits.DegreesPerMinute > 0
+            ? _geometry.DegreesAheadToHourAngleLimit(there.Axis1Degrees, limits.AllowanceDegrees)
+              / limits.DegreesPerMinute
+            : null;
+        return new SlewPreview(
+            null, AltAz ? PierSide.Unknown : _geometry.SideOfPier(_geometry.MountToApp(there)),
+            _geometry.IsCounterweightUp(there), decision.Reason, decision.Guarded, minutes);
     }
 
     // How a GoTo has its side of the pier chosen: by a rule of the caller's, or by the mount's setting and with the
@@ -1429,9 +1457,9 @@ public sealed class PointingLayer : IDisposable
     private static SlewException Unreachable(LimitKind? kind) =>
         new(SlewFailure.Unreachable, LimitWords.Unreachable(kind));
 
-    private void RequireReachable(SlewGoal goal)
+    private void RequireReachable(SlewGoal goal, AxisPosition? measured = null)
     {
-        var target = goal.At(Now(), _position(), first: true) ?? throw Unreachable(goal.Refused);
+        var target = goal.At(Now(), measured ?? _position(), first: true) ?? throw Unreachable(goal.Refused);
         // An altazimuth solution is not limited by the geometry, so its travel is checked here.
         if (AltAz && _geometry.AxisPassed(target) is { } passed) throw Unreachable(passed);
     }
