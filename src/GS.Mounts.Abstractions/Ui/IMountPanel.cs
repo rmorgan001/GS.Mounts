@@ -54,7 +54,10 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Spiral">The spiral search's saved steps and limits.</param>
 /// <param name="Choices">What the mount's pages ask first and disable, as set up.</param>
 /// <param name="Home">Where home is, in mount angles; null while not connected.</param>
-/// <param name="UsualPark">The mount type's usual park position, in mount angles; null while not connected.</param>
+/// <param name="UsualPark">
+/// Where the built-in park position, Default, is, in mount angles, connected or not; null for a slot with no driver,
+/// and for a fork with no site while not connected.
+/// </param>
 /// <param name="Speed1">Axis 1 as measured from its positions, or null when not connected or stale.</param>
 /// <param name="Speed2">The same for axis 2.</param>
 /// <param name="Meridian">A German mount set against its hour angle limits, or null.</param>
@@ -248,13 +251,21 @@ public interface IMountPanel
     /// </summary>
     long Stops { get; }
 
-    /// <summary>Makes a saved park position the one Park goes to; null is the mount type's usual one.</summary>
+    /// <summary>
+    /// Makes a park position the one Park goes to: a saved one, or the built-in one for null or its name, Default, in
+    /// any letter case.
+    /// </summary>
     void ChoosePark(string? name);
 
-    /// <summary>Saves a park position: a new one, or in place of the one named.</summary>
+    /// <summary>
+    /// Saves a park position: a new one, or in place of the one named. The built-in one, Default, cannot be changed,
+    /// and its name cannot be given to another.
+    /// </summary>
     void SaveParkPosition(string? previous, ParkPosition park);
 
-    /// <summary>Removes a saved park position; if it was chosen, the usual one is.</summary>
+    /// <summary>
+    /// Removes a saved park position; if it was chosen, the built-in one, Default, is. That one cannot be removed.
+    /// </summary>
     void DeleteParkPosition(string name);
 
     /// <summary>
@@ -285,7 +296,7 @@ public interface IMountPanel
     /// Tells the mount it is at home, or at a park position, without moving it.
     /// </summary>
     /// <param name="home">The home position, and not a park position.</param>
-    /// <param name="park">The park position's name, or null for the mount type's usual one.</param>
+    /// <param name="park">The park position's name; null or Default, in any letter case, is the built-in one.</param>
     void ReSync(bool home, string? park = null) => throw new NotSupportedException("This mount cannot be resynced");
 
     /// <summary>Searches for the home sensors, with the choices of GSServer's dialog.</summary>

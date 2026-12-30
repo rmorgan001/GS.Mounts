@@ -553,7 +553,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spirale vers l’extérieur</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>recherche en spirale effacée</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>position de parc {0} choisie</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>position de parc par défaut choisie</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>position de parc {0} enregistrée</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>position de parc {0} supprimée</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>recherche automatique de l’origine</value></data>

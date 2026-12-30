@@ -553,7 +553,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>Spirale nach außen</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>Spiralsuche gelöscht</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>Parkposition {0} gewählt</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>Standard-Parkposition gewählt</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>Parkposition {0} gespeichert</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>Parkposition {0} gelöscht</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>automatische Referenzfahrt</value></data>

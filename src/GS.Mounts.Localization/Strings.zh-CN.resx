@@ -553,7 +553,6 @@
   <data name="SaySpiralOut" xml:space="preserve"><value>螺旋向外</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>螺旋搜索已清除</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>已选择停放位置 {0}</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>已选择默认停放位置</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>已保存停放位置 {0}</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>已删除停放位置 {0}</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>自动归位</value></data>

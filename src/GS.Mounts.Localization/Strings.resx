@@ -553,7 +553,6 @@ Stop the mounts and exit?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spiral out</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>spiral search cleared</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>park position {0} chosen</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>default park position chosen</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>park position {0} saved</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>park position {0} deleted</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>auto home</value></data>

@@ -338,13 +338,13 @@ public sealed class VoiceAreaTests : IDisposable
 
         panel.SaveParkPosition(null, new ParkPosition("Roof", new(10, 20)));
         view.ChoosePark("Roof");
-        view.ChoosePark("");
+        view.ChoosePark("Default");
         panel.DeleteParkPosition("Roof");
         view.AutoHomeCommand.Execute(null);
 
         Hear("park position Roof saved");
         Hear("park position Roof chosen");
-        Hear("default park position chosen");
+        Hear("park position Default chosen");
         Hear("park position Roof deleted");
         Hear("auto home");
     }

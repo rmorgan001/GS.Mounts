@@ -553,7 +553,6 @@ Fermare le montature e uscire?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spirale verso l’esterno</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>ricerca a spirale cancellata</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>posizione di parcheggio {0} scelta</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>posizione di parcheggio predefinita scelta</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>posizione di parcheggio {0} salvata</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>posizione di parcheggio {0} eliminata</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>ricerca automatica della posizione iniziale</value></data>
