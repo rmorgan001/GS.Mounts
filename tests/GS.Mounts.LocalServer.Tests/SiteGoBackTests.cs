@@ -170,8 +170,10 @@ public sealed class SiteGoBackTests : IDisposable
         var telescope = Telescope();
         telescope.SiteLatitude = 40;
         Seconds(61);
+        Push.ShouldNotBeNull().Warnings.MovedKm.ShouldBe(890);
         telescope.SiteLatitude = 41;
         Push.ShouldNotBeNull().Name.ShouldBe("Site (12-29 16-43-06)");
+        Seconds(5);
 
         ShouldGoBack();
     }
@@ -198,6 +200,9 @@ public sealed class SiteGoBackTests : IDisposable
 
         Button.ShouldBe(("Garden", SiteGoBackBar.Slewing));
         ShouldBeRefused("The mount is slewing");
+        // It is still judged: a warning does not wait for the slew.
+        Seconds(5);
+        Push.ShouldNotBeNull().Warnings.Any.ShouldBeTrue();
 
         Session.Command(layer => layer.MoveAxis(Axis.Axis1, 0));
         SessionHarness.Until(() => !Session.Mount.Layer.Slewing, "the mount to stop");
