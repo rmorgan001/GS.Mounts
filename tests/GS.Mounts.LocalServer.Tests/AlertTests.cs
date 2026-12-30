@@ -698,6 +698,33 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
+    public void A_notice_that_begins_with_under_half_a_minute_left_says_1_minute()
+    {
+        _h.Configure(1, s => s with { LimitActions = new LimitActionSettings { TrackingLimitDegrees = 0 } });
+        using var slots = WithAlerts();
+        slots[1].Connect(MountPanel.Client);
+        var mount = slots[1].Mount;
+        var geometry = new AxisGeometry(mount.Layer.Options.Geometry);
+        using var watcher = new AlertWatcher(slots, _h.Settings, _h.Sites, _alerts);
+        const double minutesLeft = 0.4;
+        Alert? raised = null;
+
+        // The mount tracks in real time: if it is at the limit before it is looked at, it is stood there again.
+        SessionHarness.Until(() =>
+        {
+            mount.Layer.ReSyncToPark(geometry.Alternate(
+                geometry.PrimaryFromHourAngle((20 - minutesLeft * 60 * 15.041 / 3600) / 15, 40)));
+            mount.Layer.Tracking = true;
+            mount.State.Refresh();
+            watcher.Look();
+            raised = _alerts.All().FirstOrDefault(a => a.Key == "slot1.meridian.flipOverdue");
+            return raised is not null;
+        }, "the notice", 90);
+
+        raised!.Message.ShouldBe("Meridian limit in 1 min — no flip requested");
+    }
+
+    [Fact]
     public void A_crash_stop_is_critical_and_sleep_a_warning_until_waking()
     {
         var events = new Events();

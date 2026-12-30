@@ -206,8 +206,12 @@ public sealed class AlertWatcher : IDisposable
         var key = AlertCatalog.FlipOverdue(slot);
         if (_present.TryGetValue(key, out var told) && layer.FlipStaysOverdue(at))
             now[key] = told;
-        else if (at is { } there && layer.FlipOverdueMinutes(there) is { } minutes)
+        else if (at is { } there && layer.FlipOverdueMinutes(there) is { } left)
+        {
+            // Rounded up: some time is left, so it is never 0. A margin of 10 minutes still gives 10, as less is left.
+            var minutes = Math.Ceiling(left);
             now[key] = new(AlertSeverity.Warning, slot, "Mount", string.Create(
                 CultureInfo.InvariantCulture, $"Meridian limit in {minutes:0} min — no flip requested"));
+        }
     }
 }

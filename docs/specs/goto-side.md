@@ -821,3 +821,5 @@ wording there differs from the wording above, use the words there.
   it starts (Task 17).
 - 2026-12-30: the names of the options are shorter in German, French and Italian than a word for word translation, so
   that the list fits a phone (Task 8).
+- 2026-12-30: the minutes in the notice that no flip has been asked for are rounded up, and not to the nearest whole one
+  as said above: a notice that began with under half a minute left read "0 min" (final review).
