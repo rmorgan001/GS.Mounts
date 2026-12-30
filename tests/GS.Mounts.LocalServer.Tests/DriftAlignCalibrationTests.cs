@@ -215,8 +215,8 @@ public sealed partial class DriftAlignTests
             "to PHD2: set_dec_guide_mode Auto", "PHD2 has no calibration, its state is Calibrating",
             "PHD2 is calibrated, its state is Guiding", ": the stage goes on",
             "to PHD2: set_dec_guide_mode Off", "got through");
-        Lines("to PHD2: get_calibrated").Length.ShouldBe(2,
-            "at the start and as it came back: not a line for each ask");
+        Lines("to PHD2: get_calibrated").Length.ShouldBe(3,
+            "at the start, before the slew and as it came back: not a line for each ask");
         Lines("its state is").Length.ShouldBe(3);
     }
 
@@ -410,6 +410,85 @@ public sealed partial class DriftAlignTests
         _world.AppState.ShouldBe("Calibrating");
     }
 
+    // PHD2 may still say that it has the calibration of before.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_stage_is_not_started_while_PHD2_calibrates(bool calibrated)
+    {
+        (_world.AppState, _world.Calibrated) = ("Calibrating", calibrated);
+
+        Service.Start(DriftStage.Azimuth);
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.AwaitingConfirm,
+            "the end, or the question");
+        Service.Stop();
+        Ended();
+
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdNotCalibrated));
+        _world.Made().ShouldBeEmpty();
+        _mount.Slews.ShouldBeEmpty();
+        _world.AppState.ShouldBe("Calibrating");
+    }
+
+    // The question of the first star, or of a fresh one with PHD2 guiding for the stage until then. The connection has
+    // held all the while.
+    private int AtTheQuestion(bool fresh)
+    {
+        if (fresh)
+        {
+            Measuring();
+            Feed(2);
+            WaitFor(DriftPhase.Adjusting);
+            Carry(1);
+            Service.MeasureAgain();
+        }
+        else Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        return _world.Made().Length;
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void A_calibration_begun_while_the_slew_question_waits_is_not_broken_off(bool fresh, bool calibrated)
+    {
+        var asked = AtTheQuestion(fresh);
+        var slews = _mount.Slews.Count;
+        (_world.AppState, _world.Calibrated) = ("Calibrating", calibrated);
+
+        Service.Confirm();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(fresh ? ["set_dec:Auto"] : [], "the user's own guide mode, if the stage had changed it");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdNotCalibrated));
+        _mount.Slews.Count.ShouldBe(slews);
+        (_world.AppState, _world.DecMode, _owed.Mode).ShouldBe(("Calibrating", "Auto", null));
+    }
+
+    // It may be calibrating: nothing is slewed on that. The stage's end stops it only if the stage had it guide.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_PHD2_that_does_not_tell_its_state_before_a_slew_ends_the_stage_and_nothing_moves(bool fresh)
+    {
+        var asked = AtTheQuestion(fresh);
+        var slews = _mount.Slews.Count;
+        _world.NoState = new PhdException("PHD2 did not answer get_app_state");
+
+        Service.Confirm();
+        Until(() => Service.Read().Phase is DriftPhase.Failed or DriftPhase.Measuring, "the stage to end or measure");
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(fresh ? ["set_dec:Auto", "stop_capture"] : []);
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.PhdFailed));
+        _mount.Slews.Count.ShouldBe(slews);
+    }
+
     // The stage has connected again at the question, and ends before PHD2 has said whether it is calibrated. It had
     // the PHD2 of before guide, and knows nothing of this one.
     [Theory]
@@ -495,6 +574,9 @@ public sealed partial class DriftAlignTests
 
         Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
         (_world.DecMode, _world.AppState).ShouldBe(("Auto", "Stopped"));
+        // By the service's clock. A calibration broken off costs more than a slower end.
+        var waited = Lines("PHD2 failed get_calibrated: given up here, after ").Last().Split("after ")[1].Split(' ')[0];
+        double.Parse(waited, System.Globalization.CultureInfo.InvariantCulture).ShouldBeGreaterThanOrEqualTo(5);
     }
 
     [Fact]

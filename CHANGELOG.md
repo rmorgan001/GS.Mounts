@@ -26,6 +26,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, after a pause while you turn a knob:** when the connection to PHD2 was lost and came back, the card forgot what it had said of the last figure, and could tell you to turn a knob by a figure it had said not to act on. It now repeats that warning.
 - **Drift alignment, a noisy figure under the target:** the card said to turn the knob, and showed the figure in green. It now says to press **Measure again** without turning the knob, or **Stop** or **Measure again** when the figure is as near as can be measured, and the figure is green only once the stage is done.
 - **Drift alignment, while PHD2 calibrates:** a stage started then ended with the message that PHD2 has no calibration. It now says to calibrate PHD2 or let it finish.
+- **Drift alignment, a calibration under way in PHD2:** a stage is not started while PHD2 is calibrating. If you start a calibration in PHD2 while the card asks about a slew, and then press **Slew**, the stage ends without moving the mount. Before, both could stop the calibration.
+- **Drift alignment, session log:** when PHD2 could not be reached, the log could name the computer PHD2 is on. It no longer does; the card still says it.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
 
 ## [0.1.15] - 2026-12-28

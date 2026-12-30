@@ -116,7 +116,7 @@ public sealed record DriftOptions
 
     /// <summary>How long a PHD2 reached again as a stage ends has to tell of its calibration, before it is stopped
     /// without having told.</summary>
-    public TimeSpan CalibrationAnswer { get; init; } = TimeSpan.FromSeconds(2);
+    public TimeSpan CalibrationAnswer { get; init; } = TimeSpan.FromSeconds(5);
 
     /// <summary>How long putting PHD2 back as it was may take when the server closes.</summary>
     public TimeSpan RestoreTimeout { get; init; } = TimeSpan.FromSeconds(5);
@@ -333,7 +333,8 @@ public sealed class DriftAlignService : IDisposable
         }
         catch (Exception e) when (e is PhdException or OperationCanceledException)
         {
-            Log($"Drift: PHD2's declination guide mode could not be put back to {owed}: {e.Message}");
+            Log($"Drift: PHD2's declination guide mode could not be put back to {owed}: "
+                + (e is PhdException phd ? phd.Unnamed : e.Message));
         }
         finally
         {
@@ -484,7 +485,7 @@ public sealed class DriftAlignService : IDisposable
         }
         catch (DriftStopException e)
         {
-            Fail(e.Note, e.Message);
+            Fail(e.Note, e.Message, e.Unnamed);
         }
         catch (Exception e)
         {
@@ -613,7 +614,7 @@ public sealed class DriftAlignService : IDisposable
         }
         catch (PhdException e)
         {
-            throw new DriftStopException(DriftNote.PhdNotRunning, e.Message);
+            throw new DriftStopException(DriftNote.PhdNotRunning, e.Message, e.Unnamed);
         }
         Attach(client);
         return client;
@@ -638,13 +639,21 @@ public sealed class DriftAlignService : IDisposable
     private async Task<bool> CheckPhd(IPhdGuide client, CancellationToken token)
     {
         if (!await client.GetConnectedAsync(token).ConfigureAwait(false)) return Failed(DriftNote.PhdNotConnected);
-        var calibrated = await client.GetCalibratedAsync(token).ConfigureAwait(false);
-        var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
-        // PHD2 is never asked to calibrate, and a calibration it is making is not broken off: the stop before the slew
-        // would.
-        if (BeforeCalibration(calibrated, state)) return Failed(DriftNote.PhdNotCalibrated);
+        if (await StateToGuideFrom(client, token).ConfigureAwait(false) is not { } state) return false;
         lock (_gate) _link = state == "Guiding" ? DriftPhdLink.Guiding : DriftPhdLink.Connected;
         return true;
+    }
+
+    // PHD2's state, or null after the stage has failed for want of a calibration. PHD2 is never asked to calibrate, and
+    // a calibration it is making is not broken off: the stop before the slew would, and so would the one as the stage
+    // ends.
+    private async Task<string?> StateToGuideFrom(IPhdGuide client, CancellationToken token)
+    {
+        var calibrated = await client.GetCalibratedAsync(token).ConfigureAwait(false);
+        var state = await client.GetAppStateAsync(token).ConfigureAwait(false);
+        if (!BeforeCalibration(calibrated, state)) return state;
+        lock (_gate) _started = false;
+        return Failed<string>(DriftNote.PhdNotCalibrated);
     }
 
     // How far the sky has carried the target since it was worked out, degrees.
@@ -681,8 +690,14 @@ public sealed class DriftAlignService : IDisposable
         await EndRecovery(token).ConfigureAwait(false);
         // A connection that went while the question waited, or before it, is made again before anything moves: the
         // mount is not slewed for a measurement that PHD2 cannot make, nor with PHD2 perhaps still guiding unasked.
-        if (Client is { Closed.IsCompleted: true } gone && !await Again(gone, settings, token).ConfigureAwait(false))
-            return null;
+        var client = Client;
+        if (client.Closed.IsCompleted)
+        {
+            if (!await Again(client, settings, token).ConfigureAwait(false)) return null;
+        }
+        // On a connection that held, PHD2 may have been set calibrating while the question waited. One that does not
+        // say ends the stage: nothing is stopped or slewed on a guess.
+        else if (await StateToGuideFrom(client, token).ConfigureAwait(false) is null) return null;
         // PHD2 left guiding would send pulses through the slew.
         try
         {
@@ -1735,9 +1750,12 @@ public sealed class DriftAlignService : IDisposable
 
     // ---- Small things ------------------------------------------------------------------------------------
 
-    private sealed class DriftStopException(DriftNote note, string message) : Exception(message)
+    private sealed class DriftStopException(DriftNote note, string message, string? unnamed = null) : Exception(message)
     {
         public DriftNote Note { get; } = note;
+
+        // The message for the log, where it is to be another: without the name of the computer PHD2 is on.
+        public string Unnamed { get; } = unnamed ?? message;
     }
 
     private DriftStageState StageState(DriftStage stage) => stage == DriftStage.Azimuth ? _azimuth : _altitude;
