@@ -85,7 +85,7 @@ The validator checks the ranges. **Park** is offered only when the slot has a sa
 | Default | none, or any | parks at Default |
 | a saved position | that one | parks there |
 
-A name that is neither Default nor saved is a failed park, not a park somewhere else. The card is "Client watchdog" on the slot's Setup page, in the usual field-help style.
+A name that is neither Default nor saved is a failed park, not a park somewhere else; with nothing saved at all, tracking is stopped, as in the first row. The card is "Client watchdog" on the slot's Setup page, in the usual field-help style.
 
 ## Alerts
 

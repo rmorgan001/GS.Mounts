@@ -268,6 +268,17 @@ public sealed class DefaultParkPanelTests : IDisposable
         Mount.Layer.ReSyncCount.ShouldBe(0);
     }
 
+    // Saved as chosen, it would be found nowhere, and the mount would park at Default.
+    [Fact]
+    public void A_position_that_is_not_saved_cannot_be_chosen()
+    {
+        Configure("Roof", Roof);
+
+        Refused(() => Panel().ChoosePark("Gone"), "There is no park position called Gone");
+
+        ShouldHold("Roof", Roof);
+    }
+
     // ---- Where it is -------------------------------------------------------------------------------------------
 
     [Fact]

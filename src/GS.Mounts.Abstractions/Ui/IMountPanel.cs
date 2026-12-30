@@ -286,7 +286,10 @@ public interface IMountPanel
     /// <summary>Unparks.</summary>
     void Unpark();
 
-    /// <summary>Makes the present position the park position.</summary>
+    /// <summary>
+    /// Saves where the mount is now as the chosen park position, over what it was. With Default chosen, which never
+    /// changes, it is saved as a new position, "Default1" or the next free number, and that one is chosen.
+    /// </summary>
     void SetPark();
 
     /// <summary>Slews to the home position.</summary>

@@ -32,7 +32,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
     public double[] Rates { get; } = new double[2];
 
     /// <summary>What it has been asked so far, in order: a copy, which later calls do not change.</summary>
-    public IReadOnlyList<string> Calls => [.. _calls];
+    public IReadOnlyList<string> Calls => _calls.ToArray();
 
     public bool Parked { get; set; }
     public bool Tracking { get; set; }
