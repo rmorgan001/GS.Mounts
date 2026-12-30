@@ -219,7 +219,7 @@ public sealed class DriftCardPageTests
     }
 
     [Fact]
-    public void Every_word_the_drift_card_asks_for_is_in_the_English_file()
+    public void The_listed_drift_and_pole_clock_words_are_in_the_English_file()
     {
         var words = File.ReadAllText(Source("GS.Mounts.Localization", "Strings.resx"));
         var keys = new List<string>

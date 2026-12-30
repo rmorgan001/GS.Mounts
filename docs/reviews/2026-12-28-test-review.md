@@ -67,7 +67,7 @@ counterpart with no class named is in the same file.
 | C D11 | SecondReview: the Shared row, a client changing the site | SiteSlot: a client changes latitude, elevation |
 | C D12 | ReviewOfSupportAndAlert: The_link_s_fault_clears... | HealthEndToEnd: a serial fault long after one |
 
-The case of C D1 that stays, the English one, is now `Every_word_the_drift_card_asks_for_is_in_the_English_file`.
+The case of C D1 that stays, the English one, is now `The_listed_drift_and_pole_clock_words_are_in_the_English_file`.
 
 Marked sure and left in place:
 
