@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 98 tests, 26 passed, 2 run in part, 70 not run. Test with release 0.1.15 or later; those marked
+On 2026-12-30: 133 tests, 26 passed, 2 run in part, 105 not run. Test with release 0.1.15 or later; those marked
 "after 0.1.15" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
@@ -154,6 +154,153 @@ No mount is needed. A simulator slot will do.
   "The saved park position Default of GS Mount 1 is now called Default1: Default is the name of the built-in park
   position. Its angles are unchanged" (with your mount's number). Restart: there is no second notice.
 
+**GoTo side near the meridian (after 0.1.15)**
+
+Use a simulator slot set to German equatorial, connected and unparked. Unless a test says otherwise, on its Setup page
+under **Limits**: both flip angles 15°, **Limits On** ticked, **Meridian tracking limit** 0°, **Keep clear of the
+meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**. After a test with **Meridian test**
+press **Find home**: the test moves the mount without slewing it.
+
+- [ ] **The help and the tours, read as a new user (after 0.1.15).** Do this one first, before you try the setting.
+  Read the help's section "GoTo side near the meridian" from its start, then take the tours "How the Setup page works"
+  and "How meridian flips work" from the **Tour** button. For each of these users, say which option they should pick:
+  one who only observes by eye; one whose program flips the mount; one whose program sends the same GoTo again; one
+  who does not know. You should be able to answer after each of the three on its own, with the same answers. Note
+  every word or sentence you had to read twice.
+- [ ] **The help section on the screen (after 0.1.15).** In a mount's Setup press the "?" beside **GoTo side near the
+  meridian**, then **More in the help**: the help opens at that section. Look at it in each theme, and in a window as
+  narrow as a phone: both pictures are whole and their numbers can be read and match the lists under them, and no list
+  or note runs over the edge.
+- [ ] **The Setup fields (after 0.1.15).** Under **Limits** choose each option of **GoTo side near the meridian** in
+  turn: the sentence under the list changes with it. **Keep the side for moves under (°)** shows only with **Normal
+  side, keep for small moves**. Set it to 3: the sentence names 3°. Set both flip angles to 0: the list and that box
+  are greyed, and a line says the setting has no effect. Put 15 back, save and load the page again: what you chose is
+  there. Change the mount type to a fork: the setting and **Keep clear of the meridian limit by (min)** are gone. Do
+  not save that. Look at the card in one other language too.
+- [ ] **Meridian test: which side each option takes (after 0.1.15).** If your site is nearer the equator than about
+  40°, first empty **Lowest altitude (°)**. For each option: choose it on the Setup page and save, press **Meridian
+  test** on the Actions card (the last button), choose the park and the target, and press **Set up the test**. The
+  position jumps, tracking is on, nothing slews, and the GoTo dialog is open and filled in. Read its line, press
+  **Slew** within a minute, and compare where the mount ends with this:
+
+  | Start, target | Keep current side | Normal side; and keep for small moves | Shortest move |
+  | --- | --- | --- | --- |
+  | West, 10 min east | Down, West | Down, West | Up, East, turns over |
+  | East, 10 min east | Up, East | Down, West, turns over | Down, West, turns over |
+
+  "Down" and "Up" are the counterweight, "West" and "East" are **Pier side**. The dialog's line said the same
+  before the slew.
+- [ ] **Meridian test: crossing the meridian (after 0.1.15).** With **Keep current side**, choose the park on the west
+  side and **Target 2 minutes east: it crosses while you watch**, and press **Slew**. The mount ends with the
+  counterweight down. Watch for about three minutes: the counterweight passes level and goes up, and **Pier side**
+  stays West. The session log has a `MeridianTest` line and a `GotoSideDecision` line.
+- [ ] **Meridian test: when it is not offered (after 0.1.15).** The button is greyed while the mount is parked or
+  slewing. It is not there on a fork or altazimuth simulator, nor on a real mount's page. With **Lowest altitude (°)**
+  at 0 and a site nearer the equator than about 40°, the park on the east side is refused with a message that says to
+  start at the west one or lower that limit, and the mount has not moved.
+- [ ] **The line in the GoTo dialog (after 0.1.15).** With the mount tracking, open **GoTo** and type a target a
+  little west of the meridian: the line says whether the counterweight will be down or up, and why. With the mount
+  pointing half an hour east of the meridian, type a target two hours west: the line says the mount will turn over.
+  Type a right ascension as 12:30:00 and a declination as -23:30:00: they are taken. Type a target below the lowest
+  altitude: the line says why it would be refused; press **Slew**, and the reason stands there once, not twice. Change
+  the option in a second window: the line follows. Turn tracking off there: the line says that tracking must be on. In
+  German or French, in the Actions window of its own too, the line fits and the buttons do not jump as you type. On a
+  fork or altazimuth simulator no counterweight is spoken of.
+- [ ] **A GoTo keeps clear of the limit (after 0.1.15).** Set **Flip Angle West of meridian (°)** to 1 and the option
+  **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east: the line
+  in the dialog says the GoTo will end with the counterweight up, and that the mount will turn over, because the other
+  side would reach the meridian limit too soon. Press **Cancel**, set **Keep clear of the meridian limit by (min)** to
+  0, save and set the test up again: now it says the counterweight will be down.
+- [ ] **A flip just past the west limit (after 0.1.15).** Set **Flip Angle West of meridian (°)** to 0, **Meridian
+  tracking limit** to 1°, **Keep clear of the meridian limit by (min)** to 0 and the option **Keep current side**, and
+  save. Set up **Meridian test** with the west park and the target 2 minutes east, and press **Slew**. About three
+  minutes later, when the counterweight is just above level, **Flip SoP** has its thumbs-up: press it and confirm, and
+  the mount turns over onto the same target, counterweight down. Do it again without flipping: about six minutes after
+  the target was set the limit stops the mount, and **Flip SoP** is then refused in words.
+- [ ] **The warning that no flip has come (after 0.1.15).** Set **Flip Angle West of meridian (°)** to 3 and the
+  option **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east,
+  and press **Slew**. About four minutes later the Notices page, on the mount's tab, has one warning, "Meridian limit
+  in 10 min — no flip requested". With the usual settings no pop-up comes for it. Nudge the mount with the hand
+  control: there is no second warning. Press **Flip SoP**: the warning ends as the flip begins. The session log has
+  one `FlipOverdue` line. Do it again and stop the flip on its way: the warning comes again. It also ends when you
+  park, disconnect, untick **Limits On** or set **Keep clear of the meridian limit by (min)** to 0: try two of these.
+- [ ] **PEC: too little time before the limit (after 0.1.15).** Set the mount up as in the test above. When the
+  counterweight is up, open the PEC tab, choose **Simulator's own error** with **Worm turns** at 3, and press **Start
+  capture**: the question gives the minutes to the meridian limit and the minutes needed, and has three buttons. Look
+  at it in a narrow window too. Press **Counterweight down first**: the mount turns over onto the same target and no
+  capture starts. Press **Start capture** again: the meridian is not spoken of. Do it once more with **Limits On**
+  unticked: no word of the meridian and no third button.
+- [ ] **A flip stopped half way (after 0.1.15).** For each option: set up **Meridian test** with the west park (the
+  east one for **Shortest move**) and the target 2 minutes east, press **Slew**, wait until the counterweight is above
+  level, press **Flip SoP** and confirm, and in mid-swing press **Abort**, the middle button of the hand control. Then
+  **Find home**, turn tracking on, and send the GoTo to the same target again: the mount ends with the counterweight
+  down under every option.
+- [ ] **The pier check, on the simulator (after 0.1.15).** Follow "Does my telescope clear the pier?" in the help on
+  the simulator, up to step 3. Then swing it back with the other arrow, as step 3 says, and press **Find home**: the
+  mount goes home, and in the 3D view the telescope does not come near the pier on the way. The steps say what you
+  see.
+- [ ] **The Setup tour with every card folded (after 0.1.15).** Fold every card of the Setup page and start "How the
+  Setup page works": at the step on the GoTo side the card **Limits** opens and the field is lit. Load the page again:
+  the card is still open. With **Normal side, keep for small moves** saved there is a step on the small move; with
+  another option it is passed over.
+- [ ] **The tour "How meridian flips work" (after 0.1.15).** Fold every card of the Setup page, and **Gauges** on the
+  mount's page, and start the tour with the mount connected: it has ten cards, on the Setup page, the mount's page and
+  the Notices page. **Limits** opens with the first flip angle lit, and **Gauges** opens at the dial. Look at the
+  picture on the first card in each theme and in a window as narrow as a phone, and listen to it once with **Read
+  aloud**. Then take it with **Gauges** switched off: the dials are passed over. With the mount not connected there
+  are seven cards, after a wait of about three seconds at the missing ones. On a connected fork or altazimuth
+  simulator there are four: the picture, the headroom dial, the notice, and where to read more.
+- [ ] **A long tour card in a small window (after 0.1.15).** Make the window as narrow as a phone, and once low and
+  wide, and take both tours again: does a long card cover the field it speaks of? If it does, say which card.
+- [ ] **The wizard's question on meridian flips (after 0.1.15).** Disconnect the simulator and run the setup wizard on
+  it, with the option at **Keep current side**. On the Limits step **No** is marked, with a sentence under it. Press
+  **Yes**: the sentence changes and names 5°. The "?" leads to the help's section. The summary says "Normal side, keep
+  for small moves"; press **Finish**, and the Setup page says the same. There choose **Normal side** and save, and run
+  the wizard again without touching the question: neither answer is marked, a sentence says that “Normal side” is set
+  and stays unless you press Yes or No, and it is still set after **Finish**. With the alignment set to a fork the
+  question and the summary's line are gone. Look at the step in Italian, in Chinese and in a window as narrow as a
+  phone. In a low window the guide card scrolls and its buttons can be reached.
+- [ ] **An imported tracking limit over 15° (after 0.1.15).** Have a tracking limit of more than 15° in GSServer, such
+  as 20, and read its settings on a simulator's Setup page. The preview says "GSServer's tracking limit of 20° is more
+  than GS.Mounts allows: it is imported as 15°". Apply the limits: **Meridian tracking limit** is 15°, and **At the
+  meridian limit** and its park position are those of GSServer.
+- [ ] **A program's flip, and the log (after 0.1.15).** With the simulator connected to your imaging program and
+  **Meridian test** set to the target 2 minutes east, have the program do its meridian flip after the crossing. The
+  mount turns over once. In the session log `SideOfPierRequest`, `SideOfPierChanged` and `SideOfPierResult` follow
+  each other with the same number, and the last says that the flip was completed. Make a support package: it holds
+  `GotoSide.txt`, with the settings line and the latest decisions.
+- [ ] **GetGotoSide from a script (after 0.1.15).** With GS Mounts installed and the simulator connected and tracking,
+  run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with your mount's number) and
+  `$m.GetGotoSide(5.5, 20)`: it shows `Side`, `Reason`, `Guarded` and `Problem`, they agree with the GoTo dialog for
+  the same target, and nothing moves. If you have a program of your own that uses the mount API and was built before
+  this release, run it: it works as before.
+
+**A site changed by a program (after 0.1.15)**
+
+- [ ] **A site pushed by a program (after 0.1.15).** With the simulator on a saved site, send a site more than 50 km
+  away from a planetarium or imaging program. The mount's page says at once "Site changed by ASCOM client …; now Site
+  (date time)" and the mount turns amber. About 5 seconds later the notice also says how many km it is from the site
+  before. Press **Go back**: Setup shows the saved site again, the notice is gone and stays gone, and this no longer
+  makes the mount amber.
+- [ ] **A pushed site that is a saved one (after 0.1.15).** Send the values of another saved site, its elevation too,
+  or use two saved sites of the same elevation. About 5 seconds later the notice says that the mount uses that site,
+  Setup shows it chosen, and the mount is no longer amber because of it.
+- [ ] **The notice comes back with a warning (after 0.1.15).** Send a site more than 50 km away and close the notice
+  at once: it comes back with the distance. Close it again: it stays closed.
+- [ ] **Go back is off while it should be (after 0.1.15).** With a pushed site, look at **Go back** while the
+  simulator slews, and while it is parked: it is grey and its tip says why. After the slew, or after unparking, it
+  works.
+- [ ] **Save as new site, a taken name (after 0.1.15).** First save a pushed site as a new site. Then in a mount's
+  Setup choose Custom, type the name of a saved site of the form "Site (12-29 16-42-05)" and press **Save as new
+  site**: the new site has " (2)" after its name.
+- [ ] **The notice in a low window and in each language (after 0.1.15).** Send 0, 0, so that there are several
+  warnings, and make the window low: the button is last and can be reached and pressed. In German, French, Italian and
+  Chinese it fits, and the setting is named as Setup names it.
+- [ ] **The help on a changed site (after 0.1.15).** In a mount's Setup press the "?" beside **Let applications change
+  the site**, then **More in the help**: the help opens at "Observing sites". Its list under that setting says what
+  you saw in the tests above. The list of six stands indented under the setting's bullet, and reads well in each
+  theme.
+
 **Two installers: settings kept by version (new in 0.1.14)**
 
 The first four tests are one run, in this order. They need two installers built on the development computer from the
@@ -281,6 +428,12 @@ in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
   the day. Each stage has its settings, each phase, the slew with where the mount was before and after, what PHD2 was
   asked and answered ("to PHD2:", "PHD2 answered"), a line about every 10 seconds of a measurement, and why the stage
   ended. It does not name the computer PHD2 is on.
+- [ ] **A drift stage with too little time before the limit (after 0.1.15).** This is seldom met. Set **Coordinates**
+  on the Setup page to **J2000**, both **Flip Angle West of meridian (°)** and **Meridian tracking limit** to 0, and
+  save. With PHD2 guiding press **Start azimuth**, and **Slew** if it asks. If the star comes out just short of the
+  meridian, the bar is red and says "The star reaches the meridian limit in … min, before the measurement would end",
+  with what to do; the mount does not move and PHD2 goes on guiding. If the stage goes on to measure instead, its star
+  had time enough: nothing is wrong. Put the three settings back.
 
 ## 3. On the N100: the load test
 
@@ -299,6 +452,14 @@ the repository and the .NET SDK on the N100.
   go to `out\load`: send that folder.
 - [ ] **The same, with the actions called ten times a second.** Set `$env:GS_LOAD_ACTIONS = '1'` as well and run it
   again: the pulse figures should be much as they were without it. Send that folder too.
+- [ ] **ConformU with every GoTo side option (after 0.1.15).** This one is not the load test, and it registers the
+  server: use a computer where GS Mounts is not installed and `C:\ProgramData\GreenSwampMounts` does not exist, with
+  ASCOM Platform 7 and Conform Universal on it. From the top of the repository run `pwsh tools\verify.ps1
+  -ConformSides`. It builds and runs the whole test suite first, the slow tests too, and then ConformU eight times:
+  each option at latitude 44 and at -44. That takes over three hours. It passes if all eight runs say OK in the table
+  at the end. The reports are in `out\conform\GermanPolar-<option>-<N or S>`: copy any you want to keep, as the next
+  run empties the folder. ConformU's default tests do not track through the meridian: this shows that nothing is
+  broken, not that flips are right.
 
 ## 4. With a phone
 
@@ -326,6 +487,14 @@ A simulator slot will do, unless the test names the mount.
   passed. Read each as it comes: while the first is unread, the second takes its place, with a count of 2.
 - [ ] **The log tells of a limit (after 0.1.15).** After that, the session log has two `Limit:` lines for each stop,
   with Asked `Phone` in the first of the two.
+- [ ] **The warning that no flip has come, on the phone (after 0.1.15).** With phone alerts on and **Limit hit** among
+  them, use a German simulator slot: **Flip Angle West of meridian (°)** 3, **Meridian tracking limit** 0°, **Limits
+  On** ticked, **Keep clear of the meridian limit by (min)** 10, **GoTo side near the meridian** at **Keep current
+  side**. Press **Meridian test**, choose the west park and the target 2 minutes east, and press **Slew**. About four
+  minutes later one message comes, "Meridian limit in 10 min — no flip requested". Leave the mount alone: at the limit
+  the limit's own message comes, and none that says the warning has cleared. Wait until the time before a repeat has
+  passed (10 minutes unless you changed it), do it again, and flip in time: now a message says that it has cleared, if
+  the phone is set to tell you so.
 
 **Losing the connection**
 
@@ -423,6 +592,8 @@ off, what it warned and did, and why.
 - [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
+- [ ] **Go back on a real mount left parked (after 0.1.15).** Let a program change the mount's site, park, and
+  disconnect: **Go back** is off until the mount is connected and unparked.
 - [ ] On a fork mount with a park position at home, move the site to another latitude: the park position is still at
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
@@ -442,6 +613,13 @@ off, what it warned and did, and why.
   the Setup page's Park card choose the **second** Default, which is yours, and press **Save settings**. With a hand
   on the power switch, press **Park** on the mount's page, leaving the list beside it as it is. Close the server,
   update, start it and connect: Default1 is chosen, and the mount is still parked, at the angles where it stands.
+
+**The meridian**
+
+- [ ] **Does my telescope clear the pier? (after 0.1.15).** With a hand on the power switch, and the telescope and
+  camera you use, follow "Does my telescope clear the pier?" in the help, under "GoTo side near the meridian". Does
+  the mount stop in step 2 with the counterweight bar about 15° above level, and does everything clear the pier and
+  the tripod? Are the steps easy to follow at the mount? Note any that is not.
 
 **Imports**
 
@@ -509,6 +687,20 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   is red and says "PHD2 found no star. Check for a cap, cloud or dew, focus the guide camera or lengthen the exposure
   in PHD2, then press Start azimuth to try again." If PHD2 takes a hot pixel for a star, it ends as a star that would
   not settle instead. Take the cap off and press **Start azimuth**: the stage runs.
+
+**Meridian flips, with an imaging program**
+
+- [ ] **How does my program flip? (after 0.1.15).** Do this after the pier check in section 5. Follow "How do I know
+  how my program flips?" in the help with your imaging program. Does one of its three outcomes fit what you saw, and
+  does the option it names then work?
+- [ ] **A NINA flip under Keep current side (after 0.1.15).** With **GoTo side near the meridian** at **Keep current
+  side** and a hand on the power switch, let NINA image a target through the meridian and do its meridian flip. Note
+  whether the mount turns over once, ends with the counterweight down and NINA goes on with the target, or whether
+  NINA says that no flip is needed. Send the session log: it shows how NINA asked for the flip, which has not been
+  seen yet.
+- [ ] **A NINA flip under Normal side, keep for small moves (after 0.1.15).** The same with that option. When NINA
+  centres the target, before and after the flip, the mount does not turn over for a small correction. Send the session
+  log.
 
 **After any night with guiding**
 

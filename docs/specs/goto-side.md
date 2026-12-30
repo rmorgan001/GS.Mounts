@@ -472,11 +472,18 @@ A new subsection under Limits (`id="goto-side"`), with:
 
 ### Done when
 
-- Every new field has a `FieldHelp` note, and its link opens the Help section at `#goto-side`.
-- The Help section, both drawings, the tour steps and the wizard text exist in all five languages.
-- The topic tour runs end to end on a German equatorial Simulator slot and passes over the German-only steps on an
-  altazimuth slot.
-- Each troubleshooting entry matches a real log line or notice text.
+- [x] Every new field has a `FieldHelp` note, and its link opens the Help section at `#goto-side`. Looked at: the
+  three fields in `SlotSetup.razor` and the question in `StepLimits.razor`; test
+  `Each_new_field_has_a_note_that_links_to_the_help_at_goto_side`.
+- [x] The Help section, both drawings, the tour steps and the wizard text exist in all five languages. Looked at: the
+  five `Help*.razor`, each with both pictures, and the five `Strings*.resx`, each with every key of the tours, the
+  wizard and the notes; tests in `HelpTests` and `LanguageTests`.
+- [ ] The topic tour runs end to end on a German equatorial Simulator slot and passes over the German-only steps on an
+  altazimuth slot. Tests hold the order of the ten steps, that the German-only steps are passed over on another kind
+  of mount, and that a folded card is opened. Left: nobody has yet taken the whole tour in the running app. It is in
+  `docs/mount-tests-to-run.md`, section 1.
+- [x] Each troubleshooting entry matches a real log line or notice text. Looked at: test
+  `Every_log_line_and_notice_in_the_section_on_the_GoTo_side_is_one_the_server_writes`.
 
 ## Decisions
 
@@ -799,3 +806,17 @@ wording there differs from the wording above, use the words there.
 - 2026-12-30: with neither answer marked, a sentence under the wizard’s buttons names the option that is set and says
   that it stays unless Yes or No is pressed. Without it, a user whose program sends the same GoTo again could press Yes
   only because the question looked unanswered, and lose the option the program needs (Task 20).
+- 2026-12-30: the help section has parts that the outline above does not name: how to stop the mount, a check that the
+  telescope clears the pier, how to find out how a program flips, how to flip the mount yourself, what to do when the
+  mount has stopped or parked at the limit, and a try-out on the Simulator. Readers who knew neither the code nor this
+  spec needed them to choose safely (Task 18).
+- 2026-12-30: the help does not give a west flip angle of 0 with a tracking limit as a remedy, as the outline has it,
+  and "Which should I choose?" is a list, not a table (Task 18).
+- 2026-12-30: a margin of 0 turns off the notice that no flip has been asked for as well as the guard, as both count
+  the same minutes (Task 13).
+- 2026-12-30: the ConformU runs for each option are a switch of their own, `-ConformSides`, and not part of
+  `-Conform`, because they take over three hours. A run fails on any ConformU error, and on an issue that names
+  `SideOfPier` or `DestinationSideOfPier`, and not only where the two disagree. The folder of each run is emptied as
+  it starts (Task 17).
+- 2026-12-30: the names of the options are shorter in German, French and Italian than a word for word translation, so
+  that the list fits a phone (Task 8).

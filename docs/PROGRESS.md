@@ -2,6 +2,22 @@
 
 Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
+## GoTo side near the meridian (owner, 2026-12-29) — built on `goto-side`
+
+Design `docs/specs/goto-side.md`, with what was built otherwise under "Differences"; the words are in
+`docs/specs/goto-side-words.md`. A setting for each German equatorial mount chooses the side of the pier for a GoTo
+near the meridian: Keep current side (default), Normal side, Normal side, keep for small moves, or Shortest move.
+Settings stay schema 3.
+
+With it: a guard that keeps a GoTo from a side with less than 10 minutes left before the meridian limit; a flip made
+just past the west limit, within the tracking limit; the notice that no flip has been asked for; the side shown in the
+GoTo dialog and by `GetGotoSide`; time checks before a PEC capture and a drift stage; the Simulator's meridian test;
+session log lines and `GotoSide.txt` in the support package; the wizard's question, a help section and the tour "How
+meridian flips work", in five languages; `tools/verify.ps1 -ConformSides`.
+
+Not yet seen on a screen or on a real mount, and the ConformU runs have not been made: see
+`docs/mount-tests-to-run.md`. How NINA, SGP and APT ask for a flip is not checked (`docs/OPEN-ITEMS.md`).
+
 ## Mount health (owner, 2026-11-30) — built on `mount-health`
 
 Design `docs/specs/mount-health.md`, plan `docs/plans/2026-11-30-mount-health.md`. Settings are schema 3. No driver
