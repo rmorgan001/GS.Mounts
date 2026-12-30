@@ -318,8 +318,9 @@ public sealed class PointingLayer : IDisposable
     public event EventHandler<MountAnnouncement>? Commanded;
 
     /// <summary>
-    /// A limit has started a park at the named position; the owner saves it as the chosen one. The event names the
-    /// limit too. What a handler throws is dropped.
+    /// A limit is about to park the mount at the named position; the owner saves it as the chosen one. The event names
+    /// the limit too. Raised with a lock held and before the park begins, so a handler saves the name first and holds
+    /// nothing up. What a handler throws is dropped.
     /// </summary>
     public event EventHandler<LimitParking>? ParkingAtLimit;
 
@@ -331,8 +332,8 @@ public sealed class PointingLayer : IDisposable
     internal int LimitParksSettled => Volatile.Read(ref _limitParksSettled);
 
     /// <summary>
-    /// A park at a named position other than the chosen one has begun, so that it can be made the chosen one. What a
-    /// handler throws is dropped.
+    /// A park at a named position other than the chosen one is about to begin, so that it can be made the chosen one.
+    /// Raised with a lock held and before the park begins. What a handler throws is dropped.
     /// </summary>
     public event EventHandler<string>? ParkingAtNamed;
 
@@ -699,21 +700,26 @@ public sealed class PointingLayer : IDisposable
         var park = asked.Park;
         var halts = Interlocked.Read(ref _limitHalts);
         Interlocked.Increment(ref _limitParksAsked);
+        // Anything asked of the mount since the limit was reached comes first.
+        bool Overtaken() => _closed || _motion is not null || MovingByCommand || _tracking || _parking.AtPark
+                            || _fault != fault || Interlocked.Read(ref _halts) != halts
+                            || Volatile.Read(ref _stopsUnderWay) > 0 || !Can.CanPark;
         ThreadPool.QueueUserWorkItem(_ =>
         {
             try
             {
                 lock (_commands)
                 {
-                    // Anything asked of the mount since the limit was reached comes first.
-                    if (_closed || _motion is not null || MovingByCommand || _tracking || _parking.AtPark
-                        || _fault != fault || Interlocked.Read(ref _halts) != halts
-                        || Volatile.Read(ref _stopsUnderWay) > 0 || !Can.CanPark)
-                        return;
+                    if (Overtaken()) return;
+                    // Before the park, which is over at once where the mount already stands there: the owner saves the
+                    // name now, and as the park ends it saves that the mount is parked.
+                    RaiseParkingAtLimit(new LimitParking(park.Name, asked.Limit));
+                    // A stop may have been asked for while the listeners were at it.
+                    if (Overtaken()) return;
+                    // After the raise, as what the owner saves comes back as new options, which may set it.
                     _parkPosition = park.Position;
                     _ = Park();
                 }
-                RaiseParkingAtLimit(new LimitParking(park.Name, asked.Limit));
             }
             catch (Exception e)
             {
@@ -737,8 +743,8 @@ public sealed class PointingLayer : IDisposable
         });
     }
 
-    // The park is under way by now. What a listener throws is dropped: taken for a failure of the park, it would stop
-    // the mount on its way.
+    // Called with _commands held, before the park begins. What a listener throws is dropped: the park is made whatever
+    // becomes of the telling.
     private void RaiseParkingAtLimit(LimitParking parking)
     {
         try
@@ -1882,24 +1888,24 @@ public sealed class PointingLayer : IDisposable
     /// </summary>
     public Task ParkAt(AxisPosition position, string? name = null)
     {
-        Task parking;
-        var begun = false;
         lock (_commands)
         {
             // Parked, or on its way to a park: the position is not changed under it.
             if (!_parking.AtPark && !(_parking.Slewing && _motion is { State: SlewState.Park }))
             {
+                // A park that is refused is told of to nobody, and leaves the position as it was.
+                Require(Can.CanPark, nameof(Park));
+                RequireOpen();
+                // Before the park and before the position is set, as for a park at a limit.
+                if (name is not null) RaiseParkingAtNamed(name);
                 _parkPosition = position;
-                begun = true;
             }
-            parking = Park();
+            return Park();
         }
-        if (begun && name is not null) RaiseParkingAtNamed(name);
-        return parking;
     }
 
-    // The park is under way by now. What a listener throws is dropped: a caller given it would take the park to have
-    // failed, and may stop the mount for that.
+    // Called with _commands held, before the park begins. What a listener throws is dropped: a caller given it would
+    // take the park to have failed, and may stop the mount for that.
     private void RaiseParkingAtNamed(string name)
     {
         try

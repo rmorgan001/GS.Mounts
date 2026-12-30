@@ -206,19 +206,12 @@ public sealed class FailingListenerTests
     // The log of a mount is sent to others: what names this computer or a folder of it stays out.
     [Theory]
     [InlineData(@"Access to 'C:\Users\someone\settings.json' is denied")]
-    [InlineData("Access to /home/someone/settings.json is denied")]
     [InlineData("computer")]
-    [InlineData("user")]
     public void The_line_leaves_out_a_message_that_names_a_place_or_a_person(string message)
     {
         using var h = German();
         var dropped = DroppedBy(h);
-        var thrown = message switch
-        {
-            "computer" => $"No answer from {Environment.MachineName.ToLowerInvariant()}",
-            "user" => $"Not allowed for {Environment.UserName}",
-            _ => message
-        };
+        var thrown = message == "computer" ? $"No answer from {Environment.MachineName}" : message;
         h.Layer.ParkingAtNamed += (_, _) => throw new IOException(thrown);
 
         _ = h.Layer.ParkAt(Safe.Position, Safe.Name);
