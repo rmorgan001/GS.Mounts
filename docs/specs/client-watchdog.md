@@ -76,7 +76,7 @@ A new `WatchdogSettings` record on `SlotSettings`, so an old file loads with the
 | `UiCountsAsPresence` | on | |
 | `WatchProcesses` | on | |
 
-The validator checks the ranges. **Park** is offered only when the slot has a saved park position. Without one it is greyed out on the card. What a slot set to Park does goes by the position picked for the watchdog (`ParkName`):
+The validator checks the ranges. **Park** can always be picked on the card, and the list of where to park then shows: the selected park position, Default with its degrees, then the saved ones. The card says that tracking is stopped instead only while the first of them is picked and no position is saved (changed Dec 29). What a slot set to Park does goes by the position picked for the watchdog (`ParkName`):
 
 | `ParkName` | Saved by the user | What it does |
 |---|---|---|

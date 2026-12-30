@@ -105,8 +105,24 @@ public sealed class ParkViewModel(IMountPanel panel)
 
     public void Delete(string name) => Try(() => panel.DeleteParkPosition(name));
 
-    /// <summary>Saves where the mount is now as the chosen position, or as "Default" with none chosen.</summary>
-    public void SetHere() => Try(panel.SetPark);
+    /// <summary>
+    /// Saves where the mount is now as the chosen position. With Default chosen, which never changes, it is saved as a
+    /// new numbered position ("Default1" and so on), and that one is chosen. False when it is refused.
+    /// </summary>
+    /// <param name="shown">
+    /// The position the page shows as chosen, which may not be saved yet: it is chosen first, or the one written over
+    /// would be another. Null goes by the saved choice.
+    /// </param>
+    public bool SetHere(string? shown = null) => Try(() =>
+    {
+        var state = panel.Read();
+        // A choice is not saved by a button that then fails: with no position to read or the command switched off, the
+        // command alone is given, to be refused with its reason.
+        var ready = state is { Snapshot: not null, Stale: false, Capabilities.CanSetPark: true };
+        if (ready && shown is not null && state.Parking is { } saved && shown != DefaultPark.NameOf(saved))
+            panel.ChoosePark(shown);
+        panel.SetPark();
+    });
 
     private static double Number(string text, string name) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)

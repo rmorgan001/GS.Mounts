@@ -62,9 +62,10 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
     });
 
     [Fact]
-    public void Renaming_a_park_position_carries_the_limits_with_it_and_the_open_setup_page()
+    public void Renaming_a_park_position_carries_the_limits_and_the_watchdog_with_it_and_the_open_setup_page()
     {
         ParkAtSafe();
+        _h.Settings.UpdateSlot(1, s => s with { Watchdog = new WatchdogSettings { ParkName = "Safe" } });
         var setup = new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers);
         var view = new SlotSetupViewModel(setup, 1);
 
@@ -73,7 +74,7 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
 
         var actions = _h.Settings.GetSlot(1).LimitActions;
         (actions.MeridianPark, actions.HorizonPark).ShouldBe(("Safe 2", "Safe 2"));
-        (view.MeridianPark, view.HorizonPark).ShouldBe(("Safe 2", "Safe 2"));
+        (view.MeridianPark, view.HorizonPark, view.WatchdogPark).ShouldBe(("Safe 2", "Safe 2", "Safe 2"));
         view.Save().ShouldBeTrue(view.ErrorMessage);
     }
 

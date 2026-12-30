@@ -249,11 +249,58 @@ public sealed class ParkCardTests : IDisposable
         saved.Position.Axis1Degrees.ShouldBe(here.Axis1Degrees, 0.01);
     }
 
+    // The mount still has Roof chosen, and would write over it.
+    [Fact]
+    public void Set_park_here_goes_by_the_position_shown_even_if_it_is_not_saved()
+    {
+        var (dash, view) = View(saved: [Park("Roof", 70, 60)]);
+        dash.ChoosePark("Roof");
+        var here = Axes(dash);
+        var setup = Setup();
+        setup.ParkName.ShouldBe("Roof");
+        setup.ParkName = "Default";
+
+        view.SetHere(setup.ParkName).ShouldBeTrue(view.ErrorMessage);
+        setup.RefreshParks(taken: true);
+
+        Saved.Positions.Select(p => p.Name).ShouldBe(["Roof", "Default1"]);
+        Saved.Positions[0].ShouldBe(Park("Roof", 70, 60));
+        Saved.Positions[1].Position.Axis1Degrees.ShouldBe(here.Axis1Degrees, 0.01);
+        Saved.Positions[1].Position.Axis2Degrees.ShouldBe(here.Axis2Degrees, 0.01);
+        setup.ParkName.ShouldBe("Default1");
+        setup.Save().ShouldBeTrue(setup.ErrorMessage);
+        Saved.Name.ShouldBe("Default1");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Set_park_here_that_fails_does_not_save_the_choice(bool connected)
+    {
+        var (dash, view) = View(connected: false, Park("Roof", 70, 60));
+        dash.ChoosePark("Roof");
+        // Connected, it is refused because setting the park position is switched off for the mount.
+        _h.Settings.UpdateSlot(1, s => s with { Can = s.Can with { CanSetPark = false } });
+        if (connected) dash.ConnectCommand.Execute(null);
+        dash.ErrorMessage.ShouldBeNull();
+
+        view.SetHere("Default").ShouldBeFalse();
+
+        view.ErrorMessage.ShouldNotBeNull();
+        Saved.Name.ShouldBe("Roof");
+        Saved.Positions.ShouldBe([Park("Roof", 70, 60)]);
+    }
+
     // ---- The pages -------------------------------------------------------------------------------------
 
-    private async Task<(string Dashboard, string Setup)> Pages_()
+    private SlotSetupViewModel Setup() => new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
+
+    private async Task<(string Dashboard, string Setup)> Pages_(bool saved = true)
     {
-        _h.Configure(1, s => s with { Park = s.Park with { Positions = [Park("Cover", 70, 60)], Name = "Cover" } });
+        _h.Configure(1, s => s with
+        {
+            Park = saved ? s.Park with { Positions = [Park("Cover", 70, 60)], Name = "Cover" } : new ParkSettings()
+        });
         _h.Slots[1].Connect(1);
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
@@ -301,6 +348,27 @@ public sealed class ParkCardTests : IDisposable
         page.ShouldNotContain("park-dialog");
     }
 
+    [Fact]
+    public async Task The_park_card_has_Default_first_with_its_degrees_and_no_commands()
+    {
+        static string FirstRow(string card) =>
+            Regex.Match(card, "<li[^>]*>(.*?)</li>", RegexOptions.Singleline).Groups[1].Value;
+        var degrees = $"{Number(90)}° / {Number(90)}°";
+
+        var card = Card((await Pages_()).Setup, "card-park");
+
+        var first = Regex.Match(card, "<option value=\"([^\"]*)\"[^>]*>([^<]*)</option>");
+        (first.Groups[1].Value, first.Groups[2].Value).ShouldBe(("Default", $"Default ({degrees})"));
+        FirstRow(card).ShouldContain(">Default<");
+        FirstRow(card).ShouldContain(degrees);
+        FirstRow(card).ShouldNotContain("<button");
+        // Those of the saved position.
+        Regex.Matches(card, ">Edit</button>").Count.ShouldBe(1);
+        Regex.Matches(card, ">Delete</button>").Count.ShouldBe(1);
+
+        FirstRow(Card((await Pages_(saved: false)).Setup, "card-park")).ShouldContain(degrees);
+    }
+
     // The page's own unsaved choice of position follows what is done to the positions.
     [Fact]
     public void The_pages_choice_follows_a_rename_and_a_deletion()
@@ -325,7 +393,7 @@ public sealed class ParkCardTests : IDisposable
 
         park.Delete("Lid");
         setup.RefreshParks();
-        setup.ParkName.ShouldBe("");
+        setup.ParkName.ShouldBe("Default");
         setup.Save().ShouldBeTrue(setup.ErrorMessage);
         Saved.Name.ShouldBeNull();
     }

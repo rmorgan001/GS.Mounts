@@ -288,7 +288,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Beim Speichern werden die Park- und Home-Positionen dieser Montierung entfernt: Sie wurden für die bisherige Einrichtung der Montierung gemacht. Wählen Sie diese wieder, um sie zu behalten.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Montierungstyp ändern? Damit ändern sich andere Einstellungen automatisch:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park- und Home-Positionen werden entfernt: Sie wurden für den bisherigen Typ gemacht.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung, und der Watchdog parkt an der üblichen Parkposition.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung. Der Watchdog geht auf die gewählte Parkposition zurück und beendet die Nachführung, solange keine gespeichert ist. Default bleibt: Es wird für den neuen Typ berechnet.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>Der Achsbereich wird entfernt: Seine Werte wurden für den bisherigen Typ gemacht.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>Die Montierung gilt nicht mehr als geparkt.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Gespeichert wird erst mit Speichern. Wählen Sie wieder den bisherigen Typ, um alles zurückzuholen.</value></data>
@@ -1854,7 +1854,7 @@ Montierungen anhalten und beenden?</value></data>
     <value>Die gewählte Parkposition</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>An welcher gespeicherten Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist.</value>
+    <value>An welcher Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist; solange Sie keine Position gespeichert haben, wird stattdessen die Nachführung gestoppt. Wählen Sie Default, um dort zu parken, ohne eine zu speichern.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>In Google Maps anzeigen</value>
@@ -3076,7 +3076,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmPolarWithheld"><value>Der Polfehler wird nicht angezeigt, solange das Modell verdächtig oder seine Position nicht bestätigt ist.</value></data>
   <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus. Ost und West sind Winkel am Himmel: die Azimutschraube muss weiter drehen, um den Wert geteilt durch den Kosinus der Breite (bei 45° etwa das 1,4-Fache).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Speichern Sie eine, damit die Montierung geparkt wird.</value>
+    <value>Es ist keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Damit die Montierung geparkt wird, wählen Sie hier Default oder speichern Sie eine Position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Überwachung aktiv · parkt um {0}</value>

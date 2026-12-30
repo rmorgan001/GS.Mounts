@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
@@ -34,16 +35,20 @@ public sealed class LimitSetupTests : IDisposable
 
     private SlotSetupViewModel View() => new(Setup(), 1);
 
-    [Fact]
-    public async Task The_limits_section_offers_them()
+    private async Task<string> Page()
     {
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
             setup: Setup());
         using var client = new HttpClient { BaseAddress = host.Address };
+        return WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
+    }
 
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/mount/1/setup"));
+    [Fact]
+    public async Task The_limits_section_offers_them()
+    {
+        var page = await Page();
 
         foreach (var words in new[]
                  {
@@ -111,6 +116,24 @@ public sealed class LimitSetupTests : IDisposable
         view.Axis1Travel = "100";
         view.Save().ShouldBeFalse();
         view.ErrorMessage!.ShouldContain("All three");
+    }
+
+    [Fact]
+    public async Task A_limit_can_be_set_to_park_at_Default_with_nothing_saved()
+    {
+        var view = View();
+        (view.MeridianAction, view.MeridianPark) = (LimitAction.Park, "Default");
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        var saved = _h.Settings.GetSlot(1);
+        saved.Park.Positions.ShouldBeEmpty();
+        (saved.LimitActions.Meridian, saved.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default"));
+        // The page lists it after "Choose a position", with its degrees.
+        var list = Regex.Match(await Page(), "<select name=\"MeridianActionPark\"[^>]*>(.*?)</select>",
+            RegexOptions.Singleline).Groups[1].Value;
+        Regex.Match(list, "<option value=\"Default\"[^>]*>([^<]*)</option>").Groups[1].Value
+            .ShouldBe("Default (90° / 90°)", list);
     }
 
     [Fact]

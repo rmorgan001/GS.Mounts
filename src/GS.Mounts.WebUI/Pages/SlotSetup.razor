@@ -768,28 +768,28 @@ else
                         <select @bind="_view.WatchdogAction">
                             @foreach (var action in Enum.GetValues<GoneAction>())
                             {
-                                <option value="@action" disabled="@(action == GoneAction.Park && _view.ParkNames.Count == 0)">@Text["WatchdogAction" + action]</option>
+                                <option value="@action">@Text["WatchdogAction" + action]</option>
                             }
                         </select>
                     </label>
                 </FieldHelp>
-                @if (_view.WatchdogAction == GoneAction.Park && _view.ParkNames.Count == 0)
-                {
-                    <p class="note" data-watchdog="nopark">@Text["WatchdogNoParkPosition"]</p>
-                }
-                else if (_view.WatchdogAction == GoneAction.Park)
+                @if (_view.WatchdogAction == GoneAction.Park)
                 {
                     <FieldHelp About="@(Text["WatchdogParkAt"])" Note="@Text["TipWatchdogParkAt"]">
                         <label>@Text["WatchdogParkAt"]
                             <select @bind="_view.WatchdogPark">
                                 <option value="">@Text["WatchdogParkSelected"]</option>
-                                @foreach (var name in _view.ParkNames)
+                                @foreach (var choice in _view.ParkChoices)
                                 {
-                                    <option value="@name">@name</option>
+                                    <option value="@choice.Name">@ParkText.Label(choice)</option>
                                 }
                             </select>
                         </label>
                     </FieldHelp>
+                    @if (_view.ParkNames.Count == 0 && _view.WatchdogPark.Length == 0)
+                    {
+                        <p class="note" data-watchdog="nopark">@Text["WatchdogNoParkPosition"]</p>
+                    }
                 }
                 <FieldHelp About="@(Text["WatchdogWarnMinutes"])" Note="@Text["TipWatchdogWarnMinutes"]">
                     <label>@Text["WatchdogWarnMinutes"] <input inputmode="numeric" @bind="_view.WatchdogWarn" /></label>
@@ -894,9 +894,9 @@ else
                 <label>@Text["LimitParkAt"]
                     <select name="@(key)Park" value="@park" @onchange="e => parkChosen(e.Value?.ToString() ?? string.Empty)">
                         <option value="">@Text["LimitChoosePark"]</option>
-                        @foreach (var name in _view!.ParkNames)
+                        @foreach (var choice in _view!.ParkChoices)
                         {
-                            <option value="@name">@name</option>
+                            <option value="@choice.Name">@ParkText.Label(choice)</option>
                         }
                     </select>
                 </label>

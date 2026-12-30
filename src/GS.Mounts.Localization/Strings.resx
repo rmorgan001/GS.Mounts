@@ -288,7 +288,7 @@ Stop the mounts and exit?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Saving removes this mount’s park and home positions: they were made for the mount as it was set up before. Choose that again to keep them.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Change the mount type? Other settings change automatically with it:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park and home positions are removed: they were made for the old type.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead, and the watchdog parks at the usual park position.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. Default stays: it is worked out for the new type.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>The axis travel is removed: its figures were made for the old type.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>The mount is no longer marked parked.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Nothing is saved until you press Save. Choosing the old type again puts these back.</value></data>
@@ -1854,7 +1854,7 @@ Stop the mounts and exit?</value></data>
     <value>The selected park position</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>Which saved park position to park at. The first choice is the one selected for this mount on the Park card.</value>
+    <value>Which park position to park at. The first choice is the one selected for this mount on the Park card; while you have saved no position, it stops tracking instead. Choose Default to park there without saving one.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Show on Google Maps</value>
@@ -3076,7 +3076,7 @@ Stop the mounts and exit?</value></data>
   <data name="PmPolarWithheld"><value>Polar error not shown while the model is suspect or its position is not confirmed.</value></data>
   <data name="PmHelpPolarError"><value>The ± is twice the standard error, with an allowance for errors that more syncs do not average out, such as periodic error and backlash (the Systematic floor setting). The figure is very likely within it. It is measured from the true pole. East and west are angles on the sky: the azimuth adjuster turns further, the figure divided by the cosine of your latitude (about 1.4 times at 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>No park position is saved, so tracking is stopped instead. Save one to have the mount parked.</value>
+    <value>No park position is saved, so tracking is stopped instead. To have the mount parked, choose Default here or save a position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Watchdog armed · parks at {0}</value>

@@ -288,7 +288,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>L’enregistrement supprime les positions de parking et d’origine de cette monture : elles ont été faites pour la monture telle qu’elle était configurée. Rechoisissez cette configuration pour les conserver.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Changer le type de monture ? D’autres réglages changent automatiquement avec lui :</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Les positions de parking et d’origine sont supprimées : elles ont été faites pour l’ancien type.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Une limite qui parquait à l’une d’elles arrête le suivi à la place, et le chien de garde parque à la position de parking habituelle.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Une limite qui parquait à l’une d’elles arrête le suivi à la place. Le chien de garde revient à la position de parking choisie, et arrête le suivi tant qu’aucune n’est enregistrée. Default reste : elle est calculée pour le nouveau type.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La course des axes est supprimée : ses valeurs ont été faites pour l’ancien type.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La monture n’est plus marquée comme parquée.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Rien n’est enregistré avant d’appuyer sur Enregistrer. Rechoisissez l’ancien type pour tout rétablir.</value></data>
@@ -1854,7 +1854,7 @@ Arrêter les montures et quitter ?</value></data>
     <value>La position de stationnement choisie</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>À quelle position de stationnement enregistrée garer la monture. Le premier choix est celui sélectionné pour cette monture sur la carte Stationnement.</value>
+    <value>À quelle position de stationnement garer la monture. Le premier choix est celui sélectionné pour cette monture sur la carte Stationnement ; tant que vous n’avez enregistré aucune position, le suivi est arrêté à la place. Choisissez Default pour y garer la monture sans rien enregistrer.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Afficher dans Google Maps</value>
@@ -3076,7 +3076,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PmPolarWithheld"><value>L’erreur polaire n’est pas affichée tant que le modèle est suspect ou que sa position n’est pas confirmée.</value></data>
   <data name="PmHelpPolarError"><value>Le ± vaut deux fois l’erreur type, avec une marge pour les erreurs que davantage de synchronisations n’éliminent pas, comme l’erreur périodique et le jeu (réglage du plancher systématique). La valeur est très probablement dans cet intervalle. Elle est mesurée depuis le pôle vrai. Est et ouest sont des angles sur le ciel : la vis d’azimut doit tourner davantage, la valeur divisée par le cosinus de la latitude (environ 1,4 fois à 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Aucune position de parcage n’est enregistrée : le suivi est arrêté à la place. Enregistrez-en une pour que la monture soit parquée.</value>
+    <value>Aucune position de parking n’est enregistrée : le suivi est donc arrêté à la place. Pour que la monture soit parquée, choisissez Default ici ou enregistrez une position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Surveillance active · parcage à {0}</value>

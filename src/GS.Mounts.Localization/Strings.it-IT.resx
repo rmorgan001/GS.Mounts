@@ -288,7 +288,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Il salvataggio rimuove le posizioni di parcheggio e iniziale di questa montatura: erano state create per la montatura com’era configurata prima. Scegli di nuovo quella configurazione per conservarle.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Cambiare il tipo di montatura? Con esso cambiano automaticamente altre impostazioni:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il tipo precedente.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento, e il watchdog parcheggia nella posizione di parcheggio consueta.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il watchdog torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per il nuovo tipo.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il tipo precedente.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La montatura non risulta più parcheggiata.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il tipo precedente per ripristinare tutto.</value></data>
@@ -1854,7 +1854,7 @@ Fermare le montature e uscire?</value></data>
     <value>La posizione di parcheggio scelta</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>In quale posizione di parcheggio salvata parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggio.</value>
+    <value>In quale posizione di parcheggio parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggio; finché non hai salvato alcuna posizione, viene invece fermato l’inseguimento. Scegli Default per parcheggiare lì senza salvarne una.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Mostra su Google Maps</value>
@@ -3076,7 +3076,7 @@ Fermare le montature e uscire?</value></data>
   <data name="PmPolarWithheld"><value>L’errore polare non è mostrato finché il modello è sospetto o la sua posizione non è confermata.</value></data>
   <data name="PmHelpPolarError"><value>Il ± è il doppio dell’errore standard, con un margine per gli errori che altre sincronizzazioni non eliminano, come l’errore periodico e il gioco (impostazione del limite sistematico). Il valore vi rientra molto probabilmente. È misurato dal polo vero. Est e ovest sono angoli sul cielo: la vite di azimut deve girare di più, il valore diviso per il coseno della latitudine (circa 1,4 volte a 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Nessuna posizione di parcheggio salvata: viene invece arrestato l’inseguimento. Salvarne una perché la montatura venga parcheggiata.</value>
+    <value>Nessuna posizione di parcheggio è salvata, quindi viene fermato l’inseguimento. Per far parcheggiare la montatura, scegli Default qui o salva una posizione.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Sorveglianza attiva · parcheggia alle {0}</value>
