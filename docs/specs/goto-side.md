@@ -731,16 +731,17 @@ wording there differs from the wording above, use the words there.
   Minutes are rounded to the nearest whole one. The line `FlipOverdue` has them to four decimals (Task 13).
 - 2026-12-30: `PointingLayer` has a second read beside `FlipOverdueMinutes`: `FlipStaysOverdue`, whether what was once
   told of is still so. By the minutes alone, every sync, move by command and GoTo that keeps the side would end the
-  notice and raise it again. So it lasts through those, until the mount is half a minute above the margin, as the stages
-  of `MeridianHeadroom` do. A flip, or a GoTo to the other side, ends it as it sets out; if that is stopped with the
-  mount still inside the margin, it is raised again, and the line is written again. It does not begin with no minutes
-  left, where the limit's own notice follows (Task 13).
+  notice and raise it again. So it lasts through those, until the mount is half a minute above the margin, as the
+  stages of `MeridianHeadroom` do. A flip, or a GoTo to the other side, ends it as it sets out; if that is stopped
+  with the mount still inside the margin and the counterweight still up, it is raised again, and the line is written
+  again. Once the counterweight has swung below level, a flip that is stopped raises nothing. It does not begin with
+  no minutes left, where the limit's own notice follows (Task 13).
 - 2026-12-30: `LastMover` is who asked for the last GoTo, flip or sync since the mount was connected, and is empty if
   there has been none. A park, a search for home and a move of an axis are not counted (Task 13).
 - 2026-12-30: a write of `SideOfPier` that is refused, or that names the side the mount is on, does not count as asking
   for a flip: the notice stands, or begins, all the same (Task 13).
 - 2026-12-30: the phone's cooldown goes by the notice's key, as for its neighbours. A second warning within it, as after
-  a flip that was stopped, can come late, or not before the limit (Task 13).
+  a flip stopped with the counterweight still up, can come late, or not before the limit (Task 13).
 - 2026-12-30: the phone is told that the notice has cleared only if the mount is still tracking then: it has turned
   over, or the limits or the margin were changed. A mount that was stopped, by a limit or otherwise, parked or
   disconnected is not out of danger by that, and nothing is sent (Task 13).
