@@ -300,7 +300,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SitePushZero" xml:space="preserve"><value>Da controllare: latitudine e longitudine sono entrambe 0.</value></data>
   <data name="SitePushSign" xml:space="preserve"><value>Da controllare: le longitudini ovest sono negative, quelle est positive. Il programma intendeva {0}?</value></data>
   <data name="SitePushStop" xml:space="preserve"><value>Per impedire ai programmi di cambiare il sito, deseleziona «{0}» nella Configurazione di questa montatura.</value></data>
-  <data name="SiteGoBack" xml:space="preserve"><value>Torna indietro</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>Torna al sito precedente</value></data>
   <data name="HintSiteGoBack" xml:space="preserve"><value>Usa di nuovo il sito salvato {0}</value></data>
   <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>Non mentre la montatura è in puntamento</value></data>
   <data name="HintSiteGoBackParked" xml:space="preserve"><value>Non mentre la montatura è parcheggiata: prima toglila dal parcheggio</value></data>

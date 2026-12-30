@@ -181,6 +181,19 @@ public sealed class SitePushNoticeTests : IDisposable
         lines[3].ShouldContain("-11.5");
     }
 
+    // On the page as its own fields write one, so that it can be typed as it is read; the alert is in English.
+    [Fact]
+    public async Task Only_the_page_writes_the_longitude_meant_in_its_own_culture()
+    {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("de-DE");
+        _time.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("East", TimeSpan.FromHours(6), "East", "East"));
+        Telescope().SiteLongitude = -90.5;
+        Judge();
+
+        (await Draw(Push)).ShouldContain("mean 90,5?");
+        Push.Message.ShouldContain("mean 90.5?");
+    }
+
     [Fact]
     public async Task A_match_names_the_saved_site() =>
         Lines(await Draw(View(linkedTo: "Hill")))[0]
@@ -238,12 +251,15 @@ public sealed class SitePushNoticeTests : IDisposable
     {
         Telescope().SiteLatitude = 40;
         _watcher.Look();
+        var first = Push.Message;
         CloseNotice();
         Changed.Unread.ShouldBeFalse();
         (await Draw(Push)).ShouldNotContain("Site changed by");
 
         Judge();
 
+        // A page drawn here is taken down as soon as it is drawn, and that forgets what was closed on it.
+        _closed.Add("mount1.site", first);
         (await Draw(Push)).ShouldContain("890 km");
         Changed.Unread.ShouldBeTrue();
         Changed.Message.ShouldContain("890 km");

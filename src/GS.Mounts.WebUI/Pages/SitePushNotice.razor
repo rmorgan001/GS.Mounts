@@ -15,7 +15,7 @@
     }
     @if (Push.Warnings.SuggestedLongitude is { } meant)
     {
-        <p>@Text["SitePushSign", meant.ToString("0.0", CultureInfo.InvariantCulture)]</p>
+        <p>@Text["SitePushSign", meant.ToString("0.0", CultureInfo.CurrentCulture)]</p>
     }
     <p>@Text["SitePushStop", Text["AllowClientSite"].Value]</p>
     @if (Push.GoBackTo is { } saved)
@@ -36,7 +36,7 @@
     public SitePushView Push { get; set; } = default!;
 
     /// <summary>Links the mount to its saved site again.</summary>
-    [Parameter]
+    [Parameter, EditorRequired]
     public EventCallback GoBack { get; set; }
 
     // What the button does, or why it is off.

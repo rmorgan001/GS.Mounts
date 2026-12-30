@@ -300,7 +300,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SitePushZero" xml:space="preserve"><value>À vérifier : la latitude et la longitude valent toutes deux 0.</value></data>
   <data name="SitePushSign" xml:space="preserve"><value>À vérifier : les longitudes ouest sont négatives, est positives. Le programme voulait-il dire {0} ?</value></data>
   <data name="SitePushStop" xml:space="preserve"><value>Pour empêcher les programmes de modifier le site, décochez « {0} » dans la Configuration de cette monture.</value></data>
-  <data name="SiteGoBack" xml:space="preserve"><value>Revenir</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>Revenir au site précédent</value></data>
   <data name="HintSiteGoBack" xml:space="preserve"><value>Utiliser de nouveau le site enregistré {0}</value></data>
   <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>Pas pendant un pointage de la monture</value></data>
   <data name="HintSiteGoBackParked" xml:space="preserve"><value>Pas tant que la monture est parquée : déparquez-la d’abord</value></data>

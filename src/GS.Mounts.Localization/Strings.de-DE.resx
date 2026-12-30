@@ -300,7 +300,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SitePushZero" xml:space="preserve"><value>Bitte prüfen: Breite und Länge sind beide 0.</value></data>
   <data name="SitePushSign" xml:space="preserve"><value>Bitte prüfen: Westliche Längen sind negativ, östliche positiv. Meinte das Programm {0}?</value></data>
   <data name="SitePushStop" xml:space="preserve"><value>Damit Programme den Standort nicht ändern, entfernen Sie den Haken bei „{0}“ in der Einrichtung dieser Montierung.</value></data>
-  <data name="SiteGoBack" xml:space="preserve"><value>Zurück</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>Vorigen Standort verwenden</value></data>
   <data name="HintSiteGoBack" xml:space="preserve"><value>Wieder den gespeicherten Standort {0} verwenden</value></data>
   <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>Nicht, während die Montierung schwenkt</value></data>
   <data name="HintSiteGoBackParked" xml:space="preserve"><value>Nicht, solange die Montierung geparkt ist: zuerst entparken</value></data>
