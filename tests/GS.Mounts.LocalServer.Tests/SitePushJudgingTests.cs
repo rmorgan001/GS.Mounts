@@ -253,6 +253,18 @@ public sealed class SitePushJudgingTests : IDisposable
         Said()[^1].Item2.Contains("moved 890 km from Garden (saved site 1)").ShouldBe(km is not null);
     }
 
+    [Fact]
+    public void A_push_on_a_mount_with_typed_values_is_measured_from_those_values()
+    {
+        _h.Configure(1, s => s with { Site = new ObservingSite(48, 11, 500) });
+
+        Telescope().SiteLatitude = 40;
+        Seconds(5);
+
+        Standing.ShouldNotBeNull().Warnings.MovedKm.ShouldBe(890);
+        Said()[^1].Item2.ShouldEndWith("moved 890 km");
+    }
+
     // ---- What linking waits for ------------------------------------------------------------------------
 
     [Fact]
