@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 23 passed, 22 run in part, 54 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 34 passed, 23 run in part, 42 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,8 +17,9 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Twenty-three have passed
-and fourteen are run in part: eleven in section 1, two in section 4 and one in section 5. Two more, in section 1, are marked "new after
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-four have
+passed: 22 in section 1, all of section 2 and the one in section 3. Fifteen are run in part: twelve in section 1, two in
+section 4 and one in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -30,7 +31,7 @@ code for them. These steps start with what could move a mount wrongly, not at th
    the other entries there marked "new in 0.1.16".
 4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The new drift alignment entry there can be done the same night.
-5. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
+5. **Last, the other new entries:** the phone (section 4), and Menu Items and the rest of section 1.
 6. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
 
@@ -141,8 +142,9 @@ press **Find home**: the test moves the mount without slewing it.
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a fault: in **Day** the page stays black, so its dark text
   cannot be read. `handcontrol.css` sets `html, body` to #050505 on every page, over the theme's colour in `app.css`;
   without that rule Day is right. In Dark, Dusk and Night, and as narrow as a phone (in Dark), all is as it should be.
-  A background of your own is not used either. See `bug-day-theme-background.md`. Still to do: Day and your own colours
-  once it is fixed.*
+  A background of your own is not used either: dark colours of your own read well on the black, light ones have the
+  same fault as Day. See `bug-day-theme-background.md`. Still to do: Day and light colours of your own once it is fixed,
+  and the second picture in full in your own colours.*
 - [x] **The Setup fields (new in 0.1.16).** Under **Limits** choose each option of **GoTo side near the meridian** in
   turn: the sentence under the list changes with it. **Keep the side for moves under (°)** shows only with **Normal
   side, keep for small moves**. Set it to 3: the sentence names 3°. Set both flip angles to 0: the list and that box
@@ -249,7 +251,8 @@ press **Find home**: the test moves the mount without slewing it.
   *Run in part on the Simulator (Mount 1), 2026-12-30: ten cards connected, eight with **Gauges** off and seven not
   connected, after 3.4 seconds. The picture is whole in Day, Dark, Dusk and Night, and as narrow as a phone (in Dark).
   On a fork (Mount 2, Simulator) four cards connected and three not connected, the right ones; connected, the first card
-  says "Step 1 of 8" and the second "Step 2 of 4". Still to do: your own colours, and **Read aloud**.*
+  says "Step 1 of 8" and the second "Step 2 of 4". The picture is whole in a dark and a light set of your own colours
+  too. Still to do: **Read aloud**.*
   *In a small window, run in part on the Simulator (Mount 1), 2026-12-30, with a fault: yes, it does. At 375 x 740,
   Setup tour: "GoTo side near the meridian" and "Keep clear of the meridian limit by" all of it, "Observing site" two
   thirds, "Limits" a third. Flips tour: "The meridian limit and the margin" all, and about half of "Which side a GoTo
@@ -281,6 +284,10 @@ press **Find home**: the test moves the mount without slewing it.
   park position are those of GSServer (a position called Default there is Default1 here, or the next free number). A
   value over 15 cannot be chosen on GSServer's page; a settings file that holds one is imported as 15°, with a note, and
   an automatic test covers that.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the preview read this computer's GSServer 1.2.3.5. With both of
+  GSServer's meridian options off it offers no tracking limit, and says that GSServer does nothing at its meridian limit
+  and that this mount's own choice is left as it is. Nothing was applied. Still to do: 15 with **Turn off tracking**
+  or **Park** set in GSServer.*
 - [ ] **A program's flip, and the log (new in 0.1.16).** Connect your imaging program to the simulator and choose
   **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
   and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
@@ -338,7 +345,8 @@ press **Find home**: the test moves the mount without slewing it.
   theme.
   *Run in part on the Simulator (Mount 1), 2026-12-30: it opens at the right place, the six are indented and agree with
   the tests above. It reads well in Dusk and Night, but not in **Day**: the same fault as under "The help section on
-  the screen". Dark reads well too. Still to do: Day once it is fixed, and your own colours.*
+  the screen". It reads well in Dark and in dark colours of your own; light ones have the same fault as Day. Still to do:
+  Day and light colours of your own once it is fixed.*
 - [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
   **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
   has its whole 15 seconds. Under **Notices**, set **Close messages after (seconds)** to 0 and save: it stays until you
@@ -362,7 +370,7 @@ pixel size; turn on the server (Tools, Enable Server). In the camera simulator's
 2.62. In PHD2's settings set Minimum star HFD 1.0. Calibrate near Dec 0. If PHD2 will not let you change Dec drift
 while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
 
-- [ ] **The message bar says what to do next, and names the knob (new in 0.1.16).** With no stage run, the bar under
+- [x] **The message bar says what to do next, and names the knob (new in 0.1.16).** With no stage run, the bar under
   **Azimuth** and **Altitude** is yellow with an arrow and says "Press Start azimuth to begin", and **Start azimuth**
   has a heavy edge and a small arrow head. Press it: "Press Slew if nothing is in the way", and **Slew** is marked.
   Press that: the bar is blue with an hourglass, no button is marked, and it says in turn "Slewing to the star", "PHD2
@@ -372,20 +380,30 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   and "keep turning the azimuth knob this way". Set it to 3.5 and measure again: about 13′, and "turn the azimuth knob
   the other way". In the altitude stage it is the altitude knob. Look once in the Night theme: all is red, and the
   icon and the words still tell the kinds apart.
-- [ ] **Guiding stopped in PHD2 (new in 0.1.16).** Start azimuth and slew, and while the bar says "PHD2 is settling on
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: every message, colour and marked button as
+  described. Dec drift 2.62 gave 10.1′, 1.12 gave 4.3′ and "keep turning the azimuth knob this way", 3.62 gave 13.8′ and
+  "turn the azimuth knob the other way". (PHD2 was worked from another program, which moves Dec drift in steps of 0.5.)
+  The altitude stage names the altitude knob. In Night all is red and the icons still differ. Above about 10′ the bar
+  also says "Large error: use the pole-star clock first."*
+- [x] **Guiding stopped in PHD2 (new in 0.1.16).** Start azimuth and slew, and while the bar says "PHD2 is settling on
   the star" press Stop in PHD2: the bar is red with a cross and says "Azimuth: the stage has stopped" and "Guiding was
   stopped in PHD2. Press Start azimuth to try again." No other star is tried. In the altitude stage it names **Start
   altitude**. Run azimuth again and press Stop in PHD2 during the measurement: now the bar is orange, with "Paused:
   nothing will move" and "Guiding was stopped in PHD2. Start it again to carry on." Start guiding in PHD2: the
   measurement starts again from the beginning.
-- [ ] **A star that will not settle is given three tries (new in 0.1.16).** On the back of the card set **Settle:
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: red in both stages, each naming its own button, and
+  no other star tried; orange during the measurement, which started again from 0 of 180 s.*
+- [x] **A star that will not settle is given three tries (new in 0.1.16).** On the back of the card set **Settle:
   within (px)** to 0.1 and **Settle: timeout (s)** to 15, and save. Start azimuth and slew. When the time is up the
   bar says "Finding a star again" and "PHD2 has not settled on a star yet. This is try 2 of 3.", and then the same
   with try 3 of 3. After that it is red: "PHD2 tried 3 times and could not hold a star steady. Focus the guide camera
   or lengthen the exposure in PHD2, then press Start azimuth to try again." Under it, in small print, is PHD2's own
   reason. Start once more and press **Stop** during the second try: the stage ends at once. Put both settings back
   (1.5 and 60).
-- [ ] **The star is found in a picture from after the slew (new in 0.1.16).** Set PHD2's exposure to 10 s and leave it
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: tries 2 and 3 about 20 s apart, then red, with
+  "PHD2 did not settle: timed-out waiting for guider to settle; Star lost - low HFD" in small print. **Stop** in the
+  second try ended the stage in half a second.*
+- [x] **The star is found in a picture from after the slew (new in 0.1.16).** Set PHD2's exposure to 10 s and leave it
   looping. Start azimuth and slew: the bar says "PHD2 is taking a new picture and finding a star" for about two
   exposures before PHD2 settles. In the mount's session log, "the picture came after" stands between the end of the
   slew and "to PHD2: find_star". Press **Stop**, start again, and press Stop in PHD2 as soon as the bar says that it
@@ -395,7 +413,9 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   its own stop, and the stage asked it once more after the wait, as it is meant to; press Stop in PHD2 again during
   the second wait to see the red message.
   Put the exposure back.
-- [ ] **As near as can be measured (new in 0.1.16).** Set Dec drift to 0 and run azimuth: "Azimuth is done", and "Press
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: 20 s for the two exposures, and the log's lines are
+  in that order. With Stop pressed in PHD2 the red message came after 45 s. "PHD2 refused to loop" was not met.*
+- [x] **As near as can be measured (new in 0.1.16).** Set Dec drift to 0 and run azimuth: "Azimuth is done", and "Press
   Start altitude next." If it is not done at once the figure is noisy: press **Measure again**. Run altitude, with
   **Altitude target height (°)** at 20 and no horizon profile: the bar says "As near as this can measure: press Stop
   or Measure again", with neither button marked and no way to turn (if the refraction figure is under 2′ the stage
@@ -403,7 +423,10 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   and altitude are done" and "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to
   check it." Run altitude to the same place again, and this time slew the mount away instead of pressing **Stop**: the
   box says the same, with no red message.
-- [ ] **A stage leaves PHD2's calibration alone (new in 0.1.16).** Make PHD2 calibrate again (if it is guiding, press
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30, with Dec drift 0.12 in place of 0: azimuth 0.5′, done
+  at once; altitude 0.6′ and 0.4′, with refraction given as 3.3′. **Stop**, and slewing away with **Find home**,
+  both ended green.*
+- [x] **A stage leaves PHD2's calibration alone (new in 0.1.16).** Make PHD2 calibrate again (if it is guiding, press
   Stop in PHD2, loop and choose a star first; then hold Shift and click Guide), and while it does press **Start
   azimuth**: the bar is red and says "PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate
   it in PHD2, or let it finish, then press Start azimuth to try again." PHD2 finishes. Calibrate again the same way at
@@ -411,34 +434,50 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   move); with a result showing, then press **Measure again** (the same words); with a result showing, then press
   **Stop** (the stage ends). Each time PHD2 finishes its calibration. Calibrate once more at the end, with no stage
   running: PHD2's Dec guiding was off for the last two.
-- [ ] **PHD2 back without a calibration (new in 0.1.16).** Run azimuth to a result. In PHD2 press Stop, clear its
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: at all four moments the words are right, the mount
+  stayed where it was and PHD2 finished its calibration. Calibrated once more at the end. PHD2 was told to calibrate
+  through its server, not with Shift and Guide.*
+- [x] **PHD2 back without a calibration (new in 0.1.16).** Run azimuth to a result. In PHD2 press Stop, clear its
   calibration (Tools, Modify Calibration, Clear Mount Calibration), close it, start it and connect its equipment. The
   bar is orange, "Paused: nothing will move", and once PHD2 is back it says "PHD2 is back, but it is not calibrated
   yet. Calibrate it in PHD2 with the mount left where it points: slewing it ends the stage. The stage goes on by
   itself when PHD2 is calibrated." PHD2 does not loop or guide by itself, and its Dec guide mode is your own, not Off.
   Calibrate it: when PHD2 is guiding, **Measure again** can be pressed.
-- [ ] **Park during a stage's slew (new in 0.1.16).** Have **Park** at hand on the mount's page in a second window, and
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: the orange text, PHD2 left still, its Dec guide mode
+  Auto, and the stage went on by itself once PHD2 was calibrated. The steps above are not enough with this profile:
+  PHD2 loads its last calibration again when its equipment connects, even after it was cleared, and the stage then goes
+  on without a word. To see the orange text the calibration had to be cleared again right after connecting.*
+- [x] **Park during a stage's slew (new in 0.1.16).** Have **Park** at hand on the mount's page in a second window, and
   the mount well away from the star, so that the slew takes a while. Press **Start azimuth**, then **Slew**, and while
   the bar says "Slewing to the star" press **Park**: the mount goes on to its park position and is parked. The bar is
   red and says "Azimuth: the stage has stopped" and "The mount slewed, flipped, moved or stopped tracking, so the
   measurement was ended. Check that it is tracking and that nothing else moves it, then press Start azimuth to try
   again." Before, the mount stopped, was not parked and went on tracking.
-- [ ] **PHD2 already looping at Measure again (new in 0.1.16).** Run azimuth to a result. In PHD2 press Stop and then
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: parked at Park Home, tracking off, and the red text.*
+- [x] **PHD2 already looping at Measure again (new in 0.1.16).** Run azimuth to a result. In PHD2 press Stop and then
   Loop, and press **Measure again**: the bar says "PHD2 is taking a new picture and finding a star", "PHD2 is settling
   on the star" and "Measuring the drift", and a new result comes. It has gone wrong if the bar is red and says
   "Azimuth: the stage has stopped" with either "PHD2 could not do what it was asked: …", where PHD2's own words may
   be that it could not start looping, or "PHD2 took no new picture. …". Do it once more with only Stop pressed in
   PHD2, not Loop: it measures again too.
-- [ ] **The session log tells a stage's story (new in 0.1.16).** After the tests above open the mount's session log for
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: a new measurement began both times, after Stop and
+  Loop and after Stop alone. The second ran to its result; the first was used for the test of stopping PHD2.*
+- [x] **The session log tells a stage's story (new in 0.1.16).** After the tests above open the mount's session log for
   the day. Each stage has its settings, each phase, the slew with where the mount was before and after, what PHD2 was
   asked and answered ("to PHD2:", "PHD2 answered"), a line about every 10 seconds of a measurement, and why the stage
   ended. It does not name the computer PHD2 is on.
-- [ ] **A drift stage with too little time before the limit (new in 0.1.16).** This is seldom met. Set **Coordinates**
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: all of it is there, and the computer's name is not in
+  any of the drift lines ("on this computer").*
+- [x] **A drift stage with too little time before the limit (new in 0.1.16).** This is seldom met. Set **Coordinates**
   on the Setup page to **J2000**, both **Flip Angle West of meridian (°)** and **Meridian tracking limit** to 0, and
   save. With PHD2 guiding press **Start azimuth**, and **Slew** if it asks. If the star comes out just short of the
   meridian, the bar is red and says "The star reaches the meridian limit in … min, before the measurement would end",
   with what to do; the mount does not move and PHD2 goes on guiding. If the stage goes on to measure instead, its star
   had time enough: nothing is wrong. Put the three settings back.
+  *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: "The star reaches the meridian limit in 1 min, before
+  the measurement would end: the stage can take 4 min", the mount still and PHD2 guiding on. It takes two things the
+  steps leave out: J2000 counts only once the mount has been disconnected and connected again (PHD2 too), and the mount
+  must start on pier side West. From pier side East it measured, as it may.*
 
 ## 3. On the N100: the load test
 
