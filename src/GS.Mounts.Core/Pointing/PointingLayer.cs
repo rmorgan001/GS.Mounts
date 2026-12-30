@@ -1832,7 +1832,14 @@ public sealed class PointingLayer : IDisposable
                  ?? Measure(target, tracking: false).WorseThan(Measure(current, tracking: false))) is { } limit)
                 throw Unreachable(limit);
             ApplyTracking(false);
-            return Slew(SlewState.MoveAxis, SlewGoal.OneAxis(axis, degrees), null);
+            // The other axis, if it was turning, is held where it stops, and not sent back to an angle it has left,
+            // unless it coasted further past a limit than was judged here.
+            return Slew(SlewState.MoveAxis, SlewGoal.AxesFromRest(target, rested =>
+            {
+                var held = With(rested, axis, degrees);
+                var further = Measure(held, tracking: false).WorseThan(Measure(target, tracking: false)) is not null;
+                return further ? target : held;
+            }), null);
         }
     }
 

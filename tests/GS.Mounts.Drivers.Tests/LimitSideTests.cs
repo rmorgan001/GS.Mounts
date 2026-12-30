@@ -288,6 +288,30 @@ public sealed class LimitSideTests
         h.Position().Axis2Degrees.ShouldBe(40, 0.01);
     }
 
+    // Axis 1 may turn 100 degrees. It is at 99 when the command comes, and at 101 before its stop takes.
+    [Fact]
+    public async Task An_axis_that_coasts_past_its_limit_when_the_other_is_sent_to_an_angle_is_brought_back()
+    {
+        using var h = Fork();
+        h.Layer.ReSyncToPark(new AxisPosition(97, 75));
+        h.Layer.MoveAxis(Axis.Axis1, 2);
+        h.Elapse(1);
+        var coasted = false;
+        h.Link.Alter = command =>
+        {
+            if (coasted || !command.StartsWith("stop|1", StringComparison.Ordinal)) return command;
+            coasted = true;
+            h.Clock.Advance(1);
+            return command;
+        };
+
+        await h.Layer.MoveAxisTo(Axis.Axis2, 40);
+
+        coasted.ShouldBeTrue();
+        h.Position().Axis1Degrees.ShouldBe(99, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(40, 0.01);
+    }
+
     [Theory]
     [InlineData(LimitKind.HourAngleWest, false, "Meridian Limit Alarm: Park: False | Position:  | Stop Tracking: True")]
     [InlineData(LimitKind.HourAngleWest, true,
