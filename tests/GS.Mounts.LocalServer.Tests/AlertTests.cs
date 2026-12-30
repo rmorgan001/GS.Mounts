@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
@@ -844,6 +845,37 @@ public sealed class AlertTests : IDisposable
         await drawn.Fire((await drawn.Read()).Elements.Single(e => e.Is("alert-badge")));
 
         at.Went.ShouldBe(["notices"]);
+        drawn.Failures.ShouldBeEmpty();
+    }
+
+    // A notice is raised on a thread of the server, whose language need not be the page's. Drawn from there, the menu's
+    // word for Notices turned into English on a Chinese page.
+    [Fact]
+    public async Task A_notice_that_arrives_leaves_the_page_in_its_own_language()
+    {
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<NavigationManager>(new Moves()).AddSingleton<IAlertService>(_alerts).BuildServiceProvider();
+        using var drawn = new TestRenderer(services);
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
+        await drawn.Show(builder =>
+        {
+            builder.OpenComponent<NoticeMenuEntry>(0);
+            builder.CloseComponent();
+            builder.OpenComponent<SlotAlertDot>(1);
+            builder.AddAttribute(2, nameof(SlotAlertDot.Slot), 1);
+            builder.CloseComponent();
+            builder.OpenComponent<AlertCentre>(3);
+            builder.CloseComponent();
+        });
+
+        CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+        Raise("e");
+
+        var page = (await drawn.Read()).Html;
+        page.ShouldContain("<span class=\"label\">通知</span>");   // the menu
+        page.ShouldContain("当前问题");                              // the mount's dot
+        page.ShouldContain("未读通知");                              // the badge
+        CultureInfo.CurrentUICulture.Name.ShouldBe("en-US");       // and the server's thread keeps its own
         drawn.Failures.ShouldBeEmpty();
     }
 

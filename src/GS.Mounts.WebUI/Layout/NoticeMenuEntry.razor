@@ -17,6 +17,7 @@
 </NavLink>
 
 @code {
+    private readonly PageLanguage _page = new();
     private IAlertService? _alerts;
     private int _unread;
     private AlertSeverity _worst;
@@ -45,13 +46,13 @@
         return (unread.Count, unread.Select(a => a.Severity).DefaultIfEmpty().Max());
     }
 
-    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(() =>
+    private void OnChanged(object? sender, EventArgs e) => _ = InvokeAsync(_page.Keeping(() =>
     {
         var now = Look();
         if (now == (_unread, _worst)) return;
         (_unread, _worst) = now;
         StateHasChanged();
-    });
+    }));
 
     public void Dispose()
     {
