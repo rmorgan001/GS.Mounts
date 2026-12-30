@@ -11,6 +11,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 ### Fixed
 
 - **A Stop as a limit park begins:** if Stop came just as a limit was about to park the mount, the mount did not park, as it should not, but a critical notice and the voice still said it was parking, and the limit's park position stayed chosen, so that the next **Park** went there. Now nothing says that it parks, and the park position you had chosen is put back.
+- **Lowest altitude, the help and the tooltip:** they said that motion going below it is stopped. A GoTo or a park that is under way is not watched, and its path can pass below the lowest altitude on the way; they now say so. The mount behaves as before.
 
 ## [0.1.16] - 2026-12-30
 
