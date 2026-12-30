@@ -1,0 +1,18 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+
+@* What is shown when a page is no longer connected, as an old page looks like a working one. Blazor switches these on
+   itself, the first when the connection is lost and the second when the page has crashed, so they are plain HTML of
+   the page and not part of what it draws. They cover everything under them. *@
+<div id="components-reconnect-modal" class="lost-page">
+    <div class="lost-bar" role="alert">
+        <p>@Text["PageLost"]</p>
+        <button type="button" onclick="location.reload()">@Text["PageReload"]</button>
+    </div>
+</div>
+<div id="blazor-error-ui" class="lost-page">
+    <div class="lost-bar" role="alert">
+        <p>@Text["PageLost"]</p>
+        <button type="button" onclick="location.reload()">@Text["PageReload"]</button>
+    </div>
+</div>

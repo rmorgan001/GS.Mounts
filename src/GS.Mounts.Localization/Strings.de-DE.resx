@@ -719,6 +719,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PadHoldTip" xml:space="preserve"><value>Gedrückt halten: nach {0} bewegen</value></data>
   <data name="PadClickTip" xml:space="preserve"><value>Klicken: nach {0} bewegen; erneut klicken stoppt</value></data>
   <data name="PadPastLimit" xml:space="preserve"><value>Grenze überschritten: Damit ginge es noch weiter darüber hinaus</value></data>
+  <data name="PageLost" xml:space="preserve"><value>Diese Seite ist nicht mehr verbunden. Was sie zeigt, ist veraltet, und ihre Tasten bewirken nichts, auch Stoppen nicht.</value></data>
+  <data name="PageReload" xml:space="preserve"><value>Neu laden</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>Gedrückt halten für Korrekturimpulse: {0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>Die Bewegung sofort beenden, ohne Rückfrage</value></data>
   <data name="Pad-up" xml:space="preserve"><value>oben</value></data>

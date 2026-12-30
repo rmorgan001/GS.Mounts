@@ -1744,3 +1744,13 @@ table.horizon-rows input { width: 7rem; }
 .wizard-mounts a.button { justify-content: space-between; gap: 16px; width: 100%; box-sizing: border-box; text-decoration: none; }
 .wizard-over { max-width: 34rem; }
 .wizard-over a.button { text-decoration: none; }
+
+/* A page that is no longer connected (LostBar.razor): over everything, so that nothing under it is taken to work.
+   Hidden until Blazor says otherwise. A phone has a banner of its own while it reconnects (#hc-lost) and is left to it
+   until that is given up. */
+.lost-page { display: none; position: fixed; inset: 0; z-index: 20000; background: rgba(0, 0, 0, .55); }
+#components-reconnect-modal.components-reconnect-show, #components-reconnect-modal.components-reconnect-failed,
+#components-reconnect-modal.components-reconnect-rejected { display: block; }
+html:has(.hc-page) #components-reconnect-modal.components-reconnect-show { display: none; }
+.lost-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .5rem 1rem; padding: .8rem 1rem; background: var(--panel); color: var(--moon); border-bottom: 4px solid #c03030; box-shadow: 0 14px 40px rgba(0, 0, 0, .6); font-weight: 700; text-align: center; }
+.lost-bar p { margin: 0; }

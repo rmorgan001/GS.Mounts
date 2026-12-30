@@ -719,6 +719,8 @@ Fermare le montature e uscire?</value></data>
   <data name="PadHoldTip" xml:space="preserve"><value>Tenere premuto per muovere: {0}</value></data>
   <data name="PadClickTip" xml:space="preserve"><value>Fare clic per muovere: {0}; un altro clic ferma</value></data>
   <data name="PadPastLimit" xml:space="preserve"><value>Limite superato: la montatura andrebbe ancora oltre</value></data>
+  <data name="PageLost" xml:space="preserve"><value>Questa pagina non è più connessa. Ciò che mostra è vecchio e i suoi pulsanti non fanno nulla, Ferma compreso.</value></data>
+  <data name="PageReload" xml:space="preserve"><value>Ricarica</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>Tenere premuto per inviare impulsi di guida: {0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>Ferma subito il movimento, senza conferma</value></data>
   <data name="Pad-up" xml:space="preserve"><value>su</value></data>
