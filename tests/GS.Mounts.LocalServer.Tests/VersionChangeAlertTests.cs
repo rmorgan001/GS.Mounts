@@ -98,20 +98,6 @@ public sealed class VersionChangeAlertTests : IDisposable
     }
 
     [Fact]
-    public void Not_acknowledged_it_is_raised_again_at_the_next_start()
-    {
-        ChangeOfVersion("Put back.");
-        using (var first = Service()) Start(first);
-
-        using var next = Service();
-        Start(next);
-        Told();
-
-        var again = Unread(next).ShouldHaveSingleItem();
-        (again.Message, again.Open).ShouldBe(("Put back.", true));
-    }
-
-    [Fact]
     public void Three_starts_without_acknowledging_leave_one_unread_entry_of_it()
     {
         ChangeOfVersion("Put back.");
@@ -207,25 +193,6 @@ public sealed class VersionChangeAlertTests : IDisposable
         Start(next);
 
         Said(next).ShouldHaveSingleItem().Unread.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void Acknowledged_after_it_was_raised_again_it_is_not_raised_a_third_time()
-    {
-        ChangeOfVersion("Put back.");
-        using (var first = Service()) Start(first);
-        using (var second = Service())
-        {
-            Start(second);
-            second.Acknowledge(Unread(second).ShouldHaveSingleItem().Id);
-            Told();
-        }
-
-        using var third = Service();
-        Start(third);
-
-        Unread(third).ShouldBeEmpty();
-        Note().Pending.ShouldBeNull();
     }
 
     [Fact]

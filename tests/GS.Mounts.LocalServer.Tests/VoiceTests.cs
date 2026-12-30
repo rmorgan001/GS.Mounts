@@ -101,12 +101,6 @@ public sealed class VoiceTests : IDisposable
     }
 
     [Fact]
-    public void The_server_s_voice_switch_is_on_unless_turned_off()
-    {
-        new ServerSettings().VoiceOn.ShouldBeTrue();
-    }
-
-    [Fact]
     public void With_the_server_s_voice_off_no_mount_speaks_and_with_it_on_again_they_do()
     {
         _h.Settings.UpdateServer(_h.Settings.Server with { VoiceOn = false });

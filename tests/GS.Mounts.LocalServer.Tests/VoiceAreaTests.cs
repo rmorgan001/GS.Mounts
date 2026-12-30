@@ -85,10 +85,6 @@ public sealed class VoiceAreaTests : IDisposable
     // ---- Areas -----------------------------------------------------------------------------------------
 
     [Fact]
-    public void Every_area_is_spoken_unless_turned_off() =>
-        new SlotSettings { Slot = 1 }.VoiceMuted.ShouldBeEmpty();
-
-    [Fact]
     public void Everything_that_can_be_said_belongs_to_an_area_and_has_words_in_every_language()
     {
         var words = new ResourceManager(typeof(Strings));

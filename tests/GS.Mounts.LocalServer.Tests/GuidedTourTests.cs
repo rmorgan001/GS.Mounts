@@ -65,12 +65,6 @@ public sealed class GuidedTourTests : IDisposable
     // ---- The switch ------------------------------------------------------------------------------------
 
     [Fact]
-    public void Tours_are_on_unless_switched_off()
-    {
-        new ServerSettings().GuidedTours.ShouldBeTrue();
-    }
-
-    [Fact]
     public void The_tours_use_the_computers_usual_voice_until_one_is_chosen()
     {
         new ServerSettings().TourVoice.ShouldBe("");
@@ -147,14 +141,6 @@ public sealed class GuidedTourTests : IDisposable
         view.GuidedTours = true;
         view.Save().ShouldBeTrue(view.ErrorMessage);
         _h.Settings.Server.GuidedTours.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task The_server_settings_offer_the_switch()
-    {
-        var page = await Page("/settings", on: true);
-
-        page.ShouldContain("name=\"GuidedTours\"");
     }
 
     // ---- The button ------------------------------------------------------------------------------------

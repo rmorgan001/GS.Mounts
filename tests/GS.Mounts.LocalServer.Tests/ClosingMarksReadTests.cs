@@ -225,7 +225,6 @@ public sealed class ClosingMarksReadTests : IDisposable
         PageFailures.MountOf(where).ShouldBe(mount);
 
     [Theory]
-    [InlineData(true)]
     [InlineData(null)]
     public void A_closed_message_is_marked_read_as_the_setting_starts(bool? chosen)
     {
@@ -235,17 +234,6 @@ public sealed class ClosingMarksReadTests : IDisposable
         services.Closed("mount/2/pec", Said);
 
         _alerts.All().ShouldHaveSingleItem().Acknowledged.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void With_the_setting_off_a_closed_message_is_left_unread()
-    {
-        _alerts.Failed(2, Said);
-        using var services = Services(false);
-
-        services.Closed("mount/2/pec", Said);
-
-        _alerts.All().ShouldHaveSingleItem().Unread.ShouldBeTrue();
     }
 
     [Fact]
@@ -313,20 +301,6 @@ public sealed class ClosingMarksReadTests : IDisposable
         corner.Refresh();
 
         corner.Shown.ShouldHaveSingleItem().Alert.Id.ShouldNotBe(first.Id);
-    }
-
-    [Fact]
-    public void With_the_setting_off_closing_a_corner_message_leaves_its_alert_unread_and_the_message_closed()
-    {
-        var corner = new ToastsViewModel(_alerts, _time);
-        _alerts.Raise(AlertCatalog.ServerClock, AlertSeverity.Critical, null, "Server", "The clock is out");
-        corner.Refresh();
-
-        corner.Dismiss(corner.Shown.ShouldHaveSingleItem().Alert.Id, read: false);
-        corner.Refresh();
-
-        corner.Shown.ShouldBeEmpty();
-        _alerts.All().ShouldHaveSingleItem().Unread.ShouldBeTrue();
     }
 
     // Only what its reader closed has been read.

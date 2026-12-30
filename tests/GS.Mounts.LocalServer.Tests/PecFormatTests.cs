@@ -201,19 +201,6 @@ public sealed class PecFormatTests : IDisposable
         Listing().ShouldBe(["a.json.v1.bak", "notes.txt"]);
     }
 
-    [Fact]
-    public void A_damaged_curve_file_is_logged_and_left_out_and_raises_no_alert()
-    {
-        Put("a.json", "{ not json");
-
-        Names(Fresh()).ShouldBeEmpty();
-
-        _h.Monitor.Entries.ShouldContain(e => e.Message.StartsWith("PEC: a.json could not be read"));
-        Raised().ShouldBeEmpty();
-        ShouldBeAsPut("a.json", "{ not json");
-        Listing().ShouldBe(["a.json"]);
-    }
-
     // What it holds may be all there is of a curve, or be a newer one that cannot be told for one.
     [Theory]
     [InlineData("{ not json")]

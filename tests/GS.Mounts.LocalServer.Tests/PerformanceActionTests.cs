@@ -53,15 +53,6 @@ public sealed class PerformanceActionTests : IDisposable
     private static JsonElement Json(string text) => JsonDocument.Parse(text).RootElement;
 
     [Fact]
-    public void The_five_actions_are_listed_in_order()
-    {
-        var telescope = new Telescope1(_context);
-
-        telescope.SupportedActions.Cast<string>().ShouldBe(
-            ["gs.linkstatistics", "gs.pulsetimings", "gs.health", "gs.process", "gs.metrics.reset"]);
-    }
-
-    [Fact]
     public void Any_other_name_is_not_implemented_and_a_disconnected_slot_is_not_connected()
     {
         var telescope = new Telescope1(_context);

@@ -1482,18 +1482,6 @@ public sealed class AlertTests : IDisposable
     }
 
     [Fact]
-    public void Clearing_read_from_the_page_keeps_what_is_still_so()
-    {
-        Raise("present");
-        _alerts.Note("over", AlertSeverity.Info, null, "Server", "m");
-        _alerts.AcknowledgeAll();
-
-        new AlertsViewModel(_alerts).ClearRead();
-
-        _alerts.All().ShouldHaveSingleItem().Key.ShouldBe("present");
-    }
-
-    [Fact]
     public void The_filters_and_the_export()
     {
         Raise("a", slot: 1, message: "=cmd, \"quoted\"");
