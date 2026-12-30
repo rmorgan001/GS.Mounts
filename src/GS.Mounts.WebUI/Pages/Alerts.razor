@@ -30,7 +30,7 @@
                 var worst = critical > 0 ? "critical" : error > 0 ? "error" : warning > 0 ? "warning" : "info";
                 <button type="button" role="tab" class="notice-slot-tab@(unread == 0 ? " empty" : "")" data-tab="@slot" aria-selected="@(_view.Slot == slot ? "true" : "false")"
                         title="@(AlertsViewModel.Label(slot == 0 ? null : slot) + (unread == 0 ? "" : $": {Text["AlertTabUnread", unread]}"))"
-                        @onclick="() => _view.Slot = slot">
+                        @onclick="() => Choose(slot)">
                     @ShortName(slot)
                     @if (unread > 0)
                     {
@@ -69,6 +69,10 @@
     private ILogSource? _logs;
     private AlertsViewModel? _view;
 
+    // Tells the top bar of the window which tab is chosen, for its badge.
+    [CascadingParameter]
+    private ChosenTab? Chosen { get; set; }
+
     /// <summary>
     /// The mount whose notices to open on, if the address names one. Taken as text: an address typed by hand may hold
     /// anything, and what is not a mount or the server names none.
@@ -101,10 +105,16 @@
         (_opened, _named) = (true, named);
         // With none named, the tab with the most red, then amber, then information, unread; else the first mount.
         var counts = _view.TabCounts();
-        _view.Slot = named is { } asked ? asked : Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
+        Choose(named is { } asked ? asked : Tabs.Select(s => (Slot: s, Counts: counts.GetValueOrDefault(s)))
             .Where(t => t.Counts != default).OrderByDescending(t => t.Counts.Critical)
             .ThenByDescending(t => t.Counts.Error).ThenByDescending(t => t.Counts.Warning)
-            .ThenByDescending(t => t.Counts.Info).Select(t => t.Slot).FirstOrDefault(1);
+            .ThenByDescending(t => t.Counts.Info).Select(t => t.Slot).FirstOrDefault(1));
+    }
+
+    private void Choose(int slot)
+    {
+        _view!.Slot = slot;
+        if (Chosen is not null) Chosen.Slot = slot;
     }
 
     protected override void OnAfterRender(bool firstRender)
@@ -124,5 +134,6 @@
     public void Dispose()
     {
         if (_alerts is not null) _alerts.Changed -= OnChanged;
+        if (Chosen is not null) Chosen.Slot = null;
     }
 }

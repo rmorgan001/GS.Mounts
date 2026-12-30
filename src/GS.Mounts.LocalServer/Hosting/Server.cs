@@ -482,7 +482,7 @@ internal static class Server
                 files, supportTools, alerts,
                 new AlertPreferences(
                     () => settings.Server.ToastWarnings, slot => settings.GetSlot(slot).PageNotices,
-                    () => settings.Server.MarkReadOnClose),
+                    () => settings.Server.MarkReadOnClose, () => settings.Server.CloseAfterSeconds),
                 Warn, gamepad, settings,
                 new WizardDrafts(location.DataFolder ?? DataFolder, () => DateTime.UtcNow),
                 new PhoneSetup(settings, secrets, senders, phone.Status, monitor, phone.Unblock, staged ? null : alerts,

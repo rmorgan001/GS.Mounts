@@ -18,8 +18,9 @@ using GS.Mounts.Abstractions.Monitoring;
 namespace GS.Mounts.Abstractions.Settings;
 
 /// <summary>
-/// Which levels of notice show on a mount's own pages, in the badge and the corner messages. The Notices page and the
-/// menu keep every notice (notices spec, "On a mount's pages").
+/// The messages on a mount's own pages: which levels of notice pop up in the corner, and how long a message at the foot
+/// stays. The badge there counts the mount's own notices at every level, and the Notices page and the menu keep every
+/// notice (notices spec, "On a mount's pages").
 /// </summary>
 public sealed record PageNoticeSettings
 {
@@ -32,16 +33,19 @@ public sealed record PageNoticeSettings
     /// <summary>Warnings show.</summary>
     public bool Warning { get; init; }
 
-    /// <summary>Information shows.</summary>
-    public bool Info { get; init; }
+    /// <summary>
+    /// The seconds after which a message at the foot of these pages, saying something was done or why it was not, goes
+    /// by itself; 0 keeps it until it is closed.
+    /// </summary>
+    public int CloseAfterSeconds { get; init; } = 15;
 
-    /// <summary>Whether a notice of a level shows.</summary>
+    /// <summary>Whether a notice of a level pops up. Information never does.</summary>
     /// <param name="severity">The notice's level.</param>
     public bool Shows(AlertSeverity severity) => severity switch
     {
         AlertSeverity.Critical => Critical,
         AlertSeverity.Error => Error,
         AlertSeverity.Warning => Warning,
-        _ => Info,
+        _ => false,
     };
 }

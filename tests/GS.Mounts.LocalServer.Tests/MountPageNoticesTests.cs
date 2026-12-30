@@ -20,7 +20,12 @@ using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Layout;
+using Alerts = GS.Mounts.WebUI.Pages.Alerts;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.JSInterop;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -45,10 +50,18 @@ public sealed class MountPageNoticesTests : IDisposable
     }
 
     // One of each level, from a mount that is not necessarily the one whose page is looked at.
-    private void RaiseOneOfEach()
+    private void RaiseOneOfEach(int slot = 2)
     {
         foreach (var severity in Enum.GetValues<AlertSeverity>())
-            _alerts.Raise($"k.{severity}", severity, 2, "Mount", severity.ToString());
+            _alerts.Raise($"k{slot}.{severity}", severity, slot, "Mount", severity.ToString());
+    }
+
+    // Keeps the addresses a page asked to go to.
+    private sealed class Moves : NavigationManager
+    {
+        public List<string> Went { get; } = [];
+        public Moves(string path) => Initialize("http://localhost/", "http://localhost/" + path);
+        protected override void NavigateToCore(string uri, NavigationOptions options) => Went.Add(uri);
     }
 
     private async Task<string> Get(string path)
@@ -76,23 +89,82 @@ public sealed class MountPageNoticesTests : IDisposable
     {
         var shown = new SlotSettings { Slot = 1 }.PageNotices;
 
-        (shown.Critical, shown.Error, shown.Warning, shown.Info).ShouldBe((true, true, false, false));
+        (shown.Critical, shown.Error, shown.Warning).ShouldBe((true, true, false));
     }
 
+    // As on that mount's tab of the Notices page (owner, 2026-12-30): its own notices, at every level, whatever is
+    // ticked for the corner messages.
     [Theory]
     [InlineData("/mount/1")]
     [InlineData("/mount/1/setup")]
     [InlineData("/mount/1/hand")]
-    public async Task A_mounts_page_counts_only_what_is_ticked_for_it(string path)
+    public async Task A_mounts_page_counts_that_mounts_own_notices_at_every_level(string path)
     {
-        RaiseOneOfEach();
+        RaiseOneOfEach(1);
+        RaiseOneOfEach(2);
+        _alerts.Raise("server", AlertSeverity.Error, null, "Server", "of the server");
 
-        Badge(await Get(path)).ShouldBe(("1", "1", "", ""));
+        Badge(await Get(path)).ShouldBe(("1", "1", "1", "1"));
+    }
+
+    // The badge of the Notices page follows the tab chosen there (owner, 2026-12-30).
+    [Fact]
+    public async Task The_notices_page_counts_the_tab_it_opens_on()
+    {
+        RaiseOneOfEach(2);
+        _alerts.Raise("e", AlertSeverity.Error, 1, "Mount", "of mount 1");
+        _alerts.Raise("s", AlertSeverity.Warning, null, "Server", "of the server");
+
+        Badge(await Get("/notices?slot=1")).ShouldBe(("", "1", "", ""));
+        Badge(await Get("/notices?slot=0")).ShouldBe(("", "", "1", ""));
+        // With none named, the tab with the most red.
+        Badge(await Get("/notices")).ShouldBe(("1", "1", "1", "1"));
+    }
+
+    [Fact]
+    public async Task The_top_badge_follows_the_tab_pressed_on_the_notices_page()
+    {
+        RaiseOneOfEach(2);
+        _alerts.Raise("e", AlertSeverity.Error, 1, "Mount", "of mount 1");
+        var chosen = new ChosenTab();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<NavigationManager>(new Moves("notices")).AddSingleton<IAlertService>(_alerts)
+            .AddSingleton<IJSRuntime>(new NoScript()).BuildServiceProvider();
+        using var drawn = new TestRenderer(services);
+        await drawn.Show(window =>
+        {
+            window.OpenComponent<AlertCentre>(0);
+            window.AddComponentParameter(1, nameof(AlertCentre.Tab), chosen);
+            window.CloseComponent();
+            window.OpenComponent<CascadingValue<ChosenTab>>(2);
+            window.AddComponentParameter(3, nameof(CascadingValue<ChosenTab>.Value), chosen);
+            window.AddComponentParameter(4, nameof(CascadingValue<ChosenTab>.ChildContent), (RenderFragment)(page =>
+            {
+                page.OpenComponent<Alerts>(0);
+                page.CloseComponent();
+            }));
+            window.CloseComponent();
+        });
+        Badge((await drawn.Read()).Html).ShouldBe(("1", "1", "1", "1"));
+
+        await drawn.Press(elements => elements.Single(e => e["data-tab"] == "1"));
+
+        Badge((await drawn.Read()).Html).ShouldBe(("", "1", "", ""));
+        drawn.Failures.ShouldBeEmpty();
+    }
+
+    // The browser's scripts, none of which the pages need here.
+    private sealed class NoScript : IJSRuntime
+    {
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+
+        public ValueTask<TValue> InvokeAsync<TValue>(
+            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
     }
 
     [Theory]
     [InlineData("/")]
-    [InlineData("/notices")]
+    [InlineData("/help")]
     public async Task Other_pages_count_them_all(string path)
     {
         RaiseOneOfEach();
@@ -100,14 +172,34 @@ public sealed class MountPageNoticesTests : IDisposable
         Badge(await Get(path)).ShouldBe(("1", "1", "1", "1"));
     }
 
+    // The ticks choose what pops up in the corner of a mount's pages, from any mount; its badge opens its own notices.
     [Fact]
-    public async Task Each_mount_has_its_own_ticks()
+    public async Task A_mounts_page_pops_up_what_is_ticked_for_it_and_its_badge_opens_its_own_notices()
     {
-        RaiseOneOfEach();
-        Choose(2, new PageNoticeSettings { Critical = true, Error = false, Warning = true, Info = true });
+        Choose(1, new PageNoticeSettings { Critical = false, Error = true });
+        var at = new Moves("mount/1/hand");
+        await using var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<NavigationManager>(at).AddSingleton<IAlertService>(_alerts)
+            .AddSingleton(new AlertPreferences(() => true, slot => _h.Settings.GetSlot(slot).PageNotices))
+            .BuildServiceProvider();
+        using var drawn = new TestRenderer(services);
+        await drawn.Show(builder =>
+        {
+            builder.OpenComponent<AlertCentre>(0);
+            builder.CloseComponent();
+        });
 
-        Badge(await Get("/mount/2")).ShouldBe(("1", "", "1", "1"));
-        Badge(await Get("/mount/1")).ShouldBe(("1", "1", "", ""));
+        _alerts.Raise("c", AlertSeverity.Critical, 2, "Mount", "a stop on mount 2");
+        _alerts.Raise("e", AlertSeverity.Error, 1, "Mount", "a failure on mount 1");
+        // Raised after the other, so a look that shows it has seen both.
+        for (var i = 0; i < 600 && !(await drawn.Read()).Html.Contains("a failure on mount 1"); i++) await Task.Delay(50);
+        var page = await drawn.Read();
+        page.Html.ShouldContain("a failure on mount 1");
+        page.Html.ShouldNotContain("a stop on mount 2");
+
+        await drawn.Fire(page.Elements.Single(e => e.Is("alert-badge")));
+        at.Went.ShouldBe(["notices?slot=1"]);
+        drawn.Failures.ShouldBeEmpty();
     }
 
     [Fact]
@@ -146,7 +238,7 @@ public sealed class MountPageNoticesTests : IDisposable
         Choose(1, new PageNoticeSettings { Critical = false });
 
         var caution = Regex.Match(await Get("/mount/1/setup"), "<p[^>]*notice-critical-off[^>]*>(.*?)</p>").Groups[1].Value;
-        caution.ShouldContain("no badge and no corner message for a safety stop");
+        caution.ShouldContain("no corner message for a safety stop");
         caution.ShouldEndWith("The Notices page still shows them, and so does the menu while Notices is in it.");
         // Another mount's card is not cautioned.
         (await Get("/mount/2/setup")).ShouldNotContain("notice-critical-off");
@@ -181,13 +273,15 @@ public sealed class MountPageNoticesTests : IDisposable
     }
 
     [Fact]
-    public async Task Setup_offers_every_level_and_keeps_the_ticks()
+    public async Task Setup_offers_every_level_that_can_pop_up_and_keeps_the_ticks()
     {
         var page = await Get("/mount/1/setup");
 
-        foreach (var (name, ticked) in new[] { ("noticeCritical", true), ("noticeError", true), ("noticeWarning", false), ("noticeInfo", false) })
+        foreach (var (name, ticked) in new[] { ("noticeCritical", true), ("noticeError", true), ("noticeWarning", false) })
             Regex.Match(page, $"<input[^>]*name=\"{name}\"[^>]*>").Value.ShouldSatisfyAllConditions(
                 box => box.ShouldNotBeEmpty(name), box => box.Contains("checked").ShouldBe(ticked, name));
+        // Information never pops up, so there is nothing to choose for it.
+        page.ShouldNotContain("name=\"noticeInfo\"");
 
         var view = new SlotSetupViewModel(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
         view.Load();
@@ -195,6 +289,6 @@ public sealed class MountPageNoticesTests : IDisposable
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         var saved = _h.Settings.GetSlot(1).PageNotices;
-        (saved.Critical, saved.Error, saved.Warning, saved.Info).ShouldBe((false, true, true, false));
+        (saved.Critical, saved.Error, saved.Warning).ShouldBe((false, true, true));
     }
 }

@@ -13,6 +13,9 @@
     private NoticeViewModel? _view;
     private NavigationManager? _at;
     private bool _gone;
+    // The clock that closes it by itself, and the words whose time is running.
+    private ITimer? _closing;
+    private string? _timed;
 
     [CascadingParameter]
     private NoticeBoard? Board { get; set; }
@@ -70,6 +73,13 @@
     [Parameter]
     public EventCallback Dismissed { get; set; }
 
+    /// <summary>
+    /// Stays until closed, whatever time is set: a question that waits for an answer, or words that are needed, such as
+    /// where a file was written.
+    /// </summary>
+    [Parameter]
+    public bool Stays { get; set; }
+
     protected override void OnParametersSet()
     {
         // A page drawn by itself, as a dialog is in a test, has no window to remember for it.
@@ -79,6 +89,33 @@
         _at ??= Services.GetService(typeof(NavigationManager)) as NavigationManager;
         _view.Show(About, Of, Where());
         Foot?.Put(this);
+        SetClosing();
+    }
+
+    // A message at the foot that only tells how something went goes by itself. One of something still true (named), a
+    // question, or words that are needed wait to be closed. Drawing it again does not start its time anew.
+    private void SetClosing()
+    {
+        var seconds = Foot is not null && Dismissed.HasDelegate && Of is null && !Stays
+            ? (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)
+              ?.ClosingSeconds(PageFailures.MountOf(Where())) ?? 0
+            : 0;
+        var words = seconds > 0 ? About?.ToString() ?? "" : null;
+        if (words == _timed) return;
+        _closing?.Dispose();
+        (_closing, _timed) = (null, words);
+        if (words is null) return;
+        var clock = Services.GetService(typeof(TimeProvider)) as TimeProvider ?? TimeProvider.System;
+        _closing = clock.CreateTimer(
+            _ => _ = InvokeAsync(() => CloseByTime(words)), null, TimeSpan.FromSeconds(seconds), Timeout.InfiniteTimeSpan);
+    }
+
+    // Closed by the clock, nobody has read it: its notice stays unread.
+    private async Task CloseByTime(string words)
+    {
+        if (_gone || words != _timed) return;
+        await Dismissed.InvokeAsync();
+        if (!_gone) Foot?.Put(this);
     }
 
     private async Task Close()
@@ -95,6 +132,7 @@
     public void Dispose()
     {
         _gone = true;
+        _closing?.Dispose();
         _view?.Gone(Where());
         Foot?.Remove(this);
     }

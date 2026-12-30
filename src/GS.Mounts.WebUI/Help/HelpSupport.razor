@@ -12,7 +12,7 @@
                 title="@Text[_support.CanCopy ? "HintSupport" : "SupportUnavailable"]">@Text["SupportPackage"]</button>
         @if (_made is { } made)
         {
-            <Notice Class="message ok" Dismissed="@(() => _made = null)" About="@(made)">@made</Notice>
+            <Notice Class="message ok" Dismissed="@(() => _made = null)" About="@(made)" Stays="true">@made</Notice>
         }
         @if (_failed is { } failed)
         {

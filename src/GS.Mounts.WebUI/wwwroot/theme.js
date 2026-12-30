@@ -252,27 +252,28 @@
     };
 
     // Sends this window to its Notices page for a pop-out of it. False if this is not a main window. It does not go by
-    // this window's own badge: each mount chooses which levels its pages show, so the window may have none while the
-    // pop-out has one.
-    window.gsmShowNotices = function () {
+    // this window's own badge: a mount's pages count that mount's notices alone, so the window may have none while the
+    // pop-out has one. A pop-out of a mount gives its slot, and its own tab opens.
+    window.gsmShowNotices = function (slot) {
         if (!document.querySelector('.alert-centre:not(.floating)')) return false;
         var notices = new URL('notices', document.baseURI);
-        if (location.pathname === notices.pathname) return true;
+        if (slot) notices.search = '?slot=' + slot;
+        if (location.pathname === notices.pathname && (!slot || location.search === notices.search)) return true;
         if (window.Blazor && window.Blazor.navigateTo) window.Blazor.navigateTo(notices.href);
         else location.assign(notices.href);
         return true;
     };
 
     // A pop-out's notice button: the notices show in the window that opened it, or else in a full-size one.
-    window.gsmOpenNotices = function () {
+    window.gsmOpenNotices = function (slot) {
         var main = window.opener;
         try {
-            if (main && !main.closed && main.gsmShowNotices && main.gsmShowNotices()) {
+            if (main && !main.closed && main.gsmShowNotices && main.gsmShowNotices(slot)) {
                 main.focus(); // The browser may refuse.
                 return;
             }
         } catch (e) { /* the opener has gone to another site */ }
-        var made = window.open('notices', 'gs-mounts-main', 'width=1000,height=800');
+        var made = window.open(slot ? 'notices?slot=' + slot : 'notices', 'gs-mounts-main', 'width=1000,height=800');
         if (made) made.focus();
     };
 

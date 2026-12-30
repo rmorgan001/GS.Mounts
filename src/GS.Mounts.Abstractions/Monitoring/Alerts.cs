@@ -92,10 +92,21 @@ public sealed record Alert(
 /// <param name="ToastWarnings">Warnings show as messages in the corner.</param>
 /// <param name="OnMountPage">What shows on the pages of the mount in a slot, or null for everything.</param>
 /// <param name="MarkReadOnClose">A notice closed on a page is marked read, or null for yes, as it starts.</param>
+/// <param name="CloseAfterSeconds">
+/// The seconds after which a message at the foot of a page of no mount goes by itself, 0 for never, or null for never.
+/// </param>
 public sealed record AlertPreferences(
     Func<bool> ToastWarnings, Func<int, Settings.PageNoticeSettings>? OnMountPage = null,
-    Func<bool>? MarkReadOnClose = null)
+    Func<bool>? MarkReadOnClose = null, Func<int>? CloseAfterSeconds = null)
 {
+    /// <summary>
+    /// The seconds after which a message at the foot of a page goes by itself, 0 for never. Asked each time, as it is
+    /// changed on the settings pages.
+    /// </summary>
+    /// <param name="mount">The slot of the mount the page is of, or null for a page of no mount.</param>
+    public int ClosingSeconds(int? mount) =>
+        mount is { } slot && OnMountPage is not null ? OnMountPage(slot).CloseAfterSeconds : CloseAfterSeconds?.Invoke() ?? 0;
+
     /// <summary>
     /// Closing a notice on a page marks it read. Asked each time, as it is changed on the settings page.
     /// </summary>

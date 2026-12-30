@@ -20,7 +20,7 @@
         @if (criticals + errors + warnings + infos > 0)
         {
             var told = Text["AlertsOpen", criticals, errors, warnings, infos];
-            <button type="button" class="alert-badge" aria-label="@told" title="@told" @attributes="Click(GoToNotices)">
+            <button type="button" class="alert-badge" aria-label="@told" title="@told" @attributes="Click(_view.CountsMount)">
                 @if (criticals > 0)
                 {
                     <span class="badge critical">@criticals</span>
@@ -59,7 +59,7 @@
                 }
                 @if (_toasts.More > 0)
                 {
-                    <button type="button" class="toast-more" @attributes="Click(GoToNotices)" title="@Text["HintOpenNotices"]">@Text["AlertMore", _toasts.More]</button>
+                    <button type="button" class="toast-more" @attributes="Click(null)" title="@Text["HintOpenNotices"]">@Text["AlertMore", _toasts.More]</button>
                 }
             </div>
         }
@@ -80,6 +80,10 @@
     [Parameter]
     public bool Floating { get; set; }
 
+    /// <summary>The tab chosen on the Notices page, where this window can show it.</summary>
+    [Parameter]
+    public ChosenTab? Tab { get; set; }
+
     protected override void OnInitialized()
     {
         _alerts = Services.GetService(typeof(IAlertService)) as IAlertService;
@@ -88,7 +92,15 @@
         _toasts = new ToastsViewModel(_alerts);
         ChooseLevels();
         Navigation.LocationChanged += OnMoved;
+        // Listened for from the start: a page drawn for its address alone chooses its tab as it is drawn.
+        if (Tab is not null) Tab.Changed += OnTab;
     }
+
+    private void OnTab() => _ = InvokeAsync(() =>
+    {
+        ChooseLevels();
+        StateHasChanged();
+    });
 
     protected override void OnAfterRender(bool firstRender)
     {
@@ -101,19 +113,27 @@
 
     private void OnMoved(object? sender, LocationChangedEventArgs e) => _ = InvokeAsync(Look);
 
-    // A mount's own pages show the levels ticked in its setup; every other page shows them all.
+    // On a mount's own pages and pop-outs the badge counts that mount's notices, at every level, as its tab of the
+    // Notices page does; the corner messages there, from any mount, are of the levels ticked in its setup. On the
+    // Notices page the badge counts the chosen tab. Elsewhere, all of both.
     private void ChooseLevels()
     {
         if (_toasts is null || _view is null) return;
         Func<AlertSeverity, bool> shows = _ => true;
+        int? mount = null;
         var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Split('/');
-        if (path is ["mount", var number, ..] && int.TryParse(number, out var slot) && slot is >= 1 and <= SlotSettings.SlotCount
-            && (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.OnMountPage is { } chosen)
+        if (path is ["mount", var number, ..] && int.TryParse(number, out var slot)
+            && slot is >= 1 and <= SlotSettings.SlotCount)
         {
-            var levels = chosen(slot);
-            shows = levels.Shows;
+            mount = slot;
+            if ((Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.OnMountPage is { } chosen)
+                shows = chosen(slot).Shows;
         }
-        _view.Shows = _toasts.Shows = shows;
+        else if (path is ["notices"])
+        {
+            mount = Tab?.Slot;
+        }
+        (_view.CountsMount, _toasts.Shows) = (mount, shows);
     }
 
     // Drawn again only when what shows has changed.
@@ -123,7 +143,7 @@
         _toasts.Warnings = (Services.GetService(typeof(AlertPreferences)) as AlertPreferences)?.ToastWarnings() == true;
         ChooseLevels();
         _toasts.Refresh();
-        var now = $"{_view.Criticals}|{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
+        var now = $"{_view.CountsMount}|{_view.Criticals}|{_view.Errors}|{_view.Warnings}|{_view.Infos}|{_toasts.More}|"
                   + string.Join(',', _toasts.Shown.Select(t => $"{t.Alert.Id}:{t.Alert.Count}"));
         if (now == _drawn) return;
         _drawn = now;
@@ -144,12 +164,13 @@
     }
 
     // In a pop-out the click never comes to the server, so that a window it opens is not taken for an unwanted one.
-    private Dictionary<string, object> Click(Action here) => new()
+    // To the Notices page, on the tab of a mount if one is given.
+    private Dictionary<string, object> Click(int? mount) => new()
     {
-        ["onclick"] = Floating ? "gsmOpenNotices()" : EventCallback.Factory.Create(this, here)
+        ["onclick"] = Floating ? $"gsmOpenNotices({mount})" : EventCallback.Factory.Create(this, () => GoToNotices(mount))
     };
 
-    private void GoToNotices() => Navigation.NavigateTo("notices");
+    private void GoToNotices(int? mount) => Navigation.NavigateTo(mount is null ? "notices" : $"notices?slot={mount}");
 
     // Asked at each closing, as it is changed on the settings page.
     private bool ClosingReads() =>
@@ -159,6 +180,7 @@
     {
         _closed.Cancel();
         Navigation.LocationChanged -= OnMoved;
+        if (Tab is not null) Tab.Changed -= OnTab;
         if (_alerts is not null) _alerts.Changed -= OnChanged;
     }
 }

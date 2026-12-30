@@ -582,8 +582,10 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>Warnings show on this mount's pages.</summary>
     public bool NoticeWarning { get; set; }
 
-    /// <summary>Information shows on this mount's pages.</summary>
-    public bool NoticeInfo { get; set; }
+    /// <summary>
+    /// The seconds after which a message at the foot of this mount's pages goes by itself, as typed; 0 for never.
+    /// </summary>
+    public string NoticeCloseAfterSeconds { get; set; } = "";
 
     // Guiding and go to figures.
     public string MinPulseRa { get; set; } = "";
@@ -1027,8 +1029,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         (ShowChartsTab, ShowSnapTab, ShowModelTab, ShowStatsTab) = (s.ShowChartsTab, s.ShowSnapTab, s.ShowModelTab, s.ShowStatsTab);
         (ShowPecTab, ShowPolarTab) = (s.ShowPecTab, s.ShowPolarTab);
         ShowPointsTab = s.ShowPointsTab;
-        (NoticeCritical, NoticeError, NoticeWarning, NoticeInfo) =
-            (s.PageNotices.Critical, s.PageNotices.Error, s.PageNotices.Warning, s.PageNotices.Info);
+        (NoticeCritical, NoticeError, NoticeWarning) =
+            (s.PageNotices.Critical, s.PageNotices.Error, s.PageNotices.Warning);
+        NoticeCloseAfterSeconds = s.PageNotices.CloseAfterSeconds.ToString(CultureInfo.CurrentCulture);
         foreach (var property in CanProperties) CanFlags[property.Name] = (bool)property.GetValue(s.Can)!;
         // An earlier build kept the simulator's own switches with its driver settings; what was switched off shows here.
         if (s.DriverSettings["capabilities"] is JsonObject old)
@@ -1341,7 +1344,11 @@ public sealed class SlotSetupViewModel : ObservableObject
             ShowPecTab = ShowPecTab,
             ShowPolarTab = ShowPolarTab,
             ShowPointsTab = ShowPointsTab,
-            PageNotices = new PageNoticeSettings { Critical = NoticeCritical, Error = NoticeError, Warning = NoticeWarning, Info = NoticeInfo },
+            PageNotices = new PageNoticeSettings
+            {
+                Critical = NoticeCritical, Error = NoticeError, Warning = NoticeWarning,
+                CloseAfterSeconds = Whole(NoticeCloseAfterSeconds, "The seconds before a message closes")
+            },
             AltAzIntervalMs = Whole(AltAzInterval, "Altazimuth update interval"),
             MinPulseRaMs = Whole(MinPulseRa, "Least right ascension pulse"),
             MinPulseDecMs = Whole(MinPulseDec, "Least declination pulse"),

@@ -21,7 +21,7 @@
                 <h1>@Text["MenuTitle"]</h1>
             </div>
         </div>
-        <AlertCentre />
+        <AlertCentre Tab="_tab" />
         <TextSize />
         <ThemeSwitch />
         <LanguageMenu />
@@ -107,7 +107,9 @@
         </nav>
         <div class="page">
             <CascadingValue Value="_notices" IsFixed="true">
-                <main>@Body</main>
+                <CascadingValue Value="_tab" IsFixed="true">
+                    <main>@Body</main>
+                </CascadingValue>
             </CascadingValue>
             <div class="page-foot">
                 <NoticeFoot Board="_notices" />
@@ -125,6 +127,7 @@
     public const string Title = "title";
 
     private readonly NoticeBoard _notices = new();
+    private readonly ChosenTab _tab = new();
 
     private static readonly string Version = typeof(MainLayout).Assembly.GetName().Version?.ToString(3) ?? "";
 
