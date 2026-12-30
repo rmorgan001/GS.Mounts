@@ -299,6 +299,10 @@
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>折叠或展开菜单</value></data>
   <data name="Menu" xml:space="preserve"><value>菜单</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>菜单项</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>勾选的项目会显示在菜单中。</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>捐助</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>选择左侧菜单显示哪些项目，对所有浏览器和桌面窗口都有效，以节省空间并清理不使用的项目。不会关闭任何功能：不在菜单中的页面仍可通过其地址、链接和导览打开，赤道仪也照常工作。未勾选的赤道仪在连接期间仍会显示。“设置”始终在菜单中。按“保存设置”后生效。</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>日间</value></data>
   <data name="Dark" xml:space="preserve"><value>深色</value></data>
@@ -2199,7 +2203,7 @@
   <data name="TourShellColoursTitle" xml:space="preserve"><value>颜色</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>选择白天、深色、黄昏或夜间配色，也可以自定义。文字大小和语言在它旁边。</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>菜单</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>概览显示所有赤道仪，每台赤道仪都有自己的条目。观测地点、设置、通知和日志在其下方。顶部的箭头可把菜单折叠为图标。</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>概览显示所有赤道仪，每台赤道仪都有自己的条目。观测地点、设置、通知和日志在其下方。顶部的箭头可把菜单折叠为图标。服务器设置中的“菜单项”可选择菜单显示的内容。</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>帮助</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>在单独的窗口中打开完整指南。</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>您的赤道仪</value></data>
@@ -2292,6 +2296,8 @@
   <data name="TourSettingsServerBody" xml:space="preserve"><value>语言、网页端口、网络访问、手机上手控的 PIN、安全（HTTPS）访问，以及日志保留的天数。端口或网络访问的更改要在服务器重启后生效，需要时页面会提示。</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>启动、导览和声音</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>“通知、语音、蜂鸣、时钟、托盘”这张卡片包含：服务器启动时和赤道仪首次连接时打开什么、服务器是否随 Windows 启动、导览和设置向导、语音播报和蜂鸣，以及电脑时钟的偏差。它还包含弹出提示和 Windows 通知的选择，通知导览中对此有说明。</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>菜单项</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>勾选的项目会显示在左侧菜单中。取消勾选不使用的项目，然后按“保存设置”。页面仍可通过地址打开，赤道仪在连接期间会显示在菜单中。</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>更新</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>服务器是否每天检查新版本，以及是否提供预发布版本。卡片还会显示您选择跳过的版本，附带忘记该选择的按钮，以及上次检查的时间。</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>手机提醒</value></data>

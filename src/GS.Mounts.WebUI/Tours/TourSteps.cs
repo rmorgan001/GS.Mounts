@@ -161,6 +161,7 @@ public static partial class TourSteps
         new(".cards-all", "SettingsCards", "settings"),
         new("[data-card=\"server\"]", "SettingsServer", "settings"),
         new("[data-card=\"alerts\"]", "SettingsStartup", "settings"),
+        new("[data-card=\"menu\"]", "SettingsMenu", "settings"),
         new("[data-card=\"updates\"]", "SettingsUpdates", "settings"),
         new("[data-card=\"phone\"]", "SettingsPhone", "settings"),
         new("[data-card=\"gamepad\"]", "SettingsGamepad", "settings"),

@@ -299,6 +299,10 @@ Stop the mounts and exit?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Collapse or expand the menu</value></data>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Menu Items</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Ticked items are shown in the menu.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Donation</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Chooses what the menu at the left shows, in every browser and in the desktop window, to save space and clear away what you do not use. Nothing is switched off: a page that is not in it still opens by its address and from links and tours, and a mount goes on working. A mount that is not ticked still shows while it is connected. Settings is always in the menu. Press Save settings to apply.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Day</value></data>
   <data name="Dark" xml:space="preserve"><value>Dark</value></data>
@@ -2199,7 +2203,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Colours</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choose the day, dark, dusk or night colours, or make your own. Text size and language are beside it.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>The menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Overview shows every mount, and each mount has its own entry. Sites, Settings, Notices and Logs are below them. The arrows at the top fold the menu to pictures.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Overview shows every mount, and each mount has its own entry. Sites, Settings, Notices and Logs are below them. The arrows at the top fold the menu to pictures. Server Settings, Menu Items, chooses what the menu shows.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Help</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Opens the full guide in a window of its own.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Your mounts</value></data>
@@ -2292,6 +2296,8 @@ Stop the mounts and exit?</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Language, the web port, network access, the PIN for the hand control on a phone, secure (HTTPS) access and how many days of logs to keep. A change to the port or to network access takes effect when the server restarts, and the page tells you when one is needed.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Startup, tours and sounds</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>The card called “Notices, Voice, Beeps, Clock, Tray” holds what opens when the server starts and when a mount first connects, whether the server starts with Windows, the guided tours and the setup guide, the spoken voice and the beeps, and how far the computer’s clock is out. It also holds the pop-up and Windows notification choices that the notices tour describes.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Menu Items</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Ticked items are shown in the menu at the left. Untick those you do not use, then press “Save settings”. The pages still open by their address, and a mount shows in the menu while it is connected.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Updates</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Whether the server checks for a new version each day, and whether it offers pre-releases. It also shows a version you chose to skip, with a button to forget that choice, and when it last checked.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Phone alerts</value></data>
