@@ -437,16 +437,18 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: at all four moments the words are right, the mount
   stayed where it was and PHD2 finished its calibration. Calibrated once more at the end. PHD2 was told to calibrate
   through its server, not with Shift and Guide.*
-- [x] **PHD2 back without a calibration (new in 0.1.16).** Run azimuth to a result. In PHD2 press Stop, clear its
-  calibration (Tools, Modify Calibration, Clear Mount Calibration), close it, start it and connect its equipment. The
+- [x] **PHD2 back without a calibration (new in 0.1.16).** First untick **Auto restore calibration** in PHD2's
+  Advanced Settings: with it on, PHD2 loads its last calibration again when its equipment connects, even one that was
+  cleared, and the stage goes on without the message below. Run azimuth to a result. In PHD2 press Stop, clear its
+  calibration (Tools, Modify Calibration, Clear Calibration Data), close it, start it and connect its equipment. The
   bar is orange, "Paused: nothing will move", and once PHD2 is back it says "PHD2 is back, but it is not calibrated
   yet. Calibrate it in PHD2 with the mount left where it points: slewing it ends the stage. The stage goes on by
   itself when PHD2 is calibrated." PHD2 does not loop or guide by itself, and its Dec guide mode is your own, not Off.
-  Calibrate it: when PHD2 is guiding, **Measure again** can be pressed.
+  Calibrate it: when PHD2 is guiding, **Measure again** can be pressed. Put **Auto restore calibration** back.
   *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: the orange text, PHD2 left still, its Dec guide mode
-  Auto, and the stage went on by itself once PHD2 was calibrated. The steps above are not enough with this profile:
-  PHD2 loads its last calibration again when its equipment connects, even after it was cleared, and the stage then goes
-  on without a word. To see the orange text the calibration had to be cleared again right after connecting.*
+  Auto, and the stage went on by itself once PHD2 was calibrated. Run before the step
+  about **Auto restore calibration** was added: instead, the calibration was cleared again right after connecting. With
+  that setting unticked the test has not been run.*
 - [x] **Park during a stage's slew (new in 0.1.16).** Have **Park** at hand on the mount's page in a second window, and
   the mount well away from the star, so that the slew takes a while. Press **Start azimuth**, then **Slew**, and while
   the bar says "Slewing to the star" press **Park**: the mount goes on to its park position and is parked. The bar is
@@ -470,14 +472,17 @@ while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each
   any of the drift lines ("on this computer").*
 - [x] **A drift stage with too little time before the limit (new in 0.1.16).** This is seldom met. Set **Coordinates**
   on the Setup page to **J2000**, both **Flip Angle West of meridian (°)** and **Meridian tracking limit** to 0, and
-  save. With PHD2 guiding press **Start azimuth**, and **Slew** if it asks. If the star comes out just short of the
+  save. J2000 counts only from the next time the mount connects: disconnect PHD2's equipment, then the mount, and
+  connect both again. The mount must start on pier side **West**: turn tracking on, press **Start altitude** and
+  **Slew**, and press **Stop** when it has arrived in the east. With PHD2 guiding press **Start azimuth**, and **Slew**
+  if it asks. If the star comes out just short of the
   meridian, the bar is red and says "The star reaches the meridian limit in … min, before the measurement would end",
   with what to do; the mount does not move and PHD2 goes on guiding. If the stage goes on to measure instead, its star
-  had time enough: nothing is wrong. Put the three settings back.
+  had time enough: nothing is wrong. Put the three settings back, and
+  disconnect and connect once more.
   *Passed on the Simulator (Mount 1) with PHD2 2.6.14, 2026-12-30: "The star reaches the meridian limit in 1 min, before
-  the measurement would end: the stage can take 4 min", the mount still and PHD2 guiding on. It takes two things the
-  steps leave out: J2000 counts only once the mount has been disconnected and connected again (PHD2 too), and the mount
-  must start on pier side West. From pier side East it measured, as it may.*
+  the measurement would end: the stage can take 4 min", the mount still and PHD2 guiding on. From pier side East, and
+  before J2000 counted, it went on to measure.*
 
 ## 3. On the N100: the load test
 
