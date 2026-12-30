@@ -41,6 +41,14 @@ internal readonly record struct LimitExcess(
         : Horizon > before.Horizon ? LimitKind.Horizon
         : GrownSince(before).AxisKind;
 
+    /// <summary>The limit passed already that is passed further after, or null. One not yet passed does not count.</summary>
+    public LimitKind? PassedFurther(LimitExcess after) =>
+        HourAngle > 0 && after.HourAngle > HourAngle ? HourAngleKind
+        : Horizon > 0 && after.Horizon > Horizon ? LimitKind.Horizon
+        : Axis1 > 0 && after.Axis1 > Axis1 ? LimitKind.Axis1
+        : Axis2 > 0 && after.Axis2 > Axis2 ? LimitKind.Axis2
+        : null;
+
     // Only what has grown since before; the rest counts as nothing.
     public LimitExcess GrownSince(LimitExcess before) => this with
     {

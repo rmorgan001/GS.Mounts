@@ -117,4 +117,55 @@ public sealed class LimitRefusalTests
         Should.Throw<InvalidOperationException>(() => h.Layer.SideOfPier = other)
             .Message.ShouldBe($"SideOfPier: {other} is outside the {side} hour angle limit");
     }
+
+    // Stopped at a limit, the same move again went a little further each time: each was judged from where it began.
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar, 51.5, -90, Axis.Axis1, -4, "east hour angle")]
+    [InlineData(AlignmentMode.GermanPolar, -33, -90, Axis.Axis1, -4, "west hour angle")]
+    [InlineData(AlignmentMode.GermanPolar, 51.5, 10, Axis.Axis2, -4, "horizon")]
+    [InlineData(AlignmentMode.AltAz, 51.5, -90, Axis.Axis2, 4, "axis 2")]
+    [InlineData(AlignmentMode.Polar, 51.5, -90, Axis.Axis1, 4, "axis 1")]
+    public void A_move_further_past_a_limit_already_passed_is_refused_and_the_way_back_is_open(
+        AlignmentMode mode, double latitude, double lowest, Axis axis, double rate, string limit)
+    {
+        using var h = Mount(mode, lowest, latitude);
+        h.Layer.MoveAxis(axis, rate);
+        h.ElapseUntilStoppedByALimit(100, step: 0.25);
+        h.Elapse(2);
+        var rest = h.Position();
+        var fault = h.Layer.Fault;
+
+        for (var again = 0; again < 3; again++)
+            Should.Throw<InvalidOperationException>(() => h.Layer.MoveAxis(axis, rate))
+                .Message.ShouldBe($"The move would go further past the {limit} limit");
+        h.Elapse(2);
+
+        h.Position().ShouldBe(rest);
+        h.Layer.MoveRate(axis).ShouldBe(0);
+        // The limit still stands as it was told: a refused move clears nothing.
+        h.Layer.Fault.ShouldBe(fault);
+        h.Faults.Count.ShouldBe(1);
+        // A rate of nothing is always taken.
+        h.Layer.MoveAxis(axis, 0);
+
+        h.Layer.MoveAxis(axis, -rate);
+        h.Elapse(1);
+
+        var back = axis == Axis.Axis1 ? h.Position().Axis1Degrees : h.Position().Axis2Degrees;
+        var was = axis == Axis.Axis1 ? rest.Axis1Degrees : rest.Axis2Degrees;
+        ((back - was) * rate).ShouldBeLessThan(0);
+        h.Faults.Count.ShouldBe(1);
+    }
+
+    [Fact]
+    public void With_limits_off_a_move_past_a_limit_is_taken()
+    {
+        using var h = new LayerHarness(options: o => o with { LimitsOn = false });
+        // Sixty degrees past the meridian, and further.
+        h.Layer.ReSyncToPark(new AxisPosition(-60, 45));
+
+        h.Layer.MoveAxis(Axis.Axis1, -4);
+
+        h.Layer.MoveRate(Axis.Axis1).ShouldBe(-4);
+    }
 }
