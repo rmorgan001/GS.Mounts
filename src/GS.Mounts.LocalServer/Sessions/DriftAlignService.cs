@@ -886,7 +886,12 @@ public sealed class DriftAlignService : IDisposable
                 Enter(DriftPhase.Acquiring);
                 _try = attempt;
             }
-            await LoopAfresh(client, token).ConfigureAwait(false);
+            if (!await LoopAfresh(client, token).ConfigureAwait(false))
+            {
+                // Not the stage's any more, as in CheckPhd: it is not stopped as the stage ends.
+                lock (_gate) _started = false;
+                throw new DriftStopException(DriftNote.PhdNotCalibrated, "");
+            }
             PhdException why;
             var finding = true;
             try
@@ -912,7 +917,7 @@ public sealed class DriftAlignService : IDisposable
             // whether or not it has said so, and in whatever language: the order it says things in is not relied on.
             // One that had not begun may be in any state without a stop, as when it lost the star first.
             if (why is { Failure: PhdFailure.NotSettled, GuidingBegan: true }
-                && await StateForFailure(client, token).ConfigureAwait(false) is
+                && await StateOrNull(client, token).ConfigureAwait(false) is
                     ("Stopped" or "Looping" or "Selected" or "Paused") and var ended)
             {
                 why = new PhdException(why.Message, why.Code, why.Unnamed, PhdFailure.GuidingStopped)
@@ -950,8 +955,8 @@ public sealed class DriftAlignService : IDisposable
             : why;
     }
 
-    // PHD2's state after a settle that failed, or null when it cannot be read: the failure then stands as it is.
-    private static async Task<string?> StateForFailure(IPhdGuide client, CancellationToken token)
+    // PHD2's state, or null when it cannot be read. After a settle that failed, the failure then stands as it is.
+    private static async Task<string?> StateOrNull(IPhdGuide client, CancellationToken token)
     {
         try
         {
@@ -970,14 +975,28 @@ public sealed class DriftAlignService : IDisposable
     // and any reported before the answer were. A PHD2 known to be stopped would give a fresh one first, but none is
     // known to be: it answers a stop before its last picture has ended, and it may have been set looping by hand
     // during the slew. The cost of never guessing is one exposure.
-    private async Task LoopAfresh(IPhdGuide client, CancellationToken token)
+    // PHD2 may refuse to loop when it loops already, with a star selected or without. It is not asked then, and fresh
+    // is the second picture reported after it gave that state, for the same reason. False, with nothing asked of it,
+    // when it is calibrating, which looping would break off.
+    private async Task<bool> LoopAfresh(IPhdGuide client, CancellationToken token)
     {
         await ReadExposure(client, token).ConfigureAwait(false);
+        var state = await StateOrNull(client, token).ConfigureAwait(false);
+        if (state == "Calibrating") return false;
+        if (state is "Looping" or "Selected")
+        {
+            Log($"Drift {_stage}: PHD2 is looping already, its state is {state}: it is not asked to loop");
+            using var more = new Pictures(client);
+            await Take(client, more.Of(null, 2), "a picture begun after PHD2 was found looping",
+                "after it was found looping", token).ConfigureAwait(false);
+            return true;
+        }
         // Listened for from before PHD2 is asked: a picture may be reported before its answer has been taken in here.
         using var pictures = new Pictures(client);
         var loop = await client.LoopAsync(token).ConfigureAwait(false);
         await Take(client, pictures.Of(loop, 2), "a picture begun after PHD2 was asked to loop",
             "after it was asked to loop", token).ConfigureAwait(false);
+        return true;
     }
 
     // Waits for the next picture of a PHD2 that is looping. One is enough: it was begun while PHD2 looped.
@@ -1624,7 +1643,9 @@ public sealed class DriftAlignService : IDisposable
                     await client.SetDecGuideModeAsync("Off", token).ConfigureAwait(false);
                     if (state != "Guiding")
                     {
-                        await LoopAfresh(client, token).ConfigureAwait(false);
+                        // The next try waits for the calibration, as this one would have, had it begun sooner.
+                        if (!await LoopAfresh(client, token).ConfigureAwait(false))
+                            throw new PhdException("PHD2 has begun to calibrate");
                         await FindStar(client, token).ConfigureAwait(false);
                         await client.GuideAsync(
                             _running.SettlePixels, _running.SettleSeconds, _running.SettleTimeoutSeconds, token)

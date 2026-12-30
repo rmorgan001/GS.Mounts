@@ -167,7 +167,7 @@ public sealed partial class DriftAlignTests
         (_world.AppState, _world.Calibrated) = ("Selected", true);
         WaitFor(DriftPhase.Measuring);
 
-        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Off", "loop", "find_star", "guide"]);
+        Since(asked).ShouldBe(["set_dec:Auto", "set_dec:Off", "find_star", "guide"], "it loops already");
         (_world.DecMode, _owed.Mode, Service.Read().Note).ShouldBe(("Off", "Auto", DriftNote.None));
         _world.Guides.Count.ShouldBe(2, "it waits on the connection it has");
         Guide.Emit(new PhdSample(_clock, 0, 2));

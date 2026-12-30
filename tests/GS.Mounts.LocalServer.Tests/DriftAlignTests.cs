@@ -115,14 +115,16 @@ public sealed partial class DriftAlignTests : IDisposable
         public event Action<PhdReport>? Report;
         private Action<PhdPicture>? _picture;
 
-        // Another picture comes while PHD2 loops: soon after someone begins to listen, unless the test holds it back.
+        private bool Loops => _world.AppState is "Looping" or "Selected";
+
+        // More pictures come while PHD2 loops: soon after someone begins to listen, unless the test holds it back.
         public event Action<PhdPicture>? Picture
         {
             add
             {
                 _picture += value;
-                if (!_world.HoldPictures && _world.AppState == "Looping" && !_closed.Task.IsCompleted)
-                    value?.Invoke(new PhdPicture(3, _loop));
+                if (_world.HoldPictures || !Loops || _closed.Task.IsCompleted) return;
+                for (var frame = 3; frame <= 4; frame++) value?.Invoke(new PhdPicture(frame, _loop));
             }
             remove => _picture -= value;
         }
@@ -200,6 +202,8 @@ public sealed partial class DriftAlignTests : IDisposable
             Alive();
             _world.Call("loop");
             if (_world.NoLoop is { } refused) throw refused;
+            // As PHD2 may.
+            if (Loops) throw new PhdException("PHD2: could not start looping", 1);
             _world.LoopAsked?.Invoke(this);
             _world.AppState = "Looping";
             _loop++;

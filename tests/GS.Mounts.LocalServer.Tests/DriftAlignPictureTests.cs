@@ -21,7 +21,8 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The guide star is found in a picture begun after PHD2 was asked to loop, never in an older one.</summary>
 public sealed partial class DriftAlignTests
 {
-    private const string Waiting = "waiting for a picture begun after PHD2 was asked to loop";
+    // It goes on "asked to loop", or "found looping" where PHD2 looped already.
+    private const string Waiting = "waiting for a picture begun after PHD2 was ";
 
     // The clock is moved by nothing but the test while this waits.
     private void WaitsForAPicture(int times = 1) =>
@@ -67,8 +68,8 @@ public sealed partial class DriftAlignTests
         _world.Made().SkipWhile(c => c != "loop").ShouldBe(
             ["loop", .. old, "picture:4", "picture:5", "find_star", "guide:1.5:10:60"]);
         Lines("PHD2 answered find_star").ShouldHaveSingleItem().ShouldContain("star at 200.00, 200.00");
-        InOrder("PHD2 answered loop", $"{Waiting}, 21.0 s at most", "the picture came after 4.0 s, frame 5",
-            "to PHD2: find_star");
+        InOrder("PHD2 answered loop", $"{Waiting}asked to loop, 21.0 s at most",
+            "the picture came after 4.0 s, frame 5", "to PHD2: find_star");
     }
 
     // None at all, or no more than the one that may have been under way when PHD2 was asked.
@@ -252,13 +253,16 @@ public sealed partial class DriftAlignTests
         ]);
     }
 
-    [Fact]
-    public void Measure_again_finds_its_star_in_a_new_picture()
+    // Looping is a PHD2 in which Stop and then Loop were clicked while the knob was turned. It is not asked again.
+    [Theory]
+    [InlineData("Guiding")]
+    [InlineData("Looping")]
+    public void Measure_again_finds_its_star_in_a_new_picture(string state)
     {
         Measuring();
         Feed(2);
         WaitFor(DriftPhase.Adjusting);
-        _world.HoldPictures = true;
+        (_world.AppState, _world.HoldPictures) = (state, true);
 
         Service.MeasureAgain();
         WaitsForAPicture(2);
@@ -266,7 +270,8 @@ public sealed partial class DriftAlignTests
         Guide.Take(21);
         WaitFor(DriftPhase.Measuring);
 
-        _world.Made().TakeLast(5).ShouldBe(["loop", "picture:20", "picture:21", "find_star", "guide:1.5:10:60"]);
+        _world.Made().TakeLast(5).ShouldBe(
+            [state == "Looping" ? "set_dec:Off" : "loop", "picture:20", "picture:21", "find_star", "guide:1.5:10:60"]);
     }
 
     // The PHD2 that comes back may expose for longer, in another profile: its own exposure is what counts.
@@ -290,7 +295,8 @@ public sealed partial class DriftAlignTests
         Guide.Take(1);
         Guide.Take(2);
         Until(() => Lines("got through").Length == 1, "the reconnection");
-        _world.Made().TakeLast(5).ShouldBe(["loop", "picture:1", "picture:2", "find_star", "guide:1.5:10:60"]);
+        // The first try has left PHD2 looping.
+        _world.Made().TakeLast(5).ShouldBe(["set_dec:Off", "picture:1", "picture:2", "find_star", "guide:1.5:10:60"]);
     }
 
     // Whichever wait it is in, after loop or for a further look, and whether no picture comes or the connection goes:
@@ -326,6 +332,7 @@ public sealed partial class DriftAlignTests
         Guide.Take(3);
         Guide.Take(4);
         Until(() => Lines("reconnection try 2 got through").Length == 1, "the reconnection");
-        _world.Made().TakeLast(5).ShouldBe(["loop", "picture:3", "picture:4", "find_star", "guide:1.5:10:60"]);
+        _world.Made().TakeLast(5).ShouldBe(
+            ["set_dec:Off", "picture:3", "picture:4", "find_star", "guide:1.5:10:60"]);
     }
 }

@@ -33,6 +33,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, a calibration under way in PHD2:** a stage is not started while PHD2 is calibrating. If you start a calibration in PHD2 while a stage waits for you, and then press **Slew** or **Measure again**, the stage ends without moving the mount, and **Stop** ends it as always. The calibration is left to finish. Before, each of these could stop it.
 - **Drift alignment, session log:** when PHD2 could not be reached, the log could name the computer PHD2 is on. It no longer does.
 - **Drift alignment, Park during a stage's slew:** pressing **Park** while a stage was slewing to its star, or a park or GoTo from another program or the watchdog, was stopped by the stage: the mount stopped, not parked, and went on tracking. The park or GoTo now goes on, and the stage ends and says that the mount moved.
+- **Drift alignment, a PHD2 that is already looping:** on a further try for a guide star, on **Measure again** and after reconnecting, the stage no longer asks a PHD2 that is already looping to loop again. It waits for a new picture and has PHD2 find a star in that.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
 
 ## [0.1.15] - 2026-12-28
