@@ -11,11 +11,14 @@
     WHAT EACH SWITCH DOES
       (none)      Build, unit and integration tests, publish.
       -Conform    Conform Universal against the BUILT server, registered for the current user only (no admin).
+      -ConformSides
+                  Conform Universal against the BUILT server, once for each "GoTo side near the meridian" option
+                  at latitude 44 and at -44: eight runs, over three hours. Not part of -Conform or -Full.
       -Soak       Ten-minute fault-injection test.
       -Installer  Build the Inno Setup installer.
       -Install    Install silently, run Conform against the INSTALLED server, uninstall, check the registry.
                   Needs an elevated shell. Replaces, then uninstalls, any installed GS Mounts.
-      -Full       All of the above.
+      -Full       All of the above but -ConformSides.
 
     ONE-TIME SETUP
       1. Save this file as  <repo>\tools\verify.ps1
@@ -26,14 +29,16 @@
              - PowerShell 7                      winget install Microsoft.PowerShell
              - ASCOM Platform 7                  https://ascom-standards.org
              - Conform Universal (-Conform)      https://github.com/ASCOMInitiative/ConformU/releases
+               (also needed for -ConformSides)
              - Inno Setup 6 (-Installer, -Full)  winget install JRSoftware.InnoSetup
 
     BEFORE EVERY RUN
       - Exit GS Mounts from the tray icon. The script stops if the server is running.
       - Stop debugging GS.Mounts.LocalServer in Visual Studio (its files are locked). Visual Studio may stay open.
       - Never run during an observing session: the server must be closed, and -Install / -Full uninstall it.
-      - For -Conform: GS Mounts must not be installed and %ProgramData%\GreenSwampMounts must not exist
-        (tests\Test-Conform.ps1 refuses rather than touch your data). For -Install / -Full: no settings.json there.
+      - For -Conform and -ConformSides: GS Mounts must not be installed and %ProgramData%\GreenSwampMounts must
+        not exist (tests\Test-Conform.ps1 refuses rather than touch your data).
+        For -Install / -Full: no settings.json there.
       - Real-timing tests can fail on a busy PC. If one fails, rerun when the PC is quiet before investigating.
       - out\ is overwritten on every run. Copy anything you want to keep first.
 
@@ -42,6 +47,7 @@
       pwsh tools\verify.ps1                         # quick: before each commit
       pwsh tools\verify.ps1 -Conform                # before pushing
       pwsh tools\verify.ps1 -Conform -MountTypes GermanPolar,Polar,AltAz
+      pwsh tools\verify.ps1 -ConformSides           # every GoTo side option; over three hours
       pwsh tools\verify.ps1 -Soak
       pwsh tools\verify.ps1 -Full                   # before a release; ELEVATED PowerShell 7
 
@@ -64,6 +70,12 @@
 
 .PARAMETER MountTypes
     Simulator mount types to run Conform against: GermanPolar (default), Polar, AltAz.
+.PARAMETER ConformSides
+    Run Conform against the built server with the simulated German mount once for each GoTo side option, at
+    latitude 44 (N) and -44 (S). The eight runs take over three hours. Each report is in
+    out\conform\GermanPolar-<option>-<N or S>. A run fails on a Conform error, or if an issue or error names
+    SideOfPier or DestinationSideOfPier; the other runs are still made, and the script then ends with exit code 1.
+    -MountTypes does not apply to these runs.
 .PARAMETER ConformPath
     Path to conformu.exe. Default: %ProgramFiles%\ASCOM\ConformU\conformu.exe
 .PARAMETER IsccPath
@@ -85,6 +97,7 @@
 [CmdletBinding()]
 param(
     [switch]$Conform,
+    [switch]$ConformSides,
     [switch]$Soak,
     [switch]$Installer,
     [switch]$Install,
@@ -171,6 +184,42 @@ if ($Conform -and -not $Install) {
         Step "Conform ($type, built server)" {
             Run pwsh @('-NoProfile', '-File', 'tests/Test-Conform.ps1', '-MountType', $type, '-Conform', $ConformPath)
         }
+    }
+}
+
+if ($ConformSides) {
+    # The built server, as above. Every run is made before the script says which of them failed.
+    if (-not (Test-Path $ConformPath)) { throw "Conform Universal not found at $ConformPath" }
+    $sides = 'KeepCurrent', 'Normal', 'NormalKeepSmall', 'Shortest'
+    $failed = @()
+    foreach ($side in $sides) {
+        foreach ($latitude in 44, -44) {
+            $hemisphere = if ($latitude -gt 0) { 'N' } else { 'S' }
+            $name = "GermanPolar-$side-$hemisphere"
+            Write-Host "`n=== Conform ($name, built server) ===" -ForegroundColor Cyan
+            $t = [Diagnostics.Stopwatch]::StartNew()
+            $outcome = 'OK'
+            try {
+                Run pwsh @('-NoProfile', '-File', 'tests/Test-Conform.ps1', '-Conform', $ConformPath,
+                           '-GotoSide', $side, '-Latitude', "$latitude", '-Out', $name)
+                $report = Get-Content "$out\conform\$name\results.json" -Raw | ConvertFrom-Json
+                $named = @(@($report.Errors) + @($report.Issues) |
+                    Where-Object { "$($_.Key) $($_.Value)" -match 'SideOfPier|DestinationSideOfPier' })
+                if ($named) { throw "$($named.Count) issues or errors name the side of the pier" }
+            }
+            catch {
+                $outcome = 'FAILED'
+                $failed += $name
+                Write-Host "$name failed: $($_.Exception.Message)" -ForegroundColor Red
+            }
+            $results.Add([pscustomobject]@{
+                Step = "Conform ($name)"; Result = $outcome; Seconds = [int]$t.Elapsed.TotalSeconds })
+        }
+    }
+    if ($failed) {
+        Summary
+        Write-Host "`nConform failed for $($failed -join ', '). Reports are in $out\conform" -ForegroundColor Red
+        exit 1
     }
 }
 
