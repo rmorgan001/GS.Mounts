@@ -29,7 +29,9 @@ public sealed class ActionMarkTests : ActionsPageTest
     public async Task The_park_button_is_marked_while_the_mount_is_parked(string path)
     {
         _h.Slots[1].Connect(MountPanel.Client);
-        (await Page(path)).ShouldNotContain("park-parked");
+        var free = await Page(path);
+        free.ShouldNotContain("park-parked");
+        ParkButton(free).ShouldBe("Park");
 
         Panel().Park();
         SessionHarness.Until(() => Panel().Read().Snapshot is { AtPark: true }, "the park", 60);
@@ -38,7 +40,12 @@ public sealed class ActionMarkTests : ActionsPageTest
         Regex.IsMatch(page, "<span class=\"action-state park-state park-parked\" title=\"Parked\"").ShouldBeTrue(page);
         Regex.IsMatch(page, "<span class=\"action-mark\" role=\"img\" aria-label=\"Parked\">✔</span>").ShouldBeTrue(page);
         Regex.Count(page, "class=\"action-mark\"").ShouldBe(1);
+        ParkButton(page).ShouldBe("Parked");
     }
+
+    // What the button of the park's place reads.
+    private static string ParkButton(string page) =>
+        Regex.Match(page, "<span class=\"action-state park-state[^>]*>\\s*<button[^>]*>([^<]*)</button>").Groups[1].Value;
 
     [Theory]
     [InlineData("/mount/1")]
