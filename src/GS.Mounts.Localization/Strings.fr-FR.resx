@@ -1608,7 +1608,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Supprime les pas par tour personnalisés enregistrés pour cet emplacement, pour utiliser ceux que la monture indique. Des pas faux rendent faux chaque pointage, position de parc et limite.</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Supprimer les pas personnalisés</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>Ainsi réglée, la monture continue au-delà d’une limite.</value></data>
-  <data name="WizardNotKept" xml:space="preserve"><value>Ces réglages ne sont pas écrits sur le disque et seront perdus à la fermeture du serveur : voir l’avertissement de la page d’ensemble.</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>Ces réglages ne sont pas écrits sur le disque et seront perdus à la fermeture du serveur : voir l’avertissement de la page Vue d’ensemble.</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>Limite atteinte</value>
   </data>
@@ -2203,7 +2203,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Couleurs</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choisissez les couleurs jour, sombre, crépuscule ou nuit, ou créez les vôtres. La taille du texte et la langue sont à côté.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Le menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Au départ, le menu contient Vue d’ensemble, qui montre toutes les montures, puis une entrée pour chaque monture, puis Sites, Paramètres, Notifications et Journaux. Les flèches du haut réduisent le menu à ses icônes. Dans les réglages du serveur, « Éléments du menu » choisit ce que montre le menu.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Au départ, le menu contient Vue d’ensemble, qui montre toutes les montures, puis une entrée pour chaque monture, puis Sites, Paramètres, Notifications, Journaux et les deux entrées de soutien. Les flèches du haut réduisent le menu à ses icônes. Dans les paramètres du serveur, « Éléments du menu » choisit ce que montre le menu.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aide</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Ouvre le guide complet dans une fenêtre séparée.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Vos montures</value></data>
@@ -2297,7 +2297,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Démarrage, visites guidées et sons</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>La carte « Notifications, voix, bips, horloge, zone de notification » contient ce qui s’ouvre au démarrage du serveur et à la première connexion d’une monture, le démarrage avec Windows, les visites guidées et l’aide à la configuration, la voix parlée et les bips, ainsi que l’écart de l’horloge de l’ordinateur. Elle contient aussi les choix de fenêtres contextuelles et de notifications Windows que décrit la visite sur les notifications.</value></data>
   <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Éléments du menu</value></data>
-  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Les éléments cochés sont affichés dans le menu de gauche. Décochez ceux que vous n’utilisez pas, puis appuyez sur « Enregistrer les réglages ». Les pages s’ouvrent toujours par leur adresse, et une monture s’affiche dans le menu tant qu’elle est connectée.</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Les éléments cochés sont affichés dans le menu de gauche. Décochez ceux que vous n’utilisez pas, puis appuyez sur « Enregistrer les réglages ». La page d’un élément décoché s’ouvre toujours par son adresse, et une monture décochée s’affiche quand même dans le menu tant qu’elle est connectée.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Mises à jour</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Si le serveur cherche chaque jour une nouvelle version, et s’il propose les préversions. La carte montre aussi une version que vous avez choisi d’ignorer, avec un bouton pour oublier ce choix, et la date de la dernière vérification.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Alertes sur téléphone</value></data>

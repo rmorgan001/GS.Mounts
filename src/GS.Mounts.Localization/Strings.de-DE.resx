@@ -302,7 +302,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="MenuItems" xml:space="preserve"><value>Menüeinträge</value></data>
   <data name="MenuItemsLine" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü angezeigt.</value></data>
   <data name="MenuItemDonation" xml:space="preserve"><value>Spende</value></data>
-  <data name="TipMenuItems" xml:space="preserve"><value>Legt fest, was das Menü links zeigt, in jedem Browser und im Desktop-Fenster, um Platz zu sparen und wegzuräumen, was Sie nicht benutzen. Nichts wird abgeschaltet: Eine Seite, die nicht darin steht, öffnet sich weiterhin über ihre Adresse sowie aus Links und Rundgängen, und eine Montierung arbeitet weiter. Eine nicht angekreuzte Montierung erscheint trotzdem, solange sie verbunden ist. „Einstellungen“ steht immer im Menü. Zum Übernehmen „Einstellungen speichern“ drücken.</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Legt fest, was das Menü links zeigt, in jedem Browser und im Desktop-Fenster, um Platz zu sparen und wegzuräumen, was Sie nicht benutzen. Nichts wird abgeschaltet: Eine Seite, die nicht darin steht, öffnet sich weiterhin über ihre Adresse sowie über Links und Rundgänge, und eine Montierung arbeitet weiter. Eine nicht angekreuzte Montierung erscheint trotzdem, solange sie verbunden ist. „Einstellungen“ steht immer im Menü. Zum Übernehmen „Einstellungen speichern“ drücken.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Tag</value></data>
   <data name="Dark" xml:space="preserve"><value>Dunkel</value></data>
@@ -2203,7 +2203,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Farben</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Wählen Sie die Farben Tag, Dunkel, Dämmerung oder Nacht oder gestalten Sie eigene. Schriftgröße und Sprache sind daneben.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Das Menü</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Zu Beginn hat das Menü die Übersicht, die alle Montierungen zeigt, dann einen Eintrag für jede Montierung, dann Standorte, Einstellungen, Meldungen und Protokolle. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt. Was das Menü zeigt, legen Sie in den Servereinstellungen unter „Menüeinträge“ fest.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Anfangs zeigt das Menü die Übersicht mit allen Montierungen, dann einen Eintrag für jede Montierung, dann Standorte, Einstellungen, Meldungen, Protokolle und die beiden Einträge zur Unterstützung. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt. Was das Menü zeigt, legen Sie in den Servereinstellungen unter „Menüeinträge“ fest.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Hilfe</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Öffnet die vollständige Anleitung in einem eigenen Fenster.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Ihre Montierungen</value></data>
@@ -2297,7 +2297,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Start, Führungen und Töne</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>Die Karte „Meldungen, Sprache, Signaltöne, Uhr, Infobereich“ enthält, was sich beim Start des Servers und beim ersten Verbinden einer Montierung öffnet, ob der Server mit Windows startet, die Führungen und die Einrichtungshilfe, die gesprochene Stimme und die Signaltöne sowie die Abweichung der Computeruhr. Sie enthält auch die Wahl der Pop-ups und Windows-Benachrichtigungen, die die Führung zu Meldungen beschreibt.</value></data>
   <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Menüeinträge</value></data>
-  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü links angezeigt. Entfernen Sie den Haken bei denen, die Sie nicht benutzen, und drücken Sie dann „Einstellungen speichern“. Die Seiten öffnen sich weiterhin über ihre Adresse, und eine Montierung erscheint im Menü, solange sie verbunden ist.</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü links angezeigt. Entfernen Sie den Haken bei denen, die Sie nicht benutzen, und drücken Sie dann „Einstellungen speichern“. Die Seite eines nicht angekreuzten Eintrags öffnet sich weiterhin über ihre Adresse, und eine nicht angekreuzte Montierung erscheint trotzdem im Menü, solange sie verbunden ist.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Aktualisierungen</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Ob der Server täglich nach einer neuen Version sucht und ob er auch Vorabversionen anbietet. Außerdem zeigt die Karte eine übersprungene Version mit einer Schaltfläche, diese Wahl zu vergessen, und wann zuletzt gesucht wurde.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Telefonmeldungen</value></data>

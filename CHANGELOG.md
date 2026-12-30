@@ -10,7 +10,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Added
 
-- **Server Settings, Menu Items:** a new card with a tick for each item of the left menu, all ticked to start with. Untick an item and save, and it goes from the menu in every open window. Its page still opens by its address, and a mount that is not ticked shows while it is connected.
+- **Server Settings, Menu Items:** a new card with a tick for each item of the left menu except Settings, which always shows; all are ticked to start with. Untick an item and save, and it goes from the menu in every open window. Its page still opens by its address, and a mount that is not ticked shows while it is connected.
 
 ### Changed
 

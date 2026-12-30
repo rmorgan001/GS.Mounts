@@ -179,26 +179,69 @@ public sealed class HelpTests : IDisposable
     }
 
     [Theory]
-    [InlineData("en-US")]
-    [InlineData("de-DE")]
-    [InlineData("fr-FR")]
-    [InlineData("it-IT")]
-    [InlineData("zh-CN")]
-    public async Task The_guide_names_the_menus_entries_and_the_cards_boxes_as_the_pages_do(string language)
+    [InlineData("en-US", "the six mounts")]
+    [InlineData("de-DE", "die sechs Montierungen")]
+    [InlineData("fr-FR", "les six montures")]
+    [InlineData("it-IT", "le sei montature")]
+    [InlineData("zh-CN", "六台赤道仪")]
+    public async Task The_guide_names_the_menus_entries_and_the_cards_boxes_as_the_pages_do(
+        string language, string sixMounts)
     {
         var words = Words(language);
         var page = await Guide(language);
 
         var menu = Regex.Match(Section(page, "window"), "<dd>(.*?)</dd>").Groups[1].Value;
-        foreach (var key in new[]
-                 {
-                     "Overview", "Sites", "Settings", "Alerts", "Logs", "SupportPage", "SupportGoFundMe", "MenuItems"
-                 })
-            menu.ShouldContain(words[key], customMessage: key);
+        menu.ShouldContain($"<strong>{words["MenuItems"]}</strong>", Case.Sensitive);
+        // The first sentence is the list of the entries. One label holds another ("Support" is in "Support on
+        // GoFundMe"), so they are compared one by one.
+        var entries = Regex.Split(Regex.Match(menu, "^[^.。]*").Value, ", |、| and | und | et | e |和")
+            .Select(entry => entry.Trim('„', '“', '”'));
+        entries.ShouldBe([
+            words["Overview"], sixMounts, words["Sites"], words["Settings"], words["Alerts"], words["Logs"],
+            words["SupportPage"], words["SupportGoFundMe"]
+        ]);
         // The card's box is named otherwise than the menu's entry: the guide says which entry it is.
         var card = Regex.Match(Section(page, "settings"), $"<li><strong>{words["MenuItems"]}</strong>.*?</li>").Value;
-        foreach (var key in new[] { "MenuItemDonation", "SupportGoFundMe", "SaveSettings", "Settings" })
-            card.ShouldContain($"<strong>{words[key]}</strong>", customMessage: key);
+        foreach (var key in new[]
+                 {
+                     "MenuItemDonation", "SupportGoFundMe", "SupportPage", "SaveSettings", "Settings"
+                 })
+            card.ShouldContain($"<strong>{words[key]}</strong>", Case.Sensitive, key);
+    }
+
+    // Both sentences are whole, so that no language can lose either: nothing else in the guide says as much.
+    [Theory]
+    [InlineData("en-US",
+        "A mount that is not ticked is in the menu while it is connected, and leaves it when it is disconnected, " +
+        "also when the server has given up a failed link it could not recover; its row on the Overview page stays " +
+        "either way.",
+        "An item not shown in the menu has no count or dot there.")]
+    [InlineData("de-DE",
+        "Eine nicht angekreuzte Montierung steht im Menü, solange sie verbunden ist, und verschwindet daraus, wenn " +
+        "sie getrennt wird, auch dann, wenn der Server eine gestörte Verbindung aufgegeben hat, die er nicht " +
+        "wiederherstellen konnte; ihre Zeile auf der Übersichtsseite bleibt in jedem Fall.",
+        "Ein Eintrag, der nicht im Menü steht, hat dort weder Zähler noch Punkt.")]
+    [InlineData("fr-FR",
+        "Une monture non cochée est dans le menu tant qu’elle est connectée, et le quitte quand elle est " +
+        "déconnectée, y compris quand le serveur a abandonné une liaison en défaut qu’il n’a pas pu rétablir ; sa " +
+        "ligne sur la page Vue d’ensemble reste dans tous les cas.",
+        "Aucun compteur ni point n’apparaît dans le menu pour un élément qui n’y est pas affiché.")]
+    [InlineData("it-IT",
+        "Una montatura senza spunta è nel menu finché è connessa e ne esce quando viene disconnessa, anche quando il " +
+        "server ha rinunciato a un collegamento guasto che non è riuscito a ripristinare; la sua riga nella pagina " +
+        "Panoramica resta in ogni caso.",
+        "Per le voci non mostrate nel menu, lì non compaiono né contatore né pallino.")]
+    [InlineData("zh-CN",
+        "未勾选的赤道仪在连接期间显示在菜单中，断开后从菜单中消失，服务器因无法恢复故障连接而放弃时也是如此；" +
+        "无论哪种情况，它在“概览”页面上的那一行都会保留。",
+        "未显示在菜单中的项目，在菜单中没有计数和圆点。")]
+    public async Task The_guide_says_when_a_hidden_mount_shows_and_that_a_hidden_item_has_no_count(
+        string language, string hiddenMount, string noCount)
+    {
+        var page = await Guide(language);
+
+        Section(page, "settings").ShouldContain(hiddenMount, Case.Sensitive);
+        Section(page, "notices").ShouldContain(noCount, Case.Sensitive);
     }
 
     // What the guide says an application connects to must be what is registered.
