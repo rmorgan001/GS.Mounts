@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
@@ -21,8 +22,9 @@ using Shouldly;
 namespace GS.Mounts.LocalServer.Tests;
 
 /// <summary>
-/// A mount told to park where it already stands is parked at once. What is saved must be the name of that place all the
-/// same: the next connection takes the mount to be at the angles of the saved name.
+/// The next connection takes the mount to be at the angles of the saved park position. So what is saved with "parked"
+/// must be the place the mount parked at, whatever was chosen or edited between the asking and the park. The mount
+/// stands at the place already, so its park is over at once.
 /// </summary>
 public sealed class ParkWhereItStandsTests : IDisposable
 {
@@ -33,48 +35,17 @@ public sealed class ParkWhereItStandsTests : IDisposable
     public void Dispose() => _h.Dispose();
 
     [Fact]
-    public void By_name_it_is_saved_under_that_name_and_found_there_again()
+    public void Another_position_chosen_as_the_park_begins_does_not_become_the_place_it_is_parked_at()
     {
         var layer = Standing();
-
-        _ = _h.Session().Command(it => it.ParkAt(Here, "Here"));
-
-        IsParkedHere(layer);
-    }
-
-    [Fact]
-    public void By_a_limit_it_is_saved_under_that_name_and_found_there_again()
-    {
-        var layer = Standing();
+        // Heard after the server's own handler, which has saved the name by then.
+        layer.ParkingAtLimit += (_, _) => Change(park => park with { Name = "Third" });
 
         layer.Tracking = true;
 
-        IsParkedHere(layer);
-    }
-
-    private Core.Pointing.PointingLayer Standing()
-    {
-        _h.Configure(1, s => s with
-        {
-            DriverId = "Kept",
-            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Here" },
-            Park = new ParkSettings
-            {
-                Positions = [new ParkPosition("Old", new AxisPosition(90, 60)), new ParkPosition("Here", Here)],
-                Name = "Old"
-            }
-        });
-        _h.Session().Connect(1);
-        var layer = _h.Session().Mount.Layer;
-        layer.ReSyncToPark(Here);
-        return layer;
-    }
-
-    private void IsParkedHere(Core.Pointing.PointingLayer layer)
-    {
         SessionHarness.Until(() => layer.AtPark, "the mount to park");
-        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.AtPark, "the park to be saved");
-        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Here");
+        SessionHarness.Until(() => Saved.AtPark, "the park to be saved");
+        Saved.Name.ShouldBe("Here");
 
         _h.Session().Disconnect(1);
         _h.Session().Connect(1);
@@ -84,6 +55,49 @@ public sealed class ParkWhereItStandsTests : IDisposable
         var at = mount.State.ReadFreshPosition();
         at.Axis1Degrees.ShouldBe(Here.Axis1Degrees, 0.01);
         at.Axis2Degrees.ShouldBe(Here.Axis2Degrees, 0.01);
-        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Here");
+    }
+
+    [Fact]
+    public void A_mount_parked_where_no_saved_position_is_any_more_is_not_saved_as_parked_and_that_is_said()
+    {
+        var layer = Standing();
+        layer.ParkingAtNamed += (_, _) => Change(park => park with
+        {
+            Positions = [.. park.Positions.Select(p => p.Name == "Here" ? p with { Position = new(100, 50) } : p)]
+        });
+
+        _ = _h.Session().Command(it => it.ParkAt(Here, "Here"));
+
+        // Saved or told of before the park ends.
+        SessionHarness.Until(() => layer.AtPark, "the mount to park");
+        Saved.AtPark.ShouldBeFalse();
+        _h.Alerts!.All().ShouldContain(a => a.Key == AlertCatalog.ParkNotSaved(1) && !a.Resolved);
+    }
+
+    private ParkSettings Saved => _h.Settings.GetSlot(1).Park;
+
+    private void Change(Func<ParkSettings, ParkSettings> change) =>
+        _h.Settings.UpdateSlot(1, s => s with { Park = change(s.Park) });
+
+    private Core.Pointing.PointingLayer Standing()
+    {
+        _h.Configure(1, s => s with
+        {
+            DriverId = "Kept",
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Here" },
+            Park = new ParkSettings
+            {
+                Positions =
+                [
+                    new ParkPosition("Old", new AxisPosition(90, 60)), new ParkPosition("Here", Here),
+                    new ParkPosition("Third", new AxisPosition(80, 40))
+                ],
+                Name = "Old"
+            }
+        });
+        _h.Session().Connect(1);
+        var layer = _h.Session().Mount.Layer;
+        layer.ReSyncToPark(Here);
+        return layer;
     }
 }

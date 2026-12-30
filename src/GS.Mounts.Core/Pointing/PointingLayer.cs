@@ -521,6 +521,12 @@ public sealed class PointingLayer : IDisposable
     /// <summary>The mount type's usual park position, in mount angles.</summary>
     public AxisPosition UsualParkPosition => DefaultPositions.Park(_geometry);
 
+    /// <summary>
+    /// Where a park goes, in mount angles: the chosen position, or the one a limit or the watchdog parks at. It does
+    /// not change during a park, so while <see cref="ParkedChanged"/> tells of one it is where the mount parked.
+    /// </summary>
+    public AxisPosition ParkPosition => _parkPosition;
+
     /// <summary>At the home position.</summary>
     public bool AtHome => _parking.IsAtHome(_options.HomePosition);
 

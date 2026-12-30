@@ -302,8 +302,14 @@ internal sealed class MountConnection : IDisposable
         layer.ParkedChanged += (_, parked) =>
         {
             _records.Server("set_AtPark", $"{parked}");
-            // The next connection goes by what is saved, so a record that is wrong has to be heard of.
-            if (Save(slot => ParkedAs(slot, parked, _requested?.Site.LatitudeDegrees ?? latitude, mirrored)))
+            var (at, usual) = (layer.ParkPosition, layer.UsualParkPosition);
+            // An unpark that could not be saved left the old place marked, which another place could not then replace.
+            if (parked && _services.Settings.GetSlot(_slot).Park.AtPark)
+                Save(slot => slot with { Park = slot.Park with { AtPark = false } });
+            // The next connection goes by what is saved, so a record that is wrong has to be heard of. It takes the
+            // mount to be at the angles of the saved name, so one is parked only under a name that has its angles.
+            if (Save(slot => ParkedAs(parked ? NamedFor(slot, at, usual) : slot, parked,
+                    _requested?.Site.LatitudeDegrees ?? latitude, mirrored)))
             {
                 _services.Alerts?.Resolve(AlertCatalog.ParkNotSaved(_slot));
                 // A turn across the equator, or a fork's move to another latitude, that waited for the mount to be
@@ -317,10 +323,12 @@ internal sealed class MountConnection : IDisposable
                         ? "The mount is parked, but that could not be saved: after a restart it is not taken to be parked"
                         : "The mount is unparked, but that could not be saved: park and unpark it again before closing, "
                           + "or the next connection takes it to be at its park position");
-            // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask.
-            if (parked)
+            // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask. Not under the
+            // name of a place where the mount is not: the notice above has told of that park.
+            var saved = _services.Settings.GetSlot(_slot);
+            if (parked && HemisphereTurn.Near(Chosen(saved) ?? usual, at))
                 _services.Alerts?.Note(AlertCatalog.ParkDone(_slot), AlertSeverity.Info, _slot, "Park",
-                    $"Parked at {_services.Settings.GetSlot(_slot).Park.Name}", quiet: true);
+                    $"Parked at {saved.Park.Name}", quiet: true);
         };
         layer.ParkPositionChanged += (_, position) =>
         {
@@ -328,10 +336,11 @@ internal sealed class MountConnection : IDisposable
             if (Save(slot => WithPark(slot, position))) _services.Voice?.Say(_slot, MountAnnouncement.ParkSet);
         };
         // The position a limit parks at becomes the chosen one, so that what is saved says where the mount stands.
-        // Saved first, and whatever becomes of the telling: the next connection goes by it.
+        // Saved first, and whatever becomes of the telling: the next connection goes by it. Saved as not parked, which
+        // the mount is not yet: a slot still marked parked refuses another position.
         layer.ParkingAtLimit += (_, parking) =>
         {
-            Save(slot => slot with { Park = slot.Park with { Name = parking.Name } });
+            Save(slot => slot with { Park = slot.Park with { Name = parking.Name, AtPark = false } });
             Attempt("telling of a park at a limit", () => Alert(AlertCatalog.Fault(_slot, "Park"),
                 AlertSeverity.Critical, "Safety", LimitWords.Parking(parking.Limit, parking.Name)));
             Attempt("announcing a park at a limit",
@@ -339,7 +348,8 @@ internal sealed class MountConnection : IDisposable
         };
         // The same for a park the watchdog makes at another position: the next connection must not take the mount
         // to be where the old choice is.
-        layer.ParkingAtNamed += (_, name) => Save(slot => slot with { Park = slot.Park with { Name = name } });
+        layer.ParkingAtNamed += (_, name) =>
+            Save(slot => slot with { Park = slot.Park with { Name = name, AtPark = false } });
         layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
         // A limit passed is spoken as one, as GSServer's alarm is, and not as a general error.
         layer.Faulted += (_, _) => _services.Voice?.Say(_slot,
@@ -743,6 +753,19 @@ internal sealed class MountConnection : IDisposable
                && slot.Park.South == latitude < 0
             ? HemisphereTurn.Follow(next, latitude, mirrored)
             : next;
+    }
+
+    // The slot with the park position chosen that has the angles the mount parked at, whatever was chosen since the
+    // park was asked for: the one chosen if it has them, else none for the mount type's own, else a saved one. If
+    // no position has them, the mount cannot be saved as parked: the next connection would take it to be elsewhere.
+    private static SlotSettings NamedFor(SlotSettings slot, AxisPosition at, AxisPosition usual)
+    {
+        if (HemisphereTurn.Near(Chosen(slot) ?? usual, at)) return slot;
+        var name = HemisphereTurn.Near(usual, at)
+            ? null
+            : (slot.Park.Positions.FirstOrDefault(p => HemisphereTurn.Near(p.Position, at))
+               ?? throw new SettingsException("no saved park position is where the mount parked")).Name;
+        return slot with { Park = slot.Park with { Name = name } };
     }
 
     // The angles of the park position in force, or null for the mount type's own.
