@@ -195,12 +195,11 @@ public sealed class AlertWatcher : IDisposable
     }
 
     // Raised once, and kept in the words it began with: with the minutes brought up to date it would be told anew each
-    // minute, also to a user who has read it. With no position, a mount that still tracks is taken to be as it was.
+    // minute, also to a user who has read it. With no position, the layer answers by what the mount is doing.
     private void FlipOverdue(int slot, PointingLayer layer, AxisPosition? at, Dictionary<string, Condition> now)
     {
         var key = AlertCatalog.FlipOverdue(slot);
-        if (_present.TryGetValue(key, out var told)
-            && (at is { } here ? layer.FlipStaysOverdue(here) : layer.Tracking))
+        if (_present.TryGetValue(key, out var told) && layer.FlipStaysOverdue(at))
             now[key] = told;
         else if (at is { } there && layer.FlipOverdueMinutes(there) is { } minutes)
             now[key] = new(AlertSeverity.Warning, slot, "Mount", string.Create(

@@ -410,7 +410,7 @@ internal static class Server
             using var phone = new Phone.PhoneAlerts(
                 alerts,
                 new Phone.PhoneRules(PhoneSettings, slot => mounts?[slot].IsRunning == true, Phone.PhoneText.Group,
-                    alerts.LastSaved),
+                    alerts.LastSaved, slot => mounts?[slot].ActiveOrNull?.Layer.Tracking == true),
                 senders, TimeProvider.System, events);
             using var slots = new SlotManager(new SessionServices
             {

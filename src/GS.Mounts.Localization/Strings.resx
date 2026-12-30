@@ -1877,7 +1877,7 @@ Stop the mounts and exit?</value></data>
     <value>{0} {1} s ago</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Limit hit is switched off on a channel that is on. A limit reached, a park fault or a stop that could not be confirmed will not be sent there, so you will not be told on that phone.</value>
+    <value>Limit hit is switched off on a channel that is on. A limit reached, the early warning that the meridian limit is near, a park fault or a stop that could not be confirmed will not be sent there, so you will not be told on that phone.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN for the hand control</value>

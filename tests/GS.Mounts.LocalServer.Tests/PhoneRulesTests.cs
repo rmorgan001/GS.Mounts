@@ -18,10 +18,12 @@ public sealed class PhoneRulesTests
         On = true, Ntfy = new NtfyChannel(true, Topic: "t"), Pushover = new PushoverChannel(true)
     };
     private bool _connected = true;
+    private bool _tracking = true;
     private DateTime _now = Start;
     private PhoneRules? _rules;
 
-    private PhoneRules Rules => _rules ??= new PhoneRules(() => _settings, _ => _connected, g => g.ToString(), after: 10);
+    private PhoneRules Rules => _rules ??= new PhoneRules(
+        () => _settings, _ => _connected, g => g.ToString(), after: 10, _ => _tracking);
 
     private IReadOnlyList<PhoneSend> Pass(params Alert[] alerts) => Rules.Pass(alerts, _now);
 
@@ -208,6 +210,24 @@ public sealed class PhoneRulesTests
         _connected = true;
 
         Pass(Alert(resolved: true)).ShouldBeEmpty();
+    }
+
+    // A limit that stops the mount ends the warning that it is near, as a flip does.
+    [Fact]
+    public void A_flip_warning_is_cleared_for_a_mount_that_still_tracks_and_not_for_one_that_was_stopped()
+    {
+        Alert Warning(long id, bool resolved = false) =>
+            Alert(id, AlertCatalog.FlipOverdue(1), AlertSeverity.Warning, resolved: resolved);
+        Pass(Warning(11)).ShouldHaveSingleItem();
+        Pass(Warning(11, resolved: true)).ShouldHaveSingleItem().Alert.Event.ShouldBe(PhoneEvent.Cleared);
+        Later(10);
+        Pass(Warning(12)).ShouldHaveSingleItem();
+
+        _tracking = false;
+        Pass(Warning(12, resolved: true), Critical(13)).ShouldHaveSingleItem().Alert.AlertId.ShouldBe(13);
+
+        _tracking = true;
+        Pass(Warning(12, resolved: true), Critical(13)).ShouldBeEmpty("tracking again is no cure either");
     }
 
     [Fact]

@@ -1877,7 +1877,7 @@ Fermare le montature e uscire?</value></data>
     <value>{0} {1} s fa</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Il limite raggiunto è disattivato su un canale attivo. Un limite raggiunto, un errore di parcheggio o un arresto non confermato non sarà inviato lì: non ne sarai informato su quel telefono.</value>
+    <value>Il limite raggiunto è disattivato su un canale attivo. Un limite raggiunto, l'avviso che il limite del meridiano è vicino, un errore di parcheggio o un arresto non confermato non sarà inviato lì: non ne sarai informato su quel telefono.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN della pulsantiera</value>

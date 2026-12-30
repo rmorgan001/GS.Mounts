@@ -730,6 +730,13 @@ wording there differs from the wording above, use the words there.
   left, where the limit's own notice follows (Task 13).
 - 2026-12-30: `LastMover` is who asked for the last GoTo, flip or sync since the mount was connected, and is empty if
   there has been none. A park, a search for home and a move of an axis are not counted (Task 13).
+- 2026-12-30: a write of `SideOfPier` that is refused, or that names the side the mount is on, does not count as asking
+  for a flip: the notice stands, or begins, all the same (Task 13).
+- 2026-12-30: the phone's cooldown goes by the notice's key, as for its neighbours. A second warning within it, as after
+  a flip that was stopped, can come late, or not before the limit (Task 13).
+- 2026-12-30: the phone is told that the notice has cleared only if the mount is still tracking then: it has turned
+  over, or the limits or the margin were changed. A mount that was stopped, by a limit or otherwise, parked or
+  disconnected is not out of danger by that, and nothing is sent (Task 13).
 - 2026-12-30: the time a drift stage needs is counted as PHD2's time limit for settling, once, and the measurement
   time. The tries a stage makes again when PHD2 does not settle are not counted, nor are the slew and a measurement
   made again after a knob is turned. They are the exception, or cannot be known, and counting them would refuse stages

@@ -63,7 +63,9 @@ missed or unreachable.
      same way. Park done is sent as an ordinary Park done. What was held and resolved in the meantime is dropped.
 3. **Cleared.** When a lasting condition that was sent is resolved **while its mount is connected**, one "cleared"
    message goes at the lowest priority ("GS Mount 1 · Link restored after 3 min"). Disconnecting or losing a mount
-   resolves some alerts without curing them, so no message then. Events never get one.
+   resolves some alerts without curing them, so no message then. Nor does the
+   warning that no flip was asked for (`slot{n}.meridian.flipOverdue`) get one once the mount has stopped tracking.
+   Events never get one.
 4. **Bursts.** ntfy, and Pushover below emergency, join alerts for one mount found within 2 s ("GS Mount 1 · 3 alerts:
    …"), at the highest priority among them. The webhook posts one body per alert, and each Pushover emergency goes by
    itself so that its receipt belongs to one alert.

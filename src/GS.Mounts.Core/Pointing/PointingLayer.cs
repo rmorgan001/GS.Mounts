@@ -536,17 +536,21 @@ public sealed class PointingLayer : IDisposable
     /// that keeps the side does not end it by itself, nor does a correction that takes the mount a few seconds back
     /// over the margin; a flip or a GoTo to the other side ends it as it sets out. Waits for nothing.
     /// </summary>
-    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
-    public bool FlipStaysOverdue(AxisPosition measured) => FlipOverdue(measured, begun: true) is not null;
+    /// <param name="measured">
+    /// A position already measured: the mount is asked nothing. Null if none is known: then it is still so for as long
+    /// as the mount tracks and is not turning over.
+    /// </param>
+    public bool FlipStaysOverdue(AxisPosition? measured) =>
+        measured is { } at ? FlipOverdue(at, begun: true) is not null : TracksOnThisSide;
+
+    // Tracking, through a sync too, and not on its way to the other side of the pier.
+    private bool TracksOnThisSide => (_tracking || _syncTracks) && _motion is not { TurnsOver: true };
 
     private double? FlipOverdue(AxisPosition at, bool begun)
     {
         var options = _options;
         var margin = options.TrackingLimitMarginMinutes;
-        var motion = _motion;
-        var tracks = begun
-            ? (_tracking || _syncTracks) && motion is not { TurnsOver: true }
-            : TrackingByItself && motion is null;
+        var tracks = begun ? TracksOnThisSide : TrackingByItself && _motion is null;
         // Up this near to the western limit is up past the meridian: on the other side of it, half a turn is left.
         if (!tracks || _parking.AtPark || margin <= 0 || !_geometry.IsCounterweightUp(at)
             || _sides.MinutesLeft(at, LimitsOf(new GotoSideChoice())) is not { } minutes) return null;
@@ -3164,12 +3168,12 @@ public sealed class PointingLayer : IDisposable
     }
 
     // Has the log told, once for as long as it is so, that the limit is near and no flip has been asked for. With no
-    // position nothing is known but that a mount which does not track is over it. Called with _apply held.
+    // position nothing is known but whether the mount tracks and is turning over. Called with _apply held.
     private void NoteFlipOverdue(AxisPosition? looked) => Attempted(() =>
     {
         if (looked is not { } at)
         {
-            _flipOverdue &= _tracking || _syncTracks;
+            _flipOverdue &= TracksOnThisSide;
             return;
         }
         var before = _flipOverdue;

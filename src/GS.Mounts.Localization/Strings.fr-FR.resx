@@ -1877,7 +1877,7 @@ Arrêter les montures et quitter ?</value></data>
     <value>{0} il y a {1} s</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>La limite atteinte est désactivée sur un canal actif. Une limite atteinte, un échec de stationnement ou un arrêt non confirmé n'y sera pas envoyé : vous n'en serez pas informé sur ce téléphone.</value>
+    <value>La limite atteinte est désactivée sur un canal actif. Une limite atteinte, l'avertissement que la limite du méridien est proche, un échec de stationnement ou un arrêt non confirmé n'y sera pas envoyé : vous n'en serez pas informé sur ce téléphone.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN de la raquette</value>

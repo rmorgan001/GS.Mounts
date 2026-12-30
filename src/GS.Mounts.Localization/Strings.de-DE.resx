@@ -1877,7 +1877,7 @@ Montierungen anhalten und beenden?</value></data>
     <value>{0} vor {1} s</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Grenzwert erreicht ist auf einem aktiven Kanal ausgeschaltet. Ein erreichter Grenzwert, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet, Sie erfahren es also nicht auf diesem Telefon.</value>
+    <value>Grenzwert erreicht ist auf einem aktiven Kanal ausgeschaltet. Ein erreichter Grenzwert, die Vorwarnung, dass die Meridiangrenze nahe ist, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet, Sie erfahren es also nicht auf diesem Telefon.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN für die Handsteuerung</value>

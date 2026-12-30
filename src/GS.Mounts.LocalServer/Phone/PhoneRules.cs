@@ -18,8 +18,10 @@ public sealed record PhoneSend(ChannelSet To, OutgoingAlert Alert);
 /// <param name="connected">Whether a slot's mount is connected.</param>
 /// <param name="groupTitle">A group's name, for the title.</param>
 /// <param name="after">The last alert of the last run; it and those before are history.</param>
+/// <param name="tracking">Whether a slot's mount is tracking; left out, every mount is taken to be.</param>
 public sealed class PhoneRules(
-    Func<PhoneAlertSettings> settings, Func<int, bool> connected, Func<AlertGroup, string> groupTitle, long after)
+    Func<PhoneAlertSettings> settings, Func<int, bool> connected, Func<AlertGroup, string> groupTitle, long after,
+    Func<int, bool>? tracking = null)
 {
     private sealed class State
     {
@@ -163,6 +165,10 @@ public sealed class PhoneRules(
         state.Cleared = true;
         // A mount gone takes its alerts with it: that is not a cure.
         if (!now.SendCleared || (alert.Slot is { } slot && !connected(slot))) return;
+        // Nor is a mount that no longer tracks out of danger of the meridian limit: it may stand stopped at it. Turned
+        // over, or with its limits switched off, it still tracks.
+        if (alert.Slot is { } stopped && alert.Key == AlertCatalog.FlipOverdue(stopped)
+                                      && tracking?.Invoke(stopped) == false) return;
         var to = state.SentTo & now.ChannelsOn();
         if (to == ChannelSet.None) return;
         var lasted = (alert.ResolvedUtc ?? alert.LastUtc) - alert.FirstUtc;

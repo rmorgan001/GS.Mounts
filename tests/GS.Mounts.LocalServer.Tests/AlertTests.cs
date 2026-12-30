@@ -675,7 +675,7 @@ public sealed class AlertTests : IDisposable
         var raised = Look().ShouldHaveSingleItem();
         (raised.Severity, raised.Slot, raised.Category, raised.Resolved)
             .ShouldBe((AlertSeverity.Warning, 1, "Mount", false));
-        raised.Message.ShouldMatch(@"^Meridian limit in \d+ min — no flip requested$");
+        raised.Message.ShouldMatch(@"^Meridian limit in [78] min — no flip requested$");
 
         // Three minutes nearer, it is the same notice in the same words, also once it has been read.
         _alerts.Acknowledge(raised.Id);
