@@ -102,6 +102,8 @@ public sealed class ClientWatchdogSessionTests : IDisposable
             var telescope = new Telescope1(asChild) { Connected = true };
             Unparked(telescope);
             Session.Clients.Snapshot().Single().Identity.ShouldNotBeNull().Pid.ShouldBe(child.Id);
+            // A second client keeps the mount open, to be looked at once the killed one has been dropped.
+            var stays = Connect();
             // The 3 second timeout would also stop it: the exit is what must do it, well before.
             _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 120 } });
             Session.ApplySettings();
@@ -114,8 +116,10 @@ public sealed class ClientWatchdogSessionTests : IDisposable
             Wait(() => Rate == 0, "the axis to be stopped");
             Wait(() => Alerts(AlertCatalog.WatchdogExited(1)).Count > 0, "the exit to be said");
             Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("ping");
-            Session.Clients.Contains(telescope.InstanceId).ShouldBeTrue();
+            Wait(() => !Session.Clients.Contains(telescope.InstanceId), "the killed program to leave the count");
+            Session.IsOpen.ShouldBeTrue();
             GC.KeepAlive(telescope);
+            GC.KeepAlive(stays);
         }
         finally
         {
@@ -130,6 +134,8 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         table.Add(new ProcessIdentity(555, "NINA", 9));
         var asNina = new ComContext(_lifetime, _h.Slots, _h.Monitor, _h.Settings, _h.Clock, table, () => 555);
         var telescope = new Telescope1(asNina) { Connected = true };
+        // A second client keeps the mount open, to be looked at once NINA has been dropped.
+        var stays = Connect();
         Unparked(telescope);
         _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 120 } });
         Session.ApplySettings();
@@ -141,6 +147,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Wait(() => Rate == 0, "the axis to be stopped");
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
         GC.KeepAlive(telescope);
+        GC.KeepAlive(stays);
     }
 
     // NINA crashes while PHD2 stays: Windows may release NINA's object before the watchdog's next check.
@@ -162,7 +169,7 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         nina.Tracking = true;
         _ = phd.Tracking;
 
-        // The watchdog asks after PHD2 once at each of its checks: the count of that is how many it has made.
+        // The watchdog asks after PHD2 twice at each of its checks: for what it says, and for the count.
         var checks = 0;
         table.OnAsked = asked =>
         {
@@ -172,16 +179,16 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Session.Release(nina.InstanceId);
         Wait(() => !Session.Clients.Contains(nina.InstanceId), "the client to be dropped");
         // PHD2 calls on until the watchdog has begun three more checks: two whole ones have then followed the release,
-        // and anything they had to say has been said. However long that takes on this computer.
+        // and anything they had to say has been said. However long that takes on this computer. Six asks are three.
         var from = Volatile.Read(ref checks);
         var longest = DateTime.UtcNow.AddSeconds(30);
-        while (Volatile.Read(ref checks) < from + 3 && DateTime.UtcNow < longest)
+        while (Volatile.Read(ref checks) < from + 6 && DateTime.UtcNow < longest)
         {
             _ = phd.RightAscension;
             Thread.Sleep(200);
         }
 
-        Volatile.Read(ref checks).ShouldBeGreaterThanOrEqualTo(from + 3, "the watchdog's checks did not come");
+        Volatile.Read(ref checks).ShouldBeGreaterThanOrEqualTo(from + 6, "the watchdog's checks did not come");
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Message.ShouldContain("NINA");
         var warning = Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
         warning.Count.ShouldBe(1);
@@ -229,11 +236,10 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         GC.KeepAlive(phd);
     }
 
-    // A program with two telescope objects crashes, with nothing for the gone rule to do. The first object released
-    // leaves the mount open for the second, still tracking, and the watchdog's next check says so. The check is held,
-    // should it come first, until the first object has been released.
+    // A program with two telescope objects crashes, with nothing for the gone rule to do: the one Windows releases and
+    // the one the watchdog finds are both dropped, and the mount closes with no word of one left tracking.
     [Fact]
-    public void A_program_with_two_clients_is_told_of_while_the_mount_tracks_on_for_the_one_not_yet_released()
+    public void A_program_with_two_clients_that_ends_leaves_the_count_with_both()
     {
         _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, GoneMinutes = null } });
         var table = _h.Processes;
@@ -244,29 +250,13 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         Unparked(first);
         first.Tracking = true;
         _ = second.Tracking;
-        var gone = false;
-        table.OnAsked = _ =>
-        {
-            if (Volatile.Read(ref gone) && OnTheWatchdogsThread)
-                Wait(() => !Session.Clients.Contains(first.InstanceId), "the first client to be dropped");
-        };
 
-        Volatile.Write(ref gone, true);
         table.Exit(555);
         Session.Release(first.InstanceId);
 
-        Wait(() => Alerts(AlertCatalog.WatchdogExitedTracking(1)).Count > 0, "the warning");
-        Session.IsOpen.ShouldBeTrue();
-        Session.Mount.Layer.Tracking.ShouldBeTrue();
-        Session.Clients.Contains(second.InstanceId).ShouldBeTrue();
-
-        Session.Release(second.InstanceId);
         Wait(() => !Session.IsOpen, "the mount to close");
         Alerts(AlertCatalog.WatchdogExited(1)).ShouldHaveSingleItem().Count.ShouldBe(1);
-        var warning = Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldHaveSingleItem();
-        warning.Count.ShouldBe(1);
-        warning.Message.ShouldContain("NINA exited and the mount is still tracking");
-        warning.Message.ShouldNotContain("another program");
+        Alerts(AlertCatalog.WatchdogExitedTracking(1)).ShouldBeEmpty();
         GC.KeepAlive(first);
         GC.KeepAlive(second);
     }

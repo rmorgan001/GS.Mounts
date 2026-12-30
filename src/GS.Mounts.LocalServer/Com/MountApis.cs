@@ -89,7 +89,7 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
 
     public bool IsConnected => Get(nameof(IsConnected), () => Session.IsConnected(InstanceId));
 
-    public void Connect() => Invoke(nameof(Connect), "", () => Session.Connect(InstanceId));
+    public void Connect() => Invoke(nameof(Connect), "", () => Session.Connect(InstanceId, CallingProgram()));
 
     public void Disconnect() => Invoke(nameof(Disconnect), "", () => Session.Disconnect(InstanceId));
 

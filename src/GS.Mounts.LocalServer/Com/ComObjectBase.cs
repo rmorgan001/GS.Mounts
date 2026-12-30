@@ -90,19 +90,26 @@ public abstract class ComObjectBase
     }
 
     // The program calling is looked up on a client's first call only; a failure leaves the call alone.
-    private void NameCaller(ConnectionRegistry clients)
+    private void NameCaller(ConnectionRegistry clients) => clients.SetIdentity(InstanceId, CallingProgram());
+
+    private ProcessIdentity? _program;
+    private volatile bool _programSought;
+
+    // The program calling, looked up once for this object, or null if it cannot be told. Only on a call's own thread.
+    private protected ProcessIdentity? CallingProgram()
     {
-        ProcessIdentity? identity = null;
+        if (_programSought) return _program;
         try
         {
             int? pid = _context.CallerPid is { } read ? read() : ClientProcesses.TryGetCallerPid(out var found) ? found : null;
-            if (pid is { } id && _context.Processes is { } table) identity = table.Identify(id);
+            if (pid is { } id && _context.Processes is { } table) _program = table.Identify(id);
         }
         catch (Exception)
         {
             // Treated as not readable.
         }
-        clients.SetIdentity(InstanceId, identity);
+        _programSought = true;
+        return _program;
     }
 
     // Before the member does its work.

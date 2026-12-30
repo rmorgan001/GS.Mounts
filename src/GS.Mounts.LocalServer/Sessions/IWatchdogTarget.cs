@@ -67,6 +67,11 @@ public interface IWatchdogTarget
     void StopTracking();
 
     /// <summary>
+    /// The client's program has ended: the client is dropped, as one whose object Windows has given up. Does not wait.
+    /// </summary>
+    void Release(long client);
+
+    /// <summary>
     /// Closes the mount if no client is connected to it, as the last client's disconnect would have. Does nothing
     /// when one is, or when this is no longer the open mount.
     /// </summary>

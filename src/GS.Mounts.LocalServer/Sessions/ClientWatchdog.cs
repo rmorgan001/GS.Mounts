@@ -182,11 +182,11 @@ public sealed class ClientWatchdog : IDisposable
             Raise(AlertCatalog.WatchdogExited(_slot),
                 $"{_slotName()} · {exited.Name} exited" + (stopping ? "; the axis it was moving is being stopped" : ""),
                 AlertSeverity.Info);
-        // Told of already: there is more to say only if an earlier release left the warning owed.
-        else if (!Owed(exited)) return;
+        else return;
         try
         {
-            TellIfLeftGoing(exited.Name, stopping, exited);
+            var its = _clients.Snapshot().Count(c => c.Identity == exited && _clients.Contains(c.Client));
+            TellIfLeftGoing(exited.Name, stopping, its, exited);
         }
         catch (Exception e)
         {
@@ -219,16 +219,6 @@ public sealed class ClientWatchdog : IDisposable
     }
 
     private readonly HashSet<ProcessIdentity> _toldExited = [];
-
-    // The programs told of as exited whose warning of a mount left going is still owed: a client of theirs was
-    // released when the mount looked about to close, and another of theirs keeps it open.
-    private readonly HashSet<ProcessIdentity> _owed = [];
-
-    // True once for a program whose warning is owed: for whoever is to give it, the check or the next release.
-    private bool Owed(ProcessIdentity program)
-    {
-        lock (_gate) return _owed.Remove(program);
-    }
 
     // Stops what the client was moving. True if an axis was still moving and a stop was started.
     private bool ReleaseOwner(long client, string why)
@@ -527,10 +517,16 @@ public sealed class ClientWatchdog : IDisposable
                 lock (_gate) Array.Clear(_owners);
                 ClearWarning("the watchdog is off");
                 Note(settings);
+                DropExited();
                 return;
             }
             var now = _ticks();
-            if (settings.WatchProcesses && _processes is not null) CheckPrograms();
+            if (settings.WatchProcesses && _processes is not null)
+            {
+                CheckPrograms();
+                // After the check, which has said what there is to say of them.
+                DropExited();
+            }
             for (var i = 0; i < 2; i++)
                 CheckMove((Axis)i, settings, now);
             Note(settings);
@@ -542,8 +538,31 @@ public sealed class ClientWatchdog : IDisposable
         }
     }
 
+    // A program that has ended is a client no longer: Windows takes minutes to give up its objects, and until then the
+    // mount would be held for nobody. Each is dropped as one whose object has been given up.
+    private void DropExited()
+    {
+        if (_processes is null) return;
+        foreach (var (client, program) in _clients.Programs())
+        {
+            // Not while an axis it moved is still being stopped: the stop is finished, and told of, first.
+            lock (_gate)
+                if (_owners.Any(owner => owner?.Client == client)) continue;
+            try
+            {
+                if (_processes.IsRunning(program)) continue;
+            }
+            catch (Exception)
+            {
+                // Any doubt and it stays. The check says what is wrong with the table, where programs are watched.
+                continue;
+            }
+            _target.Release(client);
+        }
+    }
+
     // Rule 3: a client whose program has gone is gone, whatever it did last. Its calls no longer count, and an axis
-    // it moved is stopped now. It is not a disconnect: the mount stays as it is.
+    // it moved is stopped now.
     private void CheckPrograms()
     {
         var known = _clients.Snapshot();
@@ -554,8 +573,8 @@ public sealed class ClientWatchdog : IDisposable
         foreach (var left in known.Where(c => c.Identity is not null && !_clients.Contains(c.Client)))
             _clients.Forget(left.Client);
         List<string> exited = [];
-        List<string> going = [];
         var stopping = false;
+        var gone = 0;
         foreach (var program in known.Where(c => c.Identity is not null && _clients.Contains(c.Client)).GroupBy(c => c.Identity!))
         {
             var identity = program.Key;
@@ -581,51 +600,44 @@ public sealed class ClientWatchdog : IDisposable
             // Read again now that the program is known to have gone: one that disconnected and then exited since
             // the clients were read was closed, and has not crashed. A disconnect is finished before its program
             // can exit, so this read cannot miss it.
-            var crashed = false;
+            var crashed = 0;
             foreach (var client in program)
             {
                 if (_clients.Contains(client.Client))
                 {
                     stopping |= ReleaseOwner(client.Client, "exited");
-                    crashed = true;
+                    crashed++;
                 }
                 _clients.Forget(client.Client);
             }
-            if (!crashed) continue;
+            if (crashed == 0) continue;
+            gone += crashed;
+            // Not one told of already, when a client of its was released.
             if (FirstTold(identity)) exited.Add(identity.Name);
-            // Told of when a client of its was released, with the warning left owed: the mount is still open.
-            else if (!Owed(identity)) continue;
-            going.Add(identity.Name);
         }
+        if (exited.Count == 0) return;
         // One message for the check, so that programs ending together are all named.
-        if (exited.Count > 0)
-            Raise(AlertCatalog.WatchdogExited(_slot),
-                $"{_slotName()} · {Names(exited.Distinct().ToList())} exited"
-                + (stopping ? "; the axis it was moving is being stopped" : ""), AlertSeverity.Info);
-        if (going.Count > 0) TellIfLeftGoing(Names(going.Distinct().ToList()), stopping);
+        var names = Names(exited.Distinct().ToList());
+        Raise(AlertCatalog.WatchdogExited(_slot),
+            $"{_slotName()} · {names} exited" + (stopping ? "; the axis it was moving is being stopped" : ""),
+            AlertSeverity.Info);
+        TellIfLeftGoing(names, stopping, gone);
     }
 
     // The program doing the work may be the one that has gone, and another that goes on calling keeps Rule 2 from ever
     // acting. Nothing is done to the mount, since the other may be at work: the owner is told, on the phone too.
-    // When the program was found by the release of a client, that client and any other of the program's are still
-    // in the registry: they are not "another program".
-    private void TellIfLeftGoing(string names, bool stopping, ProcessIdentity? lost = null)
+    // gone is how many connected clients are those of what has ended, which are about to be dropped. When the program
+    // was found by the release of a client, that client and any other of the program's still have their calls here:
+    // they are not "another program".
+    private void TellIfLeftGoing(string names, bool stopping, int gone, ProcessIdentity? lost = null)
     {
         // A move that is being stopped is not the mount left moving.
         var tracking = _target.Tracking;
         if (_target.Parked || !(tracking || (_target.Moving && !stopping))) return;
         var connected = _clients.Snapshot().Where(c => _clients.Contains(c.Client)).ToList();
         var others = connected.Any(c => lost is null || c.Identity != lost);
-        // The last of the clients, and nothing for Rule 2 to do: the session closes the mount, which stops it.
-        var its = connected.Count(c => c.Identity == lost);
-        if (lost is not null && _clients.Count <= its && !Pending(_settings()))
-        {
-            // Not yet, when the program has another client still to be released: the mount stays open for that
-            // one. The warning is owed, to the next check if the client is still there, or to its release.
-            if (its > 1)
-                lock (_gate) _owed.Add(lost);
-            return;
-        }
+        // Nobody else is left, and nothing for Rule 2 to do: the session closes the mount, which stops it.
+        if (_clients.Count <= gone && !Pending(_settings())) return;
         Raise(AlertCatalog.WatchdogExitedTracking(_slot),
             $"{_slotName()} · {names} exited and the mount is still {(tracking ? "tracking" : "moving")}"
             + (others ? "; it is not parked while another program keeps calling" : ""), AlertSeverity.Warning);

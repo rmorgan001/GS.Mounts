@@ -77,6 +77,9 @@ public sealed class WatchdogTarget(
     public Task CloseIfUnusedAsync() => session.CloseIfUnusedAsync(mount);
 
     /// <inheritdoc/>
+    public void Release(long client) => session.Release(client);
+
+    /// <inheritdoc/>
     public Task<bool> StopAxisAsync(Axis axis) => Task.Run(async () =>
     {
         // No move by command: a park, a slew or a limit has the axis, and is not the watchdog's to end.
