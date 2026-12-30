@@ -131,6 +131,25 @@ public sealed class ClientWatchdogStateTests : IDisposable
     }
 
     [Fact]
+    public void With_Default_picked_by_name_it_parks_with_none_saved()
+    {
+        _r.Settings = new WatchdogSettings { On = true, ParkName = "Default" };
+        _r.Target.HasParkPosition = false;
+
+        _r.Pass(26 * Minute);
+
+        var warning = _r.Open(AlertCatalog.WatchdogWarn(1)).ShouldHaveSingleItem().Message;
+        warning.ShouldContain("will park");
+        warning.ShouldNotContain("no park position is saved");
+        _r.Dog.Status().Action.ShouldBe(GoneAction.Park);
+
+        _r.Pass(5 * Minute);
+
+        _r.Target.Calls.ShouldBe(["park Default"]);
+        Line("Watchdog: settings:").ShouldContain("then park at Default");
+    }
+
+    [Fact]
     public void The_status_says_what_it_is_doing()
     {
         using var fresh = new WatchdogRig();

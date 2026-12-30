@@ -76,13 +76,13 @@ public sealed class MountPanel(
                 }
             }
         }
+        var latitude = mount?.Options.Geometry.LatitudeDegrees
+                       ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg;
         return new MountPanelState(
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Options.Capabilities,
             mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
-            slot.MoveRates, slot.GuidePulses, slot.Park,
-            mount?.Options.Geometry.LatitudeDegrees
-            ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg,
+            slot.MoveRates, slot.GuidePulses, slot.Park, latitude,
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
             slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
@@ -95,7 +95,9 @@ public sealed class MountPanel(
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
                 slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab,
                 slot.ShowPointsTab, mount?.PointingModel?.Result is not null),
-            slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition,
+            slot.Spiral, mount?.Layer.HomePosition,
+            // A connected mount knows its own type; otherwise it is the saved one's.
+            mount is null ? DefaultPark.PositionOf(slot, latitude) : mount.Layer.UsualParkPosition,
             stale ? null : mount?.Speeds.Latest.Axis1, stale ? null : mount?.Speeds.Latest.Axis2,
             mount is null || snapshot is null
                 ? null
@@ -761,19 +763,24 @@ public sealed class MountPanel(
         // A change takes effect between motions, so a park under way would still go to the old place.
         if (session.ActiveOrNull?.Layer.Slewing == true)
             throw new SettingsException("Choose the park position when the mount is not slewing");
-        Ui("ChoosePark", name ?? "");
+        var stored = DefaultPark.Stored(name);
+        Ui("ChoosePark", stored ?? DefaultPark.Name);
         Change(park =>
         {
-            if (name is not null) Existing(park, name);
-            return park with { Name = name };
+            if (stored is not null) Existing(park, stored);
+            return park with { Name = stored };
         });
-        if (name is null) Announce(MountAnnouncement.ParkChosenUsual);
-        else Announce(MountAnnouncement.ParkChosen, name);
+        Announce(MountAnnouncement.ParkChosen, stored ?? DefaultPark.Name);
     }
 
     public void SaveParkPosition(string? previous, ParkPosition park)
     {
         Ui("SaveParkPosition", Invariant($"{previous}|{park.Name}|{park.Position.Axis1Degrees}|{park.Position.Axis2Degrees}"));
+        // Refused before the settings see it: they would give it a number, and what parks at Default would follow it.
+        if (DefaultPark.Is(previous))
+            throw new SettingsException("Default is the built-in park position: it cannot be changed or renamed");
+        if (DefaultPark.Is(park.Name))
+            throw new SettingsException("Default is the name of the built-in park position: choose another name");
         var name = park.Name?.Trim() ?? "";
         if (name.Length is 0 or > LongestParkName)
             throw new SettingsException($"A park position needs a name of 1 to {LongestParkName} characters");
@@ -805,6 +812,8 @@ public sealed class MountPanel(
     public void DeleteParkPosition(string name)
     {
         Ui("DeleteParkPosition", name);
+        if (DefaultPark.Is(name))
+            throw new SettingsException("Default is the built-in park position: it cannot be deleted");
         Change(park =>
         {
             Existing(park, name);
@@ -971,12 +980,12 @@ public sealed class MountPanel(
             Command(layer => layer.ReSyncToHome());
             return;
         }
-        // Looked up here, where the saved positions are; the usual one is the layer's.
-        AxisPosition? at = null;
-        if (park is not null)
-            at = (settings.GetSlot(session.Slot).Park.Positions.FirstOrDefault(p => p.Name == park)
-                  ?? throw new SettingsException($"There is no park position named {park}")).Position;
-        Ui("ReSyncCommand", park is null ? "Park" : $"Park|{park}");
+        // Looked up here, where the saved positions are. Default's own is the layer's, which has it even for a fork
+        // whose site is no longer in the settings: null asks for it.
+        var stored = DefaultPark.Stored(park);
+        var at = DefaultPark.Find(settings.GetSlot(session.Slot).Park, stored, null);
+        if (stored is not null && at is null) throw new SettingsException($"There is no park position named {stored}");
+        Ui("ReSyncCommand", $"Park|{stored ?? DefaultPark.Name}");
         Command(layer => layer.ReSyncToPark(at));
     }
 

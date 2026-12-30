@@ -185,7 +185,7 @@ public sealed class ThirdReviewTests : IDisposable
     }
 
     [Fact]
-    public void Set_park_here_writes_over_a_default_of_any_case()
+    public void Set_park_here_leaves_an_old_default_of_any_case_alone()
     {
         _h.Configure(1, s => s with { Park = s.Park with { Positions = [Park("default", 10, 10)] } });
         var panel = Directory.Panel(1);
@@ -193,7 +193,11 @@ public sealed class ThirdReviewTests : IDisposable
 
         panel.SetPark();
 
-        _h.Settings.GetSlot(1).Park.Positions.ShouldHaveSingleItem().Position.ShouldNotBe(new AxisPosition(10, 10));
+        var park = _h.Settings.GetSlot(1).Park;
+        park.Positions.Select(p => p.Name).ShouldBe(["Default1", "Default2"]);
+        park.Positions[0].Position.ShouldBe(new AxisPosition(10, 10));
+        park.Positions[1].Position.ShouldNotBe(new AxisPosition(10, 10));
+        park.Name.ShouldBe("Default2");
     }
 
     // ---- Out-of-date positions -------------------------------------------------------------------------

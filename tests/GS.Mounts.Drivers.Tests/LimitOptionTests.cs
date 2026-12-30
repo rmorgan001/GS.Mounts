@@ -35,12 +35,15 @@ public sealed class LimitOptionTests
 
     // Tracking a quarter of a degree short of the 20 degree hour angle limit: a minute of time reaches it.
     private static (LayerHarness Harness, List<string> Parked) NearTheMeridianLimit(
-        LimitActionSettings actions)
+        LimitActionSettings actions, string chosen = "Usual")
     {
         // These tests are of the limit and not of the guard before it, which would send the second GoTo to the other
         // side of the pier: so there is no margin.
         actions = actions with { TrackingLimitMarginMinutes = 0 };
-        var h = new LayerHarness(slot: s => s with { Park = Parks, LimitActions = actions });
+        var h = new LayerHarness(slot: s => s with
+        {
+            Park = Parks with { Name = chosen }, LimitActions = actions
+        });
         var parked = new List<string>();
         h.Layer.ParkingAtLimit += (_, parking) => parked.Add(parking.Name);
         // First east of the meridian, so that the mount comes to the limit without having flipped.
@@ -108,6 +111,26 @@ public sealed class LimitOptionTests
         h.Faults.ShouldHaveSingleItem();
         SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         parked.ShouldBe(["Safe"]);
+    }
+
+    // The mount's own chosen park is somewhere else, so that parking there instead would show.
+    [Fact]
+    public void A_limit_can_park_at_Default()
+    {
+        var (h, parked) = NearTheMeridianLimit(
+            new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" }, chosen: "Safe");
+        using var disposing = h;
+
+        h.ElapseUntilStoppedByALimit(180);
+
+        SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
+        h.Position().Axis1Degrees.ShouldBe(90, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(90, 0.01);
+        h.Elapse(60, 5); // the park is over: later looks at the limits ask for no other
+        h.Layer.LimitParksAsked.ShouldBe(1);
+        h.Faults.ShouldHaveSingleItem();
+        SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        parked.ShouldBe(["Default"]);
     }
 
     [Fact]

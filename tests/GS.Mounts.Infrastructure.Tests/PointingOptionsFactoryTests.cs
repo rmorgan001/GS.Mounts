@@ -149,6 +149,30 @@ public sealed class PointingOptionsFactoryTests
     }
 
     [Fact]
+    public void A_limit_that_names_Default_parks_at_the_mount_types_own_place()
+    {
+        static LimitActionSettings At(string name) => new()
+        {
+            Meridian = LimitAction.Park, MeridianPark = name, Horizon = LimitAction.Park, HorizonPark = name
+        };
+        var usual = new LimitPark("Default", new AxisPosition(90, 90), Usual: true);
+        // The mount's own park is another place, which a limit that names Default is not to have.
+        var roof = new ParkSettings { Name = "Roof", Positions = [new ParkPosition("Roof", new(3, 4))] };
+
+        var options = From(Slot with { Park = roof, LimitActions = At("Default") });
+        var gone = From(Slot with { LimitActions = At("Gone") });
+
+        options.ParkPosition.ShouldBe(new AxisPosition(3, 4));
+        options.MeridianPark.ShouldBe(usual);
+        options.HorizonPark.ShouldBe(usual);
+        // By the type the driver reports, and not the one the slot was saved with.
+        From(Slot with { LimitActions = At("Default") }, AlignmentMode.AltAz).MeridianPark
+            .ShouldBe(new LimitPark("Default", new AxisPosition(0, 0), Usual: true));
+        gone.MeridianPark.ShouldBeNull();
+        gone.HorizonPark.ShouldBeNull();
+    }
+
+    [Fact]
     public void A_site_is_required() =>
         Should.Throw<SettingsException>(() => From(Slot with { Site = null }));
 }

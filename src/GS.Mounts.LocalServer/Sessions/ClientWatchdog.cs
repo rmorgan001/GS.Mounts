@@ -335,9 +335,12 @@ public sealed class ClientWatchdog : IDisposable
         return state == WatchdogState.Armed ? $"it will {Verb(ActionFor(settings))}" : Why(state, hold);
     }
 
-    // Park only where there is somewhere saved to park: otherwise tracking is stopped.
+    // Park only where the user has chosen somewhere to park: a position is saved, or Default is picked by its name.
+    // Otherwise tracking is stopped.
     private GoneAction ActionFor(WatchdogSettings settings) =>
-        settings.GoneAction == GoneAction.Park && !_target.HasParkPosition ? GoneAction.StopTracking : settings.GoneAction;
+        settings.GoneAction == GoneAction.Park && !_target.HasParkPosition && !DefaultPark.Is(settings.ParkName)
+            ? GoneAction.StopTracking
+            : settings.GoneAction;
 
     // Where Rule 2 stands. The minutes are the gone-time when armed, and how long ago it acted when it has.
     private (WatchdogState State, WatchdogHold Hold, int Minutes) Look(WatchdogSettings settings)

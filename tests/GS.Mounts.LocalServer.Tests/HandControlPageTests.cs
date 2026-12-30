@@ -186,6 +186,9 @@ public sealed class HandControlPageTests : IDisposable
 
     private Task Call(Action act) => _page.Dispatcher.InvokeAsync(act);
 
+    private Task PressTracking() =>
+        _page.Press(all => all.First(e => e.Name == "button" && e["title"] == "Tracking"));
+
     // In time: a page that is held up by a command does not answer. Asked from another thread, since the page's own
     // would do the work there and then, and the wait would be the test's. A command held up is held until the test lets
     // it go, so a page held up by it never answers: how long is allowed is only for how busy the computer may be.
@@ -402,8 +405,8 @@ public sealed class HandControlPageTests : IDisposable
         {
             case "park": await Call(page.ParkHold); break;
             case "picker": await Call(page.ParkTap); break;
-            case "tracking": await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
-            default: await _page.Fire((await Elements()).First(e => e.Is("hc-connect"))); break;
+            case "tracking": await PressTracking(); break;
+            default: await _page.Press(all => all.First(e => e.Is("hc-connect"))); break;
         }
 
         var drawn = await Elements();
@@ -477,7 +480,7 @@ public sealed class HandControlPageTests : IDisposable
         Connect();
         await Open<HcActions>();
 
-        await _page.Fire((await Elements()).First(e => e.Is("hc-act-goto")));
+        await _page.Press(all => all.First(e => e.Is("hc-act-goto")));
         await Until(all => all.Any(e => e.Is("hc-goto")), "the GoTo sheet");
 
         ActsAsTouched(Stops(await Elements()).Single(s => s.Is("hc-stop-over")));
@@ -561,12 +564,13 @@ public sealed class HandControlPageTests : IDisposable
         {
             var button = gone.Single(e => e["title"] == title);
             button.Attributes.ShouldContainKey("disabled");
-            await _page.Fire(button);
+            await _page.Press(all => all.Single(e => e["title"] == title));
             (await Elements()).Single(e => e["title"] == title)["aria-pressed"].ShouldBe("false", title);
         }
         var list = gone.Single(e => e.Is("hc-rate-list"));
         list.Attributes.ShouldContainKey("disabled");
-        await _page.Fire(list, "onchange", new ChangeEventArgs { Value = other });
+        await _page.Press(all => all.Single(e => e.Is("hc-rate-list")), "onchange",
+            new ChangeEventArgs { Value = other });
         RateShown(await Elements()).ShouldBe(rate);
         _script.Calls.ShouldNotContain("gsmHc.set");
 
@@ -574,9 +578,10 @@ public sealed class HandControlPageTests : IDisposable
         _time.Advance(TimeSpan.FromSeconds(1));
         await Until(all => !all.Single(e => e["title"] == "Reverse N/S").Attributes.ContainsKey("disabled")
                            && !all.Single(e => e.Is("hc-rate-list")).Attributes.ContainsKey("disabled"), "the buttons to come back");
-        await _page.Fire((await Elements()).Single(e => e["title"] == "Reverse N/S"));
+        await _page.Press(all => all.Single(e => e["title"] == "Reverse N/S"));
         (await Elements()).Single(e => e["title"] == "Reverse N/S")["aria-pressed"].ShouldBe("true");
-        await _page.Fire((await Elements()).Single(e => e.Is("hc-rate-list")), "onchange", new ChangeEventArgs { Value = other });
+        await _page.Press(all => all.Single(e => e.Is("hc-rate-list")), "onchange",
+            new ChangeEventArgs { Value = other });
         RateShown(await Elements()).ShouldBe(other);
     }
 
@@ -588,7 +593,7 @@ public sealed class HandControlPageTests : IDisposable
         await Until(all => Pad(all, usable: true), "the pad");
         await Call(page.StopNow);
 
-        await _page.Fire((await Elements()).Single(e => e.Is("hc-cancel")));
+        await _page.Press(all => all.Single(e => e.Is("hc-cancel")));
 
         await Until(all => !all.Any(e => e.Is("hc-emergency")) && Pad(all, usable: true), "the pad at once");
     }
@@ -665,15 +670,18 @@ public sealed class HandControlPageTests : IDisposable
             return null;
         };
         await Call(page.ParkTap);
-        var flat = (await Elements()).Single(e => e.Name == "button" && e["title"] == "Flat");
-        await ChangePin();
 
-        await _page.Fire(flat);
+        // The PIN changes with the picker still open.
+        await Call(async () =>
+        {
+            _pin.Set("456");
+            await _page.Press(all => all.Single(e => e.Name == "button" && e["title"] == "Flat"));
+        });
 
         // Let in again, it picks another: when that one has been chosen, the first has not.
         await EnterNewPin();
         await Call(page.ParkTap);
-        await _page.Fire((await Elements()).Single(e => e.Name == "button" && e["title"] == "Cover"));
+        await _page.Press(all => all.Single(e => e.Name == "button" && e["title"] == "Cover"));
         SessionHarness.Until(() => chosen.Contains("Cover"), "the position picked once let in again");
         chosen.ShouldBe(["Cover"]);
         SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Cover", "the park position");
@@ -687,10 +695,95 @@ public sealed class HandControlPageTests : IDisposable
         await Until(all => Pad(all, usable: true), "the pad");
         await Call(page.ParkTap);
 
-        await _page.Fire((await Elements()).Single(e => e.Name == "button" && e["title"] == "Flat"));
+        await _page.Press(all => all.Single(e => e.Name == "button" && e["title"] == "Flat"));
 
         SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Flat", "the park position");
         (await Elements()).ShouldNotContain(e => e.Is("hc-sheet"));
+    }
+
+    // The buttons of the open sheet, without its Close.
+    private static List<TestRenderer.Element> Sheet(IReadOnlyList<TestRenderer.Element> all)
+    {
+        var sheet = all.Single(e => e.Is("hc-sheet")).Inner;
+        return [.. all.Where(e => e.Name == "button" && e["title"] is { } title && title != "Close"
+                                  && sheet.Contains($"title=\"{title}\"", StringComparison.Ordinal))];
+    }
+
+    private const string AddMore = "More park positions can be added on the full pages.";
+
+    [Fact]
+    public async Task The_phones_park_picker_has_Default_first_with_its_degrees()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        System.Net.WebUtility.HtmlDecode((await Elements()).Single(e => e.Is("hc-park")).Inner)
+            .ShouldContain("Default · Hold to park", Case.Sensitive);
+
+        await Call(page.ParkTap);
+
+        var positions = Sheet(await Elements());
+        positions.Select(e => e["title"]).ShouldBe(["Default", "Cover", "Flat"]);
+        System.Net.WebUtility.HtmlDecode(positions[0].Inner).ShouldBe("Default (90° / 90°)");
+        positions.Select(e => e["aria-pressed"]).ShouldBe(["true", "false", "false"]);
+        (await Html()).ShouldNotContain(AddMore);
+    }
+
+    [Fact]
+    public async Task Default_can_be_picked_again_on_the_phone()
+    {
+        Connect();
+        Real.ChoosePark("Flat");
+        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Flat");
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.ParkTap);
+
+        await _page.Press(all => Sheet(all).Single(e => e["title"] == "Default"));
+
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name is null, "Default to be chosen");
+    }
+
+    [Fact]
+    public async Task With_only_Default_the_picker_says_where_to_add_more()
+    {
+        _h.Configure(1, s => s with { PhoneAccess = true, Park = new ParkSettings() });
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        await Call(page.ParkTap);
+
+        Sheet(await Elements()).ShouldHaveSingleItem()["title"].ShouldBe("Default");
+        (await Html()).ShouldContain(AddMore);
+    }
+
+    // In German, where the word for a default is another: the name is not translated.
+    [Fact]
+    public async Task ReSync_on_the_phone_offers_Default_by_its_name_after_Home_and_sets_it()
+    {
+        bool StandsAt(double one, double two) => Real.Read().Snapshot is { } now
+            && Math.Abs(now.Axis1.Degrees - one) < 0.1 && Math.Abs(now.Axis2.Degrees - two) < 0.1;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        Connect();
+        // The simulator starts at Default, so it is put somewhere else first.
+        Real.ReSync(false, "Flat");
+        SessionHarness.Until(() => StandsAt(45, 80), "the mount to stand at Flat");
+        await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-resync") && !e.Attributes.ContainsKey("disabled")), "the page");
+        await _page.Press(all => all.Single(e => e.Is("hc-act-resync")));
+        // Home is the first of the choices, which are the buttons with axis angles.
+        static IEnumerable<TestRenderer.Element> Parks(IReadOnlyList<TestRenderer.Element> all) =>
+            all.Where(e => e.Name == "button" && e["title"]?.Contains(" · X ") == true).Skip(1);
+        Parks(await Elements()).Select(e => e["title"]!.Split(": ")[^1])
+            .ShouldBe(["Default · X 90° Y 90°", "Cover · X 10° Y 20°", "Flat · X 45° Y 80°"]);
+
+        await _page.Press(all => Parks(all).First());
+        await _page.Press(all => all.Single(e => e.Name == "button" && e.Is("hc-yes")));
+        // The question comes after the sheet.
+        await _page.Press(all => all.Last(e => e.Name == "button" && e.Is("hc-yes")));
+
+        SessionHarness.Until(() => StandsAt(90, 90), "the mount to stand at Default");
     }
 
     [Fact]
@@ -716,8 +809,7 @@ public sealed class HandControlPageTests : IDisposable
 
     private async Task Confirm()
     {
-        var yes = (await Elements()).Single(e => e.Is("hc-yes"));
-        await Promptly(() => _page.Fire(yes), "The answer to the question");
+        await Promptly(() => _page.Press(all => all.Single(e => e.Is("hc-yes"))), "The answer to the question");
     }
 
     [Theory]
@@ -740,8 +832,8 @@ public sealed class HandControlPageTests : IDisposable
         switch (command)
         {
             case "Park": await Call(page.ParkHold); break;
-            case "Unpark": await _page.Fire((await Elements()).Single(e => e.Is("hc-park"))); break;
-            default: await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
+            case "Unpark": await _page.Press(all => all.Single(e => e.Is("hc-park"))); break;
+            default: await PressTracking(); break;
         }
         await Confirm();
         SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith(command, StringComparison.Ordinal)), "the command to be given");
@@ -765,7 +857,7 @@ public sealed class HandControlPageTests : IDisposable
         await Until(all => Pad(all, usable: true), "the pad");
 
         // Tracking is off, so the question is whether to turn it on; another client turns it on before the answer.
-        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await PressTracking();
         Real.SetTracking(true);
         SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: true }, "tracking on");
         _panel.Calls.Clear();
@@ -783,7 +875,7 @@ public sealed class HandControlPageTests : IDisposable
         await Open<HcMount>();
         await Until(all => Pad(all, usable: true) && all.Any(e => e["title"] == "Tracking" && e["aria-pressed"] == "true"), "tracking shown");
 
-        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await PressTracking();
         Real.SetTracking(false);
         SessionHarness.Until(() => Real.Read().Snapshot is { Tracking: false }, "tracking off");
         _panel.Calls.Clear();
@@ -808,7 +900,7 @@ public sealed class HandControlPageTests : IDisposable
         await Open<HcActions>();
         await Until(all => all.Any(e => e.Is("hc-act-ppec") && !e.Attributes.ContainsKey("disabled")), "the PEC button");
 
-        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-ppec")));
+        await _page.Press(all => all.Single(e => e.Is("hc-act-ppec")));
         // Another client switches it on before the answer.
         on = true;
         await Until(all => all.Any(e => e.Is("hc-act-ppec") && e["aria-pressed"] == "true"), "it shown on");
@@ -846,7 +938,7 @@ public sealed class HandControlPageTests : IDisposable
 
         // Let in again, it asks for tracking and says yes: when that has been given, the park has not.
         await EnterNewPin();
-        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await PressTracking();
         await Confirm();
         SessionHarness.Until(() => _panel.Calls.Contains("SetTracking(True)"), "the command confirmed once let in again");
         _panel.Calls.ShouldNotContain("Park");
@@ -882,8 +974,8 @@ public sealed class HandControlPageTests : IDisposable
         switch (command)
         {
             case "Park": await Call(page.ParkHold); break;
-            case "Unpark": await _page.Fire((await Elements()).Single(e => e.Is("hc-park"))); break;
-            default: await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking")); break;
+            case "Unpark": await _page.Press(all => all.Single(e => e.Is("hc-park"))); break;
+            default: await PressTracking(); break;
         }
         await Confirm();
         SessionHarness.Until(() => _panel.Calls.Any(c => c.StartsWith(command, StringComparison.Ordinal)), "the command on its way");
@@ -933,7 +1025,7 @@ public sealed class HandControlPageTests : IDisposable
         gate.Set();
 
         // The next answer, given after the Stop, goes the same way and is given; by then the park would have been.
-        await _page.Fire((await Elements()).First(e => e.Name == "button" && e["title"] == "Tracking"));
+        await PressTracking();
         await Confirm();
         SessionHarness.Until(() => _panel.Calls.Contains("SetTracking(True)"), "the command asked for after the Stop");
         _panel.Calls.ShouldNotContain("Park");
@@ -958,7 +1050,7 @@ public sealed class HandControlPageTests : IDisposable
                            && all.Any(e => e.Is("hc-act-ppec") && !e.Attributes.ContainsKey("disabled")), "the buttons");
         using var gate = new ManualResetEventSlim();
         using var waiting = HoldACommandBeforeItLooks(gate);
-        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-home")));
+        await _page.Press(all => all.Single(e => e.Is("hc-act-home")));
         await Confirm();
         SessionHarness.Until(() => waiting.IsSet, "the command to be waiting");
 
@@ -968,7 +1060,7 @@ public sealed class HandControlPageTests : IDisposable
         gate.Set();
 
         // The next answer, given after the Stop, goes the same way and is given; by then the first would have been.
-        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-ppec")));
+        await _page.Press(all => all.Single(e => e.Is("hc-act-ppec")));
         await Confirm();
         SessionHarness.Until(() => _panel.Calls.Contains("SetPPec(True)"), "the command asked for after the Stop");
         _panel.Calls.ShouldNotContain("FindHome");
@@ -983,7 +1075,7 @@ public sealed class HandControlPageTests : IDisposable
         await Until(all => all.Any(e => e.Is("hc-act-home") && !e.Attributes.ContainsKey("disabled")), "the Find home button");
         using var gate = new ManualResetEventSlim();
         _panel.Held["FindHome"] = gate;
-        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-home")));
+        await _page.Press(all => all.Single(e => e.Is("hc-act-home")));
         await Confirm();
         SessionHarness.Until(() => _panel.Calls.Contains("FindHome"), "the command on its way");
 

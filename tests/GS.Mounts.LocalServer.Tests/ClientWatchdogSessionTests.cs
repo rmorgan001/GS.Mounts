@@ -647,8 +647,8 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         GC.KeepAlive(telescope);
     }
 
-    private WatchdogTarget Target() => new(Session, Session.Mount, name =>
-        _h.Settings.GetSlot(1).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position);
+    // As the session makes it for its own watchdog.
+    private WatchdogTarget Target() => Session.WatchdogTargetOf(Session.Mount);
 
     [Fact]
     public async Task The_target_parks_a_tracking_mount_and_says_so()
@@ -705,6 +705,67 @@ public sealed class ClientWatchdogSessionTests : IDisposable
 
         Session.Mount.State.Refresh();
         Session.Mount.State.Read().Axis2.Degrees.ShouldBe(60, 1);
+        GC.KeepAlive(telescope);
+    }
+
+    private static readonly AxisPosition Away = new(70, 60);
+
+    private void ShouldStandAt(AxisPosition where)
+    {
+        var at = Session.Mount.State.ReadFreshPosition();
+        at.Axis1Degrees.ShouldBe(where.Axis1Degrees, 0.1);
+        at.Axis2Degrees.ShouldBe(where.Axis2Degrees, 0.1);
+    }
+
+    // The mount is taken to Roof by a park there, and left unparked. It starts at 90, 90, which is a German mount's
+    // home and its Default too, so a park at Default from there would show nothing.
+    private Telescope1 StandingAtRoof()
+    {
+        _h.Configure(1, s => s with
+        {
+            Watchdog = new WatchdogSettings { On = true },
+            Park = new ParkSettings
+            {
+                Name = "Roof", Positions = [new ParkPosition("Roof", Away)], TrackAfterUnpark = false
+            }
+        });
+        var telescope = Connect();
+        Unparked(telescope);
+        Session.Command(layer => { _ = layer.Park(); });
+        Wait(() => _h.Settings.GetSlot(1).Park.AtPark, "the park to be saved", 120);
+        Wait(() => Session.Mount.Layer is { AtPark: true, Slewing: false }, "the park to end");
+        telescope.Unpark();
+        Wait(() => !_h.Settings.GetSlot(1).Park.AtPark, "the unpark to be saved");
+        ShouldStandAt(Away);
+        return telescope;
+    }
+
+    [Fact]
+    public async Task The_target_parks_at_Default_by_name()
+    {
+        var telescope = StandingAtRoof();
+
+        (await Target().ParkAsync("Default")).ShouldBeTrue();
+
+        ShouldStandAt(Session.Mount.Layer.UsualParkPosition);
+        // Null is Default: else the next connection takes the counters to be at Roof.
+        Wait(() => _h.Settings.GetSlot(1).Park is { AtPark: true, Name: null }, "the park at Default to be saved");
+        GC.KeepAlive(telescope);
+    }
+
+    // The watchdog left at the mount's own park position, with one saved and none chosen.
+    [Fact]
+    public async Task With_no_name_the_target_parks_at_the_mounts_chosen_position_even_if_that_is_Default()
+    {
+        var telescope = StandingAtRoof();
+        _h.Settings.UpdateSlot(1, s => s with { Park = s.Park with { Name = null } });
+        Wait(() => Session.Mount.Layer.Options.ParkPosition == Session.Mount.Layer.UsualParkPosition,
+            "the mount to take up the choice");
+        Target().HasParkPosition.ShouldBeTrue();
+
+        (await Target().ParkAsync(null)).ShouldBeTrue();
+
+        ShouldStandAt(Session.Mount.Layer.UsualParkPosition);
         GC.KeepAlive(telescope);
     }
 
@@ -867,6 +928,16 @@ public sealed class ClientWatchdogSessionTests : IDisposable
         });
 
         Target().HasParkPosition.ShouldBeTrue();
+        GC.KeepAlive(telescope);
+    }
+
+    [Fact]
+    public void Only_Default_is_not_a_saved_position()
+    {
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, ParkName = "Default" } });
+        var telescope = Connect();
+
+        Target().HasParkPosition.ShouldBeFalse();
         GC.KeepAlive(telescope);
     }
 

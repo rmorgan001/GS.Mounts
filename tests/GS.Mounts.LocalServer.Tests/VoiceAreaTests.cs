@@ -104,6 +104,20 @@ public sealed class VoiceAreaTests : IDisposable
     }
 
     [Theory]
+    [InlineData(MountAnnouncement.Parked)]
+    [InlineData(MountAnnouncement.ParkSet)]
+    public void The_spoken_park_lines_name_the_place_in_every_language(MountAnnouncement what)
+    {
+        var words = new ResourceManager(typeof(Strings));
+        foreach (var language in SettingsValidator.Languages)
+        {
+            var culture = CultureInfo.GetCultureInfo(language);
+            string.Format(culture, words.GetString("Say" + what, culture).ShouldNotBeNull(), "Roof")
+                .ShouldContain("Roof", Case.Sensitive, $"{what} in {language}");
+        }
+    }
+
+    [Theory]
     [InlineData(MountAnnouncement.Connected, VoiceArea.Connection)]
     [InlineData(MountAnnouncement.Abort, VoiceArea.Slewing)]
     [InlineData(MountAnnouncement.Stop, VoiceArea.Slewing)]
@@ -324,13 +338,13 @@ public sealed class VoiceAreaTests : IDisposable
 
         panel.SaveParkPosition(null, new ParkPosition("Roof", new(10, 20)));
         view.ChoosePark("Roof");
-        view.ChoosePark("");
+        view.ChoosePark("Default");
         panel.DeleteParkPosition("Roof");
         view.AutoHomeCommand.Execute(null);
 
         Hear("park position Roof saved");
         Hear("park position Roof chosen");
-        Hear("default park position chosen");
+        Hear("park position Default chosen");
         Hear("park position Roof deleted");
         Hear("auto home");
     }

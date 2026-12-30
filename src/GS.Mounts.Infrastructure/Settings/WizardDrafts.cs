@@ -15,6 +15,7 @@
  */
 using System.Globalization;
 using System.Text.Json;
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.Infrastructure.Settings;
@@ -37,7 +38,7 @@ public sealed class WizardDrafts(string folder, Func<DateTime> utcNow) : IWizard
             var draft = JsonSerializer.Deserialize<WizardDraft>(
                 System.IO.File.ReadAllText(File(slot)), SettingsJson.Options);
             return draft is { Settings: not null } && draft.Slot == slot && utcNow() - draft.SavedUtc <= Kept
-                ? draft
+                ? Settled(draft)
                 : null;
         }
         // A draft is a convenience: one that cannot be read is started over.
@@ -46,6 +47,22 @@ public sealed class WizardDrafts(string folder, Func<DateTime> utcNow) : IWizard
         {
             return null;
         }
+    }
+
+    // The draft with no saved position under the built-in one's name, as reading the settings leaves none. A limit that
+    // names none of them by its exact spelling would be taken to park at the built-in one, so that draft is started
+    // over.
+    private static WizardDraft? Settled(WizardDraft draft)
+    {
+        // A file may hold null for what was left, or for one of them.
+        SlotSettings?[] all = [draft.Settings, .. draft.Left?.Values ?? []];
+        if (all.OfType<SlotSettings>().Any(s => SettingsReader.NamingNoSavedDefault(s).Any())) return null;
+        return draft with
+        {
+            Settings = DefaultPark.Settle(draft.Settings),
+            Left = draft.Left?.ToDictionary(
+                kind => kind.Key, kind => kind.Value is { } slot ? DefaultPark.Settle(slot) : null!)!
+        };
     }
 
     /// <inheritdoc />

@@ -17,6 +17,7 @@ using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Infrastructure.Pointing;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Shouldly;
@@ -105,6 +106,272 @@ public sealed class SettingsValueTests : IDisposable
         read.Park.Positions.Select(p => p.Name).ShouldBe(["Roof"]);
         settings.LoadMessages.ShouldContain(m => m.Contains("homePosition"));
         settings.LoadMessages.ShouldContain(m => m.Contains("park.positions"));
+    }
+
+    // ---- A position saved as Default, before that name was the built-in one's --------------------------
+
+    private static string Position(string name, double axis1, double axis2) =>
+        $$"""{ "name": "{{name}}", "position": { "axis1Degrees": {{axis1}}, "axis2Degrees": {{axis2}} } }""";
+
+    private static readonly string SavedDefault = $$"""
+        { "slot": 1, "driverId": "SkyWatcher", "displayName": "EQ6",
+          "park": { "positions": [ {{Position("Default", 10, 20)}}, {{Position("Roof", 1, 2)}} ],
+                    "name": "Default", "atPark": true },
+          "limitActions": { "meridian": "park", "meridianPark": "Default" },
+          "watchdog": { "parkName": "Default" } }
+        """;
+
+    [Fact]
+    public void A_saved_Default_is_moved_with_all_that_names_it()
+    {
+        Content(SavedDefault);
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20)), new("Roof", new(1, 2))]);
+        read.Park.Name.ShouldBe("Default1");
+        read.Park.AtPark.ShouldBeTrue();
+        read.LimitActions.Meridian.ShouldBe(LimitAction.Park);
+        read.LimitActions.MeridianPark.ShouldBe("Default1");
+        read.Watchdog.ParkName.ShouldBe("Default1");
+        WrittenAtConnection(read).ShouldBe(new AxisPosition(10, 20));
+    }
+
+    // Where a parked mount is taken to stand: connecting writes these angles into its counters.
+    private static AxisPosition WrittenAtConnection(SlotSettings slot)
+    {
+        var options = PointingOptionsFactory.From(
+            slot with { Site = new ObservingSite(51.5, -1.5, 100) }, AlignmentMode.GermanPolar,
+            new MountCapabilities());
+        options.AtPark.ShouldBeTrue();
+        return options.ParkPosition;
+    }
+
+    // What begins with the mount's name marks it as reset to its defaults.
+    [Fact]
+    public void The_move_is_said_without_marking_the_mount_as_reset()
+    {
+        Content(SavedDefault);
+
+        var settings = Open();
+
+        settings.LoadMessages.ShouldBe(
+        [
+            "The saved park position Default of GS Mount 1 is now called Default1: Default is the name of the built-in "
+            + "park position. Its angles are unchanged"
+        ]);
+        settings.ResetSlots.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Default_and_default_each_get_a_number_and_what_named_them_follows()
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher",
+              "park": { "positions": [ {{Position("Default", 1, 1)}}, {{Position("default", 2, 2)}} ],
+                        "name": "default", "atPark": true },
+              "limitActions": { "horizon": "park", "horizonPark": "Default" } }
+            """);
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.Park.Positions.ShouldBe([new("Default1", new(1, 1)), new("Default2", new(2, 2))]);
+        read.Park.Name.ShouldBe("Default2");
+        read.Park.AtPark.ShouldBeTrue();
+        read.LimitActions.HorizonPark.ShouldBe("Default1");
+        WrittenAtConnection(read).ShouldBe(new AxisPosition(2, 2));
+        settings.LoadMessages.Count.ShouldBe(2);
+        settings.LoadMessages[0].ShouldStartWith(
+            "The saved park position Default of GS Mount 1 is now called Default1:");
+        settings.LoadMessages[1].ShouldStartWith(
+            "The saved park position default of GS Mount 1 is now called Default2:");
+    }
+
+    // A name that matched no position parked the mount at the built-in one, so that is where it stands. Following the
+    // name to the saved one would write that one's angles into it at the next connection.
+    [Fact]
+    public void A_parked_mount_whose_chosen_name_matched_nothing_stays_at_the_built_in_Default()
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher",
+              "park": { "positions": [ {{Position("Default", 10, 20)}} ], "name": "default", "atPark": true } }
+            """);
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.Park.Name.ShouldBeNull();
+        read.Park.AtPark.ShouldBeTrue();
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        WrittenAtConnection(read).ShouldBe(new AxisPosition(90, 90));
+        settings.ResetSlots.ShouldBeEmpty();
+    }
+
+    // No name has always meant the built-in one, whatever is saved.
+    [Fact]
+    public void A_mount_parked_with_no_name_stays_at_the_built_in_Default_beside_a_saved_one()
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher",
+              "park": { "positions": [ {{Position("Default", 10, 20)}} ], "name": null, "atPark": true } }
+            """);
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Name.ShouldBeNull();
+        read.Park.AtPark.ShouldBeTrue();
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        WrittenAtConnection(read).ShouldBe(new AxisPosition(90, 90));
+    }
+
+    [Fact]
+    public void A_chosen_Default_with_none_saved_reads_as_null()
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher",
+              "park": { "positions": [ {{Position("Roof", 1, 2)}} ], "name": "Default" } }
+            """);
+
+        var settings = Open();
+
+        settings.GetSlot(1).Park.Name.ShouldBeNull();
+        settings.LoadMessages.ShouldNotContain(m => m.Contains("not a saved one"));
+    }
+
+    [Fact]
+    public void A_limit_and_the_watchdog_may_name_Default_with_nothing_saved()
+    {
+        Content("""
+            { "slot": 1, "driverId": "SkyWatcher",
+              "limitActions": { "meridian": "park", "meridianPark": "default" },
+              "watchdog": { "parkName": "DEFAULT" } }
+            """);
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.LimitActions.Meridian.ShouldBe(LimitAction.Park);
+        read.LimitActions.MeridianPark.ShouldBe("Default");
+        read.Watchdog.ParkName.ShouldBe("Default");
+        settings.LoadMessages.ShouldBeEmpty();
+    }
+
+    // A mount that used to stop must not start to slew by itself to a place its owner did not choose.
+    [Fact]
+    public void A_limit_and_the_watchdog_that_named_a_Default_too_damaged_to_read_do_not_park_at_the_built_in_one()
+    {
+        Content(NamingDefault(Position("Default", 450, 20), "Default"));
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.Park.Positions.ShouldBeEmpty();
+        read.LimitActions.ShouldBe(new LimitActionSettings());
+        read.LimitActions.Meridian.ShouldBe(LimitAction.StopTracking);
+        read.LimitActions.Horizon.ShouldBe(LimitAction.StopTracking);
+        read.Watchdog.ParkName.ShouldBeNull();
+        read.Park.Name.ShouldBeNull();
+        read.Park.AtPark.ShouldBeFalse("still parked, at angles that could not be used");
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 park.positions[0]"));
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 limitActions.meridianPark: \"Default\" -> "));
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 watchdog.parkName: \"Default\" -> "));
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("GS Mount 1 is no longer taken to be parked"));
+        settings.ResetSlots.ShouldBe([1]);
+    }
+
+    [Theory]
+    [InlineData("meridian")]
+    [InlineData("horizon")]
+    public void One_limit_alone_that_named_a_Default_too_damaged_to_read_stops(string limit)
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher", "park": { "positions": [ {{Position("Default", 450, 20)}} ] },
+              "limitActions": { "{{limit}}": "park", "{{limit}}Park": "Default" } }
+            """);
+
+        Open().GetSlot(1).LimitActions.ShouldBe(new LimitActionSettings());
+    }
+
+    // Settings that hold a saved Default are from before the name was reserved, when another spelling of it named
+    // nothing: the limit was reset, and must not start to park at the built-in one.
+    [Fact]
+    public void A_limit_and_the_watchdog_that_spelled_a_saved_Default_otherwise_do_not_park_at_the_built_in_one()
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher", "park": { "positions": [ {{Position("Default", 10, 20)}} ] },
+              "limitActions": { "meridian": "park", "meridianPark": "default" },
+              "watchdog": { "parkName": "DEFAULT" } }
+            """);
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        read.LimitActions.ShouldBe(new LimitActionSettings());
+        read.Watchdog.ParkName.ShouldBeNull();
+        settings.LoadMessages.ShouldContain("GS Mount 1 limitActions.meridianPark: \"default\" -> null");
+        settings.LoadMessages.ShouldContain("GS Mount 1 watchdog.parkName: \"DEFAULT\" -> null");
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("The saved park position Default of GS Mount 1"));
+        settings.ResetSlots.ShouldBe([1]);
+    }
+
+    [Fact]
+    public void The_same_when_the_saved_Default_is_too_damaged_to_read()
+    {
+        Content(NamingDefault(Position("Default", 450, 20), "default"));
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Positions.ShouldBeEmpty();
+        read.LimitActions.ShouldBe(new LimitActionSettings());
+        read.Watchdog.ParkName.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_named_Default_with_none_saved_is_the_built_in_one_though_another_position_is_damaged()
+    {
+        Content(NamingDefault(Position("Roof", 450, 20), "Default"));
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Positions.ShouldBeEmpty();
+        (read.LimitActions.Meridian, read.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default"));
+        (read.LimitActions.Horizon, read.LimitActions.HorizonPark).ShouldBe((LimitAction.Park, "Default"));
+        read.Watchdog.ParkName.ShouldBe("Default");
+    }
+
+    // One position is saved, and everything that can name one gives the same name.
+    private static string NamingDefault(string position, string named) => $$"""
+        { "slot": 1, "driverId": "SkyWatcher",
+          "park": { "positions": [ {{position}} ], "name": "{{named}}", "atPark": true },
+          "limitActions": { "meridian": "park", "meridianPark": "{{named}}",
+                            "horizon": "park", "horizonPark": "{{named}}" },
+          "watchdog": { "parkName": "{{named}}" } }
+        """;
+
+    [Fact]
+    public void Reading_again_gives_the_same_and_once_saved_says_nothing_more()
+    {
+        Content(SavedDefault);
+        var first = Open().GetSlot(1).Park;
+        first.Positions.Select(p => p.Name).ShouldBe(["Default1", "Roof"]);
+
+        var again = Open();
+        Same(again.GetSlot(1).Park);
+        again.LoadMessages.Count.ShouldBe(1);
+        again.UpdateSlot(1, s => s with { DisplayName = "EQ6 Pro" });
+
+        var saved = Open();
+        saved.GetSlot(1).DisplayName.ShouldBe("EQ6 Pro");
+        Same(saved.GetSlot(1).Park);
+        saved.LoadMessages.ShouldBeEmpty();
+
+        void Same(ParkSettings park)
+        {
+            park.Positions.ShouldBe(first.Positions);
+            park.Name.ShouldBe(first.Name);
+        }
     }
 
     [Theory]

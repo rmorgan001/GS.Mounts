@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -25,8 +26,14 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>A mount for the watchdog to stop and park, which says what it was asked.</summary>
 internal sealed class FakeWatchdogTarget : IWatchdogTarget
 {
+    // Written by the thread that a stop or a park is asked on, while a test looks at what was asked.
+    private readonly ConcurrentQueue<string> _calls = new();
+
     public double[] Rates { get; } = new double[2];
-    public List<string> Calls { get; } = [];
+
+    /// <summary>What it has been asked so far, in order: a copy, which later calls do not change.</summary>
+    public IReadOnlyList<string> Calls => _calls.ToArray();
+
     public bool Parked { get; set; }
     public bool Tracking { get; set; }
     public bool Moving { get; set; }
@@ -48,7 +55,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
 
     public Task<bool> StopAxisAsync(Axis axis)
     {
-        Calls.Add($"stop {axis}");
+        _calls.Enqueue($"stop {axis}");
         if (OnStopAxis is { } custom) return custom(axis);
         Rates[(int)axis] = 0;
         return Task.FromResult(true);
@@ -56,14 +63,14 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
 
     public void StopAll()
     {
-        Calls.Add("stop all");
+        _calls.Enqueue("stop all");
         Rates[0] = Rates[1] = 0;
         Tracking = false;
     }
 
     public Task<bool> ParkAsync(string? position)
     {
-        Calls.Add(position is null ? "park" : $"park {position}");
+        _calls.Enqueue(position is null ? "park" : $"park {position}");
         ParkedAt = position;
         if (OnPark is { } custom) return custom();
         Parked = true;
@@ -84,7 +91,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
 
     public void StopTracking()
     {
-        Calls.Add("stop tracking");
+        _calls.Enqueue("stop tracking");
         OnStopTracking?.Invoke();
         Tracking = false;
     }
@@ -99,12 +106,13 @@ internal sealed class WatchdogRig : IDisposable
     public ConnectionRegistry Clients { get; } = new();
     public FakeProcessTable Processes { get; } = new();
     public AlertService Alerts { get; } = new(new RecordingMonitor());
-    public List<string> Log { get; } = [];
+    // Written by the thread that a park or a stop ends on, while a test looks for the line.
+    public ConcurrentQueue<string> Log { get; } = new();
     public WatchdogSettings Settings { get; set; } = new() { On = true };
     public ClientWatchdog Dog { get; }
 
     public WatchdogRig(TimeSpan? stopDeadline = null) => Dog = new ClientWatchdog(1, Target, Clients, () => Settings,
-        () => Now, PerSecond, Alerts, Log.Add, () => "GS Mount 1", stopDeadline, Processes);
+        () => Now, PerSecond, Alerts, Log.Enqueue, () => "GS Mount 1", stopDeadline, Processes);
 
     /// <summary>Moves the clock, then checks, once a second as the timer does.</summary>
     public void Pass(double seconds)

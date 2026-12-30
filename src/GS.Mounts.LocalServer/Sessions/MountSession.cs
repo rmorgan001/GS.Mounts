@@ -487,13 +487,19 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         _clients.WatchProcesses = watchdog.On && watchdog.WatchProcesses && _connection is not null;
     }
 
+    /// <summary>
+    /// The watchdog's hands on a mount. A park position is looked up when it is to park: a saved one as it is saved
+    /// then, and Default where it is for the mount.
+    /// </summary>
+    internal WatchdogTarget WatchdogTargetOf(ActiveMount mount) => new(this, mount,
+        name => DefaultPark.Find(services.Settings.GetSlot(slot).Park, name, mount.Layer.UsualParkPosition));
+
     // Watching the clients of a mount for as long as it is connected (docs/specs/client-watchdog.md).
     private void StartWatchdog(ActiveMount mount)
     {
         // Also after a wake, which opens the mount again without a client asking.
         WatchClients(services.Settings.GetSlot(slot).Watchdog);
-        var watchdog = new ClientWatchdog(slot, new WatchdogTarget(this, mount, name =>
-                services.Settings.GetSlot(slot).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position), _clients,
+        var watchdog = new ClientWatchdog(slot, WatchdogTargetOf(mount), _clients,
             () => services.Settings.GetSlot(slot).Watchdog, services.Clock.GetTimestamp,
             services.Clock.TimestampFrequency, services.Alerts, message => Log(message),
             () => SlotLabel.ChooserName(slot), processes: services.Processes);
@@ -676,7 +682,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>A drift alignment stage is running: it must not have the mount turned or tracking changed under it.</summary>
     public bool DriftRunning => Volatile.Read(ref _drift)?.Read().Running == true;
 
-    /// <summary>A park position is saved for the slot.</summary>
+    /// <summary>The user has saved a park position for the slot. The built-in Default is not one.</summary>
     public bool ParkPositionSaved => services.Settings.GetSlot(slot).Park.Positions.Count > 0;
 
     /// <summary>The mount is open with no client, for the watchdog to park. It closes it when it has nothing to do.</summary>

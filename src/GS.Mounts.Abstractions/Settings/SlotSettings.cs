@@ -43,7 +43,7 @@ public sealed record ParkSettings
     /// <summary>Park positions.</summary>
     public IReadOnlyList<ParkPosition> Positions { get; init; } = [];
 
-    /// <summary>Name of the selected park position, or null for the default.</summary>
+    /// <summary>Name of the selected park position, or null for the built-in one (<see cref="DefaultPark"/>).</summary>
     public string? Name { get; init; }
 
     /// <summary>The mount is parked. Kept so that it stays parked across restarts.</summary>
@@ -115,13 +115,17 @@ public sealed record LimitActionSettings
     /// <summary>At the meridian limit, or a fork or altazimuth mount's axis limit.</summary>
     public LimitAction Meridian { get; init; }
 
-    /// <summary>The park position for the meridian limit.</summary>
+    /// <summary>
+    /// The park position for the meridian limit; <see cref="DefaultPark.Name"/> is the built-in one, null is none.
+    /// </summary>
     public string? MeridianPark { get; init; }
 
     /// <summary>At the horizon limit.</summary>
     public LimitAction Horizon { get; init; }
 
-    /// <summary>The park position for the horizon limit.</summary>
+    /// <summary>
+    /// The park position for the horizon limit; <see cref="DefaultPark.Name"/> is the built-in one, null is none.
+    /// </summary>
     public string? HorizonPark { get; init; }
 
     /// <summary>Slews below the horizon limit are refused.</summary>

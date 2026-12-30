@@ -37,7 +37,10 @@ namespace GS.Mounts.Infrastructure.Import;
 /// <param name="drivers">The installed drivers, for the options they can take.</param>
 /// <param name="sites">The saved sites, one of which an imported site becomes; without them the slot keeps it.</param>
 /// <param name="isSlewing">Whether a slot's mount is on its way somewhere.</param>
-/// <param name="readFile">Reads a mount's file as that slot's settings; without it no file is imported.</param>
+/// <param name="readFile">
+/// Reads a mount's file as that slot's settings, a position saved as Default still under that name
+/// (<see cref="SettingsFiles.ReadSlotOnto"/>); without it no file is imported.
+/// </param>
 public sealed class GsServerImport(
     ISettingsService settings, IMonitor monitor, Func<int, bool> isRunning, string localAppData,
     IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null,
@@ -54,10 +57,15 @@ public sealed class GsServerImport(
 
     private sealed class Mapped(
         int slot, ImportSource source, string origin, IReadOnlyList<ImportGroupPreview> groups, ImportReport report,
-        IReadOnlyList<ImportItem> items, (string? Driver, string? Type) target) : IImportPreview
+        IReadOnlyList<ImportItem> items, (string? Driver, string? Type) target,
+        IReadOnlyList<ParkPosition> parks) : IImportPreview
     {
         /// <summary>The slot's driver and kind of mount when this was read.</summary>
         public (string? Driver, string? Type) Target => target;
+        /// <summary>
+        /// The slot's park positions when this was read, with what applying it has made of them since.
+        /// </summary>
+        public IReadOnlyList<ParkPosition> Parks { get; set; } = parks;
         /// <summary>What the settings came from, as the log and a site made for them say it.</summary>
         public string Origin => origin;
         public int Slot => slot;
@@ -66,7 +74,7 @@ public sealed class GsServerImport(
         public ImportReport Report => report;
         public IReadOnlyList<ImportItem> Items => items;
         /// <summary>What applying it changed, while it can still be undone.</summary>
-        public (SlotSettings Before, SlotSettings After, int? Site)? Done { get; set; }
+        public (SlotSettings Before, SlotSettings After, IReadOnlyList<ParkPosition> Parks, int? Site)? Done { get; set; }
     }
 
     public IReadOnlyList<ImportSource> Find() => GsServerConfig.Find(localAppData);
@@ -113,6 +121,7 @@ public sealed class GsServerImport(
         SlotSettings own, ImportSource source, string origin, SlotSettings from, Func<string, bool> holds,
         bool draft = false)
     {
+        from = Named(from, Resolved(own), draft);
         var number = own.Slot;
         var newer = DriverOf(from) is { } schema && Version(from) > schema.SettingsVersion;
         var entries = MountSettingsMap.From(
@@ -128,7 +137,26 @@ public sealed class GsServerImport(
         else if (newer)
             notes.Add($"{origin}'s driver options are from a newer version of the driver, so they are not imported");
         Tell(notes, Resolved(own), from, origin, groups, draft);
-        return new Mapped(number, source, origin, groups, new ImportReport([], rejected, notes), kept, Kind(own));
+        return new Mapped(number, source, origin, groups, new ImportReport([], rejected, notes), kept, Kind(own),
+            own.Park.Positions);
+    }
+
+    // The source with a number for each position it has saved as Default, one that is free on the given slot as well or
+    // the one the slot has at the same place, and with what names it. The slot's own site says which place is the same,
+    // whether or not a site is imported with them, and the angles are looked for as they are saved on it.
+    private SlotSettings Named(SlotSettings source, SlotSettings onto, bool draft)
+    {
+        var park = source.Park;
+        var (slot, saved) = Settled(source, onto,
+            [.. park.Positions.Select(p => p with { Position = Turned(source, onto, p.Position) })], draft);
+        var named = DefaultPark.Settle(source with { Park = park with { Positions = saved } }, slot.Park.Positions);
+        return named with
+        {
+            Park = named.Park with
+            {
+                Positions = [.. park.Positions.Zip(named.Park.Positions, (p, now) => p with { Name = now.Name })]
+            }
+        };
     }
 
     private static int Version(SlotSettings slot) =>
@@ -268,7 +296,11 @@ public sealed class GsServerImport(
             program.Program.GetValueOrDefault($"{Properties}Profiles.{mode}") ?? [],
             program.User.GetValueOrDefault($"{Sky}.{current}") ?? [],
             program.User.GetValueOrDefault(Sky) ?? []
-        ], mode) { NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true, Draft = draft };
+        ], mode)
+        {
+            NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true, Draft = draft,
+            Onto = Resolved(target)
+        };
 
         // A fork in Left mode counts its axes the other way about, so its angles mean somewhere else here.
         var left = mode == AlignmentMode.Polar
@@ -295,7 +327,7 @@ public sealed class GsServerImport(
             notes.Add("Not saved in your GSServer settings, so GSServer's defaults are used: " +
                       string.Join(", ", values.Defaulted));
         return new Mapped(number, source, GsServer, groups, new ImportReport(unmapped, rejected, notes), items,
-            Kind(target));
+            Kind(target), target.Park.Positions);
     }
 
     // What each entry would change in the slot, checked as the slot would be saved, and grouped.
@@ -436,6 +468,13 @@ public sealed class GsServerImport(
                     throw new SettingsException(
                         $"The driver or mount type of {SlotLabel.ChooserName(read.Slot)} has changed since these " +
                         "settings were read: read them again");
+                // The names of the positions imported, and what names one, were worked out beside those there were then:
+                // one saved since could be written over, or be taken for the one a limit is to park at.
+                if ((chosen.Contains(ImportGroup.Park) || chosen.Contains(ImportGroup.Limits))
+                    && !SameParks(slot.Park.Positions, read.Parks))
+                    throw new SettingsException(
+                        $"The park positions of {SlotLabel.ChooserName(read.Slot)} have changed since these settings " +
+                        "were read: read them again");
                 var changed = items.Aggregate(Resolved(slot), (s, i) => i.Apply(s));
                 // The slot keeps whatever link it had, unless a site is being imported.
                 return changed with
@@ -443,7 +482,9 @@ public sealed class GsServerImport(
                     Site = link ?? (chosen.Contains(ImportGroup.Site) ? changed.Site : slot.Site)
                 };
             });
-            read.Done = (stood, saved, made);
+            read.Done = (stood, saved, read.Parks, made);
+            // Groups that take no position are imported beside ones saved since, which are still to be refused.
+            if (SameParks(stood.Park.Positions, read.Parks)) read.Parks = saved.Park.Positions;
             after = Resolved(saved);
         }
         catch (SettingsException)
@@ -468,10 +509,15 @@ public sealed class GsServerImport(
         LogLeftOut(read.Slot, read.Origin, read.Report);
     }
 
+    // The same names at the same angles. Their order says nothing: saving a position again moves it to the end.
+    private static bool SameParks(IReadOnlyList<ParkPosition> one, IReadOnlyList<ParkPosition> other) =>
+        one.OrderBy(p => p.Name, StringComparer.Ordinal)
+            .SequenceEqual(other.OrderBy(p => p.Name, StringComparer.Ordinal));
+
     public void Undo(IImportPreview preview)
     {
         var read = (Mapped)preview;
-        if (read.Done is not var (before, after, site))
+        if (read.Done is not var (before, after, parks, site))
             throw new SettingsException("There is nothing of this import to undo");
         var name = SlotLabel.ChooserName(read.Slot);
         var (was, now) = (SettingsJson.ToNode(before).AsObject(), SettingsJson.ToNode(after).AsObject());
@@ -491,6 +537,7 @@ public sealed class GsServerImport(
             return current.Deserialize<SlotSettings>(SettingsJson.Options)!;
         });
         read.Done = null;
+        read.Parks = parks;
         if (site is { } made)
         {
             try

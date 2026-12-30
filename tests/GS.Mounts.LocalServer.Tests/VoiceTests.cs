@@ -164,11 +164,35 @@ public sealed class VoiceTests : IDisposable
         _slots[1].Command(layer => layer.SyncToCoordinates(here));
         Hear("1, synced");
         _slots[1].Command(layer => layer.SetPark());
-        Hear("1, park set");
+        Hear("1, park position Default1 set");
         _slots[1].Command(layer => layer.AbortSlew());
         Hear("1, abort");
         _slots[1].EmergencyStop();
         Hear("1, stop");
+    }
+
+    // The mount starts at 90, 90, where both of these are.
+    [Theory]
+    [InlineData(null, "1, parked at Default")]
+    [InlineData("Wall", "1, parked at Wall")]
+    public void Parked_is_said_with_the_name(string? chosen, string words)
+    {
+        _h.Configure(1, s => s with
+        {
+            Voice = true,
+            Park = s.Park with { Positions = [new ParkPosition("Wall", new(90, 90))], Name = chosen }
+        });
+        _slots[1].Connect(1);
+        // Nothing is said of the first state seen: once tracking is heard, a state from before the park has been.
+        _slots[1].Command(layer => layer.Tracking = true);
+        SessionHarness.Until(() => Tracks(1), "tracking to show");
+        _voice.Watch(_slots);
+        _slots[1].Command(layer => layer.Tracking = false);
+        Hear("1, tracking off");
+
+        _slots[1].Command(layer => { _ = layer.Park(); });
+
+        Hear(words);
     }
 
     [Fact]

@@ -46,14 +46,15 @@ public static class PointingOptionsFactory
             KeepSideMaxMoveDegrees = limits.KeepSideMaxMoveDegrees
         }, slot.AxisTravel);
         var axes = new AxisGeometry(geometry);
+        // By the type the driver reports, which the saved one may not agree with.
+        var usualPark = DefaultPositions.Park(axes);
         var options = new PointingOptions
         {
             Geometry = geometry,
             Site = site,
             Capabilities = capabilities.Limited(slot.Can),
             HomePosition = slot.HomePosition ?? DefaultPositions.Home(axes),
-            ParkPosition = slot.Park.Positions.FirstOrDefault(p => p.Name == slot.Park.Name)?.Position
-                           ?? DefaultPositions.Park(axes),
+            ParkPosition = DefaultPark.Find(slot.Park, slot.Park.Name, usualPark) ?? usualPark,
             AtPark = slot.Park.AtPark,
             TrackAfterUnpark = slot.Park.TrackAfterUnpark,
             SyncLimitDegrees = slot.SyncLimitDegrees,
@@ -79,8 +80,8 @@ public static class PointingOptionsFactory
         }
         var actions = slot.LimitActions;
         // A position deleted since it was chosen leaves the mount only stopping, as GSServer does.
-        LimitPark? Park(string? name) => slot.Park.Positions.FirstOrDefault(p => p.Name == name) is { } at
-            ? new LimitPark(at.Name, at.Position)
+        LimitPark? Park(string? name) => name is not null && DefaultPark.Find(slot.Park, name, usualPark) is { } at
+            ? new LimitPark(DefaultPark.Is(name) ? DefaultPark.Name : name, at, Usual: DefaultPark.Is(name))
             : null;
         options = options with
         {

@@ -82,7 +82,7 @@ public sealed class PhoneAlertsTests : IDisposable
         SessionHarness.Until(() => _alerts.All().Any(a => a.Key == "slot1.park.done"), "the park", 60);
         var done = _alerts.All().Single(a => a.Key == "slot1.park.done");
         (done.Severity, done.Quiet, done.Slot).ShouldBe((AlertSeverity.Info, true, 1));
-        done.Message.ShouldStartWith("Parked at ");
+        done.Message.ShouldBe("Parked at Default");
     }
 
     [Fact]

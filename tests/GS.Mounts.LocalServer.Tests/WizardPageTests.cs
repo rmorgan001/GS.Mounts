@@ -22,6 +22,7 @@ using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.Pages.Wizard;
 using GS.Mounts.WebUI.ViewModels.Wizard;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
 
@@ -58,6 +59,36 @@ public sealed class WizardPageTests : IDisposable
         });
         return Page($"/mount/1/wizard?step={step}");
     }
+
+    // A step by itself, whose boxes and lists can be used.
+    private static async Task<TestRenderer> Drawn<T>(SetupWizardViewModel view) where T : IComponent
+    {
+        var page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider());
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<T>(0);
+            builder.AddAttribute(1, "View", view);
+            builder.CloseComponent();
+        });
+        return page;
+    }
+
+    private SetupWizardViewModel View() => new(_setup, _drafts, _sites, 1, () => DateTime.UtcNow);
+
+    // What the list at a place among the page's lists offers, and what is chosen in it.
+    private static async Task<(IReadOnlyList<string> Offered, string? Chosen)> List(TestRenderer page, int at)
+    {
+        var all = (await page.Read()).Elements;
+        var count = Regex.Count(all.Where(e => e.Name == "select").ElementAt(at).Inner, "<option");
+        // The options follow their list in the order they are met.
+        var options = all.SkipWhile(e => e != all.Where(l => l.Name == "select").ElementAt(at)).Skip(1).Take(count)
+            .ToList();
+        return ([.. options.Select(o => o.Inner)],
+            options.SingleOrDefault(o => o.Attributes.ContainsKey("selected"))?.Inner);
+    }
+
+    private static Task Choose(TestRenderer page, int at, string value) => page.Press(
+        all => all.Where(e => e.Name == "select").ElementAt(at), "onchange", new ChangeEventArgs { Value = value });
 
     private static Func<SlotSettings, SlotSettings> Mode(string mode) =>
         s => s with { DriverSettings = new() { ["mountType"] = mode } };
@@ -180,6 +211,50 @@ public sealed class WizardPageTests : IDisposable
         page.ShouldMatch("value=\"West\" selected");
     }
 
+    [Fact]
+    public async Task Default_can_be_chosen_in_place_of_home_for_a_new_mount()
+    {
+        var view = View();
+        using var page = await Drawn<StepHome>(view);
+        var (offered, chosen) = await List(page, 0);
+        offered[0].ShouldBe("Default (90° / 90°)");
+        chosen.ShouldBe("Park at home");
+
+        await Choose(page, 0, "Default");
+
+        page.Failures.ShouldBeEmpty();
+        view.Draft.Settings.Park.Name.ShouldBeNull();
+        (await List(page, 0)).Chosen.ShouldBe(offered[0]);
+    }
+
+    [Fact]
+    public async Task A_limit_set_to_park_starts_at_home_and_can_be_given_Default()
+    {
+        var view = View();
+        using var page = await Drawn<StepLimits>(view);
+
+        await Choose(page, 0, "Park");
+        view.Draft.Settings.LimitActions.MeridianPark.ShouldBe("Home");
+        (await List(page, 1)).Chosen.ShouldBe("Home");
+        // An import may bring other positions and no Home: the list still says what is set.
+        view.Change(s => s with { Park = s.Park with { Positions = [new("Flat", default)] } });
+        using (var again = await Drawn<StepLimits>(view)) (await List(again, 1)).Chosen.ShouldBe("Home");
+        await Choose(page, 1, "Default");
+
+        page.Failures.ShouldBeEmpty();
+        view.Draft.Settings.LimitActions.MeridianPark.ShouldBe("Default");
+        (await List(page, 1)).Chosen.ShouldBe("Default (90° / 90°)");
+    }
+
+    [Fact]
+    public async Task The_summary_says_whether_the_mount_parks_at_home_or_at_Default()
+    {
+        (await Step(5)).ShouldMatch(@"<dt>Park position</dt>\s*<dd>Park at home</dd>");
+
+        (await Step(5, s => s with { Park = s.Park with { Name = null } }))
+            .ShouldMatch(@"<dt>Park position</dt>\s*<dd>Default</dd>");
+    }
+
     [Theory]
     [InlineData("GermanPolar", true)]
     [InlineData("Polar", false)]
@@ -227,16 +302,9 @@ public sealed class WizardPageTests : IDisposable
                 GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
             }
         };
-        var view = new SetupWizardViewModel(_setup, _drafts, _sites, 1, () => DateTime.UtcNow);
+        var view = View();
         view.Answer(d => d with { ObstacleNearby = true });
-        using var page = new TestRenderer(new ServiceCollection().AddLogging().AddLocalization()
-            .BuildServiceProvider());
-        await page.Show(builder =>
-        {
-            builder.OpenComponent<StepLimits>(0);
-            builder.AddAttribute(1, nameof(StepLimits.View), view);
-            builder.CloseComponent();
-        });
+        using var page = await Drawn<StepLimits>(view);
 
         await page.Fire((await page.Read()).Elements
             .Single(e => e.Name == "button" && e.Inner.Trim() == "Use narrower limits"));

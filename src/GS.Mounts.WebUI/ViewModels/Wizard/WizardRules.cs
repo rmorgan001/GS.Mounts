@@ -25,6 +25,9 @@ namespace GS.Mounts.WebUI.ViewModels.Wizard;
 /// <summary>What the setup wizard starts a slot with, and what it saves.</summary>
 public static class WizardRules
 {
+    /// <summary>The park position Finish makes for a mount that has none.</summary>
+    public const string Home = "Home";
+
     /// <summary>Half the sidereal rate, in degrees a second.</summary>
     public const double GuideRate = 0.002089;
 
@@ -55,11 +58,14 @@ public static class WizardRules
         slot.SyncLimitDegrees, slot.GuideRates, slot.Model3D.Mount
     });
 
-    /// <summary>Park settings with one of their positions chosen, as step 3 shows it.</summary>
+    /// <summary>
+    /// Park settings whose chosen name stands for something: none is Default, and with nothing saved a name is the Home
+    /// that <see cref="ApplyTo"/> makes. A name that is no longer saved gives way to one that is.
+    /// </summary>
     public static ParkSettings Chosen(ParkSettings park) =>
-        park.Positions.Count == 0 || park.Positions.Any(p => p.Name == park.Name)
+        park.Name is null || park.Positions.Count == 0 || park.Positions.Any(p => p.Name == park.Name)
             ? park
-            : park with { Name = park.Positions.Any(p => p.Name == "Home") ? "Home" : park.Positions[0].Name };
+            : park with { Name = park.Positions.Any(p => p.Name == Home) ? Home : park.Positions[0].Name };
 
     /// <summary>See <see cref="HemisphereTurn.Move"/>.</summary>
     public static SlotSettings Move(SlotSettings draft, double from, double to, bool mirrored) =>
@@ -73,7 +79,8 @@ public static class WizardRules
     {
         return slot with
         {
-            Park = Chosen(slot.Park),
+            // A name that names nothing is Default, where the mount parks now.
+            Park = slot.Park with { Name = DefaultPark.Stored(DefaultPark.NameOf(slot.Park)) },
             Limits = slot.Limits ?? new LimitSettings(0, 15, 15),
             SyncLimitDegrees = slot.SyncLimitDegrees ?? 30
         };
@@ -86,6 +93,8 @@ public static class WizardRules
             : saved with
             {
                 DisplayName = $"GS Mount {slot}",
+                // A new mount parks at home unless Default is chosen for it, which leaves the name null.
+                Park = Chosen(saved.Park with { Name = saved.Park.Name ?? Home }),
                 // The steps do not show the GoTo side, its small move or the margin: a slot that has them keeps them.
                 Limits = (saved.Limits ?? new LimitSettings()) with
                 {
@@ -134,7 +143,8 @@ public static class WizardRules
         {
             var home = next.HomePosition
                        ?? DefaultPositions.Home(new AxisGeometry(new GeometryOptions(mode, latitude)));
-            park = park with { Positions = [new ParkPosition("Home", home)], Name = "Home" };
+            // Default, if that was chosen, stays chosen.
+            park = park with { Positions = [new ParkPosition(Home, home)], Name = park.Name is null ? null : Home };
         }
         // What belongs to the mount that was there does not go with another.
         if (latest.IsConfigured && latest.DriverId != own.DriverId)
@@ -146,8 +156,9 @@ public static class WizardRules
             };
         else if (latest.IsConfigured && mode != ModeOf(latest))
             next = next with { AutoHomeSensor = own.AutoHomeSensor };
-        // A watchdog told to park at a position that has gone parks at the chosen one.
-        if (next.Watchdog.ParkName is { } watched && park.Positions.All(p => p.Name != watched))
+        // A watchdog told to park at a position that has gone parks at the chosen one. Default has not gone.
+        if (next.Watchdog.ParkName is { } watched
+            && DefaultPark.Find(park, watched, DefaultPark.Position(mode, latitude)) is null)
             next = next with { Watchdog = next.Watchdog with { ParkName = null } };
         // The mount is taken to stand at home, not where it was last parked.
         return next with
@@ -182,6 +193,7 @@ public static class WizardRules
     /// <summary>
     /// The draft for another driver or alignment. Angles saved for one kind of mount point elsewhere on another, so
     /// park positions, home, axis travel and the limits' park choices are dropped, and come back with the saved kind.
+    /// Default is worked out for the new kind, so a choice of it stays.
     /// </summary>
     public static SlotSettings Retype(SlotSettings draft, SlotSettings saved, string? driver, AlignmentMode mode)
     {
@@ -197,18 +209,24 @@ public static class WizardRules
                 AutoHomeSensor = saved.AutoHomeSensor
             };
         var actions = draft.LimitActions;
-        static LimitAction NotPark(LimitAction action) =>
-            action == LimitAction.Park ? LimitAction.StopTracking : action;
+        static (LimitAction Action, string? Park) Left(LimitAction action, string? park) =>
+            DefaultPark.Is(park) ? (action, park)
+            : (action == LimitAction.Park ? LimitAction.StopTracking : action, null);
+        var (meridian, meridianPark) = Left(actions.Meridian, actions.MeridianPark);
+        var (horizon, horizonPark) = Left(actions.Horizon, actions.HorizonPark);
         return next with
         {
-            Park = draft.Park with { Positions = [], Name = null, TrackAfterUnpark = mode != AlignmentMode.AltAz },
+            Park = draft.Park with
+            {
+                Positions = [], Name = draft.Park.Name is null ? null : Home,
+                TrackAfterUnpark = mode != AlignmentMode.AltAz
+            },
             HomePosition = null,
             AutoHomeSensor = null,
             AxisTravel = null,
             LimitActions = actions with
             {
-                MeridianPark = null, HorizonPark = null,
-                Meridian = NotPark(actions.Meridian), Horizon = NotPark(actions.Horizon)
+                Meridian = meridian, MeridianPark = meridianPark, Horizon = horizon, HorizonPark = horizonPark
             }
         };
     }

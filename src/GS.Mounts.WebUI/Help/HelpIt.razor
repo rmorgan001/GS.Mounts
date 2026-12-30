@@ -43,7 +43,7 @@
             <li>Scegliere una montatura nel menu a sinistra, o dal suo nome nella pagina <strong>Panoramica</strong>,
                 poi <strong>Configurazione</strong>.</li>
             <li>Il simulatore è già scelto. Inserire un <strong>sito di osservazione</strong>, o sceglierne uno salvato,
-                e premere <strong>Salva</strong>. Senza un sito la montatura non può connettersi.</li>
+                e premere <strong>Salva impostazioni</strong>. Senza un sito la montatura non può connettersi.</li>
             <li>Tornare alla pagina della montatura e premere <strong>Connetti</strong>.</li>
         </ol>
     </section>
@@ -109,7 +109,7 @@
             <dt>Nome</dt>
             <dd>In cima alla prima scheda della montatura. Compare sotto il nome del Chooser.</dd>
             <dt>Tipo di montatura</dt>
-            <dd>Cambiandolo in una montatura con posizioni di parcheggio o iniziale salvate viene chiesta conferma: erano state create per il tipo precedente, quindi il salvataggio le rimuove, e un limite che parcheggiava in una di esse ferma invece l’inseguimento.</dd>
+            <dd>Cambiandolo in una montatura con posizioni di parcheggio o iniziale salvate viene chiesta conferma: erano state create per il tipo precedente, quindi il salvataggio le rimuove. Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. <strong>Default</strong> resta: è calcolata per il nuovo tipo.</dd>
             <dt>Controllo</dt>
             <dd><strong>Solo ASCOM</strong> (impostazione di una montatura nuova): gli script che usano l’API della
                 montatura possono leggerla ma non comandarla. <strong>Solo API</strong>: le applicazioni ASCOM non
@@ -120,8 +120,8 @@
             <dt>Voce</dt>
             <dd>Come viene annunciata la montatura. Con <strong>Annunci vocali</strong> selezionato (disattivato
                 all’inizio) il computer del server dice cosa fa la montatura: parcheggio, inseguimento e velocità,
-                puntamenti, lato del pilastro, sincronizzazione, parcheggio impostato, interruzione, arresto ed errori.
-                La chiama con il suo numero, per esempio <strong>1, parcheggiata</strong>. Ogni montatura ha il proprio
+                puntamenti, lato del pilastro, sincronizzazione, posizione di parcheggio impostata, interruzione, arresto ed errori.
+                La chiama con il suo numero, per esempio <strong>1, parcheggiata in Default</strong>. Ogni montatura ha il proprio
                 volume e la propria voce, scelta tra quelle installate in Windows. <strong>Prova la voce</strong>
                 permette di ascoltarle prima di salvare.</dd>
             <dt>Consenti comandi grezzi</dt>
@@ -172,15 +172,15 @@
             <dt>2. Sito di osservazione</dt>
             <dd>Scegliere un sito salvato, digitarne uno o leggerlo da un GPS. Un sito nuovo entra nell’elenco, salvo con <strong>Usa solo per questa montatura</strong>. Le longitudini ovest sono negative.</dd>
             <dt>3. Posizione iniziale e di parcheggio</dt>
-            <dd>Portare la montatura come nel disegno e confermarlo. La procedura non può verificarlo.</dd>
+            <dd>Portare la montatura come nel disegno e confermarlo. La procedura non può verificarlo. Scegliere poi la <strong>Posizione di parcheggio</strong>, cioè dove <strong>Parcheggia</strong> porta la montatura. <strong>Default</strong> è la prima dell’elenco. È integrata e non si può cambiare. Per una montatura nuova all’inizio è scelto <strong>Parcheggia in posizione iniziale</strong>: <strong>Fine</strong> la salva come posizione di nome Home, che si può cambiare in seguito. In una montatura equatoriale tedesca o altazimutale nuova le due sono lo stesso punto; in una forcella Default è 5° più in basso. Una montatura già configurata parte dalla posizione in cui parcheggia ora, Default compresa. Se una montatura non ha posizioni salvate, Fine salva Home anche quando si sceglie Default.</dd>
             <dt>4. Limiti</dt>
-            <dd>La procedura non rileva urti col pilastro o col treppiede. I limiti si disattivano solo confermando l’avviso.</dd>
+            <dd>La procedura non rileva urti col pilastro o col treppiede. I limiti si disattivano solo confermando l’avviso. Quando un limite è impostato su <strong>Parcheggia</strong>, l’elenco <strong>Parcheggia in</strong> dice dove. All’inizio è scelta Home o la prima posizione salvata; si può scegliere invece Default.</dd>
             <dt>5. Riepilogo e salvataggio</dt>
             <dd>Controllare i valori; <strong>Modifica</strong> torna a un passo. Nulla è scritto nella posizione prima di <strong>Fine</strong>, che poi propone la registrazione ASCOM se serve.</dd>
             <dt>Interrompere</dt>
             <dd>Quanto inserito è conservato per sette giorni, a ogni <strong>Avanti</strong>: <strong>Riprendi da dove eri rimasto</strong> lo recupera. <strong>Annulla</strong> lo scarta.</dd>
             <dt>Controlli della procedura guidata</dt>
-            <dd>La spunta sulla posizione home viene richiesta di nuovo dopo un cambio di driver o allineamento, quando una bozza è ripresa più tardi o la montatura è stata parcheggiata. Un limite impostato su <strong>Continua</strong> richiede la spunta dell’avvertenza. Una demoltiplica personalizzata salvata per il posto viene mostrata, da rimuovere se è un’altra montatura. Un nuovo sito oltre l’equatore converte le posizioni di parcheggio salvate: controllarle una per una.</dd>
+            <dd>La spunta sulla posizione home viene richiesta di nuovo dopo un cambio di driver o allineamento, quando una bozza è ripresa più tardi o la montatura è stata parcheggiata. Un limite impostato su <strong>Continua</strong> richiede la spunta dell’avvertenza. Una demoltiplica personalizzata salvata per il posto viene mostrata, da rimuovere se è un’altra montatura. Un nuovo sito oltre l’equatore converte le posizioni di parcheggio salvate: controllarle una per una. Un cambio di driver o allineamento elimina le posizioni di parcheggio salvate, e un limite che parcheggiava in una di esse ferma invece l’inseguimento. Default resta scelta dove è stata scelta: per Parcheggia, per un limite e per il controllo dei client.</dd>
         </dl>
     </section>
 
@@ -217,7 +217,7 @@
             <dt>Limite di inseguimento al meridiano</dt>
             <dd>Di quanto una montatura equatoriale tedesca può continuare a inseguire oltre l’angolo di inversione, 0° se non cambiato.</dd>
             <dt>Al limite del meridiano, Al limite dell’orizzonte</dt>
-            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in una posizione salvata, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando la posizione la scelta resta, e finché è scelta qui non si può eliminare. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato. Quando un limite ferma o parcheggia la montatura, il registro di sessione contiene due righe che iniziano con <samp>Limit:</samp> e dicono dove si trovava, che cosa la muoveva e, se non è stata mossa di nuovo prima, dove si è fermata.</dd>
+            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in Default o in una posizione che avete salvato, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando una posizione salvata la scelta resta, e una posizione salvata non si può eliminare finché è scelta qui. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato. Quando un limite ferma o parcheggia la montatura, il registro di sessione contiene due righe che iniziano con <samp>Limit:</samp> e dicono dove si trovava, che cosa la muoveva e, se non è stata mossa di nuovo prima, dove si è fermata.</dd>
             <dt>Applica il limite dell’orizzonte ai puntamenti</dt>
             <dd>Senza spunta, un puntamento può finire sotto l’altezza minima; che cosa fa lì l’inseguimento si sceglie sopra.</dd>
             <dt>Corsa degli assi</dt>
@@ -235,14 +235,9 @@
                 All’inizio hanno le velocità di movimento, durata 1000 ms e intervallo 1000 ms. Sono distinte dalle
                 velocità di guida sopra, usate dalle applicazioni.</dd>
             <dt>Parcheggio</dt>
-            <dd>La <strong>posizione di parcheggio</strong> è la destinazione di <strong>Parcheggia</strong>; si può
-                scegliere anche nella pagina della montatura. <strong>Aggiungi</strong>, <strong>Modifica</strong> ed
-                <strong>Elimina</strong> gestiscono le posizioni con nome, come due angoli degli assi in gradi;
-                <strong>Usa la posizione attuale</strong> le compila dalla montatura. <strong>Imposta qui il
-                parcheggio</strong> salva la posizione presente con il nome scelto, o come Default. Queste sono salvate
-                subito; la scelta e «Insegui dopo il parcheggio» con <strong>Salva</strong>. La posizione scelta di una
-                montatura parcheggiata si può cambiare solo dopo averla tolta dal parcheggio. Verificare che una
-                posizione digitata sia sicura per il proprio tubo ottico prima di parcheggiarvi.</dd>
+            <dd>La <strong>posizione di parcheggio</strong> è la destinazione di <strong>Parcheggia</strong>; si può scegliere anche nella pagina della montatura e sul telefono. <strong>Default</strong>, quella integrata, è la prima dell’elenco. <strong>Aggiungi</strong>, <strong>Modifica</strong> ed <strong>Elimina</strong> gestiscono le vostre posizioni con nome, come due angoli degli assi in gradi; <strong>Usa la posizione attuale</strong> le compila dalla montatura. <strong>Imposta qui il parcheggio</strong> salva il punto in cui si trova ora la montatura. Se è scelta una delle vostre posizioni, viene sovrascritta. Se è scelta Default, viene salvata una nuova posizione di nome Default1, poi Default2 e così via, e viene scelta; Default stessa non cambia. Il pulsante segue la posizione mostrata nell’elenco, anche se quella scelta non è ancora stata salvata. La montatura deve essere connessa; se quella scelta non è ancora salvata, non basta la connessione dal solo telefono. Quando un programma imposta la posizione di parcheggio, le stesse regole valgono per la scelta salvata. Le posizioni sono salvate subito; la scelta e «Insegui dopo lo sblocco dal parcheggio» con <strong>Salva impostazioni</strong>. Anche la scelta fatta da <strong>Imposta qui il parcheggio</strong> è salvata subito. La posizione scelta di una montatura parcheggiata si può cambiare solo dopo averla tolta dal parcheggio. Verificare che una posizione digitata sia sicura per il proprio tubo ottico prima di parcheggiarvi.</dd>
+            <dt>Default, la posizione di parcheggio integrata</dt>
+            <dd>Ogni montatura ce l’ha, e si chiama Default in tutte le lingue. I suoi angoli sono calcolati dal tipo di montatura e dalla latitudine. Una montatura equatoriale tedesca parcheggia con i contrappesi in basso e il tubo ottico puntato al polo; una forcella con il tubo orizzontale, rivolto all’equatore; una montatura altazimutale con il tubo orizzontale, rivolto a nord. Si può scegliere per Parcheggia, per un limite, per il controllo dei client, in Risincronizza, nella configurazione guidata e sul telefono. Non si può modificare, rinominare o eliminare, e nessun’altra posizione può chiamarsi Default. Se avevate salvato una vostra posizione con il nome Default, ora si chiama Default1, o porta il numero libero successivo, con gli stessi angoli. Una scelta, un limite o il controllo dei client che la usava usa ora il nuovo nome, e una montatura parcheggiata lì è ancora parcheggiata.</dd>
             <dt>GPS</dt>
             <dd>Legge un ricevitore su una porta seriale del computer del server: scegliere porta e velocità, poi
                 <strong>Leggi</strong>. <strong>Accetta</strong> inserisce latitudine, longitudine e, da GGA, quota nel
@@ -345,7 +340,7 @@
             <dt>Parcheggiata</dt>
             <dd>Finché la montatura è parcheggiata, il pulsante <strong>Parcheggia</strong> della scheda Azioni mostra un grande segno di spunta e una cornice. Lo stesso vale per <strong>Trova posizione iniziale</strong> durante la ricerca, <strong>Posizione iniziale automatica</strong> mentre è in corso e <strong>Inseguimento</strong> quando è attivo.</dd>
             <dt>Risincronizza</dt>
-            <dd>Nella scheda Azioni: comunica alla montatura che si trova nella posizione iniziale o in una delle sue posizioni di parcheggio, senza muoverla. Porta prima la montatura esattamente lì; altrimenti le posizioni mostrate saranno sbagliate. Rifiutato se la montatura è parcheggiata o in movimento; l'inseguimento si ferma un istante e poi riprende.</dd>
+            <dd>Nella scheda Azioni: comunica alla montatura che si trova nella posizione iniziale, in Default o in una delle sue posizioni di parcheggio salvate, senza muoverla. Porta prima la montatura esattamente lì; altrimenti le posizioni mostrate saranno sbagliate. Rifiutato se la montatura è parcheggiata o in movimento; l'inseguimento si ferma un istante e poi riprende.</dd>
             <dt>Info montatura</dt>
             <dd>Sotto i pulsanti Azioni, come in GSServer: ciò che la montatura dice di sé, nome, versione, passi e funzioni. I valori non riportati appaiono come --.</dd>
             <dt>Impulso di guida</dt>
@@ -503,7 +498,7 @@
             GSServer sono soltanto letti. Le posizioni di parcheggio e il sito non si possono importare mentre la
             montatura sta puntando.</p>
         <p>Il sito importato viene collegato a un sito salvato corrispondente, o salvato come «Imported from GSServer».
-            Controllare le posizioni di parcheggio importate prima di farvi affidamento.</p>
+            Controllare le posizioni di parcheggio importate prima di farvi affidamento. Una posizione che lì si chiama Default viene importata come Default1, o con il numero libero successivo, perché qui Default è integrata. Se un limite vi parcheggia, o se è quella scelta, il nuovo nome vale anche lì. Se l’altra montatura parcheggia nella Default integrata, la scelta propria di questa montatura resta.</p>
         <p>Scegliere e salvare prima il driver della montatura: posizioni di parcheggio e limiti valgono per un tipo di
             montatura e non si prendono prima, né da una forcella GSServer in modalità polare «Left». Le posizioni che ha
             solo la montatura restano, come pure un limite disattivato in GSServer. L’anteprima elenca i valori non
@@ -557,7 +552,7 @@
             <dt>Un programma terminato</dt>
             <dd>Se <strong>Rileva un programma client terminato</strong> è selezionato (lo è per impostazione predefinita), un programma che si chiude o si blocca viene rilevato entro circa un secondo anziché dopo i tempi indicati sopra: l’asse che muoveva viene fermato subito, un avviso critico indica il programma e un avviso informativo segnala che è terminato. Se la montatura resta in inseguimento o in movimento, un avviso arriva anche sul telefono (con <strong>Guasti</strong> scelto), perché un altro programma che continua a chiamare impedirebbe che venga mai parcheggiata. Si legge solo il nome del programma, mai il suo percorso. La montatura resta connessa e una montatura lasciata in inseguimento viene comunque parcheggiata dopo il tempo indicato sopra. Un programma che non si può identificare, per esempio avviato come amministratore, resta affidato alle due regole.</dd>
             <dt>Vedere che cosa sta facendo</dt>
-            <dd>La barra sotto il nome della montatura dice che cosa sta aspettando il controllo, che cosa sta facendo mentre agisce («La sorveglianza sta parcheggiando la montatura», cosa che può richiedere alcuni minuti), o che cosa ha fatto e da quanto tempo. Per parcheggiare serve una posizione di parcheggio salvata: senza, viene invece fermato l’inseguimento. Aspetta anche mentre un allineamento per deriva punta o misura, ma non mentre questo aspetta voi. Dopo aver parcheggiato, fermato l’inseguimento o un movimento, lo stato della montatura diventa ambra finché non leggete l’avviso nella pagina degli avvisi; un errore lo rende rosso. Ogni volta che si attiva, attende, avvisa o agisce, scrive nel registro di sessione della montatura una riga che inizia con «Watchdog:», con il motivo. Mentre è attiva, la barra mostra uno scudo ambra con l’ora in cui agirà («parcheggia alle 20:27») o, finché un programma continua a chiamare, quanto silenzio attende. Lo stesso scudo compare sulla pulsantiera del telefono e accanto alla montatura nella pagina Panoramica, e negli ultimi minuti diventa rosso.</dd>
+            <dd>La barra sotto il nome della montatura dice che cosa sta aspettando il controllo, che cosa sta facendo mentre agisce («La sorveglianza sta parcheggiando la montatura», cosa che può richiedere alcuni minuti), o che cosa ha fatto e da quanto tempo. Il parcheggio va alla posizione scelta in <strong>Parcheggia in</strong>. La prima scelta, <strong>La posizione di parcheggio scelta</strong>, è quella scelta nella scheda Parcheggia, ma finché nessuna posizione è salvata viene invece fermato l’inseguimento. La Home salvata dalla configurazione guidata conta come posizione salvata. Scegliete <strong>Default</strong> per far parcheggiare lì la montatura senza salvarne una. Aspetta anche mentre un allineamento per deriva punta o misura, ma non mentre questo aspetta voi. Dopo aver parcheggiato, fermato l’inseguimento o un movimento, lo stato della montatura diventa ambra finché non leggete l’avviso nella pagina degli avvisi; un errore lo rende rosso. Ogni volta che si attiva, attende, avvisa o agisce, scrive nel registro di sessione della montatura una riga che inizia con «Watchdog:», con il motivo. Mentre è attiva, la barra mostra uno scudo ambra con l’ora in cui agirà («parcheggia alle 20:27») o, finché un programma continua a chiamare, quanto silenzio attende. Lo stesso scudo compare sulla pulsantiera del telefono e accanto alla montatura nella pagina Panoramica, e negli ultimi minuti diventa rosso.</dd>
             <dt>Disattivato</dt>
             <dd>Con la scheda disattivata o il tempo vuoto non si controlla nulla. Senza il controllo dei programmi, un programma che si blocca viene rilevato dalle due regole sopra, dopo i loro tempi e non subito.</dd>
         </dl>
@@ -567,7 +562,7 @@
         <h2>Telefoni e tablet</h2>
         <p>Un telefono o un tablet della tua rete può fare da pulsantiera al telescopio: muovere la montatura, parcheggiarla e fermare tutto. Nient’altro di queste pagine viene servito alla rete. È disattivato finché non lo attivi, in tre passaggi:</p>
         <ol>
-            <li>Nella pagina <strong>Impostazioni</strong>, sotto Server, spunta <strong>Accesso dalla rete</strong>, digita tre cifre in <strong>PIN della pulsantiera</strong> e premi <strong>Salva</strong>.</li>
+            <li>Nella pagina <strong>Impostazioni</strong>, sotto Server, spunta <strong>Accesso dalla rete</strong>, digita tre cifre in <strong>PIN della pulsantiera</strong> e premi <strong>Salva impostazioni</strong>.</li>
             <li><strong>Riavvia il server.</strong> L’accesso dalla rete viene applicato solo all’avvio del server, e la pagina lo ricorda finché non è stato riavviato. Prima di allora non viene mostrato nulla per il telefono. Windows Firewall può chiedere una volta se lasciar passare il server.</li>
             <li>Nella pagina <strong>Configurazione</strong> della montatura, nel riquadro Schede visibili, spunta <strong>Accesso da telefono</strong> e salva. Ogni montatura ammette i telefoni per conto proprio, e deve essere disconnessa per cambiarlo.</li>
         </ol>

@@ -1,5 +1,6 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.WebUI.ViewModels.Wizard
 
 <p>@Text["WizardHomeIntro"]</p>
@@ -30,21 +31,16 @@
     <input type="checkbox" checked="@View.Draft.HomeConfirmed" @onchange="e => View.Answer(d => d with { HomeConfirmed = e.Value is true })" />
     @Text["WizardHomeConfirm"]
 </label>
-<label>@Text["WizardPark"]
-    <select @onchange="e => View.Change(s => s with { Park = s.Park with { Name = (string)e.Value! } })">
-        @if (View.Draft.Settings.Park.Positions.Count == 0)
-        {
-            <option value="Home" selected>@Text["WizardParkHome"]</option>
-        }
-        else
-        {
-            @foreach (var name in View.ParkNames)
+<FieldHelp About="@(Text["WizardPark"])" Note="@Text["TipWizardPark"]" Link="limits">
+    <label>@Text["WizardPark"]
+        <select @onchange="e => View.Change(s => s with { Park = s.Park with { Name = DefaultPark.Stored((string)e.Value!) } })">
+            @foreach (var choice in View.ParkChoices)
             {
-                <option value="@name" selected="@(name == View.Draft.Settings.Park.Name)">@name</option>
+                <option value="@choice.Name" selected="@(choice.Name == View.ParkName)">@(View.HomeToBeMade && choice.Name == WizardRules.Home ? Text["WizardParkHome"] : ParkText.Label(choice))</option>
             }
-        }
-    </select>
-</label>
+        </select>
+    </label>
+</FieldHelp>
 <label class="check">
     <input type="checkbox" checked="@View.Draft.Settings.Park.TrackAfterUnpark"
            @onchange="e => View.Change(s => s with { Park = s.Park with { TrackAfterUnpark = e.Value is true } })" />

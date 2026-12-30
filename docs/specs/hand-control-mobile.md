@@ -73,6 +73,10 @@ stages. This note records what each stage built, the rulings made on the way, an
 - **Rulings.**
   - The park picker's choice sets the mount's chosen park position (`ChoosePark`) before parking, because the panel has
     no "park at this position once". The spec wanted it remembered per device only.
+  - The picker lists Default first with its degrees, then the saved positions (2026-12-29; before, Default was not in
+    it, and a phone could not go back to it). Picking Default saves no name (`Park.Name` null). The button, the
+    question and "Parking to ..." call it Default in every language. With Default alone, the picker says that more
+    positions can be added on the full pages.
   - The pad is disabled while parked or slewing; limit-blocked directions are not yet disabled (the mount layer still
     stops the axis at a limit).
   - The PIN keypad's words are English only.

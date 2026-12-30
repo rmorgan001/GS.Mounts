@@ -55,8 +55,13 @@ mount, no motion. If the finished mount does not work, the user runs the wizard 
 - A picture of home for the alignment: German equatorial counterweights down, scope at the pole; fork tube level
   toward the meridian; alt-az level, pointing north in either hemisphere. The user ticks **My mount is
   in this position**.
-- Park position: **Park at home**, saved as "Home". A slot that already has park positions keeps them and its choice
-  is pre-selected. No other presets; more positions are added later on the mount's page.
+- Park position (changed 2026-12-29): **Default** is first with its degrees, then the saved positions, or **Park at
+  home** while there are none. A new mount starts at **Park at home**, saved at Finish as "Home". Home is made at Finish
+  whenever no position is saved, even with Default chosen; Default then stays chosen. More positions are added later on
+  the mount's Setup page.
+- A slot already set up keeps its positions, and its choice is pre-selected. One that parks at Default keeps it: the
+  wizard used to change it to a saved position without a word. One whose saved park name names nothing also parks at
+  Default, so it is shown as Default and stays there through Finish.
 - Track after unpark (default on for equatorial).
 
 ### 4. Limits
@@ -70,11 +75,12 @@ Limits are on (`LimitActions.On`) for every slot the wizard makes. The step show
 | Horizon (minimum altitude) | all | 0° | `Limits.MinimumAltitudeDegrees` |
 | Refuse slews below the horizon | all | on | `LimitActions.HorizonLimitsSlews` |
 | Axis travel | fork, alt-az | from the alignment | `AxisTravel` |
-| Action at meridian / horizon limit | all | Stop (Park offered, with a position) | `LimitActions.Meridian`, `Horizon` |
+| Action at meridian / horizon limit | all | Stop (Park offered, at Default or a position) | `LimitActions.Meridian`, `Horizon` |
 | Sync limit | all | 30° | `SyncLimitDegrees` |
 
 - First ask "Is anything near the mount that the scope or camera could hit?" If yes, suggest a 10–20° horizon limit
   and a smaller hour-angle window, and say the wizard cannot detect pier collisions.
+- A limit set to Park starts at Home, or at the first saved position, not at Default, which can be picked (2026-12-29).
 - Turning limits off needs the tick "I understand the mount can run into the pier or tripod".
 - Each field has a reset to default and Slot Setup's help text.
 
@@ -120,7 +126,12 @@ connecting", and links to the mount's page, PHD2, guide rates, PEC, the 3D model
   site's latitude.
 - Added 2026-12-25, from the review of those fixes: a site imported moves the positions of a driver or alignment
   left behind in the draft as well, as a site typed in does, so that they come back turned for it.
-- A watchdog park position that has gone is cleared, so the watchdog parks at the chosen one.
+- A watchdog park position that has gone is cleared, so the watchdog parks at the chosen one. One set to the
+  built-in **Default** keeps it.
+- Added 2026-12-29: a change of driver or alignment keeps Default where it is chosen, for Park, for a limit and for the
+  watchdog, as it is worked out for the new kind of mount. A limit that parked at a saved position stops tracking.
+- Because Finish makes Home, a watchdog left at the selected park position, which only stopped tracking while no
+  position was saved, parks after it.
 - A saved site typed or imported again is linked. A box that cannot be read says so and holds step 2.
 - A draft that cannot be saved or deleted stops nothing. The last page says when nothing is written to disk.
 

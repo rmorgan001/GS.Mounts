@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topozentrisch</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Parkposition</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Standard</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Nach dem Entparken nachführen</value></data>
   <data name="Limits" xml:space="preserve"><value>Grenzwerte</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Kleinste Höhe (°)</value></data>
@@ -288,7 +287,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Beim Speichern werden die Park- und Home-Positionen dieser Montierung entfernt: Sie wurden für die bisherige Einrichtung der Montierung gemacht. Wählen Sie diese wieder, um sie zu behalten.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Montierungstyp ändern? Damit ändern sich andere Einstellungen automatisch:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park- und Home-Positionen werden entfernt: Sie wurden für den bisherigen Typ gemacht.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung, und der Watchdog parkt an der üblichen Parkposition.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung. Der Client-Wächter geht auf die gewählte Parkposition zurück und beendet die Nachführung, solange keine gespeichert ist. Default bleibt: Es wird für den neuen Typ berechnet.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>Der Achsbereich wird entfernt: Seine Werte wurden für den bisherigen Typ gemacht.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>Die Montierung gilt nicht mehr als geparkt.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Gespeichert wird erst mit Speichern. Wählen Sie wieder den bisherigen Typ, um alles zurückzuholen.</value></data>
@@ -528,7 +527,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Sprachansagen</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>Sprachausgabe aktiv</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>geparkt</value></data>
+  <data name="SayParked" xml:space="preserve"><value>geparkt auf {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>geparkt</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>entparkt</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>Nachführung ein</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>Nachführung aus</value></data>
@@ -546,7 +546,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>Abbruch</value></data>
   <data name="SayStop" xml:space="preserve"><value>Stopp</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synchronisiert</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>Parkposition gesetzt</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>Parkposition {0} gesetzt</value></data>
   <data name="SayError" xml:space="preserve"><value>Fehler</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>Grenze</value></data>
   <data name="SayRefused" xml:space="preserve"><value>Fehler</value></data>
@@ -557,7 +557,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>Spirale nach außen</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>Spiralsuche gelöscht</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>Parkposition {0} gewählt</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>Standard-Parkposition gewählt</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>Parkposition {0} gespeichert</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>Parkposition {0} gelöscht</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>automatische Referenzfahrt</value></data>
@@ -779,7 +778,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintParkEdit" xml:space="preserve"><value>Diese Parkposition ändern</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>Diese Parkposition nach Rückfrage löschen</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>Eine Parkposition hinzufügen</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>Den jetzigen Stand als gewählte Parkposition speichern</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Den jetzigen Stand als gewählte Parkposition speichern. Ist Default gewählt, wird er als neue Position gespeichert, etwa Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>Den jetzigen Stand der Montierung eintragen</value></data>
   <data name="HintSave" xml:space="preserve"><value>Die Änderungen speichern</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>Nicht gespeicherte Änderungen verwerfen</value></data>
@@ -1209,7 +1208,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Welche Arten von Ereignissen angesagt werden. Entfernen Sie den Haken bei allem, was Sie nicht hören möchten.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Welche in Windows installierte Stimme für diese Montierung spricht. „Stimme testen“ probiert sie vor dem Speichern aus.</value></data>
   <data name="TipVolume" xml:space="preserve"><value>Wie laut die Ansagen dieser Montierung sind, von 0 bis 100.</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. „Standard“ ist die übliche Parkposition; benannte Positionen stehen darunter. Bei geparkter Montierung erst nach dem Entparken änderbar.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. Default ist eingebaut: Die Winkel ergeben sich aus Montierungstyp und Breite, und es lässt sich nicht ändern oder löschen. Ihre eigenen Positionen stehen darunter. Bei geparkter Montierung ist die Wahl erst nach dem Entparken änderbar.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Startet die Nachführung, sobald die Montierung entparkt wird.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>Wie tief das Teleskop höchstens zeigen darf. Schwenks darunter werden abgelehnt, Bewegungen dorthin gestoppt. „Keine Grenze“ schaltet sie aus.</value></data>
   <data name="TipHourAngleEast" xml:space="preserve"><value>Der Meridian ist die Linie von Nord nach Süd über den höchsten Teil des Himmels, auf der ein Ziel am höchsten steht. Bis zu dieser Gradzahl, bevor ein Ziel ihn erreicht, darf ein GoTo jede der beiden Seiten der Montierung nehmen; davor endet ein GoTo mit dem Gegengewicht, dem Gewicht an der Stange, nach unten. 15° sind eine Stunde. Eine deutsche Montierung, die mit dem Gegengewicht nach oben von Hand bewegt wird, hält ebenfalls bei diesem Winkel an. Eine Meldung nennt dies „east hour angle limit“.</value></data>
@@ -1222,7 +1221,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>Um wie viel Grad über „Wendewinkel westlich des Meridians“ hinaus eine deutsche Montierung einem Ziel mit dem Gegengewicht, dem Gewicht an der Stange, nach oben weiter folgen darf. Beide Winkel zusammen sind die Meridiangrenze, an der die Montierung anhält, parkt oder weiterläuft, wie Sie es wählen. Üblich 0°. 1° sind 4 Minuten. Erhöhen Sie den Wert nur, wenn das Teleskop bis dorthin von der Säule, dem Pfeiler oder Stativ unter der Montierung, frei bleibt.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>Was die Nachführung an der Meridiangrenze („Wendewinkel westlich des Meridians“ plus „Nachführgrenze am Meridian“) oder an der Achsgrenze einer Gabel- oder azimutalen Montierung tut: stoppen (üblich), nichts tun oder parken. Bei „Nichts tun“ läuft die Montierung weiter, und das Teleskop könnte an die Säule stoßen. Handbewegungen in eine Grenze stoppen immer.</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>Was die Nachführung an der Mindesthöhe tut: stoppen (üblich), nichts oder parken. Handbewegungen in eine Grenze stoppen immer.</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>Die gespeicherte Position, an der die Montierung beim Erreichen dieser Grenze parkt. Sie wird auch zur gewählten Parkposition.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>Die Position, an der die Montierung beim Erreichen dieser Grenze parkt: Default oder eine von Ihnen gespeicherte. Sie wird auch zur gewählten Parkposition.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Angehakt darf kein Schwenk unterhalb der Mindesthöhe enden.</value></data>
   <data name="TipAxis1Travel" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: wie weit Achse 1 aus der Mitte in jede Richtung drehen darf, in Grad. Alle drei Felder leer lassen für den üblichen Bereich. Eine Meldung nennt die Grenze von Achse 1 „axis 1 limit“.</value></data>
   <data name="TipAxis2Lower" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der kleinste Winkel, den Achse 2 erreichen darf, in Grad. Eine Meldung nennt dies „axis 2 limit“.</value></data>
@@ -1411,7 +1410,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipCdcPort" xml:space="preserve"><value>Der Port, auf dem der Server von Cartes du Ciel lauscht. Es ist 3292, sofern Sie ihn in Cartes du Ciel nicht geändert haben.</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>Die Rektaszension, die angefahren werden soll, in Stunden: 12.5 oder 12:30:00. Sie wird im Koordinatensystem der Montierung gelesen, das auf der Einrichtungsseite eingestellt wird.</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>Die Deklination, die angefahren werden soll, in Grad: -23.5 oder -23:30:00. Sie wird im Koordinatensystem der Montierung gelesen, das auf der Einrichtungsseite eingestellt wird.</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>Ein Name für diese Parkposition, etwa Zenit oder Abdeckung. Er erscheint in der Liste der Parkpositionen, und die Montierung kann unter diesem Namen dorthin geparkt werden.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>Ein Name für diese Parkposition, etwa Zenit oder Abdeckung. Er erscheint in der Liste der Parkpositionen, und die Montierung kann unter diesem Namen dorthin geparkt werden. Der Name Default ist durch die eingebaute Position belegt.</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>Wo die erste Achse (Rektaszension oder Azimut) an dieser Parkposition steht, in Grad. Fahren Sie die Montierung an die gewünschte Stelle und lesen Sie die Werte in der Statusleiste ab.</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>Wo die zweite Achse (Deklination oder Höhe) an dieser Parkposition steht, in Grad. Fahren Sie die Montierung an die gewünschte Stelle und lesen Sie die Werte in der Statusleiste ab.</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>Der Rechner, auf dem PHD2 läuft: 127.0.0.1, wenn er dieser Rechner ist, sonst seine Netzwerkadresse. Der Server von PHD2 muss in dessen Menü „Werkzeuge“ eingeschaltet sein.</value></data>
@@ -1606,6 +1605,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="WizardGearing" xml:space="preserve"><value>Eigene Übersetzung</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>Übersetzung der Montierung verwenden</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Entfernt die für diesen Platz gespeicherten eigenen Schritte je Umdrehung, sodass die von der Montierung gemeldeten gelten. Falsche Schritte machen jeden Schwenk, jede Parkposition und jeden Grenzwert falsch.</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. Default ist eingebaut: Die Winkel ergeben sich aus Montierungstyp und Breite, und es lässt sich nicht ändern. „In der Home-Position parken“ steht zur Wahl, solange keine Position gespeichert ist, und ist eine Position namens Home, die Sie später ändern können. Eine andere Position können Sie später auf der Seite der Montierung oder unter „Einrichtung“ wählen.</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Die eigenen Schritte entfernen</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>So eingestellt fährt die Montierung über einen Grenzwert hinaus weiter.</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>Diese Einstellungen werden nicht auf die Festplatte geschrieben und gehen verloren, wenn der Server beendet wird: siehe die Warnung auf der Übersichtsseite.</value></data>
@@ -1859,7 +1859,7 @@ Montierungen anhalten und beenden?</value></data>
     <value>Die gewählte Parkposition</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>An welcher gespeicherten Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist.</value>
+    <value>An welcher Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist; solange Sie keine Position gespeichert haben, wird stattdessen die Nachführung gestoppt. Wählen Sie Default, um dort zu parken, ohne eine zu speichern.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>In Google Maps anzeigen</value>
@@ -1956,9 +1956,6 @@ Montierungen anhalten und beenden?</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Parkposition</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>Standard</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>Keine Daten</value>
@@ -3084,7 +3081,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="PmPolarWithheld"><value>Der Polfehler wird nicht angezeigt, solange das Modell verdächtig oder seine Position nicht bestätigt ist.</value></data>
   <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus. Ost und West sind Winkel am Himmel: die Azimutschraube muss weiter drehen, um den Wert geteilt durch den Kosinus der Breite (bei 45° etwa das 1,4-Fache).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Speichern Sie eine, damit die Montierung geparkt wird.</value>
+    <value>Es ist keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Damit die Montierung geparkt wird, wählen Sie hier Default oder speichern Sie eine Position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Überwachung aktiv · parkt um {0}</value>

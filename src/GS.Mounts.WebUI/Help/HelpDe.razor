@@ -43,7 +43,7 @@
             <li>Wählen Sie eine Montierung links im Menü oder über ihren Namen auf der Seite
                 <strong>Übersicht</strong>, dann <strong>Einrichtung</strong>.</li>
             <li>Der Simulator ist bereits ausgewählt. Geben Sie einen <strong>Beobachtungsort</strong> ein oder wählen
-                Sie einen gespeicherten und drücken Sie <strong>Speichern</strong>. Ohne Standort kann sich eine
+                Sie einen gespeicherten und drücken Sie <strong>Einstellungen speichern</strong>. Ohne Standort kann sich eine
                 Montierung nicht verbinden.</li>
             <li>Kehren Sie zur Seite der Montierung zurück und drücken Sie <strong>Verbinden</strong>.</li>
         </ol>
@@ -110,7 +110,7 @@
             <dt>Name</dt>
             <dd>Oben in der ersten Karte der Montierung. Er steht unter dem Chooser-Namen.</dd>
             <dt>Montierungstyp</dt>
-            <dd>Bei einer Montierung mit gespeicherten Park- oder Home-Positionen wird vor dem Ändern nachgefragt: Sie wurden für den bisherigen Typ gemacht, daher werden sie beim Speichern entfernt, und eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung.</dd>
+            <dd>Bei einer Montierung mit gespeicherten Park- oder Home-Positionen wird vor dem Ändern nachgefragt: Sie wurden für den bisherigen Typ gemacht, daher werden sie beim Speichern entfernt. Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung. Der Wächter geht auf die gewählte Parkposition zurück und beendet die Nachführung, solange keine gespeichert ist. <strong>Default</strong> bleibt: Es wird für den neuen Typ berechnet.</dd>
             <dt>Steuerung</dt>
             <dd><strong>Nur ASCOM</strong> (Voreinstellung einer neuen Montierung): Skripte über die Montierungs-API
                 dürfen die Montierung lesen, aber nicht steuern. <strong>Nur API</strong>: ASCOM-Anwendungen können sie
@@ -121,7 +121,7 @@
             <dt>Stimme</dt>
             <dd>Wie die Montierung angesagt wird. Ist <strong>Sprachansagen</strong> angehakt (anfangs aus), sagt der
                 Servercomputer, was diese Montierung tut: Parken, Nachführung und deren Rate, Schwenks, Säulenseite,
-                Synchronisation, Parkposition gesetzt, Abbruch, Stopp und Fehler. Er nennt die Montierung bei ihrer Nummer, etwa <strong>1, geparkt</strong>. Jede Montierung hat ihre
+                Synchronisation, Parkposition gesetzt, Abbruch, Stopp und Fehler. Er nennt die Montierung bei ihrer Nummer, etwa <strong>1, geparkt auf Default</strong>. Jede Montierung hat ihre
                 eigene Lautstärke und ihre eigene Stimme, gewählt unter den in Windows installierten. Mit
                 <strong>Stimme testen</strong> hören Sie sie vor dem Speichern.</dd>
             <dt>Rohbefehle erlauben</dt>
@@ -173,15 +173,15 @@
             <dt>2. Beobachtungsort</dt>
             <dd>Einen gespeicherten Ort wählen, einen eingeben oder von einem GPS lesen. Ein neuer Ort kommt in die Ortsliste, außer wenn <strong>Nur für diese Montierung verwenden</strong> angehakt ist. Westliche Längen sind negativ.</dd>
             <dt>3. Home- und Parkposition</dt>
-            <dd>Die Montierung so stellen, wie das Bild zeigt, und das bestätigen. Der Assistent kann es nicht prüfen.</dd>
+            <dd>Die Montierung so stellen, wie das Bild zeigt, und das bestätigen. Der Assistent kann es nicht prüfen. Dann die <strong>Parkposition</strong> wählen, also wohin <strong>Parken</strong> die Montierung fährt. <strong>Default</strong> steht als Erstes in der Liste. Es ist eingebaut und lässt sich nicht ändern. Bei einer neuen Montierung ist zunächst <strong>In der Home-Position parken</strong> gewählt: <strong>Fertigstellen</strong> speichert sie als Position namens Home, die Sie später ändern können. Bei einer neuen deutschen oder azimutalen Montierung sind beide derselbe Ort; bei einer Gabel liegt Default 5° tiefer. Eine schon eingerichtete Montierung beginnt mit der Position, an der sie jetzt parkt, auch wenn das Default ist. Hat eine Montierung keine gespeicherte Position, speichert Fertigstellen Home auch dann, wenn Sie Default wählen.</dd>
             <dt>4. Grenzen</dt>
-            <dd>Eine Kollision mit Säule oder Stativ erkennt der Assistent nicht. Die Grenzen lassen sich nur mit bestätigter Warnung abschalten.</dd>
+            <dd>Eine Kollision mit Säule oder Stativ erkennt der Assistent nicht. Die Grenzen lassen sich nur mit bestätigter Warnung abschalten. Steht eine Grenze auf <strong>Parken</strong>, sagt die Liste <strong>Parken auf</strong>, wo. Zunächst ist Home oder die erste gespeicherte Position gewählt; stattdessen lässt sich Default wählen.</dd>
             <dt>5. Zusammenfassung und Speichern</dt>
             <dd>Die Werte prüfen; <strong>Ändern</strong> führt zu einem Schritt zurück. Erst <strong>Fertigstellen</strong> schreibt in den Platz und bietet bei Bedarf die ASCOM-Registrierung an.</dd>
             <dt>Unterbrechen</dt>
             <dd>Die Eingaben werden bei jedem <strong>Weiter</strong> sieben Tage aufbewahrt: <strong>Dort weitermachen, wo Sie aufgehört haben</strong> holt sie zurück. <strong>Abbrechen</strong> verwirft sie.</dd>
             <dt>Prüfungen des Assistenten</dt>
-            <dd>Der Haken zur Ausgangsstellung wird nach einem Wechsel von Treiber oder Ausrichtung erneut verlangt, ebenso wenn ein Entwurf später fortgesetzt wird oder die Montierung geparkt wurde. Ein Grenzwert auf <strong>Weiterlaufen</strong> erfordert den Haken zur Warnung. Eine für den Platz gespeicherte eigene Übersetzung wird angezeigt und kann entfernt werden, falls es eine andere Montierung ist. Ein neuer Standort jenseits des Äquators rechnet die gespeicherten Parkpositionen um: Prüfen Sie jede.</dd>
+            <dd>Der Haken zur Ausgangsstellung wird nach einem Wechsel von Treiber oder Ausrichtung erneut verlangt, ebenso wenn ein Entwurf später fortgesetzt wird oder die Montierung geparkt wurde. Ein Grenzwert auf <strong>Weiterlaufen</strong> erfordert den Haken zur Warnung. Eine für den Platz gespeicherte eigene Übersetzung wird angezeigt und kann entfernt werden, falls es eine andere Montierung ist. Ein neuer Standort jenseits des Äquators rechnet die gespeicherten Parkpositionen um: Prüfen Sie jede. Ein Wechsel von Treiber oder Ausrichtung verwirft die gespeicherten Parkpositionen, und eine Grenze, die an einer davon parkte, stoppt stattdessen die Nachführung. Default bleibt gewählt, wo Sie es gewählt haben: für Parken, für eine Grenze und für den Wächter.</dd>
         </dl>
     </section>
 
@@ -217,7 +217,7 @@
             <dt>Nachführgrenze am Meridian</dt>
             <dd>Wie weit eine deutsche Montierung über den Wendewinkel hinaus nachführen darf, 0°, falls nicht geändert.</dd>
             <dt>An der Meridiangrenze, An der Horizontgrenze</dt>
-            <dd>Was die Nachführung dort tut: <strong>Nachführung stoppen</strong> (üblich), <strong>Nichts tun</strong> oder <strong>Parken</strong> auf einer gespeicherten Position, die damit zur gewählten Parkposition wird. Ein vorher gegebener Stopp oder Abbruch verhindert das Parken; beim Umbenennen der Position bleibt die Wahl erhalten, und solange sie hier gewählt ist, lässt sie sich nicht löschen. Die Meridianwahl gilt auch für die Achsgrenzen von Gabel- und azimutalen Montierungen. Handbewegungen in eine Grenze werden immer angehalten. Wenn eine Grenze die Montierung anhält oder parkt, stehen im Sitzungsprotokoll zwei Zeilen, die mit <samp>Limit:</samp> beginnen und sagen, wo sie war, was sie bewegte und, falls sie nicht vorher wieder bewegt wurde, wo sie zur Ruhe kam.</dd>
+            <dd>Was die Nachführung dort tut: <strong>Nachführung stoppen</strong> (üblich), <strong>Nichts tun</strong> oder <strong>Parken</strong> auf Default oder auf einer von Ihnen gespeicherten Position, die damit zur gewählten Parkposition wird. Ein vorher gegebener Stopp oder Abbruch verhindert das Parken; beim Umbenennen einer gespeicherten Position bleibt die Wahl erhalten, und solange eine gespeicherte Position hier gewählt ist, lässt sie sich nicht löschen. Die Meridianwahl gilt auch für die Achsgrenzen von Gabel- und azimutalen Montierungen. Handbewegungen in eine Grenze werden immer angehalten. Wenn eine Grenze die Montierung anhält oder parkt, stehen im Sitzungsprotokoll zwei Zeilen, die mit <samp>Limit:</samp> beginnen und sagen, wo sie war, was sie bewegte und, falls sie nicht vorher wieder bewegt wurde, wo sie zur Ruhe kam.</dd>
             <dt>Horizontgrenze auch beim Schwenken</dt>
             <dd>Ohne Haken darf ein Schwenk unter der kleinsten Höhe enden; was die Nachführung dort tut, wird oben gewählt.</dd>
             <dt>Achsbereich</dt>
@@ -235,14 +235,9 @@
                 Bewegungsraten, 1000 ms lang mit 1000 ms Pause. Sie sind unabhängig von den Korrekturraten oben, mit
                 denen Anwendungen korrigieren.</dd>
             <dt>Parken</dt>
-            <dd>Die <strong>Parkposition</strong> ist das Ziel von <strong>Parken</strong>; sie lässt sich auch auf der
-                Seite der Montierung wählen. <strong>Hinzufügen</strong>, <strong>Bearbeiten</strong> und
-                <strong>Löschen</strong> verwalten benannte Positionen als zwei Achswinkel in Grad; <strong>Aktuelle
-                Position verwenden</strong> übernimmt sie von der Montierung. <strong>Parkposition hier
-                setzen</strong> speichert die jetzige Position unter dem gewählten Namen oder als Default. Diese werden
-                sofort gespeichert; die Auswahl und „Nach dem Entparken nachführen“ mit <strong>Speichern</strong>. Die
-                gewählte Position einer geparkten Montierung lässt sich erst nach dem Entparken ändern. Prüfen Sie, ob
-                eine eingetippte Position für Ihren Tubus sicher ist, bevor Sie dort parken.</dd>
+            <dd>Die <strong>Parkposition</strong> ist das Ziel von <strong>Parken</strong>; sie lässt sich auch auf der Seite der Montierung und auf dem Telefon wählen. <strong>Default</strong>, die eingebaute, steht als Erste in der Liste. <strong>Hinzufügen</strong>, <strong>Bearbeiten</strong> und <strong>Löschen</strong> verwalten Ihre eigenen benannten Positionen als zwei Achswinkel in Grad; <strong>Aktuelle Position verwenden</strong> übernimmt sie von der Montierung. <strong>Parkposition hier setzen</strong> speichert, wo die Montierung jetzt steht. Ist eine Ihrer eigenen Positionen gewählt, wird diese überschrieben. Ist Default gewählt, wird eine neue Position namens Default1 gespeichert, dann Default2 und so weiter, und gewählt; Default selbst ändert sich nicht. Die Schaltfläche richtet sich nach der Position, die in der Liste steht, auch wenn Sie diese Wahl noch nicht gespeichert haben. Die Montierung muss verbunden sein; ist diese Wahl noch nicht gespeichert, genügt eine Verbindung allein vom Telefon nicht. Setzt ein Programm die Parkposition, gelten dieselben Regeln für die gespeicherte Wahl. Positionen werden sofort gespeichert; die Auswahl und „Nach dem Entparken nachführen“ mit <strong>Einstellungen speichern</strong>. Auch die Wahl, die <strong>Parkposition hier setzen</strong> trifft, wird sofort gespeichert. Die gewählte Position einer geparkten Montierung lässt sich erst nach dem Entparken ändern. Prüfen Sie, ob eine eingetippte Position für Ihren Tubus sicher ist, bevor Sie dort parken.</dd>
+            <dt>Default, die eingebaute Parkposition</dt>
+            <dd>Jede Montierung hat sie, und sie heißt in jeder Sprache Default. Ihre Winkel werden aus Montierungstyp und Breite berechnet. Eine deutsche Montierung parkt mit den Gegengewichten unten und dem Tubus zum Himmelspol; eine Gabel mit waagerechtem Tubus in Richtung Äquator; eine azimutale Montierung mit waagerechtem Tubus nach Norden. Sie können sie für Parken, für eine Grenze, für den Wächter, beim Neu abgleichen, im Einrichtungsassistenten und auf dem Telefon wählen. Sie lässt sich nicht bearbeiten, umbenennen oder löschen, und keine andere Position kann Default heißen. Hatten Sie eine eigene Position unter dem Namen Default gespeichert, heißt sie jetzt Default1 oder trägt die nächste freie Nummer, mit denselben Winkeln. Eine Auswahl, eine Grenze oder der Wächter, die sie nutzten, nutzen jetzt den neuen Namen, und eine dort geparkte Montierung ist weiterhin geparkt.</dd>
             <dt>GPS</dt>
             <dd>Liest einen Empfänger an einem seriellen Anschluss des Servercomputers: Anschluss und Geschwindigkeit
                 wählen, dann <strong>Abrufen</strong>. <strong>Übernehmen</strong> trägt Breite, Länge und, aus GGA,
@@ -348,7 +343,7 @@
             <dt>Geparkt</dt>
             <dd>Solange die Montierung geparkt ist, zeigt die Schaltfläche <strong>Parken</strong> der Aktionskarte ein großes Häkchen und einen Rahmen. Ebenso <strong>Ausgangsposition suchen</strong> während der Suche, <strong>Automatische Referenzfahrt</strong> während der Fahrt und <strong>Nachführung</strong>, solange sie an ist.</dd>
             <dt>Neu abgleichen</dt>
-            <dd>In der Aktionskarte: teilt der Montierung mit, dass sie an der Home- oder einer Parkposition steht, ohne sie zu bewegen. Stellen Sie die Montierung vorher genau dorthin; sonst sind die angezeigten Positionen falsch. Bei geparkter oder bewegter Montierung wird es abgelehnt; die Nachführung wird kurz abgeschaltet und danach wieder eingeschaltet.</dd>
+            <dd>In der Aktionskarte: teilt der Montierung mit, dass sie an der Home-Position, an Default oder an einer ihrer gespeicherten Parkpositionen steht, ohne sie zu bewegen. Stellen Sie die Montierung vorher genau dorthin; sonst sind die angezeigten Positionen falsch. Bei geparkter oder bewegter Montierung wird es abgelehnt; die Nachführung wird kurz abgeschaltet und danach wieder eingeschaltet.</dd>
             <dt>Montierungsinfos</dt>
             <dd>Unter den Aktionstasten, wie der Dialog von GSServer: was die Montierung über sich meldet, etwa Name, Version, Schritte und Funktionen. Nicht Gemeldetes erscheint als --.</dd>
             <dt>Korrekturimpuls</dt>
@@ -509,7 +504,7 @@
             übernehmen</strong> drücken. Die Dateien von GSServer werden nur gelesen. Parkpositionen und Standort lassen
             sich nicht importieren, während die Montierung schwenkt.</p>
         <p>Der importierte Standort wird mit einem passenden gespeicherten verknüpft oder als „Imported from GSServer“
-            gespeichert. Prüfen Sie importierte Parkpositionen, bevor Sie sich darauf verlassen.</p>
+            gespeichert. Prüfen Sie importierte Parkpositionen, bevor Sie sich darauf verlassen. Eine Position, die dort Default heißt, wird als Default1 oder mit der nächsten freien Nummer importiert, weil Default hier eingebaut ist. Parkt eine Grenze dort oder ist es die gewählte Position, folgt das. Parkt die andere Montierung an der eingebauten Position Default, bleibt die eigene Wahl dieser Montierung.</p>
         <p>Wählen und speichern Sie zuerst den Treiber der Montierung: Parkpositionen und Grenzwerte gelten für eine
             Bauart und werden vorher nicht übernommen, ebenso wenig von einer GSServer-Gabel im Polarmodus „Left“.
             Positionen, die nur die Montierung hat, bleiben erhalten, ebenso ein in GSServer abgeschalteter Grenzwert.
@@ -563,7 +558,7 @@
             <dt>Ein beendetes Programm</dt>
             <dd>Ist <strong>Beendetes Client-Programm bemerken</strong> angekreuzt (Standard), wird ein Programm, das sich schließt oder abstürzt, nach etwa einer Sekunde bemerkt statt erst nach den obigen Zeiten: Die von ihm bewegte Achse wird sofort gestoppt, eine kritische Meldung nennt das Programm, und eine Info-Meldung sagt, dass es beendet wurde. Führt die Montierung danach noch nach oder bewegt sie sich, geht außerdem eine Warnmeldung an Ihr Telefon (wenn <strong>Störungen</strong> gewählt ist), denn ein anderes Programm, das weiter aufruft, würde verhindern, dass sie je geparkt wird. Gelesen wird nur der Name des Programms, nie sein Pfad. Die Montierung bleibt verbunden, und eine nachführende Montierung wird weiterhin nach der obigen Zeit geparkt. Ein Programm, das sich nicht erkennen lässt, etwa eines mit Administratorrechten, bleibt den beiden Regeln überlassen.</dd>
             <dt>Was er gerade tut</dt>
-            <dd>Die Leiste unter dem Namen der Montierung zeigt, worauf der Wächter wartet, was er gerade tut, während er handelt („Überwachung parkt die Montierung“, was einige Minuten dauern kann), oder was er getan hat und vor wie langer Zeit. Zum Parken braucht es eine gespeicherte Parkposition: Ohne sie wird stattdessen die Nachführung gestoppt. Er wartet auch, während eine Drift-Einnordung schwenkt oder misst, aber nicht, während sie auf Sie wartet. Nachdem er geparkt, die Nachführung oder eine Bewegung gestoppt hat, ist der Zustand der Montierung gelb, bis Sie die Meldung auf der Seite „Meldungen“ gelesen haben; ein Fehlschlag macht ihn rot. Jedes Mal, wenn er scharf wird, abwartet, warnt oder handelt, schreibt er mit Begründung eine Zeile, die mit „Watchdog:“ beginnt, ins Sitzungsprotokoll der Montierung. Solange er aktiv ist, zeigt die Leiste ein gelbes Schild mit der Uhrzeit, zu der er handelt („parkt um 20:27“), oder, solange ein Programm noch anfragt, wie lange Ruhe er abwartet. Dasselbe Schild steht auf der Handsteuerung des Telefons und neben der Montierung auf der Übersichtsseite, und in den letzten Minuten wird es rot.</dd>
+            <dd>Die Leiste unter dem Namen der Montierung zeigt, worauf der Wächter wartet, was er gerade tut, während er handelt („Überwachung parkt die Montierung“, was einige Minuten dauern kann), oder was er getan hat und vor wie langer Zeit. Geparkt wird an der unter <strong>Parken an</strong> gewählten Position. Die erste Wahl, <strong>Die gewählte Parkposition</strong>, ist die auf der Karte Parken gewählte; solange keine Position gespeichert ist, wird stattdessen die Nachführung gestoppt. Das Home, das der Einrichtungsassistent speichert, zählt als gespeicherte Position. Wählen Sie <strong>Default</strong>, damit die Montierung dort parkt, ohne dass Sie eine speichern. Er wartet auch, während eine Drift-Einnordung schwenkt oder misst, aber nicht, während sie auf Sie wartet. Nachdem er geparkt, die Nachführung oder eine Bewegung gestoppt hat, ist der Zustand der Montierung gelb, bis Sie die Meldung auf der Seite „Meldungen“ gelesen haben; ein Fehlschlag macht ihn rot. Jedes Mal, wenn er scharf wird, abwartet, warnt oder handelt, schreibt er mit Begründung eine Zeile, die mit „Watchdog:“ beginnt, ins Sitzungsprotokoll der Montierung. Solange er aktiv ist, zeigt die Leiste ein gelbes Schild mit der Uhrzeit, zu der er handelt („parkt um 20:27“), oder, solange ein Programm noch anfragt, wie lange Ruhe er abwartet. Dasselbe Schild steht auf der Handsteuerung des Telefons und neben der Montierung auf der Übersichtsseite, und in den letzten Minuten wird es rot.</dd>
             <dt>Aus</dt>
             <dd>Bei ausgeschalteter Karte oder leerer Zeit wird nichts überwacht. Ohne die Programmprüfung wird ein abgestürztes Programm von den beiden Regeln oben erfasst, nach ihren Zeiten und nicht sofort.</dd>
         </dl>
@@ -573,7 +568,7 @@
         <h2>Telefone und Tablets</h2>
         <p>Ein Telefon oder Tablet in Ihrem Netzwerk kann am Teleskop die Handsteuerung der Montierung sein: die Montierung bewegen, parken und alles anhalten. Sonst wird dem Netzwerk nichts von diesen Seiten gezeigt. Es ist aus, bis Sie es einschalten, in drei Schritten:</p>
         <ol>
-            <li>Haken Sie auf der Seite <strong>Einstellungen</strong> unter Server <strong>Netzwerkzugriff</strong> an, geben Sie bei <strong>PIN für die Handsteuerung</strong> drei Ziffern ein und drücken Sie <strong>Speichern</strong>.</li>
+            <li>Haken Sie auf der Seite <strong>Einstellungen</strong> unter Server <strong>Netzwerkzugriff</strong> an, geben Sie bei <strong>PIN für die Handsteuerung</strong> drei Ziffern ein und drücken Sie <strong>Einstellungen speichern</strong>.</li>
             <li><strong>Starten Sie den Server neu.</strong> Der Netzwerkzugriff gilt erst ab dem Start des Servers, und die Seite weist darauf hin, bis er neu gestartet wurde. Vorher wird nichts für das Telefon angezeigt. Die Windows-Firewall fragt möglicherweise einmal, ob der Server durchgelassen werden soll.</li>
             <li>Haken Sie auf der Seite <strong>Einrichtung</strong> der Montierung in der Karte Sichtbare Reiter <strong>Zugriff per Telefon</strong> an und speichern Sie. Jede Montierung lässt Telefone selbst zu, und zum Ändern muss die Montierung getrennt sein.</li>
         </ol>

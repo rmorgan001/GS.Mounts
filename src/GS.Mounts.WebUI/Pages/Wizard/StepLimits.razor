@@ -98,7 +98,7 @@
         if (double.TryParse((string?)e.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) set(value);
     }
 
-    // Parking is offered with the positions there are, the first chosen with the action.
+    // Parking is offered with Default and the positions there are, the first of those chosen with the action.
     private RenderFragment Choice(string key, LimitAction action, string? park, Action<LimitAction, string?> set) =>
         @<div>
             <label>@Text[key]
@@ -112,9 +112,14 @@
             {
                 <label>@Text["LimitParkAt"]
                     <select @onchange="e => set(LimitAction.Park, (string)e.Value!)">
-                        @foreach (var name in View.ParkNames)
+                        @* A name that is no longer there is still what is set, until another is picked. *@
+                        @if (View.ParkChoices.All(c => c.Name != park))
                         {
-                            <option value="@name" selected="@(name == park)">@name</option>
+                            <option value="@park" selected>@park</option>
+                        }
+                        @foreach (var choice in View.ParkChoices)
+                        {
+                            <option value="@choice.Name" selected="@(choice.Name == park)">@ParkText.Label(choice)</option>
                         }
                     </select>
                 </label>

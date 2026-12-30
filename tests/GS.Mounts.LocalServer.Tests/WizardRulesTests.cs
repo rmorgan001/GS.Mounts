@@ -215,20 +215,90 @@ public sealed class WizardRulesTests
         draft.Settings.SyncLimitDegrees.ShouldBe(30);
     }
 
-    [Theory]
-    [InlineData("Shed", "Home", "Home")]
-    [InlineData("Shed", "Pier", "Shed")]
-    public void An_unnamed_park_position_is_the_one_shown(string first, string second, string chosen)
+    private static SlotSettings Parks(string? chosen, params string[] names) => Saved() with
     {
-        var saved = new SlotSettings { Slot = 2, DriverId = "SkyWatcher" };
-        saved = saved with
+        Park = new ParkSettings { Positions = [.. names.Select(n => new ParkPosition(n, default))], Name = chosen }
+    };
+
+    // In a draft no name is Default, the built-in one, as it is in the settings.
+    [Fact]
+    public void A_set_up_mount_parked_at_Default_by_choice_keeps_Default()
+    {
+        var saved = Parks(null, "Shed", "Home");
+
+        var draft = WizardRules.Start(2, saved, Now);
+        var done = WizardRules.ApplyTo(draft, saved, 28.5);
+
+        draft.Settings.Park.Name.ShouldBeNull();
+        done.Park.Name.ShouldBeNull();
+        done.Park.Positions.Select(p => p.Name).ShouldBe(["Shed", "Home"]);
+    }
+
+    // Such a mount parks at Default, and the wizard does not move that unasked.
+    [Theory]
+    [InlineData]
+    [InlineData("Shed", "Home")]
+    public void A_set_up_mount_whose_chosen_name_names_nothing_goes_on_parking_at_Default(params string[] names)
+    {
+        var saved = Parks("Gone", names);
+
+        var draft = WizardRules.Start(2, saved, Now);
+
+        draft.Settings.Park.Name.ShouldBeNull();
+        WizardRules.ApplyTo(draft, saved, 28.5).Park.Name.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_new_mount_gets_Home_and_parks_there()
+    {
+        var empty = new SlotSettings { Slot = 2 };
+
+        var draft = WizardRules.Start(2, empty, Now);
+        var done = WizardRules.ApplyTo(draft, empty, 28.5);
+
+        draft.Settings.Park.Name.ShouldBe("Home");
+        done.Park.Positions.Select(p => p.Name).ShouldBe(["Home"]);
+        done.Park.Name.ShouldBe("Home");
+    }
+
+    [Fact]
+    public void Default_chosen_on_a_new_mount_is_kept()
+    {
+        var empty = new SlotSettings { Slot = 2 };
+        var draft = WizardRules.Start(2, empty, Now);
+        draft = draft with
         {
-            Park = saved.Park with
-            {
-                Positions = [new ParkPosition(first, default), new ParkPosition(second, default)], Name = null
-            }
+            Settings = draft.Settings with { Park = draft.Settings.Park with { Name = null } }
         };
 
-        WizardRules.Start(2, saved, Now).Settings.Park.Name.ShouldBe(chosen);
+        var done = WizardRules.ApplyTo(draft, empty, 28.5);
+
+        done.Park.Name.ShouldBeNull();
+        done.Park.Positions.Select(p => p.Name).ShouldBe(["Home"]);
+    }
+
+    // Default is worked out for the new kind of mount, so nothing that parks there has lost its position.
+    [Fact]
+    public void A_limit_and_the_watchdog_at_Default_survive_a_new_alignment()
+    {
+        var saved = Parks(null, "Shed") with
+        {
+            LimitActions = new LimitActionSettings
+            {
+                Meridian = LimitAction.Park, MeridianPark = "Default",
+                Horizon = LimitAction.Park, HorizonPark = "Default"
+            },
+            Watchdog = new WatchdogSettings { ParkName = "Default" }
+        };
+        var draft = WizardRules.Start(2, saved, Now);
+        draft = draft with { Settings = WizardRules.Retype(draft.Settings, saved, "SkyWatcher", AlignmentMode.Polar) };
+
+        var done = WizardRules.ApplyTo(draft, saved, 28.5);
+
+        (done.LimitActions.Meridian, done.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default"));
+        (done.LimitActions.Horizon, done.LimitActions.HorizonPark).ShouldBe((LimitAction.Park, "Default"));
+        done.Watchdog.ParkName.ShouldBe("Default");
+        done.Park.Name.ShouldBeNull();
+        done.Park.Positions.Select(p => p.Name).ShouldBe(["Home"]);
     }
 }

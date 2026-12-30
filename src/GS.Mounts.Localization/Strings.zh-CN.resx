@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>站心</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>停放位置</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>默认</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>解除停放后跟踪</value></data>
   <data name="Limits" xml:space="preserve"><value>限位</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>最低高度角（°）</value></data>
@@ -288,7 +287,7 @@
   <data name="SetupPositionsDropped" xml:space="preserve"><value>保存后将删除此赤道仪的停放位置和原点位置：它们是按之前的赤道仪设置记录的。改回原来的设置即可保留。</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>要更改赤道仪类型吗？其他设置会随之自动更改：</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>停放位置和原点位置将被删除：它们是按原来的类型记录的。</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪，看门狗则停放到常用停放位置。</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪。看门狗恢复为所选停放位置，在没有已保存的位置时停止跟踪。Default 保留：它按新类型计算。</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>轴行程将被删除：其数值是按原来的类型设置的。</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>赤道仪不再标记为已停放。</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>按“保存”之前不会保存任何内容。改回原来的类型即可恢复。</value></data>
@@ -528,7 +527,8 @@
   <data name="VoiceAnnouncements" xml:space="preserve"><value>语音播报</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>语音已启用</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}，{1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>已停放</value></data>
+  <data name="SayParked" xml:space="preserve"><value>已停放在 {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>已停放</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>已解除停放</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>跟踪开启</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>跟踪关闭</value></data>
@@ -546,7 +546,7 @@
   <data name="SayAbort" xml:space="preserve"><value>中止</value></data>
   <data name="SayStop" xml:space="preserve"><value>停止</value></data>
   <data name="SaySynced" xml:space="preserve"><value>已同步</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>停放位置已设定</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>停放位置 {0} 已设定</value></data>
   <data name="SayError" xml:space="preserve"><value>错误</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>限位</value></data>
   <data name="SayRefused" xml:space="preserve"><value>错误</value></data>
@@ -557,7 +557,6 @@
   <data name="SaySpiralOut" xml:space="preserve"><value>螺旋向外</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>螺旋搜索已清除</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>已选择停放位置 {0}</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>已选择默认停放位置</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>已保存停放位置 {0}</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>已删除停放位置 {0}</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>自动归位</value></data>
@@ -779,7 +778,7 @@
   <data name="HintParkEdit" xml:space="preserve"><value>修改此停放位置</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>确认后删除此停放位置</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>添加停放位置</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>将当前位置保存为所选停放位置</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>将当前位置保存为所选停放位置。选定 Default 时，会保存为新位置，例如 Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>填入赤道仪当前位置</value></data>
   <data name="HintSave" xml:space="preserve"><value>保存更改</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>放弃尚未保存的更改</value></data>
@@ -1209,7 +1208,7 @@
   <data name="TipVoiceAreas" xml:space="preserve"><value>选择播报哪些类型的事件。不想听到的请取消勾选。</value></data>
   <data name="TipVoice" xml:space="preserve"><value>为本赤道仪播报的 Windows 已安装语音。保存前可用“测试语音”试听。</value></data>
   <data name="TipVolume" xml:space="preserve"><value>本赤道仪播报的音量，0 至 100。</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。“默认”为常用停放位置；命名位置列于下方。赤道仪停放中时，须解除停放后才能更改。</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改或删除。您自己的位置列于下方。赤道仪停放中时，须解除停放后才能更改选择。</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>解除停放后立即开始跟踪。</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。低于它的转向会被拒绝，运动越过时会停止。“无限制”则关闭。</value></data>
   <data name="TipHourAngleEast" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标到达子午线之前的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更早时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时手动移动的德式赤道仪也会在此角度停下。通知中称之为“east hour angle limit”。</value></data>
@@ -1222,7 +1221,7 @@
   <data name="TipTrackingLimit" xml:space="preserve"><value>配重（杆上的重物）在上方时，德式赤道仪可以越过“子午线以西翻转角”继续跟踪目标多少度。两个角度相加就是中天限制，赤道仪在此处停止、停放或继续，由您选择。通常为 0°。1° 为 4 分钟。只有当望远镜到那里为止都不会碰到立柱（赤道仪下方的柱子或三脚架）时，才可调大。</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>到达中天限制（“子午线以西翻转角”加上“中天跟踪限制”），或叉臂式、经纬仪的轴限位时跟踪的处理：停止（常用）、不处理或停放。选择“不处理”时赤道仪会继续运行，望远镜可能撞到立柱。手动移动到限位时总会停止。</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>到达最低高度时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的已保存位置。它同时成为选定的停放位置。</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的位置：Default，或您保存的某个位置。它同时成为选定的停放位置。</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>勾选后，转向不得在最低高度以下结束。</value></data>
   <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。通知中把轴 1 的限位称为“axis 1 limit”。</value></data>
   <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。通知中称之为“axis 2 limit”。</value></data>
@@ -1411,7 +1410,7 @@
   <data name="TipCdcPort" xml:space="preserve"><value>Cartes du Ciel 服务器监听的端口。除非你在 Cartes du Ciel 中改过，否则为 3292。</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>要转到的赤经，单位为小时：12.5 或 12:30:00。按赤道仪的坐标系读取，坐标系在设置页中设定。</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>要转到的赤纬，单位为度：-23.5 或 -23:30:00。按赤道仪的坐标系读取，坐标系在设置页中设定。</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>此停放位置的名称，例如“天顶”或“遮盖”。它显示在停放位置列表中，赤道仪可按名称停放到这里。</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>此停放位置的名称，例如“天顶”或“遮盖”。它显示在停放位置列表中，赤道仪可按名称停放到这里。Default 这个名称已由内置位置使用。</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>此停放位置第一轴（赤经或方位）所在的角度，单位为度。先把赤道仪转到想要的位置，再从状态栏读取数值。</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>此停放位置第二轴（赤纬或高度）所在的角度，单位为度。先把赤道仪转到想要的位置，再从状态栏读取数值。</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>运行 PHD2 的计算机：在本机时填 127.0.0.1，否则填其网络地址。必须在 PHD2 的“工具”菜单中打开其服务器。</value></data>
@@ -1606,6 +1605,7 @@
   <data name="WizardGearing" xml:space="preserve"><value>自定义传动</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>使用赤道仪自身的传动</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>删除为此位置保存的自定义每圈步数，改用赤道仪报告的步数。步数错误会使每次指向、停放位置和限位都出错。</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改。“停放在原点”在尚未保存任何位置时提供，它是名为 Home 的位置，以后可以更改。以后可在赤道仪页面或“设置”中选择其他位置。</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>删除自定义步数</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>按此设置，赤道仪越过限位后会继续运动。</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看“概览”页面上的警告。</value></data>
@@ -1859,7 +1859,7 @@
     <value>所选的停靠位置</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>停靠到哪个已保存的停靠位置。第一项是在「停靠」卡片上为此赤道仪选定的位置。</value>
+    <value>停靠到哪个停靠位置。第一项是在“停放”卡片上为此赤道仪选定的位置；尚未保存任何位置时，改为停止跟踪。选择 Default 即可停靠到那里，无需保存位置。</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>在 Google 地图中显示</value>
@@ -1956,9 +1956,6 @@
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>停放位置</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>默认</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>无数据</value>
@@ -3084,7 +3081,7 @@
   <data name="PmPolarWithheld"><value>模型可疑或位置未确认时不显示极轴误差。</value></data>
   <data name="PmHelpPolarError"><value>± 是两倍标准误差，并计入增加同步次数也无法平均掉的误差，如周期误差和回差（系统误差下限设置）。数值很可能在此范围内。它以真天极为基准。东西方向是天球上的角度：方位螺丝需要转得更多，即该数值除以纬度的余弦（45° 时约为 1.4 倍）。</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>未保存任何停放位置，因此改为停止跟踪。保存一个停放位置后赤道仪才会停放。</value>
+    <value>没有已保存的停放位置，因此改为停止跟踪。若要停放赤道仪，请在此选择 Default，或保存一个停放位置。</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>看门狗已启用 · {0} 停放</value>

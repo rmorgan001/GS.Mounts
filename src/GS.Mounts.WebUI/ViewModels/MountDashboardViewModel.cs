@@ -103,28 +103,26 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
-    /// <summary>The mount's saved park positions.</summary>
-    public IReadOnlyList<ParkPosition> ParkPositions => State.Parking?.Positions ?? [];
+    /// <summary>The park positions to choose from: Default first, then the mount's saved ones.</summary>
+    public IReadOnlyList<ParkChoice> ParkChoices =>
+        DefaultPark.Choices(State.Parking?.Positions ?? [], State.UsualPark);
 
-    /// <summary>The position Park goes to, or empty for the mount type's usual one.</summary>
-    public string ParkName => State.Parking?.Name ?? "";
+    /// <summary>The name of the position Park goes to: <see cref="DefaultPark.Name"/> for the built-in one.</summary>
+    public string ParkName => State.Parking is { } parking ? DefaultPark.NameOf(parking) : DefaultPark.Name;
 
-    /// <summary>Chooses where Park goes; empty is the usual position.</summary>
-    public void ChoosePark(string name) => Try(() => _panel.ChoosePark(name.Length == 0 ? null : name));
+    /// <summary>Chooses where Park goes, by one of the names in <see cref="ParkChoices"/>.</summary>
+    public void ChoosePark(string name) => Try(() => _panel.ChoosePark(name));
 
     /// <summary>The ReSync dialog, which asks where the mount is, is showing.</summary>
     public bool ReSyncOpen { get; private set; }
 
-    /// <summary>What the ReSync dialog is set to: <see cref="ReSyncHome"/>, <see cref="ReSyncUsualPark"/> or "park:" and a name.</summary>
+    /// <summary>What the ReSync dialog is set to: <see cref="ReSyncHome"/>, or "park:" and a position's name.</summary>
     public string ReSyncChoice { get; set; } = ReSyncHome;
 
     /// <summary>The ReSync choice of the home position.</summary>
     public const string ReSyncHome = "home";
 
-    /// <summary>The ReSync choice of the mount type's usual park position.</summary>
-    public const string ReSyncUsualPark = "usual";
-
-    /// <summary>The ReSync choice of a named park position, before the name.</summary>
+    /// <summary>The ReSync choice of a park position, Default too, before the name.</summary>
     public const string ReSyncParkPrefix = "park:";
 
     public void OpenReSync()
@@ -150,8 +148,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var ok = Try(() =>
         {
             if (choice == ReSyncHome) _panel.ReSync(true);
-            else if (choice.StartsWith(ReSyncParkPrefix, StringComparison.Ordinal)) _panel.ReSync(false, choice[ReSyncParkPrefix.Length..]);
-            else _panel.ReSync(false);
+            else _panel.ReSync(false, choice[ReSyncParkPrefix.Length..]);
         });
         if (!ok) ReSyncOpen = true;
     }

@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentriche</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Posizione di parcheggio</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Predefinita</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Insegui dopo lo sblocco dal parcheggio</value></data>
   <data name="Limits" xml:space="preserve"><value>Limiti</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Altezza minima (°)</value></data>
@@ -288,7 +287,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Il salvataggio rimuove le posizioni di parcheggio e iniziale di questa montatura: erano state create per la montatura com’era configurata prima. Scegli di nuovo quella configurazione per conservarle.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Cambiare il tipo di montatura? Con esso cambiano automaticamente altre impostazioni:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il tipo precedente.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento, e il watchdog parcheggia nella posizione di parcheggio consueta.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per il nuovo tipo.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il tipo precedente.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La montatura non risulta più parcheggiata.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il tipo precedente per ripristinare tutto.</value></data>
@@ -528,7 +527,8 @@ Fermare le montature e uscire?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Annunci vocali</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>voce attiva</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>parcheggiata</value></data>
+  <data name="SayParked" xml:space="preserve"><value>parcheggiata in {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>parcheggiata</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>tolta dal parcheggio</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>inseguimento attivato</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>inseguimento disattivato</value></data>
@@ -546,7 +546,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>interruzione</value></data>
   <data name="SayStop" xml:space="preserve"><value>arresto</value></data>
   <data name="SaySynced" xml:space="preserve"><value>sincronizzata</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>posizione di parcheggio impostata</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>posizione di parcheggio {0} impostata</value></data>
   <data name="SayError" xml:space="preserve"><value>errore</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>limite</value></data>
   <data name="SayRefused" xml:space="preserve"><value>errore</value></data>
@@ -557,7 +557,6 @@ Fermare le montature e uscire?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spirale verso l’esterno</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>ricerca a spirale cancellata</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>posizione di parcheggio {0} scelta</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>posizione di parcheggio predefinita scelta</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>posizione di parcheggio {0} salvata</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>posizione di parcheggio {0} eliminata</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>ricerca automatica della posizione iniziale</value></data>
@@ -779,7 +778,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintParkEdit" xml:space="preserve"><value>Modifica questa posizione di parcheggio</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>Elimina questa posizione di parcheggio, dopo conferma</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>Aggiungi una posizione di parcheggio</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>Salva la posizione attuale come parcheggio scelto</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Salva la posizione attuale come parcheggio scelto. Se è scelta Default, viene salvata come nuova posizione, per esempio Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>Inserisci la posizione attuale della montatura</value></data>
   <data name="HintSave" xml:space="preserve"><value>Salva le modifiche</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>Annulla le modifiche non salvate</value></data>
@@ -1209,7 +1208,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Quali tipi di evento vengono annunciati. Togliere la spunta a ciò che non si vuole sentire.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Quale voce installata in Windows parla per questa montatura. La prova la fa ascoltare prima di salvare.</value></data>
   <data name="TipVolume" xml:space="preserve"><value>Il volume degli annunci di questa montatura, da 0 a 100.</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>Dove il parcheggio porta la montatura. «Predefinita» è la posizione abituale; quelle con nome sono elencate sotto. Con la montatura parcheggiata non si può cambiare.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Dove «Parcheggia» porta la montatura. Default è integrata: i suoi angoli derivano dal tipo di montatura e dalla latitudine, e non si può cambiare né eliminare. Le tue posizioni sono elencate sotto. Con la montatura parcheggiata la scelta si può cambiare solo dopo averla tolta dal parcheggio.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Avvia l’inseguimento non appena la montatura lascia il parcheggio.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>L’altezza minima di puntamento. I puntamenti più bassi sono rifiutati e il movimento che scende sotto viene fermato. «Nessun limite» la disattiva.</value></data>
   <data name="TipHourAngleEast" xml:space="preserve"><value>Il meridiano è la linea che va da nord a sud passando per la parte più alta del cielo, dove un bersaglio è più alto. Fino a questo numero di gradi prima che un bersaglio lo raggiunga, un GoTo può usare l’uno o l’altro lato della montatura; prima ancora, un GoTo termina con il contrappeso, il peso sulla barra, in basso. 15° sono un’ora. Anche una montatura alla tedesca mossa a mano con il contrappeso in alto si ferma a questo angolo. Una notifica chiama questo limite «east hour angle limit».</value></data>
@@ -1222,7 +1221,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>Di quanti gradi oltre «Angolo di inversione a ovest del meridiano» una montatura alla tedesca può continuare a seguire un bersaglio con il contrappeso, il peso sulla barra, in alto. I due angoli sommati sono il limite del meridiano, dove la montatura si ferma, si parcheggia o prosegue, come scegli tu. Di solito 0°. 1° sono 4 minuti. Aumentalo solo se fin lì il telescopio resta lontano dal pilastro, la colonna o il treppiede sotto la montatura.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>Cosa fa l’inseguimento al limite del meridiano («Angolo di inversione a ovest del meridiano» più «Limite di inseguimento al meridiano»), o al limite d’asse di una montatura a forcella o altazimutale: fermarsi (di solito), niente o parcheggio. Con «Nessuna azione» la montatura prosegue e il telescopio potrebbe urtare il pilastro. Il movimento manuale contro un limite si ferma sempre.</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>Cosa fa l’inseguimento all’altezza minima: fermarsi (di solito), niente o parcheggio. Il movimento manuale contro un limite si ferma sempre.</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>La posizione salvata in cui la montatura parcheggia a questo limite. Diventa anche la posizione di parcheggio scelta.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>La posizione in cui la montatura parcheggia a questo limite: Default, o una che hai salvato. Diventa anche la posizione di parcheggio scelta.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Se spuntato, un puntamento non può terminare sotto l’altezza minima.</value></data>
   <data name="TipAxis1Travel" xml:space="preserve"><value>Solo montature a forcella e altazimutali: di quanto l’asse 1 può ruotare per lato dal centro, in gradi. Lasciare vuote le tre caselle per la corsa abituale. Una notifica chiama il limite dell’asse 1 «axis 1 limit».</value></data>
   <data name="TipAxis2Lower" xml:space="preserve"><value>Solo montature a forcella e altazimutali: l’angolo minimo raggiungibile dall’asse 2, in gradi. Una notifica chiama questo limite «axis 2 limit».</value></data>
@@ -1411,7 +1410,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TipCdcPort" xml:space="preserve"><value>La porta su cui è in ascolto il server di Cartes du Ciel. È 3292, a meno che tu non l'abbia cambiata in Cartes du Ciel.</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>L'ascensione retta da raggiungere, in ore: 12.5 oppure 12:30:00. Viene letta nel sistema di coordinate della montatura, impostato nella pagina Impostazioni.</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>La declinazione da raggiungere, in gradi: -23.5 oppure -23:30:00. Viene letta nel sistema di coordinate della montatura, impostato nella pagina Impostazioni.</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>Un nome per questa posizione di parcheggio, per esempio Zenit o Copertura. Compare nell'elenco delle posizioni di parcheggio e la montatura può essere parcheggiata lì per nome.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>Un nome per questa posizione di parcheggio, per esempio Zenit o Copertura. Compare nell'elenco delle posizioni di parcheggio e la montatura può essere parcheggiata lì per nome. Il nome Default è già della posizione integrata.</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>Dove si trova il primo asse (ascensione retta o azimut) in questa posizione di parcheggio, in gradi. Porta la montatura dove vuoi, poi leggi i valori nella barra di stato.</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>Dove si trova il secondo asse (declinazione o altezza) in questa posizione di parcheggio, in gradi. Porta la montatura dove vuoi, poi leggi i valori nella barra di stato.</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>Il computer su cui gira PHD2: 127.0.0.1 se è questo, oppure il suo indirizzo di rete. Il server di PHD2 deve essere attivato nel suo menu Strumenti.</value></data>
@@ -1606,6 +1605,7 @@ Fermare le montature e uscire?</value></data>
   <data name="WizardGearing" xml:space="preserve"><value>Demoltiplica personalizzata</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>Usa la demoltiplica della montatura</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Rimuove i passi a giro personalizzati salvati per questo posto, così valgono quelli che la montatura comunica. Passi errati rendono errati ogni puntamento, posizione di parcheggio e limite.</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>Dove «Parcheggia» porta la montatura. Default è integrata: i suoi angoli derivano dal tipo di montatura e dalla latitudine, e non si può cambiare. «Parcheggia in posizione iniziale», offerto finché nessuna posizione è salvata, è una posizione di nome Home che potrai cambiare in seguito. Potrai scegliere un’altra posizione più tardi, nella pagina della montatura o in «Configurazione».</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Rimuovi i passi personalizzati</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>Così impostata, la montatura prosegue oltre un limite.</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>Queste impostazioni non vengono scritte su disco e si perdono alla chiusura del server: vedere l’avviso nella pagina Panoramica.</value></data>
@@ -1859,7 +1859,7 @@ Fermare le montature e uscire?</value></data>
     <value>La posizione di parcheggio scelta</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>In quale posizione di parcheggio salvata parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggio.</value>
+    <value>In quale posizione di parcheggio parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggia; finché non hai salvato alcuna posizione, viene invece fermato l’inseguimento. Scegli Default per parcheggiare lì senza salvarne una.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Mostra su Google Maps</value>
@@ -1956,9 +1956,6 @@ Fermare le montature e uscire?</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Posizione di parcheggio</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>predefinita</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>Nessun dato</value>
@@ -3084,7 +3081,7 @@ Fermare le montature e uscire?</value></data>
   <data name="PmPolarWithheld"><value>L’errore polare non è mostrato finché il modello è sospetto o la sua posizione non è confermata.</value></data>
   <data name="PmHelpPolarError"><value>Il ± è il doppio dell’errore standard, con un margine per gli errori che altre sincronizzazioni non eliminano, come l’errore periodico e il gioco (impostazione del limite sistematico). Il valore vi rientra molto probabilmente. È misurato dal polo vero. Est e ovest sono angoli sul cielo: la vite di azimut deve girare di più, il valore diviso per il coseno della latitudine (circa 1,4 volte a 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Nessuna posizione di parcheggio salvata: viene invece arrestato l’inseguimento. Salvarne una perché la montatura venga parcheggiata.</value>
+    <value>Nessuna posizione di parcheggio è salvata, quindi viene fermato l’inseguimento. Per far parcheggiare la montatura, scegli Default qui o salva una posizione.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Sorveglianza attiva · parcheggia alle {0}</value>

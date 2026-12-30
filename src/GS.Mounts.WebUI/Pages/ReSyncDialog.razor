@@ -3,7 +3,6 @@
 @using GS.Mounts.WebUI.Layout
 @using GS.Mounts.WebUI.ViewModels
 @using GS.Mounts.Core.Domain
-@using System.Globalization
 
 @* ReSync: tells the mount it is at Home or at a park position, without moving it. *@
 <div class="confirm-backdrop" @onkeydown="Key">
@@ -14,10 +13,7 @@
             <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncHome"
                                         checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncHome)"
                                         @onchange="e => Choose(MountDashboardViewModel.ReSyncHome)" /><span>@Text["ReSyncHome"]</span>@At(View.State.Home)</label>
-            <label class="check"><input type="radio" name="resync-to" value="@MountDashboardViewModel.ReSyncUsualPark"
-                                        checked="@(View.ReSyncChoice == MountDashboardViewModel.ReSyncUsualPark)"
-                                        @onchange="e => Choose(MountDashboardViewModel.ReSyncUsualPark)" /><span>@Text["ReSyncPark"]: @Text["DefaultPark"]</span>@At(View.State.UsualPark)</label>
-            @foreach (var park in View.ParkPositions)
+            @foreach (var park in View.ParkChoices)
             {
                 var value = MountDashboardViewModel.ReSyncParkPrefix + park.Name;
                 <label class="check"><input type="radio" name="resync-to" value="@value"
@@ -52,11 +48,10 @@
     {
         if (at is { } there)
         {
-            <span class="resync-at">X @Degrees(there.Axis1Degrees) &nbsp; Y @Degrees(there.Axis2Degrees)</span>
+            <span class="resync-at">X @ParkText.Degrees(there.Axis1Degrees) &nbsp;
+                Y @ParkText.Degrees(there.Axis2Degrees)</span>
         }
     };
-
-    private static string Degrees(double value) => value.ToString("0.##", CultureInfo.CurrentCulture) + "°";
 
     private void Choose(string choice) => View.ReSyncChoice = choice;
 

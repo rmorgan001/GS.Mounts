@@ -23,6 +23,12 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, as near as can be measured:** a stage you stop when the card says that this is as near as it can measure now shows **As near as can be measured** and counts as finished, also when you slew the mount away without pressing **Stop**. Before, it went back to **Not started**, and the card asked you to run it again.
 - **Limit notices:** a notice now says which limit stopped the mount: the east or the west hour angle limit, or axis 1 or axis 2 of a fork or altazimuth mount. The notice of a park at a limit, and a slew, move, flip or guide pulse refused because of one, say it too.
 - **Limits, session log:** two new lines that start with `Limit:` tell where the mount was when a limit stopped it, who asked, what was moving it and, unless it was moved again first, where it came to rest. The log also tells the phone and the gamepad from the web page.
+- **Default park position:** Default is now first in every list of park positions, with its angles, and can be chosen for Park, the limits, the watchdog, ReSync, the setup wizard and on the phone. It is built in, worked out from the mount type and latitude, and cannot be edited, renamed or deleted. **Set park here**, or a program's own set park, with Default chosen saves a new position, Default1, then Default2 and so on, and chooses it. A position you had saved as Default is now called Default1, or the next free number, at the same angles, and whatever used it follows. The pages and the phone call it Default in every language.
+- **Default on the phone:** the phone's hand control could not go back to Default once another park position was chosen. Now it can.
+- **Watchdog and Default:** the watchdog can park at Default when no position is saved, if you choose Default in its list. Left at **The selected park position**, it stops tracking while no position is saved, as before. The setup wizard's **Finish** saves a Home position, so after it such a watchdog parks.
+- **Setup wizard:** it offers Default, and no longer changes a mount that parks there to a saved position.
+- **Imports:** a park position called Default in GSServer or in an exported file is imported as Default1, or the next free number. An import of park positions or limits is refused if the mount's park positions have changed since its preview: read the settings again.
+- **Voice:** parking says where: "parked at Default". Setting the park position gives its name too: "park position Default1 set".
 
 ### Fixed
 
@@ -44,6 +50,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Park, the place recorded:** when a park ends, the place recorded is now the one where the mount stands, whatever park position was chosen while it was on its way. If no park position is where it stands, the mount is not recorded as parked, and a notice says so. Before, a mount that a limit or the watchdog parked where it already stood could be recorded as parked at the place chosen before, and the next connection would have taken it to be there.
 - **Park, a fork whose site is changed while it parks:** with no park position chosen, a fork mount whose site's latitude was changed while it was parking was taken at the next connection to stand at the new latitude's park position, wrong by the change of latitude. It is now taken to stand where it parked.
 - **PEC tab, switched off while a curve is playing:** if one of the curve's settings was being changed and the mount parked or unparked at that same moment, the mount could be left taking only stop commands until the server was restarted. This can no longer happen.
+- **Notice after a park:** with Default chosen it said "Parked at" with no name. It now says "Parked at Default".
 
 ## [0.1.15] - 2026-12-28
 

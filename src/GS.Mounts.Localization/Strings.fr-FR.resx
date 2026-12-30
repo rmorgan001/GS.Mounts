@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentriques</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Position de parc</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Par défaut</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Suivre après déparquage</value></data>
   <data name="Limits" xml:space="preserve"><value>Limites</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Hauteur minimale (°)</value></data>
@@ -288,7 +287,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>L’enregistrement supprime les positions de parking et d’origine de cette monture : elles ont été faites pour la monture telle qu’elle était configurée. Rechoisissez cette configuration pour les conserver.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Changer le type de monture ? D’autres réglages changent automatiquement avec lui :</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Les positions de parking et d’origine sont supprimées : elles ont été faites pour l’ancien type.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Une limite qui parquait à l’une d’elles arrête le suivi à la place, et le chien de garde parque à la position de parking habituelle.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Une limite qui parquait à l’une d’elles arrête le suivi à la place. La surveillance des clients revient à la position de parking choisie, et arrête le suivi tant qu’aucune n’est enregistrée. Default reste : elle est calculée pour le nouveau type.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La course des axes est supprimée : ses valeurs ont été faites pour l’ancien type.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La monture n’est plus marquée comme parquée.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Rien n’est enregistré avant d’appuyer sur Enregistrer. Rechoisissez l’ancien type pour tout rétablir.</value></data>
@@ -528,7 +527,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Annonces vocales</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>voix activée</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>monture parquée</value></data>
+  <data name="SayParked" xml:space="preserve"><value>monture parquée à {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>monture parquée</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>monture déparquée</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>suivi activé</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>suivi arrêté</value></data>
@@ -546,7 +546,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>abandon</value></data>
   <data name="SayStop" xml:space="preserve"><value>arrêt</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synchronisé</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>position de parc définie</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>position de parc {0} définie</value></data>
   <data name="SayError" xml:space="preserve"><value>erreur</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>limite</value></data>
   <data name="SayRefused" xml:space="preserve"><value>erreur</value></data>
@@ -557,7 +557,6 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spirale vers l’extérieur</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>recherche en spirale effacée</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>position de parc {0} choisie</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>position de parc par défaut choisie</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>position de parc {0} enregistrée</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>position de parc {0} supprimée</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>recherche automatique de l’origine</value></data>
@@ -779,7 +778,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="HintParkEdit" xml:space="preserve"><value>Modifier cette position de parc</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>Supprimer cette position de parc, après confirmation</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>Ajouter une position de parc</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>Enregistrer la position actuelle comme position de parc choisie</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Enregistrer la position actuelle comme position de parc choisie. Si Default est choisie, elle est enregistrée comme nouvelle position, par exemple Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>Reprendre la position actuelle de la monture</value></data>
   <data name="HintSave" xml:space="preserve"><value>Enregistrer les changements</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>Abandonner les changements non enregistrés</value></data>
@@ -1209,7 +1208,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Les types d’événements annoncés. Décochez ce que vous ne voulez pas entendre.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>La voix installée dans Windows qui parle pour cette monture. Le test permet de l’essayer avant d’enregistrer.</value></data>
   <data name="TipVolume" xml:space="preserve"><value>Le volume des annonces de cette monture, de 0 à 100.</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>L’endroit où la mise au parc envoie la monture. « Par défaut » est la position habituelle ; les positions nommées figurent dessous. Non modifiable tant que la monture est au parc.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>L’endroit où « Parquer » envoie la monture. Default est intégrée : ses angles viennent du type de monture et de la latitude, et elle ne peut être ni modifiée ni supprimée. Vos propres positions figurent dessous. Le choix d’une monture parquée ne peut être changé qu’après déparquage.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Démarre le suivi dès que la monture quitte le parc.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>La hauteur minimale de pointage. Les pointages en dessous sont refusés et tout mouvement qui passe dessous est arrêté. « Aucune limite » la désactive.</value></data>
   <data name="TipHourAngleEast" xml:space="preserve"><value>Le méridien est la ligne qui va du nord au sud en passant par le haut du ciel, où une cible est au plus haut. Jusqu’à ce nombre de degrés avant qu’une cible l’atteigne, un GoTo peut utiliser l’un ou l’autre côté de la monture ; plus tôt, un GoTo se termine avec le contrepoids, le poids sur la barre, en bas. 15° font une heure. Une monture allemande déplacée à la main avec le contrepoids en haut s’arrête aussi à cet angle. Une notification appelle cette limite « east hour angle limit ».</value></data>
@@ -1222,7 +1221,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipTrackingLimit" xml:space="preserve"><value>De combien de degrés au-delà de « Angle de retournement à l’ouest du méridien » une monture allemande peut continuer à suivre une cible avec le contrepoids, le poids sur la barre, en haut. Les deux angles additionnés forment la limite du méridien, où la monture s’arrête, se met au parc ou continue, selon votre choix. En général 0°. 1° fait 4 minutes. N’augmentez cette valeur que si le télescope reste à l’écart du pied, le pilier ou le trépied sous la monture, jusque-là.</value></data>
   <data name="TipMeridianAction" xml:space="preserve"><value>Ce que fait le suivi à la limite du méridien (« Angle de retournement à l’ouest du méridien » plus « Limite de suivi au méridien »), ou à la limite d’axe d’une monture à fourche ou altazimutale : arrêt (habituel), rien, ou parc. Avec « Ne rien faire », la monture continue et le télescope pourrait heurter le pied. Un mouvement manuel vers une limite s’arrête toujours.</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>Ce que fait le suivi à la hauteur minimale : arrêt (habituel), rien, ou parc. Un mouvement manuel vers une limite s’arrête toujours.</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>La position enregistrée où la monture se met au parc à cette limite. Elle devient aussi la position de parc choisie.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>La position où la monture se met au parc à cette limite : Default, ou une que vous avez enregistrée. Elle devient aussi la position de parc choisie.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Coché, un pointage ne peut pas finir sous la hauteur minimale.</value></data>
   <data name="TipAxis1Travel" xml:space="preserve"><value>Montures à fourche et altazimutales : la rotation permise de l’axe 1 de chaque côté du milieu, en degrés. Laissez les trois cases vides pour la course habituelle. Une notification appelle la limite de l’axe 1 « axis 1 limit ».</value></data>
   <data name="TipAxis2Lower" xml:space="preserve"><value>Montures à fourche et altazimutales : l’angle le plus bas que l’axe 2 peut atteindre, en degrés. Une notification appelle cette limite « axis 2 limit ».</value></data>
@@ -1411,7 +1410,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipCdcPort" xml:space="preserve"><value>Le port sur lequel le serveur de Cartes du Ciel écoute. C'est 3292, sauf si vous l'avez changé dans Cartes du Ciel.</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>L'ascension droite à rejoindre, en heures : 12.5 ou 12:30:00. Elle est lue dans le système de coordonnées de la monture, réglé sur la page Réglages.</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>La déclinaison à rejoindre, en degrés : -23.5 ou -23:30:00. Elle est lue dans le système de coordonnées de la monture, réglé sur la page Réglages.</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>Un nom pour cette position de parking, par exemple Zénith ou Housse. Il apparaît dans la liste des positions de parking, et la monture peut y être garée par son nom.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>Un nom pour cette position de parking, par exemple Zénith ou Housse. Il apparaît dans la liste des positions de parking, et la monture peut y être garée par son nom. Le nom Default est pris par la position intégrée.</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>Où se trouve le premier axe (ascension droite ou azimut) à cette position de parking, en degrés. Placez la monture où vous le voulez, puis lisez les valeurs dans la barre d'état.</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>Où se trouve le second axe (déclinaison ou hauteur) à cette position de parking, en degrés. Placez la monture où vous le voulez, puis lisez les valeurs dans la barre d'état.</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>L'ordinateur où tourne PHD2 : 127.0.0.1 si c'est celui-ci, ou son adresse réseau. Le serveur de PHD2 doit être activé dans son menu Outils.</value></data>
@@ -1606,6 +1605,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="WizardGearing" xml:space="preserve"><value>Démultiplication personnalisée</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>Utiliser la démultiplication de la monture</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Supprime les pas par tour personnalisés enregistrés pour cet emplacement, pour utiliser ceux que la monture indique. Des pas faux rendent faux chaque pointage, position de parc et limite.</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>L’endroit où « Parquer » envoie la monture. Default est intégrée : ses angles viennent du type de monture et de la latitude, et elle ne peut pas être modifiée. « Parquer à l’origine », proposé tant qu’aucune position n’est enregistrée, est une position nommée Home que vous pourrez modifier plus tard. Vous pourrez choisir une autre position plus tard, sur la page de la monture ou dans « Configuration ».</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Supprimer les pas personnalisés</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>Ainsi réglée, la monture continue au-delà d’une limite.</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>Ces réglages ne sont pas écrits sur le disque et seront perdus à la fermeture du serveur : voir l’avertissement de la page Vue d’ensemble.</value></data>
@@ -1859,7 +1859,7 @@ Arrêter les montures et quitter ?</value></data>
     <value>La position de stationnement choisie</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>À quelle position de stationnement enregistrée garer la monture. Le premier choix est celui sélectionné pour cette monture sur la carte Stationnement.</value>
+    <value>À quelle position de stationnement garer la monture. Le premier choix est celui sélectionné pour cette monture sur la carte Parquer ; tant que vous n’avez enregistré aucune position, le suivi est arrêté à la place. Choisissez Default pour y garer la monture sans rien enregistrer.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Afficher dans Google Maps</value>
@@ -1956,9 +1956,6 @@ Arrêter les montures et quitter ?</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Position de parcage</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>par défaut</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>Pas de données</value>
@@ -3084,7 +3081,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="PmPolarWithheld"><value>L’erreur polaire n’est pas affichée tant que le modèle est suspect ou que sa position n’est pas confirmée.</value></data>
   <data name="PmHelpPolarError"><value>Le ± vaut deux fois l’erreur type, avec une marge pour les erreurs que davantage de synchronisations n’éliminent pas, comme l’erreur périodique et le jeu (réglage du plancher systématique). La valeur est très probablement dans cet intervalle. Elle est mesurée depuis le pôle vrai. Est et ouest sont des angles sur le ciel : la vis d’azimut doit tourner davantage, la valeur divisée par le cosinus de la latitude (environ 1,4 fois à 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Aucune position de parcage n’est enregistrée : le suivi est arrêté à la place. Enregistrez-en une pour que la monture soit parquée.</value>
+    <value>Aucune position de parking n’est enregistrée : le suivi est donc arrêté à la place. Pour que la monture soit parquée, choisissez Default ici ou enregistrez une position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Surveillance active · parcage à {0}</value>

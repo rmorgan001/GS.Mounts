@@ -800,7 +800,7 @@ public sealed class PointingLayer : IDisposable
                     // A stop may have been asked for while the listeners were at it.
                     if (Overtaken()) return;
                     // After the raise, as what the owner saves comes back as new options, which may set it.
-                    _parkPosition = park.Position;
+                    _parkPosition = park.Usual ? UsualParkPosition : park.Position;
                     _ = Park();
                 }
             }
@@ -2060,7 +2060,13 @@ public sealed class PointingLayer : IDisposable
     /// Parks at a position other than the one chosen, as a park at a limit does. Returns at once. A park already
     /// under way keeps its own position. With a name, <see cref="ParkingAtNamed"/> says where the mount is to stand.
     /// </summary>
-    public Task ParkAt(AxisPosition position, string? name = null)
+    /// <param name="position">Where to park, in mount angles.</param>
+    /// <param name="name">The name of the position.</param>
+    /// <param name="usual">
+    /// It is the mount's own usual position, and is worked out as the park begins: what the owner saves on being told
+    /// may give a fork another latitude.
+    /// </param>
+    public Task ParkAt(AxisPosition position, string? name = null, bool usual = false)
     {
         lock (_commands)
         {
@@ -2072,7 +2078,7 @@ public sealed class PointingLayer : IDisposable
                 RequireOpen();
                 // Before the park and before the position is set, as for a park at a limit.
                 if (name is not null) RaiseParkingAtNamed(name);
-                _parkPosition = position;
+                _parkPosition = usual ? UsualParkPosition : position;
             }
             return Park();
         }
