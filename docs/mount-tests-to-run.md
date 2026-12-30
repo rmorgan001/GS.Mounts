@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 42 passed, 27 run in part, 30 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 43 passed, 28 run in part, 28 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,8 +17,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-eight have
-passed: 24 in section 1, all of section 2, the one in section 3 and two in section 4. Fifteen are run in part: ten
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-nine have
+passed: 25 in section 1, all of section 2, the one in section 3 and two in section 4. Fourteen are run in part: nine
 in section 1, three in section 4 and two in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
@@ -201,8 +201,9 @@ press **Find home**: the test moves the mount without slewing it.
   24 (Parameter 'RightAscension')". See `bug-goto-dialog.md`. On a fork (Mount 2, Simulator) no line shows and no
   counterweight is spoken of, for five targets. But five times in 45 presses, on both mounts, **GoTo** crashed the page:
   no dialog, a clock standing still, and **Stop** without effect until the page was loaded again. All five were a script's
-  clicks; twelve by mouse were fine. See `bug-goto-crashes-page.md`. Still to do: typing on another computer, and a real
-  Actions window.*
+  clicks; twelve by mouse were fine. See `bug-goto-crashes-page.md`. In a real Actions window of the desktop program, in
+  English, two targets were taken, the line fits in two rows and the buttons stayed where they were. Still to do: typing
+  on another computer, and German or French in that window.*
 - [x] **A GoTo keeps clear of the limit (new in 0.1.16).** Set **Flip Angle West of meridian (°)** to 1 and the option
   **Keep current side**, and save. Set up **Meridian test** with the west park and the target 2 minutes east: the line
   in the dialog says the GoTo will end with the counterweight up, and that the mount will turn over, because the other
@@ -277,7 +278,7 @@ press **Find home**: the test moves the mount without slewing it.
   shows the mount model as "Another model" while the summary says EQ6-R, which is what is saved. **Finish** stores the
   guide rates rounded (0.002089), so the Setup page then shows "49.9991 %" in place of 50 %.
   See `bug-wizard-model-guide-rates.md`.*
-- [ ] **The tracking limit imported from GSServer (new in 0.1.16).** In GSServer's **Limit Options** set **Tracking
+- [x] **The tracking limit imported from GSServer (new in 0.1.16).** In GSServer's **Limit Options** set **Tracking
   Limit (deg)** to 15, the highest its list offers, and tick **Turn off tracking** or **Park** for the same limit;
   with both off GSServer does nothing there and no tracking limit is imported. On a simulator's Setup page press
   **Import settings**, then **Import from GSServer**. Under **Limits** the preview has a line "Tracking past the
@@ -287,10 +288,14 @@ press **Find home**: the test moves the mount without slewing it.
   park position are those of GSServer (a position called Default there is Default1 here, or the next free number). A
   value over 15 cannot be chosen on GSServer's page; a settings file that holds one is imported as 15°, with a note, and
   an automatic test covers that.
-  *Run in part on the Simulator (Mount 1), 2026-12-30: the preview read this computer's GSServer 1.2.3.5. With both of
+  *Passed on the Simulator (Mount 1), 2026-12-30: the preview read this computer's GSServer 1.2.3.5. With both of
   GSServer's meridian options off it offers no tracking limit, and says that GSServer does nothing at its meridian limit
-  and that this mount's own choice is left as it is. Nothing was applied. Still to do: 15 with **Turn off tracking**
-  or **Park** set in GSServer.*
+  and that this mount's own choice is left as it is. Then with 15, set in GSServer's settings file for a moment, not on
+  its page: both lines were right, "Stop tracking" with **Turn off tracking** and "Park at Default1" with **Park**, and
+  no note about the tracking limit. **Park** was applied: 15°, and park at Default1.*
+  *Seen beside it: **Undo import** works straight after an import, but not once the mount has parked: "GS Mount 1's
+  settings have been changed since this import, so it is not undone". Nothing but parking had happened, and the help
+  says the undo is there until the panel is closed.*
 - [x] **A program's flip, and the log (new in 0.1.16).** Connect your imaging program to the simulator and choose
   **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
   and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
@@ -588,7 +593,11 @@ See `bug-phone-directions.md`.*
   one warning, on time; no second one after a nudge or after Abort in mid-swing. It also ended when **Limits On** was
   unticked and when the minutes were set to 0. A pop-up did come, on the Notices page though not on the mount’s own
   page, with **Show warnings as pop-up messages** on in Settings; that box is off unless ticked, so the words above are
-  right. Still to do: the phone.*
+  right.*
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a webhook to a listener on this computer in place of a
+  phone, and 2 minutes before a repeat. The message came 3 minutes 55 seconds after the slew was started. Left alone, 10
+  minutes later the limit's own message came, and none that the warning had cleared. The second time the flip was asked for
+  2 seconds after the message, and "Cleared after 3 s" followed. Still to do: a real phone.*
 - [ ] **GoTo on the phone (new in 0.1.16).** On the phone's Actions page press **GoTo** and type 12:30:00 as the right
   ascension and -23:30:00 as the declination: the phone's full keyboard comes up, with a colon and a minus sign. The
   question that follows **Slew** shows both as typed, and the slew is not refused because of how they are written.
@@ -672,6 +681,10 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   shield was seen; the red countdown and the health were not looked at in that run. Still to do: a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with two PowerShell scripts in place of NINA and the other
+  program, and a webhook to a listener on this computer in place of a phone: half a second after one was ended the warning
+  came, "powershell exited and the mount is still tracking; it is not parked while another program keeps calling". Still
+  to do: NINA, and a real phone.*
 - [x] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
   phone before it parks.
   *Passed on the Simulator (Mount 1), 2026-12-30, gone time 5 minutes and warning 4: "Parking in" with
@@ -697,7 +710,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the first half went as
   described, and the notice says "Parked at Default". The second half too, on Mount 2 (Simulator, a fork) with no saved
   position: the warning came at 3 minutes, and at 5 tracking stopped, "and no park position is saved". **Import settings**
-  was not used. The first half with NINA (3.2) went as described, with "Parked at Default". Still to do: a real mount.*
+  was not used then. The first half with NINA (3.2) went as described, with "Parked at Default". Later **Import settings**
+  from an exported file, with Park and Limits ticked, put the park choice and the limits back; it asks you to unpark
+  first, and it keeps a position the file does not have. Still to do: a real mount.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
@@ -752,6 +767,9 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
   the selected park position.
 - [ ] Apply, then park at each imported position in turn: the mount points where GS Server parked it.
 - [ ] With "Park at horizon" on in GS Server, the imported horizon limit parks there and does not just stop.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: with "Park at horizon" at the position Home and a limit of
+  10°, set in GSServer's settings file for a moment, the import gave "Park at Home" and 10°. Tracking down in the west, the
+  mount stopped at 9.998° and then parked at Home. Still to do: the real mount.*
 - [ ] Copy Park from the simulator (or another mount) onto the real mount, then park at each imported position with a
   hand on Stop: each must be where its name says, with no cable or pier strike.
 
