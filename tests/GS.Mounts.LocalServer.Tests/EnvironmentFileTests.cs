@@ -54,7 +54,7 @@ public sealed class EnvironmentFileTests : IDisposable
     }
 
     [Theory]
-    [InlineData("Robert", "R****t")]
+    [InlineData("Selene", "S****e")]
     [InlineData("Al", "Al")]
     [InlineData("", "")]
     public void A_name_keeps_its_first_and_last_letters(string name, string masked) =>
