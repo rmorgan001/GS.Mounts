@@ -43,6 +43,8 @@ public sealed class SitePushJudgingTests : IDisposable
     private readonly Site _garden;
     private readonly Site _hill;
     private readonly SlotManager _slots;
+    // Kept: a telescope that nothing holds any more is collected, and its client disconnects.
+    private readonly List<ITelescopeV4> _telescopes = [];
     private int _reached;
 
     public SitePushJudgingTests()
@@ -87,6 +89,7 @@ public sealed class SitePushJudgingTests : IDisposable
         ITelescopeV4 telescope = new Telescope1(
             new ComContext(_lifetime, _slots, _h.Monitor, _h.Settings, _h.Clock) { Sites = _h.Sites });
         telescope.Connected = true;
+        _telescopes.Add(telescope);
         return telescope;
     }
 

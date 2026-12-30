@@ -34,6 +34,8 @@ public sealed class SitePushTests : IDisposable
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 29, 16, 42, 5, TimeSpan.Zero));
     private readonly Site _garden;
     private SlotManager _slots;
+    // Kept: a telescope that nothing holds any more is collected, and its client disconnects.
+    private readonly List<ITelescopeV4> _telescopes = [];
 
     public SitePushTests()
     {
@@ -64,6 +66,7 @@ public sealed class SitePushTests : IDisposable
         ITelescopeV4 telescope = new Telescope1(
             new ComContext(_lifetime, _slots, _h.Monitor, settings ?? _h.Settings, _h.Clock) { Sites = _h.Sites });
         telescope.Connected = true;
+        _telescopes.Add(telescope);
         return telescope;
     }
 
