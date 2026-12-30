@@ -12,17 +12,37 @@ cover any of these.
 On 2026-12-30: 108 tests, 2 run in part, 106 not run. The 26 that had passed were taken out of the list that day;
 they and their notes are in this file's history. Test with release 0.1.16 or later.
 
+## Before you install 0.1.16
+
+Do the first part of these two in 0.1.15: each needs a position saved before the update. If 0.1.16 has already run on
+that computer, ask first: it goes back to the settings it kept itself, without the position you saved in 0.1.15.
+
+- [ ] **An old position called Default, on the simulator** (new in 0.1.16; begin before the update). In 0.1.15, on the
+  Setup page of a simulator set to German equatorial, press **Add** in the Park card and save a position called
+  Default with angles unlike 90 / 90. The card's **Park position** list now has two entries called Default: choose the
+  **second**, which is yours. Set **At the horizon limit** to **Park**, choose Default in its **Park at** list, which
+  has only yours, and press **Save settings**. Close the server, update and start it: the position is Default1 at the
+  same angles, chosen, and the horizon limit parks at Default1. The Notices page, on the **Server** tab, says once
+  "The saved park position Default of GS Mount 1 is now called Default1: Default is the name of the built-in park
+  position. Its angles are unchanged" (with your mount's number). Restart: there is no second notice.
+- [ ] **An old position called Default, on the real mount** (new in 0.1.16; begin before the update). In 0.1.15 save a
+  position called Default on the real mount, with angles unlike the built-in one's. In the **Park position** list of
+  the Setup page's Park card choose the **second** Default, which is yours, and press **Save settings**. With a hand
+  on the power switch, press **Park** on the mount's page, leaving the list beside it as it is. Close the server,
+  update, start it and connect: Default1 is chosen, and the mount is still parked, at the angles where it stands.
+
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. None of its new tests has been run by hand yet.
 
-1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
-2. **Work through the entries marked "new in 0.1.16".** On 2026-12-30, 70 of them are not run: 41 in section 1 (the
-   browser and the desktop window), 11 in section 2 (PHD2 and the simulator), 1 in section 3 (the N100), 6 in
-   section 4 (a phone), 6 in section 5 (the mount by day) and 5 in section 6 (the mount under the sky).
-3. **Start at the desk, in section 1,** with "The help and the tours, read as a new user", and then "Meridian test:
+1. **Start the two tests above in 0.1.15,** before anything newer runs on that computer.
+2. **Install 0.1.16,** or rebuild in Visual Studio from the same code, and finish them.
+3. **Work through the other entries marked "new in 0.1.16".** On 2026-12-30, 68 of them are not run: 40 in section 1
+   (the browser and the desktop window), 11 in section 2 (PHD2 and the simulator), 1 in section 3 (the N100), 6 in
+   section 4 (a phone), 5 in section 5 (the mount by day) and 5 in section 6 (the mount under the sky).
+4. **Start at the desk, in section 1,** with "The help and the tours, read as a new user", and then "Meridian test:
    which side each option takes".
-4. **Report what you see as you go.** Each result is recorded here with its date, and anything that fails is fixed
+5. **Report what you see as you go.** Each result is recorded here with its date, and anything that fails is fixed
    for the release after.
 
 ## 1. At the desk: the browser and the desktop window
@@ -95,14 +115,6 @@ No mount is needed. A simulator slot will do.
   Setup page still has Default chosen and the saved position is still there. Start the wizard again, choose another
   "Alignment" in step 1 and go on to step 3: Default is chosen there too. Press **Cancel** and then **Discard**:
   finishing with another alignment would delete the saved positions.
-- [ ] **An old position called Default, on the simulator** (new in 0.1.16; begin before the update). In 0.1.15, on the
-  Setup page of a simulator set to German equatorial, press **Add** in the Park card and save a position called
-  Default with angles unlike 90 / 90. The card's **Park position** list now has two entries called Default: choose the
-  **second**, which is yours. Set **At the horizon limit** to **Park**, choose Default in its **Park at** list, which
-  has only yours, and press **Save settings**. Close the server, update and start it: the position is Default1 at the
-  same angles, chosen, and the horizon limit parks at Default1. The Notices page, on the **Server** tab, says once
-  "The saved park position Default of GS Mount 1 is now called Default1: Default is the name of the built-in park
-  position. Its angles are unchanged" (with your mount's number). Restart: there is no second notice.
 
 **GoTo side near the meridian (new in 0.1.16)**
 
@@ -520,11 +532,6 @@ off, what it warned and did, and why.
   Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at Default1" and, with voice on, it says
   "parked at Default1". Close the server, start it and connect: the mount is shown as parked, at the angles where it
   stands.
-- [ ] **An old position called Default, on the real mount** (new in 0.1.16; begin before the update). In 0.1.15 save a
-  position called Default on the real mount, with angles unlike the built-in one's. In the **Park position** list of
-  the Setup page's Park card choose the **second** Default, which is yours, and press **Save settings**. With a hand
-  on the power switch, press **Park** on the mount's page, leaving the list beside it as it is. Close the server,
-  update, start it and connect: Default1 is chosen, and the mount is still parked, at the angles where it stands.
 
 **The meridian**
 
