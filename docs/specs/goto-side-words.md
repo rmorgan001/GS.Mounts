@@ -277,8 +277,8 @@ not go. Example: the flip angle is 15° and you want, or have, a tracking limit 
 2. Do the four steps above. One of the two arrows now goes on to 20°.
 3. Set “Flip Angle West of meridian” back to 15°, and save. If you forget this, the mount will follow a target to 25°,
    which is 20 minutes further than anything you have checked.
-4. If everything stayed clear, set “Meridian tracking limit” to 5°, or leave it if it is so already. If not, set it to
-   0°. Save.
+4. If everything stayed clear, set “Meridian tracking limit” to 5°, or leave it if it is so already. If anything touched
+   the pier or came too close, set it to 0°. Save.
 
 ### How do I know how my program flips?
 
