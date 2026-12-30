@@ -805,11 +805,21 @@ public sealed class DriftAlignService : IDisposable
             await _mount.SlewTo(target).WaitAsync(token).ConfigureAwait(false);
             Over("returned");
         }
-        catch (OperationCanceledException)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
             _mount.AbortSlew();
             Over("was ended");
             throw;
+        }
+        catch (OperationCanceledException)
+        {
+            bool stopping;
+            lock (_gate) stopping = _stopping;
+            // Stop aborts the slew before it ends the stage.
+            Over(stopping ? "was ended" : "was ended by another command");
+            if (stopping) throw;
+            // A park or another slew, the watchdog's park too, has taken the mount: it is not to be stopped from here.
+            throw new DriftStopException(DriftNote.MountChanged, "");
         }
         catch (Exception e)
         {

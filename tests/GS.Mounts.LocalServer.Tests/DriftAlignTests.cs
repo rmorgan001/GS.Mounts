@@ -927,6 +927,23 @@ public sealed partial class DriftAlignTests : IDisposable
         _world.DecMode.ShouldBe("Auto");
     }
 
+    // As a Park, a GoTo or the watchdog's park does: the slew ends cancelled, and not by the stage.
+    [Fact]
+    public void A_slew_that_another_command_takes_over_ends_the_stage_which_does_not_abort_that_command()
+    {
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+
+        _mount.Slew.SetCanceled();
+        Ended();
+
+        _mount.Aborts.ShouldBe(0, "what the mount does now is the other command's");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged));
+    }
+
     [Fact]
     public void Stop_while_asked_to_confirm_ends_the_stage_without_a_slew()
     {
