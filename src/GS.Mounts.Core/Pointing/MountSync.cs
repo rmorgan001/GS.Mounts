@@ -56,6 +56,12 @@ public sealed class MountSync(
     /// <summary>A sync to coordinates wrote the counters: what it measured. Runs on the syncing thread, which may hold a lock.</summary>
     public Action<SyncCapture>? Captured { get; set; }
 
+    /// <summary>
+    /// Any sync wrote the counters: the mount angles as it arrived, and those they were set to. Runs on the syncing
+    /// thread, which may hold a lock, and must not throw.
+    /// </summary>
+    public Action<AxisPosition, AxisPosition>? Applied { get; set; }
+
     private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
     // Less than an axis moves between two reads at the sidereal rate, and more than a step or two of a stationary one.
     private const double AtRestDegrees = 0.0001;
@@ -133,6 +139,7 @@ public sealed class MountSync(
             }
         });
         if (capture is not null) Captured?.Invoke(capture(current) with { CoastArcsec = coasted * 3600 });
+        Applied?.Invoke(current, target);
         if (restoreTracking) setTracking(true);
     }
 
