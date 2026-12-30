@@ -511,7 +511,7 @@ internal static class GsServerSettingsMap
         if (beyond > LimitActionSettings.LargestTrackingLimit)
         {
             values.Notes.Add($"GSServer's tracking limit of {Show(beyond)}\u00b0 is more than GS.Mounts allows: " +
-                             $"{Show(LimitActionSettings.LargestTrackingLimit)}\u00b0 was imported");
+                             $"it is imported as {Show(LimitActionSettings.LargestTrackingLimit)}\u00b0");
             beyond = LimitActionSettings.LargestTrackingLimit;
         }
         return new ImportItem(ImportGroup.Limits,

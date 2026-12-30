@@ -765,3 +765,5 @@ wording there differs from the wording above, use the words there.
   system, so that it can be matched to the line of the GoTo that follows. The GoTo dialog is filled in the coordinates
   the mount is set to. That GoTo is the user's own, and its caller is `Page`; `MeridianTest` is the caller of what the
   test itself does. The test saves no park position but, as every ReSync, where the worm's count begins (Task 16).
+- 2026-12-30: the note of a capped tracking limit ends "it is imported as 15°", and not "15° was imported" as the
+  plan had it: it is read before Apply, and also when the Limits group is not ticked (Task 15).

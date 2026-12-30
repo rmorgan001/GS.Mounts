@@ -697,7 +697,7 @@ public sealed class GsServerImportTests : IDisposable
         Group(preview, ImportGroup.Limits).Changes
             .ShouldContain(c => c.Field == "Tracking past the limit" && c.Imported == "15");
         preview.Report.Notes.ShouldContain(
-            "GSServer's tracking limit of 20° is more than GS.Mounts allows: 15° was imported");
+            "GSServer's tracking limit of 20° is more than GS.Mounts allows: it is imported as 15°");
     }
 
     [Fact]
