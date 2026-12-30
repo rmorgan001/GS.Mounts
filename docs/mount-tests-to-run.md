@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 43 passed, 28 run in part, 28 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 43 passed, 32 run in part, 24 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -18,8 +18,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
 in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Thirty-nine have
-passed: 25 in section 1, all of section 2, the one in section 3 and two in section 4. Fourteen are run in part: nine
-in section 1, three in section 4 and two in section 5. Two more, in section 1, are marked "new after
+passed: 25 in section 1, all of section 2, the one in section 3 and two in section 4. Sixteen are run in part: nine
+in section 1, three in section 4 and four in section 5. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -729,6 +729,10 @@ off, what it warned and did, and why.
   returned to the same place. No go to was tried. A power-up also assumes home, so run this again parked away from
   home.*
 - [ ] While parked, change the mount's COM port in Setup: an alert says it is no longer marked parked.
+  *Not run: a simulator has no COM port. Seen on the Simulator (Mount 1), 2026-12-30, without saving: another **Mount
+  type** asks first, names the park positions it will remove, and says that the mount is no longer marked parked. Another
+  **Driver** asks nothing: the saved park positions and the site go from the page, and no text there names the positions.
+  **Discard changes** brought all back. What **Save settings** says then was not tried.*
 - [ ] With the mount parked, save a site on the other side of the equator and connect: the mount is taken to stand
   where it was parked, not in the mirror image of it. Unpark: the park and home positions are turned then.
   *Run in part on the Simulator (Mount 1), 2026-12-30, parked away from home. A simulator starts unparked
@@ -738,10 +742,13 @@ off, what it warned and did, and why.
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
   at.*
+  *Not run on Mount 1: making it a fork removes its saved park positions. It needs a slot of its own.*
 - [ ] **Default on the real mount** (new in 0.1.16). With a hand on the power switch, choose Default in the list beside
   **Park** on the mount's page and press **Park**: a German equatorial mount goes to counterweights down, the
   telescope looking at the pole. The Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at
   Default".
+  *Run in part on the Simulator (Mount 1), 2026-12-30: from 4° off home it parked at 90°/90°, and the notice says
+  "Parked at Default". Still to do: the real mount.*
 - [ ] **Set park here with Default chosen** (new in 0.1.16). Connect and move the mount a little. On the mount's Setup
   page, choose Default and press **Set park here**: the list has a new position, Default1 (or the next free number),
   and it is chosen; Default is still there. With a hand on the power switch, press **Park** on the mount's page: the
@@ -758,6 +765,10 @@ off, what it warned and did, and why.
   camera you use, follow "Does my telescope clear the pier?" in the help, under "GoTo side near the meridian". Does
   the mount stop in step 2 with the counterweight bar about 15° above level, and does everything clear the pier and
   the tripod? Are the steps easy to follow at the mount? Note any that is not.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, at 4°/s: with the arrow still held the mount stopped by
+  itself 15.1° above level with **◀** and 15.2° with **▶**, each time with the notice
+  that a limit was passed. The up and down arrows swung the telescope to both sides of the pole, with nothing to stop them,
+  as the help says. The steps could be followed as written. Still to do: the real mount and telescope, which is the point.*
 
 **Imports**
 
@@ -765,7 +776,11 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 
 - [ ] Import from GSServer on the real mount's slot and read the preview before applying: latitude, park positions and
   the selected park position.
+  *Run in part on the Simulator (Mount 1), 2026-12-30: the preview gave the latitude, the four park positions and the
+  selected one as they stand in GSServer's settings file. Still to do: the real mount's slot.*
 - [ ] Apply, then park at each imported position in turn: the mount points where GS Server parked it.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with two positions put into GSServer's settings file for a
+  moment: it parked at exactly 0°/90° and 120°/60°, and at Home, 90°/90°. Still to do: the real mount.*
 - [ ] With "Park at horizon" on in GS Server, the imported horizon limit parks there and does not just stop.
   *Run in part on the Simulator (Mount 1), 2026-12-30: with "Park at horizon" at the position Home and a limit of
   10°, set in GSServer's settings file for a moment, the import gave "Park at Home" and 10°. Tracking down in the west, the
