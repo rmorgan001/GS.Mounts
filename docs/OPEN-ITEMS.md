@@ -19,8 +19,79 @@ fixed, and release 0.1.9: see "Tests and the clock" below.
 Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see the next
 section.
 
-Brought up to date at the end of 2026-12-25, for the owner's first test of 0.1.12 and what it found: see the next
-section.
+Brought up to date at the end of 2026-12-25, for the owner's first test of 0.1.12 and what it found: see "The owner's
+first test" below.
+
+Brought up to date on 2026-12-29, for the owner's tests of the drift alignment against PHD2's simulator and what was
+changed after them: see the next section.
+
+## Drift alignment after the hand tests of 2026-12-29
+
+The owner ran the drift alignment against a real PHD2 and its simulator, and sent a list of what to put right. The
+fixes are on the branch `goto-side`, which is not pushed. The two tests run are ticked in `mount-tests-to-run.md`, and
+what the fixes changed for a user is there as new tests.
+
+**Not done, or done otherwise than asked.** Nothing the owner still wants is left unbuilt. What differs:
+
+- Session log: PHD2's Minimum star HFD is not in it, as PHD2's server does not give it. Whether the slew is reported
+  finished before the mount is still was answered by reading the code only: a client can read "slewing" for one poll
+  more, by default 50 ms while slewing and 250 ms when idle.
+- PHD2 back without a calibration: built, and shown with a stand-in only. PHD2 loaded its calibration again after each
+  of the owner's restarts.
+- A star that will not settle: there is no further try when guiding was stopped in PHD2, when no star at all is found
+  on the first try, when PHD2 refuses a request, when the connection is lost, or when PHD2 never says that settling is
+  over. The time of the extra tries is not allowed for when the altitude star is chosen, so a star in the east may,
+  rarely, show a little under half of the error; the card then says so.
+- The message bar: a stage done on a star that showed too little is yellow, "done, but check it", not green. No button
+  is marked when **Stop** and **Measure again** are both right. PHD2's own alerts stay on a line outside the bar. Stop
+  clicked in PHD2 while a star is still looked for gives the message that PHD2 took no new picture.
+- The knob's name: the bar does not say to turn a knob when the figure is as near as can be measured, too noisy, or
+  from a star that showed too little.
+- Closing the server while the connection to PHD2 is gone and PHD2 does not answer may end the program before PHD2 is
+  told to stop.
+- A stage that was as near as can be measured and is ended by a slew counts as finished, and the card does not say
+  that the mount moved; the log does.
+
+**Not checked against a real PHD2.** The owner's runs of 2026-12-29 were with a real PHD2 and its simulator, but
+before these fixes. The fixes were tested against a stand-in written for the tests, and rest on the following. After
+each is what would be seen if it is wrong.
+
+- Guiding and settling:
+  - PHD2 says that guiding or settling has begun before it says that guiding was stopped. If not: after Stop in PHD2
+    the card tries another star instead of ending.
+  - PHD2 gives "Guiding stopped" as its reason only when Stop or Loop was clicked there, goes on guiding after a
+    settle that ran out of time, and is then found stopped or looping only if somebody ended the guiding. If not: the
+    card says that guiding was stopped in PHD2 when nobody did, with no further try.
+  - A star found again may be a better one. If PHD2 picks the same faint star on each of the three tries, all three
+    fail. The card cannot say that Minimum star HFD is the cause; it shows PHD2's own reason.
+  - Three tries take about 2 minutes more by default; this has not been timed at a mount. If longer: the note that the
+    star shows less than half of the error comes more often in the east.
+- Pictures and stars:
+  - PHD2 reports each picture once while it loops. If it reports none: every stage ends with "PHD2 took no new
+    picture". If more than once: the star may be from before the slew.
+  - PHD2 looks for a star in the picture it last reported. If not: it picks a star that is not there, and settling
+    fails.
+  - The exposure PHD2 gives stays about right while a picture is waited for. If not, as with automatic exposure or a
+    long delay between pictures: "PHD2 took no new picture" though its camera works.
+  - PHD2 answers with an error code above 0 when it finds no star, and gives its reason for losing one as text. If
+    not: a general message in place of "PHD2 found no star", or no second reason in the small print. PHD2's text is in
+    the language PHD2 is used in.
+- Calibration, and equipment not connected:
+  - PHD2 says that it is calibrating while it calibrates, and is not disturbed by being asked every 2 seconds. If not:
+    a stage could break a calibration off, or a calibration made while the card waits is poor.
+  - PHD2 cannot be calibrating while its camera or mount is disconnected. If it can: the end of a stage breaks that
+    calibration off.
+  - A PHD2 whose camera or mount is disconnected cannot move the mount, so a stage that finds it so, at the slew
+    question or at **Measure again**, ends without stopping it. Which devices PHD2's "connected" answer counts was not
+    checked either. If wrong: PHD2 still guides after the card has said it is not connected; stop it in PHD2.
+  - PHD2 does not guide without a calibration. If it does: a stage that ends leaves it guiding.
+  - PHD2 can come back from a restart with no calibration. If it never does: the message for that is never seen. One
+    whose equipment is not connected may say that it has none; the card then says that the connection was lost.
+  - A calibration made with Dec guiding off may leave declination out. Dec guiding is put back while the card waits
+    after a lost connection, but is off while it waits for the knob: the help says to press **Stop** first.
+  - Whether PHD2 marks its mount as disconnected when the GS.Mounts mount is disconnected is not known. If it does, a
+    stage ended by the loss of the mount relies on the rule that such a PHD2 is stopped. If that fails: PHD2 goes on
+    looping or guiding after the stage has ended.
 
 ## The owner's first test: ConformU on a laptop, 2026-12-25
 
@@ -184,9 +255,10 @@ its behaviour broken. Release 0.1.11 was published without these: 0.1.12 is the 
 - PEC: a mount never parked, or slewed often from its own hand control, fills the list to 64 entries. A version before
   0.1.12 run for a while on the same settings can leave a home-sensor count with an older reason.
 - Drift alignment: a connection that drops during a slew, or while acquiring or settling, still ends the stage "PHD2
-  refused a request". In the instants at the end of a measurement the card shows Adjusting with the PHD2 link off
-  until Measure again is pressed. A reconnection is tried for as long as the stage runs; a limit on it would be the
-  owner's to set.
+  refused a request". (Changed 2026-12-29: it still ends the stage, but the card now says "PHD2 could not do what it
+  was asked", with the reason and what to do.) In the instants at the end of a measurement the card shows Adjusting
+  with the PHD2 link off until Measure again is pressed. A reconnection is tried for as long as the stage runs; a
+  limit on it would be the owner's to set.
 - Pointing model: when a connection takes the folder from a worker still at work, what that worker had not saved is
   given up, and the frame comes back uncertain. If the old worker's write does not end in 10 s the mount is connected
   without the model. `LoadFrame` sets a frame aside as corrupt on any read error, so a good one held by another
@@ -422,6 +494,7 @@ held to two processor cores and to one.
   - Mount health: the spec and the code differ on a stopped Windows Time service; a fault turning Red after **Clear** in
     the same run is not counted; pulse latency has no limit in milliseconds.
   - Polar tab: altitude refraction is reported, not removed; nothing tried with PHD2 or on a mount.
+    (Changed 2026-12-29: the drift alignment was tried with PHD2 and its simulator; not on a mount.)
   - Rate fault test: its fixes were run against a stand-in only, and `stash@{1}` is left as it is.
   - Notices: the pop-out's notice button fix has not been tried in the desktop window.
   - Setup wizard and settings: the limits and the trade-off written under their findings.
@@ -432,7 +505,7 @@ held to two processor cores and to one.
   a restart at home. Health colours after a pulled cable were seen in part. Not run: the sync run and the direction to
   move for the pointing model, PEC with PHD2 and PEC playback, the phone's Wi-Fi loss and PIN change, the watchdog with
   NINA ended or suspended and its phone warnings, drift alignment with PHD2, both imports, and a restart parked away
-  from home.
+  from home. (Changed 2026-12-29: drift alignment was run with PHD2 and its simulator; not on the mount.)
 - **Performance.** The Load test on the N100 has not been run (the owner, 2026-12-24). The server has gone on changing
   since the instrumentation was built, so its figures will be of the build that is run.
 

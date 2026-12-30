@@ -132,7 +132,7 @@ Implementation notes
 • PHD2 client: Phd2Client with one TcpClient, a reader loop that splits lines, routes events to a channel, and matches method replies by id. Reconnect with back-off; time out method calls after 10 s.
 • Fit: ordinary least squares on (time, Dec offset in arcsec); show slope and R², and flag a poor fit (R² < 0.5) as “noisy: measure longer”.
 • Logging: each stage’s target, samples count, slope, error and the user’s adjust steps go to the session log with the usual high-resolution timestamps, and so does whether a stage was stopped as near as can be measured. So do the settings it runs with, each phase as it is entered, each slew with its time and where the mount is, each request to PHD2 and its answer, what PHD2 reports by itself in its own words (a star lost, guiding stopped, settling, alerts), each try at settling that failed with PHD2’s reason, each try at reconnecting, and a line about every 10 seconds of a measurement with the star’s quality. No line added for this names the computer PHD2 is on (added 2026-12-29).
-• Simulator: test indoors with the GS.Mounts Simulator slot as PHD2’s mount and PHD2’s own camera simulator, which has a settable polar-alignment error that produces Dec drift.
+• Simulator: test indoors with the GS.Mounts Simulator slot as PHD2’s mount and PHD2’s own camera simulator. It has no polar-alignment error setting; its Dec drift setting stands in for one (the azimuth figure is 3.81 × Dec drift at Dec 0).
 Acceptance tests
 [ ] Polar tab appears on equatorial slots; alt-az slots show the “equatorial mounts only” note.
 [ ] Gear flips each card on its own; Cancel discards edits, Save keeps them after restart.
@@ -141,8 +141,8 @@ Acceptance tests
 [ ] Southern-hemisphere site: Sigma Octantis selected automatically.
 [ ] RA 20° from home: amber note and button show; confirmed slew brings RA home and the note clears.
 [ ] PHD2 not running: drift card says so, Start buttons disabled.
-[ ] PHD2 simulator with a 10′ azimuth error: azimuth stage reports 10′ ± 2′ after a 3 min measurement.
-[ ] Nudge test: reducing the simulator error reports “keep turning the azimuth knob this way”; increasing it reports “turn the azimuth knob the other way” (and the altitude knob in the altitude stage).
+[ ] PHD2 simulator with Dec drift 2.62 (9.98′ expected): the azimuth stage reports 8′ to 12′. (Run 2026-12-29: 10.1′.)
+[ ] Nudge test: reducing the simulator’s Dec drift reports “keep turning the azimuth knob this way”; increasing it reports “turn the azimuth knob the other way” (and the altitude knob in the altitude stage).
 [ ] Dec guide mode “Auto” before start: restored to “Auto” after Done, after Stop, and after killing the GS.Mounts browser tab mid-measurement.
 [ ] Star lost for 40 s: stage pauses, no slews; resumes when the star returns.
 [ ] Target past a limit: rejected before the confirm dialog with the reason.
