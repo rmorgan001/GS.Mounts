@@ -47,6 +47,7 @@ are 70 of them, marked "new in 0.1.16": 2 above, 40 in section 1, 11 in section 
 5. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
 6. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
+   The two new drift alignment entries there can be done the same night.
 7. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
 8. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
