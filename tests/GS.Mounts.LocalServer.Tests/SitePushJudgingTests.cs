@@ -231,6 +231,27 @@ public sealed class SitePushJudgingTests : IDisposable
         Slot.ShouldBe(SlotSite.LinkedTo(twin.Id));
     }
 
+    // The first push is judged in the second row only. The copy it left is where the second one begins.
+    [Theory]
+    [InlineData(true, 2, 40.001, 890)]
+    [InlineData(false, 66, 40.001, 890)]
+    [InlineData(true, 2, 48.001, null)]
+    public void A_second_push_is_measured_from_the_saved_site_and_not_from_the_first_ones_copy(
+        bool anotherClient, double secondsLater, double latitude, int? km)
+    {
+        var first = Telescope();
+        var second = anotherClient ? Telescope() : first;
+        first.SiteLatitude = 40;
+        Seconds(secondsLater);
+
+        second.SiteLatitude = latitude;
+        Seconds(5);
+
+        var push = Standing.ShouldNotBeNull();
+        push.FromValues.LatitudeDeg.ShouldBe(40, "it is a push of its own");
+        (push.Judged, push.Warnings.MovedKm).ShouldBe((true, km));
+    }
+
     // ---- What linking waits for ------------------------------------------------------------------------
 
     [Fact]

@@ -79,8 +79,10 @@ Added Dec 24, from the review.
 - More on the judging: a later change of the same push voids it, and the push is judged again. A match is never warned
   of, however far the mount moved. Warnings do not wait for a slew. While a link waits, the push is judged afresh every
   second, so a saved site edited or deleted meanwhile is not linked by mistake; a parked mount is linked at once. A link
-  that could not be saved is not tried again. The distance is the great circle from the site before the push, in whole
-  km rounded up, and is not judged on a mount that had no site. The time zone is taken without summer time.
+  that could not be saved is not tried again. The distance is the great circle, in whole km rounded up, from the saved
+  site used before, as it is now: the one Go back returns to. So a second push is not measured from the first one's
+  copy. If there is no such site, it is from the site just before the push, and a mount that had no site is not judged
+  on it. The time zone is taken without summer time.
 - Going back (added Dec 30): while the slot's site is what the client left, the mount can be linked again to the saved
   site it used before the push, as that site is now, which ends the push for good. It is refused while the mount slews
   or is parked (also when it was left parked and is not connected), and while a drift alignment runs. There is nothing

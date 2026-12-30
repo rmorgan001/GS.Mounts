@@ -46,7 +46,7 @@ public static class SiteCheck
             : null;
 
     /// <summary>Everything that looks wrong about a place.</summary>
-    /// <param name="before">Where the mount stood, or null if it had no site.</param>
+    /// <param name="before">The place to measure the move from, or null if the mount had no site.</param>
     /// <param name="now">The place to judge.</param>
     /// <param name="utcOffset">The computer's time zone, without summer time.</param>
     public static SiteWarnings Of(CustomSite? before, CustomSite now, TimeSpan utcOffset)

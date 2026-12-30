@@ -444,8 +444,10 @@ public sealed class SitePushes(
         }
         // .NET keeps the time zone it first read, as for the name.
         TimeZoneInfo.ClearCachedData();
-        var warnings = SiteCheck.Of(
-            push.From is null ? null : push.FromValues, push.Values, _time.LocalTimeZone.BaseUtcOffset);
+        // From the saved site that Go back returns to, if there is one. The site just before may be another push's copy:
+        // measured from that, a second push to the same far place would seem not to have moved the mount.
+        var from = SiteBefore(push) is { } saved ? ValuesOf(saved) : push.From is null ? null : push.FromValues;
+        var warnings = SiteCheck.Of(from, push.Values, _time.LocalTimeZone.BaseUtcOffset);
         var known = _known;
         // Not if it was forgotten just now.
         if (ReferenceEquals(known.Latest, push))
