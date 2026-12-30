@@ -27,8 +27,13 @@ namespace GS.Mounts.Abstractions.Ui;
 /// none to go back to, and so no button.
 /// </param>
 /// <param name="Bar">Why going back is refused now; <see cref="SiteGoBackBar.None"/> without a button too.</param>
+/// <param name="Message">
+/// What the alert of it says, to the letter, in English: the notice on the page is about that alert, takes its colour,
+/// and marks it read when closed.
+/// </param>
 public sealed record SitePushView(
-    string Client, string Name, string? LinkedTo, SiteWarnings Warnings, string? GoBackTo, SiteGoBackBar Bar);
+    string Client, string Name, string? LinkedTo, SiteWarnings Warnings, string? GoBackTo, SiteGoBackBar Bar,
+    string Message);
 
 /// <summary>Why the mount cannot go back to its saved site now. Of several, the first is given.</summary>
 public enum SiteGoBackBar

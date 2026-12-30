@@ -104,6 +104,7 @@ public static class AlertCatalog
         new("slot{n}.pec.files", AlertSeverity.Warning, Event, None),
         // Only to be read.
         new("slot{n}.site.hemisphere", AlertSeverity.Warning, Event, None),
+        new("slot{n}.site.matched", AlertSeverity.Info, Event, None),
         new("slot{n}.autohome", AlertSeverity.Info, Event, None),
         new("slot{n}.woke", AlertSeverity.Info, Event, None),
         new("slot{n}.park.done", AlertSeverity.Info, Event, None),
@@ -166,6 +167,8 @@ public static class AlertCatalog
     public static string PulseRejected(int slot) => $"slot{slot}.pulse.rejected";
     /// <summary>The key: site changed.</summary>
     public static string SiteChanged(int slot) => $"slot{slot}.site.changed";
+    /// <summary>The key: a client changed the site to one that is saved, which the mount now uses.</summary>
+    public static string SiteMatched(int slot) => $"slot{slot}.site.matched";
     /// <summary>The key: site missing.</summary>
     public static string SiteMissing(int slot) => $"slot{slot}.site.missing";
     /// <summary>The key: the pointing model's files could not be written.</summary>

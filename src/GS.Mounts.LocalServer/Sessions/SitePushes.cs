@@ -14,17 +14,22 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Globalization;
+using System.Resources;
+using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Localization;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
 /// <summary>What one client's push of a site did. Never changed: a new one takes its place.</summary>
 public sealed record SitePush
 {
+    private static readonly ResourceManager Words = new(typeof(Strings));
+
     /// <summary>The number of the client's COM object.</summary>
     public required long Client { get; init; }
 
@@ -60,6 +65,29 @@ public sealed record SitePush
 
     /// <summary>The name of the saved site it matched, once the slot is linked to that.</summary>
     public string? LinkedTo { get; init; }
+
+    /// <summary>
+    /// What the alert of it says, in English as every alert: who changed the site and what became of it, each warning,
+    /// and how to stop it. Made here alone, so that the notice on the mount's page is about just this alert.
+    /// </summary>
+    /// <param name="slot">The slot, which the push does not know.</param>
+    public string Message(int slot)
+    {
+        var came = LinkedTo is { } site
+            ? $"it matches the saved site {site}, which the mount now uses"
+            : $"now {Name}";
+        List<string> said = [$"{SlotLabel.ChooserName(slot)}'s site was changed by {ClientName}; {came}."];
+        if (Warnings.MovedKm is { } km) said.Add(English("SitePushFar", km));
+        if (Warnings.Zero) said.Add(English("SitePushZero"));
+        if (Warnings.SuggestedLongitude is { } meant)
+            said.Add(English("SitePushSign", meant.ToString("0.0", CultureInfo.InvariantCulture)));
+        said.Add(English("SitePushStop", English("AllowClientSite")));
+        return string.Join(" ", said);
+    }
+
+    // The words of the page's notice, from the strings that belong to no language of their own.
+    private static string English(string key, params object[] arguments) => string.Format(
+        CultureInfo.InvariantCulture, Words.GetString(key, CultureInfo.InvariantCulture) ?? key, arguments);
 }
 
 /// <summary>
@@ -206,7 +234,8 @@ public sealed class SitePushes(
         return new SitePushView(
             push.ClientName, push.Name, push.LinkedTo, push.Warnings, back?.Name,
             // Nothing bars a button that is not there.
-            back is null ? SiteGoBackBar.None : Bar(services.Settings.GetSlot(slot)));
+            back is null ? SiteGoBackBar.None : Bar(services.Settings.GetSlot(slot)),
+            push.Message(slot));
     }
 
     /// <summary>

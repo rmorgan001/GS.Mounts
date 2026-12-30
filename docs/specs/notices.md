@@ -50,6 +50,7 @@ Each alert also says how it colours its mount's health: see `mount-health.md`. T
 | Every logged Error | Error | event | unchanged |
 | A refused or failed action on a page or dialog | Warning | event | none: the banner is there |
 | A mount connected with no site; a new site in the other hemisphere | Warning | event | as warnings |
+| A client gave a mount a site that is a saved one, which it now uses (`sites.md`) | Info | event | none |
 | A tracking limit reached, if no alert already says so | Warning | event | as warnings |
 | Voice failed | Warning | event | as warnings |
 | The environment file could not be written | Warning | event | as warnings |

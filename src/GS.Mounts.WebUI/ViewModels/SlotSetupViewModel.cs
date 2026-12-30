@@ -1182,8 +1182,12 @@ public sealed class SlotSetupViewModel : ObservableObject
             if (_sites is null) throw new InvalidOperationException("There are no saved sites here");
             var own = OwnSite() ?? throw new FormatException("A latitude and longitude are needed");
             var seen = own.WithHorizonOf(_sites.OwnCopy(_setup.Get(Slot).Site)).Horizon;
+            // A name that a program's push gave is nobody's choice, so nobody is asked for another if it is taken.
+            var name = PushedSiteName.Is(SiteName)
+                ? PushedSiteName.Unused(SiteName, _sites.GetAll().Select(s => s.Name))
+                : SiteName;
             var made = _sites.Create(new SiteInput(
-                SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC, seen));
+                name, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC, seen));
             _choice = made.Id.ToString(CultureInfo.InvariantCulture);
             if (Save()) return true;
             // The slot would not take it, so there is nothing to keep it for.

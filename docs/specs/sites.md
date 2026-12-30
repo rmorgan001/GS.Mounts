@@ -33,6 +33,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
   it this copy, else null. Any other change of the slot's site drops it, a mount's settings file does not carry it, and
   the number is not given to a new site.
 - Linked -> Custom pre-fills from the site. "Save as new site" creates a site from custom values and links the slot.
+  If the name is one that a program's push gave, and is taken, a number is added: "Site (12-29 16-42-05) (2)".
 - siteId not found: warning on Overview; slot cannot connect until a site is chosen.
 
 **Across the equator** (added Dec 23, from the review): park and home positions are axis angles, so each slot records which hemisphere they were made for (`Park.South`). However its site came to move, a slot whose resolved latitude is now on the other side has them turned when it next connects, with an alert; a connected mount keeps its hemisphere until then. The wizard records it at Finish, and the server records it at start for a file that does not say (added Dec 25, from the review of those fixes: so does the import of a mount's whole settings file that does not say, for the site that comes with it, and a fork's latitude with it). ~~Imports clear it.~~ Replaced Dec 24, from the review of the fixes: an import of park positions records the hemisphere it turned them for, and turns the slot's own park and home positions to it if they were made for the other, so that the one record is true of everything saved; a site imported or changed afterwards is then followed at the next connection like any other. Changed Dec 25, from the review of those fixes: an import onto a saved slot no longer turns the slot's own positions, as its mount may be connected or parked. Where a turn is owed the record stays as it is and the imported positions are saved turned back to it, so that the one record is still true of everything saved, and the turn takes them all when it is made, at the next connection or the unpark (mount-import.md).
@@ -77,7 +78,16 @@ Added Dec 24, from the review.
   site it used before the push, as that site is now, which ends the push for good. It is refused while the mount slews
   or is parked (also when it was left parked and is not connected), and while a drift alignment runs. There is nothing
   to go back to if no saved site was used before, if it has been deleted, or if the push was linked to that very site.
-- The dashboard shows "Site changed by <client>; now custom" for as long as the slot's site is what the client left.
+- The dashboard shows a notice for as long as the slot's site is what the push left, also once it is linked to the saved
+  site it matched (added Dec 30, in place of "now custom"). Its lines: "Site changed by <client>; now <name>", or
+  "...; it matches the saved site <site>, which the mount now uses"; each thing that looks wrong, on a line of its own,
+  in the order distance, 0 and 0, sign; how to stop programs changing the site, naming the setting; and the Go back
+  button, off with its reason while going back is refused, and absent if there is nothing to go back to. Until the push
+  is judged it has no warning, and says the first of the two forms.
+- The alert says the same in English: `slot{n}.site.changed`, a Warning, or once linked `slot{n}.site.matched`, an Info.
+  When the judging adds a warning or a link, the words change: a notice closed before then shows again, and an alert
+  already read is raised anew. A push that is judged and found to be neither says nothing new. The alert ends when the
+  user goes back or the site is changed on a page. Neither is sent to a phone.
 - allowClientSiteChanges false: setters throw InvalidOperationException.
 - While a stage of the slot's drift alignment runs, a setter that would change the site throws InvalidOperationException
   too (added Dec 25); one that writes what is there already changes nothing, as ever, and is not refused.

@@ -333,6 +333,21 @@ public sealed class SiteSlotTests : IDisposable
         _h.Sites.GetAll().Count.ShouldBe(1);
     }
 
+    // A program's push named the copy, and its user has saved that once already.
+    [Fact]
+    public void A_pushed_name_that_is_taken_is_saved_with_a_number()
+    {
+        const string pushed = "Site (12-29 16-42-05)";
+        _h.Sites.Create(new SiteInput(pushed, 48, 11, 500));
+        var view = Setup();
+        view.SiteName = pushed;
+
+        view.SaveAsNewSite().ShouldBeTrue(view.ErrorMessage);
+
+        var made = _h.Sites.GetAll().Single(s => s.Name == $"{pushed} (2)");
+        _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(made.Id));
+    }
+
     [Fact]
     public void Setup_shows_that_a_linked_site_is_gone_and_can_replace_it()
     {

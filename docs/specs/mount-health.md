@@ -134,6 +134,7 @@ the catalog.
 | Repeated `!n` device errors (nothing raises it yet) | Amber | Event |
 | Logged Error of the slot (`log.*`) | Amber | Event |
 | Site changed by a client | Amber | Event, until acknowledged |
+| Site changed by a client to a saved one, which the mount now uses (`site.matched`) | None | Event |
 | **(call)** PHD2 not connected, snap port failure | Amber | Condition |
 | Link lost, degraded, connect failed | None | Condition |
 | Serial fault (`fault.Link`): stays, after the link is back, until the mount is tracking again or parked, as the other faults do. A hand move alone does not end it: the mount is still stopped (2026-12-24). A mount that was not tracking when the fault came lost nothing by it: for that mount it ends once the link is back and the mount's own fault is cleared, by a hand move or any other command (2026-12-25) | Amber | Condition |

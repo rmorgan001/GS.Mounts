@@ -138,9 +138,14 @@ public sealed class AlertWatcher : IDisposable
         if (_sites is not null && saved.Site is { Mode: SiteMode.Linked } site && _sites.Resolve(site) is null)
             now[AlertCatalog.SiteMissing(slot)] = new(AlertSeverity.Warning, slot, "Settings",
                 $"{name}'s site no longer exists; choose a site in its setup.");
-        if (session.SitePushes.Standing?.ClientName is { } changer)
-            now[AlertCatalog.SiteChanged(slot)] = new(AlertSeverity.Warning, slot, "Settings",
-                $"{name}'s site was changed by {changer}, which gave it a copy of its own.");
+        // Its words change once it has been judged: what is then said is raised, also to a user who has read the first.
+        if (session.SitePushes.Standing is { } push)
+        {
+            var (key, severity) = push.LinkedTo is null
+                ? (AlertCatalog.SiteChanged(slot), AlertSeverity.Warning)
+                : (AlertCatalog.SiteMatched(slot), AlertSeverity.Info);
+            now[key] = new(severity, slot, "Settings", push.Message(slot));
+        }
 
         var phd = session.Phd.Read();
         if (phd.Link == PhdLink.Failed)
