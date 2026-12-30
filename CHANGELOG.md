@@ -24,6 +24,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ### Fixed
 
+- **A question is in front of the setup wizard's guide card:** in a small window the card lay over **Discard** and
+  **Cancel** after the wizard's own **Cancel**. The offer of a tour keeps under questions the same way.
 - **A mount could be moved past its limits step by step:** a limit stopped a move, but the next press of the same arrow, or the next `MoveAxis` from a program, was accepted and took the mount a little further. Once a limit is passed, a move that would go further is now refused: the arrow is greyed on the mount's page, in the hand control window and on the phone, and a program gets an error that names the limit. Moving back stays free.
 - **A program that was ended by force stayed counted:** Windows gives up such a program only after several minutes, and until then **Disconnect** left the mount connected and the setup wizard would not open. A program that has ended now leaves the count within about a second, with the watchdog card on or off, and the mount's log has a "was lost" line for each. Where it was the last one connected, a park, GoTo or find home that is under way is let finish first. A mount that was tracking for it is still parked by the watchdog after its time. With the card on and **Notice a client program that has exited** unticked, it stays counted as before.
 - **A page that was no longer connected looked like a working one:** after a page failed or lost the server, its readings stood still and **Stop** did nothing, with nothing to say so. A bar now covers such a page and says so, with a button to load it again. A page joins again by itself where it can.

@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Net.Sockets;
+using System.Globalization;
 using System.Text.RegularExpressions;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -123,6 +124,21 @@ public sealed class ThemeTests : IAsyncLifetime
                 .Select(rule => rule.Value.Trim())
                 .ShouldBeEmpty(sheet);
         }
+    }
+
+    // The wizard's guide card and the offer of a tour are put on the page beside everything else, so only their layer
+    // keeps them out of the way of a question: above the header, below what a question dims the page with.
+    [Fact]
+    public async Task A_question_is_in_front_of_the_tour_s_small_cards()
+    {
+        async Task<int> Layer(string sheet, string rule) => int.Parse(
+            Regex.Match(await Asset(sheet), @"(?m)^" + Regex.Escape(rule) + @"\s*\{[^}]*z-index:\s*(\d+)").Groups[1].Value,
+            CultureInfo.InvariantCulture);
+        var question = await Layer("app.css", ".confirm-backdrop");
+        var header = await Layer("app.css", "header");
+
+        foreach (var card in new[] { ".tour-coach", ".tour-offer" })
+            (await Layer("tour.css", card)).ShouldBeInRange(header + 1, question - 1, card);
     }
 
     [Fact]
