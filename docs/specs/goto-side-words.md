@@ -391,7 +391,7 @@ sends a very small GoTo, to put the target back in the middle of the picture: a 
 
 - What it does: the telescope stays on the side of the mount it is on where it can.
 - What you will notice: the telescope swings across less often, but a GoTo can end with the counterweight up.
-- When to pick it: you observe by eye, no program flips the mount for you, or you do not know whether one does.
+- When to pick it: you only observe by eye, no program flips the mount for you, or you do not know whether one does.
 - Example: the first GoTo leaves the telescope on the side it was parked on, so the counterweight can be down or up. If
   it is down, the program does its flip after the meridian as usual. If it is up, it goes down as the target crosses,
   and the program finds nothing to flip. From the park position “Default”, which points at the pole, the first GoTo ends
