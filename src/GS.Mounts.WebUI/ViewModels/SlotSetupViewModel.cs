@@ -336,6 +336,12 @@ public sealed class SlotSetupViewModel : ObservableObject
     private bool _positionsSetAside, _positionsLost;
 
     /// <summary>
+    /// The page has another kind of mount than the saved one, whose park positions it does not show. Set park here is
+    /// not offered then: it would be for the saved one, and choose a new position in place of one not shown.
+    /// </summary>
+    public bool PositionsSetAside => _positionsSetAside;
+
+    /// <summary>
     /// Saving removes the mount's park and home positions: they were made for the mount as it was set up before.
     /// </summary>
     public bool PositionsDropped => _positionsLost;

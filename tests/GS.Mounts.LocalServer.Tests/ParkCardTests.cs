@@ -371,9 +371,10 @@ public sealed class ParkCardTests : IDisposable
         Saved.Positions.ShouldBe([Park("Roof", 70, 60)]);
     }
 
-    // The type is locked while connected, so it was chosen before, and the list shows Default alone.
+    // The type is locked while connected, so it was chosen before, and the list shows Default alone. Each press would
+    // make one more position and choose it, in place of the user's own, which the page does not show.
     [Fact]
-    public async Task Set_park_here_with_a_new_type_not_yet_saved_leaves_the_saved_choice_alone()
+    public async Task Set_park_here_is_offered_only_while_the_type_on_the_page_is_the_saved_one()
     {
         var (dash, view) = View(connected: false, Park("Roof", 70, 60));
         dash.ChoosePark("Roof");
@@ -384,22 +385,33 @@ public sealed class ParkCardTests : IDisposable
         dash.ConnectCommand.Execute(null);
         dash.ErrorMessage.ShouldBeNull();
         await using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
-        using var page = new TestRenderer(services);
-        await page.Show(builder =>
-        {
-            builder.OpenComponent<ParkCard>(0);
-            builder.AddComponentParameter(1, nameof(ParkCard.View), setup);
-            builder.AddComponentParameter(2, nameof(ParkCard.Parks), view);
-            builder.AddComponentParameter(3, nameof(ParkCard.Slot), 1);
-            builder.CloseComponent();
-        });
 
-        await page.Fire((await page.Read()).Elements.Single(e => e.Name == "button" && e.Inner == "Set park here"));
+        using (var page = new TestRenderer(services)) (await SetHere(page))["disabled"].ShouldNotBeNull();
 
-        page.Failures.ShouldBeEmpty();
+        setup.SetField("mountType", "GermanPolar");
+        setup.ParkName = "Default";
+        using var again = new TestRenderer(services);
+        var button = await SetHere(again);
+        button["disabled"].ShouldBeNull();
+        await again.Fire(button);
+
+        again.Failures.ShouldBeEmpty();
         view.ErrorMessage.ShouldBeNull();
         Saved.Positions.Select(p => p.Name).ShouldBe(["Roof", "Default1"]);
         Saved.Positions[0].ShouldBe(Park("Roof", 70, 60));
+
+        async Task<TestRenderer.Element> SetHere(TestRenderer page)
+        {
+            await page.Show(builder =>
+            {
+                builder.OpenComponent<ParkCard>(0);
+                builder.AddComponentParameter(1, nameof(ParkCard.View), setup);
+                builder.AddComponentParameter(2, nameof(ParkCard.Parks), view);
+                builder.AddComponentParameter(3, nameof(ParkCard.Slot), 1);
+                builder.CloseComponent();
+            });
+            return (await page.Read()).Elements.Single(e => e.Name == "button" && e.Inner == "Set park here");
+        }
     }
 
     // ---- The pages -------------------------------------------------------------------------------------

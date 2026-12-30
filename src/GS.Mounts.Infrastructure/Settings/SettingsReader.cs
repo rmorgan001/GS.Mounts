@@ -151,8 +151,8 @@ internal sealed class SettingsReader(
         // Allowed, but parking would go to the mount type's own position with nothing said. Default is that position.
         if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && !DefaultPark.Is(chosen)
             && park.Positions.All(p => p.Name != chosen))
-            messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at its mount "
-                         + "type's default until another is chosen");
+            messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at Default "
+                         + "until another is chosen");
         if (Driver(node["driverId"]) is { } driver && slot.IsConfigured)
             slot = DriverValues.Repair(slot, driver, name, messages);
         // Last: whether the mount is parked was judged above by the names as the file has them.

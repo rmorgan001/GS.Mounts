@@ -50,7 +50,8 @@
     }
     <div class="row">
         <button type="button" @onclick="Parks.Add" title="@Text["HintParkAdd"]">@Text["Add"]</button>
-        <button type="button" @onclick="SetHere" title="@Text["HintParkSetHere"]">@Text["SetPark"]</button>
+        <button type="button" @onclick="SetHere" disabled="@View.PositionsSetAside"
+                title="@Text["HintParkSetHere"]">@Text["SetPark"]</button>
     </div>
 </section>
 
@@ -104,8 +105,7 @@
         return false;
     });
 
-    // The position shown in the list is the one meant, saved or not. With another mount type chosen and not yet saved
-    // that is Default, whatever the saved choice is.
+    // The position shown in the list is the one meant, saved or not.
     private Task SetHere()
     {
         var shown = View.ParkName;

@@ -74,7 +74,8 @@ public sealed class ParkWhereItStandsTests : IDisposable
         // Saved or told of before the park ends.
         SessionHarness.Until(() => layer.AtPark, "the mount to park");
         Saved.AtPark.ShouldBeFalse();
-        _h.Alerts!.All().ShouldContain(a => a.Key == AlertCatalog.ParkNotSaved(1) && !a.Resolved);
+        _h.Alerts!.All().ShouldContain(a => a.Key == AlertCatalog.ParkNotSaved(1) && !a.Resolved
+            && a.Message.StartsWith("The mount is parked where no saved park position is", StringComparison.Ordinal));
     }
 
     // Edited once the mount is slewing, the position is taken up by the layer when the park is over. The settings and the
