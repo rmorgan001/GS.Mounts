@@ -84,7 +84,8 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   limit or the watchdog that spells it otherwise, or whose "Default" could not be read, is reset as for any position
   that is not saved. Each new name is said in a message at load, without marking the mount as reset. The file is not
   marked as migrated: it holds the new names from the next save, and until then reading it again gives the same names
-  and the same message. Settings put back at a change of version, and a wizard's draft, are read the same way.
+  and the same message. The first start of a new version saves the file, so the message is normally said once.
+  Settings put back at a change of version, and a wizard's draft, are read the same way.
 - A version before this one does not know `Default` for a limit or the watchdog (2026-12-29): it takes it for a position
   that is not saved, resets it when it reads the file, and says so. For a limit that puts all of `limitActions` back to
   its defaults, which stop tracking.

@@ -20,7 +20,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Default on the phone:** the phone's hand control could not go back to Default once another park position was chosen. Now it can.
 - **Watchdog and Default:** the watchdog can park at Default when no position is saved, if you choose Default in its list. Left at **The selected park position**, it stops tracking while no position is saved, as before. The setup wizard's **Finish** saves a Home position, so after it such a watchdog parks.
 - **Setup wizard:** it offers Default, and no longer changes a mount that parks there to a saved position.
-- **Imports:** a park position called Default in GSServer or in an exported file is imported as Default1, or the next free number. An import is refused if the mount's park positions have changed since its preview: read the settings again.
+- **Imports:** a park position called Default in GSServer or in an exported file is imported as Default1, or the next free number. An import of park positions or limits is refused if the mount's park positions have changed since its preview: read the settings again.
 - **Voice:** parking says where: "parked at Default". Setting the park position gives its name too: "park position Default1 set".
 
 ### Fixed

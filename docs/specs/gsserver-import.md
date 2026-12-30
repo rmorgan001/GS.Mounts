@@ -50,10 +50,10 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Added 2026-12-29: Apply refuses park positions and limits if the slot's own park positions, by name or angle, have
   changed since the preview: the names the import gives were worked out beside those there were then.
 - Changed 2026-12-29: Default is the name of the built-in park position (settings.md), so GSServer's own "Default" is
-  imported as "Default1", or the lowest number free on the slot. If the slot has a numbered one at the same angles, to
-  0.01 degrees, that one is used, so the same import twice adds nothing. The chosen position, and a limit that parks
-  there, follow by GSServer's exact spelling of the name. A limit that spells it otherwise names no position, and only
-  stops tracking.
+  imported as "Default1", or the lowest number free both on the slot and among GSServer's own positions. If the slot
+  has a numbered one at the same angles, to 0.01 degrees, that one is used, so the same import twice adds nothing. The
+  chosen position, and a limit that parks there, follow by GSServer's exact spelling of the name. A limit that spells
+  it otherwise names no position, and only stops tracking.
 - Polar mode with PolarMode "Left": park positions and limits are not imported; a note says why.
 - Park positions are merged: positions only the slot has are kept, the same names are replaced (a "Default" takes a
   number first, as above). A list with a nameless, duplicate or out-of-range (-360..360) position is rejected whole.
