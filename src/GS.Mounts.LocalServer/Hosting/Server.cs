@@ -201,7 +201,7 @@ internal static class Server
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         [.. new[] { Environment.SpecialFolder.CommonProgramFilesX86, Environment.SpecialFolder.CommonProgramFiles }
             .Select(f => Path.Combine(Environment.GetFolderPath(f), "ASCOM", "Telescope", "GSServer"))],
-        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true, files.ReadSlot);
+        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true, files.ReadSlotOnto);
 
     /// <summary>The mounts this server can drive.</summary>
     public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory(), new SkyWatcherDriverFactory()];

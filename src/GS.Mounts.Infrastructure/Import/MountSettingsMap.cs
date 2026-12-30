@@ -32,7 +32,9 @@ internal static class MountSettingsMap
     // The driver's own record of its settings' version, and the kind of mount, neither of which is copied.
     private static readonly string[] Kept = ["version", "mountType"];
 
-    /// <param name="from">The mount copied from, its site as values.</param>
+    /// <param name="from">
+    /// The mount copied from, its site as values and no position of its saved as Default.
+    /// </param>
     /// <param name="sameDriver">Both mounts use the same driver, so that its options mean the same.</param>
     /// <param name="turn">A position of the source's, as the given slot's axes would be driven to it.</param>
     /// <param name="settle">
@@ -99,7 +101,7 @@ internal static class MountSettingsMap
                 return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name } };
             },
             [
-                ("Park position", s => s.Park.Name ?? NotSet),
+                ("Park position", s => DefaultPark.NameOf(s.Park)),
                 .. positions.Select(p => ($"Park position {p.Name}", (Func<SlotSettings, string>)(s =>
                     s.Park.Positions.FirstOrDefault(q => q.Name == p.Name) is { } there
                         ? Show(there.Position)

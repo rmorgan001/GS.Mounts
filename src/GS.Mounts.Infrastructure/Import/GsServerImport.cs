@@ -37,7 +37,10 @@ namespace GS.Mounts.Infrastructure.Import;
 /// <param name="drivers">The installed drivers, for the options they can take.</param>
 /// <param name="sites">The saved sites, one of which an imported site becomes; without them the slot keeps it.</param>
 /// <param name="isSlewing">Whether a slot's mount is on its way somewhere.</param>
-/// <param name="readFile">Reads a mount's file as that slot's settings; without it no file is imported.</param>
+/// <param name="readFile">
+/// Reads a mount's file as that slot's settings, a position saved as Default still under that name
+/// (<see cref="SettingsFiles.ReadSlotOnto"/>); without it no file is imported.
+/// </param>
 public sealed class GsServerImport(
     ISettingsService settings, IMonitor monitor, Func<int, bool> isRunning, string localAppData,
     IReadOnlyList<string> installFolders, IReadOnlyList<IDriverSettingsSchema>? drivers = null,
@@ -113,6 +116,7 @@ public sealed class GsServerImport(
         SlotSettings own, ImportSource source, string origin, SlotSettings from, Func<string, bool> holds,
         bool draft = false)
     {
+        from = Named(from, Resolved(own), draft);
         var number = own.Slot;
         var newer = DriverOf(from) is { } schema && Version(from) > schema.SettingsVersion;
         var entries = MountSettingsMap.From(
@@ -129,6 +133,24 @@ public sealed class GsServerImport(
             notes.Add($"{origin}'s driver options are from a newer version of the driver, so they are not imported");
         Tell(notes, Resolved(own), from, origin, groups, draft);
         return new Mapped(number, source, origin, groups, new ImportReport([], rejected, notes), kept, Kind(own));
+    }
+
+    // The source with a number for each position it has saved as Default, one that is free on the given slot as well or
+    // the one the slot has at the same place, and with what names it. The slot's own site says which place is the same,
+    // whether or not a site is imported with them, and the angles are looked for as they are saved on it.
+    private SlotSettings Named(SlotSettings source, SlotSettings onto, bool draft)
+    {
+        var park = source.Park;
+        var (slot, saved) = Settled(source, onto,
+            [.. park.Positions.Select(p => p with { Position = Turned(source, onto, p.Position) })], draft);
+        var named = DefaultPark.Settle(source with { Park = park with { Positions = saved } }, slot.Park.Positions);
+        return named with
+        {
+            Park = named.Park with
+            {
+                Positions = [.. park.Positions.Zip(named.Park.Positions, (p, now) => p with { Name = now.Name })]
+            }
+        };
     }
 
     private static int Version(SlotSettings slot) =>
@@ -268,7 +290,11 @@ public sealed class GsServerImport(
             program.Program.GetValueOrDefault($"{Properties}Profiles.{mode}") ?? [],
             program.User.GetValueOrDefault($"{Sky}.{current}") ?? [],
             program.User.GetValueOrDefault(Sky) ?? []
-        ], mode) { NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true, Draft = draft };
+        ], mode)
+        {
+            NorthernDeclinationMirrored = DriverOf(target)?.NorthernDeclinationMirrored == true, Draft = draft,
+            Onto = Resolved(target)
+        };
 
         // A fork in Left mode counts its axes the other way about, so its angles mean somewhere else here.
         var left = mode == AlignmentMode.Polar

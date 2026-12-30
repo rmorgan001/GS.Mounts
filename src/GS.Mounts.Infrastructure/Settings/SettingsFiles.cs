@@ -77,10 +77,19 @@ public sealed class SettingsFiles(
 
     /// <summary>
     /// Reads a mount's file as that mount's settings, checked as an import would, with nothing saved. A saved
-    /// site the file names is linked if the place is the same.
+    /// site the file names is linked if the place is the same. A position saved as Default has a number, by the
+    /// file's own names (<see cref="DefaultPark.Settle"/>).
     /// </summary>
     /// <exception cref="SettingsException">The file cannot be used.</exception>
-    public SlotSettings ReadSlot(int slot, string json)
+    public SlotSettings ReadSlot(int slot, string json) => DefaultPark.Settle(ReadSlotOnto(slot, json));
+
+    /// <summary>
+    /// Reads a mount's file as <see cref="ReadSlot"/> does, for an import that adds its positions to that mount's own.
+    /// A position saved as Default still has that name: which number it takes depends on where the mount has its own,
+    /// and only the import knows the angles the file's are saved at there. It is not to be saved as it is.
+    /// </summary>
+    /// <exception cref="SettingsException">The file cannot be used.</exception>
+    public SlotSettings ReadSlotOnto(int slot, string json)
     {
         var file = Opened(json, MountType, "The file does not hold a mount's settings: it is not a mount file");
         // The slot it was written from does not matter, and a file written by hand may leave it out.
@@ -91,7 +100,7 @@ public sealed class SettingsFiles(
         }
         var read = Held<SlotSettings>(file, "slot") with { Slot = slot };
         if (read.Park is null) throw new SettingsException("The file's park settings are missing");
-        Require(SettingsValidator.Check(read));
+        Require(SettingsValidator.Check(read).Concat(SettingsReader.NamingNoSavedDefault(read)));
         if (read.IsConfigured && !drivers.Contains(read.DriverId!))
             throw new SettingsException($"The file's driver, {read.DriverId}, is not installed");
         return read with { Site = Linked(read.Site, SavedSite(file)) };

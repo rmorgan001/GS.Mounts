@@ -25,7 +25,7 @@ public sealed class FootButtonTests : IDisposable
             server: new ServerSetup(_h.Settings, _h.Clock, port), files: files,
             import: new Infrastructure.Import.GsServerImport(
                 _h.Settings, _h.Monitor, slot => _h.Slots[slot].IsRunning,
-                Path.Combine(Path.GetTempPath(), "gsm-no-gsserver-" + port), [], readFile: files.ReadSlot));
+                Path.Combine(Path.GetTempPath(), "gsm-no-gsserver-" + port), [], readFile: files.ReadSlotOnto));
         using var client = new HttpClient { BaseAddress = host.Address };
         return WebUtility.HtmlDecode(await client.GetStringAsync(path));
     }
