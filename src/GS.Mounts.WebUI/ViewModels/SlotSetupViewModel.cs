@@ -1256,6 +1256,9 @@ public sealed class SlotSetupViewModel : ObservableObject
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
             : OwnSite() is { } own ? SlotSite.Of(own.WithHorizonOf(_sites?.OwnCopy(latest.Site))) : null;
+        // The same values typed in another form change nothing: the site keeps what the boxes do not show, the saved
+        // site it came from among it.
+        if (site?.Custom is { } typed && latest.Site?.Custom == typed) site = latest.Site;
 
         var altitude = Optional(MinimumAltitude, "Horizon limit");
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");

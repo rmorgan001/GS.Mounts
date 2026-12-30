@@ -90,10 +90,12 @@ public sealed class PushedSiteTests
     }
 
     [Theory]
-    [InlineData(48.449, null)]
-    [InlineData(48.451, 51)]
-    public void More_than_50_km_is_far_and_50_is_not(double latitude, int? moved) =>
-        SiteCheck.Of(At(48, 11), At(latitude, 11), TimeSpan.FromHours(1)).MovedKm.ShouldBe(moved);
+    [InlineData(48.449, 11, null)]
+    [InlineData(48.451, 11, 51)]
+    [InlineData(48, 11.67, null)]
+    [InlineData(48, 11.675, 51)]
+    public void More_than_50_km_is_far_and_50_is_not(double latitude, double longitude, int? moved) =>
+        SiteCheck.Of(At(48, 11), At(latitude, longitude), TimeSpan.FromHours(1)).MovedKm.ShouldBe(moved);
 
     [Fact]
     public void Nothing_is_far_from_no_site() =>

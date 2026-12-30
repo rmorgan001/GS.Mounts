@@ -67,6 +67,28 @@ public sealed class SiteSlotTests : IDisposable
     private SlotSetupViewModel Setup(int slot = 1) =>
         new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), slot, _h.Sites);
 
+    // What a program's push saved: the slot's own copy, and the saved site it used before.
+    [Fact]
+    public void A_site_typed_again_with_the_same_values_keeps_the_site_it_came_from()
+    {
+        var pushed = SlotSite.Of(new CustomSite { LatitudeDeg = 48, LongitudeDeg = 11, ElevationM = 500 }) with
+        {
+            SiteBefore = Garden
+        };
+        _h.Configure(1, s => s with { Site = pushed });
+        var view = Setup();
+
+        view.Latitude = "48.0";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).Site.ShouldBe(pushed);
+
+        view.Latitude = "49";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).Site!.SiteBefore.ShouldBeNull();
+    }
+
     // ---- Linked slots ----------------------------------------------------------------------------------
 
     [Fact]
