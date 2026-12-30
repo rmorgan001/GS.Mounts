@@ -31,6 +31,11 @@ public sealed class SlewPlanner(
     IAxisActuator mount, Func<AxisPosition> position, TimeProvider time,
     Func<TimeSpan, CancellationToken, bool> pause, SlewOptions options)
 {
+    /// <summary>
+    /// Called in each slew when both axes have been found at rest, before they are sent. It must not throw.
+    /// </summary>
+    internal Action? AtRest { get; set; }
+
     /// <summary>Slews to a goal. Whatever ends a slew early also stops both axes.</summary>
     /// <param name="goal">Where to go.</param>
     /// <param name="cancellationToken">Aborts the slew.</param>
@@ -48,6 +53,7 @@ public sealed class SlewPlanner(
             StopBoth();
             if (!WaitForStop([true, true], options.CorrectionTimeout, cancellationToken))
                 throw new SlewException(SlewFailure.TimedOut, "The axes did not stop before the slew");
+            AtRest?.Invoke();
 
             GoTo(Axis.Axis1, target.Axis1Degrees);
             GoTo(Axis.Axis2, target.Axis2Degrees);

@@ -71,6 +71,12 @@ public interface ISlotDirectory
     /// </summary>
     IMountPanel PhonePanel(int slot) => Panel(slot);
 
+    /// <summary>
+    /// The ordinary dashboard for the gamepad, on the desktop's connection: only the log tells the two apart.
+    /// Directories with no such distinction give the ordinary panel.
+    /// </summary>
+    IMountPanel GamepadPanel(int slot) => Panel(slot);
+
     /// <summary>One slot's health, numbered from 1.</summary>
     MountHealthDetail Health(int slot) => throw new NotSupportedException("Health is not known here");
 

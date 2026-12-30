@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Sessions;
 
 namespace GS.Mounts.LocalServer.Web;
@@ -32,7 +33,11 @@ public sealed class SlotDirectory(
 
     public IMountPanel Panel(int slot) => new MountPanel(slots[slot], settings, _pulses, sites, monitor);
 
-    public IMountPanel PhonePanel(int slot) => new MountPanel(slots[slot], settings, _pulses, sites, monitor, MountPanel.PhoneClient);
+    public IMountPanel PhonePanel(int slot) =>
+        new MountPanel(slots[slot], settings, _pulses, sites, monitor, MountPanel.PhoneClient, Caller.Phone);
+
+    public IMountPanel GamepadPanel(int slot) =>
+        new MountPanel(slots[slot], settings, _pulses, sites, monitor, caller: Caller.Gamepad);
 
     public string? Warning
     {

@@ -557,8 +557,9 @@ wording there differs from the wording above, use the words there.
   (Task 19).
 - The wizard's coach card holds words only. The question is asked on the Limits step by two buttons, and the
   coach card points to it (Task 20).
-- Nothing records who made a call. A small `Caller` names it, `Ascom|<id>`, `Api|<id>`, `Page`, `Spiral`,
-  `Drift`, `Pec` or `MeridianTest`, for the decision line and the flip-overdue line (Task 9).
+- Nothing records who made a call. A small `Caller` names it, `Ascom|<id>`, `Api|<id>`, `Page`, `Phone`,
+  `Gamepad`, `Spiral`, `Drift`, `Pec` or `MeridianTest`, for the decision line and the flip-overdue line (Task 9).
+  The two `Limit:` lines use the same names.
 - The support package already holds the settings and two days of whole logs. It gains one short file with the
   settings line and the last 50 decisions (Task 11).
 - The ConformU script writes to the real data folder and registers the server, so Claude cannot run it. The

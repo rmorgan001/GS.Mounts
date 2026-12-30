@@ -119,6 +119,25 @@ internal readonly record struct LimitExcess(
         return limits.Count == 0 ? null : limits.MinBy(l => l.Degrees);
     }
 
+    /// <summary>
+    /// How far, in degrees, a position is past the setting of one limit; negative while short of it.
+    /// </summary>
+    /// <param name="geometry">Axis geometry.</param>
+    /// <param name="at">Mount angles.</param>
+    /// <param name="kind">A limit that the mount has.</param>
+    /// <param name="minimumAltitudeDegrees">The horizon limit; asked for only if that is the limit.</param>
+    public static double PastBy(
+        AxisGeometry geometry, AxisPosition at, LimitKind kind, double? minimumAltitudeDegrees) => kind switch
+    {
+        LimitKind.Horizon => minimumAltitudeDegrees!.Value
+                             - geometry.ToHorizontal(geometry.MountToApp(at)).AltitudeDegrees,
+        LimitKind.HourAngleEast => -geometry.HourAngleHeadroom(at.Axis1Degrees).East,
+        LimitKind.HourAngleWest => -geometry.HourAngleHeadroom(at.Axis1Degrees).West,
+        LimitKind.Axis1 => PastTravel(geometry.Options, at).Axis1,
+        LimitKind.Axis2 => PastTravel(geometry.Options, at).Axis2,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown limit")
+    };
+
     // How far past each limit, negative while short of it, or null where the limit does not apply.
     private static (double? HourAngle, double? Horizon, double? Axis) Past(
         AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)
