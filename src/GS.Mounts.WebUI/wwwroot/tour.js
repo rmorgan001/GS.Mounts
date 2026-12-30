@@ -12,6 +12,10 @@
     var coachRing = null;
     var coachRef = null;
     var coachHidden = false;
+    // Round the lit part, between it and its card, and between the card and the window's edge.
+    var PAD = 6, GAP = 12, MARGIN = 10;
+    // A card beside its part is made no narrower than this; one above or below may be made as wide as that, and lower.
+    var NARROWEST = 280, WIDEST = 640;
 
     function remember(key, value) {
         try { localStorage.setItem(key, value); } catch (e) { /* private browsing: it is asked again */ }
@@ -83,7 +87,7 @@
         var done = tour;
         tour = null;
         document.removeEventListener('keydown', done.keys, true);
-        window.removeEventListener('resize', done.again);
+        window.removeEventListener('resize', done.resized);
         window.removeEventListener('scroll', done.again, true);
         if (speakOn() && done.ref) {
             try { done.ref.invokeMethodAsync('Silence').catch(function () { }); } catch (e) { }
@@ -98,45 +102,109 @@
         offerBox = null;
     }
 
-    // The card goes below the lit part, or above it, or beside it, whichever has room; failing all of those, over its
-    // lower corner. Always wholly within the window.
+    // The card goes below the lit part, or above it, or beside it, made narrower or wider if that is what it takes;
+    // failing all of those, at the foot of the window, on the side where it covers less. Always wholly within the
+    // window. Answers whether the card is clear of the part.
     function place() {
-        if (!tour) return;
+        if (!tour) return true;
         var step = tour.steps[tour.index];
-        if (floating(step)) { centre(); return; }
+        if (floating(step)) { centre(); return true; }
         var element = lit(step.selector);
-        if (!element) return;
+        if (!element) return true;
         tour.spot.style.outline = '';
-        var pad = 6, gap = 12, margin = 10;
         var box = element.getBoundingClientRect();
         var spot = tour.spot.style;
-        spot.left = (box.left - pad) + 'px';
-        spot.top = (box.top - pad) + 'px';
-        spot.width = (box.width + 2 * pad) + 'px';
-        spot.height = (box.height + 2 * pad) + 'px';
+        spot.left = (box.left - PAD) + 'px';
+        spot.top = (box.top - PAD) + 'px';
+        spot.width = (box.width + 2 * PAD) + 'px';
+        spot.height = (box.height + 2 * PAD) + 'px';
 
         var card = tour.card;
-        card.style.width = Math.min(380, window.innerWidth - 2 * margin) + 'px';
-        var w = card.offsetWidth, h = card.offsetHeight;
         var vw = window.innerWidth, vh = window.innerHeight;
-        function clamp(v, low, high) { return Math.max(low, Math.min(v, Math.max(low, high))); }
-        var left = clamp(box.left, margin, vw - w - margin), top;
-        if (box.bottom + pad + gap + h <= vh - margin) {
-            top = box.bottom + pad + gap;
-        } else if (box.top - pad - gap - h >= margin) {
-            top = box.top - pad - gap - h;
-        } else if (box.right + pad + gap + w <= vw - margin) {
-            left = box.right + pad + gap;
-            top = clamp(box.top, margin, vh - h - margin);
-        } else if (box.left - pad - gap - w >= margin) {
-            left = box.left - pad - gap - w;
-            top = clamp(box.top, margin, vh - h - margin);
-        } else {
-            left = clamp(box.right - w - gap, margin, vw - w - margin);
-            top = clamp(box.bottom - h - gap, margin, vh - h - margin);
+        var widest = Math.min(380, vw - 2 * MARGIN), w, h;
+        // The browser keeps a scrollbar it once drew, and the text then wraps as if it still needed it: so the card is
+        // measured without one first.
+        function size(width) {
+            card.style.width = width + 'px';
+            card.style.overflowY = 'hidden';
+            w = card.offsetWidth;
+            h = card.offsetHeight;
+            card.style.overflowY = '';
+            w = card.offsetWidth;
+            h = card.offsetHeight;
         }
-        card.style.left = left + 'px';
-        card.style.top = top + 'px';
+        function clamp(v, low, high) { return Math.max(low, Math.min(v, Math.max(low, high))); }
+        function put(left, top) { card.style.left = left + 'px'; card.style.top = top + 'px'; }
+
+        // Below the part, or above it, with this much between them.
+        function clear(gap) {
+            var left = clamp(box.left, MARGIN, vw - w - MARGIN);
+            if (box.bottom + PAD + gap + h <= vh - MARGIN) { put(left, box.bottom + PAD + gap); return true; }
+            if (box.top - PAD - gap - h >= MARGIN) { put(left, box.top - PAD - gap - h); return true; }
+            return false;
+        }
+
+        size(widest);
+        if (clear(GAP)) return true;
+        var onRight = vw - MARGIN - (box.right + PAD + GAP), onLeft = box.left - PAD - GAP - MARGIN;
+        var room = Math.max(onRight, onLeft);
+        if (room >= Math.min(NARROWEST, widest)) {
+            size(Math.min(widest, room));
+            // Narrower is higher: not so high that the card would have to be scrolled.
+            if (room >= widest || card.scrollHeight <= card.clientHeight) {
+                var beside = onRight >= w ? box.right + PAD + GAP : box.left - PAD - GAP - w;
+                put(beside, clamp(box.top, MARGIN, vh - h - MARGIN));
+                return true;
+            }
+        }
+        // Wider is lower, for a part that leaves too little room in a low window.
+        size(Math.min(WIDEST, vw - 2 * MARGIN));
+        if (clear(GAP)) return true;
+        // Short of room by less than the gap: the card goes to the window's edge.
+        size(widest);
+        var left = clamp(box.left, MARGIN, vw - w - MARGIN);
+        if (box.bottom + PAD + h <= vh - MARGIN) { put(left, vh - MARGIN - h); return true; }
+        if (box.top - PAD - h >= MARGIN) { put(left, MARGIN); return true; }
+        function over(x) { return Math.max(0, Math.min(x + w, box.right) - Math.max(x, box.left)); }
+        var last = vw - w - MARGIN;
+        put(over(MARGIN) <= over(last) ? MARGIN : last, Math.max(MARGIN, vh - h - MARGIN));
+        return false;
+    }
+
+    // How much of the window the page's header, or its foot, keeps for itself.
+    function stuck(selector) {
+        var bar = document.querySelector(selector);
+        return bar ? bar.getBoundingClientRect().height : 0;
+    }
+
+    // Scrolls the part to one end of the window, clear of the page's header or of its foot, which stay where they are.
+    function bring(element, end) {
+        element.scrollIntoView({ block: end, inline: 'nearest' });
+        // The window is then moved by what the bar hides. Not by a scroll margin on the part: the page is drawn
+        // smaller than the window's own measure, and a margin with it.
+        var box = element.getBoundingClientRect();
+        var wanted = end === 'start'
+            ? stuck('.shell > header') + PAD + MARGIN
+            : window.innerHeight - stuck('.page-foot') - PAD - MARGIN - box.height;
+        window.scrollBy(0, box.top - wanted);
+    }
+
+    // Puts the card, and where it would lie on the part, scrolls the part out of its way: to under the header, so that
+    // the card goes below, or else to the foot of the window, so that it goes above. A part too high for either stays
+    // under the header, where its heading is seen.
+    function arrange() {
+        var step = tour.steps[tour.index];
+        var element = floating(step) ? null : lit(step.selector);
+        // One higher than the window is shown from its heading.
+        if (element && element.getBoundingClientRect().height > window.innerHeight - stuck('.shell > header'))
+            bring(element, 'start');
+        if (place()) return;
+        bring(element, 'start');
+        if (place()) return;
+        bring(element, 'end');
+        if (place()) return;
+        bring(element, 'start');
+        place();
     }
 
     // An example notice, drawn from the words the Notices page uses, so that there is one to read even with none in the list.
@@ -243,7 +311,7 @@
         var last = number >= count.length;
         tour.next.textContent = last ? tour.labels.finish : tour.labels.next;
         tour.next.title = tour.next.textContent;
-        place();
+        arrange();
         tour.next.focus({ preventScroll: true });
         if (speakOn()) tell('Say', step.title + '. ' + step.body);
     }
@@ -313,7 +381,7 @@
         image.alt = '';
         image.hidden = true;
         // The card is placed before the picture has come, so it is placed again when it has: else it grows past the window.
-        image.addEventListener('load', function () { if (tour) place(); });
+        image.addEventListener('load', function () { if (tour) arrange(); });
         // Every drawing is made to this size.
         var drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
         drawing.setAttribute('class', 'tour-image');
@@ -354,22 +422,27 @@
             }
         }
 
-        var frame = 0;
+        // Scrolling only moves the card with its part; a window of another size may need the part moved too.
+        var frame = 0, sized = 0;
         function again() {
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(place);
+        }
+        function resized() {
+            cancelAnimationFrame(sized);
+            sized = requestAnimationFrame(function () { if (tour) arrange(); });
         }
 
         removeOffer();
         tour = {
             steps: steps, labels: labels, ref: ref, here: here, going: false, direction: 1, rescue: 0, index: 0, root: root, spot: spot, card: card, count: count,
             title: title, body: body, image: image, drawing: drawing, sample: sample,
-            back: back, next: next, keys: keys, again: again, before: before, shown: false
+            back: back, next: next, keys: keys, again: again, resized: resized, before: before, shown: false
         };
         document.body.appendChild(root);
         if (shell()) shell().inert = true;
         document.addEventListener('keydown', keys, true);
-        window.addEventListener('resize', again);
+        window.addEventListener('resize', resized);
         window.addEventListener('scroll', again, true);
         show(0, 1);
         if (!tour || !tour.shown) close();

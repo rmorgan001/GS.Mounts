@@ -5,7 +5,8 @@
   background:var(--bg); color:var(--fg); font:16px system-ui, sans-serif; overflow:hidden;
   touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
 html.hc-red .hc-page { --fg:#b02020; --dim:#601010; --key:#120000; --edge:#400000; --lit:#601010; --warn:#b02020; --bad:#d02020; }
-html, body { background:#050505; overscroll-behavior:none; }
+/* The page round the hand control, on its own pages only: this sheet is loaded by every page, after the theme's. */
+html:has(.hc-page), body:has(.hc-page) { background:#050505; overscroll-behavior:none; }
 .hc-page h1, .hc-page h2 { margin:0; font-size:20px; font-weight:600; }
 .hc-page button { font:inherit; color:inherit; background:var(--key); border:1px solid var(--edge); border-radius:14px;
   touch-action:none; -webkit-tap-highlight-color:transparent; }

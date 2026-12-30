@@ -105,6 +105,26 @@ public sealed class ThemeTests : IAsyncLifetime
             .ShouldBeEmpty();
     }
 
+    // app.css paints the page in the theme's colour. A later sheet that paints html or body on every page takes that
+    // away, as the hand control's did: in Day the help was dark text on a black page.
+    [Fact]
+    public async Task Only_the_themes_stylesheet_paints_every_page()
+    {
+        var sheets = Regex.Matches(await _client.GetStringAsync("/"), "_content/GS\\.Mounts\\.WebUI/([^\"]+\\.css)")
+            .Select(m => m.Groups[1].Value).Where(name => name != "app.css").ToList();
+        sheets.ShouldContain("handcontrol.css");
+
+        foreach (var sheet in sheets)
+        {
+            var css = Regex.Replace(await Asset(sheet), @"/\*.*?\*/", "", RegexOptions.Singleline);
+            Regex.Matches(css, @"([^{}]+)\{([^{}]*)\}")
+                .Where(rule => rule.Groups[1].Value.Split(',').Any(one => one.Trim() is "html" or "body" or ":root")
+                    && Regex.IsMatch(rule.Groups[2].Value, @"(^|;)\s*background(-color)?\s*:"))
+                .Select(rule => rule.Value.Trim())
+                .ShouldBeEmpty(sheet);
+        }
+    }
+
     [Fact]
     public async Task The_fonts_come_from_the_server_itself()
     {
