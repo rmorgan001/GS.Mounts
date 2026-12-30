@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Collections.Concurrent;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
@@ -99,12 +100,13 @@ internal sealed class WatchdogRig : IDisposable
     public ConnectionRegistry Clients { get; } = new();
     public FakeProcessTable Processes { get; } = new();
     public AlertService Alerts { get; } = new(new RecordingMonitor());
-    public List<string> Log { get; } = [];
+    // Written by the thread that a park or a stop ends on, while a test looks for the line.
+    public ConcurrentQueue<string> Log { get; } = new();
     public WatchdogSettings Settings { get; set; } = new() { On = true };
     public ClientWatchdog Dog { get; }
 
     public WatchdogRig(TimeSpan? stopDeadline = null) => Dog = new ClientWatchdog(1, Target, Clients, () => Settings,
-        () => Now, PerSecond, Alerts, Log.Add, () => "GS Mount 1", stopDeadline, Processes);
+        () => Now, PerSecond, Alerts, Log.Enqueue, () => "GS Mount 1", stopDeadline, Processes);
 
     /// <summary>Moves the clock, then checks, once a second as the timer does.</summary>
     public void Pass(double seconds)
