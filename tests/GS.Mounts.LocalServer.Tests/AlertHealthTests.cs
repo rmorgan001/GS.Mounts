@@ -161,6 +161,16 @@ public sealed class AlertHealthTests : IDisposable
     }
 
     [Fact]
+    public void Reading_clears_an_event_even_once_it_is_over()
+    {
+        Raise(AlertCatalog.Slew(1));
+
+        Read();
+
+        Impact().ShouldBe(HealthImpact.None);
+    }
+
+    [Fact]
     public void A_repeat_after_reading_is_listed_again_and_colours_again()
     {
         Raise(AlertCatalog.Slew(1));

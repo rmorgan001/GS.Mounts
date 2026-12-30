@@ -38,9 +38,9 @@ counterpart with no class named is in the same file.
 
 | Finding | Test removed | Counterpart |
 |---|---|---|
-| A 1 | AlertHealth: Reading_clears_an_event_even_once... | A_repeat_after_reading_is_listed_again... |
 | A 7 | MountHealthViewModel: The_notices_page_opens_on_one... | Alert: a tab for each mount; the Unread count |
 | A 12 | ClosingMarksRead: A_message_that_no_notice_tells_of... | NoticeColour: a box that no notice tells of |
+| A 18 | WatchdogPage: A_setup_page_has_the_card | Park_is_greyed_out...; CardOrder: Advanced_is_next_to... |
 | A 20 | ClientWatchdogGone: An_open_browser_with_no_action... | It_warns_before_and_parks_at_the_gone_time |
 | A 22 | ClientActivity: Reset_forgets_that_any_call_was_made | Clearing_also_forgets_that_a_call_was_made |
 | A 27 | PhonePage: Every_phone_string_is_in_all_five... | Language: every text is translated |
@@ -67,11 +67,13 @@ counterpart with no class named is in the same file.
 | C D11 | SecondReview: the Shared row, a client changing the site | SiteSlot: a client changes latitude, elevation |
 | C D12 | ReviewOfSupportAndAlert: The_link_s_fault_clears... | HealthEndToEnd: a serial fault long after one |
 
+The case of C D1 that stays, the English one, is now `Every_word_the_drift_card_asks_for_is_in_the_English_file`.
+
 Marked sure and left in place:
 
+- A 1: only this test holds a notice read at the very instant it was raised.
 - A 3: the counterpart does not call `AcknowledgeAll()`, which the test goes through.
 - A 11: the counterpart sets the box's class itself; the test also checks that it is `message` when none is given.
-- A 18: the counterpart does not check that the page has the `watchdog` card (`CardOrderTests` does).
 - A 21: a merge, which needs a line added to a test that stays.
 - B 7: neither counterpart checks that the page still has the advanced section.
 - C D5: a merge; only this test has the refusal to start a capture while the mount's own correction is on.

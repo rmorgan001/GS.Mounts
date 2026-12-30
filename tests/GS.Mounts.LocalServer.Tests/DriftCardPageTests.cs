@@ -218,11 +218,10 @@ public sealed class DriftCardPageTests
         session.Drift.Stop();
     }
 
-    [Theory]
-    [InlineData("")]
-    public void Every_new_word_is_in_each_language(string language)
+    [Fact]
+    public void Every_word_the_drift_card_asks_for_is_in_the_English_file()
     {
-        var words = File.ReadAllText(Source("GS.Mounts.Localization", $"Strings{language}.resx"));
+        var words = File.ReadAllText(Source("GS.Mounts.Localization", "Strings.resx"));
         var keys = new List<string>
         {
             "DriftBaseTurn", "DriftRefraction", "DriftAzimuthFirst", "DriftDecOwed", "DriftDecRestore", "HintDriftDecRestore",
