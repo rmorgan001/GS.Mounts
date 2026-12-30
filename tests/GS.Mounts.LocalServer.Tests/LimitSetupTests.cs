@@ -192,7 +192,7 @@ public sealed class LimitSetupTests : IDisposable
 
         SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.AtPark, "the park to be saved", 90);
         _h.Settings.GetSlot(1).Park.Name.ShouldBeNull();
-        _h.Alerts!.All().Select(a => a.Message).ShouldContain("A limit was reached; parking at Default");
+        _h.Alerts!.All().Select(a => a.Message).ShouldContain("The horizon limit was reached; parking at Default");
         var at = _h.Slots[1].Mount.State.ReadFreshPosition();
         at.Axis1Degrees.ShouldBe(90, 0.1);
         at.Axis2Degrees.ShouldBe(90, 0.1);

@@ -9,55 +9,55 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-29: 64 tests, 10 passed, 2 run in part, 52 not run. Test with release 0.1.15 or later; the one marked
-"after 0.1.15" needs the release that follows it.
+On 2026-12-29: 84 tests, 26 passed, 2 run in part, 56 not run. Test with release 0.1.15 or later; those marked
+"after 0.1.15" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
 
 No mount is needed. A simulator slot will do.
 
-- [ ] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
+- [x] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
   Setup page and tick **Phone access**: a pop-up says network access is off; OK closes it and the tick stays. In
   Server Settings tick **Network access**, set a PIN and save, and do not restart. Untick and tick **Phone access**
   again: the pop-up now says to restart the server. Restart it and tick once more: no pop-up, and the code for the
   phone shows under the box. The help has a new section, "Phones and tablets", and the tour "How to use the phone"
   begins at network access and the restart.
-- [ ] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
+- [x] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
   the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
-  there. Open a second window: there it shows.
-- [ ] **Closing a notice marks it read (new in 0.1.15).** In Server Settings tick **Show developer options** and press
+  there. Open a second window: there it shows. 
+- [x] **Closing a notice marks it read (new in 0.1.15).** In Server Settings tick **Show developer options** and press
   **Make test notices**: a critical notice and an error show in the corner of the page (a warning too, if warnings
   are shown as pop-up messages), and a message at the foot of the page. Close the critical one and the message at
   the foot with their X. On the Notices page, Server tab, both are under **Read** and neither is under **Unread**.
   The error, which goes by itself after 15 seconds, and the warning are still under **Unread**.
-- [ ] **Mark notices as Read, unticked (new in 0.1.15).** In Server Settings untick **Mark notices as Read** and save.
+- [x] **Mark notices as Read, unticked (new in 0.1.15).** In Server Settings untick **Mark notices as Read** and save.
   Press **Make test notices** again and close the critical one and the message at the foot: on the Notices page all
   four of the new ones are under **Unread**. Tick it again and save.
-- [ ] **Unread and Read lists (new in 0.1.15).** On the Notices page, Server tab, with some test notices unread: the
+- [x] **Unread and Read lists (new in 0.1.15).** On the Notices page, Server tab, with some test notices unread: the
   buttons say **Unread (N)** and **Read (N)**. Click a notice under **Unread**: it goes from that list at once, the
   first number falls by one, the second rises by one, and the notice is under **Read**. Press **Mark all read**: the
   button says **Unread (0)** and its list is empty. Under **Read**, type a word in the search box, choose a severity
   and change the order: the list and both numbers follow, as they do under **Unread**. Press **Remove read**: the
   test notices under **Read** are gone.
-- [ ] **Many messages at the foot of a page (new in 0.1.15).** In Server Settings press **Make test notices** eight
+- [x] **Many messages at the foot of a page (new in 0.1.15).** In Server Settings press **Make test notices** eight
   times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
   pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
   pop-up messages, also while the page is scrolled behind them. Each of them has the colour of its notice on the
   Notices page, yellow in the Day and Dark themes.
-- [ ] **A colour for each level (new in 0.1.15).** In the Dark theme press **Make test notices**: the top of the page
+- [x] **A colour for each level (new in 0.1.15).** In the Dark theme press **Make test notices**: the top of the page
   counts the critical notice in red, the error in orange and the warning in yellow, each on its own; the pop-up
   messages and the rows on the Notices page are edged the same, and the message at the foot of the page is yellow.
   The tray icon's mark is red; read the critical notice and it is orange. Look again in the Day theme. In Night
   everything stays red.
-- [ ] **An information notice is blue (new in 0.1.15).** On a connected simulator mount press **Park** (unpark it first
+- [x] **An information notice is blue (new in 0.1.15).** On a connected simulator mount press **Park** (unpark it first
   if it is parked). When it is parked, open the Notices page: the top of the page counts its notice in blue, and on
   that mount's tab "Parked at …" is edged in blue, in the Day and Dark themes. No pop-up message comes for it.
-- [ ] **A narrow window counts what matters (new in 0.1.15).** On a mount's Setup page, under **Notices**, tick
+- [x] **A narrow window counts what matters (new in 0.1.15).** On a mount's Setup page, under **Notices**, tick
   **Warning** and save: it starts unticked, and without it the mount's own pages count no warnings. With a critical
   notice, an error and a warning unread, open that mount's hand control in its own window: the notice button counts
   the critical notices and errors only, and does not cover the mount's name. Make the window about twice as wide: the
   warnings are counted too. Put the tick back as it was.
-- [ ] **The Developer card (after 0.1.15).** At the bottom of Server Settings, in **Developer**, tick **Show developer
+- [x] **The Developer card (after 0.1.15).** At the bottom of Server Settings, in **Developer**, tick **Show developer
   options**: the card shows **Make test notices**, a box for a support folder and **Simulate all mounts**. Tick that:
   the card says to restart the server, and the tray's **Support** menu has **Use my own data** and no other developer
   entry. Exit from the tray and start again: a banner says all mounts are simulated. Press **Use my own data** on the
@@ -67,18 +67,47 @@ No mount is needed. A simulator slot will do.
   data** in the tray's **Support** menu: it asks to restart now, and after that the banner is gone. The folder is still
   listed under **Recent support folders**: press it there, and the card says it will be used after a restart. Press
   **Use my own data** on the card to undo that. The Settings page tour has a **Developer** step.
-- [ ] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
+- [ ] **Menu Items (after 0.1.15).** Open two windows, a browser and the desktop window. In Server Settings, under
+  **Menu Items**, untick **Logs** and **GS Mount 3** and press **Save settings**. Both go from the menu in both
+  windows without a reload, with the menu folded and open. Type `/logs` after the address in the browser: the page
+  opens. Tick them again and save: both are back in both windows.
+- [ ] **A hidden mount that is connected (after 0.1.15).** Under **Menu Items** untick a simulator mount and save. Open
+  a second window and leave it on another page. Connect the mount from its page, which its name on the Overview page
+  opens: it comes into the menu of both windows within a few seconds, without a reload. **STOP ALL MOUNTS** stops it
+  while it moves. Disconnect it: it goes from both menus within a few seconds, and its row on the Overview page stays.
+  Tick it again and save.
+- [ ] **Tours with items hidden (after 0.1.15).** Under **Menu Items** untick **Logs** and save. Start the tour of the
+  Logs page from the **Tour** button: it still opens the page and runs to its end. Tick it again and save.
+- [ ] **The Menu Items card on a narrow page (after 0.1.15).** Open Server Settings in a browser window made as narrow
+  as a phone, then in a wide one with the left menu folded. In both, the card's twelve boxes and their words are whole,
+  nothing overlaps, and the **?** opens its note where it can be read. Do it in French too, which has the longest words.
+- [ ] **The help and the menu's tour (after 0.1.15).** In the help, "Server settings and logs" has **Menu Items**,
+  "Finding your way" lists the menu's entries as they are in the menu, and "Setup wizard" says what to do when Overview
+  is not in the menu. In the desktop window untick **Overview** and save. The tour of the window still runs, and its
+  step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
+  setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
+  If you read German, French, Italian or Chinese, look at one of them too.
+- [x] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
   button: the main window goes to Notices, also when the main window shows no badge of its own.
-- [ ] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
+- [x] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
   (STOP ALL, the language menu, a help "?", an unread notice, a box to type in) and press Space, Enter, an arrow or a
   letter: the key goes to that and the game is put away, as a click there does. With the keyboard still on the game,
   Space fires and presses nothing behind it.
   *Tried in Node with stand-ins for the browser's objects; never tried in a browser.*
-- [ ] **The moon's story, Unmute.** On a mount not connected, click five times on the moon, press Mute, wait ten
+- [x] **The moon's story, Unmute.** On a mount not connected, click five times on the moon, press Mute, wait ten
   seconds and press Unmute: the music is heard at once, not after a second and a half.
   *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
-- [ ] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
+- [x] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
   Sweeper.
+- [ ] **A limit parks the mount where it already stands (after 0.1.15).** On a simulator slot with a German mount and
+  tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
+  that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
+  well above the horizon. On the Setup page, under **Park**, press **Add**, name it Here, press **Use current
+  position**, then **Save**; leave **Park position** at **Default**. Tick **Limits On**, set **At the meridian limit**
+  to **Park** and **Park at** to Here, press **Save settings** and turn tracking on. The mount parks at once, a notice
+  says “The west hour angle limit was reached; parking at Here”, and **Park position** now reads Here while the mount
+  shows as parked. On a mount that keeps its position (not a simulator, which always starts at home and unparked):
+  restart the server and connect; it is still parked, **Park position** is Here, and the axis angles are as they were.
 
 **Two installers: settings kept by version (new in 0.1.14)**
 
@@ -118,11 +147,95 @@ warning, which is on the Notices page, and keep that set for good. Delete `Backu
 
 ## 2. At the desk, with PHD2 and the simulator
 
-- [ ] **Drift alignment against PHD2's simulator.** With the Simulator as PHD2's mount and its camera simulator's
-  polar error set to 10′, azimuth should read about 10′.
-- [ ] **PHD2 closed while adjusting (new in 0.1.12).** With a measurement finished and the card showing its result,
-  close PHD2 and press **Measure again**: the card shows the connection to PHD2 as lost and waits, where it used to
-  end with "PHD2 refused a request". Start PHD2 again and connect its equipment: the measurement begins by itself.
+- [x] **Drift alignment against PHD2's simulator.** PHD2's simulator has no polar error setting, so its Dec drift
+  stands in for one. In PHD2 choose the camera Simulator, the mount On-camera and the GS Mount as aux mount; fill in
+  the focal length and the pixel size; turn on the server (Tools, Enable Server). In the camera simulator's settings
+  set Stars 1 and Dec drift 2.62. In PHD2's settings set Minimum star HFD 1.0. Calibrate near Dec 0. On the card press
+  **Start azimuth**, then **Slew**, and let it measure: azimuth should read 8′ to 12′.
+  *Passed on the simulator, 2026-12-29: it read 19.3′ at Dec drift 5 (19.05′ expected) and 10.1′ at 2.62 (9.98′
+  expected).*
+- [x] **PHD2 closed while adjusting (new in 0.1.12).** With a measurement finished and the card showing its result,
+  close PHD2: **Measure again** dims while PHD2 is gone, and the card says "The connection to PHD2 was lost. If PHD2
+  was closed, start it and connect its camera and mount. The stage goes on by itself when PHD2 is back." Start PHD2
+  and connect its equipment: when PHD2 is guiding again the button comes back. Press it: the card measures. Then close
+  PHD2 during a measurement, start it again and connect its equipment: the measurement starts over by itself when PHD2
+  is back.
+  *Passed on the simulator, 2026-12-29.*
+
+The tests below use the setup of the first one. If PHD2 will not let you change Dec drift while it guides, press Stop
+in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
+
+- [ ] **The message bar says what to do next, and names the knob (after 0.1.15).** With no stage run, the bar under
+  **Azimuth** and **Altitude** is yellow with an arrow and says "Press Start azimuth to begin", and **Start azimuth**
+  has a heavy edge and a small arrow head. Press it: "Press Slew if nothing is in the way", and **Slew** is marked.
+  Press that: the bar is blue with an hourglass, no button is marked, and it says in turn "Slewing to the star", "PHD2
+  is taking a new picture and finding a star", "PHD2 is settling on the star" and "Measuring the drift". With the
+  result it is yellow, **Measure again** is marked, and it says "Turn the azimuth knob a little, either way, then
+  measure again". Set Dec drift to 1.3, which stands in for turning the knob, and press **Measure again**: about 5′,
+  and "keep turning the azimuth knob this way". Set it to 3.5 and measure again: about 13′, and "turn the azimuth knob
+  the other way". In the altitude stage it is the altitude knob. Look once in the Night theme: all is red, and the
+  icon and the words still tell the kinds apart.
+- [ ] **Guiding stopped in PHD2 (after 0.1.15).** Start azimuth and slew, and while the bar says "PHD2 is settling on
+  the star" press Stop in PHD2: the bar is red with a cross and says "Azimuth: the stage has stopped" and "Guiding was
+  stopped in PHD2. Press Start azimuth to try again." No other star is tried. In the altitude stage it names **Start
+  altitude**. Run azimuth again and press Stop in PHD2 during the measurement: now the bar is orange, with "Paused:
+  nothing will move" and "Guiding was stopped in PHD2. Start it again to carry on." Start guiding in PHD2: the
+  measurement starts again from the beginning.
+- [ ] **A star that will not settle is given three tries (after 0.1.15).** On the back of the card set **Settle:
+  within (px)** to 0.1 and **Settle: timeout (s)** to 15, and save. Start azimuth and slew. When the time is up the
+  bar says "Finding a star again" and "PHD2 has not settled on a star yet. This is try 2 of 3.", and then the same
+  with try 3 of 3. After that it is red: "PHD2 tried 3 times and could not hold a star steady. Focus the guide camera
+  or lengthen the exposure in PHD2, then press Start azimuth to try again." Under it, in small print, is PHD2's own
+  reason. Start once more and press **Stop** during the second try: the stage ends at once. Put both settings back
+  (1.5 and 60).
+- [ ] **The star is found in a picture from after the slew (after 0.1.15).** Set PHD2's exposure to 10 s and leave it
+  looping. Start azimuth and slew: the bar says "PHD2 is taking a new picture and finding a star" for about two
+  exposures before PHD2 settles. In the mount's session log, "the picture came after" stands between the end of the
+  slew and "to PHD2: find_star". Press **Stop**, start again, and press Stop in PHD2 as soon as the bar says that it
+  is taking a new picture: within a minute the bar is red and says "PHD2 took no new picture. Check that its camera is
+  connected, and do not press Stop in PHD2 while a star is being looked for. Then press Start azimuth to try again."
+  If the stage goes on instead, look in the mount's session log for "PHD2 refused to loop": PHD2 was then still ending
+  its own stop, and the stage asked it once more after the wait, as it is meant to; press Stop in PHD2 again during
+  the second wait to see the red message.
+  Put the exposure back.
+- [ ] **As near as can be measured (after 0.1.15).** Set Dec drift to 0 and run azimuth: "Azimuth is done", and "Press
+  Start altitude next." If it is not done at once the figure is noisy: press **Measure again**. Run altitude, with
+  **Altitude target height (°)** at 20 and no horizon profile: the bar says "As near as this can measure: press Stop
+  or Measure again", with neither button marked and no way to turn (if the refraction figure is under 2′ the stage
+  says Done instead). Press **Stop**: the box says "As near as can be measured", and the bar is green with "Azimuth
+  and altitude are done" and "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to
+  check it." Run altitude to the same place again, and this time slew the mount away instead of pressing **Stop**: the
+  box says the same, with no red message.
+- [ ] **A stage leaves PHD2's calibration alone (after 0.1.15).** Make PHD2 calibrate again (if it is guiding, press
+  Stop in PHD2, loop and choose a star first; then hold Shift and click Guide), and while it does press **Start
+  azimuth**: the bar is red and says "PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate
+  it in PHD2, or let it finish, then press Start azimuth to try again." PHD2 finishes. Calibrate again the same way at
+  three more moments: when the card asks about the slew, then press **Slew** (the same words, and the mount does not
+  move); with a result showing, then press **Measure again** (the same words); with a result showing, then press
+  **Stop** (the stage ends). Each time PHD2 finishes its calibration. Calibrate once more at the end, with no stage
+  running: PHD2's Dec guiding was off for the last two.
+- [ ] **PHD2 back without a calibration (after 0.1.15).** Run azimuth to a result. In PHD2 press Stop, clear its
+  calibration (Tools, Modify Calibration, Clear Mount Calibration), close it, start it and connect its equipment. The
+  bar is orange, "Paused: nothing will move", and once PHD2 is back it says "PHD2 is back, but it is not calibrated
+  yet. Calibrate it in PHD2 with the mount left where it points: slewing it ends the stage. The stage goes on by
+  itself when PHD2 is calibrated." PHD2 does not loop or guide by itself, and its Dec guide mode is your own, not Off.
+  Calibrate it: when PHD2 is guiding, **Measure again** can be pressed.
+- [ ] **Park during a stage's slew (after 0.1.15).** Have **Park** at hand on the mount's page in a second window, and
+  the mount well away from the star, so that the slew takes a while. Press **Start azimuth**, then **Slew**, and while
+  the bar says "Slewing to the star" press **Park**: the mount goes on to its park position and is parked. The bar is
+  red and says "Azimuth: the stage has stopped" and "The mount slewed, flipped, moved or stopped tracking, so the
+  measurement was ended. Check that it is tracking and that nothing else moves it, then press Start azimuth to try
+  again." Before, the mount stopped, was not parked and went on tracking.
+- [ ] **PHD2 already looping at Measure again (after 0.1.15).** Run azimuth to a result. In PHD2 press Stop and then
+  Loop, and press **Measure again**: the bar says "PHD2 is taking a new picture and finding a star", "PHD2 is settling
+  on the star" and "Measuring the drift", and a new result comes. It has gone wrong if the bar is red and says
+  "Azimuth: the stage has stopped" with either "PHD2 could not do what it was asked: …", where PHD2's own words may
+  be that it could not start looping, or "PHD2 took no new picture. …". Do it once more with only Stop pressed in
+  PHD2, not Loop: it measures again too.
+- [ ] **The session log tells a stage's story (after 0.1.15).** After the tests above open the mount's session log for
+  the day. Each stage has its settings, each phase, the slew with where the mount was before and after, what PHD2 was
+  asked and answered ("to PHD2:", "PHD2 answered"), a line about every 10 seconds of a measurement, and why the stage
+  ended. It does not name the computer PHD2 is on.
 
 ## 3. On the N100: the load test
 
@@ -135,6 +248,7 @@ the repository and the .NET SDK on the N100.
   $env:GS_LOAD_TEST = '1'
   dotnet test tests/GS.Mounts.LocalServer.Tests --filter "FullyQualifiedName~SixMountLoadTests"
   ```
+  note: "Run on a laptop held to 4 processors, 2026-12-29: no timeouts, about 13% processor use."
 
   It passes if every link is healthy at the end. `GS_LOAD_SECONDS` sets how long it runs, 60 by default. The figures
   go to `out\load`: send that folder.
@@ -161,6 +275,12 @@ A simulator slot will do, unless the test names the mount.
   button stays on top of each.
 - [ ] With the site south of the equator, hold a direction into an hour angle limit: the button that would go further
   is the one greyed, and the way back still works.
+- [ ] **The notice names the side (after 0.1.15).** Hold a direction into the east limit and read the notice on the
+  Notices page, then do the same into the west. They say “The east hour angle limit was passed; the mount was stopped”
+  and “The west hour angle limit was passed; the mount was stopped”: the side whose Flip Angle on the Setup page was
+  passed. Read each as it comes: while the first is unread, the second takes its place, with a count of 2.
+- [ ] **The log tells of a limit (after 0.1.15).** After that, the session log has two `Limit:` lines for each stop,
+  with Asked `Phone` in the first of the two.
 
 **Losing the connection**
 
@@ -281,8 +401,10 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 
 **Drift alignment, with PHD2**
 
-- [ ] Azimuth: turn an adjuster one way and **Measure again**; the card should say which way to go. Turn well past,
+- [ ] Azimuth: turn the azimuth knob one way and **Measure again**; the card should say which way to go. Turn well past,
   and it should say you have gone past.
+  If PHD2 keeps losing a faint star, the card tries up to three times, says which try it is, and then gives PHD2's own
+  reason in small print. Send the log if it happens.
 - [ ] After a turn that throws the star out of PHD2's box, **Measure again** should find a new one.
 - [ ] **Stop** mid-measurement: PHD2's Dec guide mode is back as it was.
 - [ ] Altitude: note the refraction figure the card gives, and compare with a drift run or plate solve from another
@@ -290,6 +412,14 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] Watch each stage as its slew ends: the stage should go on to measure. It should not end saying the mount has
   moved. *The card takes where the mount is when the slew ends; a position that lagged the end of the slew by over 1°
   would end the stage wrongly.*
+- [ ] **Altitude ends as near as can be measured (after 0.1.15).** Finish azimuth, then work altitude, with **Altitude
+  target height (°)** at 20 and no horizon profile, down until the bar says "As near as this can measure: press Stop or
+  Measure again" (if the refraction figure is under 2′ the stage says Done instead). Press **Stop**: the box says "As
+  near as can be measured", and the card asks for one more azimuth run, not for altitude again.
+- [ ] **No star (after 0.1.15).** Leave the cap on the guide camera and run azimuth: after several exposures the bar
+  is red and says "PHD2 found no star. Check for a cap, cloud or dew, focus the guide camera or lengthen the exposure
+  in PHD2, then press Start azimuth to try again." If PHD2 takes a hot pixel for a star, it ends as a star that would
+  not settle instead. Take the cap off and press **Start azimuth**: the stage runs.
 
 **After any night with guiding**
 

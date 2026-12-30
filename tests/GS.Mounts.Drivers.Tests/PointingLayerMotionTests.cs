@@ -320,7 +320,8 @@ public sealed class PointingLayerMotionTests
         h.Elapse(80, step: 0.25);
 
         h.Layer.Slewing.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The east hour angle limit was passed; the mount was stopped");
         var stopped = h.Position().Axis1Degrees;
 
         h.Layer.MoveAxis(Axis.Axis1, -direction);

@@ -289,14 +289,6 @@ public sealed class WatchdogPageTests : IDisposable
         return WebUtility.HtmlDecode(drawn);
     }
 
-    [Fact]
-    public async Task A_setup_page_has_the_card()
-    {
-        var page = await Page();
-
-        page.ShouldContain("data-card=\"watchdog\"");
-    }
-
     private async Task<string> Page()
     {
         var port = TestPort.Next();

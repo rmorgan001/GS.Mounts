@@ -57,6 +57,8 @@ slot column stays.
   `ReceiveResponse`; `PulseGuide`, `AxisPulse_Enter`, `AxisPulse_Exit`; `MountStart`, `MountConnect`, `MountStop`,
   `SerialRecovery`, `set_` settings, `SlewMount`, `SkyGoTo`, `GoToAsync`, `AbortSlew`, `StopAxes`, `set_Tracking`,
   `SetTracking`, `SyncToTargetRaDec`, `set_AtPark`, `set_IsSideOfPier`, `set_LimitAlarm`, `CheckAxisLimits`.
+  `LimitStop` and `LimitRest`, the two lines that start `Limit:`, are the program's own names, not GSServer's.
+  `ListenerFailed`, the warning for a part of the program that failed when told of something the mount did, is too.
 - Chart logs: `GSPlotChartLog{slot}-{yyyy-MM-dd-HH}.txt` and `GSPulsesChartLog…`, GSServer's lines, a file per slot.
 - Environment file: `.log`, GSServer's first line and section headings.
 - Checked with the site's analyzers on logs from a simulated slot: 20 of 20 guide pulses matched with no parse
@@ -1156,6 +1158,10 @@ For the simulator: fastest rate, acceleration, controller latency and latency ji
 The menu is headed "GS Mounts". Each entry of the left menu has a drawn icon beside its name; a mount's carries its number. A button folds the menu to
 the icons, with the names as tooltips; each browser remembers the choice. A mount shows no "Mount n" text, which is
 its tooltip; a name the owner gave it shows beside the icon.
+
+**Added 2026-12-29:** the Menu Items card of the Settings page chooses which entries the menu shows, all to start
+with. A hidden mount shows while it is connected, Settings always; nothing but the menu changes
+(docs/specs/settings.md). The help, the quick start and the tours say so. Not yet tried by the owner.
 
 ## The Green Swamp look (owner, 2026-11-27)
 

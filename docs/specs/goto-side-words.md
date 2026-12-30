@@ -505,7 +505,8 @@ one of three causes:
   west.
 - **GoTo**: a command that sends the telescope to a target.
 - **Hour angle**: how far a target is from the meridian, counted as time. One hour west means that it crossed the
-  meridian an hour ago. The notice “The hour angle limit was passed; the mount was stopped” is about the meridian limit.
+  meridian an hour ago. The notice “The west hour angle limit was passed; the mount was stopped” is about the meridian
+  limit.
 - **Home position**: the place where “Find home” sends the mount.
 - **Margin**: the last minutes before the meridian limit, set with “Keep clear of the meridian limit by”.
 - **Meridian**: the line from north to south across the top of the sky, where a target is highest.
@@ -590,8 +591,8 @@ one of three causes:
   means that a flip is under way.
 - `TourMeridianNoticeTitle`: If the meridian limit is reached
 - `TourMeridianNoticeBody`: This is an example of the notice you get when the mount has reached the meridian limit and
-  was stopped. The notice calls it the “hour angle limit”; it is the same limit. If nobody has asked for a flip, an
-  earlier warning tells you how many minutes are left.
+  was stopped. The notice calls it the “west hour angle limit”; it is the same limit. If nobody has asked for a
+  flip, an earlier warning tells you how many minutes are left.
 - `TourMeridianMoreTitle`: Where to read more
 - `TourMeridianMoreBody`: The help has a section named “GoTo side near the meridian”. It begins with “Which should I
   choose?”, and it says how to find out how your program flips and what to do when a flip does not go as you expect. If

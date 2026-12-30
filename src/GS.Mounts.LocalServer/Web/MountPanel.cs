@@ -33,7 +33,7 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>One slot's dashboard. All browsers share one place among the slot's clients.</summary>
 public sealed class MountPanel(
     MountSession session, ISettingsService settings, PulseHistory pulses, ISiteManager? sites = null,
-    IMonitor? monitor = null, long client = MountPanel.Client) : IMountPanel
+    IMonitor? monitor = null, long client = MountPanel.Client, string caller = Caller.Page) : IMountPanel
 {
     /// <summary>The desktop interface's client id; COM instance ids count up from one.</summary>
     public const long Client = -1;
@@ -879,11 +879,11 @@ public sealed class MountPanel(
     public void SlewKeepingSide(EquatorialCoordinates target) =>
         GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.KeepCurrent), Caller.Spiral);
 
-    private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew, string caller = Caller.Page)
+    private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew, string? asking = null)
     {
         // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.
         Ui("AcceptRaGoToDialog", Invariant($"to|{target.RightAscensionHours}|{target.DeclinationDegrees}"), direct: true);
-        Command(layer => _ = slew(layer), caller);
+        Command(layer => _ = slew(layer), asking);
         SetGoing();
     }
 
@@ -1008,9 +1008,10 @@ public sealed class MountPanel(
         Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond, received));
     }
 
-    private void Command(Action<PointingLayer> command, string caller = Caller.Page)
+    // The log is told that the panel's own caller asks, unless another is named.
+    private void Command(Action<PointingLayer> command, string? asking = null)
     {
-        using var _ = Caller.Named(caller);
+        using var _ = Caller.Named(asking ?? caller);
         session.Command(command);
     }
 

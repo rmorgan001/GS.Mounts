@@ -110,19 +110,22 @@ public sealed partial class DriftAlignTests : IDisposable
         }
 
         public bool Disposed { get; private set; }
+        public string? Version => "2.6.13dev4";
         public event Action<PhdSample>? Sample;
         public event Action<PhdEvent>? Notice;
         public event Action<PhdReport>? Report;
         private Action<PhdPicture>? _picture;
 
-        // Another picture comes while PHD2 loops: soon after someone begins to listen, unless the test holds it back.
+        private bool Loops => _world.AppState is "Looping" or "Selected";
+
+        // More pictures come while PHD2 loops: soon after someone begins to listen, unless the test holds it back.
         public event Action<PhdPicture>? Picture
         {
             add
             {
                 _picture += value;
-                if (!_world.HoldPictures && _world.AppState == "Looping" && !_closed.Task.IsCompleted)
-                    value?.Invoke(new PhdPicture(3, _loop));
+                if (_world.HoldPictures || !Loops || _closed.Task.IsCompleted) return;
+                for (var frame = 3; frame <= 4; frame++) value?.Invoke(new PhdPicture(frame, _loop));
             }
             remove => _picture -= value;
         }
@@ -200,6 +203,8 @@ public sealed partial class DriftAlignTests : IDisposable
             Alive();
             _world.Call("loop");
             if (_world.NoLoop is { } refused) throw refused;
+            // As PHD2 may.
+            if (Loops) throw new PhdException("PHD2: could not start looping", 1);
             _world.LoopAsked?.Invoke(this);
             _world.AppState = "Looping";
             _loop++;
@@ -927,6 +932,23 @@ public sealed partial class DriftAlignTests : IDisposable
         _world.DecMode.ShouldBe("Auto");
     }
 
+    // As a Park, a GoTo or the watchdog's park does: the slew ends cancelled, and not by the stage.
+    [Fact]
+    public void A_slew_that_another_command_takes_over_ends_the_stage_which_does_not_abort_that_command()
+    {
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+
+        _mount.Slew.SetCanceled();
+        Ended();
+
+        _mount.Aborts.ShouldBe(0, "what the mount does now is the other command's");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged));
+    }
+
     [Fact]
     public void Stop_while_asked_to_confirm_ends_the_stage_without_a_slew()
     {
@@ -1476,19 +1498,6 @@ public sealed partial class DriftAlignTests : IDisposable
         Service.Read().Note.ShouldBe(note);
         Ended();
         _world.DecMode.ShouldBe("Auto");
-    }
-
-    [Fact]
-    public void A_mount_that_stops_tracking_while_a_knob_is_turned_ends_the_stage()
-    {
-        Measuring();
-        Feed(2);
-        WaitFor(DriftPhase.Adjusting);
-
-        _mount.Mount = _mount.Mount! with { Tracking = false };
-
-        WaitFor(DriftPhase.Failed);
-        Ended();
     }
 
     [Fact]

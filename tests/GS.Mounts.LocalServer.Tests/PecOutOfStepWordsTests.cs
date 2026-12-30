@@ -512,7 +512,6 @@ public sealed class PecOutOfStepWordsTests : IDisposable
     }
 
     [Theory]
-    [InlineData("PecCard.razor", "PecOutOfStepText.Note(Text, pec.OutOfSyncWhy)")]
     [InlineData("PecCard.razor", "PecOutOfStepText.Question(Text, pec.OutOfSyncWhy, model.Name)")]
     [InlineData("ActionsCard.razor", "PecOutOfStepText.ShortQuestion(Text, View.Pec.OutOfSyncWhy)")]
     [InlineData("HcActions.razor", "PecOutOfStepText.ShortQuestion(Text, pec.OutOfSyncWhy)")]

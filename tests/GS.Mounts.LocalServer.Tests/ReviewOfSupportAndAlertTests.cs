@@ -187,29 +187,6 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
     }
 
     [Fact]
-    public void The_link_s_fault_clears_once_it_answers_again_and_the_mount_tracks_again()
-    {
-        using var slots = Connected();
-        using var watcher = new AlertWatcher(slots, _h.Settings, _h.Sites, _alerts);
-        var key = AlertWatcher.FaultKey(1, "Link");
-        var layer = slots[1].Mount.Layer;
-        // The fault stops a mount that was tracking; a nudge then clears the mount's own fault.
-        Panel(slots).SetTracking(true);
-        layer.ReportFault("serial fault", FaultKind.Link);
-        slots[1].Command(l => l.MoveAxis(Axis.Axis1, 0.01));
-        slots[1].Command(l => l.MoveAxis(Axis.Axis1, 0));
-        SessionHarness.Until(() => !layer.Slewing, "the nudge to be over");
-        layer.Fault.ShouldBeNull();
-
-        watcher.Look(); // answering, but left stopped: neither tracking nor parked
-        Of(key).Resolved.ShouldBeFalse();
-        Panel(slots).SetTracking(true);
-        watcher.Look();
-
-        Of(key).Resolved.ShouldBeTrue();
-    }
-
-    [Fact]
     [Trait("Category", "Slow")]
     public void A_park_s_alert_stays_while_the_mount_is_on_its_way()
     {

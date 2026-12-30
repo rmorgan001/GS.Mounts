@@ -23,7 +23,61 @@ The owner, the same day: "yes, split the slow groups and fix those tests".
   ascension never steps back. It can, by the link delay, when a new sample takes over from a position carried forward.
 - **Program code changed to let tests in,** behaviour the same: `WindowsSpeech.Listed` and an optional `lanAddress`
   for `ServerSetup`.
-- **Not done:** the duplicates, the extra theory cases and the brittle tests. No test was deleted.
+- **Not done that day:** the duplicates, the extra theory cases and the brittle tests. No test was deleted then. The
+  duplicates marked sure were taken the next day (below); the rest stand.
+
+### 2026-12-29: the duplicates marked sure
+
+The owner: "Trim the duplicates. Your test review from December 28 (docs/reviews/2026-12-28-test-review.md) already
+lists tests that can go without losing coverage."
+
+Each finding marked sure in the three lists of duplicates was checked against the code as it then stood. 28 of the 35
+were taken, which removed 33 test cases; findings marked likely were not looked at. In the table, A, B and C are the
+groups below; class names are given without their ending "Tests", long test names are cut short with "...", and a
+counterpart with no class named is in the same file.
+
+| Finding | Test removed | Counterpart |
+|---|---|---|
+| A 7 | MountHealthViewModel: The_notices_page_opens_on_one... | Alert: a tab for each mount; the Unread count |
+| A 12 | ClosingMarksRead: A_message_that_no_notice_tells_of... | NoticeColour: a box that no notice tells of |
+| A 18 | WatchdogPage: A_setup_page_has_the_card | Park_is_greyed_out...; CardOrder: Advanced_is_next_to... |
+| A 20 | ClientWatchdogGone: An_open_browser_with_no_action... | It_warns_before_and_parks_at_the_gone_time |
+| A 22 | ClientActivity: Reset_forgets_that_any_call_was_made | Clearing_also_forgets_that_a_call_was_made |
+| A 27 | PhonePage: Every_phone_string_is_in_all_five... | Language: every text is translated |
+| A 28 | HandControlActions: The_address_of_each_page... (3) | the actions, gauges, settings and address tests |
+| A 30 | HandControlHost: A_phone_cannot_open_the_full_pages... | A_phone_is_shown_the_keypad_then_the_page... |
+| A 31 | AccessPin: A_right_PIN_clears_the_count_of_wrong_ones | HandControlGuard: a few wrong PINs, then right |
+| B 1 | AutoHomeDialog: The_dialog_closes_when_the_search_ends | A_search_stopped_by_something_else_says_so |
+| B 2 | DriverDefault: Every_Can_switch_shows_True... | CanSettings: Setup_shows_every_Can_on... |
+| B 3 | DriverDefault: A_saved_switch_is_shown_as_saved | CanSettings: Setup_shows_every_Can_on... |
+| B 4 | CanSettings: Every_Can_is_on_to_start_with | Setup_shows_every_Can_on_and_keeps_a_change |
+| B 5 | ComRegistration: The_ProgId_ends_in_what_it_is... | the six telescopes and six API classes tests |
+| B 8 | RegisterServer: The_settings_page_offers_it... | RegisterNeeded: one Register button, no dialog |
+| B 9 | RegistrationCheck: The_settings_page_offers_the_check | RegisterNeeded: one Register button, no dialog |
+| B 15 | EnvironmentFile: the `C:\Users\Robert\Documents` row | NameMask (Infrastructure): the same input |
+| B 16 | SessionLogEntries: A_hand_control_entry_has_the_columns... | The_hand_control_writes_GSServer_s_hand... |
+| B 17 | SiteHorizon: Deleting_the_site_for_a_slot_leaves_it... | SiteHorizonKept: Deleting_the_site_leaves... |
+| B 20 | VisibleTabs: Every_tab_shows_to_start_with | Setup_keeps_the_choices |
+| B 21 | VisibleTabs: The_main_tab_and_setup_cannot_be_hidden | The_pages_are_told_and_leave_the_tabs_out |
+| B 22 | WizardPage: Every_wizard_key_is_in_all_five_files | Language: every text is translated |
+| B 23 | WizardViewModel: Nothing_is_saved_before_Finish | Finish saves once; Cancel saves nothing |
+| C D1 | DriftCardPage: Every_new_word_is_in_each_language (4 rows) | Language: every text is translated |
+| C D2 | DriftAlign: A_mount_that_stops_tracking_while_a_knob... | A_stage_that_fails_leaves_no_error... (false) |
+| C D7 | PecOutOfStepWords: the (PecCard.razor, Note) row | the tests that draw the PEC card and its reason |
+| C D11 | SecondReview: the Shared row, a client changing the site | SiteSlot: a client changes latitude, elevation |
+| C D12 | ReviewOfSupportAndAlert: The_link_s_fault_clears... | HealthEndToEnd: a serial fault long after one |
+
+The case of C D1 that stays, the English one, is now `The_listed_drift_and_pole_clock_words_are_in_the_English_file`.
+
+Marked sure and left in place:
+
+- A 1: only this test holds a notice read at the very instant it was raised.
+- A 3: the counterpart does not call `AcknowledgeAll()`, which the test goes through.
+- A 11: the counterpart sets the box's class itself; the test also checks that it is `message` when none is given.
+- A 21: a merge, which needs a line added to a test that stays.
+- B 7: neither counterpart checks that the page still has the advanced section.
+- C D5: a merge; only this test has the refusal to start a capture while the mount's own correction is on.
+- C D9: the counterpart writes the keys out itself and does not go through `MissingKey` and `MeasurementMissingKey`.
 
 ## Totals
 

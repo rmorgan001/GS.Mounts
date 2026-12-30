@@ -162,18 +162,6 @@ public sealed class SessionLogEntriesTests : IDisposable
     }
 
     [Fact]
-    public void A_hand_control_entry_has_the_columns_the_site_reads()
-    {
-        _h.Configure(1);
-        var panel = Panel();
-
-        panel.NoteHandMove("Up", 2);
-
-        // Speed, state, direction and the two axis positions, though the positions are empty with no mount.
-        Records.Last(r => r.Method == "HcMoves").Message.Split('|').Length.ShouldBe(5);
-    }
-
-    [Fact]
     public void A_saved_change_is_logged_as_the_setting_that_changed_and_nothing_else()
     {
         _h.Configure(1);

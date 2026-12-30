@@ -64,7 +64,7 @@ public enum DriftNote
     PhdNotRunning,
     /// <summary>PHD2 is not connected to its camera and mount.</summary>
     PhdNotConnected,
-    /// <summary>PHD2 has no calibration; it is never asked for one.</summary>
+    /// <summary>PHD2 has no calibration, or is making one; it is never asked for one.</summary>
     PhdNotCalibrated,
     /// <summary>PHD2 refused or failed a call, and it is none of those below; the detail is its message.</summary>
     PhdFailed,
@@ -127,14 +127,19 @@ public enum DriftNote
 /// <summary>A stage's standing, as the two panels show it.</summary>
 public enum DriftStatus
 {
-    /// <summary>Not started, or stopped.</summary>
+    /// <summary>Not started, or stopped or failed before it was done or as near as can be measured.</summary>
     NotStarted,
     /// <summary>Slewing, acquiring or measuring.</summary>
     Measuring,
-    /// <summary>An error is known and above the target accuracy.</summary>
+    /// <summary>An error is known, and not shown to be under the target accuracy.</summary>
     Adjusting,
     /// <summary>Under the target accuracy.</summary>
-    Done
+    Done,
+    /// <summary>
+    /// Ended while it waited for the knob with a figure that this way of measuring can get no nearer: finished, though
+    /// not shown to be under the target accuracy.
+    /// </summary>
+    AsNear
 }
 
 /// <summary>One stage's panel.</summary>
@@ -144,6 +149,9 @@ public sealed record DriftStageState(DriftStatus Status, double? ErrorArcminutes
 {
     /// <summary>A stage that has not been run.</summary>
     public static DriftStageState None { get; } = new(DriftStatus.NotStarted, null);
+
+    /// <summary>There is nothing more to do in the stage: it is done, or as near as can be measured.</summary>
+    public bool Finished => Status is DriftStatus.Done or DriftStatus.AsNear;
 }
 
 /// <summary>Where a stage points.</summary>
@@ -255,4 +263,15 @@ public sealed record DriftState
 
     /// <summary>A stage is running (not idle, done or failed): the card cannot be turned over, and Start waits.</summary>
     public bool Running => Phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed);
+
+    /// <summary>The error is no larger than what refraction alone can read as.</summary>
+    public bool LostInRefraction => ErrorArcminutes <= RefractionArcminutes;
+
+    /// <summary>
+    /// The figure is as near as this can measure, so there is nothing to turn: the advice says so, or it is lost in
+    /// refraction, when no advice is shown. Not so by a star that showed too little, whose figure is not to be trusted.
+    /// The card says by this to press Stop, and the service gives a stage that is then stopped its status by it.
+    /// </summary>
+    public bool AsNearAsCanBeMeasured =>
+        Note != DriftNote.StarShowsTooLittle && (Advice == NudgeAdvice.AsNearAsMeasured || LostInRefraction);
 }

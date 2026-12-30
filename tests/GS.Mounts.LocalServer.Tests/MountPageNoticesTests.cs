@@ -15,6 +15,7 @@
  */
 using System.Net;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.Alerts;
@@ -146,9 +147,37 @@ public sealed class MountPageNoticesTests : IDisposable
 
         var caution = Regex.Match(await Get("/mount/1/setup"), "<p[^>]*notice-critical-off[^>]*>(.*?)</p>").Groups[1].Value;
         caution.ShouldContain("no badge and no corner message for a safety stop");
-        caution.ShouldContain("The Notices page and the menu still show them");
+        caution.ShouldEndWith("The Notices page still shows them, and so does the menu while Notices is in it.");
         // Another mount's card is not cautioned.
         (await Get("/mount/2/setup")).ShouldNotContain("notice-critical-off");
+    }
+
+    // The menu shows Notices only while it is ticked on the Menu Items card, so neither note may promise it there.
+    [Theory]
+    [InlineData("Strings.resx",
+        "The Notices page keeps them all, and so does the menu count while Notices is in the menu.",
+        "The Notices page still shows them, and so does the menu while Notices is in it.")]
+    [InlineData("Strings.de-DE.resx",
+        "Die Seite „Meldungen“ behält alle, ebenso der Zähler im Menü, solange „Meldungen“ darin steht.",
+        "Die Seite „Meldungen“ zeigt sie weiterhin, ebenso das Menü, solange „Meldungen“ darin steht.")]
+    [InlineData("Strings.fr-FR.resx",
+        "La page Notifications les garde toutes, et le compteur du menu aussi tant que Notifications y figure.",
+        "La page Notifications les montre toujours, et le menu aussi tant que Notifications y figure.")]
+    [InlineData("Strings.it-IT.resx",
+        "La pagina Notifiche le tiene tutte, e anche il contatore del menu finché Notifiche è nel menu.",
+        "La pagina Notifiche le mostra comunque, e anche il menu finché Notifiche vi compare.")]
+    [InlineData("Strings.zh-CN.resx", "“通知”页面保留全部通知；菜单中有“通知”时，菜单计数也保留全部通知。",
+        "“通知”页面仍会显示；菜单中有“通知”时，菜单也会显示。")]
+    public void The_notes_promise_the_menus_count_only_while_Notices_is_in_the_menu(
+        string file, string keptEnding, string criticalEnding)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var words = XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
+            .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+
+        words["PageNoticesNote"].ShouldEndWith(keptEnding, Case.Sensitive);
+        words["PageNoticesCriticalOff"].ShouldEndWith(criticalEnding, Case.Sensitive);
     }
 
     [Fact]

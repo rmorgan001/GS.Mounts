@@ -298,6 +298,10 @@ Stop the mounts and exit?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Collapse or expand the menu</value></data>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Menu Items</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Ticked items are shown in the menu.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Donation</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Chooses what the menu at the left shows, in every browser and in the desktop window, to save space and clear away what you do not use. Nothing is switched off: a page that is not in it still opens by its address and from links and tours, and a mount goes on working. A mount that is not ticked still shows while it is connected. Settings is always in the menu. Press Save settings to apply.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Day</value></data>
   <data name="Dark" xml:space="preserve"><value>Dark</value></data>
@@ -1206,8 +1210,8 @@ Stop the mounts and exit?</value></data>
   <data name="TipParkPosition" xml:space="preserve"><value>Where Park sends the mount. Default is built in: its angles come from the mount type and latitude, and it cannot be changed or deleted. Your own positions are listed below. A parked mount’s choice cannot be changed until it is unparked.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Starts tracking as soon as the mount is unparked.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>The lowest the telescope may point. Slews below it are refused and motion that goes below it is stopped. No limit switches it off.</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Up to this many degrees before a target reaches it, a GoTo may use either side of the mount; earlier than that, a GoTo ends with the counterweight, the weight on the bar, down. 15° is one hour. A German mount moved by hand with the counterweight up also stops at this angle.</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Up to this many degrees after a target has crossed it, a GoTo may use either side of the mount; later than that, a GoTo ends with the counterweight, the weight on the bar, down. 15° is one hour. With the counterweight up, a German mount can follow a target to this angle plus “Meridian tracking limit”: that is its meridian limit.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Up to this many degrees before a target reaches it, a GoTo may use either side of the mount; earlier than that, a GoTo ends with the counterweight, the weight on the bar, down. 15° is one hour. A German mount moved by hand with the counterweight up also stops at this angle. A notice calls this the “east hour angle limit”.</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Up to this many degrees after a target has crossed it, a GoTo may use either side of the mount; later than that, a GoTo ends with the counterweight, the weight on the bar, down. 15° is one hour. With the counterweight up, a German mount can follow a target to this angle plus “Meridian tracking limit”: that is its meridian limit. A notice calls it the “west hour angle limit”.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Switches the largest sync check on or off. The figure is kept and comes back when switched on again.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>A sync that would move the reported position further than this is refused, as a guard against syncing on the wrong object.</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>No sync past meridian</value></data>
@@ -1218,9 +1222,9 @@ Stop the mounts and exit?</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>What tracking does at the lowest altitude: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>
   <data name="TipLimitParkAt" xml:space="preserve"><value>The position the mount parks at when it reaches this limit: Default, or one you have saved. It also becomes the chosen park position.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Ticked, a slew may not end below the lowest altitude.</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel.</value></data>
-  <data name="TipAxis2Lower" xml:space="preserve"><value>Fork and altazimuth mounts only: the lowest angle axis 2 may reach, in degrees.</value></data>
-  <data name="TipAxis2Upper" xml:space="preserve"><value>Fork and altazimuth mounts only: the highest angle axis 2 may reach, in degrees.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel. A notice calls the limit of axis 1 the “axis 1 limit”.</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Fork and altazimuth mounts only: the lowest angle axis 2 may reach, in degrees. A notice calls this the “axis 2 limit”.</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Fork and altazimuth mounts only: the highest angle axis 2 may reach, in degrees. A notice calls this the “axis 2 limit”.</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>How fast guide pulses move the mount in right ascension, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>
   <data name="TipGuideRateDec" xml:space="preserve"><value>How fast guide pulses move the mount in declination, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>
   <data name="TipRateSidereal" xml:space="preserve"><value>The tracking speed for stars, in arc seconds a second. 10 to 20; change it only to correct your mount.</value></data>
@@ -2166,7 +2170,7 @@ Stop the mounts and exit?</value></data>
     <value>Enter your observing site and set the mount in its home position as the picture shows. A mount cannot connect without a site.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Open the mount in the menu at the left and press Connect. With no mount at hand, try the Simulator first.</value>
+    <value>Open the mount, from the menu at the left or by its name on the Overview page, and press Connect. With no mount at hand, try the Simulator first.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>In your astronomy program, choose the ASCOM telescope listed under the mount's name in the table below, for example ASCOM.GS.Mount1.Telescope.</value>
@@ -2195,7 +2199,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Colours</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choose the day, dark, dusk or night colours, or make your own. Text size and language are beside it.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>The menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Overview shows every mount, and each mount has its own entry. Sites, Settings, Notices and Logs are below them. The arrows at the top fold the menu to pictures.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>To start with, the menu has Overview, which shows every mount, then an entry for each mount, then Sites, Settings, Notices, Logs and the two support entries. The arrows at the top fold the menu to pictures. Server Settings, Menu Items, chooses what the menu shows.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Help</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Opens the full guide in a window of its own.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Your mounts</value></data>
@@ -2288,6 +2292,8 @@ Stop the mounts and exit?</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Language, the web port, network access, the PIN for the hand control on a phone, secure (HTTPS) access and how many days of logs to keep. A change to the port or to network access takes effect when the server restarts, and the page tells you when one is needed.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Startup, tours and sounds</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>The card called “Notices, Voice, Beeps, Clock, Tray” holds what opens when the server starts and when a mount first connects, whether the server starts with Windows, the guided tours and the setup guide, the spoken voice and the beeps, and how far the computer’s clock is out. It also holds the pop-up and Windows notification choices that the notices tour describes.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Menu Items</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Ticked items are shown in the menu at the left. Untick those you do not use, then press “Save settings”. The page of an unticked item still opens by its address, and an unticked mount still shows in the menu while it is connected.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Updates</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Whether the server checks for a new version each day, and whether it offers pre-releases. It also shows a version you chose to skip, with a button to forget that choice, and when it last checked.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Phone alerts</value></data>
@@ -2382,7 +2388,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>The error log</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… holds only the errors, so a problem can be found without reading a whole session. Every error in the session log is here too, with the same number. It is always written.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>The live view and chart logs</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page in the menu reads all of these, the live view too.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page reads all of these, the live view too.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies of your settings</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings holds the newest copy of your settings and sites, for looking at and for support. The copies that can be put back are kept beside the settings, in the BackupSettings folder of C:\ProgramData\GreenSwampMounts, one folder for each version of GS.Mounts. They hold your site locations.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>The support package</value></data>
@@ -2693,6 +2699,7 @@ Stop the mounts and exit?</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Measuring</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Adjusting</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DriftStatusAsNear" xml:space="preserve"><value>As near as can be measured</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Last error {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: error {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: last measured {1}′</value></data>
@@ -2707,7 +2714,7 @@ Stop the mounts and exit?</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 says: {0}</value></data>
   <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, turn on its server (Tools, Enable Server), connect its camera and mount, then press {0} to try again.</value></data>
   <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2, then press {0} to try again.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 has no calibration, and GS.Mounts never asks it to make one. Calibrate it in PHD2, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate it in PHD2, or let it finish, then press {0} to try again.</value></data>
   <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 could not do what it was asked: {0}. Look at PHD2 and put that right, then press {1} to try again.</value></data>
   <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Press {0} to try again.</value></data>
   <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 tried {0} times and could not hold a star steady. Focus the guide camera or lengthen the exposure in PHD2, then press {1} to try again.</value></data>
@@ -2773,20 +2780,20 @@ Stop the mounts and exit?</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Ask before each slew, showing where it goes. Turning this off lets a stage slew as soon as it starts.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>How close, in pixels, the guide star must be to its lock position for PHD2 to call it settled.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>How many seconds it must stay that close.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before the stage gives up.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before a star is found again. After three tries the stage gives up.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>How many of the latest minutes the plot shows. 0 shows the whole measurement.</value></data>
   <data name="TourDriftHeaderTitle" xml:space="preserve"><value>What PHD2 is doing</value></data>
   <data name="TourDriftHeaderBody" xml:space="preserve"><value>One of four: not connected, connected, guiding or star lost.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>The two stages</value></data>
-  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting or done, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting, done or as near as can be measured, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
   <data name="TourDriftBarTitle" xml:space="preserve"><value>What is happening and what to do</value></data>
   <data name="TourDriftBarBody" xml:space="preserve"><value>This bar says where the stage is and what to do next. An hourglass, blue: it is working, and you only wait. An arrow, yellow: it is your turn. Two upright lines, orange: it is paused, and nothing moves. A cross, red: the stage has stopped, with the reason and what to do. A tick, green: done. Some themes have fewer colours, and Night only red, so go by the icon and the words. When one button comes next, it has a heavy edge and a small arrow head.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>The error and which way to turn</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy, unless the bar says to check it. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first. If you turn past the pole it says to turn back. When it cannot tell the error from none it says “as near as this measurement can tell”. After you press Measure again, and after a stage is stopped or fails, the figure is shown as “last measured”, with no way to turn, until the next measurement reports.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy and the stage is done, unless the bar says to check it. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first. If you turn past the pole it says to turn back. When it cannot tell the error from none it says “as near as this measurement can tell”. After you press Measure again, and after a stage is stopped or fails, the figure is shown as “last measured”, with no way to turn, until the next measurement reports.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>The drift plot</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Declination offset in arc seconds against time for this measurement, with the straight line fitted through it. Its slope is the drift; the sign depends on your camera, so only the change matters. A flat line near zero is an aligned axis. A poor fit is flagged as noisy.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Start, measure again, stop</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Unless the bar says otherwise, turn the running stage’s knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Unless the bar says otherwise, turn the running stage’s knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. A stage whose figure is as near as can be measured then counts as finished. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
   <data name="HcView" xml:space="preserve"><value>View</value></data>
@@ -3218,7 +3225,7 @@ Stop the mounts and exit?</value></data>
   <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn the azimuth knob by it: Measure again slews to a fresh star.</value></data>
   <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn the altitude knob by it: Measure again slews to a fresh star.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>At the mount’s base that is {0}′ of azimuth.</value></data>
-  <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there, and it shows As near as can be measured.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimuth is not Done, so its error is mixed into this figure. Do azimuth first, and check it again afterwards.</value></data>
   <data name="DriftDecOwed" xml:space="preserve"><value>PHD2’s Dec guiding is still Off. Set it back to {0}.</value></data>
   <data name="DriftDecRestore" xml:space="preserve"><value>Set it back</value></data>
@@ -3241,8 +3248,8 @@ Stop the mounts and exit?</value></data>
   <data name="DriftStep3" xml:space="preserve"><value>Connect the mount here and turn tracking on.</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>Press Start azimuth, read where the mount will slew, check that nothing is in the way, and press Slew.</value></data>
   <data name="DriftStep5" xml:space="preserve"><value>Wait for the measurement. Turn only the azimuth knobs a little, then press Measure again. The card says to keep turning, to turn the other way, or that you have gone past. If it says that this is as near as it can measure, turn no more: press Stop, or Measure again to check.</value></data>
-  <data name="DriftStep6" xml:space="preserve"><value>Repeat until azimuth says Done.</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude knobs. Refraction limits how well altitude can be read: stop when the figure is near the one the card gives.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Repeat until azimuth says Done, or As near as can be measured once you have pressed Stop.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude knobs. Refraction limits how well altitude can be read: when the card says that this is as near as it can measure, press Stop.</value></data>
   <data name="DriftStep8" xml:space="preserve"><value>Run azimuth once more, since turning the altitude knobs can nudge azimuth.</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>How to know it is working</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>It is working when:</value></data>
@@ -3256,11 +3263,11 @@ Stop the mounts and exit?</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Measures the azimuth error with a star near the meridian. You are asked before the mount slews. Do this first.</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Measures the altitude error with a star in the east or west. You are asked before the mount slews. Do it after azimuth.</value></data>
   <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Press it after turning a knob a little: a star is found again, the drift measured, and the card says which way to turn. When the bar says not to turn the knob, or that the figure is as near as this can measure, press it without turning anything. If the sky has moved on far, you are asked to slew to a fresh star first.</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>Ends the stage: PHD2 stops and its Dec guiding goes back as it was. A slew is stopped. The mount is not parked and goes on tracking.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Ends the stage: guiding it began in PHD2 is stopped, and PHD2’s Dec guiding goes back as it was. A calibration under way in PHD2 is left alone. A slew is stopped. The mount is not parked and goes on tracking. A stage whose figure is as near as can be measured then counts as finished.</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>The mount slews to the star shown. Check first that cables and the tube assembly are clear.</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>Ends the stage without moving the mount.</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>Connects to PHD2 and sets Dec guiding back. A setting you have changed yourself since is left alone.</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>Each panel keeps its stage’s state and last figure: Not started, Measuring, Adjusting or Done. Done means under the target accuracy.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Each panel keeps its stage’s state and last figure: Not started, Measuring, Adjusting, Done or As near as can be measured. Done means under the target accuracy. The last is shown once a stage whose figure cannot be measured any nearer has been ended, by Stop, or because the mount was moved or stopped tracking, and counts as finished too.</value></data>
   <data name="DriftHelpReadout" xml:space="preserve"><value>The size of the polar axis error from the last measurement, in arc minutes. It has no direction of its own: the card finds the direction by comparing measurements after you turn a knob. An error too small to tell from none reads “as near as this measurement can tell”. “Last measured” means the figure is from before you pressed Measure again, or from a stage that was stopped or failed: it is not the error now, so no way to turn is given.</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Drift plot</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>Each dot is the star’s declination offset in one PHD2 frame; the line through them is the drift. A steeper line is a larger error.</value></data>
@@ -3293,9 +3300,9 @@ Stop the mounts and exit?</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Start over</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Choose another mount</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notices</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>Which notices show in the badge and the corner messages on this mount’s pages and pop-out windows, from any mount. The Notices page and the menu count keep them all.</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>Which notices show in the badge and the corner messages on this mount’s pages and pop-out windows, from any mount. The Notices page keeps them all, and so does the menu count while Notices is in the menu.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>A safety stop, such as a limit reached or a slew that timed out. Unticked, these do not show or pop up on this mount’s pages.</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critical is unticked: this mount’s pages and pop-out windows will show no badge and no corner message for a safety stop, or for a mount that may still be moving. The Notices page and the menu still show them.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critical is unticked: this mount’s pages and pop-out windows will show no badge and no corner message for a safety stop, or for a mount that may still be moving. The Notices page still shows them, and so does the menu while Notices is in it.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Something failed, such as a slew or a connection.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Something is degraded, or an action was refused. They pop up only if “Show warnings as pop-up messages” is also ticked in Server Settings.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Worth knowing. Counted on the badge; these never pop up.</value></data>

@@ -464,6 +464,9 @@ public static class SettingsValidator
             yield return new("lanEnabled", "Network access needs an access code");
         if (server.Updates is null) yield return new("updates", "The update check's settings are missing");
         foreach (var problem in Phone(server.PhoneAlerts)) yield return problem;
+        // The names are not checked: one that is not known hides nothing and is kept (MenuItems).
+        if (server.HiddenMenuItems is null)
+            yield return new("hiddenMenuItems", "The list of hidden menu items is missing");
     }
 
     // Whether a channel that is on has its secrets is asked where they are typed: a file must still load without them.

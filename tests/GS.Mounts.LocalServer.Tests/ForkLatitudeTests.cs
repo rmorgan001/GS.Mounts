@@ -256,6 +256,37 @@ public sealed class ForkLatitudeTests : IDisposable
         ShouldStandAt(Park(60));
     }
 
+    [Fact]
+    public async Task A_fork_whose_site_is_changed_while_it_parks_is_found_again_where_it_parked()
+    {
+        Configure("Kept", site: 10, made: 10, chosen: null, parked: false);
+        _h.Session().Connect(1);
+        // Told as the park begins, by the thread that begins it: the mount is slewing, and cannot arrive before this
+        // has returned.
+        var slewing = false;
+        _h.Session().Mount.Layer.Noted += (_, note) =>
+        {
+            if (note.Method != "SlewMount") return;
+            slewing = _h.Session().Mount.Layer.Slewing;
+            _h.Settings.UpdateSlot(1, s => s with
+            {
+                Site = SlotSite.Of(new CustomSite { LatitudeDeg = 60, LongitudeDeg = 1 })
+            });
+        };
+
+        await _h.Session().Command(layer => layer.Park()).WaitAsync(TimeSpan.FromSeconds(120));
+
+        slewing.ShouldBeTrue();
+        Saved.Park.AtPark.ShouldBeTrue();
+        ShouldStandAt(Park(10));
+
+        _h.Session().Disconnect(1);
+        _h.Session().Connect(1);
+
+        _h.Session().Mount.Layer.AtPark.ShouldBeTrue();
+        ShouldStandAt(Park(10));
+    }
+
     // ---- A file from before the latitude was noted ---------------------------------------------------------------
 
     [Theory]

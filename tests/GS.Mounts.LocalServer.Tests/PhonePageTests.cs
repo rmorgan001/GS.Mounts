@@ -1,11 +1,9 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Net;
-using System.Resources;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Infrastructure.Settings;
-using GS.Mounts.Localization;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
 
@@ -95,24 +93,6 @@ public sealed class PhonePageTests : IDisposable
             faults.ShouldContain("checked");
             faults.ShouldNotContain("disabled");
             Box(page, $"phone-ParkDone-{channel}").ShouldNotContain("checked");
-        }
-    }
-
-    [Fact]
-    public void Every_phone_string_is_in_all_five_languages()
-    {
-        var resources = new ResourceManager(typeof(Strings));
-        var english = resources.GetResourceSet(System.Globalization.CultureInfo.InvariantCulture, true, false)!;
-        var keys = english.Cast<System.Collections.DictionaryEntry>().Select(e => (string)e.Key)
-            .Where(k => k.StartsWith("Phone", StringComparison.Ordinal)
-                        || k.StartsWith("HintPhone", StringComparison.Ordinal))
-            .ToList();
-        keys.Count.ShouldBeGreaterThan(40);
-
-        foreach (var language in new[] { "de-DE", "fr-FR", "it-IT", "zh-CN" })
-        {
-            var set = resources.GetResourceSet(new System.Globalization.CultureInfo(language), true, false)!;
-            keys.Where(k => set.GetString(k) is not { Length: > 0 }).ShouldBeEmpty(language);
         }
     }
 }

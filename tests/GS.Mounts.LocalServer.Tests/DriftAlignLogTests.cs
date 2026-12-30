@@ -87,7 +87,8 @@ public sealed partial class DriftAlignTests
         line.ShouldContain("settle within 1.25 px for 8 s, at most 40 s");
         line.ShouldContain("measure 3 min");
         Lines("limits:").ShouldHaveSingleItem().ShouldContain("star lost 0.25 s");
-        InOrder("settings:", "connecting to PHD2 instance 2, port 4401, on this computer", "PHD2 connected");
+        InOrder("settings:", "connecting to PHD2 instance 2, port 4401, on this computer",
+            "PHD2 connected, version 2.6.13dev4, after");
     }
 
     [Fact]
@@ -519,6 +520,41 @@ public sealed partial class DriftAlignTests
 
         Lines("PHD2 did not answer: ConnectionRefused").ShouldNotBeEmpty();
         Lines("port 4400, on a computer not known to be this one").ShouldNotBeEmpty();
+        Lines().ShouldNotContain(l => l.Contains("observatory", StringComparison.OrdinalIgnoreCase));
+    }
+
+    // The stage's state keeps the whole message, and the card shows none of it for this note.
+    [Theory]
+    [InlineData("start")]
+    [InlineData("question")]
+    [InlineData("button")]
+    public async Task A_connection_that_fails_does_not_name_the_computer_PHD2_is_on_in_the_log(string at)
+    {
+        const string said = "PHD2 at observatory-pc.example:4400 did not answer: refused";
+        _world.Refusal = new PhdException(said, unnamed: "PHD2 did not answer: ConnectionRefused");
+        if (at == "question")
+        {
+            _world.DeadWhenDropped = true;
+            Service.Start(DriftStage.Azimuth);
+            WaitFor(DriftPhase.AwaitingConfirm);
+            Guide.Drop();
+        }
+        if (at == "button") _owed.Mode = "Auto";
+        _world.Refuse = true;
+
+        if (at == "start") Service.Start(DriftStage.Azimuth);
+        else if (at == "question") Service.Confirm();
+        else await Service.RestoreDecGuiding();
+        if (at != "button")
+        {
+            WaitFor(DriftPhase.Failed);
+            Ended();
+            (Service.Read().Note, Service.Read().Detail).ShouldBe((DriftNote.PhdNotRunning, said));
+            Lines("stopped, PhdNotRunning").ShouldHaveSingleItem()
+                .ShouldEndWith("PHD2 did not answer: ConnectionRefused");
+        }
+
+        Lines("PHD2 did not answer: ConnectionRefused").Length.ShouldBe(2, "as it failed, and what came of it");
         Lines().ShouldNotContain(l => l.Contains("observatory", StringComparison.OrdinalIgnoreCase));
     }
 }

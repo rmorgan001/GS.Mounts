@@ -73,9 +73,9 @@ public sealed class SettleLimitTests
 
         // A caller waiting for the slew is told why it failed.
         Should.Throw<InvalidOperationException>(() => h.Layer.SlewToCoordinates(h.At(hourAngle, 0)))
-            .Message.ShouldContain("horizon");
+            .Message.ShouldBe("The horizon limit was passed; the mount was stopped");
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("horizon");
+        h.Faults.ShouldHaveSingleItem().ShouldBe("The horizon limit was passed; the mount was stopped");
         h.Layer.Tracking.ShouldBeFalse();
         h.Layer.Slewing.ShouldBeFalse();
         h.Horizontal().AltitudeDegrees.ShouldBeGreaterThan(Lowest - 0.02);

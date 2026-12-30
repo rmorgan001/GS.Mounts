@@ -419,7 +419,8 @@ public sealed class Phd2Tests : IDisposable
         _phd.Send("""{"Event":"LoopingExposuresStopped"}""");
         SessionHarness.Until(() => reports.Any(r => r.Name == "LoopingExposuresStopped"), "the reports");
 
-        // The version is sent as the connection is made, and may come before anyone listens.
+        // The version is sent as the connection is made, and may come before anyone listens. So it is kept.
+        client.Version.ShouldBe("2.6");
         reports.Where(r => r.Name != "Version").ShouldBe(
         [
             new("StarLost", "Frame 7, SNR 4.25, Status Star lost - low HFD", "Star lost - low HFD"),
@@ -470,11 +471,19 @@ public sealed class Phd2Tests : IDisposable
         (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Code.ShouldBe(3);
     }
 
+    // A port that refuses: held, so that no other test's stand-in is given it, by a socket that does not listen.
+    private static Socket Refusing(out int port)
+    {
+        var held = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        held.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+        port = ((IPEndPoint)held.LocalEndPoint!).Port;
+        return held;
+    }
+
     [Fact]
     public async Task A_connection_refused_can_be_said_without_the_name_or_address_of_the_computer()
     {
-        var port = _phd.Port;
-        _phd.Dispose();
+        using var held = Refusing(out var port);
 
         var refused = await Should.ThrowAsync<PhdException>(() => Phd2Client.ConnectAsync("127.0.0.1", port));
 
@@ -516,8 +525,7 @@ public sealed class Phd2Tests : IDisposable
     [Fact]
     public void A_feed_with_nothing_to_connect_to_says_so()
     {
-        var port = _phd.Port;
-        _phd.Dispose();
+        using var held = Refusing(out var port);
         using var feed = new PhdFeed(TimeProvider.System);
 
         _ = feed.Connect(new PhdSettings { Host = "127.0.0.1", Port = port });

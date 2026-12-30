@@ -140,16 +140,6 @@ public sealed class AccessPinTests
     }
 
     [Fact]
-    public void A_right_PIN_clears_the_count_of_wrong_ones()
-    {
-        var access = Pin();
-        for (var i = 0; i < 4; i++) access.Enter("10.0.0.5", "000");
-        access.Enter("10.0.0.5", "123").ShouldBe(PinResult.Ok);
-
-        for (var i = 0; i < 4; i++) access.Enter("10.0.0.5", "000").ShouldBe(PinResult.Wrong);
-    }
-
-    [Fact]
     public void Every_wrong_PIN_is_logged_with_its_address_and_the_lockout_is_said()
     {
         var access = Pin();

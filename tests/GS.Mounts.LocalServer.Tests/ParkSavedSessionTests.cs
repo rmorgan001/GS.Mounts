@@ -14,6 +14,8 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Monitoring;
+using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -47,5 +49,28 @@ public sealed class ParkSavedSessionTests : IDisposable
 
         SessionHarness.Until(() => _h.Alerts!.All().All(a => a.Key != key || a.Resolved), "the alert to clear");
         _h.Settings.GetSlot(1).Park.AtPark.ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_park_elsewhere_after_an_unpark_that_was_not_saved_is_saved_under_its_own_name()
+    {
+        var other = new AxisPosition(80, 40);
+        _h.Configure(1, s => s with
+        {
+            Park = s.Park with { Positions = [new ParkPosition("Other", other)], TrackAfterUnpark = false }
+        });
+        var session = _h.Session();
+        session.Connect(1);
+        await session.Command(layer => layer.Park()).WaitAsync(TimeSpan.FromSeconds(60));
+        _h.Settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+        // Held for longer than a save waits. The unpark has tried to save by the time it returns.
+        using (new FileStream(_h.SettingsFile, FileMode.Open, FileAccess.Read, FileShare.Read))
+            session.Command(layer => layer.Unpark());
+        _h.Settings.GetSlot(1).Park.AtPark.ShouldBeTrue("the unpark is not saved");
+
+        await session.Command(layer => layer.ParkAt(other, "Other")).WaitAsync(TimeSpan.FromSeconds(60));
+
+        var saved = _h.Settings.GetSlot(1).Park;
+        (saved.AtPark, saved.Name).ShouldBe((true, "Other"));
     }
 }

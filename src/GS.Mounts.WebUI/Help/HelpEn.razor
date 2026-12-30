@@ -41,7 +41,8 @@
     <section id="start">
         <h2>Getting started</h2>
         <ol>
-            <li>Choose a mount in the menu at the left, then <strong>Setup</strong>.</li>
+            <li>Choose a mount in the menu at the left, or by its name on the <strong>Overview</strong> page, then
+                <strong>Setup</strong>.</li>
             <li>The Simulator and a name are already filled in. Enter an <strong>observing site</strong>, or choose a
                 saved one, and press <strong>Save</strong>. A mount cannot connect without a site.</li>
             <li>Return to the mount's page and press <strong>Connect</strong>.</li>
@@ -64,9 +65,11 @@
         <h2>Finding your way</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Overview, the six mounts, Sites, Settings and Logs. Each mount shows its picture and number, its name
-                in the ASCOM Chooser (<strong>GS Mount 1</strong> to <strong>GS Mount 6</strong>), its ProgId, and
-                then your name for it, its driver and port. The button at the top folds the menu to the pictures.</dd>
+            <dd>Overview, the six mounts, Sites, Settings, Notices, Logs, Support and Support on GoFundMe. Server
+                Settings, <strong>Menu Items</strong>, chooses which are shown. Each mount shows its picture and
+                number, its name in the ASCOM Chooser (<strong>GS Mount 1</strong> to <strong>GS Mount 6</strong>), its
+                ProgId, and then your name for it, its driver and port. The button at the top folds the menu to the
+                pictures.</dd>
             <dt>Colour theme</dt>
             <dd><strong>Day</strong>, <strong>Dark</strong>, <strong>Dusk</strong> (dim amber),
                 <strong>Night</strong> (red only, to keep night vision) and <strong>Custom</strong>. The pencil changes
@@ -153,7 +156,7 @@
 
     <section id="wizard">
         <h2>Setup wizard</h2>
-        <p>The <strong>Setup wizard</strong> button on the Overview page sets a mount up in five steps. It only writes settings: it does not connect to the mount or move it.</p>
+        <p>The <strong>Setup wizard</strong> button on the Overview page sets a mount up in five steps. It only writes settings: it does not connect to the mount or move it. If Overview is not in the menu, tick it in Server Settings, <strong>Menu Items</strong>.</p>
         <dl>
             <dt>Before you start</dt>
             <dd>The mount must be disconnected. The button first asks which mount. One already set up is warned about before you start over; the wizard then begins with its present settings and keeps those it does not show. Guide rates are set to 0.5×.</dd>
@@ -199,18 +202,17 @@
             <dd>Slews below it are refused, and motion that goes below it is stopped. <strong>No limit</strong>
                 switches it off.</dd>
             <dt>Flip Angle East of meridian, Flip Angle West of meridian</dt>
-            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the
-                limit.</dd>
+            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the limit. A notice names the one that was passed: the “east hour angle limit” is Flip Angle East of meridian, and the “west hour angle limit” is Flip Angle West of meridian. While tracking, the Meridian tracking limit is added to either.</dd>
             <dt>Limits On</dt>
             <dd>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</dd>
             <dt>Meridian tracking limit</dt>
             <dd>How far past the flip angle a German equatorial mount may go on tracking, 0° unless changed.</dd>
             <dt>At the meridian limit, At the horizon limit</dt>
-            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at Default or at a position you have saved, which becomes the chosen park position. A stop or abort given first cancels that park; renaming a saved position keeps the choice, and a saved position cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops.</dd>
+            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at Default or at a position you have saved, which becomes the chosen park position. A stop or abort given first cancels that park; renaming a saved position keeps the choice, and a saved position cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops. When a limit stops or parks the mount, the session log has two lines that begin <samp>Limit:</samp>, saying where it was, what was moving it and, unless it was moved again first, where it came to rest.</dd>
             <dt>Apply the horizon limit to slews</dt>
             <dd>Unticked, a slew may end below the lowest altitude; what tracking does there is chosen above.</dd>
             <dt>Axis travel</dt>
-            <dd>How far the axes of a fork or altazimuth mount may turn. Leave all three empty for the usual travel.</dd>
+            <dd>How far the axes of a fork or altazimuth mount may turn. Leave all three empty for the usual travel. A notice names the one that was passed: the “axis 1 limit” or the “axis 2 limit”.</dd>
             <dt>Largest sync</dt>
             <dd>A sync that would move the position further than this is refused.</dd>
             <dt>No sync past meridian</dt>
@@ -405,12 +407,12 @@
         </ul>
         <h3>Drift alignment</h3>
         <ol>
-            <li>Have PHD2 running with its camera and mount connected and calibrated. The card never asks PHD2 to calibrate and changes nothing in it except the declination guide mode, which it puts back when the stage ends. Where PHD2 runs is set on the back of the card.</li>
+            <li>Have PHD2 running with its camera and mount connected and calibrated. The card never asks PHD2 to calibrate and changes nothing in it except the declination guide mode, which it puts back when the stage ends. If PHD2 comes back from a lost connection with no calibration, the card says so and waits until you have calibrated it. Otherwise do not calibrate PHD2 while a stage is running or waiting for you to turn a knob: its declination guiding is off then, and PHD2 may leave declination out of the calibration. Press <strong>Stop</strong> on the card first, calibrate, then start the stage again. Where PHD2 runs is set on the back of the card.</li>
             <li>Press <strong>Start azimuth</strong>. The card checks PHD2 and the mount, works out a star near the meridian and asks you to confirm the slew. A target the mount would refuse is rejected first, with the reason. Nothing moves until you confirm, unless you turn that off on the back.</li>
-            <li>PHD2 then finds a star and guides with declination guiding off, so that the drift shows. The card records the declination offsets for the measurement time, draws them with a fitted line, and reports the error in arc minutes.</li>
-            <li>Over 10′, use the pole-star clock first. Otherwise turn the azimuth knobs a little and press <strong>Measure again</strong>: a star is found again, and the card says to keep turning, to turn the other way, or that you have gone past. Repeat until the stage says <strong>Done</strong>. Turn nothing when the card says so: after a star that showed too little of the error, press <strong>Measure again</strong> for a fresh one; when the figure is as near as this can measure, press <strong>Stop</strong>, or <strong>Measure again</strong> to check it. At the base the turn is larger than the figure: the card says by how much.</li>
-            <li>Then press <strong>Start altitude</strong> and do the same with a star in the east or west. <strong>Auto</strong> takes the side with the lower horizon, from the site’s horizon (see <strong>Observing sites</strong>); the question shows the side and the horizon height used. Refraction moves that star too, so the card says how much of the figure could be refraction. Below that it cannot tell, and altitude may not show <strong>Done</strong>: press <strong>Stop</strong>, and run azimuth once more.</li>
-            <li>While it measures, the stage pauses if PHD2 loses the star for 30 seconds, sends nothing, is stopped from guiding or its connection drops. While you turn a knob a lost star does not matter. If the mount slews, flips, moves or stops tracking, the stage ends. <strong>Stop</strong> ends it, puts PHD2’s declination guide mode back and stops a slew it began; it does not park or stop tracking. If the mode could not be put back, the card says so, with a button to try again.</li>
+            <li>PHD2 then takes a new picture, finds a star and guides with declination guiding off, so that the drift shows. If it cannot hold the star steady, a star is found again, up to three tries in all. The card records the declination offsets for the measurement time, draws them with a fitted line, and reports the error in arc minutes.</li>
+            <li>Over 10′, use the pole-star clock first. Otherwise turn the azimuth knobs a little and press <strong>Measure again</strong>: a star is found again, and the card says to keep turning, to turn the other way, or that you have gone past. Repeat until the stage says <strong>Done</strong>. The bar on the card says at each moment what to do next. Turn nothing when the card says so: after a star that showed too little of the error, press <strong>Measure again</strong> for a fresh one; when the figure is under your target accuracy but too noisy to count, press <strong>Measure again</strong>; when the figure is as near as this can measure, press <strong>Stop</strong>, or <strong>Measure again</strong> to check it. After <strong>Stop</strong> the stage says <strong>As near as can be measured</strong>, which counts as finished. At the base the turn is larger than the figure: the card says by how much.</li>
+            <li>Then press <strong>Start altitude</strong> and do the same with a star in the east or west. <strong>Auto</strong> takes the side with the lower horizon, from the site’s horizon (see <strong>Observing sites</strong>); the question shows the side and the horizon height used. Refraction moves that star too, so the card says how much of the figure could be refraction. Below that it cannot tell, and altitude may not show <strong>Done</strong>: press <strong>Stop</strong>, which leaves it at <strong>As near as can be measured</strong>, and run azimuth once more.</li>
+            <li>While it measures, the stage pauses if PHD2 loses the star for 30 seconds, sends nothing, is stopped from guiding or its connection drops. Stopping PHD2 while it is still finding a star or settling on it ends the stage: press the stage’s start button again. While you turn a knob a lost star does not matter. If the mount slews, flips, moves or stops tracking, the stage ends. <strong>Stop</strong> ends it, puts PHD2’s declination guide mode back and stops a slew it began; it does not park or stop tracking. If the mode could not be put back, the card says so, with a button to try again.</li>
             <li><strong>Getting started</strong> on the card opens a window with what drift alignment is, its steps and how to know it is working. Each button on the card has a <strong>?</strong> beside it.</li>
         </ol>
         <p class="note">The Sky-Watcher reticle convention is provisional until it has been compared with a SynScan hand controller’s Polaris position at several times of night.</p>
@@ -507,6 +509,7 @@
                 registration</strong> shows, in a dialog, what ASCOM and Windows have recorded for each driver, and
                 changes nothing. A note shows when the server has no administrator rights.
                 The <strong>Developer</strong> card, at the bottom of the page, holds the developer’s tools: see <a href="help#files">Where things are stored</a>.</li>
+            <li><strong>Menu Items</strong>: ticked items are shown in the menu at the left, in every browser and in the desktop window; all are ticked to start with. It is only to save space and clear away what you do not use: untick an item and press <strong>Save settings</strong>. Nothing is switched off: the page still opens by its address and from links and tours, and a mount stays in the ASCOM Chooser and on the phone pages. The desktop window has no address line, and no link or tour leads to the Overview page: to open it there again, tick <strong>Overview</strong>. A mount that is not ticked is in the menu while it is connected, and leaves it when it is disconnected, also when the server has given up a failed link it could not recover; its row on the Overview page stays either way. <strong>Donation</strong> on the card is <strong>Support on GoFundMe</strong> in the menu; it and <strong>Support</strong> are links to websites, so for these two only the menu entry goes. <strong>Settings</strong> is always there.</li>
             <li><strong>Tray Options</strong>: <strong>On startup</strong> says what opens when you start the server: the desktop window, a browser, or nothing. <strong>On first connect</strong> says what opens when a mount is connected and no window or browser is already on these pages. Neither opens anything while the desktop window is open, and a server started by an ASCOM client, or by Windows at sign-in, opens nothing at startup. <strong>Start with Windows</strong> starts the server in the notification area when you sign in.</li>
             <li><strong>Desktop window</strong>: only one runs; opening it again brings it forward. Its title bar takes the colours of the theme. If a page does not show, right-click the title-bar icon and choose <strong>Reload page</strong>, or press F5. It also tries again by itself, up to three times.</li>
             <li><strong>Logs</strong>: the live view or a saved log, filtered by mount, device, category and type.
@@ -576,9 +579,9 @@
         <p>Notices gathers what you should know of, in one place: <strong>Information</strong> for an advisory, a <strong>Warning</strong> that something is degraded or an action was refused, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again, until the notice is marked read; after that it is listed anew.</p>
         <dl>
             <dt>on a mount’s pages</dt>
-            <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Whatever is ticked, the notice of a change of version shows as a message on every page on the computer until it is closed or marked read. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge.</dd>
+            <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Whatever is ticked, the notice of a change of version shows as a message on every page on the computer until it is closed or marked read. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge. An item not shown in the menu has no count or dot there.</dd>
             <dt>Menu and badge</dt>
-            <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page counts them by level, critical, errors, warnings and information each on its own (a mount’s own pages count only the levels ticked on its Setup tab); a click goes to the Notices page. In the <strong>Day</strong> and <strong>Dark</strong> themes critical notices are red, errors orange, warnings yellow and information blue, here and wherever else a notice is shown; <strong>Dusk</strong>, <strong>Night</strong> and <strong>Custom</strong> keep their own colours. A narrow window, such as the hand control’s, counts only critical notices and errors when there are any. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
+            <dd><strong>Notices</strong> in the menu, if it is ticked under Menu Items, shows how many are unread, in the colour of the most serious of them. The top of every page counts them by level, critical, errors, warnings and information each on its own (a mount’s own pages count only the levels ticked on its Setup tab); a click goes to the Notices page, whether Notices is in the menu or not. In the <strong>Day</strong> and <strong>Dark</strong> themes critical notices are red, errors orange, warnings yellow and information blue, here and wherever else a notice is shown; <strong>Dusk</strong>, <strong>Night</strong> and <strong>Custom</strong> keep their own colours. A narrow window, such as the hand control’s, counts only critical notices and errors when there are any. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
             <dt>Pop-up messages</dt>
             <dd>Critical notices stay until closed and errors for 15 seconds. Warnings show only if ticked under <strong>Settings</strong>. Information, and an action refused on a page, make none. Closing a pop-up message, or a message at the foot of a page, marks its notice read. Untick <strong>Mark notices as Read</strong> under <strong>Settings</strong> and closing only takes the message off the page: its notice stays unread.</dd>
             <dt>Notices page</dt>

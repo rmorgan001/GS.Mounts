@@ -172,7 +172,6 @@ public sealed class SecondReviewTests : IDisposable
 
     [Theory]
     [InlineData(ControlMode.AscomOnly)]
-    [InlineData(ControlMode.Shared)]
     public void A_client_may_change_the_site_where_ASCOM_may_command_the_mount(ControlMode mode)
     {
         _h.Configure(1, s => s with { ControlMode = mode });

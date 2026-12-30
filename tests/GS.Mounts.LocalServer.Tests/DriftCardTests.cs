@@ -84,6 +84,31 @@ public sealed class DriftCardTests
         DriftCardView.UnderTarget(new DriftState { ErrorArcminutes = 3 }, Settings with { TargetAccuracyArcminutes = 4 }).ShouldBeTrue();
     }
 
+    // What the card says to stop at and what the service then calls finished are both read from this.
+    [Theory]
+    [InlineData(NudgeAdvice.AsNearAsMeasured, 6.0, null, DriftNote.None, true)]
+    [InlineData(NudgeAdvice.AsNearAsMeasured, 6.0, 3.0, DriftNote.Noisy, true)]
+    [InlineData(NudgeAdvice.AsNearAsMeasured, 6.0, 3.0, DriftNote.StarShowsTooLittle, false)]
+    [InlineData(NudgeAdvice.TurnOtherWay, 3.0, 3.0, DriftNote.None, true)]
+    [InlineData(null, 2.9, 3.0, DriftNote.None, true)]
+    [InlineData(null, 2.9, 3.0, DriftNote.StarShowsTooLittle, false)]
+    [InlineData(null, 3.1, 3.0, DriftNote.None, false)]
+    [InlineData(NudgeAdvice.Unclear, 6.0, null, DriftNote.Noisy, false)]
+    [InlineData(null, null, 3.0, DriftNote.None, false)]
+    public void A_figure_is_as_near_as_can_be_measured_by_its_advice_or_by_refraction(
+        NudgeAdvice? advice, double? error, double? refraction, DriftNote note, bool near) =>
+        new DriftState { Advice = advice, ErrorArcminutes = error, RefractionArcminutes = refraction, Note = note }
+            .AsNearAsCanBeMeasured.ShouldBe(near);
+
+    [Theory]
+    [InlineData(DriftStatus.NotStarted, false)]
+    [InlineData(DriftStatus.Measuring, false)]
+    [InlineData(DriftStatus.Adjusting, false)]
+    [InlineData(DriftStatus.Done, true)]
+    [InlineData(DriftStatus.AsNear, true)]
+    public void A_stage_is_finished_when_it_is_done_or_as_near_as_can_be_measured(DriftStatus status, bool finished) =>
+        new DriftStageState(status, 3).Finished.ShouldBe(finished);
+
     [Fact]
     public void Nothing_to_say_has_no_words() => DriftCardView.NoteKey(DriftNote.None, null).ShouldBeNull();
 
@@ -168,7 +193,7 @@ public sealed class DriftCardTests
         var keys = new List<string>
         {
             "DriftReadoutNone", "DriftReadoutNoFigure", "DriftReadoutLast", "DriftConfirmQuestion", "DriftConfirmSide",
-            "DriftFit", "DriftProgress", DriftCardView.MeasureAgainHintKey(DriftState.None)
+            "DriftFit", "DriftProgress", DriftCardView.MeasureAgainHintKey(DriftState.None, Settings)
         };
         keys.AddRange(new[]
             {
@@ -181,13 +206,13 @@ public sealed class DriftCardTests
             var states = Enum.GetValues<DriftPhase>().Select(p => new DriftState { Phase = p, Stage = stage }).ToList();
             keys.AddRange(states.Select(DriftCardView.PhaseKey));
             keys.AddRange(states.Select(s => DriftCardView.PhaseKey(s with { Advice = NudgeAdvice.Unclear })));
-            keys.AddRange(states.Select(DriftCardView.MeasureAgainHintKey));
+            keys.AddRange(states.Select(s => DriftCardView.MeasureAgainHintKey(s, Settings)));
             var near = new DriftState
             {
-                Phase = DriftPhase.Adjusting, Stage = stage, ErrorArcminutes = 1, Advice = NudgeAdvice.AsNearAsMeasured
+                Phase = DriftPhase.Adjusting, Stage = stage, ErrorArcminutes = 3, Advice = NudgeAdvice.AsNearAsMeasured
             };
-            keys.AddRange([DriftCardView.PhaseKey(near), DriftCardView.MeasureAgainHintKey(near)]);
-            keys.Add(DriftCardView.MeasureAgainHintKey(near with { Note = DriftNote.StarShowsTooLittle }));
+            keys.AddRange([DriftCardView.PhaseKey(near), DriftCardView.MeasureAgainHintKey(near, Settings)]);
+            keys.Add(DriftCardView.MeasureAgainHintKey(near with { Note = DriftNote.StarShowsTooLittle }, Settings));
             keys.AddRange(Enum.GetValues<DriftNote>().Select(n => DriftCardView.NoteKey(n, stage)).OfType<string>());
             keys.AddRange(Enum.GetValues<NudgeAdvice>().Select(a => DriftCardView.AdviceKey(a, stage)));
         }

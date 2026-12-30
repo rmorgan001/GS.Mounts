@@ -193,6 +193,21 @@
             </FieldHelp>
         </section>
 
+        <section data-card="menu">
+            <h3>@Text["MenuItems"]</h3>
+            <PageHelp About="@(Text["MenuItems"])" Note="@Text["TipMenuItems"]" />
+            <p class="hint">@Text["MenuItemsLine"]</p>
+            @{
+                var mounts = _directory?.Overview() ?? [];
+            }
+            @foreach (var item in MenuItems.All)
+            {
+                <label class="check"><input type="checkbox" name="@("menu-" + item)" checked="@_view.ShowsMenuItem(item)"
+                                            @onchange="e => _view.ShowMenuItem(item, e.Value is true)" />
+                    @MenuLabel(item, mounts)</label>
+            }
+        </section>
+
         <section data-card="updates">
             <h3>@Text["UpdatesTitle"]</h3>
             <FieldHelp About="@(Text["UpdatesCheckDaily"])" Note="@Text["TipUpdatesCheckDaily"]">
@@ -363,6 +378,7 @@
 @code {
     private ServerSettingsViewModel? _view;
     private IReadOnlyList<string> _voices = [];
+    private ISlotDirectory? _directory;
     private ISupport? _support;
     private DeveloperViewModel? _developer;
     private GS.Mounts.Abstractions.Updates.IUpdates? _updates;
@@ -388,6 +404,7 @@
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
+        _directory = Services.GetService(typeof(ISlotDirectory)) as ISlotDirectory;
         _support = Services.GetService(typeof(ISupport)) as ISupport;
         if (_support is not null) _developer = new DeveloperViewModel(_support, key => Text[key].Value, Fail);
         _notices = Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IAlertService))
@@ -471,6 +488,24 @@
         {
             _busy = false;
         }
+    }
+
+    // The words the menu itself has for an item, but for the last: beside "Support", its "Support on GoFundMe" would be
+    // easy to mistake.
+    private string MenuLabel(string item, IReadOnlyList<SlotOverview> mounts)
+    {
+        switch (item)
+        {
+            case MenuItems.Overview: return Text["Overview"];
+            case MenuItems.Sites: return Text["Sites"];
+            case MenuItems.Notices: return Text["Alerts"];
+            case MenuItems.Logs: return Text["Logs"];
+            case MenuItems.Support: return Text["SupportPage"];
+            case MenuItems.Donation: return Text["MenuItemDonation"];
+        }
+        var slot = Enumerable.Range(1, SlotSettings.SlotCount).First(n => MenuItems.Mount(n) == item);
+        var name = mounts.FirstOrDefault(m => m.Slot == slot)?.DisplayName;
+        return GS.Mounts.Abstractions.SlotLabel.Titled(Text["Mount", slot], slot, name);
     }
 
     // What the package holds, and why it cannot be made when it cannot.

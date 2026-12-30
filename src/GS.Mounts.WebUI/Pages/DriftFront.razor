@@ -45,7 +45,7 @@
          role="@(kind is DriftBarKind.Paused or DriftBarKind.Ended ? "alert" : "status")">
         <span class="drift-bar-icon"><MenuIcon Name="@DriftCardView.BarIcon(kind)" /></span>
         <div class="drift-bar-words">
-            <p class="drift-bar-title">@DriftBarText.Title(Text, State)</p>
+            <p class="drift-bar-title">@DriftBarText.Title(Text, State, Settings)</p>
             @if (DriftBarText.Note(Text, State) is { } note)
             {
                 <p class="drift-bar-note">@note</p>
@@ -85,11 +85,14 @@
     {
         <p class="drift-base-turn">@Text["DriftBaseTurn", DriftCardView.Arcminutes(turn)]</p>
     }
-    @if (present is not null && State.RefractionArcminutes is { } refraction)
+    @* It says to press Stop, which is not what comes after a star that showed too little, nor when the stage is done.
+       While it is paused the note is of PHD2, and does not tell. *@
+    @if (present is not null && State.Phase is not (DriftPhase.Paused or DriftPhase.Done)
+         && State.Note != DriftNote.StarShowsTooLittle && State.RefractionArcminutes is { } refraction)
     {
         <p class="drift-warning" role="note">@Text["DriftRefraction", DriftCardView.Arcminutes(refraction)]</p>
     }
-    @if (State.Stage == DriftStage.Altitude && State.Azimuth.Status != DriftStatus.Done)
+    @if (State.Stage == DriftStage.Altitude && !State.Azimuth.Finished)
     {
         <p class="drift-warning" role="note">@Text["DriftAzimuthFirst"]</p>
     }
@@ -161,7 +164,8 @@
             <button type="button" class="@Mark(DriftButton.MeasureAgain)"
                     disabled="@(!DriftCardView.CanMeasureAgain(State))"
                     @onclick="() => Again()"
-                    title="@Text[DriftCardView.MeasureAgainHintKey(State)]">@Text["DriftMeasureAgain"]</button>
+                    title="@Text[DriftCardView.MeasureAgainHintKey(State, Settings)]">
+                @Text["DriftMeasureAgain"]</button>
         </FieldHelp>
         <FieldHelp About="@Text["Stop"]" Note="@Text["DriftHelpStop"]">
             <button type="button" class="stop" disabled="@(!DriftCardView.CanStop(State))" @onclick="() => Stop()"

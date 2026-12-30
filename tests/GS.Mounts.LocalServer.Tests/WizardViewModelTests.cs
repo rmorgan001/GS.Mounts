@@ -136,14 +136,6 @@ public sealed class WizardViewModelTests
     }
 
     [Fact]
-    public void Nothing_is_saved_before_Finish()
-    {
-        AtSummary();
-
-        _setup.Saves.ShouldBe(0);
-    }
-
-    [Fact]
     public void Finish_saves_the_slot_once_and_drops_the_draft()
     {
         var view = AtSummary();

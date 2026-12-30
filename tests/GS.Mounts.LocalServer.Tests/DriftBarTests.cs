@@ -31,7 +31,11 @@ namespace GS.Mounts.LocalServer.Tests;
 /// <summary>The drift card's message bar, what it says for each state, and the button marked as the next.</summary>
 public sealed class DriftBarTests
 {
+    private static readonly DriftSettings Settings = new();
+
     private static readonly DriftStageState Finished = new(DriftStatus.Done, 1);
+
+    private static readonly DriftStageState Near = new(DriftStatus.AsNear, 3);
 
     private static readonly DriftTargetState Target = new(DriftTargets.Azimuth(51.5, 6, 10), null, null);
 
@@ -330,6 +334,152 @@ public sealed class DriftBarTests
         (bar.Title, bar.Note).ShouldBe((title, note));
     }
 
+    // ---- As near as can be measured, which is finished too ----
+
+    // The stage run last was stopped, and the other was done or stopped so before it.
+    [Theory]
+    [InlineData(DriftStage.Altitude, DriftStatus.Done, DriftStatus.AsNear)]
+    [InlineData(DriftStage.Altitude, DriftStatus.AsNear, DriftStatus.AsNear)]
+    [InlineData(DriftStage.Azimuth, DriftStatus.AsNear, DriftStatus.Done)]
+    [InlineData(DriftStage.Azimuth, DriftStatus.AsNear, DriftStatus.AsNear)]
+    public async Task With_a_stage_as_near_as_can_be_measured_and_the_other_finished_both_are_done(
+        DriftStage last, DriftStatus azimuth, DriftStatus altitude)
+    {
+        var state = At(DriftPhase.Idle, last) with
+        {
+            LastErrorArcminutes = 3, Azimuth = new(azimuth, 3), Altitude = new(altitude, 3)
+        };
+
+        DriftCardView.BothDone(state).ShouldBeTrue();
+        var page = await Front(state);
+        var bar = await Bar(state);
+        (bar.Kind, bar.Icon, bar.Title).ShouldBe(("done", "tick", "Azimuth and altitude are done"));
+        // Turning the altitude knob can have moved azimuth; once azimuth was the last one run, it has been checked.
+        bar.Note.ShouldBe(last == DriftStage.Azimuth ? ""
+            : "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to check it.");
+        Marked(page).ShouldBe(last == DriftStage.Azimuth ? [] : ["Start azimuth"]);
+        page.ShouldNotContain("Azimuth is not Done");
+        page.ShouldNotContain("drift-readout ok", Case.Sensitive, "it is not under the target");
+    }
+
+    [Theory]
+    [InlineData(DriftStage.Altitude, DriftStatus.AsNear, DriftStatus.Done)]
+    [InlineData(DriftStage.Azimuth, DriftStatus.Done, DriftStatus.AsNear)]
+    public async Task A_stage_done_after_one_as_near_as_can_be_measured_says_that_both_are_done(
+        DriftStage stage, DriftStatus azimuth, DriftStatus altitude)
+    {
+        var state = At(DriftPhase.Done, stage) with
+        {
+            ErrorArcminutes = 1, Azimuth = new(azimuth, 1), Altitude = new(altitude, 1)
+        };
+
+        var bar = await Bar(state);
+        (bar.Kind, bar.Title).ShouldBe(("done", "Azimuth and altitude are done"));
+        DriftCardView.NextButton(state)
+            .ShouldBe(stage == DriftStage.Azimuth ? null : DriftButton.StartAzimuth);
+    }
+
+    [Fact]
+    public async Task With_azimuth_as_near_as_can_be_measured_altitude_comes_next_and_is_not_warned_of_azimuth()
+    {
+        var stopped = At(DriftPhase.Idle) with { LastErrorArcminutes = 3, Azimuth = Near };
+
+        (await Bar(stopped)).Title.ShouldBe("Press Start altitude next: azimuth is done");
+        Marked(await Front(stopped)).ShouldBe(["Start altitude"]);
+
+        var altitude = At(DriftPhase.Measuring, DriftStage.Altitude);
+        (await Front(altitude with { Azimuth = Near })).ShouldNotContain("Azimuth is not Done");
+        (await Front(altitude)).ShouldContain("Azimuth is not Done");
+    }
+
+    [Theory]
+    [InlineData("en-US", "As near as can be measured")]
+    [InlineData("de-DE", "Näher lässt es sich nicht messen")]
+    [InlineData("fr-FR", "On ne peut pas mesurer de plus près")]
+    [InlineData("it-IT", "Più vicino di così non si può misurare")]
+    [InlineData("zh-CN", "已到能测量的极限")]
+    public async Task The_box_of_such_a_stage_says_so_in_each_language(string language, string words)
+    {
+        CultureInfo.CurrentUICulture = new CultureInfo(language);
+
+        var page = await Front(At(DriftPhase.Idle, DriftStage.Altitude) with { Azimuth = Finished, Altitude = Near });
+
+        page.ShouldContain($"<p class=\"drift-status\">{words}</p>");
+    }
+
+    // ---- Under the target, but too noisy to count ----
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, null, "azimuth")]
+    [InlineData(DriftStage.Azimuth, NudgeAdvice.KeepTurning, "azimuth")]
+    [InlineData(DriftStage.Altitude, null, "altitude")]
+    [InlineData(DriftStage.Altitude, NudgeAdvice.TurnOtherWay, "altitude")]
+    public async Task A_figure_under_the_target_that_is_too_noisy_to_count_is_measured_again_with_no_turning(
+        DriftStage stage, NudgeAdvice? advice, string knob)
+    {
+        var state = At(DriftPhase.Adjusting, stage) with
+        {
+            ErrorArcminutes = 1, Advice = advice, Note = DriftNote.Noisy,
+            RefractionArcminutes = stage == DriftStage.Altitude ? 0.5 : null
+        };
+
+        var page = await Front(state);
+        var bar = await Bar(state);
+        (bar.Kind, bar.Title, bar.Note).ShouldBe(("yourturn",
+            $"Press Measure again without turning the {knob} knob", "The line fits poorly: noisy. Measure longer."));
+        Marked(page).ShouldBe(["Measure again"]);
+        Tooltip(page).ShouldBe("Measure the drift again without turning a knob, to check the figure");
+        page.ShouldContain("error 1.0′");
+        page.ShouldNotContain("drift-readout ok", Case.Sensitive, "it is still to be checked");
+        page.ShouldNotContain("drift-advice");
+        // PHD2 has gone for a moment: the figure is no surer for that.
+        (await Front(state with { Phase = DriftPhase.Paused, Note = DriftNote.ConnectionLost }))
+            .ShouldNotContain("drift-readout ok");
+    }
+
+    // Poor seeing that lasts would else have it measured for ever, though Stop finishes the stage.
+    [Theory]
+    [InlineData(DriftStage.Azimuth, NudgeAdvice.AsNearAsMeasured, null)]
+    [InlineData(DriftStage.Altitude, null, 1.5)] // lost in refraction
+    public async Task A_figure_both_under_the_target_and_as_near_as_can_be_measured_offers_Stop(
+        DriftStage stage, NudgeAdvice? advice, double? refraction)
+    {
+        var settings = Settings with { TargetAccuracyArcminutes = 4 };
+        var state = At(DriftPhase.Adjusting, stage) with
+        {
+            ErrorArcminutes = 1, Advice = advice, Note = DriftNote.Noisy, RefractionArcminutes = refraction
+        };
+        DriftCardView.UnderTarget(state, settings).ShouldBeTrue();
+
+        var page = await Front(state, settings);
+        var bar = await Bar(state, settings);
+        (bar.Kind, bar.Title).ShouldBe(("yourturn", "As near as this can measure: press Stop or Measure again"));
+        Marked(page).ShouldBeEmpty("either button is right");
+        Tooltip(page).ShouldBe("Measure the drift again without turning a knob, to check the figure");
+        page.ShouldNotContain("drift-readout ok", Case.Sensitive, "the stage is not done");
+    }
+
+    [Theory]
+    [InlineData(DriftStage.Azimuth, null, "azimuth")]
+    [InlineData(DriftStage.Altitude, 1.5, "altitude")] // under it by itself, and over with refraction against it
+    public async Task A_noisy_figure_over_the_target_still_has_its_knob_turned(
+        DriftStage stage, double? refraction, string knob)
+    {
+        var state = At(DriftPhase.Adjusting, stage) with
+        {
+            ErrorArcminutes = refraction is null ? 3 : 1.9, RefractionArcminutes = refraction, Note = DriftNote.Noisy
+        };
+
+        (await Bar(state)).Title.ShouldBe($"Turn the {knob} knob a little, either way, then measure again");
+        (await Bar(state with { Advice = NudgeAdvice.KeepTurning }))
+            .Title.ShouldBe($"Turn the {knob} knob, then measure again");
+        var page = await Front(state);
+        Marked(page).ShouldBe(["Measure again"]);
+        Tooltip(page).ShouldBe($"Measure the drift again after turning the {knob} knob, and compare");
+    }
+
+    // ---- Done, but to be checked ----
+
     // Measure again is greyed once a stage is done, so the note may not send anyone to it.
     [Theory]
     [InlineData(DriftStage.Azimuth, DriftButton.StartAzimuth, "Start azimuth")]
@@ -523,6 +673,51 @@ public sealed class DriftBarTests
         said["TourDriftBarBody"].ShouldContain("When one button comes next");
     }
 
+    // The words the box shows, as the texts that speak of them quote them, and never cut or put another way.
+    [Theory]
+    [InlineData("", "En", "Drift alignment")]
+    [InlineData("de-DE", "De", "Driftmethode")]
+    [InlineData("fr-FR", "Fr", null)]
+    [InlineData("it-IT", "It", null)]
+    [InlineData("zh-CN", "Zh", null)]
+    public void What_Stop_gives_a_figure_as_near_as_can_be_measured_is_said_where_Stop_is(
+        string language, string help, string? heading)
+    {
+        var said = DriftTexts(language);
+        said.ShouldContainKey("DriftStatusAsNear");
+        var status = said["DriftStatusAsNear"];
+
+        foreach (var name in new[] { "DriftRefraction", "DriftHelpStages", "DriftStep6" })
+            said[name].ShouldContain(status, Case.Sensitive, name);
+        // A whole sentence in these: bare among other words it would read as a remark.
+        var marked = language switch
+        {
+            "de-DE" => $"„{status}“", "fr-FR" => $"« {status} »", "it-IT" => $"«{status}»", _ => status
+        };
+        said["DriftHelpStages"].ShouldContain(marked);
+        said["DriftStep6"].ShouldContain(marked);
+        var section = heading is null
+            ? File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Help", $"Help{help}.razor"))
+            : HelpSection(help, heading);
+        Regex.Matches(section, $"<strong>{Regex.Escape(status)}</strong>").Count.ShouldBe(2, "each stage's step");
+    }
+
+    // Stop there gives no such thing, and the figure is not one to go by.
+    [Fact]
+    public async Task After_a_star_that_showed_too_little_nothing_says_to_press_Stop_for_refraction()
+    {
+        var state = At(DriftPhase.Adjusting, DriftStage.Altitude) with
+        {
+            ErrorArcminutes = 3, RefractionArcminutes = 4
+        };
+
+        (await Front(state)).ShouldContain("press Stop there, and it shows As near as can be measured.");
+        (await Front(state with { Note = DriftNote.StarShowsTooLittle })).ShouldNotContain("press Stop there");
+        // The note is of PHD2 while it is gone, whatever the star showed.
+        (await Front(state with { Phase = DriftPhase.Paused, Note = DriftNote.ConnectionLost }))
+            .ShouldNotContain("press Stop there");
+    }
+
     // The mount's tracking is another thing, and goes on.
     [Fact]
     public void The_German_help_calls_PHD2s_guiding_Guiding()
@@ -621,6 +816,16 @@ public sealed class DriftBarTests
         Marked(await Front(state)).ShouldBeEmpty("there is nothing to press here");
     }
 
+    // Said also when PHD2 is in the middle of a calibration.
+    [Theory]
+    [InlineData(DriftStage.Azimuth, "Start azimuth")]
+    [InlineData(DriftStage.Altitude, "Start altitude")]
+    public async Task A_stage_ended_for_want_of_a_calibration_says_to_make_one_or_let_it_finish(
+        DriftStage stage, string button) =>
+        (await Bar(Ended(DriftNote.PhdNotCalibrated, stage))).Note.ShouldBe(
+            "PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. "
+            + $"Calibrate it in PHD2, or let it finish, then press {button} to try again.");
+
     // The detail of a PHD2 that could not be reached names its computer, and was not shown before.
     [Fact]
     public async Task The_name_of_PHD2s_computer_is_not_shown()
@@ -694,9 +899,9 @@ public sealed class DriftBarTests
     private sealed record Shown(
         string Kind, string Role, string Icon, string Title, string Note, string Detail, string Wait, string Html);
 
-    private static async Task<Shown> Bar(DriftState state)
+    private static async Task<Shown> Bar(DriftState state, DriftSettings? settings = null)
     {
-        var page = await Front(state);
+        var page = await Front(state, settings);
         var bar = Regex.Matches(page, "<div class=\"drift-bar (\\w+)\" role=\"(\\w+)\">(.*?)</div>\\s*</div>",
             RegexOptions.Singleline).ShouldHaveSingleItem();
         string Line(string name) =>
@@ -714,7 +919,7 @@ public sealed class DriftBarTests
             .Select(b => Regex.IsMatch(b.Groups[1].Value, "\\bdisabled\\b") ? "greyed" : b.Groups[2].Value)
     ];
 
-    private static async Task<string> Front(DriftState state)
+    private static async Task<string> Front(DriftState state, DriftSettings? settings = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
@@ -724,7 +929,7 @@ public sealed class DriftBarTests
         await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
         var with = ParameterView.FromDictionary(new Dictionary<string, object?>
         {
-            ["State"] = state, ["Settings"] = new DriftSettings(), ["Slot"] = 1
+            ["State"] = state, ["Settings"] = settings ?? Settings, ["Slot"] = 1
         });
         return System.Net.WebUtility.HtmlDecode(await renderer.Dispatcher.InvokeAsync(async () =>
             (await renderer.RenderComponentAsync<DriftFront>(with)).ToHtmlString()));

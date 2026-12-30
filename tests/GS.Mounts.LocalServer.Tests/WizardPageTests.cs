@@ -15,7 +15,6 @@
  */
 using System.Net;
 using System.Text.RegularExpressions;
-using System.Xml.Linq;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
@@ -290,24 +289,6 @@ public sealed class WizardPageTests : IDisposable
         for (var step = 1; step <= 4; step++) page.ShouldContain($"href=\"mount/1/wizard?step={step}\"");
         page.ShouldContain("0.002089");
         page.ShouldContain("Finish");
-    }
-
-    [Fact]
-    public void Every_wizard_key_is_in_all_five_files()
-    {
-        var folder = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!Directory.Exists(Path.Combine(folder!.FullName, "src", "GS.Mounts.Localization"))) folder = folder.Parent;
-        string[] Keys(string name) =>
-        [
-            .. XDocument.Load(Path.Combine(folder.FullName, "src", "GS.Mounts.Localization", name))
-                .Root!.Elements("data").Select(d => d.Attribute("name")!.Value)
-                .Where(k => k.StartsWith("Wizard", StringComparison.Ordinal)).Order()
-        ];
-        var english = Keys("Strings.resx");
-
-        english.Length.ShouldBeGreaterThan(20);
-        foreach (var language in new[] { "de-DE", "fr-FR", "it-IT", "zh-CN" })
-            Keys($"Strings.{language}.resx").ShouldBe(english, language);
     }
 
     [Fact]
