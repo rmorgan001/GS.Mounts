@@ -44,8 +44,8 @@ group by one line. Keys in no group are never sent.
 The client watchdog's keys are in Faults (docs/specs/client-watchdog.md); `slot{n}.watchdog.exited` (Info) is in no
 group and is never sent.
 
-`slot{n}.fault.Park` is raised only when a limit starts a park ("A limit was reached; parking at …"), so it belongs to
-Limit hit.
+`slot{n}.fault.Park` is raised only when a limit starts a park ("The … limit was reached; parking at …"), so it
+belongs to Limit hit.
 
 There is no "Park failed" group: nothing raises an alert for a failed park. One that fails arrives as `fault.TimedOut`,
 `fault.Other` or `fault.Limit` (Critical, always sent), or as `slot{n}.slew` (Error, in Faults) when the target was

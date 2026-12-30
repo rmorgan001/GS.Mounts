@@ -1208,8 +1208,8 @@
   <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。“默认”为常用停放位置；命名位置列于下方。赤道仪停放中时，须解除停放后才能更改。</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>解除停放后立即开始跟踪。</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。低于它的转向会被拒绝，运动越过时会停止。“无限制”则关闭。</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标到达子午线之前的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更早时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时手动移动的德式赤道仪也会在此角度停下。</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标越过子午线之后的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更晚时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时，德式赤道仪可以跟踪目标到此角度加上“中天跟踪限制”为止：这就是它的中天限制。</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标到达子午线之前的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更早时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时手动移动的德式赤道仪也会在此角度停下。通知中称之为“east hour angle limit”。</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标越过子午线之后的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更晚时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时，德式赤道仪可以跟踪目标到此角度加上“中天跟踪限制”为止：这就是它的中天限制。通知中称之为“west hour angle limit”。</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>开启或关闭最大同步量检查。数值会保留，重新开启时恢复。</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>会使位置偏移超过此值的同步将被拒绝，以防对错误目标同步。</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>不允许越过子午线同步</value></data>
@@ -1220,9 +1220,9 @@
   <data name="TipHorizonAction" xml:space="preserve"><value>到达最低高度时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
   <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的已保存位置。它同时成为选定的停放位置。</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>勾选后，转向不得在最低高度以下结束。</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。</value></data>
-  <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。</value></data>
-  <data name="TipAxis2Upper" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最大角度（度）。</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。通知中称之为“axis 1 limit”。</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。通知中称之为“axis 2 limit”。</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最大角度（度）。通知中称之为“axis 2 limit”。</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>导星脉冲在赤经方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>
   <data name="TipGuideRateDec" xml:space="preserve"><value>导星脉冲在赤纬方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>
   <data name="TipRateSidereal" xml:space="preserve"><value>恒星跟踪速率（角秒/秒）。10 至 20；仅在需要校正赤道仪时更改。</value></data>

@@ -16,6 +16,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, what to do next:** the card has a message bar under **Azimuth** and **Altitude**, in place of the small text in its corner and the line of red text. It says what is happening or what to do, with an icon and a colour: blue while it works, yellow when it is your turn, orange when paused, red when the stage has ended, green when done. The button to press next is marked. When a stage ends, the bar says why and what to do about it, such as **Guiding was stopped in PHD2. Press Start azimuth to try again.** While a star is being found again, it says which try it is. When PHD2 cannot settle on a star, the bar also gives PHD2's own last reason for losing it, such as "low HFD". While PHD2 is being put back as it was, the bar says to wait.
 - **Drift alignment, which knob to turn:** the card now names the azimuth or the altitude knob, for the stage running, in the message bar, in the advice on which way to turn and in the tip on **Measure again**. After a stage's first result it says to turn the knob a little, either way. When the figure is as near as can be measured, it says to press **Stop** or **Measure again** and to turn nothing. The card, its tips, **Getting started** and the help all say "knob"; some said "adjuster".
 - **Drift alignment, the figure:** it is no longer green while the message bar says **done, but check it**. While PHD2 is being put back after **Stop**, it is shown as the last measured one, with no way to turn.
+- **Limit notices:** a notice now says which limit stopped the mount: the east or the west hour angle limit, or axis 1 or axis 2 of a fork or altazimuth mount. The notice of a park at a limit, and a slew, move or flip refused because of one, say it too.
+- **Limits, session log:** two new lines that start with `Limit:` tell where the mount was when a limit stopped it, what was moving it and who asked, and where it came to rest. The log also tells the phone and the gamepad from the web page.
 
 ### Fixed
 
@@ -24,6 +26,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, an unexpected error while reconnecting to PHD2:** the stage stayed paused until you stopped it, with nothing to say that it had given up. It now ends and gives the reason.
 - **Drift alignment, after a pause while you turn a knob:** when the connection to PHD2 was lost and came back, the card forgot what it had said of the last figure, and could tell you to turn a knob by a figure it had said not to act on. It now repeats that warning.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
+- **Limits, when a notice or a log line fails:** a notice, an alert or a log line that fails can no longer keep a mount from being stopped at a limit, from its park at a limit, or from finishing a park; a failure to tell of the park is written to the mount's own log.
+- **Park, where the mount already stands:** the name of the place a mount parks at is now saved before the park begins; a mount that a limit or the watchdog parked where it already stood could be recorded as parked at the place chosen before, and the next connection would have taken it to be there.
 
 ## [0.1.15] - 2026-12-28
 

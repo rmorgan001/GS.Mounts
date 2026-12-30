@@ -57,6 +57,7 @@ slot column stays.
   `ReceiveResponse`; `PulseGuide`, `AxisPulse_Enter`, `AxisPulse_Exit`; `MountStart`, `MountConnect`, `MountStop`,
   `SerialRecovery`, `set_` settings, `SlewMount`, `SkyGoTo`, `GoToAsync`, `AbortSlew`, `StopAxes`, `set_Tracking`,
   `SetTracking`, `SyncToTargetRaDec`, `set_AtPark`, `set_IsSideOfPier`, `set_LimitAlarm`, `CheckAxisLimits`.
+  `LimitStop` and `LimitRest`, the two lines that start `Limit:`, are the program's own names, not GSServer's.
 - Chart logs: `GSPlotChartLog{slot}-{yyyy-MM-dd-HH}.txt` and `GSPulsesChartLog…`, GSServer's lines, a file per slot.
 - Environment file: `.log`, GSServer's first line and section headings.
 - Checked with the site's analyzers on logs from a simulated slot: 20 of 20 guide pulses matched with no parse
