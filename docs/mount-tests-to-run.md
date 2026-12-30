@@ -470,8 +470,8 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 - [ ] Start a move from NINA and suspend its process: the axis stops at the timeout.
 - [ ] Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager (a
   warning comes about 3 minutes later, a park at about 5) and watch the bar under the mount's name: an amber shield
-  says the watchdog is armed, then counts down in red, then says what it did and how long ago. The mount's health turns amber until the alert is
-  read.
+  says the watchdog is armed, then counts down in red, then says what it did and how long ago. The mount's health
+  turns amber until the alert is read.
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
 - [ ] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
