@@ -129,7 +129,8 @@ warning, which is on the Notices page, and keep that set for good. Delete `Backu
   close PHD2: **Measure again** dims while PHD2 is gone, and the card says "The connection to PHD2 was lost. If PHD2
   was closed, start it and connect its camera and mount. The stage goes on by itself when PHD2 is back." Start PHD2
   and connect its equipment: when PHD2 is guiding again the button comes back. Press it: the card measures. Then close
-  PHD2 during a measurement and start it again: the measurement starts over by itself when PHD2 is back.
+  PHD2 during a measurement, start it again and connect its equipment: the measurement starts over by itself when PHD2
+  is back.
   *Passed on the simulator, 2026-12-29.*
 
 The tests below use the setup of the first one. If PHD2 will not let you change Dec drift while it guides, press Stop
@@ -159,26 +160,28 @@ in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
   reason. Start once more and press **Stop** during the second try: the stage ends at once. Put both settings back
   (1.5 and 60).
 - [ ] **The star is found in a picture from after the slew (after 0.1.15).** Set PHD2's exposure to 10 s and leave it
-  looping. Start azimuth and slew: the bar says "PHD2 is taking a new picture and finding a star" for one to two
+  looping. Start azimuth and slew: the bar says "PHD2 is taking a new picture and finding a star" for about two
   exposures before PHD2 settles. In the mount's session log, "the picture came after" stands between the end of the
-  slew and "to PHD2: find_star". Start again, and press Stop in PHD2 as soon as the bar says that it is taking a new
-  picture: within a minute the bar is red and says "PHD2 took no new picture. Check that its camera is connected, and
-  do not press Stop in PHD2 while a star is being looked for. Then press Start azimuth to try again." Put the exposure
-  back.
+  slew and "to PHD2: find_star". Press **Stop**, start again, and press Stop in PHD2 as soon as the bar says that it
+  is taking a new picture: within a minute the bar is red and says "PHD2 took no new picture. Check that its camera is
+  connected, and do not press Stop in PHD2 while a star is being looked for. Then press Start azimuth to try again."
+  Put the exposure back.
 - [ ] **As near as can be measured (after 0.1.15).** Set Dec drift to 0 and run azimuth: "Azimuth is done", and "Press
-  Start altitude next." If it is not done at once the figure is noisy: press **Measure again**. Run altitude: the bar
-  says "As near as this can measure: press Stop or Measure again", with neither button marked and no way to turn.
-  Press **Stop**: the box says "As near as can be measured", and the bar is green with "Azimuth and altitude are done"
-  and "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to check it." Run altitude
-  to the same place again, and this time slew the mount away instead of pressing **Stop**: the box says the same, with
-  no red message.
-- [ ] **A stage leaves PHD2's calibration alone (after 0.1.15).** Make PHD2 calibrate again (hold Shift and click
-  Guide), and while it does press **Start azimuth**: the bar is red and says "PHD2 is not calibrated yet, and
-  GS.Mounts never asks it to calibrate. Calibrate it in PHD2, or let it finish, then press Start azimuth to try
-  again." PHD2 finishes. Do the same at three more moments: when the card asks about the slew, then press **Slew**
-  (the same words, and the mount does not move); with a result showing, then press **Measure again** (the same words);
-  with a result showing, then press **Stop** (the stage ends). Each time PHD2 finishes its calibration. Calibrate once
-  more at the end, with no stage running: PHD2's Dec guiding was off for the last two.
+  Start altitude next." If it is not done at once the figure is noisy: press **Measure again**. Run altitude, with
+  **Altitude target height (°)** at 20 and no horizon profile: the bar says "As near as this can measure: press Stop
+  or Measure again", with neither button marked and no way to turn (if the refraction figure is under 2′ the stage
+  says Done instead). Press **Stop**: the box says "As near as can be measured", and the bar is green with "Azimuth
+  and altitude are done" and "Turning the altitude knob can move azimuth a little. Press Start azimuth once more to
+  check it." Run altitude to the same place again, and this time slew the mount away instead of pressing **Stop**: the
+  box says the same, with no red message.
+- [ ] **A stage leaves PHD2's calibration alone (after 0.1.15).** Make PHD2 calibrate again (if it is guiding, press
+  Stop in PHD2, loop and choose a star first; then hold Shift and click Guide), and while it does press **Start
+  azimuth**: the bar is red and says "PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate
+  it in PHD2, or let it finish, then press Start azimuth to try again." PHD2 finishes. Calibrate again the same way at
+  three more moments: when the card asks about the slew, then press **Slew** (the same words, and the mount does not
+  move); with a result showing, then press **Measure again** (the same words); with a result showing, then press
+  **Stop** (the stage ends). Each time PHD2 finishes its calibration. Calibrate once more at the end, with no stage
+  running: PHD2's Dec guiding was off for the last two.
 - [ ] **PHD2 back without a calibration (after 0.1.15).** Run azimuth to a result. In PHD2 press Stop, clear its
   calibration (Tools, Modify Calibration, Clear Mount Calibration), close it, start it and connect its equipment. The
   bar is orange, "Paused: nothing will move", and once PHD2 is back it says "PHD2 is back, but it is not calibrated
@@ -359,9 +362,10 @@ Do these with the clutches loose enough to stop the mount by hand, or be ready a
 - [ ] Watch each stage as its slew ends: the stage should go on to measure. It should not end saying the mount has
   moved. *The card takes where the mount is when the slew ends; a position that lagged the end of the slew by over 1°
   would end the stage wrongly.*
-- [ ] **Altitude ends as near as can be measured (after 0.1.15).** Finish azimuth, then work altitude down until the
-  bar says "As near as this can measure: press Stop or Measure again". Press **Stop**: the box says "As near as can be
-  measured", and the card asks for one more azimuth run, not for altitude again.
+- [ ] **Altitude ends as near as can be measured (after 0.1.15).** Finish azimuth, then work altitude, with **Altitude
+  target height (°)** at 20 and no horizon profile, down until the bar says "As near as this can measure: press Stop or
+  Measure again" (if the refraction figure is under 2′ the stage says Done instead). Press **Stop**: the box says "As
+  near as can be measured", and the card asks for one more azimuth run, not for altitude again.
 - [ ] **No star (after 0.1.15).** Leave the cap on the guide camera and run azimuth: after several exposures the bar
   is red and says "PHD2 found no star. Check for a cap, cloud or dew, focus the guide camera or lengthen the exposure
   in PHD2, then press Start azimuth to try again." If PHD2 takes a hot pixel for a star, it ends as a star that would

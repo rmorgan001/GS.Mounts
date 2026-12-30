@@ -16,8 +16,8 @@ see "Fix reviews" below.
 Brought up to date on 2026-12-25 at `c645781`, for the sweep of the tests, the three faults it found that were then
 fixed, and release 0.1.9: see "Tests and the clock" below.
 
-Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see the next
-section.
+Brought up to date late on 2026-12-25, for the reviews of the review fixes and what was done about them: see
+"Reviews of the review fixes" below.
 
 Brought up to date at the end of 2026-12-25, for the owner's first test of 0.1.12 and what it found: see "The owner's
 first test" below.
@@ -97,7 +97,7 @@ each is what would be seen if it is wrong.
 
 The owner ran ConformU 4.1 against mount 1 of release 0.1.12 on a laptop (Ryzen 5 2500U, 8 GB, Windows 11 Home), with
 the mount set to the Simulator, and sent the logs, the settings copies and a support package
-(`C:\Temp\UserTesting\Rob\EQ6Laptop\12-25-26`). All of it was read. ConformU: no errors and no issues in 32 minutes.
+(the folder of logs from that test). All of it was read. ConformU: no errors and no issues in 32 minutes.
 The server used about 1% of the processor and 200 MB throughout, and no command to the simulator took over 6 ms.
 
 **Fixed, on the branch `laptop-test-fixes`, which is not pushed:** the owner has said that no CI run is to start
@@ -462,7 +462,7 @@ held to two processor cores and to one.
   - PEC: raw commands pass no PPEC rule; a training begun outside the server does not stop a playing curve; the Reset
     to defaults button's click is not driven by a test.
   - Drift alignment: PHD2 lost while acquiring or settling ends the stage; the plot stays after Stop; `DriftPanelTests`
-    still try localhost:4400.
+    still try localhost:4400. (Changed 2026-12-25: they no longer do; the test harness stands in for PHD2.)
   - Mount health: whether the controller keeps its low-voltage flag until power-off is not known.
   - Update check: GitHub's ordering of releases was not confirmed from its documentation.
   - Rate fault script: outside the final stop a status reply is matched by length only, and motion under about 20
