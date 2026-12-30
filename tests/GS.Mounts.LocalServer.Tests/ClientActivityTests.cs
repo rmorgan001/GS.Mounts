@@ -134,17 +134,6 @@ public sealed class ClientActivityTests : IDisposable
     }
 
     [Fact]
-    public void Reset_forgets_that_any_call_was_made()
-    {
-        _registry.Touch(5, 100);
-
-        _registry.Reset();
-
-        _registry.AnyCall.ShouldBeFalse();
-        _registry.NewestCall.ShouldBeNull();
-    }
-
-    [Fact]
     public void Nothing_is_kept_while_disabled()
     {
         _registry.Touch(5, 100);

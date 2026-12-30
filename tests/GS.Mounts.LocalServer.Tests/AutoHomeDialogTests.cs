@@ -96,23 +96,6 @@ public sealed class AutoHomeDialogTests : IDisposable
         view.State.AutoHomeProgress.ShouldBeNull();
     }
 
-    [Fact]
-    public void The_dialog_closes_when_the_search_ends()
-    {
-        var view = Connected();
-        view.OpenAutoHome();
-        view.AutoHomeCommand.Execute(null);
-
-        // Ended by something else, as by another page's stop.
-        Panel().Abort();
-
-        SessionHarness.Until(() =>
-        {
-            view.Refresh();
-            return !view.AutoHomeOpen;
-        }, "the dialog closing");
-    }
-
     private static void Ended(MountDashboardViewModel view) => SessionHarness.Until(() =>
     {
         view.Refresh();

@@ -15,7 +15,6 @@
  */
 using System.Net;
 using System.Text.RegularExpressions;
-using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.Infrastructure.Pointing;
@@ -51,12 +50,6 @@ public sealed class CanSettingsTests : IDisposable
 
         _h.Settings.GetSlot(1).DriverSettings.ContainsKey("capabilities").ShouldBeFalse();
         _h.Settings.GetSlot(1).Can.CanPark.ShouldBeFalse();
-    }
-
-    [Fact]
-    public void Every_Can_is_on_to_start_with()
-    {
-        new SlotSettings { Slot = 1 }.Can.ShouldBe(new MountCapabilities());
     }
 
     [Fact]

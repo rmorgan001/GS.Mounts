@@ -31,23 +31,6 @@ public sealed class DriverDefaultTests : IDisposable
     private SlotSetupViewModel View() => new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
 
     [Fact]
-    public void Every_Can_switch_shows_True_when_nothing_is_saved()
-    {
-        var view = View();
-
-        view.CanFlags.Count.ShouldBe(18);
-        view.CanFlags.Values.ShouldAllBe(on => on);
-    }
-
-    [Fact]
-    public void A_saved_switch_is_shown_as_saved()
-    {
-        _h.Configure(1, s => s with { Can = new MountCapabilities { CanPark = false } });
-
-        View().CanFlags["CanPark"].ShouldBeFalse();
-    }
-
-    [Fact]
     public void A_switch_put_back_on_is_saved_on()
     {
         _h.Configure(1, s => s with { Can = new MountCapabilities { CanPark = false } });

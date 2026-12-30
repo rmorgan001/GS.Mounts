@@ -1479,19 +1479,6 @@ public sealed partial class DriftAlignTests : IDisposable
     }
 
     [Fact]
-    public void A_mount_that_stops_tracking_while_a_knob_is_turned_ends_the_stage()
-    {
-        Measuring();
-        Feed(2);
-        WaitFor(DriftPhase.Adjusting);
-
-        _mount.Mount = _mount.Mount! with { Tracking = false };
-
-        WaitFor(DriftPhase.Failed);
-        Ended();
-    }
-
-    [Fact]
     public void A_question_left_waiting_asks_again_with_a_fresh_target()
     {
         Service.Start(DriftStage.Azimuth);

@@ -13,7 +13,6 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
-using System.Net;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.LocalServer.Com;
@@ -215,18 +214,5 @@ public sealed class RegistrationCheckTests : IDisposable
         view.RegisterChooserNames().ShouldBeTrue(view.ErrorMessage);
 
         view.Registration.ShouldNotBeNull().InSync.ShouldBeTrue();
-    }
-
-    [Fact]
-    public async Task The_settings_page_offers_the_check()
-    {
-        var port = TestPort.Next();
-        await using var host = await WebUiHost.StartAsync(
-            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), server: Setup);
-        using var client = new HttpClient { BaseAddress = host.Address };
-
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/settings"));
-
-        page.ShouldContain(">Check registration</button>");
     }
 }

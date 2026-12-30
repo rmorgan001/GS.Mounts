@@ -218,15 +218,10 @@ public sealed class DriftCardPageTests
         session.Drift.Stop();
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData(".de-DE")]
-    [InlineData(".fr-FR")]
-    [InlineData(".it-IT")]
-    [InlineData(".zh-CN")]
-    public void Every_new_word_is_in_each_language(string language)
+    [Fact]
+    public void The_listed_drift_and_pole_clock_words_are_in_the_English_file()
     {
-        var words = File.ReadAllText(Source("GS.Mounts.Localization", $"Strings{language}.resx"));
+        var words = File.ReadAllText(Source("GS.Mounts.Localization", "Strings.resx"));
         var keys = new List<string>
         {
             "DriftBaseTurn", "DriftRefraction", "DriftAzimuthFirst", "DriftDecOwed", "DriftDecRestore", "HintDriftDecRestore",

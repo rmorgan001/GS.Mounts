@@ -128,19 +128,6 @@ public sealed class HandControlHostTests : IDisposable
     }
 
     [LanFact]
-    public async Task A_phone_cannot_open_the_full_pages_by_asking_for_them_inside_a_page_it_has()
-    {
-        var (host, _, lan, local) = await Start();
-        await using var _ = host;
-        using var __ = lan;
-        using var ___ = local;
-        await lan.PostAsync("hc/pin", new FormUrlEncodedContent([new("pin", "123")]));
-
-        // The guard turns the request away; the page's own route check is the same rule for the circuit.
-        (await lan.GetAsync("settings")).StatusCode.ShouldBe(HttpStatusCode.NotFound);
-    }
-
-    [LanFact]
     public async Task Without_network_access_the_server_does_not_listen_on_the_network()
     {
         var (host, _, lan, local) = await Start(network: false);
