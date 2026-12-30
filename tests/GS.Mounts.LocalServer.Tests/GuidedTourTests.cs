@@ -53,6 +53,7 @@ public sealed class GuidedTourTests : IDisposable
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers),
             server: new ServerSetup(_h.Settings, _h.Clock, port), settings: _h.Settings);
         using var client = new HttpClient { BaseAddress = host.Address };
         return WebUtility.HtmlDecode(await client.GetStringAsync(address));
@@ -490,10 +491,12 @@ public sealed class GuidedTourTests : IDisposable
         MeridianFlips.Steps.Select(s => (s.Key, s.Selector, s.Page)).ShouldBe(
         [
             ("MeridianTwoWays", "", null),
-            ("MeridianFlipAngles", "[name=\"HourAngleEast\"]", "mount/{slot}/setup"),
+            ("MeridianFlipAngles", "[data-card=\"limits\"]:has([name=\"GotoSide\"]) [name=\"HourAngleEast\"]",
+                "mount/{slot}/setup"),
             ("MeridianGotoSide", "[name=\"GotoSide\"]", "mount/{slot}/setup"),
             ("MeridianMargin", "[name=\"TrackingMargin\"]", "mount/{slot}/setup"),
-            ("MeridianAction", "[name=\"MeridianAction\"]", "mount/{slot}/setup"),
+            ("MeridianAction", "[data-card=\"limits\"]:has([name=\"GotoSide\"]) [name=\"MeridianAction\"]",
+                "mount/{slot}/setup"),
             ("MeridianDial", "[data-gauge=\"HourAngle\"]", "mount/{slot}"),
             ("MeridianHeadroom", "[data-gauge=\"Headroom\"]", "mount/{slot}"),
             ("MeridianFlipButton", ".flip-sop[data-flip=\"FlipSop\"]", "mount/{slot}"),
@@ -510,7 +513,7 @@ public sealed class GuidedTourTests : IDisposable
     [InlineData(nameof(AlignmentMode.GermanPolar), true)]
     [InlineData(nameof(AlignmentMode.Polar), false)]
     [InlineData(nameof(AlignmentMode.AltAz), false)]
-    public async Task The_step_on_the_flip_button_is_passed_over_on_a_mount_whose_button_is_not_Flip_SoP(
+    public async Task The_steps_of_a_German_mount_are_passed_over_on_another_kind_of_mount(
         string mountType, bool shown)
     {
         _h.Configure(1, s => s with { DriverSettings = new() { ["mountType"] = mountType } });
@@ -524,6 +527,17 @@ public sealed class GuidedTourTests : IDisposable
             .Select(m => m.Value).Single(tag => Regex.IsMatch(tag, $@"\b{part.Groups["class"].Value}\b"));
 
         place.Contains(part.Groups["mark"].Value, StringComparison.Ordinal).ShouldBe(shown, place);
+
+        // The two steps on fields that every kind of mount has ask for a field of a German mount on the same card.
+        var card = Regex.Match(await Page("/mount/1/setup", on: true), "<section[^>]*data-card=\"limits\".*?</section>",
+            RegexOptions.Singleline).Value;
+        foreach (var key in new[] { "MeridianFlipAngles", "MeridianAction" })
+        {
+            var fields = Regex.Matches(MeridianFlips.Steps.Single(s => s.Key == key).Selector, "name=\"\\w+\"")
+                .Select(m => m.Value).ToList();
+            card.ShouldContain(fields[^1]);
+            fields.TrueForAll(field => card.Contains(field, StringComparison.Ordinal)).ShouldBe(shown, key);
+        }
     }
 
     [Fact]

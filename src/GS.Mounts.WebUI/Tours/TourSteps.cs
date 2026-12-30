@@ -292,19 +292,22 @@ public static partial class TourSteps
     /// <summary>The step that shows the notice of a mount stopped at the meridian limit.</summary>
     public const string LimitNotice = "MeridianNotice";
 
+    /// <summary>The Limits card of a German mount: the only kind whose card has the GoTo side.</summary>
+    private const string GermanLimits = "[data-card=\"limits\"]:has([name=\"GotoSide\"]) ";
+
     /// <summary>
     /// Meridian flips, and which GoTo side to pick: what a flip is, the settings on the Limits card, the dials and the
     /// button on the mount's page, the notice, and where the help says more. A part that is not on the page, as the
-    /// dials of a mount that is not connected, is passed over, and so is the flip button of a mount that is not German
-    /// equatorial, which has another name.
+    /// dials of a mount that is not connected, is passed over. So are the settings, the flip angles dial and the flip
+    /// button of a mount that is not German equatorial, which does no meridian flip.
     /// </summary>
     public static IReadOnlyList<TourStep> MeridianFlips { get; } =
     [
         new("", "MeridianTwoWays", Image: Assets + "images/pier-sides.svg"),
-        new("[name=\"HourAngleEast\"]", "MeridianFlipAngles", "mount/{slot}/setup"),
+        new(GermanLimits + "[name=\"HourAngleEast\"]", "MeridianFlipAngles", "mount/{slot}/setup"),
         new("[name=\"GotoSide\"]", "MeridianGotoSide", "mount/{slot}/setup"),
         new("[name=\"TrackingMargin\"]", "MeridianMargin", "mount/{slot}/setup"),
-        new("[name=\"MeridianAction\"]", "MeridianAction", "mount/{slot}/setup"),
+        new(GermanLimits + "[name=\"MeridianAction\"]", "MeridianAction", "mount/{slot}/setup"),
         new("[data-gauge=\"HourAngle\"]", "MeridianDial", "mount/{slot}"),
         new("[data-gauge=\"Headroom\"]", "MeridianHeadroom", "mount/{slot}"),
         new(".flip-sop[data-flip=\"FlipSop\"]", "MeridianFlipButton", "mount/{slot}"),

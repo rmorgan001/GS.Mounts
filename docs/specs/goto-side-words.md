@@ -80,8 +80,8 @@ How to copy from it:
   when fewer are left and no meridian flip (the telescope swinging across to the other side) has been asked for. If a
   program flips for you, set this longer than its wait after the meridian plus your longest exposure; otherwise 10 is
   enough. The wait, the exposure and this number together must be less than the time from the meridian to the meridian
-  limit (one hour with 15° and 0°). Example: 5 + 5 + 15 = 25 minutes. With 0, a GoTo may use that side however little
-  time is left, and no notice warns you.
+  limit (one hour with 15° and 0°). Example: wait 5, exposure 5, set 15; together 25 minutes. With 0, a GoTo may use
+  that side however little time is left, and no notice warns you.
 - `FieldHelpMore`: More in the help
 
 *Four notes of fields that are on the card today, whole. The first two gain the choice of side. All four now say which
@@ -686,10 +686,11 @@ one of three causes:
   telescope is on the west side, below the counterweight and closer to the pier.
 
 - `TourMeridianTwoWaysTitle`: Two ways to point
-- `TourMeridianTwoWaysBody`: The meridian is the line from north to south across the top of the sky, where a target is
-  highest. Near it, the telescope can point at the same target from either side of the mount: with the counterweight,
-  the weight on the bar, down (number 1 in the picture) or up (number 2 in the picture). In a meridian flip, the
-  telescope swings across from one side to the other and points at the same target again.
+- `TourMeridianTwoWaysBody`: This tour is about a German equatorial mount, the kind with a weight on a bar; other
+  mounts do no meridian flip. The meridian is the line from north to south across the top of the sky, where a target
+  is highest. Near it, the telescope can point at the same target from either side of the mount: with the
+  counterweight, the weight on the bar, down (number 1 in the picture) or up (number 2 in the picture). In a meridian
+  flip, the telescope swings across from one side to the other and points at the same target again.
 - `TourMeridianFlipAnglesTitle`: The flip angles
 - `TourMeridianFlipAnglesBody`: “Flip Angle East of meridian” and “Flip Angle West of meridian”, on the Limits card, say
   how near the meridian a target must be for the mount to have a choice of side. Fifteen degrees is one hour. Further
@@ -709,8 +710,8 @@ one of three causes:
 - `TourMeridianActionTitle`: What happens at the meridian limit
 - `TourMeridianActionBody`: If no flip is done in time, the mount reaches the meridian limit, and, while “Limits On”
   is ticked, “At the meridian limit” says what it does then. “Stop tracking” is set to start with, and “Park” sends it
-  to a place of rest. With “Do nothing” it goes on tracking, and the telescope could hit the pier, the post or tripod
-  under the mount.
+  to a place of rest. With “Do nothing”, or with “Limits On” not ticked, it goes on tracking, and the telescope could
+  hit the pier, the post or tripod under the mount.
 - `TourMeridianDialTitle`: The flip angles dial
 - `TourMeridianDialBody`: This dial is on the Gauges card of the mount's page. The needle shows how far the mount points
   from the meridian, and the shaded part is where it has a choice of side. The time in the middle is how long the mount
@@ -720,10 +721,10 @@ one of three causes:
   limit, and which limit that is: the horizon, for example, or a flip angle. Green is more than 15 degrees, amber is 5
   to 15, and red is less than 5.
 - `TourMeridianFlipButtonTitle`: Flip the mount yourself
-- `TourMeridianFlipButtonBody`: “Flip SoP”, short for side of pier, asks you first, then swings the telescope across to
-  the other side and points it at the same place again. Look at “Pier side” first: once the target has passed its
-  highest point, “Pier side: East” means that the counterweight is down already, and then do not flip. A thumbs up means
-  only that the mount can be flipped now. A big tick means that a flip is under way.
+- `TourMeridianFlipButtonBody`: “Flip SoP”, short for side of pier, asks you first, then swings the telescope across
+  to the other side and points it at the same place again. Wait until the target has passed its highest point, then
+  look at “Pier side”: “Pier side: East” means that the counterweight is down already, and then do not flip. A thumbs
+  up means only that the mount can be flipped now. A big tick means that a flip is under way.
 - `TourMeridianNoticeTitle`: If the meridian limit is reached
 - `TourMeridianNoticeBody`: This is an example of the notice you get when the mount has reached the meridian limit and
   was stopped. The notice calls it the “west hour angle limit”; it is the same limit. If nobody has asked for a
@@ -731,7 +732,8 @@ one of three causes:
 - `TourMeridianMoreTitle`: Where to read more
 - `TourMeridianMoreBody`: The help has a section named “GoTo side near the meridian”. It begins with “Which should I
   choose?”, and it says how to find out how your program flips and what to do when a flip does not go as you expect.
-  If an imaging program flips the mount for you, choose “Normal side, keep for small moves”, or “Normal side” if it
-  flips by sending the same GoTo again. If your program flips but you do not know how, choose “Normal side, keep for
-  small moves”. If no imaging program flips the mount for you, or you do not understand the setting, leave it on “Keep
-  current side”.
+  On a German equatorial mount, the setting is on the “Limits” card of the mount's “Setup” page; press “Save settings”
+  there after you have chosen. If an imaging program flips the mount for you, choose “Normal side, keep for small
+  moves”, or “Normal side” if it flips by sending the same GoTo again. If your program flips but you do not know how,
+  choose “Normal side, keep for small moves”. If no imaging program flips the mount for you, or you do not understand
+  the setting, leave it on “Keep current side”.

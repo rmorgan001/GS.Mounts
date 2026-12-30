@@ -785,3 +785,6 @@ wording there differs from the wording above, use the words there.
 - 2026-12-30: the meridian tour’s step on the flip angles lights the first of their two fields, and not the whole
   “Limits” card, so that a folded card is opened for it. Its step on the flip button is passed over on a fork or
   altazimuth mount, whose button has another name. Its card on the margin gives the whole rule, with the sum (Task 19).
+- 2026-12-30: the meridian tour is about a German equatorial mount, and its first card says so. On a fork or altazimuth
+  mount its steps on the settings, the flip angles dial and the flip button are passed over, and four cards are left:
+  the picture, the headroom dial, the notice and where to read more (Task 19).
