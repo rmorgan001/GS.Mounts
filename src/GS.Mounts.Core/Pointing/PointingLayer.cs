@@ -1831,7 +1831,8 @@ public sealed class PointingLayer : IDisposable
                         && (Math.Abs(degrees - from) > 180 || Math.Abs(degrees) > 360);
             // No limit is the reason for that, so none is named.
             if (wound) throw Unreachable(null);
-            if ((_geometry.AxisPassed(target)
+            // The axis that stays where it is does not count: it may stand past its own limit.
+            if ((_geometry.AxisPassed(target, axis)
                  ?? Measure(target, tracking: false).WorseThan(Measure(current, tracking: false))) is { } limit)
                 throw Unreachable(limit);
             ApplyTracking(false);
@@ -2857,8 +2858,7 @@ public sealed class PointingLayer : IDisposable
     private (LimitKind? Passed, LimitPark? Park) Reached(LimitExcess excess)
     {
         LimitKind? meridian = excess.HourAngle > _options.TrackingLimitDegrees ? excess.HourAngleKind
-            : excess.Axis > 0 ? excess.AxisKind
-            : null;
+            : excess.AxisKind;
         if (_options.MeridianAction == LimitAction.Nothing) meridian = null;
         LimitKind? horizon =
             excess.Horizon > 0 && _options.HorizonAction != LimitAction.Nothing ? LimitKind.Horizon : null;

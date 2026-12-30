@@ -260,6 +260,11 @@ public sealed class AxisGeometry(GeometryOptions options)
         return axis2 > (axis1 > LimitTolerance ? axis1 : 0) ? LimitKind.Axis2 : LimitKind.Axis1;
     }
 
+    // The same of one axis alone, whatever the other has passed.
+    internal LimitKind? AxisPassed(AxisPosition mount, Axis axis) => AxisPassed(axis == Axis.Axis1
+        ? mount with { Axis2Degrees = options.LowerLimitYDegrees }
+        : mount with { Axis1Degrees = 0 });
+
     // Why a target has no solution within the travel of a fork: the axis that stops the ordinary way to it or, where
     // that way is open, as when a flip is refused, the one that stops the way through the pole. Null for a German mount.
     internal LimitKind? OutOfReach(AxisPosition primary)

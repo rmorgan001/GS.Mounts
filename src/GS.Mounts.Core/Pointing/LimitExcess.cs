@@ -20,28 +20,34 @@ namespace GS.Mounts.Core.Pointing;
 /// <summary>How far, in degrees, a position is past each limit; zero within it.</summary>
 /// <param name="HourAngle">Past the hour angle limit of a German mount.</param>
 /// <param name="Horizon">Past the horizon limit.</param>
-/// <param name="Axis">Past the travel of a fork or altazimuth mount's axes: the axis further past.</param>
+/// <param name="Axis1">Axis 1 of a fork or altazimuth mount past its own travel, whatever the other has done.</param>
+/// <param name="Axis2">Axis 2 of one, likewise.</param>
 /// <param name="HourAngleKind">Which hour angle limit <paramref name="HourAngle"/> is of: the nearer.</param>
-/// <param name="AxisKind">Which axis <paramref name="Axis"/> is of.</param>
 internal readonly record struct LimitExcess(
-    double HourAngle, double Horizon, double Axis, LimitKind HourAngleKind, LimitKind AxisKind)
+    double HourAngle, double Horizon, double Axis1, double Axis2, LimitKind HourAngleKind)
 {
     // Rounding in the conversions must not count as passing a limit.
     private const double Tolerance = 1.0 / 3600;
 
-    /// <summary>The limit that is further passed now than before, or null.</summary>
+    /// <summary>
+    /// The axis of a fork or altazimuth mount that is past its travel: the one further past, axis 1 if they are equal,
+    /// and null if neither is.
+    /// </summary>
+    public LimitKind? AxisKind => Axis2 > Axis1 ? LimitKind.Axis2 : Axis1 > 0 ? LimitKind.Axis1 : null;
+
+    /// <summary>The limit that is further passed now than before, or null. Each axis is held to its own.</summary>
     public LimitKind? WorseThan(LimitExcess before) =>
         HourAngle > before.HourAngle ? HourAngleKind
         : Horizon > before.Horizon ? LimitKind.Horizon
-        : Axis > before.Axis ? AxisKind
-        : null;
+        : GrownSince(before).AxisKind;
 
     // Only what has grown since before; the rest counts as nothing.
     public LimitExcess GrownSince(LimitExcess before) => this with
     {
         HourAngle = HourAngle > before.HourAngle ? HourAngle : 0,
         Horizon = Horizon > before.Horizon ? Horizon : 0,
-        Axis = Axis > before.Axis ? Axis : 0
+        Axis1 = Axis1 > before.Axis1 ? Axis1 : 0,
+        Axis2 = Axis2 > before.Axis2 ? Axis2 : 0
     };
 
     /// <summary>Measures a position against the limits.</summary>
@@ -56,12 +62,12 @@ internal readonly record struct LimitExcess(
         AxisGeometry geometry, AxisPosition mount, double? minimumAltitudeDegrees, bool tracking)
     {
         var (hourAngle, horizon, axis) = Past(geometry, mount, minimumAltitudeDegrees, tracking);
+        // The axes of a German mount have no travel of their own.
+        var (axis1, axis2) = axis is null ? (0.0, 0.0) : PastTravel(geometry.Options, mount);
         static double Beyond(double? value) => value > Tolerance ? value.Value : 0;
         var (east, west) = geometry.HourAngleHeadroom(mount.Axis1Degrees);
-        var (axis1, axis2) = PastTravel(geometry.Options, mount);
-        return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis),
-            west < east ? LimitKind.HourAngleWest : LimitKind.HourAngleEast,
-            axis2 > axis1 ? LimitKind.Axis2 : LimitKind.Axis1);
+        return new(Beyond(hourAngle), Beyond(horizon), Beyond(axis1), Beyond(axis2),
+            west < east ? LimitKind.HourAngleWest : LimitKind.HourAngleEast);
     }
 
     /// <summary>

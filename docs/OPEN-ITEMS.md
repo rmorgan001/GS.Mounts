@@ -353,10 +353,10 @@ second pass under "Tests and the clock" below.
 **Not tried outside the tests:** everything. On a mount, a phone and with PHD2 the fixes are covered by the checklist
 only where it already had a test for the area.
 
-- A fork or altazimuth mount that is already past one axis's limit by some angle is not stopped when the other axis is
-  moved past its own limit until that axis is further past than the first (the two axes share one figure for how far
-  past the mount is: `LimitExcess.cs`). Older than the limit notices; found by their final review on 2026-12-29; to
-  be fixed.
+- **Fixed 2026-12-29.** A fork or altazimuth mount that was already past one axis's limit by some angle was not stopped
+  when the other axis was moved past its own limit until that axis was further past than the first (the two axes shared
+  one figure for how far past the mount was: `LimitExcess.cs`). Each axis now has its own. Older than the limit
+  notices; found by their final review on 2026-12-29.
 
 ## Tests and the clock, 2026-12-25
 
