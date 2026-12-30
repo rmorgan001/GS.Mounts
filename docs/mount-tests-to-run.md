@@ -9,15 +9,16 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 106 tests, 1 passed, 2 run in part, 103 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 106 tests, 2 passed, 2 run in part, 102 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. Test with release 0.1.16 or later.
 
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 68 tests of its own, marked "new in 0.1.16": 40
-in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in section 5 and 5 in section 6. One has passed, the
-reading of the help and tours. These steps start with what could move a mount wrongly, not at the head of the list.
+in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in section 5 and 5 in section 6. Two have passed: the
+reading of the help and tours, and ConformU with every GoTo side option. These steps start with what could move a mount
+wrongly, not at the head of the list.
 
 1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
 2. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
@@ -30,9 +31,6 @@ reading of the help and tours. These steps start with what could move a mount wr
 5. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
 6. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
-
-At any time, when a computer without GS Mounts is free, start "ConformU with every GoTo side option" (section 3): it
-runs by itself for over three hours.
 
 ## 1. At the desk: the browser and the desktop window
 
@@ -376,7 +374,7 @@ the repository and the .NET SDK on the N100.
   go to `out\load`: send that folder.
 - [ ] **The same, with the actions called ten times a second.** Set `$env:GS_LOAD_ACTIONS = '1'` as well and run it
   again: the pulse figures should be much as they were without it. Send that folder too.
-- [ ] **ConformU with every GoTo side option (new in 0.1.16).** This one is not the load test, and it registers the
+- [x] **ConformU with every GoTo side option (new in 0.1.16).** This one is not the load test, and it registers the
   server: use a computer where GS Mounts is not installed and `C:\ProgramData\GreenSwampMounts` does not exist, with
   ASCOM Platform 7 and Conform Universal on it. From the top of the repository run `pwsh tools\verify.ps1
   -ConformSides`. It builds and runs the whole test suite first, the slow tests too, and then ConformU eight times:
@@ -384,6 +382,8 @@ the repository and the .NET SDK on the N100.
   at the end. The reports are in `out\conform\GermanPolar-<option>-<N or S>`: copy any you want to keep, as the next
   run empties the folder. ConformU's default tests do not track through the meridian: this shows that nothing is
   broken, not that flips are right.
+  *Passed on the simulator, 2026-12-30: the eight runs, each with no errors and no issues, against a copy of the server
+  on throwaway settings. They were not run through `verify.ps1`, so the test suite was not part of them.*
 
 ## 4. With a phone
 
