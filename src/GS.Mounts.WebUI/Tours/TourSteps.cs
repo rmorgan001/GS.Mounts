@@ -295,18 +295,19 @@ public static partial class TourSteps
     /// <summary>
     /// Meridian flips, and which GoTo side to pick: what a flip is, the settings on the Limits card, the dials and the
     /// button on the mount's page, the notice, and where the help says more. A part that is not on the page, as the
-    /// dials of a mount that is not connected, is passed over.
+    /// dials of a mount that is not connected, is passed over, and so is the flip button of a mount that is not German
+    /// equatorial, which has another name.
     /// </summary>
     public static IReadOnlyList<TourStep> MeridianFlips { get; } =
     [
         new("", "MeridianTwoWays", Image: Assets + "images/pier-sides.svg"),
-        new("[data-card=\"limits\"]", "MeridianFlipAngles", "mount/{slot}/setup"),
+        new("[name=\"HourAngleEast\"]", "MeridianFlipAngles", "mount/{slot}/setup"),
         new("[name=\"GotoSide\"]", "MeridianGotoSide", "mount/{slot}/setup"),
         new("[name=\"TrackingMargin\"]", "MeridianMargin", "mount/{slot}/setup"),
         new("[name=\"MeridianAction\"]", "MeridianAction", "mount/{slot}/setup"),
         new("[data-gauge=\"HourAngle\"]", "MeridianDial", "mount/{slot}"),
         new("[data-gauge=\"Headroom\"]", "MeridianHeadroom", "mount/{slot}"),
-        new(".flip-sop", "MeridianFlipButton", "mount/{slot}"),
+        new(".flip-sop[data-flip=\"FlipSop\"]", "MeridianFlipButton", "mount/{slot}"),
         new("", LimitNotice, "notices", Sample: true),
         new("", "MeridianMore")
     ];
@@ -335,8 +336,8 @@ public static partial class TourSteps
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
         new("SettingsPage", SettingsPage), new("SetupPage", SetupPage),
         new("MeridianFlips", MeridianFlips), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab),
-        new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab),
-        new("PointsTab", PointsTab), new("Notices", Notices)
+        new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab),
+        new("PolarTab", PolarTab), new("PointsTab", PointsTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>

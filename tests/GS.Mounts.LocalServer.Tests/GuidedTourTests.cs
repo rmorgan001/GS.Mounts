@@ -490,13 +490,13 @@ public sealed class GuidedTourTests : IDisposable
         MeridianFlips.Steps.Select(s => (s.Key, s.Selector, s.Page)).ShouldBe(
         [
             ("MeridianTwoWays", "", null),
-            ("MeridianFlipAngles", "[data-card=\"limits\"]", "mount/{slot}/setup"),
+            ("MeridianFlipAngles", "[name=\"HourAngleEast\"]", "mount/{slot}/setup"),
             ("MeridianGotoSide", "[name=\"GotoSide\"]", "mount/{slot}/setup"),
             ("MeridianMargin", "[name=\"TrackingMargin\"]", "mount/{slot}/setup"),
             ("MeridianAction", "[name=\"MeridianAction\"]", "mount/{slot}/setup"),
             ("MeridianDial", "[data-gauge=\"HourAngle\"]", "mount/{slot}"),
             ("MeridianHeadroom", "[data-gauge=\"Headroom\"]", "mount/{slot}"),
-            ("MeridianFlipButton", ".flip-sop", "mount/{slot}"),
+            ("MeridianFlipButton", ".flip-sop[data-flip=\"FlipSop\"]", "mount/{slot}"),
             ("MeridianNotice", "", "notices"),
             ("MeridianMore", "", null)
         ]);
@@ -504,6 +504,26 @@ public sealed class GuidedTourTests : IDisposable
         picture.ShouldBe(TourSteps.Assets + "images/pier-sides.svg");
         File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", picture[TourSteps.Assets.Length..]))
             .ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(nameof(AlignmentMode.GermanPolar), true)]
+    [InlineData(nameof(AlignmentMode.Polar), false)]
+    [InlineData(nameof(AlignmentMode.AltAz), false)]
+    public async Task The_step_on_the_flip_button_is_passed_over_on_a_mount_whose_button_is_not_Flip_SoP(
+        string mountType, bool shown)
+    {
+        _h.Configure(1, s => s with { DriverSettings = new() { ["mountType"] = mountType } });
+        _h.Session().Connect(1);
+        // The step's selector: a class and an attribute, both of one part.
+        var selector = MeridianFlips.Steps.Single(s => s.Key == "MeridianFlipButton").Selector;
+        var part = Regex.Match(selector, @"^\.(?<class>[\w-]+)(\[(?<mark>[^\]]+)\])?$");
+        part.Success.ShouldBeTrue(selector);
+
+        var place = Regex.Matches(await Page("/mount/1", on: true), "<span class=\"action-state [^>]*>")
+            .Select(m => m.Value).Single(tag => Regex.IsMatch(tag, $@"\b{part.Groups["class"].Value}\b"));
+
+        place.Contains(part.Groups["mark"].Value, StringComparison.Ordinal).ShouldBe(shown, place);
     }
 
     [Fact]

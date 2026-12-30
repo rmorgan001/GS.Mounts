@@ -782,3 +782,6 @@ wording there differs from the wording above, use the words there.
   margin together must be less than the time to the meridian limit. It says what a margin of 0 turns off (Task 19).
 - 2026-12-30: the tour opens a folded card for a part inside it. A step about a card itself lights its heading, folded
   or not, as before: otherwise the Setup and Settings tours would leave every card open (Task 19).
+- 2026-12-30: the meridian tour’s step on the flip angles lights the first of their two fields, and not the whole
+  “Limits” card, so that a folded card is opened for it. Its step on the flip button is passed over on a fork or
+  altazimuth mount, whose button has another name. Its card on the margin gives the whole rule, with the sum (Task 19).

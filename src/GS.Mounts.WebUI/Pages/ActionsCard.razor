@@ -78,7 +78,7 @@
                 var ready = !cannotFlip && View.State.FlipAvailable;
                 var flipWords = Text[flipping ? "FlipRunning" : "FlipAvailable"].Value;
             }
-            <ActionState Show="flipping || ready" Class="flip-sop" Shown="@(flipping ? "flip-running" : "flip-ready")" Words="@flipWords" Icon="@(flipping ? null : "thumbs-up")"
+            <ActionState Show="flipping || ready" Class="flip-sop" Flip="@flip" Shown="@(flipping ? "flip-running" : "flip-ready")" Words="@flipWords" Icon="@(flipping ? null : "thumbs-up")"
                          Title="@(flipping || ready ? $"{Text[flip + "Tip"]}. {flipWords}" : Text[flip + "Tip"].Value)">
                 <ConfirmButton Class="flip-pier" Label="@Text[flip]" Question="@Text[flip + "Ask"]" Yes="@Text["FlipYes"]"
                                Disabled="cannotFlip" Confirmed="() => Off(() => View.FlipSideOfPierCommand.Execute(null))" />

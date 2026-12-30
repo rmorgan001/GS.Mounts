@@ -704,6 +704,8 @@ one of three causes:
   the west flip angle, and “Meridian tracking limit” added to it. A GoTo does not use that side if fewer minutes would
   be left than “Keep clear of the meridian limit by” says, the margin. If a program flips the mount for you, set the
   margin longer than the time the program waits after the meridian plus your longest exposure; otherwise leave it at 10.
+  The wait, the exposure and the margin together must be less than the time from the meridian to the limit, one hour
+  to start with.
 - `TourMeridianActionTitle`: What happens at the meridian limit
 - `TourMeridianActionBody`: If no flip is done in time, the mount reaches the meridian limit, and, while “Limits On”
   is ticked, “At the meridian limit” says what it does then. “Stop tracking” is set to start with, and “Park” sends it
