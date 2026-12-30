@@ -37,8 +37,13 @@ else
     var padBlocked = !_ready || !connected || slewing || parked || quiet;
     // At an hour angle limit the button that would turn axis 1 further past it is greyed: which one depends on the
     // hemisphere and on both reversals, so it is worked out from the buttons' own signs (W is +1, E is -1).
-    var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom);
-    var eastGreyed = HandStatus.PadBlocked(-1, _reverseEw, _view.FlipEastWest, state.Headroom);
+    var westGreyed = HandStatus.PadBlocked(1, _reverseEw, _view.FlipEastWest, state.Headroom)
+        || HandStatus.PadPastLimit(Axis.Axis1, 1, _reverseEw, _view.FlipEastWest, state.PastLimit);
+    var eastGreyed = HandStatus.PadBlocked(-1, _reverseEw, _view.FlipEastWest, state.Headroom)
+        || HandStatus.PadPastLimit(Axis.Axis1, -1, _reverseEw, _view.FlipEastWest, state.PastLimit);
+    // North and south are greyed too where they would go further past a limit, such as the horizon's.
+    var northGreyed = HandStatus.PadPastLimit(Axis.Axis2, 1, _reverseNs, _view.FlipNorthSouth, state.PastLimit);
+    var southGreyed = HandStatus.PadPastLimit(Axis.Axis2, -1, _reverseNs, _view.FlipNorthSouth, state.PastLimit);
     var guiding = HandStatus.Guiding(state.Guiding);
     // The pole-star clock is on show whether or not a mount is connected; turning the mount to its home is for an equatorial one that is.
     var equatorial = connected && state.Mode is { } mode && mode != AlignmentMode.AltAz;
@@ -166,11 +171,11 @@ else
 
         <div class="hc-pad-side">
             <div class="hc-pad" role="group" aria-label="@Text["Move"]">
-                <button type="button" title="N" class="n" data-axis="2" data-sign="1" disabled="@(padBlocked)">N</button>
+                <button type="button" title="N" class="n@(northGreyed ? " hc-blocked" : "")" data-axis="2" data-sign="1" disabled="@(padBlocked || northGreyed)">N</button>
                 <button type="button" title="W" class="w@(westGreyed ? " hc-blocked" : "")" data-axis="1" data-sign="1" disabled="@(padBlocked || westGreyed)">W</button>
                 <div class="centre">@((MarkupString)(slewing ? Text["HcSlewingStop"].Value : ""))</div>
                 <button type="button" title="E" class="e@(eastGreyed ? " hc-blocked" : "")" data-axis="1" data-sign="-1" disabled="@(padBlocked || eastGreyed)">E</button>
-                <button type="button" title="S" class="s" data-axis="2" data-sign="-1" disabled="@(padBlocked)">S</button>
+                <button type="button" title="S" class="s@(southGreyed ? " hc-blocked" : "")" data-axis="2" data-sign="-1" disabled="@(padBlocked || southGreyed)">S</button>
             </div>
             <div class="hc-bar" style="justify-content:center;margin-top:8px">
                 <button type="button" title="@Text["HcReverseNS"]" aria-pressed="@_reverseNs.ToString().ToLowerInvariant()" disabled="@quiet" @onclick="() => Reverse(true)">@Text["HcReverseNS"]</button>

@@ -15,6 +15,7 @@
  */
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
+using System.Text.RegularExpressions;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -35,11 +36,12 @@ public sealed class HandControlLimitTests : IDisposable
 
     public void Dispose() => _h.Dispose();
 
-    private MountDashboardViewModel Connected(double latitude)
+    private MountDashboardViewModel Connected(double latitude, double? lowest = null)
     {
         _h.Configure(1, s => s with
         {
             Site = new ObservingSite(latitude, 0, 0),
+            Limits = lowest is { } altitude ? s.Limits! with { MinimumAltitudeDegrees = altitude } : s.Limits,
             // Quick, and with a move rate as quick, so that the 110 degrees to a limit take seconds.
             MoveRates = [.. SlotSettings.DefaultMoveRates.Take(9), 20],
             DriverSettings = new JsonObject { ["maximumRate"] = 20, ["acceleration"] = 20 }
@@ -49,6 +51,79 @@ public sealed class HandControlLimitTests : IDisposable
         view.ErrorMessage.ShouldBeNull();
         view.MoveRate = 20;
         return view;
+    }
+
+    // The eight buttons of the pad on the mount's page, as their places are named.
+    private static readonly (string Place, (Axis Axis, int Sign)[] Moves)[] PagePad =
+    [
+        ("up-left", [(Axis.Axis1, 1), (Axis.Axis2, 1)]), ("up", [(Axis.Axis2, 1)]),
+        ("up-right", [(Axis.Axis1, -1), (Axis.Axis2, 1)]), ("left", [(Axis.Axis1, 1)]),
+        ("right", [(Axis.Axis1, -1)]), ("down-left", [(Axis.Axis1, 1), (Axis.Axis2, -1)]),
+        ("down", [(Axis.Axis2, -1)]), ("down-right", [(Axis.Axis1, -1), (Axis.Axis2, -1)])
+    ];
+
+    // Stands the mount where it is past a limit, and reads it there.
+    private void StandAt(MountDashboardViewModel view, double axis1, double axis2)
+    {
+        SessionHarness.Until(() => !_h.Slots[1].Mount.Layer.Slewing, "the mount to stop");
+        _h.Slots[1].Mount.Layer.ReSyncToPark(new AxisPosition(axis1, axis2));
+        SessionHarness.Until(() =>
+        {
+            _h.Slots[1].Mount.State.Refresh();
+            view.Refresh();
+            return view.State is { Stale: false, Snapshot: { } read } && Math.Abs(read.Axis1.Degrees - axis1) < 0.5
+                                                               && Math.Abs(read.Axis2.Degrees - axis2) < 0.5;
+        }, "a reading of the mount where it stands");
+    }
+
+    // Past a meridian limit north and south of the equator, past the horizon, and past it with the buttons flipped.
+    [Theory]
+    [InlineData(51.5, -90, -30, 45, false)]
+    [InlineData(-35, -90, -30, -45, false)]
+    [InlineData(51.5, 30, 90, 10, false)]
+    [InlineData(51.5, 30, 90, 10, true)]
+    public async Task The_buttons_greyed_on_the_page_are_the_ones_the_mount_refuses(
+        double latitude, double lowest, double axis1, double axis2, bool flipped)
+    {
+        var view = Connected(latitude, lowest);
+        view.MoveRate = view.MoveRates[0];
+        (view.FlipEastWest, view.FlipNorthSouth) = (flipped, flipped);
+        var greyed = 0;
+
+        foreach (var (place, moves) in PagePad)
+        {
+            StandAt(view, axis1, axis2);
+            var grey = view.GoesPastLimit(moves);
+            view.ClearError();
+
+            await view.Press(moves);
+            var refused = view.ErrorMessage?.StartsWith("The move would go further past", StringComparison.Ordinal) == true;
+            await view.Release(moves);
+
+            grey.ShouldBe(refused, place);
+            if (grey) greyed++;
+        }
+
+        // Some of them, and never all: there is always a way back.
+        greyed.ShouldBeInRange(1, 7);
+    }
+
+    [Fact]
+    public async Task The_page_greys_the_arrow_that_would_go_further()
+    {
+        var view = Connected(51.5);
+        StandAt(view, -30, 45);
+        var port = TestPort.Next();
+        await using var host = await WebUiHost.StartAsync(
+            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock));
+        using var client = new HttpClient { BaseAddress = host.Address };
+
+        var page = await client.GetStringAsync("/mount/1");
+
+        string Button(string place) => Regex.Matches(page, "<button[^>]*>").Select(m => m.Value)
+            .Single(b => b.Contains($"class=\"{place}\"", StringComparison.Ordinal) && !b.Contains("guide"));
+        Button("right").ShouldContain("aria-disabled=\"true\"");
+        Button("left").ShouldNotContain("aria-disabled");
     }
 
     // What the page's script sends for a button: its sign, turned by the page's own Reverse E/W.

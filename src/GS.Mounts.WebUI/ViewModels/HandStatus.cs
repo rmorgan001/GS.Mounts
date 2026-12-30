@@ -62,6 +62,15 @@ public static class HandStatus
         LimitReached(headroom) is not null && headroom!.Axis1Into != 0
         && (reversed ^ flipped ? -buttonSign : buttonSign) == headroom.Axis1Into;
 
+    /// <summary>Whether a button of the pad would take the mount further past a limit already passed.</summary>
+    /// <param name="axis">The button's axis.</param>
+    /// <param name="buttonSign">The button's own sign, as in <see cref="PadBlocked"/>.</param>
+    /// <param name="reversed">The page's Reverse for this axis is on.</param>
+    /// <param name="flipped">The setup's Flip for this axis is on.</param>
+    /// <param name="past">The moves that a limit refuses.</param>
+    public static bool PadPastLimit(Axis axis, int buttonSign, bool reversed, bool flipped, PastLimitMoves past) =>
+        past.Has(axis, reversed ^ flipped ? -buttonSign : buttonSign);
+
     /// <summary>
     /// Whether a Stop is followed by the offer to turn tracking off too: only while tracking is on, which it reads as
     /// during an equatorial GoTo. A move by hand with tracking off leaves nothing to keep or turn off.

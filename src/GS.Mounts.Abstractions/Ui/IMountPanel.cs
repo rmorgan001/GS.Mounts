@@ -70,6 +70,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="MeridianTest">
 /// <see cref="IMountPanel.MeridianTest"/> can be done: the connected mount is a Simulator, and a German one.
 /// </param>
+/// <param name="PastLimit">The moves by hand that would go further past a limit already passed.</param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -83,7 +84,20 @@ public sealed record MountPanelState(
     SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null,
     AxisReading? Speed1 = null, AxisReading? Speed2 = null, MeridianReading? Meridian = null,
     SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null,
-    WatchdogLine? Watchdog = null, bool MeridianTest = false);
+    WatchdogLine? Watchdog = null, bool MeridianTest = false, PastLimitMoves PastLimit = default);
+
+/// <summary>Each axis and way of <see cref="IMountPanel.MoveAxis"/> that a limit already passed refuses.</summary>
+public readonly record struct PastLimitMoves(bool Axis1Plus, bool Axis1Minus, bool Axis2Plus, bool Axis2Minus)
+{
+    /// <summary>Whether a move of this axis, this way, is refused.</summary>
+    public bool Has(Axis axis, int sign) => (axis, sign > 0) switch
+    {
+        (Axis.Axis1, true) => Axis1Plus,
+        (Axis.Axis1, false) => Axis1Minus,
+        (_, true) => Axis2Plus,
+        _ => Axis2Minus
+    };
+}
 
 /// <summary>What the state bar says of the client watchdog.</summary>
 /// <param name="Clients">Each client that has called, with its program's name if known.</param>

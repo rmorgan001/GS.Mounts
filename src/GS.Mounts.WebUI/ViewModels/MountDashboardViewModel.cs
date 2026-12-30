@@ -775,14 +775,22 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     /// </summary>
     public bool KeysDisabled => State is { Choices.DisableKeysOnGoTo: true, Snapshot.Slew: not (SlewState.None or SlewState.Settling or SlewState.MoveAxis) };
 
+    /// <summary>This button would go further past a limit already passed: it is greyed, and starts nothing.</summary>
+    public bool GoesPastLimit(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
+        Turned(moves).Any(m => State.PastLimit.Has(m.Axis, m.Sign));
+
+    /// <summary>A greyed button has gone down: nothing starts, but a move that a click left going ends.</summary>
+    public Task PressGreyed() => OneClick && Unlatch() is { } moving ? StopMoves(moving) : Task.CompletedTask;
+
+    // The buttons' signs as the two Flip boxes of the setup turn them.
+    private (Axis Axis, int Sign)[] Turned(IReadOnlyList<(Axis Axis, int Sign)> moves) =>
+        [.. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))];
+
     /// <summary>A direction button of the pad has gone down.</summary>
     public Task Press(IReadOnlyList<(Axis Axis, int Sign)> moves)
     {
         if (KeysDisabled) return Task.CompletedTask;
-        (Axis Axis, int Sign)[] turned =
-        [
-            .. moves.Select(m => (m.Axis, (m.Axis == Axis.Axis1 ? FlipEastWest : FlipNorthSouth) ? -m.Sign : m.Sign))
-        ];
+        var turned = Turned(moves);
         if (!OneClick)
         {
             _panel.Announce(Direction(moves));

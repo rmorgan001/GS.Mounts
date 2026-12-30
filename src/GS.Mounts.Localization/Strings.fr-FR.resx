@@ -718,6 +718,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="FlipRunning" xml:space="preserve"><value>Retournement en cours</value></data>
   <data name="PadHoldTip" xml:space="preserve"><value>Maintenir pour déplacer : {0}</value></data>
   <data name="PadClickTip" xml:space="preserve"><value>Cliquer pour déplacer : {0} ; cliquer à nouveau pour arrêter</value></data>
+  <data name="PadPastLimit" xml:space="preserve"><value>Limite dépassée : la monture irait encore plus loin</value></data>
   <data name="GuideHoldTip" xml:space="preserve"><value>Maintenir pour envoyer des impulsions de guidage : {0}</value></data>
   <data name="AbortTip" xml:space="preserve"><value>Arrêter le mouvement aussitôt, sans confirmation</value></data>
   <data name="Pad-up" xml:space="preserve"><value>haut</value></data>

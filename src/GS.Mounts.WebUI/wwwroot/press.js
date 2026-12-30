@@ -11,7 +11,8 @@
 
     function down(e) {
         var b = button(e.target);
-        if (!b || b.disabled || e.button !== 0) return;
+        // A button greyed at a limit hears the press, but starts nothing and is not lit for it.
+        if (!b || b.disabled || b.getAttribute('aria-disabled') === 'true' || e.button !== 0) return;
         up(e);
         clearTimeout(fading.get(b));
         held.set(e.pointerId, b);
