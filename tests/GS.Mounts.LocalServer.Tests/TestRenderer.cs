@@ -174,5 +174,8 @@ public sealed class TestRenderer : Renderer
 
     protected override void HandleException(Exception exception) => Failures.Add(exception);
 
-    protected override Task UpdateDisplayAsync(in RenderBatch renderBatch) => Task.CompletedTask;
+    /// <summary>Set to hold back the word that a drawing has arrived, as a browser's comes after it was sent.</summary>
+    public Task Arrives { get; set; } = Task.CompletedTask;
+
+    protected override Task UpdateDisplayAsync(in RenderBatch renderBatch) => Arrives;
 }

@@ -38,7 +38,7 @@ public sealed class GotoSidePreviewTests : IDisposable
     private readonly SessionHarness _h = new();
     private readonly CultureInfo _culture = CultureInfo.CurrentCulture;
     private readonly ServiceProvider _services = new ServiceCollection().AddLogging().AddLocalization()
-        .AddSingleton<IJSRuntime>(new NoScript()).BuildServiceProvider();
+        .AddSingleton<IJSRuntime, NoScript>().BuildServiceProvider();
     private readonly TestRenderer _page;
 
     public GotoSidePreviewTests()
@@ -57,10 +57,17 @@ public sealed class GotoSidePreviewTests : IDisposable
 
     private sealed class NoScript : IJSRuntime
     {
-        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) => default;
+        // What the page asked of the browser.
+        public List<string> Asked { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Asked.Add(identifier);
+            return default;
+        }
 
         public ValueTask<TValue> InvokeAsync<TValue>(
-            string identifier, CancellationToken cancellationToken, object?[]? args) => default;
+            string identifier, CancellationToken cancellationToken, object?[]? args) => InvokeAsync<TValue>(identifier, args);
     }
 
     private PointingLayer Layer => _h.Session().Mount.Layer;
@@ -135,6 +142,29 @@ public sealed class GotoSidePreviewTests : IDisposable
         WebUtility.HtmlDecode((await _page.Read()).Html).ShouldContain(words);
         // The pop-up takes this.
         view.ErrorMessage.ShouldNotBeNull().ShouldNotContain("Parameter");
+    }
+
+    // A browser says a drawing has arrived some time after it was sent. With GoTo pressed in between, the dialog is
+    // wanted and not yet drawn, and taking the keyboard then ended the page.
+    [Fact]
+    public async Task GoTo_pressed_before_the_last_drawing_arrived_leaves_the_page_alive()
+    {
+        var view = Open();
+        view.CloseGoTo();
+        var arrives = new TaskCompletionSource();
+        _page.Arrives = arrives.Task;
+        await Show(view);
+        _page.Arrives = Task.CompletedTask;
+
+        await _page.Dispatcher.InvokeAsync(view.OpenGoTo);
+        await _page.Dispatcher.InvokeAsync(arrives.SetResult);
+        await _page.Dispatcher.InvokeAsync(() => { });   // behind what the arrival set going
+        await Show(view);
+
+        _page.Failures.ShouldBeEmpty();
+        // And the first box has the keyboard, once it is there.
+        ((NoScript)_services.GetRequiredService<IJSRuntime>()).Asked.Count(a => a.EndsWith("focus", StringComparison.Ordinal))
+            .ShouldBe(1);
     }
 
     [Fact]
