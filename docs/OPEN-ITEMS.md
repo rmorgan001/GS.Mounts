@@ -29,7 +29,8 @@ changed after them: see the next section.
 
 - The note "What changed" at the head of the help's section "GoTo side near the meridian" comes out two releases
   after the one that brings the setting, in all five languages.
-- How SGP and APT flip is still to be found. The help names only NINA; they join the list when it is known.
+- How SGP and APT flip is still to be found, and that NINA flips by telling the mount to change side has not been
+  checked. The help names only NINA; the others join the list when it is known.
 - The help's entry for "Limits On" has another name than the card in German: "Grenzen aktiv" for "Grenzen ein".
 
 ## Left by the final review of Default park, 2026-12-30

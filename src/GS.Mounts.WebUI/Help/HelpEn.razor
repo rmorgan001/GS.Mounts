@@ -300,17 +300,18 @@
             <li><strong>Not safe:</strong> “Limits On” is not ticked, or “At the meridian limit” is “Do nothing”. Nothing stops the mount as it follows a target, and the telescope can hit the pier.</li>
         </ul>
         <p class="warning">The limits are only angles: the mount cannot see the pier. Check once that your telescope stays clear of it as far as the meridian limit. “Does my telescope clear the pier?”, below, says how.</p>
-        <p>If you are ever in doubt, press the red “Stop” on the mount’s page, and “Stop” again when it asks. That stops everything. “How to stop the mount”, below, says more.</p>
+        <p>If you are ever in doubt, press the red “Stop” on the “Actions” card of the mount’s page, and “Stop” again when it asks. That stops everything. “How to stop the mount”, below, says more.</p>
         <p>If you take pictures, switch on the pop-up or the phone alert that warns you before the limit. “The warning”, below, says how.</p>
         <p>If something has gone wrong already, see “If the mount has stopped or parked at the limit” or “Troubleshooting”, below.</p>
 
         <h3>How to stop the mount</h3>
-        <p>Choose the mount in the menu. The buttons are on the “Main” tab of its page. The hand control is the card of arrows on that tab, with “Abort” in the middle, and not the handset that came with the mount.</p>
+        <p>Choose the mount in the menu. The buttons are on the “Main” tab of its page. The hand control is the card of arrows on that tab, with “Abort” in the middle, and not the handset that came with the mount. That “Abort” is red too, like the “Stop” on the “Actions” card, but only this “Stop” ends tracking as well.</p>
         <ul>
             <li><strong>In doubt, or in a hurry:</strong> press the red “Stop” on the “Actions” card, and “Stop” again when it asks. This stops every movement, tracking too. <strong>Tracking</strong> is the slow turning with which the mount follows a target.</li>
             <li><strong>The telescope is swinging fast:</strong> “Abort” stops the swing at once and does not ask. A mount that was tracking goes on tracking. Near the pier, switch “Tracking” off as well, on the “Actions” card.</li>
             <li><strong>The telescope is only following a target, slowly:</strong> switch “Tracking” off. That does not stop a fast swing.</li>
             <li><strong>You are moving it with the hand control’s arrows:</strong> let go of the button. If “One click” is ticked there, press the arrow again.</li>
+            <li><strong>You are using the hand control on a phone:</strong> “Stop” there stops every movement at once, but a mount that was tracking goes on tracking. Then press “Stop and tracking off” as well, which the phone offers.</li>
         </ul>
 
         <h3>Does my telescope clear the pier?</h3>
@@ -318,17 +319,17 @@
         <ol>
             <li>Press “Find home” on the “Actions” card, and wait; “Abort” stops this move. The counterweight then hangs down. Choose a slow “Rate” on the hand control.</li>
             <li>Hold ◀. The counterweight rises, passes level and goes a little higher. Then the mount stops, though you still hold the arrow, and a notice says that a limit was passed. That is meant to happen. As the limits are to start with, the bar then slopes up by 15°: half the step from one hour to the next on a clock face. If it goes clearly higher, let go: see that “Limits On” is ticked and saved, and begin again.</li>
-            <li>Hold ▲. The telescope leaves the pole and swings towards the horizon. Let go when it points as low as you ever use it. Then hold ▼: it swings back, past the pole and down on the other side. Let go there in the same way. As installed, nothing stops these two arrows but you. Watch both ends of the telescope, the camera and the cables.</li>
+            <li>Hold ▲. The telescope leaves the pole and swings towards the horizon. Let go when it points as low as you ever use it. Then hold ▼: it swings back, past the pole and down on the other side. Let go there in the same way. If the telescope has come close to the pier, first swing it back with the other of these two arrows, and only then press “Find home”. As installed, nothing stops these two arrows but you. Watch both ends of the telescope, the camera and the cables.</li>
             <li>Press “Find home” again, and repeat steps 2 and 3 with ▶ in place of ◀.</li>
         </ol>
-        <p><strong>What this check does not show:</strong> it shows only where the arrows stop. When the mount follows a target, it stops at that place only if “Limits On” is ticked and “At the meridian limit” is “Stop tracking” or “Park”. With “Do nothing” it does not stop there at all, however well the check went.</p>
+        <p><strong>What this check does not show:</strong> it shows only where the arrows stop. When the mount follows a target, it stops at that place only if “Limits On” is ticked, “At the meridian limit” is “Stop tracking” or “Park”, and “Meridian tracking limit” is 0°, as it is to start with. If that limit is more than 0°, the mount goes on that much further: do the further check below too. With “Do nothing” it does not stop at all, however well the check went.</p>
         <p>If something does not clear, make “Flip Angle East of meridian” and “Flip Angle West of meridian”, on the “Limits” card, smaller. Save, and do the check again.</p>
-        <p><strong>Before you raise “Meridian tracking limit”</strong>, on the same card, check further. It lets the mount follow a target past the flip angle, where the arrows do not go. Example: the flip angle is 15° and you want a tracking limit of 5°.</p>
+        <p><strong>Before you raise “Meridian tracking limit”, or if it is more than 0° already,</strong> check further. It is on the same card, and an import from GSServer can have set it. It lets the mount follow a target past the flip angle, where the arrows do not go. Example: the flip angle is 15° and you want, or have, a tracking limit of 5°.</p>
         <ol>
             <li>Add the two: set “Flip Angle West of meridian” to 20°, and save.</li>
             <li>Do the four steps above. One of the two arrows now goes on to 20°.</li>
             <li>Set “Flip Angle West of meridian” back to 15°, and save. If you forget this, the mount will follow a target to 25°, which is 20 minutes further than anything you have checked.</li>
-            <li>Only if everything stayed clear, set “Meridian tracking limit” to 5°, and save.</li>
+            <li>If everything stayed clear, set “Meridian tracking limit” to 5°, or leave it if it is so already. If not, set it to 0°. Save.</li>
         </ol>
 
         <h3>How do I know how my program flips?</h3>
@@ -348,8 +349,8 @@
         <p>The ten minutes are those of “Keep clear of the meridian limit by”, on the “Limits” card. If you have changed them, use your own number.</p>
 
         <h3>How to flip the mount yourself</h3>
-        <p>Wait until the target has crossed the meridian: “LHA”, in the coordinates bar at the top of the mount’s page, has no minus sign any more. Then press “Flip SoP” (short for side of pier) on the “Actions” card, before the mount reaches the meridian limit, and answer “Flip”. The telescope swings across. Press “Flip SoP” only once: a second flip takes the telescope back.</p>
-        <p>Watch the telescope while it swings. If it comes near the pier, press “Abort” and then switch “Tracking” off, or press the red “Stop”. To go on after that, press “Find home” and watch again. When the mount is home, switch “Tracking” on and send the GoTo to the target again: it ends with the counterweight down.</p>
+        <p>Wait until the target has crossed the meridian: “LHA”, in the coordinates bar at the top of the mount’s page, has no minus sign any more. Then look at “Pier side” on the same page. If it shows “Pier side: East”, the counterweight is down already: do not flip, for the mount can follow the target until it sets. If it shows “Pier side: West”, press “Flip SoP” (short for side of pier) on the “Actions” card, before the mount reaches the meridian limit, and answer “Flip”. The telescope swings across. Press “Flip SoP” only once: a second flip takes the telescope back.</p>
+        <p>Watch the telescope while it swings. If it comes near the pier, press “Abort” and then switch “Tracking” off, or press the red “Stop” on the “Actions” card and confirm. To go on after that, press “Find home” and watch again. When the mount is home, switch “Tracking” on and send the GoTo to the target again: it ends with the counterweight down.</p>
         <p>If the flip is refused, see “A flip was refused” under “Troubleshooting”.</p>
         <h3>The two ways to point</h3>
         <p>The picture shows one German mount twice, seen from the north, so east is on the left. Both times it points at the same target, a little west of the meridian. The dashed lines show where the telescope looks. A star is so far away that both telescopes point the same way, and so the star is drawn in a different place beside each mount.</p>
@@ -424,7 +425,7 @@
         </ol>
         <p><strong>The warning.</strong> It reads, for example, <samp>Meridian limit in 10 min — no flip requested</samp>. It keeps the minutes it began with, so look at the time beside it. You find it on the “Notices” page, in the menu. It pops up on the mount’s pages only if you tick both of these: “Warning” on the “Notices” card of the “Setup” page, and “Show warnings as pop-up messages” on the “Settings” page, in the menu. A phone alert needs neither: with phone alerts set up, the warning goes to your phone, in the group “Limit hit”. See <a href="help#notices">Notices</a> and <a href="help#phone">Phone alerts</a>.</p>
         <p><strong>A GoTo avoids a side where the mount would soon have to stop.</strong> This works with every option. Example: the mount must stop 60 minutes after the meridian, and you send a GoTo to a target that crossed it 55 minutes ago. With the counterweight up there would be only 5 minutes left, less than the margin of 10. So the GoTo ends with the counterweight down, even with “Keep current side”, and even if it is only a re-centre.</p>
-        <p>The rare exception for “Normal side” comes from the same rule. If the meridian limit is so close to the meridian that there is less time between them than the margin, a GoTo to a target just before the meridian can end with the counterweight up. That does no harm: the counterweight goes down as the target crosses, and no flip is needed.</p>
+        <p>The rare exception for “Normal side, keep for small moves” and “Normal side” comes from the same rule. If the meridian limit is so close to the meridian that there is less time between them than the margin, a GoTo to a target just before the meridian can end with the counterweight up. That does no harm: the counterweight goes down as the target crosses, and no flip is needed.</p>
         <p><strong>How long should the margin be?</strong> A GoTo may end with the counterweight up when only a little more than the margin is left before the limit. Your program must then still make its flip, and that can take as long as its wait after the meridian plus one exposure. So make the margin longer than that wait plus your longest exposure. If no program flips the mount for you, 10 is enough; if you flip it yourself, a longer margin warns you earlier.</p>
         <p>Example: the program waits 5 minutes and the longest exposure is 5 minutes, so a flip can come 10 minutes after the meridian. Set 15. Then add up the wait, the exposure and the margin: 5 + 5 + 15 = 25 minutes. The sum must be less than the time from the meridian to the meridian limit, which is 60 minutes to start with. If it is not, the warning can come before your program has had time to flip. Here the warning would come 45 minutes after the meridian, long after the flip.</p>
         <p>With 0 there is no margin: a GoTo may use a side where the mount must soon stop, and no notice warns you.</p>
