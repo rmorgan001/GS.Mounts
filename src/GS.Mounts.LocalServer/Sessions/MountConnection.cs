@@ -308,8 +308,10 @@ internal sealed class MountConnection : IDisposable
                 Save(slot => slot with { Park = slot.Park with { AtPark = false } });
             // The next connection goes by what is saved, so a record that is wrong has to be heard of. It takes the
             // mount to be at the angles of the saved name, so one is parked only under a name that has its angles.
+            // The latitude is the one the layer parked by: a site changed during the park is taken up after it.
             if (Save(slot => ParkedAs(parked ? NamedFor(slot, at, usual) : slot, parked,
-                    _requested?.Site.LatitudeDegrees ?? latitude, mirrored)))
+                    parked ? layer.Options.Site.LatitudeDegrees : _requested?.Site.LatitudeDegrees ?? latitude,
+                    mirrored)))
             {
                 _services.Alerts?.Resolve(AlertCatalog.ParkNotSaved(_slot));
                 // A turn across the equator, or a fork's move to another latitude, that waited for the mount to be
@@ -320,7 +322,12 @@ internal sealed class MountConnection : IDisposable
             else
                 Alert(AlertCatalog.ParkNotSaved(_slot), AlertSeverity.Error, "Settings",
                     parked
-                        ? "The mount is parked, but that could not be saved: after a restart it is not taken to be parked"
+                        ? _services.Settings.GetSlot(_slot).Park.AtPark
+                            ? "The mount is parked, but that could not be saved: the settings still say it is parked "
+                              + "at an earlier park position, and the next connection would take it to be there. Park "
+                              + "it again once the settings can be saved."
+                            : "The mount is parked, but that could not be saved: after a restart it is not taken "
+                              + "to be parked"
                         : "The mount is unparked, but that could not be saved: park and unpark it again before closing, "
                           + "or the next connection takes it to be at its park position");
             // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask. Not under the

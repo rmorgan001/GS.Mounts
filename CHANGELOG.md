@@ -28,6 +28,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
 - **Limits, when the telling fails:** an error while showing a notice or writing the log can no longer keep a mount from being stopped or parked at a limit, or from finishing a park. If telling of a park fails, the mount's log says so.
 - **Park, the place recorded:** when a park ends, the place recorded is now the one where the mount stands, whatever park position was chosen while it was on its way. If no park position is where it stands, the mount is not recorded as parked, and a notice says so. Before, a mount that a limit or the watchdog parked where it already stood could be recorded as parked at the place chosen before, and the next connection would have taken it to be there.
+- **Park, a fork whose site is changed while it parks:** with no park position chosen, a fork mount whose site's latitude was changed while it was parking was taken at the next connection to stand at the new latitude's park position, wrong by the change of latitude. It is now taken to stand where it parked.
 - **PEC tab, switched off while a curve is playing:** if one of the curve's settings was being changed and the mount parked or unparked at that same moment, the mount could be left taking only stop commands until the server was restarted. This can no longer happen.
 
 ## [0.1.15] - 2026-12-28
