@@ -9,28 +9,26 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 106 tests, 2 run in part, 104 not run. The 26 that had passed were taken out of the list that day;
-they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a park position of
-your own called Default: the automatic tests cover the renaming. Test with release 0.1.16 or later.
+On 2026-12-30: 106 tests, 1 passed, 2 run in part, 103 not run. The 26 that had passed earlier were taken out of the
+list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
+park position of your own called Default: the automatic tests cover the renaming. Test with release 0.1.16 or later.
 
 ## What to do next (2026-12-30)
 
-Release 0.1.16 holds all the work since 0.1.15. None of its new tests has been run by hand yet. On 2026-12-30 there
-are 68 of them, marked "new in 0.1.16": 40 in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in
-section 5 and 5 in section 6. These steps start with what could move a mount wrongly, not at the head of the list.
+Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 68 tests of its own, marked "new in 0.1.16": 40
+in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in section 5 and 5 in section 6. One has passed, the
+reading of the help and tours. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
-2. **Before you try the new setting,** do "The help and the tours, read as a new user" (section 1). There is only one
-   first look.
-3. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
+2. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
    log" with NINA, then the rest under "GoTo side near the meridian". How NINA asks for a flip has not been seen yet,
    and it bears on which option suits you.
-4. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
+3. **At the mount, by day** (section 5): "Does my telescope clear the pier?", with a hand on the power switch, then
    the other entries there marked "new in 0.1.16".
-5. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
+4. **Under the sky** (section 6): "How does my program flip?", then the two tests of a NINA flip. Send the session logs.
    The two new drift alignment entries there can be done the same night.
-6. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
-7. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
+5. **Last, the other new entries:** PHD2 (section 2), the phone (section 4), and Menu Items and the rest of section 1.
+6. **Report what you see as you go.** Each result is recorded here with its date. Fixes are released together when you
    ask; a fault that could drive a mount into the pier or the tripod is worth releasing at once.
 
 At any time, when a computer without GS Mounts is free, start "ConformU with every GoTo side option" (section 3): it
@@ -114,12 +112,13 @@ under **Limits**: both flip angles 15°, **Limits On** ticked, **Meridian tracki
 meridian limit by (min)** 10 and **At the meridian limit** at **Stop tracking**. After a test with **Meridian test**
 press **Find home**: the test moves the mount without slewing it.
 
-- [ ] **The help and the tours, read as a new user (new in 0.1.16).** Do this one first, before you try the setting.
+- [x] **The help and the tours, read as a new user (new in 0.1.16).** Do this one first, before you try the setting.
   Read the help's section "GoTo side near the meridian" from its start, then take the tours "How the Setup page works"
   and "How meridian flips work" from the **Tour** button. For each of these users, say which option they should pick:
   one who only observes by eye; one whose program flips the mount; one whose program sends the same GoTo again; one
   who does not know. You should be able to answer after each of the three on its own, with the same answers. Note
   every word or sentence you had to read twice.
+  *Passed, 2026-12-30.*
 - [ ] **The help section on the screen (new in 0.1.16).** In a mount's Setup press the "?" beside **GoTo side near the
   meridian**, then **More in the help**: the help opens at that section. Look at it in each theme, and in a window as
   narrow as a phone: both pictures are whole and their numbers can be read and match the lists under them, and no list
