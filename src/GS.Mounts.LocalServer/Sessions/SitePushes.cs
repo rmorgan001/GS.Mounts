@@ -13,8 +13,11 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
+using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -47,30 +50,67 @@ public sealed record SitePush
 
     /// <summary>The values as the client last left them, with the name.</summary>
     public required CustomSite Values { get; init; }
+
+    /// <summary>It has been looked at. False again after a later change of the same push.</summary>
+    public bool Judged { get; init; }
+
+    /// <summary>What looks wrong about it: nothing until it is judged.</summary>
+    public SiteWarnings Warnings { get; init; } = SiteWarnings.None;
+
+    /// <summary>The name of the saved site it matched, once the slot is linked to that.</summary>
+    public string? LinkedTo { get; init; }
 }
 
 /// <summary>
 /// The sites that ASCOM clients write to one slot. Programs set latitude, longitude and height in three calls, often
-/// in different seconds: together they are one push, and the copy of the site it gives the slot has one name.
+/// in different seconds: together they are one push, and the copy of the site it gives the slot has one name. Five
+/// seconds after the last of them the push is judged: the slot is linked to the saved site it matches, or what looks
+/// wrong about it is found.
 /// </summary>
+/// <param name="services">What the sessions share.</param>
+/// <param name="slot">The slot.</param>
+/// <param name="slewing">
+/// Whether the mount slews. Called with the lock here held: it may not take that lock, nor wait for one that a thread
+/// waiting for it can hold.
+/// </param>
+/// <param name="drifting">Whether a drift alignment runs. The same holds for it, and for the settings' lock.</param>
 /// <remarks>
 /// The lock here is taken before the settings', never after. A save ends in <see cref="MountSession.ApplySettings"/>
 /// on the saving thread, with the lock held: neither that, nor a page, nor the alert watcher may wait for it.
 /// </remarks>
-public sealed class SitePushes(SessionServices services, int slot) : IDisposable
+public sealed class SitePushes(SessionServices services, int slot, Func<bool> slewing, Func<bool> drifting)
+    : IDisposable
 {
     // Counted from the push's first change.
     private static readonly TimeSpan OnePush = TimeSpan.FromSeconds(60);
+    // From the push's last change until it is judged.
+    private static readonly TimeSpan Settling = TimeSpan.FromSeconds(5);
+    // Between looks at whether a slew or a drift alignment that linking waits for is over.
+    private static readonly TimeSpan LookAgain = TimeSpan.FromSeconds(1);
 
     private readonly TimeProvider _time = services.SiteTime ?? services.Time;
     // Held over a save, so that what is remembered is what was saved last.
     private readonly Lock _gate = new();
-    // Written with _gate held, and read without it. The two are changed as one, so that whoever reads them without the
-    // lock never has one from before a save and the other from after it.
-    private volatile Known _known = new(null, null);
+    // Read without _gate, and written with it held, but for ForgetIfEnded. The two are changed as one, so that whoever
+    // reads them without the lock never has one from before a save and the other from after it.
+    private volatile Known _known = Known.Nothing;
+
+    // The rest is guarded by _gate.
+    private bool _disposed;
+    private ITimer? _timer;
+    // The push that is still to be judged. Kept apart from what is known, which is forgotten when a page changes the
+    // site: the log is told of the push all the same.
+    private SitePush? _unjudged;
+    // The log has been told what the unjudged push changed.
+    private bool _told;
+    // When the timer was last set, and for how long.
+    private (long From, TimeSpan For) _wait;
 
     // The latest push that was saved, and the one being saved, which is known before its site can be read.
-    private sealed record Known(SitePush? Latest, SitePush? Saving);
+    private sealed record Known(SitePush? Latest, SitePush? Saving)
+    {
+        public static readonly Known Nothing = new(null, null);
+    }
 
     /// <summary>
     /// The push whose site the settings hold, also while those told of its save are still at work; null if they hold
@@ -105,50 +145,256 @@ public sealed class SitePushes(SessionServices services, int slot) : IDisposable
         long client, ISettingsService settings, Func<SlotSettings, CustomSite> present,
         Func<CustomSite, CustomSite> change)
     {
-        lock (_gate)
+        var lines = new List<Line>();
+        try
         {
-            SitePush? made = null;
-            var returned = false;
-            try
+            lock (_gate)
             {
-                // Laid over the site as it is when saved, so that another value written meanwhile stays.
-                settings.UpdateSlot(slot, s =>
+                return Save(settings, s =>
                 {
+                    // Laid over the site as it is when saved, so that another value written meanwhile stays.
                     var was = present(s);
                     var now = change(was);
                     // Compared before the name is put on: that always differs.
-                    if (now == was) return s;
+                    if (now == was) return null;
                     var push = GoesOn(client, s.Site) ?? Begun(client, s.Site, was);
                     // The horizon belongs to the spot: it stays unless the client has moved the mount.
                     var values = (now with { Name = push.Name }).WithHorizonOf(was);
-                    made = push with
+                    return push with
                     {
-                        Left = SlotSite.Of(values) with { SiteBefore = push.SiteBefore }, Values = values
+                        Left = SlotSite.Of(values) with { SiteBefore = push.SiteBefore }, Values = values,
+                        Judged = false, Warnings = SiteWarnings.None, LinkedTo = null
                     };
-                    // Before the settings have the site, so that nobody reads it and finds no push.
-                    _known = _known with { Saving = made };
-                    return s with { Site = made.Left };
-                });
-                returned = true;
+                }, made => Settle(made, lines)) is not null;
             }
-            finally
-            {
-                // A save that throws may have saved all the same, if it was one of those told of it that failed. If
-                // not, what was remembered stays.
-                if (made is not null)
-                    _known = new(
-                        returned || Stands(made, settings.GetSlot(slot).Site) ? made : _known.Latest, null);
-            }
-            return made is not null;
+        }
+        finally
+        {
+            Log(lines);
         }
     }
 
-    /// <summary>Forgets the push: its notice ends with the session.</summary>
+    /// <summary>
+    /// Forgets a push whose site the settings no longer hold, so that it does not stand again when the user happens to
+    /// choose the same site later. Called at every save of the slot. Takes no lock of this class: the save may be one
+    /// that is made with it held.
+    /// </summary>
+    public void ForgetIfEnded()
+    {
+        var known = _known;
+        // While a push is saved the settings may hold either: whoever saves it looks again afterwards.
+        if (known is not { Latest: { } latest, Saving: null }) return;
+        // Read after the push, so that the site cannot be an older one than it left.
+        if (Stands(latest, services.Settings.GetSlot(slot).Site)) return;
+        // Not if another has taken its place meanwhile: whoever put it there looks again.
+        Interlocked.CompareExchange(ref _known, Known.Nothing, known);
+    }
+
+    /// <summary>Forgets the push: its notice ends with the session. Nothing is judged from here on.</summary>
     public void Dispose()
     {
-        // After a save under way, which would otherwise put its push back.
-        lock (_gate) _known = new(null, null);
+        var lines = new List<Line>();
+        // After a save under way, which would otherwise put its push back. Disposing of the timer does not wait for a
+        // callback: one that waits for the lock finds this disposed.
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _timer?.Dispose();
+            if (_unjudged is { } push) Tell(push, lines);
+            _unjudged = null;
+            _known = Known.Nothing;
+        }
+        Log(lines);
     }
+
+    // Saves the site that a push leaves, and publishes the push. Every save of this class is made here, with _gate
+    // held. What next makes of the slot is the push, with the site in Left; null leaves the slot as it is, and is
+    // returned. A push that was saved is given to saved, also when one of those told of the save failed.
+    private SitePush? Save(
+        ISettingsService settings, Func<SlotSettings, SitePush?> next, Action<SitePush>? saved = null)
+    {
+        SitePush? made = null;
+        var returned = false;
+        try
+        {
+            settings.UpdateSlot(slot, s =>
+            {
+                made = next(s);
+                if (made is null) return s;
+                // Before the settings have the site, so that nobody reads it and finds no push.
+                if (!_disposed) _known = _known with { Saving = made };
+                return s with { Site = made.Left };
+            });
+            returned = true;
+        }
+        finally
+        {
+            // A client's write after the session has ended is saved, but is no push.
+            if (made is not null && !_disposed)
+            {
+                // A save that throws may have saved all the same, if it was one of those told of it that failed. If
+                // not, what was remembered stays.
+                var held = returned || Stands(made, settings.GetSlot(slot).Site);
+                _known = new(held ? made : _known.Latest, null);
+                // A page may have changed the site while the push was being saved, when nothing is forgotten.
+                ForgetIfEnded();
+                if (held) saved?.Invoke(made);
+            }
+        }
+        return made;
+    }
+
+    // ---- Judging ----------------------------------------------------------------------------------------
+    // Each but the timer's callback is called with _gate held.
+
+    // A push was saved: it is judged when nothing more has come of it for a while.
+    private void Settle(SitePush push, List<Line> lines)
+    {
+        // Another in the place of one that is not judged yet: that one is only told of. The values a push came from are
+        // its own, and stay with it through all its changes.
+        if (_unjudged is { } before && !ReferenceEquals(before.FromValues, push.FromValues)) Tell(before, lines);
+        _told = false;
+        Wait(push, Settling);
+    }
+
+    private void Wait(SitePush push, TimeSpan time)
+    {
+        _unjudged = push;
+        _wait = (_time.GetTimestamp(), time);
+        _timer ??= _time.CreateTimer(_ => Due(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
+        _timer.Change(time, Timeout.InfiniteTimeSpan);
+    }
+
+    // The timer's callback. Nothing is thrown from here: it would end the server, with a telescope connected.
+    private void Due()
+    {
+        try
+        {
+            var lines = new List<Line>();
+            try
+            {
+                lock (_gate) Judge(lines);
+            }
+            finally
+            {
+                Log(lines);
+            }
+        }
+        catch (Exception e)
+        {
+            Log([new(MonitorType.Warning, $"Site: judging failed | {e.Message}")]);
+        }
+    }
+
+    private void Judge(List<Line> lines)
+    {
+        if (_disposed || _unjudged is not { } push) return;
+        // Held up at the lock while the client wrote again, or a hair early: the time counts from the last change.
+        var left = _wait.For - _time.GetElapsedTime(_wait.From);
+        if (left > TimeSpan.Zero)
+        {
+            _timer!.Change(TimeSpan.FromMilliseconds(Math.Ceiling(left.TotalMilliseconds)), Timeout.InfiniteTimeSpan);
+            return;
+        }
+        Tell(push, lines);
+        // Over, unless it is to wait: a push whose judging fails is not tried for ever.
+        _unjudged = null;
+        if (!ReferenceEquals(_known.Latest, push) || !Stands(push, services.Settings.GetSlot(slot).Site))
+        {
+            lines.Add(new(MonitorType.Information,
+                $"Site: not judged | {push.Name}: the mount's site was changed since"));
+            return;
+        }
+        if (Match(push) is { } match)
+        {
+            // Nothing is linked under a telescope that slews or is being aligned. Judged afresh each time: the site may
+            // be edited or deleted meanwhile.
+            if (Busy() || Link(push, match.Id) is not { } linked) Wait(push, LookAgain);
+            else
+                lines.Add(new(MonitorType.Information,
+                    $"Site: judged | {push.Name} matches {linked.LinkedTo} (saved site {match.Id}): linked"));
+            return;
+        }
+        // .NET keeps the time zone it first read, as for the name.
+        TimeZoneInfo.ClearCachedData();
+        var warnings = SiteCheck.Of(
+            push.From is null ? null : push.FromValues, push.Values, _time.LocalTimeZone.BaseUtcOffset);
+        var known = _known;
+        // Not if it was forgotten just now.
+        if (ReferenceEquals(known.Latest, push))
+            Interlocked.CompareExchange(
+                ref _known, known with { Latest = push with { Judged = true, Warnings = warnings } }, known);
+        // A page's change meanwhile may have found the push replaced, and left it.
+        ForgetIfEnded();
+        lines.Add(warnings.Any
+            ? new(MonitorType.Warning, $"Site: judged | {push.Name} warned: {Said(warnings)}")
+            : new(MonitorType.Information,
+                $"Site: judged | {push.Name}: no saved site matches, nothing to warn of"));
+    }
+
+    // Links the slot to a saved site, or returns null if, as it is saved, that is no longer to be done.
+    private SitePush? Link(SitePush push, int id) => Save(services.Settings, s =>
+        Stands(push, s.Site) && services.Sites.Get(id) is { } site && ValuesOf(site).IsSamePlaceAs(push.Values)
+        && !Busy()
+            ? push with { Left = SlotSite.LinkedTo(id), Judged = true, LinkedTo = site.Name }
+            : null);
+
+    private bool Busy() => slewing() || drifting();
+
+    // The saved site at the place: the one used before if it is there, else the nearest.
+    private Site? Match(SitePush push) => services.Sites.GetAll()
+        .Where(site => ValuesOf(site).IsSamePlaceAs(push.Values))
+        .OrderBy(site => site.Id == push.SiteBefore ? 0 : 1)
+        .ThenBy(site => SiteCheck.DistanceKm(ValuesOf(site), push.Values))
+        .ThenBy(site => site.Id)
+        .FirstOrDefault();
+
+    private static CustomSite ValuesOf(Site site) => CustomSite.From(site.ToObservingSite(), site.Name);
+
+    // ---- The log ----------------------------------------------------------------------------------------
+
+    private readonly record struct Line(MonitorType Type, string Message);
+
+    // Without _gate: the lines are gathered while it is held.
+    private void Log(List<Line> lines)
+    {
+        foreach (var line in lines)
+            services.Monitor.Log(
+                MonitorDevice.Telescope, MonitorCategory.Server, line.Type, slot, line.Message, "Site");
+    }
+
+    // What the unjudged push changed, once each time it settles. Called with _gate held.
+    private void Tell(SitePush push, List<Line> lines)
+    {
+        if (_told) return;
+        _told = true;
+        var from = push.From switch
+        {
+            null => "no site",
+            { Mode: SiteMode.Linked, SiteId: { } id } => $"{push.FromValues.Name} (saved site {id})",
+            _ => push.FromValues.Name ?? "unnamed"
+        };
+        lines.Add(new(MonitorType.Information,
+            $"Site: changed by {push.ClientName} | Was: {from}, {Place(push.FromValues)} | "
+            + $"Now: {push.Name}, {Place(push.Values)}"));
+    }
+
+    private static string Place(CustomSite site) => string.Create(CultureInfo.InvariantCulture,
+        $"{site.LatitudeDeg:0.#####}, {site.LongitudeDeg:0.#####}, {site.ElevationM:0.#####} m");
+
+    private static string Said(SiteWarnings warnings)
+    {
+        var said = new List<string>();
+        if (warnings.MovedKm is { } km) said.Add(string.Create(CultureInfo.InvariantCulture, $"moved {km} km"));
+        if (warnings.Zero) said.Add("latitude and longitude are both 0");
+        if (warnings.SuggestedLongitude is { } meant)
+            said.Add(string.Create(
+                CultureInfo.InvariantCulture, $"longitude looks reversed, {meant:0.#####} expected"));
+        return string.Join("; ", said);
+    }
+
+    // ---- Which push -------------------------------------------------------------------------------------
 
     // The latest push, if this is more of it: the same client's, begun no more than 60 seconds ago, and the site as it
     // left it. Called with _gate held.

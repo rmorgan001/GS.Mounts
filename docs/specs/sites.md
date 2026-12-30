@@ -68,6 +68,11 @@ Added Dec 24, from the review.
   computer's local date and time (added Dec 30). Latitude, longitude and elevation come as three calls: the first that
   changes something sets the name, and later changes by the same client within 60 seconds of it keep it. After that,
   from another client, or once the site has been changed anywhere else, there is a new name.
+- Five seconds after the last change of such a push it is judged, once (added Dec 30). If a saved site is at the place
+  (within 0.0003 deg and 1 m of elevation; the one used before if it is, else the nearest), the slot is linked to it;
+  while the mount slews or a drift alignment runs, that waits until they end. If none is, the server works out what looks
+  wrong, and keeps the site: a move of over 50 km, latitude and longitude both 0, a longitude whose sign looks reversed
+  against the computer's time zone. The session log says what was changed and what came of it.
 - The dashboard shows "Site changed by <client>; now custom" for as long as the slot's site is what the client left.
 - allowClientSiteChanges false: setters throw InvalidOperationException.
 - While a stage of the slot's drift alignment runs, a setter that would change the site throws InvalidOperationException

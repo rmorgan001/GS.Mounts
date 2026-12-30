@@ -523,6 +523,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>Takes up saved settings that can change under a connected mount.</summary>
     public void ApplySettings()
     {
+        // First, whatever becomes of the rest. It waits for no lock of the pushes, which may be held by this save.
+        SitePushes.ForgetIfEnded();
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
         ApplyToMount();
@@ -537,8 +539,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // when the stage has ended; everything else is taken up now.
     private void ApplyToMount() => _connection?.Apply(keepSite: DriftRunning);
 
+    private SitePushes? _sitePushes;
+
     /// <summary>The sites that clients write, and the latest of them that still stands.</summary>
-    public SitePushes SitePushes { get; } = new(services, slot);
+    // Made when first asked for, without a lock. What it is given waits for no lock of this session: the layer's fields
+    // are read as they are, and the drift alignment's own lock is held only to look at its state.
+    public SitePushes SitePushes => LazyInitializer.EnsureInitialized(ref _sitePushes, () => new SitePushes(
+        services, slot, () => ActiveOrNull?.Layer.Slewing == true, () => DriftRunning));
 
     /// <summary>The mount's own PPEC is not switched on or trained under a curve of the server's.</summary>
     public void RequireNoSoftwarePec()

@@ -1,10 +1,13 @@
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -186,6 +189,34 @@ public sealed class ForkLatitudeTests : IDisposable
 
         ShouldStandAt(Park(10));
         Saved.Park.Latitude.ShouldBe(10);
+    }
+
+    // A program sends the place of a saved site at another latitude, and the slot is linked to it while the mount is
+    // parked. Nothing has moved.
+    [Theory]
+    [InlineData("Home")]
+    [InlineData(null)]
+    public void A_fork_parked_at_home_whose_pushed_site_is_linked_stands_where_it_was_parked(string? chosen)
+    {
+        Configure("Kept", site: 10, made: 10, chosen, parked: true);
+        ISiteManager sites = _h.Sites;
+        var hill = sites.Create(new SiteInput("Hill", 60, 1, 0));
+        var time = new FakeTimeProvider();
+        using var slots = new SlotManager(_h.Services with { SiteTime = time });
+        var session = slots[1];
+        session.Connect(1);
+        var parked = chosen is null ? Park(10) : Home(10);
+        ShouldBeAt(session.Mount.State.ReadFreshPosition(), parked);
+
+        session.SitePushes.Change(
+            1, _h.Settings, s => sites.OwnCopy(s.Site)!, own => own with { LatitudeDeg = 60 }).ShouldBeTrue();
+        time.Advance(TimeSpan.FromSeconds(5));
+        Saved.Site.ShouldBe(SlotSite.LinkedTo(hill.Id));
+        session.Disconnect(1);
+        session.Connect(1);
+
+        session.Mount.Layer.AtPark.ShouldBeTrue();
+        ShouldBeAt(session.Mount.State.ReadFreshPosition(), parked);
     }
 
     // The watchdog and a limit park at Default by name whatever is chosen. It is saved as Default, with the latitude it
