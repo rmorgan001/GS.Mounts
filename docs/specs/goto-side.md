@@ -823,3 +823,5 @@ wording there differs from the wording above, use the words there.
   that the list fits a phone (Task 8).
 - 2026-12-30: the minutes in the notice that no flip has been asked for are rounded up, and not to the nearest whole one
   as said above: a notice that began with under half a minute left read "0 min" (final review).
+- 2026-12-30: whether the mount would refuse a drift star is asked with the normal side too, as its slew and its minutes
+  to the limit are, and not with the mount's setting. The answer is the same for every mount there is (final review).

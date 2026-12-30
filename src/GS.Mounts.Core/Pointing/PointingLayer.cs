@@ -274,6 +274,9 @@ public sealed class PointingLayer : IDisposable
     /// Something done that the log records. Raised from the thread doing it, which may hold a lock, so a handler
     /// must only queue it. What a handler throws is dropped.
     /// </summary>
+    // A handler must not call back into the layer, nor wait for a thread that does: the lines on the way to the
+    // meridian limit and on a changed side are raised with _apply held, and a call that waits for another lock there
+    // could wait for ever.
     public event EventHandler<LayerNote>? Noted;
 
     /// <summary>

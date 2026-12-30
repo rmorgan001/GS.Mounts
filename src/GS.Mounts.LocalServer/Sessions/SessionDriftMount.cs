@@ -34,7 +34,9 @@ internal sealed class SessionDriftMount(MountSession session, Func<double, doubl
 
     /// <inheritdoc />
     public string? Problem(EquatorialCoordinates target) =>
-        session.ActiveOrNull is { } mount ? mount.Layer.SlewProblem(target) : "No mount is connected";
+        session.ActiveOrNull is { } mount
+            ? mount.Layer.PreviewSlew(target, GotoSide.Normal).Problem
+            : "No mount is connected";
 
     /// <inheritdoc />
     public double? MinutesAhead(EquatorialCoordinates target) =>
