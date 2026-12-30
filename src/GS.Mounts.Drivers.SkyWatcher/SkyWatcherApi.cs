@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using System.Runtime.InteropServices;
+using GS.Mounts.Abstractions.Com;
 using GS.Mounts.Api.Contracts;
 using GS.Mounts.Core.Domain;
 
@@ -22,7 +23,7 @@ namespace GS.Mounts.Drivers.SkyWatcher;
 /// <summary>The Sky-Watcher driver's own controls, for programs that reach the mount through its API.</summary>
 [ComVisible(true), Guid("BB9F70EA-A065-4D47-82F1-96176EE5927A")]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(ISkyWatcherApi))]
-public sealed class SkyWatcherApi(SkyWatcherDriver driver) : ISkyWatcherApi
+public sealed class SkyWatcherApi(SkyWatcherDriver driver) : DescribedObject, ISkyWatcherApi
 {
     /// <inheritdoc />
     public string ModelName => driver.ReadMountInformation().Name;
