@@ -208,6 +208,23 @@ public sealed class SettingsValueTests : IDisposable
         settings.ResetSlots.ShouldBeEmpty();
     }
 
+    // No name has always meant the built-in one, whatever is saved.
+    [Fact]
+    public void A_mount_parked_with_no_name_stays_at_the_built_in_Default_beside_a_saved_one()
+    {
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher",
+              "park": { "positions": [ {{Position("Default", 10, 20)}} ], "name": null, "atPark": true } }
+            """);
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Name.ShouldBeNull();
+        read.Park.AtPark.ShouldBeTrue();
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        WrittenAtConnection(read).ShouldBe(new AxisPosition(90, 90));
+    }
+
     [Fact]
     public void A_chosen_Default_with_none_saved_reads_as_null()
     {
@@ -303,16 +320,27 @@ public sealed class SettingsValueTests : IDisposable
         """;
 
     [Fact]
-    public void Reading_again_gives_the_same()
+    public void Reading_again_gives_the_same_and_once_saved_says_nothing_more()
     {
         Content(SavedDefault);
-
         var first = Open().GetSlot(1).Park;
-        var second = Open().GetSlot(1).Park;
-
         first.Positions.Select(p => p.Name).ShouldBe(["Default1", "Roof"]);
-        second.Positions.ShouldBe(first.Positions);
-        second.Name.ShouldBe(first.Name);
+
+        var again = Open();
+        Same(again.GetSlot(1).Park);
+        again.LoadMessages.Count.ShouldBe(1);
+        again.UpdateSlot(1, s => s with { DisplayName = "EQ6 Pro" });
+
+        var saved = Open();
+        saved.GetSlot(1).DisplayName.ShouldBe("EQ6 Pro");
+        Same(saved.GetSlot(1).Park);
+        saved.LoadMessages.ShouldBeEmpty();
+
+        void Same(ParkSettings park)
+        {
+            park.Positions.ShouldBe(first.Positions);
+            park.Name.ShouldBe(first.Name);
+        }
     }
 
     [Theory]
