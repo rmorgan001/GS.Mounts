@@ -32,7 +32,9 @@ public static class AlertHealth
         if (alert.Severity == AlertSeverity.Critical) return !read || present;
         if (alert.Kind == AlertKind.Condition) return present;
         if (read) return false;
-        return AlertCatalog.Find(alert.Key)?.UntilAcknowledged == true || utcNow - alert.LastUtc < EventLasts;
+        // What has been undone or put right since is nothing to colour for, read or not.
+        if (AlertCatalog.Find(alert.Key)?.UntilAcknowledged == true) return !alert.Resolved;
+        return utcNow - alert.LastUtc < EventLasts;
     }
 
     /// <summary>The worst impact on the slot, and the latest alert that has it.</summary>

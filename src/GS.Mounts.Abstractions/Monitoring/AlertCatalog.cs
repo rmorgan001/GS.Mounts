@@ -42,7 +42,7 @@ public enum AlertKind
 /// <param name="Severity">The usual severity.</param>
 /// <param name="Kind">Condition or event.</param>
 /// <param name="Impact">How it colours the mount.</param>
-/// <param name="UntilAcknowledged">An event that colours until read, rather than for a while.</param>
+/// <param name="UntilAcknowledged">An event that colours until it is read or has ended, rather than for a while.</param>
 public sealed record AlertDefinition(
     string Pattern, AlertSeverity Severity, AlertKind Kind, HealthImpact Impact, bool UntilAcknowledged = false);
 

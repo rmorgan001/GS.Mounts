@@ -118,6 +118,8 @@ Rules (owner):
 3. A Condition colours until resolved; an Event for 1 minute after it last happened (owner, 2026-12-21; it was 10 minutes); a Critical one stays Red until
    acknowledged, even once resolved.
 4. Acknowledging removes an Event's colour, not an unresolved Condition's.
+5. **(call, 2026-12-30)** A client's change of the site colours for as long as it stands and is unread, not for 1 minute;
+   once it has ended it colours no more, and stays in the list as unread as it was.
 
 **(call)** "Acknowledge" is Mark read. An Event or Critical that happens again after being read colours again, without
 becoming unread. Saved notices keep their effect across a restart; one saved by an older version takes its impact from
@@ -133,7 +135,7 @@ the catalog.
 | Pulse rejected (new) | Amber | Event |
 | Repeated `!n` device errors (nothing raises it yet) | Amber | Event |
 | Logged Error of the slot (`log.*`) | Amber | Event |
-| Site changed by a client | Amber | Event, until acknowledged |
+| Site changed by a client | Amber | Event, until acknowledged or ended: matched to a saved site, gone back from, or the site changed on a page (2026-12-30; it was until acknowledged only) |
 | Site changed by a client to a saved one, which the mount now uses (`site.matched`) | None | Event |
 | **(call)** PHD2 not connected, snap port failure | Amber | Condition |
 | Link lost, degraded, connect failed | None | Condition |

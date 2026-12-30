@@ -17,12 +17,14 @@ using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
 using ASCOM.DeviceInterface;
+using GS.Mounts.Abstractions.Health;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Infrastructure.Alerts;
+using GS.Mounts.Infrastructure.Health;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Sessions;
@@ -66,8 +68,8 @@ public sealed class SitePushNoticeTests : IDisposable
         _garden = _h.Sites.Create(new SiteInput("Garden", 48, 11, 500));
         _hill = _h.Sites.Create(new SiteInput("Hill", 49.1, 11.2, 510));
         _h.Configure(1, s => s with { Site = SlotSite.LinkedTo(_garden.Id) });
-        _slots = new SlotManager(_h.Services with { SiteTime = _time });
         _alerts = new AlertService(_h.Monitor, _time);
+        _slots = new SlotManager(_h.Services with { SiteTime = _time, Alerts = _alerts });
         _watcher = new AlertWatcher(_slots, _h.Settings, _h.Sites, _alerts);
         var services = new ServiceCollection();
         services.AddLogging();
@@ -122,6 +124,10 @@ public sealed class SitePushNoticeTests : IDisposable
     private Alert Changed => Alert(AlertCatalog.SiteChanged(1)).ShouldNotBeNull();
 
     private Alert Matched => Alert(AlertCatalog.SiteMatched(1)).ShouldNotBeNull();
+
+    // What the mount's health makes of its alerts: how it is coloured, and why.
+    private HealthCheckResult Colour =>
+        ((MountHealthService)_slots[1].Health).Evaluate().Checks.Single(c => c.Name == HealthCheckNames.Alerts);
 
     // As the button of a notice on the mount's page does.
     private void CloseNotice()
@@ -296,5 +302,35 @@ public sealed class SitePushNoticeTests : IDisposable
             else _h.Settings.UpdateSlot(1, s => s with { Site = SlotSite.LinkedTo(_garden.Id) });
             _watcher.Look();
         }
+    }
+
+    // Unread all the while: nothing but its end takes the colour away.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_site_change_colours_the_mount_only_while_it_stands(bool goBack)
+    {
+        PushHill();
+        _watcher.Look();
+        (Colour.Status, Colour.Explanation).ShouldBe((HealthStatus.Warning, Push.Message));
+
+        if (goBack)
+        {
+            Panel.GoBackToSavedSite();
+            _watcher.Look();
+        }
+        else
+        {
+            // It matches Hill.
+            Judge();
+        }
+
+        (Changed.Resolved, Changed.Unread).ShouldBe((true, true));
+        Colour.Status.ShouldBe(HealthStatus.Ok);
+
+        // Another is news again.
+        Telescope().SiteLatitude = 40;
+        _watcher.Look();
+        Colour.Status.ShouldBe(HealthStatus.Warning);
     }
 }
