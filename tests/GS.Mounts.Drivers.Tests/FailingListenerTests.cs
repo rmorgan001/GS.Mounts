@@ -67,6 +67,20 @@ public sealed class FailingListenerTests
         return threw;
     }
 
+    // The mount's own log, of what the layer has dropped. It may be written from any thread.
+    private static ConcurrentQueue<LayerNote> DroppedBy(LayerHarness h)
+    {
+        var dropped = new ConcurrentQueue<LayerNote>();
+        h.Layer.Noted += (_, note) =>
+        {
+            if (note.Method == "ListenerFailed") dropped.Enqueue(note);
+        };
+        return dropped;
+    }
+
+    private static string DroppedLine(string what) =>
+        $"A listener told of {what} failed; the mount went on without it: IOException: {Broken}";
+
     // The park runs on threads of its own and moves the same clock, so no time is let pass here.
     private static void IsParkedAtSafe(LayerHarness h)
     {
@@ -171,6 +185,7 @@ public sealed class FailingListenerTests
     public void A_listener_that_fails_as_the_park_begins_does_not_end_it()
     {
         using var h = ParkingAtSafe();
+        var dropped = DroppedBy(h);
         var told = 0;
         h.Layer.ParkingAtLimit += (_, _) =>
         {
@@ -184,13 +199,113 @@ public sealed class FailingListenerTests
         Volatile.Read(ref told).ShouldBe(1);
         h.Faults.ShouldBe([Passed]);
         h.Layer.Fault.ShouldBeNull();
+        var line = dropped.ShouldHaveSingleItem();
+        (line.Level, line.Message).ShouldBe((NoteLevel.Warning, DroppedLine("a park at a limit")));
     }
 
-    // Told of on a thread that nobody waits for, where anything thrown would end the server.
+    // The log of a mount is sent to others: what names this computer or a folder of it stays out.
+    [Theory]
+    [InlineData(@"Access to 'C:\Users\someone\settings.json' is denied")]
+    [InlineData("Access to /home/someone/settings.json is denied")]
+    [InlineData("computer")]
+    [InlineData("user")]
+    public void The_line_leaves_out_a_message_that_names_a_place_or_a_person(string message)
+    {
+        using var h = German();
+        var dropped = DroppedBy(h);
+        var thrown = message switch
+        {
+            "computer" => $"No answer from {Environment.MachineName.ToLowerInvariant()}",
+            "user" => $"Not allowed for {Environment.UserName}",
+            _ => message
+        };
+        h.Layer.ParkingAtNamed += (_, _) => throw new IOException(thrown);
+
+        _ = h.Layer.ParkAt(Safe.Position, Safe.Name);
+
+        dropped.ShouldHaveSingleItem().Message.ShouldBe(
+            "A listener told of a park at a named position failed; the mount went on without it: IOException");
+    }
+
+    [Fact]
+    public async Task A_park_by_name_is_made_and_its_caller_gets_no_error()
+    {
+        using var h = German();
+        var dropped = DroppedBy(h);
+        h.Layer.ParkingAtNamed += (_, _) => throw new IOException(Broken);
+
+        await h.Layer.ParkAt(Safe.Position, Safe.Name).WaitAsync(Limit);
+
+        (h.Layer.AtPark, h.Layer.Slewing).ShouldBe((true, false));
+        h.Position().Axis1Degrees.ShouldBe(Safe.Position.Axis1Degrees, 0.01);
+        h.Faults.ShouldBeEmpty();
+        dropped.ShouldHaveSingleItem().Message.ShouldBe(DroppedLine("a park at a named position"));
+    }
+
+    // It is what a motion that was cancelled ends with. Nobody cancelled this one, so nobody else sees to its end.
+    [Fact]
+    public void A_park_is_over_though_its_listener_throws_as_if_cancelled()
+    {
+        using var h = German();
+        h.Layer.ParkedChanged += (_, _) => throw new OperationCanceledException(Broken);
+
+        var park = h.Layer.Park();
+        SpinWait.SpinUntil(() => park.IsCompleted, Limit).ShouldBeTrue("the park did not end");
+
+        (h.Layer.AtPark, h.Layer.Slewing).ShouldBe((true, false));
+        h.Faults.ShouldBe([Broken]);
+    }
+
+    // The other side of the two about a listener: this one was cancelled, and whoever did that sees to the rest.
+    [Fact]
+    public async Task A_GoTo_that_was_cancelled_is_told_of_as_cancelled_and_not_as_failed()
+    {
+        using var h = German();
+        h.Layer.Tracking = true;
+        var lines = new ConcurrentQueue<string>();
+        h.Layer.Noted += (_, note) =>
+        {
+            if (note.Method == "GoToAsync") lines.Enqueue(note.Message);
+        };
+        using var held = new ManualResetEventSlim();
+        h.OnPause = _ =>
+        {
+            if (held.IsSet) return;
+            h.Run.Reset();
+            held.Set();
+        };
+        var slew = h.Layer.SlewToCoordinatesAsync(h.At(1, 20));
+        held.Wait(Limit).ShouldBeTrue("the slew never waited");
+
+        await h.Interrupt(slew, h.Layer.AbortSlew);
+
+        slew.IsCanceled.ShouldBeTrue();
+        lines.ShouldBe(["GoTo cancelled by command"]);
+        h.Layer.LastError.ShouldBeNull();
+        h.Faults.ShouldBeEmpty();
+        (h.Layer.Slewing, h.Layer.Tracking).ShouldBe((false, true));
+    }
+
+    [Fact]
+    public void An_auto_home_is_over_though_its_listener_throws_as_if_cancelled()
+    {
+        using var h = new LayerHarness();
+        h.Layer.AutoHomeCompleted += (_, _) => throw new OperationCanceledException(Broken);
+
+        var search = h.Layer.AutoHome();
+        SpinWait.SpinUntil(() => search.IsCompleted, Limit).ShouldBeTrue("the auto home did not end");
+
+        h.Layer.Slewing.ShouldBeFalse();
+        h.Faults.ShouldBe([Broken]);
+    }
+
+    // Told of on a thread that nobody waits for, where anything thrown would end the server. If the guard this holds is
+    // ever lost, the test host itself ends: that is the fault it guards against.
     [Fact]
     public void A_park_that_fails_is_the_fault_though_its_notice_fails_too()
     {
         using var h = ParkingAtSafe();
+        var dropped = DroppedBy(h);
         h.Layer.Faulted += (_, _) => throw new IOException(Broken);
         Stand(h, Up(h, 12.5 / 15));
         h.Pulses.CancelFails = true;
@@ -207,6 +322,7 @@ public sealed class FailingListenerTests
         h.Faults.ShouldBe([Passed, failed]);
         h.Layer.Fault.ShouldBe(failed);
         (h.Layer.AtPark, h.Layer.Slewing, h.Layer.Tracking).ShouldBe((false, false, false));
+        dropped.ShouldHaveSingleItem().Message.ShouldBe(DroppedLine("a park that failed"));
     }
 
     // With only the first axis's counter set, the limits would be watched from a place the mount is not at.
@@ -215,6 +331,7 @@ public sealed class FailingListenerTests
     {
         using var h = German();
         h.Layer.Tracking = true;
+        var dropped = DroppedBy(h);
         var written = new List<Axis>();
         h.Layer.CounterWritten += (_, write) =>
         {
@@ -228,6 +345,8 @@ public sealed class FailingListenerTests
         written.ShouldBe([Axis.Axis1, Axis.Axis2]);
         h.Position().Axis1Degrees.ShouldBe(place.Axis1Degrees, 0.01);
         h.Position().Axis2Degrees.ShouldBe(place.Axis2Degrees, 0.01);
+        var line = DroppedLine("a position counter written");
+        dropped.Select(note => note.Message).ShouldBe([line, line]);
         var sent = h.Link.SentSoFar().Length;
         for (var poll = 0; poll < 6; poll++) Poll(h);
         IsStopped(h, sent);

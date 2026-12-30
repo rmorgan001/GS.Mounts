@@ -298,7 +298,7 @@ public sealed class PointingLayer : IDisposable
         }
         catch (Exception e)
         {
-            System.Diagnostics.Trace.TraceError("Telling of a position counter written: {0}", e.Message);
+            NoteDropped("a position counter written", e);
         }
     }
 
@@ -330,7 +330,10 @@ public sealed class PointingLayer : IDisposable
     /// <summary>How many of those have been made, let go or failed: all of them, once none is still to come.</summary>
     internal int LimitParksSettled => Volatile.Read(ref _limitParksSettled);
 
-    /// <summary>A park at a named position other than the chosen one has begun, so that it can be made the chosen one.</summary>
+    /// <summary>
+    /// A park at a named position other than the chosen one has begun, so that it can be made the chosen one. What a
+    /// handler throws is dropped.
+    /// </summary>
     public event EventHandler<string>? ParkingAtNamed;
 
     /// <summary>A new park position was set; the owner saves it.</summary>
@@ -724,7 +727,7 @@ public sealed class PointingLayer : IDisposable
                 catch (Exception told)
                 {
                     // Nobody is on this thread to take it, and it would end the server, with its watch over the limits.
-                    System.Diagnostics.Trace.TraceError("Telling of a park that failed: {0}", told.Message);
+                    NoteDropped("a park that failed", told);
                 }
             }
             finally
@@ -744,7 +747,7 @@ public sealed class PointingLayer : IDisposable
         }
         catch (Exception e)
         {
-            System.Diagnostics.Trace.TraceError("Telling of a park at a limit: {0}", e.Message);
+            NoteDropped("a park at a limit", e);
         }
     }
 
@@ -1891,8 +1894,22 @@ public sealed class PointingLayer : IDisposable
             }
             parking = Park();
         }
-        if (begun && name is not null) ParkingAtNamed?.Invoke(this, name);
+        if (begun && name is not null) RaiseParkingAtNamed(name);
         return parking;
+    }
+
+    // The park is under way by now. What a listener throws is dropped: a caller given it would take the park to have
+    // failed, and may stop the mount for that.
+    private void RaiseParkingAtNamed(string name)
+    {
+        try
+        {
+            ParkingAtNamed?.Invoke(this, name);
+        }
+        catch (Exception e)
+        {
+            NoteDropped("a park at a named position", e);
+        }
     }
 
     /// <summary>Unparks, and starts tracking if the slot asks for it. Refused during a park.</summary>
@@ -2474,7 +2491,8 @@ public sealed class PointingLayer : IDisposable
         {
             await run.ConfigureAwait(false);
         }
-        catch (OperationCanceledException)
+        // One thrown with nobody having cancelled the motion, as a listener may, is a failure like any other.
+        catch (OperationCanceledException) when (motion.Cancel.IsCancellationRequested)
         {
             if (motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
                 NoteWords("GoToAsync", "GoTo cancelled by command", NoteLevel.Warning);
@@ -2876,6 +2894,22 @@ public sealed class PointingLayer : IDisposable
     {
         if (Noted is { } noted) Raise(noted, new LayerNote(method, message, level));
     }
+
+    // What a listener threw, where it goes no further. The trace names no mount; the mount's own log says which it was.
+    private void NoteDropped(string what, Exception e)
+    {
+        System.Diagnostics.Trace.TraceError("Telling of {0}: {1}", what, e.Message);
+        var message = NamesAPlace(e.Message) ? "" : $": {e.Message.ReplaceLineEndings(" ")}";
+        NoteWords("ListenerFailed",
+            $"A listener told of {what} failed; the mount went on without it: {e.GetType().Name}{message}",
+            NoteLevel.Warning);
+    }
+
+    // Whether words may hold a path, or the name of this computer or of whoever uses it.
+    private static bool NamesAPlace(string words) =>
+        words.AsSpan().ContainsAny('\\', '/')
+        || words.Contains(Environment.MachineName, StringComparison.OrdinalIgnoreCase)
+        || words.Contains(Environment.UserName, StringComparison.OrdinalIgnoreCase);
 
     // GSServer's names for what a mount is doing.
     private static string Named(SlewState? state) => state switch

@@ -16,6 +16,7 @@
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -54,5 +55,31 @@ public sealed class LimitParkNoticeTests : IDisposable
         notice.Message.ShouldBe($"The {(east ? "east" : "west")} hour angle limit was reached; parking at Safe");
         notice.Severity.ShouldBe(AlertSeverity.Critical);
         SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name == "Safe", "the park position to be saved");
+    }
+
+    // The next connection takes the mount to be at the position of the saved name.
+    [Fact]
+    public void The_park_s_name_is_saved_though_its_notice_fails()
+    {
+        // A few degrees away, so that the real time of the park is short.
+        _h.Configure(1, s => s with
+        {
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Safe" },
+            Park = new ParkSettings { Positions = [new ParkPosition("Safe", new AxisPosition(195, 155))] }
+        });
+        _h.Settings.GetSlot(1).Park.Name.ShouldNotBe("Safe");
+        using var slots = new SlotManager(_h.Services with { Alerts = new RefusingAlerts(_h.Alerts!) });
+        slots[1].Connect(1);
+        var layer = slots[1].Mount.Layer;
+        layer.ReSyncToPark(new AxisPosition(200.5, 160));
+
+        layer.Tracking = true;
+
+        // Saved on arrival, and so after the name.
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.AtPark, "the mount to park");
+        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Safe");
+        // Which reads true a moment after it is saved, once the park has ended.
+        SessionHarness.Until(() => layer.AtPark, "the park to end");
+        _h.Monitor.Entries.ShouldContain(e => e.Slot == 1 && e.Message == "Error telling of a park at a limit: no");
     }
 }
