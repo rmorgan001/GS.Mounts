@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 106 tests, 2 passed, 2 run in part, 102 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 108 tests, 2 passed, 2 run in part, 104 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. Test with release 0.1.16 or later.
 
@@ -17,8 +17,9 @@ park position of your own called Default: the automatic tests cover the renaming
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 68 tests of its own, marked "new in 0.1.16": 40
 in section 1, 11 in section 2, 1 in section 3, 6 in section 4, 5 in section 5 and 5 in section 6. Two have passed: the
-reading of the help and tours, and ConformU with every GoTo side option. These steps start with what could move a mount
-wrongly, not at the head of the list.
+reading of the help and tours, and ConformU with every GoTo side option. Two more, in section 1, are marked "new after
+0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
+code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
 1. **Install 0.1.16,** or rebuild in Visual Studio from the same code.
 2. **At the desk, on the simulator** (section 1): the three "Meridian test" entries, then "A program's flip, and the
@@ -270,6 +271,20 @@ press **Find home**: the test moves the mount without slewing it.
   the site**, then **More in the help**: the help opens at "Observing sites". Its list under that setting says what
   you saw in the tests above. The list of six stands indented under the setting's bullet, and reads well in each
   theme.
+- [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
+  **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
+  has its whole 15 seconds. Under **Notices**, set **Close messages after (seconds)** to 0 and save: it stays until you
+  close it. Set 5 and save: it goes after 5 seconds. Set 5 on the Notices card of **Settings** too, and save the
+  settings. With 5 set, press **Create support package** on the Overview page, and on **Sites** delete a site that a
+  mount uses: the file's place and the question both stay until you close them.
+- [ ] **The badge counts what you are looking at (new after 0.1.16).** With two simulator mounts, cause a critical
+  notice or an error on each, for example by setting a limit close to where the mount stands and nudging past it. On
+  mount 1's page the badge at the top counts mount 1's unread notices only, the same number as on its tab of the
+  Notices page; press it: the Notices page opens on that tab. Choose mount 2's tab: the badge follows. On the Overview
+  page it counts both, as the menu does. Open mount 2's **Hand control** in its own window: its badge counts mount 2
+  only, and pressing it opens mount 2's tab in the main window. Stay on mount 1's page and cause a new critical notice
+  on mount 2: it pops up in the corner there, and mount 1's badge does not count it. Mount 1's **Setup** has no tick
+  for Information.
 
 ## 2. At the desk, with PHD2 and the simulator
 

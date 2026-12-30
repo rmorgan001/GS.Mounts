@@ -42,6 +42,11 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>A notice closed on a page is marked read.</summary>
     public bool MarkReadOnClose { get; set; } = true;
 
+    /// <summary>
+    /// The seconds after which a message at the foot of a page of no mount goes by itself, as typed; 0 for never.
+    /// </summary>
+    public string CloseAfterSeconds { get; set; } = "";
+
     /// <summary>Windows is told of errors.</summary>
     public bool NotifyErrors { get; set; } = true;
 
@@ -306,6 +311,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         Language = saved.Language;
         (ToastWarnings, NotifyErrors) = (saved.ToastWarnings, saved.NotifyErrors);
         MarkReadOnClose = saved.MarkReadOnClose;
+        CloseAfterSeconds = saved.CloseAfterSeconds.ToString(CultureInfo.CurrentCulture);
         (CheckUpdates, IncludePreReleases) = (saved.Updates.CheckDaily, saved.Updates.IncludePreReleases);
         OpenOnStartup = saved.OpenOnStartup;
         StartWithWindows = saved.StartWithWindows;
@@ -344,6 +350,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         var length = Whole(BeepDuration, "The beep's length");
         var days = Whole(LogRetentionDays, "The days logs are kept");
         var httpsPort = Whole(HttpsPort, "The secure port");
+        var closeAfter = Whole(CloseAfterSeconds, "The seconds before a message closes");
         var pin = NewPin.Trim();
         return on with
         {
@@ -355,6 +362,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
             Language = Language,
             ToastWarnings = ToastWarnings,
             MarkReadOnClose = MarkReadOnClose,
+            CloseAfterSeconds = closeAfter,
             NotifyErrors = NotifyErrors,
             Updates = on.Updates with { CheckDaily = CheckUpdates, IncludePreReleases = IncludePreReleases },
             OpenOnStartup = OpenOnStartup,

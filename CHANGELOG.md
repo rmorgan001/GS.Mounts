@@ -8,6 +8,14 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Added
+
+- **Messages at the bottom of a page close by themselves:** one that says something was done, or why it was not, now goes after 15 seconds, or the time set under **Close messages after (seconds)**, on a mount's **Setup** page under Notices for that mount's pages, and under **Settings** for the other pages; 0 keeps them until closed. A message that goes by itself leaves its notice unread. Messages about something still wrong, questions, and messages naming a file you need stay until closed.
+
+### Changed
+
+- **The notice badge counts what you are looking at:** on a mount's pages and pop-out windows it counts that mount's unread notices, at every level, and opens that mount's tab of the **Notices** page; on the Notices page it follows the tab you choose; on the other pages it counts them all, as before. The ticks under **Notices** on a mount's **Setup** page now choose only which messages pop up in the corner of that mount's pages, and the tick for Information, which never pops up, is gone. So another mount's notices are no longer counted on a mount's pages; a critical one still pops up there while Critical is ticked.
+
 ### Fixed
 
 - **A Stop as a limit park begins:** if Stop came just as a limit was about to park the mount, the mount did not park, as it should not, but a critical notice and the voice still said it was parking, and the limit's park position stayed chosen, so that the next **Park** went there. Now nothing says that it parks, and the park position you had chosen is put back.

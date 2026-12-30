@@ -28,7 +28,7 @@ else
         }
         @if (_saved)
         {
-            <Notice Class="message ok" Dismissed="@(() => _saved = false)">@Text["Saved"]</Notice>
+            <Notice Class="message ok" Dismissed="@(() => _saved = false)" About="@_saves">@Text["Saved"]</Notice>
         }
         @if (_view.WaitingForConnection.Count > 0)
         {
@@ -446,8 +446,8 @@ else
                 <FieldHelp About="@Text["AlertWarning"]" Note="@Text["TipNoticeWarning"]">
                     <label class="check"><input type="checkbox" name="noticeWarning" @bind="_view.NoticeWarning" /> @Text["AlertWarning"]</label>
                 </FieldHelp>
-                <FieldHelp About="@Text["AlertInfo"]" Note="@Text["TipNoticeInfo"]">
-                    <label class="check"><input type="checkbox" name="noticeInfo" @bind="_view.NoticeInfo" /> @Text["AlertInfo"]</label>
+                <FieldHelp About="@Text["MessageCloseAfter"]" Note="@Text["TipMessageCloseAfterMount"]">
+                    <label>@Text["MessageCloseAfter"] <input type="text" inputmode="numeric" name="noticeCloseAfterSeconds" @bind="_view.NoticeCloseAfterSeconds" /></label>
                 </FieldHelp>
             </section>
 
@@ -943,6 +943,8 @@ else
     private Guid? _asked;
     private bool _answered;
     private bool _saved;
+    // Counted up at each save, so that "Saved" said again has its whole time to be read.
+    private int _saves;
     private SetupPart? _dialog;
 
     private string Optic(string key) => key switch
@@ -1088,6 +1090,7 @@ else
 
     private void Save()
     {
+        _saves++;
         _saved = _view!.Save();
         if (_saved) Answer(SetupResult.Saved);
     }
@@ -1105,6 +1108,7 @@ else
     // answered only by the page's own Save: the user may have more to do.
     private void SaveDialog()
     {
+        _saves++;
         _saved = _view!.Save();
         if (_saved) _dialog = null;
     }
@@ -1119,6 +1123,7 @@ else
     // Saving as a new site saves the slot too.
     private void SaveAsNewSite()
     {
+        _saves++;
         _saved = _view!.SaveAsNewSite();
         if (_saved) Answer(SetupResult.Saved);
     }

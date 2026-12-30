@@ -23,7 +23,7 @@
     }
     @if (_saved)
     {
-        <Notice Class="message ok" Dismissed="@(() => _saved = false)">@Text["ServerSaved"]</Notice>
+        <Notice Class="message ok" Dismissed="@(() => _saved = false)" About="@_saves">@Text["ServerSaved"]</Notice>
     }
     @if (_view.RestartNeeded)
     {
@@ -125,6 +125,9 @@
             </FieldHelp>
             <FieldHelp About="@(Text["AlertMarkReadOnClose"])" Note="@Text["TipMarkReadOnClose"]">
                 <label class="check"><input type="checkbox" name="MarkReadOnClose" @bind="_view.MarkReadOnClose" /> @Text["AlertMarkReadOnClose"]</label>
+            </FieldHelp>
+            <FieldHelp About="@(Text["MessageCloseAfter"])" Note="@Text["TipMessageCloseAfterServer"]">
+                <label>@Text["MessageCloseAfter"] <input type="text" inputmode="numeric" name="CloseAfterSeconds" @bind="_view.CloseAfterSeconds" /></label>
             </FieldHelp>
             <FieldHelp About="@(Text["AlertNotifyErrors"])" Note="@Text["TipNotifyErrors"]">
                 <label class="check"><input type="checkbox" name="NotifyErrors" @bind="_view.NotifyErrors" /> @Text["AlertNotifyErrors"]</label>
@@ -357,7 +360,7 @@
     }
     @if (_packageMade is { } made)
     {
-        <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)">@made</Notice>
+        <Notice Class="message ok" Dismissed="@(() => _packageMade = null)" About="@(made)" Stays="true">@made</Notice>
     }
 
     <SettingsFileCard View="_file" ExportAddress="export/server" Imported="Discard">
@@ -390,6 +393,8 @@
     private readonly List<string> _testNotices = [];
     private SettingsFileViewModel? _file;
     private bool _saved;
+    // Counted up at each save, so that "Saved" said again has its whole time to be read.
+    private int _saves;
     private PhoneAlertsCard? _phone;
     // Mounts connect and disconnect while the page is open.
     private static readonly TimeSpan Every = TimeSpan.FromSeconds(1);
@@ -577,6 +582,7 @@
     {
         var server = _view!.Save();
         var phone = _phone?.Save() ?? true;
+        _saves++;
         _saved = server && phone;
     }
 

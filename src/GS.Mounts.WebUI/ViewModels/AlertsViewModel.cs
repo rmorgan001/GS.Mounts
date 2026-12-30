@@ -136,8 +136,11 @@ public sealed class AlertsViewModel(IAlertService alerts)
     /// <summary>How many the Read list holds, narrowed likewise: the number on the Read button.</summary>
     public int ReadHere => alerts.All().Count(a => !Open(a) && Narrowed(a));
 
-    /// <summary>Which levels the counts below take in: every one, unless the page is a mount's own.</summary>
-    public Func<AlertSeverity, bool> Shows { get; set; } = _ => true;
+    /// <summary>
+    /// The mount whose notices the counts below take in, or 0 for the server's: on a mount's own pages, and on the
+    /// Notices page by the tab chosen there. Null for all.
+    /// </summary>
+    public int? CountsMount { get; set; }
 
     /// <summary>Unread critical notices: their badge.</summary>
     public int Criticals => Count(AlertSeverity.Critical);
@@ -152,7 +155,7 @@ public sealed class AlertsViewModel(IAlertService alerts)
     public int Infos => Count(AlertSeverity.Info);
 
     private int Count(AlertSeverity level) =>
-        alerts.All().Count(a => a.Unread && a.Severity == level && Shows(a.Severity));
+        alerts.All().Count(a => a.Unread && a.Severity == level && (CountsMount is null || (a.Slot ?? 0) == CountsMount));
 
     /// <summary>
     /// The unread critical notices, errors, warnings and information of each mount, and of the server with 0: the

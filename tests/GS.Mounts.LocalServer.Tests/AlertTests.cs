@@ -770,7 +770,8 @@ public sealed class AlertTests : IDisposable
     public async Task Every_page_has_the_badge_with_the_counts(string path)
     {
         Raise("e");
-        Raise("c", AlertSeverity.Critical, slot: null);
+        // The server's on a page of no mount; a mount's pages count that mount's notices alone.
+        Raise("c", AlertSeverity.Critical, slot: path.StartsWith("/mount/1", StringComparison.Ordinal) ? 1 : null);
         Raise("w", AlertSeverity.Warning);
 
         var page = await Page(path);
@@ -781,17 +782,17 @@ public sealed class AlertTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/mount/1/hand")]
-    [InlineData("/mount/1/actions")]
-    [InlineData("/mount/1/charts")]
-    [InlineData("/help")]
-    public async Task A_pop_out_s_notice_button_sends_the_notices_to_the_window_that_opened_it(string path)
+    [InlineData("/mount/1/hand", "gsmOpenNotices(1)")]
+    [InlineData("/mount/1/actions", "gsmOpenNotices(1)")]
+    [InlineData("/mount/1/charts", "gsmOpenNotices(1)")]
+    [InlineData("/help", "gsmOpenNotices()")]
+    public async Task A_pop_out_s_notice_button_sends_the_notices_to_the_window_that_opened_it(string path, string call)
     {
         Raise("e");
 
         var button = Regex.Match(await Page(path), "<button[^>]*class=\"alert-badge\"[^>]*>").Value;
 
-        button.ShouldContain("onclick=\"gsmOpenNotices()\"");
+        button.ShouldContain($"onclick=\"{call}\"");
         button.ShouldNotContain("aria-expanded");
     }
 
@@ -802,17 +803,19 @@ public sealed class AlertTests : IDisposable
     {
         var script = await Page("/_content/GS.Mounts.WebUI/theme.js");
 
-        var show = Regex.Match(script, @"window\.gsmShowNotices = function \(\) \{(.*?)\n    \};", RegexOptions.Singleline)
+        var show = Regex.Match(script, @"window\.gsmShowNotices = function \(slot\) \{(.*?)\n    \};", RegexOptions.Singleline)
             .Groups[1].Value;
         show.ShouldNotBeEmpty();
         show.ShouldNotContain("alert-badge");
         show.ShouldNotContain(".click()");
         show.ShouldContain("new URL('notices', document.baseURI)");
+        // The mount's own tab, where the pop-out is of a mount.
+        show.ShouldContain("notices.search = '?slot=' + slot");
         show.ShouldContain("navigateTo(notices.href)");
         show.ShouldContain("location.assign(notices.href)");
         // A pop-out asked by a pop-out of its own is not a main window, and opens one.
         show.ShouldContain(".alert-centre:not(.floating)");
-        script.ShouldContain("main.gsmShowNotices && main.gsmShowNotices()");
+        script.ShouldContain("main.gsmShowNotices && main.gsmShowNotices(slot)");
     }
 
     [Fact]

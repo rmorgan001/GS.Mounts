@@ -100,6 +100,12 @@ public sealed record ServerSettings
     public bool MarkReadOnClose { get; init; } = true;
 
     /// <summary>
+    /// The seconds after which a message at the foot of a page of no mount, saying something was done or why it was
+    /// not, goes by itself; 0 keeps it until it is closed. A mount's pages have their own, in its settings.
+    /// </summary>
+    public int CloseAfterSeconds { get; init; } = 15;
+
+    /// <summary>
     /// The master switch for the voice: off, no mount speaks, whatever its own voice setting says. Beeps are not
     /// affected.
     /// </summary>
