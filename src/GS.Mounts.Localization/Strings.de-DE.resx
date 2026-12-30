@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topozentrisch</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Parkposition</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Standard</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Nach dem Entparken nachführen</value></data>
   <data name="Limits" xml:space="preserve"><value>Grenzwerte</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Kleinste Höhe (°)</value></data>
@@ -1951,9 +1950,6 @@ Montierungen anhalten und beenden?</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Parkposition</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>Standard</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>Keine Daten</value>

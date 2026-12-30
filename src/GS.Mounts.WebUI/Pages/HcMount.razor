@@ -181,12 +181,12 @@ else
         <div class="hc-row">
             @if (parked)
             {
-                <button type="button" title="@Text["Unpark"]" class="hc-park" disabled="@(!connected)" @onclick="() => _confirm = PhoneAction.Unpark">@Text["Unpark"]<small>@ParkLabel()</small></button>
+                <button type="button" title="@Text["Unpark"]" class="hc-park" disabled="@(!connected)" @onclick="() => _confirm = PhoneAction.Unpark">@Text["Unpark"]<small>@_view.ParkName</small></button>
             }
             else
             {
                 <button type="button" title="@Text["HcParkHold"]" class="hc-park" data-hc-hold="ParkHold" data-hc-tap="ParkTap" data-hc-ms="1000"
-                        disabled="@(!connected || parking)">@(parking ? Text["HcParkTo", ParkLabel()] : Text["Park"])<small>@(parking ? "" : ParkLabel() + " · " + Text["HcParkHold"])</small></button>
+                        disabled="@(!connected || parking)">@(parking ? Text["HcParkTo", _view.ParkName] : Text["Park"])<small>@(parking ? "" : _view.ParkName + " · " + Text["HcParkHold"])</small></button>
             }
             <button type="button" title="@Text["Tracking"]" aria-pressed="@((snap?.Tracking ?? false).ToString().ToLowerInvariant())"
                     disabled="@(!connected || parked || parking || slewing)" @onclick="() => _confirm = snap is { Tracking: true } ? PhoneAction.TrackingOff : PhoneAction.TrackingOn">@Text["Tracking"]<small>@(snap is { Tracking: true } ? snap.TrackingRate.ToString() : Text["TrackingOff"])</small></button>
@@ -231,7 +231,7 @@ else
                 PhoneAction.SwitchMount => Text["HcConfirmSwitch", _switchTo].Value,
                 PhoneAction.Connect => Text[ConnectQuestion.Key(state.Choices)].Value,
                 PhoneAction.Disconnect => Text["ConfirmDisconnect"].Value,
-                PhoneAction.Park => Text["HcConfirmPark", ParkLabel()].Value,
+                PhoneAction.Park => Text["HcConfirmPark", _view.ParkName].Value,
                 PhoneAction.Unpark => Text["HcConfirmUnpark"].Value,
                 PhoneAction.TrackingOn => Text["HcConfirmTrackingOn"].Value,
                 _ => Text["HcConfirmTrackingOff"].Value
@@ -265,12 +265,13 @@ else
         @if (_picking)
         {
             <div class="hc-sheet" role="dialog" aria-label="@Text["HcParkPick"]">
-                @foreach (var position in _view.ParkPositions)
+                @foreach (var choice in _view.ParkChoices)
                 {
-                    var name = position.Name;
-                    <button type="button" title="@name" aria-pressed="@(name == _view.ParkName ? "true" : "false")" @onclick="() => Pick(name)">@name@(name == (state.Parking?.Name) ? "" : "")</button>
+                    var name = choice.Name;
+                    <button type="button" title="@name" aria-pressed="@(name == _view.ParkName ? "true" : "false")"
+                            @onclick="() => Pick(name)">@ParkText.Label(choice)</button>
                 }
-                @if (_view.ParkPositions.Count <= 1)
+                @if (_view.ParkChoices.Count == 1)
                 {
                     <p>@Text["HcOnlyOneParkPosition"]</p>
                 }
@@ -645,8 +646,6 @@ else
         _picking = false;
         if (Allowed()) Away(view => view.ChoosePark(name));
     }
-
-    private string ParkLabel() => _view?.ParkName is { Length: > 0 } name ? name : Text["HcDefault"].Value;
 
     private static string LinkClass(MountSnapshot? snap, bool stale) =>
         snap is null ? "bad" : stale || snap.Link != LinkState.Connected ? "wait" : "ok";

@@ -693,6 +693,92 @@ public sealed class HandControlPageTests : IDisposable
         (await Elements()).ShouldNotContain(e => e.Is("hc-sheet"));
     }
 
+    // The buttons of the open sheet, without its Close.
+    private async Task<List<TestRenderer.Element>> Sheet()
+    {
+        var all = await Elements();
+        var sheet = all.Single(e => e.Is("hc-sheet")).Inner;
+        return [.. all.Where(e => e.Name == "button" && e["title"] is { } title && title != "Close"
+                                  && sheet.Contains($"title=\"{title}\"", StringComparison.Ordinal))];
+    }
+
+    private const string AddMore = "More park positions can be added on the full pages.";
+
+    [Fact]
+    public async Task The_phones_park_picker_has_Default_first_with_its_degrees()
+    {
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        System.Net.WebUtility.HtmlDecode((await Elements()).Single(e => e.Is("hc-park")).Inner)
+            .ShouldContain("Default · Hold to park", Case.Sensitive);
+
+        await Call(page.ParkTap);
+
+        var positions = await Sheet();
+        positions.Select(e => e["title"]).ShouldBe(["Default", "Cover", "Flat"]);
+        System.Net.WebUtility.HtmlDecode(positions[0].Inner).ShouldBe("Default (90° / 90°)");
+        positions.Select(e => e["aria-pressed"]).ShouldBe(["true", "false", "false"]);
+        (await Html()).ShouldNotContain(AddMore);
+    }
+
+    [Fact]
+    public async Task Default_can_be_picked_again_on_the_phone()
+    {
+        Connect();
+        Real.ChoosePark("Flat");
+        _h.Settings.GetSlot(1).Park.Name.ShouldBe("Flat");
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+        await Call(page.ParkTap);
+
+        await _page.Fire((await Sheet()).Single(e => e["title"] == "Default"));
+
+        SessionHarness.Until(() => _h.Settings.GetSlot(1).Park.Name is null, "Default to be chosen");
+    }
+
+    [Fact]
+    public async Task With_only_Default_the_picker_says_where_to_add_more()
+    {
+        _h.Configure(1, s => s with { PhoneAccess = true, Park = new ParkSettings() });
+        Connect();
+        var page = await Open<HcMount>();
+        await Until(all => Pad(all, usable: true), "the pad");
+
+        await Call(page.ParkTap);
+
+        (await Sheet()).ShouldHaveSingleItem()["title"].ShouldBe("Default");
+        (await Html()).ShouldContain(AddMore);
+    }
+
+    // In German, where the word for a default is another: the name is not translated.
+    [Fact]
+    public async Task ReSync_on_the_phone_offers_Default_by_its_name_after_Home_and_sets_it()
+    {
+        bool StandsAt(double one, double two) => Real.Read().Snapshot is { } now
+            && Math.Abs(now.Axis1.Degrees - one) < 0.1 && Math.Abs(now.Axis2.Degrees - two) < 0.1;
+        System.Globalization.CultureInfo.CurrentUICulture = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+        Connect();
+        // The simulator starts at Default, so it is put somewhere else first.
+        Real.ReSync(false, "Flat");
+        SessionHarness.Until(() => StandsAt(45, 80), "the mount to stand at Flat");
+        await Open<HcActions>();
+        await Until(all => all.Any(e => e.Is("hc-act-resync") && !e.Attributes.ContainsKey("disabled")), "the page");
+        await _page.Fire((await Elements()).Single(e => e.Is("hc-act-resync")));
+        // Home is the first of the choices, which are the buttons with axis angles.
+        var parks = (await Elements()).Where(e => e.Name == "button" && e["title"]?.Contains(" · X ") == true)
+            .Skip(1).ToList();
+        parks.Select(e => e["title"]!.Split(": ")[^1])
+            .ShouldBe(["Default · X 90° Y 90°", "Cover · X 10° Y 20°", "Flat · X 45° Y 80°"]);
+
+        await _page.Fire(parks[0]);
+        await _page.Fire((await Elements()).Single(e => e.Name == "button" && e.Is("hc-yes")));
+        // The question comes after the sheet.
+        await _page.Fire((await Elements()).Last(e => e.Name == "button" && e.Is("hc-yes")));
+
+        SessionHarness.Until(() => StandsAt(90, 90), "the mount to stand at Default");
+    }
+
     [Fact]
     public async Task The_list_of_mounts_names_none_to_a_phone_that_is_no_longer_let_in()
     {

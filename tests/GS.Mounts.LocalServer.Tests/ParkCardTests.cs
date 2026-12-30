@@ -23,6 +23,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.DependencyInjection;
 using SlotSetup = GS.Mounts.LocalServer.Web.SlotSetup;
 using Shouldly;
@@ -183,7 +184,7 @@ public sealed class ParkCardTests : IDisposable
         view.Positions.Select(p => p.Name).ShouldBe(["Home"]);
         Saved.Name.ShouldBeNull();
         dash.Refresh();
-        dash.ParkName.ShouldBe("");
+        dash.ParkName.ShouldBe("Default");
     }
 
     // ---- Choose and park -------------------------------------------------------------------------------
@@ -201,6 +202,55 @@ public sealed class ParkCardTests : IDisposable
         Axes(dash).Axis1Degrees.ShouldBe(70, 0.1);
         Axes(dash).Axis2Degrees.ShouldBe(60, 0.1);
     }
+
+    // As the setup page shows it, and as Park does.
+    [Fact]
+    public void A_saved_choice_that_names_nothing_shows_as_Default_on_the_mount_page()
+    {
+        View(connected: false, Park("Cover", 70, 60));
+        var (panel, meddle) = MeddledPanel.Around(Directory.Panel(1));
+        meddle.Report = state => state with { Parking = state.Parking! with { Name = "Gone" } };
+
+        new MountDashboardViewModel(panel).ParkName.ShouldBe("Default");
+    }
+
+    [Fact]
+    public async Task ReSync_offers_Default_first_among_the_park_positions()
+    {
+        var (dash, _) = View(saved: [Park("Cover", 70, 60)]);
+        // The simulator starts at Default, so it is put somewhere else first.
+        dash.OpenReSync();
+        dash.ReSyncChoice = "park:Cover";
+        dash.ConfirmReSync();
+        dash.ErrorMessage.ShouldBeNull();
+        StandsAt(dash, 70, 60);
+        dash.OpenReSync();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        using var page = new TestRenderer(services);
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<ReSyncDialog>(0);
+            builder.AddComponentParameter(1, nameof(ReSyncDialog.View), dash);
+            builder.AddComponentParameter(2, nameof(ReSyncDialog.Slot), 1);
+            builder.CloseComponent();
+        });
+        var drawn = (await page.Read()).Elements;
+        var choices = drawn.Where(e => e.Name == "input").ToList();
+        choices.Select(e => e["value"]).ShouldBe(["home", "park:Default", "park:Cover"]);
+        var words = WebUtility.HtmlDecode(drawn.Where(e => e.Name == "label").ElementAt(1).Inner);
+        words.ShouldContain("Sync to park position: Default<", Case.Sensitive);
+        words.ShouldContain($"X {Number(90)}°");
+
+        await page.Fire(choices[1], "onchange", new ChangeEventArgs { Value = "park:Default" });
+        dash.ConfirmReSync();
+
+        dash.ErrorMessage.ShouldBeNull();
+        StandsAt(dash, 90, 90);
+    }
+
+    private void StandsAt(MountDashboardViewModel view, double one, double two) => SessionHarness.Until(
+        () => Axes(view) is var at && Math.Abs(at.Axis1Degrees - one) < 0.1 && Math.Abs(at.Axis2Degrees - two) < 0.1,
+        $"the mount to stand at {one}, {two}");
 
     [Fact]
     public void While_parked_the_position_in_use_cannot_be_chosen_away_changed_or_deleted()
@@ -384,8 +434,9 @@ public sealed class ParkCardTests : IDisposable
         var list = Regex.Match(actions, "<select[^>]*class=\"park-name\"[^>]*>(.*?)</select>",
             RegexOptions.Singleline);
         list.Success.ShouldBeTrue(actions);
-        list.Groups[1].Value.ShouldContain("Default");
-        list.Groups[1].Value.ShouldContain("Cover");
+        Regex.Matches(list.Groups[1].Value, "<option value=\"([^\"]*)\"[^>]*>([^<]*)</option>")
+            .Select(m => (m.Groups[1].Value, m.Groups[2].Value))
+            .ShouldBe([("Default", $"Default ({Number(90)}° / {Number(90)}°)"), ("Cover", "Cover")]);
         list.Index.ShouldBeLessThan(actions.IndexOf(">Park</button>", StringComparison.Ordinal));
         actions.ShouldContain(">Unpark</button>");
         page.ShouldNotContain("card-park");

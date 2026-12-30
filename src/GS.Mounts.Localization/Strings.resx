@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentric</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Park position</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Default</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Track after unpark</value></data>
   <data name="Limits" xml:space="preserve"><value>Limits</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Lowest altitude (°)</value></data>
@@ -1951,9 +1950,6 @@ Stop the mounts and exit?</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Park position</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>default</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>No data</value>

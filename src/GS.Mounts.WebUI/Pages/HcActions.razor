@@ -170,8 +170,7 @@ else
                 <h2>@Text["ReSync"]</h2>
                 <p>@Text["ReSyncNote"]</p>
                 @Choice(MountDashboardViewModel.ReSyncHome, Text["ReSyncHome"].Value + At(state.Home))
-                @Choice(MountDashboardViewModel.ReSyncUsualPark, Text["ReSyncPark"].Value + ": " + Text["DefaultPark"].Value + At(state.UsualPark))
-                @foreach (var park in _view.ParkPositions)
+                @foreach (var park in _view.ParkChoices)
                 {
                     @Choice(MountDashboardViewModel.ReSyncParkPrefix + park.Name, Text["ReSyncPark"].Value + ": " + park.Name + At(park.Position))
                 }
@@ -450,7 +449,7 @@ else
 
     // The axis positions a choice sets: X is axis 1 and Y axis 2, as the park card writes them.
     private static string At(AxisPosition? at) => at is { } there
-        ? $" · X {there.Axis1Degrees.ToString("0.##", CultureInfo.CurrentCulture)}° Y {there.Axis2Degrees.ToString("0.##", CultureInfo.CurrentCulture)}°"
+        ? $" · X {ParkText.Degrees(there.Axis1Degrees)} Y {ParkText.Degrees(there.Axis2Degrees)}"
         : "";
 
     private static string Number(long value) => value.ToString(CultureInfo.CurrentCulture);
