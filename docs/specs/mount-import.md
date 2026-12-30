@@ -21,7 +21,7 @@ since this replaces it; positions and limits are blocked between different kinds
 | Group | From another mount or a file |
 |---|---|
 | Site | The place, as values; linked to a matching saved site or saved as "Imported from <source>" |
-| Park | Park positions and the selected one, added to or replacing this mount's by name, and the home sensor positions. Not whether it is parked |
+| Park | Park positions and the selected one, added to or replacing this mount's by name (one called Default gets a number, see below), and the home sensor positions. Not whether it is parked |
 | Guiding | Guide rates, guide pulses and move rates |
 | Connection | The transport (port and speed, or address) |
 | Limits | Horizon and hour angle limits, largest sync, axis travel, and what happens at a limit |
@@ -66,7 +66,19 @@ anything of PEC, its step count's lineage and offset included (pec.md). Undo put
   park position. The preview shows the positions as they are saved, and says that they are turned. With nothing
   owed, or no hemisphere recorded, the import is as before. So is the setup wizard's draft: the wizard makes the
   turn in its draft, and saves only with the mount disconnected (setup-wizard.md).
-- Two park positions of one name are not imported.
+- Two park positions of one name are not imported. Two that are both called Default are, each with a number of its own
+  (changed 2026-12-29).
+- Changed 2026-12-29: Default is the name of the built-in park position (settings.md). A position that a file
+  has saved as "Default" is imported as "Default1", or the lowest number free in both the file and the target. If the target has a numbered one at the same angles, to 0.01 degrees and as they are saved on it, that one is
+  used, so the same import twice adds nothing. The chosen position, and a limit that parks there, follow. The preview
+  shows the new name.
+- An import never chooses Default (2026-12-29). A source with nothing chosen parks at Default, but that cannot be told
+  from never having chosen, so the target's own choice stays. A limit that parks at the built-in Default is imported
+  as it is, with or without the positions.
+- A file that holds a saved "Default", and in which a limit or the watchdog spells that name otherwise, is refused, as
+  for any park position that is not saved (2026-12-29).
+- A mount's file read whole onto a slot (`ISettingsFiles.ImportSlot`) replaces that slot's positions, so its "Default"
+  takes the lowest number free in the file alone (2026-12-29).
 - Added 2026-12-29: Apply refuses park positions and limits if the target's own park positions, by name or angle, have
   changed since the preview: the names the import gives were worked out beside those there were then.
 - The preview and log show everything a group changes, the limit actions' park positions and tracking limit included.
