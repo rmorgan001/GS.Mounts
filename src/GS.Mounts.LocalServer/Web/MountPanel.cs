@@ -81,7 +81,8 @@ public sealed class MountPanel(
         return new MountPanelState(
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Options.Capabilities,
-            mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
+            mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot),
+            session.SitePushes.Standing?.ClientName,
             slot.MoveRates, slot.GuidePulses, slot.Park, latitude,
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,

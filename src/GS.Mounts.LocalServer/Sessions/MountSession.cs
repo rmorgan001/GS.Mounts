@@ -523,10 +523,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>Takes up saved settings that can change under a connected mount.</summary>
     public void ApplySettings()
     {
-        // A link chosen again ends the notice that a client took it away.
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
-        if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
         ApplyToMount();
         // PEC switched off stops a curve playing; nothing else can then switch it off. Not waited for here.
         PecEngine? pec;
@@ -539,8 +537,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // when the stage has ended; everything else is taken up now.
     private void ApplyToMount() => _connection?.Apply(keepSite: DriftRunning);
 
-    /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
-    public string? SiteChangedBy { get; set; }
+    /// <summary>The sites that clients write, and the latest of them that still stands.</summary>
+    public SitePushes SitePushes { get; } = new(services, slot);
 
     /// <summary>The mount's own PPEC is not switched on or trained under a curve of the server's.</summary>
     public void RequireNoSoftwarePec()
@@ -779,6 +777,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // Outside the gate: the PEC engine saves settings under its own lock, and saving ends in a call that wants
         // this one, so disposing it while holding the gate could wait for ever.
         pec?.Dispose();
+        // Outside the gate too, for the same reason.
+        SitePushes.Dispose();
         Phd.Dispose();
         health?.Dispose();
         lock (_gate)

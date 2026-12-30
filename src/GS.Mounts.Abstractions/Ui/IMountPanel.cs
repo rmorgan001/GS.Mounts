@@ -36,7 +36,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Mode">Mechanical arrangement, or null when not connected.</param>
 /// <param name="Link">Link counters, or null when not connected.</param>
 /// <param name="Pulses">The latest guide pulses, oldest first.</param>
-/// <param name="SiteChangedBy">The client that changed the site, giving the slot its own copy, or null.</param>
+/// <param name="SiteChangedBy">The client whose change of the site still stands, or null.</param>
 /// <param name="MoveRates">The slot's rates for the direction buttons, in degrees a second.</param>
 /// <param name="GuidePulses">The slot's guide pulses.</param>
 /// <param name="Parking">The slot's park positions, the one chosen, and whether it is parked there.</param>

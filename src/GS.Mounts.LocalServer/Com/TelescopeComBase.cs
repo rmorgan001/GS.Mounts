@@ -598,14 +598,8 @@ public abstract class TelescopeComBase : ComObjectBase, ITelescopeV4, IDisposabl
             throw new ASCOM.InvalidOperationException(
                 $"The site of {SlotLabel.ChooserName(Slot)} cannot be changed while a drift alignment runs");
         Session.RequireNotHeld();
-        // Laid over the site as it is when saved, so that another value written meanwhile stays.
-        Context.Settings.UpdateSlot(Slot, s =>
-        {
-            var was = Present(s);
-            // The horizon belongs to the spot: it stays unless the client has moved the mount.
-            return s with { Site = SlotSite.Of(change(was).WithHorizonOf(was)) };
-        });
-        if (slot.Site?.Mode == SiteMode.Linked) Session.SiteChangedBy = $"ASCOM client {InstanceId}";
+        // The name is put on as it is saved, and not in the change: the checks above compare the name too.
+        Session.SitePushes.Change(InstanceId, Context.Settings, Present, change);
 
         CustomSite Present(SlotSettings of) =>
             Context.Sites?.OwnCopy(of.Site) ?? of.Site?.Custom ?? CustomSite.From(mount.Options.Site);

@@ -63,7 +63,12 @@ Added Dec 24, from the review.
 ## ASCOM SiteLatitude / SiteLongitude / SiteElevation setters
 - Per-slot setting allowClientSiteChanges (default true).
 - Client set on a Linked slot: slot becomes Custom (site values + the change); the shared site is never modified by
-  a client; dashboard shows "Site changed by <client>; now custom".
+  a client.
+- Whatever a client changes, on a Linked or a Custom slot, gives the copy the name "Site (MM-dd HH-mm-ss)", the
+  computer's local date and time (added Dec 30). Latitude, longitude and elevation come as three calls: the first that
+  changes something sets the name, and later changes by the same client within 60 seconds of it keep it. After that,
+  from another client, or once the site has been changed anywhere else, there is a new name.
+- The dashboard shows "Site changed by <client>; now custom" for as long as the slot's site is what the client left.
 - allowClientSiteChanges false: setters throw InvalidOperationException.
 - While a stage of the slot's drift alignment runs, a setter that would change the site throws InvalidOperationException
   too (added Dec 25); one that writes what is there already changes nothing, as ever, and is not refused.

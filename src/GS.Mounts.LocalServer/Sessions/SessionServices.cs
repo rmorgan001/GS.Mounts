@@ -33,6 +33,12 @@ public sealed record SessionServices
     /// <summary>The same clock as <see cref="Clock"/>, for Core.</summary>
     public required TimeProvider Time { get; init; }
 
+    /// <summary>
+    /// The clock of the sites that programs push; null uses <see cref="Time"/>. A test gives its own, as the mount
+    /// needs one that runs.
+    /// </summary>
+    public TimeProvider? SiteTime { get; init; }
+
     public required IHighResolutionWaiter Waiter { get; init; }
     public required ICelestialTransform Celestial { get; init; }
     public required IMonitor Monitor { get; init; }

@@ -138,7 +138,7 @@ public sealed class AlertWatcher : IDisposable
         if (_sites is not null && saved.Site is { Mode: SiteMode.Linked } site && _sites.Resolve(site) is null)
             now[AlertCatalog.SiteMissing(slot)] = new(AlertSeverity.Warning, slot, "Settings",
                 $"{name}'s site no longer exists; choose a site in its setup.");
-        if (session.SiteChangedBy is { } changer)
+        if (session.SitePushes.Standing?.ClientName is { } changer)
             now[AlertCatalog.SiteChanged(slot)] = new(AlertSeverity.Warning, slot, "Settings",
                 $"{name}'s site was changed by {changer}, which gave it a copy of its own.");
 

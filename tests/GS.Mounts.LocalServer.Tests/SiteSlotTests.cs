@@ -145,12 +145,15 @@ public sealed class SiteSlotTests : IDisposable
         telescope.SiteLatitude.ShouldBe(48);
         var site = _h.Settings.GetSlot(1).Site!;
         site.Mode.ShouldBe(SiteMode.Custom);
-        site.Custom!.ShouldBe(new CustomSite
+        PushedSiteName.Is(site.Custom!.Name).ShouldBeTrue(site.Custom.Name);
+        site.Custom.ShouldBe(new CustomSite
         {
-            Name = "Garden", LatitudeDeg = 48, LongitudeDeg = 13, ElevationM = 500
+            Name = site.Custom.Name, LatitudeDeg = 48, LongitudeDeg = 13, ElevationM = 500
         });
+        site.SiteBefore.ShouldBe(id);
         _h.Sites.Get(id)!.LongitudeDeg.ShouldBe(11); // the shared site is not the client's to change
-        Directory.Panel(1).Read().SiteChangedBy.ShouldNotBeNull().ShouldContain("ASCOM client");
+        _h.Slots[1].SitePushes.Standing!.ClientName.ShouldStartWith("ASCOM client");
+        Directory.Panel(1).Read().SiteChangedBy.ShouldNotBeNull().ShouldStartWith("ASCOM client");
     }
 
     [Fact]
@@ -163,8 +166,8 @@ public sealed class SiteSlotTests : IDisposable
 
         telescope.SiteLatitude.ShouldBe(52);
         telescope.SiteElevation.ShouldBe(80);
-        // It was the slot's own already, so there is nothing to tell.
-        Directory.Panel(1).Read().SiteChangedBy.ShouldBeNull();
+        // It was the slot's own already, and is told of all the same.
+        _h.Slots[1].SitePushes.Standing.ShouldNotBeNull();
     }
 
     // Applications often write the site on connecting; writing what is there already changes nothing.
@@ -193,7 +196,7 @@ public sealed class SiteSlotTests : IDisposable
         telescope.SiteElevation = 519;
 
         _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(id));
-        Directory.Panel(1).Read().SiteChangedBy.ShouldBeNull();
+        _h.Slots[1].SitePushes.Standing.ShouldBeNull();
     }
 
     [Theory]
