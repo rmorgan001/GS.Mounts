@@ -850,8 +850,11 @@ public sealed class MountPanel(
     public SlewPreview? PreviewSlew(EquatorialCoordinates target)
     {
         if (session.ActiveOrNull is not { } mount) return null;
-        var at = mount.State.Read();
-        return mount.Layer.PreviewSlew(target, measured: new AxisPosition(at.Axis1.Degrees, at.Axis2.Degrees));
+        return session.PreviewSlew(() =>
+        {
+            var at = mount.State.Read();
+            return mount.Layer.PreviewSlew(target, measured: new AxisPosition(at.Axis1.Degrees, at.Axis2.Degrees));
+        });
     }
 
     public bool WouldFlip(EquatorialCoordinates target) =>

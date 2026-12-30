@@ -23,6 +23,7 @@ using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
 using AscomInvalidOperation = ASCOM.InvalidOperationException;
 using AscomNotConnected = ASCOM.NotConnectedException;
@@ -239,6 +240,15 @@ public sealed class MountApiTests : IDisposable
         (refused.Side, refused.Reason, refused.Guarded, refused.Problem).ShouldBe(
             (-1, "", false, layer.SlewProblem(new EquatorialCoordinates(25, 40))));
         layer.Slewing.ShouldBeFalse();
+        // A fork makes no choice between sides.
+        new ApiGotoSide(layer.PreviewSlew(target), german: false).Reason.ShouldBe("");
+        // While the computer sleeps, in the words that a slew is refused with.
+        _h.Session().Suspend();
+        api.GetGotoSide(target.RightAscensionHours, target.DeclinationDegrees).Problem.ShouldBe(
+            Should.Throw<MountSuspendedException>(_h.Session().RequireNotHeld).Message);
+        // Asked as often as a program likes, it does not fill the log.
+        _h.Monitor.Records.ShouldNotContain(record =>
+            record.Method == nameof(IMountApi.GetGotoSide) && record.Type == MonitorType.Information);
     }
 
     [Fact]

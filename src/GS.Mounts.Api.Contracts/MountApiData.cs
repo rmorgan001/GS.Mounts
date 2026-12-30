@@ -93,12 +93,16 @@ namespace GS.Mounts.Api.Contracts
         [DispId(1)] int Side { get; }
 
         /// <summary>
-        /// Why that side, in the words of the session log's GotoSideDecision line, such as KeepCurrent; empty when the
-        /// slew would be refused.
+        /// Why that side, in the words of the session log's GotoSideDecision line, such as KeepCurrent. OutsideLimits
+        /// is no refusal: the target is outside the hour angle limits, where only one side can reach it. Empty when
+        /// the slew would be refused, and always for a mount that is not German equatorial, which has no choice.
         /// </summary>
         [DispId(2)] string Reason { get; }
 
-        /// <summary>The side was changed because the other would reach the meridian limit too soon.</summary>
+        /// <summary>
+        /// The side was changed because the other would reach the meridian limit too soon. Never so for a mount that is
+        /// not German equatorial.
+        /// </summary>
         [DispId(3)] bool Guarded { get; }
 
         /// <summary>Why the slew would be refused, or an empty string.</summary>

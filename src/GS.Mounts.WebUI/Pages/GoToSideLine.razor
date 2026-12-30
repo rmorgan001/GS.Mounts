@@ -9,13 +9,13 @@
 @code {
     private SlewPreview? _seen;
     // The coordinates it is of.
-    private (string, string) _of;
+    private (string RightAscension, string Declination) _of;
     private bool _looking, _again;
 
     [Parameter, EditorRequired]
     public MountDashboardViewModel View { get; set; } = default!;
 
-    private (string, string) Typed => (View.TargetRightAscension, View.TargetDeclination);
+    private (string RightAscension, string Declination) Typed => (View.TargetRightAscension, View.TargetDeclination);
 
     // Nothing is said of coordinates other than those in the boxes.
     private string Line => _of != Typed || _seen is not { } seen ? ""
@@ -40,7 +40,7 @@
             {
                 _again = false;
                 var (typed, view) = (Typed, View);
-                var seen = await Task.Run(view.PreviewGoTo);
+                var seen = await Task.Run(() => view.PreviewGoTo(typed.RightAscension, typed.Declination));
                 (_seen, _of) = (seen, typed);
                 StateHasChanged();
             }

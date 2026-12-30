@@ -168,12 +168,12 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     public void CloseGoTo() => GoToOpen = false;
 
     /// <summary>
-    /// What a slew to the target typed in the dialog would do; null when it cannot be read or that cannot be told.
-    /// Another command may hold it up, so it is not for the page's own thread.
+    /// What a slew to a target typed in the dialog would do; null when it cannot be read or that cannot be told.
+    /// Another command may hold it up, so it is not for the page's own thread, and is given what was typed as it began.
     /// </summary>
-    public SlewPreview? PreviewGoTo()
+    public SlewPreview? PreviewGoTo(string rightAscension, string declination)
     {
-        if (!TryNumber(TargetRightAscension, out var hours) || !TryNumber(TargetDeclination, out var degrees))
+        if (!TryNumber(rightAscension, out var hours) || !TryNumber(declination, out var degrees))
             return null;
         try
         {

@@ -732,6 +732,14 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         if (_held is { } reason) throw new MountSuspendedException(reason);
     }
 
+    /// <summary>
+    /// A look ahead at a slew that <see cref="Command(Action{PointingLayer})"/> would make: while the slot is taking no
+    /// commands it would be refused, for the reason given here.
+    /// </summary>
+    /// <param name="preview">Asks the pointing layer.</param>
+    public SlewPreview PreviewSlew(Func<SlewPreview> preview) =>
+        _held is { } reason ? SlewPreview.Refused(reason) : preview();
+
     /// <summary>Stops the mount at once, if there is one.</summary>
     public void EmergencyStop()
     {

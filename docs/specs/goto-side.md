@@ -713,3 +713,7 @@ wording there differs from the wording above, use the words there.
   position as the rest. It is not said from home or the pole, nor of a target at the pole, where the mount has no side.
   `GetGotoSide` does not give it: a program compares with `SideOfPier`. While the refusal of a pressed Slew is shown the
   line is not; a change in a box takes the refusal away and brings the line back (Task 12).
+- 2026-12-30: for a mount that is not German equatorial `GetGotoSide` gives an empty `Reason` and `Guarded` false, as no
+  choice between sides was made: `OutsideLimits`, which the preview holds, would read as a refusal. While the computer
+  sleeps or the server ends, the dialog and `GetGotoSide` give the reason a slew would then be refused with. A call of
+  `GetGotoSide` is not in the session log, as a program may ask as often as it likes (Task 12).

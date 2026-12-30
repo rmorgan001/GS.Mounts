@@ -127,6 +127,12 @@ public sealed class GotoSidePreviewTests : IDisposable
         // Two hours short of the meridian there is one way to point.
         await TypeRightAscension(-2);
         await LineBecomes(Words(here, "GoToCounterweightDown", "GoToReasonOutsideLimits"));
+
+        // One that would be refused has the reason in its place.
+        Layer.Tracking = false;
+        await TypeRightAscension(-1);
+        await LineBecomes(Layer.SlewProblem(
+            new EquatorialCoordinates(Angles.Normalize24(Layer.SiderealTimeHours + 1), 40)).ShouldNotBeNull());
         Layer.Slewing.ShouldBeFalse();
     }
 
@@ -159,7 +165,7 @@ public sealed class GotoSidePreviewTests : IDisposable
         await Type(1, "north");
 
         await LineBecomes("");
-        view.PreviewGoTo().ShouldBeNull();
+        view.PreviewGoTo(view.TargetRightAscension, view.TargetDeclination).ShouldBeNull();
         view.ErrorMessage.ShouldBeNull();
     }
 

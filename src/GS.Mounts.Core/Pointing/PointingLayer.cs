@@ -1355,16 +1355,15 @@ public sealed class PointingLayer : IDisposable
     public SlewPreview PreviewSlew(
         EquatorialCoordinates target, GotoSide? side = null, AxisPosition? measured = null)
     {
-        static SlewPreview Refused(string why) => new(why, PierSide.Unknown, false, null, false, null);
         try
         {
-            if (!Can.CanSlewAsync) return Refused("This mount cannot slew to coordinates");
+            if (!Can.CanSlewAsync) return SlewPreview.Refused("This mount cannot slew to coordinates");
             InRange(target.RightAscensionHours, 0, 24, "RightAscension");
             InRange(target.DeclinationDegrees, -90, 90, "Declination");
             lock (_commands)
             {
                 RequireIdle(nameof(SlewToCoordinatesAsync));
-                if (!_tracking) return Refused("Tracking must be on to slew to coordinates");
+                if (!_tracking) return SlewPreview.Refused("Tracking must be on to slew to coordinates");
                 var choice = GotoChoice(side);
                 var goal = SlewGoal.Equatorial(
                     _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, choice);
@@ -1375,7 +1374,7 @@ public sealed class PointingLayer : IDisposable
         catch (Exception e) when (e is SlewException or InvalidOperationException or ObjectDisposedException
                                       or RangeException)
         {
-            return Refused(e.Message);
+            return SlewPreview.Refused(e.Message);
         }
     }
 

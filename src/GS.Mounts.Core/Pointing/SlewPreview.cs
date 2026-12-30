@@ -32,4 +32,9 @@ namespace GS.Mounts.Core.Pointing;
 /// </param>
 public sealed record SlewPreview(
     string? Problem, PierSide Side, bool CounterweightUp, SideReason? Reason, bool Guarded, double? MinutesAhead,
-    bool TurnsOver = false);
+    bool TurnsOver = false)
+{
+    /// <summary>The preview of a GoTo that would be refused.</summary>
+    /// <param name="why">Why it would be.</param>
+    public static SlewPreview Refused(string why) => new(why, PierSide.Unknown, false, null, false, null);
+}

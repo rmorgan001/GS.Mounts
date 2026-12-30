@@ -89,11 +89,12 @@ public sealed class ApiPositions(MountSnapshot state) : IMountApiPositions
 
 [ComVisible(true), Guid(ComIds.ApiGotoSide)]
 [ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiGotoSide))]
-public sealed class ApiGotoSide(SlewPreview preview) : IMountApiGotoSide
+public sealed class ApiGotoSide(SlewPreview preview, bool german) : IMountApiGotoSide
 {
     public int Side => (int)preview.Side;
-    public string Reason => preview.Reason?.ToString() ?? "";
-    public bool Guarded => preview.Guarded;
+    // Only a German mount has a side chosen for it.
+    public string Reason => german ? preview.Reason?.ToString() ?? "" : "";
+    public bool Guarded => german && preview.Guarded;
     public string Problem => preview.Problem ?? "";
 }
 
