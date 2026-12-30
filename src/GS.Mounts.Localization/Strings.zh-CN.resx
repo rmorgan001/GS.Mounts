@@ -299,6 +299,10 @@
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>折叠或展开菜单</value></data>
   <data name="Menu" xml:space="preserve"><value>菜单</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>菜单项</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>勾选的项目会显示在菜单中。</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>捐助</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>选择左侧菜单显示哪些项目，对所有浏览器和桌面窗口都有效，以节省空间并清理不使用的项目。不会关闭任何功能：不在菜单中的页面仍可通过其地址、链接和导览打开，赤道仪也照常工作。未勾选的赤道仪在连接期间仍会显示。“设置”始终在菜单中。按“保存设置”后生效。</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>日间</value></data>
   <data name="Dark" xml:space="preserve"><value>深色</value></data>
@@ -1604,7 +1608,7 @@
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>删除为此位置保存的自定义每圈步数，改用赤道仪报告的步数。步数错误会使每次指向、停放位置和限位都出错。</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>删除自定义步数</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>按此设置，赤道仪越过限位后会继续运动。</value></data>
-  <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看总览页面上的警告。</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看“概览”页面上的警告。</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>触及限位</value>
   </data>
@@ -2170,7 +2174,7 @@
     <value>输入您的观测地点，并按图示将赤道仪放在初始位置。没有观测地点，赤道仪无法连接。</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>在左侧菜单中打开赤道仪并点击连接。手边没有赤道仪时，可先试用模拟器。</value>
+    <value>在左侧菜单中打开赤道仪，或在“概览”页面上点击它的名称，然后点击连接。手边没有赤道仪时，可先试用模拟器。</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>在您的天文软件中，选择下表中赤道仪名称下方列出的 ASCOM 望远镜，例如 ASCOM.GS.Mount1.Telescope。</value>
@@ -2199,7 +2203,7 @@
   <data name="TourShellColoursTitle" xml:space="preserve"><value>颜色</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>选择白天、深色、黄昏或夜间配色，也可以自定义。文字大小和语言在它旁边。</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>菜单</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>概览显示所有赤道仪，每台赤道仪都有自己的条目。观测地点、设置、通知和日志在其下方。顶部的箭头可把菜单折叠为图标。</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>默认情况下，菜单中依次是：显示所有赤道仪的“概览”，每台赤道仪各自的项目，然后是观测地点、设置、通知、日志和两个支持项目。顶部的箭头可把菜单折叠为图标。服务器设置中的“菜单项”可选择菜单显示的内容。</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>帮助</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>在单独的窗口中打开完整指南。</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>您的赤道仪</value></data>
@@ -2292,6 +2296,8 @@
   <data name="TourSettingsServerBody" xml:space="preserve"><value>语言、网页端口、网络访问、手机上手控的 PIN、安全（HTTPS）访问，以及日志保留的天数。端口或网络访问的更改要在服务器重启后生效，需要时页面会提示。</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>启动、导览和声音</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>“通知、语音、蜂鸣、时钟、托盘”这张卡片包含：服务器启动时和赤道仪首次连接时打开什么、服务器是否随 Windows 启动、导览和设置向导、语音播报和蜂鸣，以及电脑时钟的偏差。它还包含弹出提示和 Windows 通知的选择，通知导览中对此有说明。</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>菜单项</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>勾选的项目会显示在左侧菜单中。取消勾选不使用的项目，然后按“保存设置”。未勾选项目的页面仍可通过其地址打开，未勾选的赤道仪在连接期间仍会显示在菜单中。</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>更新</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>服务器是否每天检查新版本，以及是否提供预发布版本。卡片还会显示您选择跳过的版本，附带忘记该选择的按钮，以及上次检查的时间。</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>手机提醒</value></data>
@@ -2386,7 +2392,7 @@
   <data name="TourLogErrorTitle" xml:space="preserve"><value>错误日志</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… 只记录错误，这样无需读完整个会话就能找到问题。每条错误也在会话日志中，编号相同。它始终会被写入。</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>实时视图和图表日志</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存“监视器”所选内容，GSLiveLog… 保存实时视图显示的内容：细节多得多，因此文件也大。在“监视器”对话框中勾选“监视日志”，或在“日志”页顶部勾选“实时视图写入文件”之前，它们都是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。菜单中的“日志”页可读取所有这些，也包括实时视图。</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存“监视器”所选内容，GSLiveLog… 保存实时视图显示的内容：细节多得多，因此文件也大。在“监视器”对话框中勾选“监视日志”，或在“日志”页顶部勾选“实时视图写入文件”之前，它们都是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。“日志”页可读取所有这些，也包括实时视图。</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>设置的副本</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，供查看和技术支持使用。可以恢复的副本保存在设置旁边，位于 C:\ProgramData\GreenSwampMounts 的 BackupSettings 文件夹中，每个 GS.Mounts 版本各有一个文件夹。它们包含您的站点位置。</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>支持包</value></data>
@@ -3298,9 +3304,9 @@
   <data name="WizardStartOver" xml:space="preserve"><value>重新设置</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>选择其他赤道仪</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>通知</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>本赤道仪的页面和独立窗口上，角标和弹出消息显示哪些通知（任何赤道仪的通知）。“通知”页面和菜单计数保留全部通知。</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>本赤道仪的页面和独立窗口上，角标和弹出消息显示哪些通知（任何赤道仪的通知）。“通知”页面保留全部通知；菜单中有“通知”时，菜单计数也保留全部通知。</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>安全停止，例如到达限位或转动超时。不勾选时，它们不在本赤道仪的页面上显示，也不弹出。</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>未勾选“严重”：本赤道仪的页面和独立窗口将不会为安全停止或赤道仪可能仍在转动的情况显示角标或弹出消息。“通知”页面和菜单仍会显示。</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>未勾选“严重”：本赤道仪的页面和独立窗口将不会为安全停止或赤道仪可能仍在转动的情况显示角标或弹出消息。“通知”页面仍会显示；菜单中有“通知”时，菜单也会显示。</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>某项功能失败，例如转动或连接失败。</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>功能降级或操作被拒绝。只有在服务器设置中同时勾选“以弹出消息显示警告”时才会弹出。</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>值得知道的事项。计入角标，从不弹出。</value></data>

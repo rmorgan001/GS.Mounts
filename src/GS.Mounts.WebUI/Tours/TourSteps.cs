@@ -1,5 +1,6 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.WebUI.Tours;
 
@@ -160,6 +161,7 @@ public static partial class TourSteps
         new(".cards-all", "SettingsCards", "settings"),
         new("[data-card=\"server\"]", "SettingsServer", "settings"),
         new("[data-card=\"alerts\"]", "SettingsStartup", "settings"),
+        new("[data-card=\"menu\"]", "SettingsMenu", "settings"),
         new("[data-card=\"updates\"]", "SettingsUpdates", "settings"),
         new("[data-card=\"phone\"]", "SettingsPhone", "settings"),
         new("[data-card=\"gamepad\"]", "SettingsGamepad", "settings"),
@@ -361,6 +363,22 @@ public static partial class TourSteps
         var tab = Regex.Match(query ?? "", @"[?&]tab=([^&]*)").Groups[1].Value;
         return MainTab().IsMatch(path) && (tab.Length == 0 || tab == "main") ? ("mount", Mount) : ("window", Window);
     }
+
+    /// <summary>Points at one item of the left menu, by its name in <see cref="MenuItems"/>.</summary>
+    public static string MenuSelector(string name) => $".workspace > nav [data-menu=\"{name}\"]";
+
+    /// <summary>
+    /// The steps without those that point at an item the menu does not show. A step that points at a page stays, and so
+    /// does one that points at Settings, which always shows.
+    /// </summary>
+    /// <param name="steps">A tour's steps.</param>
+    /// <param name="shown">The items the menu shows, as <see cref="MenuItems.Shown"/> gives them.</param>
+    public static IReadOnlyList<TourStep> InMenu(IReadOnlyList<TourStep> steps, IReadOnlySet<string> shown) =>
+        [.. steps.Where(step => MenuPart().Match(step.Selector) is not { Success: true } item
+                                || item.Groups[1].Value is MenuItems.Settings || shown.Contains(item.Groups[1].Value))];
+
+    [GeneratedRegex("""\[data-menu="([^"]+)"\]""")]
+    private static partial Regex MenuPart();
 
     /// <summary>
     /// A topic about a tab of a mount's page, which the page shows only while the mount is connected: with no mount

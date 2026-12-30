@@ -299,6 +299,10 @@ Montierungen anhalten und beenden?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Einstellungen des Treibers {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Menü ein- oder ausklappen</value></data>
   <data name="Menu" xml:space="preserve"><value>Menü</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Menüeinträge</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü angezeigt.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Spende</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Legt fest, was das Menü links zeigt, in jedem Browser und im Desktop-Fenster, um Platz zu sparen und wegzuräumen, was Sie nicht benutzen. Nichts wird abgeschaltet: Eine Seite, die nicht darin steht, öffnet sich weiterhin über ihre Adresse sowie über Links und Rundgänge, und eine Montierung arbeitet weiter. Eine nicht angekreuzte Montierung erscheint trotzdem, solange sie verbunden ist. „Einstellungen“ steht immer im Menü. Zum Übernehmen „Einstellungen speichern“ drücken.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Tag</value></data>
   <data name="Dark" xml:space="preserve"><value>Dunkel</value></data>
@@ -2170,7 +2174,7 @@ Montierungen anhalten und beenden?</value></data>
     <value>Geben Sie Ihren Beobachtungsort ein und stellen Sie die Montierung wie im Bild in die Grundstellung. Ohne Standort kann sich eine Montierung nicht verbinden.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Öffnen Sie die Montierung im Menü links und klicken Sie auf Verbinden. Ohne Montierung probieren Sie zuerst den Simulator.</value>
+    <value>Öffnen Sie die Montierung im Menü links oder über ihren Namen auf der Seite Übersicht und klicken Sie auf Verbinden. Ohne Montierung probieren Sie zuerst den Simulator.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>Wählen Sie in Ihrem Astronomieprogramm das ASCOM-Teleskop, das unter dem Namen der Montierung in der Tabelle unten steht, zum Beispiel ASCOM.GS.Mount1.Telescope.</value>
@@ -2199,7 +2203,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Farben</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Wählen Sie die Farben Tag, Dunkel, Dämmerung oder Nacht oder gestalten Sie eigene. Schriftgröße und Sprache sind daneben.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Das Menü</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Übersicht zeigt alle Montierungen, und jede Montierung hat einen eigenen Eintrag. Standorte, Einstellungen, Meldungen und Protokolle stehen darunter. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Anfangs zeigt das Menü die Übersicht mit allen Montierungen, dann einen Eintrag für jede Montierung, dann Standorte, Einstellungen, Meldungen, Protokolle und die beiden Einträge zur Unterstützung. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt. Was das Menü zeigt, legen Sie in den Servereinstellungen unter „Menüeinträge“ fest.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Hilfe</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Öffnet die vollständige Anleitung in einem eigenen Fenster.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Ihre Montierungen</value></data>
@@ -2292,6 +2296,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Sprache, Webport, Netzwerkzugriff, die PIN für die Handsteuerung auf einem Telefon, gesicherter Zugriff (HTTPS) und wie viele Tage Protokolle aufbewahrt werden. Eine Änderung am Port oder am Netzwerkzugriff wirkt erst nach einem Neustart des Servers; die Seite sagt, wann das nötig ist.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Start, Führungen und Töne</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>Die Karte „Meldungen, Sprache, Signaltöne, Uhr, Infobereich“ enthält, was sich beim Start des Servers und beim ersten Verbinden einer Montierung öffnet, ob der Server mit Windows startet, die Führungen und die Einrichtungshilfe, die gesprochene Stimme und die Signaltöne sowie die Abweichung der Computeruhr. Sie enthält auch die Wahl der Pop-ups und Windows-Benachrichtigungen, die die Führung zu Meldungen beschreibt.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Menüeinträge</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü links angezeigt. Entfernen Sie den Haken bei denen, die Sie nicht benutzen, und drücken Sie dann „Einstellungen speichern“. Die Seite eines nicht angekreuzten Eintrags öffnet sich weiterhin über ihre Adresse, und eine nicht angekreuzte Montierung erscheint trotzdem im Menü, solange sie verbunden ist.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Aktualisierungen</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Ob der Server täglich nach einer neuen Version sucht und ob er auch Vorabversionen anbietet. Außerdem zeigt die Karte eine übersprungene Version mit einer Schaltfläche, diese Wahl zu vergessen, und wann zuletzt gesucht wurde.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Telefonmeldungen</value></data>
@@ -2386,7 +2392,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Das Fehlerprotokoll</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… enthält nur die Fehler, damit man ein Problem findet, ohne eine ganze Sitzung zu lesen. Jeder Fehler steht auch im Sitzungsprotokoll, mit derselben Nummer. Es wird immer geschrieben.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>Live-Ansicht- und Diagrammprotokolle</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… hält fest, was die Monitor-Auswahl ergibt, und GSLiveLog…, was die Live-Ansicht zeigt: viel mehr Einzelheiten und entsprechend groß. Beide sind aus, bis „Monitorprotokoll“ im Dialog Monitor oder „Live-Ansicht in Datei“ oben auf der Seite Protokolle angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle im Menü liest all diese, auch die Live-Ansicht.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… hält fest, was die Monitor-Auswahl ergibt, und GSLiveLog…, was die Live-Ansicht zeigt: viel mehr Einzelheiten und entsprechend groß. Beide sind aus, bis „Monitorprotokoll“ im Dialog Monitor oder „Live-Ansicht in Datei“ oben auf der Seite Protokolle angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle liest all diese, auch die Live-Ansicht.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Kopien Ihrer Einstellungen</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings enthält die neueste Kopie Ihrer Einstellungen und Orte, zum Ansehen und für den Support. Die Kopien, die sich wiederherstellen lassen, liegen bei den Einstellungen, im Ordner BackupSettings von C:\ProgramData\GreenSwampMounts, ein Ordner für jede Version von GS.Mounts. Sie enthalten Ihre Standorte.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Das Support-Paket</value></data>
@@ -3298,9 +3304,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Neu beginnen</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Andere Montierung wählen</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Meldungen</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>Welche Meldungen auf den Seiten und in den eigenen Fenstern dieser Montierung im Zähler und in den Einblendungen erscheinen, von jeder Montierung. Die Seite „Meldungen“ und der Zähler im Menü behalten alle.</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>Welche Meldungen auf den Seiten und in den eigenen Fenstern dieser Montierung im Zähler und in den Einblendungen erscheinen, von jeder Montierung. Die Seite „Meldungen“ behält alle, ebenso der Zähler im Menü, solange „Meldungen“ darin steht.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Ein Sicherheitsstopp, etwa eine erreichte Grenze oder ein abgelaufener Schwenk. Ohne Haken erscheinen sie auf den Seiten dieser Montierung nicht.</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Kritisch ist nicht angehakt: Die Seiten und eigenen Fenster dieser Montierung zeigen dann weder Zähler noch Einblendung für einen Sicherheitsstopp oder für eine Montierung, die sich vielleicht noch bewegt. Die Seite „Meldungen“ und das Menü zeigen sie weiterhin.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Kritisch ist nicht angehakt: Die Seiten und eigenen Fenster dieser Montierung zeigen dann weder Zähler noch Einblendung für einen Sicherheitsstopp oder für eine Montierung, die sich vielleicht noch bewegt. Die Seite „Meldungen“ zeigt sie weiterhin, ebenso das Menü, solange „Meldungen“ darin steht.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Etwas ist gescheitert, etwa ein Schwenk oder eine Verbindung.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Etwas ist eingeschränkt, oder eine Aktion wurde abgewiesen. Eingeblendet werden sie nur, wenn in den Servereinstellungen auch „Warnungen als Einblendung zeigen“ angehakt ist.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Gut zu wissen. Sie zählen im Zähler und werden nie eingeblendet.</value></data>

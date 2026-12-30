@@ -1157,6 +1157,10 @@ The menu is headed "GS Mounts". Each entry of the left menu has a drawn icon bes
 the icons, with the names as tooltips; each browser remembers the choice. A mount shows no "Mount n" text, which is
 its tooltip; a name the owner gave it shows beside the icon.
 
+**Added 2026-12-29:** the Menu Items card of the Settings page chooses which entries the menu shows, all to start
+with. A hidden mount shows while it is connected, Settings always; nothing but the menu changes
+(docs/specs/settings.md). The help, the quick start and the tours say so. Not yet tried by the owner.
+
 ## The Green Swamp look (owner, 2026-11-27)
 
 The header carries the colour switch of GS Point3D Web, Day, Dark, Dusk, Night and Custom, with its palettes, its

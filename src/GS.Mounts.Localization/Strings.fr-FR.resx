@@ -299,6 +299,10 @@ Arrêter les montures et quitter ?</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Réglages du pilote {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Réduire ou développer le menu</value></data>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Éléments du menu</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Les éléments cochés sont affichés dans le menu.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Don</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Choisit ce que montre le menu de gauche, dans tous les navigateurs et dans la fenêtre du bureau, pour gagner de la place et écarter ce que vous n’utilisez pas. Rien n’est désactivé : une page qui n’y figure pas s’ouvre toujours par son adresse, par les liens et par les visites guidées, et une monture continue de fonctionner. Une monture non cochée s’affiche quand même tant qu’elle est connectée. « Paramètres » est toujours dans le menu. Appuyez sur « Enregistrer les réglages » pour appliquer.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Jour</value></data>
   <data name="Dark" xml:space="preserve"><value>Sombre</value></data>
@@ -1604,7 +1608,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Supprime les pas par tour personnalisés enregistrés pour cet emplacement, pour utiliser ceux que la monture indique. Des pas faux rendent faux chaque pointage, position de parc et limite.</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Supprimer les pas personnalisés</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>Ainsi réglée, la monture continue au-delà d’une limite.</value></data>
-  <data name="WizardNotKept" xml:space="preserve"><value>Ces réglages ne sont pas écrits sur le disque et seront perdus à la fermeture du serveur : voir l’avertissement de la page d’ensemble.</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>Ces réglages ne sont pas écrits sur le disque et seront perdus à la fermeture du serveur : voir l’avertissement de la page Vue d’ensemble.</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>Limite atteinte</value>
   </data>
@@ -2170,7 +2174,7 @@ Arrêter les montures et quitter ?</value></data>
     <value>Saisissez votre site d'observation et placez la monture en position d'origine comme sur l'image. Une monture ne peut pas se connecter sans site.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Ouvrez la monture dans le menu de gauche et appuyez sur Connecter. Sans monture sous la main, essayez d'abord le simulateur.</value>
+    <value>Ouvrez la monture, dans le menu de gauche ou par son nom sur la page Vue d’ensemble, et appuyez sur Connecter. Sans monture sous la main, essayez d'abord le simulateur.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>Dans votre logiciel d'astronomie, choisissez le télescope ASCOM indiqué sous le nom de la monture dans le tableau ci-dessous, par exemple ASCOM.GS.Mount1.Telescope.</value>
@@ -2199,7 +2203,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Couleurs</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choisissez les couleurs jour, sombre, crépuscule ou nuit, ou créez les vôtres. La taille du texte et la langue sont à côté.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Le menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Vue d’ensemble montre toutes les montures et chacune a sa propre entrée. Sites, Paramètres, Notifications et Journaux sont en dessous. Les flèches du haut réduisent le menu à ses icônes.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Au départ, le menu contient Vue d’ensemble, qui montre toutes les montures, puis une entrée pour chaque monture, puis Sites, Paramètres, Notifications, Journaux et les deux entrées de soutien. Les flèches du haut réduisent le menu à ses icônes. Dans les paramètres du serveur, « Éléments du menu » choisit ce que montre le menu.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aide</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Ouvre le guide complet dans une fenêtre séparée.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Vos montures</value></data>
@@ -2292,6 +2296,8 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Langue, port web, accès réseau, PIN de la raquette sur un téléphone, accès sécurisé (HTTPS) et nombre de jours de journaux à conserver. Un changement de port ou d’accès réseau ne prend effet qu’au redémarrage du serveur, et la page indique quand il est nécessaire.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Démarrage, visites guidées et sons</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>La carte « Notifications, voix, bips, horloge, zone de notification » contient ce qui s’ouvre au démarrage du serveur et à la première connexion d’une monture, le démarrage avec Windows, les visites guidées et l’aide à la configuration, la voix parlée et les bips, ainsi que l’écart de l’horloge de l’ordinateur. Elle contient aussi les choix de fenêtres contextuelles et de notifications Windows que décrit la visite sur les notifications.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Éléments du menu</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Les éléments cochés sont affichés dans le menu de gauche. Décochez ceux que vous n’utilisez pas, puis appuyez sur « Enregistrer les réglages ». La page d’un élément décoché s’ouvre toujours par son adresse, et une monture décochée s’affiche quand même dans le menu tant qu’elle est connectée.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Mises à jour</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Si le serveur cherche chaque jour une nouvelle version, et s’il propose les préversions. La carte montre aussi une version que vous avez choisi d’ignorer, avec un bouton pour oublier ce choix, et la date de la dernière vérification.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Alertes sur téléphone</value></data>
@@ -2386,7 +2392,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Le journal d’erreurs</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… ne contient que les erreurs, pour trouver un problème sans lire toute une session. Chaque erreur figure aussi dans le journal de session, avec le même numéro. Il est toujours écrit.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>Les journaux de la vue en direct et des graphiques</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserve ce que le choix du Moniteur retient, et GSLiveLog… ce que la vue en direct affiche : beaucoup plus de détails, et donc volumineux. Ils sont désactivés tant que « Journal du moniteur » n’est pas coché dans la boîte Moniteur, ou « Vue en direct dans un fichier » en haut de la page Journaux. GSPlotChartLog… et GSPulsesChartLog… contiennent les chiffres derrière les graphiques. La page Journaux du menu lit tout cela, la vue en direct aussi.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserve ce que le choix du Moniteur retient, et GSLiveLog… ce que la vue en direct affiche : beaucoup plus de détails, et donc volumineux. Ils sont désactivés tant que « Journal du moniteur » n’est pas coché dans la boîte Moniteur, ou « Vue en direct dans un fichier » en haut de la page Journaux. GSPlotChartLog… et GSPulsesChartLog… contiennent les chiffres derrière les graphiques. La page Journaux lit tout cela, la vue en direct aussi.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies de vos paramètres</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contient la copie la plus récente de vos paramètres et sites, pour la consulter et pour l’assistance. Les copies que l’on peut remettre en place sont gardées à côté des paramètres, dans le dossier BackupSettings de C:\ProgramData\GreenSwampMounts, un dossier pour chaque version de GS.Mounts. Elles contiennent l’emplacement de vos sites.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Le paquet d’assistance</value></data>
@@ -3298,9 +3304,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Recommencer</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Choisir une autre monture</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notifications</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>Les notifications montrées par le compteur et les messages sur les pages et fenêtres de cette monture, quelle que soit la monture concernée. La page Notifications et le compteur du menu les gardent toutes.</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>Les notifications montrées par le compteur et les messages sur les pages et fenêtres de cette monture, quelle que soit la monture concernée. La page Notifications les garde toutes, et le compteur du menu aussi tant que Notifications y figure.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Un arrêt de sécurité, comme une limite atteinte ou un pointage expiré. Décochées, elles ne s’affichent pas sur les pages de cette monture.</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critique est décoché : les pages et fenêtres de cette monture n’afficheront ni compteur ni message pour un arrêt de sécurité, ou pour une monture qui bouge peut-être encore. La page Notifications et le menu les montrent toujours.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critique est décoché : les pages et fenêtres de cette monture n’afficheront ni compteur ni message pour un arrêt de sécurité, ou pour une monture qui bouge peut-être encore. La page Notifications les montre toujours, et le menu aussi tant que Notifications y figure.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Quelque chose a échoué, comme un pointage ou une connexion.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Un fonctionnement est dégradé ou une action a été refusée. Elles ne surgissent que si « Afficher les avertissements en messages » est aussi coché dans les paramètres du serveur.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Bon à savoir. Comptées par le compteur ; elles ne surgissent jamais.</value></data>
