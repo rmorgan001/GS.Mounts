@@ -1207,8 +1207,8 @@
   <data name="TipLongitude" xml:space="preserve"><value>赤道仪位于格林尼治以东的度数；西经为负值。以度分秒输入时会换算为度。</value></data>
   <data name="TipElevation" xml:space="preserve"><value>观测地点的海拔高度（米）。</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>观测地点的常见气温，用于大气折射修正。-50 至 60 °C，可用 °C 或 °F 显示。</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>这组值的名称。“另存为新地点”可将其保存为其他赤道仪可共享的地点。</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>允许 ASCOM 应用程序向本赤道仪写入不同的地点。赤道仪将获得自己的副本；已保存的地点不会被更改。</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>这组值的名称。“保存为新地点”可将其保存为其他赤道仪可共享的地点。由应用程序写入的地点以日期和时间命名。</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>允许 ASCOM 应用程序向本赤道仪写入不同的地点。赤道仪将获得自己的副本，以日期和时间命名，并有通知说明；如果之前使用过已保存地点，通知中有按钮可返回该地点。已保存的地点不会被更改。</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>ASCOM 应用程序与赤道仪交换的坐标：站心坐标（当前历元，从观测点看）或 J2000。</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>在与 J2000 坐标相互换算时考虑大气折射。使用站心坐标时无效。</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>由服务器电脑语音播报本赤道仪的动作，例如停放、转向、跟踪和错误。</value></data>
@@ -2840,7 +2840,7 @@
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>高级</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>位置跳变容许值和驱动程序自带的高级设置。“恢复默认值”会把它们还原，驱动程序的设置会在单独的对话框中打开。</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>观测地点</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。应用程序写入的地点以日期和时间命名，几秒后会被检查，您可以通过赤道仪页面上的通知返回之前使用的已保存地点。</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>望远镜</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>ASCOM 程序看到的这台赤道仪的名称和说明。保持原样即可使用通常的名称。</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>赤道仪功能</value></data>

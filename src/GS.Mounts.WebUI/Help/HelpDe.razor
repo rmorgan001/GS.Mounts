@@ -193,11 +193,18 @@
         <ul>
             <li>Eine Montierung mit einem <strong>gespeicherten Standort</strong> folgt jeder Änderung daran.</li>
             <li><strong>Eigener</strong> gibt der Montierung eigene Werte. <strong>Als neuen Standort
-                speichern</strong> macht daraus einen gespeicherten Standort und verknüpft die Montierung damit.</li>
+                speichern</strong> macht daraus einen gespeicherten Standort und verknüpft die Montierung damit. Ist der Name aus Datum und Uhrzeit gebildet und schon vergeben, wird eine Zahl angehängt.</li>
             <li>Ein verwendeter Standort wird nur gelöscht, wenn Sie den Montierungen eine eigene Kopie geben.</li>
-            <li>Ist <strong>Anwendungen dürfen den Standort ändern</strong> angehakt und schreibt eine
-                ASCOM-Anwendung einen anderen Standort, erhält die Montierung eine eigene Kopie. Gespeicherte Standorte
-                ändern Anwendungen nie.</li>
+            <li>Ist <strong>Anwendungen dürfen den Standort ändern</strong> in der <strong>Einrichtung</strong> einer Montierung angehakt, kann eine ASCOM-Anwendung dieser Montierung einen anderen Standort geben. Die Montierung verwendet dann eine eigene Kopie, benannt nach Datum und Uhrzeit, etwa Site (12-29 16-42-05), und eine Meldung auf der Seite der Montierung weist darauf hin. Die Montierung ist gelb, bis Sie die Meldung gelesen haben. Gespeicherte Standorte ändern Anwendungen nie. Was dann geschieht und was Sie tun können:
+                <ul>
+                    <li>Etwa fünf Sekunden nach dem letzten Wert der Anwendung wird der Standort geprüft. Ist es derselbe Ort wie ein gespeicherter Standort (auf etwa 30 m und 1 m Höhe genau), wird die Montierung mit diesem verknüpft, sobald ein laufender Schwenk oder eine Drift-Ausrichtung beendet ist. Die Meldung nennt dann den gespeicherten Standort und färbt die Montierung nicht mehr gelb.</li>
+                    <li>Liegt der Standort mehr als 50 km vom vorigen entfernt, bei 0, 0 oder hat er eine Länge, deren Vorzeichen vertauscht scheint, bittet die Meldung Sie, ihn zu prüfen, und erscheint wieder, wenn Sie sie geschlossen hatten. Die Montierung verwendet den Standort trotzdem, und mit einem falschen Standort können Schwenks und Grenzen falsch sein.</li>
+                    <li>Ist der Standort falsch, drücken Sie <strong>Vorigen Standort verwenden</strong> in der Meldung: Die Montierung kehrt zum gespeicherten Standort zurück, den sie davor verwendet hat, und die Meldung und ihre gelbe Färbung enden. Die Schaltfläche ist gesperrt, während die Montierung schwenkt oder geparkt ist oder eine Drift-Ausrichtung läuft.</li>
+                    <li>Hat die Meldung keine solche Schaltfläche oder ist sie nach einem Neustart des Servers verschwunden, wählen Sie den gespeicherten Standort in der <strong>Einrichtung</strong> der Montierung und drücken Sie <strong>Einstellungen speichern</strong>. Ist die Montierung noch gelb, markieren Sie die Meldung auf der Seite <strong>Meldungen</strong> als gelesen.</li>
+                    <li>Ist der Standort richtig und möchten Sie ihn für später behalten, drücken Sie <strong>Als neuen Standort speichern</strong> in der <strong>Einrichtung</strong> der Montierung.</li>
+                    <li>Damit es nicht wieder geschieht, stellen Sie in der Anwendung den richtigen Standort ein, oder entfernen Sie den Haken bei <strong>Anwendungen dürfen den Standort ändern</strong> und drücken Sie <strong>Einstellungen speichern</strong>: Die Anwendung erhält dann einen Fehler, wenn sie einen Standort schreibt.</li>
+                </ul>
+            </li>
             <li>Die Koordinaten in der Tabelle und <strong>In Google Maps anzeigen</strong> im Formular öffnen den Ort in einem neuen Tab in Google Maps. Erst beim Klick wird etwas an Google gesendet.</li>
             <li>Ein gespeicherter Standort kann einen <strong>Horizont</strong> haben: wie hoch Bäume, Gebäude oder Hügel in jeder Richtung stehen, als Tabelle von Azimut- und Höhenpunkten mit Diagramm oder aus einer Textdatei mit Azimut-Höhe-Zeilen gelesen und in eine solche geschrieben. Die Driftmethode nutzt ihn, um den östlichen oder westlichen Stern zu wählen. Eine Montierung mit eigenen Werten hat einen ebenen Horizont, es sei denn, sie steht noch dort, wo ihr gespeicherter Standort war: dann behält sie dessen Horizont.</li>
         </ul>

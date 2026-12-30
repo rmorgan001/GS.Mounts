@@ -185,10 +185,18 @@
         <ul>
             <li>A mount set to a <strong>saved site</strong> follows any change you make to it.</li>
             <li><strong>Custom</strong> gives the mount its own values. <strong>Save as new site</strong> turns them
-                into a saved site and links the mount to it.</li>
+                into a saved site and links the mount to it. If the name is one made from the date and time and is already taken, a number is added to it.</li>
             <li>A site in use is not deleted unless you choose to give those mounts their own copy.</li>
-            <li>If <strong>Let applications change the site</strong> is ticked and an ASCOM application writes a
-                different site, the mount gets its own copy. Saved sites are never changed by applications.</li>
+            <li>If <strong>Let applications change the site</strong> is ticked in a mount’s <strong>Setup</strong>, an ASCOM application can give that mount a different site. The mount then uses a copy of its own, named after the date and time, such as Site (12-29 16-42-05), and a notice on the mount’s page says so. The mount is amber until you have read the notice. Applications never change saved sites. What happens next, and what you can do:
+                <ul>
+                    <li>About five seconds after the application’s last value, the site is checked. If it is the same place as a saved site (within about 30 m, and 1 m in elevation), the mount is linked to that saved site, once any slew or drift alignment has ended. The notice then names the saved site, and no longer turns the mount amber.</li>
+                    <li>If the site has moved more than 50 km, is at 0, 0 or has a longitude that looks reversed, the notice asks you to check it, and comes back if you had closed it. The mount uses the site all the same, and with a wrong site its slews and limits can be wrong.</li>
+                    <li>If the site is wrong, press <strong>Go back</strong> in the notice: the mount returns to the saved site it used before, and the notice and its amber colour end. The button is off while the mount is slewing or parked, or a drift alignment is running.</li>
+                    <li>If the notice has no such button, or is gone because the server was restarted, choose the saved site in the mount’s <strong>Setup</strong> and press <strong>Save settings</strong>. If the mount is still amber, mark the notice read on the <strong>Notices</strong> page.</li>
+                    <li>If the site is right and you want to keep it for later, press <strong>Save as new site</strong> in the mount’s <strong>Setup</strong>.</li>
+                    <li>To stop it happening again, set the right site in the application, or untick <strong>Let applications change the site</strong> and press <strong>Save settings</strong>: the application then gets an error when it writes a site.</li>
+                </ul>
+            </li>
             <li>The coordinates in the table, and <strong>Show on Google Maps</strong> in the form, open the place in Google Maps in a new tab. Nothing is sent to Google until you click.</li>
             <li>A saved site can have a <strong>horizon</strong>: how high trees, buildings or hills stand in each direction, as a table of azimuth and altitude points with a plot, or read from and written to a plain text file of azimuth and altitude lines. The drift alignment uses it to choose the east or west star. A mount with its own custom values has a flat horizon, unless it has stayed where its saved site was: it then keeps that site’s horizon.</li>
         </ul>

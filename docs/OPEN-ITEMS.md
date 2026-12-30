@@ -189,7 +189,8 @@ phone's PIN was accepted 42 seconds later, and it is on in every settings copy a
   with no restart between. The pop-up of #119 says so at that moment; 0.1.12 does not have it.
 - **The site.** ConformU's test of writing the latitude and longitude made mount 1's site a copy of its own, no
   longer linked to the saved site, and raised the notice that says so. The values are as before. Choose the site
-  again in the mount's Setup to link it.
+  again in the mount's Setup to link it. *Since 2026-12-30 (branch `pushed-site`) a push that ends at the saved site's
+  own values links the mount to it again by itself, about five seconds after the last one.*
 - **DeviceState took 0.119 s**, against ConformU's 0.1 s, once: the first call after connecting. See the second
   run, above.
 - `DriverVersion` is "0.1": ASCOM asks for the major and minor numbers only.

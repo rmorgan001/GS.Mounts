@@ -1207,8 +1207,8 @@ Fermare le montature e uscire?</value></data>
   <data name="TipLongitude" xml:space="preserve"><value>Quanto a est di Greenwich si trova la montatura, in gradi; l’ovest è negativo. Gradi, primi e secondi digitati vengono convertiti.</value></data>
   <data name="TipElevation" xml:space="preserve"><value>L’altitudine del sito sul livello del mare, in metri.</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>La temperatura abituale dell’aria sul sito, usata per la rifrazione. Da -50 a 60 °C, in °C o °F.</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>Un nome per questi valori. Salvandoli come nuovo sito diventano un sito che altre montature possono condividere.</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>Consente a un’applicazione ASCOM di scrivere un sito diverso in questa montatura, che ne riceve una copia propria; i siti salvati non cambiano mai.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>Un nome per questi valori. Salvandoli come nuovo sito diventano un sito che altre montature possono condividere. Un sito scritto da un’applicazione prende il nome da data e ora.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Consente a un’applicazione ASCOM di scrivere un sito diverso in questa montatura, che ne riceve una copia propria, con il nome preso da data e ora; una notifica lo segnala, con un pulsante per tornare al sito salvato usato prima, se c’era. I siti salvati non cambiano mai.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>Le coordinate scambiate tra le applicazioni ASCOM e la montatura: topocentriche (di oggi, viste dal sito) o J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Tiene conto della deviazione della luce nell’aria nelle conversioni da e verso J2000. Non ha effetto con coordinate topocentriche.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Il computer server annuncia ciò che fa questa montatura: parcheggio, puntamento, inseguimento, errori e così via.</value></data>
@@ -2840,7 +2840,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Avanzate</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>La tolleranza di salto di posizione e le impostazioni avanzate del driver. «Ripristina i valori predefiniti» le rimette com’erano, e le impostazioni del driver si aprono in una finestra a parte.</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>Sito di osservazione</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>Dove si trova la montatura: scegli un sito salvato, oppure inserisci tu latitudine, longitudine, altitudine e temperatura. «Salva come nuovo sito» li conserva per altre montature, e puoi lasciare che le applicazioni cambino il sito.</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Dove si trova la montatura: scegli un sito salvato, oppure inserisci tu latitudine, longitudine, altitudine e temperatura. «Salva come nuovo sito» li conserva per altre montature, e puoi lasciare che le applicazioni cambino il sito. Un sito scritto da un’applicazione prende il nome da data e ora e viene controllato qualche secondo dopo, e una notifica sulla pagina della montatura ti permette di tornare al sito salvato usato prima.</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Telescopio</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>Il nome e la descrizione che i programmi ASCOM vedono per questa montatura. Lasciali come sono per usare il nome abituale.</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>Capacità della montatura</value></data>

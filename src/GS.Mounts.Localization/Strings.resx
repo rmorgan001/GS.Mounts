@@ -1207,8 +1207,8 @@ Stop the mounts and exit?</value></data>
   <data name="TipLongitude" xml:space="preserve"><value>How far east of Greenwich the mount stands, in degrees; west is negative. Degrees, minutes and seconds typed here are turned into degrees.</value></data>
   <data name="TipElevation" xml:space="preserve"><value>Height of the site above sea level, in metres.</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>The usual air temperature at the site, used to allow for refraction. -50 to 60 °C, shown in °C or °F.</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>A name for these values. Save as new site turns them into a saved site that other mounts can share.</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>Lets an ASCOM application write a different site to this mount. The mount then gets its own copy; saved sites are never changed.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>A name for these values. Save as new site turns them into a saved site that other mounts can share. A site that an application wrote is named after the date and time.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Lets an ASCOM application write a different site to this mount. The mount then gets its own copy, named after the date and time, and a notice says so, with a button to go back to the saved site used before, if there was one. Saved sites are never changed.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>The coordinates ASCOM applications exchange with the mount: Topocentric (of today, as seen from the site) or J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Allows for the air bending light when converting coordinates from and to J2000. It has no effect while the coordinates are topocentric.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Has the server’s computer say what this mount does, such as parking, slewing, tracking and errors.</value></data>
@@ -2840,7 +2840,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Advanced</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>The position jump allowance and the driver’s own advanced settings. “Reset to defaults” puts them back, and the driver’s settings open in a dialog of their own.</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>Observing site</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>Where the mount stands: choose a saved site, or enter the latitude, longitude, elevation and temperature yourself. “Save as new site” keeps them for other mounts, and you can let applications change the site.</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Where the mount stands: choose a saved site, or enter the latitude, longitude, elevation and temperature yourself. “Save as new site” keeps them for other mounts, and you can let applications change the site. A site that an application writes is named after the date and time and checked a few seconds later, and a notice on the mount's page lets you go back to the saved site used before.</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Telescope</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>The name and description that ASCOM programs see for this mount. Leave them as they are to use the usual name.</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>Mount abilities</value></data>

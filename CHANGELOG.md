@@ -29,6 +29,7 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Setup wizard:** it offers Default, and no longer changes a mount that parks there to a saved position.
 - **Imports:** a park position called Default in GSServer or in an exported file is imported as Default1, or the next free number. An import of park positions or limits is refused if the mount's park positions have changed since its preview: read the settings again.
 - **Voice:** parking says where: "parked at Default". Setting the park position gives its name too: "park position Default1 set".
+- **A site changed by a program:** the mount's own copy is now named after the date and time, such as Site (12-29 16-42-05), instead of keeping the saved site's name. Five seconds after the program's last value it is checked. If it is the same place as a saved site, the mount is linked to that site, once any slew or drift alignment has ended. If it moved over 50 km, is at 0, 0 or has a longitude that looks reversed, the notice asks you to check it. The notice now also shows on a mount that already had its own values, has a **Go back** button to the saved site used before, and names the setting that stops programs from changing the site. The mount is no longer amber once its site has matched a saved one, or you have gone back or changed the site on a page. **Save as new site** adds a number if a name made from the date and time is taken.
 
 ### Fixed
 

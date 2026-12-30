@@ -192,11 +192,18 @@
         <ul>
             <li>Une monture réglée sur un <strong>site enregistré</strong> suit toute modification de celui-ci.</li>
             <li><strong>Personnalisé</strong> donne à la monture ses propres valeurs. <strong>Enregistrer comme nouveau
-                site</strong> en fait un site enregistré et y relie la monture.</li>
+                site</strong> en fait un site enregistré et y relie la monture. Si le nom est formé de la date et de l’heure et déjà pris, un numéro y est ajouté.</li>
             <li>Un site utilisé n’est supprimé que si vous choisissez de donner à ces montures leur propre copie.</li>
-            <li>Si <strong>Laisser les applications modifier le site</strong> est coché et qu’une application ASCOM
-                écrit un site différent, la monture reçoit sa propre copie. Les applications ne modifient jamais les
-                sites enregistrés.</li>
+            <li>Si <strong>Laisser les applications modifier le site</strong> est coché dans la <strong>Configuration</strong> d’une monture, une application ASCOM peut donner un autre site à cette monture. La monture utilise alors sa propre copie, nommée d’après la date et l’heure, par exemple Site (12-29 16-42-05), et une notification sur la page de la monture le signale. La monture est orange jusqu’à ce que vous ayez lu la notification. Les applications ne modifient jamais les sites enregistrés. Ce qui se passe ensuite, et ce que vous pouvez faire :
+                <ul>
+                    <li>Environ cinq secondes après la dernière valeur de l’application, le site est vérifié. S’il s’agit du même lieu qu’un site enregistré (à environ 30 m près, et à 1 m près en altitude), la monture est reliée à ce site enregistré, une fois terminé tout pointage ou alignement par dérive. La notification nomme alors le site enregistré et ne colore plus la monture en orange.</li>
+                    <li>Si le site s’est déplacé de plus de 50 km, est à 0, 0 ou a une longitude qui semble inversée, la notification vous demande de le vérifier, et revient si vous l’aviez fermée. La monture utilise quand même le site, et avec un site faux ses pointages et ses limites peuvent être faux.</li>
+                    <li>Si le site est faux, appuyez sur <strong>Revenir au site précédent</strong> dans la notification : la monture revient au site enregistré qu’elle utilisait avant, et la notification et sa couleur orange prennent fin. Le bouton est désactivé pendant que la monture pointe ou est parquée, ou pendant un alignement par dérive.</li>
+                    <li>Si la notification n’a pas ce bouton, ou a disparu parce que le serveur a été redémarré, choisissez le site enregistré dans la <strong>Configuration</strong> de la monture et appuyez sur <strong>Enregistrer les réglages</strong>. Si la monture est encore orange, marquez la notification comme lue sur la page <strong>Notifications</strong>.</li>
+                    <li>Si le site est juste et que vous voulez le garder pour plus tard, appuyez sur <strong>Enregistrer comme nouveau site</strong> dans la <strong>Configuration</strong> de la monture.</li>
+                    <li>Pour que cela ne se reproduise pas, réglez le bon site dans l’application, ou décochez <strong>Laisser les applications modifier le site</strong> et appuyez sur <strong>Enregistrer les réglages</strong> : l’application reçoit alors une erreur quand elle écrit un site.</li>
+                </ul>
+            </li>
             <li>Les coordonnées du tableau, et <strong>Afficher dans Google Maps</strong> dans le formulaire, ouvrent le lieu dans Google Maps dans un nouvel onglet. Rien n’est envoyé à Google avant le clic.</li>
             <li>Un site enregistré peut avoir un <strong>horizon</strong> : la hauteur des arbres, bâtiments ou collines dans chaque direction, sous forme d’un tableau de points azimut et hauteur avec un graphique, ou lu depuis et écrit dans un fichier texte de lignes azimut et hauteur. L’alignement par dérive s’en sert pour choisir l’étoile à l’est ou à l’ouest. Une monture avec ses propres valeurs a un horizon plat, sauf si elle est restée là où se trouvait son site enregistré : elle garde alors l’horizon de ce site.</li>
         </ul>

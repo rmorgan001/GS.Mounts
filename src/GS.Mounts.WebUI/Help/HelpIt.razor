@@ -192,11 +192,18 @@
         <ul>
             <li>Una montatura impostata su un <strong>sito salvato</strong> segue ogni modifica del sito.</li>
             <li><strong>Personalizzato</strong> dà alla montatura valori propri. <strong>Salva come nuovo sito</strong>
-                li trasforma in un sito salvato e vi collega la montatura.</li>
+                li trasforma in un sito salvato e vi collega la montatura. Se il nome è formato da data e ora ed è già in uso, vi viene aggiunto un numero.</li>
             <li>Un sito in uso non viene eliminato, a meno di dare a quelle montature una copia propria.</li>
-            <li>Se <strong>Consenti alle applicazioni di cambiare il sito</strong> è selezionato e un’applicazione ASCOM
-                scrive un sito diverso, la montatura riceve una copia propria. Le applicazioni non modificano mai i siti
-                salvati.</li>
+            <li>Se <strong>Consenti alle applicazioni di cambiare il sito</strong> è selezionato nella <strong>Configurazione</strong> di una montatura, un’applicazione ASCOM può dare a quella montatura un sito diverso. La montatura usa allora una copia propria, che prende il nome da data e ora, per esempio Site (12-29 16-42-05), e una notifica sulla pagina della montatura lo segnala. La montatura è gialla finché non hai letto la notifica. Le applicazioni non modificano mai i siti salvati. Che cosa succede poi, e che cosa puoi fare:
+                <ul>
+                    <li>Circa cinque secondi dopo l’ultimo valore dell’applicazione, il sito viene controllato. Se è lo stesso luogo di un sito salvato (entro circa 30 m, e 1 m di quota), la montatura viene collegata a quel sito salvato, una volta finiti eventuali puntamenti o allineamenti per deriva. La notifica nomina allora il sito salvato e non colora più di giallo la montatura.</li>
+                    <li>Se il sito si è spostato di oltre 50 km, è a 0, 0 o ha una longitudine che sembra invertita, la notifica ti chiede di controllarlo, e ricompare se l’avevi chiusa. La montatura usa comunque il sito, e con un sito sbagliato i suoi puntamenti e limiti possono essere sbagliati.</li>
+                    <li>Se il sito è sbagliato, premi <strong>Torna al sito precedente</strong> nella notifica: la montatura torna al sito salvato che usava prima, e la notifica e il suo colore giallo finiscono. Il pulsante è disattivato mentre la montatura è in puntamento o parcheggiata, o durante un allineamento per deriva.</li>
+                    <li>Se la notifica non ha questo pulsante, o è sparita perché il server è stato riavviato, scegli il sito salvato nella <strong>Configurazione</strong> della montatura e premi <strong>Salva impostazioni</strong>. Se la montatura è ancora gialla, segna la notifica come letta nella pagina <strong>Notifiche</strong>.</li>
+                    <li>Se il sito è giusto e vuoi conservarlo per dopo, premi <strong>Salva come nuovo sito</strong> nella <strong>Configurazione</strong> della montatura.</li>
+                    <li>Perché non succeda di nuovo, imposta il sito giusto nell’applicazione, oppure deseleziona <strong>Consenti alle applicazioni di cambiare il sito</strong> e premi <strong>Salva impostazioni</strong>: l’applicazione riceve allora un errore quando scrive un sito.</li>
+                </ul>
+            </li>
             <li>Le coordinate nella tabella, e <strong>Mostra su Google Maps</strong> nel modulo, aprono il luogo in Google Maps in una nuova scheda. Nulla viene inviato a Google prima del clic.</li>
             <li>Un sito salvato può avere un <strong>orizzonte</strong>: l’altezza di alberi, edifici o colline in ogni direzione, come tabella di punti azimut e altezza con un grafico, oppure letto da e scritto in un file di testo di righe azimut e altezza. L’allineamento per deriva lo usa per scegliere la stella a est o a ovest. Una montatura con valori propri ha un orizzonte piatto, a meno che sia rimasta dove si trovava il suo sito salvato: allora mantiene l’orizzonte di quel sito.</li>
         </ul>

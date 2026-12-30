@@ -330,7 +330,7 @@ else
                     </FieldHelp>
                     <div class="row"><button type="button" @onclick="SaveAsNewSite" title="@Text["HintSaveNewSite"]">@Text["SaveAsNewSite"]</button></div>
                 }
-                <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]">
+                <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]" Link="sites">
                     <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
                 </FieldHelp>
             </section>
