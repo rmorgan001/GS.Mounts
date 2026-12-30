@@ -293,14 +293,45 @@ public sealed class SettingsValueTests : IDisposable
         Open().GetSlot(1).LimitActions.ShouldBe(new LimitActionSettings());
     }
 
-    // It never named the damaged one: with that spelling it has always been no saved position.
-    [Theory]
-    [InlineData("Roof", "Default")]
-    [InlineData("Default", "default")]
-    public void A_Default_that_named_no_position_in_the_file_is_the_built_in_one_though_one_is_damaged(
-        string damaged, string named)
+    // Settings that hold a saved Default are from before the name was reserved, when another spelling of it named
+    // nothing: the limit was reset, and must not start to park at the built-in one.
+    [Fact]
+    public void A_limit_and_the_watchdog_that_spelled_a_saved_Default_otherwise_do_not_park_at_the_built_in_one()
     {
-        Content(NamingDefault(Position(damaged, 450, 20), named));
+        Content($$"""
+            { "slot": 1, "driverId": "SkyWatcher", "park": { "positions": [ {{Position("Default", 10, 20)}} ] },
+              "limitActions": { "meridian": "park", "meridianPark": "default" },
+              "watchdog": { "parkName": "DEFAULT" } }
+            """);
+
+        var settings = Open();
+        var read = settings.GetSlot(1);
+
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        read.LimitActions.ShouldBe(new LimitActionSettings());
+        read.Watchdog.ParkName.ShouldBeNull();
+        settings.LoadMessages.ShouldContain("GS Mount 1 limitActions.meridianPark: \"default\" -> null");
+        settings.LoadMessages.ShouldContain("GS Mount 1 watchdog.parkName: \"DEFAULT\" -> null");
+        settings.LoadMessages.ShouldContain(m => m.StartsWith("The saved park position Default of GS Mount 1"));
+        settings.ResetSlots.ShouldBe([1]);
+    }
+
+    [Fact]
+    public void The_same_when_the_saved_Default_is_too_damaged_to_read()
+    {
+        Content(NamingDefault(Position("Default", 450, 20), "default"));
+
+        var read = Open().GetSlot(1);
+
+        read.Park.Positions.ShouldBeEmpty();
+        read.LimitActions.ShouldBe(new LimitActionSettings());
+        read.Watchdog.ParkName.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_named_Default_with_none_saved_is_the_built_in_one_though_another_position_is_damaged()
+    {
+        Content(NamingDefault(Position("Roof", 450, 20), "Default"));
 
         var read = Open().GetSlot(1);
 

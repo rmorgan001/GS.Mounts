@@ -131,9 +131,9 @@ internal sealed class SettingsReader(
                 ? positions.FirstOrDefault(p => Text((p as JsonObject)?["name"]) == at)
                 : null;
         var was = Saved()?.DeepClone();
-        var defaults = SavedDefaults(node);
+        var savedDefault = HoldsSavedDefault(node);
         var slot = Usable(node, name,
-            s => (check ?? SettingsValidator.Check)(s).Concat(NamingALostDefault(s, defaults)),
+            s => (check ?? SettingsValidator.Check)(s).Concat(NamingNoSavedDefault(s, savedDefault)),
             () => new SlotSettings { Slot = number }, messages, dropped);
         // Parked at a position that reading has taken away or changed (a number it could not read is dropped alone,
         // which leaves other angles): connecting would write the mount type's default park position, or the changed
@@ -159,27 +159,37 @@ internal sealed class SettingsReader(
         return Settled(slot, name, messages);
     }
 
-    // The names of the positions the file has under the built-in one's, as each is spelled.
-    private static HashSet<string> SavedDefaults(JsonObject node) =>
-    [
-        .. ((node["park"] as JsonObject)?["positions"] as JsonArray ?? [])
-            .Select(p => Text((p as JsonObject)?["name"])).OfType<string>().Where(DefaultPark.Is)
-    ];
+    // The file has a position saved under the built-in one's name, before reading takes out what it cannot use.
+    private static bool HoldsSavedDefault(JsonObject node) =>
+        ((node["park"] as JsonObject)?["positions"] as JsonArray ?? [])
+        .Any(p => DefaultPark.Is(Text((p as JsonObject)?["name"])));
 
-    // A limit or the watchdog that named a position saved as Default, which reading has had to take away, is reset as
-    // for a position of any other name. Its name now stands for the built-in one, and a mount that would have stopped
-    // must not slew there by itself. A name that no position in the file had is the built-in one's, by the spelling
-    // that DefaultPark.Settle goes by.
-    private static IEnumerable<SettingsProblem> NamingALostDefault(SlotSettings slot, HashSet<string> defaults)
+    /// <summary>
+    /// A limit or the watchdog that names Default, in settings that hold a saved position of that name, and names none
+    /// of those positions by its exact spelling. Such settings are from before the name was the built-in one's, when a
+    /// limit that named no position only stopped: it must not start to slew the mount there by itself. To be asked
+    /// before <see cref="DefaultPark.Settle"/>, which would take the name as the built-in one's. In settings with no
+    /// such position the name is the built-in one's.
+    /// </summary>
+    /// <param name="slot">The slot, in which a file may have left null what is not to be null.</param>
+    /// <param name="savedDefault">
+    /// Whether the settings held such a position; null to go by the slot, if nothing has been taken out of it.
+    /// </param>
+    public static IEnumerable<SettingsProblem> NamingNoSavedDefault(SlotSettings slot, bool? savedDefault = null)
     {
-        bool Lost(string? name) =>
-            name is not null && defaults.Contains(name) && slot.Park.Positions.All(p => p.Name != name);
-        const string why = "The Default park position it named could not be read";
-        if (slot.LimitActions.Meridian == LimitAction.Park && Lost(slot.LimitActions.MeridianPark))
-            yield return new("limitActions.meridianPark", why);
-        if (slot.LimitActions.Horizon == LimitAction.Park && Lost(slot.LimitActions.HorizonPark))
-            yield return new("limitActions.horizonPark", why);
-        if (Lost(slot.Watchdog.ParkName)) yield return new("watchdog.parkName", why);
+        var positions = slot.Park?.Positions ?? [];
+        if (!(savedDefault ?? positions.Any(p => DefaultPark.Is(p?.Name)))) yield break;
+        bool Lost(string? name) => DefaultPark.Is(name) && positions.All(p => p?.Name != name);
+        // As the validator says it of any other name.
+        if (slot.LimitActions is { Meridian: LimitAction.Park, MeridianPark: var meridian } && Lost(meridian))
+            yield return new("limitActions.meridianPark",
+                $"The meridian limit parks at {meridian}, which is not a saved park position");
+        if (slot.LimitActions is { Horizon: LimitAction.Park, HorizonPark: var horizon } && Lost(horizon))
+            yield return new("limitActions.horizonPark",
+                $"The horizon limit parks at {horizon}, which is not a saved park position");
+        if (slot.Watchdog is { ParkName: var parkName } && Lost(parkName))
+            yield return new("watchdog.parkName",
+                $"The watchdog parks at {parkName}, which is not a saved park position");
     }
 
     // The slot with no saved position under the built-in one's name, saying what each is called now.

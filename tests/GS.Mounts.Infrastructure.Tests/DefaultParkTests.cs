@@ -229,6 +229,7 @@ public sealed class DefaultParkTests
         settled.Watchdog.ParkName.ShouldBe("Default");
     }
 
+    // This is Settle alone: the settings reader and the imports reset such a limit or watchdog before they call it.
     [Fact]
     public void A_spelling_that_does_not_match_does_not_follow()
     {
