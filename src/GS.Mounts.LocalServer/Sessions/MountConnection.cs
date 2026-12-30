@@ -320,12 +320,21 @@ internal sealed class MountConnection : IDisposable
             // Set only once the mount has arrived. Quiet: it is heard of on the phone, by those who ask.
             if (parked)
                 _services.Alerts?.Note(AlertCatalog.ParkDone(_slot), AlertSeverity.Info, _slot, "Park",
-                    $"Parked at {_services.Settings.GetSlot(_slot).Park.Name}", quiet: true);
+                    $"Parked at {DefaultPark.NameOf(_services.Settings.GetSlot(_slot).Park)}", quiet: true);
         };
         layer.ParkPositionChanged += (_, position) =>
         {
+            var name = "";
+            var saved = Save(slot =>
+            {
+                var next = WithPark(slot, position);
+                name = next.Park.Name;
+                return next;
+            });
             // Only what was saved is announced.
-            if (Save(slot => WithPark(slot, position))) _services.Voice?.Say(_slot, MountAnnouncement.ParkSet);
+            if (!saved) return;
+            Log(MonitorType.Information, $"Park position {name} set");
+            _services.Voice?.Say(_slot, MountAnnouncement.ParkSet, name);
         };
         // The position a limit parks at becomes the chosen one, so that what is saved says where the mount stands.
         layer.ParkingAtLimit += (_, name) =>
@@ -333,11 +342,12 @@ internal sealed class MountConnection : IDisposable
             Alert(AlertCatalog.Fault(_slot, "Park"), AlertSeverity.Critical, "Safety",
                 $"A limit was reached; parking at {name}");
             _services.Voice?.Say(_slot, MountAnnouncement.LimitReached);
-            Save(slot => slot with { Park = slot.Park with { Name = name } });
+            Save(slot => slot with { Park = slot.Park with { Name = DefaultPark.Stored(name) } });
         };
         // The same for a park the watchdog makes at another position: the next connection must not take the mount
         // to be where the old choice is.
-        layer.ParkingAtNamed += (_, name) => Save(slot => slot with { Park = slot.Park with { Name = name } });
+        layer.ParkingAtNamed += (_, name) =>
+            Save(slot => slot with { Park = slot.Park with { Name = DefaultPark.Stored(name) } });
         layer.Commanded += (_, what) => _services.Voice?.Say(_slot, what);
         // A limit passed is spoken as one, as GSServer's alarm is, and not as a general error.
         layer.Faulted += (_, _) => _services.Voice?.Say(_slot,
@@ -786,13 +796,12 @@ internal sealed class MountConnection : IDisposable
         return false;
     }
 
+    // The slot with a position as its park position, under the name of the chosen one. Default is never written over:
+    // with it chosen, or a position that is no longer there, a new numbered one is made and chosen.
     private static SlotSettings WithPark(SlotSettings slot, AxisPosition position)
     {
-        // An unchosen mount writes over a "Default" however it was typed.
-        var name = slot.Park.Name
-                   ?? slot.Park.Positions.FirstOrDefault(
-                       p => p.Name.Equals("Default", StringComparison.OrdinalIgnoreCase))?.Name
-                   ?? "Default";
+        var name = DefaultPark.NameOf(slot.Park);
+        if (DefaultPark.Is(name)) name = DefaultPark.NextName(slot.Park.Positions.Select(p => p.Name));
         var park = new ParkPosition(name, position);
         var others = slot.Park.Positions.Where(p => p.Name != name);
         return slot with { Park = slot.Park with { Name = name, Positions = [.. others, park] } };

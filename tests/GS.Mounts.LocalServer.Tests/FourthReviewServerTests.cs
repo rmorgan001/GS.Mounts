@@ -240,6 +240,6 @@ public sealed class FourthReviewServerTests : IDisposable
         var german = new System.Resources.ResourceManager(typeof(GS.Mounts.Localization.Strings))
             .GetString("SayParked", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))!;
         SessionHarness.Until(() => speaker.Said.Count > 0, "the announcement");
-        speaker.Said.Single().ShouldContain(german);
+        speaker.Said.Single().ShouldContain(string.Format(german, "Default"));
     }
 }

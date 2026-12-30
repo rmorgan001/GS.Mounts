@@ -71,6 +71,13 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   without them reads as `keepCurrent`, 5 and 10, with nothing said. A version that does not know them keeps them as they
   are, like any field it does not know. An option this version does not know, or a number out of range, is reset to its
   default alone and logged: the rest of the slot is kept. A change applies to a connected mount's next GoTo.
+- The built-in park position, Default (added 2026-12-29): it is worked out for the mount and never saved, so no park
+  position is saved under its name, in any letter case. `park.name` null is Default; a limit or the watchdog holds the
+  word `Default`. A save that brings a position of that name gives it the lowest free number (`Default1` and so on),
+  and what names it by the same spelling follows; a save in which a limit or the watchdog spells it otherwise is
+  refused, as for any position that is not saved. Set park here, and ASCOM `SetPark`, write over the chosen position;
+  with Default chosen they save a new numbered one and choose it. A park at Default, by a limit or by name too, is
+  saved as `park.name` null.
 - Park and home angles are within 360 degrees; a park position needs its angles; baud is 1200 to 921600. A chosen
   park name that is not saved is allowed and said at load.
 - A driver value that cannot be read is reset alone, the rest of the driver's settings kept.

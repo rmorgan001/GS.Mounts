@@ -133,7 +133,10 @@ public sealed class VoiceAnnouncer
     /// </summary>
     /// <param name="slot">The slot.</param>
     /// <param name="what">What to say.</param>
-    /// <param name="detail">A name or figure the words have a place for.</param>
+    /// <param name="detail">
+    /// A name or figure the words have a place for. For a park it may be left out: it is the position the mount's
+    /// settings have chosen.
+    /// </param>
     public void Say(int slot, MountAnnouncement what, string? detail = null)
     {
         try
@@ -156,6 +159,7 @@ public sealed class VoiceAnnouncer
                 $"Voice: {what} said (phone only: {phoneOnly}, speak with phone: {mount.VoiceWhenPhoneOnly})");
             var culture = CultureInfo.GetCultureInfo(_language?.Invoke() ?? _settings.Server.Language);
             var said = Word("Say" + what, culture);
+            if (what == MountAnnouncement.Parked) detail ??= DefaultPark.NameOf(mount.Park);
             if (detail is not null) said = string.Format(culture, said, detail);
             // The mount's prefix, its number unless changed; a blank one leaves the words alone.
             var prefix = (mount.VoicePrefix ?? slot.ToString(culture)).Trim();

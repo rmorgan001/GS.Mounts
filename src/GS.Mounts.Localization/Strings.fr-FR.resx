@@ -524,7 +524,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Annonces vocales</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>voix activée</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>monture parquée</value></data>
+  <data name="SayParked" xml:space="preserve"><value>monture parquée à {0}</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>monture déparquée</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>suivi activé</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>suivi arrêté</value></data>
@@ -542,7 +542,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>abandon</value></data>
   <data name="SayStop" xml:space="preserve"><value>arrêt</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synchronisé</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>position de parc définie</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>position de parc {0} définie</value></data>
   <data name="SayError" xml:space="preserve"><value>erreur</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>limite</value></data>
   <data name="SayRefused" xml:space="preserve"><value>erreur</value></data>

@@ -524,7 +524,7 @@
   <data name="VoiceAnnouncements" xml:space="preserve"><value>语音播报</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>语音已启用</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}，{1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>已停放</value></data>
+  <data name="SayParked" xml:space="preserve"><value>已停放在 {0}</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>已解除停放</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>跟踪开启</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>跟踪关闭</value></data>
@@ -542,7 +542,7 @@
   <data name="SayAbort" xml:space="preserve"><value>中止</value></data>
   <data name="SayStop" xml:space="preserve"><value>停止</value></data>
   <data name="SaySynced" xml:space="preserve"><value>已同步</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>停放位置已设定</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>停放位置 {0} 已设定</value></data>
   <data name="SayError" xml:space="preserve"><value>错误</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>限位</value></data>
   <data name="SayRefused" xml:space="preserve"><value>错误</value></data>

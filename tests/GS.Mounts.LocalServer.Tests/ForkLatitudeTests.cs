@@ -188,6 +188,30 @@ public sealed class ForkLatitudeTests : IDisposable
         Saved.Park.Latitude.ShouldBe(10);
     }
 
+    // The watchdog and a limit park at Default by name whatever is chosen. It is saved as Default, with the latitude it
+    // was worked out for, and not as the position that was chosen.
+    [Fact]
+    public void A_fork_sent_to_Default_by_name_stands_there_when_the_site_has_moved()
+    {
+        Configure("Kept", site: 10, made: 10, "Roof", parked: false);
+        _h.Session().Connect(1);
+
+        _h.Session().Command(layer => { _ = layer.ParkAt(Park(10), "Default"); });
+
+        SessionHarness.Until(() => Saved.Park.AtPark, "the park to be saved", 120);
+        (Saved.Park.Name, Saved.Park.Latitude).ShouldBe((null, 10));
+        _h.Session().Disconnect(1);
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 60, LongitudeDeg = 1 })
+        });
+
+        _h.Session().Connect(1);
+
+        _h.Session().ActiveOrNull!.Layer.AtPark.ShouldBeTrue();
+        ShouldStandAt(Park(10));
+    }
+
     [Fact]
     public void A_fork_parked_at_home_across_the_equator_stands_there_and_its_position_goes_home_when_unparked()
     {
