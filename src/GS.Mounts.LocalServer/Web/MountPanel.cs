@@ -880,6 +880,12 @@ public sealed class MountPanel(
     public void SlewKeepingSide(EquatorialCoordinates target) =>
         GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.KeepCurrent), Caller.Spiral);
 
+    public void SlewToNormalSide()
+    {
+        var target = session.Mount.State.Read().RaDec;
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.Normal), Caller.Pec);
+    }
+
     private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew, string? asking = null)
     {
         // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.

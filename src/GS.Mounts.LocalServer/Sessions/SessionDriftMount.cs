@@ -37,6 +37,12 @@ internal sealed class SessionDriftMount(MountSession session, Func<double, doubl
         session.ActiveOrNull is { } mount ? mount.Layer.SlewProblem(target) : "No mount is connected";
 
     /// <inheritdoc />
+    public double? MinutesAhead(EquatorialCoordinates target) =>
+        session.ActiveOrNull is { } mount
+            ? session.PreviewSlew(() => mount.Layer.PreviewSlew(target, GotoSide.Normal)).MinutesAhead
+            : null;
+
+    /// <inheritdoc />
     public Task SlewTo(EquatorialCoordinates target)
     {
         using var _ = Caller.Named(Caller.Drift);

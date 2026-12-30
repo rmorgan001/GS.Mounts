@@ -3352,4 +3352,9 @@ Arrêter les montures et quitter ?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>le chemin le plus court, comme choisi sur la page Réglages</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’autre côté atteindrait trop tôt la limite du méridien</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>le télescope passera de l’autre côté de la monture (un retournement au méridien) : {0}</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>La monture atteint la limite du méridien dans {0} min, et ceci dure {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>Le contrepoids, le poids sur la barre, est en haut. « {0} » fait passer le télescope de l’autre côté de la monture (un retournement au méridien) et le ramène sur la même cible : le contrepoids finit en bas, et la limite du méridien est alors à des heures de là. Quand la monture s’est arrêtée, recommencez d’ici.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>D’abord contrepoids en bas</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Retourner maintenant la monture de l’autre côté, sur la même cible. Rien n’est encore enregistré.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>L’étoile atteint la limite du méridien dans {0} min, avant la fin de la mesure : l’étape peut durer {1} min. Raccourcissez la durée de mesure au dos de la carte ou, si le télescope reste à l’écart du pied jusque-là, augmentez « Angle de retournement à l’ouest du méridien » sur la page Réglages. Puis appuyez sur « {2} » pour réessayer.</value></data>
 </root>

@@ -710,7 +710,9 @@ wording there differs from the wording above, use the words there.
   members by their place (Task 12).
 - 2026-12-29: where the GoTo would end on the other side from where the mount stands, the dialog's line says so before the
   reason: "the mount will turn over (a meridian flip)". `SlewPreview` holds it as `TurnsOver`, worked out from the same
-  position as the rest. It is not said from home or the pole, nor of a target at the pole, where the mount has no side.
+  position as the rest. It is not said from home or within 1° of the pole, nor of a target at the pole, where the mount
+  has no side. The words follow the side, not the size of the move: near the pole star a GoTo that changes side can be
+  a small move and is still called turning over, and a large swing that keeps the side is not.
   `GetGotoSide` does not give it: a program compares with `SideOfPier`. While the refusal of a pressed Slew is shown the
   line is not; a change in a box takes the refusal away and brings the line back (Task 12).
 - 2026-12-30: for a mount that is not German equatorial `GetGotoSide` gives an empty `Reason` and `Guarded` false, as no
@@ -728,3 +730,17 @@ wording there differs from the wording above, use the words there.
   left, where the limit's own notice follows (Task 13).
 - 2026-12-30: `LastMover` is who asked for the last GoTo, flip or sync since the mount was connected, and is empty if
   there has been none. A park, a search for home and a move of an axis are not counted (Task 13).
+- 2026-12-30: the time a drift stage needs is counted as PHD2's time limit for settling, once, and the measurement
+  time. The tries a stage makes again when PHD2 does not settle are not counted, nor are the slew and a measurement
+  made again after a knob is turned. They are the exception, or cannot be known, and counting them would refuse stages
+  that would have fitted. A stage that does not fit ends before PHD2 is connected to (Task 14).
+- 2026-12-30: a drift stage is seldom refused for this. The azimuth star is taken on the meridian and the altitude star
+  low in the east or west. On the meridian or past it the normal side has some thirteen hours of tracking ahead, and
+  not the west limit alone, as said above; from the east it has the hours to the meridian too. Only a star that comes
+  out just short of the meridian, as one given in J2000 coordinates can, has little more than the west limit and the
+  tracking limit ahead (Task 14).
+- 2026-12-30: the PEC card says and offers all of it in the question a start button asks: the minutes, and as a third
+  answer "Counterweight down first", beside starting anyway and Cancel. The answer is there only with the counterweight
+  up: with it down the mount is on the normal side already. It starts no capture; the user presses Start again when the
+  mount has stopped. `MeridianReading` holds whether the counterweight is up. While the mount is slewing neither is
+  said (Task 14).

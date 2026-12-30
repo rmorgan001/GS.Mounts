@@ -520,7 +520,7 @@ public sealed class PointingLayer : IDisposable
                 action == LimitAction.Nothing ? 0 : _options.TrackingLimitDegrees)) / speed
             : null;
         return new MeridianReading(hourAngle, geometry.HourAngleLimitEastDegrees, geometry.HourAngleLimitWestDegrees,
-            seconds, action);
+            seconds, action, _geometry.IsCounterweightUp(measured));
     }
 
     /// <summary>

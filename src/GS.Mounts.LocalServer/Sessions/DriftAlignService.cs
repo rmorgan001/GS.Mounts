@@ -56,6 +56,12 @@ public interface IDriftMount
     /// <summary>Why a slew there would be refused now, or null.</summary>
     string? Problem(EquatorialCoordinates target);
 
+    /// <summary>
+    /// The minutes it could track from there, once slewed to by <see cref="SlewTo"/>, before the meridian limit; null
+    /// when nothing is done at one, or a slew there would be refused.
+    /// </summary>
+    double? MinutesAhead(EquatorialCoordinates target);
+
     /// <summary>Slews there, as any slew goes through the mount's queue, and ends on arrival or when aborted.</summary>
     Task SlewTo(EquatorialCoordinates target);
 
@@ -217,6 +223,8 @@ public sealed class DriftAlignService : IDisposable
     private int _unsaid;
     private long _saidAt;
     private double? _refraction, _baseTurn;
+    // Where the meridian limit came too soon for the stage: the minutes to it, and those the stage may take.
+    private (double Limit, double Stage) _room;
     private readonly IDecModeNote? _noted;
     private string? _owed;
     private Task? _run;
@@ -292,6 +300,7 @@ public sealed class DriftAlignService : IDisposable
                 MeasuredSeconds = _samples.Count == 0 ? 0 : _samples[^1].Seconds, MeasureSeconds = _goalSeconds,
                 Phd = _link, Azimuth = _azimuth, Altitude = _altitude,
                 RefractionArcminutes = _refraction, BaseTurnArcminutes = _baseTurn,
+                LimitMinutes = _room.Limit, StageMinutes = _room.Stage,
                 DecModeOwed = Running ? null : _owed, Ending = Ending
             };
     }
@@ -367,7 +376,7 @@ public sealed class DriftAlignService : IDisposable
             _stage = stage;
             (Phase, _note, _detail, _alert) = (DriftPhase.Preparing, DriftNote.None, null, null);
             (_target, _fit, _previous, _error, _last, _advice, _start) = (null, null, null, null, null, null, null);
-            (_refraction, _baseTurn, _baseline) = (null, null, null);
+            (_refraction, _baseTurn, _baseline, _room) = (null, null, null, default);
             _samples.Clear();
             _running = _settings();
             _goalSeconds = _running.MeasurementMinutes * 60;
@@ -569,6 +578,15 @@ public sealed class DriftAlignService : IDisposable
         var coordinates = new EquatorialCoordinates(state.Target.RightAscensionHours, state.Target.DeclinationDegrees);
         // Before the person is asked: a target the mount would refuse is not offered.
         if (_mount.Problem(coordinates) is { } problem) return Failed<Plan>(DriftNote.TargetRefused, problem);
+        // A measurement that the limit stops part way is lost, so it is not begun.
+        var needed = settings.SettleTimeoutSeconds / 60.0 + settings.MeasurementMinutes;
+        if (_mount.MinutesAhead(coordinates) is { } ahead && ahead < needed)
+        {
+            lock (_gate) _room = (ahead, needed);
+            Fail(DriftNote.NoRoomBeforeLimit, null, FormattableString.Invariant(
+                $"the star is {ahead:0.0} min from the meridian limit, and the stage may take {needed:0.0} min"));
+            return null;
+        }
         lock (_gate) _target = state;
         return new Plan(state, coordinates);
     }

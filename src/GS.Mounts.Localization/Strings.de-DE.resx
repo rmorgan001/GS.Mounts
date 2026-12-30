@@ -3352,4 +3352,9 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>der kürzere Weg, wie auf der Einrichtungsseite eingestellt</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>die andere Seite würde die Meridiangrenze zu bald erreichen</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>das Teleskop schwenkt auf die andere Seite der Montierung (ein Meridianumschlag): {0}</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>Die Montierung erreicht die Meridiangrenze in {0} min, und dies dauert {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>Das Gegengewicht, das Gewicht an der Stange, ist oben. „{0}“ schwenkt das Teleskop auf die andere Seite der Montierung (ein Meridianumschlag) und zurück auf dasselbe Ziel: Das Gegengewicht ist danach unten, und die Meridiangrenze ist dann Stunden entfernt. Wenn die Montierung steht, starten Sie von hier aus erneut.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>Zuerst Gegengewicht nach unten</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Die Montierung jetzt auf die andere Seite umschlagen lassen, auf dasselbe Ziel. Es wird noch nichts aufgezeichnet.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>Der Stern erreicht die Meridiangrenze in {0} min, bevor die Messung enden würde: Die Stufe kann {1} min dauern. Verkürzen Sie die Messdauer auf der Kartenrückseite oder erhöhen Sie auf der Einrichtungsseite „Wendewinkel westlich des Meridians“, wenn das Teleskop bis dorthin von der Säule frei bleibt. Drücken Sie dann „{2}“, um es erneut zu versuchen.</value></data>
 </root>

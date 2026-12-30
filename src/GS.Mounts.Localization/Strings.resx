@@ -3352,4 +3352,9 @@ Stop the mounts and exit?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>The mount reaches the meridian limit in {0} min, and this takes {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>The counterweight, the weight on the bar, is up. “{0}” swings the telescope across to the other side of the mount (a meridian flip) and back onto the same target: the counterweight ends down, and the meridian limit is then hours away. When the mount has stopped, start again from here.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>Counterweight down first</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Turn the mount over to the other side now, onto the same target. Nothing is captured yet.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>The star reaches the meridian limit in {0} min, before the measurement would end: the stage can take {1} min. Shorten the measurement time on the back of the card or, if the telescope stays clear of the pier that far, raise “Flip Angle West of meridian” on the Setup page. Then press {2} to try again.</value></data>
 </root>

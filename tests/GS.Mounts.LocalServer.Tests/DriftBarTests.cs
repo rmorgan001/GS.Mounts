@@ -46,7 +46,7 @@ public sealed class DriftBarTests
         DriftNote.PhdGuidingStopped, DriftNote.PhdNotSettled, DriftNote.PhdNoPicture, DriftNote.PhdNoStar,
         DriftNote.NoMount, DriftNote.AltAzMount, DriftNote.TrackingOff, DriftNote.TargetRefused, DriftNote.NoTarget,
         DriftNote.SlewFailed, DriftNote.Unexpected, DriftNote.TooFewSamples, DriftNote.TooNearMeridian,
-        DriftNote.MountChanged
+        DriftNote.NoRoomBeforeLimit, DriftNote.MountChanged
     ];
 
     private static readonly DriftNote[] Pauses =

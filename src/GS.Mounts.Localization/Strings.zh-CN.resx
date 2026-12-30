@@ -3352,4 +3352,9 @@
   <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>望远镜将转到赤道仪的另一侧（中天翻转）：{0}</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>赤道仪将在 {0} 分钟后到达中天限制，而此操作需要 {1} 分钟。</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>配重（杆上的重物）在上方。“{0}”会让望远镜转到赤道仪的另一侧（中天翻转），并重新指向同一目标：结束时配重在下方，距中天限制还有数小时。赤道仪停下后，请从这里重新开始。</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>先让配重转到下方</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>现在将赤道仪翻转到另一侧，指向同一目标。此时还不会开始采集。</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>这颗星将在 {0} 分钟后到达中天限制，早于测量结束：此阶段最多可能需要 {1} 分钟。请在卡片背面缩短测量时间；或者，如果望远镜到那里为止都不会碰到立柱，请在设置页调大“子午线以西翻转角”。然后按“{2}”重试。</value></data>
 </root>

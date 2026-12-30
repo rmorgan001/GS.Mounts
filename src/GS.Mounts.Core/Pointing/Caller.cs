@@ -37,6 +37,9 @@ public static class Caller
     /// <summary>The drift alignment.</summary>
     public const string Drift = "Drift";
 
+    /// <summary>A person at the PEC card, who has the mount go to its normal side before a capture.</summary>
+    public const string Pec = "Pec";
+
     /// <summary>A person at the phone hand control.</summary>
     public const string Phone = "Phone";
 

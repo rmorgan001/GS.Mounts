@@ -91,7 +91,10 @@
                         <FieldHelp About="@Text["PecTonight"]" Note="@Text["TipPecTonight"]"><strong>@Text["PecTonight"]</strong></FieldHelp>
                         <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
                         <div class="row">
-                            <ConfirmButton Class="go pec-tonight-start" Label="@Text["PecTonightStart"]" Question="@CaptureQuestion(Text["PecTonight"], pec)"
+                            <ConfirmButton Class="go pec-tonight-start" Label="@Text["PecTonightStart"]" Question="@CaptureQuestion(Text["PecTonight"], pec, 1)"
+                                           Instead="@NormalSideFirst(pec, 1)"
+                                           InsteadHint="@Text["HintPecNormalSideFirst"]"
+                                           InsteadChosen="() => Act(Panel.SlewToNormalSide)"
                                            Yes="@Text["PecTonightStart"]" Hint="@Text["HintPecTonight"]" Disabled="@(!pec.Available || capturing)"
                                            Confirmed="() => Act(() => Panel.StartPecCapture(_source, 1, true))" />
                         </div>
@@ -106,7 +109,10 @@
                             }
                             else
                             {
-                                <ConfirmButton Class="go" Label="@Text["PecStartCapture"]" Question="@CaptureQuestion(Text["PecFullCapture"], pec)"
+                                <ConfirmButton Class="go" Label="@Text["PecStartCapture"]" Question="@CaptureQuestion(Text["PecFullCapture"], pec, Cycles)"
+                                               Instead="@NormalSideFirst(pec, Cycles)"
+                                               InsteadHint="@Text["HintPecNormalSideFirst"]"
+                                               InsteadChosen="() => Act(Panel.SlewToNormalSide)"
                                                Yes="@Text["PecStartCapture"]" Hint="@Text["HintPecStartCapture"]" Disabled="@(!pec.Available)"
                                                Confirmed="() => Act(() => Panel.StartPecCapture(_source, Cycles))" />
                             }
@@ -235,7 +241,10 @@
                                     </select>
                                 </label>
                             </FieldHelp>
-                            <ConfirmButton Class="go pec-resync-start" Label="@Text["PecResyncStart"]" Question="@CaptureQuestion(Text["PecResyncStart"], pec)"
+                            <ConfirmButton Class="go pec-resync-start" Label="@Text["PecResyncStart"]" Question="@CaptureQuestion(Text["PecResyncStart"], pec, _resyncTurns)"
+                                           Instead="@NormalSideFirst(pec, _resyncTurns)"
+                                           InsteadHint="@Text["HintPecNormalSideFirst"]"
+                                           InsteadChosen="() => Act(Panel.SlewToNormalSide)"
                                            Yes="@Text["PecResyncStart"]" Hint="@Text["HintPecResync"]" Disabled="@(!pec.Available || capturing)"
                                            Confirmed="() => Act(() => Panel.StartPecResync(_source, _resyncTurns))" />
                         </div>
@@ -537,7 +546,7 @@
     protected override void OnParametersSet() => _slot = _setup?.Get(Slot) ?? new SlotSettings { Slot = Slot };
 
     // What a capture asks of the mount, and what stands in its way now, put to the owner before it starts.
-    private string CaptureQuestion(string what, PecPanelState pec)
+    private string CaptureQuestion(string what, PecPanelState pec, double turns)
     {
         var words = new List<string> { Text["PecAboutCapture", what, Text["PecSource" + _source]] };
         var snapshot = State.Snapshot;
@@ -545,8 +554,29 @@
         if (pec.Playback.Running) words.Add(Text["PecWarnPlaying"]);
         if (_source is PecSource.PhdUnguided or PecSource.PhdGuided && Panel.ReadPhd().Link != PhdLink.Connected)
             words.Add(Text["PecWarnPhd"]);
+        if (CutShort(pec, turns) is { } minutes) words.Add(Text["PecWarnMeridian", minutes.Left, minutes.Needed]);
+        if (NormalSideFirst(pec, turns) is { } first) words.Add(Text["PecOfferNormalSide", first]);
         return string.Join(Environment.NewLine, words);
     }
+
+    // The whole minutes left before the meridian limit and those the turns take, a minute to spare included, where the
+    // limit would come first; null where it would not, or where nothing is done at it. Rounded apart, so that the time
+    // left always reads as the shorter. A mount on its way is looked at when it has arrived.
+    private (double Left, double Needed)? CutShort(PecPanelState pec, double turns)
+    {
+        if (State.Snapshot is not { Slew: SlewState.None } || pec.WormPeriodSeconds is not { } period
+            || State.Meridian is not { Action: not LimitAction.Nothing, SecondsLeft: { } left })
+            return null;
+        var needed = period * turns + 60;
+        return left < needed ? (Math.Floor(left / 60), Math.Ceiling(needed / 60)) : null;
+    }
+
+    // The words for having the mount turn over first, or null where that is not offered: there is time enough, or the
+    // counterweight is down already and turning over gains nothing.
+    private string? NormalSideFirst(PecPanelState pec, double turns) =>
+        State.Meridian is { CounterweightUp: true } && CutShort(pec, turns) is not null
+            ? Text["PecNormalSideFirst"].Value
+            : null;
 
     // Shown on the card, and told to the notices.
     private void Fail(string message)

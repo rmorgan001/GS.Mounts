@@ -276,6 +276,12 @@ public interface IMountPanel
     /// </summary>
     void SlewKeepingSide(EquatorialCoordinates target) => Slew(target);
 
+    /// <summary>
+    /// Slews to where the mount points, on the normal side of the pier, with the counterweight down, whatever the
+    /// mount's GoTo side setting. A German mount with its counterweight up turns over for it: a meridian flip.
+    /// </summary>
+    void SlewToNormalSide() { }
+
     /// <summary>Starts parking.</summary>
     void Park();
 

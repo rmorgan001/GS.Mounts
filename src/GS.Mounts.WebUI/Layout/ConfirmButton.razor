@@ -23,6 +23,10 @@
             }
             <div class="row">
                 <button type="button" class="stop" @ref="_yes" @onclick="_view.ConfirmAsync" title="@Text["HintConfirmYes"]">@(Yes ?? Text["Abort"])</button>
+                @if (Instead is not null)
+                {
+                    <button type="button" @onclick="ChooseInstead" title="@InsteadHint">@Instead</button>
+                }
                 <button type="button" @onclick="_view.Cancel" title="@Text["HintConfirmNo"]">@Text["Cancel"]</button>
             </div>
         </div>
@@ -67,12 +71,32 @@
     [Parameter, EditorRequired]
     public Func<Task> Confirmed { get; set; } = default!;
 
+    /// <summary>The word for a third answer, which does something else instead of yes, or null.</summary>
+    [Parameter]
+    public string? Instead { get; set; }
+
+    /// <summary>What the third answer does, shown when pointed at.</summary>
+    [Parameter]
+    public string? InsteadHint { get; set; }
+
+    /// <summary>What the third answer does.</summary>
+    [Parameter]
+    public Func<Task> InsteadChosen { get; set; } = () => Task.CompletedTask;
+
     protected override void OnInitialized() => _view = new ConfirmViewModel(() => Confirmed());
 
     private void Ask()
     {
         _view.Ask();
         _focus = true;
+    }
+
+    private Task ChooseInstead()
+    {
+        // A second click finds nothing to answer.
+        if (!_view.Asking) return Task.CompletedTask;
+        _view.Cancel();
+        return InsteadChosen();
     }
 
     private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)

@@ -3352,4 +3352,9 @@ Fermare le montature e uscire?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano): {0}</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>La montatura raggiunge il limite del meridiano tra {0} min, e questo dura {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>Il contrappeso, il peso sulla barra, è in alto. «{0}» porta il telescopio dall’altro lato della montatura (un’inversione al meridiano) e di nuovo sullo stesso bersaglio: il contrappeso finisce in basso e il limite del meridiano è allora a ore di distanza. Quando la montatura si è fermata, riavvia da qui.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>Prima contrappeso in basso</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Porta ora la montatura dall’altro lato, sullo stesso bersaglio. Non viene ancora acquisito nulla.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>La stella raggiunge il limite del meridiano tra {0} min, prima della fine della misura: la fase può durare {1} min. Accorcia la durata della misura sul retro della scheda oppure, se fin lì il telescopio resta lontano dal pilastro, aumenta «Angolo di inversione a ovest del meridiano» nella pagina Impostazioni. Poi premi «{2}» per riprovare.</value></data>
 </root>

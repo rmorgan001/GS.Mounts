@@ -69,6 +69,9 @@ public static class DriftBarText
                 // The detail comes with or without its full stop, and the text goes on after it.
                 DriftNote.PhdFailed or DriftNote.TargetRefused or DriftNote.SlewFailed or DriftNote.Unexpected =>
                     text[key, (state.Detail ?? "").TrimEnd('.', ' '), Start(text, state)],
+                // Rounded apart, so that the time left always reads as the shorter.
+                DriftNote.NoRoomBeforeLimit =>
+                    text[key, Math.Floor(state.LimitMinutes), Math.Ceiling(state.StageMinutes), Start(text, state)],
                 DriftNote.PhdNotSettled => text[key, state.SettleTries, Start(text, state)],
                 _ => text[key, Start(text, state)]
             };

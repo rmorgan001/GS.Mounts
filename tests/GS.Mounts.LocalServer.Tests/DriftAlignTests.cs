@@ -20,6 +20,10 @@ using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Phd;
 using GS.Mounts.LocalServer.Sessions;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.Localization;
+using GS.Mounts.WebUI.Pages;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
@@ -259,6 +263,8 @@ public sealed partial class DriftAlignTests : IDisposable
         public DriftMountInfo? Mount { get; set; } = new(true, 51.5, 6.5, true);
         public string? Refusal { get; set; }
         public double Horizon { get; set; }
+        // From any star to the meridian limit; null for a mount that nothing stops there.
+        public double? Minutes { get; set; }
         public Func<double, double>? HorizonAt { get; set; }
         public TaskCompletionSource? Slew { get; set; }
         public List<EquatorialCoordinates> Slews { get; } = [];
@@ -274,6 +280,8 @@ public sealed partial class DriftAlignTests : IDisposable
         }
 
         public string? Problem(EquatorialCoordinates target) => Refusal;
+
+        public double? MinutesAhead(EquatorialCoordinates target) => Minutes;
 
         public Task SlewTo(EquatorialCoordinates target)
         {
@@ -840,6 +848,45 @@ public sealed partial class DriftAlignTests : IDisposable
         _world.ConnectAttempts.ShouldBe(0);
         _mount.Slews.ShouldBeEmpty();
         state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
+    }
+
+    [Fact]
+    public void A_drift_stage_that_would_not_fit_before_the_limit_says_so_and_does_not_slew()
+    {
+        // Six minutes: two for PHD2 to settle, and four of measurement.
+        _settings = _settings with { SettleTimeoutSeconds = 120, MeasurementMinutes = 4, ConfirmEachSlew = false };
+        _mount.Minutes = 5.9;
+        _world.AppState = "Guiding";
+
+        Service.Start(DriftStage.Azimuth);
+        Until(() => Service.Read().Phase is DriftPhase.Measuring or DriftPhase.Failed, "the stage to measure or fail");
+
+        var state = Service.Read();
+        (state.Phase, state.Note).ShouldBe((DriftPhase.Failed, DriftNote.NoRoomBeforeLimit));
+        Ended();
+        state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
+        _mount.Slews.ShouldBeEmpty();
+        // PHD2 was not so much as connected to, and guides on.
+        _world.ConnectAttempts.ShouldBe(0);
+        _world.Made().ShouldBeEmpty();
+        _world.AppState.ShouldBe("Guiding");
+        using var words = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        var text = words.GetRequiredService<IStringLocalizer<Strings>>();
+        DriftBarText.Note(text, state).ShouldNotBeNull().ShouldStartWith(
+            "The star reaches the meridian limit in 5 min, before the measurement would end: the stage can take 6 min.");
+    }
+
+    [Fact]
+    public void A_drift_stage_with_room_goes_on_as_before()
+    {
+        _settings = _settings with { SettleTimeoutSeconds = 120, MeasurementMinutes = 4, ConfirmEachSlew = false };
+        _mount.Minutes = 6;
+
+        Service.Start(DriftStage.Azimuth);
+        Until(() => Service.Read().Phase is DriftPhase.Measuring or DriftPhase.Failed, "the stage to measure or fail");
+
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Measuring, DriftNote.None));
+        _mount.Slews.Count.ShouldBe(1);
     }
 
     [Theory]
@@ -2781,7 +2828,12 @@ public sealed partial class DriftAlignTests : IDisposable
         layer.DestinationSideOfPier(target).ShouldNotBe(
             layer.DestinationSideOfPier(target, GotoSide.Normal), "a GoTo by the setting ends counterweight up");
 
-        await new SessionDriftMount(session, _ => 0).SlewTo(target).WaitAsync(TimeSpan.FromSeconds(60));
+        var drift = new SessionDriftMount(session, _ => 0);
+        // Of the normal side too: past the meridian its limit is some thirteen hours off, where the other side has under
+        // one; short of the meridian it is under two, where the other side has some fourteen.
+        var ahead = drift.MinutesAhead(target).ShouldNotBeNull();
+        (ahead > 300).ShouldBe(keeping, $"{ahead} min");
+        await drift.SlewTo(target).WaitAsync(TimeSpan.FromSeconds(60));
 
         var panel = new SlotDirectory(h.Slots, h.Settings).Panel(1);
         MountSnapshot? at = null;

@@ -111,6 +111,8 @@ public enum DriftNote
     Noisy,
     /// <summary>A star that high is too near the meridian at this latitude to show the altitude error.</summary>
     TooNearMeridian,
+    /// <summary>The mount would reach its meridian limit before the stage could end, so it has not slewed.</summary>
+    NoRoomBeforeLimit,
     /// <summary>The mount slewed, flipped, moved or stopped tracking while the stage ran.</summary>
     MountChanged,
     /// <summary>PHD2 has sent no frames for a while.</summary>
@@ -190,6 +192,14 @@ public sealed record DriftState
 
     /// <summary>The words that go with the note: a refusal's reason or PHD2's message. English, from where it came.</summary>
     public string? Detail { get; init; }
+
+    /// <summary>
+    /// With <see cref="DriftNote.NoRoomBeforeLimit"/>, the minutes from the star to the meridian limit.
+    /// </summary>
+    public double LimitMinutes { get; init; }
+
+    /// <summary>With the same note, the minutes the stage may take: for PHD2 to settle, and the measurement.</summary>
+    public double StageMinutes { get; init; }
 
     /// <summary>
     /// Which try at having PHD2 settle on a star is being made, from 1; 0 when none is. Above 1, a star is being found

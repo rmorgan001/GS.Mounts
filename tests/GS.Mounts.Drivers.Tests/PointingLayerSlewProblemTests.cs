@@ -108,7 +108,8 @@ public sealed class PointingLayerSlewProblemTests
             h.Layer.SlewToCoordinates(target);
 
             preview.ShouldBe(new SlewPreview(
-                null, h.Layer.SideOfPier, up, reason, guarded, preview.MinutesAhead, TurnsOver: !up), $"{west} {latitude}");
+                null, h.Layer.SideOfPier, up, reason, guarded, preview.MinutesAhead, TurnsOver: !up),
+                $"{west} {latitude}");
             GotoSideLayerTests.Letter(h).ShouldBe(up ? 'U' : 'N', $"{west} {latitude}");
             // The ten degrees left on the side that is kept, at 15.04 degrees an hour.
             if (up) preview.MinutesAhead.ShouldNotBeNull().ShouldBe(39.9, 0.1);
