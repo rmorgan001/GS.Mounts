@@ -4,7 +4,7 @@
 
 @* A button of the Actions card that has something to say: while it has, it is framed and shows a big tick, and the
    words are said as well as shown. *@
-<span class="@(Show ? $"action-state {Class} {Shown}" : $"action-state {Class}")" title="@(Show ? Title ?? Words : Title ?? Hint)">
+<span class="@(Show ? $"action-state {Class} {Shown}" : $"action-state {Class}")" title="@(Show ? Title ?? Words : Title ?? Hint)" data-flip="@Flip">
     @ChildContent
     @if (Show)
     {
@@ -40,6 +40,10 @@
     /// <summary>What the button does, shown while it is not marked.</summary>
     [Parameter]
     public string? Hint { get; set; }
+
+    /// <summary>For the flip button, which flip it is: the key of its name. A guided tour asks for one by it.</summary>
+    [Parameter]
+    public string? Flip { get; set; }
 
     [Parameter]
     public RenderFragment? ChildContent { get; set; }

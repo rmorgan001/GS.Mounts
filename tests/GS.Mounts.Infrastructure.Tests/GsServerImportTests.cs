@@ -684,6 +684,34 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
+    public void A_tracking_limit_over_fifteen_is_imported_as_fifteen_and_the_report_says_so()
+    {
+        var preview = Preview(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "20")));
+        Import.Apply(preview, All);
+
+        var slot = _settings.GetSlot(1);
+        slot.LimitActions.Meridian.ShouldBe(LimitAction.Park);
+        slot.LimitActions.MeridianPark.ShouldBe("Roof");
+        slot.LimitActions.TrackingLimitDegrees.ShouldBe(15);
+        Group(preview, ImportGroup.Limits).Changes
+            .ShouldContain(c => c.Field == "Tracking past the limit" && c.Imported == "15");
+        preview.Report.Notes.ShouldContain(
+            "GSServer's tracking limit of 20° is more than GS.Mounts allows: it is imported as 15°");
+    }
+
+    [Fact]
+    public void A_tracking_limit_of_fifteen_or_less_is_imported_as_it_is_with_nothing_said()
+    {
+        var preview = Preview(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "15")));
+        Import.Apply(preview, All);
+
+        _settings.GetSlot(1).LimitActions.TrackingLimitDegrees.ShouldBe(15);
+        preview.Report.Notes.ShouldNotContain(n => n.Contains("tracking limit"));
+    }
+
+    [Fact]
     public void GSServers_limits_leave_the_GoTo_side_the_move_and_the_margin_as_the_slot_has_them()
     {
         _settings.UpdateSlot(1, s => s with

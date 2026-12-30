@@ -43,6 +43,12 @@
     <ReSyncDialog View="View" Slot="Slot" />
 }
 
+@* Not for a slot that has become another mount meanwhile, where it could do nothing. *@
+@if (View.MeridianTestOpen && View.State.MeridianTest)
+{
+    <MeridianTestDialog View="View" Slot="Slot" />
+}
+
 <AutoHomeResultDialog View="View" Slot="Slot" />
 
 @if (View.MountInfo is { } info)

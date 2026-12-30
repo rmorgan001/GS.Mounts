@@ -1,8 +1,10 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Net;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.Layout;
@@ -233,7 +235,8 @@ public sealed class GuidedTourTests : IDisposable
             "HintTourReadAloud", "TourOfferQuestion", "TourOfferYes", "TourOfferNo", "GuidedTours", "HintGuidedTours", "TourVoice", "HintTourVoice", "WizardGuide", "HintWizardGuide", "TourCoachGotIt", "TourCoachHide",
             .. TourSteps.WizardSteps.SelectMany(n => new[] { $"TourWizardCoach{n}Title", $"TourWizardCoach{n}Body" }),
             "TourMenuPage", "TourNoticesExample", "TourNoticesExampleMessage", .. TourSteps.Topics.Select(t => $"TourTopic{t.Name}"),
-            .. TourSteps.All.SelectMany(s => new[] { $"Tour{s.Key}Title", $"Tour{s.Key}Body" })
+            .. TourSteps.All.SelectMany(s => new[] { $"Tour{s.Key}Title", $"Tour{s.Key}Body" }),
+            .. TourSteps.All.Where(s => s.Image?.EndsWith(".svg") == true).Select(s => $"Tour{s.Key}Picture")
         ];
 
         wanted.Where(key => !words.Contains($"name=\"{key}\"")).ShouldBeEmpty();
@@ -462,6 +465,124 @@ public sealed class GuidedTourTests : IDisposable
 
         missing.ShouldBeEmpty(string.Join(", ", missing));
     }
+
+    // ---- Meridian flips ----------------------------------------------------------------------------------
+
+    // The menu lists every topic there is, and those alone.
+    private static TourTopic MeridianFlips => TourSteps.Topics.Single(t => t.Name == "MeridianFlips");
+
+    [Fact]
+    public void The_setup_tour_shows_the_three_new_fields_after_the_limits()
+    {
+        var steps = TourSteps.SetupPage.SkipWhile(s => s.Key != "SetupLimits").Skip(1).Take(3).ToList();
+
+        steps.Select(s => s.Key).ShouldBe(["SetupGotoSide", "SetupKeepSideMove", "SetupTrackingMargin"]);
+        steps.Select(s => s.Selector)
+            .ShouldBe(["[name=\"GotoSide\"]", "[name=\"KeepSideMove\"]", "[name=\"TrackingMargin\"]"]);
+        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+        foreach (var name in new[] { "GotoSide", "KeepSideMove", "TrackingMargin" })
+            page.ShouldContain($"name=\"{name}\"");
+    }
+
+    [Fact]
+    public void The_meridian_topic_has_its_ten_steps_in_order_and_is_in_the_menu()
+    {
+        MeridianFlips.Steps.Select(s => (s.Key, s.Selector, s.Page)).ShouldBe(
+        [
+            ("MeridianTwoWays", "", null),
+            ("MeridianFlipAngles", "[name=\"HourAngleEast\"]", "mount/{slot}/setup"),
+            ("MeridianGotoSide", "[name=\"GotoSide\"]", "mount/{slot}/setup"),
+            ("MeridianMargin", "[name=\"TrackingMargin\"]", "mount/{slot}/setup"),
+            ("MeridianAction", "[name=\"MeridianAction\"]", "mount/{slot}/setup"),
+            ("MeridianDial", "[data-gauge=\"HourAngle\"]", "mount/{slot}"),
+            ("MeridianHeadroom", "[data-gauge=\"Headroom\"]", "mount/{slot}"),
+            ("MeridianFlipButton", ".flip-sop[data-flip=\"FlipSop\"]", "mount/{slot}"),
+            ("MeridianNotice", "", "notices"),
+            ("MeridianMore", "", null)
+        ]);
+        var picture = MeridianFlips.Steps[0].Image.ShouldNotBeNull();
+        picture.ShouldBe(TourSteps.Assets + "images/pier-sides.svg");
+        File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", picture[TourSteps.Assets.Length..]))
+            .ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(nameof(AlignmentMode.GermanPolar), true)]
+    [InlineData(nameof(AlignmentMode.Polar), false)]
+    [InlineData(nameof(AlignmentMode.AltAz), false)]
+    public async Task The_step_on_the_flip_button_is_passed_over_on_a_mount_whose_button_is_not_Flip_SoP(
+        string mountType, bool shown)
+    {
+        _h.Configure(1, s => s with { DriverSettings = new() { ["mountType"] = mountType } });
+        _h.Session().Connect(1);
+        // The step's selector: a class and an attribute, both of one part.
+        var selector = MeridianFlips.Steps.Single(s => s.Key == "MeridianFlipButton").Selector;
+        var part = Regex.Match(selector, @"^\.(?<class>[\w-]+)(\[(?<mark>[^\]]+)\])?$");
+        part.Success.ShouldBeTrue(selector);
+
+        var place = Regex.Matches(await Page("/mount/1", on: true), "<span class=\"action-state [^>]*>")
+            .Select(m => m.Value).Single(tag => Regex.IsMatch(tag, $@"\b{part.Groups["class"].Value}\b"));
+
+        place.Contains(part.Groups["mark"].Value, StringComparison.Ordinal).ShouldBe(shown, place);
+    }
+
+    [Fact]
+    public void It_needs_no_connected_mount()
+    {
+        MeridianFlips.Steps.ShouldAllBe(s => s.Page == null || !s.Page.Contains("?tab="));
+        TourSteps.NeedsMount(MeridianFlips).ShouldBeFalse();
+    }
+
+    // Read from the scripts, which no browser runs here: the card is opened before its part is judged, both where the
+    // tour is and where it has just arrived, and by what a click on the heading calls, so that the browser keeps it.
+    [Fact]
+    public void The_tour_opens_a_folded_card_that_holds_the_part_it_is_about_to_show()
+    {
+        var scripts = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot");
+        var tour = File.ReadAllText(Path.Combine(scripts, "tour.js")).ReplaceLineEndings("\n");
+        string Function(string name) =>
+            Regex.Match(tour, $@"\n    function {name}\(.*?\n    }}\n", RegexOptions.Singleline).Value;
+
+        Function("foldedCard").ShouldContain("[data-card][data-collapsed]");
+        Function("unfold").ShouldContain("gsmCards.open(");
+        foreach (var name in new[] { "show", "arrive" })
+        {
+            var body = Function(name);
+            var opened = body.IndexOf("unfold(", StringComparison.Ordinal);
+            opened.ShouldBeGreaterThan(0, name);
+            opened.ShouldBeLessThan(body.IndexOf("lit(", StringComparison.Ordinal), name);
+        }
+        Function("show").IndexOf("unfold(", StringComparison.Ordinal)
+            .ShouldBeLessThan(Function("show").IndexOf("available(", StringComparison.Ordinal));
+
+        var opens = Regex.Match(File.ReadAllText(Path.Combine(scripts, "cards.js")),
+            @"open: function \(card\) \{[^}]*\}").Value;
+        opens.ShouldContain("data-collapsed");
+        opens.ShouldContain("fold(card)");
+    }
+
+    [Fact]
+    public async Task The_meridian_topics_sample_is_a_limit_notice()
+    {
+        var (script, _) = await WithButton(async button =>
+        {
+            await button.Pick("MeridianFlips");
+            await button.Pick("Notices");
+        });
+
+        var started = script.Calls.Where(call => call.Name == "gsmTour.start")
+            .Select(call => ((IEnumerable<object>)call.Args[0]!).Select(step => Value(step, "sample")).OfType<object>()
+                .ShouldHaveSingleItem()).ToList();
+        started.Count.ShouldBe(2);
+        Value(started[0], "message").ShouldBe(LimitWords.Passed(LimitKind.HourAngleWest));
+        // As critical as the server raises it.
+        Value(started[0], "level").ShouldBe(AlertCatalog.Find(AlertCatalog.Fault(1, nameof(FaultKind.Limit)))!
+            .Severity.ToString().ToLowerInvariant());
+        // The tour of the notices keeps its own.
+        Value(started[1], "message").ShouldNotBe(LimitWords.Passed(LimitKind.HourAngleWest));
+    }
+
+    private static object? Value(object of, string name) => of.GetType().GetProperty(name)!.GetValue(of);
 
     // ---- Hidden menu items -------------------------------------------------------------------------------
 

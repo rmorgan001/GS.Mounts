@@ -526,7 +526,7 @@ else
                 </FieldHelp>
                 <FieldHelp About="@(Text["HourAngleEast"])" Note="@Text["TipHourAngleEast"]">
                     <label>@Text["HourAngleEast"]
-                        <select @bind="_view.HourAngleEast">
+                        <select name="HourAngleEast" @bind="_view.HourAngleEast">
                             @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleEast))
                             {
                                 <option value="@degrees">@degrees°</option>

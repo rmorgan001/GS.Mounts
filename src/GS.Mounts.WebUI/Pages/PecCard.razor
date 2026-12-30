@@ -92,7 +92,7 @@
                         <p class="pec-hint">@Text["PecTonightNote", pec.WormPeriodSeconds is { } oneTurn ? TimeSpan.FromSeconds(Math.Round(oneTurn)).ToString("c", CultureInfo.InvariantCulture) : "--"]</p>
                         <div class="row">
                             <ConfirmButton Class="go pec-tonight-start" Label="@Text["PecTonightStart"]" Question="@CaptureQuestion(Text["PecTonight"], pec, 1)"
-                                           Instead="@NormalSideFirst(pec, 1)"
+                                           AsAsked="true" Instead="@NormalSideFirst(pec, 1)"
                                            InsteadHint="@Text["HintPecNormalSideFirst"]"
                                            InsteadChosen="() => Act(Panel.SlewToNormalSide)"
                                            Yes="@Text["PecTonightStart"]" Hint="@Text["HintPecTonight"]" Disabled="@(!pec.Available || capturing)"
@@ -110,7 +110,7 @@
                             else
                             {
                                 <ConfirmButton Class="go" Label="@Text["PecStartCapture"]" Question="@CaptureQuestion(Text["PecFullCapture"], pec, Cycles)"
-                                               Instead="@NormalSideFirst(pec, Cycles)"
+                                               AsAsked="true" Instead="@NormalSideFirst(pec, Cycles)"
                                                InsteadHint="@Text["HintPecNormalSideFirst"]"
                                                InsteadChosen="() => Act(Panel.SlewToNormalSide)"
                                                Yes="@Text["PecStartCapture"]" Hint="@Text["HintPecStartCapture"]" Disabled="@(!pec.Available)"
@@ -242,7 +242,7 @@
                                 </label>
                             </FieldHelp>
                             <ConfirmButton Class="go pec-resync-start" Label="@Text["PecResyncStart"]" Question="@CaptureQuestion(Text["PecResyncStart"], pec, _resyncTurns)"
-                                           Instead="@NormalSideFirst(pec, _resyncTurns)"
+                                           AsAsked="true" Instead="@NormalSideFirst(pec, _resyncTurns)"
                                            InsteadHint="@Text["HintPecNormalSideFirst"]"
                                            InsteadChosen="() => Act(Panel.SlewToNormalSide)"
                                            Yes="@Text["PecResyncStart"]" Hint="@Text["HintPecResync"]" Disabled="@(!pec.Available || capturing)"

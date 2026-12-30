@@ -78,7 +78,7 @@
                 var ready = !cannotFlip && View.State.FlipAvailable;
                 var flipWords = Text[flipping ? "FlipRunning" : "FlipAvailable"].Value;
             }
-            <ActionState Show="flipping || ready" Class="flip-sop" Shown="@(flipping ? "flip-running" : "flip-ready")" Words="@flipWords" Icon="@(flipping ? null : "thumbs-up")"
+            <ActionState Show="flipping || ready" Class="flip-sop" Flip="@flip" Shown="@(flipping ? "flip-running" : "flip-ready")" Words="@flipWords" Icon="@(flipping ? null : "thumbs-up")"
                          Title="@(flipping || ready ? $"{Text[flip + "Tip"]}. {flipWords}" : Text[flip + "Tip"].Value)">
                 <ConfirmButton Class="flip-pier" Label="@Text[flip]" Question="@Text[flip + "Ask"]" Yes="@Text["FlipYes"]"
                                Disabled="cannotFlip" Confirmed="() => Off(() => View.FlipSideOfPierCommand.Execute(null))" />
@@ -109,6 +109,14 @@
             </ActionState>
             <button type="button" class="re-sync" disabled="@(snapshot.AtPark || snapshot.Slew != SlewState.None)" @onclick="View.OpenReSync" title="@Text["HintReSync"]">@Text["ReSync"]</button>
             <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))" title="@Text["HintMountInfo"]">@Text["MountInfo"]</button>
+            @* For a simulated German mount alone, as the server says. *@
+            @if (View.State.MeridianTest)
+            {
+                var cannotTest = !Can.CanSlewAsync || !Can.CanSetTracking || snapshot.AtPark
+                                 || snapshot.Slew != SlewState.None;
+                <button type="button" class="meridian-test" disabled="@cannotTest"
+                        @onclick="View.OpenMeridianTest" title="@Text["HintMeridianTest"]">@Text["MeridianTest"]</button>
+            }
         </div>
     </section>
 }

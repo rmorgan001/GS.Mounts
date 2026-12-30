@@ -12,6 +12,7 @@
         <li><a href="help#wizard">Assistant de configuration</a></li>
         <li><a href="help#sites">Sites d’observation</a></li>
         <li><a href="help#limits">Limites et vitesses de guidage</a></li>
+        <li><a href="help#goto-side">Côté du GoTo près du méridien</a></li>
         <li><a href="help#dashboard">Piloter une monture</a></li>
         <li><a href="help#pec">Correction d’erreur périodique (PEC)</a></li>
         <li><a href="help#polar">Mise en station</a></li>
@@ -223,6 +224,8 @@
             <dd>Désactivées, une monture en suivi ou en mouvement dépasse toutes les limites. Les pointages et synchronisations restent vérifiés.</dd>
             <dt>Limite de suivi au méridien</dt>
             <dd>Jusqu’où une monture équatoriale allemande peut continuer le suivi au-delà de l’angle de retournement, 0° sauf modification.</dd>
+            <dt>Côté du GoTo près du méridien, Garder le côté pour un déplacement de moins de, Rester à distance de la limite du méridien</dt>
+            <dd>Pour une monture équatoriale allemande : de quel côté de la monture un GoTo pointe une cible proche de son point le plus haut dans le ciel. <a href="help#goto-side">Côté du GoTo près du méridien</a> dit que choisir.</dd>
             <dt>À la limite du méridien, À la limite d’horizon</dt>
             <dd>Ce que fait le suivi à cet endroit : <strong>Arrêter le suivi</strong> (le choix usuel), <strong>Ne rien faire</strong>, ou <strong>Parquer</strong> à Default ou à une position que vous avez enregistrée, qui devient la position de parc choisie. Un arrêt ou abandon donné avant annule ce parc ; renommer une position enregistrée conserve le choix, et une position enregistrée ne peut pas être supprimée tant qu’elle est choisie ici. Le choix du méridien couvre aussi les limites d’axe des montures à fourche et altazimutales. Un déplacement manuel vers une limite est toujours arrêté. Quand une limite arrête ou parque la monture, le journal de session contient deux lignes qui commencent par <samp>Limit:</samp> et disent où elle était, ce qui la déplaçait et, si elle n’a pas été déplacée de nouveau avant, où elle s’est immobilisée.</dd>
             <dt>Appliquer la limite d’horizon aux pointages</dt>
@@ -290,6 +293,277 @@
         </dl>
     </section>
 
+    <section id="goto-side">
+        <h2>Côté du GoTo près du méridien</h2>
+        <p class="note"><strong>Ce qui a changé.</strong> Ce réglage est nouveau. Tel qu’il est au départ, un GoTo choisit son côté comme dans les versions précédentes. « Le lien avec les limites », plus bas, dit ce qu’il y a d’autre de nouveau.</p>
+
+        <h3>Que dois-je choisir ?</h3>
+        <p>Ce réglage concerne une monture équatoriale allemande, celle qui a un poids sur une barre. Le <strong>méridien</strong> est la ligne qui va du nord au sud en passant par le haut du ciel, et une cible est au plus haut quand elle franchit cette ligne. Près du méridien, une telle monture peut pointer une cible avec le télescope de l’un ou l’autre côté du <strong>pilier</strong>, la colonne ou le trépied qui porte la monture. Le réglage dit quel côté utilise un <strong>GoTo</strong>, la commande qui envoie le télescope vers une cible. Pour le trouver, choisissez la monture dans le menu, ouvrez sa page « Configuration » et regardez la carte « Limites ». Enregistrez la page après avoir choisi.</p>
+        <p>Beaucoup de programmes d’imagerie font un <strong>retournement au méridien</strong>, ou retournement : peu après que la cible a franchi le méridien, le télescope passe de l’autre côté du pilier et pointe de nouveau la même cible.</p>
+        <p>« Côté normal », dans les noms ci-dessous, désigne le côté où le poids sur la barre, le <strong>contrepoids</strong>, finit en bas : plus bas que le télescope. Cherchez la ligne qui vous ressemble le plus :</p>
+        <ul>
+            <li><strong>Je fais des images, et mon programme fait le retournement pour moi (NINA et programmes semblables).</strong> Choisissez « Côté normal, sauf GoTo courts ».</li>
+            <li><strong>Mon programme fait le retournement en envoyant de nouveau le même GoTo après le méridien.</strong> Choisissez « Côté normal ».</li>
+            <li><strong>Un programme fait bien le retournement pour moi, mais je ne sais pas dire de laquelle de ces deux façons.</strong> Choisissez « Côté normal, sauf GoTo courts », et observez le premier retournement. « Comment savoir de quelle façon mon programme fait le retournement ? », plus bas, dit ce qu’il faut regarder.</li>
+            <li><strong>Je fais des images, et rien ne fait le retournement pour moi.</strong> Laissez « Garder le côté actuel ». Aucune option ne retourne la monture pendant qu’elle suit une cible, mais vous pouvez le faire : « Comment faire le retournement vous-même », plus bas, dit quand et comment.</li>
+            <li><strong>J’observe à l’œil, ou j’envoie des GoTo à la main depuis un programme de planétarium.</strong> Laissez « Garder le côté actuel ». « Déplacement le plus court » atteint certaines cibles plus vite ; ne l’essayez que si aucun programme ne fait le retournement pour vous.</li>
+            <li><strong>Je fais les deux : j’observe à l’œil, et d’autres nuits un programme fait le retournement pour moi.</strong> Choisissez « Côté normal, sauf GoTo courts ». À l’œil, près du méridien, le télescope passera peut-être un peu plus souvent de l’autre côté.</li>
+            <li><strong>Rien de tout cela, ou je ne comprends pas.</strong> Laissez « Garder le côté actuel ». « Et si je choisis mal ? », juste en dessous, dit ce qui doit être vrai pour que ce soit sûr.</li>
+        </ul>
+
+        <h4>Et si je choisis mal ?</h4>
+        <p>Vous pouvez avoir un retournement que vous n’attendiez pas, ou aucun, et perdre du temps de pose. Que le télescope puisse ou non heurter le pilier dépend de la carte « Limites », pas de ce réglage. Le danger existe avec toutes les options : quand une monture suit une cible au-delà du méridien et que rien ne la retourne, le contrepoids finit normalement plus haut que le télescope, et le télescope s’approche de plus en plus du pilier. Avec « Garder le côté actuel » et « Déplacement le plus court », un GoTo peut aussi se terminer ainsi d’emblée.</p>
+        <ul>
+            <li><strong>Sûr, une fois votre télescope vérifié :</strong> « Limites actives » est coché, et « À la limite du méridien » est sur « Arrêter le suivi » ou « Parquer ». Au départ, la case est cochée, avec « Arrêter le suivi ». La monture s’arrête alors à la <strong>limite du méridien</strong>, ou va à la position de parc choisie à cet endroit, son lieu de repos. La limite est au départ à 15° après le méridien. Le ciel tourne d’autant en une heure.</li>
+            <li><strong>Pas sûr :</strong> « Limites actives » n’est pas coché, ou « À la limite du méridien » est sur « Ne rien faire ». Rien n’arrête la monture pendant qu’elle suit une cible, et le télescope peut heurter le pilier.</li>
+        </ul>
+        <p class="warning">Les limites ne sont que des angles : la monture ne voit pas le pilier. Vérifiez une fois que votre télescope en reste à l’écart jusqu’à la limite du méridien. « Mon télescope reste-t-il à l’écart du pilier ? », plus bas, dit comment.</p>
+        <p>Au moindre doute, appuyez sur le bouton rouge « Arrêter » de la carte « Commandes », sur la page de la monture, puis encore sur « Arrêter » quand il demande confirmation. Cela arrête tout. « Comment arrêter la monture », plus bas, en dit plus.</p>
+        <p>Si vous faites des images, activez le message à l’écran ou l’alerte sur téléphone qui vous avertit avant la limite. « L’avertissement », plus bas, dit comment.</p>
+        <p>Si quelque chose a déjà mal tourné, voyez « Si la monture s’est arrêtée ou parquée à la limite » ou « Dépannage », plus bas.</p>
+
+        <h3>Comment arrêter la monture</h3>
+        <p>Choisissez la monture dans le menu. Les boutons sont sur l’onglet « Principal » de sa page. La raquette de commande est la carte de flèches de cet onglet, avec « Stop » au milieu, et non la raquette fournie avec la monture. Ce « Stop » est rouge lui aussi, comme le bouton « Arrêter » de la carte « Commandes », mais seul cet « Arrêter »-là arrête aussi le suivi.</p>
+        <ul>
+            <li><strong>Dans le doute, ou dans l’urgence :</strong> appuyez sur le bouton rouge « Arrêter » de la carte « Commandes », puis encore sur « Arrêter » quand il demande confirmation. Cela arrête tout mouvement, suivi compris. Le <strong>suivi</strong> est la rotation lente par laquelle la monture suit une cible.</li>
+            <li><strong>Le télescope se déplace vite :</strong> « Stop », au milieu de la raquette de commande à l’écran, arrête ce mouvement aussitôt et ne demande rien. Une monture qui suivait continue de suivre. Près du pilier, coupez aussi « Suivi », sur la carte « Commandes ».</li>
+            <li><strong>Le télescope suit seulement une cible, lentement :</strong> coupez « Suivi ». Cela n’arrête pas un mouvement rapide.</li>
+            <li><strong>Vous le déplacez avec les flèches de la raquette de commande :</strong> relâchez le bouton. Si « Un seul clic » y est coché, appuyez encore une fois sur la flèche.</li>
+            <li><strong>Vous utilisez la raquette de commande sur un téléphone :</strong> « Arrêter » y arrête aussitôt tout mouvement, mais une monture qui suivait continue de suivre. Appuyez alors aussi sur « Arrêt et suivi coupé », que le téléphone propose.</li>
+        </ul>
+
+        <h3>Mon télescope reste-t-il à l’écart du pilier ?</h3>
+        <p>Vérifiez-le une fois, debout à côté de la monture. Ne pointez jamais le télescope près du Soleil, et laissez les caches sur le télescope, le chercheur et la caméra : peu après le coucher du Soleil est un bon moment. Sur la carte « Limites », « Limites actives » doit être coché : la monture s’arrête alors d’elle-même à l’étape 2, quel que soit le choix de « À la limite du méridien ». Utilisez les flèches de la raquette de commande à l’écran, avec « Un seul clic » décoché : la monture ne bouge que pendant que vous en maintenez une. Si quoi que ce soit s’approche du pilier, relâchez.</p>
+        <ol>
+            <li>Appuyez sur « Chercher l’origine », sur la carte « Commandes », et attendez ; « Stop » arrête ce mouvement. Le contrepoids pend alors vers le bas. Choisissez une « Vitesse » lente sur la raquette de commande.</li>
+            <li>Maintenez ◀. Le contrepoids monte, passe à l’horizontale et va un peu plus haut. Puis la monture s’arrête, bien que vous mainteniez encore la flèche, et une notification dit qu’une limite a été dépassée. C’est voulu. Avec les limites telles qu’elles sont au départ, la barre est alors inclinée de 15° au-dessus de l’horizontale : la moitié de l’écart entre une heure et la suivante sur un cadran d’horloge. Si elle va nettement plus haut, relâchez : vérifiez que « Limites actives » est coché et enregistré, et recommencez.</li>
+            <li>Maintenez ▲. Le télescope quitte le pôle et descend vers l’horizon. Relâchez quand il pointe aussi bas que vous l’utilisez jamais. Maintenez ensuite ▼ : il revient, passe le pôle et descend de l’autre côté. Relâchez là de la même façon. Si le télescope s’est approché du pilier, ramenez-le d’abord avec l’autre de ces deux flèches, et n’appuyez qu’ensuite sur « Chercher l’origine ». Avec les réglages par défaut, rien d’autre que vous n’arrête ces deux flèches. Surveillez les deux bouts du télescope, la caméra et les câbles.</li>
+            <li>Appuyez de nouveau sur « Chercher l’origine », et répétez les étapes 2 et 3 avec ▶ au lieu de ◀.</li>
+        </ol>
+        <p><strong>Ce que cette vérification ne montre pas :</strong> elle montre seulement où les flèches s’arrêtent. Quand la monture suit une cible, elle ne s’arrête à cet endroit que si « Limites actives » est coché, si « À la limite du méridien » est sur « Arrêter le suivi » ou « Parquer » et si « Limite de suivi au méridien » est à 0°, comme au départ. Si cette limite dépasse 0°, la monture va plus loin d’autant : faites aussi la vérification supplémentaire ci-dessous. Avec « Ne rien faire », elle ne s’arrête pas du tout, même si la vérification s’est bien passée.</p>
+        <p>Si quelque chose touche le pilier ou s’en approche trop, diminuez « Angle de retournement à l’est du méridien » et « Angle de retournement à l’ouest du méridien », sur la carte « Limites ». Enregistrez, et refaites la vérification.</p>
+        <p><strong>Avant d’augmenter « Limite de suivi au méridien », ou si elle dépasse déjà 0°,</strong> vérifiez plus loin. Elle est sur la même carte, et un import depuis GSServer peut l’avoir réglée. Ce réglage laisse la monture suivre une cible au-delà de l’angle de retournement, où les flèches ne vont pas. Exemple : l’angle de retournement est de 15° et vous voulez, ou avez, une limite de suivi de 5°.</p>
+        <ol>
+            <li>Additionnez les deux : mettez « Angle de retournement à l’ouest du méridien » à 20°, et enregistrez.</li>
+            <li>Faites les quatre étapes ci-dessus. L’une des deux flèches va maintenant jusqu’à 20°.</li>
+            <li>Remettez « Angle de retournement à l’ouest du méridien » à 15°, et enregistrez. Si vous l’oubliez, la monture suivra une cible jusqu’à 25°, soit 20 minutes plus loin que tout ce que vous avez vérifié.</li>
+            <li>Si tout est resté à l’écart du pilier, mettez « Limite de suivi au méridien » à 5°, ou laissez-la si elle y est déjà. Si quelque chose a touché le pilier ou s’en est trop approché, mettez-la à 0°. Enregistrez.</li>
+        </ol>
+
+        <h3>Comment savoir de quelle façon mon programme fait le retournement ?</h3>
+        <p>Il y a deux sortes de programmes. Les uns disent à la monture de changer de côté. Les autres envoient de nouveau le GoTo vers la même cible et attendent que la monture change de côté d’elle-même. Pour savoir lequel vous avez, observez un retournement.</p>
+        <p>Avant de commencer, cochez « Limites actives », mettez « À la limite du méridien » sur « Arrêter le suivi » ou « Parquer », et enregistrez. L’essai a besoin des deux. Si vous n’avez pas encore vérifié que le télescope reste à l’écart du pilier, restez à côté de la monture pendant tout l’essai.</p>
+        <ol>
+            <li>Choisissez « Côté normal, sauf GoTo courts », et enregistrez. Faites ensuite aller votre programme vers une cible de la moitié est du ciel, bien loin de l’endroit où le télescope pointe maintenant. La page de la monture doit afficher « Côté du pilier: Ouest » : le contrepoids est en bas. Si elle affiche « Est », la cible a déjà franchi le méridien, ou elle était trop près de l’endroit où le télescope pointait. Choisissez-en une autre, plus à l’est.</li>
+            <li>Regardez « LHA » dans la barre des coordonnées, en haut de la même page. C’est le temps jusqu’au méridien : -00:30:00 veut dire que la cible le franchit dans 30 minutes. Une cible à moins d’une heure du méridien vous évite d’attendre.</li>
+            <li>Quand le signe moins disparaît, la cible franchit le méridien. Surveillez la monture à partir de là. Juste après le méridien, la barre est presque horizontale : fiez-vous donc à « Côté du pilier » et non au poids. Regardez aussi le cadran « Angles de retournement », sur la carte « Cadrans » de l’onglet « Principal ». Quel que soit son nom, il montre combien de temps il reste avant que la monture doive s’arrêter.</li>
+        </ol>
+        <p>Vous verrez l’une de ces trois choses :</p>
+        <ul>
+            <li><strong>Le télescope passe de l’autre côté alors que le cadran affiche encore plus de 0:10:00, et la page affiche « Côté du pilier: Est ».</strong> Le retournement a été fait : votre programme dit à la monture de changer de côté. Laissez le réglage tel qu’il est. Un passage dans les dix dernières minutes ne prouve rien, car si près de la limite tout GoTo change de côté. Réglez votre programme pour faire le retournement plus tôt, et observez de nouveau.</li>
+            <li><strong>Le programme dit qu’il a fait le retournement, mais le télescope est resté où il était et la page affiche encore « Côté du pilier: Ouest ».</strong> Le retournement n’a pas été fait : votre programme envoie de nouveau le GoTo. Choisissez « Côté normal », enregistrez, et faites aller votre programme encore une fois vers la même cible. Le télescope passe alors de l’autre côté.</li>
+            <li><strong>Le cadran est descendu à 0:10:00, et votre programme n’a rien dit d’un retournement.</strong> N’attendez pas davantage. Si la page affiche encore « Côté du pilier: Ouest », faites le retournement vous-même, comme le dit la partie suivante. Vérifiez ensuite que les retournements sont activés dans votre programme. S’ils l’étaient déjà, votre programme envoie peut-être de nouveau le GoTo sans vous le dire : choisissez « Côté normal » pour la nuit suivante, et observez de nouveau.</li>
+        </ul>
+        <p>Les dix minutes sont celles de « Rester à distance de la limite du méridien », sur la carte « Limites ». Si vous les avez changées, prenez votre propre nombre.</p>
+
+        <h3>Comment faire le retournement vous-même</h3>
+        <p>Attendez que la cible ait franchi le méridien : « LHA », dans la barre des coordonnées en haut de la page de la monture, n’a plus de signe moins. Regardez alors « Côté du pilier » sur la même page. Si elle affiche « Côté du pilier: Est », le contrepoids est déjà en bas : ne faites pas de retournement, car la monture peut suivre la cible jusqu’à son coucher. Si elle affiche « Côté du pilier: Ouest », appuyez sur « Retournement », sur la carte « Commandes », avant que la monture n’atteigne la limite du méridien, et répondez « Retourner ». Le télescope passe de l’autre côté. N’appuyez qu’une fois sur « Retournement » : un second retournement ramène le télescope.</p>
+        <p>Surveillez le télescope pendant qu’il bascule. S’il s’approche du pilier, appuyez sur « Stop », au milieu de la raquette de commande à l’écran, puis coupez « Suivi », ou bien appuyez sur le bouton rouge « Arrêter » de la carte « Commandes » et confirmez. Pour continuer ensuite, appuyez sur « Chercher l’origine » et surveillez de nouveau. Quand la monture est à sa position d’origine, activez « Suivi » et envoyez de nouveau le GoTo vers la cible : il se termine avec le contrepoids en bas.</p>
+        <p>Si le retournement est refusé, voyez « Un retournement a été refusé » sous « Dépannage ».</p>
+        <h3>Les deux façons de pointer</h3>
+        <p>L’image montre deux fois une même monture allemande, vue du nord : l’est est donc à gauche. Les deux fois, elle pointe la même cible, un peu à l’ouest du méridien. Les lignes en tirets montrent où regarde le télescope. Une étoile est si loin que les deux télescopes pointent dans la même direction ; c’est pourquoi l’étoile est dessinée à un endroit différent à côté de chaque monture.</p>
+        <svg class="help-picture" viewBox="0 0 480 300" role="img" aria-label="Deux dessins d’une même monture qui pointe la même étoile. Dans le premier, le télescope est du côté est, au-dessus du contrepoids. Dans le second, le télescope est du côté ouest, sous le contrepoids et plus près du pilier."><use href="_content/GS.Mounts.WebUI/images/pier-sides.svg#drawing" /></svg>
+        <ol>
+            <li><strong>Contrepoids en bas, la façon normale.</strong> Le télescope est du côté est et regarde vers l’ouest. De là, la monture peut suivre la cible jusqu’à son coucher. La page de la monture affiche « Côté du pilier: Est », et le journal l’appelle <code>pierEast</code>.</li>
+            <li><strong>Contrepoids en haut.</strong> Le télescope est du côté ouest et pointe la même cible. De là, la monture ne peut suivre la cible que jusqu’à la limite du méridien, car le télescope s’approche de plus en plus du pilier. La page de la monture affiche « Côté du pilier: Ouest », et le journal l’appelle <code>pierWest</code>.</li>
+        </ol>
+        <p>« Côté du pilier » dit de quel côté du pilier se trouve le télescope, pas où il regarde. Le côté normal dépend de la cible, au nord comme au sud de l’équateur :</p>
+        <ul>
+            <li>La cible <strong>n’a pas encore atteint</strong> le méridien : « Côté du pilier: Ouest » correspond au contrepoids en bas.</li>
+            <li>La cible <strong>a franchi</strong> le méridien : « Côté du pilier: Est » correspond au contrepoids en bas.</li>
+        </ul>
+        <p>Quand la monture suit une cible à travers le méridien, le télescope reste de son côté et « Côté du pilier » ne change pas. Mais la monture continue de tourner, et près du méridien le contrepoids passe à l’horizontale :</p>
+        <ul>
+            <li><strong>Contrepoids en bas avant le méridien</strong>, le cas habituel : il monte quand la cible franchit le méridien. La monture ne peut continuer que jusqu’à la limite du méridien. C’est pourquoi les programmes d’imagerie font le retournement peu après le méridien.</li>
+            <li><strong>Contrepoids en haut avant le méridien</strong> : il descend quand la cible franchit le méridien. La monture peut alors suivre la cible jusqu’à son coucher. Un programme d’imagerie ne trouve aucun retournement à faire, et tout va bien.</li>
+        </ul>
+
+        <h3>Ce que fait chaque option</h3>
+        <p>L’exemple est le même pour chaque option. La monture est à une position de parc, l’endroit où elle repose entre les nuits. Trente minutes avant qu’une cible n’atteigne le méridien, un programme d’imagerie envoie le premier GoTo. Juste après le méridien, il envoie un tout petit GoTo, pour remettre la cible au milieu de l’image : un recentrage.</p>
+        <h4>Côté normal, sauf GoTo courts</h4>
+        <ul>
+            <li>Ce qu’elle fait : un GoTo se termine avec le contrepoids en bas, sauf si la cible est proche de l’endroit où le télescope pointe déjà. Le télescope reste alors du côté où il est. « Garder le côté pour un déplacement de moins de » dit à quelle distance : 5° au départ, environ dix pleines Lunes côte à côte.</li>
+            <li>Ce que vous remarquerez : un GoTo vers une nouvelle cible se termine avec le contrepoids en bas. Un recentrage ne fait pas passer le télescope de l’autre côté, sauf si la monture devait bientôt s’arrêter à la limite du méridien.</li>
+            <li>Quand la choisir : un programme fait le retournement pour vous, et ne le fait pas en envoyant de nouveau le même GoTo, ou vous ne savez pas comment il le fait.</li>
+            <li>Exemple : le premier GoTo se termine avec le contrepoids en bas. Le recentrage ne change pas de côté. Puis le programme fait son retournement, une fois.</li>
+        </ul>
+        <h4>Côté normal</h4>
+        <ul>
+            <li>Ce qu’elle fait : un GoTo se termine avec le contrepoids en bas, même un petit. Il y a une exception rare, sous « Le lien avec les limites ».</li>
+            <li>Ce que vous remarquerez : le premier GoTo après que la cible a franchi le méridien fait passer le télescope de l’autre côté.</li>
+            <li>Quand la choisir : votre programme fait le retournement en envoyant de nouveau le même GoTo.</li>
+            <li>Exemple : le premier GoTo se termine avec le contrepoids en bas. Le recentrage juste après le méridien fait passer le télescope de l’autre côté, peut-être avant que votre programme ne s’y attende. Le programme n’a alors plus rien à retourner.</li>
+        </ul>
+        <h4>Garder le côté actuel (par défaut)</h4>
+        <ul>
+            <li>Ce qu’elle fait : le télescope reste du côté de la monture où il est, quand c’est possible.</li>
+            <li>Ce que vous remarquerez : le télescope passe moins souvent de l’autre côté, mais un GoTo peut se terminer avec le contrepoids en haut.</li>
+            <li>Quand la choisir : vous observez à l’œil, aucun programme ne fait le retournement pour vous, ou vous ne savez pas si l’un d’eux le fait.</li>
+            <li>Exemple : le premier GoTo laisse le télescope du côté où il était parqué ; le contrepoids peut donc être en bas ou en haut. S’il est en bas, le programme fait son retournement après le méridien comme d’habitude. S’il est en haut, il descend quand la cible franchit le méridien, et le programme ne trouve aucun retournement à faire. Depuis la position de parc « Default », qui pointe le pôle, le premier GoTo se termine avec le contrepoids en bas.</li>
+            <li>Si le premier GoTo va vers une cible qui a déjà franchi le méridien, il peut se terminer avec le contrepoids en haut. Un programme d’imagerie peut alors faire le retournement aussitôt.</li>
+        </ul>
+        <h4>Déplacement le plus court</h4>
+        <ul>
+            <li>Ce qu’elle fait : la monture prend le chemin le plus court vers la cible.</li>
+            <li>Ce que vous remarquerez : certains GoTo sont plus rapides, mais un GoTo peut se terminer avec le contrepoids en haut.</li>
+            <li>Quand la choisir : vous observez à l’œil, vous voulez le GoTo le plus rapide, et aucun programme ne fait le retournement pour vous.</li>
+            <li>Exemple : depuis certaines positions de parc, le premier GoTo se termine avec le contrepoids en haut. Il descend quand la cible franchit le méridien, et le programme ne trouve aucun retournement à faire.</li>
+        </ul>
+        <p><strong>Voyez-le avant que la monture ne bouge.</strong> Quand vous saisissez une cible dans le dialogue « GoTo » de la carte « Commandes », une ligne au-dessus de ses boutons dit comment ce GoTo se terminera et pourquoi, par exemple « Se terminera avec le contrepoids en bas (pierWest) — garde le côté actuel ». Si le télescope doit passer de l’autre côté, la ligne dit aussi « le télescope passera de l’autre côté de la monture (un retournement au méridien) ». Rien ne bouge avant que vous n’appuyiez sur « Pointer ».</p>
+        <p>Une synchronisation ne change pas de côté, quelle que soit l’option choisie. Une synchronisation dit à la monture où elle pointe exactement, après le centrage d’une cible.</p>
+
+        <h3>Les angles de retournement en temps</h3>
+        <p>Le ciel tourne de 15° en une heure ; un angle depuis le méridien est donc aussi un temps : 15° font une heure, 10° font 40 minutes, 5° font 20 minutes et 1° fait 4 minutes.</p>
+        <ul>
+            <li>« Angle de retournement à l’est du méridien » : combien de temps avant qu’une cible n’atteigne le méridien la monture commence à avoir le choix du côté.</li>
+            <li>« Angle de retournement à l’ouest du méridien » : combien de temps après le méridien la monture a encore le choix du côté.</li>
+        </ul>
+        <p>Les deux sont à 15° au départ. La monture a alors le choix d’une heure avant que la cible ne franchisse le méridien jusqu’à une heure après, et ce réglage ne compte que pendant ces deux heures. Dans les dernières minutes avant la limite du méridien, 10 au départ, un GoTo se termine avec le contrepoids en bas quelle que soit l’option. Le reste du temps, un GoTo se termine avec le contrepoids en bas, quelle que soit l’option choisie. (Une cible proche du pôle qui ne se couche jamais a une seconde période de ce genre, autour de son point le plus bas dans le ciel.)</p>
+        <p>Avec un angle de 0°, il n’y a pas de choix de ce côté du méridien, et un GoTo s’y termine avec le contrepoids en bas. Avec les deux à 0°, le réglage « Côté du GoTo près du méridien » ne fait rien.</p>
+
+        <h3>Le lien avec les limites</h3>
+        <p>L’image montre la nuit d’une cible, du plus tôt à gauche au plus tard à droite. La courbe en pointillés est le trajet de la cible. La monture la suit depuis avant le méridien, avec le contrepoids en bas, et aucun retournement n’est fait. L’image n’est pas à l’échelle, et elle est dessinée pour une monture dont « Limite de suivi au méridien » a été augmentée, afin que les numéros 3 et 5 soient séparés. Au départ, cette limite est de 0° et ils sont au même endroit, une heure après le méridien.</p>
+        <svg class="help-picture" viewBox="0 0 480 230" role="img" aria-label="Une ligne de temps avec cinq numéros. Une courbe en pointillés montre la cible qui monte, est au plus haut au numéro 2 et redescend. Le temps entre les numéros 1 et 3 est teinté. Le numéro 4 est un court temps rayé qui finit au numéro 5, où la ligne s’arrête."><use href="_content/GS.Mounts.WebUI/images/meridian-timeline.svg#drawing" /></svg>
+        <ol>
+            <li><strong>L’angle de retournement est.</strong> La bande teintée, d’ici au numéro 3, est le temps pendant lequel un GoTo vers cette cible peut utiliser l’un ou l’autre côté, et votre option décide lequel. L’exception est la marge, numéro 4 : là, un GoTo se termine avec le contrepoids en bas quelle que soit l’option. Au départ, 3 et 5 sont au même endroit ; la marge est donc la fin de la bande.</li>
+            <li><strong>Le méridien.</strong> La cible est au plus haut, et la barre est horizontale. À partir de là, le contrepoids est plus haut que le télescope. C’est le moment d’un retournement : d’ici au numéro 5.</li>
+            <li><strong>L’angle de retournement ouest.</strong> À partir d’ici, un nouveau GoTo vers cette cible se termine avec le contrepoids en bas. Le temps d’ici au numéro 5, partie rayée comprise, est ce qu’ajoute « Limite de suivi au méridien » : la monture continue de suivre la cible et accepte encore un retournement.</li>
+            <li><strong>La marge.</strong> La partie rayée, ce sont les dernières minutes avant le numéro 5 : 10 minutes au départ. Vous les réglez dans « Rester à distance de la limite du méridien », sur la carte « Limites ». Si le contrepoids est en haut et qu’il reste moins de minutes que cela, une notification vous avertit qu’aucun retournement n’est venu, et un GoTo ne se termine pas de ce côté.</li>
+            <li><strong>La limite du méridien.</strong> « À la limite du méridien » dit ce qui se passe ici. Avec « Arrêter le suivi », la monture s’arrête. Avec « Parquer », elle va à une position de parc. Avec « Ne rien faire », elle continue de suivre, et le télescope pourrait heurter le pilier.</li>
+        </ol>
+        <p><strong>L’avertissement.</strong> Il dit par exemple <samp>Meridian limit in 10 min — no flip requested</samp> (limite du méridien dans 10 min, aucun retournement demandé). Il garde les minutes avec lesquelles il a commencé ; regardez donc l’heure à côté. Vous le trouvez sur la page « Notifications », dans le menu. Il ne s’affiche en message sur les pages de la monture que si vous cochez ces deux cases : « Avertissement » sur la carte « Notifications » de la page « Configuration », et « Afficher les avertissements en messages » sur la page « Paramètres », dans le menu. Une alerte sur téléphone n’a besoin d’aucune des deux : si les alertes sur téléphone sont configurées, l’avertissement va sur votre téléphone, dans le groupe « Limite atteinte ». Voir <a href="help#notices">Notifications</a> et <a href="help#phone">Alertes sur téléphone</a>.</p>
+        <p><strong>Un GoTo évite un côté où la monture devrait bientôt s’arrêter.</strong> Cela vaut pour toutes les options. Exemple : la monture doit s’arrêter 60 minutes après le méridien, et vous envoyez un GoTo vers une cible qui l’a franchi il y a 55 minutes. Avec le contrepoids en haut, il ne resterait que 5 minutes, moins que la marge de 10. Le GoTo se termine donc avec le contrepoids en bas, même avec « Garder le côté actuel », et même si ce n’est qu’un recentrage.</p>
+        <p>L’exception rare pour « Côté normal, sauf GoTo courts » et « Côté normal » vient de la même règle. Si la limite du méridien est si proche du méridien qu’il y a moins de temps entre les deux que la marge, un GoTo vers une cible juste avant le méridien peut se terminer avec le contrepoids en haut. C’est sans danger : le contrepoids descend quand la cible franchit le méridien, et aucun retournement n’est nécessaire.</p>
+        <p><strong>Quelle longueur pour la marge ?</strong> Un GoTo peut se terminer avec le contrepoids en haut quand il reste à peine plus que la marge avant la limite. Votre programme doit alors encore faire son retournement, et cela peut prendre son attente après le méridien plus une pose. Réglez donc une marge plus longue que cette attente plus votre plus longue pose. Si aucun programme ne fait le retournement pour vous, 10 suffit ; si vous le faites vous-même, une marge plus longue vous avertit plus tôt.</p>
+        <p>Exemple : le programme attend 5 minutes et la plus longue pose est de 5 minutes ; un retournement peut donc venir 10 minutes après le méridien. Réglez 15. Additionnez ensuite l’attente, la pose et la marge : 5 + 5 + 15 = 25 minutes. La somme doit être inférieure au temps entre le méridien et la limite du méridien, 60 minutes au départ. Sinon, l’avertissement peut venir avant que votre programme ait eu le temps de faire le retournement. Ici, l’avertissement viendrait 45 minutes après le méridien, longtemps après le retournement.</p>
+        <p>Avec 0, il n’y a pas de marge : un GoTo peut utiliser un côté où la monture doit bientôt s’arrêter, et aucune notification ne vous avertit.</p>
+        <p><strong>Plus de temps pour un retournement tardif.</strong> Au départ, un retournement est accepté jusqu’à une heure après le méridien. « Limite de suivi au méridien », sur la carte « Limites », y ajoute du temps : avec 5°, il y a 20 minutes de plus, du numéro 3 au numéro 5. Ne l’augmentez que si le télescope reste à l’écart du pilier jusque-là ; « Mon télescope reste-t-il à l’écart du pilier ? », plus haut, dit comment le vérifier.</p>
+        <p>La marge, l’avertissement et le temps ajouté pour un retournement tardif n’agissent que si « Limites actives » est coché et si « À la limite du méridien » est sur « Arrêter le suivi » ou « Parquer ».</p>
+
+        <h3>Si la monture s’est arrêtée ou parquée à la limite</h3>
+        <p><strong>Elle s’est arrêtée.</strong> Appuyez sur « Chercher l’origine », sur la carte « Commandes ». Le contrepoids est en haut et le télescope peut être près du pilier : surveillez-le donc. La monture revient en arrière, loin de la limite, et le contrepoids descend ; « Stop », au milieu de la raquette de commande à l’écran, l’arrête. Quand la monture est à sa position d’origine, activez « Suivi » et envoyez de nouveau le GoTo. Il se termine avec le contrepoids en bas, et vous pouvez continuer. Si vous activez seulement « Suivi », la monture s’arrête de nouveau.</p>
+        <p><strong>Elle s’est parquée.</strong> Appuyez sur « Déparquer », vérifiez que « Suivi » est activé, et envoyez de nouveau le GoTo. Surveillez le télescope pendant qu’il bouge. Il se termine avec le contrepoids en bas. « Déparquer » active le suivi de lui-même, sauf si vous avez décoché « Suivre après déparquage » sur la page « Configuration ».</p>
+        <h3>Essayez avec le simulateur</h3>
+        <p>Vous pouvez voir ce que fait chaque option à votre bureau, avant une nuit dehors. Il vous faut une monture configurée comme monture équatoriale allemande avec « Simulator » comme pilote, connectée et non parquée. <a href="help#start">Premiers pas</a> dit comment en configurer une. Une vraie monture n’a pas le bouton utilisé ici.</p>
+        <ol>
+            <li>Sur la page « Configuration », choisissez une option, et enregistrez.</li>
+            <li>Sur la page de la monture, appuyez sur « Test du méridien », le dernier bouton de la carte « Commandes ».</li>
+            <li>Laissez les deux choix tels qu’ils sont : « Départ d’une position de parc du côté ouest du pilier, contrepoids presque à l’horizontale » et « Cible à 10 minutes à l’est ». « Position de parc » veut dire ici un endroit d’où partir ; la monture n’est pas parquée. Appuyez sur « Préparer le test ».</li>
+            <li>La monture saute à cet endroit, le suivi est activé, et le dialogue « GoTo » s’ouvre avec une cible déjà saisie. La monture ne bascule pas encore. Lisez la ligne au-dessus des boutons : elle dit comment le GoTo se terminera.</li>
+            <li>Appuyez sur « Pointer », qui lance le GoTo, dans la minute qui suit environ, tant que la cible est encore nettement à l’est du méridien : les résultats ci-dessous valent pour cela. Quand la monture s’arrête, regardez « Côté du pilier », et le modèle 3D, l’image animée de la monture sur l’onglet « Principal ».</li>
+            <li>Refaites les étapes 2 à 5 avec « Départ d’une position de parc du côté est du pilier, contrepoids presque à l’horizontale ». Pour chaque autre option, revenez à l’étape 1.</li>
+        </ol>
+        <p>Les deux endroits sont choisis pour que les options donnent des résultats différents. La cible est encore à l’est du méridien : « Côté du pilier: Ouest » correspond donc au contrepoids en bas et « Côté du pilier: Est » au contrepoids en haut. Avec les deux angles de retournement à 15°, vous devriez voir ceci :</p>
+        <ul>
+            <li>Départ du côté ouest : « Déplacement le plus court » fait passer le télescope de l’autre côté et finit sur « Côté du pilier: Est », contrepoids en haut. Les trois autres options finissent sur « Côté du pilier: Ouest », contrepoids en bas.</li>
+            <li>Départ du côté est : « Garder le côté actuel » finit sur « Côté du pilier: Est », contrepoids en haut. Les trois autres options font passer le télescope de l’autre côté et finissent sur « Côté du pilier: Ouest », contrepoids en bas.</li>
+        </ul>
+        <p>« Cible à 2 minutes à l’est : elle passe le méridien sous vos yeux » sert à voir le changement au méridien. La monture continue de suivre, et le télescope reste de son côté. Un contrepoids qui était en bas passe à l’horizontale et monte ; un contrepoids qui était en haut descend. Si le départ du côté est est refusé, il est sous la « Hauteur minimale » que vous avez réglée sur la carte « Limites » : prenez le côté ouest. « Chercher l’origine » éloigne la monture du lieu d’essai quand vous avez fini.</p>
+
+        <h3>Dépannage</h3>
+        <h4>1. Mon programme d’imagerie dit qu’aucun retournement n’est nécessaire, alors que la cible a franchi le méridien</h4>
+        <ul>
+            <li>Regardez d’abord « Côté du pilier » sur la page de la monture. Si c’est Est, le contrepoids est en bas et tout va bien pour cette nuit : la monture peut suivre cette cible jusqu’à son coucher.</li>
+            <li>Pourquoi : le télescope est déjà du côté où un retournement l’amènerait. « Déplacement le plus court » peut l’y mettre. « Garder le côté actuel » l’y laisse s’il y était déjà, à sa position de parc ou sur une cible précédente. Avec « Côté normal », un recentrage après le méridien l’a déjà fait passer de l’autre côté.</li>
+            <li>Si « Côté du pilier » est Ouest, un retournement est nécessaire malgré tout. « Comment faire le retournement vous-même », plus haut, dit comment.</li>
+            <li>Que changer pour les autres nuits : choisissez « Côté normal, sauf GoTo courts », ou « Côté normal » si votre programme fait le retournement en envoyant de nouveau le même GoTo.</li>
+        </ul>
+        <h4>2. La monture se retourne juste après un GoTo</h4>
+        <p>Un retournement par cible, peu après qu’elle a franchi le méridien, est normal. Un retournement juste après un GoTo, ou pendant, a l’une de ces trois causes :</p>
+        <ul>
+            <li><strong>« Garder le côté actuel » ou « Déplacement le plus court », et une cible qui avait déjà franchi le méridien.</strong> Le GoTo s’est terminé avec le contrepoids en haut, et votre programme a fait le retournement aussitôt. Que changer : choisissez « Côté normal, sauf GoTo courts », ou « Côté normal » si votre programme fait le retournement en envoyant de nouveau le même GoTo.</li>
+            <li><strong>« Côté normal », et un recentrage juste après le méridien.</strong> Cette option fait passer le télescope de l’autre côté même pour un petit GoTo. Que changer : rien, si votre programme fait le retournement en envoyant de nouveau le même GoTo. Pour les autres programmes, choisissez « Côté normal, sauf GoTo courts ».</li>
+            <li><strong>N’importe quelle option, et un GoTo dans les dernières minutes avant la limite du méridien.</strong> C’est le GoTo lui-même qui est passé de l’autre côté, parce que la monture aurait bientôt dû s’arrêter. Que changer : rien. Si cela arrive souvent, réglez votre programme pour faire le retournement plus tôt après le méridien.</li>
+        </ul>
+        <h4>3. La monture a arrêté le suivi, ou s’est parquée, près du méridien</h4>
+        <ul>
+            <li>Ce que vous voyez : sur la page « Notifications », une notification comme <samp>The west hour angle limit was passed; the mount was stopped</samp> ou <samp>The west hour angle limit was reached; parking at Default</samp>. « West hour angle limit » est le nom que les notifications donnent à la limite du méridien, et « Default » est la position de parc intégrée.</li>
+            <li>Pourquoi : la monture a atteint la limite du méridien avec le contrepoids en haut. Soit personne n’a demandé de retournement, soit il est venu trop tard.</li>
+            <li>Que faire maintenant : voyez « Si la monture s’est arrêtée ou parquée à la limite », plus haut.</li>
+            <li>Que changer en premier : vérifiez que vous avez choisi la bonne option pour votre programme. Si le programme dit qu’il a fait le retournement, mais que la monture s’est arrêtée avec le contrepoids en haut, voyez le numéro 5 ci-dessous. Aucune limite n’est à changer pour cela.</li>
+            <li>Que vérifier ensuite : les retournements sont-ils activés dans votre programme ? Combien de temps attend-il après le méridien ? « Quelle longueur pour la marge ? », plus haut, donne un exemple.</li>
+            <li>Seulement si tout cela est juste et que le temps est encore trop court : augmentez « Limite de suivi au méridien », et seulement jusqu’où le télescope reste à l’écart du pilier.</li>
+            <li>Dans le journal : le journal de session de la monture, sur la page « Journaux » dans le menu, a une ligne nommée <code>FlipOverdue</code> au moment de l’avertissement. Les lignes nommées <code>MeridianHeadroom</code> disent combien de minutes il restait à mesure que la limite approchait.</li>
+        </ul>
+        <h4>4. Un retournement a été refusé</h4>
+        <ul>
+            <li>Ce que vous voyez : un message comme <samp>SideOfPier: East is outside the west hour angle limit</samp>.</li>
+            <li>Première raison : le retournement est venu trop tard. La monture en accepte un jusqu’à la limite du méridien, ou seulement jusqu’à « Angle de retournement à l’ouest du méridien » si « Limites actives » n’est pas coché ou si « À la limite du méridien » est sur « Ne rien faire ». Que faire maintenant : si la monture suit encore, envoyez de nouveau le GoTo vers la cible ; il se termine avec le contrepoids en bas. Si la monture s’est arrêtée ou parquée, voyez « Si la monture s’est arrêtée ou parquée à la limite », plus haut. Que changer : réglez votre programme pour faire le retournement plus tôt après le méridien.</li>
+            <li>Deuxième raison : le contrepoids était déjà en bas, et la cible était trop loin du méridien pour que la monture ait le choix du côté. Aucun retournement n’était nécessaire.</li>
+            <li>Troisième raison : la monture était parquée. Appuyez d’abord sur « Déparquer ».</li>
+            <li>Dans le journal : cherchez la ligne nommée <code>SideOfPierRequest</code> dans le journal de session de la monture, sur la page « Journaux ». Un retournement refusé contient <code>Result|Refused</code>, et la raison vient après le mot <code>Why</code>.</li>
+        </ul>
+        <h4>5. Le retournement de mon programme d’imagerie n’a rien fait</h4>
+        <ul>
+            <li>Ce que vous voyez : le programme dit qu’il a fait le retournement, mais le télescope est resté où il était, et « Côté du pilier » n’a pas changé sur la page de la monture.</li>
+            <li>Pourquoi : votre programme fait le retournement en envoyant de nouveau le même GoTo. La monture pointe déjà là ; toutes les options sauf « Côté normal » laissent donc normalement le télescope où il est.</li>
+            <li>Que faire maintenant, et que changer : choisissez « Côté normal », enregistrez, et envoyez de nouveau le GoTo.</li>
+        </ul>
+        <h4>6. Je veux savoir pourquoi la monture a pris ce côté</h4>
+        <ul>
+            <li>Où regarder : dans le journal de session de la monture, sur la page « Journaux », cherchez la dernière ligne qui contient à la fois <code>GotoSideDecision</code> et <code>Kind|GoTo</code>. Chaque GoTo qui part en écrit une. (<code>Kind|Question</code> marque une ligne où un programme a seulement demandé quel côté un GoTo utiliserait.)</li>
+            <li>Comment la lire : la ligne est une suite de noms, chacun suivi de sa valeur. Après <code>Side</code> vient le côté où était le télescope, et après <code>Chosen</code> le côté où il est allé : <code>pierEast</code> ou <code>pierWest</code>, comme sous la première image. Après <code>Reason</code> vient l’un des mots ci-dessous.</li>
+            <li><code>KeepCurrent</code>, <code>Normal</code> ou <code>Shortest</code> : l’option que vous avez choisie a décidé.</li>
+            <li><code>SmallMove</code> : c’était un petit déplacement, le télescope est donc resté du côté où il était.</li>
+            <li><code>Guard</code> : de l’autre côté, la monture aurait bientôt dû s’arrêter à la limite du méridien.</li>
+            <li><code>OutsideLimits</code> : la cible était trop loin du méridien pour un choix du côté.</li>
+            <li><code>AtPole</code> ou <code>TargetAtPole</code> : le télescope, ou la cible, était au pôle, où la monture n’a pas de côté à garder.</li>
+            <li><code>ForcedFlip</code>, dans une ligne avec <code>Kind|Flip</code> : votre programme, ou vous avec « Retournement », avez demandé un retournement.</li>
+        </ul>
+
+        <h3>Glossaire</h3>
+        <dl>
+            <dt>Contrepoids en bas, contrepoids en haut</dt>
+            <dd>Si le poids sur la barre pend plus bas que le télescope ou se trouve plus haut. En bas est la façon normale.</dd>
+            <dt>Angle de retournement</dt>
+            <dd>Jusqu’à quelle distance du méridien la monture a le choix du côté. Il y en a un pour l’est et un pour l’ouest.</dd>
+            <dt>GoTo</dt>
+            <dd>Une commande qui envoie le télescope vers une cible.</dd>
+            <dt>Position d’origine</dt>
+            <dd>L’endroit où « Chercher l’origine » envoie la monture.</dd>
+            <dt>Angle horaire</dt>
+            <dd>La distance d’une cible au méridien, comptée en temps. La barre des coordonnées l’affiche sous le nom « LHA », avec un signe moins avant le méridien. Une heure à l’ouest veut dire qu’elle a franchi le méridien il y a une heure. Les notifications appellent la limite du méridien « west hour angle limit ».</dd>
+            <dt>Marge</dt>
+            <dd>Les dernières minutes avant la limite du méridien, gardées libres pour un retournement. Vous les réglez dans « Rester à distance de la limite du méridien ».</dd>
+            <dt>Méridien</dt>
+            <dd>La ligne qui va du nord au sud en passant par le haut du ciel, où une cible est au plus haut.</dd>
+            <dt>Retournement au méridien</dt>
+            <dd>Le télescope passe de l’autre côté du pilier et pointe de nouveau la même cible.</dd>
+            <dt>Limite du méridien</dt>
+            <dd>Jusqu’où après le méridien la monture peut suivre une cible avec le contrepoids en haut. C’est « Angle de retournement à l’ouest du méridien » et « Limite de suivi au méridien » additionnés : 15° et 0° au départ, soit une heure. La monture s’y arrête ou se parque ; avec « Ne rien faire », elle continue.</dd>
+            <dt>Limite de suivi au méridien</dt>
+            <dd>À quelle distance après « Angle de retournement à l’ouest du méridien » se trouve la limite du méridien. 0° au départ.</dd>
+            <dt>Parquer</dt>
+            <dd>« Parquer » envoie la monture à son lieu de repos, la position de parc, et l’y laisse. « Déparquer » la rend de nouveau prête.</dd>
+            <dt>Pilier</dt>
+            <dd>La colonne ou le trépied qui porte la monture.</dd>
+            <dt>Côté du pilier</dt>
+            <dd>Le côté du pilier où se trouve le télescope, est ou ouest. La page de la monture l’affiche, et le journal l’appelle <code>pierEast</code> ou <code>pierWest</code>.</dd>
+            <dt>Pôle</dt>
+            <dd>L’endroit du ciel autour duquel tournent toutes les étoiles.</dd>
+            <dt>Recentrage</dt>
+            <dd>Un tout petit GoTo qui remet une cible au milieu de l’image.</dd>
+            <dt>Journal de session</dt>
+            <dd>Le fichier où le serveur écrit ce qu’on a demandé à une monture et ce qu’elle a fait. La page « Journaux » le montre.</dd>
+            <dt>Pointage</dt>
+            <dd>Le mouvement rapide du télescope vers un nouvel endroit, comme dans un GoTo. Le bouton « Pointer » du dialogue « GoTo » le lance.</dd>
+            <dt>Synchronisation</dt>
+            <dd>Dire à la monture où elle pointe exactement, après avoir centré une cible.</dd>
+            <dt>Suivi</dt>
+            <dd>La rotation lente de la monture pour suivre une cible pendant que le ciel se déplace.</dd>
+        </dl>
+    </section>
+
     <section id="dashboard">
         <h2>Piloter une monture</h2>
         <p>Le <strong>X</strong> d’un message le ferme. Il revient s’il y a du nouveau.</p>
@@ -301,7 +575,7 @@
             <dt>Barre des coordonnées</dt>
             <dd>Sous le nom de la monture : ascension droite, déclinaison, azimut, hauteur, angle horaire et temps
                 sidéral, et dessous l’état de la monture et le côté du pilier. Un double-clic sur l’ascension
-                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre. À côté du côté du pied, quatre voyants clignotent à chaque impulsion de guidage reçue ; ils passent au rouge si le suivi est coupé.</dd>
+                droite passe des heures aux degrés. Des chiffres pâlis sont périmés : la liaison est mauvaise. Faites glisser une coordonnée sur une autre pour la déplacer ; le navigateur garde l’ordre. À côté du côté du pilier, quatre voyants clignotent à chaque impulsion de guidage reçue ; ils passent au rouge si le suivi est coupé.</dd>
             <dt>Fenêtre des coordonnées</dt>
             <dd>L’icône à droite de la barre des coordonnées l’ouvre dans une fenêtre séparée.</dd>
             <dt>Barre d’état</dt>
@@ -345,11 +619,11 @@
                 retournement au méridien est refusé, et après un déplacement loin hors de la spirale une nouvelle
                 commence. Le suivi est activé. Quitter la page oublie la recherche.</dd>
             <dt>Retournement</dt>
-            <dd>Sur la carte Actions, comme dans GSServer : après confirmation, pointe la même position depuis l’autre côté du pied, dans les limites. Une monture à fourche affiche <strong>Passer par le pôle</strong>, une altazimutale <strong>Inverser l’azimut</strong>. Indisponible au parc ou pendant un pointage. Un pouce levé à gauche du bouton, encadré, indique que la monture peut être retournée maintenant. Pendant le retournement, le bouton porte à la place une grande coche. Sinon il est sans marque.</dd>
+            <dd>Sur la carte Commandes, comme dans GSServer : après confirmation, pointe la même position depuis l’autre côté du pilier, dans les limites. Une monture à fourche affiche <strong>Passer par le pôle</strong>, une altazimutale <strong>Inverser l’azimut</strong>. Indisponible au parc ou pendant un pointage. Un pouce levé à gauche du bouton, encadré, indique que la monture peut être retournée maintenant. Pendant le retournement, le bouton porte à la place une grande coche. Sinon il est sans marque.</dd>
             <dt>Au parc</dt>
-            <dd>Tant que la monture est au parc, le bouton <strong>Parquer</strong> de la carte Actions porte une grande coche et un cadre. De même <strong>Chercher l’origine</strong> pendant la recherche, <strong>Origine automatique</strong> pendant celle-ci et <strong>Suivi</strong> tant qu’il est activé.</dd>
+            <dd>Tant que la monture est au parc, le bouton <strong>Parquer</strong> de la carte Commandes porte une grande coche et un cadre. De même <strong>Chercher l’origine</strong> pendant la recherche, <strong>Origine automatique</strong> pendant celle-ci et <strong>Suivi</strong> tant qu’il est activé.</dd>
             <dt>Resynchroniser</dt>
-            <dd>Dans la carte Actions : indique à la monture qu'elle est à la position d'origine, à Default ou à l'une de ses positions de parc enregistrées, sans la déplacer. Placez d'abord la monture exactement là ; sinon les positions affichées seront fausses. Refusé si la monture est au parc ou en mouvement ; le suivi est coupé un instant puis rétabli.</dd>
+            <dd>Dans la carte Commandes : indique à la monture qu'elle est à la position d'origine, à Default ou à l'une de ses positions de parc enregistrées, sans la déplacer. Placez d'abord la monture exactement là ; sinon les positions affichées seront fausses. Refusé si la monture est au parc ou en mouvement ; le suivi est coupé un instant puis rétabli.</dd>
             <dt>Info monture</dt>
             <dd>Sous les boutons Actions, comme dans GSServer : ce que la monture dit d’elle-même, nom, version, pas et fonctions. Les valeurs non fournies apparaissent en --.</dd>
             <dt>Impulsion de guidage</dt>
@@ -383,7 +657,7 @@
             <li>Connectez la monture et activez le <strong>suivi</strong> à la vitesse sidérale. Un enregistrement s’arrête, sans courbe, si la monture pointe un autre objet, si le suivi s’arrête, si la vitesse n’est pas sidérale ou si la monture se déconnecte.</li>
             <li>Ouvrez l’onglet <strong>PEC</strong>. <strong>Vis sans fin</strong>, <strong>Pas par tour</strong> et <strong>Phase</strong> indiquent la période de la vis et sa position actuelle. Si la PEC n’est pas disponible pour cette monture, la carte en donne la raison.</li>
             <li>Sous <strong>Enregistrement</strong>, choisissez une <strong>Source</strong>. <em>PHD2, sortie de guidage coupée</em> convient le mieux à une première courbe : connectez-vous à PHD2 dans l’onglet Tracés, puis guidez sur une étoile avec la sortie de guidage de PHD2 coupée (la boucle seule ne donne aucune mesure) ; la dérive qu’il voit est alors l’erreur de la vis. Pour les deux sources PHD2, choisissez une étoile à moins de 70° de l’équateur céleste. Une synchronisation pendant l’enregistrement y met fin. <em>PHD2, en guidage</em> permet de guider comme d’habitude ; le serveur rajoute ce dont la monture a elle-même bougé. <em>Erreur du simulateur</em> sert pour le simulateur.</li>
-            <li>Choisissez le nombre de <strong>tours de vis</strong>, de 1 à 5, puis appuyez sur <strong>Démarrer l’enregistrement</strong>. Chaque tour dure une période de la vis, indiquée sous <strong>Vis sans fin</strong> ; plus de tours moyennent mieux le seeing. La barre de progression et le graphique montrent chaque tour au fur et à mesure, et <strong>Arrêter</strong> met fin à l’enregistrement sans courbe.</li>
+            <li>Choisissez le nombre de <strong>tours de vis</strong>, de 1 à 5, puis appuyez sur <strong>Démarrer l’enregistrement</strong>. Chaque tour dure une période de la vis, indiquée sous <strong>Vis sans fin</strong> ; plus de tours moyennent mieux le seeing. La barre de progression et le graphique montrent chaque tour au fur et à mesure, et <strong>Arrêter</strong> met fin à l’enregistrement sans courbe. Si une monture équatoriale allemande devait atteindre sa limite du méridien avant la fin de l’enregistrement, la question que pose <strong>Démarrer l’enregistrement</strong> le dit. Si le contrepoids, le poids sur la barre, est en haut, elle propose aussi <strong>D’abord contrepoids en bas</strong> : le télescope passe de l’autre côté de la monture, puis revient sur la même cible. Quand le télescope a fini de basculer, appuyez de nouveau sur <strong>Démarrer l’enregistrement</strong>. <strong>PEC de la nuit</strong> et une resynchronisation posent la même question. Voir <a href="help#goto-side">Côté du GoTo près du méridien</a>.</li>
             <li>Après le dernier tour, la courbe est ajustée, enregistrée sous <strong>Courbes</strong> et choisie. Sous <strong>Courbe</strong>, <strong>Crête à crête</strong> est l’amplitude de l’erreur et <strong>Résidu</strong> ce que l’ajustement n’a pas expliqué. Le résidu doit être faible devant la crête à crête, et les points doivent suivre la ligne. Sinon, recommencez, par une nuit plus calme ou avec plus de tours.</li>
             <li>Peu de temps ? <strong>PEC de la nuit</strong> enregistre un tour de vis, le sauvegarde sous « Tonight » avec la date, le choisit et le lit aussitôt. Elle est faite pour cette nuit : enregistrez-en une nouvelle à la prochaine session. Si la courbe explique moins de la moitié des erreurs observées, elle est gardée mais pas jouée, et la carte le dit.</li>
         </ol>
@@ -432,7 +706,7 @@
         <h3>Alignement par dérive</h3>
         <ol>
             <li>PHD2 doit tourner, avec sa caméra et sa monture connectées et calibrées. La carte ne demande jamais de calibrer et ne change rien dans PHD2 sauf le mode de guidage en déclinaison, qu’elle remet à la fin de l’étape. Si PHD2 revient sans calibration après une perte de connexion, la carte le dit et attend que vous l’ayez calibré. Sinon, ne calibrez pas PHD2 pendant qu’une étape est en cours ou attend que vous tourniez une vis : son guidage en déclinaison est alors coupé, et PHD2 peut laisser la déclinaison hors de la calibration. Appuyez d’abord sur <strong>Arrêter</strong> sur la carte, calibrez, puis relancez l’étape. L’endroit où tourne PHD2 se règle au dos de la carte.</li>
-            <li>Appuyez sur <strong>Lancer l’azimut</strong>. La carte vérifie PHD2 et la monture, détermine une étoile près du méridien et demande de confirmer le pointage. Une cible que la monture refuserait est rejetée d’abord, avec la raison. Rien ne bouge sans votre confirmation, sauf si vous la désactivez au dos.</li>
+            <li>Appuyez sur <strong>Lancer l’azimut</strong>. La carte vérifie PHD2 et la monture, détermine une étoile près du méridien et demande de confirmer le pointage. Une cible que la monture refuserait est rejetée d’abord, avec la raison. Il en va de même d’une étoile qui atteindrait la limite du méridien avant la fin de la mesure : la carte dit combien de minutes il reste, et vous pouvez raccourcir la durée de mesure au dos de la carte. Le pointage se termine avec le contrepoids en bas, quoi que vous ayez choisi pour <a href="help#goto-side">Côté du GoTo près du méridien</a>. Rien ne bouge sans votre confirmation, sauf si vous la désactivez au dos.</li>
             <li>PHD2 prend alors une nouvelle image, trouve une étoile et guide avec le guidage en déclinaison coupé, pour que la dérive apparaisse. S’il ne parvient pas à se stabiliser sur l’étoile, une étoile est recherchée de nouveau, jusqu’à trois essais en tout. La carte enregistre les écarts en déclinaison pendant la durée de mesure, les trace avec une droite ajustée et indique l’erreur en minutes d’arc.</li>
             <li>Au-delà de 10′, utilisez d’abord l’horloge de l’étoile polaire. Sinon, tournez un peu les vis d’azimut et appuyez sur <strong>Mesurer de nouveau</strong> : une étoile est retrouvée, et la carte dit de continuer, de tourner dans l’autre sens, ou que vous avez dépassé. Répétez jusqu’à ce que l’étape affiche <strong>Terminé</strong>. La barre sur la carte dit à tout moment ce qu’il faut faire ensuite. Ne tournez rien quand la carte le dit : après une étoile qui montrait trop peu de l’erreur, appuyez sur <strong>Mesurer de nouveau</strong> pour en prendre une nouvelle ; quand la valeur est sous votre précision visée mais trop bruitée pour compter, appuyez sur <strong>Mesurer de nouveau</strong> ; quand on ne peut pas mesurer de plus près, appuyez sur <strong>Arrêter</strong>, ou sur <strong>Mesurer de nouveau</strong> pour vérifier. Après <strong>Arrêter</strong>, l’étape affiche <strong>On ne peut pas mesurer de plus près</strong> et compte comme terminée. À la base, il faut tourner plus que la valeur : la carte dit de combien.</li>
             <li>Appuyez ensuite sur <strong>Lancer la hauteur</strong> et faites de même avec une étoile à l’est ou à l’ouest. <strong>Auto</strong> prend le côté à l’horizon le plus bas, d’après l’horizon du site (voir <strong>Sites d’observation</strong>) ; la question montre le côté et la hauteur d’horizon utilisée. La réfraction déplace aussi cette étoile : la carte dit quelle part de la valeur peut venir d’elle. En dessous, rien ne peut être distingué et la hauteur peut ne pas afficher <strong>Terminé</strong> : appuyez sur <strong>Arrêter</strong> (elle affiche alors <strong>On ne peut pas mesurer de plus près</strong>), puis relancez l’azimut.</li>
@@ -450,7 +724,7 @@
         <p>Chaque modèle est noté de 1 à 100, plus c’est haut, mieux c’est. 0 signifie à ne pas utiliser. <strong>Meilleurs modèles</strong>, sur l’onglet, classe les modèles prêts à l’emploi : ceux notés 1 ou plus.</p>
         <ul>
             <li>L’écart entre chaque nouvelle synchronisation et la prédiction, sur les 10 dernières, ou l’écart du modèle à toutes ses synchronisations s’il est plus grand : 15″ ou moins donne 100, 1′ donne 75, 3′ donne 40, 10′ ou plus donne 0.</li>
-            <li>La note est réduite en proportion sous 4 heures d’angle horaire ou 40° de déclinaison, et à sept dixièmes si les synchronisations sont toutes d’un seul côté du pied (3 sont voulues de chaque côté) ; en proportion avec des synchros en moins de 12 endroits (des synchros à moins de 5° forment un endroit) ; et pour les synchros écartées car discordantes : 1 sur 10 retire un cinquième, la moitié laisse 0.</li>
+            <li>La note est réduite en proportion sous 4 heures d’angle horaire ou 40° de déclinaison, et à sept dixièmes si les synchronisations sont toutes d’un seul côté du pilier (3 sont voulues de chaque côté) ; en proportion avec des synchros en moins de 12 endroits (des synchros à moins de 5° forment un endroit) ; et pour les synchros écartées car discordantes : 1 sur 10 retire un cinquième, la moitié laisse 0.</li>
             <li>Elle est 0 sans ajustement, avec moins de 3 synchronisations comparées à une prédiction, un modèle suspect ou de mauvaises coordonnées. Tant que la position de la monture n’est pas confirmée, comme après la connexion, le modèle garde sa note et est signalé à confirmer.</li>
             <li>La note ne s’appuie que sur vos propres synchronisations : une erreur commune à toutes peut quand même être bien notée. Comparez des modèles du même tube optique et de la même monture.</li>
         </ul>
@@ -512,7 +786,7 @@
             un type de monture et ne sont pas reprises avant, ni d’une fourche GSServer en mode polaire « Left ». Les
             positions que seule la monture possède sont conservées, comme une limite désactivée dans GSServer. L’aperçu
             énumère les valeurs inutilisables et celles que GSServer n’a jamais enregistrées pour vous, qui sont ses
-            valeurs par défaut. Si la démultiplication a été modifiée, vérifiez d’abord les pas par tour.</p>
+            valeurs par défaut. Une limite de suivi GSServer de plus de 15° est importée à 15°, le maximum que GS.Mounts permet, et l’aperçu le dit. Si la démultiplication a été modifiée, vérifiez d’abord les pas par tour.</p>
         <p>Depuis une autre monture ou un fichier, les positions de parc sont converties selon l’hémisphère et le pilote
             de cette monture, et l’aperçu le signale : vérifiez chacune avant de laisser la monture s’y parquer. Les
             positions propres à la monture sont conservées. Ce que la source ne définit pas reste inchangé. Après

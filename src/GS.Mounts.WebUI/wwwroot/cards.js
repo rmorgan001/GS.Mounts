@@ -198,6 +198,8 @@
             writeShut(name, folded ? allIds(name) : []);
             arrange();
         },
+        // Opens a folded card as a click on its heading does; one that is open stays so.
+        open: function (card) { if (card.hasAttribute('data-collapsed')) fold(card); },
         reset: function (name) {
             write(name, []);
             // Back to the usual: all folded where that is usual, none where it is not.

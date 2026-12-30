@@ -85,6 +85,12 @@ public sealed class PecMeridianRoomTests : PecEngineTestBase
     private static async Task<TestRenderer> Card(IServiceProvider services, IMountPanel panel, MountPanelState state)
     {
         var page = new TestRenderer(services);
+        await Draw(page, panel, state);
+        return page;
+    }
+
+    private static async Task Draw(TestRenderer page, IMountPanel panel, MountPanelState state)
+    {
         await page.Show(builder =>
         {
             builder.OpenComponent<PecCard>(0);
@@ -94,7 +100,6 @@ public sealed class PecMeridianRoomTests : PecEngineTestBase
             builder.CloseComponent();
         });
         page.Failures.ShouldBeEmpty();
-        return page;
     }
 
     private static async Task Press(TestRenderer page, string words)
@@ -132,8 +137,13 @@ public sealed class PecMeridianRoomTests : PecEngineTestBase
         StandCounterweightUp(panel, session);
         var from = panel.Read().Snapshot!.RaDec;
         await using var services = Provider();
-        using var page = await Card(services, panel, panel.Read());
+        using var page = await Card(services, panel, With(panel, 7200));
 
+        // Asked with time enough, the question does not change under the pointer as the time runs short.
+        await Press(page, "Start capture");
+        await Draw(page, panel, panel.Read());
+        (await page.Read()).Elements.Single(e => e["role"] == "alertdialog").Inner.ShouldNotContain(Offer);
+        await Press(page, "Cancel");
         (await Asked(page, "Start capture")).ShouldContain($"“{Offer}” swings the telescope across");
         session.Mount.Layer.Slewing.ShouldBeFalse("nothing moves until it is chosen");
         await Press(page, "Start capture");

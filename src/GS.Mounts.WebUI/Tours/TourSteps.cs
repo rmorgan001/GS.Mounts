@@ -22,6 +22,7 @@ namespace GS.Mounts.WebUI.Tours;
 /// <param name="Image">
 /// A picture for the card, as an address under the site's root. A step with no <paramref name="Selector"/> lights no part:
 /// it is a card in the middle of the dimmed page, for what is not on the page at all, such as the tray icon.
+/// A drawing (<c>.svg</c>) takes the theme's colours, and is told in words by the text <c>Tour{Key}Picture</c>.
 /// </param>
 public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null, bool Sample = false);
 
@@ -261,7 +262,8 @@ public static partial class TourSteps
 
     /// <summary>
     /// A mount's Setup page: its cards, one by one, and the row of buttons that saves them. The page is the mount's own,
-    /// and a step for a card that is not on it is passed over.
+    /// and a step for a card that is not on it is passed over, as are those on the GoTo side for a mount that is not a
+    /// German equatorial one.
     /// </summary>
     public static IReadOnlyList<TourStep> SetupPage { get; } =
     [
@@ -276,12 +278,38 @@ public static partial class TourSteps
         new("[data-card=\"notices\"]", "SetupNotices", "mount/{slot}/setup"),
         new("[data-card=\"voice\"]", "SetupVoice", "mount/{slot}/setup"),
         new("[data-card=\"limits\"]", "SetupLimits", "mount/{slot}/setup"),
+        new("[name=\"GotoSide\"]", "SetupGotoSide", "mount/{slot}/setup"),
+        new("[name=\"KeepSideMove\"]", "SetupKeepSideMove", "mount/{slot}/setup"),
+        new("[name=\"TrackingMargin\"]", "SetupTrackingMargin", "mount/{slot}/setup"),
         new("[data-card=\"rates\"]", "SetupRates", "mount/{slot}/setup"),
         new("[data-card=\"moverates\"]", "SetupMoveRates", "mount/{slot}/setup"),
         new("[data-card=\"pulserates\"]", "SetupPulseRates", "mount/{slot}/setup"),
         new("[data-card=\"health\"]", "SetupHealth", "mount/{slot}/setup"),
         new("[data-card=\"watchdog\"]", "SetupWatchdog", "mount/{slot}/setup"),
         new(".row.actions.sticky", "SetupSave", "mount/{slot}/setup")
+    ];
+
+    /// <summary>The step that shows the notice of a mount stopped at the meridian limit.</summary>
+    public const string LimitNotice = "MeridianNotice";
+
+    /// <summary>
+    /// Meridian flips, and which GoTo side to pick: what a flip is, the settings on the Limits card, the dials and the
+    /// button on the mount's page, the notice, and where the help says more. A part that is not on the page, as the
+    /// dials of a mount that is not connected, is passed over, and so is the flip button of a mount that is not German
+    /// equatorial, which has another name.
+    /// </summary>
+    public static IReadOnlyList<TourStep> MeridianFlips { get; } =
+    [
+        new("", "MeridianTwoWays", Image: Assets + "images/pier-sides.svg"),
+        new("[name=\"HourAngleEast\"]", "MeridianFlipAngles", "mount/{slot}/setup"),
+        new("[name=\"GotoSide\"]", "MeridianGotoSide", "mount/{slot}/setup"),
+        new("[name=\"TrackingMargin\"]", "MeridianMargin", "mount/{slot}/setup"),
+        new("[name=\"MeridianAction\"]", "MeridianAction", "mount/{slot}/setup"),
+        new("[data-gauge=\"HourAngle\"]", "MeridianDial", "mount/{slot}"),
+        new("[data-gauge=\"Headroom\"]", "MeridianHeadroom", "mount/{slot}"),
+        new(".flip-sop[data-flip=\"FlipSop\"]", "MeridianFlipButton", "mount/{slot}"),
+        new("", LimitNotice, "notices", Sample: true),
+        new("", "MeridianMore")
     ];
 
     /// <summary>
@@ -306,7 +334,10 @@ public static partial class TourSteps
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("PointsTab", PointsTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage),
+        new("MeridianFlips", MeridianFlips), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab),
+        new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab),
+        new("PolarTab", PolarTab), new("PointsTab", PointsTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>

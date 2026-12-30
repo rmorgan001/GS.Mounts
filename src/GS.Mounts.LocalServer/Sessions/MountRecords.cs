@@ -73,8 +73,7 @@ internal sealed class MountRecords(IMonitor monitor, int slot)
         Setting("DecBacklash", options.DecBacklashSteps);
         Setting("GuideRateRa", options.GuideRateRightAscensionDegreesPerSecond);
         Setting("GuideRateDec", options.GuideRateDeclinationDegreesPerSecond);
-        // As the options are made: a name with no position saved under it is that of none.
-        var park = saved.Park.Positions.FirstOrDefault(p => p.Name == saved.Park.Name)?.Name;
+        var park = SelectedPark(saved);
         var geometry = options.Geometry;
         var side = (
             (geometry.GotoSideNearMeridian, geometry.KeepSideMaxMoveDegrees, geometry.HourAngleLimitEastDegrees,
@@ -86,6 +85,13 @@ internal sealed class MountRecords(IMonitor monitor, int slot)
         _side = side;
         layer.NoteSideSettings(park);
     }
+
+    /// <summary>
+    /// The name of the park position selected, for the line of the GoTo side's settings; null for the built-in one. As
+    /// the options are made: a name with no position saved under it is that of none.
+    /// </summary>
+    public static string? SelectedPark(SlotSettings saved) =>
+        saved.Park.Positions.FirstOrDefault(p => p.Name == saved.Park.Name)?.Name;
 
     private void Setting(string name, object? value)
     {

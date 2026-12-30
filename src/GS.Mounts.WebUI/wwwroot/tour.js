@@ -50,6 +50,20 @@
         return box.width > 0 && box.height > 0 && style.visibility !== 'hidden' ? element : null;
     }
 
+    // The folded card that holds a part, or null: the part is on the page, but not to be seen until the card is opened.
+    // A step about the card itself lights its heading, folded or not.
+    function foldedCard(selector) {
+        var element = selector ? document.querySelector(selector) : null;
+        return element && element.parentElement ? element.parentElement.closest('[data-card][data-collapsed]') : null;
+    }
+
+    // Opens the folded card that holds a step's part. It stays open, and is remembered as if its heading were clicked.
+    function unfold(step) {
+        if (step.passed || elsewhere(step)) return;
+        var card = foldedCard(step.selector);
+        if (card && window.gsmCards) window.gsmCards.open(card);
+    }
+
     function speakOn() {
         return recall(SPEAK) === 'on';
     }
@@ -132,11 +146,26 @@
         box.hidden = !sample;
         if (!sample) return;
         var line = make('div', 'tour-sample-line');
+        box.className = 'tour-sample ' + sample.level;
         line.append(make('span', 'tour-sample-tag', sample.example), make('strong', 'tour-sample-severity', sample.severity),
-            make('time', null, sample.time), make('span', null, sample.count), make('span', 'tour-sample-ended', sample.ended));
+            make('time', null, sample.time));
+        if (sample.count) line.append(make('span', null, sample.count));
+        if (sample.ended) line.append(make('span', 'tour-sample-ended', sample.ended));
         var actions = make('div', 'tour-sample-actions');
         sample.actions.forEach(function (label) { actions.appendChild(make('span', null, label)); });
         box.append(line, make('p', 'tour-sample-message', sample.message), actions);
+    }
+
+    // A drawing is put in the page by <use>, as the help does, so that it takes the theme's colours, which an <img>
+    // would not.
+    function showPicture(step) {
+        var drawn = !!step.image && /\.svg$/.test(step.image);
+        tour.image.hidden = !step.image || drawn;
+        if (step.image && !drawn) tour.image.src = step.image;
+        tour.drawing.toggleAttribute('hidden', !drawn);
+        if (!drawn) return;
+        tour.drawing.setAttribute('aria-label', step.imageText || '');
+        tour.drawing.firstChild.setAttribute('href', step.image + '#drawing');
     }
 
     // A step with no part to light is a card in the middle of the dimmed page: what it tells of is not on the page.
@@ -170,11 +199,18 @@
         return !step.passed && (floating(step) || elsewhere(step) || !!lit(step.selector));
     }
 
+    // One that will be shown when its turn comes: its part may still be in a folded card.
+    function counted(step) {
+        return available(step) || (!step.passed && !!foldedCard(step.selector));
+    }
+
     // A step whose part is not on the page is passed over, in the direction going.
     function show(index, direction) {
         if (tour.going) return;
         var steps = tour.steps;
-        while (index >= 0 && index < steps.length && !available(steps[index])) {
+        while (index >= 0 && index < steps.length) {
+            unfold(steps[index]);
+            if (available(steps[index])) break;
             steps[index].passed = true;
             index += direction;
         }
@@ -196,14 +232,13 @@
         var element = lit(step.selector);
         if (element) element.scrollIntoView({ block: 'center', inline: 'nearest' });
 
-        var count = steps.filter(available);
+        var count = steps.filter(counted);
         var number = count.indexOf(step) + 1;
         tour.count.textContent = tour.labels.stepOf.replace('{0}', number).replace('{1}', count.length);
         tour.title.textContent = step.title;
         tour.body.textContent = step.body;
         showSample(step.sample);
-        tour.image.hidden = !step.image;
-        if (step.image) tour.image.src = step.image;
+        showPicture(step);
         tour.back.disabled = number <= 1;
         var last = number >= count.length;
         tour.next.textContent = last ? tour.labels.finish : tour.labels.next;
@@ -223,6 +258,7 @@
         var waited = 0;
         (function wait() {
             if (!tour) return;
+            unfold(tour.steps[tour.index]);
             if (floating(tour.steps[tour.index]) || lit(tour.steps[tour.index].selector) || waited >= 3000) {
                 tour.going = false;
                 tour.arriving = false;
@@ -278,6 +314,13 @@
         image.hidden = true;
         // The card is placed before the picture has come, so it is placed again when it has: else it grows past the window.
         image.addEventListener('load', function () { if (tour) place(); });
+        // Every drawing is made to this size.
+        var drawing = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        drawing.setAttribute('class', 'tour-image');
+        drawing.setAttribute('viewBox', '0 0 480 300');
+        drawing.setAttribute('role', 'img');
+        drawing.setAttribute('hidden', '');
+        drawing.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'use'));
         var sample = make('div', 'tour-sample');
         sample.hidden = true;
         var body = make('p', 'tour-body');
@@ -290,7 +333,7 @@
         var pair = make('span', 'tour-pair');
         pair.append(back, next);
         foot.append(skip, pair);
-        card.append(head, title, image, sample, body, foot);
+        card.append(head, title, image, drawing, sample, body, foot);
         root.append(spot, card);
 
         // Clicks anywhere on the dimmed page go nowhere.
@@ -320,7 +363,8 @@
         removeOffer();
         tour = {
             steps: steps, labels: labels, ref: ref, here: here, going: false, direction: 1, rescue: 0, index: 0, root: root, spot: spot, card: card, count: count,
-            title: title, body: body, image: image, sample: sample, back: back, next: next, keys: keys, again: again, before: before, shown: false
+            title: title, body: body, image: image, drawing: drawing, sample: sample,
+            back: back, next: next, keys: keys, again: again, before: before, shown: false
         };
         document.body.appendChild(root);
         if (shell()) shell().inert = true;

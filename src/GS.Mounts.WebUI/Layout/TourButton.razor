@@ -6,6 +6,7 @@
 @inject IStringLocalizer<Strings> Text
 @using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.Abstractions.Ui
+@using GS.Mounts.Core.Domain
 @using GS.Mounts.WebUI.Tours
 @using Microsoft.JSInterop
 
@@ -149,7 +150,9 @@
     {
         selector = step.Selector,
         image = step.Image,
-        sample = step.Sample ? NoticeSample() : null,
+        imageText = step.Image?.EndsWith(".svg", StringComparison.Ordinal) == true
+            ? Text["Tour" + step.Key + "Picture"].Value : null,
+        sample = !step.Sample ? null : step.Key == TourSteps.LimitNotice ? LimitSample() : NoticeSample(),
         page = TourSteps.PageOf(step, slot),
         go = step.Page?.Replace("{slot}", slot.ToString(System.Globalization.CultureInfo.InvariantCulture)),
         title = Text["Tour" + step.Key + "Title"].Value,
@@ -160,6 +163,7 @@
     private object NoticeSample() => new
     {
         example = Text["TourNoticesExample"].Value,
+        level = "warning",
         severity = Text["AlertWarning"].Value,
         time = "14:32:10",
         count = "×3",
@@ -169,6 +173,20 @@
         {
             Text["AlertGoToLogs"].Value
         }
+    };
+
+    // The notice of a mount stopped at the meridian limit, as it comes: in the server's own words, which are English in
+    // every language, once and not ended.
+    private object LimitSample() => new
+    {
+        example = Text["TourNoticesExample"].Value,
+        level = "critical",
+        severity = Text["AlertCritical"].Value,
+        time = "14:32:10",
+        count = (string?)null,
+        ended = (string?)null,
+        message = LimitWords.Passed(LimitKind.HourAngleWest),
+        actions = new[] { Text["AlertGoToLogs"].Value }
     };
 
     private object Labels() => new

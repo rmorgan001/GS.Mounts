@@ -297,9 +297,9 @@ Any other failure points to a change in `GermanTarget` that alters Keep current 
 - (no setting): GotoSideNearMeridian, KeepSideMaxMoveDegrees and TrackingLimitMarginMinutes are left as the slot has
   them
 
-The import report lists each mapped value and says when the tracking limit was capped. The cap is new work: today a
-tracking limit over 15 fails the settings check, and the import refuses the whole limit-action item, its action and park
-position with it (`GsServerImport`, `GsServerSettingsMap.MeridianAction`).
+The import report lists each mapped value and says when the tracking limit was capped. Before this, a
+tracking limit over 15 failed the settings check, and the import refused the whole limit-action item, its action and
+park position with it (`GsServerImport`, `GsServerSettingsMap.MeridianAction`).
 
 ### Simulator meridian test preset
 
@@ -740,14 +740,48 @@ wording there differs from the wording above, use the words there.
 - 2026-12-30: the time a drift stage needs is counted as PHD2's time limit for settling, once, and the measurement
   time. The tries a stage makes again when PHD2 does not settle are not counted, nor are the slew and a measurement
   made again after a knob is turned. They are the exception, or cannot be known, and counting them would refuse stages
-  that would have fitted. A stage that does not fit ends before PHD2 is connected to (Task 14).
+  that would have fitted. A stage that does not fit ends before PHD2 is connected to, or, for a fresh star later in a
+  stage, before the mount is slewed (Task 14).
 - 2026-12-30: a drift stage is seldom refused for this. The azimuth star is taken on the meridian and the altitude star
-  low in the east or west. On the meridian or past it the normal side has some thirteen hours of tracking ahead, and
-  not the west limit alone, as said above; from the east it has the hours to the meridian too. Only a star that comes
-  out just short of the meridian, as one given in J2000 coordinates can, has little more than the west limit and the
-  tracking limit ahead (Task 14).
+  low in the east or west. The normal side has more tracking ahead than the west limit alone, as said above: on the
+  meridian or just past it some thirteen hours, and hours still for a star low in the west; from the east it has the
+  hours to the meridian too. Only a star that comes out just short of the meridian, as one given in J2000 coordinates
+  can, has little more than the west limit and the tracking limit ahead (Task 14).
 - 2026-12-30: the PEC card says and offers all of it in the question a start button asks: the minutes, and as a third
   answer "Counterweight down first", beside starting anyway and Cancel. The answer is there only with the counterweight
   up: with it down the mount is on the normal side already. It starts no capture; the user presses Start again when the
   mount has stopped. `MeridianReading` holds whether the counterweight is up. While the mount is slewing neither is
-  said (Task 14).
+  said. The question stays as it was asked until it is answered: a line added as the time runs short would move its
+  buttons, and could bring the third answer under a press meant for Start capture (Task 14).
+- 2026-12-30: the parks of the Simulator's meridian test have the counterweight a little below level, and not up as the
+  plan's notes for Task 16 had it. North of the equator the right ascension axis is at 5.75° on the west side of the
+  pier and at 174.25° on the east, and the other way about in the south; the counterweight is up below 0° and above
+  180°. The words of the test say "almost level", as the user sees it (Task 16).
+- 2026-12-30: the meridian test is offered only for a German mount whose saved driver, and whose connected one, is the
+  Simulator. It is refused, with nothing done, where the test park is below the mount's lowest altitude and the limits
+  would stop the tracking there at once: that is the park on the east side of the pier, nearer the equator than a
+  latitude of about 40° with the lowest altitude at 0° (Task 16).
+- 2026-12-30: the marker line `MeridianTest` gives its target as the decision lines do, in the mount's own (topocentric)
+  system, so that it can be matched to the line of the GoTo that follows. The GoTo dialog is filled in the coordinates
+  the mount is set to. That GoTo is the user's own, and its caller is `Page`; `MeridianTest` is the caller of what the
+  test itself does. The test saves no park position but, as every ReSync, where the worm's count begins (Task 16).
+- 2026-12-30: the note of a capped tracking limit ends "it is imported as 15°", and not "15° was imported" as the
+  plan had it: it is read before Apply, and also when the Limits group is not ticked (Task 15).
+- 2026-12-30: the scripted ConformU runs give ConformU its default set of tests, in which the extended
+  side-of-pier read and write tests are off (the Conform settings the script writes do not turn them on,
+  and they could not be tried where the task was built); so no run tracks through the meridian, and the
+  runs show that nothing is broken (Task 17).
+- 2026-12-30: the card on what happens at the meridian limit says that “At the meridian limit” counts only while
+  “Limits On” is ticked: with it unticked nothing is done there, whatever is chosen (Task 19).
+- 2026-12-30: the card on the limit headroom dial says “on the Gauges card” and not “also on the Gauges card”: for a
+  fork or altazimuth mount the card before it is passed over (Task 19).
+- 2026-12-30: the last card of the meridian tour gives all four answers, in the order of the other two cards on the
+  choice, so that a user who reads only that card can choose. It had left out a program that flips in the usual way
+  and one that sends the same GoTo again (Task 19).
+- 2026-12-30: the note behind the “?” of the margin has the rule as the help has it: the wait, the exposure and the
+  margin together must be less than the time to the meridian limit. It says what a margin of 0 turns off (Task 19).
+- 2026-12-30: the tour opens a folded card for a part inside it. A step about a card itself lights its heading, folded
+  or not, as before: otherwise the Setup and Settings tours would leave every card open (Task 19).
+- 2026-12-30: the meridian tour’s step on the flip angles lights the first of their two fields, and not the whole
+  “Limits” card, so that a folded card is opened for it. Its step on the flip button is passed over on a fork or
+  altazimuth mount, whose button has another name. Its card on the margin gives the whole rule, with the sum (Task 19).

@@ -507,6 +507,13 @@ internal static class GsServerSettingsMap
             values.Notes.Add("GSServer does nothing at its meridian limit: this mount's own choice there is left as it is");
             return null;
         }
+        // Over the most a slot may hold, the settings check would refuse the whole item, action and park with it.
+        if (beyond > LimitActionSettings.LargestTrackingLimit)
+        {
+            values.Notes.Add($"GSServer's tracking limit of {Show(beyond)}\u00b0 is more than GS.Mounts allows: " +
+                             $"it is imported as {Show(LimitActionSettings.LargestTrackingLimit)}\u00b0");
+            beyond = LimitActionSettings.LargestTrackingLimit;
+        }
         return new ImportItem(ImportGroup.Limits,
             slot => slot with
             {

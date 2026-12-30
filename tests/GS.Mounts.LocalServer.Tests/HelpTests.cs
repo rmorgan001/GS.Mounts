@@ -17,6 +17,8 @@ using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -149,12 +151,19 @@ public sealed class HelpTests : IDisposable
         return Regex.Replace(section.Value, "\\s+", " ");
     }
 
-    private static Dictionary<string, string> Words(string language)
+    private static string Root()
     {
         var root = AppContext.BaseDirectory;
         while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        return root;
+    }
+
+    private static string Source(params string[] path) => File.ReadAllText(Path.Combine([Root(), "src", .. path]));
+
+    private static Dictionary<string, string> Words(string language)
+    {
         var file = language == "en-US" ? "Strings.resx" : $"Strings.{language}.resx";
-        return XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
+        return XDocument.Parse(Source("GS.Mounts.Localization", file)).Root!.Elements("data")
             .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
     }
 
@@ -287,5 +296,87 @@ public sealed class HelpTests : IDisposable
                      "Flip Angle East of meridian", "5050", "settings.json", "sites.json"
                  })
             page.ShouldContain(topic);
+    }
+
+    // The Setup page and its notes send the reader to this section, and to its heading on how a program flips.
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_section_on_the_GoTo_side_follows_the_limits_with_the_same_parts_and_both_pictures(
+        string language)
+    {
+        var page = await Guide(language);
+        const string part = "<(h3|h4|li|dt|p|svg)[ >]";
+
+        var contents = Found(page, "<li><a href=\"help#([\\w-]+)\"");
+        contents.IndexOf("goto-side").ShouldBe(contents.IndexOf("limits") + 1);
+        var section = Section(page, "goto-side");
+        Found(section, part).ShouldBe(Found(Section(await Guide("en-US"), "goto-side"), part));
+        Found(section, "<svg [^>]*aria-label=\"[^\"]+\"[^>]*> ?<use href=\"_content/GS.Mounts.WebUI/([^\"#]+)#")
+            .ShouldBe(["images/pier-sides.svg", "images/meridian-timeline.svg"]);
+        foreach (var picture in new[] { "pier-sides.svg", "meridian-timeline.svg" })
+            // The part of the file that the page draws.
+            Source("GS.Mounts.WebUI", "wwwroot", "images", picture).ShouldContain("id=\"drawing\"");
+        Found(section, "<h3>([^<]+)</h3>").ShouldContain(heading => Words(language)["TipGotoSide"].Contains(heading));
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_section_on_the_GoTo_side_explains_every_option_by_the_name_the_page_gives_it(string language)
+    {
+        var words = Words(language);
+
+        var headings = Found(Section(await Guide(language), "goto-side"), "<h4>([^<]+)</h4>");
+
+        foreach (var option in Enum.GetNames<GotoSide>()) headings.ShouldContain(words["GotoSide" + option]);
+    }
+
+    // The reader looks for these words in the log and among the notices, so they must be there as written.
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task Every_log_line_and_notice_in_the_section_on_the_GoTo_side_is_one_the_server_writes(
+        string language)
+    {
+        var section = Section(await Guide(language), "goto-side");
+        var named = Found(section, "<code>([^<]+)</code>").Distinct().ToList();
+        var log = Source("GS.Mounts.Core", "Pointing", "GotoSideLog.cs");
+        var lines = Found(log, "Write\\(\"(\\w+)\"");
+        var reasons = Enum.GetNames<SideReason>();
+
+        // Whole lines, reasons and sides, and otherwise a field, alone or with its value.
+        foreach (var name in named.Except(lines).Except(reasons).Except(["pierEast", "pierWest"]))
+        {
+            var field = name.Split('|');
+            log.ShouldContain($"\"{field[0]}\", ", Case.Sensitive);
+            if (field.Length > 1)
+                Regex.IsMatch(log, $"^ +{field[1]},?\\r?$", RegexOptions.Multiline).ShouldBeTrue(name);
+        }
+        foreach (var name in reasons.Concat(
+                     ["GotoSideDecision", "SideOfPierRequest", "MeridianHeadroom", "FlipOverdue"]))
+            named.ShouldContain(name);
+
+        var early = Regex.Match(Source("GS.Mounts.LocalServer", "Sessions", "AlertWatcher.cs"),
+            "\\$\"(Meridian limit in )\\{minutes:0\\}([^\"]+)\"");
+        early.Success.ShouldBeTrue("the server no longer warns of the limit in these words");
+        Regex.Replace(section, "\\d+ min", "{0} min").ShouldContain(
+            $"<samp>{early.Groups[1].Value}{{0}}{early.Groups[2].Value}</samp>", Case.Sensitive);
+        section.ShouldContain($"<samp>{LimitWords.Passed(LimitKind.HourAngleWest)}</samp>", Case.Sensitive);
+        foreach (var notice in Found(section, "<samp>([^<]+)</samp>").Where(notice => notice.Contains("hour angle")))
+            new[]
+            {
+                LimitWords.Passed(LimitKind.HourAngleWest), LimitWords.Parking(LimitKind.HourAngleWest, "Default"),
+                LimitWords.FlipRefused(PierSide.East, LimitKind.HourAngleWest)
+            }.ShouldContain(notice);
     }
 }

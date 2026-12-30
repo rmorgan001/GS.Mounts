@@ -12,6 +12,7 @@
         <li><a href="help#wizard">Einrichtungsassistent</a></li>
         <li><a href="help#sites">Beobachtungsorte</a></li>
         <li><a href="help#limits">Grenzen und Korrekturraten</a></li>
+        <li><a href="help#goto-side">GoTo-Seite nahe dem Meridian</a></li>
         <li><a href="help#dashboard">Eine Montierung bedienen</a></li>
         <li><a href="help#pec">Periodische Fehlerkorrektur (PEC)</a></li>
         <li><a href="help#polar">Polausrichtung</a></li>
@@ -156,9 +157,9 @@
             <dt>Präfix</dt>
             <dd>Was die Stimme vor jeder Ansage der Montierung sagt: anfangs ihre Nummer. Geben Sie bis zu 20 eigene Zeichen ein, oder lassen Sie das Feld leer, damit nichts vorangestellt wird.</dd>
             <dt>Anzeigen</dt>
-            <dd>Auf der Registerkarte <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster. Zwei weitere Anzeigen zeigen aus den gelesenen Positionen, wie schnell sich jede Achse wirklich dreht, als Vielfaches der siderischen Geschwindigkeit und in Grad pro Sekunde: farbig nach Stillstand, Nachführung, Guiding oder Schwenk und rot, mit Meldung, wenn sich eine Achse dreht, die stillstehen sollte, oder nicht mit dem eingestellten Tempo nachführt. Ein ST4-Autoguider arbeitet an diesem Programm vorbei; seine langen Impulse können so erscheinen. Bei einer deutschen Montierung zeigt die Wendewinkelanzeige das Fenster zwischen ihnen und zählt bis zur Grenze herunter. Die Anzeige Abstand zur Grenze zeigt, wie weit die nächste Grenze ist und welche, mit einem Balken von 0 bis 45°: grün über 15°, gelb von 5° bis 15°, rot unter 5°.</dd>
+            <dd>Auf dem Reiter <strong>Übersicht</strong> die vier Anzeigen von GSServer: die beiden Achswinkel sowie Azimut und Höhe. <strong>Optik</strong> dreht die Anzeige der ersten Achse um 180°; der Browser merkt es sich. Der Pfeilknopf öffnet sie in einem eigenen Fenster. Zwei weitere Anzeigen zeigen aus den gelesenen Positionen, wie schnell sich jede Achse wirklich dreht, als Vielfaches der siderischen Geschwindigkeit und in Grad pro Sekunde: farbig nach Stillstand, Nachführung, Guiding oder Schwenk und rot, mit Meldung, wenn sich eine Achse dreht, die stillstehen sollte, oder nicht mit dem eingestellten Tempo nachführt. Ein ST4-Autoguider arbeitet an diesem Programm vorbei; seine langen Impulse können so erscheinen. Bei einer deutschen Montierung zeigt die Wendewinkelanzeige das Fenster zwischen ihnen und zählt bis zur Grenze herunter. Die Anzeige Abstand zur Grenze zeigt, wie weit die nächste Grenze ist und welche, mit einem Balken von 0 bis 45°: grün über 15°, gelb von 5° bis 15°, rot unter 5°.</dd>
             <dt>3D-Modell</dt>
-            <dd>Auf der Registerkarte <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Tubus, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite kann Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Grundstellung, Korrektur, Pierseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
+            <dd>Auf dem Reiter <strong>Übersicht</strong> neben der Handsteuerung und auf <strong>3D-Modell</strong> zeichnet die Karte die Montierung in 3D, mit ihren Bewegungen. Ziehen dreht die Ansicht, Scrollen zoomt. Die Taste mit den Reglern dreht die Karte zu ihren Optionen um: Montierung, Tubus, Unterbau und Größe, Farbe, Hintergrund, Bodenraster, Kompasskurs, ferne Buchstaben N O S W und Achsenkorrekturen. Auf der Karte Gewähltes wird sofort gespeichert; <strong>Aktuelle Ansicht speichern</strong> merkt sich den Blickpunkt. Die Pfeiltaste öffnet die Ansicht in einem eigenen Fenster. Die Vorderseite kann Koordinaten zeigen: anfangs keine, sonst die Koordinaten einzeln am oberen Rand oder alles in einem Feld links, rechts, oben oder unten. Auf der Rückseite wählen Sie, was erscheint, und Stunden oder Grad für Ra. Unter <strong>Montierungsstatus</strong>, anfangs aus, lassen sich Nachführung, Schwenk, Parken, Ausgangsposition, Korrektur, Säulenseite und UTC einzeln wählen, mit oder ohne Koordinaten; ein Doppelklick auf Ra wechselt ebenfalls.</dd>
         </dl>
     </section>
 
@@ -219,10 +220,12 @@
                 Begrenzung</strong> schaltet sie ab.</dd>
             <dt>Wendewinkel östlich des Meridians, Wendewinkel westlich des Meridians</dt>
             <dd>Wie weit eine deutsche Montierung über den Meridian hinaus darf, 15°, falls nicht geändert. Die Nachführung hält an der Grenze an. Eine Meldung nennt die überschrittene Grenze auf Englisch: „east hour angle limit“ ist der Wendewinkel östlich des Meridians, „west hour angle limit“ der Wendewinkel westlich des Meridians. Beim Nachführen kommt zu beiden die Nachführgrenze am Meridian hinzu.</dd>
-            <dt>Grenzen aktiv</dt>
+            <dt>Grenzen ein</dt>
             <dd>Ausgeschaltet überschreitet eine nachführende oder bewegte Montierung jede Grenze. Schwenks und Synchronisationen werden weiterhin geprüft.</dd>
             <dt>Nachführgrenze am Meridian</dt>
             <dd>Wie weit eine deutsche Montierung über den Wendewinkel hinaus nachführen darf, 0°, falls nicht geändert.</dd>
+            <dt>GoTo-Seite nahe dem Meridian, Seite beibehalten bei Bewegungen unter, Abstand zur Meridiangrenze halten</dt>
+            <dd>Für eine deutsche Montierung: von welcher Seite der Montierung aus ein GoTo auf ein Ziel nahe seinem höchsten Stand am Himmel zeigt. <a href="help#goto-side">GoTo-Seite nahe dem Meridian</a> sagt, was Sie wählen sollten.</dd>
             <dt>An der Meridiangrenze, An der Horizontgrenze</dt>
             <dd>Was die Nachführung dort tut: <strong>Nachführung stoppen</strong> (üblich), <strong>Nichts tun</strong> oder <strong>Parken</strong> auf Default oder auf einer von Ihnen gespeicherten Position, die damit zur gewählten Parkposition wird. Ein vorher gegebener Stopp oder Abbruch verhindert das Parken; beim Umbenennen einer gespeicherten Position bleibt die Wahl erhalten, und solange eine gespeicherte Position hier gewählt ist, lässt sie sich nicht löschen. Die Meridianwahl gilt auch für die Achsgrenzen von Gabel- und azimutalen Montierungen. Handbewegungen in eine Grenze werden immer angehalten. Wenn eine Grenze die Montierung anhält oder parkt, stehen im Sitzungsprotokoll zwei Zeilen, die mit <samp>Limit:</samp> beginnen und sagen, wo sie war, was sie bewegte und, falls sie nicht vorher wieder bewegt wurde, wo sie zur Ruhe kam.</dd>
             <dt>Horizontgrenze auch beim Schwenken</dt>
@@ -258,7 +261,7 @@
         <dt>Teleskop</dt>
         <dd>Größen, nach denen ASCOM-Anwendungen fragen: die Öffnung, hier in Millimetern und für die Anwendung in Metern, daraus wird die Öffnungsfläche berechnet, und die Brennweite. Die Feldblende des Okulars und die Sensorgröße der Kamera gehen in den Rechner der Spiralsuche ein. Eine leere Größe ist unbekannt: ASCOM meldet die Eigenschaft als nicht implementiert. Name und Beschreibung für ASCOM-Anwendungen lassen sich ändern; leer ergibt die üblichen.</dd>
         <dt>Rückfragen und Tasten</dt>
-        <dd>Verbinden und Trennen auf diesen Seiten fragen immer zuerst nach. Parken und Home suchen können ebenfalls nachfragen, und Verbinden kann fragen, ob die Montierung in der Home-Position steht. Die Richtungstasten der Handsteuerung lassen sich während eines GoTo sperren, und das Aktualisierungsintervall einer azimutalen Montierung ist einstellbar. ASCOM-Anwendungen werden nie gefragt.</dd>
+        <dd>Verbinden und Trennen auf diesen Seiten fragen immer zuerst nach. Parken und Ausgangsposition suchen können ebenfalls nachfragen, und Verbinden kann fragen, ob die Montierung in der Home-Position steht. Die Richtungstasten der Handsteuerung lassen sich während eines GoTo sperren, und das Aktualisierungsintervall einer azimutalen Montierung ist einstellbar. ASCOM-Anwendungen werden nie gefragt.</dd>
         <dt>Kürzeste Impulse, Nachführversatz und GoTo-Genauigkeit</dt>
         <dd>In der Karte Raten: der kürzeste gesendete Guide-Impuls je Achse (ein kürzerer wird ausgelassen), ein Nachführversatz in Rektaszension und wie nah am Ziel ein GoTo endet. Die beiden, die die Nachführung ändern, der Versatz und der eigene RA-Nachführversatz einer Sky-Watcher in der Karte Erweitert, sollten nur zum Ausgleich einer bekannten Drift verändert werden.</dd>
             <dt>Sichtbare Reiter</dt>
@@ -290,6 +293,277 @@
         </dl>
     </section>
 
+    <section id="goto-side">
+        <h2>GoTo-Seite nahe dem Meridian</h2>
+        <p class="note"><strong>Was sich geändert hat.</strong> Diese Einstellung ist neu. In der Grundeinstellung wählt ein GoTo seine Seite wie in früheren Versionen. „Wie es mit den Grenzen zusammenspielt“ weiter unten sagt, was sonst noch neu ist.</p>
+
+        <h3>Was soll ich wählen?</h3>
+        <p>Diese Einstellung ist für eine deutsche Montierung, also die Bauart mit einem Gewicht an einer Stange. Der <strong>Meridian</strong> ist die Linie von Nord nach Süd über den höchsten Teil des Himmels, und ein Ziel steht am höchsten, wenn es diese Linie überquert. Nahe dem Meridian kann eine solche Montierung mit dem Teleskop auf jeder der beiden Seiten der <strong>Säule</strong> auf ein Ziel zeigen; die Säule ist der Pfeiler oder das Stativ, auf dem die Montierung steht. Die Einstellung legt fest, welche Seite ein <strong>GoTo</strong> nimmt, der Befehl, der das Teleskop zu einem Ziel schickt. Sie finden sie so: Wählen Sie die Montierung im Menü, öffnen Sie ihre Seite „Einrichtung“ und sehen Sie auf der Karte „Grenzwerte“ nach. Speichern Sie, nachdem Sie gewählt haben.</p>
+        <p>Viele Aufnahmeprogramme machen einen <strong>Meridianumschlag</strong>, kurz Umschlag: Bald nachdem das Ziel den Meridian überquert hat, schwenkt das Teleskop auf die andere Seite der Säule und zeigt wieder auf dasselbe Ziel.</p>
+        <p>„Normale Seite“ in den Namen unten meint die Seite, auf der das Gewicht an der Stange, das <strong>Gegengewicht</strong>, am Ende unten ist: tiefer als das Teleskop. Suchen Sie die Zeile, die am besten zu Ihnen passt:</p>
+        <ul>
+            <li><strong>Ich mache Aufnahmen, und mein Programm schlägt die Montierung für mich um (NINA und ähnliche Programme).</strong> Wählen Sie „Normale Seite, außer kurzen GoTos“.</li>
+            <li><strong>Mein Programm schlägt um, indem es nach dem Meridian dasselbe GoTo noch einmal sendet.</strong> Wählen Sie „Normale Seite“.</li>
+            <li><strong>Ein Programm schlägt die Montierung für mich um, aber ich kann nicht sagen, auf welche dieser beiden Arten.</strong> Wählen Sie „Normale Seite, außer kurzen GoTos“ und beobachten Sie den ersten Umschlag. „Wie finde ich heraus, wie mein Programm umschlägt?“ weiter unten sagt, worauf Sie achten müssen.</li>
+            <li><strong>Ich mache Aufnahmen, und nichts schlägt die Montierung für mich um.</strong> Lassen Sie es bei „Aktuelle Seite beibehalten“. Keine der Möglichkeiten schlägt die Montierung um, während sie einem Ziel folgt, aber Sie können es selbst tun: „So schlagen Sie die Montierung selbst um“ weiter unten sagt, wann und wie.</li>
+            <li><strong>Ich beobachte visuell oder sende GoTos von Hand aus einem Planetariumsprogramm.</strong> Lassen Sie es bei „Aktuelle Seite beibehalten“. „Kürzeste Bewegung“ erreicht manche Ziele schneller; versuchen Sie es nur, wenn kein Programm die Montierung für Sie umschlägt.</li>
+            <li><strong>Ich mache beides: Ich beobachte visuell, und in anderen Nächten schlägt ein Programm die Montierung für mich um.</strong> Wählen Sie „Normale Seite, außer kurzen GoTos“. Beim visuellen Beobachten nahe dem Meridian schwenkt das Teleskop vielleicht etwas öfter auf die andere Seite.</li>
+            <li><strong>Nichts davon, oder ich verstehe es nicht.</strong> Lassen Sie es bei „Aktuelle Seite beibehalten“. „Was ist, wenn ich falsch wähle?“ gleich darunter sagt, was erfüllt sein muss, damit das sicher ist.</li>
+        </ul>
+
+        <h4>Was ist, wenn ich falsch wähle?</h4>
+        <p>Es kann sein, dass ein Umschlag kommt, den Sie nicht erwartet haben, oder gar keiner, und dass Sie Aufnahmezeit verlieren. Ob das Teleskop an die Säule stoßen kann, hängt von der Karte „Grenzwerte“ ab, nicht von dieser Einstellung. Die Gefahr besteht bei jeder Möglichkeit: Folgt eine Montierung einem Ziel über den Meridian hinaus und nichts schlägt sie um, steht das Gegengewicht normalerweise am Ende höher als das Teleskop, und das Teleskop kommt der Säule immer näher. Bei „Aktuelle Seite beibehalten“ und „Kürzeste Bewegung“ kann auch ein GoTo gleich so enden.</p>
+        <ul>
+            <li><strong>Sicher, sobald Sie Ihr Teleskop geprüft haben:</strong> „Grenzen ein“ ist angehakt, und „An der Meridiangrenze“ steht auf „Nachführung stoppen“ oder „Parken“. Zu Beginn ist es angehakt, mit „Nachführung stoppen“. Die Montierung hält dann an der <strong>Meridiangrenze</strong> an oder fährt zu der dort gewählten Parkposition, ihrem Ruheplatz. Die Grenze liegt zu Beginn 15° hinter dem Meridian. So weit dreht sich der Himmel in einer Stunde.</li>
+            <li><strong>Nicht sicher:</strong> „Grenzen ein“ ist nicht angehakt, oder „An der Meridiangrenze“ steht auf „Nichts tun“. Nichts hält die Montierung an, während sie einem Ziel folgt, und das Teleskop kann an die Säule stoßen.</li>
+        </ul>
+        <p class="warning">Die Grenzen sind nur Winkel: Die Montierung kann die Säule nicht sehen. Prüfen Sie einmal, dass Ihr Teleskop bis zur Meridiangrenze von ihr frei bleibt. „Bleibt mein Teleskop von der Säule frei?“ weiter unten sagt, wie.</p>
+        <p>Wenn Sie je im Zweifel sind, drücken Sie das rote „Stopp“ auf der Karte „Aktionen“ der Bildschirmseite der Montierung und in der Rückfrage noch einmal „Stopp“. Das hält alles an. „So halten Sie die Montierung an“ weiter unten sagt mehr dazu.</p>
+        <p>Wenn Sie Aufnahmen machen, schalten Sie die Einblendung oder die Telefonbenachrichtigung ein, die Sie vor der Grenze warnt. „Die Warnung“ weiter unten sagt, wie.</p>
+        <p>Wenn schon etwas schiefgegangen ist, lesen Sie „Wenn die Montierung an der Grenze angehalten oder geparkt hat“ oder „Fehlersuche“ weiter unten.</p>
+
+        <h3>So halten Sie die Montierung an</h3>
+        <p>Wählen Sie die Montierung im Menü. Die Schaltflächen sind auf dem Reiter „Übersicht“ ihrer Bildschirmseite. Die Handsteuerung ist die Karte mit den Pfeilen auf diesem Reiter, nicht das Handgerät, das mit der Montierung geliefert wurde. Achtung, es gibt dort zwei Schaltflächen „Stopp“: eine auf der Karte „Aktionen“ und eine in der Mitte der Pfeile der Handsteuerung. Beide sind rot, aber sie tun nicht dasselbe: Nur das „Stopp“ auf der Karte „Aktionen“ hält auch die Nachführung an.</p>
+        <ul>
+            <li><strong>Im Zweifel oder in Eile:</strong> Drücken Sie das rote „Stopp“ auf der Karte „Aktionen“ und in der Rückfrage noch einmal „Stopp“. Das hält jede Bewegung an, auch die Nachführung. <strong>Nachführung</strong> ist die langsame Drehung, mit der die Montierung einem Ziel folgt.</li>
+            <li><strong>Das Teleskop schwenkt schnell:</strong> „Stopp“ in der Mitte der Handsteuerung hält den Schwenk sofort an und fragt nicht. Eine Montierung, die nachgeführt hat, führt weiter nach. Nahe der Säule schalten Sie deshalb auch „Nachführung“ auf der Karte „Aktionen“ aus.</li>
+            <li><strong>Das Teleskop folgt nur langsam einem Ziel:</strong> Schalten Sie „Nachführung“ aus. Das hält einen schnellen Schwenk nicht an.</li>
+            <li><strong>Sie bewegen es mit den Pfeilen der Handsteuerung:</strong> Lassen Sie die Taste los. Ist dort „Ein Klick“ angehakt, drücken Sie den Pfeil noch einmal.</li>
+            <li><strong>Sie benutzen die Handsteuerung auf einem Telefon:</strong> „Stoppen“ hält dort jede Bewegung sofort an, aber eine Montierung, die nachgeführt hat, führt weiter nach. Drücken Sie dann auch „Stopp und Nachführung aus“, das das Telefon anbietet.</li>
+        </ul>
+
+        <h3>Bleibt mein Teleskop von der Säule frei?</h3>
+        <p>Prüfen Sie das einmal und stehen Sie dabei neben der Montierung. Richten Sie das Teleskop nie in die Nähe der Sonne und lassen Sie die Deckel auf Teleskop, Sucher und Kamera: Kurz nach Sonnenuntergang ist eine gute Zeit. Auf der Karte „Grenzwerte“ muss „Grenzen ein“ angehakt sein: Die Montierung hält dann in Schritt 2 von selbst an, gleich was bei „An der Meridiangrenze“ gewählt ist. Benutzen Sie die Pfeile der Handsteuerung, ohne Haken bei „Ein Klick“: Die Montierung bewegt sich dann nur, solange Sie einen Pfeil gedrückt halten. Kommt etwas der Säule nahe, lassen Sie los.</p>
+        <ol>
+            <li>Drücken Sie „Ausgangsposition suchen“ auf der Karte „Aktionen“ und warten Sie; „Stopp“ in der Mitte der Handsteuerung hält diese Bewegung an. Danach hängt das Gegengewicht nach unten. Wählen Sie auf der Handsteuerung eine langsame „Geschwindigkeit“.</li>
+            <li>Halten Sie ◀ gedrückt. Das Gegengewicht steigt, kommt in die Waagerechte und geht etwas darüber hinaus. Dann hält die Montierung an, obwohl Sie den Pfeil noch gedrückt halten, und eine Meldung sagt, dass eine Grenze überschritten wurde. Das soll so sein. Mit den Grenzwerten, wie sie zu Beginn sind, steht die Stange dann um 15° schräg über der Waagerechten: Das ist halb so viel wie von einer Stunde zur nächsten auf einem Zifferblatt. Geht sie deutlich höher, lassen Sie los: Sehen Sie nach, ob „Grenzen ein“ angehakt und gespeichert ist, und beginnen Sie von vorn.</li>
+            <li>Halten Sie ▲ gedrückt. Das Teleskop verlässt den Himmelspol und schwenkt zum Horizont hin. Lassen Sie los, wenn es so tief zeigt, wie Sie es je benutzen. Halten Sie dann ▼ gedrückt: Es schwenkt zurück, am Pol vorbei und auf der anderen Seite hinunter. Lassen Sie dort ebenso los. Ist das Teleskop der Säule nahe gekommen, schwenken Sie es zuerst mit dem anderen dieser beiden Pfeile zurück, und drücken Sie erst dann „Ausgangsposition suchen“. In der Grundeinstellung hält nichts diese beiden Pfeile an außer Ihnen. Beobachten Sie beide Enden des Teleskops, die Kamera und die Kabel.</li>
+            <li>Drücken Sie wieder „Ausgangsposition suchen“ und wiederholen Sie die Schritte 2 und 3 mit ▶ statt ◀.</li>
+        </ol>
+        <p><strong>Was diese Prüfung nicht zeigt:</strong> Sie zeigt nur, wo die Pfeile anhalten. Folgt die Montierung einem Ziel, hält sie an dieser Stelle nur an, wenn „Grenzen ein“ angehakt ist, „An der Meridiangrenze“ auf „Nachführung stoppen“ oder „Parken“ steht und „Nachführgrenze am Meridian“ 0° ist, wie zu Beginn. Ist diese Grenze größer als 0°, läuft die Montierung um so viel weiter: Machen Sie dann auch die weitere Prüfung unten. Mit „Nichts tun“ hält sie überhaupt nicht an, so gut die Prüfung auch verlaufen ist.</p>
+        <p>Stößt etwas an die Säule oder kommt ihr zu nahe, machen Sie „Wendewinkel östlich des Meridians“ und „Wendewinkel westlich des Meridians“ auf der Karte „Grenzwerte“ kleiner. Speichern Sie und machen Sie die Prüfung noch einmal.</p>
+        <p><strong>Bevor Sie „Nachführgrenze am Meridian“ erhöhen, oder wenn der Wert schon größer als 0° ist,</strong> prüfen Sie weiter. Er steht auf derselben Karte, und ein Import aus GSServer kann ihn gesetzt haben. Dieser Wert lässt die Montierung einem Ziel über den Wendewinkel hinaus folgen, wohin die Pfeile nicht gehen. Beispiel: Der Wendewinkel ist 15°, und Sie möchten oder haben eine Nachführgrenze von 5°.</p>
+        <ol>
+            <li>Zählen Sie beide zusammen: Stellen Sie „Wendewinkel westlich des Meridians“ auf 20° und speichern Sie.</li>
+            <li>Machen Sie die vier Schritte oben. Einer der beiden Pfeile geht jetzt bis 20° weiter.</li>
+            <li>Stellen Sie „Wendewinkel westlich des Meridians“ zurück auf 15° und speichern Sie. Wenn Sie das vergessen, folgt die Montierung einem Ziel bis 25°, das sind 20 Minuten weiter als alles, was Sie geprüft haben.</li>
+            <li>Ist alles von der Säule frei geblieben, stellen Sie „Nachführgrenze am Meridian“ auf 5°, oder lassen Sie den Wert, wenn er schon so ist. Hat etwas die Säule berührt oder ist ihr zu nahe gekommen, stellen Sie 0° ein. Speichern Sie.</li>
+        </ol>
+
+        <h3>Wie finde ich heraus, wie mein Programm umschlägt?</h3>
+        <p>Es gibt zwei Arten von Programmen. Die einen sagen der Montierung, dass sie die Seite wechseln soll. Die anderen senden das GoTo zu demselben Ziel noch einmal und erwarten, dass die Montierung von selbst die Seite wechselt. Um herauszufinden, welches Sie haben, beobachten Sie einen Umschlag.</p>
+        <p>Bevor Sie anfangen, haken Sie „Grenzen ein“ an, stellen Sie „An der Meridiangrenze“ auf „Nachführung stoppen“ oder „Parken“ und speichern Sie. Der Test braucht beides. Haben Sie noch nicht geprüft, ob das Teleskop von der Säule frei bleibt, bleiben Sie während des ganzen Tests neben der Montierung.</p>
+        <ol>
+            <li>Wählen Sie „Normale Seite, außer kurzen GoTos“ und speichern Sie. Lassen Sie dann Ihr Programm zu einem Ziel in der östlichen Hälfte des Himmels fahren, weit weg von der Stelle, auf die das Teleskop jetzt zeigt. Die Bildschirmseite der Montierung sollte „Säulenseite: West“ zeigen: Das Gegengewicht ist unten. Zeigt sie „Ost“, hat das Ziel den Meridian schon überquert, oder es war zu nahe an der Stelle, auf die das Teleskop zeigte. Wählen Sie ein anderes, weiter östlich.</li>
+            <li>Sehen Sie in der Koordinatenleiste oben auf derselben Bildschirmseite nach „LHA“. Das ist die Zeit bis zum Meridian: -00:30:00 heißt, dass das Ziel ihn in 30 Minuten überquert. Ein Ziel, das weniger als eine Stunde davor ist, erspart Ihnen das Warten.</li>
+            <li>Wenn das Minuszeichen verschwindet, überquert das Ziel den Meridian. Beobachten Sie die Montierung von jetzt an. Kurz nach dem Meridian ist die Stange fast waagerecht; richten Sie sich also nach „Säulenseite“ und nicht nach dem Gewicht. Achten Sie auch auf die Anzeige „Wendewinkel“ auf der Karte „Anzeigen“ des Reiters „Übersicht“. Wie sie auch heißt, sie zeigt, wie viel Zeit bleibt, bis die Montierung anhalten muss.</li>
+        </ol>
+        <p>Sie sehen eines von diesen drei Dingen:</p>
+        <ul>
+            <li><strong>Das Teleskop schwenkt auf die andere Seite, während die Anzeige noch mehr als 0:10:00 zeigt, und die Bildschirmseite zeigt „Säulenseite: Ost“.</strong> Der Umschlag ist erfolgt: Ihr Programm sagt der Montierung, dass sie die Seite wechseln soll. Lassen Sie die Einstellung, wie sie ist. Ein Schwenk in den letzten zehn Minuten beweist nichts, weil so nahe an der Grenze jedes GoTo die Seite wechselt. Lassen Sie Ihr Programm früher umschlagen und beobachten Sie noch einmal.</li>
+            <li><strong>Das Programm sagt, dass es umgeschlagen hat, aber das Teleskop ist, wo es war, und die Bildschirmseite zeigt noch „Säulenseite: West“.</strong> Der Umschlag ist nicht erfolgt: Ihr Programm sendet das GoTo noch einmal. Wählen Sie „Normale Seite“, speichern Sie und lassen Sie Ihr Programm noch einmal zu demselben Ziel fahren. Das Teleskop schwenkt dann auf die andere Seite.</li>
+            <li><strong>Die Anzeige ist bei 0:10:00 angekommen, und Ihr Programm hat nichts von einem Umschlag gesagt.</strong> Warten Sie nicht länger. Zeigt die Bildschirmseite noch „Säulenseite: West“, schlagen Sie die Montierung selbst um, wie der nächste Teil es sagt. Prüfen Sie dann, ob Umschläge in Ihrem Programm eingeschaltet sind. Waren sie es schon, sendet Ihr Programm das GoTo vielleicht noch einmal, ohne es Ihnen zu sagen: Wählen Sie für die nächste Nacht „Normale Seite“ und beobachten Sie noch einmal.</li>
+        </ul>
+        <p>Die zehn Minuten sind die von „Abstand zur Meridiangrenze halten“ auf der Karte „Grenzwerte“. Haben Sie sie geändert, nehmen Sie Ihre eigene Zahl.</p>
+
+        <h3>So schlagen Sie die Montierung selbst um</h3>
+        <p>Warten Sie, bis das Ziel den Meridian überquert hat: „LHA“ in der Koordinatenleiste oben auf der Bildschirmseite der Montierung hat dann kein Minuszeichen mehr. Sehen Sie dann auf derselben Bildschirmseite auf „Säulenseite“. Steht dort „Säulenseite: Ost“, ist das Gegengewicht schon unten: Schlagen Sie nicht um, denn die Montierung kann dem Ziel folgen, bis es untergeht. Steht dort „Säulenseite: West“, drücken Sie, bevor die Montierung die Meridiangrenze erreicht, „SdP umkehren“ (SdP steht für Seite der Säule) auf der Karte „Aktionen“ und antworten Sie mit „Umkehren“. Das Teleskop schwenkt auf die andere Seite. Drücken Sie „SdP umkehren“ nur einmal: Ein zweiter Umschlag bringt das Teleskop zurück.</p>
+        <p>Beobachten Sie das Teleskop, während es schwenkt. Kommt es der Säule nahe, drücken Sie „Stopp“ in der Mitte der Handsteuerung und schalten Sie dann „Nachführung“ aus, oder drücken Sie das rote „Stopp“ auf der Karte „Aktionen“ und bestätigen Sie. Um danach weiterzumachen, drücken Sie „Ausgangsposition suchen“ und beobachten Sie wieder. Ist die Montierung in der Ausgangsposition, schalten Sie „Nachführung“ ein und senden Sie das GoTo zum Ziel noch einmal: Es endet mit dem Gegengewicht nach unten.</p>
+        <p>Wird der Umschlag abgelehnt, lesen Sie „Ein Umschlag wurde abgelehnt“ unter „Fehlersuche“.</p>
+        <h3>Zwei Arten, auf ein Ziel zu zeigen</h3>
+        <p>Das Bild zeigt eine deutsche Montierung zweimal, von Norden gesehen, also ist Osten links. Beide Male zeigt sie auf dasselbe Ziel, ein wenig westlich des Meridians. Die gestrichelten Linien zeigen, wohin das Teleskop blickt. Ein Stern ist so weit weg, dass beide Teleskope in dieselbe Richtung zeigen; deshalb ist der Stern neben jeder Montierung an einer anderen Stelle gezeichnet.</p>
+        <svg class="help-picture" viewBox="0 0 480 300" role="img" aria-label="Zwei Zeichnungen einer Montierung, die auf denselben Stern zeigt. In der ersten ist das Teleskop auf der Ostseite, über dem Gegengewicht. In der zweiten ist das Teleskop auf der Westseite, unter dem Gegengewicht und näher an der Säule."><use href="_content/GS.Mounts.WebUI/images/pier-sides.svg#drawing" /></svg>
+        <ol>
+            <li><strong>Gegengewicht unten, die normale Art.</strong> Das Teleskop ist auf der Ostseite und blickt nach Westen. Von hier aus kann die Montierung dem Ziel folgen, bis es untergeht. Die Bildschirmseite der Montierung zeigt „Säulenseite: Ost“, und das Protokoll nennt es <code>pierEast</code>.</li>
+            <li><strong>Gegengewicht oben.</strong> Das Teleskop ist auf der Westseite und zeigt auf dasselbe Ziel. Von hier aus kann die Montierung dem Ziel nur bis zur Meridiangrenze folgen, weil das Teleskop der Säule immer näher kommt. Die Bildschirmseite der Montierung zeigt „Säulenseite: West“, und das Protokoll nennt es <code>pierWest</code>.</li>
+        </ol>
+        <p>„Säulenseite“ sagt, auf welcher Seite der Säule das Teleskop ist, nicht, wohin es blickt. Welche Seite die normale ist, hängt vom Ziel ab, nördlich und südlich des Äquators gleich:</p>
+        <ul>
+            <li>Das Ziel hat den Meridian <strong>noch nicht erreicht</strong>: „Säulenseite: West“ heißt Gegengewicht unten.</li>
+            <li>Das Ziel hat den Meridian <strong>überquert</strong>: „Säulenseite: Ost“ heißt Gegengewicht unten.</li>
+        </ul>
+        <p>Folgt die Montierung einem Ziel über den Meridian, bleibt das Teleskop auf seiner Seite, und „Säulenseite“ bleibt gleich. Aber die Montierung dreht sich weiter, und nahe dem Meridian geht das Gegengewicht durch die Waagerechte:</p>
+        <ul>
+            <li><strong>Gegengewicht vor dem Meridian unten</strong>, der übliche Fall: Es geht nach oben, während das Ziel den Meridian überquert. Die Montierung kann nur bis zur Meridiangrenze weiterlaufen. Darum schlagen Aufnahmeprogramme bald nach dem Meridian um.</li>
+            <li><strong>Gegengewicht vor dem Meridian oben</strong>: Es geht nach unten, während das Ziel den Meridian überquert. Die Montierung kann dem Ziel dann folgen, bis es untergeht. Ein Aufnahmeprogramm findet nichts umzuschlagen, und alles ist in Ordnung.</li>
+        </ul>
+
+        <h3>Was jede Möglichkeit tut</h3>
+        <p>Das Beispiel ist für jede Möglichkeit dasselbe. Die Montierung steht an einer Parkposition, dem Ort, an dem sie zwischen den Nächten ruht. Dreißig Minuten bevor ein Ziel den Meridian erreicht, sendet ein Aufnahmeprogramm das erste GoTo. Kurz nach dem Meridian sendet es ein sehr kleines GoTo, um das Ziel wieder in die Bildmitte zu setzen: ein Nachzentrieren.</p>
+        <h4>Normale Seite, außer kurzen GoTos</h4>
+        <ul>
+            <li>Was sie tut: Ein GoTo endet mit dem Gegengewicht nach unten, außer das Ziel ist nahe an der Stelle, auf die das Teleskop schon zeigt. Dann bleibt das Teleskop auf seiner Seite. „Seite beibehalten bei Bewegungen unter“ sagt, wie nahe: zu Beginn 5°, etwa zehn Vollmonde nebeneinander.</li>
+            <li>Was Sie bemerken: Ein GoTo zu einem neuen Ziel endet mit dem Gegengewicht nach unten. Ein Nachzentrieren schwenkt das Teleskop nicht auf die andere Seite, außer die Montierung müsste bald an der Meridiangrenze anhalten.</li>
+            <li>Wann Sie sie wählen: Ein Programm schlägt die Montierung für Sie um und tut das nicht durch erneutes Senden desselben GoTos, oder Sie wissen nicht, wie es das tut.</li>
+            <li>Beispiel: Das erste GoTo endet mit dem Gegengewicht nach unten. Das Nachzentrieren wechselt die Seite nicht. Dann macht das Programm seinen Umschlag, einmal.</li>
+        </ul>
+        <h4>Normale Seite</h4>
+        <ul>
+            <li>Was sie tut: Ein GoTo endet mit dem Gegengewicht nach unten, auch ein kleines. Es gibt eine seltene Ausnahme, siehe „Wie es mit den Grenzen zusammenspielt“.</li>
+            <li>Was Sie bemerken: Das erste GoTo, nachdem das Ziel den Meridian überquert hat, schwenkt das Teleskop auf die andere Seite.</li>
+            <li>Wann Sie sie wählen: Ihr Programm schlägt um, indem es dasselbe GoTo noch einmal sendet.</li>
+            <li>Beispiel: Das erste GoTo endet mit dem Gegengewicht nach unten. Das Nachzentrieren kurz nach dem Meridian schwenkt das Teleskop auf die andere Seite, vielleicht bevor Ihr Programm es erwartet. Das Programm hat dann nichts mehr umzuschlagen.</li>
+        </ul>
+        <h4>Aktuelle Seite beibehalten (Standard)</h4>
+        <ul>
+            <li>Was sie tut: Das Teleskop bleibt, wo es kann, auf der Seite der Montierung, auf der es ist.</li>
+            <li>Was Sie bemerken: Das Teleskop schwenkt seltener auf die andere Seite, aber ein GoTo kann mit dem Gegengewicht nach oben enden.</li>
+            <li>Wann Sie sie wählen: Sie beobachten visuell, kein Programm schlägt die Montierung für Sie um, oder Sie wissen nicht, ob eines das tut.</li>
+            <li>Beispiel: Das erste GoTo lässt das Teleskop auf der Seite, auf der es geparkt war; das Gegengewicht kann also unten oder oben sein. Ist es unten, macht das Programm nach dem Meridian wie üblich seinen Umschlag. Ist es oben, geht es nach unten, während das Ziel den Meridian überquert, und das Programm findet nichts umzuschlagen. Von der Parkposition „Default“ aus, die auf den Pol zeigt, endet das erste GoTo mit dem Gegengewicht nach unten.</li>
+            <li>Führt das erste GoTo zu einem Ziel, das den Meridian schon überquert hat, kann es mit dem Gegengewicht nach oben enden. Ein Aufnahmeprogramm schlägt dann vielleicht sofort um.</li>
+        </ul>
+        <h4>Kürzeste Bewegung</h4>
+        <ul>
+            <li>Was sie tut: Die Montierung nimmt den kürzeren Weg zum Ziel.</li>
+            <li>Was Sie bemerken: Manche GoTos sind schneller, aber ein GoTo kann mit dem Gegengewicht nach oben enden.</li>
+            <li>Wann Sie sie wählen: Sie beobachten visuell, möchten das schnellste GoTo, und kein Programm schlägt die Montierung für Sie um.</li>
+            <li>Beispiel: Von manchen Parkpositionen aus endet das erste GoTo mit dem Gegengewicht nach oben. Es geht nach unten, während das Ziel den Meridian überquert, und das Programm findet nichts umzuschlagen.</li>
+        </ul>
+        <p><strong>Sehen Sie es, bevor sich die Montierung bewegt.</strong> Wenn Sie im Dialog „GoTo“ der Karte „Aktionen“ ein Ziel eingeben, sagt eine Zeile über den Schaltflächen, wie dieses GoTo enden wird und warum, zum Beispiel „Endet mit Gegengewicht unten (pierWest) — die aktuelle Seite wird beibehalten“. Schwenkt das Teleskop dabei auf die andere Seite, sagt die Zeile auch „das Teleskop schwenkt auf die andere Seite der Montierung (ein Meridianumschlag)“. Nichts bewegt sich, bis Sie „Schwenken“ drücken.</p>
+        <p>Eine Synchronisation wechselt die Seite nicht, gleich welche Möglichkeit Sie wählen. Eine Synchronisation sagt der Montierung genau, wohin sie zeigt, nachdem ein Ziel zentriert wurde.</p>
+
+        <h3>Wendewinkel als Zeit</h3>
+        <p>Der Himmel dreht sich in einer Stunde um 15°; ein Winkel vom Meridian ist also auch eine Zeit: 15° sind eine Stunde, 10° sind 40 Minuten, 5° sind 20 Minuten und 1° sind 4 Minuten.</p>
+        <ul>
+            <li>„Wendewinkel östlich des Meridians“: wie lange, bevor ein Ziel den Meridian erreicht, die Wahl der Seite für die Montierung beginnt.</li>
+            <li>„Wendewinkel westlich des Meridians“: wie lange nach dem Meridian die Montierung die Seite noch wählen kann.</li>
+        </ul>
+        <p>Beide sind zu Beginn 15°. Die Montierung hat dann die Wahl von einer Stunde, bevor das Ziel den Meridian überquert, bis eine Stunde danach, und nur in diesen zwei Stunden zählt diese Einstellung. In den letzten Minuten vor der Meridiangrenze, zu Beginn 10, endet ein GoTo bei jeder Möglichkeit mit dem Gegengewicht nach unten. Zu allen anderen Zeiten endet ein GoTo mit dem Gegengewicht nach unten, gleich was Sie gewählt haben. (Ein Ziel nahe dem Pol, das nie untergeht, hat eine zweite solche Zeit, um seinen tiefsten Stand am Himmel.)</p>
+        <p>Bei einem Winkel von 0° gibt es auf dieser Seite des Meridians keine Wahl, und ein GoTo dorthin endet mit dem Gegengewicht nach unten. Sind beide 0°, bewirkt die Einstellung „GoTo-Seite nahe dem Meridian“ nichts.</p>
+
+        <h3>Wie es mit den Grenzen zusammenspielt</h3>
+        <p>Das Bild zeigt die Nacht eines Ziels, von früher links bis später rechts. Die gepunktete Kurve ist die Bahn des Ziels. Die Montierung folgt ihm von vor dem Meridian an, mit dem Gegengewicht nach unten, und es erfolgt kein Umschlag. Das Bild ist nicht maßstäblich, und es ist für eine Montierung gezeichnet, bei der „Nachführgrenze am Meridian“ erhöht wurde, damit die Nummern 3 und 5 getrennt liegen. Zu Beginn ist diese Grenze 0°, und beide liegen an derselben Stelle, eine Stunde nach dem Meridian.</p>
+        <svg class="help-picture" viewBox="0 0 480 230" role="img" aria-label="Eine Zeitlinie mit fünf Nummern. Eine gepunktete Kurve zeigt, wie das Ziel steigt, bei Nummer 2 am höchsten steht und wieder sinkt. Die Zeit zwischen den Nummern 1 und 3 ist getönt. Nummer 4 ist eine kurze gestreifte Zeit, die bei Nummer 5 endet, wo die Linie aufhört."><use href="_content/GS.Mounts.WebUI/images/meridian-timeline.svg#drawing" /></svg>
+        <ol>
+            <li><strong>Der östliche Wendewinkel.</strong> Das getönte Band von hier bis Nummer 3 ist die Zeit, in der ein GoTo zu diesem Ziel jede der beiden Seiten nehmen kann, und Ihre Wahl entscheidet, welche. Die Ausnahme ist der Abstand, Nummer 4: Dort endet ein GoTo bei jeder Möglichkeit mit dem Gegengewicht nach unten. Zu Beginn liegen 3 und 5 an derselben Stelle; der Abstand ist dann also das Ende des Bandes.</li>
+            <li><strong>Der Meridian.</strong> Das Ziel steht am höchsten, und die Stange ist waagerecht. Von jetzt an ist das Gegengewicht höher als das Teleskop. Das ist die Zeit für einen Umschlag: von hier bis Nummer 5.</li>
+            <li><strong>Der westliche Wendewinkel.</strong> Von hier an endet ein neues GoTo zu diesem Ziel mit dem Gegengewicht nach unten. Die Zeit von hier bis Nummer 5, den gestreiften Teil eingeschlossen, ist das, was „Nachführgrenze am Meridian“ hinzufügt: Die Montierung folgt dem Ziel weiter und nimmt einen Umschlag noch an.</li>
+            <li><strong>Der Abstand.</strong> Der gestreifte Teil sind die letzten Minuten vor Nummer 5: zu Beginn 10 Minuten. Sie stellen sie mit „Abstand zur Meridiangrenze halten“ auf der Karte „Grenzwerte“ ein. Ist das Gegengewicht oben und bleiben weniger Minuten als diese, warnt Sie eine Meldung, dass kein Umschlag gekommen ist, und ein GoTo endet nicht auf dieser Seite.</li>
+            <li><strong>Die Meridiangrenze.</strong> „An der Meridiangrenze“ sagt, was hier geschieht. Mit „Nachführung stoppen“ hält die Montierung an. Mit „Parken“ fährt sie zu einer Parkposition. Mit „Nichts tun“ führt sie weiter nach, und das Teleskop könnte an die Säule stoßen.</li>
+        </ol>
+        <p><strong>Die Warnung.</strong> Sie lautet zum Beispiel <samp>Meridian limit in 10 min — no flip requested</samp> (Meridiangrenze in 10 min, kein Umschlag angefordert). Sie behält die Minuten, mit denen sie begonnen hat; sehen Sie also auf die Uhrzeit daneben. Sie finden sie auf der Seite „Meldungen“ im Menü. Auf den Bildschirmseiten der Montierung wird sie nur eingeblendet, wenn Sie beides anhaken: „Warnung“ auf der Karte „Meldungen“ der Seite „Einrichtung“ und „Warnungen als Einblendung zeigen“ auf der Seite „Einstellungen“ im Menü. Eine Telefonbenachrichtigung braucht keines von beiden: Sind Telefonbenachrichtigungen eingerichtet, geht die Warnung an Ihr Telefon, in der Gruppe „Grenzwert erreicht“. Siehe <a href="help#notices">Meldungen</a> und <a href="help#phone">Telefonbenachrichtigungen</a>.</p>
+        <p><strong>Ein GoTo meidet eine Seite, auf der die Montierung bald anhalten müsste.</strong> Das gilt für jede Möglichkeit. Beispiel: Die Montierung muss 60 Minuten nach dem Meridian anhalten, und Sie senden ein GoTo zu einem Ziel, das ihn vor 55 Minuten überquert hat. Mit dem Gegengewicht nach oben blieben nur 5 Minuten, weniger als der Abstand von 10. Also endet das GoTo mit dem Gegengewicht nach unten, auch bei „Aktuelle Seite beibehalten“ und auch dann, wenn es nur ein Nachzentrieren ist.</p>
+        <p>Die seltene Ausnahme bei „Normale Seite, außer kurzen GoTos“ und „Normale Seite“ kommt von derselben Regel. Liegt die Meridiangrenze so nahe am Meridian, dass dazwischen weniger Zeit ist als der Abstand, kann ein GoTo zu einem Ziel kurz vor dem Meridian mit dem Gegengewicht nach oben enden. Das schadet nicht: Das Gegengewicht geht nach unten, während das Ziel den Meridian überquert, und es ist kein Umschlag nötig.</p>
+        <p><strong>Wie lang sollte der Abstand sein?</strong> Ein GoTo kann mit dem Gegengewicht nach oben enden, wenn vor der Grenze nur wenig mehr als der Abstand bleibt. Ihr Programm muss dann noch seinen Umschlag machen, und das kann so lange dauern wie seine Wartezeit nach dem Meridian plus eine Belichtung. Machen Sie den Abstand also länger als diese Wartezeit plus Ihre längste Belichtung. Schlägt kein Programm die Montierung für Sie um, genügen 10; schlagen Sie selbst um, warnt Sie ein längerer Abstand früher.</p>
+        <p>Beispiel: Das Programm wartet 5 Minuten, und die längste Belichtung ist 5 Minuten; ein Umschlag kann also 10 Minuten nach dem Meridian kommen. Stellen Sie 15 ein. Zählen Sie dann Wartezeit, Belichtung und Abstand zusammen: 5 + 5 + 15 = 25 Minuten. Die Summe muss kleiner sein als die Zeit vom Meridian bis zur Meridiangrenze, zu Beginn 60 Minuten. Ist sie es nicht, kann die Warnung kommen, bevor Ihr Programm Zeit zum Umschlagen hatte. Hier käme die Warnung 45 Minuten nach dem Meridian, lange nach dem Umschlag.</p>
+        <p>Bei 0 gibt es keinen Abstand: Ein GoTo kann eine Seite nehmen, auf der die Montierung bald anhalten muss, und keine Meldung warnt Sie.</p>
+        <p><strong>Mehr Zeit für einen späten Umschlag.</strong> Zu Beginn wird ein Umschlag bis eine Stunde nach dem Meridian angenommen. „Nachführgrenze am Meridian“ auf der Karte „Grenzwerte“ gibt Zeit hinzu: Mit 5° sind es 20 Minuten mehr, von Nummer 3 bis Nummer 5. Erhöhen Sie den Wert nur, wenn das Teleskop so weit von der Säule frei bleibt; „Bleibt mein Teleskop von der Säule frei?“ weiter oben sagt, wie Sie es prüfen.</p>
+        <p>Der Abstand, die Warnung und die zusätzliche Zeit für einen späten Umschlag wirken nur, solange „Grenzen ein“ angehakt ist und „An der Meridiangrenze“ auf „Nachführung stoppen“ oder „Parken“ steht.</p>
+
+        <h3>Wenn die Montierung an der Grenze angehalten oder geparkt hat</h3>
+        <p><strong>Sie hat angehalten.</strong> Drücken Sie „Ausgangsposition suchen“ auf der Karte „Aktionen“. Das Gegengewicht ist oben, und das Teleskop kann nahe an der Säule sein; beobachten Sie es also. Die Montierung dreht zurück, weg von der Grenze, und das Gegengewicht kommt herunter; „Stopp“ in der Mitte der Handsteuerung hält sie an. Ist die Montierung in der Ausgangsposition, schalten Sie „Nachführung“ ein und senden Sie das GoTo noch einmal. Es endet mit dem Gegengewicht nach unten, und Sie können weitermachen. Wenn Sie nur „Nachführung“ einschalten, hält die Montierung wieder an.</p>
+        <p><strong>Sie hat geparkt.</strong> Drücken Sie „Entparken“, sehen Sie nach, dass „Nachführung“ eingeschaltet ist, und senden Sie das GoTo noch einmal. Beobachten Sie das Teleskop, während es sich bewegt. Es endet mit dem Gegengewicht nach unten. „Entparken“ schaltet die Nachführung von selbst ein, außer Sie haben den Haken bei „Nach dem Entparken nachführen“ auf der Seite „Einrichtung“ entfernt.</p>
+        <h3>Am Simulator ausprobieren</h3>
+        <p>Sie können am Schreibtisch sehen, was jede Möglichkeit tut, vor einer Nacht draußen. Sie brauchen eine Montierung, die als deutsche Montierung mit dem Treiber „Simulator“ eingerichtet ist, verbunden und nicht geparkt. <a href="help#start">Erste Schritte</a> sagt, wie Sie eine einrichten. Eine echte Montierung hat die Schaltfläche nicht, die hier benutzt wird.</p>
+        <ol>
+            <li>Wählen Sie auf der Seite „Einrichtung“ eine Möglichkeit und speichern Sie.</li>
+            <li>Drücken Sie auf der Bildschirmseite der Montierung „Meridiantest“, die letzte Schaltfläche der Karte „Aktionen“.</li>
+            <li>Lassen Sie die beiden Auswahlen, wie sie sind: „Start an einer Parkposition auf der Westseite der Säule, Gegengewicht fast waagerecht“ und „Ziel 10 Minuten östlich“. „Parkposition“ meint hier einen Ort, von dem aus es losgeht; die Montierung ist nicht geparkt. Drücken Sie „Test vorbereiten“.</li>
+            <li>Die Montierung springt an diesen Ort, die Nachführung wird eingeschaltet, und der Dialog „GoTo“ öffnet sich mit eingetragenem Ziel. Die Montierung schwenkt noch nicht. Lesen Sie die Zeile über den Schaltflächen: Sie sagt, wie das GoTo enden wird.</li>
+            <li>Drücken Sie innerhalb von etwa einer Minute „Schwenken“, womit das GoTo beginnt, solange das Ziel noch deutlich östlich des Meridians ist: Dafür gelten die Ergebnisse unten. Wenn die Montierung anhält, sehen Sie auf „Säulenseite“ und auf das 3D-Modell, das bewegte Bild der Montierung auf dem Reiter „Übersicht“.</li>
+            <li>Machen Sie die Schritte 2 bis 5 noch einmal mit „Start an einer Parkposition auf der Ostseite der Säule, Gegengewicht fast waagerecht“. Für jede weitere Möglichkeit gehen Sie zurück zu Schritt 1.</li>
+        </ol>
+        <p>Die beiden Orte sind so gewählt, dass die Möglichkeiten verschiedene Ergebnisse geben. Das Ziel ist noch östlich des Meridians; „Säulenseite: West“ heißt also Gegengewicht unten und „Säulenseite: Ost“ Gegengewicht oben. Mit beiden Wendewinkeln auf 15° sollten Sie dies sehen:</p>
+        <ul>
+            <li>Start auf der Westseite: „Kürzeste Bewegung“ bringt das Teleskop auf die andere Seite und endet bei „Säulenseite: Ost“, Gegengewicht oben. Die anderen drei Möglichkeiten enden bei „Säulenseite: West“, Gegengewicht unten.</li>
+            <li>Start auf der Ostseite: „Aktuelle Seite beibehalten“ endet bei „Säulenseite: Ost“, Gegengewicht oben. Die anderen drei Möglichkeiten bringen das Teleskop auf die andere Seite und enden bei „Säulenseite: West“, Gegengewicht unten.</li>
+        </ul>
+        <p>„Ziel 2 Minuten östlich: Es geht durch den Meridian, während Sie zusehen“ ist für den Wechsel am Meridian. Die Montierung führt weiter nach, und das Teleskop bleibt auf seiner Seite. Ein Gegengewicht, das unten war, geht durch die Waagerechte nach oben; eines, das oben war, geht nach unten. Wird der Start auf der Ostseite abgelehnt, liegt er unter dem Wert „Kleinste Höhe“, den Sie auf der Karte „Grenzwerte“ eingestellt haben: Nehmen Sie die Westseite. „Ausgangsposition suchen“ bringt die Montierung vom Testort weg, wenn Sie fertig sind.</p>
+
+        <h3>Fehlersuche</h3>
+        <h4>1. Mein Aufnahmeprogramm sagt, dass kein Umschlag nötig ist, obwohl das Ziel den Meridian überquert hat</h4>
+        <ul>
+            <li>Sehen Sie zuerst auf „Säulenseite“ auf der Bildschirmseite der Montierung. Steht dort Ost, ist das Gegengewicht unten, und für heute Nacht ist alles in Ordnung: Die Montierung kann diesem Ziel folgen, bis es untergeht.</li>
+            <li>Warum: Das Teleskop ist schon auf der Seite, auf die ein Umschlag es bringen würde. „Kürzeste Bewegung“ kann es dorthin bringen. „Aktuelle Seite beibehalten“ lässt es dort, wenn es vorher schon dort war, an seiner Parkposition oder bei einem früheren Ziel. Bei „Normale Seite“ hat ein Nachzentrieren nach dem Meridian es schon hinübergeschwenkt.</li>
+            <li>Steht bei „Säulenseite“ West, ist doch ein Umschlag nötig. „So schlagen Sie die Montierung selbst um“ weiter oben sagt, wie.</li>
+            <li>Was Sie für andere Nächte ändern: Wählen Sie „Normale Seite, außer kurzen GoTos“, oder „Normale Seite“, wenn Ihr Programm umschlägt, indem es dasselbe GoTo noch einmal sendet.</li>
+        </ul>
+        <h4>2. Die Montierung schlägt gleich nach einem GoTo um</h4>
+        <p>Ein Umschlag je Ziel, bald nachdem es den Meridian überquert hat, ist normal. Ein Umschlag unmittelbar nach einem GoTo oder währenddessen hat eine von drei Ursachen:</p>
+        <ul>
+            <li><strong>„Aktuelle Seite beibehalten“ oder „Kürzeste Bewegung“, und ein Ziel, das den Meridian schon überquert hatte.</strong> Das GoTo endete mit dem Gegengewicht nach oben, und Ihr Programm schlug sofort um. Was Sie ändern: Wählen Sie „Normale Seite, außer kurzen GoTos“, oder „Normale Seite“, wenn Ihr Programm umschlägt, indem es dasselbe GoTo noch einmal sendet.</li>
+            <li><strong>„Normale Seite“, und ein Nachzentrieren kurz nach dem Meridian.</strong> Diese Möglichkeit schwenkt das Teleskop auch bei einem kleinen GoTo auf die andere Seite. Was Sie ändern: nichts, wenn Ihr Programm umschlägt, indem es dasselbe GoTo noch einmal sendet. Für andere Programme wählen Sie „Normale Seite, außer kurzen GoTos“.</li>
+            <li><strong>Jede Möglichkeit, und ein GoTo in den letzten Minuten vor der Meridiangrenze.</strong> Das GoTo selbst ging auf die andere Seite, weil die Montierung bald hätte anhalten müssen. Was Sie ändern: nichts. Kommt es oft vor, lassen Sie Ihr Programm früher nach dem Meridian umschlagen.</li>
+        </ul>
+        <h4>3. Die Montierung hat nahe dem Meridian die Nachführung gestoppt oder geparkt</h4>
+        <ul>
+            <li>Was Sie sehen: auf der Seite „Meldungen“ eine Meldung wie <samp>The west hour angle limit was passed; the mount was stopped</samp> oder <samp>The west hour angle limit was reached; parking at Default</samp>. „West hour angle limit“ ist der Name der Meldungen für die Meridiangrenze, und „Default“ ist die eingebaute Parkposition.</li>
+            <li>Warum: Die Montierung hat die Meridiangrenze mit dem Gegengewicht nach oben erreicht. Entweder hat niemand einen Umschlag angefordert, oder er kam zu spät.</li>
+            <li>Was Sie jetzt tun: siehe „Wenn die Montierung an der Grenze angehalten oder geparkt hat“ weiter oben.</li>
+            <li>Was Sie als Erstes ändern: Prüfen Sie, ob Sie die richtige Möglichkeit für Ihr Programm gewählt haben. Sagt das Programm, dass es umgeschlagen hat, die Montierung hielt aber mit dem Gegengewicht nach oben an, lesen Sie Nummer 5 weiter unten. Dafür muss keine Grenze geändert werden.</li>
+            <li>Was Sie als Nächstes prüfen: Sind Umschläge in Ihrem Programm eingeschaltet? Wie lange wartet es nach dem Meridian? „Wie lang sollte der Abstand sein?“ weiter oben hat ein Beispiel.</li>
+            <li>Nur wenn das alles stimmt und die Zeit noch zu kurz ist: Erhöhen Sie „Nachführgrenze am Meridian“, und nur so weit, wie das Teleskop von der Säule frei bleibt.</li>
+            <li>Im Protokoll: Das Sitzungsprotokoll der Montierung, auf der Seite „Protokolle“ im Menü, hat vom Zeitpunkt der Warnung eine Zeile mit dem Namen <code>FlipOverdue</code>. Die Zeilen mit dem Namen <code>MeridianHeadroom</code> sagen, wie viele Minuten noch blieben, als die Grenze näher kam.</li>
+        </ul>
+        <h4>4. Ein Umschlag wurde abgelehnt</h4>
+        <ul>
+            <li>Was Sie sehen: eine Meldung wie <samp>SideOfPier: East is outside the west hour angle limit</samp>.</li>
+            <li>Erster Grund: Der Umschlag kam zu spät. Die Montierung nimmt einen bis zur Meridiangrenze an, oder nur bis „Wendewinkel westlich des Meridians“, wenn „Grenzen ein“ nicht angehakt ist oder „An der Meridiangrenze“ auf „Nichts tun“ steht. Was Sie jetzt tun: Führt die Montierung noch nach, senden Sie das GoTo zum Ziel noch einmal; es endet mit dem Gegengewicht nach unten. Hat die Montierung angehalten oder geparkt, lesen Sie „Wenn die Montierung an der Grenze angehalten oder geparkt hat“ weiter oben. Was Sie ändern: Stellen Sie Ihr Programm so ein, dass es früher nach dem Meridian umschlägt.</li>
+            <li>Zweiter Grund: Das Gegengewicht war schon unten, und das Ziel war zu weit vom Meridian weg, als dass die Montierung die Seite hätte wählen können. Es war kein Umschlag nötig.</li>
+            <li>Dritter Grund: Die Montierung war geparkt. Drücken Sie zuerst „Entparken“.</li>
+            <li>Im Protokoll: Suchen Sie die Zeile mit dem Namen <code>SideOfPierRequest</code> im Sitzungsprotokoll der Montierung auf der Seite „Protokolle“. Ein abgelehnter Umschlag hat <code>Result|Refused</code> darin, und der Grund steht nach dem Wort <code>Why</code>.</li>
+        </ul>
+        <h4>5. Der Umschlag meines Aufnahmeprogramms hat nichts bewirkt</h4>
+        <ul>
+            <li>Was Sie sehen: Das Programm sagt, dass es umgeschlagen hat, aber das Teleskop ist, wo es war, und „Säulenseite“ auf der Bildschirmseite der Montierung hat sich nicht geändert.</li>
+            <li>Warum: Ihr Programm schlägt um, indem es dasselbe GoTo noch einmal sendet. Die Montierung zeigt schon dorthin; jede Möglichkeit außer „Normale Seite“ lässt das Teleskop deshalb normalerweise, wo es ist.</li>
+            <li>Was Sie jetzt tun und ändern: Wählen Sie „Normale Seite“, speichern Sie und senden Sie das GoTo noch einmal.</li>
+        </ul>
+        <h4>6. Ich möchte wissen, warum die Montierung diese Seite genommen hat</h4>
+        <ul>
+            <li>Wo Sie nachsehen: Suchen Sie im Sitzungsprotokoll der Montierung auf der Seite „Protokolle“ die letzte Zeile, in der <code>GotoSideDecision</code> und <code>Kind|GoTo</code> stehen. Jedes GoTo, das losfährt, schreibt eine. (<code>Kind|Question</code> kennzeichnet eine Zeile, in der ein Programm nur gefragt hat, welche Seite ein GoTo nehmen würde.)</li>
+            <li>Wie Sie sie lesen: Die Zeile ist eine Reihe von Namen, jeweils gefolgt von ihrem Wert. Nach <code>Side</code> steht die Seite, auf der das Teleskop war, und nach <code>Chosen</code> die Seite, auf die es ging: <code>pierEast</code> oder <code>pierWest</code>, wie unter dem ersten Bild. Nach <code>Reason</code> steht eines der Wörter unten.</li>
+            <li><code>KeepCurrent</code>, <code>Normal</code> oder <code>Shortest</code>: Die von Ihnen gewählte Möglichkeit hat entschieden.</li>
+            <li><code>SmallMove</code>: Es war eine kleine Bewegung; das Teleskop blieb deshalb auf seiner Seite.</li>
+            <li><code>Guard</code>: Auf der anderen Seite hätte die Montierung bald an der Meridiangrenze anhalten müssen.</li>
+            <li><code>OutsideLimits</code>: Das Ziel war zu weit vom Meridian weg für eine Wahl der Seite.</li>
+            <li><code>AtPole</code> oder <code>TargetAtPole</code>: Das Teleskop oder das Ziel war am Pol, wo die Montierung keine Seite beizubehalten hat.</li>
+            <li><code>ForcedFlip</code> in einer Zeile mit <code>Kind|Flip</code>: Ihr Programm, oder Sie mit „SdP umkehren“, hat einen Umschlag angefordert.</li>
+        </ul>
+
+        <h3>Begriffe</h3>
+        <dl>
+            <dt>Gegengewicht unten, Gegengewicht oben</dt>
+            <dd>Ob das Gewicht an der Stange tiefer hängt als das Teleskop oder höher steht. Unten ist die normale Art.</dd>
+            <dt>Wendewinkel</dt>
+            <dd>Wie weit vom Meridian entfernt die Montierung die Seite wählen kann. Es gibt einen für Osten und einen für Westen.</dd>
+            <dt>GoTo</dt>
+            <dd>Ein Befehl, der das Teleskop zu einem Ziel schickt.</dd>
+            <dt>Ausgangsposition</dt>
+            <dd>Der Ort, an den „Ausgangsposition suchen“ die Montierung schickt.</dd>
+            <dt>Stundenwinkel</dt>
+            <dd>Wie weit ein Ziel vom Meridian entfernt ist, als Zeit gezählt. Die Koordinatenleiste zeigt ihn als „LHA“, vor dem Meridian mit einem Minuszeichen. Eine Stunde westlich heißt, dass es den Meridian vor einer Stunde überquert hat. Die Meldungen nennen die Meridiangrenze „west hour angle limit“.</dd>
+            <dt>Abstand</dt>
+            <dd>Die letzten Minuten vor der Meridiangrenze, für einen Umschlag freigehalten. Sie stellen sie mit „Abstand zur Meridiangrenze halten“ ein.</dd>
+            <dt>Meridian</dt>
+            <dd>Die Linie von Nord nach Süd über den höchsten Teil des Himmels, auf der ein Ziel am höchsten steht.</dd>
+            <dt>Meridianumschlag</dt>
+            <dd>Das Teleskop schwenkt auf die andere Seite der Säule und zeigt wieder auf dasselbe Ziel.</dd>
+            <dt>Meridiangrenze</dt>
+            <dd>Wie weit über den Meridian hinaus die Montierung einem Ziel mit dem Gegengewicht nach oben folgen darf. Es ist „Wendewinkel westlich des Meridians“ und „Nachführgrenze am Meridian“ zusammengezählt: zu Beginn 15° und 0°, das ist eine Stunde. Die Montierung hält dort an oder parkt; mit „Nichts tun“ läuft sie weiter.</dd>
+            <dt>Nachführgrenze am Meridian</dt>
+            <dd>Wie weit hinter „Wendewinkel westlich des Meridians“ die Meridiangrenze liegt. Zu Beginn 0°.</dd>
+            <dt>Parken</dt>
+            <dd>„Parken“ schickt die Montierung an ihren Ruheplatz, die Parkposition, und lässt sie dort. „Entparken“ macht sie wieder bereit.</dd>
+            <dt>Säule</dt>
+            <dd>Der Pfeiler oder das Stativ, auf dem die Montierung steht.</dd>
+            <dt>Säulenseite</dt>
+            <dd>Die Seite der Säule, auf der das Teleskop ist, Ost oder West. Die Bildschirmseite der Montierung zeigt sie, und das Protokoll nennt sie <code>pierEast</code> oder <code>pierWest</code>.</dd>
+            <dt>Pol</dt>
+            <dd>Der Ort am Himmel, um den sich alle Sterne drehen.</dd>
+            <dt>Nachzentrieren</dt>
+            <dd>Ein sehr kleines GoTo, das ein Ziel wieder in die Bildmitte setzt.</dd>
+            <dt>Sitzungsprotokoll</dt>
+            <dd>Die Datei, in die der Server schreibt, was einer Montierung gesagt wurde und was sie tat. Die Seite „Protokolle“ zeigt es.</dd>
+            <dt>Schwenk</dt>
+            <dd>Die schnelle Bewegung des Teleskops an einen neuen Ort, wie bei einem GoTo. Die Schaltfläche „Schwenken“ im Dialog „GoTo“ startet ihn.</dd>
+            <dt>Synchronisation</dt>
+            <dd>Der Montierung genau sagen, wohin sie zeigt, nachdem ein Ziel zentriert wurde.</dd>
+            <dt>Nachführung</dt>
+            <dd>Die langsame Drehung der Montierung, um einem Ziel zu folgen, während sich der Himmel bewegt.</dd>
+        </dl>
+    </section>
+
     <section id="dashboard">
         <h2>Eine Montierung bedienen</h2>
         <p>Das <strong>X</strong> an einer Meldung schließt sie. Sie erscheint wieder, wenn es Neues zu sagen gibt.</p>
@@ -301,7 +575,7 @@
             <dt>Koordinatenleiste</dt>
             <dd>Unter dem Namen der Montierung: Rektaszension, Deklination, Azimut, Höhe, Stundenwinkel und Sternzeit,
                 darunter Zustand und Säulenseite. Ein Doppelklick auf die Rektaszension wechselt zwischen
-                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge. Neben der Pfeilerseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
+                Stunden und Grad. Blasse Zahlen sind veraltet: die Verbindung ist schlecht. Eine Koordinate in der Leiste auf eine andere ziehen, um sie dorthin zu verschieben; der Browser merkt sich die Reihenfolge. Neben der Säulenseite blinken vier Lampen bei eintreffenden Guiding-Impulsen; bei ausgeschalteter Nachführung werden sie rot.</dd>
             <dt>Koordinatenfenster</dt>
             <dd>Das Symbol rechts in der Koordinatenleiste öffnet sie in einem eigenen Fenster.</dd>
             <dt>Statusleiste</dt>
@@ -346,7 +620,7 @@
                 beginnt eine neue Spirale. Die Nachführung wird eingeschaltet. Beim Verlassen der Seite wird die Suche
                 verworfen.</dd>
             <dt>SdP umkehren</dt>
-            <dd>Auf der Aktionskarte, wie in GSServer: schwenkt nach Rückfrage von der anderen Pierseite auf dieselbe Position, innerhalb der Grenzen. Gabelmontierungen zeigen <strong>Über den Pol</strong>, azimutale <strong>Az-Seite umkehren</strong>. Nicht verfügbar im geparkten Zustand oder beim Schwenken. Ein Daumen hoch links in der gerahmten Schaltfläche zeigt, dass die Montierung jetzt umgeschlagen werden kann. Während des Umschlagens hat die Schaltfläche stattdessen ein großes Häkchen. Sonst ist sie schlicht.</dd>
+            <dd>Auf der Aktionskarte, wie in GSServer: schwenkt nach Rückfrage von der anderen Säulenseite auf dieselbe Position, innerhalb der Grenzen. Gabelmontierungen zeigen <strong>Über den Pol</strong>, azimutale <strong>Az-Seite umkehren</strong>. Nicht verfügbar im geparkten Zustand oder beim Schwenken. Ein Daumen hoch links in der gerahmten Schaltfläche zeigt, dass die Montierung jetzt umgeschlagen werden kann. Während des Umschlagens hat die Schaltfläche stattdessen ein großes Häkchen. Sonst ist sie schlicht.</dd>
             <dt>Geparkt</dt>
             <dd>Solange die Montierung geparkt ist, zeigt die Schaltfläche <strong>Parken</strong> der Aktionskarte ein großes Häkchen und einen Rahmen. Ebenso <strong>Ausgangsposition suchen</strong> während der Suche, <strong>Automatische Referenzfahrt</strong> während der Fahrt und <strong>Nachführung</strong>, solange sie an ist.</dd>
             <dt>Neu abgleichen</dt>
@@ -359,7 +633,7 @@
                 Klick sendet einen Impuls; gedrückt gehalten folgt nach jedem Impuls und seiner Pause der nächste, bis
                 Sie loslassen. Die Nachführung muss an sein.</dd>
             <dt>Plots</dt>
-            <dd>Die Registerkarte <strong>Plots</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
+            <dd>Der Reiter <strong>Plots</strong> (oder ein eigenes Fenster, über das Symbol der Karte); auf der Rückseite der Karte
                 stehen alle Optionen. <strong>Positionen</strong> zeigt beide Achspositionen in Bogensekunden, Grad oder
                 Schritten; <strong>Normalisieren</strong> rechnet die Nachführrate aus Achse 1 heraus.
                 <strong>Impulse</strong> zeigt gesendete und abgelehnte Korrekturimpulse, die Abweichung der letzten
@@ -368,7 +642,7 @@
                 Fenster. <strong>Dec-Getriebespiel</strong> verlängert einen Dec-Impuls mit Richtungswechsel um so viele
                 Motorschritte, höchstens aber um eine Sekunde.</dd>
             <dt>Snap</dt>
-            <dd>Die Registerkarte <strong>Snap</strong> enthält die beiden Snap-Anschlüsse, die den Kameraverschluss auslösen;
+            <dd>Der Reiter <strong>Snap</strong> enthält die beiden Snap-Anschlüsse, die den Kameraverschluss auslösen;
                 die Montierung muss verbunden sein. Jeder Anschluss ist für die Belichtungszeit an, dann aus, wartet die
                 Pause und wiederholt sich. Mit <strong>Mit PHD2 dithern</strong> dithert PHD2 zwischen den Aufnahmen; ein
                 Fehler wird angezeigt und die Folge läuft weiter. Das Schließen des Fensters beendet sie nicht, das
@@ -386,7 +660,7 @@
             <li>Die Montierung verbinden und die <strong>Nachführung</strong> mit der siderischen Rate einschalten. Eine Aufzeichnung endet ohne Kurve, wenn die Montierung schwenkt, die Nachführung stoppt, die Rate nicht siderisch ist oder die Verbindung getrennt wird.</li>
             <li>Den Reiter <strong>PEC</strong> öffnen. <strong>Schnecke</strong>, <strong>Schritte je Umdrehung</strong> und <strong>Phase</strong> zeigen die Periode der Schnecke und wo sie jetzt steht. Ist PEC für diese Montierung nicht verfügbar, nennt die Karte den Grund.</li>
             <li>Unter <strong>Aufzeichnung</strong> eine <strong>Quelle</strong> wählen. <em>PHD2, Guiding-Ausgabe aus</em> eignet sich am besten für die erste Kurve: auf dem Reiter Plots mit PHD2 verbinden und auf einem Stern guiden, mit ausgeschalteter Guiding-Ausgabe von PHD2 (Loopen allein liefert keine Messwerte); die Drift, die PHD2 sieht, ist dann der Fehler der Schnecke. Für beide PHD2-Quellen einen Stern höchstens 70° vom Himmelsäquator wählen. Ein Sync während der Aufzeichnung beendet sie. Bei <em>PHD2, guidend</em> wird wie gewohnt geguidet; der Server rechnet hinzu, was die Montierung selbst bewegt wurde. <em>Fehler des Simulators</em> ist für den Simulator.</li>
-            <li>Die Zahl der <strong>Schneckenumdrehungen</strong> wählen, 1 bis 5, und <strong>Aufzeichnung starten</strong> drücken. Jede Umdrehung dauert eine Schneckenperiode, zu sehen unter <strong>Schnecke</strong>; mehr Umdrehungen mitteln das Seeing heraus. Fortschrittsbalken und Diagramm zeigen jede Umdrehung beim Sammeln, und <strong>Stoppen</strong> beendet die Aufzeichnung ohne Kurve.</li>
+            <li>Die Zahl der <strong>Schneckenumdrehungen</strong> wählen, 1 bis 5, und <strong>Aufzeichnung starten</strong> drücken. Jede Umdrehung dauert eine Schneckenperiode, zu sehen unter <strong>Schnecke</strong>; mehr Umdrehungen mitteln das Seeing heraus. Fortschrittsbalken und Diagramm zeigen jede Umdrehung beim Sammeln, und <strong>Stoppen</strong> beendet die Aufzeichnung ohne Kurve. Würde eine deutsche Montierung ihre Meridiangrenze erreichen, bevor die Aufzeichnung endet, sagt das die Rückfrage nach <strong>Aufzeichnung starten</strong>. Ist das Gegengewicht, das Gewicht an der Stange, oben, bietet sie auch <strong>Zuerst Gegengewicht nach unten</strong> an: Das Teleskop schwenkt auf die andere Seite der Montierung und zurück auf dasselbe Ziel. Wenn das Teleskop fertig geschwenkt hat, drücken Sie noch einmal <strong>Aufzeichnung starten</strong>. <strong>PEC für heute Nacht</strong> und eine Neusynchronisierung fragen ebenso. Siehe <a href="help#goto-side">GoTo-Seite nahe dem Meridian</a>.</li>
             <li>Nach der letzten Umdrehung wird die Kurve angepasst, unter <strong>Kurven</strong> gespeichert und gewählt. Unter <strong>Kurve</strong> ist <strong>Spitze-Spitze</strong> die Größe des Fehlers und <strong>Rest</strong> das, was die Anpassung nicht erklären konnte. Der Rest sollte neben Spitze-Spitze klein sein, und die Punkte sollten auf der Linie liegen. Wenn nicht, noch einmal aufzeichnen, in einer ruhigeren Nacht oder mit mehr Umdrehungen.</li>
             <li>Wenig Zeit? <strong>PEC für heute Nacht</strong> zeichnet eine Schneckenumdrehung auf, speichert sie mit dem Datum als „Tonight“, wählt sie und spielt sie sofort ab. Sie ist für heute Nacht gedacht: bei der nächsten Sitzung eine neue aufzeichnen. Erklärt die Kurve weniger als die Hälfte der gesehenen Fehler, wird sie behalten, aber nicht abgespielt, und die Karte sagt es.</li>
         </ol>
@@ -435,7 +709,7 @@
         <h3>Driftmethode</h3>
         <ol>
             <li>PHD2 muss laufen, mit verbundener und kalibrierter Kamera und Montierung. Die Karte verlangt nie eine Kalibrierung und ändert in PHD2 nur das Deklinations-Guiding, das sie am Ende der Stufe zurücksetzt. Kommt PHD2 nach einer verlorenen Verbindung ohne Kalibrierung zurück, sagt die Karte das und wartet, bis Sie PHD2 kalibriert haben. Sonst PHD2 nicht kalibrieren, während eine Stufe läuft oder darauf wartet, dass Sie an einer Schraube drehen: Das Deklinations-Guiding ist dann aus, und PHD2 lässt die Deklination womöglich bei der Kalibrierung weg. Zuerst auf der Karte <strong>Stoppen</strong> drücken, dann kalibrieren und die Stufe neu starten. Wo PHD2 läuft, steht auf der Rückseite der Karte.</li>
-            <li><strong>Azimut starten</strong> drücken. Die Karte prüft PHD2 und die Montierung, bestimmt einen Stern nahe dem Meridian und bittet um Bestätigung des Schwenks. Ein Ziel, das die Montierung ablehnen würde, wird vorher mit Begründung zurückgewiesen. Ohne Ihre Bestätigung bewegt sich nichts, außer Sie schalten das auf der Rückseite aus.</li>
+            <li><strong>Azimut starten</strong> drücken. Die Karte prüft PHD2 und die Montierung, bestimmt einen Stern nahe dem Meridian und bittet um Bestätigung des Schwenks. Ein Ziel, das die Montierung ablehnen würde, wird vorher mit Begründung zurückgewiesen. Ebenso ein Stern, der die Meridiangrenze erreichen würde, bevor die Messung endet: Die Karte sagt, wie viele Minuten bleiben, und Sie können die Messzeit auf ihrer Rückseite verkürzen. Der Schwenk endet mit dem Gegengewicht nach unten, gleich was Sie bei <a href="help#goto-side">GoTo-Seite nahe dem Meridian</a> gewählt haben. Ohne Ihre Bestätigung bewegt sich nichts, außer Sie schalten das auf der Rückseite aus.</li>
             <li>PHD2 nimmt dann ein neues Bild auf, sucht einen Stern und arbeitet mit abgeschaltetem Deklinations-Guiding, damit der Drift sichtbar wird. Kann es den Stern nicht ruhig halten, wird erneut ein Stern gesucht, insgesamt bis zu drei Versuche. Die Karte zeichnet die Deklinationsabweichungen über die Messdauer auf, stellt sie mit einer angepassten Geraden dar und nennt den Fehler in Bogenminuten.</li>
             <li>Über 10′ zuerst die Polarsternuhr nutzen. Sonst die Azimutschrauben ein wenig drehen und <strong>Erneut messen</strong> drücken: ein Stern wird neu gesucht, und die Karte sagt: weiterdrehen, andersherum drehen oder darüber hinaus. Wiederholen, bis die Stufe <strong>Fertig</strong> zeigt. Die Leiste auf der Karte sagt jederzeit, was als Nächstes zu tun ist. Nichts drehen, wenn die Karte es sagt: Hat der Stern zu wenig vom Fehler gezeigt, für einen neuen Stern <strong>Erneut messen</strong> drücken; liegt der Wert unter Ihrer Zielgenauigkeit, ist aber zu verrauscht, um zu zählen, <strong>Erneut messen</strong> drücken; lässt es sich nicht näher messen, <strong>Stoppen</strong> drücken oder zur Kontrolle <strong>Erneut messen</strong>. Nach <strong>Stoppen</strong> zeigt die Stufe <strong>Näher lässt es sich nicht messen</strong> und gilt als abgeschlossen. Am Sockel ist die Drehung größer als der Wert: die Karte nennt sie.</li>
             <li>Dann <strong>Höhe starten</strong> drücken und mit einem Stern im Osten oder Westen ebenso vorgehen. <strong>Auto</strong> nimmt nach dem Horizont des Standorts (siehe <strong>Beobachtungsorte</strong>) die Seite mit dem niedrigeren Horizont; die Frage zeigt Seite und verwendete Horizonthöhe. Die Refraktion verschiebt auch diesen Stern, deshalb nennt die Karte, wie viel des Werts Refraktion sein kann. Darunter lässt sich nichts unterscheiden, und die Höhe zeigt vielleicht nicht <strong>Fertig</strong>: <strong>Stoppen</strong> drücken (die Stufe zeigt dann <strong>Näher lässt es sich nicht messen</strong>) und den Azimut noch einmal messen.</li>
@@ -516,7 +790,7 @@
             Bauart und werden vorher nicht übernommen, ebenso wenig von einer GSServer-Gabel im Polarmodus „Left“.
             Positionen, die nur die Montierung hat, bleiben erhalten, ebenso ein in GSServer abgeschalteter Grenzwert.
             Die Vorschau nennt die nicht verwendbaren Werte und jene, die GSServer nie für Sie gespeichert hat und die
-            daher seine Vorgaben sind. Bei einer umgebauten Übersetzung prüfen Sie zuerst die Schritte pro Umdrehung.</p>
+            daher seine Vorgaben sind. Eine Nachführgrenze von mehr als 15° aus GSServer wird als 15° importiert, dem höchsten Wert, den GS.Mounts erlaubt, und die Vorschau sagt es. Bei einer umgebauten Übersetzung prüfen Sie zuerst die Schritte pro Umdrehung.</p>
         <p>Von einer anderen Montierung oder aus einer Datei werden Parkpositionen auf die Hemisphäre und den Treiber
             dieser Montierung umgerechnet; die Vorschau sagt das. Prüfen Sie jede, bevor die Montierung unbeaufsichtigt
             dort parken soll. Eigene Positionen bleiben erhalten. Was die Quelle nicht festlegt, bleibt hier unverändert.

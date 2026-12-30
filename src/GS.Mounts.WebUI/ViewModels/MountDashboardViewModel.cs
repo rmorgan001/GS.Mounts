@@ -153,6 +153,45 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         if (!ok) ReSyncOpen = true;
     }
 
+    /// <summary>The Simulator's meridian test, which asks where to start and for which target, is showing.</summary>
+    public bool MeridianTestOpen { get; private set; }
+
+    /// <summary>The test starts at the park on the west side of the pier, and not the east.</summary>
+    public bool MeridianTestWest { get; set; } = true;
+
+    /// <summary>How many minutes east of the meridian the test's target is.</summary>
+    public int MeridianTestMinutes { get; set; } = 10;
+
+    public void OpenMeridianTest()
+    {
+        ErrorMessage = null;
+        MeridianTestOpen = true;
+    }
+
+    public void CloseMeridianTest() => MeridianTestOpen = false;
+
+    /// <summary>Sets the test up and opens the GoTo dialog with its target. The slew is the user's to start.</summary>
+    public void ConfirmMeridianTest()
+    {
+        // Closed first, so that a second click finds nothing to confirm; open again, with the reason, if refused.
+        lock (_gate)
+        {
+            if (!MeridianTestOpen) return;
+            MeridianTestOpen = false;
+        }
+        EquatorialCoordinates? target = null;
+        if (!Try(() => target = _panel.MeridianTest(MeridianTestWest, MeridianTestMinutes)))
+        {
+            MeridianTestOpen = true;
+            return;
+        }
+        if (target is not { } there) return;
+        // As the boxes are read. Six decimals of an hour are a few hundredths of a second of arc.
+        TargetRightAscension = there.RightAscensionHours.ToString("F6", CultureInfo.CurrentCulture);
+        TargetDeclination = there.DeclinationDegrees.ToString("F6", CultureInfo.CurrentCulture);
+        OpenGoTo();
+    }
+
     /// <summary>The GoTo dialog, which asks for the target, is showing.</summary>
     public bool GoToOpen { get; private set; }
 
