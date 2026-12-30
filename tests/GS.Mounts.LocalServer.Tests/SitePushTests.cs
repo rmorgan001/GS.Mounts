@@ -246,6 +246,43 @@ public sealed class SitePushTests : IDisposable
         Standing.ShouldBeSameAs(push);
     }
 
+    // ---- While it is saved -----------------------------------------------------------------------------
+
+    // The pages and the alert watcher may look while those told of the save are still at work.
+    [Fact]
+    public void A_push_stands_while_its_second_call_is_being_saved()
+    {
+        var telescope = Telescope();
+        telescope.SiteLatitude = 49.1;
+        SitePush? seen = null;
+        _h.Settings.SlotChanged += (_, _) => seen = Standing;
+
+        Seconds(1);
+        telescope.SiteLongitude = 12.2;
+
+        seen.ShouldNotBeNull().Name.ShouldBe("Site (12-29 16-42-05)");
+        (seen.Values.LatitudeDeg, seen.Values.LongitudeDeg).ShouldBe((49.1, 12.2));
+    }
+
+    [Fact]
+    public void A_push_that_was_saved_stands_though_a_listener_of_the_save_fails()
+    {
+        var telescope = Telescope();
+        EventHandler<int> fails = (_, _) => throw new System.InvalidOperationException("The listener failed");
+        _h.Settings.SlotChanged += fails;
+
+        Should.Throw<ASCOM.InvalidOperationException>(() => telescope.SiteLatitude = 49.1)
+            .Message.ShouldContain("The listener failed");
+
+        Name.ShouldBe("Site (12-29 16-42-05)");
+        Standing.ShouldNotBeNull().Values.LatitudeDeg.ShouldBe(49.1);
+
+        _h.Settings.SlotChanged -= fails;
+        Seconds(5);
+        telescope.SiteLongitude = 12.2;
+        Name.ShouldBe("Site (12-29 16-42-05)");
+    }
+
     // ---- What it came from, and its end ----------------------------------------------------------------
 
     [Fact]
