@@ -2829,8 +2829,8 @@ public sealed partial class DriftAlignTests : IDisposable
             layer.DestinationSideOfPier(target, GotoSide.Normal), "a GoTo by the setting ends counterweight up");
 
         var drift = new SessionDriftMount(session, _ => 0);
-        // Of the normal side too: past the meridian its limit is some thirteen hours off, where the other side has under
-        // one; short of the meridian it is under two, where the other side has some fourteen.
+        // Of the normal side too: past the meridian its limit is some thirteen hours off, where the other side has
+        // under one; short of the meridian it is under two, where the other side has some fourteen.
         var ahead = drift.MinutesAhead(target).ShouldNotBeNull();
         (ahead > 300).ShouldBe(keeping, $"{ahead} min");
         await drift.SlewTo(target).WaitAsync(TimeSpan.FromSeconds(60));

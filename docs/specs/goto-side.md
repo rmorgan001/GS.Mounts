@@ -740,14 +740,16 @@ wording there differs from the wording above, use the words there.
 - 2026-12-30: the time a drift stage needs is counted as PHD2's time limit for settling, once, and the measurement
   time. The tries a stage makes again when PHD2 does not settle are not counted, nor are the slew and a measurement
   made again after a knob is turned. They are the exception, or cannot be known, and counting them would refuse stages
-  that would have fitted. A stage that does not fit ends before PHD2 is connected to (Task 14).
+  that would have fitted. A stage that does not fit ends before PHD2 is connected to, or, for a fresh star later in a
+  stage, before the mount is slewed (Task 14).
 - 2026-12-30: a drift stage is seldom refused for this. The azimuth star is taken on the meridian and the altitude star
-  low in the east or west. On the meridian or past it the normal side has some thirteen hours of tracking ahead, and
-  not the west limit alone, as said above; from the east it has the hours to the meridian too. Only a star that comes
-  out just short of the meridian, as one given in J2000 coordinates can, has little more than the west limit and the
-  tracking limit ahead (Task 14).
+  low in the east or west. The normal side has more tracking ahead than the west limit alone, as said above: on the
+  meridian or just past it some thirteen hours, and hours still for a star low in the west; from the east it has the
+  hours to the meridian too. Only a star that comes out just short of the meridian, as one given in J2000 coordinates
+  can, has little more than the west limit and the tracking limit ahead (Task 14).
 - 2026-12-30: the PEC card says and offers all of it in the question a start button asks: the minutes, and as a third
   answer "Counterweight down first", beside starting anyway and Cancel. The answer is there only with the counterweight
   up: with it down the mount is on the normal side already. It starts no capture; the user presses Start again when the
   mount has stopped. `MeridianReading` holds whether the counterweight is up. While the mount is slewing neither is
-  said (Task 14).
+  said. The question stays as it was asked until it is answered: a line added as the time runs short would move its
+  buttons, and could bring the third answer under a press meant for Start capture (Task 14).
