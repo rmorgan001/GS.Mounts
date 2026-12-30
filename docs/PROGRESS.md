@@ -2,7 +2,7 @@
 
 Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
-## GoTo side near the meridian (owner, 2026-12-29) — built on `goto-side`
+## GoTo side near the meridian (owner, 2026-12-29) — released in 0.1.16
 
 Design `docs/specs/goto-side.md`, with what was built otherwise under "Differences"; the words are in
 `docs/specs/goto-side-words.md`. A setting for each German equatorial mount chooses the side of the pier for a GoTo

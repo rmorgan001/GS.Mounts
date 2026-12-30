@@ -23,7 +23,12 @@ Brought up to date at the end of 2026-12-25, for the owner's first test of 0.1.1
 first test" below.
 
 Brought up to date on 2026-12-29, for the owner's tests of the drift alignment against PHD2's simulator and what was
-changed after them: see the next section.
+changed after them: see "Drift alignment after the hand tests of 2026-12-29" below.
+
+Brought up to date on 2026-12-30, for release 0.1.16, which holds the GoTo side near the meridian, the drift
+alignment fixes, Default as a park position, the Menu Items card, the limit notices, a site changed by a program and
+the Developer card: see the sections dated 2026-12-30 below. None of its new hand tests has been run yet;
+`mount-tests-to-run.md` lists them as "new in 0.1.16".
 
 ## The help on the GoTo side, 2026-12-30
 
@@ -45,8 +50,9 @@ changed after them: see the next section.
 ## Drift alignment after the hand tests of 2026-12-29
 
 The owner ran the drift alignment against a real PHD2 and its simulator, and sent a list of what to put right. The
-fixes are on the branch `goto-side`, which is not pushed. The two tests run are ticked in `mount-tests-to-run.md`, and
-what the fixes changed for a user is there as new tests.
+fixes were released in 0.1.16 on 2026-12-30. The two tests run passed on 2026-12-29; they were taken out of
+`mount-tests-to-run.md` with the other passed tests on 2026-12-30, and what the fixes changed for a user is there as
+new tests.
 
 **Not done, or done otherwise than asked.** Nothing the owner still wants is left unbuilt. What differs:
 
