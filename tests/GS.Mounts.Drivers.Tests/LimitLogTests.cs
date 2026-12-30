@@ -488,19 +488,15 @@ public sealed class LimitLogTests(ITestOutputHelper output)
         (rest["Axes"], rest["Took"]).ShouldBe((Axes(place.At), "0.500 s"));
     }
 
-    // By order, and not by time: what the mount had been sent as each line was written.
+    // By order, and not by time: what the mount had been sent as each line was written, and then what was announced.
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void The_stop_is_sent_before_the_line_is_written(bool move)
+    [InlineData("tracking")]
+    [InlineData("tracking, polled")]
+    [InlineData("a move")]
+    [InlineData("settling")]
+    public void The_stop_is_sent_before_the_line_is_written_and_the_notice_comes_after_it(string road)
     {
         using var h = German();
-        if (move)
-        {
-            h.Layer.ReSyncToPark(Up(h, 11.9 / 15));
-            Move(h, Axis.Axis1, 2, "Page");
-        }
-        else TrackPastTheWest(h);
         var events = new ConcurrentQueue<string>();
         h.Link.Sending = command =>
         {
@@ -510,10 +506,141 @@ public sealed class LimitLogTests(ITestOutputHelper output)
         {
             if (note.Message.StartsWith("Limit:", StringComparison.Ordinal)) events.Enqueue(note.Method);
         };
+        h.Layer.Faulted += (_, message) => events.Enqueue(message);
+
+        switch (road)
+        {
+            case "settling":
+                SettlePastTheWest(h);
+                break;
+            case "tracking, polled":
+                TrackPastTheWest(h);
+                for (var poll = 0; poll < 2; poll++)
+                {
+                    h.Clock.Advance(Step);
+                    h.Layer.Update(h.Position(), h.Clock.GetTimestamp());
+                }
+                break;
+            case "a move":
+                h.Layer.ReSyncToPark(Up(h, 11.9 / 15));
+                Move(h, Axis.Axis1, 2, "Page");
+                h.ElapseUntilStoppedByALimit(10, Step);
+                break;
+            default:
+                TrackPastTheWest(h);
+                h.ElapseUntilStoppedByALimit(10, Step);
+                break;
+        }
+
+        // The last four: standing the mount and slewing it send stops of their own.
+        events.TakeLast(4).ShouldBe(
+        [
+            "stop|1|False", "stop|2|False", "LimitStop", "The west hour angle limit was passed; the mount was stopped"
+        ]);
+        events.Count(e => e == "LimitStop").ShouldBe(1);
+    }
+
+    // A slew that meets the limit in its settle time. It is held at the first wait of that until the command that began
+    // it has returned: one that ends sooner ends inside the command, which has a lock, and leaves its line for later.
+    private static void SettlePastTheWest(LayerHarness h)
+    {
+        h.Layer.SlewSettleTime = TimeSpan.FromSeconds(100);
+        Track(h, Up(h, 10.0 / 15));
+        var held = false;
+        h.OnPause = delay =>
+        {
+            if (held || delay != h.Options.AltAzInterval) return;
+            h.Run.Reset();
+            Volatile.Write(ref held, true);
+        };
+        var slew = h.Layer.SlewToCoordinatesAsync(At(h, 11.9 / 15));
+        SpinWait.SpinUntil(() => Volatile.Read(ref held), Limit).ShouldBeTrue("the slew did not come to settle");
+        h.Run.Set();
+        SpinWait.SpinUntil(() => slew.IsCompleted, Limit).ShouldBeTrue("the slew did not end");
+    }
+
+    // The limit is found by an update made inside a command, where nothing may be written: a new park position is
+    // announced with the command's lock held.
+    private static void MeetTheLimitInsideACommand(LayerHarness h)
+    {
+        TrackPastTheWest(h);
+        h.Elapse(Step);
+        h.Layer.ParkPositionChanged += (_, _) => h.Layer.Update();
+        h.Clock.Advance(Step);
+        h.Layer.SetPark();
+        h.Faults.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public void A_line_left_waiting_is_written_by_the_next_poll()
+    {
+        using var h = German();
+        var lines = new Lines(h);
+
+        MeetTheLimitInsideACommand(h);
+
+        lines.Notes.ShouldBeEmpty("a line was written with a lock held");
+        h.Elapse(Step);
+        lines.Both(output).Stop["Asked"].ShouldBe("Page");
+    }
+
+    [Fact]
+    public void A_line_left_waiting_is_written_when_the_layer_is_closed_and_nothing_after_it()
+    {
+        using var h = German();
+        var lines = new Lines(h);
+        MeetTheLimitInsideACommand(h);
+        lines.Notes.ShouldBeEmpty();
+
+        h.Layer.Dispose();
+
+        lines.Notes.Select(n => n.Method).ShouldBe(["LimitStop"]);
+        // The mount rests now, which a layer still open would say.
+        h.Elapse(2);
+        h.Layer.Dispose();
+        lines.Notes.Select(n => n.Method).ShouldBe(["LimitStop"]);
+    }
+
+    [Fact]
+    public void A_log_that_fails_does_not_make_closing_the_layer_fail()
+    {
+        using var h = German();
+        var tried = 0;
+        MeetTheLimitInsideACommand(h);
+        h.Layer.Noted += (_, note) =>
+        {
+            if (note.Method != "LimitStop") return;
+            tried++;
+            throw new IOException("The log is full");
+        };
+
+        Should.NotThrow(h.Layer.Dispose);
+
+        tried.ShouldBe(1);
+    }
+
+    // Tracking switched on again makes the second line, which then waits behind the first as the layer is closed.
+    [Fact]
+    public void Closing_the_layer_does_not_wait_for_a_line_another_thread_is_writing()
+    {
+        using var h = German();
+        var lines = new Lines(h);
+        TrackPastTheWest(h);
+        bool? closed = null;
+        h.Layer.Noted += (_, note) =>
+        {
+            if (note.Method != "LimitStop") return;
+            closed = Task.Run(() =>
+            {
+                h.Layer.Tracking = true;
+                h.Layer.Dispose();
+            }).Wait(Limit);
+        };
 
         h.ElapseUntilStoppedByALimit(10, Step);
 
-        events.Take(3).ShouldBe(["stop|1|False", "stop|2|False", "LimitStop"]);
+        closed.ShouldBe(true);
+        lines.Both(output).AtRest["Limit"].ShouldBe("west hour angle, commanded again before it was at rest");
     }
 
     [Fact]

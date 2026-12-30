@@ -913,9 +913,15 @@ public sealed class PointingLayer : IDisposable
         {
             _closed = true;
             EndMotion();
-            lock (_apply) ClearMotionState();
+            lock (_apply)
+            {
+                ClearMotionState();
+                _limitLog.Close();
+            }
             TryStopBoth();
         }
+        // No poll comes after this to write a line left waiting for one.
+        WriteLimitLines();
     }
 
     // ---- Tracking ----------------------------------------------------------------------------------------

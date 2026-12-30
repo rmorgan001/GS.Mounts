@@ -132,6 +132,11 @@ internal sealed class LimitLog(TimeProvider time, Action<string, string> write)
     }
 
     /// <summary>
+    /// The mount is being let go of: where it comes to rest will not be known, and nothing more is queued for it.
+    /// </summary>
+    public void Close() => _watch = null;
+
+    /// <summary>
     /// Writes what is queued, in order. A thread that finds another writing leaves it to that one. It never throws.
     /// </summary>
     public void Flush()
