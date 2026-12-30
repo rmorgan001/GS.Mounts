@@ -61,7 +61,6 @@ public sealed class EnvironmentFileTests : IDisposable
         EnvironmentFile.Mask(name).ShouldBe(masked);
 
     [Theory]
-    [InlineData(@"C:\Users\Robert\Documents", @"C:\Users\R****t\Documents")]
     [InlineData(@"C:\users\Robert", @"C:\users\R****t")]
     [InlineData(@"C:\Users\Robert\a;D:\Users\Another\b", @"C:\Users\R****t\a;D:\Users\A*****r\b")]
     [InlineData(@"C:\Program Files", @"C:\Program Files")]

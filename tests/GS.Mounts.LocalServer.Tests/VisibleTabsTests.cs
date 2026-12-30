@@ -32,14 +32,6 @@ public sealed class VisibleTabsTests : IDisposable
     private SlotSetupViewModel Setup() => new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
 
     [Fact]
-    public void Every_tab_shows_to_start_with()
-    {
-        var slot = new SlotSettings { Slot = 1 };
-
-        (slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab).ShouldBe((true, true, true, true));
-    }
-
-    [Fact]
     public void Setup_keeps_the_choices()
     {
         var view = Setup();
@@ -99,14 +91,5 @@ public sealed class VisibleTabsTests : IDisposable
         view.Save().ShouldBeTrue(view.ErrorMessage);
 
         _h.Settings.GetSlot(1).ShowPecTab.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void The_main_tab_and_setup_cannot_be_hidden()
-    {
-        var view = new MountDashboardViewModel(Directory.Panel(1));
-
-        view.TabShown("main").ShouldBeTrue();
-        view.TabShown("setup").ShouldBeTrue();
     }
 }

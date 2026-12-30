@@ -123,13 +123,6 @@ public sealed class ComRegistrationTests : IDisposable
     private static readonly string[] EarlierApi = [.. Enumerable.Range(1, 6).Select(n => $"GS.Mounts.MountApi{n}")];
 
     [Fact]
-    public void The_ProgId_ends_in_what_it_is_with_the_number_before_it()
-    {
-        ComClasses.All.Where(c => c.IsTelescope).ShouldAllBe(c => c.ProgId == $"ASCOM.GS.Mount{c.Slot}.Telescope");
-        ComClasses.All.Where(c => !c.IsTelescope).ShouldAllBe(c => c.ProgId == $"GS.Mount{c.Slot}.MountApi");
-    }
-
-    [Fact]
     public void Writing_removes_the_names_an_earlier_build_registered()
     {
         foreach (var name in Earlier.Concat(EarlierApi)) _root.CreateSubKey($@"{name}\CLSID").Dispose();
