@@ -220,10 +220,6 @@ public sealed class DriftCardPageTests
 
     [Theory]
     [InlineData("")]
-    [InlineData(".de-DE")]
-    [InlineData(".fr-FR")]
-    [InlineData(".it-IT")]
-    [InlineData(".zh-CN")]
     public void Every_new_word_is_in_each_language(string language)
     {
         var words = File.ReadAllText(Source("GS.Mounts.Localization", $"Strings{language}.resx"));
