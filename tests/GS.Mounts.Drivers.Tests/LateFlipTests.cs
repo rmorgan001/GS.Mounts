@@ -250,7 +250,7 @@ public sealed class LateFlipTests
 
             h.Layer.Tracking.ShouldBeFalse();
             h.Faults.Count.ShouldBe(2);
-            h.Faults[1].ShouldBe("The hour angle limit was passed; the mount was stopped");
+            h.Faults[1].ShouldBe("The west hour angle limit was passed; the mount was stopped");
             AGoToIsRefusedForTracking(h, target);
             Letter(h).ShouldBe('U');
         }
@@ -319,7 +319,7 @@ public sealed class LateFlipTests
             using var _ = h;
             h.ElapseUntilStoppedByALimit((trackingLimit + 3) * SecondsADegree);
             SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
-            h.Faults.ShouldBe(["The hour angle limit was passed; the mount was stopped"]);
+            h.Faults.ShouldBe(["The west hour angle limit was passed; the mount was stopped"]);
             h.Position().Axis2Degrees.ShouldBe(60, 0.01);
             Should.Throw<MountParkedException>(() => { h.Layer.SlewToCoordinatesAsync(target); });
             h.Faults.Clear();
@@ -358,7 +358,7 @@ public sealed class LateFlipTests
         var (h, target) = OnATarget14West(latitude, trackingLimit);
         h.Elapse((trackingLimit + 3) * SecondsADegree, 5);
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldBe(["The hour angle limit was passed; the mount was stopped"]);
+        h.Faults.ShouldBe(["The west hour angle limit was passed; the mount was stopped"]);
         West(h).ShouldBe(15 + trackingLimit, 0.1);
         West(h).ShouldBeGreaterThan(15 + trackingLimit);
         Letter(h).ShouldBe('U');
@@ -419,7 +419,7 @@ public sealed class LateFlipTests
 
         h.Layer.CanFlipSideOfPier(from).ShouldBeFalse();
         Should.Throw<InvalidOperationException>(() => h.Layer.SideOfPier = other)
-            .Message.ShouldBe($"SideOfPier: {other} is outside the limits of the mount");
+            .Message.ShouldBe($"SideOfPier: {other} is outside the west hour angle limit");
 
         h.Layer.Slewing.ShouldBeFalse();
         h.Position().ShouldBe(from);

@@ -169,15 +169,29 @@ public sealed class AxisGeometry(GeometryOptions options)
         };
     }
 
-    // Axis 1 of a German mount is on the meridian at 0 and 180 degrees. Its signed distance from the nearer
-    // of those is the same for both solutions, and positive towards the west (reversed in the south).
+    // The limit to name for a mount that IsWithinFlipLimits refuses: the one it was compared with there. For a German
+    // mount that is the limit the flipped mount would be past, so more than 90 degrees from the meridian it is the one
+    // opposite to the side of the sky. With axis 1 at 90 degrees, the usual home, both are equally far and the side
+    // named is arbitrary: the refusal is right all the same, and no setting would allow the flip.
+    internal LimitKind FlipLimit(AxisPosition mount) =>
+        options.Mode != AlignmentMode.GermanPolar ? LimitKind.Axis1
+        : WestOfMeridian(mount.Axis1Degrees) >= 0 ? LimitKind.HourAngleWest
+        : LimitKind.HourAngleEast;
+
     private bool IsWithinHourAngleLimits(double axis1Degrees)
     {
-        var west = Angles.Normalize360(axis1Degrees + 90) % 180 - 90;
-        if (South) west = -west;
+        var west = WestOfMeridian(axis1Degrees);
         return west >= 0
             ? west < options.HourAngleLimitWestDegrees
             : -west < options.HourAngleLimitEastDegrees;
+    }
+
+    // Axis 1 of a German mount is on the meridian at 0 and 180 degrees. Its signed distance from the nearer
+    // of those is the same for both solutions, and positive towards the west (reversed in the south).
+    private double WestOfMeridian(double axis1Degrees)
+    {
+        var west = Angles.Normalize360(axis1Degrees + 90) % 180 - 90;
+        return South ? -west : west;
     }
 
     // How far axis 1 of a German mount has raised the counterweight past an hour angle limit, negative while short of
@@ -235,6 +249,25 @@ public sealed class AxisGeometry(GeometryOptions options)
         Math.Abs(mount.Axis1Degrees) <= options.AxisLimitXDegrees + LimitTolerance
         && mount.Axis2Degrees >= options.LowerLimitYDegrees
         && mount.Axis2Degrees <= options.UpperLimitYDegrees;
+
+    // The axis of a fork or altazimuth mount that is outside its travel as IsWithinAxisLimits judges it: the one
+    // further past, axis 1 if they are equal, and null within it. Always null for a German mount, whose axes have none.
+    internal LimitKind? AxisPassed(AxisPosition mount)
+    {
+        if (options.Mode == AlignmentMode.GermanPolar || IsWithinAxisLimits(mount)) return null;
+        var (axis1, axis2) = LimitExcess.PastTravel(options, mount);
+        // Axis 1 has a tolerance there: within that, it is not the reason.
+        return axis2 > (axis1 > LimitTolerance ? axis1 : 0) ? LimitKind.Axis2 : LimitKind.Axis1;
+    }
+
+    // Why a target has no solution within the travel of a fork: the axis that stops the ordinary way to it or, where
+    // that way is open, as when a flip is refused, the one that stops the way through the pole. Null for a German mount.
+    internal LimitKind? OutOfReach(AxisPosition primary)
+    {
+        if (options.Mode != AlignmentMode.Polar) return AxisPassed(primary);
+        var (normal, throughPole) = ForkSolutions(primary);
+        return AxisPassed(normal) ?? AxisPassed(throughPole);
+    }
 
     /// <summary>
     /// The mount angles a slew should go to. Where there is a choice, a German mount keeps its side of the pier,
@@ -372,14 +405,19 @@ public sealed class AxisGeometry(GeometryOptions options)
         return otherIsNearer != forceFlip ? other : primary;
     }
 
-    private AxisPosition? ForkTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    // The two ways a fork reaches a target, whether or not they are within its travel.
+    private (AxisPosition Normal, AxisPosition ThroughPole) ForkSolutions(AxisPosition primary)
     {
         var app = MountToApp(primary);
         var second = AppToMount(Alternate(app));
         second = second with { Axis1Degrees = Range180(second.Axis1Degrees) };
         var primaryThroughPole = Math.Abs(Range180(app.Axis2Degrees)) > PoleEdge;
-        var (normal, throughPole) = primaryThroughPole ? (second, primary) : (primary, second);
+        return primaryThroughPole ? (second, primary) : (primary, second);
+    }
 
+    private AxisPosition? ForkTarget(AxisPosition primary, AxisPosition current, bool forceFlip)
+    {
+        var (normal, throughPole) = ForkSolutions(primary);
         AxisPosition? a = IsWithinAxisLimits(normal) ? normal : null;
         AxisPosition? b = IsWithinAxisLimits(throughPole) ? throughPole : null;
         if (a is null || b is null)

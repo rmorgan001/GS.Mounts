@@ -105,7 +105,7 @@ public sealed class ReviewOfLimitsTests
     {
         using var h = NearTheMeridianLimit(ParkAtSafe);
         var parking = new List<string>();
-        h.Layer.ParkingAtLimit += (_, name) => parking.Add(name);
+        h.Layer.ParkingAtLimit += (_, started) => parking.Add(started.Name);
         h.Layer.Faulted += (_, _) =>
         {
             if (stop == "abort") h.Layer.AbortSlew();
@@ -154,7 +154,8 @@ public sealed class ReviewOfLimitsTests
 
         h.Elapse(600, 5);
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
         h.Layer.Tracking.ShouldBeFalse();
     }
 
@@ -166,7 +167,8 @@ public sealed class ReviewOfLimitsTests
 
         h.Elapse(180, 5);
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
     }
 
     [Fact]
@@ -179,6 +181,7 @@ public sealed class ReviewOfLimitsTests
         h.Layer.MoveAxis(Axis.Axis1, h.Layer.DesiredRate(Axis.Axis1) * 20);
         h.Elapse(10, 1);
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
     }
 }

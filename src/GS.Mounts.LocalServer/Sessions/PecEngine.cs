@@ -517,6 +517,28 @@ public sealed class PecEngine : IDisposable
         }
     }
 
+    /// <summary>
+    /// Ends the capture, playback and watching of a slot whose PEC tab is off, on a pool thread. Whoever saved the
+    /// setting may hold this engine's lock or the mount's commands, and stopping a curve needs both: waited for in
+    /// the save, two such threads could wait for each other for ever.
+    /// </summary>
+    public void TabSwitchedOff() =>
+        ThreadPool.QueueUserWorkItem(_ => Attempt("ending PEC with its tab off", EndWithTabOff));
+
+    // Looked at again under the lock that starting takes: what was started since the tab was switched on again goes on.
+    internal void EndWithTabOff()
+    {
+        lock (_gate)
+        {
+            if (_disposed || TabOn) return;
+            StopCapture();
+            _watching = false;
+        }
+        StopPlayback(onlyWithTabOff: true);
+    }
+
+    private bool TabOn => _services.Settings.GetSlot(_slot).ShowPecTab;
+
     /// <summary>Starts or stops playback of the chosen model.</summary>
     /// <param name="on">Start, or stop.</param>
     /// <param name="evenIfOutOfSync">Start a curve that is probably out of step, as the owner agreed to.</param>
@@ -601,11 +623,15 @@ public sealed class PecEngine : IDisposable
         StopPlayback(reissue: false);
     }
 
-    private void StopPlayback(bool reissue = true)
+    private void StopPlayback(bool reissue = true, bool onlyWithTabOff = false)
     {
         PecPlaybackController? playback;
         ActiveMount? mount;
-        lock (_gate) (playback, _playback, mount, _playingOn) = (_playback, null, _playingOn, null);
+        lock (_gate)
+        {
+            if (onlyWithTabOff && TabOn) return;
+            (playback, _playback, mount, _playingOn) = (_playback, null, _playingOn, null);
+        }
         if (playback is null) return;
         // Waits for the loop, which takes the correction away as it ends.
         playback.StopAsync().Wait(TimeSpan.FromSeconds(5));
@@ -730,7 +756,7 @@ public sealed class PecEngine : IDisposable
                 Worm(mount);
                 // With its tab off nothing is played unasked, though the engine lives on from when the tab was on.
                 start = _worm is not null && Settings is { PlayOnConnect: true, Model.Length: > 0 };
-                if (start && !_services.Settings.GetSlot(_slot).ShowPecTab)
+                if (start && !TabOn)
                 {
                     start = false;
                     Log("PEC playback not started on connecting: the PEC tab is off");

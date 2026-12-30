@@ -42,7 +42,7 @@ public sealed class LimitOptionTests
         actions = actions with { TrackingLimitMarginMinutes = 0 };
         var h = new LayerHarness(slot: s => s with { Park = Parks, LimitActions = actions });
         var parked = new List<string>();
-        h.Layer.ParkingAtLimit += (_, name) => parked.Add(name);
+        h.Layer.ParkingAtLimit += (_, parking) => parked.Add(parking.Name);
         // First east of the meridian, so that the mount comes to the limit without having flipped.
         h.SlewTo(h.At(-0.5, 20));
         h.SlewTo(h.At(19.75 / 15, 20));
@@ -59,7 +59,8 @@ public sealed class LimitOptionTests
         h.Elapse(180, 5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
         parked.ShouldBeEmpty();
     }
 
@@ -160,7 +161,7 @@ public sealed class LimitOptionTests
         h.Elapse(5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("horizon");
+        h.Faults.ShouldHaveSingleItem().ShouldBe("The horizon limit was passed; the mount was stopped");
     }
 
     [Fact]

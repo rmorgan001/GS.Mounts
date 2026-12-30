@@ -21,6 +21,8 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, which knob to turn:** the card now names the azimuth or the altitude knob, for the stage running, in the message bar, in the advice on which way to turn and in the tip on **Measure again**. After a stage's first result it says to turn the knob a little, either way. When the figure is as near as can be measured, it says to press **Stop** or **Measure again** and to turn nothing. The card, its tips, **Getting started** and the help all say "knob"; some said "adjuster".
 - **Drift alignment, the figure:** it is no longer green while the message bar says **done, but check it**. While PHD2 is being put back after **Stop**, it is shown as the last measured one, with no way to turn.
 - **Drift alignment, as near as can be measured:** a stage you stop when the card says that this is as near as it can measure now shows **As near as can be measured** and counts as finished, also when you slew the mount away without pressing **Stop**. Before, it went back to **Not started**, and the card asked you to run it again.
+- **Limit notices:** a notice now says which limit stopped the mount: the east or the west hour angle limit, or axis 1 or axis 2 of a fork or altazimuth mount. The notice of a park at a limit, and a slew, move, flip or guide pulse refused because of one, say it too.
+- **Limits, session log:** two new lines that start with `Limit:` tell where the mount was when a limit stopped it, who asked, what was moving it and, unless it was moved again first, where it came to rest. The log also tells the phone and the gamepad from the web page.
 
 ### Fixed
 
@@ -36,6 +38,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 - **Drift alignment, a PHD2 that is already looping:** when PHD2 answers that it cannot start looping while it is looping already, a stage now goes on with the pictures PHD2 is taking. Before, the stage ended.
 - **Drift alignment, PHD2's version:** the mount's session log now names the version of PHD2 that a stage connected to.
 - **Notices tour:** a step still said that a notice you click stays listed, dimmed. It now says that it moves from **Unread** to **Read**.
+- **Limits, when the telling fails:** an error while showing a notice or writing the log can no longer keep a mount from being stopped or parked at a limit, or from finishing a park. If telling of a park fails, the mount's log says so.
+- **Park, the place recorded:** when a park ends, the place recorded is now the one where the mount stands, whatever park position was chosen while it was on its way. If no park position is where it stands, the mount is not recorded as parked, and a notice says so. Before, a mount that a limit or the watchdog parked where it already stood could be recorded as parked at the place chosen before, and the next connection would have taken it to be there.
+- **Park, a fork whose site is changed while it parks:** with no park position chosen, a fork mount whose site's latitude was changed while it was parking was taken at the next connection to stand at the new latitude's park position, wrong by the change of latitude. It is now taken to stand where it parked.
+- **PEC tab, switched off while a curve is playing:** if one of the curve's settings was being changed and the mount parked or unparked at that same moment, the mount could be left taking only stop commands until the server was restarted. This can no longer happen.
 
 ## [0.1.15] - 2026-12-28
 

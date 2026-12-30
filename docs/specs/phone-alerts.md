@@ -44,8 +44,8 @@ group by one line. Keys in no group are never sent.
 The client watchdog's keys are in Faults (docs/specs/client-watchdog.md); `slot{n}.watchdog.exited` (Info) is in no
 group and is never sent.
 
-`slot{n}.fault.Park` is raised only when a limit starts a park ("A limit was reached; parking at …"), so it belongs to
-Limit hit.
+`slot{n}.fault.Park` is raised only when a limit starts a park ("The … limit was reached; parking at …"), so it
+belongs to Limit hit.
 
 There is no "Park failed" group: nothing raises an alert for a failed park. One that fails arrives as `fault.TimedOut`,
 `fault.Other` or `fault.Limit` (Critical, always sent), or as `slot{n}.slew` (Error, in Faults) when the target was
@@ -123,7 +123,7 @@ One POST of a JSON body per message.
 ```json
 { "version": 1, "event": "raised", "group": "LimitHit", "key": "slot1.fault.Limit", "severity": "Critical",
   "slot": 1, "mount": "GS Mount 1", "title": "GS Mount 1 · Limit hit",
-  "message": "Horizon limit: both axes stopped", "details": "…", "count": 1,
+  "message": "The horizon limit was passed; the mount was stopped", "details": "…", "count": 1,
   "firstUtc": "2026-12-17T07:14:02Z", "lastUtc": "2026-12-17T07:14:02Z", "server": "OBS-PC" }
 ```
 

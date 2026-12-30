@@ -143,8 +143,52 @@ public sealed class PecReviewTests : IDisposable
         _h.Settings.UpdateSlot(1, s => s with { ShowPecTab = false });
         session.ApplySettings();
 
-        pec.IsCapturing.ShouldBeFalse();
+        Wait(() => !pec.IsCapturing, "the capture to end");
         pec.Read().Capture.Stage.ShouldBe(PecCaptureStage.Failed);
+    }
+
+    // The save may be made under the engine's own lock, which a thread that holds the mount's commands waits for.
+    [Fact]
+    public async Task Turning_the_PEC_tab_off_stops_the_curve_without_the_save_waiting_for_the_mounts_commands()
+    {
+        var pec = ConnectAndTrack(out var session);
+        Playing(pec);
+        using var held = new ManualResetEventSlim();
+        using var release = new ManualResetEventSlim();
+        // Raised with the mount's commands held, and before anything is asked of the mount.
+        session.Mount.Layer.ParkingAtNamed += (_, _) =>
+        {
+            held.Set();
+            release.Wait();
+        };
+        var parking = Task.Run(() => session.Command(layer => layer.ParkAt(new(90, 60), "Here")));
+        try
+        {
+            held.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue();
+
+            var saving = Task.Run(() => _h.Settings.UpdateSlot(1, s => s with { ShowPecTab = false }));
+
+            // Only a save that waits for the commands is still at it then.
+            await saving.WaitAsync(TimeSpan.FromSeconds(30));
+        }
+        finally
+        {
+            release.Set();
+        }
+        await parking.WaitAsync(TimeSpan.FromSeconds(60));
+        Wait(() => !pec.IsPlaying, "the curve to stop");
+    }
+
+    // The switch-off comes a moment after the save, and the tab may be on again by then.
+    [Fact]
+    public void A_curve_goes_on_playing_when_the_tab_is_on_again_before_the_switch_off_is_acted_on()
+    {
+        var pec = ConnectAndTrack(out _);
+        Playing(pec);
+
+        pec.EndWithTabOff();
+
+        pec.IsPlaying.ShouldBeTrue();
     }
 
     // 8: a capture that is refused changes nothing.

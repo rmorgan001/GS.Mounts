@@ -46,6 +46,11 @@ public sealed class SlewGoal
     /// <summary>The same, with what it was worked out from.</summary>
     internal SlewChoice? Choice { get; private set; }
 
+    /// <summary>
+    /// The limit that is why the last answer was null. Null once an answer is given, and for fixed axes.
+    /// </summary>
+    internal LimitKind? Refused { get; private set; }
+
     internal AxisPosition? At(DateTime utc, AxisPosition current, bool first) =>
         first ? _first(utc, current) : _later(utc, current);
 
@@ -106,13 +111,22 @@ public sealed class SlewGoal
         goal = new SlewGoal(
             (utc, current) =>
             {
-                var decision = accepted(utc) ? geometry.Decide(primary(utc), current, rule, forceFlip) : null;
+                var above = accepted(utc);
+                var wanted = primary(utc);
+                var decision = above ? geometry.Decide(wanted, current, rule, forceFlip) : null;
                 goal.Choice = decision is null ? null : new SlewChoice(decision, utc, current);
+                goal.Refused = decision is not null ? null : above ? geometry.OutOfReach(wanted) : LimitKind.Horizon;
                 return decision?.Target;
             },
-            (utc, current) => goal.Decision is { } first
-                ? geometry.SameSide(primary(utc), first.Target, current)
-                : geometry.SlewTarget(primary(utc), current));
+            (utc, current) =>
+            {
+                var wanted = primary(utc);
+                var target = goal.Decision is { } first
+                    ? geometry.SameSide(wanted, first.Target, current)
+                    : geometry.SlewTarget(wanted, current);
+                goal.Refused = target is null ? geometry.OutOfReach(wanted) : null;
+                return target;
+            });
         return goal;
     }
 }

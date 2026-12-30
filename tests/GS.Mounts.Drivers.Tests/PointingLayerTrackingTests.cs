@@ -281,7 +281,8 @@ public sealed class PointingLayerTrackingTests
         h.Elapse(3600, step: 5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
         h.Layer.Fault.ShouldBe(h.Faults[0]);
         // Stopped at the limit: 5 degrees of hour angle, within one update.
         (Angles.Normalize12(h.Lst() - h.Pointing().RightAscensionHours) * 15).ShouldBeLessThan(15);
@@ -303,7 +304,7 @@ public sealed class PointingLayerTrackingTests
         h.Elapse(2 * 3600, step: 2.5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("horizon");
+        h.Faults.ShouldHaveSingleItem().ShouldBe("The horizon limit was passed; the mount was stopped");
         h.Horizontal().AltitudeDegrees.ShouldBe(30, 0.1);
     }
 
@@ -316,7 +317,8 @@ public sealed class PointingLayerTrackingTests
         h.Elapse(3 * 3600, step: 2.5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("axis limit");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The axis 2 limit was passed; the mount was stopped");
         h.Horizontal().AltitudeDegrees.ShouldBeLessThan(80.5);
     }
 

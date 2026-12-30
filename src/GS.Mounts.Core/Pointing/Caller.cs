@@ -28,7 +28,7 @@ public static class Caller
     /// <summary>Nobody named: the server itself.</summary>
     public const string Server = "Server";
 
-    /// <summary>A person at the web page or the phone.</summary>
+    /// <summary>A person at the web page.</summary>
     public const string Page = "Page";
 
     /// <summary>The spiral search of the page.</summary>
@@ -36,6 +36,12 @@ public static class Caller
 
     /// <summary>The drift alignment.</summary>
     public const string Drift = "Drift";
+
+    /// <summary>A person at the phone hand control.</summary>
+    public const string Phone = "Phone";
+
+    /// <summary>A person at the gamepad.</summary>
+    public const string Gamepad = "Gamepad";
 
     [ThreadStatic] private static string? _now;
 

@@ -376,7 +376,7 @@ public sealed class MountStateServiceTests : IDisposable
         state.PollOnce();
 
         state.Current.Tracking.ShouldBeFalse();
-        state.Current.FaultMessage.ShouldNotBeNull().ShouldContain("horizon");
+        state.Current.FaultMessage.ShouldBe("The horizon limit was passed; the mount was stopped");
     }
 
     [Fact]

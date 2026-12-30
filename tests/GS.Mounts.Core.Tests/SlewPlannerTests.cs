@@ -244,10 +244,11 @@ public sealed class SlewPlannerTests
     [Fact]
     public void A_target_below_the_horizon_limit_is_refused_before_anything_moves()
     {
-        Should.Throw<SlewException>(() => Planner().Run(
-                Equatorial(AtHourAngle(0, -30), new LimitSettings(10)), CancellationToken.None))
-            .Reason.ShouldBe(SlewFailure.Unreachable);
+        var refused = Should.Throw<SlewException>(() => Planner().Run(
+            Equatorial(AtHourAngle(0, -30), new LimitSettings(10)), CancellationToken.None));
 
+        refused.Reason.ShouldBe(SlewFailure.Unreachable);
+        refused.Message.ShouldBe("The target is outside the horizon limit");
         _mount.GoTos.ShouldBeEmpty();
         _mount.Calls.ShouldBeEmpty();
     }
@@ -257,9 +258,11 @@ public sealed class SlewPlannerTests
     {
         var fork = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, 51.5));
 
-        Should.Throw<SlewException>(() => Planner().Run(
-                SlewGoal.Equatorial(fork, AtHourAngle(1, -45), Lst, null, false), CancellationToken.None))
-            .Reason.ShouldBe(SlewFailure.Unreachable);
+        var refused = Should.Throw<SlewException>(() => Planner().Run(
+            SlewGoal.Equatorial(fork, AtHourAngle(1, -45), Lst, null, false), CancellationToken.None));
+
+        refused.Reason.ShouldBe(SlewFailure.Unreachable);
+        refused.Message.ShouldBe("The target is outside the axis 2 limit");
         _mount.GoTos.ShouldBeEmpty();
     }
 
