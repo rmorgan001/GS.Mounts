@@ -1,19 +1,18 @@
 @* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
 @inject IStringLocalizer<Strings> Text
-@using System.Globalization
+@using GS.Mounts.Abstractions.Settings
 @using GS.Mounts.WebUI.Layout
 
 @* Everything about parking, on a mount's setup page. The choice and the tick are saved with the page; the
    positions as they are changed. *@
 <section class="card-park" data-card="park">
     <h3>@Text["Park"]</h3>
-    <FieldHelp About="@(Text["ParkPosition"])" Note="@Text["TipParkPosition"]">
+    <FieldHelp About="@(Text["ParkPosition"])" Note="@Text["TipParkPosition"]" Link="limits">
         <label>@Text["ParkPosition"]
             <select @bind="View.ParkName">
-                <option value="">@Text["DefaultPark"]</option>
-                @foreach (var name in View.ParkNames)
+                @foreach (var choice in View.ParkChoices)
                 {
-                    <option value="@name">@name</option>
+                    <option value="@choice.Name">@ParkText.Label(choice)</option>
                 }
             </select>
         </label>
@@ -21,32 +20,38 @@
     <FieldHelp About="@(Text["TrackAfterUnpark"])" Note="@Text["TipTrackAfterUnpark"]">
         <label class="check"><input type="checkbox" @bind="View.TrackAfterUnpark" /> @Text["TrackAfterUnpark"]</label>
     </FieldHelp>
-    @if (Parks.Positions.Count > 0)
-    {
-        <ul class="parks">
-            @* Keyed by place and name: a file may hold one name twice, and a row's question must stay with its position. *@
-            @foreach (var (park, row) in Parks.Positions.Select((p, i) => (p, i)))
+    <ul class="parks">
+        @* Built in: it is worked out for the mount, so there is nothing to edit or delete. *@
+        <li @key="@DefaultPark.Name">
+            <span class="park-title">@DefaultPark.Name</span>
+            @if (View.ParkChoices[0].Position is { } usual)
             {
-                var name = park.Name;
-                <li @key="@($"{row}:{name}")">
-                    <span class="park-title">@name</span>
-                    <span class="park-angles">@Degrees(park.Position.Axis1Degrees) / @Degrees(park.Position.Axis2Degrees)</span>
-                    <span class="park-commands">
-                        <button type="button" @onclick="() => Parks.Open(name)" title="@Text["HintParkEdit"]">@Text["Edit"]</button>
-                        <ConfirmButton Class="park-delete" Label="@Text["Delete"]" Yes="@Text["Delete"]"
-                                       Question="@Text["ConfirmDeletePark", name]" Confirmed="() => Do(() => Parks.Delete(name))" Hint="@Text["HintParkDelete"]" />
-                    </span>
-                </li>
+                <span class="park-angles">@ParkText.Angles(usual)</span>
             }
-        </ul>
-    }
+        </li>
+        @* Keyed by place and name: a file may hold one name twice, and a row's question must stay with its position. *@
+        @foreach (var (park, row) in Parks.Positions.Select((p, i) => (p, i)))
+        {
+            var name = park.Name;
+            <li @key="@($"{row}:{name}")">
+                <span class="park-title">@name</span>
+                <span class="park-angles">@ParkText.Angles(park.Position)</span>
+                <span class="park-commands">
+                    <button type="button" @onclick="() => Parks.Open(name)" title="@Text["HintParkEdit"]">@Text["Edit"]</button>
+                    <ConfirmButton Class="park-delete" Label="@Text["Delete"]" Yes="@Text["Delete"]"
+                                   Question="@Text["ConfirmDeletePark", name]" Confirmed="() => Do(() => Parks.Delete(name))" Hint="@Text["HintParkDelete"]" />
+                </span>
+            </li>
+        }
+    </ul>
     @if (Parks.ErrorMessage is { } error && Parks.Edit is null)
     {
         <Notice Role="alert" Dismissed="@(Parks.ClearError)" About="@(error)">@error</Notice>
     }
     <div class="row">
         <button type="button" @onclick="Parks.Add" title="@Text["HintParkAdd"]">@Text["Add"]</button>
-        <button type="button" @onclick="() => Do(Parks.SetHere)" title="@Text["HintParkSetHere"]">@Text["SetPark"]</button>
+        <button type="button" @onclick="SetHere" disabled="@View.PositionsSetAside"
+                title="@Text["HintParkSetHere"]">@Text["SetPark"]</button>
     </div>
 </section>
 
@@ -93,13 +98,25 @@
     [Parameter]
     public EventCallback Changed { get; set; }
 
-    private static string Degrees(double value) => value.ToString("0.##", CultureInfo.CurrentCulture) + "°";
-
     // A command may wait for the mount, so it runs away from the dispatcher; the page then shows what is saved.
-    private async Task Do(Action command)
+    private Task Do(Action command) => Do(() =>
     {
-        await Task.Run(command);
-        View.RefreshParks();
+        command();
+        return false;
+    });
+
+    // The position shown in the list is the one meant, saved or not.
+    private Task SetHere()
+    {
+        var shown = View.ParkName;
+        return Do(() => Parks.SetHere(shown));
+    }
+
+    // The command says whether the choice shown was used.
+    private async Task Do(Func<bool> command)
+    {
+        var taken = await Task.Run(command);
+        View.RefreshParks(taken);
         StateHasChanged();
         await Changed.InvokeAsync();
     }

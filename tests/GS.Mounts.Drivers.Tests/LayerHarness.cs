@@ -154,6 +154,9 @@ public sealed class LayerHarness : IDisposable
     /// <summary>Told of each wait of a motion before it is taken; <see cref="Run"/> reset here holds that wait.</summary>
     public Action<TimeSpan>? OnPause { get; set; }
 
+    /// <summary>Runs as a wait of a motion ends, once it is settled that the wait was not cut short.</summary>
+    public Action<TimeSpan>? AfterPause { get; set; }
+
     public LayerHarness(
         AlignmentMode mode = AlignmentMode.GermanPolar, double latitude = 51.5,
         Func<SlotSettings, SlotSettings>? slot = null, Func<PointingOptions, PointingOptions>? options = null,
@@ -200,7 +203,9 @@ public sealed class LayerHarness : IDisposable
             return false;
         }
         Clock.Advance(delay.TotalSeconds);
-        return !token.IsCancellationRequested;
+        var whole = !token.IsCancellationRequested;
+        AfterPause?.Invoke(delay);
+        return whole;
     }
 
     public double Lst() => Layer.SiderealTimeHours;
@@ -231,6 +236,16 @@ public sealed class LayerHarness : IDisposable
             Clock.Advance(Math.Min(step, seconds - done));
             Layer.Update();
         }
+    }
+
+    /// <summary>
+    /// Lets time pass until a limit has stopped the mount, and no further. A park the limit asks for runs on a thread
+    /// of its own and moves this same clock: time let pass here meanwhile could run out the time its slew is given.
+    /// </summary>
+    public void ElapseUntilStoppedByALimit(double atMost, double step = 5)
+    {
+        for (var done = 0.0; done < atMost && Faults.Count == 0; done += step) Elapse(step, step);
+        Faults.ShouldHaveSingleItem().ShouldContain("limit was passed");
     }
 
     /// <summary>Tracks and slews to a target.</summary>

@@ -1,10 +1,13 @@
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
 using GS.Mounts.Drivers.Simulator;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -188,6 +191,111 @@ public sealed class ForkLatitudeTests : IDisposable
         Saved.Park.Latitude.ShouldBe(10);
     }
 
+    // A program sends the place of a saved site at another latitude, and the slot is linked to it while the mount is
+    // parked. Nothing has moved.
+    [Theory]
+    [InlineData("Home")]
+    [InlineData(null)]
+    public void A_fork_parked_at_home_whose_pushed_site_is_linked_stands_where_it_was_parked(string? chosen)
+    {
+        Configure("Kept", site: 10, made: 10, chosen, parked: true);
+        ISiteManager sites = _h.Sites;
+        var hill = sites.Create(new SiteInput("Hill", 60, 1, 0));
+        var time = new FakeTimeProvider();
+        using var slots = new SlotManager(_h.Services with { SiteTime = time });
+        var session = slots[1];
+        session.Connect(1);
+        var parked = chosen is null ? Park(10) : Home(10);
+        ShouldBeAt(session.Mount.State.ReadFreshPosition(), parked);
+
+        session.SitePushes.Change(
+            1, _h.Settings, s => sites.OwnCopy(s.Site)!, own => own with { LatitudeDeg = 60 }).ShouldBeTrue();
+        time.Advance(TimeSpan.FromSeconds(5));
+        Saved.Site.ShouldBe(SlotSite.LinkedTo(hill.Id));
+        session.Disconnect(1);
+        session.Connect(1);
+
+        session.Mount.Layer.AtPark.ShouldBeTrue();
+        ShouldBeAt(session.Mount.State.ReadFreshPosition(), parked);
+    }
+
+    // The watchdog and a limit park at Default by name whatever is chosen. It is saved as Default, with the latitude it
+    // was worked out for, and not as the position that was chosen.
+    [Fact]
+    public void A_fork_sent_to_Default_by_name_stands_there_when_the_site_has_moved()
+    {
+        Configure("Kept", site: 10, made: 10, "Roof", parked: false);
+        _h.Session().Connect(1);
+
+        _h.Session().Command(layer => { _ = layer.ParkAt(Park(10), "Default"); });
+
+        SessionHarness.Until(() => Saved.Park.AtPark, "the park to be saved", 120);
+        (Saved.Park.Name, Saved.Park.Latitude).ShouldBe((null, 10));
+        _h.Session().Disconnect(1);
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 60, LongitudeDeg = 1 })
+        });
+
+        _h.Session().Connect(1);
+
+        _h.Session().ActiveOrNull!.Layer.AtPark.ShouldBeTrue();
+        ShouldStandAt(Park(10));
+    }
+
+    // A latitude that waited for the mount to be at rest is taken up by the save of the park position's name, just
+    // before the park begins. Default is then the new latitude's, and not the one worked out before.
+    [Fact]
+    public void A_fork_sent_to_Default_by_name_as_its_site_moves_parks_at_the_Default_of_the_new_latitude()
+    {
+        var layer = Connected(new LimitActionSettings());
+        layer.ParkingAtNamed += (_, _) => MoveSite(60);
+
+        _h.Session().Command(it => { _ = it.ParkAt(it.UsualParkPosition, "Default", usual: true); });
+
+        ShouldBeParkedAtTheDefaultOf(60, layer);
+    }
+
+    [Fact]
+    public void A_fork_that_a_limit_parks_at_Default_as_its_site_moves_parks_at_the_Default_of_the_new_latitude()
+    {
+        var layer = Connected(new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" });
+        layer.ParkingAtLimit += (_, _) => MoveSite(60);
+        // A degree past a fork's axis travel.
+        layer.ReSyncToPark(new AxisPosition(116, 35));
+
+        layer.Tracking = true;
+
+        ShouldBeParkedAtTheDefaultOf(60, layer);
+    }
+
+    // At 10 degrees north, with Roof chosen. What a test adds to the layer's events comes after the server's own.
+    private PointingLayer Connected(LimitActionSettings actions)
+    {
+        Configure("Kept", site: 10, made: 10, "Roof", parked: false);
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            DriverSettings = new JsonObject { ["mountType"] = "Polar", ["maximumRate"] = 20, ["acceleration"] = 20 },
+            LimitActions = actions
+        });
+        _h.Session().Connect(1);
+        return _h.Session().Mount.Layer;
+    }
+
+    private void MoveSite(double latitude) => _h.Settings.UpdateSlot(1, s => s with
+    {
+        Site = SlotSite.Of(new CustomSite { LatitudeDeg = latitude, LongitudeDeg = 1 })
+    });
+
+    private void ShouldBeParkedAtTheDefaultOf(double latitude, PointingLayer layer)
+    {
+        // Saved or told of before the park ends.
+        SessionHarness.Until(() => layer.AtPark, "the mount to park", 120);
+        ShouldStandAt(Park(latitude));
+        (Saved.Park.AtPark, Saved.Park.Name, Saved.Park.Latitude).ShouldBe((true, null, latitude));
+        _h.Alerts!.All().ShouldNotContain(a => a.Key == AlertCatalog.ParkNotSaved(1) && !a.Resolved);
+    }
+
     [Fact]
     public void A_fork_parked_at_home_across_the_equator_stands_there_and_its_position_goes_home_when_unparked()
     {
@@ -230,6 +338,37 @@ public sealed class ForkLatitudeTests : IDisposable
         SessionHarness.Until(() => Saved.Park.AtPark, "the park to be saved");
         Saved.Park.Latitude.ShouldBe(60);
         ShouldStandAt(Park(60));
+    }
+
+    [Fact]
+    public async Task A_fork_whose_site_is_changed_while_it_parks_is_found_again_where_it_parked()
+    {
+        Configure("Kept", site: 10, made: 10, chosen: null, parked: false);
+        _h.Session().Connect(1);
+        // Told as the park begins, by the thread that begins it: the mount is slewing, and cannot arrive before this
+        // has returned.
+        var slewing = false;
+        _h.Session().Mount.Layer.Noted += (_, note) =>
+        {
+            if (note.Method != "SlewMount") return;
+            slewing = _h.Session().Mount.Layer.Slewing;
+            _h.Settings.UpdateSlot(1, s => s with
+            {
+                Site = SlotSite.Of(new CustomSite { LatitudeDeg = 60, LongitudeDeg = 1 })
+            });
+        };
+
+        await _h.Session().Command(layer => layer.Park()).WaitAsync(TimeSpan.FromSeconds(120));
+
+        slewing.ShouldBeTrue();
+        Saved.Park.AtPark.ShouldBeTrue();
+        ShouldStandAt(Park(10));
+
+        _h.Session().Disconnect(1);
+        _h.Session().Connect(1);
+
+        _h.Session().Mount.Layer.AtPark.ShouldBeTrue();
+        ShouldStandAt(Park(10));
     }
 
     // ---- A file from before the latitude was noted ---------------------------------------------------------------

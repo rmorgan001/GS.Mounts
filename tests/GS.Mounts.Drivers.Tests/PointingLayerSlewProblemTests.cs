@@ -89,4 +89,60 @@ public sealed class PointingLayerSlewProblemTests
 
         Should.NotThrow(() => h.Layer.SlewToCoordinates(target));
     }
+
+    // From the counterweight-up side at 4 and at 13 degrees west, with the limit at 15 and ten minutes wanted before it.
+    [Fact]
+    public void A_preview_says_the_side_the_reason_and_whether_the_guard_changed_it()
+    {
+        foreach (var latitude in GotoSideLayerTests.Latitudes)
+        foreach (var (west, reason, up, guarded) in new[]
+                 {
+                     (5.0, SideReason.KeepCurrent, true, false), (14.0, SideReason.Guard, false, true)
+                 })
+        {
+            using var h = GotoSideLayerTests.Harness(GotoSide.KeepCurrent, latitude, trackingLimit: 0);
+            GotoSideLayerTests.Stand(h, GotoSideLayerTests.Up(h, (west - 1) / 15));
+            var target = GotoSideLayerTests.At(h, west / 15);
+
+            var preview = h.Layer.PreviewSlew(target);
+            h.Layer.SlewToCoordinates(target);
+
+            preview.ShouldBe(new SlewPreview(
+                null, h.Layer.SideOfPier, up, reason, guarded, preview.MinutesAhead, TurnsOver: !up),
+                $"{west} {latitude}");
+            GotoSideLayerTests.Letter(h).ShouldBe(up ? 'U' : 'N', $"{west} {latitude}");
+            // The ten degrees left on the side that is kept, at 15.04 degrees an hour.
+            if (up) preview.MinutesAhead.ShouldNotBeNull().ShouldBe(39.9, 0.1);
+        }
+    }
+
+    // The side read at the pole turns on a hair, so a GoTo to one half of the sky would seem a flip.
+    [Fact]
+    public void From_home_no_GoTo_is_said_to_turn_the_mount_over()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Tracking = true;
+
+        var (east, west) = (h.Layer.PreviewSlew(h.At(-2, 20)), h.Layer.PreviewSlew(h.At(2, 20)));
+
+        east.Side.ShouldNotBe(west.Side);
+        (east.TurnsOver, west.TurnsOver).ShouldBe((false, false));
+    }
+
+    [Fact]
+    public void A_preview_of_a_target_that_would_be_refused_says_why_and_moves_nothing()
+    {
+        using var h = new LayerHarness();
+        h.Layer.Tracking = true;
+        h.Layer.Reconfigure(h.Layer.Options with { HorizonLimitsSlews = true, MinimumAltitudeDegrees = 10 });
+        var low = h.At(0, -80);
+        var before = h.Position();
+
+        var preview = h.Layer.PreviewSlew(low);
+
+        h.Layer.Slewing.ShouldBeFalse();
+        h.Position().ShouldBe(before);
+        var why = Should.Throw<SlewException>(() => h.Layer.SlewToCoordinatesAsync(low)).Message;
+        preview.ShouldBe(new SlewPreview(why, PierSide.Unknown, false, null, false, null));
+    }
 }

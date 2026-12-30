@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>站心</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>停放位置</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>默认</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>解除停放后跟踪</value></data>
   <data name="Limits" xml:space="preserve"><value>限位</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>最低高度角（°）</value></data>
@@ -288,17 +287,31 @@
   <data name="SetupPositionsDropped" xml:space="preserve"><value>保存后将删除此赤道仪的停放位置和原点位置：它们是按之前的赤道仪设置记录的。改回原来的设置即可保留。</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>要更改赤道仪类型吗？其他设置会随之自动更改：</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>停放位置和原点位置将被删除：它们是按原来的类型记录的。</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪，看门狗则停放到常用停放位置。</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>原来停放到这些位置的限位改为停止跟踪。看门狗恢复为所选停放位置，在没有已保存的位置时停止跟踪。Default 保留：它按新类型计算。</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>轴行程将被删除：其数值是按原来的类型设置的。</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>赤道仪不再标记为已停放。</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>按“保存”之前不会保存任何内容。改回原来的类型即可恢复。</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>更改类型</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>使用新的赤道仪类型并应用这些更改</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>允许应用程序更改地点</value></data>
-  <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为自定义</value></data>
+  <data name="SiteChangedBy" xml:space="preserve"><value>地点已由 {0} 更改，现为 {1}</value></data>
+  <data name="SitePushMatched" xml:space="preserve"><value>地点已由 {0} 更改；与已保存地点 {1} 相符，赤道仪现使用该地点</value></data>
+  <data name="SitePushFar" xml:space="preserve"><value>请检查：距之前的地点 {0} 公里。</value></data>
+  <data name="SitePushZero" xml:space="preserve"><value>请检查：纬度和经度均为 0。</value></data>
+  <data name="SitePushSign" xml:space="preserve"><value>请检查：西经为负，东经为正。程序是否想写 {0}？</value></data>
+  <data name="SitePushStop" xml:space="preserve"><value>若要阻止程序更改地点，请在此赤道仪的设置中取消勾选“{0}”。</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>恢复</value></data>
+  <data name="HintSiteGoBack" xml:space="preserve"><value>重新使用已保存地点 {0}</value></data>
+  <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>赤道仪转向时不可用</value></data>
+  <data name="HintSiteGoBackParked" xml:space="preserve"><value>赤道仪停放时不可用：请先解除停放</value></data>
+  <data name="HintSiteGoBackDrift" xml:space="preserve"><value>漂移校准进行时不可用</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} 驱动设置</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>折叠或展开菜单</value></data>
   <data name="Menu" xml:space="preserve"><value>菜单</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>菜单项</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>勾选的项目会显示在菜单中。</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>捐助</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>选择左侧菜单显示哪些项目，对所有浏览器和桌面窗口都有效，以节省空间并清理不使用的项目。不会关闭任何功能：不在菜单中的页面仍可通过其地址、链接和导览打开，赤道仪也照常工作。未勾选的赤道仪在连接期间仍会显示。“设置”始终在菜单中。按“保存设置”后生效。</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>日间</value></data>
   <data name="Dark" xml:space="preserve"><value>深色</value></data>
@@ -524,7 +537,8 @@
   <data name="VoiceAnnouncements" xml:space="preserve"><value>语音播报</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>语音已启用</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}，{1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>已停放</value></data>
+  <data name="SayParked" xml:space="preserve"><value>已停放在 {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>已停放</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>已解除停放</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>跟踪开启</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>跟踪关闭</value></data>
@@ -542,7 +556,7 @@
   <data name="SayAbort" xml:space="preserve"><value>中止</value></data>
   <data name="SayStop" xml:space="preserve"><value>停止</value></data>
   <data name="SaySynced" xml:space="preserve"><value>已同步</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>停放位置已设定</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>停放位置 {0} 已设定</value></data>
   <data name="SayError" xml:space="preserve"><value>错误</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>限位</value></data>
   <data name="SayRefused" xml:space="preserve"><value>错误</value></data>
@@ -553,7 +567,6 @@
   <data name="SaySpiralOut" xml:space="preserve"><value>螺旋向外</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>螺旋搜索已清除</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>已选择停放位置 {0}</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>已选择默认停放位置</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>已保存停放位置 {0}</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>已删除停放位置 {0}</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>自动归位</value></data>
@@ -775,7 +788,7 @@
   <data name="HintParkEdit" xml:space="preserve"><value>修改此停放位置</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>确认后删除此停放位置</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>添加停放位置</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>将当前位置保存为所选停放位置</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>将当前位置保存为所选停放位置。选定 Default 时，会保存为新位置，例如 Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>填入赤道仪当前位置</value></data>
   <data name="HintSave" xml:space="preserve"><value>保存更改</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>放弃尚未保存的更改</value></data>
@@ -960,20 +973,23 @@
   <data name="SupportPackageMade" xml:space="preserve"><value>支持包已写入 {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>使用支持数据或模拟全部赤道仪时不可用。</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>显示开发者选项</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>在托盘“技术支持”菜单中加入：使用支持数据、模拟全部赤道仪、恢复自己的数据。
-使用支持数据...：用一个包含 settings.json 的支持数据文件夹启动服务器。
-最近的支持文件夹：选择以前用过的文件夹。
-模拟全部赤道仪：把每台赤道仪都变为模拟器。
-使用自己的数据：恢复自己的数据；仅在上述某项已选或正在使用时显示。
-更改在服务器重新启动后生效。</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>在此卡片上显示开发者工具：测试通知、使用用户数据的副本运行，以及模拟全部赤道仪。在使用其中任何一项之前，不会有任何改变。</value></data>
   <data name="TestNotices" xml:space="preserve"><value>生成测试通知</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>生成一条严重通知、一条错误、一条警告和本页上的一条消息，均属于服务器，用来试验通知如何显示和关闭。每按一次，页面底部就多一条消息。它们出现并不表示出了问题。</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>使用支持数据...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>最近的支持文件夹</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
+  <data name="Developer" xml:space="preserve"><value>开发者</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>支持数据文件夹</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>包含用户 settings.json 的文件夹的完整路径，例如解压后的支持包中的 LatestSettings 文件夹。从下次启动起，服务器读写该文件夹，您自己的数据不会被改动。</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>使用支持数据</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>最近的支持文件夹</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>以前用过的文件夹：按一下，从下次启动起使用它。</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>模拟全部赤道仪</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>从下次启动起，每台已配置的赤道仪都是模拟器，更改不会保存。</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>从下次启动起恢复您自己的数据和赤道仪。</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>重新启动后：使用来自 {0} 的支持数据</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>重新启动服务器后生效：从托盘图标退出，然后再次启动。</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>未找到 settings.json：请填写包含该文件的文件夹的完整路径。</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>这是服务器自己的数据文件夹</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>使用自己的数据</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>此文件夹中没有 settings.json</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>这是服务器自己的数据文件夹</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>现在重新启动吗？选择“否”则在下次启动时生效。</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>以下客户端已连接，将被断开：
 {0}</value></data>
@@ -1191,8 +1207,8 @@
   <data name="TipLongitude" xml:space="preserve"><value>赤道仪位于格林尼治以东的度数；西经为负值。以度分秒输入时会换算为度。</value></data>
   <data name="TipElevation" xml:space="preserve"><value>观测地点的海拔高度（米）。</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>观测地点的常见气温，用于大气折射修正。-50 至 60 °C，可用 °C 或 °F 显示。</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>这组值的名称。“另存为新地点”可将其保存为其他赤道仪可共享的地点。</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>允许 ASCOM 应用程序向本赤道仪写入不同的地点。赤道仪将获得自己的副本；已保存的地点不会被更改。</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>这组值的名称。“保存为新地点”可将其保存为其他赤道仪可共享的地点。由应用程序写入的地点以日期和时间命名。</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>允许 ASCOM 应用程序向本赤道仪写入不同的地点。赤道仪将获得自己的副本，以日期和时间命名，并有通知说明；如果之前使用过已保存地点，通知中有按钮可返回该地点。已保存的地点不会被更改。</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>ASCOM 应用程序与赤道仪交换的坐标：站心坐标（当前历元，从观测点看）或 J2000。</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>在与 J2000 坐标相互换算时考虑大气折射。使用站心坐标时无效。</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>由服务器电脑语音播报本赤道仪的动作，例如停放、转向、跟踪和错误。</value></data>
@@ -1202,24 +1218,24 @@
   <data name="TipVoiceAreas" xml:space="preserve"><value>选择播报哪些类型的事件。不想听到的请取消勾选。</value></data>
   <data name="TipVoice" xml:space="preserve"><value>为本赤道仪播报的 Windows 已安装语音。保存前可用“测试语音”试听。</value></data>
   <data name="TipVolume" xml:space="preserve"><value>本赤道仪播报的音量，0 至 100。</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。“默认”为常用停放位置；命名位置列于下方。赤道仪停放中时，须解除停放后才能更改。</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改或删除。您自己的位置列于下方。赤道仪停放中时，须解除停放后才能更改选择。</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>解除停放后立即开始跟踪。</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>望远镜可指向的最低高度。低于它的转向会被拒绝，运动越过时会停止。“无限制”则关闭。</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>德式赤道仪在东侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>德式赤道仪在西侧可越过子午线的角度。跟踪到达限位时停止。</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标到达子午线之前的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更早时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时手动移动的德式赤道仪也会在此角度停下。通知中称之为“east hour angle limit”。</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。在目标越过子午线之后的此度数以内，GoTo 可以使用赤道仪的任一侧；比这更晚时，GoTo 结束时配重（杆上的重物）在下方。15° 为一小时。配重在上方时，德式赤道仪可以跟踪目标到此角度加上“中天跟踪限制”为止：这就是它的中天限制。通知中称之为“west hour angle limit”。</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>开启或关闭最大同步量检查。数值会保留，重新开启时恢复。</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>会使位置偏移超过此值的同步将被拒绝，以防对错误目标同步。</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>不允许越过子午线同步</value></data>
   <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>若按坐标同步会使位置落在赤道仪所指方向的子午线另一侧，则该同步会被拒绝。按高度和方位的同步不受影响。</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>关闭后，跟踪或运动中的赤道仪会越过所有限位。转向和同步仍会检查。</value></data>
-  <data name="TipTrackingLimit" xml:space="preserve"><value>德式赤道仪跟踪时可超过翻转角多少度后才执行限位动作。通常为 0°。</value></data>
-  <data name="TipMeridianAction" xml:space="preserve"><value>到达子午线限位（或叉臂式、经纬仪的轴限位）时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>配重（杆上的重物）在上方时，德式赤道仪可以越过“子午线以西翻转角”继续跟踪目标多少度。两个角度相加就是中天限制，赤道仪在此处停止、停放或继续，由您选择。通常为 0°。1° 为 4 分钟。只有当望远镜到那里为止都不会碰到立柱（赤道仪下方的柱子或三脚架）时，才可调大。</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>到达中天限制（“子午线以西翻转角”加上“中天跟踪限制”），或叉臂式、经纬仪的轴限位时跟踪的处理：停止（常用）、不处理或停放。选择“不处理”时赤道仪会继续运行，望远镜可能撞到立柱。手动移动到限位时总会停止。</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>到达最低高度时跟踪的处理：停止（常用）、不处理或停放。手动移动到限位时总会停止。</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的已保存位置。它同时成为选定的停放位置。</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>到达此限位时赤道仪停放的位置：Default，或您保存的某个位置。它同时成为选定的停放位置。</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>勾选后，转向不得在最低高度以下结束。</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。</value></data>
-  <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。</value></data>
-  <data name="TipAxis2Upper" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最大角度（度）。</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 1 从中间位置向两侧可转动的角度（度）。三个框全部留空则使用默认行程。通知中把轴 1 的限位称为“axis 1 limit”。</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最小角度（度）。通知中称之为“axis 2 limit”。</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>仅用于叉臂式和经纬仪：轴 2 可到达的最大角度（度）。通知中称之为“axis 2 limit”。</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>导星脉冲在赤经方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>
   <data name="TipGuideRateDec" xml:space="preserve"><value>导星脉冲在赤纬方向移动的速率（恒星速率的百分比），通常为 50 %。应用程序按此速率导星。</value></data>
   <data name="TipRateSidereal" xml:space="preserve"><value>恒星跟踪速率（角秒/秒）。10 至 20；仅在需要校正赤道仪时更改。</value></data>
@@ -1404,7 +1420,7 @@
   <data name="TipCdcPort" xml:space="preserve"><value>Cartes du Ciel 服务器监听的端口。除非你在 Cartes du Ciel 中改过，否则为 3292。</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>要转到的赤经，单位为小时：12.5 或 12:30:00。按赤道仪的坐标系读取，坐标系在设置页中设定。</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>要转到的赤纬，单位为度：-23.5 或 -23:30:00。按赤道仪的坐标系读取，坐标系在设置页中设定。</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>此停放位置的名称，例如“天顶”或“遮盖”。它显示在停放位置列表中，赤道仪可按名称停放到这里。</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>此停放位置的名称，例如“天顶”或“遮盖”。它显示在停放位置列表中，赤道仪可按名称停放到这里。Default 这个名称已由内置位置使用。</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>此停放位置第一轴（赤经或方位）所在的角度，单位为度。先把赤道仪转到想要的位置，再从状态栏读取数值。</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>此停放位置第二轴（赤纬或高度）所在的角度，单位为度。先把赤道仪转到想要的位置，再从状态栏读取数值。</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>运行 PHD2 的计算机：在本机时填 127.0.0.1，否则填其网络地址。必须在 PHD2 的“工具”菜单中打开其服务器。</value></data>
@@ -1575,6 +1591,12 @@
   <data name="WizardActionHorizon" xml:space="preserve"><value>到达地平限位时</value></data>
   <data name="WizardActionStop" xml:space="preserve"><value>停止</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>停放</value></data>
+  <data name="WizardMeridianFlips" xml:space="preserve"><value>是否有摄影软件替您做中天翻转？（目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。）</value></data>
+  <data name="WizardMeridianFlipsYes" xml:space="preserve"><value>是</value></data>
+  <data name="WizardMeridianFlipsNo" xml:space="preserve"><value>否</value></data>
+  <data name="WizardMeridianFlipsYesAbout" xml:space="preserve"><value>设为“正常侧，小幅移动不换侧”：{0}° 或以上的 GoTo 结束时，配重（杆上的重物）在下方；更短的 GoTo 通常不会改变望远镜所在的一侧。如果您的软件通过再次发送同一个 GoTo 来翻转，请改在“设置”页面上选择“正常侧”。如果您不知道它怎样翻转，请保留此回答，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>设为“保持当前侧”：只要可能，望远镜就留在赤道仪当前所在的一侧。如果您只做目视观测，或没有软件替您翻转，或您不知道是否有软件会这样做，这就是正确的回答。</value></data>
+  <data name="WizardMeridianFlipsOtherAbout" xml:space="preserve"><value>此赤道仪当前设置为“{0}”。只要您不按“是”或“否”，它就保持不变。</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>导星速率</value></data>
   <data name="WizardImported" xml:space="preserve"><value>同时从 GSServer 导入：{0}</value></data>
   <data name="WizardImportProblems" xml:space="preserve"><value>未导入或需要检查</value></data>
@@ -1599,9 +1621,11 @@
   <data name="WizardGearing" xml:space="preserve"><value>自定义传动</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>使用赤道仪自身的传动</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>删除为此位置保存的自定义每圈步数，改用赤道仪报告的步数。步数错误会使每次指向、停放位置和限位都出错。</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>“停放”时赤道仪前往的位置。Default 是内置的：它的角度由赤道仪类型和纬度决定，不能更改。“停放在原点”在尚未保存任何位置时提供，它是名为 Home 的位置，以后可以更改。以后可在赤道仪页面或“设置”中选择其他位置。</value></data>
+  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线，目标在此处最高。目标越过子午线后不久，摄影软件可以让望远镜转到赤道仪的另一侧，使赤道仪能继续跟踪目标。如果没有软件替您这样做，或您不知道是否有软件会这样做，请回答“否”。如果有软件会这样做，但您不知道它用什么方式，请回答“是”，并参阅帮助中的“如何知道我的软件怎样翻转？”。无论您怎样回答，只有勾选了“启用限制”，并且“到达中天或轴限位时”设为“停止”或“停放”，赤道仪才会在中天限制处停下或停放。限制只是角度：请检查一次，确认望远镜到那里为止都不会碰到立柱（赤道仪下方的柱子或三脚架）。您以后可以在“设置”页面上更改。</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>删除自定义步数</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>按此设置，赤道仪越过限位后会继续运动。</value></data>
-  <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看总览页面上的警告。</value></data>
+  <data name="WizardNotKept" xml:space="preserve"><value>这些设置未写入磁盘，服务器关闭后会丢失：请查看“概览”页面上的警告。</value></data>
   <data name="PhoneGroupLimitHit" xml:space="preserve">
     <value>触及限位</value>
   </data>
@@ -1852,7 +1876,7 @@
     <value>所选的停靠位置</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>停靠到哪个已保存的停靠位置。第一项是在「停靠」卡片上为此赤道仪选定的位置。</value>
+    <value>停靠到哪个停靠位置。第一项是在“停放”卡片上为此赤道仪选定的位置；尚未保存任何位置时，改为停止跟踪。选择 Default 即可停靠到那里，无需保存位置。</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>在 Google 地图中显示</value>
@@ -1870,7 +1894,7 @@
     <value>{0} {1} 秒前</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>已开启的通道中有通道关闭了“触及限位”。触及限位、停靠故障或无法确认的停止不会发送到该通道，您将不会在该手机上收到通知。</value>
+    <value>已开启的通道中有通道关闭了“触及限位”。触及限位、接近中天限制的预警、停靠故障或无法确认的停止不会发送到该通道，您将不会在该手机上收到通知。</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>手控 PIN</value>
@@ -1949,9 +1973,6 @@
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>停放位置</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>默认</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>无数据</value>
@@ -2167,7 +2188,7 @@
     <value>输入您的观测地点，并按图示将赤道仪放在初始位置。没有观测地点，赤道仪无法连接。</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>在左侧菜单中打开赤道仪并点击连接。手边没有赤道仪时，可先试用模拟器。</value>
+    <value>在左侧菜单中打开赤道仪，或在“概览”页面上点击它的名称，然后点击连接。手边没有赤道仪时，可先试用模拟器。</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>在您的天文软件中，选择下表中赤道仪名称下方列出的 ASCOM 望远镜，例如 ASCOM.GS.Mount1.Telescope。</value>
@@ -2196,7 +2217,7 @@
   <data name="TourShellColoursTitle" xml:space="preserve"><value>颜色</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>选择白天、深色、黄昏或夜间配色，也可以自定义。文字大小和语言在它旁边。</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>菜单</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>概览显示所有赤道仪，每台赤道仪都有自己的条目。观测地点、设置、通知和日志在其下方。顶部的箭头可把菜单折叠为图标。</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>默认情况下，菜单中依次是：显示所有赤道仪的“概览”，每台赤道仪各自的项目，然后是观测地点、设置、通知、日志和两个支持项目。顶部的箭头可把菜单折叠为图标。服务器设置中的“菜单项”可选择菜单显示的内容。</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>帮助</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>在单独的窗口中打开完整指南。</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>您的赤道仪</value></data>
@@ -2266,7 +2287,7 @@
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>给赤道仪起个名字，并选择“驱动”和“架台类型”。真实赤道仪还要设置“连接方式”：它所接的串口，或它的网络地址。模拟器不需要。本步骤完成后，“下一步”才可用。</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>说明赤道仪所在的位置：选择已保存的观测地，或输入名称、纬度、经度和海拔。GPS 可以自动填写。请核对输入框下方显示的地点；西经为负数。没有观测地，赤道仪无法连接。</value></data>
   <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>按图片及其下方的说明摆放赤道仪。然后勾选“我的赤道仪处于此位置”，选择“停放位置”，并决定“解除停放后开始跟踪”。</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止镜筒撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>限位可防止镜筒撞到立柱或三脚架。如果赤道仪附近有可能被碰到的物体，请勾选该选项，向导会建议更窄的限位。除非您十分确定，否则请保持勾选“启用限制”。如果是德式赤道仪，也就是杆上带有重物的那种，还请说明是否有摄影软件在目标越过最高点后替您让望远镜转到另一侧。如果您不知道是否有软件会这样做，请选择“否”。如果有软件会这样做，但您不知道它用什么方式，请选择“是”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>请在此核对所有内容。标题旁的“编辑”会带您回到对应步骤。确认无误后，按“完成”保存赤道仪。</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>点击帮助按钮旁的“导览”，可获得当前页面的导览，或“如何使用手机”的导览。</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>服务器的托盘图标</value></data>
@@ -2289,6 +2310,8 @@
   <data name="TourSettingsServerBody" xml:space="preserve"><value>语言、网页端口、网络访问、手机上手控的 PIN、安全（HTTPS）访问，以及日志保留的天数。端口或网络访问的更改要在服务器重启后生效，需要时页面会提示。</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>启动、导览和声音</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>“通知、语音、蜂鸣、时钟、托盘”这张卡片包含：服务器启动时和赤道仪首次连接时打开什么、服务器是否随 Windows 启动、导览和设置向导、语音播报和蜂鸣，以及电脑时钟的偏差。它还包含弹出提示和 Windows 通知的选择，通知导览中对此有说明。</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>菜单项</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>勾选的项目会显示在左侧菜单中。取消勾选不使用的项目，然后按“保存设置”。未勾选项目的页面仍可通过其地址打开，未勾选的赤道仪在连接期间仍会显示在菜单中。</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>更新</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>服务器是否每天检查新版本，以及是否提供预发布版本。卡片还会显示您选择跳过的版本，附带忘记该选择的按钮，以及上次检查的时间。</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>手机提醒</value></data>
@@ -2297,6 +2320,8 @@
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>只在可使用游戏手柄的地方显示。这是游戏手柄自己的面板，角上有个按钮，可在单独的小窗口中打开它。</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM 与 Windows 注册</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“注册”会把服务器的驱动程序添加到 Windows，使星图软件等程序能在 ASCOM 选择器中找到它们。它需要管理员批准，并且在赤道仪已连接时不能使用。“检查注册”会在对话框中显示 Windows 为每个驱动程序记录的内容，不会更改任何东西。</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>开发者</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>开发者工具，勾选“显示开发者选项”后出现：测试通知、使用用户的支持数据文件夹运行，以及模拟全部赤道仪。数据的更改在服务器重新启动后生效。</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>保存、导入和导出</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“保存设置”保存页面上的所有更改，“放弃更改”恢复已保存的内容。“导入设置”读取设置文件，读取前会先询问；“导出设置”把设置保存为文件。“创建支持包”把设置和最近两天的日志打包成一个 zip 文件，便于附上问题发送。</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>“曲线图”选项卡如何使用</value></data>
@@ -2381,7 +2406,7 @@
   <data name="TourLogErrorTitle" xml:space="preserve"><value>错误日志</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… 只记录错误，这样无需读完整个会话就能找到问题。每条错误也在会话日志中，编号相同。它始终会被写入。</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>实时视图和图表日志</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存“监视器”所选内容，GSLiveLog… 保存实时视图显示的内容：细节多得多，因此文件也大。在“监视器”对话框中勾选“监视日志”，或在“日志”页顶部勾选“实时视图写入文件”之前，它们都是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。菜单中的“日志”页可读取所有这些，也包括实时视图。</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… 保存“监视器”所选内容，GSLiveLog… 保存实时视图显示的内容：细节多得多，因此文件也大。在“监视器”对话框中勾选“监视日志”，或在“日志”页顶部勾选“实时视图写入文件”之前，它们都是关闭的。GSPlotChartLog… 和 GSPulsesChartLog… 保存图表背后的数据。“日志”页可读取所有这些，也包括实时视图。</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>设置的副本</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings 保存您的设置和站点的最新副本，供查看和技术支持使用。可以恢复的副本保存在设置旁边，位于 C:\ProgramData\GreenSwampMounts 的 BackupSettings 文件夹中，每个 GS.Mounts 版本各有一个文件夹。它们包含您的站点位置。</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>支持包</value></data>
@@ -2394,7 +2419,7 @@
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>搜索并缩小列表</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>输入文字，只看文字、类别或赤道仪名称包含全部这些词的通知。 用“双引号”括起的词会作为整体查找。旁边的列表可把通知限制在某一严重程度，从信息到严重。排序列表可让最新、最旧或最严重的排在前面；列表很长时一次显示 50 条，其余用“显示更多”。</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>阅读一条通知</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它标为已读；它会变暗并留在列表中，直到按“移除已读”。其下，“查看当时的会话日志”会打开事发时刻的会话日志。时间旁的“3 小时前”表示它最近一次发生是多久以前。</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>每条通知显示其严重程度、最近一次发生的时间以及发生的事情。“×3”表示它发生了三次，只显示一次；“已结束”表示问题已消失。点击一条通知会把它标为已读；它会从“未读”移到“已读”，并留在那里，直到按“移除已读”。其下，“查看当时的会话日志”会打开事发时刻的会话日志。时间旁的“3 小时前”表示它最近一次发生是多久以前。</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>每台赤道仪一个标签页</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>每台赤道仪和服务器各有一个标签页。标签页上的圆点统计其未读通知，颜色取其中最严重的级别，页面会打开在最严重的标签页。下面的按钮和导出都只针对当前标签页。没有未读通知的标签页会变暗。</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>整理</value></data>
@@ -2660,46 +2685,72 @@
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2：已连接</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2：导星中</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2：丢星</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>就绪</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>按“{0}”即可开始</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>正在检查 PHD2 和赤道仪</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>等待您确认转向</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>请先确认没有阻挡，然后按“{0}”</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>正在转向恒星</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 正在选择导星</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 正在稳定</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 正在拍摄新图像并寻找导星</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 正在稳定导星</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>正在测量漂移</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>正在计算误差</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>请转动旋钮，然后重新测量</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>完成</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>请稍微转动方位角调节螺丝，朝哪个方向都可以，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>请稍微转动高度调节螺丝，朝哪个方向都可以，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>请转动方位角调节螺丝，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>请转动高度调节螺丝，然后重新测量</value></data>
+  <data name="DriftPhaseAdjustingAsNear" xml:space="preserve"><value>已到能测量的极限：请按“{0}”或“{1}”</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0}已完成</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>已暂停：不会移动任何东西</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>已停止</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}：该阶段已停止</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>接下来请按“{0}”：方位角已完成</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>正在重新寻找导星</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 尚未稳定住任何一颗星。这是第 {0} 次尝试，共 {1} 次。</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>请直接按“{0}”，不要转动方位角调节螺丝</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>请直接按“{0}”，不要转动高度调节螺丝</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>接下来请按“{0}”。</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>方位角和高度均已完成</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>转动高度调节螺丝可能会带动方位角。请再按一次“{0}”进行复查。</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半误差的位置，因此这个数值并不可靠。请再按一次“{0}”，用一颗新星重新测量。</value></data>
+  <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0}已完成，但请复查</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>详细信息：{0}</value></data>
+  <data name="DriftBarPuttingBack" xml:space="preserve"><value>请稍候：正在将 PHD2 恢复原状</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>未开始</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>测量中</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>调整中</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>完成</value></data>
+  <data name="DriftStatusAsNear" xml:space="preserve"><value>已到能测量的极限</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>上次误差 {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}误差 {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}上次测得 {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>开始一个阶段以测量其误差。</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>继续朝这个方向转</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>向另一个方向转</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>变化不明显：再多转一点，然后重新测量</value></data>
+  <data name="DriftReadoutNoFigure" xml:space="preserve"><value>尚无数值。</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>继续朝这个方向转动方位角调节螺丝</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>继续朝这个方向转动高度调节螺丝</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>向另一个方向转动方位角调节螺丝</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>向另一个方向转动高度调节螺丝</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>变化不明显：再把方位角调节螺丝多转一点，然后重新测量</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>变化不明显：再把高度调节螺丝多转一点，然后重新测量</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 提示：{0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，连接其相机和赤道仪，然后重试。</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接后重试。</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准。请先在 PHD2 中校准；GS.Mounts 从不要求它校准。</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 拒绝了一个请求：{0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>没有连接赤道仪。</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>漂移校准仅适用于赤道仪。</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>跟踪已关闭。请打开后重新开始。</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>赤道仪不会转向那里：{0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>在此纬度和该高度下没有可用的星。请选择另一侧或降低目标高度。</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>转向失败：{0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 丢失了导星。在它回来之前不会移动任何东西。</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 没有响应。请启动 PHD2，开启其服务器（Tools，Enable Server），连接其相机和赤道仪，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 未连接相机和赤道仪。请在 PHD2 中连接，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 尚未校准，而 GS.Mounts 从不要求它校准。请在 PHD2 中校准，或等它完成校准，然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 无法完成请求：{0}。请查看 PHD2 并解决该问题，然后按“{1}”重试。</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>PHD2 中的导星已停止。请按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 尝试了 {0} 次，仍无法稳定住一颗星。请为导星相机对焦，或在 PHD2 中延长曝光，然后按“{1}”重试。</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 没有拍摄新图像。请检查其相机是否已连接并正在拍摄，寻找导星期间请让 PHD2 保持循环曝光。然后按“{0}”重试。</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 没有找到导星。请检查是否盖着镜头盖、有云或结露，为导星相机对焦，或在 PHD2 中延长曝光，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>没有连接赤道仪。请先连接，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>漂移校准仅适用于赤道式赤道仪。如果您的赤道仪是赤道式，请先断开连接，在设置中更改赤道仪类型，重新连接后按“{0}”重试。</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>跟踪已关闭。请打开跟踪，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>赤道仪不会转向那颗星：{0}。请解决该问题，或在卡片背面更改选星（高度：高度侧或高度目标；方位角：赤纬容差），然后按“{1}”重试。</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>在此纬度和该高度下没有可用的星。请在卡片背面选择另一侧或降低目标高度，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>转向失败：{0}。请检查赤道仪，然后按“{1}”重试。</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 丢失了导星。请检查是否有云或结露；PHD2 重新找到导星后，测量会重新开始。</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>PHD2 中的导星已停止。请重新开始以继续。</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>与 PHD2 的连接已断开。正在尝试重新连接。</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>与 PHD2 的连接已断开。如果 PHD2 已关闭，请启动它并连接其相机和赤道仪。PHD2 恢复后，该阶段会自动继续。</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 已恢复，但尚未校准。请在 PHD2 中校准，期间不要让赤道仪转向别处，否则该阶段会结束。PHD2 校准完成后，该阶段会自动继续。</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>另一个阶段正在运行。</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>意外情况使该阶段停止：{0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>样本太少，无法计算漂移。请延长测量时间。</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>意外情况使该阶段停止：{0}。请按“{1}”重试。</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>样本太少，无法计算漂移。请在卡片背面设置更长的测量时间，然后按“{0}”重试。</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>误差较大：请先使用极星时钟。</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>拟合直线较差：噪声大。请延长测量时间。</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>确认转向</value></data>
@@ -2718,7 +2769,11 @@
   <data name="DriftMeasureAgain" xml:space="preserve"><value>重新测量</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>用东侧或西侧低处的星测量高度误差</value></data>
-  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>转动旋钮后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>转动调节螺丝后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>转动方位角调节螺丝后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>转动高度调节螺丝后重新测量漂移并比较</value></data>
+  <data name="HintDriftMeasureAgainFresh" xml:space="preserve"><value>用一颗新星重新测量漂移</value></data>
+  <data name="HintDriftMeasureAgainCheck" xml:space="preserve"><value>不转动调节螺丝，重新测量漂移以核对数值</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>结束该阶段，恢复 PHD2 的赤纬导星并停止已开始的转向</value></data>
   <data name="DriftHost" xml:space="preserve"><value>PHD2 主机</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>PHD2 实例</value></data>
@@ -2743,18 +2798,20 @@
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>每次转向前询问并显示目标位置。关闭后，阶段一开始就会转向。</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>导星必须距锁定位置多近（像素），PHD2 才认为已稳定。</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>必须保持这么近多少秒。</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>PHD2 有多少秒来稳定，超时则该阶段放弃。</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>PHD2 有多少秒来稳定，超时则重新寻星。尝试三次后该阶段放弃。</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>图表显示最近多少分钟。0 表示显示整个测量。</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 与阶段进度</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>左侧显示 PHD2 的状态：未连接、已连接、导星中或丢星。右侧显示阶段进度，例如转向、测量或等待您转动旋钮。显示已暂停时不会移动任何东西。</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 的状态</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>四种状态之一：未连接、已连接、导星中或丢星。</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>两个阶段</value></data>
-  <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中或完成，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>方位角使用子午线附近的星，高度使用东侧或西侧低处的星。每个阶段显示未开始、测量中、调整中、完成或已到能测量的极限，以及上次测得的误差（角分）。先做方位角，再做高度。</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>当前情况与下一步操作</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>此消息栏说明阶段进行到哪里以及下一步该做什么。沙漏，蓝色：正在进行，您只需等待。箭头，黄色：轮到您操作。两条竖线，橙色：已暂停，不会移动任何东西。叉号，红色：阶段已停止，并给出原因和处理办法。对勾，绿色：完成。有些主题颜色较少，夜间主题只有红色，此时请看图标和文字。如果接下来有一个确定要按的按钮，它会有粗边框和一个小箭头。</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>误差与转动方向</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度时显示为绿色。转动旋钮并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>误差（角分），低于目标精度且该阶段已完成时显示为绿色，消息栏提示复查时除外。转动调节螺丝并重新测量后，它会告诉您继续朝该方向转还是反方向转，因此与相机方向无关。超过 10′ 时会提示先使用极星时钟。如果转过了天极，会提示往回转。当误差与零无法区分时，会显示“已到本次测量能分辨的极限”。按下“重新测量”之后，以及某一阶段被停止或失败之后，该数值显示为“上次测得”，不给出转动方向，直到下一次测量给出结果。</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>漂移图</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>本次测量的赤纬偏移（角秒）随时间变化，并叠加拟合直线。其斜率即漂移；符号取决于相机，只有变化才有意义。接近零的平直线表示轴已对准。拟合不佳会标为噪声大。</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>开始、重新测量、停止</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。稍微转动旋钮后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>开始按钮会询问 PHD2 和赤道仪是否就绪，选定星，并在任何移动之前请您确认转向。除非消息栏另有提示，请稍微转动当前阶段的调节螺丝，然后按“重新测量”。“停止”结束该阶段，恢复 PHD2 的赤纬导星设置并停止已开始的转向，但不会归位或停止跟踪。数值已到能测量极限的阶段，此后算作完成。每个按钮旁都有 ?，“入门步骤”给出操作步骤和判断是否有效的方法。</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>漂移校准设置</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>齿轮会翻到设置面：PHD2 所在位置、每次测量的时长、目标精度、方位角星的容差、高度侧与高度、是否确认每次转向、PHD2 的稳定参数以及图表窗口。阶段运行时无法翻转。</value></data>
   <data name="HcView" xml:space="preserve"><value>视图</value></data>
@@ -2790,7 +2847,7 @@
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>高级</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>位置跳变容许值和驱动程序自带的高级设置。“恢复默认值”会把它们还原，驱动程序的设置会在单独的对话框中打开。</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>观测地点</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>赤道仪所在的位置：选择已保存的地点，或自己输入纬度、经度、海拔和温度。“保存为新地点”可把它们留给其他赤道仪使用，也可以允许应用程序更改地点。应用程序写入的地点以日期和时间命名，几秒后会被检查，如果之前使用过已保存地点，您可以通过赤道仪页面上的通知返回该地点。</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>望远镜</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>ASCOM 程序看到的这台赤道仪的名称和说明。保持原样即可使用通常的名称。</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>赤道仪功能</value></data>
@@ -2805,6 +2862,12 @@
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>为这台赤道仪开启语音播报，可设置每条播报前的前缀、要播报的类型，以及声音和音量。“试听语音”会朗读一个示例。</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>限位</value></data>
   <data name="TourSetupLimitsBody" xml:space="preserve"><value>防止赤道仪转到不该去的位置：最低高度、过中天多远后翻转、最大同步量、轴行程和过中天跟踪限位。关闭“限位”后，正在跟踪或移动的赤道仪会越过所有限位。</value></data>
+  <data name="TourSetupGotoSideTitle" xml:space="preserve"><value>子午线附近 GoTo 使用的一侧</value></data>
+  <data name="TourSetupGotoSideBody" xml:space="preserve"><value>在最高点附近，可以从赤道仪的任一侧指向目标。如果摄影软件替您做中天翻转，也就是让望远镜转到另一侧，请选择“正常侧，小幅移动不换侧”；如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。如果没有软件替您翻转，请保留“保持当前侧”。</value></data>
+  <data name="TourSetupKeepSideMoveTitle" xml:space="preserve"><value>移动小于此值时保持原侧</value></data>
+  <data name="TourSetupKeepSideMoveBody" xml:space="preserve"><value>此项与“正常侧，小幅移动不换侧”一起使用。比此度数更短的 GoTo 通常不会改变望远镜在赤道仪的哪一侧，因此小的修正不会让它转到另一侧。五度大约是十个满月并排的宽度；如果不确定，请保留原值。</value></data>
+  <data name="TourSetupTrackingMarginTitle" xml:space="preserve"><value>与中天限制保持的时间</value></data>
+  <data name="TourSetupTrackingMarginBody" xml:space="preserve"><value>目标越过最高点后，如果望远镜留在同一侧，赤道仪只能再跟踪一段时间：这段时间的终点就是中天限制。如果剩余时间会少于此分钟数，GoTo 就不使用那一侧。如果摄影软件替您让望远镜转到另一侧，请把此值设得比软件在最高点之后的等待时间加上您的最长曝光时间更长；否则保留 10。等待时间、曝光时间和此值相加，必须小于从最高点到限制的时间，初始为一小时。设为 0 时，不会有通知提醒您限制已近，而且无论剩余时间多少，GoTo 都可能使用那一侧。</value></data>
   <data name="TourSetupRatesTitle" xml:space="preserve"><value>速率</value></data>
   <data name="TourSetupRatesBody" xml:space="preserve"><value>每个轴的导星速率和最小脉冲、跟踪速率（恒星、太阳、月球和 King）、赤经跟踪偏移以及转到目标的精度。</value></data>
   <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>移动速率</value></data>
@@ -2817,6 +2880,28 @@
   <data name="TourSetupWatchdogBody" xml:space="preserve"><value>监视控制这台赤道仪的程序和页面。它可以在几秒后停止 MoveAxis；若几分钟内没有任何操作，它会先提醒你，再采取行动，例如停放到选定位置。可以把网页算作在场，并能察觉已退出的客户端程序。</value></data>
   <data name="TourSetupSaveTitle" xml:space="preserve"><value>保存</value></data>
   <data name="TourSetupSaveBody" xml:space="preserve"><value>“保存设置”会保存页面上的所有更改，“放弃更改”会恢复已保存的内容，“恢复卡片顺序”会把卡片恢复为通常的顺序。有些更改需要赤道仪处于断开状态，页面会告诉你。</value></data>
+  <data name="TourTopicMeridianFlips" xml:space="preserve"><value>中天翻转是怎样进行的</value></data>
+  <data name="TourMeridianTwoWaysTitle" xml:space="preserve"><value>两种指向方式</value></data>
+  <data name="TourMeridianTwoWaysBody" xml:space="preserve"><value>本导览介绍德式赤道仪，也就是杆上带有重物的那一种；其他类型的赤道仪不做中天翻转。子午线是从北到南经过天空最高处的线，目标在此处最高。在它附近，望远镜可以从赤道仪的任一侧指向同一目标：配重（杆上的重物）在下方（图中编号 1），或在上方（图中编号 2）。中天翻转时，望远镜从一侧转到另一侧，并再次指向同一目标。</value></data>
+  <data name="TourMeridianTwoWaysPicture" xml:space="preserve"><value>同一台赤道仪指向同一颗星的两幅图。第一幅中，望远镜在东侧，高于配重。第二幅中，望远镜在西侧，低于配重，并且更靠近立柱。</value></data>
+  <data name="TourMeridianFlipAnglesTitle" xml:space="preserve"><value>翻转角</value></data>
+  <data name="TourMeridianFlipAnglesBody" xml:space="preserve"><value>“限位”卡片上的“子午线以东翻转角”和“子午线以西翻转角”决定目标离子午线多近时赤道仪可以选择使用哪一侧。十五度为一小时。离得更远时，GoTo 结束时配重在下方。</value></data>
+  <data name="TourMeridianGotoSideTitle" xml:space="preserve"><value>GoTo 使用哪一侧</value></data>
+  <data name="TourMeridianGotoSideBody" xml:space="preserve"><value>如果摄影软件替您翻转赤道仪，请选择“正常侧，小幅移动不换侧”。如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您不知道它怎样翻转，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。如果您只做目视观测，或没有软件替您翻转赤道仪，请保留“保持当前侧”。</value></data>
+  <data name="TourMeridianMarginTitle" xml:space="preserve"><value>中天限制和余量</value></data>
+  <data name="TourMeridianMarginBody" xml:space="preserve"><value>配重在上方时，赤道仪只能跟踪目标到中天限制为止，即子午线以西翻转角再加上“中天跟踪限制”。如果剩余的分钟数会少于“与中天限制保持的时间”的值，也就是余量，GoTo 就不使用那一侧。如果有软件替您翻转赤道仪，请把余量设得比软件在子午线后的等待时间加上您的最长曝光时间更长；否则保留 10。等待时间、曝光时间和余量相加，必须小于从子午线到限制的时间，初始为一小时。</value></data>
+  <data name="TourMeridianActionTitle" xml:space="preserve"><value>到达中天限制时会发生什么</value></data>
+  <data name="TourMeridianActionBody" xml:space="preserve"><value>如果没有及时翻转，赤道仪会到达中天限制；只要勾选了“启用限制”，“到达中天限制时”就决定它此时做什么。初始设置为“停止跟踪”；“归位停放”会让它转到停放位置。设为“不处理”，或没有勾选“启用限制”时，它会继续跟踪，望远镜可能撞到立柱，即赤道仪下方的柱子或三脚架。</value></data>
+  <data name="TourMeridianDialTitle" xml:space="preserve"><value>翻转角表盘</value></data>
+  <data name="TourMeridianDialBody" xml:space="preserve"><value>此表盘在赤道仪页面的“仪表”卡片上。指针显示赤道仪指向离子午线多远，有底色的部分是它可以选择使用哪一侧的范围。中间的时间是到达中天限制之前赤道仪还能跟踪多久，下面的文字说明它到那里时做什么。</value></data>
+  <data name="TourMeridianHeadroomTitle" xml:space="preserve"><value>离最近的限制还有多远</value></data>
+  <data name="TourMeridianHeadroomBody" xml:space="preserve"><value>此表盘在“仪表”卡片上，显示赤道仪离最近的限制还有多少度，以及是哪一个限制：例如地平，或某个翻转角。绿色为大于 15 度，黄色为 5 到 15 度，红色为小于 5 度。</value></data>
+  <data name="TourMeridianFlipButtonTitle" xml:space="preserve"><value>自己翻转赤道仪</value></data>
+  <data name="TourMeridianFlipButtonBody" xml:space="preserve"><value>“翻转镜筒偏向”会先询问您，然后让望远镜转到另一侧，并再次指向同一位置。请等目标越过最高点，再看“立柱侧”：“立柱侧: 东”表示配重已经在下方，这时不要翻转。竖起的拇指只表示赤道仪现在可以翻转。大对勾表示正在翻转。</value></data>
+  <data name="TourMeridianNoticeTitle" xml:space="preserve"><value>如果到达了中天限制</value></data>
+  <data name="TourMeridianNoticeBody" xml:space="preserve"><value>这是赤道仪到达中天限制并被停下时您会收到的通知的示例。通知为英文，其中称之为“west hour angle limit”；它就是同一个限制。如果没有人要求翻转，更早会有一条警告说明限制已近。</value></data>
+  <data name="TourMeridianMoreTitle" xml:space="preserve"><value>在哪里可以读到更多</value></data>
+  <data name="TourMeridianMoreBody" xml:space="preserve"><value>帮助中有一节名为“子午线附近 GoTo 使用的一侧”。它以“我应该选哪一项？”开头，并说明怎样弄清您的软件如何翻转，以及翻转不如预期时该怎么做。使用德式赤道仪时，此设置在赤道仪的“设置”页面的“限位”卡片上；选好后请在那里按“保存设置”。如果摄影软件替您翻转赤道仪，请选择“正常侧，小幅移动不换侧”；如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您的软件会翻转，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”。如果没有摄影软件替您翻转赤道仪，或您不明白此设置，请保留“保持当前侧”。</value></data>
   <data name="TourSitesTableTitle" xml:space="preserve"><value>地点列表</value></data>
   <data name="TourSitesTableBody" xml:space="preserve"><value>每个观测地点：名称、坐标（点击可在地图上查看位置）、海拔、地平线点数以及使用它的赤道仪。</value></data>
   <data name="TourSitesRowTitle" xml:space="preserve"><value>编辑和删除</value></data>
@@ -3041,7 +3126,7 @@
   <data name="PmPolarWithheld"><value>模型可疑或位置未确认时不显示极轴误差。</value></data>
   <data name="PmHelpPolarError"><value>± 是两倍标准误差，并计入增加同步次数也无法平均掉的误差，如周期误差和回差（系统误差下限设置）。数值很可能在此范围内。它以真天极为基准。东西方向是天球上的角度：方位螺丝需要转得更多，即该数值除以纬度的余弦（45° 时约为 1.4 倍）。</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>未保存任何停放位置，因此改为停止跟踪。保存一个停放位置后赤道仪才会停放。</value>
+    <value>没有已保存的停放位置，因此改为停止跟踪。若要停放赤道仪，请在此选择 Default，或保存一个停放位置。</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>看门狗已启用 · {0} 停放</value>
@@ -3176,15 +3261,17 @@
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>要修正，请将极轴向{0}移动。然后在 Points 页按“{1}”。</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>要修正，请将极轴向{0}和{1}移动。然后在 Points 页按“{2}”。</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>该检查只比较恒星漂移的快慢，不比较方向；只用一颗星时只检验部分误差。一致是好迹象，但不是证明。</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>已经转过头了：往回转一点</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>已经转过头了：把方位角调节螺丝往回转一点</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>已经转过头了：把高度调节螺丝往回转一点</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>已到本次测量能分辨的极限：重新测量，或就此停止</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度。</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请重新开始该阶段。</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>在此纬度，这么高的星离子午线太近，无法显示高度误差。请在卡片背面降低目标高度，然后按“{0}”重试。</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>赤道仪发生了转向、翻转、移动或停止跟踪，因此测量已结束。请确认它正在跟踪且没有其他程序移动它，然后按“{0}”重试。</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 有一段时间没有发送数据。请检查它是否仍在导星；恢复后测量会继续。</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>自选星以来天空已经转动，因此换了一颗新星。</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动旋钮：“重新测量”会转向一颗新星。</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动方位角调节螺丝：“重新测量”会转向一颗新星。</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>天空已把这颗星带到只能显示不到一半该误差的位置，另一项误差的残余在这个数值中被放大了。请不要据此转动高度调节螺丝：“重新测量”会转向一颗新星。</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>在赤道仪底座上相当于方位角 {0}′。</value></data>
-  <data name="DriftRefraction" xml:space="preserve"><value>此处仅大气折射就可能读作约 {0}′，应用目前还无法判断方向。约 {0}′ 或更小已是此方法能测到的极限，因此高度可能永远不会显示“完成”：到此请按“停止”。</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>此处仅大气折射就可能读作约 {0}′，应用目前还无法判断方向。约 {0}′ 或更小已是此方法能测到的极限，因此高度可能永远不会显示“完成”：到此请按“停止”，它会显示“已到能测量的极限”。</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>方位角尚未“完成”，它的误差混在这个数值里。请先做方位角，之后再复查一次。</value></data>
   <data name="DriftDecOwed" xml:space="preserve"><value>PHD2 的赤纬导星仍处于关闭状态。请改回 {0}。</value></data>
   <data name="DriftDecRestore" xml:space="preserve"><value>改回原设置</value></data>
@@ -3206,28 +3293,28 @@
   <data name="DriftStep2" xml:space="preserve"><value>在 PHD2 中连接导星相机和赤道仪并校准一次。开启 PHD2 的服务器（Tools，Enable Server）。</value></data>
   <data name="DriftStep3" xml:space="preserve"><value>在此连接赤道仪并开启跟踪。</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>按“开始方位角”，查看赤道仪将转向何处，确认没有阻挡后按“转向”。</value></data>
-  <data name="DriftStep5" xml:space="preserve"><value>等待测量完成。只稍微转动方位角调节螺丝，然后按“重新测量”。卡片会提示继续转、反向转，或已经转过头。</value></data>
-  <data name="DriftStep6" xml:space="preserve"><value>重复进行，直到方位角显示“完成”。</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>按“开始高度”，用高度调节螺丝做同样的操作。大气折射限制了高度的测量精度：数值接近卡片给出的值时即可停止。</value></data>
-  <data name="DriftStep8" xml:space="preserve"><value>再测一次方位角，因为转动高度螺丝可能带动方位角。</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>等待测量完成。只稍微转动方位角调节螺丝，然后按“重新测量”。卡片会提示继续转、反向转，或已经转过头。如果提示已到能测量的极限，就不要再转：按“停止”，或按“重新测量”核对。</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>重复进行，直到方位角显示“完成”，或在按“停止”后显示“已到能测量的极限”。</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>按“开始高度”，用高度调节螺丝做同样的操作。大气折射限制了高度的测量精度：卡片提示已到能测量的极限时，按“停止”。</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>再测一次方位角，因为转动高度调节螺丝可能带动方位角。</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>如何判断它在起作用</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>出现以下情况说明正常：</value></data>
   <data name="DriftWorking1" xml:space="preserve"><value>卡片顶部显示 PHD2 正在导星，图表随每一帧增加一个点。</value></data>
   <data name="DriftWorking2" xml:space="preserve"><value>各点贴近拟合直线（误差较大时 R² 接近 1）。</value></data>
-  <data name="DriftWorking3" xml:space="preserve"><value>每次转动螺丝数值都会变化，卡片会给出方向。</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>每次转动调节螺丝数值都会变化，卡片会给出方向。</value></data>
   <data name="DriftWorking4" xml:space="preserve"><value>数值一次比一次小。</value></data>
   <data name="DriftWorking5" xml:space="preserve"><value>什么都不动时连续测两次，结果大致相同。</value></data>
   <data name="DriftWorking6" xml:space="preserve"><value>之后导星只需很小的赤纬修正，长曝光得到圆形星点。</value></data>
-  <data name="DriftWorkingNot" xml:space="preserve"><value>如果数值在各次测量间跳动，或转动螺丝毫无变化，则说明不正常：请检查相机是否对星合焦、三脚架是否稳固、螺丝是否锁紧，然后延长测量时间（卡片背面）。</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>如果数值在各次测量间跳动，或转动调节螺丝毫无变化，则说明不正常：请检查相机是否对星合焦、三脚架是否稳固、调节螺丝是否锁紧，然后延长测量时间（卡片背面）。</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差。转向前会征求确认。应先做这一步。</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>用东方或西方的星测量高度误差。转向前会征求确认。应在方位角之后做。</value></data>
-  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。如果天空已转过很多，会先询问是否转向新的星。</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：PHD2 停止，赤纬导星恢复原样，转向中止。赤道仪不归位，继续跟踪。</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动调节螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。当消息栏提示不要转动调节螺丝，或提示已到能测量的极限时，不要转动，直接按下。如果天空已转过很多，会先询问是否转向新的星。</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：停止其在 PHD2 中启动的导星，赤纬导星恢复原样，转向中止。PHD2 中正在进行的校准不受影响。赤道仪不归位，继续跟踪。数值已到能测量极限的阶段，此后算作完成。</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>赤道仪转向所示的星。请先确认线缆和镜筒不会受阻。</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>结束该阶段，赤道仪不移动。</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>连接 PHD2 并恢复赤纬导星。此后你自己修改过的设置保持不变。</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中或完成。完成表示低于目标精度。</value></data>
-  <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动螺丝前后的测量来判断方向。小到与零无法区分的误差会显示为“已到本次测量能分辨的极限”。“上次测得”表示该数值来自按下“重新测量”之前，或来自已停止或失败的阶段：它不是现在的误差，因此不给出转动方向。</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>每个面板保留该阶段的状态和最后数值：未开始、测量中、调整中、完成或已到能测量的极限。完成表示低于目标精度。数值已到能测量极限的阶段，无论是按“停止”，还是因赤道仪被移动或停止跟踪而结束，都会显示最后这种状态，同样算作完成。</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>上次测量得到的极轴误差大小（角分）。它本身没有方向：卡片通过比较转动调节螺丝前后的测量来判断方向。小到与零无法区分的误差会显示为“已到本次测量能分辨的极限”。“上次测得”表示该数值来自按下“重新测量”之前，或来自已停止或失败的阶段：它不是现在的误差，因此不给出转动方向。</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>漂移图</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>每个点是某一帧中该星的赤纬偏移；穿过它们的直线就是漂移。直线越陡，误差越大。</value></data>
   <data name="PoleClockByEye" xml:space="preserve"><value>按肉眼所见绘制，不是极轴镜中的样子。</value></data>
@@ -3259,9 +3346,9 @@
   <data name="WizardStartOver" xml:space="preserve"><value>重新设置</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>选择其他赤道仪</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>通知</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>本赤道仪的页面和独立窗口上，角标和弹出消息显示哪些通知（任何赤道仪的通知）。“通知”页面和菜单计数保留全部通知。</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>本赤道仪的页面和独立窗口上，角标和弹出消息显示哪些通知（任何赤道仪的通知）。“通知”页面保留全部通知；菜单中有“通知”时，菜单计数也保留全部通知。</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>安全停止，例如到达限位或转动超时。不勾选时，它们不在本赤道仪的页面上显示，也不弹出。</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>未勾选“严重”：本赤道仪的页面和独立窗口将不会为安全停止或赤道仪可能仍在转动的情况显示角标或弹出消息。“通知”页面和菜单仍会显示。</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>未勾选“严重”：本赤道仪的页面和独立窗口将不会为安全停止或赤道仪可能仍在转动的情况显示角标或弹出消息。“通知”页面仍会显示；菜单中有“通知”时，菜单也会显示。</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>某项功能失败，例如转动或连接失败。</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>功能降级或操作被拒绝。只有在服务器设置中同时勾选“以弹出消息显示警告”时才会弹出。</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>值得知道的事项。计入角标，从不弹出。</value></data>
@@ -3277,4 +3364,46 @@
   <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>在之前的某次连接期间，赤道仪的步数计数发生了跳变，例如其控制器重新启动，或用它自带的手控器快速转动时。</value></data>
   <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>在之前的某次连接期间，轴的重新同步（ReSync）重设了赤道仪的步数计数。</value></data>
   <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>在之前的某次连接期间，自动归位根据归位传感器重设了赤道仪的步数计数。</value></data>
+  <data name="GotoSide" xml:space="preserve"><value>子午线附近 GoTo 使用的一侧</value></data>
+  <data name="KeepSideMove" xml:space="preserve"><value>移动小于此值时保持原侧（°）</value></data>
+  <data name="TrackingMargin" xml:space="preserve"><value>与中天限制保持的时间（分钟）</value></data>
+  <data name="GotoSideNormalKeepSmall" xml:space="preserve"><value>正常侧，小幅移动不换侧</value></data>
+  <data name="GotoSideNormal" xml:space="preserve"><value>正常侧</value></data>
+  <data name="GotoSideKeepCurrent" xml:space="preserve"><value>保持当前侧（默认）</value></data>
+  <data name="GotoSideShortest" xml:space="preserve"><value>最短移动</value></data>
+  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>{0}° 或以上的 GoTo（可在下方更改）结束时，配重（杆上的重物）在下方。更短的 GoTo，例如为使目标居中而做的小修正，通常不会换侧。最适合由摄影软件替您做中天翻转的情况：目标越过最高点后，软件会让望远镜转到赤道仪的另一侧。如果软件是通过再次发送同一个 GoTo 来翻转，请改选“正常侧”。</value></data>
+  <data name="GotoSideAboutNormal" xml:space="preserve"><value>GoTo 结束时配重（杆上的重物）在下方，即使是很小的 GoTo 也是如此。如果您的软件通过再次发送同一个 GoTo 来做中天翻转，也就是在目标越过最高点后让望远镜转到赤道仪的另一侧，请选择此项。</value></data>
+  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>只要可能，望远镜就留在赤道仪当前所在的一侧，与以前的版本相同。如果您只做目视观测，或没有摄影软件替您让望远镜转到另一侧，或您不知道是否有软件会这样做，请保留此项。如果有软件会这样做，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="GotoSideAboutShortest" xml:space="preserve"><value>赤道仪走较短的路径到达目标。适合目视观测。不适合在目标越过最高点后替您让望远镜转到另一侧（中天翻转）的摄影软件：它可能会发现无需翻转。</value></data>
+  <data name="GotoSideApplies" xml:space="preserve"><value>此选择只影响子午线以东 {0}° 到以西 {1}° 之间的目标。子午线是从北到南经过天空最高处的线。在其他位置，赤道仪只有一种指向方式。</value></data>
+  <data name="TipGotoSide" xml:space="preserve"><value>子午线是从北到南经过天空最高处的线。在它附近，望远镜可以从赤道仪的任一侧指向目标；此项决定 GoTo 使用哪一侧。“保持当前侧”是默认选项，适合目视观测。如果摄影软件替您做中天翻转（目标越过子午线后让望远镜转到另一侧），请选择“正常侧，小幅移动不换侧”；如果它通过再次发送同一个 GoTo 来翻转，请选择“正常侧”。如果您的软件会翻转，但您不知道它用什么方式，请选择“正常侧，小幅移动不换侧”，并参阅帮助中的“如何知道我的软件怎样翻转？”。</value></data>
+  <data name="TipKeepSideMove" xml:space="preserve"><value>仅在选择“正常侧，小幅移动不换侧”时使用。短于此度数的 GoTo，例如为使目标居中而做的小修正，通常不会改变望远镜在赤道仪的哪一侧。5° 约为十个满月并排的宽度。如果不换侧，赤道仪很快就必须在中天限制处停下，或者目标只能从另一侧到达，那么短的 GoTo 仍会换侧。</value></data>
+  <data name="TipTrackingMargin" xml:space="preserve"><value>配重（杆上的重物）在上方时，赤道仪越过子午线（目标在此处最高）后只能跟踪目标到中天限制为止，即“子午线以西翻转角”加上“中天跟踪限制”。如果剩余时间会少于此分钟数，GoTo 就不使用那一侧；当剩余时间少于此值而还没有要求中天翻转（望远镜转到另一侧）时，会有通知提醒您。如果有软件替您翻转，请把此值设得比软件在子午线后的等待时间加上您的最长曝光时间更长；否则 10 就够了。等待时间、曝光时间和此值相加，必须小于从子午线到中天限制的时间（15° 和 0° 时为一小时）。例如：等待 5，曝光 5，请设为 15；合计 25 分钟。设为 0 时，无论剩余时间多少，GoTo 都可能使用那一侧，也不会有通知提醒您。</value></data>
+  <data name="FieldHelpMore" xml:space="preserve"><value>在帮助中了解更多</value></data>
+  <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>两个翻转角均为 0，因此赤道仪始终无法选择使用哪一侧，此设置不起作用。</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>结束时{1}（{0}）— {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>配重在下方</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>配重在上方</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>赤道仪只能从这一侧指向此目标</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>已要求中天翻转</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>望远镜位于天极，没有可保持的一侧</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>目标位于天极，没有另一侧</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>保持当前侧</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>使用正常侧，如设置页中所选</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>小幅移动，因此保持当前侧</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>望远镜将转到赤道仪的另一侧（中天翻转）：{0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>中天测试</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>告知模拟器它位于一个测试停靠位置，因此其位置会立即跳到那里；开启跟踪；并在 GoTo 对话框中填入子午线以东不远的目标，由您自己按下“转向”。</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>从立柱西侧的停靠位置开始，配重接近水平</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>从立柱东侧的停靠位置开始，配重接近水平</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>目标在子午线以东 10 分钟</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>目标在子午线以东 2 分钟：您观看时它会越过子午线</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>准备测试</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>赤道仪将在 {0} 分钟后到达中天限制，而此操作需要 {1} 分钟。</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>配重（杆上的重物）在上方。“{0}”会让望远镜转到赤道仪的另一侧（中天翻转），并重新指向同一目标：结束时配重在下方，距中天限制还有数小时。赤道仪停下后，请从这里重新开始。</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>先让配重转到下方</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>现在将赤道仪翻转到另一侧，指向同一目标。此时还不会开始采集。</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>这颗星将在 {0} 分钟后到达中天限制，早于测量结束：此阶段最多可能需要 {1} 分钟。请在卡片背面缩短测量时间；或者，如果望远镜到那里为止都不会碰到立柱，请在设置页调大“子午线以西翻转角”。然后按“{2}”重试。</value></data>
 </root>

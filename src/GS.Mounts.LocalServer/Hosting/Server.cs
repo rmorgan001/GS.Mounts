@@ -201,7 +201,7 @@ internal static class Server
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         [.. new[] { Environment.SpecialFolder.CommonProgramFilesX86, Environment.SpecialFolder.CommonProgramFiles }
             .Select(f => Path.Combine(Environment.GetFolderPath(f), "ASCOM", "Telescope", "GSServer"))],
-        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true, files.ReadSlot);
+        drivers, sites, slot => slots[slot].ActiveOrNull?.Layer.Slewing == true, files.ReadSlotOnto);
 
     /// <summary>The mounts this server can drive.</summary>
     public static IReadOnlyList<Abstractions.Drivers.IMountDriverFactory> Drivers() => [new SimulatorDriverFactory(), new SkyWatcherDriverFactory()];
@@ -410,7 +410,7 @@ internal static class Server
             using var phone = new Phone.PhoneAlerts(
                 alerts,
                 new Phone.PhoneRules(PhoneSettings, slot => mounts?[slot].IsRunning == true, Phone.PhoneText.Group,
-                    alerts.LastSaved),
+                    alerts.LastSaved, slot => mounts?[slot].ActiveOrNull?.Layer.Tracking == true),
                 senders, TimeProvider.System, events);
             using var slots = new SlotManager(new SessionServices
             {
@@ -527,7 +527,7 @@ internal static class Server
                 }
             }
 
-            var developer = new DeveloperMenu(choices, location.Overridden);
+            var developer = new DeveloperMenu(choices, location.Overridden || location.SimulateAll);
             using var tray = ShowTray(slots, lifetime, ui?.Address, supportTools, developer, alerts, settings, Warn);
 
             var context = new ComContext(lifetime, slots, monitor, settings, clock, new WindowsProcessTable())

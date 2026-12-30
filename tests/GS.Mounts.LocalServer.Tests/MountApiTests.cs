@@ -18,8 +18,12 @@ using ASCOM.DeviceInterface;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Api.Contracts;
+using GS.Mounts.Core.Astronomy;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
+using GS.Mounts.LocalServer.Sessions;
 using Shouldly;
 using AscomInvalidOperation = ASCOM.InvalidOperationException;
 using AscomNotConnected = ASCOM.NotConnectedException;
@@ -93,6 +97,8 @@ public sealed class MountApiTests : IDisposable
         api.IsConnected.ShouldBeFalse();
         telescope.Connected.ShouldBeTrue();
         _lifetime.Objects.ShouldBe(2);
+        GC.KeepAlive(api);
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -212,6 +218,37 @@ public sealed class MountApiTests : IDisposable
         foreach (var action in refused) Should.Throw<AscomInvalidOperation>(action).Message.ShouldContain("read-only");
         api.GetAxisPosition(1).ShouldBe(90, 1e-4);
         api.AxisStop(1);
+    }
+
+    // Where the guard acts: counterweight up at 18 degrees west, and a target at 19 with the limit at 20.
+    [Fact]
+    public void The_Mount_API_gives_the_same_preview_and_is_a_read()
+    {
+        var api = Connected(s => s with { ControlMode = ControlMode.AscomOnly });
+        var layer = _h.Session().Mount.Layer;
+        layer.Tracking = true;
+        var geometry = new AxisGeometry(layer.Options.Geometry);
+        layer.ReSyncToPark(geometry.Alternate(geometry.PrimaryFromHourAngle(18.0 / 15, 40)));
+        var target = new EquatorialCoordinates(Angles.Normalize24(layer.SiderealTimeHours - 19.0 / 15), 40);
+
+        var side = api.GetGotoSide(target.RightAscensionHours, target.DeclinationDegrees);
+        var refused = api.GetGotoSide(25, 40);
+
+        (side.Side, side.Reason, side.Guarded, side.Problem).ShouldBe(
+            ((int)layer.PreviewSlew(target).Side, "Guard", true, ""));
+        side.Side.ShouldNotBe((int)layer.SideOfPier);
+        (refused.Side, refused.Reason, refused.Guarded, refused.Problem).ShouldBe(
+            (-1, "", false, layer.SlewProblem(new EquatorialCoordinates(25, 40))));
+        layer.Slewing.ShouldBeFalse();
+        // A fork makes no choice between sides.
+        new ApiGotoSide(layer.PreviewSlew(target), german: false).Reason.ShouldBe("");
+        // While the computer sleeps, in the words that a slew is refused with.
+        _h.Session().Suspend();
+        api.GetGotoSide(target.RightAscensionHours, target.DeclinationDegrees).Problem.ShouldBe(
+            Should.Throw<MountSuspendedException>(_h.Session().RequireNotHeld).Message);
+        // Asked as often as a program likes, it does not fill the log.
+        _h.Monitor.Records.ShouldNotContain(record =>
+            record.Method == nameof(IMountApi.GetGotoSide) && record.Type == MonitorType.Information);
     }
 
     [Fact]

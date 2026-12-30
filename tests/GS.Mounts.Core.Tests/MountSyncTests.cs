@@ -80,9 +80,14 @@ public sealed class MountSyncTests
         public MountSync Sync { get; }
 
         public Fixture(AlignmentMode mode = AlignmentMode.GermanPolar, double latitude = 51.5,
-            double? limit = 30, bool? tracking = null)
+            double? limit = 30, bool? tracking = null, double hourAngleLimit = 0,
+            GotoSide gotoSide = GotoSide.KeepCurrent)
         {
-            Geometry = new AxisGeometry(new GeometryOptions(mode, latitude));
+            Geometry = new AxisGeometry(new GeometryOptions(mode, latitude)
+            {
+                HourAngleLimitEastDegrees = hourAngleLimit, HourAngleLimitWestDegrees = hourAngleLimit,
+                GotoSideNearMeridian = gotoSide
+            });
             Tracking = tracking ?? mode != AlignmentMode.AltAz;
             Sync = new MountSync(Geometry, Mount, Mount.Read,
                 operation => { if (Parked) throw new MountParkedException(operation); },
@@ -372,6 +377,31 @@ public sealed class MountSyncTests
         f.Mount.Degrees[1].ShouldBe(150, 1e-3);
         Math.Abs(f.Mount.Degrees[0] - x).ShouldBe(0.75, 1e-3);
         (Angles.Normalize12(f.Reading().RightAscensionHours - target.RightAscensionHours) * 15).ShouldBe(0, 1e-3);
+    }
+
+    // From 2 degrees east of the meridian with the counterweight down to 3 degrees west, inside the limits of 15. The
+    // counterweight-down side there is half a turn away: a sync that took it would put the axes that far out.
+    [Fact]
+    public void A_sync_across_the_meridian_keeps_the_side_whatever_the_option()
+    {
+        foreach (var option in Enum.GetValues<GotoSide>())
+        foreach (var latitude in new[] { 44.0, -44 })
+        {
+            var f = new Fixture(latitude: latitude, limit: null, hourAngleLimit: 15, gotoSide: option);
+            var dec = latitude > 0 ? 20 : -20;
+            var from = f.Geometry.PrimaryFromHourAngle(-2.0 / 15, dec);
+            (f.Mount.Degrees[0], f.Mount.Degrees[1]) = (from.Axis1Degrees, from.Axis2Degrees);
+            f.Geometry.IsCounterweightUp(f.Mount.Position).ShouldBeFalse();
+            var side = f.Geometry.SideOfPier(f.Geometry.MountToApp(f.Mount.Position));
+            var target = At(3.0 / 15, dec);
+
+            f.Sync.ToEquatorial(target, Lst);
+
+            Math.Abs(f.Mount.Degrees[0] - from.Axis1Degrees).ShouldBe(5, 1e-3, $"{option} {latitude}");
+            f.Mount.Degrees[1].ShouldBe(from.Axis2Degrees, 1e-3);
+            f.Geometry.SideOfPier(f.Geometry.MountToApp(f.Mount.Position)).ShouldBe(side);
+            (Angles.Normalize12(f.Reading().RightAscensionHours - target.RightAscensionHours) * 15).ShouldBe(0, 1e-3);
+        }
     }
 
     [Fact]

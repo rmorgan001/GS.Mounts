@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="960" height="600">
+<!-- Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. -->
+<!-- A German mount seen from the north, pointing at one target from each side. 1: counterweight down. 2: up.
+     The help draws this by <use href="...#drawing">, and the colours are then those of the page's theme. Shown as
+     an image, it has the colours after each comma, on a ground of its own. -->
+<g id="drawing">
+<rect width="480" height="300" rx="8" style="fill:var(--well, #0a1114)"/>
+<path d="M240 16V284" style="stroke:var(--line-strong, #34474f);stroke-width:1.5"/>
+<g transform="translate(125 0)">
+<path d="M0 170V250M0 228L-32 256M0 228L32 256" style="fill:none;stroke:var(--mare, #9aa4a6);stroke-width:9;stroke-linecap:round"/>
+<g transform="translate(0 165) rotate(18)">
+<path d="M-62 -66V-122" style="stroke:var(--yellow, #f2c84b);stroke-width:2.5;stroke-dasharray:7 6"/>
+<path d="M-62 0H78" style="stroke:var(--moon, #e8e6df);stroke-width:6"/>
+<rect x="-75" y="-62" width="26" height="118" rx="4" style="fill:var(--moon, #e8e6df)"/>
+<rect x="-78" y="-68" width="32" height="20" rx="3" style="fill:var(--moon, #e8e6df)"/>
+<rect x="65" y="-20" width="26" height="40" rx="4" style="fill:var(--mare, #9aa4a6);stroke:var(--moon, #e8e6df);stroke-width:3"/>
+<circle r="13" style="fill:var(--mare, #9aa4a6)"/>
+<path transform="translate(-62 -137) rotate(-18)" d="M0 -13L3.4 -4.6L12.4 -4L5.5 1.8L7.7 10.5L0 5.7L-7.7 10.5L-5.5 1.8L-12.4 -4L-3.4 -4.6Z" style="fill:var(--yellow, #f2c84b)"/>
+</g>
+<text y="285" text-anchor="middle" style="font-family:var(--font, 'Barlow', 'Segoe UI', sans-serif);font-size:23px;font-weight:600;fill:var(--moon, #e8e6df)">pierEast</text>
+</g>
+<g transform="translate(345 0)">
+<path d="M0 170V250M0 228L-32 256M0 228L32 256" style="fill:none;stroke:var(--mare, #9aa4a6);stroke-width:9;stroke-linecap:round"/>
+<g transform="translate(0 165) rotate(18)">
+<path d="M62 -66V-163" style="stroke:var(--yellow, #f2c84b);stroke-width:2.5;stroke-dasharray:7 6"/>
+<path d="M62 0H-78" style="stroke:var(--moon, #e8e6df);stroke-width:6"/>
+<rect x="49" y="-62" width="26" height="118" rx="4" style="fill:var(--moon, #e8e6df)"/>
+<rect x="46" y="-68" width="32" height="20" rx="3" style="fill:var(--moon, #e8e6df)"/>
+<rect x="-91" y="-20" width="26" height="40" rx="4" style="fill:var(--mare, #9aa4a6);stroke:var(--moon, #e8e6df);stroke-width:3"/>
+<circle r="13" style="fill:var(--mare, #9aa4a6)"/>
+<path transform="translate(62 -178) rotate(-18)" d="M0 -13L3.4 -4.6L12.4 -4L5.5 1.8L7.7 10.5L0 5.7L-7.7 10.5L-5.5 1.8L-12.4 -4L-3.4 -4.6Z" style="fill:var(--yellow, #f2c84b)"/>
+</g>
+<text y="285" text-anchor="middle" style="font-family:var(--font, 'Barlow', 'Segoe UI', sans-serif);font-size:23px;font-weight:600;fill:var(--moon, #e8e6df)">pierWest</text>
+</g>
+<circle cx="30" cy="30" r="17" style="fill:var(--green, #52b788)"/>
+<text x="30" y="38" text-anchor="middle" style="font-family:var(--font, 'Barlow', 'Segoe UI', sans-serif);font-size:23px;font-weight:700;fill:var(--green-ink, #06130d)">1</text>
+<circle cx="266" cy="30" r="17" style="fill:var(--green, #52b788)"/>
+<text x="266" y="38" text-anchor="middle" style="font-family:var(--font, 'Barlow', 'Segoe UI', sans-serif);font-size:23px;font-weight:700;fill:var(--green-ink, #06130d)">2</text>
+</g>
+</svg>

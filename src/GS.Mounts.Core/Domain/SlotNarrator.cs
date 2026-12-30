@@ -72,8 +72,6 @@ public enum MountAnnouncement
     SpiralClear,
     /// <summary>A park position was chosen.</summary>
     ParkChosen,
-    /// <summary>The usual park position was chosen.</summary>
-    ParkChosenUsual,
     /// <summary>A park position was saved.</summary>
     ParkSaved,
     /// <summary>A park position was deleted.</summary>
@@ -178,8 +176,8 @@ public static class VoiceAreas
             or MountAnnouncement.PPecTrainingOn or MountAnnouncement.PPecTrainingOff => VoiceArea.Tracking,
         MountAnnouncement.Parked or MountAnnouncement.Unparked or MountAnnouncement.SlewPark
             or MountAnnouncement.SlewHome or MountAnnouncement.Home or MountAnnouncement.ParkSet
-            or MountAnnouncement.ParkChosen or MountAnnouncement.ParkChosenUsual or MountAnnouncement.ParkSaved
-            or MountAnnouncement.ParkDeleted or MountAnnouncement.AutoHome => VoiceArea.ParkAndHome,
+            or MountAnnouncement.ParkChosen or MountAnnouncement.ParkSaved or MountAnnouncement.ParkDeleted
+            or MountAnnouncement.AutoHome => VoiceArea.ParkAndHome,
         >= MountAnnouncement.MoveUp and <= MountAnnouncement.FlipNorthSouthOff => VoiceArea.HandControl,
         >= MountAnnouncement.GuideNorth and <= MountAnnouncement.PulseRateUsual => VoiceArea.GuidePulses,
         MountAnnouncement.Synced or MountAnnouncement.PierEast or MountAnnouncement.PierWest => VoiceArea.SyncAndPier,

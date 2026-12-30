@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 
 namespace GS.Mounts.LocalServer.Tests;
 
@@ -26,9 +27,15 @@ namespace GS.Mounts.LocalServer.Tests;
 /// It draws nothing: tests watch what the components do, read the page as it now stands, and press its buttons.
 /// </summary>
 #pragma warning disable BL0006 // The render tree types are for renderers, which this is.
-public sealed class TestRenderer(IServiceProvider services)
-    : Renderer(services, services.GetRequiredService<ILoggerFactory>())
+public sealed class TestRenderer : Renderer
 {
+    public TestRenderer(IServiceProvider services) : base(services, services.GetRequiredService<ILoggerFactory>())
+    {
+        // For a page that gives an element the keyboard.
+        if (services.GetService<IJSRuntime>() is { } script)
+            ElementReferenceContext = new WebElementReferenceContext(script);
+    }
+
     private sealed class Host : IComponent
     {
         private RenderHandle _handle;
@@ -58,14 +65,16 @@ public sealed class TestRenderer(IServiceProvider services)
 
     /// <summary>The page as it now stands: its markup, its elements in the order they are met, and its components.</summary>
     public Task<(string Html, IReadOnlyList<Element> Elements, IReadOnlyList<IComponent> Components)> Read() =>
-        Dispatcher.InvokeAsync(() =>
-        {
-            var html = new System.Text.StringBuilder();
-            var elements = new List<Element>();
-            var components = new List<IComponent>();
-            if (_host is not null) Walk(_root, html, elements, components);
-            return (html.ToString(), (IReadOnlyList<Element>)elements, (IReadOnlyList<IComponent>)components);
-        });
+        Dispatcher.InvokeAsync(Now);
+
+    private (string Html, IReadOnlyList<Element> Elements, IReadOnlyList<IComponent> Components) Now()
+    {
+        var html = new System.Text.StringBuilder();
+        var elements = new List<Element>();
+        var components = new List<IComponent>();
+        if (_host is not null) Walk(_root, html, elements, components);
+        return (html.ToString(), elements, components);
+    }
 
     /// <summary>The first component of a kind on the page.</summary>
     public async Task<T> Find<T>() where T : IComponent => (await Read()).Components.OfType<T>().First();
@@ -73,6 +82,15 @@ public sealed class TestRenderer(IServiceProvider services)
     /// <summary>Does what the browser does when an element is pressed, or another event of it happens.</summary>
     public Task Fire(Element element, string name = "onclick", EventArgs? args = null) => Dispatcher.InvokeAsync(() =>
         DispatchEventAsync(element.Handlers[name], new EventFieldInfo(), args ?? new Microsoft.AspNetCore.Components.Web.MouseEventArgs()));
+
+    /// <summary>
+    /// Finds an element on the page as it now stands and does what the browser does when it is pressed, or another
+    /// event of it happens, with no drawing in between. A page that draws itself again on a timer may give its buttons
+    /// new handlers each time, and a press on an element read before that finds none.
+    /// </summary>
+    public Task Press(
+        Func<IReadOnlyList<Element>, Element> find, string name = "onclick", EventArgs? args = null) =>
+        Dispatcher.InvokeAsync(() => Fire(find(Now().Elements), name, args));
 
     private void Walk(int component, System.Text.StringBuilder html, List<Element> elements, List<IComponent> components)
     {

@@ -31,6 +31,11 @@ public sealed class SlewPlanner(
     IAxisActuator mount, Func<AxisPosition> position, TimeProvider time,
     Func<TimeSpan, CancellationToken, bool> pause, SlewOptions options)
 {
+    /// <summary>
+    /// Called in each slew when both axes have been found at rest, before they are sent. It must not throw.
+    /// </summary>
+    internal Action? AtRest { get; set; }
+
     /// <summary>Slews to a goal. Whatever ends a slew early also stops both axes.</summary>
     /// <param name="goal">Where to go.</param>
     /// <param name="cancellationToken">Aborts the slew.</param>
@@ -42,12 +47,14 @@ public sealed class SlewPlanner(
         cancellationToken.ThrowIfCancellationRequested();
         var current = position();
         var target = goal.At(Now(), current, first: true)
-                     ?? throw new SlewException(SlewFailure.Unreachable, "The target is outside the limits of the mount");
+                     ?? throw new SlewException(SlewFailure.Unreachable, LimitWords.Unreachable(goal.Refused));
         try
         {
             StopBoth();
             if (!WaitForStop([true, true], options.CorrectionTimeout, cancellationToken))
                 throw new SlewException(SlewFailure.TimedOut, "The axes did not stop before the slew");
+            AtRest?.Invoke();
+            if (goal.FromRest is { } choose) target = choose(position());
 
             GoTo(Axis.Axis1, target.Axis1Degrees);
             GoTo(Axis.Axis2, target.Axis2Degrees);
@@ -76,7 +83,7 @@ public sealed class SlewPlanner(
             var current = position();
             // Aim where the target will be when this correction finishes.
             var target = goal.At(Now() + lead, current, first: false)
-                         ?? throw new SlewException(SlewFailure.Unreachable, "The target left the limits of the mount");
+                         ?? throw new SlewException(SlewFailure.Unreachable, LimitWords.Left(goal.Refused));
             var error1 = Difference(target.Axis1Degrees, current.Axis1Degrees);
             var error2 = Difference(target.Axis2Degrees, current.Axis2Degrees);
             // An axis that has arrived stays put rather than chasing a moving target.
@@ -150,7 +157,8 @@ public sealed class SlewPlanner(
         }
     }
 
-    private double Precision(Axis axis) =>
+    // How near to its target an axis counts as arrived.
+    internal double Precision(Axis axis) =>
         Math.Max(options.PrecisionDegrees, 2 * 360.0 / mount.StepsPerRevolution(axis));
 
     private DateTime Now() => time.GetUtcNow().UtcDateTime;

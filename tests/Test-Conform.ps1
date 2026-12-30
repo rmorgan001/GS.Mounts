@@ -6,7 +6,9 @@
 .DESCRIPTION
     The direct "conformance <ProgID>" command rejects ProgIDs that end in a number, so the ProgID comes from a
     settings file. The exit code of Conform counts issues as well as errors, so pass or fail is read from the
-    results file (spec section 17). Output goes to out\conform.
+    results file (spec section 17). Output goes to out\conform\<mount type>, or to the folder -Out names there.
+    -GotoSide and -Latitude set the GoTo side near the meridian option and the site's hemisphere for the run
+    (tools\verify.ps1 -ConformSides runs every option in both).
 .NOTES
     Writes to HKCU, the ASCOM Profile and %ProgramData%\GreenSwampMounts, and removes them. Refuses to run where
     the server is already registered or has data, so that it removes nothing it did not add.
@@ -18,7 +20,16 @@ param(
     [string]$Server = (Join-Path $PSScriptRoot '..\src\GS.Mounts.LocalServer\bin\Release\net10.0-windows\win-x64\GS.Mounts.LocalServer.exe'),
     [string]$Conform = "$env:ProgramFiles\ASCOM\ConformU\conformu.exe",
     # Test the server that setup installed (as CI does): it is registered already, and its data folder exists.
-    [switch]$Installed
+    [switch]$Installed,
+    # The GoTo side near the meridian option of the slot, by its name in the code; a mistyped one stops here.
+    [ValidateSet('KeepCurrent', 'Normal', 'NormalKeepSmall', 'Shortest', IgnoreCase = $false)]
+    [string]$GotoSide = 'KeepCurrent',
+    [ValidateRange(-90, 90)]
+    [double]$Latitude = 51.5,
+    # The report's folder under out\conform; the mount type when not given. A plain name, as the folder is emptied.
+    [Alias('Out')]
+    [ValidatePattern('^[\w-]+$')]
+    [string]$OutName
 )
 $ErrorActionPreference = 'Stop'
 if ($Installed) { $Server = "$env:CommonProgramFiles\ASCOM\Telescope\GreenSwampMounts\GS.Mounts.LocalServer.exe" }
@@ -26,7 +37,10 @@ $Server = (Resolve-Path $Server).Path
 $progId = 'ASCOM.GS.Mount1.Telescope'
 $processName = 'GS.Mounts.LocalServer'
 $data = Join-Path $env:ProgramData 'GreenSwampMounts'
-$out = Join-Path (Split-Path $PSScriptRoot -Parent) "out\conform\$MountType"
+if (-not $OutName) { $OutName = $MountType }
+$out = Join-Path (Split-Path $PSScriptRoot -Parent) "out\conform\$OutName"
+# The settings file holds the option's name with a small first letter.
+$savedSide = $GotoSide.Substring(0, 1).ToLowerInvariant() + $GotoSide.Substring(1)
 
 if ($Installed) {
     if (Test-Path "$data\settings.json") { throw "$data\settings.json exists; it is not touched" }
@@ -52,9 +66,10 @@ try {
     New-Item -ItemType Directory $data -Force | Out-Null
     $slot = @{
         slot = 1; driverId = 'Simulator'
-        site = @{ latitudeDegrees = 51.5; longitudeDegrees = -1.5; elevationMetres = 100 }
+        site = @{ latitudeDegrees = $Latitude; longitudeDegrees = -1.5; elevationMetres = 100 }
         # Limits are set, as a German mount with none stops tracking at the meridian.
-        limits = @{ minimumAltitudeDegrees = -90; hourAngleLimitEastDegrees = 20; hourAngleLimitWestDegrees = 20 }
+        limits = @{ minimumAltitudeDegrees = -90; hourAngleLimitEastDegrees = 20; hourAngleLimitWestDegrees = 20
+                    gotoSideNearMeridian = $savedSide }
         driverSettings = @{ mountType = $MountType }
     }
     # Conform slews to hour angles of 9 hours either side, beyond the default travel of a fork.

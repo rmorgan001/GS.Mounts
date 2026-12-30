@@ -16,6 +16,8 @@
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -75,6 +77,184 @@ public sealed class PageSaveTests : IDisposable
 
         Saved.Limits!.MinimumAltitudeDegrees.ShouldBe(10);
         Saved.SyncLimitDegrees.ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_save_of_the_Setup_page_writes_what_the_fields_of_the_three_hold()
+    {
+        _h.Configure(1, s => s with
+        {
+            Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 20 }
+        });
+        void Are(GotoSide side, double move, double margin) =>
+            (Saved.Limits!.GotoSideNearMeridian, Saved.Limits.KeepSideMaxMoveDegrees,
+                Saved.LimitActions.TrackingLimitMarginMinutes).ShouldBe((side, move, margin));
+
+        // Left as they are shown while others change.
+        var view = new SlotSetupViewModel(Setup, 1) { HourAngleEast = "5", TrackingLimit = "4" };
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        (Saved.Limits!.HourAngleLimitEastDegrees, Saved.LimitActions.TrackingLimitDegrees).ShouldBe((5, 4));
+        Are(GotoSide.NormalKeepSmall, 3, 20);
+
+        (view.KeepSideMove, view.TrackingMargin) = ("8", "0");
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Are(GotoSide.NormalKeepSmall, 8, 0);
+
+        // The boxes above them emptied, the rest of the limits go back to their defaults, and these do not.
+        (view.MinimumAltitude, view.HourAngleEast, view.HourAngleWest) = ("", "", "");
+        view.GotoSide = GotoSide.Shortest;
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+        Saved.Limits!.HourAngleLimitEastDegrees.ShouldBe(15);
+        Are(GotoSide.Shortest, 8, 0);
+    }
+
+    [Fact]
+    public void Emptied_limits_do_not_take_away_a_GoTo_side_chosen_since_the_page_was_opened()
+    {
+        _h.Configure(1);
+        var stale = new SlotSetupViewModel(Setup, 1)
+        {
+            MinimumAltitude = "", HourAngleEast = "", HourAngleWest = ""
+        };
+        _h.Settings.UpdateSlot(1, s => s with { Limits = s.Limits! with { GotoSideNearMeridian = GotoSide.Normal } });
+
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings { GotoSideNearMeridian = GotoSide.Normal });
+    }
+
+    // With no limits saved, the page shows the defaults: only what was changed on it is saved over another tab's.
+    [Fact]
+    public void First_limits_of_a_page_do_not_put_back_a_GoTo_side_chosen_since_it_was_opened()
+    {
+        _h.Configure(1, s => s with { Limits = null });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        var other = new SlotSetupViewModel(Setup, 1)
+        {
+            GotoSide = GotoSide.NormalKeepSmall, KeepSideMove = "3", TrackingMargin = "20"
+        };
+        other.Save().ShouldBeTrue(other.ErrorMessage);
+
+        stale.HourAngleEast = "5";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings(-90, 5)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
+        });
+        Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+        (stale.GotoSide, stale.KeepSideMove, stale.TrackingMargin).ShouldBe((GotoSide.NormalKeepSmall, "3", "20"));
+    }
+
+    [Fact]
+    public void A_GoTo_side_chosen_on_the_page_is_saved_over_one_chosen_since_it_was_opened()
+    {
+        _h.Configure(1, s => s with { Limits = null });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 20 }
+        });
+
+        (stale.GotoSide, stale.KeepSideMove, stale.TrackingMargin) = (GotoSide.NormalKeepSmall, "8", "30");
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 8
+        });
+        Saved.LimitActions.TrackingLimitMarginMinutes.ShouldBe(30);
+    }
+
+    // A page opened with no limits saved, and limits saved in another tab since.
+    private SlotSetupViewModel OpenedBefore(LimitSettings saved)
+    {
+        _h.Configure(1, s => s with { Limits = null });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        _h.Settings.UpdateSlot(1, s => s with { Limits = saved });
+        return stale;
+    }
+
+    [Fact]
+    public void Limits_saved_in_another_tab_survive_a_save_that_changed_only_the_GoTo_side()
+    {
+        var stale = OpenedBefore(new LimitSettings(10, 5, 20));
+
+        stale.GotoSide = GotoSide.Normal;
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings(10, 5, 20) { GotoSideNearMeridian = GotoSide.Normal });
+    }
+
+    [Fact]
+    public void Limits_saved_in_another_tab_survive_a_save_that_changed_only_one_flip_angle()
+    {
+        var stale = OpenedBefore(new LimitSettings(10, 5, 20));
+
+        stale.HourAngleWest = "30";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        // The angle changed on both is the page's, and the rest are the other tab's.
+        Saved.Limits.ShouldBe(new LimitSettings(10, 5, 30));
+    }
+
+    [Fact]
+    public void Limits_changed_on_the_page_are_saved_over_those_of_another_tab()
+    {
+        var stale = OpenedBefore(new LimitSettings(10, 5, 20));
+
+        (stale.MinimumAltitude, stale.HourAngleEast) = ("25", "8");
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings(25, 8, 20));
+    }
+
+    [Fact]
+    public void Limits_put_back_to_none_in_another_tab_are_not_brought_back_by_one_flip_angle()
+    {
+        _h.Configure(1, s => s with { Limits = new LimitSettings(10, 5, 20) });
+        var stale = new SlotSetupViewModel(Setup, 1);
+        _h.Settings.UpdateSlot(1, s => s with { Limits = null });
+
+        stale.HourAngleWest = "30";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.Limits.ShouldBe(new LimitSettings { HourAngleLimitWestDegrees = 30 });
+    }
+
+    // A mount always has limit actions, the usual ones if none were saved, so there is always one to compare with.
+    [Fact]
+    public void Limit_actions_saved_in_another_tab_survive_a_save_that_changed_only_the_tracking_limit()
+    {
+        _h.Configure(1);
+        Saved.LimitActions.ShouldBe(new LimitActionSettings());
+        var stale = new SlotSetupViewModel(Setup, 1);
+        var theirs = new LimitActionSettings
+        {
+            Meridian = LimitAction.Nothing, Horizon = LimitAction.Nothing, TrackingLimitMarginMinutes = 20
+        };
+        _h.Settings.UpdateSlot(1, s => s with { LimitActions = theirs });
+
+        stale.TrackingLimit = "4";
+        stale.Save().ShouldBeTrue(stale.ErrorMessage);
+
+        Saved.LimitActions.ShouldBe(theirs with { TrackingLimitDegrees = 4 });
+    }
+
+    [Fact]
+    public void Emptied_limits_with_nothing_else_chosen_are_still_saved_as_none()
+    {
+        _h.Configure(1);
+        var view = new SlotSetupViewModel(Setup, 1)
+        {
+            MinimumAltitude = "", HourAngleEast = "", HourAngleWest = ""
+        };
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Limits.ShouldBeNull();
     }
 
     [Fact]

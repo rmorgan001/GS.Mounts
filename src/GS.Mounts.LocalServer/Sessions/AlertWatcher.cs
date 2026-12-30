@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Globalization;
 using GS.Mounts.Abstractions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
@@ -20,6 +21,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.State;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -136,9 +138,14 @@ public sealed class AlertWatcher : IDisposable
         if (_sites is not null && saved.Site is { Mode: SiteMode.Linked } site && _sites.Resolve(site) is null)
             now[AlertCatalog.SiteMissing(slot)] = new(AlertSeverity.Warning, slot, "Settings",
                 $"{name}'s site no longer exists; choose a site in its setup.");
-        if (session.SiteChangedBy is { } changer)
-            now[AlertCatalog.SiteChanged(slot)] = new(AlertSeverity.Warning, slot, "Settings",
-                $"{name}'s site was changed by {changer}, which gave it a copy of its own.");
+        // Its words change once it has been judged: what is then said is raised, also to a user who has read the first.
+        if (session.SitePushes.Standing is { } push)
+        {
+            var (key, severity) = push.LinkedTo is null
+                ? (AlertCatalog.SiteChanged(slot), AlertSeverity.Warning)
+                : (AlertCatalog.SiteMatched(slot), AlertSeverity.Info);
+            now[key] = new(severity, slot, "Settings", push.Message(slot));
+        }
 
         var phd = session.Phd.Read();
         if (phd.Link == PhdLink.Failed)
@@ -169,15 +176,19 @@ public sealed class AlertWatcher : IDisposable
                 ? $"{name} has reported a low supply voltage; it may stall or reset."
                 : $"{name}'s supply voltage is low; it may stall or reset.");
 
+        AxisPosition? at = null;
         try
         {
-            mount.State.Read();
+            var snapshot = mount.State.Read();
+            at = new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees);
         }
         catch (PositionStaleException)
         {
             now[AlertCatalog.Stale(slot)] = new(AlertSeverity.Warning, slot, "Link",
                 "The position is out of date: the connection to the mount is poor");
         }
+
+        FlipOverdue(slot, mount.Layer, at, now);
 
         if (mount.Snap?.Read() is not { } snap) return;
         foreach (var (port, status) in new[] { (1, snap.Port1), (2, snap.Port2) })
@@ -186,5 +197,21 @@ public sealed class AlertWatcher : IDisposable
                 now[AlertCatalog.Snap(slot, port)] = new(
                     status.Running ? AlertSeverity.Warning : AlertSeverity.Error, slot, "Snap",
                     $"Snap port {port}: {error}");
+    }
+
+    // Raised once, and kept in the words it began with: with the minutes brought up to date it would be told anew each
+    // minute, also to a user who has read it. With no position, the layer answers by what the mount is doing.
+    private void FlipOverdue(int slot, PointingLayer layer, AxisPosition? at, Dictionary<string, Condition> now)
+    {
+        var key = AlertCatalog.FlipOverdue(slot);
+        if (_present.TryGetValue(key, out var told) && layer.FlipStaysOverdue(at))
+            now[key] = told;
+        else if (at is { } there && layer.FlipOverdueMinutes(there) is { } left)
+        {
+            // Rounded up: some time is left, so it is never 0. A margin of 10 minutes still gives 10, as less is left.
+            var minutes = Math.Ceiling(left);
+            now[key] = new(AlertSeverity.Warning, slot, "Mount", string.Create(
+                CultureInfo.InvariantCulture, $"Meridian limit in {minutes:0} min — no flip requested"));
+        }
     }
 }

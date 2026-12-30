@@ -23,6 +23,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.WebUI.ViewModels;
 
@@ -61,6 +62,9 @@ public sealed class SlotSetupViewModel : ObservableObject
     private string _shownAltitude = "";
     private string _shownEast = "";
     private string _shownWest = "";
+    private GotoSide _shownGotoSide;
+    private string _shownKeepSideMove = "";
+    private string _shownTrackingMargin = "";
     private string _shownRa = "";
     private string _shownDec = "";
 
@@ -332,6 +336,12 @@ public sealed class SlotSetupViewModel : ObservableObject
     private bool _positionsSetAside, _positionsLost;
 
     /// <summary>
+    /// The page has another kind of mount than the saved one, whose park positions it does not show. Set park here is
+    /// not offered then: it would be for the saved one, and choose a new position in place of one not shown.
+    /// </summary>
+    public bool PositionsSetAside => _positionsSetAside;
+
+    /// <summary>
     /// Saving removes the mount's park and home positions: they were made for the mount as it was set up before.
     /// </summary>
     public bool PositionsDropped => _positionsLost;
@@ -361,11 +371,19 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>A home position of the mount's own would go too.</summary>
     public bool HomeAtStake => _setup.Get(Slot).HomePosition is not null;
 
-    /// <summary>A limit or the watchdog parks at one of them.</summary>
-    public bool LimitsAtStake => _setup.Get(Slot) is var saved
-                                 && (saved.LimitActions is { Meridian: LimitAction.Park, MeridianPark: not null }
-                                     || saved.LimitActions is { Horizon: LimitAction.Park, HorizonPark: not null }
-                                     || saved.Watchdog.ParkName is not null);
+    /// <summary>A limit or the watchdog parks at one of them. Default is not one of them: it stays.</summary>
+    public bool LimitsAtStake
+    {
+        get
+        {
+            static bool Goes(string? park) => park is not null && !DefaultPark.Is(park);
+            var saved = _setup.Get(Slot);
+            var actions = saved.LimitActions;
+            return actions.Meridian == LimitAction.Park && Goes(actions.MeridianPark)
+                   || actions.Horizon == LimitAction.Park && Goes(actions.HorizonPark)
+                   || Goes(saved.Watchdog.ParkName);
+        }
+    }
 
     /// <summary>Axis travel of the mount's own would go too: its figures are axis angles.</summary>
     public bool TravelAtStake => _setup.Get(Slot).AxisTravel is not null;
@@ -410,11 +428,15 @@ public sealed class SlotSetupViewModel : ObservableObject
         && (saved.DriverId == ExampleSite.SimulatorDriver && ExampleSite.IsReal(_driver)
             || ShownMode != HemisphereTurn.ModeOf(saved));
 
+    // What names Default stays, as Default is worked out for the mount there will be.
     private static SlotSettings WithoutPositions(SlotSettings slot)
     {
-        static LimitAction NotPark(LimitAction action) =>
-            action == LimitAction.Park ? LimitAction.StopTracking : action;
+        static (LimitAction, string?) Left(LimitAction action, string? park) =>
+            DefaultPark.Is(park) ? (action, park)
+            : (action == LimitAction.Park ? LimitAction.StopTracking : action, null);
         var actions = slot.LimitActions;
+        var (meridian, meridianPark) = Left(actions.Meridian, actions.MeridianPark);
+        var (horizon, horizonPark) = Left(actions.Horizon, actions.HorizonPark);
         return slot with
         {
             Park = slot.Park with { Positions = [], Name = null, South = null, Latitude = null },
@@ -423,14 +445,13 @@ public sealed class SlotSetupViewModel : ObservableObject
             AxisTravel = null,
             LimitActions = actions with
             {
-                Meridian = NotPark(actions.Meridian), MeridianPark = null,
-                Horizon = NotPark(actions.Horizon), HorizonPark = null
+                Meridian = meridian, MeridianPark = meridianPark, Horizon = horizon, HorizonPark = horizonPark
             },
-            Watchdog = slot.Watchdog with { ParkName = null }
+            Watchdog = DefaultPark.Is(slot.Watchdog.ParkName) ? slot.Watchdog : slot.Watchdog with { ParkName = null }
         };
     }
 
-    // What the page shows of them is what Save will leave.
+    // What the page shows of them is what Save will leave. Default picked on the page and not saved yet stays too.
     private void FollowPositions()
     {
         var saved = _setup.Get(Slot);
@@ -439,11 +460,13 @@ public sealed class SlotSetupViewModel : ObservableObject
         _positionsSetAside = aside;
         _positionsLost = aside && (saved.Park.Positions.Count > 0 || saved.HomePosition is not null);
         var shown = aside ? WithoutPositions(saved) : saved;
-        ParkNames = [.. shown.Park.Positions.Select(p => p.Name)];
-        ParkName = _shownPark = shown.Park.Name ?? "";
-        (MeridianAction, MeridianPark) = (shown.LimitActions.Meridian, shown.LimitActions.MeridianPark ?? "");
-        (HorizonAction, HorizonPark) = (shown.LimitActions.Horizon, shown.LimitActions.HorizonPark ?? "");
-        WatchdogPark = shown.Watchdog.ParkName ?? "";
+        _parks = shown.Park.Positions;
+        ParkName = _shownPark = DefaultPark.NameOf(shown.Park);
+        if (!DefaultPark.Is(MeridianPark))
+            (MeridianAction, MeridianPark) = (shown.LimitActions.Meridian, shown.LimitActions.MeridianPark ?? "");
+        if (!DefaultPark.Is(HorizonPark))
+            (HorizonAction, HorizonPark) = (shown.LimitActions.Horizon, shown.LimitActions.HorizonPark ?? "");
+        if (!DefaultPark.Is(WatchdogPark)) WatchdogPark = shown.Watchdog.ParkName ?? "";
         // Travel typed meanwhile is for the mount as it is chosen now, and stays.
         var (was, now) = (Travel(aside ? saved.AxisTravel : null), Travel(shown.AxisTravel));
         if ((Axis1Travel, Axis2Lower, Axis2Upper) == was) (Axis1Travel, Axis2Lower, Axis2Upper) = now;
@@ -648,6 +671,51 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string MinimumAltitude { get; set; } = "";
     public string HourAngleEast { get; set; } = "";
     public string HourAngleWest { get; set; } = "";
+
+    /// <summary>Which side of the pier a GoTo near the meridian ends on.</summary>
+    public GotoSide GotoSide { get; set; }
+
+    /// <summary>The options, in the order they are offered.</summary>
+    public static IReadOnlyList<GotoSide> GotoSides { get; } =
+        [GotoSide.NormalKeepSmall, GotoSide.Normal, GotoSide.KeepCurrent, GotoSide.Shortest];
+
+    /// <summary>Degrees across the sky below which a GoTo keeps the side, as typed.</summary>
+    public string KeepSideMove { get; set; } = "";
+
+    /// <summary>
+    /// <see cref="KeepSideMove"/> for a sentence on the page: the saved move while the box holds none that can be used.
+    /// </summary>
+    public string KeepSideMoveNamed =>
+        UsableMove is { } degrees ? MoveNamed(degrees) : _shownKeepSideMove;
+
+    /// <summary>A move that keeps the side, as a sentence on the page names it.</summary>
+    public static string MoveNamed(double degrees) => Text(degrees);
+
+    // The move as typed, or null if it is not a number in its range.
+    private double? UsableMove =>
+        double.TryParse(KeepSideMove, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees)
+        && degrees is >= LimitSettings.SmallestKeepSideMove and <= LimitSettings.LargestKeepSideMove
+            ? degrees
+            : null;
+
+    /// <summary>Minutes a GoTo keeps clear of the meridian limit, as typed.</summary>
+    public string TrackingMargin { get; set; } = "";
+
+    /// <summary>The mount type on the page is German equatorial, the only one with a side to choose.</summary>
+    public bool German => ShownMode == AlignmentMode.GermanPolar;
+
+    /// <summary>The move that keeps the side means something: the mount and the option chosen both use it.</summary>
+    public bool KeepSideMoveUsed => German && GotoSide == GotoSide.NormalKeepSmall;
+
+    /// <summary>Both flip angles are 0, so that a GoTo never has a choice of side.</summary>
+    public bool NoFlipAngles => NeverAChoice(Angle(HourAngleEast), Angle(HourAngleWest));
+
+    /// <summary>With these flip angles a GoTo never has a choice of side.</summary>
+    public static bool NeverAChoice(double? east, double? west) => east == 0 && west == 0;
+
+    private static double? Angle(string typed) =>
+        double.TryParse(typed, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees) ? degrees : null;
+
     public string SyncLimit { get; set; } = "";
 
     /// <summary>A sync to coordinates across the meridian is refused.</summary>
@@ -662,11 +730,11 @@ public sealed class SlotSetupViewModel : ObservableObject
     public string TrackingLimit { get; set; } = "0";
     /// <summary>At the meridian limit.</summary>
     public LimitAction MeridianAction { get; set; }
-    /// <summary>The park position for it, or empty.</summary>
+    /// <summary>The park position for it, "Default" for the built-in one, or empty.</summary>
     public string MeridianPark { get; set; } = "";
     /// <summary>At the horizon limit.</summary>
     public LimitAction HorizonAction { get; set; }
-    /// <summary>The park position for it, or empty.</summary>
+    /// <summary>The park position for it, "Default" for the built-in one, or empty.</summary>
     public string HorizonPark { get; set; } = "";
     /// <summary>Slews below the horizon limit are refused.</summary>
     public bool HorizonLimitsSlews { get; set; } = true;
@@ -719,28 +787,46 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>The rates for the dashboard's direction buttons, in degrees a second.</summary>
     public List<string> MoveRates { get; } = [.. Enumerable.Repeat("", SlotSettings.MoveRateCount)];
 
-    public string ParkName { get; set; } = "";
+    /// <summary>The name of the park position chosen; "Default" for the built-in one.</summary>
+    public string ParkName { get; set; } = DefaultPark.Name;
 
     /// <summary>
     /// Takes up saved park positions that have changed, leaving whatever else is being edited. A choice not yet
-    /// saved stays if its position does.
+    /// saved stays if its position does, and Default always does.
     /// </summary>
-    public void RefreshParks()
+    /// <param name="taken">The choice shown has been used: the saved one is shown now, whatever it was.</param>
+    public void RefreshParks(bool taken = false)
     {
         var latest = _setup.Get(Slot);
         if (_positionsSetAside) latest = WithoutPositions(latest);
-        var park = latest.Park;
-        ParkNames = [.. park.Positions.Select(p => p.Name)];
-        // A position renamed or deleted: the limit's choice is as saved, which a rename has carried over.
-        if (MeridianPark.Length > 0 && !ParkNames.Contains(MeridianPark))
-            MeridianPark = latest.LimitActions.MeridianPark ?? "";
-        if (HorizonPark.Length > 0 && !ParkNames.Contains(HorizonPark))
-            HorizonPark = latest.LimitActions.HorizonPark ?? "";
-        var saved = park.Name ?? "";
-        if (ParkName == _shownPark || (ParkName.Length > 0 && !ParkNames.Contains(ParkName))) ParkName = saved;
-        _shownPark = saved;
+        _parks = latest.Park.Positions;
+        // A position renamed or deleted: the choice is as saved, which a rename has carried over.
+        string Kept(string shown, string? saved) =>
+            shown.Length == 0 || DefaultPark.Is(shown) || ParkNames.Contains(shown) ? shown : saved ?? "";
+        MeridianPark = Kept(MeridianPark, latest.LimitActions.MeridianPark);
+        HorizonPark = Kept(HorizonPark, latest.LimitActions.HorizonPark);
+        WatchdogPark = Kept(WatchdogPark, latest.Watchdog.ParkName);
+        var chosen = DefaultPark.NameOf(latest.Park);
+        ParkName = taken || ParkName == _shownPark ? chosen : Kept(ParkName, chosen);
+        _shownPark = chosen;
     }
-    public IReadOnlyList<string> ParkNames { get; private set; } = [];
+
+    private IReadOnlyList<ParkPosition> _parks = [];
+
+    /// <summary>The names of the saved positions alone, without Default.</summary>
+    public IReadOnlyList<string> ParkNames => [.. _parks.Select(p => p.Name)];
+
+    /// <summary>
+    /// The park positions to choose from: Default first, where it is for the mount type and the site on the page, then
+    /// the saved ones.
+    /// </summary>
+    public IReadOnlyList<ParkChoice> ParkChoices =>
+        DefaultPark.Choices(_parks, DefaultPark.Position(ShownMode, ShownLatitude));
+
+    // The chosen saved site's latitude, or the one in the boxes; null while there is none that can be used.
+    private double? ShownLatitude =>
+        (Chosen?.LatitudeDeg ?? PlaceOrNull()?.Latitude) is { } latitude and >= -90 and <= 90 ? latitude : null;
+
     public bool TrackAfterUnpark { get; set; }
     public ControlMode ControlMode { get; set; }
 
@@ -789,7 +875,7 @@ public sealed class SlotSetupViewModel : ObservableObject
     /// <summary>What it does then.</summary>
     public GoneAction WatchdogAction { get; set; }
 
-    /// <summary>The saved park position it parks at; empty is the one chosen for the slot.</summary>
+    /// <summary>The park position it parks at, saved or "Default"; empty is the one chosen for the slot.</summary>
     public string WatchdogPark { get; set; } = "";
 
     /// <summary>Minutes before it acts that it warns, as typed.</summary>
@@ -921,12 +1007,15 @@ public sealed class SlotSetupViewModel : ObservableObject
         if (s.Limits is null && s.DriverId is null) MinimumAltitude = _shownAltitude = HorizonOffered;
         HourAngleEast = _shownEast = Text(limits.HourAngleLimitEastDegrees);
         HourAngleWest = _shownWest = Text(limits.HourAngleLimitWestDegrees);
+        GotoSide = _shownGotoSide = limits.GotoSideNearMeridian;
+        KeepSideMove = _shownKeepSideMove = Text(limits.KeepSideMaxMoveDegrees);
         SyncLimit = Text(s.SyncLimitDegrees);
         NoSyncPastMeridian = s.NoSyncPastMeridian;
         _lastSyncLimit = SyncLimit.Length > 0 ? SyncLimit : "30";
         var actions = s.LimitActions;
         LimitsOn = actions.On;
         TrackingLimit = Text(actions.TrackingLimitDegrees);
+        TrackingMargin = _shownTrackingMargin = Text(actions.TrackingLimitMarginMinutes);
         (MeridianAction, MeridianPark) = (actions.Meridian, actions.MeridianPark ?? "");
         (HorizonAction, HorizonPark) = (actions.Horizon, actions.HorizonPark ?? "");
         HorizonLimitsSlews = actions.HorizonLimitsSlews;
@@ -965,8 +1054,8 @@ public sealed class SlotSetupViewModel : ObservableObject
         GuideRateDec = _shownDec = Percent(s.GuideRates?.DeclinationDegreesPerSecond ?? Sidereal / 2);
         Show(s.MoveRates);
         Show(s.GuidePulses);
-        ParkName = _shownPark = s.Park.Name ?? "";
-        ParkNames = [.. s.Park.Positions.Select(p => p.Name)];
+        ParkName = _shownPark = DefaultPark.NameOf(s.Park);
+        _parks = s.Park.Positions;
         TrackAfterUnpark = s.Park.TrackAfterUnpark;
         ControlMode = s.ControlMode;
         Show(s.Health);
@@ -1014,12 +1103,22 @@ public sealed class SlotSetupViewModel : ObservableObject
         if (_loaded is not { IsConfigured: true } loaded || _asShown is not { } shown || ThreeWay.Same(latest, loaded))
             return Edited(latest);
         var typed = Edited(loaded);
-        var next = ThreeWay.Merge(shown, typed, latest, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
+        // No limits saved are the defaults the page shows: with those to compare, a limit changed on this page does not
+        // take with it the others, saved elsewhere since.
+        var (was, now) = typed.Limits is null || ThreeWay.Same(shown.Limits, typed.Limits)
+            ? (shown, latest)
+            : (WithLimits(shown), WithLimits(latest));
+        var next = ThreeWay.Merge(was, typed, now, nameof(SlotSettings.Transport), nameof(SlotSettings.Site),
             nameof(SlotSettings.AxisTravel), nameof(SlotSettings.GuideRates));
+        // Boxes emptied here do not take away a GoTo side chosen elsewhere since.
+        if (next.Limits is null) next = next with { Limits = SideAlone(latest.Limits) };
         // One driver's settings mean nothing to another.
         if (typed.DriverId != shown.DriverId) return next with { DriverSettings = typed.DriverSettings };
         return latest.DriverId != shown.DriverId ? next with { DriverSettings = latest.DriverSettings } : next;
     }
+
+    private static SlotSettings WithLimits(SlotSettings slot) =>
+        slot with { Limits = slot.Limits ?? new LimitSettings() };
 
     // What is read once, at the connection.
     private static IEnumerable<string> Waiting(SlotSettings before, SlotSettings after)
@@ -1089,8 +1188,12 @@ public sealed class SlotSetupViewModel : ObservableObject
             if (_sites is null) throw new InvalidOperationException("There are no saved sites here");
             var own = OwnSite() ?? throw new FormatException("A latitude and longitude are needed");
             var seen = own.WithHorizonOf(_sites.OwnCopy(_setup.Get(Slot).Site)).Horizon;
+            // A name that a program's push gave is nobody's choice, so nobody is asked for another if it is taken.
+            var name = PushedSiteName.Is(SiteName)
+                ? PushedSiteName.Unused(SiteName, _sites.GetAll().Select(s => s.Name))
+                : SiteName;
             var made = _sites.Create(new SiteInput(
-                SiteName, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC, seen));
+                name, own.LatitudeDeg, own.LongitudeDeg, own.ElevationM, own.TemperatureC, seen));
             _choice = made.Id.ToString(CultureInfo.InvariantCulture);
             if (Save()) return true;
             // The slot would not take it, so there is nothing to keep it for.
@@ -1132,6 +1235,30 @@ public sealed class SlotSetupViewModel : ObservableObject
         }
     }
 
+    // Limits with the GoTo side and its small move as this page has them. What the page does not show, or shows as it
+    // was loaded, is as saved now. So is a move that cannot be used in a greyed box, where nobody could put it right.
+    private LimitSettings WithSide(LimitSettings limits, LimitSettings? saved)
+    {
+        saved ??= new LimitSettings();
+        return limits with
+        {
+            GotoSideNearMeridian = German && GotoSide != _shownGotoSide ? GotoSide : saved.GotoSideNearMeridian,
+            KeepSideMaxMoveDegrees = KeepSideMoveUsed && KeepSideMove != _shownKeepSideMove
+                                     && (!NoFlipAngles || UsableMove is not null)
+                ? Number(KeepSideMove, "Keep the side for moves under")
+                : saved.KeepSideMaxMoveDegrees
+        };
+    }
+
+    // Limits with every other box emptied: none are saved, unless a GoTo side or its small move has been chosen, which
+    // is kept with the defaults of the rest.
+    private LimitSettings? SideAlone(LimitSettings? saved)
+    {
+        var unchosen = new LimitSettings();
+        var kept = WithSide(unchosen, saved);
+        return kept == unchosen ? null : kept;
+    }
+
     // The boxes laid over the settings as they are now: the mount may have parked since the page was opened.
     private SlotSettings Edited(SlotSettings latest)
     {
@@ -1139,18 +1266,26 @@ public sealed class SlotSetupViewModel : ObservableObject
         SlotSite? site = IsLinked
             ? SlotSite.LinkedTo(int.Parse(_choice, CultureInfo.InvariantCulture))
             : OwnSite() is { } own ? SlotSite.Of(own.WithHorizonOf(_sites?.OwnCopy(latest.Site))) : null;
+        // The same values typed in another form change nothing: the site keeps what the boxes do not show, the saved
+        // site it came from among it.
+        if (site?.Custom is { } typed && latest.Site?.Custom == typed) site = latest.Site;
 
         var altitude = Optional(MinimumAltitude, "Horizon limit");
         var east = Optional(HourAngleEast, "Flip Angle East of meridian");
         var west = Optional(HourAngleWest, "Flip Angle West of meridian");
+        var side = SideAlone(latest.Limits);
         // Defaults left on show are not choices.
         var untouched = latest.Limits is null && !SettingUp(latest, DriverId) && MinimumAltitude == _shownAltitude
-                        && HourAngleEast == _shownEast && HourAngleWest == _shownWest;
+                        && HourAngleEast == _shownEast && HourAngleWest == _shownWest && side is null;
         var unchosen = new LimitSettings();
-        var limits = untouched || (altitude is null && east is null && west is null)
-            ? null
-            : new LimitSettings(altitude ?? NoAltitudeLimit, east ?? unchosen.HourAngleLimitEastDegrees,
-                west ?? unchosen.HourAngleLimitWestDegrees);
+        var limits = untouched ? null
+            : altitude is null && east is null && west is null ? side
+            : WithSide((latest.Limits ?? unchosen) with
+            {
+                MinimumAltitudeDegrees = altitude ?? NoAltitudeLimit,
+                HourAngleLimitEastDegrees = east ?? unchosen.HourAngleLimitEastDegrees,
+                HourAngleLimitWestDegrees = west ?? unchosen.HourAngleLimitWestDegrees
+            }, latest.Limits);
 
         var one = Optional(Axis1Travel, "Axis 1 travel");
         var low = Optional(Axis2Lower, "Axis 2 lower travel");
@@ -1243,13 +1378,16 @@ public sealed class SlotSetupViewModel : ObservableObject
                 MeridianPark = MeridianPark.Length == 0 ? null : MeridianPark,
                 Horizon = HorizonAction,
                 HorizonPark = HorizonPark.Length == 0 ? null : HorizonPark,
-                HorizonLimitsSlews = HorizonLimitsSlews
+                HorizonLimitsSlews = HorizonLimitsSlews,
+                TrackingLimitMarginMinutes = German && TrackingMargin != _shownTrackingMargin
+                    ? Number(TrackingMargin, "Keep clear of the meridian limit by")
+                    : latest.LimitActions.TrackingLimitMarginMinutes
             },
             AxisTravel = travel,
             GuideRates = rates,
             Park = latest.Park with
             {
-                Name = ParkName == _shownPark ? latest.Park.Name : ParkName.Length == 0 ? null : ParkName,
+                Name = ParkName == _shownPark ? latest.Park.Name : DefaultPark.Stored(ParkName),
                 TrackAfterUnpark = TrackAfterUnpark
             },
             ControlMode = ControlMode,

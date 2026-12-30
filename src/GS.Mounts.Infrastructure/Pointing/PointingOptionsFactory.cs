@@ -36,21 +36,25 @@ public static class PointingOptionsFactory
     {
         var site = slot.Site?.Custom?.ToObservingSite()
                    ?? throw new SettingsException($"{SlotLabel.ChooserName(slot.Slot)} has no observing site \u2014 open Setup");
+        var limits = slot.Limits ?? Unchosen;
         var geometry = Travel(new GeometryOptions(mode, site.LatitudeDegrees)
         {
             NorthernDeclinationMirrored = northernDeclinationMirrored,
-            HourAngleLimitEastDegrees = (slot.Limits ?? Unchosen).HourAngleLimitEastDegrees,
-            HourAngleLimitWestDegrees = (slot.Limits ?? Unchosen).HourAngleLimitWestDegrees
+            HourAngleLimitEastDegrees = limits.HourAngleLimitEastDegrees,
+            HourAngleLimitWestDegrees = limits.HourAngleLimitWestDegrees,
+            GotoSideNearMeridian = limits.GotoSideNearMeridian,
+            KeepSideMaxMoveDegrees = limits.KeepSideMaxMoveDegrees
         }, slot.AxisTravel);
         var axes = new AxisGeometry(geometry);
+        // By the type the driver reports, which the saved one may not agree with.
+        var usualPark = DefaultPositions.Park(axes);
         var options = new PointingOptions
         {
             Geometry = geometry,
             Site = site,
             Capabilities = capabilities.Limited(slot.Can),
             HomePosition = slot.HomePosition ?? DefaultPositions.Home(axes),
-            ParkPosition = slot.Park.Positions.FirstOrDefault(p => p.Name == slot.Park.Name)?.Position
-                           ?? DefaultPositions.Park(axes),
+            ParkPosition = DefaultPark.Find(slot.Park, slot.Park.Name, usualPark) ?? usualPark,
             AtPark = slot.Park.AtPark,
             TrackAfterUnpark = slot.Park.TrackAfterUnpark,
             SyncLimitDegrees = slot.SyncLimitDegrees,
@@ -76,8 +80,8 @@ public static class PointingOptionsFactory
         }
         var actions = slot.LimitActions;
         // A position deleted since it was chosen leaves the mount only stopping, as GSServer does.
-        LimitPark? Park(string? name) => slot.Park.Positions.FirstOrDefault(p => p.Name == name) is { } at
-            ? new LimitPark(at.Name, at.Position)
+        LimitPark? Park(string? name) => name is not null && DefaultPark.Find(slot.Park, name, usualPark) is { } at
+            ? new LimitPark(DefaultPark.Is(name) ? DefaultPark.Name : name, at, Usual: DefaultPark.Is(name))
             : null;
         options = options with
         {
@@ -89,6 +93,7 @@ public static class PointingOptionsFactory
             Slew = options.Slew with { PrecisionDegrees = slot.GotoPrecisionDegrees },
             LimitsOn = actions.On,
             TrackingLimitDegrees = actions.TrackingLimitDegrees,
+            TrackingLimitMarginMinutes = actions.TrackingLimitMarginMinutes,
             MeridianAction = actions.Meridian,
             MeridianPark = Park(actions.MeridianPark),
             HorizonAction = actions.Horizon,

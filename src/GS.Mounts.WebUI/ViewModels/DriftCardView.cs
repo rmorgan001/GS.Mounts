@@ -59,33 +59,88 @@ public sealed record DriftPlotView(
          HighArcseconds > LowArcseconds ? (HighArcseconds - arcseconds) / (HighArcseconds - LowArcseconds) * height : height / 2);
 }
 
+/// <summary>What the card's message bar is about: each kind has its own icon, colour and way of saying it.</summary>
+public enum DriftBarKind
+{
+    /// <summary>The stage goes on by itself.</summary>
+    Working,
+    /// <summary>It waits for the person.</summary>
+    YourTurn,
+    /// <summary>It waits for PHD2, and nothing moves.</summary>
+    Paused,
+    /// <summary>It could not go on.</summary>
+    Ended,
+    /// <summary>The stage is done, or none runs and both are done or as near as can be measured.</summary>
+    Done
+}
+
+/// <summary>The buttons of the card that can be the one to press next. Stop never is.</summary>
+public enum DriftButton
+{
+    /// <summary>Start azimuth.</summary>
+    StartAzimuth,
+    /// <summary>Start altitude.</summary>
+    StartAltitude,
+    /// <summary>Slew, which answers the question before a slew.</summary>
+    Slew,
+    /// <summary>Measure again.</summary>
+    MeasureAgain
+}
+
 /// <summary>What the drift card says and allows, worked out from the state the server gives it.</summary>
 public static class DriftCardView
 {
     /// <summary>A stage may be started: nothing is running or waiting, and the last stage has done with PHD2.</summary>
     public static bool CanStart(DriftState state) => !state.Running && !state.Ending;
 
-    /// <summary>The knob has been turned and the stage can measure again.</summary>
-    public static bool CanMeasureAgain(DriftState state) => state.Phase == DriftPhase.Adjusting;
+    /// <summary>The knob has been turned and the stage, which nobody has stopped, can measure again.</summary>
+    public static bool CanMeasureAgain(DriftState state) => state is { Phase: DriftPhase.Adjusting, Ending: false };
+
+    /// <summary>
+    /// The stage was stopped and has nothing more to say, but PHD2 is still being put back as it was. One that is done
+    /// or has failed says that instead.
+    /// </summary>
+    public static bool PuttingBack(DriftState state) =>
+        state.Ending && state.Phase is not (DriftPhase.Done or DriftPhase.Failed);
 
     /// <summary>A stage is running, waiting for a confirmation or paused, so Stop ends it.</summary>
     public static bool CanStop(DriftState state) => state.Running;
 
     /// <summary>The slew is waiting for the person to confirm it.</summary>
-    public static bool Confirming(DriftState state) => state.Phase == DriftPhase.AwaitingConfirm && state.Target is not null;
+    public static bool Confirming(DriftState state) =>
+        state is { Phase: DriftPhase.AwaitingConfirm, Target: not null, Ending: false };
 
-    /// <summary>The error is known and under the target accuracy, which the readout shows in green.</summary>
+    /// <summary>
+    /// The error that stands now. While a stopped stage is put back there is none: its figure is then the last one.
+    /// </summary>
+    public static double? PresentError(DriftState state) => PuttingBack(state) ? null : state.ErrorArcminutes;
+
+    /// <summary>The last figure there is, for when none stands now.</summary>
+    public static double? LastError(DriftState state) => state.ErrorArcminutes ?? state.LastErrorArcminutes;
+
+    /// <summary>The readout is green: the stage is done, by a figure that need not be checked.</summary>
+    public static bool ShownAsGood(DriftState state, DriftSettings settings) =>
+        state.Phase == DriftPhase.Done && UnderTarget(state, settings) && !DoneOnAStarThatShowedTooLittle(state);
+
+    /// <summary>The error is known and under the target accuracy.</summary>
     public static bool UnderTarget(DriftState state, DriftSettings settings) =>
         state.ErrorArcminutes is { } error
         && error + (state.RefractionArcminutes ?? 0) < settings.TargetAccuracyArcminutes;
 
     /// <summary>
+    /// The stage waits for the knob with a figure under the target, which was too noisy to end it: there is nothing to
+    /// turn, and the figure is to be measured again. Not so once it is as near as can be measured, when Stop will do
+    /// too: in poor seeing that lasts it would be measured again for ever.
+    /// </summary>
+    public static bool UnderTargetButNotDone(DriftState state, DriftSettings settings) =>
+        state.Phase == DriftPhase.Adjusting && UnderTarget(state, settings) && !state.AsNearAsCanBeMeasured;
+
+    /// <summary>
     /// Which way to turn is worth saying: not once under the target, nor once the figure is as small as refraction
-    /// lets it be told.
+    /// lets it be told, nor of a stage that has been stopped.
     /// </summary>
     public static bool Advises(DriftState state, DriftSettings settings) =>
-        state.Advice is not null && !UnderTarget(state, settings)
-        && !(state.ErrorArcminutes <= state.RefractionArcminutes);
+        state.Advice is not null && !PuttingBack(state) && !UnderTarget(state, settings) && !state.LostInRefraction;
 
     /// <summary>A stage's last error, as the panel shows it, or null before there is one.</summary>
     public static string? Error(DriftStageState stage) => stage.ErrorArcminutes is { } e ? Arcminutes(e) : null;
@@ -97,14 +152,49 @@ public static class DriftCardView
     public static string Hms(double hours) =>
         TimeSpan.FromHours(((hours % 24) + 24) % 24).ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture);
 
-    /// <summary>The resource key of the words for a phase.</summary>
-    public static string PhaseKey(DriftPhase phase) => "DriftPhase" + phase;
+    /// <summary>
+    /// The resource key of the words for the phase. While adjusting they name the stage's knob, and after a result with
+    /// nothing before it to be compared with, they say that it may be turned either way. With the figure as near as can
+    /// be measured they turn nothing.
+    /// </summary>
+    public static string PhaseKey(DriftState state) =>
+        state.Phase != DriftPhase.Adjusting ? "DriftPhase" + state.Phase
+        : state.AsNearAsCanBeMeasured ? "DriftPhaseAdjustingAsNear"
+        : ForStage(NothingToCompare(state) ? "DriftPhaseAdjustingFirst" : "DriftPhaseAdjusting", state.Stage);
+
+    // The figure stands and came with no advice. Once Measure again is pressed the advice goes too, but the figure is
+    // then the last one.
+    private static bool NothingToCompare(DriftState state) =>
+        state.Advice is null && state.LastErrorArcminutes is null;
+
+    /// <summary>
+    /// The key of a text that names the knob to turn: each stage has a sentence of its own, since the knob's name
+    /// cannot be dropped into one sentence in every language.
+    /// </summary>
+    public static string ForStage(string key, DriftStage? stage) =>
+        key + (stage == DriftStage.Altitude ? "Altitude" : "Azimuth");
 
     /// <summary>The key for a note, or null when there is nothing to say.</summary>
-    public static string? NoteKey(DriftNote note) => note == DriftNote.None ? null : "DriftNote" + note;
+    public static string? NoteKey(DriftNote note, DriftStage? stage) => note switch
+    {
+        DriftNote.None => null,
+        DriftNote.StarShowsTooLittle => ForStage("DriftNote" + note, stage),
+        _ => "DriftNote" + note
+    };
 
     /// <summary>The key for a nudge answer.</summary>
-    public static string AdviceKey(NudgeAdvice advice) => "DriftAdvice" + advice;
+    public static string AdviceKey(NudgeAdvice advice, DriftStage? stage) =>
+        // The one that turns nothing names no knob.
+        advice == NudgeAdvice.AsNearAsMeasured ? "DriftAdvice" + advice : ForStage("DriftAdvice" + advice, stage);
+
+    /// <summary>
+    /// The key of Measure again's tooltip, which names the knob while a stage runs, unless none is to be turned.
+    /// </summary>
+    public static string MeasureAgainHintKey(DriftState state, DriftSettings settings) =>
+        state is not { Running: true, Ending: false, Stage: { } stage } ? "HintDriftMeasureAgain"
+        : state.Note == DriftNote.StarShowsTooLittle ? "HintDriftMeasureAgainFresh"
+        : UnderTargetButNotDone(state, settings) || state.AsNearAsCanBeMeasured ? "HintDriftMeasureAgainCheck"
+        : ForStage("HintDriftMeasureAgain", stage);
 
     /// <summary>The key for a stage's status.</summary>
     public static string StatusKey(DriftStatus status) => "DriftStatus" + status;
@@ -112,7 +202,75 @@ public static class DriftCardView
     /// <summary>The key for PHD2's link.</summary>
     public static string LinkKey(DriftPhdLink link) => "DriftPhd" + link;
 
-    /// <summary>A note that the person can act on at once, and so is shown as a warning rather than as information.</summary>
-    public static bool IsProblem(DriftNote note) => note is not (DriftNote.None or DriftNote.LargeError or DriftNote.Noisy or DriftNote.TargetMoved
-        or DriftNote.StarShowsTooLittle);
+    /// <summary>The key of what stands in the place of the figure when there is none.</summary>
+    public static string NoFigureKey(DriftState state) =>
+        state.Stage is null && !state.Running ? "DriftReadoutNone" : "DriftReadoutNoFigure";
+
+    /// <summary>What the message bar is about.</summary>
+    public static DriftBarKind BarKind(DriftState state) => state.Phase switch
+    {
+        _ when PuttingBack(state) => DriftBarKind.Working,
+        _ when DoneOnAStarThatShowedTooLittle(state) => DriftBarKind.YourTurn,
+        DriftPhase.Idle => BothDone(state) ? DriftBarKind.Done : DriftBarKind.YourTurn,
+        DriftPhase.AwaitingConfirm or DriftPhase.Adjusting => DriftBarKind.YourTurn,
+        DriftPhase.Paused => DriftBarKind.Paused,
+        DriftPhase.Failed => DriftBarKind.Ended,
+        DriftPhase.Done => DriftBarKind.Done,
+        _ => DriftBarKind.Working
+    };
+
+    /// <summary>The bar's icon, by its name in <c>MenuIcon</c>: each kind's has a shape of its own.</summary>
+    public static string BarIcon(DriftBarKind kind) => kind switch
+    {
+        DriftBarKind.Working => "hourglass",
+        DriftBarKind.YourTurn => "arrow",
+        DriftBarKind.Paused => "pause",
+        DriftBarKind.Ended => "cross",
+        _ => "tick"
+    };
+
+    /// <summary>
+    /// The button to press next, which the card marks; null while there is none, and while the one it would be is
+    /// greyed, as all are until PHD2 has been put back.
+    /// </summary>
+    public static DriftButton? NextButton(DriftState state) => state.Phase switch
+    {
+        DriftPhase.AwaitingConfirm => Confirming(state) ? DriftButton.Slew : null,
+        // As near as can be measured, Stop and Measure again are both right, so neither is marked.
+        DriftPhase.Adjusting =>
+            CanMeasureAgain(state) && !state.AsNearAsCanBeMeasured ? DriftButton.MeasureAgain : null,
+        _ => CanStart(state) ? NextStart(state) : null
+    };
+
+    /// <summary>
+    /// The Start button that comes next, whether or not it can be pressed yet; null when none is needed.
+    /// </summary>
+    public static DriftButton? NextStart(DriftState state)
+    {
+        if (state.Phase == DriftPhase.Failed || DoneOnAStarThatShowedTooLittle(state)) return StartOf(state.Stage);
+        if (!state.Azimuth.Finished) return DriftButton.StartAzimuth;
+        if (!state.Altitude.Finished) return DriftButton.StartAltitude;
+        // Turning the altitude knob can move azimuth, so it is worth one more run, unless azimuth was the last one run.
+        return state.Stage == DriftStage.Azimuth ? null : DriftButton.StartAzimuth;
+    }
+
+    /// <summary>A stage's own Start button.</summary>
+    public static DriftButton StartOf(DriftStage? stage) =>
+        stage == DriftStage.Altitude ? DriftButton.StartAltitude : DriftButton.StartAzimuth;
+
+    /// <summary>Both stages are finished: each is done, or as near as can be measured.</summary>
+    public static bool BothDone(DriftState state) => state.Azimuth.Finished && state.Altitude.Finished;
+
+    /// <summary>The stage is done, but by a figure not to be relied on: it is worth running again.</summary>
+    public static bool DoneOnAStarThatShowedTooLittle(DriftState state) =>
+        state is { Phase: DriftPhase.Done, Note: DriftNote.StarShowsTooLittle };
+
+    /// <summary>The key of a button's own words.</summary>
+    public static string ButtonKey(DriftButton button) => button switch
+    {
+        DriftButton.StartAzimuth => "DriftStartAzimuth",
+        DriftButton.StartAltitude => "DriftStartAltitude",
+        DriftButton.Slew => "DriftConfirm",
+        _ => "DriftMeasureAgain"
+    };
 }

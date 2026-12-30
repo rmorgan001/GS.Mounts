@@ -12,6 +12,7 @@
         <li><a href="help#wizard">Configurazione guidata</a></li>
         <li><a href="help#sites">Siti di osservazione</a></li>
         <li><a href="help#limits">Limiti e velocità di guida</a></li>
+        <li><a href="help#goto-side">Lato del GoTo vicino al meridiano</a></li>
         <li><a href="help#dashboard">Usare una montatura</a></li>
         <li><a href="help#pec">Correzione dell’errore periodico (PEC)</a></li>
         <li><a href="help#polar">Allineamento polare</a></li>
@@ -40,9 +41,10 @@
     <section id="start">
         <h2>Per iniziare</h2>
         <ol>
-            <li>Scegliere una montatura nel menu a sinistra, poi <strong>Configurazione</strong>.</li>
+            <li>Scegliere una montatura nel menu a sinistra, o dal suo nome nella pagina <strong>Panoramica</strong>,
+                poi <strong>Configurazione</strong>.</li>
             <li>Il simulatore è già scelto. Inserire un <strong>sito di osservazione</strong>, o sceglierne uno salvato,
-                e premere <strong>Salva</strong>. Senza un sito la montatura non può connettersi.</li>
+                e premere <strong>Salva impostazioni</strong>. Senza un sito la montatura non può connettersi.</li>
             <li>Tornare alla pagina della montatura e premere <strong>Connetti</strong>.</li>
         </ol>
     </section>
@@ -63,9 +65,11 @@
         <h2>Orientarsi</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Panoramica, le sei montature, Siti, Impostazioni e Log. Ogni montatura mostra immagine e numero, il nome
-                nel Chooser ASCOM (da <strong>GS Mount 1</strong> a <strong>GS Mount 6</strong>), il ProgId e poi il
-                nome scelto dall’utente, il driver e la porta. Il pulsante in alto riduce il menu alle immagini.</dd>
+            <dd>Panoramica, le sei montature, Siti, Impostazioni, Notifiche, Log, Assistenza e Sostieni su GoFundMe.
+                Nelle impostazioni del server, <strong>Voci del menu</strong> sceglie quali sono mostrate. Ogni
+                montatura mostra immagine e numero, il nome nel Chooser ASCOM (da <strong>GS Mount 1</strong> a
+                <strong>GS Mount 6</strong>), il ProgId e poi il nome scelto dall’utente, il driver e la porta. Il
+                pulsante in alto riduce il menu alle immagini.</dd>
             <dt>Tema dei colori</dt>
             <dd><strong>Giorno</strong>, <strong>Scuro</strong>, <strong>Crepuscolo</strong> (ambra tenue),
                 <strong>Notte</strong> (solo rosso, per conservare la visione notturna) e <strong>Personale</strong>. La
@@ -106,7 +110,7 @@
             <dt>Nome</dt>
             <dd>In cima alla prima scheda della montatura. Compare sotto il nome del Chooser.</dd>
             <dt>Tipo di montatura</dt>
-            <dd>Cambiandolo in una montatura con posizioni di parcheggio o iniziale salvate viene chiesta conferma: erano state create per il tipo precedente, quindi il salvataggio le rimuove, e un limite che parcheggiava in una di esse ferma invece l’inseguimento.</dd>
+            <dd>Cambiandolo in una montatura con posizioni di parcheggio o iniziale salvate viene chiesta conferma: erano state create per il tipo precedente, quindi il salvataggio le rimuove. Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. <strong>Default</strong> resta: è calcolata per il nuovo tipo.</dd>
             <dt>Controllo</dt>
             <dd><strong>Solo ASCOM</strong> (impostazione di una montatura nuova): gli script che usano l’API della
                 montatura possono leggerla ma non comandarla. <strong>Solo API</strong>: le applicazioni ASCOM non
@@ -117,8 +121,8 @@
             <dt>Voce</dt>
             <dd>Come viene annunciata la montatura. Con <strong>Annunci vocali</strong> selezionato (disattivato
                 all’inizio) il computer del server dice cosa fa la montatura: parcheggio, inseguimento e velocità,
-                puntamenti, lato del pilastro, sincronizzazione, parcheggio impostato, interruzione, arresto ed errori.
-                La chiama con il suo numero, per esempio <strong>1, parcheggiata</strong>. Ogni montatura ha il proprio
+                puntamenti, lato del pilastro, sincronizzazione, posizione di parcheggio impostata, interruzione, arresto ed errori.
+                La chiama con il suo numero, per esempio <strong>1, parcheggiata in Default</strong>. Ogni montatura ha il proprio
                 volume e la propria voce, scelta tra quelle installate in Windows. <strong>Prova la voce</strong>
                 permette di ascoltarle prima di salvare.</dd>
             <dt>Consenti comandi grezzi</dt>
@@ -160,7 +164,7 @@
 
     <section id="wizard">
         <h2>Configurazione guidata</h2>
-        <p>Il pulsante <strong>Configurazione guidata</strong> della pagina riepilogativa configura una montatura in cinque passi. Scrive solo impostazioni: non si collega alla montatura e non la muove.</p>
+        <p>Il pulsante <strong>Configurazione guidata</strong> della pagina Panoramica configura una montatura in cinque passi. Scrive solo impostazioni: non si collega alla montatura e non la muove. Se Panoramica non è nel menu, spuntarla nelle impostazioni del server, in <strong>Voci del menu</strong>.</p>
         <dl>
             <dt>Prima di iniziare</dt>
             <dd>La montatura deve essere scollegata. Il pulsante chiede prima quale montatura. Per una già configurata avverte prima di ricominciare; la procedura parte allora dalle impostazioni attuali e conserva quelle che non mostra. Le velocità di guida sono portate a 0,5×.</dd>
@@ -169,15 +173,15 @@
             <dt>2. Sito di osservazione</dt>
             <dd>Scegliere un sito salvato, digitarne uno o leggerlo da un GPS. Un sito nuovo entra nell’elenco, salvo con <strong>Usa solo per questa montatura</strong>. Le longitudini ovest sono negative.</dd>
             <dt>3. Posizione iniziale e di parcheggio</dt>
-            <dd>Portare la montatura come nel disegno e confermarlo. La procedura non può verificarlo.</dd>
+            <dd>Portare la montatura come nel disegno e confermarlo. La procedura non può verificarlo. Scegliere poi la <strong>Posizione di parcheggio</strong>, cioè dove <strong>Parcheggia</strong> porta la montatura. <strong>Default</strong> è la prima dell’elenco. È integrata e non si può cambiare. Per una montatura nuova all’inizio è scelto <strong>Parcheggia in posizione iniziale</strong>: <strong>Fine</strong> la salva come posizione di nome Home, che si può cambiare in seguito. In una montatura equatoriale tedesca o altazimutale nuova le due sono lo stesso punto; in una forcella Default è 5° più in basso. Una montatura già configurata parte dalla posizione in cui parcheggia ora, Default compresa. Se una montatura non ha posizioni salvate, Fine salva Home anche quando si sceglie Default.</dd>
             <dt>4. Limiti</dt>
-            <dd>La procedura non rileva urti col pilastro o col treppiede. I limiti si disattivano solo confermando l’avviso.</dd>
+            <dd>La procedura non rileva urti col pilastro o col treppiede. I limiti si disattivano solo confermando l’avviso. Quando un limite è impostato su <strong>Parcheggia</strong>, l’elenco <strong>Parcheggia in</strong> dice dove. All’inizio è scelta Home o la prima posizione salvata; si può scegliere invece Default. Per una montatura equatoriale tedesca il passo chiede anche se un programma di ripresa esegue da sé le inversioni al meridiano: <strong>Sì</strong> imposta <strong>Lato normale, salvo GoTo brevi</strong>, e <strong>No</strong> imposta <strong>Mantieni il lato attuale</strong>. Se non si preme nessuno dei due, resta ciò che era impostato prima; <a href="help#goto-side">Lato del GoTo vicino al meridiano</a> dice di più.</dd>
             <dt>5. Riepilogo e salvataggio</dt>
             <dd>Controllare i valori; <strong>Modifica</strong> torna a un passo. Nulla è scritto nella posizione prima di <strong>Fine</strong>, che poi propone la registrazione ASCOM se serve.</dd>
             <dt>Interrompere</dt>
             <dd>Quanto inserito è conservato per sette giorni, a ogni <strong>Avanti</strong>: <strong>Riprendi da dove eri rimasto</strong> lo recupera. <strong>Annulla</strong> lo scarta.</dd>
             <dt>Controlli della procedura guidata</dt>
-            <dd>La spunta sulla posizione home viene richiesta di nuovo dopo un cambio di driver o allineamento, quando una bozza è ripresa più tardi o la montatura è stata parcheggiata. Un limite impostato su <strong>Continua</strong> richiede la spunta dell’avvertenza. Una demoltiplica personalizzata salvata per il posto viene mostrata, da rimuovere se è un’altra montatura. Un nuovo sito oltre l’equatore converte le posizioni di parcheggio salvate: controllarle una per una.</dd>
+            <dd>La spunta sulla posizione home viene richiesta di nuovo dopo un cambio di driver o allineamento, quando una bozza è ripresa più tardi o la montatura è stata parcheggiata. Un limite impostato su <strong>Continua</strong> richiede la spunta dell’avvertenza. Una demoltiplica personalizzata salvata per il posto viene mostrata, da rimuovere se è un’altra montatura. Un nuovo sito oltre l’equatore converte le posizioni di parcheggio salvate: controllarle una per una. Un cambio di driver o allineamento elimina le posizioni di parcheggio salvate, e un limite che parcheggiava in una di esse ferma invece l’inseguimento. Default resta scelta dove è stata scelta: per Parcheggia, per un limite e per il controllo dei client.</dd>
         </dl>
     </section>
 
@@ -189,11 +193,18 @@
         <ul>
             <li>Una montatura impostata su un <strong>sito salvato</strong> segue ogni modifica del sito.</li>
             <li><strong>Personalizzato</strong> dà alla montatura valori propri. <strong>Salva come nuovo sito</strong>
-                li trasforma in un sito salvato e vi collega la montatura.</li>
+                li trasforma in un sito salvato e vi collega la montatura. Se il nome è formato da data e ora ed è già in uso, vi viene aggiunto un numero.</li>
             <li>Un sito in uso non viene eliminato, a meno di dare a quelle montature una copia propria.</li>
-            <li>Se <strong>Consenti alle applicazioni di cambiare il sito</strong> è selezionato e un’applicazione ASCOM
-                scrive un sito diverso, la montatura riceve una copia propria. Le applicazioni non modificano mai i siti
-                salvati.</li>
+            <li>Se <strong>Consenti alle applicazioni di cambiare il sito</strong> è selezionato nella <strong>Configurazione</strong> di una montatura, un’applicazione ASCOM può dare a quella montatura un sito diverso. La montatura usa allora una copia propria, che prende il nome da data e ora, per esempio Site (12-29 16-42-05), e una notifica sulla pagina della montatura lo segnala. La montatura è gialla finché non hai letto la notifica. Le applicazioni non modificano mai i siti salvati. Che cosa succede poi, e che cosa puoi fare:
+                <ul>
+                    <li>Circa cinque secondi dopo l’ultimo valore dell’applicazione, il sito viene controllato. Se è lo stesso luogo di un sito salvato (entro circa 30 m, e 1 m di quota), la montatura viene collegata a quel sito salvato, una volta finiti eventuali puntamenti o allineamenti per deriva. La notifica nomina allora il sito salvato e non colora più di giallo la montatura.</li>
+                    <li>Se in quel luogo non c’è un sito salvato e il sito si è spostato di oltre 50 km, è a 0, 0 o ha una longitudine che sembra invertita, la notifica ti chiede di controllarlo, e ricompare se l’avevi chiusa. La montatura usa comunque il sito, e con un sito sbagliato i suoi puntamenti e limiti possono essere sbagliati.</li>
+                    <li>Se il sito è sbagliato, premi <strong>Torna al sito precedente</strong> nella notifica: la montatura torna al sito salvato che usava prima, la notifica sparisce e la montatura non è più gialla per questo. Il pulsante è disattivato mentre la montatura è in puntamento o parcheggiata, o durante un allineamento per deriva.</li>
+                    <li>Se il sito è sbagliato e la notifica non ha questo pulsante, o è sparita perché il server è stato riavviato, scegli il sito salvato giusto nella <strong>Configurazione</strong> della montatura, oppure scegli <strong>Personalizzato</strong> e inserisci i valori, e premi <strong>Salva impostazioni</strong>. Se la montatura è ancora gialla, segna la notifica come letta nella pagina <strong>Notifiche</strong>.</li>
+                    <li>Se il sito è giusto e vuoi conservarlo per dopo, premi <strong>Salva come nuovo sito</strong> nella <strong>Configurazione</strong> della montatura.</li>
+                    <li>Perché non succeda di nuovo, imposta il sito giusto nell’applicazione, oppure deseleziona <strong>Consenti alle applicazioni di cambiare il sito</strong> e premi <strong>Salva impostazioni</strong>: l’applicazione riceve allora un errore quando scrive un sito.</li>
+                </ul>
+            </li>
             <li>Le coordinate nella tabella, e <strong>Mostra su Google Maps</strong> nel modulo, aprono il luogo in Google Maps in una nuova scheda. Nulla viene inviato a Google prima del clic.</li>
             <li>Un sito salvato può avere un <strong>orizzonte</strong>: l’altezza di alberi, edifici o colline in ogni direzione, come tabella di punti azimut e altezza con un grafico, oppure letto da e scritto in un file di testo di righe azimut e altezza. L’allineamento per deriva lo usa per scegliere la stella a est o a ovest. Una montatura con valori propri ha un orizzonte piatto, a meno che sia rimasta dove si trovava il suo sito salvato: allora mantiene l’orizzonte di quel sito.</li>
         </ul>
@@ -208,18 +219,19 @@
             <dd>I puntamenti al di sotto sono rifiutati e i movimenti che vi scendono vengono fermati. <strong>Nessun
                 limite</strong> la disattiva.</dd>
             <dt>Angolo di inversione a est del meridiano, angolo di inversione a ovest del meridiano</dt>
-            <dd>Quanto una montatura equatoriale tedesca può oltrepassare il meridiano, 15° se non cambiato.
-                L’inseguimento si ferma al limite.</dd>
+            <dd>Quanto una montatura equatoriale tedesca può oltrepassare il meridiano, 15° se non cambiato. L’inseguimento si ferma al limite. Una notifica indica in inglese il limite superato: «east hour angle limit» è l’angolo di inversione a est del meridiano, «west hour angle limit» l’angolo di inversione a ovest del meridiano. Durante l’inseguimento, a entrambi si aggiunge il limite di inseguimento al meridiano.</dd>
             <dt>Limiti attivi</dt>
             <dd>Disattivati, una montatura in inseguimento o in movimento supera ogni limite. Puntamenti e sincronizzazioni restano controllati.</dd>
             <dt>Limite di inseguimento al meridiano</dt>
             <dd>Di quanto una montatura equatoriale tedesca può continuare a inseguire oltre l’angolo di inversione, 0° se non cambiato.</dd>
+            <dt>Lato del GoTo vicino al meridiano, Mantieni il lato per movimenti inferiori a, Resta lontano dal limite del meridiano di</dt>
+            <dd>Per una montatura equatoriale tedesca: da quale lato della montatura un GoTo punta un bersaglio vicino al suo punto più alto nel cielo. <a href="help#goto-side">Lato del GoTo vicino al meridiano</a> dice che cosa scegliere.</dd>
             <dt>Al limite del meridiano, Al limite dell’orizzonte</dt>
-            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in una posizione salvata, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando la posizione la scelta resta, e finché è scelta qui non si può eliminare. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato.</dd>
+            <dd>Che cosa fa lì l’inseguimento: <strong>Ferma l’inseguimento</strong> (la scelta usuale), <strong>Nessuna azione</strong> o <strong>Parcheggia</strong> in Default o in una posizione che avete salvato, che diventa la posizione di parcheggio scelta. Un arresto o annullamento dato prima cancella quel parcheggio; rinominando una posizione salvata la scelta resta, e una posizione salvata non si può eliminare finché è scelta qui. La scelta del meridiano vale anche per i limiti degli assi delle montature a forcella e altazimutali. Un movimento manuale verso un limite viene sempre fermato. Quando un limite ferma o parcheggia la montatura, il log di sessione contiene due righe che iniziano con <samp>Limit:</samp> e dicono dove si trovava, che cosa la muoveva e, se non è stata mossa di nuovo prima, dove si è fermata.</dd>
             <dt>Applica il limite dell’orizzonte ai puntamenti</dt>
             <dd>Senza spunta, un puntamento può finire sotto l’altezza minima; che cosa fa lì l’inseguimento si sceglie sopra.</dd>
             <dt>Corsa degli assi</dt>
-            <dd>Di quanto possono ruotare gli assi di una montatura a forcella o altazimutale. Lasciare vuoti i tre campi per la corsa consueta.</dd>
+            <dd>Di quanto possono ruotare gli assi di una montatura a forcella o altazimutale. Lasciare vuoti i tre campi per la corsa consueta. Una notifica indica in inglese il limite superato: «axis 1 limit» o «axis 2 limit».</dd>
             <dt>Sincronizzazione massima</dt>
             <dd>Una sincronizzazione che sposterebbe di più la posizione viene rifiutata.</dd>
             <dt>Nessuna sincronizzazione oltre il meridiano</dt>
@@ -233,14 +245,9 @@
                 All’inizio hanno le velocità di movimento, durata 1000 ms e intervallo 1000 ms. Sono distinte dalle
                 velocità di guida sopra, usate dalle applicazioni.</dd>
             <dt>Parcheggio</dt>
-            <dd>La <strong>posizione di parcheggio</strong> è la destinazione di <strong>Parcheggia</strong>; si può
-                scegliere anche nella pagina della montatura. <strong>Aggiungi</strong>, <strong>Modifica</strong> ed
-                <strong>Elimina</strong> gestiscono le posizioni con nome, come due angoli degli assi in gradi;
-                <strong>Usa la posizione attuale</strong> le compila dalla montatura. <strong>Imposta qui il
-                parcheggio</strong> salva la posizione presente con il nome scelto, o come Default. Queste sono salvate
-                subito; la scelta e «Insegui dopo il parcheggio» con <strong>Salva</strong>. La posizione scelta di una
-                montatura parcheggiata si può cambiare solo dopo averla tolta dal parcheggio. Verificare che una
-                posizione digitata sia sicura per il proprio tubo ottico prima di parcheggiarvi.</dd>
+            <dd>La <strong>posizione di parcheggio</strong> è la destinazione di <strong>Parcheggia</strong>; si può scegliere anche nella pagina della montatura e sul telefono. <strong>Default</strong>, quella integrata, è la prima dell’elenco. <strong>Aggiungi</strong>, <strong>Modifica</strong> ed <strong>Elimina</strong> gestiscono le vostre posizioni con nome, come due angoli degli assi in gradi; <strong>Usa la posizione attuale</strong> le compila dalla montatura. <strong>Imposta qui il parcheggio</strong> salva il punto in cui si trova ora la montatura. Se è scelta una delle vostre posizioni, viene sovrascritta. Se è scelta Default, viene salvata una nuova posizione di nome Default1, poi Default2 e così via, e viene scelta; Default stessa non cambia. Il pulsante segue la posizione mostrata nell’elenco, anche se quella scelta non è ancora stata salvata. La montatura deve essere connessa; se quella scelta non è ancora salvata, non basta la connessione dal solo telefono. Quando un programma imposta la posizione di parcheggio, le stesse regole valgono per la scelta salvata. Le posizioni sono salvate subito; la scelta e «Insegui dopo lo sblocco dal parcheggio» con <strong>Salva impostazioni</strong>. Anche la scelta fatta da <strong>Imposta qui il parcheggio</strong> è salvata subito. La posizione scelta di una montatura parcheggiata si può cambiare solo dopo averla tolta dal parcheggio. Verificare che una posizione digitata sia sicura per il proprio tubo ottico prima di parcheggiarvi.</dd>
+            <dt>Default, la posizione di parcheggio integrata</dt>
+            <dd>Ogni montatura ce l’ha, e si chiama Default in tutte le lingue. I suoi angoli sono calcolati dal tipo di montatura e dalla latitudine. Una montatura equatoriale tedesca parcheggia con i contrappesi in basso e il tubo ottico puntato al polo; una forcella con il tubo orizzontale, rivolto all’equatore; una montatura altazimutale con il tubo orizzontale, rivolto a nord. Si può scegliere per Parcheggia, per un limite, per il controllo dei client, in Risincronizza, nella configurazione guidata e sul telefono. Non si può modificare, rinominare o eliminare, e nessun’altra posizione può chiamarsi Default. Se avevate salvato una vostra posizione con il nome Default, ora si chiama Default1, o porta il numero libero successivo, con gli stessi angoli. Una scelta, un limite o il controllo dei client che la usava usa ora il nuovo nome, e una montatura parcheggiata lì è ancora parcheggiata.</dd>
             <dt>GPS</dt>
             <dd>Legge un ricevitore su una porta seriale del computer del server: scegliere porta e velocità, poi
                 <strong>Leggi</strong>. <strong>Accetta</strong> inserisce latitudine, longitudine e, da GGA, quota nel
@@ -254,7 +261,7 @@
         <dt>Telescopio</dt>
         <dd>Le misure che chiedono le applicazioni ASCOM: l’apertura, qui in millimetri e in metri per l’applicazione, da cui si calcola l’area, e la focale. Il diaframma di campo dell’oculare e la dimensione del sensore alimentano il calcolatore della ricerca a spirale. Una misura vuota è ignota: ASCOM dice che la proprietà non è implementata. Nome e descrizione dati alle applicazioni ASCOM si possono cambiare; vuoti, restano quelli soliti.</dd>
         <dt>Domande e tasti</dt>
-        <dd>Connetti e Disconnetti in queste pagine chiedono sempre conferma. Anche Parcheggia e Cerca posizione iniziale possono chiedere prima, e Connetti può chiedere se la montatura è nella posizione iniziale. I tasti direzione della pulsantiera si possono disattivare durante un goto, e l’intervallo di aggiornamento di una montatura altazimutale è regolabile. Alle applicazioni ASCOM non si chiede mai nulla.</dd>
+        <dd>Connetti e Disconnetti in queste pagine chiedono sempre conferma. Anche Parcheggia e Trova posizione iniziale possono chiedere prima, e Connetti può chiedere se la montatura è nella posizione iniziale. I tasti direzione della pulsantiera si possono disattivare durante un goto, e l’intervallo di aggiornamento di una montatura altazimutale è regolabile. Alle applicazioni ASCOM non si chiede mai nulla.</dd>
         <dt>Impulsi minimi, scarto di inseguimento e precisione del goto</dt>
         <dd>Nella scheda Velocità: il più breve impulso di guida inviato per ogni asse (uno più breve viene omesso), uno scarto di inseguimento in AR e quanto vicino al bersaglio finisce un goto. I due che cambiano l’inseguimento, lo scarto e lo scarto AR personalizzato di una Sky-Watcher nella scheda Avanzate, si modificano solo per correggere una deriva nota.</dd>
             <dt>Schede visibili</dt>
@@ -283,6 +290,277 @@
             <dt>Velocità di movimento</dt>
             <dd>Le dieci velocità, in gradi al secondo, proposte accanto ai pulsanti di direzione. Ognuna è sopra 0 e al
                 massimo 20; una montatura rifiuta una velocità superiore alle sue possibilità.</dd>
+        </dl>
+    </section>
+
+    <section id="goto-side">
+        <h2>Lato del GoTo vicino al meridiano</h2>
+        <p class="note"><strong>Che cosa è cambiato.</strong> Questa impostazione è nuova. Così com’è all’inizio, un GoTo sceglie il lato come nelle versioni precedenti. «Come si accorda con i limiti», più sotto, dice che cos’altro c’è di nuovo.</p>
+
+        <h3>Che cosa devo scegliere?</h3>
+        <p>Questa impostazione riguarda una montatura equatoriale tedesca, quella con un peso su una barra. Il <strong>meridiano</strong> è la linea che va da nord a sud passando per la parte più alta del cielo, e un bersaglio è più alto quando attraversa quella linea. Vicino al meridiano una montatura di questo tipo può puntare un bersaglio con il telescopio su un lato o sull’altro del <strong>pilastro</strong>, la colonna o il treppiede su cui sta la montatura. L’impostazione dice quale lato usa un <strong>GoTo</strong>, il comando che manda il telescopio su un bersaglio. Per trovarla, scegli la montatura nel menu, apri la sua pagina «Configurazione» e guarda nella scheda «Limiti». Dopo aver scelto, salva la pagina.</p>
+        <p>Molti programmi di ripresa eseguono un’<strong>inversione al meridiano</strong>, o inversione: poco dopo che il bersaglio ha attraversato il meridiano, il telescopio passa dall’altro lato del pilastro e punta di nuovo lo stesso bersaglio.</p>
+        <p>«Lato normale», nei nomi qui sotto, indica il lato in cui il peso sulla barra, il <strong>contrappeso</strong>, finisce in basso: più in basso del telescopio. Cerca la riga che ti somiglia di più:</p>
+        <ul>
+            <li><strong>Faccio riprese, e il mio programma esegue l’inversione per me (NINA e programmi simili).</strong> Scegli «Lato normale, salvo GoTo brevi».</li>
+            <li><strong>Il mio programma esegue l’inversione inviando di nuovo lo stesso GoTo dopo il meridiano.</strong> Scegli «Lato normale».</li>
+            <li><strong>Un programma esegue l’inversione per me, ma non so dire in quale di questi due modi.</strong> Scegli «Lato normale, salvo GoTo brevi» e osserva la prima inversione. «Come capisco in che modo il mio programma esegue l’inversione?», più sotto, dice che cosa guardare.</li>
+            <li><strong>Faccio riprese, e nulla esegue l’inversione per me.</strong> Lascia «Mantieni il lato attuale». Nessuna opzione inverte la montatura mentre segue un bersaglio, ma puoi farlo tu: «Come eseguire l’inversione da te», più sotto, dice quando e come.</li>
+            <li><strong>Osservo a occhio, o invio GoTo a mano da un programma planetario.</strong> Lascia «Mantieni il lato attuale». «Movimento più breve» raggiunge prima alcuni bersagli; provalo solo se nessun programma esegue l’inversione per te.</li>
+            <li><strong>Faccio entrambe le cose: osservo a occhio, e in altre notti un programma esegue l’inversione per me.</strong> Scegli «Lato normale, salvo GoTo brevi». A occhio, vicino al meridiano, il telescopio può passare dall’altro lato un po’ più spesso.</li>
+            <li><strong>Nessuno di questi casi, o non li capisco.</strong> Lascia «Mantieni il lato attuale». «E se scelgo male?», qui sotto, dice che cosa deve essere vero perché sia sicuro.</li>
+        </ul>
+
+        <h4>E se scelgo male?</h4>
+        <p>Può arrivare un’inversione che non ti aspettavi, o nessuna, e puoi perdere tempo di ripresa. Se il telescopio possa urtare il pilastro dipende dalla scheda «Limiti», non da questa impostazione. Il pericolo c’è con ogni opzione: quando una montatura segue un bersaglio oltre il meridiano e nulla la inverte, il contrappeso di norma finisce più in alto del telescopio, e il telescopio si avvicina sempre più al pilastro. Con «Mantieni il lato attuale» e «Movimento più breve» anche un GoTo può finire subito così.</p>
+        <ul>
+            <li><strong>Sicuro, una volta controllato il telescopio:</strong> «Limiti attivi» è spuntato e «Al limite del meridiano» è su «Ferma l’inseguimento» o «Parcheggia». All’inizio la casella è spuntata, con «Ferma l’inseguimento». La montatura allora si ferma al <strong>limite del meridiano</strong>, o va alla posizione di parcheggio scelta lì, il suo luogo di riposo. All’inizio il limite è 15° dopo il meridiano. Il cielo gira di altrettanto in un’ora.</li>
+            <li><strong>Non sicuro:</strong> «Limiti attivi» non è spuntato, o «Al limite del meridiano» è su «Nessuna azione». Nulla ferma la montatura mentre segue un bersaglio, e il telescopio può urtare il pilastro.</li>
+        </ul>
+        <p class="warning">I limiti sono solo angoli: la montatura non può vedere il pilastro. Controlla una volta che il telescopio ne resti lontano fino al limite del meridiano. «Il mio telescopio resta lontano dal pilastro?», più sotto, dice come.</p>
+        <p>Se hai un dubbio, premi il pulsante rosso «Ferma» della scheda «Azioni», nella pagina della montatura, e poi ancora «Ferma» quando chiede conferma. Questo ferma tutto. «Come fermare la montatura», più sotto, dice di più.</p>
+        <p>Se fai riprese, attiva il messaggio sullo schermo o l’avviso sul telefono che ti avverte prima del limite. «L’avvertimento», più sotto, dice come.</p>
+        <p>Se qualcosa è già andato storto, vedi «Se la montatura si è fermata o parcheggiata al limite» o «Risoluzione dei problemi», più sotto.</p>
+
+        <h3>Come fermare la montatura</h3>
+        <p>Scegli la montatura nel menu. I pulsanti sono nella scheda «Principale» della sua pagina. La pulsantiera è il riquadro con le frecce in quella scheda, con «Stop» al centro, e non la pulsantiera fornita con la montatura. Anche questo «Stop» è rosso, come il pulsante «Ferma» della scheda «Azioni», ma solo quel «Ferma» arresta anche l’inseguimento.</p>
+        <ul>
+            <li><strong>Nel dubbio, o se hai fretta:</strong> premi il pulsante rosso «Ferma» della scheda «Azioni», e poi ancora «Ferma» quando chiede conferma. Questo ferma ogni movimento, anche l’inseguimento. L’<strong>inseguimento</strong> è la rotazione lenta con cui la montatura segue un bersaglio.</li>
+            <li><strong>Il telescopio si sta spostando veloce:</strong> «Stop», al centro della pulsantiera sullo schermo, ferma subito questo movimento e non chiede conferma. Una montatura che inseguiva continua a inseguire. Vicino al pilastro, disattiva anche «Inseguimento», nella scheda «Azioni».</li>
+            <li><strong>Il telescopio sta solo seguendo un bersaglio, lentamente:</strong> disattiva «Inseguimento». Questo non ferma uno spostamento veloce.</li>
+            <li><strong>Lo stai muovendo con le frecce della pulsantiera:</strong> rilascia il pulsante. Se lì è spuntato «Un clic», premi di nuovo la freccia.</li>
+            <li><strong>Stai usando la pulsantiera su un telefono:</strong> «Ferma» lì arresta subito ogni movimento, ma una montatura che inseguiva continua a inseguire. Premi allora anche «Ferma e spegni inseguimento», che il telefono propone.</li>
+        </ul>
+
+        <h3>Il mio telescopio resta lontano dal pilastro?</h3>
+        <p>Controllalo una volta, stando accanto alla montatura. Non puntare mai il telescopio vicino al Sole, e lascia i coperchi su telescopio, cercatore e camera: poco dopo il tramonto è un buon momento. Nella scheda «Limiti» deve essere spuntato «Limiti attivi»: la montatura allora si ferma da sola al passo 2, qualunque sia la scelta di «Al limite del meridiano». Usa le frecce della pulsantiera sullo schermo, con «Un clic» non spuntato: la montatura si muove solo mentre ne tieni premuta una. Se qualcosa si avvicina al pilastro, rilascia.</p>
+        <ol>
+            <li>Premi «Trova posizione iniziale» nella scheda «Azioni» e aspetta; «Stop» ferma questo movimento. Il contrappeso allora pende verso il basso. Scegli una «Velocità» lenta sulla pulsantiera.</li>
+            <li>Tieni premuto ◀. Il contrappeso sale, passa per l’orizzontale e va un po’ più in alto. Poi la montatura si ferma, anche se tieni ancora premuta la freccia, e una notifica dice che è stato superato un limite. È previsto che sia così. Con i limiti come sono all’inizio, la barra è allora inclinata di 15° sopra l’orizzontale: metà del passo da un’ora alla successiva sul quadrante di un orologio. Se va chiaramente più in alto, rilascia: controlla che «Limiti attivi» sia spuntato e salvato, e ricomincia.</li>
+            <li>Tieni premuto ▲. Il telescopio lascia il polo e scende verso l’orizzonte. Rilascia quando punta alla minima altezza a cui lo usi. Poi tieni premuto ▼: torna indietro, supera il polo e scende dall’altra parte. Rilascia lì allo stesso modo. Se il telescopio si è avvicinato al pilastro, riportalo prima indietro con l’altra di queste due frecce, e solo dopo premi «Trova posizione iniziale». Con le impostazioni predefinite nulla ferma queste due frecce tranne te. Osserva le due estremità del telescopio, la camera e i cavi.</li>
+            <li>Premi di nuovo «Trova posizione iniziale», e ripeti i passi 2 e 3 con ▶ al posto di ◀.</li>
+        </ol>
+        <p><strong>Che cosa questo controllo non mostra:</strong> mostra solo dove si fermano le frecce. Quando la montatura segue un bersaglio, si ferma in quel punto solo se «Limiti attivi» è spuntato, «Al limite del meridiano» è su «Ferma l’inseguimento» o «Parcheggia» e «Limite di inseguimento al meridiano» è 0°, come all’inizio. Se questo limite è maggiore di 0°, la montatura prosegue di altrettanto: esegui anche l’ulteriore controllo qui sotto. Con «Nessuna azione» non si ferma affatto, per quanto bene sia andato il controllo.</p>
+        <p>Se qualcosa tocca il pilastro o vi si avvicina troppo, riduci «Angolo di inversione a est del meridiano» e «Angolo di inversione a ovest del meridiano», nella scheda «Limiti». Salva, e ripeti il controllo.</p>
+        <p><strong>Prima di aumentare «Limite di inseguimento al meridiano», o se è già maggiore di 0°,</strong> controlla più in là. È nella stessa scheda, e un’importazione da GSServer può averlo impostato. Permette alla montatura di seguire un bersaglio oltre l’angolo di inversione, dove le frecce non arrivano. Esempio: l’angolo di inversione è 15° e vuoi, o hai già, un limite di inseguimento di 5°.</p>
+        <ol>
+            <li>Somma i due: imposta «Angolo di inversione a ovest del meridiano» a 20°, e salva.</li>
+            <li>Esegui i quattro passi qui sopra. Una delle due frecce ora arriva fino a 20°.</li>
+            <li>Riporta «Angolo di inversione a ovest del meridiano» a 15°, e salva. Se lo dimentichi, la montatura seguirà un bersaglio fino a 25°, cioè 20 minuti oltre tutto ciò che hai controllato.</li>
+            <li>Se tutto è rimasto lontano dal pilastro, imposta «Limite di inseguimento al meridiano» a 5°, o lascialo se è già così. Se qualcosa ha toccato il pilastro o vi si è avvicinato troppo, impostalo a 0°. Salva.</li>
+        </ol>
+
+        <h3>Come capisco in che modo il mio programma esegue l’inversione?</h3>
+        <p>Ci sono due tipi di programma. Uno dice alla montatura di cambiare lato. L’altro invia di nuovo il GoTo allo stesso bersaglio e si aspetta che la montatura cambi lato da sola. Per scoprire quale hai, osserva un’inversione.</p>
+        <p>Prima di cominciare, spunta «Limiti attivi», imposta «Al limite del meridiano» su «Ferma l’inseguimento» o «Parcheggia», e salva. La prova ha bisogno di entrambi. Se non hai ancora controllato che il telescopio resti lontano dal pilastro, resta accanto alla montatura per tutta la prova.</p>
+        <ol>
+            <li>Scegli «Lato normale, salvo GoTo brevi», e salva. Poi fai andare il programma su un bersaglio nella metà orientale del cielo, ben lontano da dove punta ora il telescopio. La pagina della montatura dovrebbe mostrare «Lato del pilastro: Ovest»: il contrappeso è in basso. Se mostra «Est», il bersaglio ha già attraversato il meridiano, o era troppo vicino a dove puntava il telescopio. Scegline un altro, più a est.</li>
+            <li>Guarda «LHA» nella barra delle coordinate, in cima alla stessa pagina. È il tempo che manca al meridiano: -00:30:00 vuol dire che il bersaglio lo attraversa tra 30 minuti. Un bersaglio a meno di un’ora dal meridiano ti evita l’attesa.</li>
+            <li>Quando il segno meno scompare, il bersaglio sta attraversando il meridiano. Da quel momento osserva la montatura. Subito dopo il meridiano la barra è quasi orizzontale, quindi basati su «Lato del pilastro» e non sul peso. Guarda anche il quadrante «Angoli di inversione», nella scheda «Strumenti», sotto «Principale». Qualunque sia il suo nome, mostra quanto tempo resta prima che la montatura debba fermarsi.</li>
+        </ol>
+        <p>Vedrai una di queste tre cose:</p>
+        <ul>
+            <li><strong>Il telescopio passa dall’altro lato mentre il quadrante mostra ancora più di 0:10:00, e la pagina mostra «Lato del pilastro: Est».</strong> L’inversione è avvenuta: il tuo programma dice alla montatura di cambiare lato. Lascia l’impostazione com’è. Un passaggio negli ultimi dieci minuti non prova nulla, perché così vicino al limite qualunque GoTo cambia lato. Fai eseguire l’inversione al programma più presto, e osserva di nuovo.</li>
+            <li><strong>Il programma dice di aver eseguito l’inversione, ma il telescopio è dov’era e la pagina mostra ancora «Lato del pilastro: Ovest».</strong> L’inversione non è avvenuta: il tuo programma invia di nuovo il GoTo. Scegli «Lato normale», salva, e fai andare ancora una volta il programma sullo stesso bersaglio. Il telescopio allora passa dall’altro lato.</li>
+            <li><strong>Il quadrante è sceso a 0:10:00, e il programma non ha detto nulla di un’inversione.</strong> Non aspettare oltre. Se la pagina mostra ancora «Lato del pilastro: Ovest», esegui l’inversione tu, come dice la parte seguente. Poi controlla che le inversioni siano attivate nel programma. Se lo erano già, il programma forse invia di nuovo il GoTo senza dirtelo: scegli «Lato normale» per la notte successiva, e osserva di nuovo.</li>
+        </ul>
+        <p>I dieci minuti sono quelli di «Resta lontano dal limite del meridiano di», nella scheda «Limiti». Se li hai cambiati, usa il tuo numero.</p>
+
+        <h3>Come eseguire l’inversione da te</h3>
+        <p>Aspetta che il bersaglio abbia attraversato il meridiano: «LHA», nella barra delle coordinate in cima alla pagina della montatura, non ha più il segno meno. Poi guarda «Lato del pilastro» nella stessa pagina. Se mostra «Lato del pilastro: Est», il contrappeso è già in basso: non eseguire l’inversione, perché la montatura può seguire il bersaglio finché tramonta. Se mostra «Lato del pilastro: Ovest», premi «Inv. meridiano» nella scheda «Azioni», prima che la montatura raggiunga il limite del meridiano, e rispondi «Inverti». Il telescopio passa dall’altro lato. Premi «Inv. meridiano» una volta sola: una seconda inversione riporta indietro il telescopio.</p>
+        <p>Osserva il telescopio mentre si sposta. Se si avvicina al pilastro, premi «Stop», al centro della pulsantiera sullo schermo, e poi disattiva «Inseguimento», oppure premi il pulsante rosso «Ferma» della scheda «Azioni» e conferma. Per proseguire dopo, premi «Trova posizione iniziale» e osserva di nuovo. Quando la montatura è nella posizione iniziale, attiva «Inseguimento» e invia di nuovo il GoTo al bersaglio: termina con il contrappeso in basso.</p>
+        <p>Se l’inversione viene rifiutata, vedi «Un’inversione è stata rifiutata» sotto «Risoluzione dei problemi».</p>
+        <h3>I due modi di puntare</h3>
+        <p>L’immagine mostra due volte una montatura tedesca, vista da nord, quindi l’est è a sinistra. Entrambe le volte punta lo stesso bersaglio, un po’ a ovest del meridiano. Le linee tratteggiate mostrano dove guarda il telescopio. Una stella è così lontana che entrambi i telescopi puntano nella stessa direzione; per questo la stella è disegnata in un punto diverso accanto a ogni montatura.</p>
+        <svg class="help-picture" viewBox="0 0 480 300" role="img" aria-label="Due disegni di una montatura che punta la stessa stella. Nel primo il telescopio è sul lato est, sopra il contrappeso. Nel secondo il telescopio è sul lato ovest, sotto il contrappeso e più vicino al pilastro."><use href="_content/GS.Mounts.WebUI/images/pier-sides.svg#drawing" /></svg>
+        <ol>
+            <li><strong>Contrappeso in basso, il modo normale.</strong> Il telescopio è sul lato est e guarda a ovest. Da qui la montatura può seguire il bersaglio finché tramonta. La pagina della montatura mostra «Lato del pilastro: Est», e il log lo chiama <code>pierEast</code>.</li>
+            <li><strong>Contrappeso in alto.</strong> Il telescopio è sul lato ovest e punta lo stesso bersaglio. Da qui la montatura può seguire il bersaglio solo fino al limite del meridiano, perché il telescopio si avvicina sempre più al pilastro. La pagina della montatura mostra «Lato del pilastro: Ovest», e il log lo chiama <code>pierWest</code>.</li>
+        </ol>
+        <p>«Lato del pilastro» dice su quale lato del pilastro è il telescopio, non dove guarda. Quale sia il lato normale dipende dal bersaglio, allo stesso modo a nord e a sud dell’equatore:</p>
+        <ul>
+            <li>Il bersaglio <strong>non ha ancora raggiunto</strong> il meridiano: «Lato del pilastro: Ovest» è contrappeso in basso.</li>
+            <li>Il bersaglio <strong>ha attraversato</strong> il meridiano: «Lato del pilastro: Est» è contrappeso in basso.</li>
+        </ul>
+        <p>Mentre la montatura segue un bersaglio attraverso il meridiano, il telescopio resta sul suo lato e «Lato del pilastro» non cambia. Ma la montatura continua a girare, e vicino al meridiano il contrappeso passa per l’orizzontale:</p>
+        <ul>
+            <li><strong>Contrappeso in basso prima del meridiano</strong>, il caso normale: sale mentre il bersaglio attraversa il meridiano. La montatura può proseguire solo fino al limite del meridiano. Per questo i programmi di ripresa eseguono l’inversione poco dopo il meridiano.</li>
+            <li><strong>Contrappeso in alto prima del meridiano</strong>: scende mentre il bersaglio attraversa il meridiano. La montatura può poi seguire il bersaglio finché tramonta. Un programma di ripresa non trova nulla da invertire, e va tutto bene.</li>
+        </ul>
+
+        <h3>Che cosa fa ogni opzione</h3>
+        <p>L’esempio è lo stesso per ogni opzione. La montatura è in una posizione di parcheggio, il luogo dove riposa tra una notte e l’altra. Trenta minuti prima che un bersaglio raggiunga il meridiano, un programma di ripresa invia il primo GoTo. Subito dopo il meridiano invia un GoTo piccolissimo, per riportare il bersaglio al centro dell’immagine: una ricentratura.</p>
+        <h4>Lato normale, salvo GoTo brevi</h4>
+        <ul>
+            <li>Che cosa fa: un GoTo termina con il contrappeso in basso, a meno che il bersaglio sia vicino a dove il telescopio punta già. Allora il telescopio resta sul lato in cui è. «Mantieni il lato per movimenti inferiori a» dice quanto vicino: 5° all’inizio, circa dieci Lune piene una accanto all’altra.</li>
+            <li>Che cosa noterai: un GoTo a un nuovo bersaglio termina con il contrappeso in basso. Una ricentratura non porta il telescopio dall’altro lato, a meno che la montatura debba presto fermarsi al limite del meridiano.</li>
+            <li>Quando sceglierla: un programma esegue l’inversione per te, e non lo fa inviando di nuovo lo stesso GoTo, o non sai come lo fa.</li>
+            <li>Esempio: il primo GoTo termina con il contrappeso in basso. La ricentratura non cambia lato. Poi il programma esegue la sua inversione, una volta.</li>
+        </ul>
+        <h4>Lato normale</h4>
+        <ul>
+            <li>Che cosa fa: un GoTo termina con il contrappeso in basso, anche uno piccolo. C’è una rara eccezione, sotto «Come si accorda con i limiti».</li>
+            <li>Che cosa noterai: il primo GoTo dopo che il bersaglio ha attraversato il meridiano porta il telescopio dall’altro lato.</li>
+            <li>Quando sceglierla: il tuo programma esegue l’inversione inviando di nuovo lo stesso GoTo.</li>
+            <li>Esempio: il primo GoTo termina con il contrappeso in basso. La ricentratura subito dopo il meridiano porta il telescopio dall’altro lato, forse prima che il programma se lo aspetti. Al programma allora non resta nulla da invertire.</li>
+        </ul>
+        <h4>Mantieni il lato attuale (predefinito)</h4>
+        <ul>
+            <li>Che cosa fa: il telescopio resta sul lato della montatura in cui è, quando è possibile.</li>
+            <li>Che cosa noterai: il telescopio passa meno spesso dall’altro lato, ma un GoTo può terminare con il contrappeso in alto.</li>
+            <li>Quando sceglierla: osservi solo a occhio, nessun programma esegue l’inversione per te, o non sai se ce n’è uno che lo fa.</li>
+            <li>Esempio: il primo GoTo lascia il telescopio sul lato in cui era parcheggiato, quindi il contrappeso può essere in basso o in alto. Se è in basso, il programma esegue la sua inversione dopo il meridiano come al solito. Se è in alto, scende mentre il bersaglio attraversa il meridiano, e il programma non trova nulla da invertire. Dalla posizione di parcheggio «Default», che punta il polo, il primo GoTo termina con il contrappeso in basso.</li>
+            <li>Se il primo GoTo va a un bersaglio che ha già attraversato il meridiano, può terminare con il contrappeso in alto. Un programma di ripresa può allora eseguire subito l’inversione.</li>
+        </ul>
+        <h4>Movimento più breve</h4>
+        <ul>
+            <li>Che cosa fa: la montatura prende la via più breve verso il bersaglio.</li>
+            <li>Che cosa noterai: alcuni GoTo sono più rapidi, ma un GoTo può terminare con il contrappeso in alto.</li>
+            <li>Quando sceglierla: osservi a occhio, vuoi il GoTo più rapido, e nessun programma esegue l’inversione per te.</li>
+            <li>Esempio: da alcune posizioni di parcheggio il primo GoTo termina con il contrappeso in alto. Scende mentre il bersaglio attraversa il meridiano, e il programma non trova nulla da invertire.</li>
+        </ul>
+        <p><strong>Guardalo prima che la montatura si muova.</strong> Quando scrivi un bersaglio nella finestra «GoTo» della scheda «Azioni», una riga sopra i suoi pulsanti dice come terminerà quel GoTo e perché, per esempio «Terminerà con il contrappeso in basso (pierWest) — mantiene il lato attuale». Se il telescopio passerà dall’altro lato, la riga dice anche «il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano)». Nulla si muove finché non premi «Punta».</p>
+        <p>Una sincronizzazione non cambia lato, qualunque opzione tu scelga. Una sincronizzazione dice alla montatura dove punta esattamente, dopo che un bersaglio è stato centrato.</p>
+
+        <h3>Gli angoli di inversione in tempo</h3>
+        <p>Il cielo gira di 15° in un’ora, quindi un angolo dal meridiano è anche un tempo: 15° sono un’ora, 10° sono 40 minuti, 5° sono 20 minuti e 1° sono 4 minuti.</p>
+        <ul>
+            <li>«Angolo di inversione a est del meridiano»: quanto tempo prima che un bersaglio raggiunga il meridiano la montatura comincia ad avere la scelta del lato.</li>
+            <li>«Angolo di inversione a ovest del meridiano»: per quanto tempo dopo il meridiano la montatura ha ancora la scelta del lato.</li>
+        </ul>
+        <p>All’inizio sono entrambi 15°. La montatura ha allora la scelta da un’ora prima che il bersaglio attraversi il meridiano fino a un’ora dopo, e questa impostazione conta solo in quelle due ore. Negli ultimi minuti prima del limite del meridiano, 10 all’inizio, un GoTo termina con il contrappeso in basso con ogni opzione. Per il resto del tempo un GoTo termina con il contrappeso in basso, qualunque opzione tu abbia scelto. (Un bersaglio vicino al polo che non tramonta mai ha un secondo periodo simile, intorno al suo punto più basso nel cielo.)</p>
+        <p>Con un angolo di 0° non c’è scelta da quella parte del meridiano, e un GoTo lì termina con il contrappeso in basso. Con entrambi a 0° l’impostazione «Lato del GoTo vicino al meridiano» non fa nulla.</p>
+
+        <h3>Come si accorda con i limiti</h3>
+        <p>L’immagine mostra la notte di un bersaglio, dal prima a sinistra al dopo a destra. La curva punteggiata è il percorso del bersaglio. La montatura lo segue da prima del meridiano, con il contrappeso in basso, e non avviene nessuna inversione. L’immagine non è in scala, ed è disegnata per una montatura con «Limite di inseguimento al meridiano» aumentato, perché i numeri 3 e 5 siano separati. All’inizio quel limite è 0° e i due sono nello stesso punto, un’ora dopo il meridiano.</p>
+        <svg class="help-picture" viewBox="0 0 480 230" role="img" aria-label="Una linea del tempo con cinque numeri. Una curva punteggiata mostra il bersaglio che sale, è più alto al numero 2 e poi scende. Il tempo tra i numeri 1 e 3 è colorato. Il numero 4 è un breve tempo a strisce che finisce al numero 5, dove la linea si ferma."><use href="_content/GS.Mounts.WebUI/images/meridian-timeline.svg#drawing" /></svg>
+        <ol>
+            <li><strong>L’angolo di inversione est.</strong> La fascia colorata da qui al numero 3 è il tempo in cui un GoTo a questo bersaglio può usare l’uno o l’altro lato, e la tua opzione decide quale. L’eccezione è il margine, numero 4: lì un GoTo termina con il contrappeso in basso con ogni opzione. All’inizio 3 e 5 sono nello stesso punto, quindi il margine è la fine della fascia.</li>
+            <li><strong>Il meridiano.</strong> Il bersaglio è nel punto più alto, e la barra è orizzontale. Da ora in poi il contrappeso è più in alto del telescopio. Questo è il momento per un’inversione: da qui al numero 5.</li>
+            <li><strong>L’angolo di inversione ovest.</strong> Da qui in poi un nuovo GoTo a questo bersaglio termina con il contrappeso in basso. Il tempo da qui al numero 5, parte a strisce compresa, è quello che aggiunge «Limite di inseguimento al meridiano»: la montatura continua a seguire il bersaglio e accetta ancora un’inversione.</li>
+            <li><strong>Il margine.</strong> La parte a strisce sono gli ultimi minuti prima del numero 5: 10 minuti all’inizio. Li imposti in «Resta lontano dal limite del meridiano di», nella scheda «Limiti». Se il contrappeso è in alto e restano meno minuti di questi, una notifica ti avverte che non è arrivata nessuna inversione, e un GoTo non termina su quel lato.</li>
+            <li><strong>Il limite del meridiano.</strong> «Al limite del meridiano» dice che cosa succede qui. Con «Ferma l’inseguimento» la montatura si ferma. Con «Parcheggia» va a una posizione di parcheggio. Con «Nessuna azione» continua a inseguire, e il telescopio potrebbe urtare il pilastro.</li>
+        </ol>
+        <p><strong>L’avvertimento.</strong> Dice per esempio <samp>Meridian limit in 10 min — no flip requested</samp> (limite del meridiano tra 10 min, nessuna inversione richiesta). Conserva i minuti con cui è cominciato, quindi guarda l’ora accanto. Lo trovi nella pagina «Notifiche», nel menu. Compare come messaggio nelle pagine della montatura solo se spunti entrambe queste caselle: «Avvertimento» nella scheda «Notifiche» della pagina «Configurazione», e «Mostra gli avvertimenti come messaggi» nella pagina «Impostazioni», nel menu. Un avviso sul telefono non ha bisogno di nessuna delle due: se gli avvisi sul telefono sono configurati, l’avvertimento arriva sul telefono, nel gruppo «Limite raggiunto». Vedi <a href="help#notices">Notifiche</a> e <a href="help#phone">Avvisi sul telefono</a>.</p>
+        <p><strong>Un GoTo evita un lato su cui la montatura dovrebbe presto fermarsi.</strong> Vale per ogni opzione. Esempio: la montatura deve fermarsi 60 minuti dopo il meridiano, e invii un GoTo a un bersaglio che lo ha attraversato 55 minuti fa. Con il contrappeso in alto resterebbero solo 5 minuti, meno del margine di 10. Quindi il GoTo termina con il contrappeso in basso, anche con «Mantieni il lato attuale», e anche se è solo una ricentratura.</p>
+        <p>La rara eccezione per «Lato normale, salvo GoTo brevi» e «Lato normale» viene dalla stessa regola. Se il limite del meridiano è così vicino al meridiano che tra i due c’è meno tempo del margine, un GoTo a un bersaglio poco prima del meridiano può terminare con il contrappeso in alto. Non è un danno: il contrappeso scende mentre il bersaglio attraversa il meridiano, e non serve nessuna inversione.</p>
+        <p><strong>Quanto deve essere lungo il margine?</strong> Un GoTo può terminare con il contrappeso in alto quando prima del limite resta appena più del margine. Il programma deve allora ancora eseguire la sua inversione, e può volerci tanto quanto la sua attesa dopo il meridiano più una posa. Imposta quindi un margine più lungo di quell’attesa più la tua posa più lunga. Se nessun programma esegue l’inversione per te, 10 basta; se la esegui tu, un margine più lungo ti avverte prima.</p>
+        <p>Esempio: il programma aspetta 5 minuti e la posa più lunga è di 5 minuti, quindi un’inversione può arrivare 10 minuti dopo il meridiano. Imposta 15. Poi somma l’attesa, la posa e il margine: 5 + 5 + 15 = 25 minuti. La somma deve essere minore del tempo dal meridiano al limite del meridiano, che all’inizio è di 60 minuti. Se non lo è, l’avvertimento può arrivare prima che il programma abbia avuto il tempo di eseguire l’inversione. Qui l’avvertimento arriverebbe 45 minuti dopo il meridiano, molto dopo l’inversione.</p>
+        <p>Con 0 non c’è margine: un GoTo può usare un lato su cui la montatura deve presto fermarsi, e nessuna notifica ti avverte.</p>
+        <p><strong>Più tempo per un’inversione tardiva.</strong> All’inizio un’inversione è accettata fino a un’ora dopo il meridiano. «Limite di inseguimento al meridiano», nella scheda «Limiti», aggiunge tempo: con 5° ci sono 20 minuti in più, dal numero 3 al numero 5. Aumentalo solo se il telescopio resta lontano dal pilastro fin lì; «Il mio telescopio resta lontano dal pilastro?», più sopra, dice come controllarlo.</p>
+        <p>Il margine, l’avvertimento e il tempo in più per un’inversione tardiva funzionano solo mentre «Limiti attivi» è spuntato e «Al limite del meridiano» è su «Ferma l’inseguimento» o «Parcheggia».</p>
+
+        <h3>Se la montatura si è fermata o parcheggiata al limite</h3>
+        <p><strong>Si è fermata.</strong> Premi «Trova posizione iniziale» nella scheda «Azioni». Il contrappeso è in alto e il telescopio può essere vicino al pilastro, quindi osservalo. La montatura torna indietro, lontano dal limite, e il contrappeso scende; «Stop», al centro della pulsantiera sullo schermo, la ferma. Quando la montatura è nella posizione iniziale, attiva «Inseguimento» e invia di nuovo il GoTo. Termina con il contrappeso in basso, e puoi proseguire. Se attivi soltanto «Inseguimento», la montatura si ferma di nuovo.</p>
+        <p><strong>Si è parcheggiata.</strong> Premi «Togli dal parcheggio», controlla che «Inseguimento» sia attivo, e invia di nuovo il GoTo. Osserva il telescopio mentre si muove. Termina con il contrappeso in basso. «Togli dal parcheggio» attiva l’inseguimento da solo, a meno che tu abbia tolto la spunta a «Insegui dopo lo sblocco dal parcheggio» nella pagina «Configurazione».</p>
+        <h3>Provalo con il simulatore</h3>
+        <p>Puoi vedere che cosa fa ogni opzione alla scrivania, prima di una notte fuori. Ti serve una montatura configurata come montatura equatoriale tedesca con «Simulator» come driver, connessa e non parcheggiata. <a href="help#start">Per iniziare</a> dice come configurarne una. Una montatura vera non ha il pulsante usato qui.</p>
+        <ol>
+            <li>Nella pagina «Configurazione», scegli un’opzione, e salva.</li>
+            <li>Nella pagina della montatura, premi «Test del meridiano», l’ultimo pulsante della scheda «Azioni».</li>
+            <li>Lascia le due scelte come sono: «Partenza da un parcheggio sul lato ovest del pilastro, contrappeso quasi orizzontale» e «Bersaglio 10 minuti a est». «Parcheggio» qui vuol dire un punto da cui partire; la montatura non è parcheggiata. Premi «Prepara il test».</li>
+            <li>La montatura salta in quel punto, l’inseguimento viene attivato, e si apre la finestra «GoTo» con un bersaglio già inserito. La montatura non si sposta ancora. Leggi la riga sopra i pulsanti: dice come terminerà il GoTo.</li>
+            <li>Premi «Punta», che avvia il GoTo, entro un minuto circa, mentre il bersaglio è ancora ben a est del meridiano: i risultati qui sotto valgono per questo caso. Quando la montatura si ferma, guarda «Lato del pilastro», e il modello 3D, l’immagine in movimento della montatura nella scheda «Principale».</li>
+            <li>Ripeti i passi da 2 a 5 con «Partenza da un parcheggio sul lato est del pilastro, contrappeso quasi orizzontale». Per ogni altra opzione, torna al passo 1.</li>
+        </ol>
+        <p>I due punti sono scelti perché le opzioni diano risultati diversi. Il bersaglio è ancora a est del meridiano, quindi «Lato del pilastro: Ovest» è contrappeso in basso e «Lato del pilastro: Est» è contrappeso in alto. Con entrambi gli angoli di inversione a 15° dovresti vedere questo:</p>
+        <ul>
+            <li>Partenza dal lato ovest: «Movimento più breve» porta il telescopio dall’altro lato e termina su «Lato del pilastro: Est», contrappeso in alto. Le altre tre opzioni terminano su «Lato del pilastro: Ovest», contrappeso in basso.</li>
+            <li>Partenza dal lato est: «Mantieni il lato attuale» termina su «Lato del pilastro: Est», contrappeso in alto. Le altre tre opzioni portano il telescopio dall’altro lato e terminano su «Lato del pilastro: Ovest», contrappeso in basso.</li>
+        </ul>
+        <p>«Bersaglio 2 minuti a est: passa il meridiano mentre guardi» serve per il cambio al meridiano. La montatura continua a inseguire, e il telescopio resta sul suo lato. Un contrappeso che era in basso passa per l’orizzontale e sale; uno che era in alto scende. Se la partenza dal lato est viene rifiutata, è sotto la «Altezza minima» che hai impostato nella scheda «Limiti»: usa il lato ovest. «Trova posizione iniziale» porta via la montatura dal punto di prova quando hai finito.</p>
+
+        <h3>Risoluzione dei problemi</h3>
+        <h4>1. Il mio programma di ripresa dice che non serve un’inversione, anche se il bersaglio ha attraversato il meridiano</h4>
+        <ul>
+            <li>Guarda prima «Lato del pilastro» nella pagina della montatura. Se è Est, il contrappeso è in basso e per stanotte va tutto bene: la montatura può seguire questo bersaglio finché tramonta.</li>
+            <li>Perché: il telescopio è già sul lato in cui lo porterebbe un’inversione. «Movimento più breve» può metterlo lì. «Mantieni il lato attuale» lo lascia lì se c’era già, nella posizione di parcheggio o su un bersaglio precedente. Con «Lato normale», una ricentratura dopo il meridiano lo ha già portato dall’altro lato.</li>
+            <li>Se «Lato del pilastro» è Ovest, un’inversione serve comunque. «Come eseguire l’inversione da te», più sopra, dice come.</li>
+            <li>Che cosa cambiare per le altre notti: scegli «Lato normale, salvo GoTo brevi», o «Lato normale» se il tuo programma esegue l’inversione inviando di nuovo lo stesso GoTo.</li>
+        </ul>
+        <h4>2. La montatura esegue l’inversione subito dopo un GoTo</h4>
+        <p>Un’inversione per ogni bersaglio, poco dopo che ha attraversato il meridiano, è normale. Un’inversione subito dopo un GoTo, o durante, ha una di queste tre cause:</p>
+        <ul>
+            <li><strong>«Mantieni il lato attuale» o «Movimento più breve», e un bersaglio che aveva già attraversato il meridiano.</strong> Il GoTo è terminato con il contrappeso in alto, e il programma ha eseguito subito l’inversione. Che cosa cambiare: scegli «Lato normale, salvo GoTo brevi», o «Lato normale» se il tuo programma esegue l’inversione inviando di nuovo lo stesso GoTo.</li>
+            <li><strong>«Lato normale», e una ricentratura subito dopo il meridiano.</strong> Questa opzione porta il telescopio dall’altro lato anche per un piccolo GoTo. Che cosa cambiare: nulla, se il tuo programma esegue l’inversione inviando di nuovo lo stesso GoTo. Per gli altri programmi scegli «Lato normale, salvo GoTo brevi».</li>
+            <li><strong>Qualunque opzione, e un GoTo negli ultimi minuti prima del limite del meridiano.</strong> È stato il GoTo stesso ad andare dall’altro lato, perché la montatura avrebbe dovuto presto fermarsi. Che cosa cambiare: nulla. Se succede spesso, fai eseguire l’inversione al programma meno tempo dopo il meridiano.</li>
+        </ul>
+        <h4>3. La montatura ha fermato l’inseguimento, o si è parcheggiata, vicino al meridiano</h4>
+        <ul>
+            <li>Che cosa vedi: nella pagina «Notifiche», una notifica come <samp>The west hour angle limit was passed; the mount was stopped</samp> o <samp>The west hour angle limit was reached; parking at Default</samp>. «West hour angle limit» è il nome che le notifiche danno al limite del meridiano, e «Default» è la posizione di parcheggio integrata.</li>
+            <li>Perché: la montatura ha raggiunto il limite del meridiano con il contrappeso in alto. O nessuno ha chiesto un’inversione, o è arrivata troppo tardi.</li>
+            <li>Che cosa fare ora: vedi «Se la montatura si è fermata o parcheggiata al limite», più sopra.</li>
+            <li>Che cosa cambiare, prima di tutto: controlla di aver scelto l’opzione giusta per il tuo programma. Se il programma dice di aver eseguito l’inversione, ma la montatura si è fermata con il contrappeso in alto, vedi il numero 5 qui sotto. Per questo non va cambiato nessun limite.</li>
+            <li>Che cosa controllare poi: le inversioni sono attivate nel programma? Quanto aspetta dopo il meridiano? «Quanto deve essere lungo il margine?», più sopra, ha un esempio.</li>
+            <li>Solo se tutto questo è giusto e il tempo è ancora troppo breve: aumenta «Limite di inseguimento al meridiano», e solo fin dove il telescopio resta lontano dal pilastro.</li>
+            <li>Nel log: il log di sessione della montatura, nella pagina «Log» nel menu, ha una riga chiamata <code>FlipOverdue</code> dal momento dell’avvertimento. Le righe chiamate <code>MeridianHeadroom</code> dicono quanti minuti restavano man mano che il limite si avvicinava.</li>
+        </ul>
+        <h4>4. Un’inversione è stata rifiutata</h4>
+        <ul>
+            <li>Che cosa vedi: un messaggio come <samp>SideOfPier: East is outside the west hour angle limit</samp>.</li>
+            <li>Primo motivo: l’inversione è arrivata troppo tardi. La montatura ne accetta una fino al limite del meridiano, o solo fino a «Angolo di inversione a ovest del meridiano» se «Limiti attivi» non è spuntato o «Al limite del meridiano» è su «Nessuna azione». Che cosa fare ora: se la montatura insegue ancora, invia di nuovo il GoTo al bersaglio; termina con il contrappeso in basso. Se la montatura si è fermata o parcheggiata, vedi «Se la montatura si è fermata o parcheggiata al limite», più sopra. Che cosa cambiare: imposta il programma perché esegua l’inversione meno tempo dopo il meridiano.</li>
+            <li>Secondo motivo: il contrappeso era già in basso, e il bersaglio era troppo lontano dal meridiano perché la montatura avesse la scelta del lato. Non serviva nessuna inversione.</li>
+            <li>Terzo motivo: la montatura era parcheggiata. Premi prima «Togli dal parcheggio».</li>
+            <li>Nel log: cerca la riga chiamata <code>SideOfPierRequest</code> nel log di sessione della montatura, nella pagina «Log». Un’inversione rifiutata contiene <code>Result|Refused</code>, e il motivo viene dopo la parola <code>Why</code>.</li>
+        </ul>
+        <h4>5. L’inversione del mio programma di ripresa non ha fatto nulla</h4>
+        <ul>
+            <li>Che cosa vedi: il programma dice di aver eseguito l’inversione, ma il telescopio è dov’era, e «Lato del pilastro» nella pagina della montatura non è cambiato.</li>
+            <li>Perché: il tuo programma esegue l’inversione inviando di nuovo lo stesso GoTo. La montatura punta già lì, quindi ogni opzione tranne «Lato normale» di norma lascia il telescopio dov’è.</li>
+            <li>Che cosa fare ora, e che cosa cambiare: scegli «Lato normale», salva, e invia di nuovo il GoTo.</li>
+        </ul>
+        <h4>6. Voglio sapere perché la montatura ha preso quel lato</h4>
+        <ul>
+            <li>Dove guardare: nel log di sessione della montatura, nella pagina «Log», trova l’ultima riga che contiene sia <code>GotoSideDecision</code> sia <code>Kind|GoTo</code>. Ogni GoTo che parte ne scrive una. (<code>Kind|Question</code> segna una riga in cui un programma ha solo chiesto quale lato userebbe un GoTo.)</li>
+            <li>Come leggerla: la riga è una serie di nomi, ognuno seguito dal suo valore. Dopo <code>Side</code> c’è il lato in cui era il telescopio, e dopo <code>Chosen</code> il lato in cui è andato: <code>pierEast</code> o <code>pierWest</code>, come sotto la prima immagine. Dopo <code>Reason</code> c’è una delle parole qui sotto.</li>
+            <li><code>KeepCurrent</code>, <code>Normal</code> o <code>Shortest</code>: ha deciso l’opzione che hai scelto.</li>
+            <li><code>SmallMove</code>: era un movimento breve, quindi il telescopio è rimasto sul lato in cui era.</li>
+            <li><code>Guard</code>: sull’altro lato la montatura avrebbe dovuto presto fermarsi al limite del meridiano.</li>
+            <li><code>OutsideLimits</code>: il bersaglio era troppo lontano dal meridiano per una scelta del lato.</li>
+            <li><code>AtPole</code> o <code>TargetAtPole</code>: il telescopio, o il bersaglio, era al polo, dove la montatura non ha un lato da mantenere.</li>
+            <li><code>ForcedFlip</code>, in una riga con <code>Kind|Flip</code>: il tuo programma, o tu con «Inv. meridiano», ha chiesto un’inversione.</li>
+        </ul>
+
+        <h3>Glossario</h3>
+        <dl>
+            <dt>Contrappeso in basso, contrappeso in alto</dt>
+            <dd>Se il peso sulla barra pende più in basso del telescopio o sta più in alto. In basso è il modo normale.</dd>
+            <dt>Angolo di inversione</dt>
+            <dd>Quanto lontano dal meridiano la montatura ha la scelta del lato. Ce n’è uno per l’est e uno per l’ovest.</dd>
+            <dt>GoTo</dt>
+            <dd>Un comando che manda il telescopio su un bersaglio.</dd>
+            <dt>Posizione iniziale</dt>
+            <dd>Il punto in cui «Trova posizione iniziale» manda la montatura.</dd>
+            <dt>Angolo orario</dt>
+            <dd>Quanto un bersaglio è lontano dal meridiano, contato in tempo. La barra delle coordinate lo mostra come «LHA», con un segno meno prima del meridiano. Un’ora a ovest vuol dire che ha attraversato il meridiano un’ora fa. Le notifiche chiamano il limite del meridiano «west hour angle limit».</dd>
+            <dt>Margine</dt>
+            <dd>Gli ultimi minuti prima del limite del meridiano, tenuti liberi per un’inversione. Li imposti in «Resta lontano dal limite del meridiano di».</dd>
+            <dt>Meridiano</dt>
+            <dd>La linea che va da nord a sud passando per la parte più alta del cielo, dove un bersaglio è più alto.</dd>
+            <dt>Inversione al meridiano</dt>
+            <dd>Il telescopio passa dall’altro lato del pilastro e punta di nuovo lo stesso bersaglio.</dd>
+            <dt>Limite del meridiano</dt>
+            <dd>Fin dove oltre il meridiano la montatura può seguire un bersaglio con il contrappeso in alto. È «Angolo di inversione a ovest del meridiano» e «Limite di inseguimento al meridiano» sommati: 15° e 0° all’inizio, cioè un’ora. La montatura lì si ferma o si parcheggia; con «Nessuna azione» prosegue.</dd>
+            <dt>Limite di inseguimento al meridiano</dt>
+            <dd>Quanto oltre «Angolo di inversione a ovest del meridiano» è il limite del meridiano. 0° all’inizio.</dd>
+            <dt>Parcheggiare</dt>
+            <dd>«Parcheggia» manda la montatura al suo luogo di riposo, la posizione di parcheggio, e la lascia lì. «Togli dal parcheggio» la rende di nuovo pronta.</dd>
+            <dt>Pilastro</dt>
+            <dd>La colonna o il treppiede su cui sta la montatura.</dd>
+            <dt>Lato del pilastro</dt>
+            <dd>Il lato del pilastro in cui è il telescopio, est o ovest. La pagina della montatura lo mostra, e il log lo chiama <code>pierEast</code> o <code>pierWest</code>.</dd>
+            <dt>Polo</dt>
+            <dd>Il punto del cielo intorno a cui girano tutte le stelle.</dd>
+            <dt>Ricentratura</dt>
+            <dd>Un GoTo piccolissimo che riporta un bersaglio al centro dell’immagine.</dd>
+            <dt>Log di sessione</dt>
+            <dd>Il file in cui il server scrive che cosa è stato detto a una montatura e che cosa ha fatto. La pagina «Log» lo mostra.</dd>
+            <dt>Puntamento</dt>
+            <dd>Il movimento veloce del telescopio verso un nuovo punto, come in un GoTo. Il pulsante «Punta» della finestra «GoTo» lo avvia.</dd>
+            <dt>Sincronizzazione</dt>
+            <dd>Dire alla montatura dove punta esattamente, dopo aver centrato un bersaglio.</dd>
+            <dt>Inseguimento</dt>
+            <dd>La rotazione lenta della montatura per seguire un bersaglio mentre il cielo si muove.</dd>
         </dl>
     </section>
 
@@ -339,11 +617,11 @@
                 meridiano è rifiutato, e dopo un movimento molto fuori dalla spirale ne comincia una nuova.
                 L’inseguimento viene attivato. Uscendo dalla pagina la ricerca è dimenticata.</dd>
             <dt>Inv. meridiano</dt>
-            <dd>Nella scheda Azioni, come in GSServer: dopo conferma punta la stessa posizione dall’altro lato del pilastro, entro i limiti. Una montatura a forcella mostra <strong>Passa dal polo</strong>, un’altazimutale <strong>Inv. lato Az</strong>. Non disponibile se parcheggiata o in puntamento. Un pollice in su a sinistra del pulsante, incorniciato, indica che la montatura si può ribaltare ora. Durante il ribaltamento il pulsante mostra invece un grande segno di spunta. Altrimenti è senza segni.</dd>
+            <dd>Nella scheda Azioni, come in GSServer: dopo conferma punta la stessa posizione dall’altro lato del pilastro, entro i limiti. Una montatura a forcella mostra <strong>Passa dal polo</strong>, un’altazimutale <strong>Inv. lato Az</strong>. Non disponibile se parcheggiata o in puntamento. Un pollice in su a sinistra del pulsante, incorniciato, indica che la montatura si può invertire ora. Durante l’inversione il pulsante mostra invece un grande segno di spunta. Altrimenti è senza segni.</dd>
             <dt>Parcheggiata</dt>
             <dd>Finché la montatura è parcheggiata, il pulsante <strong>Parcheggia</strong> della scheda Azioni mostra un grande segno di spunta e una cornice. Lo stesso vale per <strong>Trova posizione iniziale</strong> durante la ricerca, <strong>Posizione iniziale automatica</strong> mentre è in corso e <strong>Inseguimento</strong> quando è attivo.</dd>
             <dt>Risincronizza</dt>
-            <dd>Nella scheda Azioni: comunica alla montatura che si trova nella posizione iniziale o in una delle sue posizioni di parcheggio, senza muoverla. Porta prima la montatura esattamente lì; altrimenti le posizioni mostrate saranno sbagliate. Rifiutato se la montatura è parcheggiata o in movimento; l'inseguimento si ferma un istante e poi riprende.</dd>
+            <dd>Nella scheda Azioni: comunica alla montatura che si trova nella posizione iniziale, in Default o in una delle sue posizioni di parcheggio salvate, senza muoverla. Porta prima la montatura esattamente lì; altrimenti le posizioni mostrate saranno sbagliate. Rifiutato se la montatura è parcheggiata o in movimento; l'inseguimento si ferma un istante e poi riprende.</dd>
             <dt>Info montatura</dt>
             <dd>Sotto i pulsanti Azioni, come in GSServer: ciò che la montatura dice di sé, nome, versione, passi e funzioni. I valori non riportati appaiono come --.</dd>
             <dt>Impulso di guida</dt>
@@ -377,7 +655,7 @@
             <li>Connetti la montatura e attiva l’<strong>inseguimento</strong> alla velocità siderale. Un’acquisizione termina, senza curva, se la montatura punta un altro oggetto, l’inseguimento si ferma, la velocità non è siderale o la montatura si disconnette.</li>
             <li>Apri la scheda <strong>PEC</strong>. <strong>Vite senza fine</strong>, <strong>Passi per giro</strong> e <strong>Fase</strong> mostrano il periodo della vite e dove si trova ora. Se la PEC non è disponibile per questa montatura, la scheda ne spiega il motivo.</li>
             <li>Sotto <strong>Acquisizione</strong> scegli una <strong>Sorgente</strong>. <em>PHD2, uscita di guida spenta</em> è la migliore per una prima curva: connettiti a PHD2 nella scheda Grafici e fai la guida su una stella con l’uscita di guida di PHD2 disattivata (il solo loop non dà letture); la deriva che vede è l’errore della vite. Per entrambe le sorgenti PHD2, scegli una stella entro 70° dall’equatore celeste. Una sincronizzazione durante l’acquisizione la interrompe. <em>PHD2, in guida</em> permette di guidare come al solito; il server riaggiunge quanto la montatura stessa è stata mossa. <em>Errore del simulatore</em> è per il simulatore.</li>
-            <li>Scegli il numero di <strong>giri della vite</strong>, da 1 a 5, e premi <strong>Avvia acquisizione</strong>. Ogni giro dura un periodo della vite, indicato sotto <strong>Vite senza fine</strong>; più giri mediano meglio il seeing. La barra di avanzamento e il grafico mostrano ogni giro mentre viene raccolto, e <strong>Ferma</strong> termina l’acquisizione senza curva.</li>
+            <li>Scegli il numero di <strong>giri della vite</strong>, da 1 a 5, e premi <strong>Avvia acquisizione</strong>. Ogni giro dura un periodo della vite, indicato sotto <strong>Vite senza fine</strong>; più giri mediano meglio il seeing. La barra di avanzamento e il grafico mostrano ogni giro mentre viene raccolto, e <strong>Ferma</strong> termina l’acquisizione senza curva. Se una montatura equatoriale tedesca dovesse raggiungere il suo limite del meridiano prima della fine dell’acquisizione, lo dice la domanda posta da <strong>Avvia acquisizione</strong>. Se il contrappeso, il peso sulla barra, è in alto, propone anche <strong>Prima contrappeso in basso</strong>: il telescopio passa dall’altro lato della montatura e torna sullo stesso bersaglio. Quando il telescopio ha finito di spostarsi, premi di nuovo <strong>Avvia acquisizione</strong>. <strong>PEC per stanotte</strong> e una risincronizzazione chiedono allo stesso modo. Vedi <a href="help#goto-side">Lato del GoTo vicino al meridiano</a>.</li>
             <li>Finito l’ultimo giro, la curva viene adattata, salvata sotto <strong>Curve</strong> e scelta. Sotto <strong>Curva</strong>, <strong>Picco-picco</strong> è l’ampiezza dell’errore e <strong>Residuo</strong> ciò che l’adattamento non ha spiegato. Il residuo deve essere piccolo rispetto al picco-picco e i punti devono stare sulla linea. In caso contrario acquisisci di nuovo, in una notte più stabile o con più giri.</li>
             <li>Poco tempo? <strong>PEC per stanotte</strong> acquisisce un giro della vite, lo salva come «Tonight» con la data, lo sceglie e lo riproduce subito. È fatta per stanotte: acquisiscine una nuova alla prossima sessione. Se la curva spiega meno della metà degli errori visti, viene conservata ma non eseguita, e la scheda lo dice.</li>
         </ol>
@@ -425,12 +703,12 @@
         </ul>
         <h3>Allineamento per deriva</h3>
         <ol>
-            <li>PHD2 deve essere in esecuzione, con camera e montatura connesse e calibrate. La carta non chiede mai di calibrare e non cambia nulla in PHD2 se non la modalità di guida in declinazione, che rimette a posto alla fine della fase. Dove gira PHD2 si imposta sul retro della carta.</li>
-            <li>Premi <strong>Avvia azimut</strong>. La carta controlla PHD2 e la montatura, sceglie una stella vicino al meridiano e chiede di confermare il puntamento. Un bersaglio che la montatura rifiuterebbe viene scartato prima, con il motivo. Nulla si muove senza la tua conferma, a meno che tu la disattivi sul retro.</li>
-            <li>PHD2 trova poi una stella e guida con la guida in declinazione spenta, così la deriva si vede. La carta registra gli scarti in declinazione per la durata della misura, li disegna con una retta adattata e indica l’errore in primi d’arco.</li>
-            <li>Oltre 10′ usate prima l’orologio della stella polare. Altrimenti girate un poco le regolazioni di azimut e premete <strong>Misura di nuovo</strong>: si ritrova una stella e la scheda dice di continuare, di girare nell’altro verso o che siete andati oltre. Ripetete finché la fase indica <strong>Fatto</strong>. Alla base si deve girare più del valore: la scheda dice di quanto.</li>
-            <li>Poi premete <strong>Avvia altezza</strong> e fate lo stesso con una stella a est o a ovest. <strong>Auto</strong> sceglie il lato con l’orizzonte più basso, secondo l’orizzonte del sito (vedi <strong>Siti di osservazione</strong>); la domanda mostra il lato e l’altezza dell’orizzonte usata. La rifrazione sposta anche quella stella, quindi la scheda dice quanta parte del valore può essere rifrazione. Sotto quel valore non si distingue e l’altezza potrebbe non indicare <strong>Fatto</strong>: premete <strong>Ferma</strong> e rifate l’azimut.</li>
-            <li>Durante la misura la fase va in pausa se PHD2 perde la stella per 30 secondi, non invia nulla, smette di guidare o cade la connessione. Mentre girate una regolazione una stella persa non conta. Se la montatura punta altrove, si ribalta, si muove o smette di inseguire, la fase termina. <strong>Ferma</strong> la termina, ripristina la guida in declinazione di PHD2 e ferma un puntamento iniziato; non parcheggia e non ferma l’inseguimento. Se il modo non si è potuto ripristinare, la scheda lo dice, con un pulsante per riprovare.</li>
+            <li>PHD2 deve essere in esecuzione, con camera e montatura connesse e calibrate. La carta non chiede mai di calibrare e non cambia nulla in PHD2 se non la modalità di guida in declinazione, che rimette a posto alla fine della fase. Se PHD2 torna senza calibrazione dopo una connessione persa, la carta lo dice e attende che tu l’abbia calibrato. Altrimenti non calibrare PHD2 mentre una fase è in corso o attende che tu giri una manopola: la sua guida in declinazione è allora spenta e PHD2 può lasciare la declinazione fuori dalla calibrazione. Premi prima <strong>Ferma</strong> sulla carta, calibra, poi riavvia la fase. Dove gira PHD2 si imposta sul retro della carta.</li>
+            <li>Premi <strong>Avvia azimut</strong>. La carta controlla PHD2 e la montatura, sceglie una stella vicino al meridiano e chiede di confermare il puntamento. Un bersaglio che la montatura rifiuterebbe viene scartato prima, con il motivo. Così anche una stella che raggiungerebbe il limite del meridiano prima della fine della misura: la carta dice quanti minuti restano, e puoi abbreviare il tempo di misura sul retro. Il puntamento termina con il contrappeso in basso, qualunque cosa tu abbia scelto per <a href="help#goto-side">Lato del GoTo vicino al meridiano</a>. Nulla si muove senza la tua conferma, a meno che tu la disattivi sul retro.</li>
+            <li>PHD2 scatta poi una nuova immagine, trova una stella e guida con la guida in declinazione spenta, così la deriva si vede. Se non riesce a stabilizzarsi sulla stella, se ne cerca di nuovo una, fino a tre tentativi in tutto. La carta registra gli scarti in declinazione per la durata della misura, li disegna con una retta adattata e indica l’errore in primi d’arco.</li>
+            <li>Oltre 10′ usate prima l’orologio della stella polare. Altrimenti girate un poco le manopole dell’azimut e premete <strong>Misura di nuovo</strong>: si ritrova una stella e la scheda dice di continuare, di girare nell’altro verso o che siete andati oltre. Ripetete finché la fase indica <strong>Fatto</strong>. La barra sulla scheda dice in ogni momento che cosa fare dopo. Non girate nulla quando lo dice la scheda: dopo una stella che mostrava troppo poco dell’errore, premete <strong>Misura di nuovo</strong> per prenderne una nuova; quando il valore è sotto la precisione richiesta ma troppo rumoroso per contare, premete <strong>Misura di nuovo</strong>; quando più vicino di così non si può misurare, premete <strong>Ferma</strong>, oppure <strong>Misura di nuovo</strong> per controllare. Dopo <strong>Ferma</strong> la fase indica <strong>Più vicino di così non si può misurare</strong> e vale come conclusa. Alla base si deve girare più del valore: la scheda dice di quanto.</li>
+            <li>Poi premete <strong>Avvia altezza</strong> e fate lo stesso con una stella a est o a ovest. <strong>Auto</strong> sceglie il lato con l’orizzonte più basso, secondo l’orizzonte del sito (vedi <strong>Siti di osservazione</strong>); la domanda mostra il lato e l’altezza dell’orizzonte usata. La rifrazione sposta anche quella stella, quindi la scheda dice quanta parte del valore può essere rifrazione. Sotto quel valore non si distingue e l’altezza potrebbe non indicare <strong>Fatto</strong>: premete <strong>Ferma</strong> (la fase indica allora <strong>Più vicino di così non si può misurare</strong>) e rifate l’azimut.</li>
+            <li>Durante la misura la fase va in pausa se PHD2 perde la stella per 30 secondi, non invia nulla, smette di guidare o cade la connessione. Se fermate PHD2 mentre cerca ancora una stella o si stabilizza, la fase termina: premete di nuovo il pulsante di avvio della fase. Mentre girate una manopola una stella persa non conta. Se la montatura punta altrove, si ribalta, si muove o smette di inseguire, la fase termina. <strong>Ferma</strong> la termina, ripristina la guida in declinazione di PHD2 e ferma un puntamento iniziato; non parcheggia e non ferma l’inseguimento. Se il modo non si è potuto ripristinare, la scheda lo dice, con un pulsante per riprovare.</li>
             <li><strong>Per iniziare</strong>, sulla scheda, apre una finestra: che cos’è l’allineamento per deriva, i suoi passi e come capire se funziona. Ogni pulsante della scheda ha accanto un <strong>?</strong>.</li>
         </ol>
         <p class="note">La convenzione del reticolo Sky-Watcher è provvisoria finché non sarà confrontata con la posizione di Polaris di una pulsantiera SynScan a più ore della notte.</p>
@@ -469,7 +747,7 @@
             <dt>Controlli</dt>
             <dd>Stato del collegamento, aggiornamento dei dati, frequenza di lettura, tempo di risposta, errori di collegamento, latenza e precisione degli impulsi durante la guida, avvisi, limiti, configurazione, orologio del computer e quelli aggiunti dal driver. Un controllo non eseguibile è sconosciuto e ignorato.</dd>
             <dt>Avvisi e colore</dt>
-            <dd>Solo alcuni avvisi colorano una montatura: i suoi, su ciò che nessun altro controllo misura. Uno duraturo colora fino alla fine, uno occasionale per 1 minuto o finché letto, e un arresto di sicurezza resta rosso finché letto. L’arresto di emergenza e STOP ALL non colorano nulla.</dd>
+            <dd>Solo alcuni avvisi colorano una montatura: i suoi, su ciò che nessun altro controllo misura. Uno duraturo colora fino alla fine, uno occasionale per 1 minuto o finché letto, un sito cambiato da un’applicazione finché l’avviso non viene letto o il sito non viene corretto, e un arresto di sicurezza resta rosso finché letto. L’arresto di emergenza e STOP ALL non colorano nulla.</dd>
             <dt>Soglie</dt>
             <dd>La <strong>Configurazione</strong> di una montatura ha le <strong>Soglie di stato</strong>: dove ogni valore diventa giallo e rosso, e <strong>Ripristina i valori predefiniti</strong>. Si salvano con le altre impostazioni.</dd>
         </dl>
@@ -501,11 +779,11 @@
             GSServer sono soltanto letti. Le posizioni di parcheggio e il sito non si possono importare mentre la
             montatura sta puntando.</p>
         <p>Il sito importato viene collegato a un sito salvato corrispondente, o salvato come «Imported from GSServer».
-            Controllare le posizioni di parcheggio importate prima di farvi affidamento.</p>
+            Controllare le posizioni di parcheggio importate prima di farvi affidamento. Una posizione che lì si chiama Default viene importata come Default1, o con il numero libero successivo, perché qui Default è integrata. Se un limite vi parcheggia, o se è quella scelta, il nuovo nome vale anche lì. Se l’altra montatura parcheggia nella Default integrata, la scelta propria di questa montatura resta.</p>
         <p>Scegliere e salvare prima il driver della montatura: posizioni di parcheggio e limiti valgono per un tipo di
             montatura e non si prendono prima, né da una forcella GSServer in modalità polare «Left». Le posizioni che ha
             solo la montatura restano, come pure un limite disattivato in GSServer. L’anteprima elenca i valori non
-            utilizzabili e quelli che GSServer non ha mai salvato per voi, che sono i suoi valori predefiniti. Se la
+            utilizzabili e quelli che GSServer non ha mai salvato per voi, che sono i suoi valori predefiniti. Un limite di inseguimento di GSServer superiore a 15° viene importato come 15°, il massimo che GS.Mounts consente, e l’anteprima lo dice. Se la
             riduzione è stata modificata, controllare prima i passi per giro.</p>
         <p>Da un’altra montatura o da un file, le posizioni di parcheggio vengono convertite per l’emisfero e il driver
             di questa montatura, e l’anteprima lo segnala: controllarle una per una prima di lasciare che la montatura vi
@@ -530,7 +808,9 @@
                 <code>/register</code>, e Windows chiede l’approvazione dell’amministratore sullo schermo del computer
                 del server. <strong>Verifica registrazione</strong> mostra in una finestra cosa ASCOM e Windows hanno
                 registrato per ogni driver, senza cambiare nulla. Una nota compare quando il server non ha i diritti di
-                amministratore.</li>
+                amministratore.
+                La scheda <strong>Sviluppatore</strong>, in fondo alla pagina, raccoglie gli strumenti per lo sviluppatore: vedi <a href="help#files">Dove sono conservati i dati</a>.</li>
+            <li><strong>Voci del menu</strong>: le voci spuntate sono mostrate nel menu a sinistra, in ogni browser e nella finestra del desktop; all’inizio lo sono tutte. Serve solo a risparmiare spazio e a togliere ciò che non si usa: togliere la spunta a una voce e premere <strong>Salva impostazioni</strong>. Nulla viene disattivato: la pagina si apre comunque con il suo indirizzo, dai link e dalle visite guidate, e una montatura resta nel Chooser ASCOM e nelle pagine del telefono. La finestra del desktop non ha una barra degli indirizzi, e nessun link o visita guidata porta alla pagina Panoramica: per riaprirla lì, spuntare <strong>Panoramica</strong>. Una montatura senza spunta è nel menu finché è connessa e ne esce quando viene disconnessa, anche quando il server ha rinunciato a un collegamento guasto che non è riuscito a ripristinare; la sua riga nella pagina Panoramica resta in ogni caso. <strong>Donazione</strong> nella scheda è, nel menu, la voce <strong>Sostieni su GoFundMe</strong>; questa e <strong>Assistenza</strong> sono link a siti web, quindi per loro scompare solo la voce del menu. <strong>Impostazioni</strong> è sempre nel menu.</li>
             <li><strong>Opzioni dell’area di notifica</strong>: <strong>All’avvio</strong> indica cosa si apre all’avvio del server: la finestra del desktop, un browser o niente. <strong>Alla prima connessione</strong> indica cosa si apre quando una montatura viene connessa e nessuna finestra o browser mostra queste pagine. Nessuna delle due apre nulla finché la finestra del desktop è aperta; un server avviato da un client ASCOM, o da Windows all’accesso, non apre nulla all’avvio. <strong>Avvia con Windows</strong> avvia il server nell’area di notifica quando accedi.</li>
             <li><strong>Finestra del desktop</strong>: ne gira una sola; riaprirla la porta in primo piano. La sua barra del titolo prende i colori del tema. Se una pagina non appare, fai clic con il tasto destro sull’icona della barra del titolo e scegli <strong>Reload page</strong> (la voce è in inglese), oppure premi F5. Riprova anche da sola, fino a tre volte.</li>
             <li><strong>Log</strong>: la vista live o un log salvato, filtrato per montatura, dispositivo,
@@ -553,7 +833,7 @@
             <dt>Un programma terminato</dt>
             <dd>Se <strong>Rileva un programma client terminato</strong> è selezionato (lo è per impostazione predefinita), un programma che si chiude o si blocca viene rilevato entro circa un secondo anziché dopo i tempi indicati sopra: l’asse che muoveva viene fermato subito, un avviso critico indica il programma e un avviso informativo segnala che è terminato. Se la montatura resta in inseguimento o in movimento, un avviso arriva anche sul telefono (con <strong>Guasti</strong> scelto), perché un altro programma che continua a chiamare impedirebbe che venga mai parcheggiata. Si legge solo il nome del programma, mai il suo percorso. La montatura resta connessa e una montatura lasciata in inseguimento viene comunque parcheggiata dopo il tempo indicato sopra. Un programma che non si può identificare, per esempio avviato come amministratore, resta affidato alle due regole.</dd>
             <dt>Vedere che cosa sta facendo</dt>
-            <dd>La barra sotto il nome della montatura dice che cosa sta aspettando il controllo, che cosa sta facendo mentre agisce («La sorveglianza sta parcheggiando la montatura», cosa che può richiedere alcuni minuti), o che cosa ha fatto e da quanto tempo. Per parcheggiare serve una posizione di parcheggio salvata: senza, viene invece fermato l’inseguimento. Aspetta anche mentre un allineamento per deriva punta o misura, ma non mentre questo aspetta voi. Dopo aver parcheggiato, fermato l’inseguimento o un movimento, lo stato della montatura diventa ambra finché non leggete l’avviso nella pagina degli avvisi; un errore lo rende rosso. Ogni volta che si attiva, attende, avvisa o agisce, scrive nel registro di sessione della montatura una riga che inizia con «Watchdog:», con il motivo. Mentre è attiva, la barra mostra uno scudo ambra con l’ora in cui agirà («parcheggia alle 20:27») o, finché un programma continua a chiamare, quanto silenzio attende. Lo stesso scudo compare sulla pulsantiera del telefono e accanto alla montatura nella pagina Panoramica, e negli ultimi minuti diventa rosso.</dd>
+            <dd>La barra sotto il nome della montatura dice che cosa sta aspettando il controllo, che cosa sta facendo mentre agisce («La sorveglianza sta parcheggiando la montatura», cosa che può richiedere alcuni minuti), o che cosa ha fatto e da quanto tempo. Il parcheggio va alla posizione scelta in <strong>Parcheggia in</strong>. La prima scelta, <strong>La posizione di parcheggio scelta</strong>, è quella scelta nella scheda Parcheggia, ma finché nessuna posizione è salvata viene invece fermato l’inseguimento. La Home salvata dalla configurazione guidata conta come posizione salvata. Scegliete <strong>Default</strong> per far parcheggiare lì la montatura senza salvarne una. Aspetta anche mentre un allineamento per deriva punta o misura, ma non mentre questo aspetta voi. Dopo aver parcheggiato, fermato l’inseguimento o un movimento, lo stato della montatura diventa ambra finché non leggete l’avviso nella pagina degli avvisi; un errore lo rende rosso. Ogni volta che si attiva, attende, avvisa o agisce, scrive nel log di sessione della montatura una riga che inizia con «Watchdog:», con il motivo. Mentre è attiva, la barra mostra uno scudo ambra con l’ora in cui agirà («parcheggia alle 20:27») o, finché un programma continua a chiamare, quanto silenzio attende. Lo stesso scudo compare sulla pulsantiera del telefono e accanto alla montatura nella pagina Panoramica, e negli ultimi minuti diventa rosso.</dd>
             <dt>Disattivato</dt>
             <dd>Con la scheda disattivata o il tempo vuoto non si controlla nulla. Senza il controllo dei programmi, un programma che si blocca viene rilevato dalle due regole sopra, dopo i loro tempi e non subito.</dd>
         </dl>
@@ -563,7 +843,7 @@
         <h2>Telefoni e tablet</h2>
         <p>Un telefono o un tablet della tua rete può fare da pulsantiera al telescopio: muovere la montatura, parcheggiarla e fermare tutto. Nient’altro di queste pagine viene servito alla rete. È disattivato finché non lo attivi, in tre passaggi:</p>
         <ol>
-            <li>Nella pagina <strong>Impostazioni</strong>, sotto Server, spunta <strong>Accesso dalla rete</strong>, digita tre cifre in <strong>PIN della pulsantiera</strong> e premi <strong>Salva</strong>.</li>
+            <li>Nella pagina <strong>Impostazioni</strong>, sotto Server, spunta <strong>Accesso dalla rete</strong>, digita tre cifre in <strong>PIN della pulsantiera</strong> e premi <strong>Salva impostazioni</strong>.</li>
             <li><strong>Riavvia il server.</strong> L’accesso dalla rete viene applicato solo all’avvio del server, e la pagina lo ricorda finché non è stato riavviato. Prima di allora non viene mostrato nulla per il telefono. Windows Firewall può chiedere una volta se lasciar passare il server.</li>
             <li>Nella pagina <strong>Configurazione</strong> della montatura, nel riquadro Schede visibili, spunta <strong>Accesso da telefono</strong> e salva. Ogni montatura ammette i telefoni per conto proprio, e deve essere disconnessa per cambiarlo.</li>
         </ol>
@@ -601,9 +881,9 @@
         <p>Le notifiche raccolgono in un solo posto ciò che conviene sapere: <strong>Informazione</strong> per un consiglio, un <strong>Avvertimento</strong> per un funzionamento ridotto o un’azione rifiutata, un <strong>Errore</strong> per una funzione fallita, <strong>Critico</strong> per un arresto di sicurezza. Una ripetizione viene contata, non elencata di nuovo, finché la notifica non è segnata come letta; dopo viene elencata di nuovo.</p>
         <dl>
             <dt>nelle pagine di una montatura</dt>
-            <dd>La scheda di configurazione di ogni montatura ha il riquadro <strong>Notifiche</strong>, con una casella per livello. Nelle pagine e nelle finestre di quella montatura, il contatore e i messaggi mostrano solo i livelli spuntati, di qualunque montatura siano. All’inizio sono spuntati <strong>Critico</strong> ed <strong>Errore</strong>. Qualunque livello sia spuntato, la notifica di un cambio di versione compare come messaggio in ogni pagina sul computer finché non viene chiusa o segnata come letta. Gli avvertimenti compaiono come messaggio solo se è spuntata anche la casella nelle impostazioni del server, le informazioni mai. La pagina Notifiche, il contatore e i pallini del menu tengono tutto: il menu può quindi mostrare un numero più alto del contatore.</dd>
+            <dd>La scheda di configurazione di ogni montatura ha il riquadro <strong>Notifiche</strong>, con una casella per livello. Nelle pagine e nelle finestre di quella montatura, il contatore e i messaggi mostrano solo i livelli spuntati, di qualunque montatura siano. All’inizio sono spuntati <strong>Critico</strong> ed <strong>Errore</strong>. Qualunque livello sia spuntato, la notifica di un cambio di versione compare come messaggio in ogni pagina sul computer finché non viene chiusa o segnata come letta. Gli avvertimenti compaiono come messaggio solo se è spuntata anche la casella nelle impostazioni del server, le informazioni mai. La pagina Notifiche, il contatore e i pallini del menu tengono tutto: il menu può quindi mostrare un numero più alto del contatore. Per le voci non mostrate nel menu, lì non compaiono né contatore né pallino.</dd>
             <dt>Menu e contatore</dt>
-            <dd><strong>Notifiche</strong> nel menu mostra quante non sono lette, nel colore della più grave. In cima a ogni pagina sono contate per livello, critiche, errori, avvertimenti e informazioni ciascuno a sé (le pagine di una montatura contano solo i livelli spuntati nella sua configurazione); un clic porta alla pagina delle notifiche. Nei temi <strong>Giorno</strong> e <strong>Scuro</strong> le critiche sono rosse, gli errori arancioni, gli avvertimenti gialli e le informazioni blu, qui e ovunque si veda una notifica; <strong>Crepuscolo</strong>, <strong>Notte</strong> e <strong>Personale</strong> mantengono i propri colori. Una finestra stretta, come quella della pulsantiera, conta solo le critiche e gli errori quando ce ne sono. In una finestra separata, come la pulsantiera, mostra la pagina delle notifiche nella finestra che l’ha aperta o, se non c’è, la apre in una nuova finestra.</dd>
+            <dd><strong>Notifiche</strong> nel menu, se la voce è spuntata in «Voci del menu», mostra quante non sono lette, nel colore della più grave. In cima a ogni pagina sono contate per livello, critiche, errori, avvertimenti e informazioni ciascuno a sé (le pagine di una montatura contano solo i livelli spuntati nella sua configurazione); un clic porta alla pagina delle notifiche, che Notifiche sia nel menu o no. Nei temi <strong>Giorno</strong> e <strong>Scuro</strong> le critiche sono rosse, gli errori arancioni, gli avvertimenti gialli e le informazioni blu, qui e ovunque si veda una notifica; <strong>Crepuscolo</strong>, <strong>Notte</strong> e <strong>Personale</strong> mantengono i propri colori. Una finestra stretta, come quella della pulsantiera, conta solo le critiche e gli errori quando ce ne sono. In una finestra separata, come la pulsantiera, mostra la pagina delle notifiche nella finestra che l’ha aperta o, se non c’è, la apre in una nuova finestra.</dd>
             <dt>Messaggi a comparsa</dt>
             <dd>Le notifiche critiche restano finché non si chiudono, gli errori 15 secondi. Gli avvertimenti compaiono solo se spuntati nelle <strong>Impostazioni</strong>. Le informazioni e le azioni rifiutate in una pagina non ne mostrano. Chiudere un messaggio a comparsa, o un messaggio in fondo a una pagina, segna la sua notifica come letta. Togliendo la spunta a <strong>Segna le notifiche come lette</strong> nelle <strong>Impostazioni</strong>, la chiusura toglie soltanto il messaggio dalla pagina: la sua notifica resta non letta.</dd>
             <dt>Pagina delle notifiche</dt>
@@ -646,7 +926,7 @@
         <p>Vi è anche una copia delle impostazioni e dei siti, in <code>LatestSettings</code>, da consultare e per l’assistenza. <strong>Crea pacchetto di assistenza</strong>, nelle impostazioni, nel menu dell’area di notifica e in cima all’indice di questa guida, crea una nuova copia e la comprime con due giorni di log. La copia e il pacchetto contengono i siti, mai il codice di accesso.</p>
         <p>Le copie che si possono rimettere al loro posto sono conservate accanto alle impostazioni stesse, in <code>C:\ProgramData\GreenSwampMounts\BackupSettings</code>. C’è una cartella per ogni versione di GS.Mounts che è stata eseguita su questo computer, ad esempio <code>GSMounts-0.1.14</code>, con le impostazioni, i siti, le curve PEC e i modelli di puntamento di quella versione, e i cinque set precedenti in <code>Earlier</code>, numerati: più alto è il numero, più il set è recente. Una versione già eseguita qui riparte dalla propria cartella, e lo segnala; una versione nuova per questo computer prosegue con ciò che ha lasciato l’ultima. Invia un pacchetto di assistenza, mai questa cartella: contiene la riga del codice di accesso e l’argomento degli avvisi.</p>
         <p>Per rimettere a mano un set, arresta GS.Mounts, copia i file e le due cartelle di un set dalla cartella della versione in uso in <code>C:\ProgramData\GreenSwampMounts</code> e avvialo. Controlla dove si trova ogni montatura prima di muoverla: lo stato di parcheggio torna come è registrato in quel set. Per avere le impostazioni della versione precedente invece di quelle di questa versione, arresta GS.Mounts, elimina la cartella di questa versione in <code>BackupSettings</code> e avvialo. Per ricominciare con impostazioni nuove, o per rimuovere tutto dopo la disinstallazione, arresta GS.Mounts ed elimina tutto il contenuto di <code>C:\ProgramData\GreenSwampMounts</code>; per rimuovere anche i log, l’ultima copia e i pacchetti di assistenza, elimina <code>Documents\GS.Mounts</code>.</p>
-        <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto a ogni avvio nella cartella Server dei log (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Con <strong>Mostra le opzioni sviluppatore</strong>, il menu <strong>Assistenza</strong> nell’area di notifica può avviare il server su un’altra cartella di dati di assistenza o simulare tutte le montature; intanto un banner lo segnala.</p>
+        <p>Un file che descrive il computer, <code>GSSEnvironment….log</code>, viene scritto a ogni avvio nella cartella Server dei log (nomi mascherati, conservati gli ultimi tre) ed entra nel pacchetto di assistenza. Gli strumenti per lo sviluppatore sono nella scheda <strong>Sviluppatore</strong> delle <strong>Impostazioni</strong>. Con <strong>Mostra le opzioni sviluppatore</strong> selezionato, crea notifiche di prova e avvia il server, dall’avvio successivo, su un’altra cartella di dati di assistenza o con tutte le montature simulate; intanto un banner lo segnala. Finché una delle due è scelta o in uso, anche il menu <strong>Assistenza</strong> nell’area di notifica offre <strong>Usa i miei dati</strong>, per quando le pagine non funzionano.</p>
     </section>
 
     <section id="trouble">

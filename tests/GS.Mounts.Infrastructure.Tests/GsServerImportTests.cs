@@ -422,7 +422,7 @@ public sealed class GsServerImportTests : IDisposable
 
         // GSServer's application angles (90, 90) and (60, 70), as a northern Sky-Watcher counts them.
         _settings.GetSlot(1).Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
-            [("Default", new AxisPosition(90, 90)), ("Roof", new AxisPosition(60, 110))]);
+            [("Default1", new AxisPosition(90, 90)), ("Roof", new AxisPosition(60, 110))]);
     }
 
     [Fact]
@@ -439,7 +439,7 @@ public sealed class GsServerImportTests : IDisposable
         slot.Site.ShouldBe((SlotSite)new ObservingSite(-33.5, 151.25, 42.5));
         // South of the equator a German mount's first axis runs the other way round.
         slot.Park.Positions.Select(p => (p.Name, p.Position)).ShouldBe(
-            [("Default", new AxisPosition(90, 90)), ("Roof", new AxisPosition(120, 70))]);
+            [("Default1", new AxisPosition(90, 90)), ("Roof", new AxisPosition(120, 70))]);
         slot.Park.Name.ShouldBe("Roof");
         slot.Park.AtPark.ShouldBeFalse();
         slot.GuideRates!.RightAscensionDegreesPerSecond.ShouldBe(0.5 * Sidereal, 1e-12);
@@ -510,7 +510,7 @@ public sealed class GsServerImportTests : IDisposable
         var slot = _settings.GetSlot(1);
         var geometry = new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, slot.Site!.Custom!.LatitudeDeg));
         var expected = DefaultPositions.Park(geometry);
-        var level = slot.Park.Positions.Single(p => p.Name == "Default").Position;
+        var level = slot.Park.Positions.Single(p => p.Name == "Default1").Position;
         level.Axis1Degrees.ShouldBe(expected.Axis1Degrees > 180
             ? expected.Axis1Degrees - 360 : expected.Axis1Degrees, 1e-6);
         level.Axis2Degrees.ShouldBe(expected.Axis2Degrees, 1e-6);
@@ -684,6 +684,58 @@ public sealed class GsServerImportTests : IDisposable
     }
 
     [Fact]
+    public void A_tracking_limit_over_fifteen_is_imported_as_fifteen_and_the_report_says_so()
+    {
+        var preview = Preview(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "20")));
+        Import.Apply(preview, All);
+
+        var slot = _settings.GetSlot(1);
+        slot.LimitActions.Meridian.ShouldBe(LimitAction.Park);
+        slot.LimitActions.MeridianPark.ShouldBe("Roof");
+        slot.LimitActions.TrackingLimitDegrees.ShouldBe(15);
+        Group(preview, ImportGroup.Limits).Changes
+            .ShouldContain(c => c.Field == "Tracking past the limit" && c.Imported == "15");
+        preview.Report.Notes.ShouldContain(
+            "GSServer's tracking limit of 20° is more than GS.Mounts allows: it is imported as 15°");
+    }
+
+    [Fact]
+    public void A_tracking_limit_of_fifteen_or_less_is_imported_as_it_is_with_nothing_said()
+    {
+        var preview = Preview(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "15")));
+        Import.Apply(preview, All);
+
+        _settings.GetSlot(1).LimitActions.TrackingLimitDegrees.ShouldBe(15);
+        preview.Report.Notes.ShouldNotContain(n => n.Contains("tracking limit"));
+    }
+
+    [Fact]
+    public void GSServers_limits_leave_the_GoTo_side_the_move_and_the_margin_as_the_slot_has_them()
+    {
+        _settings.UpdateSlot(1, s => s with
+        {
+            Limits = new LimitSettings(12, 15, 15)
+            {
+                GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3
+            },
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+
+        // Its flip angles, its horizon limit and what it does at the meridian: every part that rebuilds the two.
+        var slot = Imported(t => Extra(t,
+            ("LimitPark", "True"), ("ParkLimitName", "Roof"), ("AxisTrackingLimit", "5"), ("HzLimitSlewing", "True")));
+
+        slot.Limits.ShouldBe(new LimitSettings(8, 12, 12)
+        {
+            GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3
+        });
+        slot.LimitActions.TrackingLimitDegrees.ShouldBe(5);
+        slot.LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+    }
+
+    [Fact]
     public void A_limit_that_GSServer_has_switched_off_does_not_loosen_the_slots_own()
     {
         _settings.UpdateSlot(1, s => s with { Limits = new LimitSettings(12, 15, 15) });
@@ -809,8 +861,264 @@ public sealed class GsServerImportTests : IDisposable
 
         var slot = Imported(t => With(t, "ParkName", "Nowhere"), ImportGroup.Park);
 
-        slot.Park.Positions.Select(p => p.Name).ShouldBe(["Wall", "Default", "Roof"]);
+        slot.Park.Positions.Select(p => p.Name).ShouldBe(["Wall", "Default1", "Roof"]);
         slot.Park.Name.ShouldBe("Wall");
+    }
+
+    // ---- GSServer's own Default -----------------------------------------------------------------------------
+
+    private static readonly ImportGroup[] ParkAndLimits = [ImportGroup.Park, ImportGroup.Limits];
+
+    // GSServer parks at a position it chose, and at its meridian limit too.
+    private static string ParkingAt(string text, string chosen, string atTheLimit) =>
+        Extra(With(text, "ParkName", chosen), ("LimitPark", "True"), ("ParkLimitName", atTheLimit));
+
+    private void Own(string name, AxisPosition at, string? chosen = null) => _settings.UpdateSlot(1, s => s with
+    {
+        Park = s.Park with { Positions = [new ParkPosition(name, at)], Name = chosen }
+    });
+
+    [Fact]
+    public void A_limit_that_parks_at_GSServers_Default_follows_it()
+    {
+        var slot = Imported(t => ParkingAt(t, "Default", "Default"), ParkAndLimits);
+
+        slot.LimitActions.Meridian.ShouldBe(LimitAction.Park);
+        slot.LimitActions.MeridianPark.ShouldBe("Default1");
+        slot.Park.Name.ShouldBe("Default1");
+        At(slot, "Default1").ShouldBe(new AxisPosition(90, 90));
+    }
+
+    [Fact]
+    public void GSServers_Default_does_not_write_over_the_mounts_own_Default1()
+    {
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+
+        var slot = Imported(t => ParkingAt(t, "Default", "Default"), ParkAndLimits);
+
+        At(slot, "Default1").ShouldBe(new AxisPosition(10, 20));
+        At(slot, "Default2").ShouldBe(new AxisPosition(90, 90));
+        slot.LimitActions.MeridianPark.ShouldBe("Default2");
+        slot.Park.Name.ShouldBe("Default2");
+    }
+
+    // Set park here makes a Default1 of the mount's own while the preview is open, which gives GSServer's Default that
+    // name: saved after it, one would write over the other, or a limit would park at the wrong one.
+    [Theory]
+    [InlineData(ImportGroup.Park)]
+    [InlineData(ImportGroup.Limits)]
+    public void An_import_is_refused_when_a_park_position_was_saved_since_its_preview(ImportGroup group)
+    {
+        var preview = Preview(t => ParkingAt(t, "Default", "Default"));
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+        var before = _settings.GetSlot(1);
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [group])).Message
+            .ShouldBe("The park positions of GS Mount 1 have changed since these settings were read: read them again");
+
+        var slot = _settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        (slot.Park.Name, slot.LimitActions).ShouldBe(("Default1", before.LimitActions));
+    }
+
+    [Fact]
+    public void An_import_is_refused_when_a_park_position_was_moved_since_its_preview()
+    {
+        Own("Roof", new AxisPosition(10, 20), "Roof");
+        var preview = Preview();
+        Own("Roof", new AxisPosition(10, 21), "Roof");
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Park])).Message.ShouldContain("again");
+
+        At(_settings.GetSlot(1), "Roof").ShouldBe(new AxisPosition(10, 21));
+    }
+
+    [Fact]
+    public void What_else_has_changed_since_the_preview_refuses_no_import()
+    {
+        Own("Wall", new AxisPosition(10, 20), "Wall");
+        var shelf = new ParkPosition("Shelf", new AxisPosition(1, 2));
+        _settings.UpdateSlot(1, s => s with { Park = s.Park with { Positions = [.. s.Park.Positions, shelf] } });
+        var preview = Preview();
+        // The order of the positions is among it: one saved again at the same place goes to the end.
+        _settings.UpdateSlot(1, s => s with
+        {
+            DisplayName = "Shed",
+            Park = s.Park with { Name = null, AtPark = true, Positions = [.. s.Park.Positions.Reverse()] }
+        });
+
+        Import.Apply(preview, [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).Limits.ShouldNotBeNull();
+        _settings.GetSlot(1).DisplayName.ShouldBe("Shed");
+    }
+
+    // The other groups take no park position, so a new one is nothing to them.
+    [Fact]
+    public void Groups_without_park_positions_are_imported_though_one_was_saved_since()
+    {
+        var preview = Preview();
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+
+        Import.Apply(preview, [ImportGroup.Guiding]);
+
+        _settings.GetSlot(1).GuideRates.ShouldNotBeNull();
+    }
+
+    // What the import itself saved or put back is no change of the user's.
+    [Fact]
+    public void One_preview_may_be_applied_group_by_group_and_again_after_it_is_undone()
+    {
+        var preview = Preview(t => ParkingAt(t, "Default", "Default"));
+
+        for (var time = 0; time < 2; time++)
+        {
+            Import.Apply(preview, [ImportGroup.Park]);
+            At(_settings.GetSlot(1), "Default1").ShouldBe(new AxisPosition(90, 90));
+            Import.Undo(preview);
+            _settings.GetSlot(1).Park.Positions.ShouldBeEmpty();
+        }
+        Import.Apply(preview, [ImportGroup.Park]);
+        Import.Apply(preview, [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).LimitActions.MeridianPark.ShouldBe("Default1");
+    }
+
+    // A group without positions says nothing of whether the names still hold, applied or undone.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Importing_another_group_does_not_let_the_positions_through(bool undone)
+    {
+        var preview = Preview(t => ParkingAt(t, "Default", "Default"));
+        if (undone) Import.Apply(preview, [ImportGroup.Guiding]);
+        Own("Default1", new AxisPosition(10, 20), "Default1");
+        if (undone) Import.Undo(preview);
+        else Import.Apply(preview, [ImportGroup.Guiding]);
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Limits])).Message
+            .ShouldContain("park positions");
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [ImportGroup.Park])).Message
+            .ShouldContain("park positions");
+
+        At(_settings.GetSlot(1), "Default1").ShouldBe(new AxisPosition(10, 20));
+    }
+
+    // With another spelling it names none of GSServer's positions, as "Garage" does, and not the built-in one.
+    [Theory]
+    [InlineData("Garage")]
+    [InlineData("default")]
+    public void A_limit_that_names_none_of_GSServers_positions_only_stops(string named)
+    {
+        var slot = Imported(t => ParkingAt(t, "Roof", named), ParkAndLimits);
+
+        slot.LimitActions.Meridian.ShouldBe(LimitAction.StopTracking);
+        slot.LimitActions.MeridianPark.ShouldBeNull();
+    }
+
+    [Fact]
+    public void The_same_import_twice_adds_nothing()
+    {
+        for (var time = 0; time < 2; time++)
+            Imported(t => t, ImportGroup.Site, ImportGroup.Park).Park.Positions.Select(p => p.Name)
+                .ShouldBe(["Default1", "Roof"]);
+    }
+
+    // They are saved turned back, for the turn the mount owes to take them with its own: that is where they are to be
+    // looked for the second time.
+    [Fact]
+    public void The_same_import_twice_across_the_equator_adds_nothing()
+    {
+        SouthernWithItsOwn();
+        var import = new GsServerImport(_settings, _log, _ => false, Local, [Install], [new MirroredDriver()]);
+        Put("1.0.0.0", change: text => With(With(text, "Latitude", "33.5"), "ParkPositions",
+            "[{\"Name\":\"Default\",\"X\":60,\"Y\":70}]"));
+        List<ParkPosition> first = [];
+        for (var time = 0; time < 2; time++)
+        {
+            import.Apply(import.Preview(1, import.Find().Single()), [ImportGroup.Site, ImportGroup.Park]);
+            var saved = _settings.GetSlot(1).Park.Positions;
+            saved.Select(p => p.Name).ShouldBe(["Own", "Default1"]);
+            if (time == 0) first = [.. saved];
+            else saved.ShouldBe(first);
+        }
+        first[1].Position.ShouldNotBe(new AxisPosition(60, 110));
+    }
+
+    [Fact]
+    public void A_numbered_Default_of_the_mounts_at_the_same_place_keeps_its_own_spelling()
+    {
+        Own("default4", new AxisPosition(90, 90));
+
+        var slot = Imported(t => ParkingAt(t, "Default", "Default"), ParkAndLimits);
+
+        slot.Park.Positions.Select(p => p.Name).ShouldBe(["default4", "Roof"]);
+        slot.Park.Name.ShouldBe("default4");
+        slot.LimitActions.MeridianPark.ShouldBe("default4");
+    }
+
+    // Where a fork's Default is depends on the latitude. The mount's own site says which of its positions is the same
+    // one, though GSServer's site comes with the import, and everything that names it gets that one name.
+    [Fact]
+    public void A_forks_Default_has_one_name_everywhere_though_its_site_is_imported_too()
+    {
+        static AxisPosition Usual(double latitude) =>
+            DefaultPositions.Park(new AxisGeometry(new GeometryOptions(AlignmentMode.Polar, latitude)));
+        _settings.UpdateSlot(1, s => s with
+        {
+            DriverSettings = new JsonObject { ["mountType"] = "Polar" }, Site = new ObservingSite(40, 0, 0),
+            Park = new ParkSettings { Positions = [new ParkPosition("Default1", Usual(40))] }
+        });
+        static string Fork(string text)
+        {
+            const string site = "<setting name=\"Latitude\" serializeAs=\"String\"><value>10</value></setting>";
+            text.ShouldContain(site);
+            var added = string.Concat(new (string Name, string Value)[]
+            {
+                ("Latitude", "51.5"), ("ParkName", "Default"),
+                ("ParkPositions", "[{\"Name\":\"Default\",\"X\":180,\"Y\":0}]"),
+                ("LimitPark", "True"), ("ParkLimitName", "Default"),
+                ("HzLimitPark", "True"), ("ParkHzLimitName", "Default"), ("AxisHzTrackingLimit", "8")
+            }.Select(s => $"<setting name=\"{s.Name}\" serializeAs=\"String\"><value>{s.Value}</value></setting>"));
+            return With(text, "Current", "algPolar").Replace(site, added);
+        }
+
+        for (var time = 0; time < 2; time++)
+        {
+            var preview = Preview(Fork);
+            Group(preview, ImportGroup.Park).Changes.Select(c => c.Field)
+                .ShouldBe(["Park position", "Park position Default1"]);
+            Import.Apply(preview, [ImportGroup.Site, ImportGroup.Park, ImportGroup.Limits]);
+
+            var slot = _settings.GetSlot(1);
+            slot.Site!.Custom!.LatitudeDeg.ShouldBe(51.5);
+            slot.Park.Positions.Select(p => p.Name).ShouldBe(["Default1"]);
+            slot.Park.Name.ShouldBe("Default1");
+            (slot.LimitActions.MeridianPark, slot.LimitActions.HorizonPark).ShouldBe(("Default1", "Default1"));
+            // Its next connection takes it to where GSServer has it.
+            var at = At(HemisphereTurn.Follow(slot, 51.5, false), "Default1");
+            at.Axis1Degrees.ShouldBe(Usual(51.5).Axis1Degrees, 1e-6);
+            at.Axis2Degrees.ShouldBe(Usual(51.5).Axis2Degrees, 1e-6);
+        }
+    }
+
+    [Fact]
+    public void The_preview_calls_the_built_in_position_Default()
+    {
+        Group(Preview(), ImportGroup.Park).Changes.Single(c => c.Field == "Park position").Current
+            .ShouldBe("Default");
+    }
+
+    [Fact]
+    public void Filling_the_wizards_draft_gives_GSServers_Default_a_number()
+    {
+        Put("1.0.0.0", change: t => ParkingAt(t, "Default", "Default"));
+
+        var (filled, _, _) = Import.Fill(_settings.GetSlot(1), Import.Find().Single());
+
+        filled.Park.Positions.Select(p => p.Name).ShouldBe(["Default1", "Roof"]);
+        filled.Park.Name.ShouldBe("Default1");
+        filled.LimitActions.MeridianPark.ShouldBe("Default1");
     }
 
     [Theory]

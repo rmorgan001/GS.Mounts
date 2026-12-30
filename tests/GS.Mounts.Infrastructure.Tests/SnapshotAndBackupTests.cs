@@ -15,8 +15,11 @@
  */
 using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Text;
 using System.Text.Json.Nodes;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Support;
 using GS.Mounts.Infrastructure.Tests.Fakes;
@@ -887,6 +890,77 @@ public sealed class SnapshotAndBackupTests : IDisposable
         File.Exists(Path.Combine(Set, "Pec", "one.json")).ShouldBeTrue();
         File.Exists(Path.Combine(Set, "PointingModels", "1", "model.json")).ShouldBeTrue();
         Trigger(Set).ShouldBe("support");
+    }
+
+    // ---- GotoSide.txt -----------------------------------------------------------------------------------
+
+    // A line as the monitor writes one of the pointing layer's notes: the server's, in the mount's own folder.
+    private string Noted(int slot, string method, string message) => LogFiles.Line(new MonitorEntry(
+        _time.GetUtcNow().UtcDateTime, 0, 1, slot, MonitorDevice.Server, MonitorCategory.Server,
+        MonitorType.Information, 7, method, message));
+
+    private void MountLog(string logs, int slot, string name, double daysOld, IEnumerable<string> lines)
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(logs, LogFiles.FolderOf(slot))).FullName;
+        var file = Path.Combine(folder, name);
+        File.WriteAllLines(file, lines, new UTF8Encoding(true));
+        File.SetLastWriteTimeUtc(file, _time.GetUtcNow().UtcDateTime.AddDays(-daysOld));
+    }
+
+    [Fact]
+    public void A_package_holds_each_mounts_GoTo_side_settings_and_its_last_fifty_decisions()
+    {
+        Data(settings: """{ "server": { "phoneAlerts": { "ntfy": { "topic": "my-topic" } } }, "slots": [] }""");
+        using var service = Service();
+        using var logs = new TempDirectory();
+        string Decided(int slot, int id) => Noted(slot, "GotoSideDecision", $"Id|{id}|Caller|Page");
+        IEnumerable<string> Decisions(int from, int count) =>
+            Enumerable.Range(from, count).Select(id => Decided(1, id));
+        var settings = Noted(1, "GotoSideSettings", "Option|Normal|Park|my-topic");
+        var copied = Decided(1, 60);
+        // Too old to be packaged, so its line is not gathered.
+        MountLog(logs.Path, 3, "GSSessionLog3-2026-11-24-09.txt", 4, [Decided(3, 900)]);
+        MountLog(logs.Path, 3, "GSSessionLog3-2026-11-28-09.txt", 0, [Decided(3, 901)]);
+        MountLog(logs.Path, 1, "GSSessionLog1-2026-11-27-09.txt", 1,
+            [Noted(1, "GotoSideSettings", "Option|KeepCurrent"), .. Decisions(1, 30)]);
+        MountLog(logs.Path, 1, "GSSessionLog1-2026-11-28-09.txt", 0,
+        [
+            settings, .. Decisions(31, 29), copied,
+            // Half a line, as the writer may leave at the end of a log it has not finished with.
+            "2026-11-28 10:0",
+            // Neither is a decision, though each has the word in it.
+            Noted(1, "GotoSideMismatch", "Id|60"), Noted(1, "Quote", "GotoSideDecision|Id|99")
+        ]);
+        // The monitor log holds its own copy of a line that it was ticked for.
+        MountLog(logs.Path, 1, "GSMonitorLog1-2026-11-28-09.txt", 0, [copied]);
+        // Connected, and sent on no GoTo.
+        var connected = Noted(2, "GotoSideSettings", "Option|Shortest");
+        MountLog(logs.Path, 2, "GSSessionLog2-2026-11-28-09.txt", 0, [connected]);
+
+        using var zip = ZipFile.OpenRead(service.Package(logs.Path));
+
+        using var reader = new StreamReader(zip.GetEntry("GotoSide.txt").ShouldNotBeNull().Open());
+        reader.ReadToEnd().Split("\r\n").ShouldBe(
+        [
+            "Mount1Logs", settings.Replace("my-topic", "…"), .. Decisions(11, 50), "",
+            "Mount2Logs", connected, "",
+            "Mount3Logs", Decided(3, 901), ""
+        ]);
+    }
+
+    [Fact]
+    public void With_no_such_lines_the_package_has_no_such_file()
+    {
+        Data();
+        using var service = Service();
+        using var logs = new TempDirectory();
+        MountLog(logs.Path, 1, "GSSessionLog1-2026-11-28-09.txt", 0,
+            [Noted(1, "set_Mount", "Simulator"), Noted(1, "Quote", "GotoSideDecision|Id|99")]);
+
+        using var zip = ZipFile.OpenRead(service.Package(logs.Path));
+
+        zip.GetEntry("Logs/GSSessionLog1-2026-11-28-09.txt").ShouldNotBeNull();
+        zip.GetEntry("GotoSide.txt").ShouldBeNull();
     }
 
     // ---- The version line -------------------------------------------------------------------------------

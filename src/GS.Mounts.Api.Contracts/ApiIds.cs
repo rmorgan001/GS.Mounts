@@ -22,6 +22,7 @@ namespace GS.Mounts.Api.Contracts
         public const string Capabilities = "887C7595-08D5-4B9F-8305-2F1BACD76FA2";
         public const string Snapshot = "B9DC3C46-D0CA-4816-A00F-5B06B9DC7516";
         public const string Positions = "8552F242-C5A4-4686-84D0-A4CC4909935C";
+        public const string GotoSide = "63DD88DF-E225-430C-9849-4DD58CA7E805";
         public const string LinkStatistics = "37997367-9164-4B6D-AA20-5A6B609A489E";
         public const string LaneStatistics = "A275A150-2608-4A8F-9742-209D96DFE71A";
         public const string Simulator = "196FD18B-2C52-498E-B23C-30EFAD9F2D97";

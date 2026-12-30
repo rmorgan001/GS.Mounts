@@ -487,13 +487,19 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         _clients.WatchProcesses = watchdog.On && watchdog.WatchProcesses && _connection is not null;
     }
 
+    /// <summary>
+    /// The watchdog's hands on a mount. A park position is looked up when it is to park: a saved one as it is saved
+    /// then, and Default where it is for the mount.
+    /// </summary>
+    internal WatchdogTarget WatchdogTargetOf(ActiveMount mount) => new(this, mount,
+        name => DefaultPark.Find(services.Settings.GetSlot(slot).Park, name, mount.Layer.UsualParkPosition));
+
     // Watching the clients of a mount for as long as it is connected (docs/specs/client-watchdog.md).
     private void StartWatchdog(ActiveMount mount)
     {
         // Also after a wake, which opens the mount again without a client asking.
         WatchClients(services.Settings.GetSlot(slot).Watchdog);
-        var watchdog = new ClientWatchdog(slot, new WatchdogTarget(this, mount, name =>
-                services.Settings.GetSlot(slot).Park.Positions.FirstOrDefault(p => p.Name == name)?.Position), _clients,
+        var watchdog = new ClientWatchdog(slot, WatchdogTargetOf(mount), _clients,
             () => services.Settings.GetSlot(slot).Watchdog, services.Clock.GetTimestamp,
             services.Clock.TimestampFrequency, services.Alerts, message => Log(message),
             () => SlotLabel.ChooserName(slot), processes: services.Processes);
@@ -517,20 +523,15 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>Takes up saved settings that can change under a connected mount.</summary>
     public void ApplySettings()
     {
-        // A link chosen again ends the notice that a client took it away.
+        // First, whatever becomes of the rest. It waits for no lock of the pushes, which may be held by this save.
+        SitePushes.ForgetIfEnded();
         var settings = services.Settings.GetSlot(slot);
         WatchClients(settings.Watchdog);
-        if (settings.Site is { Mode: SiteMode.Linked }) SiteChangedBy = null;
         ApplyToMount();
-        // PEC switched off stops a curve playing; nothing else can then switch it off.
+        // PEC switched off stops a curve playing; nothing else can then switch it off. Not waited for here.
         PecEngine? pec;
         lock (_gate) pec = _pec;
-        if (!settings.ShowPecTab)
-        {
-            pec?.StopCapture();
-            pec?.SetPlayback(false);
-            pec?.SetWatch(false);
-        }
+        if (!settings.ShowPecTab) pec?.TabSwitchedOff();
     }
 
     // The drift alignment works its star out from the site, so the mount's is not changed under a running stage,
@@ -538,8 +539,18 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // when the stage has ended; everything else is taken up now.
     private void ApplyToMount() => _connection?.Apply(keepSite: DriftRunning);
 
-    /// <summary>The client whose change gave the slot a site of its own, or null.</summary>
-    public string? SiteChangedBy { get; set; }
+    private SitePushes? _sitePushes;
+
+    /// <summary>The sites that clients write, and the latest of them that still stands.</summary>
+    // Made when first asked for, without a lock. What it is given waits for no lock of this session: the layer's fields
+    // are read as they are, and the drift alignment's own lock is held only to look at its state.
+    public SitePushes SitePushes => LazyInitializer.EnsureInitialized(ref _sitePushes, () => new SitePushes(
+        services, slot, () => ActiveOrNull?.Layer.Slewing == true, () => DriftRunning, Parked));
+
+    // A connected mount knows whether it is parked; one that is not stands as it was left.
+    private bool Parked(SlotSettings saved) => ActiveOrNull is { } mount
+        ? mount.Layer.AtPark
+        : saved.Park.AtPark && !DriverStartsAtHome(saved.DriverId);
 
     /// <summary>The mount's own PPEC is not switched on or trained under a curve of the server's.</summary>
     public void RequireNoSoftwarePec()
@@ -566,8 +577,10 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// The slot's mount is switched on afresh at each connection and stands at home, whatever was saved of its being
     /// parked: a simulated one.
     /// </summary>
-    public bool StartsAtHome =>
-        services.Drivers.FirstOrDefault(d => d.DriverId == services.Settings.GetSlot(slot).DriverId)?.StartsAtHome == true;
+    public bool StartsAtHome => DriverStartsAtHome(services.Settings.GetSlot(slot).DriverId);
+
+    private bool DriverStartsAtHome(string? driverId) =>
+        services.Drivers.FirstOrDefault(d => d.DriverId == driverId)?.StartsAtHome == true;
 
     /// <summary>Whether the client's connection is open.</summary>
     /// <param name="client">The client.</param>
@@ -681,7 +694,7 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     /// <summary>A drift alignment stage is running: it must not have the mount turned or tracking changed under it.</summary>
     public bool DriftRunning => Volatile.Read(ref _drift)?.Read().Running == true;
 
-    /// <summary>A park position is saved for the slot.</summary>
+    /// <summary>The user has saved a park position for the slot. The built-in Default is not one.</summary>
     public bool ParkPositionSaved => services.Settings.GetSlot(slot).Park.Positions.Count > 0;
 
     /// <summary>The mount is open with no client, for the watchdog to park. It closes it when it has nothing to do.</summary>
@@ -737,6 +750,14 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         if (_held is { } reason) throw new MountSuspendedException(reason);
     }
 
+    /// <summary>
+    /// A look ahead at a slew that <see cref="Command(Action{PointingLayer})"/> would make: while the slot is taking no
+    /// commands it would be refused, for the reason given here.
+    /// </summary>
+    /// <param name="preview">Asks the pointing layer.</param>
+    public SlewPreview PreviewSlew(Func<SlewPreview> preview) =>
+        _held is { } reason ? SlewPreview.Refused(reason) : preview();
+
     /// <summary>Stops the mount at once, if there is one.</summary>
     public void EmergencyStop()
     {
@@ -770,6 +791,8 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
         // Outside the gate: the PEC engine saves settings under its own lock, and saving ends in a call that wants
         // this one, so disposing it while holding the gate could wait for ever.
         pec?.Dispose();
+        // Outside the gate too, for the same reason.
+        SitePushes.Dispose();
         Phd.Dispose();
         health?.Dispose();
         lock (_gate)

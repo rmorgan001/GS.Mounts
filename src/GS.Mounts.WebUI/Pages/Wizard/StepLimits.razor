@@ -2,6 +2,7 @@
 @inject IStringLocalizer<Strings> Text
 @using System.Globalization
 @using GS.Mounts.Abstractions.Settings
+@using GS.Mounts.Core.Pointing
 @using GS.Mounts.WebUI.ViewModels.Wizard
 
 <label class="check">
@@ -12,7 +13,7 @@
 {
     <p role="status">@Text["WizardObstacleAdvice"]</p>
     <div class="row">
-        <button type="button" @onclick="() => Limits(_ => new LimitSettings(15, 5, 5))" title="@Text["HintWizardObstacle"]">@Text["WizardObstacleApply"]</button>
+        <button type="button" @onclick="Narrower" title="@Text["HintWizardObstacle"]">@Text["WizardObstacleApply"]</button>
     </div>
 }
 <FieldHelp About="@(Text["LimitsOn"])" Note="@Text["TipLimitsOn"]">
@@ -34,6 +35,38 @@
     @Box("HourAngleEast", Current.HourAngleLimitEastDegrees, 15, v => Limits(l => l with { HourAngleLimitEastDegrees = v }))
     @Box("HourAngleWest", Current.HourAngleLimitWestDegrees, 15, v => Limits(l => l with { HourAngleLimitWestDegrees = v }))
     @Box("TrackingLimit", Actions.TrackingLimitDegrees, 0, v => Act(a => a with { TrackingLimitDegrees = v }))
+    <FieldHelp About="@(Text["WizardMeridianFlips"])" Note="@Text["TipWizardMeridianFlips"]" Link="goto-side">
+        <div role="group" aria-labelledby="wizard-flips">
+            <p id="wizard-flips">@Text["WizardMeridianFlips"]</p>
+            <div class="row">
+                <button type="button" class="@(Flips ? "on" : "")" aria-pressed="@(Flips ? "true" : "false")"
+                        @onclick="() => Answer(GotoSide.NormalKeepSmall)">@Text["WizardMeridianFlipsYes"]</button>
+                <button type="button" class="@(KeepsSide ? "on" : "")" aria-pressed="@(KeepsSide ? "true" : "false")"
+                        @onclick="() => Answer(GotoSide.KeepCurrent)">@Text["WizardMeridianFlipsNo"]</button>
+            </div>
+        </div>
+    </FieldHelp>
+    @* Always there, so that a screen reader says what a press changes in it. *@
+    <div role="status">
+        @if (Flips)
+        {
+            var move = SlotSetupViewModel.MoveNamed(Current.KeepSideMaxMoveDegrees);
+            <p class="setting-note">@Text["WizardMeridianFlipsYesAbout", move]</p>
+        }
+        else if (KeepsSide)
+        {
+            <p class="setting-note">@Text["WizardMeridianFlipsNoAbout"]</p>
+        }
+        else
+        {
+            var set = Text["GotoSide" + Current.GotoSideNearMeridian].Value;
+            <p class="setting-note">@Text["WizardMeridianFlipsOtherAbout", set]</p>
+        }
+    </div>
+    @if (SlotSetupViewModel.NeverAChoice(Current.HourAngleLimitEastDegrees, Current.HourAngleLimitWestDegrees))
+    {
+        <p class="setting-note" data-note="goto-side-applies">@Text["GotoSideAppliesNowhere"]</p>
+    }
 }
 @Box("HorizonLimit", Current.MinimumAltitudeDegrees, 0, v => Limits(l => l with { MinimumAltitudeDegrees = v }))
 <FieldHelp About="@(Text["HorizonLimitsSlews"])" Note="@Text["TipHorizonLimitsSlews"]">
@@ -69,11 +102,24 @@
     private void Limits(Func<LimitSettings, LimitSettings> change) =>
         View.Change(s => s with { Limits = change(s.Limits ?? new LimitSettings(0, 15, 15)) });
 
+    private void Narrower() => Limits(l => l with
+    {
+        MinimumAltitudeDegrees = 15, HourAngleLimitEastDegrees = 5, HourAngleLimitWestDegrees = 5
+    });
+
     private void Act(Func<LimitActionSettings, LimitActionSettings> change) =>
         View.Change(s => s with { LimitActions = change(s.LimitActions) });
 
     private void Travel(Func<AxisTravelSettings, AxisTravelSettings> change) =>
         View.Change(s => s with { AxisTravel = change(View.Travel) });
+
+    // Yes and No mark the option each stands for. Another one, chosen on the Setup page, is neither answer, and stays
+    // until one of them is pressed.
+    private bool Flips => Current.GotoSideNearMeridian == GotoSide.NormalKeepSmall;
+
+    private bool KeepsSide => Current.GotoSideNearMeridian == GotoSide.KeepCurrent;
+
+    private void Answer(GotoSide side) => Limits(l => l with { GotoSideNearMeridian = side });
 
     // A number box with Slot Setup's help, and its default to go back to where it has one.
     private RenderFragment Box(string key, double value, double? usual, Action<double> set) =>
@@ -93,7 +139,7 @@
         if (double.TryParse((string?)e.Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)) set(value);
     }
 
-    // Parking is offered with the positions there are, the first chosen with the action.
+    // Parking is offered with Default and the positions there are, the first of those chosen with the action.
     private RenderFragment Choice(string key, LimitAction action, string? park, Action<LimitAction, string?> set) =>
         @<div>
             <label>@Text[key]
@@ -107,9 +153,14 @@
             {
                 <label>@Text["LimitParkAt"]
                     <select @onchange="e => set(LimitAction.Park, (string)e.Value!)">
-                        @foreach (var name in View.ParkNames)
+                        @* A name that is no longer there is still what is set, until another is picked. *@
+                        @if (View.ParkChoices.All(c => c.Name != park))
                         {
-                            <option value="@name" selected="@(name == park)">@name</option>
+                            <option value="@park" selected>@park</option>
+                        }
+                        @foreach (var choice in View.ParkChoices)
+                        {
+                            <option value="@choice.Name" selected="@(choice.Name == park)">@ParkText.Label(choice)</option>
                         }
                     </select>
                 </label>

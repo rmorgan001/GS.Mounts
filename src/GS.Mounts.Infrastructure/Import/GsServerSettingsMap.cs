@@ -52,6 +52,15 @@ internal sealed class GsServerValues(IReadOnlyList<Dictionary<string, string>> c
     /// </summary>
     public bool Draft { get; init; }
 
+    /// <summary>
+    /// The slot the values go to, as it is before the import and with its site as values. Its own site and positions
+    /// say what GSServer's position called Default is called here.
+    /// </summary>
+    public required SlotSettings Onto { get; init; }
+
+    /// <summary>What GSServer's positions are called here, in their order, once that is worked out.</summary>
+    public IReadOnlyList<string>? ParkNames { get; set; }
+
     public string? Text(string name)
     {
         var found = chain.FirstOrDefault(section => section.ContainsKey(name));
@@ -242,31 +251,57 @@ internal static class GsServerSettingsMap
         return [.. stored.Select(p => p!)];
     }
 
+    // GSServer's positions as a slot would save them, and the slot as it takes them.
+    private static (SlotSettings Slot, IReadOnlyList<ParkPosition> Positions) Taken(
+        GsServerValues values, IReadOnlyList<StoredPosition> stored, SlotSettings target, double latitude)
+    {
+        // Axis angles depend on the hemisphere the mount will be used in, and on how it counts.
+        var stands = target.Site?.Custom?.LatitudeDeg ?? latitude;
+        var mirrored = values.NorthernDeclinationMirrored;
+        var geometry = new AxisGeometry(new GeometryOptions(values.Mode, stands)
+        {
+            NorthernDeclinationMirrored = mirrored
+        });
+        ParkPosition[] made =
+            [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X!.Value, p.Y!.Value)))];
+        // One note of the hemisphere serves everything saved, so these and the mount's own are made to go together.
+        return values.Draft
+            ? (HemisphereTurn.Follow(target, stands, mirrored), made)
+            : HemisphereTurn.Taking(target, made, stands, mirrored);
+    }
+
+    // What GSServer's positions are called here: its Default is not this program's, and takes a number. Worked out
+    // once, from the slot as it is before the import, so that the positions, the chosen one, the preview and the limits
+    // agree though a site is imported too.
+    private static IReadOnlyList<string> ParkNames(GsServerValues values, IReadOnlyList<StoredPosition> stored)
+    {
+        if (values.ParkNames is { } known) return known;
+        var (slot, positions) = Taken(values, stored, values.Onto, values.Number("Latitude") ?? 0);
+        return values.ParkNames = DefaultPark.Renamed(positions, slot.Park.Positions);
+    }
+
+    // The name here of the position GSServer calls this, or null if it has none.
+    private static string? NameHere(GsServerValues values, List<StoredPosition> stored, string? name)
+    {
+        var at = stored.FindIndex(p => p.Name == name);
+        return at < 0 ? null : ParkNames(values, stored)[at];
+    }
+
     // ParkPositions is JSON. A German or altazimuth mount's are GSServer's application angles; a fork's are
     // azimuth and altitude, a negative azimuth meaning through the pole. ParkName selects one.
     private static ImportItem? Park(GsServerValues values)
     {
-        var selected = values.Text("ParkName");
+        var chosen = values.Text("ParkName");
         var stored = Stored(values);
         if (stored.Count == 0) return null;
         var latitude = values.Number("Latitude") ?? 0;
-        var mode = values.Mode;
+        var names = ParkNames(values, stored);
+        var selected = NameHere(values, stored, chosen);
 
-        var (mirrored, draft) = (values.NorthernDeclinationMirrored, values.Draft);
         SlotSettings Apply(SlotSettings target)
         {
-            // Axis angles depend on the hemisphere the mount will be used in, and on how it counts.
-            var stands = target.Site?.Custom?.LatitudeDeg ?? latitude;
-            var geometry = new AxisGeometry(new GeometryOptions(mode, stands)
-            {
-                NorthernDeclinationMirrored = mirrored
-            });
-            ParkPosition[] made =
-                [.. stored.Select(p => new ParkPosition(p.Name!, ToMount(geometry, p.X!.Value, p.Y!.Value)))];
-            // One note of the hemisphere serves everything saved, so these and the mount's own are made to go together.
-            var (slot, imported) = draft
-                ? (HemisphereTurn.Follow(target, stands, mirrored), made)
-                : HemisphereTurn.Taking(target, made, stands, mirrored);
+            var (slot, taken) = Taken(values, stored, target, latitude);
+            ParkPosition[] imported = [.. taken.Zip(names, (p, name) => p with { Name = name })];
             // A position GSServer does not have is the mount's own, and stays.
             ParkPosition[] positions =
             [
@@ -278,16 +313,16 @@ internal static class GsServerSettingsMap
                 Park = slot.Park with
                 {
                     Positions = positions,
-                    Name = imported.Any(p => p.Name == selected) ? selected : slot.Park.Name
+                    Name = selected ?? slot.Park.Name
                 }
             };
         }
 
         return new ImportItem(ImportGroup.Park, Apply,
         [
-            ("Park position", s => s.Park.Name ?? NotSet),
-            .. stored.Select(p => ($"Park position {p.Name}", (Func<SlotSettings, string>)(s =>
-                s.Park.Positions.FirstOrDefault(q => q.Name == p.Name) is { } there ? Show(there.Position) : NotSet)))
+            ("Park position", s => DefaultPark.NameOf(s.Park)),
+            .. names.Select(name => ($"Park position {name}", (Func<SlotSettings, string>)(s =>
+                s.Park.Positions.FirstOrDefault(q => q.Name == name) is { } there ? Show(there.Position) : NotSet)))
         ]);
     }
 
@@ -437,14 +472,15 @@ internal static class GsServerSettingsMap
             ]);
     }
 
-    // The park position a limit is told to use, if it is one GSServer has; otherwise GSServer only stops there.
+    // The park position a limit is told to use, by its name here, if it is one GSServer has; otherwise GSServer only
+    // stops there.
     private static string? ParkFor(GsServerValues values, bool? park, string setting)
     {
         var name = values.Text(setting);
         if (park != true) return null;
         try
         {
-            return Stored(values).Any(p => p.Name == name) ? name : null;
+            return NameHere(values, Stored(values), name);
         }
         catch (RejectedValueException)
         {
@@ -470,6 +506,13 @@ internal static class GsServerSettingsMap
         {
             values.Notes.Add("GSServer does nothing at its meridian limit: this mount's own choice there is left as it is");
             return null;
+        }
+        // Over the most a slot may hold, the settings check would refuse the whole item, action and park with it.
+        if (beyond > LimitActionSettings.LargestTrackingLimit)
+        {
+            values.Notes.Add($"GSServer's tracking limit of {Show(beyond)}\u00b0 is more than GS.Mounts allows: " +
+                             $"it is imported as {Show(LimitActionSettings.LargestTrackingLimit)}\u00b0");
+            beyond = LimitActionSettings.LargestTrackingLimit;
         }
         return new ImportItem(ImportGroup.Limits,
             slot => slot with

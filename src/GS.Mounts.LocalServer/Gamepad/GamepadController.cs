@@ -135,7 +135,7 @@ public sealed class GamepadController(
         _view = null;
         _mount = mount;
         if (old is not null) await Task.Run(old.Dispose);
-        if (mount != 0) _view = new MountDashboardViewModel(slots.Panel(mount));
+        if (mount != 0) _view = new MountDashboardViewModel(slots.GamepadPanel(mount));
     }
 
     private async Task ReleaseHeld()

@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topozentrisch</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Parkposition</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Standard</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Nach dem Entparken nachführen</value></data>
   <data name="Limits" xml:space="preserve"><value>Grenzwerte</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Kleinste Höhe (°)</value></data>
@@ -288,17 +287,31 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Beim Speichern werden die Park- und Home-Positionen dieser Montierung entfernt: Sie wurden für die bisherige Einrichtung der Montierung gemacht. Wählen Sie diese wieder, um sie zu behalten.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Montierungstyp ändern? Damit ändern sich andere Einstellungen automatisch:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park- und Home-Positionen werden entfernt: Sie wurden für den bisherigen Typ gemacht.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung, und der Watchdog parkt an der üblichen Parkposition.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Eine Grenze, die an einer davon parkte, beendet stattdessen die Nachführung. Der Client-Wächter geht auf die gewählte Parkposition zurück und beendet die Nachführung, solange keine gespeichert ist. Default bleibt: Es wird für den neuen Typ berechnet.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>Der Achsbereich wird entfernt: Seine Werte wurden für den bisherigen Typ gemacht.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>Die Montierung gilt nicht mehr als geparkt.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Gespeichert wird erst mit Speichern. Wählen Sie wieder den bisherigen Typ, um alles zurückzuholen.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Typ ändern</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>Den neuen Montierungstyp mit diesen Änderungen verwenden</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Anwendungen dürfen den Standort ändern</value></data>
-  <data name="SiteChangedBy" xml:space="preserve"><value>Standort von {0} geändert; jetzt eigener</value></data>
+  <data name="SiteChangedBy" xml:space="preserve"><value>Standort von {0} geändert; jetzt {1}</value></data>
+  <data name="SitePushMatched" xml:space="preserve"><value>Standort von {0} geändert; er entspricht dem gespeicherten Standort {1}, den die Montierung jetzt verwendet</value></data>
+  <data name="SitePushFar" xml:space="preserve"><value>Bitte prüfen: {0} km vom vorigen Standort entfernt.</value></data>
+  <data name="SitePushZero" xml:space="preserve"><value>Bitte prüfen: Breite und Länge sind beide 0.</value></data>
+  <data name="SitePushSign" xml:space="preserve"><value>Bitte prüfen: Westliche Längen sind negativ, östliche positiv. Meinte das Programm {0}?</value></data>
+  <data name="SitePushStop" xml:space="preserve"><value>Damit Programme den Standort nicht ändern, entfernen Sie den Haken bei „{0}“ in der Einrichtung dieser Montierung.</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>Vorigen Standort verwenden</value></data>
+  <data name="HintSiteGoBack" xml:space="preserve"><value>Wieder den gespeicherten Standort {0} verwenden</value></data>
+  <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>Nicht, während die Montierung schwenkt</value></data>
+  <data name="HintSiteGoBackParked" xml:space="preserve"><value>Nicht, solange die Montierung geparkt ist: zuerst entparken</value></data>
+  <data name="HintSiteGoBackDrift" xml:space="preserve"><value>Nicht, während eine Drift-Ausrichtung läuft</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Einstellungen des Treibers {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Menü ein- oder ausklappen</value></data>
   <data name="Menu" xml:space="preserve"><value>Menü</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Menüeinträge</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü angezeigt.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Spende</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Legt fest, was das Menü links zeigt, in jedem Browser und im Desktop-Fenster, um Platz zu sparen und wegzuräumen, was Sie nicht benutzen. Nichts wird abgeschaltet: Eine Seite, die nicht darin steht, öffnet sich weiterhin über ihre Adresse sowie über Links und Rundgänge, und eine Montierung arbeitet weiter. Eine nicht angekreuzte Montierung erscheint trotzdem, solange sie verbunden ist. „Einstellungen“ steht immer im Menü. Zum Übernehmen „Einstellungen speichern“ drücken.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Tag</value></data>
   <data name="Dark" xml:space="preserve"><value>Dunkel</value></data>
@@ -524,7 +537,8 @@ Montierungen anhalten und beenden?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Sprachansagen</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>Sprachausgabe aktiv</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>geparkt</value></data>
+  <data name="SayParked" xml:space="preserve"><value>geparkt auf {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>geparkt</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>entparkt</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>Nachführung ein</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>Nachführung aus</value></data>
@@ -542,7 +556,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>Abbruch</value></data>
   <data name="SayStop" xml:space="preserve"><value>Stopp</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synchronisiert</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>Parkposition gesetzt</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>Parkposition {0} gesetzt</value></data>
   <data name="SayError" xml:space="preserve"><value>Fehler</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>Grenze</value></data>
   <data name="SayRefused" xml:space="preserve"><value>Fehler</value></data>
@@ -553,7 +567,6 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>Spirale nach außen</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>Spiralsuche gelöscht</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>Parkposition {0} gewählt</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>Standard-Parkposition gewählt</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>Parkposition {0} gespeichert</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>Parkposition {0} gelöscht</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>automatische Referenzfahrt</value></data>
@@ -775,7 +788,7 @@ Montierungen anhalten und beenden?</value></data>
   <data name="HintParkEdit" xml:space="preserve"><value>Diese Parkposition ändern</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>Diese Parkposition nach Rückfrage löschen</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>Eine Parkposition hinzufügen</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>Den jetzigen Stand als gewählte Parkposition speichern</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Den jetzigen Stand als gewählte Parkposition speichern. Ist Default gewählt, wird er als neue Position gespeichert, etwa Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>Den jetzigen Stand der Montierung eintragen</value></data>
   <data name="HintSave" xml:space="preserve"><value>Die Änderungen speichern</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>Nicht gespeicherte Änderungen verwerfen</value></data>
@@ -960,20 +973,23 @@ Montierungen anhalten und beenden?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Supportpaket gespeichert in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Nicht verfügbar, solange Supportdaten verwendet oder alle Montierungen simuliert werden.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Entwickleroptionen anzeigen</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Ergänzt das Support-Menü im Infobereich: Supportdaten verwenden, alle Montierungen simulieren und zu den eigenen Daten zurückkehren.
-Supportdaten verwenden...: den Server mit einem Ordner voller Supportdaten starten, der eine settings.json enthält.
-Letzte Supportordner: einen schon benutzten Ordner wählen.
-Alle Montierungen simulieren: jede Montierung zum Simulator machen.
-Eigene Daten verwenden: zu den eigenen Daten zurückkehren; erscheint, solange eines davon gewählt oder in Gebrauch ist.
-Eine Änderung gilt nach einem Neustart des Servers.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Zeigt auf dieser Karte die Werkzeuge für Entwickler: Testmeldungen, den Betrieb mit einer Kopie der Daten eines Benutzers und das Simulieren aller Montierungen. Es ändert sich nichts, bis eines davon benutzt wird.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Testmeldungen erzeugen</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Erzeugt eine kritische Meldung, einen Fehler, eine Warnung und eine Meldung auf dieser Seite, alle für den Server, um auszuprobieren, wie Meldungen erscheinen und sich schließen lassen. Jeder Druck fügt eine weitere Meldung am Fuß der Seite hinzu. Es ist nichts schiefgegangen, wenn sie erscheinen.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Supportdaten verwenden...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Letzte Supportordner</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Alle Montierungen simulieren</value></data>
+  <data name="Developer" xml:space="preserve"><value>Entwickler</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Supportdaten-Ordner</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>Der vollständige Pfad eines Ordners mit der settings.json eines Benutzers, etwa der Ordner LatestSettings eines entpackten Supportpakets. Ab dem nächsten Start liest und schreibt der Server diesen Ordner; die eigenen Daten bleiben unberührt.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Supportdaten verwenden</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Letzte Supportordner</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>Ein schon benutzter Ordner: ein Klick verwendet ihn ab dem nächsten Start.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Alle Montierungen simulieren</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>Ab dem nächsten Start ist jede eingerichtete Montierung ein Simulator, und nichts wird gespeichert.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Kehrt ab dem nächsten Start zu den eigenen Daten und Montierungen zurück.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>Nach einem Neustart: Supportdaten aus {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Starten Sie den Server neu, damit dies gilt: über sein Symbol im Infobereich beenden, dann wieder starten.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>Keine settings.json gefunden: Geben Sie den vollständigen Pfad eines Ordners an, der eine enthält.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>Das ist der eigene Datenordner des Servers</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Eigene Daten verwenden</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>Keine settings.json in diesem Ordner</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>Das ist der eigene Datenordner des Servers</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Jetzt neu starten? Mit Nein gilt die Änderung ab dem nächsten Start.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>Diese Clients sind verbunden und werden getrennt:
 {0}</value></data>
@@ -1191,8 +1207,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipLongitude" xml:space="preserve"><value>Wie weit östlich von Greenwich die Montierung steht, in Grad; Westen ist negativ. Eingaben in Grad, Minuten und Sekunden werden umgerechnet.</value></data>
   <data name="TipElevation" xml:space="preserve"><value>Höhe des Standorts über dem Meeresspiegel in Metern.</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>Die übliche Lufttemperatur am Standort, für die Refraktion verwendet. -50 bis 60 °C, Anzeige in °C oder °F.</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>Ein Name für diese Werte. „Als neuen Standort speichern“ macht daraus einen gespeicherten Standort, den andere Montierungen teilen können.</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>Erlaubt ASCOM-Anwendungen, dieser Montierung einen anderen Standort zu schreiben. Sie erhält dann eine eigene Kopie; gespeicherte Standorte bleiben unverändert.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>Ein Name für diese Werte. „Als neuen Standort speichern“ macht daraus einen gespeicherten Standort, den andere Montierungen teilen können. Ein Standort, den eine Anwendung geschrieben hat, ist nach Datum und Uhrzeit benannt.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Erlaubt ASCOM-Anwendungen, dieser Montierung einen anderen Standort zu schreiben. Sie erhält dann eine eigene Kopie, benannt nach Datum und Uhrzeit, und eine Meldung weist darauf hin, mit einer Schaltfläche zurück zum zuvor verwendeten gespeicherten Standort, falls es einen gab. Gespeicherte Standorte bleiben unverändert.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>Die Koordinaten, die ASCOM-Anwendungen mit der Montierung austauschen: topozentrisch (aktuelle Epoche, vom Standort aus) oder J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Berücksichtigt die Lichtbrechung der Luft beim Umrechnen von und nach J2000. Ohne Wirkung bei topozentrischen Koordinaten.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Der Server-Computer sagt an, was diese Montierung tut, etwa Parken, Schwenken, Nachführen und Fehler.</value></data>
@@ -1202,24 +1218,24 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Welche Arten von Ereignissen angesagt werden. Entfernen Sie den Haken bei allem, was Sie nicht hören möchten.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Welche in Windows installierte Stimme für diese Montierung spricht. „Stimme testen“ probiert sie vor dem Speichern aus.</value></data>
   <data name="TipVolume" xml:space="preserve"><value>Wie laut die Ansagen dieser Montierung sind, von 0 bis 100.</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. „Standard“ ist die übliche Parkposition; benannte Positionen stehen darunter. Bei geparkter Montierung erst nach dem Entparken änderbar.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. Default ist eingebaut: Die Winkel ergeben sich aus Montierungstyp und Breite, und es lässt sich nicht ändern oder löschen. Ihre eigenen Positionen stehen darunter. Bei geparkter Montierung ist die Wahl erst nach dem Entparken änderbar.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Startet die Nachführung, sobald die Montierung entparkt wird.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>Wie tief das Teleskop höchstens zeigen darf. Schwenks darunter werden abgelehnt, Bewegungen dorthin gestoppt. „Keine Grenze“ schaltet sie aus.</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung auf der Ostseite über den Meridian hinaus fahren darf. An der Grenze stoppt die Nachführung.</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung auf der Westseite über den Meridian hinaus fahren darf. An der Grenze stoppt die Nachführung.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>Der Meridian ist die Linie von Nord nach Süd über den höchsten Teil des Himmels, auf der ein Ziel am höchsten steht. Bis zu dieser Gradzahl, bevor ein Ziel ihn erreicht, darf ein GoTo jede der beiden Seiten der Montierung nehmen; davor endet ein GoTo mit dem Gegengewicht, dem Gewicht an der Stange, nach unten. 15° sind eine Stunde. Eine deutsche Montierung, die mit dem Gegengewicht nach oben von Hand bewegt wird, hält ebenfalls bei diesem Winkel an. Eine Meldung nennt dies „east hour angle limit“.</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>Der Meridian ist die Linie von Nord nach Süd über den höchsten Teil des Himmels, auf der ein Ziel am höchsten steht. Bis zu dieser Gradzahl, nachdem ein Ziel ihn überquert hat, darf ein GoTo jede der beiden Seiten der Montierung nehmen; danach endet ein GoTo mit dem Gegengewicht, dem Gewicht an der Stange, nach unten. 15° sind eine Stunde. Mit dem Gegengewicht nach oben kann eine deutsche Montierung einem Ziel bis zu diesem Winkel plus „Nachführgrenze am Meridian“ folgen: Das ist ihre Meridiangrenze. Eine Meldung nennt sie „west hour angle limit“.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Schaltet die Prüfung der größten Synchronisation ein oder aus. Der Wert bleibt erhalten.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>Eine Synchronisation, die die Position weiter verschieben würde, wird abgelehnt: Schutz vor dem Synchronisieren auf das falsche Objekt.</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>Keine Synchronisation über den Meridian</value></data>
   <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>Eine Synchronisation auf Koordinaten, die die Position auf die andere Seite des Meridians setzen würde als die, auf die die Montierung zeigt, wird abgelehnt. Synchronisationen auf Höhe und Azimut sind nicht betroffen.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Ausgeschaltet überschreitet eine nachführende oder bewegte Montierung jede Grenze. Schwenks und Synchronisationen werden weiter geprüft.</value></data>
-  <data name="TipTrackingLimit" xml:space="preserve"><value>Wie weit eine deutsch-parallaktische Montierung beim Nachführen über den Umschlagwinkel hinaus darf, bevor die Grenzaktion greift. Üblich 0°.</value></data>
-  <data name="TipMeridianAction" xml:space="preserve"><value>Was die Nachführung an der Meridiangrenze (oder Achsgrenze bei Gabel- und azimutalen Montierungen) tut: stoppen (üblich), nichts oder parken. Handbewegungen stoppen immer.</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>Um wie viel Grad über „Wendewinkel westlich des Meridians“ hinaus eine deutsche Montierung einem Ziel mit dem Gegengewicht, dem Gewicht an der Stange, nach oben weiter folgen darf. Beide Winkel zusammen sind die Meridiangrenze, an der die Montierung anhält, parkt oder weiterläuft, wie Sie es wählen. Üblich 0°. 1° sind 4 Minuten. Erhöhen Sie den Wert nur, wenn das Teleskop bis dorthin von der Säule, dem Pfeiler oder Stativ unter der Montierung, frei bleibt.</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>Was die Nachführung an der Meridiangrenze („Wendewinkel westlich des Meridians“ plus „Nachführgrenze am Meridian“) oder an der Achsgrenze einer Gabel- oder azimutalen Montierung tut: stoppen (üblich), nichts tun oder parken. Bei „Nichts tun“ läuft die Montierung weiter, und das Teleskop könnte an die Säule stoßen. Handbewegungen in eine Grenze stoppen immer.</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>Was die Nachführung an der Mindesthöhe tut: stoppen (üblich), nichts oder parken. Handbewegungen in eine Grenze stoppen immer.</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>Die gespeicherte Position, an der die Montierung beim Erreichen dieser Grenze parkt. Sie wird auch zur gewählten Parkposition.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>Die Position, an der die Montierung beim Erreichen dieser Grenze parkt: Default oder eine von Ihnen gespeicherte. Sie wird auch zur gewählten Parkposition.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Angehakt darf kein Schwenk unterhalb der Mindesthöhe enden.</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: wie weit Achse 1 aus der Mitte in jede Richtung drehen darf, in Grad. Alle drei Felder leer lassen für den üblichen Bereich.</value></data>
-  <data name="TipAxis2Lower" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der kleinste Winkel, den Achse 2 erreichen darf, in Grad.</value></data>
-  <data name="TipAxis2Upper" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der größte Winkel, den Achse 2 erreichen darf, in Grad.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: wie weit Achse 1 aus der Mitte in jede Richtung drehen darf, in Grad. Alle drei Felder leer lassen für den üblichen Bereich. Eine Meldung nennt die Grenze von Achse 1 „axis 1 limit“.</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der kleinste Winkel, den Achse 2 erreichen darf, in Grad. Eine Meldung nennt dies „axis 2 limit“.</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Nur Gabel- und azimutale Montierungen: der größte Winkel, den Achse 2 erreichen darf, in Grad. Eine Meldung nennt dies „axis 2 limit“.</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>Wie schnell Korrekturimpulse die Montierung in Rektaszension bewegen, in Prozent der siderischen Rate. Üblich 50 %. Anwendungen korrigieren mit dieser Rate.</value></data>
   <data name="TipGuideRateDec" xml:space="preserve"><value>Wie schnell Korrekturimpulse die Montierung in Deklination bewegen, in Prozent der siderischen Rate. Üblich 50 %. Anwendungen korrigieren mit dieser Rate.</value></data>
   <data name="TipRateSidereal" xml:space="preserve"><value>Die Nachführgeschwindigkeit für Sterne in Bogensekunden je Sekunde. 10 bis 20; nur zum Korrigieren Ihrer Montierung ändern.</value></data>
@@ -1404,7 +1420,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipCdcPort" xml:space="preserve"><value>Der Port, auf dem der Server von Cartes du Ciel lauscht. Es ist 3292, sofern Sie ihn in Cartes du Ciel nicht geändert haben.</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>Die Rektaszension, die angefahren werden soll, in Stunden: 12.5 oder 12:30:00. Sie wird im Koordinatensystem der Montierung gelesen, das auf der Einrichtungsseite eingestellt wird.</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>Die Deklination, die angefahren werden soll, in Grad: -23.5 oder -23:30:00. Sie wird im Koordinatensystem der Montierung gelesen, das auf der Einrichtungsseite eingestellt wird.</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>Ein Name für diese Parkposition, etwa Zenit oder Abdeckung. Er erscheint in der Liste der Parkpositionen, und die Montierung kann unter diesem Namen dorthin geparkt werden.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>Ein Name für diese Parkposition, etwa Zenit oder Abdeckung. Er erscheint in der Liste der Parkpositionen, und die Montierung kann unter diesem Namen dorthin geparkt werden. Der Name Default ist durch die eingebaute Position belegt.</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>Wo die erste Achse (Rektaszension oder Azimut) an dieser Parkposition steht, in Grad. Fahren Sie die Montierung an die gewünschte Stelle und lesen Sie die Werte in der Statusleiste ab.</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>Wo die zweite Achse (Deklination oder Höhe) an dieser Parkposition steht, in Grad. Fahren Sie die Montierung an die gewünschte Stelle und lesen Sie die Werte in der Statusleiste ab.</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>Der Rechner, auf dem PHD2 läuft: 127.0.0.1, wenn er dieser Rechner ist, sonst seine Netzwerkadresse. Der Server von PHD2 muss in dessen Menü „Werkzeuge“ eingeschaltet sein.</value></data>
@@ -1575,6 +1591,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WizardActionHorizon" xml:space="preserve"><value>An der Horizontgrenze</value></data>
   <data name="WizardActionStop" xml:space="preserve"><value>Anhalten</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>Parken</value></data>
+  <data name="WizardMeridianFlips" xml:space="preserve"><value>Führt ein Aufnahmeprogramm Meridianumschläge für Sie aus? (Es schwenkt das Teleskop auf die andere Seite der Montierung, nachdem ein Ziel seinen höchsten Punkt überschritten hat.)</value></data>
+  <data name="WizardMeridianFlipsYes" xml:space="preserve"><value>Ja</value></data>
+  <data name="WizardMeridianFlipsNo" xml:space="preserve"><value>Nein</value></data>
+  <data name="WizardMeridianFlipsYesAbout" xml:space="preserve"><value>Stellt „Normale Seite, außer kurzen GoTos“ ein: Ein GoTo von {0}° oder mehr endet mit dem Gegengewicht (dem Gewicht an der Stange) nach unten, und ein kürzeres wechselt die Seite, auf der das Teleskop ist, normalerweise nicht. Schlägt Ihr Programm um, indem es dasselbe GoTo noch einmal sendet, wählen Sie stattdessen „Normale Seite“ auf der Seite „Einrichtung“. Wissen Sie nicht, wie es umschlägt, bleiben Sie bei dieser Antwort und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe.</value></data>
+  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>Stellt „Aktuelle Seite beibehalten“ ein: Das Teleskop bleibt, wo es kann, auf der Seite der Montierung, auf der es ist. Das ist die richtige Antwort, wenn Sie nur visuell beobachten, wenn kein Programm für Sie umschlägt oder wenn Sie nicht wissen, ob eines das tut.</value></data>
+  <data name="WizardMeridianFlipsOtherAbout" xml:space="preserve"><value>Für diese Montierung ist „{0}“ eingestellt. Das bleibt so, solange Sie weder „Ja“ noch „Nein“ drücken.</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>Guiding-Geschwindigkeiten</value></data>
   <data name="WizardImported" xml:space="preserve"><value>Außerdem aus GSServer importiert: {0}</value></data>
   <data name="WizardImportProblems" xml:space="preserve"><value>Nicht importiert oder zu prüfen</value></data>
@@ -1599,6 +1621,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WizardGearing" xml:space="preserve"><value>Eigene Übersetzung</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>Übersetzung der Montierung verwenden</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Entfernt die für diesen Platz gespeicherten eigenen Schritte je Umdrehung, sodass die von der Montierung gemeldeten gelten. Falsche Schritte machen jeden Schwenk, jede Parkposition und jeden Grenzwert falsch.</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>Wohin „Parken“ die Montierung fährt. Default ist eingebaut: Die Winkel ergeben sich aus Montierungstyp und Breite, und es lässt sich nicht ändern. „In der Home-Position parken“ steht zur Wahl, solange keine Position gespeichert ist, und ist eine Position namens Home, die Sie später ändern können. Eine andere Position können Sie später auf der Seite der Montierung oder unter „Einrichtung“ wählen.</value></data>
+  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>Der Meridian ist die Linie von Nord nach Süd über den höchsten Teil des Himmels, auf der ein Ziel am höchsten steht. Bald nachdem ein Ziel ihn überquert hat, kann ein Aufnahmeprogramm das Teleskop auf die andere Seite der Montierung schwenken, damit die Montierung dem Ziel weiter folgen kann. Tut das kein Programm für Sie oder wissen Sie nicht, ob eines es tut, antworten Sie mit „Nein“. Tut es eines und Sie wissen nicht, wie, antworten Sie mit „Ja“ und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe. Was auch immer Sie antworten: Nur wenn „Grenzen ein“ angehakt ist und „An der Meridian- oder Achsgrenze“ auf „Anhalten“ oder „Parken“ steht, hält die Montierung an der Meridiangrenze an oder parkt. Die Grenzen sind nur Winkel: Prüfen Sie einmal, dass Ihr Teleskop bis dorthin von der Säule, dem Pfeiler oder Stativ unter der Montierung, frei bleibt. Sie können die Wahl später auf der Seite „Einrichtung“ ändern.</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Die eigenen Schritte entfernen</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>So eingestellt fährt die Montierung über einen Grenzwert hinaus weiter.</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>Diese Einstellungen werden nicht auf die Festplatte geschrieben und gehen verloren, wenn der Server beendet wird: siehe die Warnung auf der Übersichtsseite.</value></data>
@@ -1852,7 +1876,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Die gewählte Parkposition</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>An welcher gespeicherten Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist.</value>
+    <value>An welcher Parkposition geparkt wird. Die erste Wahl ist die, die für diese Montierung auf der Karte Parken gewählt ist; solange Sie keine Position gespeichert haben, wird stattdessen die Nachführung gestoppt. Wählen Sie Default, um dort zu parken, ohne eine zu speichern.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>In Google Maps anzeigen</value>
@@ -1870,7 +1894,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>{0} vor {1} s</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Grenzwert erreicht ist auf einem aktiven Kanal ausgeschaltet. Ein erreichter Grenzwert, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet, Sie erfahren es also nicht auf diesem Telefon.</value>
+    <value>Grenzwert erreicht ist auf einem aktiven Kanal ausgeschaltet. Ein erreichter Grenzwert, die Vorwarnung, dass die Meridiangrenze nahe ist, ein Parkfehler oder ein nicht bestätigter Stopp wird dort nicht gesendet, Sie erfahren es also nicht auf diesem Telefon.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN für die Handsteuerung</value>
@@ -1949,9 +1973,6 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Parkposition</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>Standard</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>Keine Daten</value>
@@ -2167,7 +2188,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
     <value>Geben Sie Ihren Beobachtungsort ein und stellen Sie die Montierung wie im Bild in die Grundstellung. Ohne Standort kann sich eine Montierung nicht verbinden.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Öffnen Sie die Montierung im Menü links und klicken Sie auf Verbinden. Ohne Montierung probieren Sie zuerst den Simulator.</value>
+    <value>Öffnen Sie die Montierung im Menü links oder über ihren Namen auf der Seite Übersicht und klicken Sie auf Verbinden. Ohne Montierung probieren Sie zuerst den Simulator.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>Wählen Sie in Ihrem Astronomieprogramm das ASCOM-Teleskop, das unter dem Namen der Montierung in der Tabelle unten steht, zum Beispiel ASCOM.GS.Mount1.Telescope.</value>
@@ -2196,7 +2217,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Farben</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Wählen Sie die Farben Tag, Dunkel, Dämmerung oder Nacht oder gestalten Sie eigene. Schriftgröße und Sprache sind daneben.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Das Menü</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Übersicht zeigt alle Montierungen, und jede Montierung hat einen eigenen Eintrag. Standorte, Einstellungen, Meldungen und Protokolle stehen darunter. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Anfangs zeigt das Menü die Übersicht mit allen Montierungen, dann einen Eintrag für jede Montierung, dann Standorte, Einstellungen, Meldungen, Protokolle und die beiden Einträge zur Unterstützung. Mit den Pfeilen oben wird das Menü auf Symbole eingeklappt. Was das Menü zeigt, legen Sie in den Servereinstellungen unter „Menüeinträge“ fest.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Hilfe</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Öffnet die vollständige Anleitung in einem eigenen Fenster.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Ihre Montierungen</value></data>
@@ -2266,7 +2287,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Geben Sie der Montierung einen Namen und wählen Sie „Treiber“ und „Aufstellung“. Stellen Sie bei einer echten Montierung „Verbindung“ ein: den seriellen Anschluss, an dem sie hängt, oder ihre Netzwerkadresse. Der Simulator braucht nichts davon. „Weiter“ funktioniert, sobald dieser Schritt vollständig ist.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Geben Sie an, wo die Montierung steht: Wählen Sie einen gespeicherten Ort oder tragen Sie Name, Breite, Länge und Höhe ein. GPS kann sie ausfüllen. Prüfen Sie den unter den Feldern angezeigten Ort; westliche Längen sind negativ. Ohne Standort kann sich eine Montierung nicht verbinden.</value></data>
   <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Bringen Sie die Montierung in die Stellung im Bild, wie darunter beschrieben. Haken Sie dann „Meine Montierung steht so“ an, wählen Sie die „Parkposition“ und legen Sie „Nach dem Entparken nachführen“ fest.</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Grenzen verhindern, dass der Tubus gegen Pfeiler oder Stativ stößt. Könnte etwas in der Nähe der Montierung getroffen werden, haken Sie das Kästchen an; der Assistent schlägt dann engere Grenzen vor. Lassen Sie „Grenzen ein“ angehakt, wenn Sie nicht ganz sicher sind.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Grenzen verhindern, dass der Tubus gegen Pfeiler oder Stativ stößt. Könnte etwas in der Nähe der Montierung getroffen werden, haken Sie das Kästchen an; der Assistent schlägt dann engere Grenzen vor. Lassen Sie „Grenzen ein“ angehakt, wenn Sie nicht ganz sicher sind. Sagen Sie bei einer deutschen Montierung, der Bauart mit einem Gewicht an einer Stange, auch, ob ein Aufnahmeprogramm das Teleskop für Sie auf die andere Seite schwenkt, nachdem ein Ziel seinen höchsten Punkt überschritten hat. Wissen Sie nicht, ob eines das tut, wählen Sie „Nein“. Tut es eines und Sie wissen nicht, wie, wählen Sie „Ja“ und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Prüfen Sie hier alles. „Ändern“ neben einer Überschrift führt zu diesem Schritt zurück. Wenn alles stimmt, drücken Sie „Fertigstellen“, um die Montierung zu speichern.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Drücken Sie „Rundgang“ neben der Hilfeschaltfläche für einen geführten Rundgang durch die Seite, auf der Sie sind, oder zu „So benutzen Sie das Telefon“.</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>Das Taskleistensymbol des Servers</value></data>
@@ -2289,6 +2310,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Sprache, Webport, Netzwerkzugriff, die PIN für die Handsteuerung auf einem Telefon, gesicherter Zugriff (HTTPS) und wie viele Tage Protokolle aufbewahrt werden. Eine Änderung am Port oder am Netzwerkzugriff wirkt erst nach einem Neustart des Servers; die Seite sagt, wann das nötig ist.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Start, Führungen und Töne</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>Die Karte „Meldungen, Sprache, Signaltöne, Uhr, Infobereich“ enthält, was sich beim Start des Servers und beim ersten Verbinden einer Montierung öffnet, ob der Server mit Windows startet, die Führungen und die Einrichtungshilfe, die gesprochene Stimme und die Signaltöne sowie die Abweichung der Computeruhr. Sie enthält auch die Wahl der Pop-ups und Windows-Benachrichtigungen, die die Führung zu Meldungen beschreibt.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Menüeinträge</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Angekreuzte Einträge werden im Menü links angezeigt. Entfernen Sie den Haken bei denen, die Sie nicht benutzen, und drücken Sie dann „Einstellungen speichern“. Die Seite eines nicht angekreuzten Eintrags öffnet sich weiterhin über ihre Adresse, und eine nicht angekreuzte Montierung erscheint trotzdem im Menü, solange sie verbunden ist.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Aktualisierungen</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Ob der Server täglich nach einer neuen Version sucht und ob er auch Vorabversionen anbietet. Außerdem zeigt die Karte eine übersprungene Version mit einer Schaltfläche, diese Wahl zu vergessen, und wann zuletzt gesucht wurde.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Telefonmeldungen</value></data>
@@ -2297,6 +2320,8 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Nur sichtbar, wo ein Gamepad benutzt werden kann. Es ist das eigene Feld des Gamepads, mit einer Schaltfläche in der Ecke, die es in einem eigenen kleinen Fenster öffnet.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM- und Windows-Registrierungen</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>„Registrieren“ trägt die Treiber des Servers in Windows ein, damit Programme wie Planetariumssoftware sie in der ASCOM-Auswahl finden. Es verlangt die Zustimmung eines Administrators und lässt sich nicht benutzen, solange eine Montierung verbunden ist. „Registrierung prüfen“ zeigt in einem Dialog, was Windows für jeden Treiber gespeichert hat, und ändert nichts.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Entwickler</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Werkzeuge für Entwickler, sichtbar, sobald „Entwickleroptionen anzeigen“ angekreuzt ist: Testmeldungen, der Betrieb mit einem Ordner voller Supportdaten eines Benutzers und das Simulieren aller Montierungen. Ein Wechsel der Daten gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Speichern, Importieren und Exportieren</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>„Einstellungen speichern“ speichert jede Änderung auf der Seite, und „Änderungen verwerfen“ stellt das Gespeicherte wieder her. „Einstellungen importieren“ liest eine Einstellungsdatei, nachdem es gefragt hat; „Einstellungen exportieren“ speichert sie in eine Datei. „Supportpaket erstellen“ fasst die Einstellungen und die Protokolle der letzten zwei Tage in einer Zip-Datei zusammen, die Sie mit einer Frage schicken können.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>So funktioniert die Registerkarte Plots</value></data>
@@ -2381,7 +2406,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Das Fehlerprotokoll</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… enthält nur die Fehler, damit man ein Problem findet, ohne eine ganze Sitzung zu lesen. Jeder Fehler steht auch im Sitzungsprotokoll, mit derselben Nummer. Es wird immer geschrieben.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>Live-Ansicht- und Diagrammprotokolle</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… hält fest, was die Monitor-Auswahl ergibt, und GSLiveLog…, was die Live-Ansicht zeigt: viel mehr Einzelheiten und entsprechend groß. Beide sind aus, bis „Monitorprotokoll“ im Dialog Monitor oder „Live-Ansicht in Datei“ oben auf der Seite Protokolle angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle im Menü liest all diese, auch die Live-Ansicht.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… hält fest, was die Monitor-Auswahl ergibt, und GSLiveLog…, was die Live-Ansicht zeigt: viel mehr Einzelheiten und entsprechend groß. Beide sind aus, bis „Monitorprotokoll“ im Dialog Monitor oder „Live-Ansicht in Datei“ oben auf der Seite Protokolle angehakt wird. GSPlotChartLog… und GSPulsesChartLog… enthalten die Zahlen hinter den Diagrammen. Die Seite Protokolle liest all diese, auch die Live-Ansicht.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Kopien Ihrer Einstellungen</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings enthält die neueste Kopie Ihrer Einstellungen und Orte, zum Ansehen und für den Support. Die Kopien, die sich wiederherstellen lassen, liegen bei den Einstellungen, im Ordner BackupSettings von C:\ProgramData\GreenSwampMounts, ein Ordner für jede Version von GS.Mounts. Sie enthalten Ihre Standorte.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Das Support-Paket</value></data>
@@ -2394,7 +2419,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Suchen und die Liste eingrenzen</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>Geben Sie Wörter ein, um nur die Meldungen zu sehen, die alle enthalten, in Text, Kategorie oder Montierungsname. Wörter in „Anführungszeichen“ werden zusammen gesucht. Die Liste daneben begrenzt die Meldungen auf einen Schweregrad, von Information bis Kritisch. Die Reihenfolge-Liste setzt die neuesten, die ältesten oder die schwersten zuerst; eine lange Liste zeigt 50 auf einmal, den Rest mit „Mehr anzeigen“.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Eine Meldung lesen</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Jede Meldung zeigt ihre Schwere, wann sie zuletzt auftrat und was geschah. „×3“ heißt, sie trat dreimal auf und wird einmal gezeigt; „Beendet“ heißt, das Problem ist behoben. Ein Klick auf eine Meldung markiert sie als gelesen; sie bleibt abgeblendet in der Liste, bis Sie „Gelesene entfernen“ drücken. Darunter öffnet „Sitzungsprotokoll zu dieser Zeit“ das Sitzungsprotokoll zum Zeitpunkt des Ereignisses. Neben der Zeit sagt „vor 3 Std.“, wie lange es her ist.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Jede Meldung zeigt ihre Schwere, wann sie zuletzt auftrat und was geschah. „×3“ heißt, sie trat dreimal auf und wird einmal gezeigt; „Beendet“ heißt, das Problem ist behoben. Ein Klick auf eine Meldung markiert sie als gelesen; sie wandert von „Ungelesen“ nach „Gelesen“ und bleibt dort, bis Sie „Gelesene entfernen“ drücken. Darunter öffnet „Sitzungsprotokoll zu dieser Zeit“ das Sitzungsprotokoll zum Zeitpunkt des Ereignisses. Neben der Zeit sagt „vor 3 Std.“, wie lange es her ist.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Ein Reiter je Montierung</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Jede Montierung und der Server hat einen eigenen Reiter. Der Kreis am Reiter zählt seine ungelesenen Meldungen, in der Farbe der schwersten; die Seite öffnet auf dem Reiter mit den schwersten. Alles darunter, die Schaltflächen und der Export, gilt für den Reiter, auf dem Sie sind. Ein Reiter ohne Ungelesenes ist abgeblendet.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Aufräumen</value></data>
@@ -2658,48 +2683,74 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="DriftSideAuto" xml:space="preserve"><value>Automatisch (niedrigerer Horizont)</value></data>
   <data name="DriftPhdOff" xml:space="preserve"><value>PHD2: nicht verbunden</value></data>
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: verbunden</value></data>
-  <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: Nachführung läuft</value></data>
+  <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: Guiding läuft</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: Stern verloren</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>Bereit</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Drücken Sie „{0}“, um zu beginnen</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>PHD2 und Montierung werden geprüft</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Wartet auf Ihre Bestätigung des Schwenks</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Drücken Sie „{0}“, wenn nichts im Weg ist</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>Schwenkt zum Stern</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 wählt einen Stern</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 beruhigt sich</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 macht ein neues Bild und sucht einen Stern</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 wartet, bis der Stern ruhig steht</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Drift wird gemessen</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Fehler wird berechnet</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Knopf drehen, dann erneut messen</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>Azimutschraube ein wenig drehen, egal in welche Richtung, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>Höhenschraube ein wenig drehen, egal in welche Richtung, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>Azimutschraube drehen, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>Höhenschraube drehen, dann erneut messen</value></data>
+  <data name="DriftPhaseAdjustingAsNear" xml:space="preserve"><value>Näher lässt es sich nicht messen: Drücken Sie „{0}“ oder „{1}“</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0}: fertig</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>Pausiert: nichts bewegt sich</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>Gestoppt</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: Die Stufe ist gestoppt</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Drücken Sie als Nächstes „{0}“: Azimut ist fertig</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>Es wird erneut ein Stern gesucht</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 konnte noch keinen Stern ruhig halten. Dies ist Versuch {0} von {1}.</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>Drücken Sie „{0}“, ohne die Azimutschraube zu drehen</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>Drücken Sie „{0}“, ohne die Höhenschraube zu drehen</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>Drücken Sie als Nächstes „{0}“.</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>Azimut und Höhe sind fertig</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Beim Drehen der Höhenschraube kann sich der Azimut etwas verschieben. Drücken Sie noch einmal „{0}“, um ihn zu prüfen.</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte des Fehlers zeigt; dieser Wert ist daher nicht sicher. Drücken Sie noch einmal „{0}“, um ihn mit einem neuen Stern zu messen.</value></data>
+  <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0}: fertig, aber bitte prüfen</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>Einzelheiten: {0}</value></data>
+  <data name="DriftBarPuttingBack" xml:space="preserve"><value>Bitte warten: PHD2 wird wieder wie vorher eingestellt</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Nicht gestartet</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Messung läuft</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Einstellen</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Fertig</value></data>
+  <data name="DriftStatusAsNear" xml:space="preserve"><value>Näher lässt es sich nicht messen</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Letzter Fehler {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: Fehler {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: zuletzt gemessen {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Eine Stufe starten, um ihren Fehler zu messen.</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>weiter in diese Richtung drehen</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>in die andere Richtung drehen</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>keine klare Änderung: etwas weiter drehen, dann erneut messen</value></data>
+  <data name="DriftReadoutNoFigure" xml:space="preserve"><value>Noch kein Wert.</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>die Azimutschraube weiter in diese Richtung drehen</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>die Höhenschraube weiter in diese Richtung drehen</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>die Azimutschraube in die andere Richtung drehen</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>die Höhenschraube in die andere Richtung drehen</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>keine klare Änderung: die Azimutschraube etwas weiter drehen, dann erneut messen</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>keine klare Änderung: die Höhenschraube etwas weiter drehen, dann erneut messen</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 meldet: {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 antwortet nicht. PHD2 starten, Kamera und Montierung verbinden und es erneut versuchen.</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 ist nicht mit Kamera und Montierung verbunden. In PHD2 verbinden und es erneut versuchen.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 ist nicht kalibriert. Zuerst in PHD2 kalibrieren; GS.Mounts verlangt das nie.</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 hat eine Anfrage abgelehnt: {0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>Es ist keine Montierung verbunden.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Die Driftmethode ist für parallaktische Montierungen.</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Die Nachführung ist aus. Einschalten und dann erneut starten.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>Die Montierung würde dorthin nicht schwenken: {0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>Bei dieser Breite ist mit dieser Höhe kein Stern nutzbar. Die andere Seite wählen oder die Zielhöhe senken.</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Der Schwenk ist fehlgeschlagen: {0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 hat den Stern verloren. Nichts bewegt sich, bis er zurück ist.</value></data>
-  <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Die Nachführung wurde in PHD2 gestoppt. Zum Weitermachen wieder starten.</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>Die Verbindung zu PHD2 ist abgebrochen. Es wird neu verbunden.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 antwortet nicht. Starten Sie PHD2, schalten Sie seinen Server ein (Tools, Enable Server), verbinden Sie Kamera und Montierung und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 ist nicht mit Kamera und Montierung verbunden. Verbinden Sie beide in PHD2 und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 ist noch nicht kalibriert, und GS.Mounts fordert PHD2 nie zum Kalibrieren auf. Kalibrieren Sie in PHD2, oder lassen Sie PHD2 die Kalibrierung beenden, und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 konnte eine Anfrage nicht ausführen: {0}. Sehen Sie in PHD2 nach, beheben Sie das und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>Das Guiding wurde in PHD2 gestoppt. Drücken Sie „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 konnte in {0} Versuchen keinen Stern ruhig halten. Stellen Sie die Leitkamera scharf oder belichten Sie in PHD2 länger und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 hat kein neues Bild gemacht. Prüfen Sie, ob die Kamera verbunden ist und Bilder macht, und stoppen Sie die Aufnahmen in PHD2 nicht, solange ein Stern gesucht wird. Drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 hat keinen Stern gefunden. Prüfen Sie auf Deckel, Wolken oder Tau, stellen Sie die Leitkamera scharf oder belichten Sie in PHD2 länger und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>Es ist keine Montierung verbunden. Verbinden Sie sie und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Die Driftmethode ist für parallaktische Montierungen. Ist dies eine, trennen Sie sie, stellen Sie in der Einrichtung den Montierungstyp ein, verbinden Sie sie wieder und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Die Nachführung ist aus. Schalten Sie sie ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>Die Montierung schwenkt nicht zu diesem Stern: {0}. Beheben Sie das oder ändern Sie den Stern auf der Kartenrückseite (Höhe: Seite oder Zielhöhe; Azimut: Dek-Toleranz) und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>Bei dieser Breite ist mit dieser Höhe kein Stern nutzbar. Wählen Sie auf der Kartenrückseite die andere Seite oder eine geringere Zielhöhe und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Der Schwenk ist fehlgeschlagen: {0}. Sehen Sie nach der Montierung und drücken Sie dann „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 hat den Stern verloren. Prüfen Sie auf Wolken oder Tau; die Messung beginnt neu, sobald PHD2 den Stern wieder hat.</value></data>
+  <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Das Guiding wurde in PHD2 gestoppt. Zum Weitermachen wieder starten.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>Die Verbindung zu PHD2 ist abgebrochen. Wurde PHD2 geschlossen, starten Sie es und verbinden Sie Kamera und Montierung. Die Stufe geht von selbst weiter, sobald PHD2 zurück ist.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 ist wieder da, aber noch nicht kalibriert. Kalibrieren Sie in PHD2 und schwenken Sie die Montierung dabei nicht: Ein Schwenk beendet die Stufe. Die Stufe geht von selbst weiter, sobald PHD2 kalibriert ist.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Eine andere Stufe läuft.</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Etwas Unerwartetes hat die Stufe gestoppt: {0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Zu wenige Messwerte für den Drift. Länger messen.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Etwas Unerwartetes hat die Stufe gestoppt: {0}. Drücken Sie „{1}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Zu wenige Messwerte für den Drift. Stellen Sie auf der Kartenrückseite eine längere Messdauer ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>Großer Fehler: zuerst die Polstern-Uhr benutzen.</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>Die Gerade passt schlecht: verrauscht. Länger messen.</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>Schwenk bestätigen</value></data>
@@ -2718,8 +2769,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="DriftMeasureAgain" xml:space="preserve"><value>Erneut messen</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Den Azimutfehler mit einem Stern nahe dem Meridian bestimmen</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>Den Höhenfehler mit einem tiefen Stern im Osten oder Westen bestimmen</value></data>
-  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Nach dem Drehen des Knopfs den Drift erneut messen und vergleichen</value></data>
-  <data name="HintDriftStop" xml:space="preserve"><value>Die Stufe beenden, die Deklinationsnachführung von PHD2 zurücksetzen und einen begonnenen Schwenk stoppen</value></data>
+  <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Nach dem Drehen der Schraube den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>Nach dem Drehen der Azimutschraube den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>Nach dem Drehen der Höhenschraube den Drift erneut messen und vergleichen</value></data>
+  <data name="HintDriftMeasureAgainFresh" xml:space="preserve"><value>Den Drift mit einem neuen Stern erneut messen</value></data>
+  <data name="HintDriftMeasureAgainCheck" xml:space="preserve"><value>Den Drift erneut messen, ohne eine Schraube zu drehen, um den Wert zu prüfen</value></data>
+  <data name="HintDriftStop" xml:space="preserve"><value>Die Stufe beenden, das Deklinations-Guiding von PHD2 zurücksetzen und einen begonnenen Schwenk stoppen</value></data>
   <data name="DriftHost" xml:space="preserve"><value>PHD2-Rechner</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>PHD2-Instanz</value></data>
   <data name="DriftMinutes" xml:space="preserve"><value>Messdauer (min)</value></data>
@@ -2743,18 +2798,20 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Vor jedem Schwenk fragen und zeigen, wohin er geht. Ausgeschaltet schwenkt eine Stufe sofort beim Start.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>Wie nah, in Pixeln, der Leitstern an seiner Position sein muss, damit PHD2 ihn als beruhigt ansieht.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Wie viele Sekunden sie so nah bleiben muss.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Wie viele Sekunden PHD2 zum Beruhigen hat, bevor die Stufe aufgibt.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Wie viele Sekunden PHD2 zum Beruhigen hat, bevor erneut ein Stern gesucht wird. Nach drei Versuchen gibt die Stufe auf.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Wie viele der letzten Minuten das Diagramm zeigt. 0 zeigt die ganze Messung.</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 und wo die Stufe steht</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Links steht, was PHD2 tut: nicht verbunden, verbunden, Nachführung oder Stern verloren. Rechts steht, wo die Stufe ist, etwa Schwenken, Messen oder Warten auf das Drehen eines Knopfs. Bei „Pausiert“ bewegt sich nichts.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Was PHD2 gerade tut</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Eines von vier: nicht verbunden, verbunden, Guiding läuft oder Stern verloren.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Die zwei Stufen</value></data>
-  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimut nutzt einen Stern nahe dem Meridian, Höhe einen tief im Osten oder Westen. Jede zeigt, ob sie nicht gestartet ist, misst, einstellt oder fertig ist, und den zuletzt gemessenen Fehler in Bogenminuten. Zuerst Azimut, dann Höhe.</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimut nutzt einen Stern nahe dem Meridian, Höhe einen tief im Osten oder Westen. Jede zeigt, ob sie nicht gestartet ist, misst, einstellt oder fertig ist oder ob es sich nicht näher messen lässt, dazu den zuletzt gemessenen Fehler in Bogenminuten. Zuerst Azimut, dann Höhe.</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>Was geschieht und was zu tun ist</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>Diese Leiste sagt, wo die Stufe steht und was als Nächstes zu tun ist. Sanduhr, blau: sie arbeitet, und Sie warten nur. Pfeil, gelb: Sie sind an der Reihe. Zwei senkrechte Striche, orange: sie pausiert, und nichts bewegt sich. Kreuz, rot: die Stufe ist gestoppt, mit dem Grund und was zu tun ist. Haken, grün: fertig. Manche Farbschemata haben weniger Farben, Nacht nur Rot; richten Sie sich dann nach Symbol und Text. Ist eine bestimmte Taste als Nächste zu drücken, hat sie einen dicken Rand und eine kleine Pfeilspitze.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>Der Fehler und die Drehrichtung</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün sobald er unter Ihrer Zielgenauigkeit liegt. Nach dem Drehen eines Knopfs und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen. Drehen Sie über den Pol hinaus, sagt die Karte, zurückzudrehen. Lässt sich der Fehler nicht von null unterscheiden, steht dort „so nah, wie diese Messung es erkennen lässt“. Nach „Erneut messen“ und nachdem eine Stufe angehalten wurde oder fehlgeschlagen ist, steht die Zahl als „zuletzt gemessen“ da, ohne Drehrichtung, bis die nächste Messung meldet.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>Der Fehler in Bogenminuten, grün, sobald er unter Ihrer Zielgenauigkeit liegt und die Stufe fertig ist, außer die Leiste bittet darum, ihn zu prüfen. Nach dem Drehen einer Schraube und erneutem Messen steht dort, ob Sie weiter in diese Richtung oder anders herum drehen sollen; das hängt nicht von der Kameraausrichtung ab. Über 10′ sollen Sie zuerst die Polstern-Uhr nutzen. Drehen Sie über den Pol hinaus, sagt die Karte, zurückzudrehen. Lässt sich der Fehler nicht von null unterscheiden, steht dort „so nah, wie diese Messung es erkennen lässt“. Nach „Erneut messen“ und nachdem eine Stufe angehalten wurde oder fehlgeschlagen ist, steht die Zahl als „zuletzt gemessen“ da, ohne Drehrichtung, bis die nächste Messung meldet.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Das Driftdiagramm</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Deklinationsabweichung in Bogensekunden über der Zeit dieser Messung, mit der angepassten Geraden. Ihre Steigung ist der Drift; das Vorzeichen hängt von der Kamera ab, nur die Änderung zählt. Eine flache Gerade nahe null bedeutet eine ausgerichtete Achse. Eine schlechte Anpassung wird als verrauscht markiert.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Starten, erneut messen, stoppen</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Den Knopf etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt die Deklinationsnachführung von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht. Neben jedem Knopf steht ein ?, und Erste Schritte nennt die Schritte und woran man sieht, dass es funktioniert.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Eine Starttaste fragt PHD2 und die Montierung, ob sie bereit sind, bestimmt den Stern und bittet um Bestätigung des Schwenks, bevor sich etwas bewegt. Sofern die Leiste nichts anderes sagt, die Schraube der laufenden Stufe etwas drehen und Erneut messen drücken. Stopp beendet die Stufe, stellt das Deklinations-Guiding von PHD2 wie vorher ein und stoppt einen begonnenen Schwenk. Es parkt nicht und stoppt die Nachführung nicht. Eine Stufe, deren Wert sich nicht näher messen lässt, gilt danach als abgeschlossen. Neben jedem Knopf steht ein ?, und Erste Schritte nennt die Schritte und woran man sieht, dass es funktioniert.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Einstellungen der Driftmethode</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>Das Zahnrad dreht die Karte auf die Einstellungen: wo PHD2 läuft, Messdauer, Zielgenauigkeit, Toleranz des Azimutsterns, Seite und Höhe, ob jeder Schwenk bestätigt wird, die Beruhigungswerte von PHD2 und das Diagrammfenster. Während eine Stufe läuft, lässt es sich nicht drehen.</value></data>
   <data name="HcView" xml:space="preserve"><value>Ansicht</value></data>
@@ -2790,7 +2847,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Erweitert</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>Die erlaubte Positionsänderung und die eigenen erweiterten Einstellungen des Treibers. „Auf Standardwerte zurücksetzen“ stellt sie wieder her, und die Treibereinstellungen öffnen sich in einem eigenen Dialog.</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>Beobachtungsort</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>Wo die Montierung steht: Wählen Sie einen gespeicherten Standort oder geben Sie Breite, Länge, Höhe und Temperatur selbst ein. „Als neuen Standort speichern“ hält sie für andere Montierungen bereit, und Sie können Anwendungen erlauben, den Standort zu ändern.</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Wo die Montierung steht: Wählen Sie einen gespeicherten Standort oder geben Sie Breite, Länge, Höhe und Temperatur selbst ein. „Als neuen Standort speichern“ hält sie für andere Montierungen bereit, und Sie können Anwendungen erlauben, den Standort zu ändern. Ein Standort, den eine Anwendung schreibt, wird nach Datum und Uhrzeit benannt und einige Sekunden später geprüft, und über eine Meldung auf der Seite der Montierung können Sie zum zuvor verwendeten gespeicherten Standort zurückkehren, falls es einen gab.</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Teleskop</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>Der Name und die Beschreibung, die ASCOM-Programme für diese Montierung sehen. Lassen Sie sie unverändert, um den üblichen Namen zu verwenden.</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>Fähigkeiten der Montierung</value></data>
@@ -2805,6 +2862,12 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Schaltet gesprochene Ansagen für diese Montierung ein, mit dem Wort vor jeder Ansage, den Arten von Ansagen sowie der Stimme und ihrer Lautstärke. „Stimme testen“ spricht ein Beispiel.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Grenzen</value></data>
   <data name="TourSetupLimitsBody" xml:space="preserve"><value>Hält die Montierung davon ab, dorthin zu fahren, wohin sie nicht soll: die niedrigste Höhe, wie weit über den Meridian hinaus bis zum Umschlag, die größte Synchronisation, den Achsenweg und die Meridian-Nachführgrenze. Ist „Grenzen“ aus, überschreitet eine nachführende oder fahrende Montierung jede Grenze.</value></data>
+  <data name="TourSetupGotoSideTitle" xml:space="preserve"><value>GoTo-Seite nahe dem Meridian</value></data>
+  <data name="TourSetupGotoSideBody" xml:space="preserve"><value>Nahe seinem höchsten Punkt lässt sich ein Ziel von beiden Seiten der Montierung aus erreichen. Führt ein Aufnahmeprogramm für Sie einen Meridianumschlag aus, das heißt, es schwenkt das Teleskop auf die andere Seite, wählen Sie „Normale Seite, außer kurzen GoTos“, oder „Normale Seite“, wenn es dafür dasselbe GoTo noch einmal sendet. Wissen Sie nicht, wie es das tut, wählen Sie „Normale Seite, außer kurzen GoTos“ und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe. Schlägt kein Programm für Sie um, lassen Sie „Aktuelle Seite beibehalten“ stehen.</value></data>
+  <data name="TourSetupKeepSideMoveTitle" xml:space="preserve"><value>Seite beibehalten bei Bewegungen unter</value></data>
+  <data name="TourSetupKeepSideMoveBody" xml:space="preserve"><value>Dies wirkt zusammen mit „Normale Seite, außer kurzen GoTos“. Ein GoTo, das kürzer ist als diese Gradzahl, wechselt normalerweise nicht die Seite der Montierung, auf der das Teleskop ist; so schwenkt eine kleine Korrektur es nicht auf die andere Seite. Fünf Grad sind etwa zehn Vollmonde nebeneinander. Lassen Sie den Wert, wenn Sie nicht sicher sind.</value></data>
+  <data name="TourSetupTrackingMarginTitle" xml:space="preserve"><value>Abstand zur Meridiangrenze halten</value></data>
+  <data name="TourSetupTrackingMarginBody" xml:space="preserve"><value>Nachdem ein Ziel seinen höchsten Punkt überschritten hat, kann die Montierung ihm nur eine Zeit lang folgen, wenn das Teleskop auf derselben Seite bleibt: Das Ende dieser Zeit ist die Meridiangrenze. Ein GoTo nimmt diese Seite nicht, wenn weniger als diese Zahl von Minuten bliebe. Schwenkt ein Aufnahmeprogramm das Teleskop für Sie auf die andere Seite, stellen Sie dies länger ein als die Zeit, die das Programm nach dem höchsten Punkt wartet, plus Ihre längste Belichtung; sonst lassen Sie es bei 10. Wartezeit, Belichtung und diese Zahl zusammen müssen kleiner sein als die Zeit vom höchsten Punkt bis zur Grenze, zu Beginn eine Stunde. Bei 0 warnt Sie keine Meldung, dass die Grenze nahe ist, und ein GoTo kann diese Seite nehmen, wie wenig Zeit auch bleibt.</value></data>
   <data name="TourSetupRatesTitle" xml:space="preserve"><value>Raten</value></data>
   <data name="TourSetupRatesBody" xml:space="preserve"><value>Führungsraten und der kleinste Impuls je Achse, die Nachführraten (siderisch, solar, lunar und King), der RA-Nachführversatz und die Genauigkeit der Zielfahrt.</value></data>
   <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Bewegungsraten</value></data>
@@ -2817,6 +2880,28 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Überwacht die Programme und Seiten, die diese Montierung steuern. Es kann ein MoveAxis nach einigen Sekunden anhalten, und wenn einige Minuten nichts benutzt wurde, warnt es Sie und handelt dann, etwa durch Parken an einer gewählten Position. Die Webseiten können als anwesend zählen, und ein beendetes Client-Programm wird bemerkt.</value></data>
   <data name="TourSetupSaveTitle" xml:space="preserve"><value>Speichern</value></data>
   <data name="TourSetupSaveBody" xml:space="preserve"><value>„Einstellungen speichern“ speichert jede Änderung der Seite, „Änderungen verwerfen“ stellt das Gespeicherte wieder her, und „Kartenreihenfolge zurücksetzen“ bringt die Karten in ihre übliche Reihenfolge. Manche Änderungen brauchen eine getrennte Montierung; die Seite sagt es Ihnen.</value></data>
+  <data name="TourTopicMeridianFlips" xml:space="preserve"><value>Wie Meridianumschläge funktionieren</value></data>
+  <data name="TourMeridianTwoWaysTitle" xml:space="preserve"><value>Zwei Arten, auf ein Ziel zu zeigen</value></data>
+  <data name="TourMeridianTwoWaysBody" xml:space="preserve"><value>Diese Führung gilt für eine deutsche Montierung, also die Bauart mit einem Gewicht an einer Stange; andere Montierungen machen keinen Meridianumschlag. Der Meridian ist die Linie von Nord nach Süd über den höchsten Teil des Himmels, auf der ein Ziel am höchsten steht. Nahe dieser Linie kann das Teleskop von beiden Seiten der Montierung aus auf dasselbe Ziel zeigen: mit dem Gegengewicht, dem Gewicht an der Stange, nach unten (Nummer 1 im Bild) oder nach oben (Nummer 2 im Bild). Bei einem Meridianumschlag schwenkt das Teleskop von einer Seite auf die andere und zeigt wieder auf dasselbe Ziel.</value></data>
+  <data name="TourMeridianTwoWaysPicture" xml:space="preserve"><value>Zwei Zeichnungen einer Montierung, die auf denselben Stern zeigt. In der ersten ist das Teleskop auf der Ostseite, über dem Gegengewicht. In der zweiten ist das Teleskop auf der Westseite, unter dem Gegengewicht und näher an der Säule.</value></data>
+  <data name="TourMeridianFlipAnglesTitle" xml:space="preserve"><value>Die Wendewinkel</value></data>
+  <data name="TourMeridianFlipAnglesBody" xml:space="preserve"><value>„Wendewinkel östlich des Meridians“ und „Wendewinkel westlich des Meridians“ auf der Karte „Grenzwerte“ sagen, wie nahe am Meridian ein Ziel sein muss, damit die Montierung die Wahl der Seite hat. Fünfzehn Grad sind eine Stunde. Weiter weg endet ein GoTo mit dem Gegengewicht nach unten.</value></data>
+  <data name="TourMeridianGotoSideTitle" xml:space="preserve"><value>Welche Seite ein GoTo nimmt</value></data>
+  <data name="TourMeridianGotoSideBody" xml:space="preserve"><value>Schlägt ein Aufnahmeprogramm die Montierung für Sie um, wählen Sie „Normale Seite, außer kurzen GoTos“. Schlägt es um, indem es dasselbe GoTo noch einmal sendet, wählen Sie „Normale Seite“. Wissen Sie nicht, wie es umschlägt, wählen Sie „Normale Seite, außer kurzen GoTos“ und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe. Beobachten Sie nur visuell oder schlägt kein Programm die Montierung für Sie um, lassen Sie „Aktuelle Seite beibehalten“ stehen.</value></data>
+  <data name="TourMeridianMarginTitle" xml:space="preserve"><value>Die Meridiangrenze und der Abstand</value></data>
+  <data name="TourMeridianMarginBody" xml:space="preserve"><value>Mit dem Gegengewicht nach oben kann die Montierung einem Ziel nur bis zur Meridiangrenze folgen: dem westlichen Wendewinkel und dazu „Nachführgrenze am Meridian“. Ein GoTo nimmt diese Seite nicht, wenn weniger Minuten blieben, als „Abstand zur Meridiangrenze halten“ angibt; das ist der Abstand. Schlägt ein Programm die Montierung für Sie um, stellen Sie den Abstand länger ein als die Zeit, die das Programm nach dem Meridian wartet, plus Ihre längste Belichtung; sonst lassen Sie ihn bei 10. Wartezeit, Belichtung und Abstand zusammen müssen kleiner sein als die Zeit vom Meridian bis zur Grenze, zu Beginn eine Stunde.</value></data>
+  <data name="TourMeridianActionTitle" xml:space="preserve"><value>Was an der Meridiangrenze geschieht</value></data>
+  <data name="TourMeridianActionBody" xml:space="preserve"><value>Erfolgt kein rechtzeitiger Umschlag, erreicht die Montierung die Meridiangrenze, und solange „Grenzen ein“ angehakt ist, sagt „An der Meridiangrenze“, was sie dann tut. Zu Beginn ist „Nachführung stoppen“ eingestellt, und „Parken“ schickt sie an einen Ruheplatz. Mit „Nichts tun“, oder wenn „Grenzen ein“ nicht angehakt ist, führt sie weiter nach, und das Teleskop könnte an die Säule stoßen, den Pfeiler oder das Stativ unter der Montierung.</value></data>
+  <data name="TourMeridianDialTitle" xml:space="preserve"><value>Die Anzeige „Wendewinkel“</value></data>
+  <data name="TourMeridianDialBody" xml:space="preserve"><value>Diese Anzeige ist auf der Karte „Anzeigen“ der Bildschirmseite der Montierung. Der Zeiger zeigt, wie weit vom Meridian die Montierung zeigt, und der getönte Teil ist dort, wo sie die Wahl der Seite hat. Die Zeit in der Mitte sagt, wie lange die Montierung noch bis zur Meridiangrenze nachführen kann, und die Worte darunter sagen, was sie dort tut.</value></data>
+  <data name="TourMeridianHeadroomTitle" xml:space="preserve"><value>Wie weit es bis zur nächsten Grenze ist</value></data>
+  <data name="TourMeridianHeadroomBody" xml:space="preserve"><value>Diese Anzeige auf der Karte „Anzeigen“ zeigt, wie viele Grad die Montierung von ihrer nächsten Grenze entfernt ist und welche Grenze das ist: zum Beispiel der Horizont oder ein Wendewinkel. Grün ist mehr als 15 Grad, Gelb ist 5 bis 15, und Rot ist weniger als 5.</value></data>
+  <data name="TourMeridianFlipButtonTitle" xml:space="preserve"><value>Die Montierung selbst umschlagen</value></data>
+  <data name="TourMeridianFlipButtonBody" xml:space="preserve"><value>„SdP umkehren“ (SdP steht für Seite der Säule) fragt Sie zuerst, schwenkt dann das Teleskop auf die andere Seite und richtet es wieder auf dieselbe Stelle. Warten Sie, bis das Ziel seinen höchsten Punkt überschritten hat, und sehen Sie dann auf „Säulenseite“: „Säulenseite: Ost“ heißt, dass das Gegengewicht schon unten ist; schlagen Sie dann nicht um. Ein Daumen nach oben heißt nur, dass die Montierung jetzt umgeschlagen werden kann. Ein großes Häkchen heißt, dass ein Umschlag läuft.</value></data>
+  <data name="TourMeridianNoticeTitle" xml:space="preserve"><value>Wenn die Meridiangrenze erreicht wird</value></data>
+  <data name="TourMeridianNoticeBody" xml:space="preserve"><value>Dies ist ein Beispiel der Meldung, die Sie bekommen, wenn die Montierung die Meridiangrenze erreicht hat und angehalten wurde. Die Meldung ist auf Englisch und nennt sie „west hour angle limit“; es ist dieselbe Grenze. Hat niemand einen Umschlag angefordert, sagt eine frühere Warnung, dass die Grenze nahe ist.</value></data>
+  <data name="TourMeridianMoreTitle" xml:space="preserve"><value>Wo Sie mehr lesen können</value></data>
+  <data name="TourMeridianMoreBody" xml:space="preserve"><value>Die Hilfe hat einen Abschnitt „GoTo-Seite nahe dem Meridian“. Er beginnt mit „Was soll ich wählen?“ und sagt, wie Sie herausfinden, wie Ihr Programm umschlägt, und was zu tun ist, wenn ein Umschlag nicht so verläuft, wie Sie es erwarten. Bei einer deutschen Montierung steht die Einstellung auf der Karte „Grenzwerte“ der Seite „Einrichtung“ der Montierung; drücken Sie dort nach der Wahl „Einstellungen speichern“. Schlägt ein Aufnahmeprogramm die Montierung für Sie um, wählen Sie „Normale Seite, außer kurzen GoTos“, oder „Normale Seite“, wenn es dafür dasselbe GoTo noch einmal sendet. Schlägt Ihr Programm um und Sie wissen nicht, wie, wählen Sie „Normale Seite, außer kurzen GoTos“. Schlägt kein Aufnahmeprogramm die Montierung für Sie um oder verstehen Sie die Einstellung nicht, lassen Sie „Aktuelle Seite beibehalten“ stehen.</value></data>
   <data name="TourSitesTableTitle" xml:space="preserve"><value>Die Standorte</value></data>
   <data name="TourSitesTableBody" xml:space="preserve"><value>Jeder Beobachtungsort: Name, Koordinaten (anklicken, um den Ort auf einer Karte zu sehen), Höhe, Anzahl der Horizontpunkte und welche Montierungen ihn nutzen.</value></data>
   <data name="TourSitesRowTitle" xml:space="preserve"><value>Bearbeiten und löschen</value></data>
@@ -3041,7 +3126,7 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmPolarWithheld"><value>Der Polfehler wird nicht angezeigt, solange das Modell verdächtig oder seine Position nicht bestätigt ist.</value></data>
   <data name="PmHelpPolarError"><value>Das ± ist der doppelte Standardfehler mit einem Zuschlag für Fehler, die sich durch mehr Synchronisierungen nicht herausmitteln, etwa periodischer Fehler und Umkehrspiel (Einstellung des systematischen Grundfehlers). Der Wert liegt sehr wahrscheinlich in diesem Bereich. Gemessen wird vom wahren Pol aus. Ost und West sind Winkel am Himmel: die Azimutschraube muss weiter drehen, um den Wert geteilt durch den Kosinus der Breite (bei 45° etwa das 1,4-Fache).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Speichern Sie eine, damit die Montierung geparkt wird.</value>
+    <value>Es ist keine Parkposition gespeichert, daher wird stattdessen die Nachführung gestoppt. Damit die Montierung geparkt wird, wählen Sie hier Default oder speichern Sie eine Position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Überwachung aktiv · parkt um {0}</value>
@@ -3176,57 +3261,59 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} bewegen. Dann auf dem Reiter Points {1} drücken.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Zum Korrigieren die Polachse nach {0} und {1} bewegen. Dann auf dem Reiter Points {2} drücken.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>Die Prüfung vergleicht, wie schnell der Stern driftet, nicht wohin, und mit einem Stern prüft sie nur einen Teil des Fehlers. Übereinstimmung ist ein gutes Zeichen, kein Beweis.</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>Sie sind darüber hinaus: ein Stück zurückdrehen</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>Sie sind darüber hinaus: die Azimutschraube ein Stück zurückdrehen</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>Sie sind darüber hinaus: die Höhenschraube ein Stück zurückdrehen</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>so nah, wie diese Messung es erkennen lässt: erneut messen oder hier aufhören</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein.</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Starten Sie die Stufe neu.</value></data>
-  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 hat eine Weile nichts gesendet. Prüfen Sie, ob es noch nachführt; dann geht die Messung weiter.</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>In dieser Breite steht ein so hoher Stern zu nahe am Meridian, um den Höhenfehler zu zeigen. Stellen Sie auf der Kartenrückseite eine geringere Zielhöhe ein und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>Die Montierung hat geschwenkt, ist umgeschlagen, wurde bewegt oder führt nicht mehr nach, deshalb wurde die Messung beendet. Prüfen Sie, dass sie nachführt und nichts anderes sie bewegt, und drücken Sie dann „{0}“, um es erneut zu versuchen.</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 hat eine Weile nichts gesendet. Prüfen Sie, ob das Guiding noch läuft; dann geht die Messung weiter.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Seit der Wahl des Sterns ist der Himmel weitergewandert, deshalb hier ein neuer.</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie danach keinen Knopf: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie die Azimutschraube nicht nach dieser Zahl: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>Der Himmel hat den Stern dorthin getragen, wo er weniger als die Hälfte dieses Fehlers zeigt; der Rest des anderen Fehlers wird in dieser Zahl vergrößert. Drehen Sie die Höhenschraube nicht nach dieser Zahl: „Erneut messen“ schwenkt auf einen neuen Stern.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>Am Sockel der Montierung sind das {0}′ Azimut.</value></data>
-  <data name="DriftRefraction" xml:space="preserve"><value>Allein die Refraktion kann hier etwa {0}′ ausmachen, und die App erkennt noch nicht, in welche Richtung. Ein Wert von etwa {0}′ oder weniger ist das Beste, was sich so messen lässt; die Höhe zeigt daher vielleicht nie Fertig: drücken Sie dann Stoppen.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>Allein die Refraktion kann hier etwa {0}′ ausmachen, und die App erkennt noch nicht, in welche Richtung. Ein Wert von etwa {0}′ oder weniger ist das Beste, was sich so messen lässt; die Höhe zeigt daher vielleicht nie Fertig: drücken Sie dann Stoppen, und die Höhe zeigt „Näher lässt es sich nicht messen“.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimut ist nicht Fertig, sein Fehler steckt daher in diesem Wert. Erledigen Sie zuerst den Azimut und prüfen Sie ihn danach noch einmal.</value></data>
-  <data name="DriftDecOwed" xml:space="preserve"><value>Die Dec-Nachführung in PHD2 ist noch aus. Stellen Sie sie wieder auf {0}.</value></data>
+  <data name="DriftDecOwed" xml:space="preserve"><value>Das Dec-Guiding in PHD2 ist noch aus. Stellen Sie es wieder auf {0}.</value></data>
   <data name="DriftDecRestore" xml:space="preserve"><value>Zurückstellen</value></data>
-  <data name="HintDriftDecRestore" xml:space="preserve"><value>Die Dec-Nachführung in PHD2 wie zuvor einstellen</value></data>
+  <data name="HintDriftDecRestore" xml:space="preserve"><value>Das Dec-Guiding in PHD2 wie zuvor einstellen</value></data>
   <data name="TipDriftStart" xml:space="preserve"><value>Was die Drift-Ausrichtung ist, ihre Schritte und woran man sieht, dass sie funktioniert, in eigenem Fenster</value></data>
   <data name="DriftWhatTitle" xml:space="preserve"><value>Was ist die Drift-Ausrichtung?</value></data>
   <data name="DriftWhat" xml:space="preserve"><value>Ein Verfahren, die Polachse der Montierung mithilfe eines Sterns auf den Himmelspol zu richten. Eine parallaktische Montierung folgt dem Himmel nur, wenn diese Achse auf den Pol zeigt.</value></data>
   <data name="DriftHowTitle" xml:space="preserve"><value>So funktioniert es</value></data>
   <data name="DriftHow" xml:space="preserve"><value>Steht die Achse schief, wandert ein nachgeführter Stern langsam nach Norden oder Süden (Deklination). PHD2 zeichnet das auf, während die Montierung nachführt. Ein Stern nahe dem Meridian zeigt den Azimutfehler, ein Stern im Osten oder Westen vor allem den Höhenfehler. Aus der Geschwindigkeit ergibt sich die Größe des Fehlers. Sie drehen die Einstellschrauben am Sockel und messen erneut.</value></data>
   <data name="DriftWhyTitle" xml:space="preserve"><value>Wozu Sie sie brauchen</value></data>
-  <data name="DriftWhy" xml:space="preserve"><value>Bei schlechter Polausrichtung ziehen Sterne auf langen Belichtungen Striche, das Bild dreht sich langsam um den Leitstern, GoTo trifft schlecht und die Nachführung muss ständig die Deklination korrigieren. Zum Beobachten mit dem Auge genügt eine grobe Ausrichtung, zum Fotografieren braucht es eine gute.</value></data>
+  <data name="DriftWhy" xml:space="preserve"><value>Bei schlechter Polausrichtung ziehen Sterne auf langen Belichtungen Striche, das Bild dreht sich langsam um den Leitstern, GoTo trifft schlecht und das Guiding muss ständig die Deklination korrigieren. Zum Beobachten mit dem Auge genügt eine grobe Ausrichtung, zum Fotografieren braucht es eine gute.</value></data>
   <data name="DriftTermsTitle" xml:space="preserve"><value>Begriffe</value></data>
   <data name="DriftTerm1" xml:space="preserve"><value>Azimut: die Polachse nach links oder rechts gedreht.</value></data>
   <data name="DriftTerm2" xml:space="preserve"><value>Höhe: die Polachse nach oben oder unten gekippt.</value></data>
   <data name="DriftTerm3" xml:space="preserve"><value>′ (Bogenminute): ein Sechzigstel Grad. Das Ziel ist 2′, sofern Sie es nicht auf der Kartenrückseite ändern.</value></data>
-  <data name="DriftTerm4" xml:space="preserve"><value>PHD2: ein kostenloses Nachführprogramm. Es macht die Aufnahmen und verfolgt den Stern.</value></data>
+  <data name="DriftTerm4" xml:space="preserve"><value>PHD2: ein kostenloses Guiding-Programm. Es macht die Aufnahmen und verfolgt den Stern.</value></data>
   <data name="DriftStepsTitle" xml:space="preserve"><value>Schritte</value></data>
   <data name="DriftStep1" xml:space="preserve"><value>Stativ waagerecht stellen und die Polachse grob mit der Karte Polarsternuhr ausrichten. Die Drift-Ausrichtung ist für die letzten paar Bogenminuten.</value></data>
   <data name="DriftStep2" xml:space="preserve"><value>In PHD2 die Leitkamera und die Montierung verbinden und einmal kalibrieren. Den PHD2-Server einschalten (Tools, Enable Server).</value></data>
   <data name="DriftStep3" xml:space="preserve"><value>Hier die Montierung verbinden und die Nachführung einschalten.</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>Azimut starten drücken, lesen, wohin geschwenkt wird, prüfen, dass nichts im Weg ist, und Schwenken drücken.</value></data>
-  <data name="DriftStep5" xml:space="preserve"><value>Die Messung abwarten. Nur die Azimutschrauben ein wenig drehen, dann Erneut messen drücken. Die Karte sagt: weiterdrehen, andersherum drehen oder darüber hinaus.</value></data>
-  <data name="DriftStep6" xml:space="preserve"><value>Wiederholen, bis beim Azimut Fertig steht.</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>Höhe starten drücken und mit den Höhenschrauben ebenso vorgehen. Die Refraktion begrenzt, wie genau sich die Höhe ablesen lässt: aufhören, wenn der Wert nahe dem von der Karte genannten liegt.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Die Messung abwarten. Nur die Azimutschrauben ein wenig drehen, dann Erneut messen drücken. Die Karte sagt: weiterdrehen, andersherum drehen oder darüber hinaus. Sagt sie, dass es sich nicht näher messen lässt, nicht weiterdrehen: Stoppen drücken oder zur Kontrolle Erneut messen.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Wiederholen, bis beim Azimut „Fertig“ steht oder, nachdem Sie Stoppen gedrückt haben, „Näher lässt es sich nicht messen“.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Höhe starten drücken und mit den Höhenschrauben ebenso vorgehen. Die Refraktion begrenzt, wie genau sich die Höhe ablesen lässt: sagt die Karte, dass es sich nicht näher messen lässt, Stoppen drücken.</value></data>
   <data name="DriftStep8" xml:space="preserve"><value>Den Azimut noch einmal messen, denn beim Drehen der Höhenschrauben kann er sich verschieben.</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>Woran Sie sehen, dass es funktioniert</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>Es funktioniert, wenn:</value></data>
-  <data name="DriftWorking1" xml:space="preserve"><value>oben auf der Karte PHD2 als nachführend angezeigt wird und das Diagramm mit jedem Bild einen Punkt dazubekommt.</value></data>
+  <data name="DriftWorking1" xml:space="preserve"><value>oben auf der Karte für PHD2 „Guiding läuft“ steht und das Diagramm mit jedem Bild einen Punkt dazubekommt.</value></data>
   <data name="DriftWorking2" xml:space="preserve"><value>die Punkte nahe an der Ausgleichsgeraden liegen (R² nahe 1, solange der Fehler groß ist).</value></data>
   <data name="DriftWorking3" xml:space="preserve"><value>jede Drehung einer Schraube den Wert ändert und die Karte die Richtung nennt.</value></data>
   <data name="DriftWorking4" xml:space="preserve"><value>der Wert von Messung zu Messung kleiner wird.</value></data>
   <data name="DriftWorking5" xml:space="preserve"><value>zwei Messungen ohne Eingriff etwa dasselbe ergeben.</value></data>
-  <data name="DriftWorking6" xml:space="preserve"><value>danach die Nachführung nur kleine Deklinationskorrekturen braucht und eine lange Belichtung runde Sterne zeigt.</value></data>
+  <data name="DriftWorking6" xml:space="preserve"><value>danach das Guiding nur kleine Deklinationskorrekturen braucht und eine lange Belichtung runde Sterne zeigt.</value></data>
   <data name="DriftWorkingNot" xml:space="preserve"><value>Es funktioniert nicht, wenn der Wert von Messung zu Messung springt oder das Drehen einer Schraube nichts ändert: prüfen Sie, ob die Kamera auf einen Stern fokussiert ist, das Stativ fest steht und die Schrauben angezogen sind, und messen Sie länger (Kartenrückseite).</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Misst den Azimutfehler an einem Stern nahe dem Meridian. Vor dem Schwenk werden Sie gefragt. Zuerst ausführen.</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Misst den Höhenfehler an einem Stern im Osten oder Westen. Vor dem Schwenk werden Sie gefragt. Nach dem Azimut ausführen.</value></data>
-  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Nach einer kleinen Drehung an einer Schraube drücken: ein Stern wird neu gesucht, der Drift gemessen, und die Karte nennt die Richtung. Ist der Himmel weit gewandert, wird zuerst ein Schwenk zu einem neuen Stern angeboten.</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>Beendet die Stufe: PHD2 stoppt und die Dec-Nachführung wird wie zuvor eingestellt. Ein Schwenk wird angehalten. Die Montierung wird nicht geparkt und führt weiter nach.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Nach einer kleinen Drehung an einer Schraube drücken: ein Stern wird neu gesucht, der Drift gemessen, und die Karte nennt die Richtung. Sagt die Leiste, dass nicht gedreht werden soll oder dass es sich nicht näher messen lässt, ohne Drehen drücken. Ist der Himmel weit gewandert, wird zuerst ein Schwenk zu einem neuen Stern angeboten.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Beendet die Stufe: Das von ihr begonnene Guiding in PHD2 wird gestoppt, und das Dec-Guiding wird wie zuvor eingestellt. Eine laufende Kalibrierung in PHD2 wird nicht unterbrochen. Ein Schwenk wird angehalten. Die Montierung wird nicht geparkt und führt weiter nach. Eine Stufe, deren Wert sich nicht näher messen lässt, gilt danach als abgeschlossen.</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>Die Montierung schwenkt zum angezeigten Stern. Prüfen Sie zuerst, dass Kabel und Optik frei sind.</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>Beendet die Stufe, ohne die Montierung zu bewegen.</value></data>
-  <data name="DriftHelpRestore" xml:space="preserve"><value>Verbindet mit PHD2 und stellt die Dec-Nachführung zurück. Eine inzwischen selbst geänderte Einstellung bleibt.</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>Jedes Feld zeigt Zustand und letzten Wert seiner Stufe: Nicht gestartet, Messung läuft, Einstellen oder Fertig. Fertig heißt unter der Zielgenauigkeit.</value></data>
+  <data name="DriftHelpRestore" xml:space="preserve"><value>Verbindet mit PHD2 und stellt das Dec-Guiding zurück. Eine inzwischen selbst geänderte Einstellung bleibt.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Jedes Feld zeigt Zustand und letzten Wert seiner Stufe: Nicht gestartet, Messung läuft, Einstellen, Fertig oder „Näher lässt es sich nicht messen“. Fertig heißt unter der Zielgenauigkeit. Der letzte Zustand steht da, sobald eine Stufe, deren Wert sich nicht näher messen lässt, durch Stoppen beendet wurde oder weil die Montierung bewegt wurde oder nicht mehr nachführte; auch sie gilt als abgeschlossen.</value></data>
   <data name="DriftHelpReadout" xml:space="preserve"><value>Die Größe des Polachsenfehlers aus der letzten Messung in Bogenminuten. Er hat keine Richtung: die Karte findet sie durch den Vergleich der Messungen nach dem Drehen einer Schraube. Ein Fehler, der sich nicht von null unterscheiden lässt, wird als „so nah, wie diese Messung es erkennen lässt“ angezeigt. „Zuletzt gemessen“ heißt: die Zahl stammt aus der Zeit vor „Erneut messen“ oder aus einer angehaltenen oder fehlgeschlagenen Stufe; sie ist nicht der jetzige Fehler, deshalb wird keine Drehrichtung genannt.</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Drift-Diagramm</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>Jeder Punkt ist die Deklinationsabweichung des Sterns in einem PHD2-Bild; die Gerade hindurch ist der Drift. Je steiler, desto größer der Fehler.</value></data>
@@ -3259,9 +3346,9 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Neu beginnen</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Andere Montierung wählen</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Meldungen</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>Welche Meldungen auf den Seiten und in den eigenen Fenstern dieser Montierung im Zähler und in den Einblendungen erscheinen, von jeder Montierung. Die Seite „Meldungen“ und der Zähler im Menü behalten alle.</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>Welche Meldungen auf den Seiten und in den eigenen Fenstern dieser Montierung im Zähler und in den Einblendungen erscheinen, von jeder Montierung. Die Seite „Meldungen“ behält alle, ebenso der Zähler im Menü, solange „Meldungen“ darin steht.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Ein Sicherheitsstopp, etwa eine erreichte Grenze oder ein abgelaufener Schwenk. Ohne Haken erscheinen sie auf den Seiten dieser Montierung nicht.</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Kritisch ist nicht angehakt: Die Seiten und eigenen Fenster dieser Montierung zeigen dann weder Zähler noch Einblendung für einen Sicherheitsstopp oder für eine Montierung, die sich vielleicht noch bewegt. Die Seite „Meldungen“ und das Menü zeigen sie weiterhin.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Kritisch ist nicht angehakt: Die Seiten und eigenen Fenster dieser Montierung zeigen dann weder Zähler noch Einblendung für einen Sicherheitsstopp oder für eine Montierung, die sich vielleicht noch bewegt. Die Seite „Meldungen“ zeigt sie weiterhin, ebenso das Menü, solange „Meldungen“ darin steht.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Etwas ist gescheitert, etwa ein Schwenk oder eine Verbindung.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Etwas ist eingeschränkt, oder eine Aktion wurde abgewiesen. Eingeblendet werden sie nur, wenn in den Servereinstellungen auch „Warnungen als Einblendung zeigen“ angehakt ist.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Gut zu wissen. Sie zählen im Zähler und werden nie eingeblendet.</value></data>
@@ -3277,4 +3364,46 @@ Eine Änderung gilt nach einem Neustart des Servers.</value></data>
   <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>Der Schrittzähler der Montierung ist während einer früheren Verbindung gesprungen, wie wenn ihre Steuerung neu startet oder sie mit der eigenen Handsteuerung schnell geschwenkt wird.</value></data>
   <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>Ein ReSync hat den Schrittzähler der Montierung während einer früheren Verbindung neu gesetzt.</value></data>
   <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>Ein Auto-Home hat den Schrittzähler der Montierung während einer früheren Verbindung vom Referenzsensor aus gesetzt.</value></data>
+  <data name="GotoSide" xml:space="preserve"><value>GoTo-Seite nahe dem Meridian</value></data>
+  <data name="KeepSideMove" xml:space="preserve"><value>Seite beibehalten bei Bewegungen unter (°)</value></data>
+  <data name="TrackingMargin" xml:space="preserve"><value>Abstand zur Meridiangrenze halten (min)</value></data>
+  <data name="GotoSideNormalKeepSmall" xml:space="preserve"><value>Normale Seite, außer kurzen GoTos</value></data>
+  <data name="GotoSideNormal" xml:space="preserve"><value>Normale Seite</value></data>
+  <data name="GotoSideKeepCurrent" xml:space="preserve"><value>Aktuelle Seite beibehalten (Standard)</value></data>
+  <data name="GotoSideShortest" xml:space="preserve"><value>Kürzeste Bewegung</value></data>
+  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>Ein GoTo von {0}° oder mehr (unten änderbar) endet mit dem Gegengewicht, dem Gewicht an der Stange, nach unten. Ein kürzeres, etwa eine kleine Korrektur zum Zentrieren eines Ziels, wechselt die Seite normalerweise nicht. Am besten, wenn ein Aufnahmeprogramm den Meridianumschlag für Sie ausführt: Es schwenkt das Teleskop auf die andere Seite der Montierung, nachdem ein Ziel seinen höchsten Punkt überschritten hat. Tut es das, indem es dasselbe GoTo noch einmal sendet, wählen Sie stattdessen „Normale Seite“.</value></data>
+  <data name="GotoSideAboutNormal" xml:space="preserve"><value>Ein GoTo endet mit dem Gegengewicht (dem Gewicht an der Stange) nach unten, auch ein kleines. Wählen Sie dies, wenn Ihr Programm für einen Meridianumschlag dasselbe GoTo noch einmal sendet, also um das Teleskop auf die andere Seite der Montierung zu schwenken, nachdem ein Ziel seinen höchsten Punkt überschritten hat.</value></data>
+  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>Das Teleskop bleibt, wo es kann, auf der Seite der Montierung, auf der es ist, wie in früheren Versionen. Lassen Sie es dabei, wenn Sie nur visuell beobachten, wenn kein Aufnahmeprogramm das Teleskop für Sie auf die andere Seite schwenkt oder wenn Sie nicht wissen, ob eines das tut. Tut es eines und Sie wissen nicht, wie, wählen Sie „Normale Seite, außer kurzen GoTos“ und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe.</value></data>
+  <data name="GotoSideAboutShortest" xml:space="preserve"><value>Die Montierung nimmt den kürzeren Weg zum Ziel. Gut für visuelle Beobachtung. Nicht für ein Aufnahmeprogramm, das das Teleskop für Sie auf die andere Seite schwenkt, nachdem ein Ziel seinen höchsten Punkt überschritten hat (ein Meridianumschlag): Es findet dann womöglich keinen Umschlag auszuführen.</value></data>
+  <data name="GotoSideApplies" xml:space="preserve"><value>Die Wahl zählt nur für Ziele von {0}° östlich bis {1}° westlich des Meridians, der Linie von Nord nach Süd über den höchsten Teil des Himmels. Anderswo kann die Montierung nur auf eine Weise zeigen.</value></data>
+  <data name="TipGotoSide" xml:space="preserve"><value>Nahe dem Meridian, der Linie von Nord nach Süd über den höchsten Teil des Himmels, kann das Teleskop von beiden Seiten der Montierung aus auf ein Ziel zeigen; hier steht, welche Seite ein GoTo nimmt. „Aktuelle Seite beibehalten“ ist der Standard und passt für visuelle Beobachtung. Führt ein Aufnahmeprogramm Meridianumschläge für Sie aus (es schwenkt das Teleskop auf die andere Seite, nachdem ein Ziel den Meridian überquert hat), wählen Sie „Normale Seite, außer kurzen GoTos“, oder „Normale Seite“, wenn es dafür dasselbe GoTo noch einmal sendet. Schlägt Ihr Programm um und Sie wissen nicht, wie, wählen Sie „Normale Seite, außer kurzen GoTos“ und lesen Sie „Wie finde ich heraus, wie mein Programm umschlägt?“ in der Hilfe.</value></data>
+  <data name="TipKeepSideMove" xml:space="preserve"><value>Gilt nur bei „Normale Seite, außer kurzen GoTos“. Ein GoTo, das kürzer ist als diese Gradzahl, etwa eine kleine Korrektur zum Zentrieren eines Ziels, wechselt normalerweise nicht die Seite der Montierung, auf der das Teleskop ist. 5° sind etwa zehn Vollmonde nebeneinander. Ein kurzes GoTo wechselt die Seite trotzdem, wenn die Montierung sonst bald an ihrer Meridiangrenze anhalten müsste oder wenn das Ziel nur von der anderen Seite erreichbar ist.</value></data>
+  <data name="TipTrackingMargin" xml:space="preserve"><value>Mit dem Gegengewicht (dem Gewicht an der Stange) nach oben kann die Montierung einem Ziel über den Meridian hinaus, wo es am höchsten steht, nur bis zur Meridiangrenze folgen: „Wendewinkel westlich des Meridians“ plus „Nachführgrenze am Meridian“. Ein GoTo nimmt diese Seite nicht, wenn weniger als diese Zahl von Minuten bliebe, und eine Meldung warnt Sie, wenn weniger bleiben und kein Meridianumschlag (das Teleskop schwenkt auf die andere Seite) angefordert wurde. Schlägt ein Programm für Sie um, stellen Sie dies länger ein als seine Wartezeit nach dem Meridian plus Ihre längste Belichtung; sonst genügen 10. Wartezeit, Belichtung und diese Zahl zusammen müssen kleiner sein als die Zeit vom Meridian bis zur Meridiangrenze (eine Stunde bei 15° und 0°). Beispiel: Wartezeit 5, Belichtung 5, stellen Sie 15 ein; zusammen 25 Minuten. Bei 0 kann ein GoTo diese Seite nehmen, wie wenig Zeit auch bleibt, und keine Meldung warnt Sie.</value></data>
+  <data name="FieldHelpMore" xml:space="preserve"><value>Mehr in der Hilfe</value></data>
+  <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Beide Wendewinkel sind 0; die Montierung hat daher nie eine Wahl der Seite, und diese Einstellung bewirkt nichts.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Endet mit {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>Gegengewicht unten</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>Gegengewicht oben</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>die Montierung erreicht dieses Ziel nur von dieser Seite</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>ein Meridianumschlag wurde angefordert</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>das Teleskop steht am Pol, wo es keine Seite beizubehalten gibt</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>das Ziel liegt am Pol, wo es keine andere Seite gibt</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>die aktuelle Seite wird beibehalten</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>die normale Seite, wie auf der Einrichtungsseite eingestellt</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>eine kurze Bewegung, daher wird die aktuelle Seite beibehalten</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>der kürzere Weg, wie auf der Einrichtungsseite eingestellt</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>die andere Seite würde die Meridiangrenze zu bald erreichen</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>das Teleskop schwenkt auf die andere Seite der Montierung (ein Meridianumschlag): {0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>Meridiantest</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>Teilt dem Simulator mit, dass er an einer Test-Parkposition steht, sodass seine Position sofort dorthin springt; schaltet die Nachführung ein; und füllt das GoTo-Fenster mit einem Ziel knapp östlich des Meridians aus, in dem Sie selbst auf „Schwenken“ drücken.</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>Start an einer Parkposition auf der Westseite der Säule, Gegengewicht fast waagerecht</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>Start an einer Parkposition auf der Ostseite der Säule, Gegengewicht fast waagerecht</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>Ziel 10 Minuten östlich</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>Ziel 2 Minuten östlich: Es geht durch den Meridian, während Sie zusehen</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>Test vorbereiten</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>Die Montierung erreicht die Meridiangrenze in {0} min, und dies dauert {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>Das Gegengewicht, das Gewicht an der Stange, ist oben. „{0}“ schwenkt das Teleskop auf die andere Seite der Montierung (ein Meridianumschlag) und zurück auf dasselbe Ziel: Das Gegengewicht ist danach unten, und die Meridiangrenze ist dann Stunden entfernt. Wenn die Montierung steht, starten Sie von hier aus erneut.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>Zuerst Gegengewicht nach unten</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Die Montierung jetzt auf die andere Seite umschlagen lassen, auf dasselbe Ziel. Es wird noch nichts aufgezeichnet.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>Der Stern erreicht die Meridiangrenze in {0} min, bevor die Messung enden würde: Die Stufe kann {1} min dauern. Verkürzen Sie die Messdauer auf der Kartenrückseite oder erhöhen Sie auf der Einrichtungsseite „Wendewinkel westlich des Meridians“, wenn das Teleskop bis dorthin von der Säule frei bleibt. Drücken Sie dann „{2}“, um es erneut zu versuchen.</value></data>
 </root>

@@ -191,19 +191,20 @@
                     <dt>@Text["ClockOffset"]</dt><dd>@_view.Clock.Offset.TotalMilliseconds.ToString("F1") ms</dd>
                 </dl>
             </FieldHelp>
-            @if (_support is not null)
+        </section>
+
+        <section data-card="menu">
+            <h3>@Text["MenuItems"]</h3>
+            <PageHelp About="@(Text["MenuItems"])" Note="@Text["TipMenuItems"]" />
+            <p class="hint">@Text["MenuItemsLine"]</p>
+            @{
+                var mounts = _directory?.Overview() ?? [];
+            }
+            @foreach (var item in MenuItems.All)
             {
-                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
-                <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
-                                                @onchange="e => ShowDeveloper(e.Value is true)" /> @Text["ShowDeveloperOptions"]</label>
-            </FieldHelp>
-                @* For trying how notices show and close. *@
-                @if (_support.ShowDeveloperOptions && _notices is not null)
-                {
-                    <FieldHelp About="@(Text["TestNotices"])" Note="@Text["HintTestNotices"]">
-                        <button type="button" name="TestNotices" title="@Text["HintTestNotices"]" @onclick="MakeTestNotices">@Text["TestNotices"]</button>
-                    </FieldHelp>
-                }
+                <label class="check"><input type="checkbox" name="@("menu-" + item)" checked="@_view.ShowsMenuItem(item)"
+                                            @onchange="e => _view.ShowMenuItem(item, e.Value is true)" />
+                    @MenuLabel(item, mounts)</label>
             }
         </section>
 
@@ -274,6 +275,67 @@
                 <Notice Class="message ok" Dismissed="@(() => _done = null)">@Text[done]</Notice>
             }
         </section>
+
+        @if (_support is not null && _developer is not null)
+        {
+            <section data-card="developer">
+                <h3>@Text["Developer"]</h3>
+                <FieldHelp About="@(Text["ShowDeveloperOptions"])" Note="@Text["HintDeveloperOptions"]">
+                    <label class="check"><input type="checkbox" name="ShowDeveloperOptions" checked="@_support.ShowDeveloperOptions"
+                                                @onchange="e => Developer(d => d.Show(e.Value is true))" /> @Text["ShowDeveloperOptions"]</label>
+                </FieldHelp>
+                @if (_support.ShowDeveloperOptions)
+                {
+                    @* For trying how notices show and close. *@
+                    @if (_notices is not null)
+                    {
+                        <FieldHelp About="@(Text["TestNotices"])" Note="@Text["HintTestNotices"]">
+                            <button type="button" name="TestNotices" title="@Text["HintTestNotices"]" @onclick="MakeTestNotices">@Text["TestNotices"]</button>
+                        </FieldHelp>
+                    }
+                    <FieldHelp About="@(Text["SupportFolder"])" Note="@Text["HintSupportFolder"]">
+                        <label>@Text["SupportFolder"] <input type="text" name="SupportFolder" spellcheck="false" @bind="_developer.Folder" /></label>
+                    </FieldHelp>
+                    <div class="row">
+                        <button type="button" name="UseSupportData" title="@Text["HintSupportFolder"]"
+                                @onclick="() => Developer(d => d.Use(d.Folder))">@Text["DeveloperUseSupport"]</button>
+                    </div>
+                    @if (_support.RecentSupportFolders is { Count: > 0 } recent)
+                    {
+                        <FieldHelp About="@(Text["DeveloperRecent"])" Note="@Text["HintDeveloperRecent"]">
+                            <div class="recent-folders">
+                                <span>@Text["DeveloperRecent"]</span>
+                                @foreach (var folder in recent)
+                                {
+                                    <button type="button" name="RecentFolder" title="@Text["HintDeveloperRecent"]"
+                                            @onclick="() => Developer(d => d.Use(folder))">@folder</button>
+                                }
+                            </div>
+                        </FieldHelp>
+                    }
+                    <FieldHelp About="@(Text["DeveloperSimulateAll"])" Note="@Text["HintDeveloperSimulateAll"]">
+                        <label class="check"><input type="checkbox" name="SimulateAll" checked="@_support.NextSimulatingAll"
+                                                    @onchange="e => Developer(d => d.SimulateAll(e.Value is true))" /> @Text["DeveloperSimulateAll"]</label>
+                    </FieldHelp>
+                }
+                @if (_support.NextSupportFolder is { } next && next != _support.SupportDataPath)
+                {
+                    <p class="hint next-folder">@Text["DeveloperNextFolder", next]</p>
+                }
+                @* The way back shows with the tick off too: what was chosen stays chosen. *@
+                @if (_support.NextSupportFolder is not null || _support.NextSimulatingAll)
+                {
+                    <div class="row">
+                        <button type="button" name="UseOwnData" title="@Text["HintDeveloperOwnData"]"
+                                @onclick="() => Developer(d => d.OwnData())">@Text["TrayUseOwnData"]</button>
+                    </div>
+                }
+                @if (_support.RestartNeeded)
+                {
+                    <p class="developer-restart" role="status">@Text["DeveloperRestart"]</p>
+                }
+            </section>
+        }
     </div>
 
     @if (_view.RegisterOpen)
@@ -316,7 +378,9 @@
 @code {
     private ServerSettingsViewModel? _view;
     private IReadOnlyList<string> _voices = [];
+    private ISlotDirectory? _directory;
     private ISupport? _support;
+    private DeveloperViewModel? _developer;
     private GS.Mounts.Abstractions.Updates.IUpdates? _updates;
     private bool _gamepad;
     private bool _packing;
@@ -340,7 +404,9 @@
     {
         if (Services.GetService(typeof(IServerSetup)) is IServerSetup setup)
             _view = new ServerSettingsViewModel(setup) { Failed = Services.FailuresOf(null) };
+        _directory = Services.GetService(typeof(ISlotDirectory)) as ISlotDirectory;
         _support = Services.GetService(typeof(ISupport)) as ISupport;
+        if (_support is not null) _developer = new DeveloperViewModel(_support, key => Text[key].Value, Fail);
         _notices = Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IAlertService))
             as GS.Mounts.Abstractions.Monitoring.IAlertService;
         try
@@ -424,6 +490,24 @@
         }
     }
 
+    // The words the menu itself has for an item, but for the last: beside "Support", its "Support on GoFundMe" would be
+    // easy to mistake.
+    private string MenuLabel(string item, IReadOnlyList<SlotOverview> mounts)
+    {
+        switch (item)
+        {
+            case MenuItems.Overview: return Text["Overview"];
+            case MenuItems.Sites: return Text["Sites"];
+            case MenuItems.Notices: return Text["Alerts"];
+            case MenuItems.Logs: return Text["Logs"];
+            case MenuItems.Support: return Text["SupportPage"];
+            case MenuItems.Donation: return Text["MenuItemDonation"];
+        }
+        var slot = Enumerable.Range(1, SlotSettings.SlotCount).First(n => MenuItems.Mount(n) == item);
+        var name = mounts.FirstOrDefault(m => m.Slot == slot)?.DisplayName;
+        return GS.Mounts.Abstractions.SlotLabel.Titled(Text["Mount", slot], slot, name);
+    }
+
     // What the package holds, and why it cannot be made when it cannot.
     // When the check last asked, and how it ended, in the page's own words.
     private string LastChecked(GS.Mounts.Abstractions.Updates.UpdateState state)
@@ -447,17 +531,10 @@
         _support!.CanCopy ? null : Text["SupportUnavailable"].Value
     }.OfType<string>());
 
-    private void ShowDeveloper(bool on)
+    private void Developer(Action<DeveloperViewModel> act)
     {
-        try
-        {
-            _support!.ShowDeveloperOptions = on;
-            _packageError = null;
-        }
-        catch (Exception e)
-        {
-            Fail(e.Message);
-        }
+        _packageError = null;
+        act(_developer!);
     }
 
     // One of each kind, the last of them on this page and told to the notices as a failure of the page is. Each press

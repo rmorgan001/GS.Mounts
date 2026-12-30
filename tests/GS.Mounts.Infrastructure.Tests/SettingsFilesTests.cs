@@ -180,6 +180,70 @@ public sealed class SettingsFilesTests : IDisposable
         (pec.Model, pec.Gain).ShouldBe(("Mine", 0.8));
     }
 
+    // ---- A position called Default, from before the name was the built-in one's --------------------------------
+
+    private string OldFile(Action<JsonNode>? change = null)
+    {
+        _settings.UpdateSlot(1, Mount(1));
+        var file = JsonNode.Parse(Files.ExportSlot(1))!;
+        file["slot"]!["park"]!["positions"]![0]!["name"] = "Default";
+        file["slot"]!["park"]!["name"] = "Default";
+        change?.Invoke(file["slot"]!);
+        return file.ToJsonString();
+    }
+
+    [Fact]
+    public void A_whole_file_with_a_saved_Default_is_moved()
+    {
+        Files.ImportSlot(2, OldFile(slot =>
+        {
+            slot["limitActions"] = new JsonObject { ["meridian"] = "park", ["meridianPark"] = "Default" };
+            slot["watchdog"] = new JsonObject { ["parkName"] = "Default" };
+        }));
+
+        var read = _settings.GetSlot(2);
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        read.Park.Name.ShouldBe("Default1");
+        read.LimitActions.MeridianPark.ShouldBe("Default1");
+        read.Watchdog.ParkName.ShouldBe("Default1");
+    }
+
+    [Fact]
+    public void A_parked_mounts_own_older_file_is_taken()
+    {
+        var file = OldFile();
+        _settings.UpdateSlot(1, Mount(1) with
+        {
+            Park = new ParkSettings { Positions = [new("Default1", new(10, 20))], Name = "Default1", AtPark = true }
+        });
+
+        Files.ImportSlot(1, file);
+
+        var read = _settings.GetSlot(1);
+        read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        read.Park.Name.ShouldBe("Default1");
+        read.Park.AtPark.ShouldBeTrue();
+    }
+
+    // Another spelling names none of the file's positions, as "Garage" does, and not the built-in one.
+    [Theory]
+    [InlineData("Garage")]
+    [InlineData("default")]
+    public void A_whole_file_whose_limit_or_watchdog_names_none_of_its_positions_is_refused(string named)
+    {
+        var limit = OldFile(slot => slot["limitActions"] = new JsonObject
+        {
+            ["horizon"] = "park", ["horizonPark"] = named
+        });
+        var watchdog = OldFile(slot => slot["watchdog"] = new JsonObject { ["parkName"] = named });
+
+        Should.Throw<SettingsException>(() => Files.ImportSlot(2, limit)).Message.ShouldContain(
+            $"The horizon limit parks at {named}, which is not a saved park position");
+        Should.Throw<SettingsException>(() => Files.ImportSlot(2, watchdog)).Message.ShouldContain(
+            $"The watchdog parks at {named}, which is not a saved park position");
+        _settings.GetSlot(2).IsConfigured.ShouldBeFalse();
+    }
+
     private int Roof() => _sites.Create(new SiteInput("Observatory", -33.5, 151.25, 42, 20)).Id;
 
     [Fact]
@@ -306,6 +370,52 @@ public sealed class SettingsFilesTests : IDisposable
 
         var read = _settings.GetSlot(2).DriverSettings;
         ((int)read["maximumRate"]!, (int)read["version"]!, read.ContainsKey("speed")).ShouldBe((7, 2, false));
+    }
+
+    // ---- The site before a program's push ----------------------------------------------------------------
+
+    private static SlotSite Copy(int? before) =>
+        SlotSite.Of(new CustomSite { LatitudeDeg = 48, LongitudeDeg = 11 }) with { SiteBefore = before };
+
+    // Read as a restart reads it: by a new service, from the file.
+    private int? SiteBeforeAfterARestart() => new SettingsService(_folder.File("data")).GetSlot(1).Site!.SiteBefore;
+
+    [Fact]
+    public void The_site_before_a_push_survives_a_restart()
+    {
+        _settings.UpdateSlot(1, Mount(1) with { Site = Copy(7) });
+        SiteBeforeAfterARestart().ShouldBe(7);
+
+        _settings.UpdateSlot(1, s => s with { Site = Copy(null) });
+
+        SiteBeforeAfterARestart().ShouldBeNull();
+    }
+
+    [Fact]
+    public void A_file_without_a_site_before_reads_as_none()
+    {
+        _settings.UpdateSlot(1, Mount(1) with { Site = Copy(null) });
+        var path = Path.Combine(_folder.File("data"), "settings.json");
+        var file = JsonNode.Parse(File.ReadAllText(path))!;
+        var site = file["slots"]!.AsArray().Single(s => (int)s!["slot"]! == 1)!["site"]!.AsObject();
+        site.Remove("siteBefore");
+        File.WriteAllText(path, file.ToJsonString());
+
+        SiteBeforeAfterARestart().ShouldBeNull();
+    }
+
+    // A saved site's number means nothing elsewhere.
+    [Fact]
+    public void A_mount_file_does_not_carry_the_number_of_the_site_before()
+    {
+        _settings.UpdateSlot(1, Mount(1) with { Site = Copy(7) });
+
+        var file = JsonNode.Parse(Files.ExportSlot(1))!;
+
+        file["slot"]!["site"]!["siteBefore"].ShouldBeNull();
+        file["slot"]!["site"]!["siteBefore"] = 7;
+        Files.ImportSlot(2, file.ToJsonString());
+        _settings.GetSlot(2).Site!.SiteBefore.ShouldBeNull();
     }
 
     // ---- The server ------------------------------------------------------------------------------------

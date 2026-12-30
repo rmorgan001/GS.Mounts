@@ -11,6 +11,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Sessions;
 
@@ -26,15 +27,30 @@ internal sealed class SessionDriftMount(MountSession session, Func<double, doubl
         return new DriftMountInfo(
             mount.Options.Geometry.Mode != AlignmentMode.AltAz, mount.Options.Site.LatitudeDegrees,
             mount.Layer.SiderealTimeHours, mount.Layer.Tracking, mount.Layer.Slewing,
-            at?.SideOfPier ?? PierSide.Unknown, at?.RaDec);
+            at?.SideOfPier ?? PierSide.Unknown, at?.RaDec,
+            // As the ASCOM driver answers Slewing: true until the first poll after the slew.
+            at is null ? null : at.Slew != SlewState.None);
     }
 
     /// <inheritdoc />
     public string? Problem(EquatorialCoordinates target) =>
-        session.ActiveOrNull is { } mount ? mount.Layer.SlewProblem(target) : "No mount is connected";
+        session.ActiveOrNull is { } mount
+            ? mount.Layer.PreviewSlew(target, GotoSide.Normal).Problem
+            : "No mount is connected";
 
     /// <inheritdoc />
-    public Task SlewTo(EquatorialCoordinates target) => session.Command(layer => layer.SlewToCoordinatesAsync(target));
+    public double? MinutesAhead(EquatorialCoordinates target) =>
+        session.ActiveOrNull is { } mount
+            ? session.PreviewSlew(() => mount.Layer.PreviewSlew(target, GotoSide.Normal)).MinutesAhead
+            : null;
+
+    /// <inheritdoc />
+    public Task SlewTo(EquatorialCoordinates target)
+    {
+        using var _ = Caller.Named(Caller.Drift);
+        // Counterweight down, whatever the mount's GoTo side setting: the whole of the western limit lies ahead.
+        return session.Command(layer => layer.SlewToCoordinatesAsync(target, GotoSide.Normal));
+    }
 
     /// <inheritdoc />
     public void AbortSlew()

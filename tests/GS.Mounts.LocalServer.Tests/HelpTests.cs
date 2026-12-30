@@ -16,6 +16,9 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -140,6 +143,143 @@ public sealed class HelpTests : IDisposable
         from.ShouldBeLessThan(page.IndexOf("<section id=\"phone\">", StringComparison.Ordinal));
     }
 
+    private static string Section(string page, string id)
+    {
+        var section = Regex.Match(page, $"<section id=\"{id}\">.*?</section>", RegexOptions.Singleline);
+        section.Success.ShouldBeTrue($"the guide has no section {id}");
+        // A sentence may run over two lines of the file.
+        return Regex.Replace(section.Value, "\\s+", " ");
+    }
+
+    private static string Root()
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        return root;
+    }
+
+    private static string Source(params string[] path) => File.ReadAllText(Path.Combine([Root(), "src", .. path]));
+
+    private static Dictionary<string, string> Words(string language)
+    {
+        var file = language == "en-US" ? "Strings.resx" : $"Strings.{language}.resx";
+        return XDocument.Parse(Source("GS.Mounts.Localization", file)).Root!.Elements("data")
+            .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+    }
+
+    // The menu shows what is ticked on the Menu Items card, so a page the guide sends the reader to may not be in it.
+    [Theory]
+    [InlineData("en-US", "Menu Items", "Overview")]
+    [InlineData("de-DE", "Menüeinträge", "Übersicht")]
+    [InlineData("fr-FR", "Éléments du menu", "Vue d’ensemble")]
+    [InlineData("it-IT", "Voci del menu", "Panoramica")]
+    [InlineData("zh-CN", "菜单项", "概览")]
+    public async Task The_guide_says_how_to_choose_what_the_menu_shows(
+        string language, string menuItems, string overview)
+    {
+        var page = await Guide(language);
+
+        Section(page, "settings").ShouldContain($"<li><strong>{menuItems}</strong>");
+        Section(page, "wizard").ShouldContain(overview);
+        Section(page, "wizard").ShouldContain(menuItems);
+        // A mount not in the menu is opened from the Overview page.
+        Section(page, "start").ShouldContain(overview);
+        Section(page, "notices").ShouldContain(menuItems);
+    }
+
+    [Theory]
+    [InlineData("en-US", "the six mounts")]
+    [InlineData("de-DE", "die sechs Montierungen")]
+    [InlineData("fr-FR", "les six montures")]
+    [InlineData("it-IT", "le sei montature")]
+    [InlineData("zh-CN", "六台赤道仪")]
+    public async Task The_guide_names_the_menus_entries_and_the_cards_boxes_as_the_pages_do(
+        string language, string sixMounts)
+    {
+        var words = Words(language);
+        var page = await Guide(language);
+
+        var menu = Regex.Match(Section(page, "window"), "<dd>(.*?)</dd>").Groups[1].Value;
+        menu.ShouldContain($"<strong>{words["MenuItems"]}</strong>", Case.Sensitive);
+        // The first sentence is the list of the entries. One label holds another ("Support" is in "Support on
+        // GoFundMe"), so they are compared one by one.
+        var entries = Regex.Split(Regex.Match(menu, "^[^.。]*").Value, ", |、| and | und | et | e |和")
+            .Select(entry => entry.Trim('„', '“', '”'));
+        entries.ShouldBe([
+            words["Overview"], sixMounts, words["Sites"], words["Settings"], words["Alerts"], words["Logs"],
+            words["SupportPage"], words["SupportGoFundMe"]
+        ]);
+        // The card's box is named otherwise than the menu's entry: the guide says which entry it is.
+        var card = Regex.Match(Section(page, "settings"), $"<li><strong>{words["MenuItems"]}</strong>.*?</li>").Value;
+        foreach (var key in new[]
+                 {
+                     "MenuItemDonation", "SupportGoFundMe", "SupportPage", "SaveSettings", "Settings"
+                 })
+            card.ShouldContain($"<strong>{words[key]}</strong>", Case.Sensitive, key);
+    }
+
+    // Both sentences are whole, so that no language can lose either: nothing else in the guide says as much.
+    [Theory]
+    [InlineData("en-US",
+        "A mount that is not ticked is in the menu while it is connected, and leaves it when it is disconnected, " +
+        "also when the server has given up a failed link it could not recover; its row on the Overview page stays " +
+        "either way.",
+        "An item not shown in the menu has no count or dot there.")]
+    [InlineData("de-DE",
+        "Eine nicht angekreuzte Montierung steht im Menü, solange sie verbunden ist, und verschwindet daraus, wenn " +
+        "sie getrennt wird, auch dann, wenn der Server eine gestörte Verbindung aufgegeben hat, die er nicht " +
+        "wiederherstellen konnte; ihre Zeile auf der Übersichtsseite bleibt in jedem Fall.",
+        "Ein Eintrag, der nicht im Menü steht, hat dort weder Zähler noch Punkt.")]
+    [InlineData("fr-FR",
+        "Une monture non cochée est dans le menu tant qu’elle est connectée, et le quitte quand elle est " +
+        "déconnectée, y compris quand le serveur a abandonné une liaison en défaut qu’il n’a pas pu rétablir ; sa " +
+        "ligne sur la page Vue d’ensemble reste dans tous les cas.",
+        "Aucun compteur ni point n’apparaît dans le menu pour un élément qui n’y est pas affiché.")]
+    [InlineData("it-IT",
+        "Una montatura senza spunta è nel menu finché è connessa e ne esce quando viene disconnessa, anche quando il " +
+        "server ha rinunciato a un collegamento guasto che non è riuscito a ripristinare; la sua riga nella pagina " +
+        "Panoramica resta in ogni caso.",
+        "Per le voci non mostrate nel menu, lì non compaiono né contatore né pallino.")]
+    [InlineData("zh-CN",
+        "未勾选的赤道仪在连接期间显示在菜单中，断开后从菜单中消失，服务器因无法恢复故障连接而放弃时也是如此；" +
+        "无论哪种情况，它在“概览”页面上的那一行都会保留。",
+        "未显示在菜单中的项目，在菜单中没有计数和圆点。")]
+    public async Task The_guide_says_when_a_hidden_mount_shows_and_that_a_hidden_item_has_no_count(
+        string language, string hiddenMount, string noCount)
+    {
+        var page = await Guide(language);
+
+        Section(page, "settings").ShouldContain(hiddenMount, Case.Sensitive);
+        Section(page, "notices").ShouldContain(noCount, Case.Sensitive);
+    }
+
+    // The desktop window cannot be given a page's address, and every page but the Overview has a link or a tour to it.
+    [Theory]
+    [InlineData("en-US",
+        "The desktop window has no address line, and no link or tour leads to the Overview page: to open" +
+        " it there again, tick <strong>Overview</strong>.")]
+    [InlineData("de-DE",
+        "Das Desktop-Fenster hat keine Adresszeile, und zur Übersichtsseite führt weder ein Link noch " +
+        "ein Rundgang: Um sie dort wieder zu öffnen, haken Sie <strong>Übersicht</strong> an.")]
+    [InlineData("fr-FR",
+        "La fenêtre du bureau n’a pas de barre d’adresse, et aucun lien ni aucune visite guidée ne mène " +
+        "à la page Vue d’ensemble : pour l’y rouvrir, cochez <strong>Vue d’ensemble</strong>.")]
+    [InlineData("it-IT",
+        "La finestra del desktop non ha una barra degli indirizzi, e nessun link o visita guidata porta " +
+        "alla pagina Panoramica: per riaprirla lì, spuntare <strong>Panoramica</strong>.")]
+    [InlineData("zh-CN",
+        "桌面窗口没有地址栏，也没有链接或导览通往“概览”页面：要在那里重新打开它，请勾选<strong>概览</strong>。")]
+    public async Task The_guide_says_how_to_get_the_overview_back_in_the_desktop_window(string language, string says)
+    {
+        var words = Words(language);
+
+        var card = Regex.Match(Section(await Guide(language), "settings"),
+            $"<li><strong>{words["MenuItems"]}</strong>.*?</li>").Value;
+
+        card.ShouldContain(says, Case.Sensitive);
+        says.ShouldContain($"<strong>{words["Overview"]}</strong>", Case.Sensitive);
+    }
+
     // What the guide says an application connects to must be what is registered.
     [Fact]
     public async Task The_guide_names_what_applications_connect_to()
@@ -156,5 +296,87 @@ public sealed class HelpTests : IDisposable
                      "Flip Angle East of meridian", "5050", "settings.json", "sites.json"
                  })
             page.ShouldContain(topic);
+    }
+
+    // The Setup page and its notes send the reader to this section, and to its heading on how a program flips.
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_section_on_the_GoTo_side_follows_the_limits_with_the_same_parts_and_both_pictures(
+        string language)
+    {
+        var page = await Guide(language);
+        const string part = "<(h3|h4|li|dt|p|svg)[ >]";
+
+        var contents = Found(page, "<li><a href=\"help#([\\w-]+)\"");
+        contents.IndexOf("goto-side").ShouldBe(contents.IndexOf("limits") + 1);
+        var section = Section(page, "goto-side");
+        Found(section, part).ShouldBe(Found(Section(await Guide("en-US"), "goto-side"), part));
+        Found(section, "<svg [^>]*aria-label=\"[^\"]+\"[^>]*> ?<use href=\"_content/GS.Mounts.WebUI/([^\"#]+)#")
+            .ShouldBe(["images/pier-sides.svg", "images/meridian-timeline.svg"]);
+        foreach (var picture in new[] { "pier-sides.svg", "meridian-timeline.svg" })
+            // The part of the file that the page draws.
+            Source("GS.Mounts.WebUI", "wwwroot", "images", picture).ShouldContain("id=\"drawing\"");
+        Found(section, "<h3>([^<]+)</h3>").ShouldContain(heading => Words(language)["TipGotoSide"].Contains(heading));
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_section_on_the_GoTo_side_explains_every_option_by_the_name_the_page_gives_it(string language)
+    {
+        var words = Words(language);
+
+        var headings = Found(Section(await Guide(language), "goto-side"), "<h4>([^<]+)</h4>");
+
+        foreach (var option in Enum.GetNames<GotoSide>()) headings.ShouldContain(words["GotoSide" + option]);
+    }
+
+    // The reader looks for these words in the log and among the notices, so they must be there as written.
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task Every_log_line_and_notice_in_the_section_on_the_GoTo_side_is_one_the_server_writes(
+        string language)
+    {
+        var section = Section(await Guide(language), "goto-side");
+        var named = Found(section, "<code>([^<]+)</code>").Distinct().ToList();
+        var log = Source("GS.Mounts.Core", "Pointing", "GotoSideLog.cs");
+        var lines = Found(log, "Write\\(\"(\\w+)\"");
+        var reasons = Enum.GetNames<SideReason>();
+
+        // Whole lines, reasons and sides, and otherwise a field, alone or with its value.
+        foreach (var name in named.Except(lines).Except(reasons).Except(["pierEast", "pierWest"]))
+        {
+            var field = name.Split('|');
+            log.ShouldContain($"\"{field[0]}\", ", Case.Sensitive);
+            if (field.Length > 1)
+                Regex.IsMatch(log, $"^ +{field[1]},?\\r?$", RegexOptions.Multiline).ShouldBeTrue(name);
+        }
+        foreach (var name in reasons.Concat(
+                     ["GotoSideDecision", "SideOfPierRequest", "MeridianHeadroom", "FlipOverdue"]))
+            named.ShouldContain(name);
+
+        var early = Regex.Match(Source("GS.Mounts.LocalServer", "Sessions", "AlertWatcher.cs"),
+            "\\$\"(Meridian limit in )\\{minutes:0\\}([^\"]+)\"");
+        early.Success.ShouldBeTrue("the server no longer warns of the limit in these words");
+        Regex.Replace(section, "\\d+ min", "{0} min").ShouldContain(
+            $"<samp>{early.Groups[1].Value}{{0}}{early.Groups[2].Value}</samp>", Case.Sensitive);
+        section.ShouldContain($"<samp>{LimitWords.Passed(LimitKind.HourAngleWest)}</samp>", Case.Sensitive);
+        foreach (var notice in Found(section, "<samp>([^<]+)</samp>").Where(notice => notice.Contains("hour angle")))
+            new[]
+            {
+                LimitWords.Passed(LimitKind.HourAngleWest), LimitWords.Parking(LimitKind.HourAngleWest, "Default"),
+                LimitWords.FlipRefused(PierSide.East, LimitKind.HourAngleWest)
+            }.ShouldContain(notice);
     }
 }

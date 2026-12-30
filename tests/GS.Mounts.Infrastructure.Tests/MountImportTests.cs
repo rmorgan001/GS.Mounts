@@ -20,6 +20,7 @@ using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Import;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Sites;
@@ -58,7 +59,7 @@ public sealed class MountImportTests : IDisposable
 
     private GsServerImport Import => new(
         _settings, new Log(_log), _ => _running, _folder.File("local"), [], [new Schema("Mirrored", true), new Schema("Simulator")],
-        _sites, readFile: _files.ReadSlot);
+        _sites, readFile: _files.ReadSlotOnto);
 
     private sealed class Schema(string id, bool mirrored = false) : IDriverSettingsSchema, IDriverSettingsDescriptor
     {
@@ -644,6 +645,137 @@ public sealed class MountImportTests : IDisposable
         _settings.GetSlot(1).Park.Name.ShouldBe("Own");
     }
 
+    // ---- A position called Default ------------------------------------------------------------------------------
+
+    // The second mount's file as a version from before the name was reserved wrote it: "Default" at (10, 20), chosen.
+    private string OldFile(string? atTheLimit = null, double latitude = 51.5)
+    {
+        Source();
+        Stands(2, latitude);
+        var file = JsonNode.Parse(_files.ExportSlot(2))!;
+        file["slot"]!["park"]!["positions"]![0]!["name"] = "Default";
+        file["slot"]!["park"]!["name"] = "Default";
+        if (atTheLimit is not null)
+            file["slot"]!["limitActions"] = new JsonObject { ["meridian"] = "park", ["meridianPark"] = atTheLimit };
+        return file.ToJsonString();
+    }
+
+    private void Own(string name, AxisPosition at) => Change(1, s => s with
+    {
+        Park = new ParkSettings { Positions = [new ParkPosition(name, at)], Name = name }
+    });
+
+    [Fact]
+    public void A_files_Default_takes_a_number_free_on_the_mount_and_its_limit_follows()
+    {
+        Target();
+        Own("Default1", new AxisPosition(1, 2));
+
+        var preview = Import.PreviewFile(1, "old.json", OldFile("Default"));
+        Group(preview, ImportGroup.Park).Changes.ShouldContain(c => c.Field == "Park position Default2");
+        Import.Apply(preview, [ImportGroup.Park, ImportGroup.Limits]);
+
+        var slot = _settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Default1", new(1, 2)), new("Default2", new(10, 20))]);
+        slot.Park.Name.ShouldBe("Default2");
+        (slot.LimitActions.Meridian, slot.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default2"));
+    }
+
+    [Theory]
+    [InlineData(ImportGroup.Park)]
+    [InlineData(ImportGroup.Limits)]
+    public void A_file_is_refused_when_a_park_position_was_saved_since_its_preview(ImportGroup group)
+    {
+        Target();
+        var preview = Import.PreviewFile(1, "old.json", OldFile("Default"));
+        Own("Default1", new AxisPosition(1, 2));
+        var before = _settings.GetSlot(1);
+
+        Should.Throw<SettingsException>(() => Import.Apply(preview, [group])).Message
+            .ShouldBe("The park positions of GS Mount 1 have changed since these settings were read: read them again");
+
+        var slot = _settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Default1", new(1, 2))]);
+        (slot.Park.Name, slot.LimitActions).ShouldBe(("Default1", before.LimitActions));
+    }
+
+    // The mount's driver counts its declination axis the other way, so the position is saved at other angles than the
+    // file's: those are what it is known by the second time. So it is with a turn that the mount owes.
+    [Theory]
+    [InlineData("Mirrored", 51.5, 51.5, 10, 160)]
+    [InlineData("Simulator", 51.5, -33, 170, 20)]
+    public void The_same_file_twice_adds_nothing_though_its_positions_are_turned(
+        string driver, double made, double stands, double x, double y)
+    {
+        Target(driver: driver);
+        TargetWithItsOwn(made);
+        Stands(1, stands);
+        var file = OldFile(latitude: stands);
+
+        for (var time = 0; time < 2; time++)
+        {
+            Import.Apply(Import.PreviewFile(1, "old.json", file), [ImportGroup.Site, ImportGroup.Park]);
+
+            _settings.GetSlot(1).Park.Positions.ShouldBe([new("Own", new(10, 20)), new("Default1", new(x, y))]);
+            _settings.GetSlot(1).Park.Name.ShouldBe("Default1");
+        }
+    }
+
+    [Fact]
+    public void A_source_with_Default_chosen_leaves_the_mounts_choice()
+    {
+        Target();
+        Source();
+        Change(2, s => s with { Park = s.Park with { Name = null } });
+        Own("Wall", new AxisPosition(1, 2));
+
+        var preview = PreviewOf();
+        Import.Apply(preview, [ImportGroup.Park]);
+
+        _settings.GetSlot(1).Park.Positions.Select(p => p.Name).ShouldBe(["Wall", "Roof"]);
+        _settings.GetSlot(1).Park.Name.ShouldBe("Wall");
+    }
+
+    [Fact]
+    public void The_preview_calls_the_built_in_position_Default()
+    {
+        Target();
+        Source();
+
+        Group(PreviewOf(), ImportGroup.Park).Changes.Single(c => c.Field == "Park position")
+            .ShouldBe(new ImportChange("Park position", "Default", "Roof"));
+    }
+
+    // In a file that holds a saved Default, another spelling of it names none of its positions, as "Garage" does.
+    [Theory]
+    [InlineData("Garage")]
+    [InlineData("default")]
+    public void A_file_whose_limit_names_none_of_its_positions_is_refused(string named)
+    {
+        Target();
+        var file = OldFile(named);
+
+        Should.Throw<SettingsException>(() => Import.PreviewFile(1, "old.json", file)).Message
+            .ShouldBe("The file cannot be used: "
+                      + $"The meridian limit parks at {named}, which is not a saved park position");
+    }
+
+    // With none saved it is the built-in one, which is there on every mount.
+    [Fact]
+    public void A_limit_that_parks_at_the_built_in_Default_is_copied_without_the_positions()
+    {
+        Target();
+        Source();
+        Change(2, s => s with
+        {
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" }
+        });
+
+        Import.Apply(PreviewOf(), [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).LimitActions.MeridianPark.ShouldBe("Default");
+    }
+
     [Fact]
     public void Two_park_positions_of_one_name_are_not_imported()
     {
@@ -661,6 +793,82 @@ public sealed class MountImportTests : IDisposable
     }
 
     // ---- What is shown ----------------------------------------------------------------------------------------
+
+    [Fact]
+    public void Limits_copied_from_another_mount_bring_its_GoTo_side_with_them()
+    {
+        Target();
+        Source();
+        var theirs = new LimitSettings(12, 20, 25)
+        {
+            GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3
+        };
+        Change(1, s => s with { Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest } });
+        Change(2, s => s with
+        {
+            Limits = theirs, LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+
+        Import.Apply(PreviewOf(), [ImportGroup.Limits]);
+
+        _settings.GetSlot(1).Limits.ShouldBe(theirs);
+        _settings.GetSlot(1).LimitActions.TrackingLimitMarginMinutes.ShouldBe(20);
+    }
+
+    [Fact]
+    public void The_GoTo_side_its_small_move_and_the_margin_are_shown_and_logged()
+    {
+        Target();
+        Source();
+        Change(1, s => s with { Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest } });
+        Change(2, s => s with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.NormalKeepSmall, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+        var preview = PreviewOf();
+        var shown = Group(preview, ImportGroup.Limits).Changes;
+
+        shown.ShouldContain(new ImportChange(
+            "GoTo side near the meridian", "Shortest move", "Normal side, keep for small moves"));
+        shown.ShouldContain(new ImportChange("Keep the side for moves under", "5", "3"));
+        shown.ShouldContain(new ImportChange("Keep clear of the meridian limit by", "10", "20"));
+
+        Import.Apply(preview, All);
+        _log.ShouldContain(
+            "Imported GoTo side near the meridian: Shortest move -> Normal side, keep for small moves");
+        _log.ShouldContain("Imported Keep the side for moves under: 5 -> 3");
+        _log.ShouldContain("Imported Keep clear of the meridian limit by: 10 -> 20");
+    }
+
+    // Such a file says nothing of the three, and its limits bring the defaults: a choice put back is seen beforehand.
+    [Fact]
+    public void A_file_from_before_the_GoTo_side_shows_the_choice_going_back_to_the_default()
+    {
+        Target();
+        Source();
+        var file = JsonNode.Parse(_files.ExportSlot(2))!;
+        void Drop(string part, params string[] names)
+        {
+            foreach (var name in names) file["slot"]![part]!.AsObject().Remove(name).ShouldBeTrue(name);
+        }
+        Drop("limits", "gotoSideNearMeridian", "keepSideMaxMoveDegrees");
+        Drop("limitActions", "trackingLimitMarginMinutes");
+        Change(1, s => s with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Normal, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 20 }
+        });
+
+        var preview = Import.PreviewFile(1, "old.json", file.ToJsonString());
+
+        var shown = Group(preview, ImportGroup.Limits).Changes;
+        shown.ShouldContain(new ImportChange("GoTo side near the meridian", "Normal side", "Keep current side"));
+        shown.ShouldContain(new ImportChange("Keep the side for moves under", "3", "5"));
+        shown.ShouldContain(new ImportChange("Keep clear of the meridian limit by", "20", "10"));
+        Import.Apply(preview, [ImportGroup.Limits]);
+        _settings.GetSlot(1).Limits!.GotoSideNearMeridian.ShouldBe(GotoSide.KeepCurrent);
+    }
 
     [Fact]
     public void Everything_the_limits_change_is_shown_and_logged()

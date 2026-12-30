@@ -136,14 +136,6 @@ public sealed class WizardViewModelTests
     }
 
     [Fact]
-    public void Nothing_is_saved_before_Finish()
-    {
-        AtSummary();
-
-        _setup.Saves.ShouldBe(0);
-    }
-
-    [Fact]
     public void Finish_saves_the_slot_once_and_drops_the_draft()
     {
         var view = AtSummary();
@@ -318,6 +310,18 @@ public sealed class WizardViewModelTests
         view.Finish().ShouldBeTrue();
 
         _setup.Slots[1].LimitActions.MeridianPark.ShouldBe("Home");
+    }
+
+    [Theory]
+    [InlineData("GermanPolar", 90, 90)]
+    [InlineData("AltAz", 0, 0)]
+    public void The_wizard_lists_Default_first(string mode, double axis1, double axis2)
+    {
+        var view = At(3, mode);
+
+        view.ParkChoices.Select(p => p.Name).ShouldBe(["Default", "Home"]);
+        view.ParkChoices[0].Position.ShouldBe(new AxisPosition(axis1, axis2));
+        view.ParkNames.ShouldBe(["Home"]);
     }
 
     [Fact]

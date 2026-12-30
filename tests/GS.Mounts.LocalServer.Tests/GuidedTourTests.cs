@@ -1,12 +1,21 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Net;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Layout;
 using GS.Mounts.WebUI.Tours;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Rendering;
+using Microsoft.AspNetCore.Components.Web;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.JSInterop;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -44,6 +53,7 @@ public sealed class GuidedTourTests : IDisposable
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
             port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock),
+            setup: new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers),
             server: new ServerSetup(_h.Settings, _h.Clock, port), settings: _h.Settings);
         using var client = new HttpClient { BaseAddress = host.Address };
         return WebUtility.HtmlDecode(await client.GetStringAsync(address));
@@ -226,7 +236,8 @@ public sealed class GuidedTourTests : IDisposable
             "HintTourReadAloud", "TourOfferQuestion", "TourOfferYes", "TourOfferNo", "GuidedTours", "HintGuidedTours", "TourVoice", "HintTourVoice", "WizardGuide", "HintWizardGuide", "TourCoachGotIt", "TourCoachHide",
             .. TourSteps.WizardSteps.SelectMany(n => new[] { $"TourWizardCoach{n}Title", $"TourWizardCoach{n}Body" }),
             "TourMenuPage", "TourNoticesExample", "TourNoticesExampleMessage", .. TourSteps.Topics.Select(t => $"TourTopic{t.Name}"),
-            .. TourSteps.All.SelectMany(s => new[] { $"Tour{s.Key}Title", $"Tour{s.Key}Body" })
+            .. TourSteps.All.SelectMany(s => new[] { $"Tour{s.Key}Title", $"Tour{s.Key}Body" }),
+            .. TourSteps.All.Where(s => s.Image?.EndsWith(".svg") == true).Select(s => $"Tour{s.Key}Picture")
         ];
 
         wanted.Where(key => !words.Contains($"name=\"{key}\"")).ShouldBeEmpty();
@@ -454,6 +465,318 @@ public sealed class GuidedTourTests : IDisposable
             .Where(page => !routes.Split('\n').Contains(page)).ToList();
 
         missing.ShouldBeEmpty(string.Join(", ", missing));
+    }
+
+    // ---- Meridian flips ----------------------------------------------------------------------------------
+
+    // The menu lists every topic there is, and those alone.
+    private static TourTopic MeridianFlips => TourSteps.Topics.Single(t => t.Name == "MeridianFlips");
+
+    [Fact]
+    public void The_setup_tour_shows_the_three_new_fields_after_the_limits()
+    {
+        var steps = TourSteps.SetupPage.SkipWhile(s => s.Key != "SetupLimits").Skip(1).Take(3).ToList();
+
+        steps.Select(s => s.Key).ShouldBe(["SetupGotoSide", "SetupKeepSideMove", "SetupTrackingMargin"]);
+        steps.Select(s => s.Selector)
+            .ShouldBe(["[name=\"GotoSide\"]", "[name=\"KeepSideMove\"]", "[name=\"TrackingMargin\"]"]);
+        var page = File.ReadAllText(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "Pages", "SlotSetup.razor"));
+        foreach (var name in new[] { "GotoSide", "KeepSideMove", "TrackingMargin" })
+            page.ShouldContain($"name=\"{name}\"");
+    }
+
+    [Fact]
+    public void The_meridian_topic_has_its_ten_steps_in_order_and_is_in_the_menu()
+    {
+        MeridianFlips.Steps.Select(s => (s.Key, s.Selector, s.Page)).ShouldBe(
+        [
+            ("MeridianTwoWays", "", null),
+            ("MeridianFlipAngles", "[data-card=\"limits\"]:has([name=\"GotoSide\"]) [name=\"HourAngleEast\"]",
+                "mount/{slot}/setup"),
+            ("MeridianGotoSide", "[name=\"GotoSide\"]", "mount/{slot}/setup"),
+            ("MeridianMargin", "[name=\"TrackingMargin\"]", "mount/{slot}/setup"),
+            ("MeridianAction", "[data-card=\"limits\"]:has([name=\"GotoSide\"]) [name=\"MeridianAction\"]",
+                "mount/{slot}/setup"),
+            ("MeridianDial", "[data-gauge=\"HourAngle\"]", "mount/{slot}"),
+            ("MeridianHeadroom", "[data-gauge=\"Headroom\"]", "mount/{slot}"),
+            ("MeridianFlipButton", ".flip-sop[data-flip=\"FlipSop\"]", "mount/{slot}"),
+            ("MeridianNotice", "", "notices"),
+            ("MeridianMore", "", null)
+        ]);
+        var picture = MeridianFlips.Steps[0].Image.ShouldNotBeNull();
+        picture.ShouldBe(TourSteps.Assets + "images/pier-sides.svg");
+        File.Exists(Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot", picture[TourSteps.Assets.Length..]))
+            .ShouldBeTrue();
+    }
+
+    [Theory]
+    [InlineData(nameof(AlignmentMode.GermanPolar), true)]
+    [InlineData(nameof(AlignmentMode.Polar), false)]
+    [InlineData(nameof(AlignmentMode.AltAz), false)]
+    public async Task The_steps_of_a_German_mount_are_passed_over_on_another_kind_of_mount(
+        string mountType, bool shown)
+    {
+        _h.Configure(1, s => s with { DriverSettings = new() { ["mountType"] = mountType } });
+        _h.Session().Connect(1);
+        // The step's selector: a class and an attribute, both of one part.
+        var selector = MeridianFlips.Steps.Single(s => s.Key == "MeridianFlipButton").Selector;
+        var part = Regex.Match(selector, @"^\.(?<class>[\w-]+)(\[(?<mark>[^\]]+)\])?$");
+        part.Success.ShouldBeTrue(selector);
+
+        var place = Regex.Matches(await Page("/mount/1", on: true), "<span class=\"action-state [^>]*>")
+            .Select(m => m.Value).Single(tag => Regex.IsMatch(tag, $@"\b{part.Groups["class"].Value}\b"));
+
+        place.Contains(part.Groups["mark"].Value, StringComparison.Ordinal).ShouldBe(shown, place);
+
+        // The two steps on fields that every kind of mount has ask for a field of a German mount on the same card.
+        var card = Regex.Match(await Page("/mount/1/setup", on: true), "<section[^>]*data-card=\"limits\".*?</section>",
+            RegexOptions.Singleline).Value;
+        foreach (var key in new[] { "MeridianFlipAngles", "MeridianAction" })
+        {
+            var fields = Regex.Matches(MeridianFlips.Steps.Single(s => s.Key == key).Selector, "name=\"\\w+\"")
+                .Select(m => m.Value).ToList();
+            card.ShouldContain(fields[^1]);
+            fields.TrueForAll(field => card.Contains(field, StringComparison.Ordinal)).ShouldBe(shown, key);
+        }
+    }
+
+    [Fact]
+    public void It_needs_no_connected_mount()
+    {
+        MeridianFlips.Steps.ShouldAllBe(s => s.Page == null || !s.Page.Contains("?tab="));
+        TourSteps.NeedsMount(MeridianFlips).ShouldBeFalse();
+    }
+
+    // Read from the scripts, which no browser runs here: the card is opened before its part is judged, both where the
+    // tour is and where it has just arrived, and by what a click on the heading calls, so that the browser keeps it.
+    [Fact]
+    public void The_tour_opens_a_folded_card_that_holds_the_part_it_is_about_to_show()
+    {
+        var scripts = Path.Combine(Root(), "src", "GS.Mounts.WebUI", "wwwroot");
+        var tour = File.ReadAllText(Path.Combine(scripts, "tour.js")).ReplaceLineEndings("\n");
+        string Function(string name) =>
+            Regex.Match(tour, $@"\n    function {name}\(.*?\n    }}\n", RegexOptions.Singleline).Value;
+
+        Function("foldedCard").ShouldContain("[data-card][data-collapsed]");
+        Function("unfold").ShouldContain("gsmCards.open(");
+        foreach (var name in new[] { "show", "arrive" })
+        {
+            var body = Function(name);
+            var opened = body.IndexOf("unfold(", StringComparison.Ordinal);
+            opened.ShouldBeGreaterThan(0, name);
+            opened.ShouldBeLessThan(body.IndexOf("lit(", StringComparison.Ordinal), name);
+        }
+        Function("show").IndexOf("unfold(", StringComparison.Ordinal)
+            .ShouldBeLessThan(Function("show").IndexOf("available(", StringComparison.Ordinal));
+
+        var opens = Regex.Match(File.ReadAllText(Path.Combine(scripts, "cards.js")),
+            @"open: function \(card\) \{[^}]*\}").Value;
+        opens.ShouldContain("data-collapsed");
+        opens.ShouldContain("fold(card)");
+    }
+
+    [Fact]
+    public async Task The_meridian_topics_sample_is_a_limit_notice()
+    {
+        var (script, _) = await WithButton(async button =>
+        {
+            await button.Pick("MeridianFlips");
+            await button.Pick("Notices");
+        });
+
+        var started = script.Calls.Where(call => call.Name == "gsmTour.start")
+            .Select(call => ((IEnumerable<object>)call.Args[0]!).Select(step => Value(step, "sample")).OfType<object>()
+                .ShouldHaveSingleItem()).ToList();
+        started.Count.ShouldBe(2);
+        Value(started[0], "message").ShouldBe(LimitWords.Passed(LimitKind.HourAngleWest));
+        // As critical as the server raises it.
+        Value(started[0], "level").ShouldBe(AlertCatalog.Find(AlertCatalog.Fault(1, nameof(FaultKind.Limit)))!
+            .Severity.ToString().ToLowerInvariant());
+        // The tour of the notices keeps its own.
+        Value(started[1], "message").ShouldNotBe(LimitWords.Passed(LimitKind.HourAngleWest));
+    }
+
+    private static object? Value(object of, string name) => of.GetType().GetProperty(name)!.GetValue(of);
+
+    // ---- Hidden menu items -------------------------------------------------------------------------------
+
+    private static readonly TourStep[] AroundLogs =
+    [
+        new(".workspace > nav", "ShellMenu"), new(TourSteps.MenuSelector("logs"), "ShellColours"),
+        new("header .help-button", "ShellHelp")
+    ];
+
+    // Where the button sends the reader.
+    private sealed class Sent : NavigationManager
+    {
+        public List<string> To { get; } = [];
+        public Sent() => Initialize("http://localhost:5050/", "http://localhost:5050/");
+        protected override void NavigateToCore(string uri, NavigationOptions options) => To.Add(uri);
+    }
+
+    // What the button asks of the browser's script.
+    private sealed class Script : IJSRuntime
+    {
+        public List<(string Name, object?[] Args)> Calls { get; } = [];
+
+        public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args)
+        {
+            Calls.Add((identifier, args ?? []));
+            return default;
+        }
+
+        public ValueTask<TValue> InvokeAsync<TValue>(
+            string identifier, CancellationToken cancellationToken, object?[]? args) =>
+            InvokeAsync<TValue>(identifier, args);
+
+        /// <summary>One value of each step of the only tour started.</summary>
+        public List<string?> Started(string value) =>
+        [
+            .. ((IEnumerable<object>)Calls.Where(call => call.Name == "gsmTour.start").ShouldHaveSingleItem().Args[0]!)
+                .Select(step => (string?)step.GetType().GetProperty(value)!.GetValue(step))
+        ];
+    }
+
+    // Holds the button it draws, so that a test can call it as the browser does.
+    private sealed class Holder : ComponentBase
+    {
+        [Parameter] public Action<TourButton>? Drawn { get; set; }
+
+        protected override void BuildRenderTree(RenderTreeBuilder builder)
+        {
+            builder.OpenComponent<TourButton>(0);
+            builder.AddComponentReferenceCapture(1, button => Drawn!((TourButton)button));
+            builder.CloseComponent();
+        }
+    }
+
+    // The Tour button of an open page on the Overview, used on the page's own dispatcher.
+    private Task<(Script Script, Sent Sent)> WithButton(Func<TourButton, Task> use) =>
+        WithButton((button, _) => use(button));
+
+    // The same, with the page's services as well, for a test that takes them away.
+    private async Task<(Script Script, Sent Sent)> WithButton(Func<TourButton, ServiceProvider, Task> use)
+    {
+        var (script, sent) = (new Script(), new Sent());
+        var services = new ServiceCollection().AddLogging().AddLocalization()
+            .AddSingleton<ISlotDirectory>(new SlotDirectory(_h.Slots, _h.Settings))
+            .AddSingleton<ISettingsService>(_h.Settings)
+            .AddSingleton<NavigationManager>(sent).AddSingleton<IJSRuntime>(script);
+        await using var provider = services.BuildServiceProvider();
+        await using var renderer = new HtmlRenderer(provider, NullLoggerFactory.Instance);
+        await renderer.Dispatcher.InvokeAsync(async () =>
+        {
+            TourButton? button = null;
+            Action<TourButton> keep = drawn => button = drawn;
+            await renderer.RenderComponentAsync<Holder>(ParameterView.FromDictionary(
+                new Dictionary<string, object?> { [nameof(Holder.Drawn)] = keep }));
+            await use(button.ShouldNotBeNull(), provider);
+        });
+        return (script, sent);
+    }
+
+    private void Hide(params string[] names) =>
+        _h.Settings.UpdateServer(_h.Settings.Server with { HiddenMenuItems = names });
+
+    [Fact]
+    public void A_step_that_points_at_a_hidden_menu_item_is_left_out_and_the_tour_goes_on()
+    {
+        TourSteps.MenuSelector("logs").ShouldBe(".workspace > nav [data-menu=\"logs\"]");
+
+        TourSteps.InMenu(AroundLogs, MenuItems.All.Where(name => name != "logs").ToHashSet())
+            .ShouldBe([AroundLogs[0], AroundLogs[2]]);
+        TourSteps.InMenu(AroundLogs, MenuItems.All.ToHashSet()).ShouldBe(AroundLogs);
+    }
+
+    [Fact]
+    public void A_step_that_points_at_Settings_in_the_menu_is_never_left_out()
+    {
+        TourStep[] steps = [new(TourSteps.MenuSelector("settings"), "ShellMenu")];
+
+        TourSteps.InMenu(steps, new HashSet<string>()).ShouldBe(steps);
+    }
+
+    [Fact]
+    public void A_step_that_points_at_a_page_is_never_left_out_for_a_hidden_item()
+    {
+        var none = new HashSet<string>();
+
+        foreach (var steps in new[] { TourSteps.Window, TourSteps.Overview, TourSteps.Mount }
+                     .Concat(TourSteps.Topics.Select(topic => topic.Steps)))
+            TourSteps.InMenu(steps, none).ShouldBe(steps);
+    }
+
+    [Fact]
+    public async Task The_menu_has_a_part_for_each_name_a_step_can_point_at()
+    {
+        var menu = Regex.Match(await Page("/", on: true), "<nav.*?</nav>", RegexOptions.Singleline).Value;
+
+        foreach (var name in MenuItems.All) menu.ShouldContain($"data-menu=\"{name}\"");
+    }
+
+    // Show is called here as StartTour and Pick call it, with steps of the test's own: no tour the site has points at a
+    // single menu item yet.
+    [Fact]
+    public async Task The_button_starts_a_tour_without_the_step_that_points_at_a_hidden_item()
+    {
+        string[] all = [.. AroundLogs.Select(step => step.Selector)];
+        (await WithButton(button => button.Show(AroundLogs, 0))).Script.Started("selector").ShouldBe(all);
+
+        Hide("logs");
+
+        (await WithButton(button => button.Show(AroundLogs, 0))).Script.Started("selector").ShouldBe([all[0], all[2]]);
+    }
+
+    [Fact]
+    public async Task The_offers_Show_me_starts_the_tour_of_the_page()
+    {
+        (await WithButton(button => button.StartTour())).Script.Started("selector")
+            .ShouldBe(TourSteps.For("/", "").Steps.Select(step => step.Selector));
+    }
+
+    // As a page closes its services may go before the button does: a tour asked for then is not worth a fault.
+    [Fact]
+    public async Task A_tour_asked_for_as_the_page_closes_does_nothing_and_is_no_fault()
+    {
+        var (script, _) = await WithButton(async (button, services) =>
+        {
+            await services.DisposeAsync();
+            Should.Throw<ObjectDisposedException>(() => services.GetService(typeof(ISettingsService)));
+
+            await button.StartTour();
+            await button.Pick("LogsPage");
+            await button.Show(AroundLogs, 0);
+        });
+
+        script.Calls.ShouldNotContain(call => call.Name == "gsmTour.start");
+    }
+
+    // The same rule as the menu's: a hidden mount that is connected is in the menu, and so is its step.
+    [Fact]
+    public async Task A_step_that_points_at_a_hidden_mount_is_shown_while_the_mount_is_connected()
+    {
+        TourStep[] steps = [AroundLogs[0], new(TourSteps.MenuSelector("mount1"), "ShellMenu")];
+        Hide("mount1");
+        (await WithButton(button => button.Show(steps, 0))).Script.Started("selector").Count.ShouldBe(1);
+
+        _h.Session().Connect(1);
+
+        (await WithButton(button => button.Show(steps, 0))).Script.Started("selector").Count.ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task A_tour_of_a_page_that_is_hidden_runs_and_opens_the_page()
+    {
+        Hide("logs");
+
+        var (script, sent) = await WithButton(async button =>
+        {
+            await button.Pick("LogsPage");
+            await button.Go("logs");
+        });
+
+        script.Started("go").ShouldBe(TourSteps.LogsPage.Select(_ => "logs"));
+        sent.To.ShouldBe(["logs"]);
     }
 
     [Fact]

@@ -14,6 +14,7 @@
         <li><a href="help#wizard">Setup wizard</a></li>
         <li><a href="help#sites">Observing sites</a></li>
         <li><a href="help#limits">Limits and guide rates</a></li>
+        <li><a href="help#goto-side">GoTo side near the meridian</a></li>
         <li><a href="help#dashboard">Operating a mount</a></li>
         <li><a href="help#pec">Periodic error correction (PEC)</a></li>
         <li><a href="help#polar">Polar alignment</a></li>
@@ -41,9 +42,10 @@
     <section id="start">
         <h2>Getting started</h2>
         <ol>
-            <li>Choose a mount in the menu at the left, then <strong>Setup</strong>.</li>
+            <li>Choose a mount in the menu at the left, or by its name on the <strong>Overview</strong> page, then
+                <strong>Setup</strong>.</li>
             <li>The Simulator and a name are already filled in. Enter an <strong>observing site</strong>, or choose a
-                saved one, and press <strong>Save</strong>. A mount cannot connect without a site.</li>
+                saved one, and press <strong>Save settings</strong>. A mount cannot connect without a site.</li>
             <li>Return to the mount's page and press <strong>Connect</strong>.</li>
         </ol>
     </section>
@@ -64,9 +66,11 @@
         <h2>Finding your way</h2>
         <dl>
             <dt>Menu</dt>
-            <dd>Overview, the six mounts, Sites, Settings and Logs. Each mount shows its picture and number, its name
-                in the ASCOM Chooser (<strong>GS Mount 1</strong> to <strong>GS Mount 6</strong>), its ProgId, and
-                then your name for it, its driver and port. The button at the top folds the menu to the pictures.</dd>
+            <dd>Overview, the six mounts, Sites, Settings, Notices, Logs, Support and Support on GoFundMe. Server
+                Settings, <strong>Menu Items</strong>, chooses which are shown. Each mount shows its picture and
+                number, its name in the ASCOM Chooser (<strong>GS Mount 1</strong> to <strong>GS Mount 6</strong>), its
+                ProgId, and then your name for it, its driver and port. The button at the top folds the menu to the
+                pictures.</dd>
             <dt>Colour theme</dt>
             <dd><strong>Day</strong>, <strong>Dark</strong>, <strong>Dusk</strong> (dim amber),
                 <strong>Night</strong> (red only, to keep night vision) and <strong>Custom</strong>. The pencil changes
@@ -103,7 +107,7 @@
             <dt>Name</dt>
             <dd>At the top of the mount's first card. It shows under the mount's Chooser name.</dd>
             <dt>Mount type</dt>
-            <dd>Changing it on a mount with saved park or home positions asks first: they were made for the old type, so saving removes them, and a limit that parked at one of them stops tracking instead.</dd>
+            <dd>Changing it on a mount with saved park or home positions asks first: they were made for the old type, so saving removes them. A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. <strong>Default</strong> stays: it is worked out for the new type.</dd>
             <dt>Control</dt>
             <dd><strong>ASCOM only</strong> (the setting for a new mount): scripts using the mount API can read the
                 mount but not command it. <strong>API only</strong>: ASCOM applications cannot move it.
@@ -113,7 +117,7 @@
             <dt>Voice</dt>
             <dd>How the mount is announced. With <strong>Voice announcements</strong>
                 ticked (off to start with) the server's computer says what this mount does: parking, tracking and its
-                rate, slews, pier side, sync, park set, abort, stop and errors. It calls the mount by its number, such as <strong>1, parked</strong>. Each mount has
+                rate, slews, pier side, sync, park position set, abort, stop and errors. It calls the mount by its number, such as <strong>1, parked at Default</strong>. Each mount has
                 its own volume and its own voice, chosen from those installed in Windows. <strong>Test voice</strong> tries
                 them before you save.</dd>
             <dt>Allow raw commands</dt>
@@ -153,7 +157,7 @@
 
     <section id="wizard">
         <h2>Setup wizard</h2>
-        <p>The <strong>Setup wizard</strong> button on the Overview page sets a mount up in five steps. It only writes settings: it does not connect to the mount or move it.</p>
+        <p>The <strong>Setup wizard</strong> button on the Overview page sets a mount up in five steps. It only writes settings: it does not connect to the mount or move it. If Overview is not in the menu, tick it in Server Settings, <strong>Menu Items</strong>.</p>
         <dl>
             <dt>Before you start</dt>
             <dd>The mount must be disconnected. The button first asks which mount. One already set up is warned about before you start over; the wizard then begins with its present settings and keeps those it does not show. Guide rates are set to 0.5×.</dd>
@@ -162,15 +166,15 @@
             <dt>2. Observing site</dt>
             <dd>Pick a saved site, type one, or read it from a GPS. A new site joins the site list unless <strong>Use for this mount only</strong> is ticked. West longitudes are negative.</dd>
             <dt>3. Home and park position</dt>
-            <dd>Set the mount as the picture shows and tick that it is so. The wizard cannot check it.</dd>
+            <dd>Set the mount as the picture shows and tick that it is so. The wizard cannot check it. Then choose the <strong>Park position</strong>, which is where <strong>Park</strong> sends the mount. <strong>Default</strong> is first in the list. It is built in and cannot be changed. On a new mount <strong>Park at home</strong> is chosen to start with: <strong>Finish</strong> saves it as a position called Home, which you can change later. On a new German equatorial or altazimuth mount the two are the same place; on a fork, Default is 5° lower. A mount already set up starts with the position it parks at now, Default included. If a mount has no saved position, Finish saves Home even when you choose Default.</dd>
             <dt>4. Limits</dt>
-            <dd>The wizard cannot detect a collision with the pier or tripod. Limits can be turned off only with the warning ticked.</dd>
+            <dd>The wizard cannot detect a collision with the pier or tripod. Limits can be turned off only with the warning ticked. When a limit is set to <strong>Park</strong>, the list <strong>Park at</strong> says where. Home or the first saved position is chosen to start with; you can choose Default instead. For a German equatorial mount the step also asks whether an imaging program does meridian flips for you: <strong>Yes</strong> sets <strong>Normal side, keep for small moves</strong>, and <strong>No</strong> sets <strong>Keep current side</strong>. If you press neither, what was set before stays; <a href="help#goto-side">GoTo side near the meridian</a> says more.</dd>
             <dt>5. Summary and save</dt>
             <dd>Check the values; <strong>Edit</strong> goes back to a step. Nothing is written to the slot until <strong>Finish</strong>, which then offers ASCOM registration if it is needed.</dd>
             <dt>Leaving part way</dt>
             <dd>What you entered is kept for seven days, at each <strong>Next</strong>: <strong>Continue where you left off</strong> takes it up. <strong>Cancel</strong> throws it away.</dd>
             <dt>Checks the wizard makes</dt>
-            <dd>The home tick is asked for again after a change of driver or alignment, and when a draft is taken up later or the mount has been parked. A limit set to <strong>Carry on</strong> needs the warning ticked. Custom gearing saved for the slot is shown, to clear if this is another mount. A new site across the equator turns the saved park positions: check each before relying on it.</dd>
+            <dd>The home tick is asked for again after a change of driver or alignment, and when a draft is taken up later or the mount has been parked. A limit set to <strong>Carry on</strong> needs the warning ticked. Custom gearing saved for the slot is shown, to clear if this is another mount. A new site across the equator turns the saved park positions: check each before relying on it. A change of driver or alignment drops the saved park positions, and a limit that parked at one of them stops tracking instead. Default stays chosen where you chose it: for Park, for a limit and for the watchdog.</dd>
         </dl>
     </section>
 
@@ -182,10 +186,18 @@
         <ul>
             <li>A mount set to a <strong>saved site</strong> follows any change you make to it.</li>
             <li><strong>Custom</strong> gives the mount its own values. <strong>Save as new site</strong> turns them
-                into a saved site and links the mount to it.</li>
+                into a saved site and links the mount to it. If the name is one made from the date and time and is already taken, a number is added to it.</li>
             <li>A site in use is not deleted unless you choose to give those mounts their own copy.</li>
-            <li>If <strong>Let applications change the site</strong> is ticked and an ASCOM application writes a
-                different site, the mount gets its own copy. Saved sites are never changed by applications.</li>
+            <li>If <strong>Let applications change the site</strong> is ticked in a mount’s <strong>Setup</strong>, an ASCOM application can give that mount a different site. The mount then uses a copy of its own, named after the date and time, such as Site (12-29 16-42-05), and a notice on the mount’s page says so. The mount is amber until you have read the notice. Applications never change saved sites. What happens next, and what you can do:
+                <ul>
+                    <li>About five seconds after the application’s last value, the site is checked. If it is the same place as a saved site (within about 30 m, and 1 m in elevation), the mount is linked to that saved site, once any slew or drift alignment has ended. The notice then names the saved site, and no longer turns the mount amber.</li>
+                    <li>If no saved site is at that place, and the site has moved more than 50 km, is at 0, 0 or has a longitude that looks reversed, the notice asks you to check it, and comes back if you had closed it. The mount uses the site all the same, and with a wrong site its slews and limits can be wrong.</li>
+                    <li>If the site is wrong, press <strong>Go back</strong> in the notice: the mount returns to the saved site it used before, and the notice and its amber colour end. The button is off while the mount is slewing or parked, or a drift alignment is running.</li>
+                    <li>If the site is wrong and the notice has no such button, or is gone because the server was restarted, choose the right saved site in the mount’s <strong>Setup</strong>, or choose <strong>Custom</strong> and type the values, and press <strong>Save settings</strong>. If the mount is still amber, mark the notice read on the <strong>Notices</strong> page.</li>
+                    <li>If the site is right and you want to keep it for later, press <strong>Save as new site</strong> in the mount’s <strong>Setup</strong>.</li>
+                    <li>To stop it happening again, set the right site in the application, or untick <strong>Let applications change the site</strong> and press <strong>Save settings</strong>: the application then gets an error when it writes a site.</li>
+                </ul>
+            </li>
             <li>The coordinates in the table, and <strong>Show on Google Maps</strong> in the form, open the place in Google Maps in a new tab. Nothing is sent to Google until you click.</li>
             <li>A saved site can have a <strong>horizon</strong>: how high trees, buildings or hills stand in each direction, as a table of azimuth and altitude points with a plot, or read from and written to a plain text file of azimuth and altitude lines. The drift alignment uses it to choose the east or west star. A mount with its own custom values has a flat horizon, unless it has stayed where its saved site was: it then keeps that site’s horizon.</li>
         </ul>
@@ -199,18 +211,19 @@
             <dd>Slews below it are refused, and motion that goes below it is stopped. <strong>No limit</strong>
                 switches it off.</dd>
             <dt>Flip Angle East of meridian, Flip Angle West of meridian</dt>
-            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the
-                limit.</dd>
+            <dd>How far past the meridian a German equatorial mount may go, 15° unless changed. Tracking stops at the limit. A notice names the one that was passed: the “east hour angle limit” is Flip Angle East of meridian, and the “west hour angle limit” is Flip Angle West of meridian. While tracking, the Meridian tracking limit is added to either.</dd>
             <dt>Limits On</dt>
             <dd>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</dd>
             <dt>Meridian tracking limit</dt>
             <dd>How far past the flip angle a German equatorial mount may go on tracking, 0° unless changed.</dd>
+            <dt>GoTo side near the meridian, Keep the side for moves under, Keep clear of the meridian limit by</dt>
+            <dd>For a German equatorial mount: from which side of the mount a GoTo points at a target near its highest place in the sky. <a href="help#goto-side">GoTo side near the meridian</a> says which to choose.</dd>
             <dt>At the meridian limit, At the horizon limit</dt>
-            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at a saved position, which becomes the chosen park position. A stop or abort given first cancels that park; renaming that position keeps the choice, and it cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops.</dd>
+            <dd>What tracking does there: <strong>Stop tracking</strong> (the usual choice), <strong>Do nothing</strong>, or <strong>Park</strong> at Default or at a position you have saved, which becomes the chosen park position. A stop or abort given first cancels that park; renaming a saved position keeps the choice, and a saved position cannot be deleted while chosen here. The meridian choice also covers a fork or altazimuth mount's axis limits. Moving by hand into a limit always stops. When a limit stops or parks the mount, the session log has two lines that begin <samp>Limit:</samp>, saying where it was, what was moving it and, unless it was moved again first, where it came to rest.</dd>
             <dt>Apply the horizon limit to slews</dt>
             <dd>Unticked, a slew may end below the lowest altitude; what tracking does there is chosen above.</dd>
             <dt>Axis travel</dt>
-            <dd>How far the axes of a fork or altazimuth mount may turn. Leave all three empty for the usual travel.</dd>
+            <dd>How far the axes of a fork or altazimuth mount may turn. Leave all three empty for the usual travel. A notice names the one that was passed: the “axis 1 limit” or the “axis 2 limit”.</dd>
             <dt>Largest sync</dt>
             <dd>A sync that would move the position further than this is refused.</dd>
             <dt>No sync past meridian</dt>
@@ -223,13 +236,9 @@
                 move rates, 1000 ms long and 1000 ms apart. They are separate from the guide rates above, which
                 applications guide at.</dd>
             <dt>Park</dt>
-            <dd>The <strong>park position</strong> is where <strong>Park</strong> goes; it can also be chosen on the
-                mount's page. <strong>Add</strong>, <strong>Edit</strong> and <strong>Delete</strong> the mount's named
-                positions, as two axis angles in degrees; <strong>Use current position</strong> fills them in from the
-                mount. <strong>Set park here</strong> saves the present position under the chosen name, or as Default.
-                These are saved at once; the choice and Track after unpark with <strong>Save</strong>. A parked mount's
-                chosen position cannot be changed until it is unparked. Check a typed position is safe for your
-                tube assembly before parking at it.</dd>
+            <dd>The <strong>park position</strong> is where <strong>Park</strong> goes; it can also be chosen on the mount's page and on the phone. <strong>Default</strong>, the built-in one, is first in the list. <strong>Add</strong>, <strong>Edit</strong> and <strong>Delete</strong> your own named positions, as two axis angles in degrees; <strong>Use current position</strong> fills them in from the mount. <strong>Set park here</strong> saves where the mount is now. With one of your own positions chosen, it writes over that position. With Default chosen, it saves a new position called Default1, then Default2 and so on, and chooses it; Default itself does not change. The button goes by the position shown in the list, even if you have not saved that choice yet. The mount must be connected; if that choice is not saved yet, a connection from the phone alone is not enough. When a program sets the park position, the same rules apply to the saved choice. Positions are saved at once; the choice and Track after unpark with <strong>Save settings</strong>. <strong>Set park here</strong> saves its choice at once too. A parked mount's chosen position cannot be changed until it is unparked. Check a typed position is safe for your tube assembly before parking at it.</dd>
+            <dt>Default, the built-in park position</dt>
+            <dd>Every mount has it, and it is called Default in every language. Its angles are worked out from the mount type and latitude. A German equatorial mount parks with its counterweights down and the tube assembly pointing at the pole; a fork with the tube level, looking toward the equator; an altazimuth mount with the tube level, pointing north. You can choose it for Park, for a limit, for the watchdog, in ReSync, in the setup wizard and on the phone. It cannot be edited, renamed or deleted, and no other position can be called Default. If you had saved a position of your own under the name Default, it is now called Default1, or the next free number, at the same angles. A choice, a limit or the watchdog that used it now uses the new name, and a mount parked there is still parked.</dd>
             <dt>GPS</dt>
             <dd>Reads a receiver on a serial port of the server's computer: choose the port and speed, then
                 <strong>Retrieve</strong>. <strong>Accept</strong> puts latitude, longitude and, from GGA, elevation into
@@ -271,6 +280,277 @@
             <dt>Move rates</dt>
             <dd>The ten speeds, in degrees a second, offered beside the direction buttons on the mount's page. Each is
                 above 0 and at most 20; a mount refuses one faster than it can go.</dd>
+        </dl>
+    </section>
+
+    <section id="goto-side">
+        <h2>GoTo side near the meridian</h2>
+        <p class="note"><strong>What changed.</strong> This setting is new. As it is installed, a GoTo chooses its side as in earlier versions. “How it fits with the limits”, below, tells what else is new.</p>
+
+        <h3>Which should I choose?</h3>
+        <p>This setting is for a German equatorial mount, the kind with a weight on a bar. The <strong>meridian</strong> is the line from north to south across the top of the sky, and a target is highest when it crosses that line. Near the meridian, such a mount can point at a target with the telescope on either side of the <strong>pier</strong>, the post or tripod that the mount stands on. The setting says which side a <strong>GoTo</strong> uses, the command that sends the telescope to a target. To find it, choose the mount in the menu, open its “Setup” page and look on the “Limits” card. Save the page after you have chosen.</p>
+        <p>Many imaging programs do a <strong>meridian flip</strong>, or flip: soon after the target has crossed the meridian, the telescope swings across to the other side of the pier and points at the same target again.</p>
+        <p>“Normal side” in the names below means the side on which the weight on the bar, the <strong>counterweight</strong>, ends down: lower than the telescope. Find the line that is most like you:</p>
+        <ul>
+            <li><strong>I take pictures, and my program flips the mount for me (NINA and programs like it).</strong> Choose “Normal side, keep for small moves”.</li>
+            <li><strong>My program flips by sending the same GoTo again after the meridian.</strong> Choose “Normal side”.</li>
+            <li><strong>A program does flip the mount for me, but I cannot say in which of these two ways.</strong> Choose “Normal side, keep for small moves”, and watch the first flip. “How do I know how my program flips?”, below, says what to look for.</li>
+            <li><strong>I take pictures, and nothing flips the mount for me.</strong> Leave it on “Keep current side”. No option flips the mount while it follows a target, but you can do it: “How to flip the mount yourself”, below, says when and how.</li>
+            <li><strong>I observe by eye, or send GoTos by hand from a planetarium program.</strong> Leave it on “Keep current side”. “Shortest move” gets to some targets sooner; try it only if no program flips the mount for you.</li>
+            <li><strong>I do both: I observe by eye, and on other nights a program flips the mount for me.</strong> Choose “Normal side, keep for small moves”. By eye, near the meridian, the telescope may swing across a little more often.</li>
+            <li><strong>None of these, or I do not understand them.</strong> Leave it on “Keep current side”. “What if I choose wrong?”, just below, says what must be so for that to be safe.</li>
+        </ul>
+
+        <h4>What if I choose wrong?</h4>
+        <p>You may get a flip you did not expect, or none, and lose imaging time. Whether the telescope can hit the pier depends on the “Limits” card, not on this setting. The danger is there under every option: when a mount follows a target past the meridian and nothing flips it, the counterweight normally ends up higher than the telescope, and the telescope comes closer and closer to the pier. With “Keep current side” and “Shortest move”, a GoTo can also end that way at once.</p>
+        <ul>
+            <li><strong>Safe, once you have checked your telescope:</strong> “Limits On” is ticked, and “At the meridian limit” is “Stop tracking” or “Park”. To start with it is ticked, with “Stop tracking”. The mount then stops at the <strong>meridian limit</strong>, or goes to the park position chosen there, its place of rest. The limit is 15° past the meridian to start with. The sky turns that far in one hour.</li>
+            <li><strong>Not safe:</strong> “Limits On” is not ticked, or “At the meridian limit” is “Do nothing”. Nothing stops the mount as it follows a target, and the telescope can hit the pier.</li>
+        </ul>
+        <p class="warning">The limits are only angles: the mount cannot see the pier. Check once that your telescope stays clear of it as far as the meridian limit. “Does my telescope clear the pier?”, below, says how.</p>
+        <p>If you are ever in doubt, press the red “Stop” on the “Actions” card of the mount’s page, and “Stop” again when it asks. That stops everything. “How to stop the mount”, below, says more.</p>
+        <p>If you take pictures, switch on the pop-up or the phone alert that warns you before the limit. “The warning”, below, says how.</p>
+        <p>If something has gone wrong already, see “If the mount has stopped or parked at the limit” or “Troubleshooting”, below.</p>
+
+        <h3>How to stop the mount</h3>
+        <p>Choose the mount in the menu. The buttons are on the “Main” tab of its page. The hand control is the card of arrows on that tab, with “Abort” in the middle, and not the handset that came with the mount. That “Abort” is red too, like the “Stop” on the “Actions” card, but only this “Stop” ends tracking as well.</p>
+        <ul>
+            <li><strong>In doubt, or in a hurry:</strong> press the red “Stop” on the “Actions” card, and “Stop” again when it asks. This stops every movement, tracking too. <strong>Tracking</strong> is the slow turning with which the mount follows a target.</li>
+            <li><strong>The telescope is swinging fast:</strong> “Abort” stops the swing at once and does not ask. A mount that was tracking goes on tracking. Near the pier, switch “Tracking” off as well, on the “Actions” card.</li>
+            <li><strong>The telescope is only following a target, slowly:</strong> switch “Tracking” off. That does not stop a fast swing.</li>
+            <li><strong>You are moving it with the hand control’s arrows:</strong> let go of the button. If “One click” is ticked there, press the arrow again.</li>
+            <li><strong>You are using the hand control on a phone:</strong> “Stop” there stops every movement at once, but a mount that was tracking goes on tracking. Then press “Stop and tracking off” as well, which the phone offers.</li>
+        </ul>
+
+        <h3>Does my telescope clear the pier?</h3>
+        <p>Check this once, standing beside the mount. Never point the telescope near the Sun, and leave the covers on the telescope, the finder and the camera: soon after sunset is a good time. On the “Limits” card, “Limits On” must be ticked: the mount then stops by itself in step 2, whatever “At the meridian limit” is set to. Use the arrows of the hand control, with “One click” unticked: the mount moves only while you hold one. If anything comes close to the pier, let go.</p>
+        <ol>
+            <li>Press “Find home” on the “Actions” card, and wait; “Abort” stops this move. The counterweight then hangs down. Choose a slow “Rate” on the hand control.</li>
+            <li>Hold ◀. The counterweight rises, passes level and goes a little higher. Then the mount stops, though you still hold the arrow, and a notice says that a limit was passed. That is meant to happen. As the limits are to start with, the bar then slopes up by 15°: half the step from one hour to the next on a clock face. If it goes clearly higher, let go: see that “Limits On” is ticked and saved, and begin again.</li>
+            <li>Hold ▲. The telescope leaves the pole and swings towards the horizon. Let go when it points as low as you ever use it. Then hold ▼: it swings back, past the pole and down on the other side. Let go there in the same way. If the telescope has come close to the pier, first swing it back with the other of these two arrows, and only then press “Find home”. As installed, nothing stops these two arrows but you. Watch both ends of the telescope, the camera and the cables.</li>
+            <li>Press “Find home” again, and repeat steps 2 and 3 with ▶ in place of ◀.</li>
+        </ol>
+        <p><strong>What this check does not show:</strong> it shows only where the arrows stop. When the mount follows a target, it stops at that place only if “Limits On” is ticked, “At the meridian limit” is “Stop tracking” or “Park”, and “Meridian tracking limit” is 0°, as it is to start with. If that limit is more than 0°, the mount goes on that much further: do the further check below too. With “Do nothing” it does not stop at all, however well the check went.</p>
+        <p>If something does not clear, make “Flip Angle East of meridian” and “Flip Angle West of meridian”, on the “Limits” card, smaller. Save, and do the check again.</p>
+        <p><strong>Before you raise “Meridian tracking limit”, or if it is more than 0° already,</strong> check further. It is on the same card, and an import from GSServer can have set it. It lets the mount follow a target past the flip angle, where the arrows do not go. Example: the flip angle is 15° and you want, or have, a tracking limit of 5°.</p>
+        <ol>
+            <li>Add the two: set “Flip Angle West of meridian” to 20°, and save.</li>
+            <li>Do the four steps above. One of the two arrows now goes on to 20°.</li>
+            <li>Set “Flip Angle West of meridian” back to 15°, and save. If you forget this, the mount will follow a target to 25°, which is 20 minutes further than anything you have checked.</li>
+            <li>If everything stayed clear, set “Meridian tracking limit” to 5°, or leave it if it is so already. If anything touched the pier or came too close, set it to 0°. Save.</li>
+        </ol>
+
+        <h3>How do I know how my program flips?</h3>
+        <p>There are two kinds of program. One kind tells the mount to change side. The other kind sends the GoTo to the same target again, and expects the mount to change side by itself. To find out which you have, watch one flip.</p>
+        <p>Before you begin, tick “Limits On”, set “At the meridian limit” to “Stop tracking” or “Park”, and save. The test needs both. If you have not yet checked that the telescope clears the pier, stay beside the mount during the whole test.</p>
+        <ol>
+            <li>Choose “Normal side, keep for small moves”, and save. Then let your program go to a target in the eastern half of the sky, well away from where the telescope points now. The mount’s page should show “Pier side: West”: the counterweight is down. If it shows “East”, the target has crossed the meridian already, or it was too near to where the telescope pointed. Choose another one, further east.</li>
+            <li>Look at “LHA” in the coordinates bar, at the top of the same page. It is the time to the meridian: -00:30:00 means that the target crosses in 30 minutes. A target with less than an hour to go saves you waiting.</li>
+            <li>When the minus sign goes, the target is crossing. Watch the mount from now on. Just after the meridian the bar is almost level, so go by “Pier side” and not by the weight. Look also at the “Flip angles” dial, on the “Gauges” card of the “Main” tab. Whatever its name, it shows how much time is left before the mount must stop.</li>
+        </ol>
+        <p>You will see one of these three things:</p>
+        <ul>
+            <li><strong>The telescope swings across while the dial still shows more than 0:10:00, and the page shows “Pier side: East”.</strong> The flip was made: your program tells the mount to change side. Leave the setting as it is. A swing in the last ten minutes proves nothing, because so near the limit any GoTo changes the side. Let your program flip sooner, and watch again.</li>
+            <li><strong>The program says that it has flipped, but the telescope is where it was and the page still shows “Pier side: West”.</strong> The flip was not made: your program sends the GoTo again. Choose “Normal side”, save, and let your program go to the same target once more. The telescope then swings across.</li>
+            <li><strong>The dial is down to 0:10:00, and your program has said nothing about a flip.</strong> Do not wait longer. If the page still shows “Pier side: West”, flip the mount yourself, as the next part says. Then check that flips are switched on in your program. If they were on already, your program may send the GoTo again without telling you: choose “Normal side” for the next night, and watch again.</li>
+        </ul>
+        <p>The ten minutes are those of “Keep clear of the meridian limit by”, on the “Limits” card. If you have changed them, use your own number.</p>
+
+        <h3>How to flip the mount yourself</h3>
+        <p>Wait until the target has crossed the meridian: “LHA”, in the coordinates bar at the top of the mount’s page, has no minus sign any more. Then look at “Pier side” on the same page. If it shows “Pier side: East”, the counterweight is down already: do not flip, for the mount can follow the target until it sets. If it shows “Pier side: West”, press “Flip SoP” (short for side of pier) on the “Actions” card, before the mount reaches the meridian limit, and answer “Flip”. The telescope swings across. Press “Flip SoP” only once: a second flip takes the telescope back.</p>
+        <p>Watch the telescope while it swings. If it comes near the pier, press “Abort” and then switch “Tracking” off, or press the red “Stop” on the “Actions” card and confirm. To go on after that, press “Find home” and watch again. When the mount is home, switch “Tracking” on and send the GoTo to the target again: it ends with the counterweight down.</p>
+        <p>If the flip is refused, see “A flip was refused” under “Troubleshooting”.</p>
+        <h3>The two ways to point</h3>
+        <p>The picture shows one German mount twice, seen from the north, so east is on the left. Both times it points at the same target, a little west of the meridian. The dashed lines show where the telescope looks. A star is so far away that both telescopes point the same way, and so the star is drawn in a different place beside each mount.</p>
+        <svg class="help-picture" viewBox="0 0 480 300" role="img" aria-label="Two drawings of one mount pointing at the same star. In the first the telescope is on the east side, above the counterweight. In the second the telescope is on the west side, below the counterweight and closer to the pier."><use href="_content/GS.Mounts.WebUI/images/pier-sides.svg#drawing" /></svg>
+        <ol>
+            <li><strong>Counterweight down, the normal way.</strong> The telescope is on the east side and looks west. From here the mount can follow the target until it sets. The mount’s page shows “Pier side: East”, and the log calls it <code>pierEast</code>.</li>
+            <li><strong>Counterweight up.</strong> The telescope is on the west side and points at the same target. From here the mount can follow the target only as far as the meridian limit, because the telescope comes closer and closer to the pier. The mount’s page shows “Pier side: West”, and the log calls it <code>pierWest</code>.</li>
+        </ol>
+        <p>“Pier side” says on which side of the pier the telescope is, not where it looks. Which side is the normal one depends on the target, north and south of the equator alike:</p>
+        <ul>
+            <li>The target has <strong>not yet reached</strong> the meridian: “Pier side: West” is counterweight down.</li>
+            <li>The target has <strong>crossed</strong> the meridian: “Pier side: East” is counterweight down.</li>
+        </ul>
+        <p>As the mount follows a target across the meridian, the telescope stays on its side and “Pier side” stays the same. But the mount goes on turning, and near the meridian the counterweight passes level:</p>
+        <ul>
+            <li><strong>Counterweight down before the meridian</strong>, the usual case: it goes up as the target crosses. The mount can go on only as far as the meridian limit. That is why imaging programs flip soon after the meridian.</li>
+            <li><strong>Counterweight up before the meridian</strong>: it goes down as the target crosses. The mount can then follow the target until it sets. An imaging program finds nothing to flip, and all is well.</li>
+        </ul>
+
+        <h3>What each option does</h3>
+        <p>The example is the same for each option. The mount is at a park position, the place where it rests between nights. Thirty minutes before a target reaches the meridian, an imaging program sends the first GoTo. Just after the meridian it sends a very small GoTo, to put the target back in the middle of the picture: a re-centre.</p>
+        <h4>Normal side, keep for small moves</h4>
+        <ul>
+            <li>What it does: a GoTo ends with the counterweight down, unless the target is close to where the telescope points already. Then the telescope stays on the side it is on. “Keep the side for moves under” says how close: 5° to start with, about ten full Moons side by side.</li>
+            <li>What you will notice: a GoTo to a new target ends with the counterweight down. A re-centre does not swing the telescope across, unless the mount would soon have to stop at the meridian limit.</li>
+            <li>When to pick it: a program flips the mount for you, and does not do so by sending the same GoTo again, or you do not know how it does so.</li>
+            <li>Example: the first GoTo ends with the counterweight down. The re-centre does not change the side. Then the program does its flip, once.</li>
+        </ul>
+        <h4>Normal side</h4>
+        <ul>
+            <li>What it does: a GoTo ends with the counterweight down, even a small one. There is one rare exception, under “How it fits with the limits”.</li>
+            <li>What you will notice: the first GoTo after the target has crossed the meridian swings the telescope across.</li>
+            <li>When to pick it: your program flips by sending the same GoTo again.</li>
+            <li>Example: the first GoTo ends with the counterweight down. The re-centre just after the meridian swings the telescope across, perhaps before your program expects it. The program then has nothing left to flip.</li>
+        </ul>
+        <h4>Keep current side (default)</h4>
+        <ul>
+            <li>What it does: the telescope stays on the side of the mount it is on where it can.</li>
+            <li>What you will notice: the telescope swings across less often, but a GoTo can end with the counterweight up.</li>
+            <li>When to pick it: you only observe by eye, no program flips the mount for you, or you do not know whether one does.</li>
+            <li>Example: the first GoTo leaves the telescope on the side it was parked on, so the counterweight can be down or up. If it is down, the program does its flip after the meridian as usual. If it is up, it goes down as the target crosses, and the program finds nothing to flip. From the park position “Default”, which points at the pole, the first GoTo ends with the counterweight down.</li>
+            <li>If the first GoTo is to a target that has already crossed the meridian, it can end with the counterweight up. An imaging program may then flip at once.</li>
+        </ul>
+        <h4>Shortest move</h4>
+        <ul>
+            <li>What it does: the mount takes the shorter way to the target.</li>
+            <li>What you will notice: some GoTos are quicker, but a GoTo can end with the counterweight up.</li>
+            <li>When to pick it: you observe by eye, you want the quickest GoTo, and no program flips the mount for you.</li>
+            <li>Example: from some park positions the first GoTo ends with the counterweight up. It goes down as the target crosses, and the program finds nothing to flip.</li>
+        </ul>
+        <p><strong>See it before the mount moves.</strong> When you type a target in the “GoTo” dialog on the “Actions” card, a line above its buttons says how that GoTo will end and why, for example “Will end with the counterweight down (pierWest) — keeps the current side”. If the telescope will swing across, the line also says “the mount will turn over (a meridian flip)”. Nothing moves until you press “Slew”.</p>
+        <p>A sync does not change the side, whichever option you choose. A sync tells the mount exactly where it points, after a target has been centred.</p>
+
+        <h3>Flip angles in time</h3>
+        <p>The sky turns 15° in one hour, so an angle from the meridian is also a time: 15° is one hour, 10° is 40 minutes, 5° is 20 minutes and 1° is 4 minutes.</p>
+        <ul>
+            <li>“Flip Angle East of meridian”: how long before a target reaches the meridian the mount begins to have a choice of side.</li>
+            <li>“Flip Angle West of meridian”: how long after the meridian the mount still has a choice of side.</li>
+        </ul>
+        <p>Both are 15° to start with. The mount then has a choice from one hour before the target crosses the meridian until one hour after, and only in those two hours does this setting matter. In the last minutes before the meridian limit, 10 to start with, a GoTo ends with the counterweight down under every option. At other times a GoTo ends with the counterweight down, whichever option you chose. (A target near the pole that never sets has a second such time, around its lowest place in the sky.)</p>
+        <p>With an angle of 0° there is no choice on that side of the meridian, and a GoTo there ends with the counterweight down. With both at 0° the setting “GoTo side near the meridian” does nothing.</p>
+
+        <h3>How it fits with the limits</h3>
+        <p>The picture shows one target’s night, from earlier on the left to later on the right. The dotted curve is the target’s path. The mount follows it from before the meridian, with the counterweight down, and no flip is done. The picture is not to scale, and it is drawn for a mount with “Meridian tracking limit” raised, so that numbers 3 and 5 are apart. To start with, that limit is 0° and they are at the same place, one hour after the meridian.</p>
+        <svg class="help-picture" viewBox="0 0 480 230" role="img" aria-label="A line in time with five numbers. A dotted curve shows the target climb, stand highest at number 2 and sink again. The time between numbers 1 and 3 is shaded. Number 4 is a short striped time that ends at number 5, where the line stops."><use href="_content/GS.Mounts.WebUI/images/meridian-timeline.svg#drawing" /></svg>
+        <ol>
+            <li><strong>The east flip angle.</strong> The shaded band from here to number 3 is the time in which a GoTo to this target can use either side, and your option decides which. The exception is the margin, number 4: there a GoTo ends with the counterweight down under every option. To start with, 3 and 5 are at the same place, so the margin is the end of the band.</li>
+            <li><strong>The meridian.</strong> The target is at its highest, and the bar is level. From now on the counterweight is higher than the telescope. This is the time for a flip: from here to number 5.</li>
+            <li><strong>The west flip angle.</strong> From here on, a new GoTo to this target ends with the counterweight down. The time from here to number 5, striped part included, is what “Meridian tracking limit” adds: the mount goes on following the target, and still accepts a flip.</li>
+            <li><strong>The margin.</strong> The striped part is the last minutes before number 5: 10 minutes to start with. You set them in “Keep clear of the meridian limit by”, on the “Limits” card. If the counterweight is up with fewer minutes left than that, a notice warns you that no flip has come, and a GoTo does not end on that side.</li>
+            <li><strong>The meridian limit.</strong> “At the meridian limit” says what happens here. With “Stop tracking” the mount stops. With “Park” it goes to a park position. With “Do nothing” it goes on tracking, and the telescope could hit the pier.</li>
+        </ol>
+        <p><strong>The warning.</strong> It reads, for example, <samp>Meridian limit in 10 min — no flip requested</samp>. It keeps the minutes it began with, so look at the time beside it. You find it on the “Notices” page, in the menu. It pops up on the mount’s pages only if you tick both of these: “Warning” on the “Notices” card of the “Setup” page, and “Show warnings as pop-up messages” on the “Settings” page, in the menu. A phone alert needs neither: with phone alerts set up, the warning goes to your phone, in the group “Limit hit”. See <a href="help#notices">Notices</a> and <a href="help#phone">Phone alerts</a>.</p>
+        <p><strong>A GoTo avoids a side where the mount would soon have to stop.</strong> This works with every option. Example: the mount must stop 60 minutes after the meridian, and you send a GoTo to a target that crossed it 55 minutes ago. With the counterweight up there would be only 5 minutes left, less than the margin of 10. So the GoTo ends with the counterweight down, even with “Keep current side”, and even if it is only a re-centre.</p>
+        <p>The rare exception for “Normal side, keep for small moves” and “Normal side” comes from the same rule. If the meridian limit is so close to the meridian that there is less time between them than the margin, a GoTo to a target just before the meridian can end with the counterweight up. That does no harm: the counterweight goes down as the target crosses, and no flip is needed.</p>
+        <p><strong>How long should the margin be?</strong> A GoTo may end with the counterweight up when only a little more than the margin is left before the limit. Your program must then still make its flip, and that can take as long as its wait after the meridian plus one exposure. So make the margin longer than that wait plus your longest exposure. If no program flips the mount for you, 10 is enough; if you flip it yourself, a longer margin warns you earlier.</p>
+        <p>Example: the program waits 5 minutes and the longest exposure is 5 minutes, so a flip can come 10 minutes after the meridian. Set 15. Then add up the wait, the exposure and the margin: 5 + 5 + 15 = 25 minutes. The sum must be less than the time from the meridian to the meridian limit, which is 60 minutes to start with. If it is not, the warning can come before your program has had time to flip. Here the warning would come 45 minutes after the meridian, long after the flip.</p>
+        <p>With 0 there is no margin: a GoTo may use a side where the mount must soon stop, and no notice warns you.</p>
+        <p><strong>More time for a late flip.</strong> To start with, a flip is accepted until one hour after the meridian. “Meridian tracking limit”, on the “Limits” card, adds time to that: with 5° there are 20 minutes more, from number 3 to number 5. Raise it only if the telescope stays clear of the pier that far; “Does my telescope clear the pier?”, above, says how to check it.</p>
+        <p>The margin, the warning and the extra time for a late flip work only while “Limits On” is ticked and “At the meridian limit” is “Stop tracking” or “Park”.</p>
+
+        <h3>If the mount has stopped or parked at the limit</h3>
+        <p><strong>It has stopped.</strong> Press “Find home” on the “Actions” card. The counterweight is up and the telescope may be near the pier, so watch it. The mount turns back, away from the limit, and the counterweight comes down; “Abort” on the hand control stops it. When the mount is home, switch “Tracking” on, and send the GoTo again. It ends with the counterweight down, and you can go on. If you only switch “Tracking” on, the mount stops again.</p>
+        <p><strong>It has parked.</strong> Press “Unpark”, see that “Tracking” is on, and send the GoTo again. Watch the telescope as it moves. It ends with the counterweight down. “Unpark” switches tracking on by itself, unless you have unticked “Track after unpark” on the “Setup” page.</p>
+        <h3>Try it on the Simulator</h3>
+        <p>You can see what each option does at your desk, before a night out. You need a mount that is set up as a German equatorial mount with “Simulator” as its driver, connected and not parked. <a href="help#start">Getting started</a> says how to set one up. A real mount does not have the button used here.</p>
+        <ol>
+            <li>On the “Setup” page, choose an option, and save.</li>
+            <li>On the mount’s page, press “Meridian test”, the last button on the “Actions” card.</li>
+            <li>Leave the two choices as they are: “Start at a park on the west side of the pier, counterweight almost level” and “Target 10 minutes east”. “Park” here means a place to start from; the mount is not parked. Press “Set up the test”.</li>
+            <li>The mount jumps to that place, tracking is switched on, and the “GoTo” dialog opens with a target filled in. The mount does not swing yet. Read the line above the buttons: it says how the GoTo will end.</li>
+            <li>Press “Slew”, which starts the GoTo, within a minute or so, while the target is still well east of the meridian: the results below are for that. When the mount stops, look at “Pier side”, and at the 3D model, the moving picture of the mount on the “Main” tab.</li>
+            <li>Do steps 2 to 5 again with “Start at a park on the east side of the pier, counterweight almost level”. For each other option, go back to step 1.</li>
+        </ol>
+        <p>The two places are chosen so that the options give different results. The target is still east of the meridian, so “Pier side: West” is counterweight down and “Pier side: East” is counterweight up. With both flip angles at 15° you should see this:</p>
+        <ul>
+            <li>Start on the west side: “Shortest move” takes the telescope across and ends at “Pier side: East”, counterweight up. The other three options end at “Pier side: West”, counterweight down.</li>
+            <li>Start on the east side: “Keep current side” ends at “Pier side: East”, counterweight up. The other three options take the telescope across and end at “Pier side: West”, counterweight down.</li>
+        </ul>
+        <p>“Target 2 minutes east: it crosses while you watch” is for the change at the meridian. The mount goes on tracking, and the telescope stays on its side. A counterweight that was down passes level and goes up; one that was up goes down. If the start on the east side is refused, it is below the “Lowest altitude” you have set on the “Limits” card: use the west side. “Find home” takes the mount away from the test place when you have finished.</p>
+
+        <h3>Troubleshooting</h3>
+        <h4>1. My imaging program says no flip is needed, though the target has crossed the meridian</h4>
+        <ul>
+            <li>Look at “Pier side” on the mount’s page first. If it is East, the counterweight is down and all is well for tonight: the mount can follow this target until it sets.</li>
+            <li>Why: the telescope is already on the side where a flip would take it. “Shortest move” can put it there. “Keep current side” leaves it there if it was there before, at its park position or on an earlier target. With “Normal side”, a re-centre after the meridian has already swung it across.</li>
+            <li>If “Pier side” is West, a flip is needed after all. “How to flip the mount yourself”, above, says how.</li>
+            <li>What to change for other nights: choose “Normal side, keep for small moves”, or “Normal side” if your program flips by sending the same GoTo again.</li>
+        </ul>
+        <h4>2. The mount flips right after a GoTo</h4>
+        <p>One flip for each target, soon after it crosses the meridian, is normal. A flip straight after a GoTo, or during it, has one of three causes:</p>
+        <ul>
+            <li><strong>“Keep current side” or “Shortest move”, and a target that had already crossed the meridian.</strong> The GoTo ended with the counterweight up, and your program flipped at once. What to change: choose “Normal side, keep for small moves”, or “Normal side” if your program flips by sending the same GoTo again.</li>
+            <li><strong>“Normal side”, and a re-centre just after the meridian.</strong> This option swings the telescope across even for a small GoTo. What to change: nothing, if your program flips by sending the same GoTo again. For other programs choose “Normal side, keep for small moves”.</li>
+            <li><strong>Any option, and a GoTo in the last minutes before the meridian limit.</strong> The GoTo itself went to the other side, because the mount would soon have had to stop. What to change: nothing. If it happens often, let your program flip sooner after the meridian.</li>
+        </ul>
+        <h4>3. The mount stopped tracking, or parked, near the meridian</h4>
+        <ul>
+            <li>What you see: on the “Notices” page, a notice such as <samp>The west hour angle limit was passed; the mount was stopped</samp> or <samp>The west hour angle limit was reached; parking at Default</samp>. “West hour angle limit” is the notices’ name for the meridian limit, and “Default” is the park position that is built in.</li>
+            <li>Why: the mount reached the meridian limit with the counterweight up. Either nobody asked for a flip, or the flip came too late.</li>
+            <li>What to do now: see “If the mount has stopped or parked at the limit”, above.</li>
+            <li>What to change, first of all: check that you chose the right option for your program. If the program says that it flipped, but the mount stopped with the counterweight up, see number 5 below. No limit has to be changed for that.</li>
+            <li>What to check next: are flips switched on in your program? How long does it wait after the meridian? “How long should the margin be?”, above, has an example.</li>
+            <li>Only if all that is right and the time is still too short: raise “Meridian tracking limit”, and only as far as the telescope stays clear of the pier.</li>
+            <li>In the log: the mount’s session log, on the “Logs” page in the menu, has a line named <code>FlipOverdue</code> from the time of the warning. The lines named <code>MeridianHeadroom</code> say how many minutes were left as the limit came nearer.</li>
+        </ul>
+        <h4>4. A flip was refused</h4>
+        <ul>
+            <li>What you see: a message such as <samp>SideOfPier: East is outside the west hour angle limit</samp>.</li>
+            <li>First reason: the flip came too late. The mount accepts one up to the meridian limit, or only up to “Flip Angle West of meridian” if “Limits On” is not ticked or “At the meridian limit” is “Do nothing”. What to do now: if the mount is still tracking, send the GoTo to the target again; it ends with the counterweight down. If the mount has stopped or parked, see “If the mount has stopped or parked at the limit”, above. What to change: set your program to flip sooner after the meridian.</li>
+            <li>Second reason: the counterweight was already down, and the target was too far from the meridian for the mount to have a choice of side. No flip was needed.</li>
+            <li>Third reason: the mount was parked. Press “Unpark” first.</li>
+            <li>In the log: find the line named <code>SideOfPierRequest</code> in the mount’s session log, on the “Logs” page. A refused flip has <code>Result|Refused</code> in it, and the reason comes after the word <code>Why</code>.</li>
+        </ul>
+        <h4>5. My imaging program’s flip did nothing</h4>
+        <ul>
+            <li>What you see: the program says that it has flipped, but the telescope is where it was, and “Pier side” on the mount’s page has not changed.</li>
+            <li>Why: your program flips by sending the same GoTo again. The mount already points there, so every option but “Normal side” normally leaves the telescope where it is.</li>
+            <li>What to do now, and to change: choose “Normal side”, save, and send the GoTo again.</li>
+        </ul>
+        <h4>6. I want to know why the mount took that side</h4>
+        <ul>
+            <li>Where to look: in the mount’s session log, on the “Logs” page, find the last line that has both <code>GotoSideDecision</code> and <code>Kind|GoTo</code> in it. Each GoTo that sets out writes one. (<code>Kind|Question</code> marks a line where a program only asked which side a GoTo would use.)</li>
+            <li>How to read it: the line is a row of names, each followed by its value. After <code>Side</code> is the side the telescope was on, and after <code>Chosen</code> the side it went to: <code>pierEast</code> or <code>pierWest</code>, as under the first picture. After <code>Reason</code> is one of the words below.</li>
+            <li><code>KeepCurrent</code>, <code>Normal</code> or <code>Shortest</code>: the option you chose decided.</li>
+            <li><code>SmallMove</code>: it was a small move, so the telescope stayed on the side it was on.</li>
+            <li><code>Guard</code>: on the other side the mount would soon have had to stop at the meridian limit.</li>
+            <li><code>OutsideLimits</code>: the target was too far from the meridian for a choice of side.</li>
+            <li><code>AtPole</code> or <code>TargetAtPole</code>: the telescope, or the target, was at the pole, where the mount has no side to keep.</li>
+            <li><code>ForcedFlip</code>, in a line with <code>Kind|Flip</code>: your program, or you with “Flip SoP”, asked for a flip.</li>
+        </ul>
+
+        <h3>Glossary</h3>
+        <dl>
+            <dt>Counterweight down, counterweight up</dt>
+            <dd>Whether the weight on the bar hangs lower than the telescope or stands higher. Down is the normal way.</dd>
+            <dt>Flip angle</dt>
+            <dd>How far from the meridian the mount has a choice of side. There is one for the east and one for the west.</dd>
+            <dt>GoTo</dt>
+            <dd>A command that sends the telescope to a target.</dd>
+            <dt>Home position</dt>
+            <dd>The place where “Find home” sends the mount.</dd>
+            <dt>Hour angle</dt>
+            <dd>How far a target is from the meridian, counted as time. The coordinates bar shows it as “LHA”, with a minus sign before the meridian. One hour west means that it crossed the meridian an hour ago. The notices call the meridian limit the “west hour angle limit”.</dd>
+            <dt>Margin</dt>
+            <dd>The last minutes before the meridian limit, kept free for a flip. You set them in “Keep clear of the meridian limit by”.</dd>
+            <dt>Meridian</dt>
+            <dd>The line from north to south across the top of the sky, where a target is highest.</dd>
+            <dt>Meridian flip</dt>
+            <dd>The telescope swings across to the other side of the pier and points at the same target again.</dd>
+            <dt>Meridian limit</dt>
+            <dd>How far past the meridian the mount may follow a target with the counterweight up. It is “Flip Angle West of meridian” and “Meridian tracking limit” added together: 15° and 0° to start with, which is one hour. The mount stops or parks there; with “Do nothing” it goes on.</dd>
+            <dt>Meridian tracking limit</dt>
+            <dd>How far past “Flip Angle West of meridian” the meridian limit is. 0° to start with.</dd>
+            <dt>Park</dt>
+            <dd>“Park” sends the mount to its place of rest, the park position, and leaves it there. “Unpark” makes it ready again.</dd>
+            <dt>Pier</dt>
+            <dd>The post or tripod that the mount stands on.</dd>
+            <dt>Pier side</dt>
+            <dd>The side of the pier the telescope is on, east or west. The mount’s page shows it, and the log calls it <code>pierEast</code> or <code>pierWest</code>.</dd>
+            <dt>Pole</dt>
+            <dd>The place in the sky that all stars turn around.</dd>
+            <dt>Re-centre</dt>
+            <dd>A very small GoTo that puts a target back in the middle of the picture.</dd>
+            <dt>Session log</dt>
+            <dd>The file in which the server writes what a mount was told and what it did. The “Logs” page shows it.</dd>
+            <dt>Slew</dt>
+            <dd>The fast move of the telescope to a new place, as in a GoTo. The “Slew” button in the “GoTo” dialog starts it.</dd>
+            <dt>Sync</dt>
+            <dd>Telling the mount exactly where it points, after centring a target.</dd>
+            <dt>Tracking</dt>
+            <dd>The mount turning slowly to follow a target as the sky moves.</dd>
         </dl>
     </section>
 
@@ -327,7 +607,7 @@
             <dt>Parked</dt>
             <dd>While the mount is parked, the <strong>Park</strong> button on the Actions card has a big tick and a frame. So do <strong>Find home</strong> while the mount looks for home, <strong>Auto home</strong> while an auto home runs, and <strong>Tracking</strong> while it is on.</dd>
             <dt>ReSync</dt>
-            <dd>On the Actions card: tells the mount it is at Home or at one of its park positions, without moving it. Put the mount exactly there first; if it is not, the positions shown will be wrong. It is refused while the mount is parked or moving; tracking is switched off for the moment and comes back.</dd>
+            <dd>On the Actions card: tells the mount it is at Home, at Default or at one of its saved park positions, without moving it. Put the mount exactly there first; if it is not, the positions shown will be wrong. It is refused while the mount is parked or moving; tracking is switched off for the moment and comes back.</dd>
             <dt>Mount info</dt>
             <dd>Under the Actions buttons, as GSServer’s dialog: what the mount says of itself, such as its name, version, steps and supported features. Values it does not report show as --.</dd>
             <dt>Guide pulse</dt>
@@ -361,7 +641,7 @@
             <li>Connect the mount and switch <strong>Tracking</strong> on at the sidereal rate. A capture ends, without a curve, if the mount slews, tracking stops, the rate is not sidereal or the mount disconnects.</li>
             <li>Open the <strong>PEC</strong> tab. <strong>Worm</strong>, <strong>Steps a turn</strong> and <strong>Phase</strong> show the worm's period and where it is now. If PEC is not available for this mount, the card says why.</li>
             <li>Under <strong>Capture</strong>, choose a <strong>Source</strong>. <em>PHD2, guide output off</em> is best for a first curve: connect to PHD2 on the Plots tab and guide on a star with PHD2's guide output switched off (looping alone gives no readings), and the drift it sees is the worm's error. For either PHD2 source, choose a star within 70° of the celestial equator. A sync during a capture ends it. <em>PHD2, guiding</em> lets you guide as usual; the server adds back what the mount itself was moved. <em>Simulator's own error</em> is for the Simulator.</li>
-            <li>Choose the number of <strong>Worm turns</strong>, 1 to 5, and press <strong>Start capture</strong>. Each turn takes one worm period, shown under <strong>Worm</strong>; more turns average out the seeing. The progress bar and chart show each turn as it is gathered, and <strong>Stop</strong> ends the capture without a curve.</li>
+            <li>Choose the number of <strong>Worm turns</strong>, 1 to 5, and press <strong>Start capture</strong>. Each turn takes one worm period, shown under <strong>Worm</strong>; more turns average out the seeing. The progress bar and chart show each turn as it is gathered, and <strong>Stop</strong> ends the capture without a curve. If a German equatorial mount would reach its meridian limit before the capture ends, the question that Start capture asks says so. If the counterweight, the weight on the bar, is up, it also offers <strong>Counterweight down first</strong>: the telescope swings across to the other side of the mount and back onto the same target. When the telescope has finished swinging, press Start capture again. Tonight's PEC and a resync ask in the same way. See <a href="help#goto-side">GoTo side near the meridian</a>.</li>
             <li>When the last turn is done the curve is fitted, saved under <strong>Curves</strong> and chosen. Under <strong>Curve</strong>, <strong>Peak to peak</strong> is the size of the error and <strong>Left over</strong> is what the fit could not explain. It should be small beside the peak to peak, and the dots should lie on the line. If not, capture again, on a steadier night or with more turns.</li>
             <li>Short of time? <strong>Tonight's PEC</strong> captures one worm turn, saves it as “Tonight” with the date, chooses it and starts playing it at once. It is made for tonight: capture a new one at your next session. If the curve accounts for less than half of the errors it saw, it is kept but not played, and the card says so.</li>
         </ol>
@@ -409,12 +689,12 @@
         </ul>
         <h3>Drift alignment</h3>
         <ol>
-            <li>Have PHD2 running with its camera and mount connected and calibrated. The card never asks PHD2 to calibrate and changes nothing in it except the declination guide mode, which it puts back when the stage ends. Where PHD2 runs is set on the back of the card.</li>
-            <li>Press <strong>Start azimuth</strong>. The card checks PHD2 and the mount, works out a star near the meridian and asks you to confirm the slew. A target the mount would refuse is rejected first, with the reason. Nothing moves until you confirm, unless you turn that off on the back.</li>
-            <li>PHD2 then finds a star and guides with declination guiding off, so that the drift shows. The card records the declination offsets for the measurement time, draws them with a fitted line, and reports the error in arc minutes.</li>
-            <li>Over 10′, use the pole-star clock first. Otherwise turn the azimuth adjusters a little and press <strong>Measure again</strong>: a star is found again, and the card says to keep turning, to turn the other way, or that you have gone past. Repeat until the stage says <strong>Done</strong>. At the base the turn is larger than the figure: the card says by how much.</li>
-            <li>Then press <strong>Start altitude</strong> and do the same with a star in the east or west. <strong>Auto</strong> takes the side with the lower horizon, from the site’s horizon (see <strong>Observing sites</strong>); the question shows the side and the horizon height used. Refraction moves that star too, so the card says how much of the figure could be refraction. Below that it cannot tell, and altitude may not show <strong>Done</strong>: press <strong>Stop</strong>, and run azimuth once more.</li>
-            <li>While it measures, the stage pauses if PHD2 loses the star for 30 seconds, sends nothing, is stopped from guiding or its connection drops. While you turn an adjuster a lost star does not matter. If the mount slews, flips, moves or stops tracking, the stage ends. <strong>Stop</strong> ends it, puts PHD2’s declination guide mode back and stops a slew it began; it does not park or stop tracking. If the mode could not be put back, the card says so, with a button to try again.</li>
+            <li>Have PHD2 running with its camera and mount connected and calibrated. The card never asks PHD2 to calibrate and changes nothing in it except the declination guide mode, which it puts back when the stage ends. If PHD2 comes back from a lost connection with no calibration, the card says so and waits until you have calibrated it. Otherwise do not calibrate PHD2 while a stage is running or waiting for you to turn a knob: its declination guiding is off then, and PHD2 may leave declination out of the calibration. Press <strong>Stop</strong> on the card first, calibrate, then start the stage again. Where PHD2 runs is set on the back of the card.</li>
+            <li>Press <strong>Start azimuth</strong>. The card checks PHD2 and the mount, works out a star near the meridian and asks you to confirm the slew. A target the mount would refuse is rejected first, with the reason. So is a star that would reach the meridian limit before the measurement ends: the card says how many minutes there are, and you can shorten the measurement time on its back. The slew ends with the counterweight down, whatever you chose under <a href="help#goto-side">GoTo side near the meridian</a>. Nothing moves until you confirm, unless you turn that off on the back.</li>
+            <li>PHD2 then takes a new picture, finds a star and guides with declination guiding off, so that the drift shows. If it cannot hold the star steady, a star is found again, up to three tries in all. The card records the declination offsets for the measurement time, draws them with a fitted line, and reports the error in arc minutes.</li>
+            <li>Over 10′, use the pole-star clock first. Otherwise turn the azimuth knobs a little and press <strong>Measure again</strong>: a star is found again, and the card says to keep turning, to turn the other way, or that you have gone past. Repeat until the stage says <strong>Done</strong>. The bar on the card says at each moment what to do next. Turn nothing when the card says so: after a star that showed too little of the error, press <strong>Measure again</strong> for a fresh one; when the figure is under your target accuracy but too noisy to count, press <strong>Measure again</strong>; when the figure is as near as this can measure, press <strong>Stop</strong>, or <strong>Measure again</strong> to check it. After <strong>Stop</strong> the stage says <strong>As near as can be measured</strong>, which counts as finished. At the base the turn is larger than the figure: the card says by how much.</li>
+            <li>Then press <strong>Start altitude</strong> and do the same with a star in the east or west. <strong>Auto</strong> takes the side with the lower horizon, from the site’s horizon (see <strong>Observing sites</strong>); the question shows the side and the horizon height used. Refraction moves that star too, so the card says how much of the figure could be refraction. Below that it cannot tell, and altitude may not show <strong>Done</strong>: press <strong>Stop</strong>, which leaves it at <strong>As near as can be measured</strong>, and run azimuth once more.</li>
+            <li>While it measures, the stage pauses if PHD2 loses the star for 30 seconds, sends nothing, is stopped from guiding or its connection drops. Stopping PHD2 while it is still finding a star or settling on it ends the stage: press the stage’s start button again. While you turn a knob a lost star does not matter. If the mount slews, flips, moves or stops tracking, the stage ends. <strong>Stop</strong> ends it, puts PHD2’s declination guide mode back and stops a slew it began; it does not park or stop tracking. If the mode could not be put back, the card says so, with a button to try again.</li>
             <li><strong>Getting started</strong> on the card opens a window with what drift alignment is, its steps and how to know it is working. Each button on the card has a <strong>?</strong> beside it.</li>
         </ol>
         <p class="note">The Sky-Watcher reticle convention is provisional until it has been compared with a SynScan hand controller’s Polaris position at several times of night.</p>
@@ -453,7 +733,7 @@
             <dt>Checks</dt>
             <dd>Link state, data freshness, poll rate, round-trip time, link errors, pulse latency, pulse accuracy while guiding, notices, limits, configuration, the computer’s clock, and any the driver adds. A check that cannot be made is unknown and is ignored.</dd>
             <dt>Notices and colour</dt>
-            <dd>Only some notices colour a mount: those of that mount about something no other check measures. A lasting one colours until it ends, a one-off for 1 minute or until read, and a safety stop stays red until read. The emergency stop and STOP ALL colour nothing.</dd>
+            <dd>Only some notices colour a mount: those of that mount about something no other check measures. A lasting one colours until it ends, a one-off for 1 minute or until read, a site changed by an application until read or put right, and a safety stop stays red until read. The emergency stop and STOP ALL colour nothing.</dd>
             <dt>Thresholds</dt>
             <dd>A mount’s <strong>Setup</strong> has <strong>Health thresholds</strong>: where each figure turns amber and red, and <strong>Reset to defaults</strong>. They are saved with the mount’s other settings.</dd>
         </dl>
@@ -483,11 +763,11 @@
             until you press <strong>Apply selected</strong>. GSServer's files are only read. Park positions and the
             site cannot be imported while the mount is slewing.</p>
         <p>The imported site is linked to a matching saved site, or saved as “Imported from GSServer”. Check imported
-            park positions before relying on them.</p>
+            park positions before relying on them. A position called Default there is imported as Default1, or the next free number, because Default is built in here. If a limit parks at it, or it is the chosen one, that follows. If the other mount parks at the built-in Default, this mount's own choice stays.</p>
         <p>Choose and save the mount's driver first: park positions and limits are for one kind of mount, and are not
             taken before then, nor from a GSServer fork in Left polar mode. Positions the mount already has and GSServer
             does not are kept, as is a limit GSServer has switched off. The preview lists the values that cannot be used
-            and those GSServer never saved for you, which are its defaults. Check the steps a revolution first if the
+            and those GSServer never saved for you, which are its defaults. A GSServer tracking limit of more than 15° is imported as 15°, the most GS.Mounts allows, and the preview says so. Check the steps a revolution first if the
             mount has custom gearing.</p>
         <p>From another mount or a file, park positions are turned for this mount's hemisphere and driver, and the
             preview says so: check each before leaving the mount to park there. The mount's own positions are kept.
@@ -509,7 +789,9 @@
                 already chosen. The second registers the running program for all users, as <code>/register</code> does,
                 and Windows asks for administrator approval on the server computer's screen. <strong>Check
                 registration</strong> shows, in a dialog, what ASCOM and Windows have recorded for each driver, and
-                changes nothing. A note shows when the server has no administrator rights.</li>
+                changes nothing. A note shows when the server has no administrator rights.
+                The <strong>Developer</strong> card, at the bottom of the page, holds the developer’s tools: see <a href="help#files">Where things are stored</a>.</li>
+            <li><strong>Menu Items</strong>: ticked items are shown in the menu at the left, in every browser and in the desktop window; all are ticked to start with. It is only to save space and clear away what you do not use: untick an item and press <strong>Save settings</strong>. Nothing is switched off: the page still opens by its address and from links and tours, and a mount stays in the ASCOM Chooser and on the phone pages. The desktop window has no address line, and no link or tour leads to the Overview page: to open it there again, tick <strong>Overview</strong>. A mount that is not ticked is in the menu while it is connected, and leaves it when it is disconnected, also when the server has given up a failed link it could not recover; its row on the Overview page stays either way. <strong>Donation</strong> on the card is <strong>Support on GoFundMe</strong> in the menu; it and <strong>Support</strong> are links to websites, so for these two only the menu entry goes. <strong>Settings</strong> is always there.</li>
             <li><strong>Tray Options</strong>: <strong>On startup</strong> says what opens when you start the server: the desktop window, a browser, or nothing. <strong>On first connect</strong> says what opens when a mount is connected and no window or browser is already on these pages. Neither opens anything while the desktop window is open, and a server started by an ASCOM client, or by Windows at sign-in, opens nothing at startup. <strong>Start with Windows</strong> starts the server in the notification area when you sign in.</li>
             <li><strong>Desktop window</strong>: only one runs; opening it again brings it forward. Its title bar takes the colours of the theme. If a page does not show, right-click the title-bar icon and choose <strong>Reload page</strong>, or press F5. It also tries again by itself, up to three times.</li>
             <li><strong>Logs</strong>: the live view or a saved log, filtered by mount, device, category and type.
@@ -531,7 +813,7 @@
             <dt>A program that has exited</dt>
             <dd>When <strong>Notice a client program that has exited</strong> is ticked (it is by default), a program that closes or crashes is noticed within about a second instead of after the times above: the axis it was moving is stopped at once, a Critical alert names the program, and an Info alert says it exited. If the mount is left tracking or moving, a Warning alert also goes to your phone (with <strong>Faults</strong> chosen), because another program that keeps calling would stop it ever being parked. Only the program’s name is read, never its path. The mount stays connected, and a mount left tracking is still parked after the time above. A program that cannot be identified, such as one running as administrator, is left to the two rules.</dd>
             <dt>Seeing what it is doing</dt>
-            <dd>The bar under the mount’s name says what the watchdog is waiting for, what it is doing while it acts (“Watchdog is parking the mount”, which can take some minutes), or what it did and how long ago. Park needs a saved park position: without one, tracking is stopped instead. It also waits while a drift alignment is slewing or measuring, but not while one waits for you. After it has parked, stopped tracking or stopped a move, the mount’s health turns amber until you have read the alert on the Notices page; a failure turns it red. Each time it arms, holds off, warns or acts, and why, it writes a line starting “Watchdog:” to the mount’s session log. While it is armed the bar shows an amber shield with the time it will act (“parks at 20:27”), or, while a program is still calling, how long a quiet it waits for. The same shield is on the phone’s hand control and beside the mount on the Overview page, and it turns red for the last minutes.</dd>
+            <dd>The bar under the mount’s name says what the watchdog is waiting for, what it is doing while it acts (“Watchdog is parking the mount”, which can take some minutes), or what it did and how long ago. Park goes to the position chosen under <strong>Park at</strong>. The first choice, <strong>The selected park position</strong>, is the one chosen on the Park card, but while no position is saved it stops tracking instead. The Home that the setup wizard saves counts as a saved position. Choose <strong>Default</strong> to have the mount park there without saving one. It also waits while a drift alignment is slewing or measuring, but not while one waits for you. After it has parked, stopped tracking or stopped a move, the mount’s health turns amber until you have read the alert on the Notices page; a failure turns it red. Each time it arms, holds off, warns or acts, and why, it writes a line starting “Watchdog:” to the mount’s session log. While it is armed the bar shows an amber shield with the time it will act (“parks at 20:27”), or, while a program is still calling, how long a quiet it waits for. The same shield is on the phone’s hand control and beside the mount on the Overview page, and it turns red for the last minutes.</dd>
             <dt>Off</dt>
             <dd>With the card off, or the time left empty, nothing is watched. With the program check unticked, a program that crashes is caught by the two rules above, after their times, not at once.</dd>
         </dl>
@@ -541,7 +823,7 @@
         <h2>Phones and tablets</h2>
         <p>A phone or tablet on your network can be the mount’s hand control at the telescope: move the mount, park it and stop everything. Nothing else of these pages is served to the network. It is off until you turn it on, in three steps:</p>
         <ol>
-            <li>On the <strong>Settings</strong> page, under Server, tick <strong>Network access</strong>, type three digits in <strong>PIN for the hand control</strong> and press <strong>Save</strong>.</li>
+            <li>On the <strong>Settings</strong> page, under Server, tick <strong>Network access</strong>, type three digits in <strong>PIN for the hand control</strong> and press <strong>Save settings</strong>.</li>
             <li><strong>Restart the server.</strong> Network access is taken up only when the server starts, and the page says so until it has been restarted. Nothing for the phone shows before that. Windows Firewall may ask once whether to let the server through.</li>
             <li>On the mount’s <strong>Setup</strong> page, in the Visible tabs card, tick <strong>Phone access</strong> and save. Each mount lets phones in on its own, and the mount must be disconnected to change it.</li>
         </ol>
@@ -579,9 +861,9 @@
         <p>Notices gathers what you should know of, in one place: <strong>Information</strong> for an advisory, a <strong>Warning</strong> that something is degraded or an action was refused, an <strong>Error</strong> that something failed, or <strong>Critical</strong> for a safety stop. A repeat is counted, not listed again, until the notice is marked read; after that it is listed anew.</p>
         <dl>
             <dt>on a mount’s pages</dt>
-            <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Whatever is ticked, the notice of a change of version shows as a message on every page on the computer until it is closed or marked read. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge.</dd>
+            <dd>Each mount’s Setup tab has a <strong>Notices</strong> card with a tick for each level. On that mount’s pages and pop-out windows, the badge and the corner messages show only the ticked levels, for notices from any mount. <strong>Critical</strong> and <strong>Error</strong> are ticked to start with. Whatever is ticked, the notice of a change of version shows as a message on every page on the computer until it is closed or marked read. Warnings pop up only if the Server Settings box for them is ticked too, and Information never pops up. The Notices page, the menu count and the dots in the menu keep everything, so the menu can show a higher number than the badge. An item not shown in the menu has no count or dot there.</dd>
             <dt>Menu and badge</dt>
-            <dd><strong>Notices</strong> in the menu shows how many are unread, in the colour of the most serious of them. The top of every page counts them by level, critical, errors, warnings and information each on its own (a mount’s own pages count only the levels ticked on its Setup tab); a click goes to the Notices page. In the <strong>Day</strong> and <strong>Dark</strong> themes critical notices are red, errors orange, warnings yellow and information blue, here and wherever else a notice is shown; <strong>Dusk</strong>, <strong>Night</strong> and <strong>Custom</strong> keep their own colours. A narrow window, such as the hand control’s, counts only critical notices and errors when there are any. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
+            <dd><strong>Notices</strong> in the menu, if it is ticked under Menu Items, shows how many are unread, in the colour of the most serious of them. The top of every page counts them by level, critical, errors, warnings and information each on its own (a mount’s own pages count only the levels ticked on its Setup tab); a click goes to the Notices page, whether Notices is in the menu or not. In the <strong>Day</strong> and <strong>Dark</strong> themes critical notices are red, errors orange, warnings yellow and information blue, here and wherever else a notice is shown; <strong>Dusk</strong>, <strong>Night</strong> and <strong>Custom</strong> keep their own colours. A narrow window, such as the hand control’s, counts only critical notices and errors when there are any. In a window of its own, such as the hand control, it shows the Notices page in the window that opened it, or opens it in a new window if there is none.</dd>
             <dt>Pop-up messages</dt>
             <dd>Critical notices stay until closed and errors for 15 seconds. Warnings show only if ticked under <strong>Settings</strong>. Information, and an action refused on a page, make none. Closing a pop-up message, or a message at the foot of a page, marks its notice read. Untick <strong>Mark notices as Read</strong> under <strong>Settings</strong> and closing only takes the message off the page: its notice stays unread.</dd>
             <dt>Notices page</dt>
@@ -622,7 +904,7 @@
         <p>A copy of the settings and sites is kept there too, in <code>LatestSettings</code>, for looking at and for support. <strong>Create support package</strong>, on the Settings page, the tray menu and the head of this help’s contents, takes a fresh copy and zips it with two days of logs. The copy and the package hold your site locations, never the access code.</p>
         <p>The copies that can be put back are kept beside the settings themselves, in <code>C:\ProgramData\GreenSwampMounts\BackupSettings</code>. There is one folder for each version of GS.Mounts that has run on this computer, such as <code>GSMounts-0.1.14</code>, with that version’s settings, sites, PEC curves and pointing models, and the five sets before it in <code>Earlier</code>, numbered: the higher the number, the newer. A version that has run here before starts again from its own folder, and says so; a version new to this computer carries on with what the last one left. Send a support package, never this folder: it holds the access code’s line and the alert topic.</p>
         <p>To put a set back by hand, stop GS.Mounts, copy the files and the two folders of a set in the running version’s folder into <code>C:\ProgramData\GreenSwampMounts</code>, and start it. Check where each mount stands before moving it: the parked record comes back as that set has it. To have the settings of the version before instead of this version’s own, stop GS.Mounts, delete this version’s folder in <code>BackupSettings</code>, and start it. To start over with new settings, or after uninstalling to remove everything, stop GS.Mounts and delete everything inside <code>C:\ProgramData\GreenSwampMounts</code>; to remove the logs, the latest copy and the support packages as well, delete <code>Documents\GS.Mounts</code>.</p>
-        <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written to the Server folder of the logs at each start (names masked, the last three kept) and goes into the support package. With <strong>Show developer options</strong> ticked, the tray's <strong>Support</strong> menu can start the server on another folder of support data or simulate all mounts; a banner shows while it does.</p>
+        <p>A file describing the computer, <code>GSSEnvironment….log</code>, is written to the Server folder of the logs at each start (names masked, the last three kept) and goes into the support package. The developer’s tools are on the <strong>Developer</strong> card of <strong>Settings</strong>. With <strong>Show developer options</strong> ticked, it makes test notices, and starts the server, from its next start, on another folder of support data or with all mounts simulated; a banner shows while it does. While either is chosen or in use, the tray’s <strong>Support</strong> menu also has <strong>Use my own data</strong>, for when the pages do not work.</p>
     </section>
 
     <section id="trouble">

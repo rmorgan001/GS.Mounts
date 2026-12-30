@@ -41,7 +41,7 @@ public sealed class SettingsFilePageTests : IDisposable
             server: new ServerSetup(_h.Settings, _h.Clock, port), files: Files,
             import: new Infrastructure.Import.GsServerImport(
                 _h.Settings, _h.Monitor, slot => _h.Slots[slot].IsRunning,
-                Path.Combine(Path.GetTempPath(), "gsm-no-gsserver-" + port), [], readFile: Files.ReadSlot));
+                Path.Combine(Path.GetTempPath(), "gsm-no-gsserver-" + port), [], readFile: Files.ReadSlotOnto));
         return (host, new HttpClient { BaseAddress = host.Address });
     }
 

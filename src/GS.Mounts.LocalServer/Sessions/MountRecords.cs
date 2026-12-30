@@ -30,6 +30,8 @@ namespace GS.Mounts.LocalServer.Sessions;
 internal sealed class MountRecords(IMonitor monitor, int slot)
 {
     private readonly Dictionary<string, string> _settings = [];
+    // What the line of the GoTo side's settings was last written of.
+    private object? _side;
 
     /// <summary>A server entry, as GSServer's SkyServer writes.</summary>
     public void Server(string method, string message, MonitorType type = MonitorType.Information) =>
@@ -53,7 +55,11 @@ internal sealed class MountRecords(IMonitor monitor, int slot)
     }
 
     /// <summary>The settings in use, each as GSServer writes a changed one; only what is new since the last time.</summary>
-    public void Settings(SlotSettings saved, PointingOptions options, string? serialPort)
+    /// <param name="saved">The slot's settings.</param>
+    /// <param name="options">What the layer was given of them.</param>
+    /// <param name="serialPort">The serial port, if the mount is on one.</param>
+    /// <param name="layer">The mount's layer, which has the options already and writes the GoTo side's line.</param>
+    public void Settings(SlotSettings saved, PointingOptions options, string? serialPort, PointingLayer layer)
     {
         Setting("Mount", saved.DriverId);
         Setting("Port", serialPort ?? saved.Transport?.Udp?.Address);
@@ -67,7 +73,25 @@ internal sealed class MountRecords(IMonitor monitor, int slot)
         Setting("DecBacklash", options.DecBacklashSteps);
         Setting("GuideRateRa", options.GuideRateRightAscensionDegreesPerSecond);
         Setting("GuideRateDec", options.GuideRateDeclinationDegreesPerSecond);
+        var park = SelectedPark(saved);
+        var geometry = options.Geometry;
+        var side = (
+            (geometry.GotoSideNearMeridian, geometry.KeepSideMaxMoveDegrees, geometry.HourAngleLimitEastDegrees,
+                geometry.HourAngleLimitWestDegrees, geometry.LatitudeDegrees),
+            (options.TrackingLimitMarginMinutes, options.TrackingLimitDegrees, options.LimitsOn, options.MeridianAction,
+                options.MeridianPark?.Name),
+            (options.ParkPosition, park));
+        if (side.Equals(_side)) return;
+        _side = side;
+        layer.NoteSideSettings(park);
     }
+
+    /// <summary>
+    /// The name of the park position selected, for the line of the GoTo side's settings; null for the built-in one. As
+    /// the options are made: a name with no position saved under it is that of none.
+    /// </summary>
+    public static string? SelectedPark(SlotSettings saved) =>
+        saved.Park.Positions.FirstOrDefault(p => p.Name == saved.Park.Name)?.Name;
 
     private void Setting(string name, object? value)
     {

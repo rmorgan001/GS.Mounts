@@ -320,6 +320,92 @@ public sealed class SettingsServiceTests : IDisposable
         });
     }
 
+    // ---- A position called Default ------------------------------------------------------------------------------
+
+    private static SlotSettings Parking(ParkPosition at, string? chosen, bool parked = false) => Serial(1, port: "COM5") with
+    {
+        Park = new ParkSettings { Positions = [at], Name = chosen, AtPark = parked }
+    };
+
+    [Fact]
+    public void A_save_that_brings_a_position_called_Default_gives_it_a_number()
+    {
+        var settings = Open();
+
+        settings.UpdateSlot(1, _ => Parking(new("Default", new(10, 20)), "Default"))
+            .Park.Name.ShouldBe("Default1", "what is given back is what was saved");
+
+        foreach (var slot in new[] { settings.GetSlot(1), Open().GetSlot(1) })
+        {
+            slot.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+            slot.Park.Name.ShouldBe("Default1");
+        }
+    }
+
+    // It is the same position by the name it is saved under, so the parked mount has not changed its place.
+    [Fact]
+    public void A_mount_parked_at_Default1_may_be_saved_with_that_position_called_Default()
+    {
+        var settings = Open();
+        settings.UpdateSlot(1, Parking(new("Default1", new(10, 20)), "Default1", parked: true));
+
+        settings.UpdateSlot(1, Parking(new("Default", new(10, 20)), "Default", parked: true));
+
+        settings.GetSlot(1).Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        (settings.GetSlot(1).Park.Name, settings.GetSlot(1).Park.AtPark).ShouldBe(("Default1", true));
+    }
+
+    private static SlotSettings ParksAt(string limit, string watchdog, params ParkPosition[] positions) =>
+        Serial(1, port: "COM5") with
+        {
+            Park = new ParkSettings { Positions = positions },
+            LimitActions = new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = limit },
+            Watchdog = new WatchdogSettings { ParkName = watchdog }
+        };
+
+    // Such a name is none of the saved positions', and would otherwise be read as the built-in one's.
+    [Theory]
+    [InlineData("default", "DEFAULT", "The meridian limit parks at default, which is not a saved park position")]
+    [InlineData("Default", "DEFAULT", "The watchdog parks at DEFAULT, which is not a saved park position")]
+    public void A_save_is_refused_when_a_limit_or_the_watchdog_spells_its_saved_Default_otherwise(
+        string limit, string watchdog, string problem)
+    {
+        var settings = Open();
+        settings.UpdateSlot(1, Parking(new("Roof", new(1, 2)), "Roof"));
+        var before = File.ReadAllText(FilePath);
+
+        Should.Throw<SettingsException>(() =>
+                settings.UpdateSlot(1, ParksAt(limit, watchdog, new ParkPosition("Default", new(10, 20)))))
+            .Message.ShouldBe(problem);
+
+        settings.GetSlot(1).Park.Positions.ShouldBe([new("Roof", new(1, 2))]);
+        File.ReadAllText(FilePath).ShouldBe(before);
+    }
+
+    [Fact]
+    public void A_limit_and_the_watchdog_that_name_the_Default_saved_with_them_follow_it()
+    {
+        var settings = Open();
+
+        settings.UpdateSlot(1, ParksAt("Default", "Default", new ParkPosition("Default", new(10, 20))));
+
+        var slot = settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+        (slot.LimitActions.MeridianPark, slot.Watchdog.ParkName).ShouldBe(("Default1", "Default1"));
+    }
+
+    [Fact]
+    public void With_no_saved_Default_a_limit_that_names_it_is_saved_for_the_built_in_one()
+    {
+        var settings = Open();
+
+        settings.UpdateSlot(1, ParksAt("DEFAULT", "default", new ParkPosition("Roof", new(1, 2))));
+
+        var slot = settings.GetSlot(1);
+        slot.Park.Positions.ShouldBe([new("Roof", new(1, 2))]);
+        (slot.LimitActions.MeridianPark, slot.Watchdog.ParkName).ShouldBe(("Default", "Default"));
+    }
+
     [Fact]
     public void Concurrent_saves_all_survive()
     {

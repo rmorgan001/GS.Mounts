@@ -18,6 +18,7 @@ using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.Infrastructure.Tests.Fakes;
 using Shouldly;
@@ -232,6 +233,10 @@ public sealed class SettingsSpecTests : IDisposable
     [InlineData("\"can\": null", "can: null ->")]
     [InlineData("\"site\": { \"latitudeDegrees\": 99, \"longitudeDegrees\": 0, \"elevationMetres\": 0 }", "site:")]
     [InlineData("\"limits\": { \"hourAngleLimitEastDegrees\": 500 }", "limits.hourAngleLimitEastDegrees: 500 -> 15")]
+    [InlineData("\"limits\": { \"keepSideMaxMoveDegrees\": 20 }", "limits.keepSideMaxMoveDegrees: 20 -> 5")]
+    [InlineData("\"limits\": { \"gotoSideNearMeridian\": 1 }", "limits.gotoSideNearMeridian: 1 -> \"keepCurrent\"")]
+    [InlineData("\"limitActions\": { \"trackingLimitMarginMinutes\": 61 }",
+        "limitActions.trackingLimitMarginMinutes: 61 -> 10")]
     [InlineData("\"guideRates\": { \"rightAscensionDegreesPerSecond\": -1 }", "guideRates:")]
     [InlineData("\"transport\": { \"kind\": \"serial\" }", "transport:")]
     [InlineData("\"driverSettings\": 5", "driverSettings:")]
@@ -251,6 +256,35 @@ public sealed class SettingsSpecTests : IDisposable
         SettingsValidator.Validate(slot);
         settings.Server.KestrelPort.ShouldBe(6000);
         settings.LoadMessages.ShouldContain(m => m.Contains("GS Mount 3 " + logged), string.Join("; ", settings.LoadMessages));
+        settings.Warning.ShouldBeNull();
+    }
+
+    // From a later version, or typed wrongly.
+    [Theory]
+    [InlineData("\"nearestStar\"")]
+    [InlineData("null")]
+    [InlineData("{ \"side\": 1 }")]
+    public void An_option_this_version_does_not_know_leaves_the_slot_with_the_default_and_the_rest_as_it_was(
+        string option)
+    {
+        Content($$"""
+            { "schemaVersion": 3, "slots": [ { "slot": 3, "driverId": "SkyWatcher", "displayName": "Shed",
+              "limits": { "minimumAltitudeDegrees": 12, "gotoSideNearMeridian": {{option}},
+                "hourAngleLimitEastDegrees": 7, "hourAngleLimitWestDegrees": 8, "keepSideMaxMoveDegrees": 3 },
+              "limitActions": { "trackingLimitDegrees": 6, "trackingLimitMarginMinutes": 20 } } ] }
+            """);
+
+        var settings = Open();
+
+        var slot = settings.GetSlot(3);
+        slot.Limits.ShouldBe(new LimitSettings(12, 7, 8) { KeepSideMaxMoveDegrees = 3 });
+        slot.Limits!.GotoSideNearMeridian.ShouldBe(GotoSide.KeepCurrent);
+        slot.LimitActions.ShouldBe(
+            new LimitActionSettings { TrackingLimitDegrees = 6, TrackingLimitMarginMinutes = 20 });
+        (slot.DriverId, slot.DisplayName).ShouldBe(("SkyWatcher", "Shed"));
+        settings.LoadMessages.ShouldHaveSingleItem()
+            .ShouldContain("GS Mount 3 limits.gotoSideNearMeridian: ");
+        settings.LoadMessages[0].ShouldEndWith(" -> \"keepCurrent\"");
         settings.Warning.ShouldBeNull();
     }
 

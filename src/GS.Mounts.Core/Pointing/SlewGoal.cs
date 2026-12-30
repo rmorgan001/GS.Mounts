@@ -18,6 +18,12 @@ using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Core.Pointing;
 
+/// <summary>What a slew was given to go to, and what that was worked out from.</summary>
+/// <param name="Decision">Where, and why there.</param>
+/// <param name="Utc">The moment it was worked out for.</param>
+/// <param name="From">The mount angles then.</param>
+internal sealed record SlewChoice(SideDecision Decision, DateTime Utc, AxisPosition From);
+
 /// <summary>Where a slew is going: the mount angles wanted at a given moment.</summary>
 public sealed class SlewGoal
 {
@@ -31,6 +37,20 @@ public sealed class SlewGoal
         _later = later;
     }
 
+    /// <summary>
+    /// Where the slew is to go and why there: its first choice, as it was last worked out. Null before then, when the
+    /// target cannot be reached, and for fixed axes. Corrections leave it alone.
+    /// </summary>
+    public SideDecision? Decision => Choice?.Decision;
+
+    /// <summary>The same, with what it was worked out from.</summary>
+    internal SlewChoice? Choice { get; private set; }
+
+    /// <summary>
+    /// The limit that is why the last answer was null. Null once an answer is given, and for fixed axes.
+    /// </summary>
+    internal LimitKind? Refused { get; private set; }
+
     internal AxisPosition? At(DateTime utc, AxisPosition current, bool first) =>
         first ? _first(utc, current) : _later(utc, current);
 
@@ -40,18 +60,29 @@ public sealed class SlewGoal
     /// <summary>Fixed mount angles, as for park and home.</summary>
     public static SlewGoal Axes(AxisPosition mount) => FromFunction((_, _) => mount);
 
+    /// <summary>Mount angles that are chosen again, once, from where both axes have come to rest.</summary>
+    internal static SlewGoal AxesFromRest(AxisPosition mount, Func<AxisPosition, AxisPosition> chosen)
+    {
+        var goal = FromFunction((_, _) => mount);
+        goal.FromRest = rested => mount = chosen(rested);
+        return goal;
+    }
+
+    /// <summary>Chooses the target again from where the axes have come to rest; null if it is not to be.</summary>
+    internal Func<AxisPosition, AxisPosition>? FromRest { get; private set; }
+
     /// <summary>A fixed altitude and azimuth.</summary>
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="target">Where to point.</param>
     /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
-    public static SlewGoal Horizontal(AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip)
-    {
-        AxisPosition? Solve(AxisPosition current, bool flip) =>
-            geometry.SlewTarget(geometry.PrimaryFromHorizontal(target), current, flip);
-
-        // The flip is chosen once, as for an equatorial goal.
-        return new SlewGoal((_, current) => Solve(current, forceFlip), (_, current) => Solve(current, false));
-    }
+    /// <param name="choice">
+    /// How a German mount's side is chosen; null to keep its side, with no guard. A guard given is used, but a slew to
+    /// altitude and azimuth is to have none (docs/specs/goto-side.md), as it ends with tracking off: the pointing layer
+    /// gives none.
+    /// </param>
+    public static SlewGoal Horizontal(
+        AxisGeometry geometry, HorizontalCoordinates target, bool forceFlip, GotoSideChoice? choice = null) =>
+        ChosenOnce(geometry, _ => geometry.PrimaryFromHorizontal(target), _ => true, forceFlip, choice);
 
     /// <summary>A position on the sky, which moves across the mount as time passes.</summary>
     /// <param name="geometry">Axis geometry.</param>
@@ -59,36 +90,54 @@ public sealed class SlewGoal
     /// <param name="localSiderealHours">Local sidereal time of an instant.</param>
     /// <param name="minimumAltitudeDegrees">Horizon limit, if any.</param>
     /// <param name="forceFlip">Flip, where there are two solutions. See <see cref="AxisGeometry.SlewTarget"/>.</param>
+    /// <param name="choice">How a German mount's side is chosen; null to keep its side, with no guard.</param>
     public static SlewGoal Equatorial(
         AxisGeometry geometry, EquatorialCoordinates target, Func<DateTime, double> localSiderealHours,
-        double? minimumAltitudeDegrees, bool forceFlip)
+        double? minimumAltitudeDegrees, bool forceFlip, GotoSideChoice? choice = null)
     {
-        AxisPosition? Solve(DateTime utc, AxisPosition current, bool flip)
-        {
-            var hourAngle = SiderealTime.HourAngleHours(localSiderealHours(utc), target.RightAscensionHours);
-            if (minimumAltitudeDegrees is { } minimum)
-            {
-                var horizontal = CoordinateTransforms.ToHorizontal(
-                    hourAngle, target.DeclinationDegrees, geometry.Options.LatitudeDegrees);
-                if (Limits.IsBelowHorizonLimit(horizontal, minimum)) return null;
-            }
-            return geometry.SlewTarget(
-                geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees), current, flip);
-        }
+        double HourAngle(DateTime utc) =>
+            SiderealTime.HourAngleHours(localSiderealHours(utc), target.RightAscensionHours);
 
-        // The side of pier is chosen once. A correction that chose again could turn into a meridian flip when the target
-        // drifts past a flip limit; the tracking limit deals with that drift. A correction is never refused for the
-        // horizon: the target was accepted when the slew began.
-        AxisPosition? chosen = null;
-        return new SlewGoal(
-            (utc, current) => chosen = Solve(utc, current, forceFlip),
+        // A correction is never refused for the horizon: the target was accepted when the slew began.
+        bool AboveHorizonLimit(DateTime utc) =>
+            minimumAltitudeDegrees is not { } minimum
+            || !Limits.IsBelowHorizonLimit(CoordinateTransforms.ToHorizontal(
+                HourAngle(utc), target.DeclinationDegrees, geometry.Options.LatitudeDegrees), minimum);
+
+        return ChosenOnce(
+            geometry, utc => geometry.PrimaryFromHourAngle(HourAngle(utc), target.DeclinationDegrees),
+            AboveHorizonLimit, forceFlip, choice);
+    }
+
+    // A German mount's side of the pier is chosen once. A correction that chose again could turn into a meridian flip
+    // when the target drifts past a flip limit (the tracking limit deals with that drift), or undo a flip that ends
+    // near the pole, where a small error in landing puts the mount on the other side. The other mounts choose again
+    // from where they are.
+    private static SlewGoal ChosenOnce(
+        AxisGeometry geometry, Func<DateTime, AxisPosition> primary, Func<DateTime, bool> accepted, bool forceFlip,
+        GotoSideChoice? choice)
+    {
+        var rule = choice ?? new GotoSideChoice(GotoSide.KeepCurrent);
+        SlewGoal goal = null!;
+        goal = new SlewGoal(
             (utc, current) =>
             {
-                var hourAngle = SiderealTime.HourAngleHours(localSiderealHours(utc), target.RightAscensionHours);
-                var primary = geometry.PrimaryFromHourAngle(hourAngle, target.DeclinationDegrees);
-                return chosen is { } side
-                    ? geometry.SameSide(primary, side, current)
-                    : geometry.SlewTarget(primary, current);
+                var above = accepted(utc);
+                var wanted = primary(utc);
+                var decision = above ? geometry.Decide(wanted, current, rule, forceFlip) : null;
+                goal.Choice = decision is null ? null : new SlewChoice(decision, utc, current);
+                goal.Refused = decision is not null ? null : above ? geometry.OutOfReach(wanted) : LimitKind.Horizon;
+                return decision?.Target;
+            },
+            (utc, current) =>
+            {
+                var wanted = primary(utc);
+                var target = goal.Decision is { } first
+                    ? geometry.SameSide(wanted, first.Target, current)
+                    : geometry.SlewTarget(wanted, current);
+                goal.Refused = target is null ? geometry.OutOfReach(wanted) : null;
+                return target;
             });
+        return goal;
     }
 }

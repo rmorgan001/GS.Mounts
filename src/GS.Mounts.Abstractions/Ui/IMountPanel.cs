@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.Abstractions.Ui;
 
@@ -35,7 +36,7 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Mode">Mechanical arrangement, or null when not connected.</param>
 /// <param name="Link">Link counters, or null when not connected.</param>
 /// <param name="Pulses">The latest guide pulses, oldest first.</param>
-/// <param name="SiteChangedBy">The client that changed the site, giving the slot its own copy, or null.</param>
+/// <param name="SitePush">The site a program gave the mount, while it still stands; otherwise null.</param>
 /// <param name="MoveRates">The slot's rates for the direction buttons, in degrees a second.</param>
 /// <param name="GuidePulses">The slot's guide pulses.</param>
 /// <param name="Parking">The slot's park positions, the one chosen, and whether it is parked there.</param>
@@ -54,7 +55,10 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Spiral">The spiral search's saved steps and limits.</param>
 /// <param name="Choices">What the mount's pages ask first and disable, as set up.</param>
 /// <param name="Home">Where home is, in mount angles; null while not connected.</param>
-/// <param name="UsualPark">The mount type's usual park position, in mount angles; null while not connected.</param>
+/// <param name="UsualPark">
+/// Where the built-in park position, Default, is, in mount angles, connected or not; null for a slot with no driver,
+/// and for a fork with no site while not connected.
+/// </param>
 /// <param name="Speed1">Axis 1 as measured from its positions, or null when not connected or stale.</param>
 /// <param name="Speed2">The same for axis 2.</param>
 /// <param name="Meridian">A German mount set against its hour angle limits, or null.</param>
@@ -63,10 +67,13 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Headroom">The nearest limit, or null when parked, not connected or there is none.</param>
 /// <param name="Health">How the link is doing, or null before a position or when not connected.</param>
 /// <param name="Watchdog">What the client watchdog sees, or null when it is off or the mount is not connected.</param>
+/// <param name="MeridianTest">
+/// <see cref="IMountPanel.MeridianTest"/> can be done: the connected mount is a Simulator, and a German one.
+/// </param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
-    LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, string? SiteChangedBy = null,
+    LinkStatistics? Link, IReadOnlyList<PulseEntry> Pulses, SitePushView? SitePush = null,
     IReadOnlyList<double>? MoveRates = null, IReadOnlyList<GuidePulse>? GuidePulses = null,
     ParkSettings? Parking = null, double? Latitude = null, SnapState? Snap = null, ChartScales? Scales = null,
     bool HomeSensor = false, int? AutoHomeProgress = null, AxisPosition? AutoHomeSensor = null,
@@ -76,7 +83,7 @@ public sealed record MountPanelState(
     SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null,
     AxisReading? Speed1 = null, AxisReading? Speed2 = null, MeridianReading? Meridian = null,
     SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null,
-    WatchdogLine? Watchdog = null);
+    WatchdogLine? Watchdog = null, bool MeridianTest = false);
 
 /// <summary>What the state bar says of the client watchdog.</summary>
 /// <param name="Clients">Each client that has called, with its program's name if known.</param>
@@ -248,17 +255,46 @@ public interface IMountPanel
     /// </summary>
     long Stops { get; }
 
-    /// <summary>Makes a saved park position the one Park goes to; null is the mount type's usual one.</summary>
+    /// <summary>
+    /// Makes a park position the one Park goes to: a saved one, or the built-in one for null or its name, Default, in
+    /// any letter case.
+    /// </summary>
     void ChoosePark(string? name);
 
-    /// <summary>Saves a park position: a new one, or in place of the one named.</summary>
+    /// <summary>
+    /// Saves a park position: a new one, or in place of the one named. The built-in one, Default, cannot be changed,
+    /// and its name cannot be given to another.
+    /// </summary>
     void SaveParkPosition(string? previous, ParkPosition park);
 
-    /// <summary>Removes a saved park position; if it was chosen, the usual one is.</summary>
+    /// <summary>
+    /// Removes a saved park position; if it was chosen, the built-in one, Default, is. That one cannot be removed.
+    /// </summary>
     void DeleteParkPosition(string name);
 
-    /// <summary>A slew to these coordinates would change the mount's side of the pier.</summary>
+    /// <summary>
+    /// What a slew to these coordinates would do now, or null if that cannot be told. The mount is asked nothing and
+    /// nothing moves.
+    /// </summary>
+    SlewPreview? PreviewSlew(EquatorialCoordinates target) => null;
+
+    /// <summary>
+    /// A slew to these coordinates that keeps the side of the pier where it can, as <see cref="SlewKeepingSide"/>
+    /// makes it, would change the side.
+    /// </summary>
     bool WouldFlip(EquatorialCoordinates target);
+
+    /// <summary>
+    /// Slews to these coordinates on the side of the pier the mount is on, where that side reaches them, whatever the
+    /// mount's GoTo side setting. A point of a spiral search is slewed to in this way.
+    /// </summary>
+    void SlewKeepingSide(EquatorialCoordinates target) => Slew(target);
+
+    /// <summary>
+    /// Slews to where the mount points, on the normal side of the pier, with the counterweight down, whatever the
+    /// mount's GoTo side setting. A German mount with its counterweight up turns over for it: a meridian flip.
+    /// </summary>
+    void SlewToNormalSide() { }
 
     /// <summary>Starts parking.</summary>
     void Park();
@@ -266,7 +302,10 @@ public interface IMountPanel
     /// <summary>Unparks.</summary>
     void Unpark();
 
-    /// <summary>Makes the present position the park position.</summary>
+    /// <summary>
+    /// Saves where the mount is now as the chosen park position, over what it was. With Default chosen, which never
+    /// changes, it is saved as a new position, "Default1" or the next free number, and that one is chosen.
+    /// </summary>
     void SetPark();
 
     /// <summary>Slews to the home position.</summary>
@@ -276,8 +315,20 @@ public interface IMountPanel
     /// Tells the mount it is at home, or at a park position, without moving it.
     /// </summary>
     /// <param name="home">The home position, and not a park position.</param>
-    /// <param name="park">The park position's name, or null for the mount type's usual one.</param>
+    /// <param name="park">The park position's name; null or Default, in any letter case, is the built-in one.</param>
     void ReSync(bool home, string? park = null) => throw new NotSupportedException("This mount cannot be resynced");
+
+    /// <summary>
+    /// Sets a simulated German mount up to try which side of the pier a GoTo near the meridian takes: tells it, without
+    /// a slew, that it stands at a test park beside the pier, with the counterweight almost level, switches tracking on
+    /// and marks the log. No park position is saved. The slew is for the user to start.
+    /// </summary>
+    /// <param name="parkWest">The park is on the west side of the pier, and not the east.</param>
+    /// <param name="minutesEast">How long before it crosses the meridian the target is.</param>
+    /// <returns>
+    /// The target, in the coordinates that <see cref="Slew"/> takes; null, with nothing done, for any other mount.
+    /// </returns>
+    EquatorialCoordinates? MeridianTest(bool parkWest, int minutesEast) => null;
 
     /// <summary>Searches for the home sensors, with the choices of GSServer's dialog.</summary>
     /// <param name="maximumDegrees">How far to search on each axis.</param>
@@ -290,6 +341,12 @@ public interface IMountPanel
     /// <summary>Saves where a German equatorial mount's home sensors are; null is 90, 90.</summary>
     void SaveAutoHomeSensor(AxisPosition? sensor) =>
         throw new NotSupportedException("The home sensor positions cannot be saved here");
+
+    /// <summary>
+    /// Links the mount again to the saved site it used before a program changed its site, as that site is now. Refused
+    /// while the mount slews or is parked, while a drift alignment runs, and when there is no such site.
+    /// </summary>
+    void GoBackToSavedSite() => throw new NotSupportedException("This mount cannot go back to its saved site");
 
     /// <summary>
     /// Slews to the same position from the other side of the pier, or for other mounts the other way round, within

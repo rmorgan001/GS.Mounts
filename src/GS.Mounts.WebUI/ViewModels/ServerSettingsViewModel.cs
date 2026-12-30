@@ -131,6 +131,24 @@ public sealed class ServerSettingsViewModel : ObservableObject
     /// <summary>The days logs are kept, as typed.</summary>
     public string LogRetentionDays { get; set; } = "7";
 
+    // The boxes of the menu's items that have been changed since the page was loaded, and whether each is ticked now.
+    private readonly Dictionary<string, bool> _menuChanges = [];
+
+    /// <summary>
+    /// The box of an item of the left menu is ticked: the item is to be shown. The name is one of
+    /// <see cref="MenuItems.All"/>.
+    /// </summary>
+    public bool ShowsMenuItem(string name) => _menuChanges.GetValueOrDefault(name, ShownAsLoaded(name));
+
+    /// <summary>Ticks the box of an item of the left menu, or takes its tick away. Nothing is saved yet.</summary>
+    public void ShowMenuItem(string name, bool shown)
+    {
+        if (shown == ShownAsLoaded(name)) _menuChanges.Remove(name);
+        else _menuChanges[name] = shown;
+    }
+
+    private bool ShownAsLoaded(string name) => !MenuItems.IsHidden(_loaded?.HiddenMenuItems ?? [], name);
+
     /// <summary>The refusal has been read.</summary>
     public void ClearError() => ErrorMessage = null;
 
@@ -309,6 +327,7 @@ public sealed class ServerSettingsViewModel : ObservableObject
         BeepDuration = saved.BeepDuration.ToString(CultureInfo.CurrentCulture);
         LogRetentionDays = saved.LogRetentionDays.ToString(CultureInfo.CurrentCulture);
         ErrorMessage = null;
+        _menuChanges.Clear();
         _loaded = saved;
         _asShown = Typed(saved);
     }
@@ -357,6 +376,14 @@ public sealed class ServerSettingsViewModel : ObservableObject
         };
     }
 
+    // Only the boxes changed on this page, over the list saved now: what another page hid or showed meanwhile stays,
+    // and so do names this version does not know.
+    private ServerSettings WithMenuChanges(ServerSettings on) => on with
+    {
+        HiddenMenuItems = _menuChanges.Aggregate(
+            on.HiddenMenuItems, (hidden, change) => MenuItems.With(hidden, change.Key, change.Value))
+    };
+
     // The settings as they were read, and what saving the page untouched would have made of them.
     private ServerSettings? _loaded, _asShown;
 
@@ -388,9 +415,9 @@ public sealed class ServerSettingsViewModel : ObservableObject
             if (pin.Length > 0) _setup.SetPin(pin);
             if (NewCertificatePassword.Length > 0) _setup.SetCertificatePassword(NewCertificatePassword);
             // Laid over the saved settings, which hold more than this page edits.
-            _setup.Save(latest => ThreeWay.Same(latest, _loaded) || _asShown is null
+            _setup.Save(latest => WithMenuChanges(ThreeWay.Same(latest, _loaded) || _asShown is null
                 ? Typed(latest)
-                : ThreeWay.Merge(_asShown, Typed(_loaded!), latest));
+                : ThreeWay.Merge(_asShown, Typed(_loaded!), latest)));
             Load();
             if (!_setup.SavesAreKept)
                 ErrorMessage = "This is not written to disk and is lost when the server closes: see the warning on " +

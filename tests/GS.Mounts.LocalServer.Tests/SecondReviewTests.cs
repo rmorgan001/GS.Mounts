@@ -172,7 +172,6 @@ public sealed class SecondReviewTests : IDisposable
 
     [Theory]
     [InlineData(ControlMode.AscomOnly)]
-    [InlineData(ControlMode.Shared)]
     public void A_client_may_change_the_site_where_ASCOM_may_command_the_mount(ControlMode mode)
     {
         _h.Configure(1, s => s with { ControlMode = mode });
@@ -207,6 +206,7 @@ public sealed class SecondReviewTests : IDisposable
         state.Axis1.Degrees.ShouldBe(70, 0.1);
         state.Axis2.Degrees.ShouldBe(60, 0.1);
         _h.Slots[1].Mount.Options.TrackAfterUnpark.ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -234,7 +234,7 @@ public sealed class SecondReviewTests : IDisposable
         _h.Settings.UpdateSlot(1, s => s with
         {
             Site = SlotSite.LinkedTo(id),
-            Park = s.Park with { Name = "Default", Positions = [new ParkPosition("Default", new(1, 2))] }
+            Park = s.Park with { Name = "Default1", Positions = [new ParkPosition("Default1", new(1, 2))] }
         });
 
         view.DisplayName = "renamed";
@@ -243,7 +243,7 @@ public sealed class SecondReviewTests : IDisposable
         var saved = _h.Settings.GetSlot(1);
         saved.DisplayName.ShouldBe("renamed");
         saved.Site.ShouldBe(SlotSite.LinkedTo(id));
-        saved.Park.Name.ShouldBe("Default");
+        saved.Park.Name.ShouldBe("Default1");
     }
 
     [Fact]

@@ -6,7 +6,14 @@
     @ChildContent
     <details class="help-tip">
         <summary class="help-button" title="@Text["Help"]" aria-label="@Text["Help"]: @About">?</summary>
-        <p>@Note</p>
+        <p>
+            @Note
+            @if (Link is not null)
+            {
+                @(" ")
+                <a href="help#@Link" target="gs-mounts-help">@Text["FieldHelpMore"]</a>
+            }
+        </p>
     </details>
 </div>
 
@@ -17,6 +24,10 @@
 
     [Parameter, EditorRequired]
     public string Note { get; set; } = "";
+
+    /// <summary>The help section that says more, by its id, or null for a note without a link.</summary>
+    [Parameter]
+    public string? Link { get; set; }
 
     [Parameter, EditorRequired]
     public RenderFragment ChildContent { get; set; } = default!;

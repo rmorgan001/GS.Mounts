@@ -19,6 +19,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
@@ -317,6 +318,111 @@ public sealed class HandControlOptionTests : IDisposable
 
         view.ErrorMessage.ShouldBeNull();
         _h.Slots[1].Mount.Layer.Tracking.ShouldBeTrue();
+    }
+
+    // ---- The spiral and the GoTo side ------------------------------------------------------------------
+
+    private PointingLayer Layer => _h.Slots[1].Mount.Layer;
+
+    // A German mount's counterweight is down, or level, from axis 1 at 0 to 180 (in the north).
+    private static bool CounterweightUp(double axis1Degrees) =>
+        Angles.Normalize360(axis1Degrees + 90) - 90 is < 0 or > 180;
+
+    private bool CounterweightUp(MountDashboardViewModel view) => CounterweightUp(Axes(view).One);
+
+    // A connected mount with the GoTo side given. A move that keeps the side is under half a degree, and the margin is
+    // half an hour, so that a GoTo by the setting would turn over where the spiral must not.
+    private MountDashboardViewModel WithGotoSide(GotoSide option)
+    {
+        var view = Connected();
+        _h.Settings.UpdateSlot(1, s => s with
+        {
+            Limits = s.Limits! with { GotoSideNearMeridian = option, KeepSideMaxMoveDegrees = 0.5 },
+            LimitActions = s.LimitActions with { TrackingLimitMarginMinutes = 30 }
+        });
+        SessionHarness.Until(
+            () => Layer.Options is
+            {
+                Geometry: { KeepSideMaxMoveDegrees: 0.5 } geometry, TrackingLimitMarginMinutes: 30
+            } && geometry.GotoSideNearMeridian == option,
+            "the GoTo side in the options in use");
+        view.ToggleTrackingCommand.Execute(null);
+        view.ErrorMessage.ShouldBeNull();
+        return view;
+    }
+
+    // The hour angle is in degrees, west of the meridian being positive.
+    private bool At(MountDashboardViewModel view, double hourAngleDegrees)
+    {
+        var at = At(view);
+        var hourAngle = Angles.Normalize12(view.State.Snapshot!.SiderealTimeHours - at.RightAscensionHours) * 15;
+        return Math.Abs(hourAngle - hourAngleDegrees) < 0.5 && Math.Abs(at.DeclinationDegrees - 40) < 0.1;
+    }
+
+    // Tracking at declination 40, without a slew: the mount is told it is there.
+    private void Stand(MountDashboardViewModel view, double hourAngleDegrees, bool counterweightUp)
+    {
+        var geometry = new AxisGeometry(Layer.Options.Geometry);
+        var down = geometry.PrimaryFromHourAngle(hourAngleDegrees / 15, 40);
+        Layer.ReSyncToPark(counterweightUp ? geometry.Alternate(down) : down);
+        SessionHarness.Until(
+            () => At(view, hourAngleDegrees) && view.State.Snapshot!.Tracking
+                  && CounterweightUp(view) == counterweightUp,
+            "the new position");
+    }
+
+    [Theory]
+    [InlineData(GotoSide.KeepCurrent)]
+    [InlineData(GotoSide.Normal)]
+    [InlineData(GotoSide.NormalKeepSmall)]
+    [InlineData(GotoSide.Shortest)]
+    public void A_spiral_point_across_the_meridian_keeps_the_side_under_any_option(GotoSide option)
+    {
+        var view = WithGotoSide(option);
+        // One degree short of the meridian with the counterweight down, and a first step two degrees to the west.
+        Stand(view, -1, counterweightUp: false);
+        var side = Layer.SideOfPier;
+        view.SpiralWidthArcseconds = 7200;
+        view.SpiralHeightArcseconds = 3600;
+        view.SpiralNew();
+        view.SpiralLimits.ShouldBeTrue();
+
+        view.SpiralGoTo(1);
+
+        view.ErrorMessage.ShouldBeNull();
+        view.SpiralIndex.ShouldBe(1);
+        Arrive();
+        SessionHarness.Until(() => At(view, 1), "the point of the spiral");
+        Layer.SideOfPier.ShouldBe(side);
+        CounterweightUp(view).ShouldBeTrue("past the meridian on the side it was on");
+    }
+
+    [Theory]
+    // Across the meridian, where the normal side is the other one.
+    [InlineData(GotoSide.Normal, false, -1, 1, false)]
+    // With the counterweight up already, and the normal side the other one.
+    [InlineData(GotoSide.Normal, true, 3, 5, false)]
+    // Within the margin of the limit, where a GoTo by the setting is sent to the other side.
+    [InlineData(GotoSide.KeepCurrent, true, 3, 14, false)]
+    // Beyond the flip angle, where the side cannot be kept.
+    [InlineData(GotoSide.Normal, false, -1, 30, true)]
+    [InlineData(GotoSide.Normal, true, 3, 30, true)]
+    public void The_spirals_check_and_its_slew_agree(
+        GotoSide option, bool counterweightUp, double from, double to, bool flips)
+    {
+        var view = WithGotoSide(option);
+        Stand(view, from, counterweightUp);
+        var panel = Directory.Panel(1);
+        var side = Layer.SideOfPier;
+        var target = new EquatorialCoordinates(
+            Angles.Normalize24(view.State.Snapshot!.SiderealTimeHours - to / 15), 40);
+
+        panel.WouldFlip(target).ShouldBe(flips);
+        panel.SlewKeepingSide(target);
+
+        Arrive();
+        SessionHarness.Until(() => At(view, to), "the target");
+        (Layer.SideOfPier != side).ShouldBe(flips);
     }
 
     // ---- The page --------------------------------------------------------------------------------------

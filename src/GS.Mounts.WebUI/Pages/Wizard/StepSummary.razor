@@ -85,7 +85,9 @@
             ]);
             yield return (3, "Home",
             [
-                (Text["WizardPark"], slot.Park.Name ?? Text["WizardParkHome"]),
+                (Text["WizardPark"], View.HomeToBeMade && View.ParkName == WizardRules.Home
+                    ? Text["WizardParkHome"]
+                    : View.ParkName),
                 (Text["WizardTrackAfterUnpark"], slot.Park.TrackAfterUnpark ? "✓" : "—")
             ]);
             (string, string)[] range = german
@@ -93,7 +95,8 @@
                 [
                     (Text["HourAngleEast"], Number(limits.HourAngleLimitEastDegrees)),
                     (Text["HourAngleWest"], Number(limits.HourAngleLimitWestDegrees)),
-                    (Text["TrackingLimit"], Number(slot.LimitActions.TrackingLimitDegrees))
+                    (Text["TrackingLimit"], Number(slot.LimitActions.TrackingLimitDegrees)),
+                    (Text["GotoSide"], Text["GotoSide" + limits.GotoSideNearMeridian])
                 ]
                 :
                 [

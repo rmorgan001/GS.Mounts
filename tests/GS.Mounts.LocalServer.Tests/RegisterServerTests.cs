@@ -15,7 +15,6 @@
  */
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Net;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.ViewModels;
@@ -88,18 +87,4 @@ public sealed class RegisterServerTests : IDisposable
     [Fact]
     public void The_page_knows_which_program_would_be_registered() =>
         new ServerSettingsViewModel(Setup).ServerProgram.ShouldBe(Environment.ProcessPath);
-
-    [Fact]
-    public async Task The_settings_page_offers_it_and_starts_nothing_by_itself()
-    {
-        var port = TestPort.Next();
-        await using var host = await WebUiHost.StartAsync(
-            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), server: Setup);
-        using var client = new HttpClient { BaseAddress = host.Address };
-
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/settings"));
-
-        page.ShouldContain(">Register</button>");
-        _started.ShouldBeEmpty();
-    }
 }

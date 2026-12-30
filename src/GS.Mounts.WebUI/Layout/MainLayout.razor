@@ -7,6 +7,7 @@
 @inject IStringLocalizer<Strings> Text
 @using Microsoft.AspNetCore.Components.Sections
 @using GS.Mounts.Abstractions
+@using GS.Mounts.Abstractions.Settings
 
 <div class="shell">
     <DataBanner />
@@ -46,37 +47,63 @@
                     <span class="open"><MenuIcon Name="expand" /></span>
                 </button>
             </div>
-            <NavLink href="" Match="NavLinkMatch.All" title="@Text["Overview"]">
-                <MenuIcon Name="overview" /><span class="label">@Text["Overview"]</span>
-            </NavLink>
-            @foreach (var slot in Directory.Overview())
+            @{
+                // Read once for each drawing, so that the mounts drawn are those the rule was worked out from.
+                var mounts = Directory.Overview();
+                var shown = MenuItems.Shown(_settings?.Server, mounts);
+            }
+            @if (shown.Contains(MenuItems.Overview))
             {
-                var mount = Text["Mount", slot.Slot].Value;
-                var title = SlotLabel.OwnName(slot.Slot, slot.DisplayName) is { } named ? $"{mount}: {named}" : mount;
-                <NavLink class="slot" href="@($"mount/{slot.Slot}")" title="@title" aria-label="@title">
+                <NavLink href="" Match="NavLinkMatch.All" data-menu="@MenuItems.Overview" title="@Text["Overview"]">
+                    <MenuIcon Name="overview" /><span class="label">@Text["Overview"]</span>
+                </NavLink>
+            }
+            @foreach (var slot in mounts.Where(m => shown.Contains(MenuItems.Mount(m.Slot))))
+            {
+                var title = SlotLabel.Titled(Text["Mount", slot.Slot], slot.Slot, slot.DisplayName);
+                <NavLink @key="slot.Slot" class="slot" href="@($"mount/{slot.Slot}")"
+                         data-menu="@MenuItems.Mount(slot.Slot)" title="@title" aria-label="@title">
                     <span class="picture"><MenuIcon Name="mount" /><b class="number@(slot.Link != GS.Mounts.Core.Domain.LinkState.Disconnected ? " connected" : "")">@slot.Slot</b><SlotAlertDot Slot="slot.Slot" /></span>
                     <span class="label"><SlotName Slot="slot.Slot" Row="slot" /></span>
                 </NavLink>
             }
-            <NavLink class="more" href="sites" title="@Text["Sites"]">
-                <MenuIcon Name="sites" /><span class="label">@Text["Sites"]</span>
-            </NavLink>
-            <NavLink href="settings" title="@Text["Settings"]">
+            @if (shown.Contains(MenuItems.Sites))
+            {
+                <NavLink class="more" href="sites" data-menu="@MenuItems.Sites" title="@Text["Sites"]">
+                    <MenuIcon Name="sites" /><span class="label">@Text["Sites"]</span>
+                </NavLink>
+            }
+            @* Never hidden: it is the way back to what is. The gap under the mounts is above it when Sites is not. *@
+            <NavLink class="@(shown.Contains(MenuItems.Sites) ? null : "more")" href="settings" data-menu="@MenuItems.Settings"
+                     title="@Text["Settings"]">
                 <MenuIcon Name="settings" /><span class="label">@Text["Settings"]</span>
             </NavLink>
-            <NoticeMenuEntry />
-            <NavLink href="logs" title="@Text["Logs"]">
-                <MenuIcon Name="logs" /><span class="label">@Text["Logs"]</span>
-            </NavLink>
-            <a class="support" href="https://greenswamp.org/support" target="_blank" rel="noopener noreferrer"
-               title="@Text["SupportPageTip"]" aria-label="@Text["SupportPage"]">
-                <MenuIcon Name="support" /><span class="label">@Text["SupportPage"]</span>
-            </a>
+            @if (shown.Contains(MenuItems.Notices))
+            {
+                <NoticeMenuEntry />
+            }
+            @if (shown.Contains(MenuItems.Logs))
+            {
+                <NavLink href="logs" data-menu="@MenuItems.Logs" title="@Text["Logs"]">
+                    <MenuIcon Name="logs" /><span class="label">@Text["Logs"]</span>
+                </NavLink>
+            }
+            @if (shown.Contains(MenuItems.Support))
+            {
+                <a class="support" href="https://greenswamp.org/support" target="_blank" rel="noopener noreferrer"
+                   data-menu="@MenuItems.Support" title="@Text["SupportPageTip"]" aria-label="@Text["SupportPage"]">
+                    <MenuIcon Name="support" /><span class="label">@Text["SupportPage"]</span>
+                </a>
+            }
             @* As in GS Test Harness: donations for the project, at the foot; just the heart while the menu is folded. *@
-            <a class="donate" href="https://www.gofundme.com/f/green-swamp-server" target="_blank" rel="noopener noreferrer"
-               title="@Text["SupportGoFundMeTip"]" aria-label="@Text["SupportGoFundMe"]">
-                <MenuIcon Name="heart" /><span class="label">@Text["SupportGoFundMe"]</span>
-            </a>
+            @if (shown.Contains(MenuItems.Donation))
+            {
+                <a class="donate" href="https://www.gofundme.com/f/green-swamp-server" target="_blank"
+                   rel="noopener noreferrer" data-menu="@MenuItems.Donation" title="@Text["SupportGoFundMeTip"]"
+                   aria-label="@Text["SupportGoFundMe"]">
+                    <MenuIcon Name="heart" /><span class="label">@Text["SupportGoFundMe"]</span>
+                </a>
+            }
         </nav>
         <div class="page">
             <CascadingValue Value="_notices" IsFixed="true">
@@ -105,16 +132,25 @@
 
     private GS.Mounts.Abstractions.Monitoring.IMonitor? _monitor;
 
+    // Null where the pages are served without them: nothing is hidden then.
+    private ISettingsService? _settings;
+
     protected override void OnInitialized()
     {
         // Which page the person is on, for the monitor only: a move between pages changes nothing.
         _monitor = Services.GetService(typeof(GS.Mounts.Abstractions.Monitoring.IMonitor)) as GS.Mounts.Abstractions.Monitoring.IMonitor;
         Navigation.LocationChanged += Moved;
+        _settings = Services.GetService(typeof(ISettingsService)) as ISettingsService;
+        if (_settings is not null) _settings.ServerChanged += Saved;
     }
+
+    // What the menu hides may have changed: every open window follows a save at once.
+    private void Saved(object? sender, EventArgs e) => _ = InvokeAsync(StateHasChanged);
 
     private readonly CancellationTokenSource _closed = new();
 
-    // The menu's number badges show which mounts are connected, so the menu looks again now and then.
+    // The menu's number badges show which mounts are connected, and a hidden mount is there only while it is, so the
+    // menu looks again now and then.
     protected override void OnAfterRender(bool firstRender)
     {
         if (firstRender) _ = KeepCurrent();
@@ -139,6 +175,7 @@
     public void Dispose()
     {
         Navigation.LocationChanged -= Moved;
+        if (_settings is not null) _settings.ServerChanged -= Saved;
         _closed.Cancel();
         _closed.Dispose();
     }

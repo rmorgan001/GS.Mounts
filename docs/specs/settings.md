@@ -11,7 +11,13 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
 - ASCOM Profile stores only the Chooser registration/description per ProgID, nothing else.
 
 ## Structure
-- Root: schemaVersion (int), server { language, kestrelPort, lanEnabled, accessCodeHash, logging }, slots [ ... ].
+- Root: schemaVersion (int), server { language, kestrelPort, lanEnabled, accessCodeHash, logging,
+  hiddenMenuItems }, slots [ ... ].
+- hiddenMenuItems (added 2026-12-29): the items of the left menu that are hidden, empty by default: "overview",
+  "mount1" to "mount6", "sites", "notices", "logs", "support", "donation". A name not known, and "settings", hide
+  nothing, without a message, and are kept when the file is written, so that a name from a newer version survives an
+  older one. Letter case is ignored. A list that cannot be read (null, or not a list) becomes empty, and an entry
+  that is not text is dropped, each with the usual message; a null entry is kept and ignored.
 - Each slot: slot, driverId, displayName, transport { kind, usb { vid, pid, serial }, fallbackPort, baud, udp },
   pollIntervalActiveMs, pollIntervalIdleMs, site, park, limits, guideRates, allowRawCommands, controlMode,
   driverSettings { driver-owned, own version }.
@@ -64,6 +70,31 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   keeps it as it is, like any field it does not know. A list that is not one is reset to empty, and an entry that
   cannot be read is removed, each alone and logged: the rest of `pec` is kept. A reason this build does not know is
   taken out of its entry, which then claims none.
+- `limits.gotoSideNearMeridian`, `limits.keepSideMaxMoveDegrees` and `limitActions.trackingLimitMarginMinutes` (added
+  2026-12-29, with no new schema version; [goto-side.md](goto-side.md)): which side of the pier a GoTo near the
+  meridian takes (`keepCurrent`, `normal`, `normalKeepSmall`, `shortest`), the move across the sky that keeps the side
+  (0.5 to 15 degrees), and the minutes of tracking a GoTo wants before the tracking limit (0 to 60, 0 for none). A file
+  without them reads as `keepCurrent`, 5 and 10, with nothing said. A version that does not know them keeps them as they
+  are, like any field it does not know. An option this version does not know, or a number out of range, is reset to its
+  default alone and logged: the rest of the slot is kept. A change applies to a connected mount's next GoTo.
+- The built-in park position, Default (added 2026-12-29): it is worked out for the mount and never saved, so no park
+  position is saved under its name, in any letter case. `park.name` null is Default; a limit or the watchdog holds the
+  word `Default`. A save that brings a position of that name gives it the lowest free number (`Default1` and so on),
+  and what names it by the same spelling follows; a save in which a limit or the watchdog spells it otherwise is
+  refused, as for any position that is not saved. Set park here, and ASCOM `SetPark`, write over the chosen position;
+  with Default chosen they save a new numbered one and choose it. A park at Default, by a limit or by name too, is
+  saved as `park.name` null.
+- Reading an old file does the same (added 2026-12-29): a position saved as "Default", in any letter case, becomes the
+  lowest free `DefaultN`, at the same angles. The chosen position, a limit and the watchdog follow if they spell the
+  name as it does, and a mount parked there stays parked. A chosen name that matches none of them reads as null. A
+  limit or the watchdog that spells it otherwise, or whose "Default" could not be read, is reset as for any position
+  that is not saved. Each new name is said in a message at load, without marking the mount as reset. The file is not
+  marked as migrated: it holds the new names from the next save, and until then reading it again gives the same names
+  and the same message. The first start of a new version saves the file, so the message is normally said once.
+  Settings put back at a change of version, and a wizard's draft, are read the same way.
+- A version before this one does not know `Default` for a limit or the watchdog (2026-12-29): it takes it for a position
+  that is not saved, resets it when it reads the file, and says so. For a limit that puts all of `limitActions` back to
+  its defaults, which stop tracking.
 - Park and home angles are within 360 degrees; a park position needs its angles; baud is 1200 to 921600. A chosen
   park name that is not saved is allowed and said at load.
 - A driver value that cannot be read is reset alone, the rest of the driver's settings kept.
@@ -122,6 +153,24 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   lockedWhileConnected) rendered by one generic editor. WebUI never references driver projects.
 - MountApiN changes only the live session, not saved settings (except control mode if allowed).
 - Phase 1b: "Import from GSServer" button copies site, park positions, guide rates, port, limits into a slot.
+- **Developer tools (SPEC.md section 14.1.5), changed 2026-12-29 at the owner's word:** they are on the Developer card
+  of /settings, not in the tray's Support menu: the tick, the test notices, a typed support folder, the recent
+  folders, simulate all, and use my own data. A choice is for the next start; the page restarts nothing and asks for
+  nothing. The folder is typed or pasted, as a web page has no folder chooser that gives the server a path. The tray
+  keeps only Use my own data, with its Restart now? question, so that there is a way back when the pages do not work.
+  It shows whether the tick is on or not, and now for simulation alone too.
+- **Menu Items (asked for by the owner, 2026-12-29):** a card of /settings, between the notices and the updates, with
+  a tick for each item of the left menu, in the menu's order: Overview, the six mounts, Sites, Notices, Logs, Support
+  and Donation (the menu's "Support on GoFundMe"). Settings is not on it and is always in the menu. A tick means
+  shown, and every box starts ticked, while the stored list, hiddenMenuItems (see Structure), is of the hidden items:
+  an older file shows everything. Saved with the page's Save, for the whole server; only the boxes changed on that
+  page are laid over the list saved at that moment, and open windows follow without a reload.
+  - A hidden mount is in the menu while its link is not Disconnected, so a failing link does not take it away. It
+    leaves when it is disconnected, by hand or because the server gave up recovering the link.
+  - Only the left menu changes: it is for room, not access. A hidden page opens by its address, from links and from
+    tours; a hidden mount goes on working and stays on the Overview page, in the ASCOM Chooser and on the phone pages;
+    the tray menu and STOP ALL MOUNTS are as before. A tour leaves out only a step that points at a hidden item.
+  - The names, the order and the rule are in one place, GS.Mounts.Abstractions.Ui.MenuItems.
 
 ## Tests
 - tests/GS.Mounts.Infrastructure.Tests/SettingsFixtures/v1.json, v2.json, ... one sample file per released schema

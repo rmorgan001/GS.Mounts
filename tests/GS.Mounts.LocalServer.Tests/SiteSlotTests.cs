@@ -67,6 +67,28 @@ public sealed class SiteSlotTests : IDisposable
     private SlotSetupViewModel Setup(int slot = 1) =>
         new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), slot, _h.Sites);
 
+    // What a program's push saved: the slot's own copy, and the saved site it used before.
+    [Fact]
+    public void A_site_typed_again_with_the_same_values_keeps_the_site_it_came_from()
+    {
+        var pushed = SlotSite.Of(new CustomSite { LatitudeDeg = 48, LongitudeDeg = 11, ElevationM = 500 }) with
+        {
+            SiteBefore = Garden
+        };
+        _h.Configure(1, s => s with { Site = pushed });
+        var view = Setup();
+
+        view.Latitude = "48.0";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).Site.ShouldBe(pushed);
+
+        view.Latitude = "49";
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).Site!.SiteBefore.ShouldBeNull();
+    }
+
     // ---- Linked slots ----------------------------------------------------------------------------------
 
     [Fact]
@@ -81,9 +103,11 @@ public sealed class SiteSlotTests : IDisposable
 
         _h.Sites.Update(id, new SiteInput("Garden", 49, 12, 510));
 
-        telescope.SiteLatitude.ShouldBe(49);
+        // A poll that is taking up a change at that moment takes this one up too, a moment later.
+        SessionHarness.Until(() => telescope.SiteLatitude == 49, "the site's new values");
         telescope.SiteElevation.ShouldBe(510);
-        _h.Slots[2].Mount.Options.Site.ShouldBe(new ObservingSite(49, 12, 510));
+        var site = new ObservingSite(49, 12, 510);
+        SessionHarness.Until(() => _h.Slots[2].Mount.Options.Site == site, "the new values in the other slot");
     }
 
     [Fact]
@@ -145,12 +169,15 @@ public sealed class SiteSlotTests : IDisposable
         telescope.SiteLatitude.ShouldBe(48);
         var site = _h.Settings.GetSlot(1).Site!;
         site.Mode.ShouldBe(SiteMode.Custom);
-        site.Custom!.ShouldBe(new CustomSite
+        PushedSiteName.Is(site.Custom!.Name).ShouldBeTrue(site.Custom.Name);
+        site.Custom.ShouldBe(new CustomSite
         {
-            Name = "Garden", LatitudeDeg = 48, LongitudeDeg = 13, ElevationM = 500
+            Name = site.Custom.Name, LatitudeDeg = 48, LongitudeDeg = 13, ElevationM = 500
         });
+        site.SiteBefore.ShouldBe(id);
         _h.Sites.Get(id)!.LongitudeDeg.ShouldBe(11); // the shared site is not the client's to change
-        Directory.Panel(1).Read().SiteChangedBy.ShouldNotBeNull().ShouldContain("ASCOM client");
+        _h.Slots[1].SitePushes.Standing!.ClientName.ShouldStartWith("ASCOM client");
+        Directory.Panel(1).Read().SitePush.ShouldNotBeNull().Client.ShouldStartWith("ASCOM client");
     }
 
     [Fact]
@@ -163,8 +190,8 @@ public sealed class SiteSlotTests : IDisposable
 
         telescope.SiteLatitude.ShouldBe(52);
         telescope.SiteElevation.ShouldBe(80);
-        // It was the slot's own already, so there is nothing to tell.
-        Directory.Panel(1).Read().SiteChangedBy.ShouldBeNull();
+        // It was the slot's own already, and is told of all the same.
+        _h.Slots[1].SitePushes.Standing.ShouldNotBeNull();
     }
 
     // Applications often write the site on connecting; writing what is there already changes nothing.
@@ -193,7 +220,7 @@ public sealed class SiteSlotTests : IDisposable
         telescope.SiteElevation = 519;
 
         _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(id));
-        Directory.Panel(1).Read().SiteChangedBy.ShouldBeNull();
+        _h.Slots[1].SitePushes.Standing.ShouldBeNull();
     }
 
     [Theory]
@@ -306,6 +333,21 @@ public sealed class SiteSlotTests : IDisposable
 
         view.ErrorMessage.ShouldNotBeNull().ShouldContain("name");
         _h.Sites.GetAll().Count.ShouldBe(1);
+    }
+
+    // A program's push named the copy, and its user has saved that once already.
+    [Fact]
+    public void A_pushed_name_that_is_taken_is_saved_with_a_number()
+    {
+        const string pushed = "Site (12-29 16-42-05)";
+        _h.Sites.Create(new SiteInput(pushed, 48, 11, 500));
+        var view = Setup();
+        view.SiteName = pushed;
+
+        view.SaveAsNewSite().ShouldBeTrue(view.ErrorMessage);
+
+        var made = _h.Sites.GetAll().Single(s => s.Name == $"{pushed} (2)");
+        _h.Settings.GetSlot(1).Site.ShouldBe(SlotSite.LinkedTo(made.Id));
     }
 
     [Fact]

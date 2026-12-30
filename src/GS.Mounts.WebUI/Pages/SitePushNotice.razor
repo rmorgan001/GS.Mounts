@@ -1,0 +1,50 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using System.Globalization
+
+@* A program changed the mount's site. The level is that of its alert, for the moment before that is raised. *@
+<Notice Level="@(Push.LinkedTo is null ? AlertSeverity.Warning : AlertSeverity.Info)" Of="@($"mount{Slot}.site")" About="@(Push.Message)">
+    <p>@(Push.LinkedTo is { } site ? Text["SitePushMatched", Push.Client, site] : Text["SiteChangedBy", Push.Client, Push.Name])</p>
+    @if (Push.Warnings.MovedKm is { } km)
+    {
+        <p>@Text["SitePushFar", km]</p>
+    }
+    @if (Push.Warnings.Zero)
+    {
+        <p>@Text["SitePushZero"]</p>
+    }
+    @if (Push.Warnings.SuggestedLongitude is { } meant)
+    {
+        <p>@Text["SitePushSign", meant.ToString("0.0", CultureInfo.CurrentCulture)]</p>
+    }
+    <p>@Text["SitePushStop", Text["AllowClientSite"].Value]</p>
+    @if (Push.GoBackTo is { } saved)
+    {
+        <div class="row">
+            <button type="button" disabled="@(Push.Bar != SiteGoBackBar.None)" @onclick="GoBack" title="@Hint(saved)">@Text["SiteGoBack"]</button>
+        </div>
+    }
+</Notice>
+
+@code {
+    /// <summary>The mount's number.</summary>
+    [Parameter, EditorRequired]
+    public int Slot { get; set; }
+
+    /// <summary>What the program did to its site.</summary>
+    [Parameter, EditorRequired]
+    public SitePushView Push { get; set; } = default!;
+
+    /// <summary>Links the mount to its saved site again.</summary>
+    [Parameter, EditorRequired]
+    public EventCallback GoBack { get; set; }
+
+    // What the button does, or why it is off.
+    private string Hint(string saved) => Push.Bar switch
+    {
+        SiteGoBackBar.Slewing => Text["HintSiteGoBackSlewing"],
+        SiteGoBackBar.Parked => Text["HintSiteGoBackParked"],
+        SiteGoBackBar.DriftAlignment => Text["HintSiteGoBackDrift"],
+        _ => Text["HintSiteGoBack", saved]
+    };
+}

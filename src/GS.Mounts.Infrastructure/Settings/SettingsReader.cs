@@ -18,6 +18,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
 
 namespace GS.Mounts.Infrastructure.Settings;
 
@@ -130,8 +131,10 @@ internal sealed class SettingsReader(
                 ? positions.FirstOrDefault(p => Text((p as JsonObject)?["name"]) == at)
                 : null;
         var was = Saved()?.DeepClone();
-        var slot = Usable(node, name, check ?? SettingsValidator.Check, () => new SlotSettings { Slot = number },
-            messages, dropped);
+        var savedDefault = HoldsSavedDefault(node);
+        var slot = Usable(node, name,
+            s => (check ?? SettingsValidator.Check)(s).Concat(NamingNoSavedDefault(s, savedDefault)),
+            () => new SlotSettings { Slot = number }, messages, dropped);
         // Parked at a position that reading has taken away or changed (a number it could not read is dropped alone,
         // which leaves other angles): connecting would write the mount type's default park position, or the changed
         // one, into a mount that stands somewhere else.
@@ -145,13 +148,63 @@ internal sealed class SettingsReader(
                          + ". Check where the mount stands before moving it.");
             slot = slot with { Park = slot.Park with { AtPark = false } };
         }
-        // Allowed, but parking would go to the mount type's own position with nothing said.
-        if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && park.Positions.All(p => p.Name != chosen))
-            messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at its mount "
-                         + "type's default until another is chosen");
-        return Driver(node["driverId"]) is { } driver && slot.IsConfigured
-            ? DriverValues.Repair(slot, driver, name, messages)
-            : slot;
+        // Allowed, but parking would go to the mount type's own position with nothing said. Default is that position.
+        if (slot.Park is { Name: { } chosen, Positions.Count: > 0 } park && !DefaultPark.Is(chosen)
+            && park.Positions.All(p => p.Name != chosen))
+            messages.Add($"The chosen park position of {name}, {chosen}, is not a saved one: it parks at Default "
+                         + "until another is chosen");
+        if (Driver(node["driverId"]) is { } driver && slot.IsConfigured)
+            slot = DriverValues.Repair(slot, driver, name, messages);
+        // Last: whether the mount is parked was judged above by the names as the file has them.
+        return Settled(slot, name, messages);
+    }
+
+    // The file has a position saved under the built-in one's name, before reading takes out what it cannot use.
+    private static bool HoldsSavedDefault(JsonObject node) =>
+        ((node["park"] as JsonObject)?["positions"] as JsonArray ?? [])
+        .Any(p => DefaultPark.Is(Text((p as JsonObject)?["name"])));
+
+    /// <summary>
+    /// A limit or the watchdog that names Default, in settings that hold a saved position of that name, and names none
+    /// of those positions by its exact spelling. Such settings are from before the name was the built-in one's, when a
+    /// limit that named no position only stopped: it must not start to slew the mount there by itself. To be asked
+    /// before <see cref="DefaultPark.Settle"/>, which would take the name as the built-in one's. In settings with no
+    /// such position the name is the built-in one's.
+    /// </summary>
+    /// <param name="slot">The slot, in which a file may have left null what is not to be null.</param>
+    /// <param name="savedDefault">
+    /// Whether the settings held such a position; null to go by the slot, if nothing has been taken out of it.
+    /// </param>
+    public static IEnumerable<SettingsProblem> NamingNoSavedDefault(SlotSettings slot, bool? savedDefault = null)
+    {
+        var positions = slot.Park?.Positions ?? [];
+        if (!(savedDefault ?? positions.Any(p => DefaultPark.Is(p?.Name)))) yield break;
+        bool Lost(string? name) => DefaultPark.Is(name) && positions.All(p => p?.Name != name);
+        // As the validator says it of any other name.
+        if (slot.LimitActions is { Meridian: LimitAction.Park, MeridianPark: var meridian } && Lost(meridian))
+            yield return new("limitActions.meridianPark",
+                $"The meridian limit parks at {meridian}, which is not a saved park position");
+        if (slot.LimitActions is { Horizon: LimitAction.Park, HorizonPark: var horizon } && Lost(horizon))
+            yield return new("limitActions.horizonPark",
+                $"The horizon limit parks at {horizon}, which is not a saved park position");
+        if (slot.Watchdog is { ParkName: var parkName } && Lost(parkName))
+            yield return new("watchdog.parkName",
+                $"The watchdog parks at {parkName}, which is not a saved park position");
+    }
+
+    // The slot with no saved position under the built-in one's name, saying what each is called now.
+    private static SlotSettings Settled(SlotSettings slot, string name, List<string> messages)
+    {
+        var settled = DefaultPark.Settle(slot);
+        foreach (var (was, now) in slot.Park.Positions.Zip(settled.Park.Positions))
+        {
+            // Not begun with the mount's name, which would mark the mount as reset (SettingsService.ResetSlots).
+            if (now.Name != was.Name)
+                messages.Add($"The saved park position {was.Name} of {name} is now called {now.Name}: "
+                             + $"{DefaultPark.Name} is the name of the built-in park position. Its angles are "
+                             + "unchanged");
+        }
+        return settled;
     }
 
     // Removes whatever cannot be read or used, one value at a time, until what is left can be. That the whole is reset

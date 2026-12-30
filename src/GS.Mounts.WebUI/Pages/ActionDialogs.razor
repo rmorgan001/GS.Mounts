@@ -10,11 +10,16 @@
         <div class="confirm goto-dialog" role="dialog" aria-modal="true" aria-label="@Text["GoTo"]">
             <h3>@Text["GoTo"] <small>@Text["Mount", Slot]</small></h3>
             <FieldHelp About="@(Text["RightAscension"])" Note="@Text["TipGoToRa"]">
-                <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" /></label>
+                <label>@Text["RightAscension"] (h) <input @ref="_goToFirst" @bind="View.TargetRightAscension" @bind:event="oninput" @bind:after="View.ClearError" /></label>
             </FieldHelp>
             <FieldHelp About="@(Text["Declination"])" Note="@Text["TipGoToDec"]">
-                <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" /></label>
+                <label>@Text["Declination"] (°) <input @bind="View.TargetDeclination" @bind:event="oninput" @bind:after="View.ClearError" /></label>
             </FieldHelp>
+            @* A refusal stands in its place until a box is changed: it may be for the same reason. *@
+            @if (View.State.Mode == AlignmentMode.GermanPolar && View.ErrorMessage is null)
+            {
+                <GoToSideLine View="View" />
+            }
             @if (View.ErrorMessage is { } refused)
             {
                 <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>
@@ -36,6 +41,12 @@
 @if (View.ReSyncOpen)
 {
     <ReSyncDialog View="View" Slot="Slot" />
+}
+
+@* Not for a slot that has become another mount meanwhile, where it could do nothing. *@
+@if (View.MeridianTestOpen && View.State.MeridianTest)
+{
+    <MeridianTestDialog View="View" Slot="Slot" />
 }
 
 <AutoHomeResultDialog View="View" Slot="Slot" />

@@ -42,7 +42,7 @@ public enum AlertKind
 /// <param name="Severity">The usual severity.</param>
 /// <param name="Kind">Condition or event.</param>
 /// <param name="Impact">How it colours the mount.</param>
-/// <param name="UntilAcknowledged">An event that colours until read, rather than for a while.</param>
+/// <param name="UntilAcknowledged">An event that colours until it is read or has ended, rather than for a while.</param>
 public sealed record AlertDefinition(
     string Pattern, AlertSeverity Severity, AlertKind Kind, HealthImpact Impact, bool UntilAcknowledged = false);
 
@@ -94,6 +94,7 @@ public static class AlertCatalog
         new("slot{n}.link.errors", AlertSeverity.Warning, Event, None),
         new("slot{n}.connect", AlertSeverity.Error, Condition, None),
         new("slot{n}.stale", AlertSeverity.Warning, Condition, None),
+        new("slot{n}.meridian.flipOverdue", AlertSeverity.Warning, Condition, None),
         new("slot{n}.pollrate", AlertSeverity.Warning, Condition, None),
         new("slot{n}.adapter", AlertSeverity.Warning, Condition, None),
         new("slot{n}.site.missing", AlertSeverity.Warning, Condition, None),
@@ -103,6 +104,7 @@ public static class AlertCatalog
         new("slot{n}.pec.files", AlertSeverity.Warning, Event, None),
         // Only to be read.
         new("slot{n}.site.hemisphere", AlertSeverity.Warning, Event, None),
+        new("slot{n}.site.matched", AlertSeverity.Info, Event, None),
         new("slot{n}.autohome", AlertSeverity.Info, Event, None),
         new("slot{n}.woke", AlertSeverity.Info, Event, None),
         new("slot{n}.park.done", AlertSeverity.Info, Event, None),
@@ -165,6 +167,8 @@ public static class AlertCatalog
     public static string PulseRejected(int slot) => $"slot{slot}.pulse.rejected";
     /// <summary>The key: site changed.</summary>
     public static string SiteChanged(int slot) => $"slot{slot}.site.changed";
+    /// <summary>The key: a client changed the site to one that is saved, which the mount now uses.</summary>
+    public static string SiteMatched(int slot) => $"slot{slot}.site.matched";
     /// <summary>The key: site missing.</summary>
     public static string SiteMissing(int slot) => $"slot{slot}.site.missing";
     /// <summary>The key: the pointing model's files could not be written.</summary>
@@ -193,6 +197,8 @@ public static class AlertCatalog
     public static string Motion(int slot) => $"slot{slot}.motion";
     /// <summary>The key: supply voltage.</summary>
     public static string Voltage(int slot) => $"slot{slot}.voltage";
+    /// <summary>The key: the meridian limit is near and nothing has asked for a flip.</summary>
+    public static string FlipOverdue(int slot) => $"slot{slot}.meridian.flipOverdue";
     /// <summary>The key: stale.</summary>
     public static string Stale(int slot) => $"slot{slot}.stale";
     /// <summary>The key: auto home.</summary>

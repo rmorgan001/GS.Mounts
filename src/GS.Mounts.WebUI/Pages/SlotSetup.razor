@@ -330,7 +330,7 @@ else
                     </FieldHelp>
                     <div class="row"><button type="button" @onclick="SaveAsNewSite" title="@Text["HintSaveNewSite"]">@Text["SaveAsNewSite"]</button></div>
                 }
-                <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]">
+                <FieldHelp About="@(Text["AllowClientSite"])" Note="@Text["TipAllowClientSite"]" Link="sites">
                     <label class="check"><input type="checkbox" @bind="_view.AllowClientSiteChanges" /> @Text["AllowClientSite"]</label>
                 </FieldHelp>
             </section>
@@ -526,7 +526,7 @@ else
                 </FieldHelp>
                 <FieldHelp About="@(Text["HourAngleEast"])" Note="@Text["TipHourAngleEast"]">
                     <label>@Text["HourAngleEast"]
-                        <select @bind="_view.HourAngleEast">
+                        <select name="HourAngleEast" @bind="_view.HourAngleEast">
                             @foreach (var degrees in _view.FlipAngleChoices(_view.HourAngleEast))
                             {
                                 <option value="@degrees">@degrees°</option>
@@ -544,6 +544,34 @@ else
                         </select>
                     </label>
                 </FieldHelp>
+                @if (_view.German)
+                {
+                    <FieldHelp About="@(Text["GotoSide"])" Note="@Text["TipGotoSide"]" Link="goto-side">
+                        <label class="long-choice">@Text["GotoSide"]
+                            <select name="GotoSide" @bind="_view.GotoSide" disabled="@_view.NoFlipAngles">
+                                @foreach (var side in SlotSetupViewModel.GotoSides)
+                                {
+                                    <option value="@side">@Text["GotoSide" + side]</option>
+                                }
+                            </select>
+                        </label>
+                    </FieldHelp>
+                    <p class="setting-note" data-note="goto-side">@Text["GotoSideAbout" + _view.GotoSide, _view.KeepSideMoveNamed]</p>
+                    @if (_view.KeepSideMoveUsed)
+                    {
+                        <FieldHelp About="@(Text["KeepSideMove"])" Note="@Text["TipKeepSideMove"]" Link="goto-side">
+                            <label>@Text["KeepSideMove"]
+                                <input name="KeepSideMove" inputmode="decimal" @bind="_view.KeepSideMove"
+                                       disabled="@_view.NoFlipAngles" />
+                            </label>
+                        </FieldHelp>
+                    }
+                    <p class="setting-note" data-note="goto-side-applies">
+                        @(_view.NoFlipAngles
+                            ? Text["GotoSideAppliesNowhere"]
+                            : Text["GotoSideApplies", _view.HourAngleEast, _view.HourAngleWest])
+                    </p>
+                }
                 <FieldHelp About="@(Text["SyncLimitOn"])" Note="@Text["TipSyncLimitOn"]">
                     <label class="check"><input type="checkbox" @bind="_view.SyncLimitOn" /> @Text["SyncLimitOn"]</label>
                 </FieldHelp>
@@ -578,6 +606,14 @@ else
                         </select>
                     </label>
                 </FieldHelp>
+                @if (_view.German)
+                {
+                    <FieldHelp About="@(Text["TrackingMargin"])" Note="@Text["TipTrackingMargin"]" Link="goto-side">
+                        <label>@Text["TrackingMargin"]
+                            <input name="TrackingMargin" inputmode="decimal" @bind="_view.TrackingMargin" />
+                        </label>
+                    </FieldHelp>
+                }
                 @AtLimit("MeridianAction", _view.MeridianAction, v => _view.MeridianAction = v, _view.MeridianPark, v => _view.MeridianPark = v)
                 @AtLimit("HorizonAction", _view.HorizonAction, v => _view.HorizonAction = v, _view.HorizonPark, v => _view.HorizonPark = v)
                 <FieldHelp About="@(Text["HorizonLimitsSlews"])" Note="@Text["TipHorizonLimitsSlews"]">
@@ -732,28 +768,28 @@ else
                         <select @bind="_view.WatchdogAction">
                             @foreach (var action in Enum.GetValues<GoneAction>())
                             {
-                                <option value="@action" disabled="@(action == GoneAction.Park && _view.ParkNames.Count == 0)">@Text["WatchdogAction" + action]</option>
+                                <option value="@action">@Text["WatchdogAction" + action]</option>
                             }
                         </select>
                     </label>
                 </FieldHelp>
-                @if (_view.WatchdogAction == GoneAction.Park && _view.ParkNames.Count == 0)
-                {
-                    <p class="note" data-watchdog="nopark">@Text["WatchdogNoParkPosition"]</p>
-                }
-                else if (_view.WatchdogAction == GoneAction.Park)
+                @if (_view.WatchdogAction == GoneAction.Park)
                 {
                     <FieldHelp About="@(Text["WatchdogParkAt"])" Note="@Text["TipWatchdogParkAt"]">
                         <label>@Text["WatchdogParkAt"]
                             <select @bind="_view.WatchdogPark">
                                 <option value="">@Text["WatchdogParkSelected"]</option>
-                                @foreach (var name in _view.ParkNames)
+                                @foreach (var choice in _view.ParkChoices)
                                 {
-                                    <option value="@name">@name</option>
+                                    <option value="@choice.Name">@ParkText.Label(choice)</option>
                                 }
                             </select>
                         </label>
                     </FieldHelp>
+                    @if (_view.ParkNames.Count == 0 && _view.WatchdogPark.Length == 0)
+                    {
+                        <p class="note" data-watchdog="nopark">@Text["WatchdogNoParkPosition"]</p>
+                    }
                 }
                 <FieldHelp About="@(Text["WatchdogWarnMinutes"])" Note="@Text["TipWatchdogWarnMinutes"]">
                     <label>@Text["WatchdogWarnMinutes"] <input inputmode="numeric" @bind="_view.WatchdogWarn" /></label>
@@ -858,9 +894,9 @@ else
                 <label>@Text["LimitParkAt"]
                     <select name="@(key)Park" value="@park" @onchange="e => parkChosen(e.Value?.ToString() ?? string.Empty)">
                         <option value="">@Text["LimitChoosePark"]</option>
-                        @foreach (var name in _view!.ParkNames)
+                        @foreach (var choice in _view!.ParkChoices)
                         {
-                            <option value="@name">@name</option>
+                            <option value="@choice.Name">@ParkText.Label(choice)</option>
                         }
                     </select>
                 </label>

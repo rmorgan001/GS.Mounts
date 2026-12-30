@@ -52,6 +52,7 @@ public sealed class SettingsFiles(
                 Site = SlotSite.Of(CustomSite.From(place) with { Horizon = sites.Get(id)?.Horizon })
             };
         }
+        saved = saved with { Site = WithoutSiteBefore(saved.Site) };
         var file = new JsonObject
         {
             ["type"] = MountType, ["version"] = Version, ["slot"] = SettingsJson.ToNode(saved)
@@ -75,12 +76,18 @@ public sealed class SettingsFiles(
         UiLog.Write(monitor, slot, "ImportSlotFile");
     }
 
+    // The file as it is to be saved whole: a position saved as Default has a number, by the file's own names. Private,
+    // so that an import onto a mount's own positions cannot be given it in place of ReadSlotOnto.
+    private SlotSettings ReadSlot(int slot, string json) => DefaultPark.Settle(ReadSlotOnto(slot, json));
+
     /// <summary>
-    /// Reads a mount's file as that mount's settings, checked as an import would, with nothing saved. A saved
-    /// site the file names is linked if the place is the same.
+    /// Reads a mount's file as that mount's settings, checked as an import would, with nothing saved, for an import that
+    /// adds its positions to that mount's own. A saved site the file names is linked if the place is the same. A
+    /// position saved as Default still has that name: which number it takes depends on where the mount has its own, and
+    /// only the import knows the angles the file's are saved at there. It is not to be saved as it is.
     /// </summary>
     /// <exception cref="SettingsException">The file cannot be used.</exception>
-    public SlotSettings ReadSlot(int slot, string json)
+    public SlotSettings ReadSlotOnto(int slot, string json)
     {
         var file = Opened(json, MountType, "The file does not hold a mount's settings: it is not a mount file");
         // The slot it was written from does not matter, and a file written by hand may leave it out.
@@ -91,11 +98,15 @@ public sealed class SettingsFiles(
         }
         var read = Held<SlotSettings>(file, "slot") with { Slot = slot };
         if (read.Park is null) throw new SettingsException("The file's park settings are missing");
-        Require(SettingsValidator.Check(read));
+        Require(SettingsValidator.Check(read).Concat(SettingsReader.NamingNoSavedDefault(read)));
         if (read.IsConfigured && !drivers.Contains(read.DriverId!))
             throw new SettingsException($"The file's driver, {read.DriverId}, is not installed");
-        return read with { Site = Linked(read.Site, SavedSite(file)) };
+        return read with { Site = WithoutSiteBefore(Linked(read.Site, SavedSite(file))) };
     }
+
+    // The site used before a program's push is known by its number, which means nothing in a file.
+    private static SlotSite? WithoutSiteBefore(SlotSite? site) =>
+        site is null ? null : site with { SiteBefore = null };
 
     // How the mount stands now is not something a file can say, whichever mount the file was written from: whether it
     // is parked, and what its step count counts from, which PEC holds its curves against.

@@ -6,7 +6,7 @@ Everything below was tested against fake and simulated mounts only.
 ## 1. Automated (about 5 minutes)
 
 ```powershell
-cd C:\Users\Robert\source\repos\GS.Mounts
+cd C:\src\GS.Mounts
 dotnet build GS.Mounts.sln -c Release
 dotnet test GS.Mounts.sln -c Release --no-build -m:1
 ```

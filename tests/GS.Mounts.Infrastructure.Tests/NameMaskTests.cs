@@ -10,20 +10,20 @@ namespace GS.Mounts.Infrastructure.Tests;
 public sealed class NameMaskTests
 {
     [Theory]
-    [InlineData(@"ASTROEQ6\rob", @"A******6\r*b")]
-    [InlineData("rob", "r*b")]
+    [InlineData(@"NEBULAX4\syb", @"N******4\s*b")]
+    [InlineData("syb", "s*b")]
     [InlineData(@"NT AUTHORITY\SYSTEM", @"N**********Y\S****M")]
     [InlineData("", "")]
     public void An_account_is_masked_part_by_part(string name, string masked) =>
         NameMask.Account(name).ShouldBe(masked);
 
     [Theory]
-    [InlineData(@"C:\Users\Robert\Documents", @"C:\Users\R****t\Documents")]
-    [InlineData(@"written to C:\Users\rober\Documents\GS|next", @"written to C:\Users\r***r\Documents\GS|next")]
-    [InlineData(@"C:\Users\rober|next", @"C:\Users\r***r|next")]
+    [InlineData(@"C:\Users\Selene\Documents", @"C:\Users\S****e\Documents")]
+    [InlineData(@"written to C:\Users\sybil\Documents\GS|next", @"written to C:\Users\s***l\Documents\GS|next")]
+    [InlineData(@"C:\Users\sybil|next", @"C:\Users\s***l|next")]
     // As a path stands in a file of JSON, and with the other stroke.
-    [InlineData(@"""C:\\Users\\rober\\Documents""", @"""C:\\Users\\r***r\\Documents""")]
-    [InlineData("C:/Users/rober/Documents", "C:/Users/r***r/Documents")]
+    [InlineData(@"""C:\\Users\\sybil\\Documents""", @"""C:\\Users\\s***l\\Documents""")]
+    [InlineData("C:/Users/sybil/Documents", "C:/Users/s***l/Documents")]
     // Masked already.
     [InlineData(@"C:\Users\r***r\Documents", @"C:\Users\r***r\Documents")]
     [InlineData("All Users are welcome", "All Users are welcome")]
@@ -41,9 +41,9 @@ public sealed class NameMaskTests
         File.WriteAllText(data.File("settings.json"), """{ "schemaVersion": 3, "server": {}, "slots": [] }""");
         File.WriteAllLines(logs.File("GSSessionLog0-2026-12-25-17.txt"),
         [
-            @"2026-12-25 17:54:33.560|00058|0|Server|Server|Information|2|Log|User: ASTROEQ6\rob",
+            @"2026-12-25 17:54:33.560|00058|0|Server|Server|Information|2|Log|User: NEBULAX4\syb",
             @"2026-12-25 17:54:33.614|00062|0|Server|Server|Information|7|Run|Snapshot (startup) written to "
-            + @"C:\Users\rober\Documents\GS.Mounts\BackupSettings\2026-12-25_175433_startup",
+            + @"C:\Users\sybil\Documents\GS.Mounts\BackupSettings\2026-12-25_175433_startup",
             "2026-12-25 17:55:24.540|00072|1|Telescope|Mount|Information|1|set_Tracking|True"
         ]);
         using var service = new SnapshotService(
@@ -54,8 +54,8 @@ public sealed class NameMaskTests
         var lines = reader.ReadToEnd().Split('\n').Select(l => l.TrimEnd('\r')).Where(l => l.Length > 0).ToList();
 
         lines.Count.ShouldBe(3);
-        lines[0].ShouldEndWith(@"|Log|User: A******6\r*b");
-        lines[1].ShouldEndWith(@" to C:\Users\r***r\Documents\GS.Mounts\BackupSettings\2026-12-25_175433_startup");
+        lines[0].ShouldEndWith(@"|Log|User: N******4\s*b");
+        lines[1].ShouldEndWith(@" to C:\Users\s***l\Documents\GS.Mounts\BackupSettings\2026-12-25_175433_startup");
         lines[2].ShouldEndWith("|set_Tracking|True");
     }
 }

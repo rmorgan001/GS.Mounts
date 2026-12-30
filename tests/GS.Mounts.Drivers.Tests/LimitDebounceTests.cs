@@ -13,6 +13,7 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using Shouldly;
 
@@ -24,7 +25,12 @@ public sealed class LimitDebounceTests
     // Tracking a quarter of a degree short of the 20 degree hour angle limit.
     private static LayerHarness NearTheLimit()
     {
-        var h = new LayerHarness();
+        // These tests are of the limit and not of the guard before it, which would send the second GoTo to the other
+        // side of the pier: so there is no margin.
+        var h = new LayerHarness(slot: s => s with
+        {
+            LimitActions = new LimitActionSettings { TrackingLimitMarginMinutes = 0 }
+        });
         h.SlewTo(h.At(-0.5, 20));
         h.SlewTo(h.At(19.75 / 15, 20));
         return h;

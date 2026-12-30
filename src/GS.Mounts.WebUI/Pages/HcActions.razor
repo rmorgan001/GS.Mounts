@@ -79,8 +79,11 @@ else
         {
             <div class="hc-sheet hc-form hc-goto" role="dialog" aria-label="@Text["GoTo"]">
                 <h2>@Text["GoTo"]</h2>
-                <label>@Text["RightAscension"] (h) <input inputmode="decimal" autocomplete="off" @bind="_view.TargetRightAscension" /></label>
-                <label>@Text["Declination"] (°) <input inputmode="decimal" autocomplete="off" @bind="_view.TargetDeclination" /></label>
+                @* The full keyboard: the number pad of many phones has no colon, and of some no minus sign. *@
+                <label>@Text["RightAscension"] (h) <input type="text" autocomplete="off" autocapitalize="off"
+                           autocorrect="off" spellcheck="false" @bind="_view.TargetRightAscension" /></label>
+                <label>@Text["Declination"] (°) <input type="text" autocomplete="off" autocapitalize="off"
+                           autocorrect="off" spellcheck="false" @bind="_view.TargetDeclination" /></label>
                 <button type="button" class="hc-go" disabled="@(!can.CanSlewAsync)" title="@Text["HintSlew"]"
                         @onclick="() => AskTarget(true)">@Text["Slew"]</button>
                 <button type="button" disabled="@(!can.CanSync)" title="@Text["HintSync"]"
@@ -170,8 +173,7 @@ else
                 <h2>@Text["ReSync"]</h2>
                 <p>@Text["ReSyncNote"]</p>
                 @Choice(MountDashboardViewModel.ReSyncHome, Text["ReSyncHome"].Value + At(state.Home))
-                @Choice(MountDashboardViewModel.ReSyncUsualPark, Text["ReSyncPark"].Value + ": " + Text["DefaultPark"].Value + At(state.UsualPark))
-                @foreach (var park in _view.ParkPositions)
+                @foreach (var park in _view.ParkChoices)
                 {
                     @Choice(MountDashboardViewModel.ReSyncParkPrefix + park.Name, Text["ReSyncPark"].Value + ": " + park.Name + At(park.Position))
                 }
@@ -450,7 +452,7 @@ else
 
     // The axis positions a choice sets: X is axis 1 and Y axis 2, as the park card writes them.
     private static string At(AxisPosition? at) => at is { } there
-        ? $" · X {there.Axis1Degrees.ToString("0.##", CultureInfo.CurrentCulture)}° Y {there.Axis2Degrees.ToString("0.##", CultureInfo.CurrentCulture)}°"
+        ? $" · X {ParkText.Degrees(there.Axis1Degrees)} Y {ParkText.Degrees(there.Axis2Degrees)}"
         : "";
 
     private static string Number(long value) => value.ToString(CultureInfo.CurrentCulture);

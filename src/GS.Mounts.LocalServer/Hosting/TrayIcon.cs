@@ -105,45 +105,22 @@ internal sealed class TrayIcon : IDisposable
         }
     }
 
-    // Beneath a separator, shown only with developer options on; what they say is read each time the menu opens.
+    // The way back to one's own data, for when what is in use keeps the pages from working. The developer's other tools
+    // are on the settings page, on its Developer card. Whether it shows is read each time the menu opens.
     private static void Developer(ToolStripMenuItem support, TrayMenu actions)
     {
-        static void Report(string? problem)
-        {
-            if (problem is not null)
-                MessageBox.Show(problem, TrayText.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-        }
-
         var line = new ToolStripSeparator();
-        var use = new ToolStripMenuItem(TrayText.UseSupportData);
-        use.Click += (_, _) =>
-        {
-            using var dialog = new FolderBrowserDialog { Description = TrayText.UseSupportData, UseDescriptionForTitle = true };
-            if (dialog.ShowDialog() == DialogResult.OK) Report(actions.UseSupportData(dialog.SelectedPath));
-        };
-        var recent = new ToolStripMenuItem(TrayText.RecentFolders);
-        var simulate = new ToolStripMenuItem(TrayText.SimulateAll);
-        simulate.Click += (_, _) => Report(actions.ToggleSimulateAll());
         var own = new ToolStripMenuItem(TrayText.UseOwnData);
-        own.Click += (_, _) => Report(actions.UseOwnData());
-        ToolStripItem[] entries = [line, use, recent, simulate, own];
+        own.Click += (_, _) =>
+        {
+            if (actions.UseOwnData() is { } problem)
+                MessageBox.Show(problem, TrayText.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        };
+        ToolStripItem[] entries = [line, own];
         support.DropDownItems.AddRange(entries);
         support.DropDownOpening += (_, _) =>
         {
-            var shown = actions.ShowDeveloperOptions;
-            foreach (var entry in entries) entry.Available = shown;
-            if (!shown) return;
-            own.Available = actions.OverrideActive;
-            simulate.Checked = actions.SimulateAllChosen;
-            recent.DropDownItems.Clear();
-            foreach (var folder in actions.RecentFolders)
-            {
-                // An ampersand in a path is not a shortcut key.
-                var item = new ToolStripMenuItem(folder.Replace("&", "&&"));
-                item.Click += (_, _) => Report(actions.UseSupportData(folder));
-                recent.DropDownItems.Add(item);
-            }
-            recent.Enabled = recent.DropDownItems.Count > 0;
+            foreach (var entry in entries) entry.Available = actions.OverrideActive;
         };
     }
 

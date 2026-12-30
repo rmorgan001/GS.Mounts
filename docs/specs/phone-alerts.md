@@ -34,7 +34,7 @@ group by one line. Keys in no group are never sent.
 
 | Group | Catalog keys | Severity | Default |
 | --- | --- | --- | --- |
-| Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` | Critical | On; can be unticked per channel (Dec 17) |
+| Limit hit | `slot{n}.fault.Limit`, `slot{n}.fault.Park`, `slot{n}.stop.unconfirmed` (Critical), `slot{n}.meridian.flipOverdue` (Warning) | Critical / Warning | On; can be unticked per channel (Dec 17) |
 | Faults | `slot{n}.fault.TimedOut`, `.fault.Pulse`, `.fault.Other`, `slot{n}.motion`, `slot{n}.slew`, `slot{n}.park.notsaved`; the client watchdog's `slot{n}.watchdog.moveaxis`, `.watchdog.gone`, `.watchdog.failed` (Critical), `.watchdog.warn`, `.watchdog.exitedtracking` (Warning) | Critical / Error / Warning | On |
 | Link lost | `slot{n}.link`, `slot{n}.fault.Link`, `slot{n}.connect` | Error | On |
 | Park done | `slot{n}.park.done` (new), Info, raised quiet when a park completes | Info | Off |
@@ -44,8 +44,8 @@ group by one line. Keys in no group are never sent.
 The client watchdog's keys are in Faults (docs/specs/client-watchdog.md); `slot{n}.watchdog.exited` (Info) is in no
 group and is never sent.
 
-`slot{n}.fault.Park` is raised only when a limit starts a park ("A limit was reached; parking at …"), so it belongs to
-Limit hit.
+`slot{n}.fault.Park` is raised only when a limit starts a park ("The … limit was reached; parking at …"), so it
+belongs to Limit hit.
 
 There is no "Park failed" group: nothing raises an alert for a failed park. One that fails arrives as `fault.TimedOut`,
 `fault.Other` or `fault.Limit` (Critical, always sent), or as `slot{n}.slew` (Error, in Faults) when the target was
@@ -63,7 +63,9 @@ missed or unreachable.
      same way. Park done is sent as an ordinary Park done. What was held and resolved in the meantime is dropped.
 3. **Cleared.** When a lasting condition that was sent is resolved **while its mount is connected**, one "cleared"
    message goes at the lowest priority ("GS Mount 1 · Link restored after 3 min"). Disconnecting or losing a mount
-   resolves some alerts without curing them, so no message then. Events never get one.
+   resolves some alerts without curing them, so no message then. Nor does the
+   warning that no flip was asked for (`slot{n}.meridian.flipOverdue`) get one once the mount has stopped tracking.
+   Events never get one.
 4. **Bursts.** ntfy, and Pushover below emergency, join alerts for one mount found within 2 s ("GS Mount 1 · 3 alerts:
    …"), at the highest priority among them. The webhook posts one body per alert, and each Pushover emergency goes by
    itself so that its receipt belongs to one alert.
@@ -123,7 +125,7 @@ One POST of a JSON body per message.
 ```json
 { "version": 1, "event": "raised", "group": "LimitHit", "key": "slot1.fault.Limit", "severity": "Critical",
   "slot": 1, "mount": "GS Mount 1", "title": "GS Mount 1 · Limit hit",
-  "message": "Horizon limit: both axes stopped", "details": "…", "count": 1,
+  "message": "The horizon limit was passed; the mount was stopped", "details": "…", "count": 1,
   "firstUtc": "2026-12-17T07:14:02Z", "lastUtc": "2026-12-17T07:14:02Z", "server": "OBS-PC" }
 ```
 

@@ -63,7 +63,7 @@
     protected override void OnInitialized() => _setup = Services.GetService(typeof(ISlotSetup)) as ISlotSetup;
 
     private string Name(int slot) =>
-        SlotLabel.OwnName(slot, _setup!.Get(slot).DisplayName) is { } own ? $"{Text["Mount", slot]}: {own}" : Text["Mount", slot];
+        SlotLabel.Titled(Text["Mount", slot], slot, _setup!.Get(slot).DisplayName);
 
     private string Driver(string id) => _setup!.Drivers.FirstOrDefault(d => d.DriverId == id)?.DisplayName ?? id;
 }

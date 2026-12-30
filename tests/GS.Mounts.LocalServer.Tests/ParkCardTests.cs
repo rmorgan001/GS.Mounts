@@ -21,7 +21,11 @@ using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Web;
+using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.DependencyInjection;
+using SlotSetup = GS.Mounts.LocalServer.Web.SlotSetup;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
@@ -180,7 +184,7 @@ public sealed class ParkCardTests : IDisposable
         view.Positions.Select(p => p.Name).ShouldBe(["Home"]);
         Saved.Name.ShouldBeNull();
         dash.Refresh();
-        dash.ParkName.ShouldBe("");
+        dash.ParkName.ShouldBe("Default");
     }
 
     // ---- Choose and park -------------------------------------------------------------------------------
@@ -198,6 +202,55 @@ public sealed class ParkCardTests : IDisposable
         Axes(dash).Axis1Degrees.ShouldBe(70, 0.1);
         Axes(dash).Axis2Degrees.ShouldBe(60, 0.1);
     }
+
+    // As the setup page shows it, and as Park does.
+    [Fact]
+    public void A_saved_choice_that_names_nothing_shows_as_Default_on_the_mount_page()
+    {
+        View(connected: false, Park("Cover", 70, 60));
+        var (panel, meddle) = MeddledPanel.Around(Directory.Panel(1));
+        meddle.Report = state => state with { Parking = state.Parking! with { Name = "Gone" } };
+
+        new MountDashboardViewModel(panel).ParkName.ShouldBe("Default");
+    }
+
+    [Fact]
+    public async Task ReSync_offers_Default_first_among_the_park_positions()
+    {
+        var (dash, _) = View(saved: [Park("Cover", 70, 60)]);
+        // The simulator starts at Default, so it is put somewhere else first.
+        dash.OpenReSync();
+        dash.ReSyncChoice = "park:Cover";
+        dash.ConfirmReSync();
+        dash.ErrorMessage.ShouldBeNull();
+        StandsAt(dash, 70, 60);
+        dash.OpenReSync();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        using var page = new TestRenderer(services);
+        await page.Show(builder =>
+        {
+            builder.OpenComponent<ReSyncDialog>(0);
+            builder.AddComponentParameter(1, nameof(ReSyncDialog.View), dash);
+            builder.AddComponentParameter(2, nameof(ReSyncDialog.Slot), 1);
+            builder.CloseComponent();
+        });
+        var drawn = (await page.Read()).Elements;
+        var choices = drawn.Where(e => e.Name == "input").ToList();
+        choices.Select(e => e["value"]).ShouldBe(["home", "park:Default", "park:Cover"]);
+        var words = WebUtility.HtmlDecode(drawn.Where(e => e.Name == "label").ElementAt(1).Inner);
+        words.ShouldContain("Sync to park position: Default<", Case.Sensitive);
+        words.ShouldContain($"X {Number(90)}°");
+
+        await page.Fire(choices[1], "onchange", new ChangeEventArgs { Value = "park:Default" });
+        dash.ConfirmReSync();
+
+        dash.ErrorMessage.ShouldBeNull();
+        StandsAt(dash, 90, 90);
+    }
+
+    private void StandsAt(MountDashboardViewModel view, double one, double two) => SessionHarness.Until(
+        () => Axes(view) is var at && Math.Abs(at.Axis1Degrees - one) < 0.1 && Math.Abs(at.Axis2Degrees - two) < 0.1,
+        $"the mount to stand at {one}, {two}");
 
     [Fact]
     public void While_parked_the_position_in_use_cannot_be_chosen_away_changed_or_deleted()
@@ -249,11 +302,128 @@ public sealed class ParkCardTests : IDisposable
         saved.Position.Axis1Degrees.ShouldBe(here.Axis1Degrees, 0.01);
     }
 
+    // The mount still has Roof chosen, and would write over it.
+    [Fact]
+    public void Set_park_here_goes_by_the_position_shown_even_if_it_is_not_saved()
+    {
+        var (dash, view) = View(saved: [Park("Roof", 70, 60)]);
+        dash.ChoosePark("Roof");
+        var here = Axes(dash);
+        var setup = Setup();
+        setup.ParkName.ShouldBe("Roof");
+        setup.ParkName = "Default";
+
+        view.SetHere(setup.ParkName).ShouldBeTrue(view.ErrorMessage);
+        setup.RefreshParks(taken: true);
+
+        Saved.Positions.Select(p => p.Name).ShouldBe(["Roof", "Default1"]);
+        Saved.Positions[0].ShouldBe(Park("Roof", 70, 60));
+        Saved.Positions[1].Position.Axis1Degrees.ShouldBe(here.Axis1Degrees, 0.01);
+        Saved.Positions[1].Position.Axis2Degrees.ShouldBe(here.Axis2Degrees, 0.01);
+        setup.ParkName.ShouldBe("Default1");
+        setup.Save().ShouldBeTrue(setup.ErrorMessage);
+        Saved.Name.ShouldBe("Default1");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Set_park_here_that_fails_does_not_save_the_choice(bool connected)
+    {
+        var (dash, view) = View(connected: false, Park("Roof", 70, 60));
+        dash.ChoosePark("Roof");
+        // Connected, it is refused because setting the park position is switched off for the mount.
+        _h.Settings.UpdateSlot(1, s => s with { Can = s.Can with { CanSetPark = false } });
+        if (connected) dash.ConnectCommand.Execute(null);
+        dash.ErrorMessage.ShouldBeNull();
+
+        view.SetHere("Default").ShouldBeFalse();
+
+        view.ErrorMessage.ShouldNotBeNull();
+        Saved.Name.ShouldBe("Roof");
+        Saved.Positions.ShouldBe([Park("Roof", 70, 60)]);
+    }
+
+    // The mount would take the command and write over the saved choice: the phone has it open, or it answers again.
+    [Theory]
+    [InlineData(true, "The mount is not connected")]
+    [InlineData(false, "The mount's position is out of date")]
+    public void Set_park_here_without_a_position_on_the_page_leaves_the_saved_choice_alone(bool phoneOnly, string says)
+    {
+        var (dash, _) = View(connected: false, Park("Roof", 70, 60));
+        dash.ChoosePark("Roof");
+        var (panel, meddle) = MeddledPanel.Around(Directory.Panel(1));
+        if (phoneOnly)
+        {
+            Directory.PhonePanel(1).Connect();
+        }
+        else
+        {
+            panel.Connect();
+            meddle.Report = state => state with { Stale = true };
+        }
+        var view = new ParkViewModel(panel);
+
+        view.SetHere("Default").ShouldBeFalse();
+
+        view.ErrorMessage.ShouldBe(says);
+        Saved.Name.ShouldBe("Roof");
+        Saved.Positions.ShouldBe([Park("Roof", 70, 60)]);
+    }
+
+    // The type is locked while connected, so it was chosen before, and the list shows Default alone. Each press would
+    // make one more position and choose it, in place of the user's own, which the page does not show.
+    [Fact]
+    public async Task Set_park_here_is_offered_only_while_the_type_on_the_page_is_the_saved_one()
+    {
+        var (dash, view) = View(connected: false, Park("Roof", 70, 60));
+        dash.ChoosePark("Roof");
+        var setup = Setup();
+        setup.SetField("mountType", "Polar");
+        setup.AcceptType();
+        setup.ParkName.ShouldBe("Default");
+        dash.ConnectCommand.Execute(null);
+        dash.ErrorMessage.ShouldBeNull();
+        await using var services = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+
+        using (var page = new TestRenderer(services)) (await SetHere(page))["disabled"].ShouldNotBeNull();
+
+        setup.SetField("mountType", "GermanPolar");
+        setup.ParkName = "Default";
+        using var again = new TestRenderer(services);
+        var button = await SetHere(again);
+        button["disabled"].ShouldBeNull();
+        await again.Fire(button);
+
+        again.Failures.ShouldBeEmpty();
+        view.ErrorMessage.ShouldBeNull();
+        Saved.Positions.Select(p => p.Name).ShouldBe(["Roof", "Default1"]);
+        Saved.Positions[0].ShouldBe(Park("Roof", 70, 60));
+
+        async Task<TestRenderer.Element> SetHere(TestRenderer page)
+        {
+            await page.Show(builder =>
+            {
+                builder.OpenComponent<ParkCard>(0);
+                builder.AddComponentParameter(1, nameof(ParkCard.View), setup);
+                builder.AddComponentParameter(2, nameof(ParkCard.Parks), view);
+                builder.AddComponentParameter(3, nameof(ParkCard.Slot), 1);
+                builder.CloseComponent();
+            });
+            return (await page.Read()).Elements.Single(e => e.Name == "button" && e.Inner == "Set park here");
+        }
+    }
+
     // ---- The pages -------------------------------------------------------------------------------------
 
-    private async Task<(string Dashboard, string Setup)> Pages_()
+    private SlotSetupViewModel Setup() => new(new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers), 1);
+
+    private async Task<(string Dashboard, string Setup)> Pages_(bool saved = true)
     {
-        _h.Configure(1, s => s with { Park = s.Park with { Positions = [Park("Cover", 70, 60)], Name = "Cover" } });
+        _h.Configure(1, s => s with
+        {
+            Park = saved ? s.Park with { Positions = [Park("Cover", 70, 60)], Name = "Cover" } : new ParkSettings()
+        });
         _h.Slots[1].Connect(1);
         var port = TestPort.Next();
         await using var host = await WebUiHost.StartAsync(
@@ -276,8 +446,9 @@ public sealed class ParkCardTests : IDisposable
         var list = Regex.Match(actions, "<select[^>]*class=\"park-name\"[^>]*>(.*?)</select>",
             RegexOptions.Singleline);
         list.Success.ShouldBeTrue(actions);
-        list.Groups[1].Value.ShouldContain("Default");
-        list.Groups[1].Value.ShouldContain("Cover");
+        Regex.Matches(list.Groups[1].Value, "<option value=\"([^\"]*)\"[^>]*>([^<]*)</option>")
+            .Select(m => (m.Groups[1].Value, m.Groups[2].Value))
+            .ShouldBe([("Default", $"Default ({Number(90)}° / {Number(90)}°)"), ("Cover", "Cover")]);
         list.Index.ShouldBeLessThan(actions.IndexOf(">Park</button>", StringComparison.Ordinal));
         actions.ShouldContain(">Unpark</button>");
         page.ShouldNotContain("card-park");
@@ -299,6 +470,27 @@ public sealed class ParkCardTests : IDisposable
             card.ShouldContain(words);
         Regex.Matches(page, "<h3>Park</h3>").Count.ShouldBe(1);
         page.ShouldNotContain("park-dialog");
+    }
+
+    [Fact]
+    public async Task The_park_card_has_Default_first_with_its_degrees_and_no_commands()
+    {
+        static string FirstRow(string card) =>
+            Regex.Match(card, "<li[^>]*>(.*?)</li>", RegexOptions.Singleline).Groups[1].Value;
+        var degrees = $"{Number(90)}° / {Number(90)}°";
+
+        var card = Card((await Pages_()).Setup, "card-park");
+
+        var first = Regex.Match(card, "<option value=\"([^\"]*)\"[^>]*>([^<]*)</option>");
+        (first.Groups[1].Value, first.Groups[2].Value).ShouldBe(("Default", $"Default ({degrees})"));
+        FirstRow(card).ShouldContain(">Default<");
+        FirstRow(card).ShouldContain(degrees);
+        FirstRow(card).ShouldNotContain("<button");
+        // Those of the saved position.
+        Regex.Matches(card, ">Edit</button>").Count.ShouldBe(1);
+        Regex.Matches(card, ">Delete</button>").Count.ShouldBe(1);
+
+        FirstRow(Card((await Pages_(saved: false)).Setup, "card-park")).ShouldContain(degrees);
     }
 
     // The page's own unsaved choice of position follows what is done to the positions.
@@ -325,7 +517,7 @@ public sealed class ParkCardTests : IDisposable
 
         park.Delete("Lid");
         setup.RefreshParks();
-        setup.ParkName.ShouldBe("");
+        setup.ParkName.ShouldBe("Default");
         setup.Save().ShouldBeTrue(setup.ErrorMessage);
         Saved.Name.ShouldBeNull();
     }

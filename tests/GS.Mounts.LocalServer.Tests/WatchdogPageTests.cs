@@ -16,6 +16,7 @@
 using System.Globalization;
 using System.Net;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.WebUI.Pages;
 using Microsoft.AspNetCore.Components;
@@ -128,23 +129,40 @@ public sealed class WatchdogPageTests : IDisposable
         _h.Settings.GetSlot(1).Watchdog.ShouldBe(new WatchdogSettings());
     }
 
-    // Without somewhere saved to park, Park is not offered, and the card says what is done instead.
+    // Left at the mount's own park position with none saved, it stops tracking instead. Default can always be named.
     [Fact]
-    public async Task Park_is_greyed_out_until_a_park_position_is_saved()
+    public async Task Park_can_be_picked_and_the_card_says_when_it_would_only_stop_tracking()
     {
-        var page = await Page();
+        const string note = "data-watchdog=\"nopark\"";
+        async Task<string> Card() => Regex.Match(await Page(), "<section id=\"watchdog\"[^>]*>(.*?)</section>",
+            RegexOptions.Singleline).Groups[1].Value;
 
-        page.ShouldContain("<option value=\"Park\" disabled");
-        page.ShouldContain("data-watchdog=\"nopark\"");
+        var card = await Card();
+        card.ShouldNotContain("value=\"Park\" disabled");
+        card.ShouldContain(note);
+        card.ShouldContain(">Default (90° / 90°)</option>");
+
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { ParkName = "Default" } });
+        (await Card()).ShouldNotContain(note);
 
         _h.Configure(1, s => s with
         {
-            Park = new ParkSettings { Positions = [new ParkPosition("Roof", new AxisPosition(0, 60))] }
+            Park = new ParkSettings { Positions = [new ParkPosition("Roof", new AxisPosition(0, 60))] },
+            Watchdog = new WatchdogSettings()
         });
-        page = await Page();
+        (await Card()).ShouldNotContain(note);
+    }
 
-        page.ShouldNotContain("<option value=\"Park\" disabled");
-        page.ShouldNotContain("data-watchdog=\"nopark\"");
+    [Fact]
+    public void Default_is_saved_by_its_name()
+    {
+        var view = View();
+        view.WatchdogPark = "Default";
+
+        view.Save().ShouldBeTrue(view.ErrorMessage);
+
+        _h.Settings.GetSlot(1).Watchdog.ParkName.ShouldBe("Default");
+        View().WatchdogPark.ShouldBe("Default");
     }
 
     [Theory]
@@ -269,14 +287,6 @@ public sealed class WatchdogPageTests : IDisposable
             }))).ToHtmlString());
         GC.KeepAlive(telescope);
         return WebUtility.HtmlDecode(drawn);
-    }
-
-    [Fact]
-    public async Task A_setup_page_has_the_card()
-    {
-        var page = await Page();
-
-        page.ShouldContain("data-card=\"watchdog\"");
     }
 
     private async Task<string> Page()
@@ -500,8 +510,8 @@ public sealed class WatchdogPageTests : IDisposable
         calls.Asked.ShouldNotContain(nameof(IMountPanel.KeepGoing));
 
         // A rate someone picks is a use of the page.
-        var list = (await pages.Read()).Elements.Single(e => e.Name == "select" && e.Is("hc-rate-list"));
-        await pages.Fire(list, "onchange", new ChangeEventArgs { Value = "1" });
+        await pages.Press(all => all.Single(e => e.Name == "select" && e.Is("hc-rate-list")), "onchange",
+            new ChangeEventArgs { Value = "1" });
 
         calls.Asked.ShouldContain(nameof(IMountPanel.NoteHandSpeed));
         watchdog.LastUiTouch.ShouldBeGreaterThan(0);

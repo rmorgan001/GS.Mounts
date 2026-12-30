@@ -33,7 +33,7 @@ namespace GS.Mounts.LocalServer.Web;
 /// <summary>One slot's dashboard. All browsers share one place among the slot's clients.</summary>
 public sealed class MountPanel(
     MountSession session, ISettingsService settings, PulseHistory pulses, ISiteManager? sites = null,
-    IMonitor? monitor = null, long client = MountPanel.Client) : IMountPanel
+    IMonitor? monitor = null, long client = MountPanel.Client, string caller = Caller.Page) : IMountPanel
 {
     /// <summary>The desktop interface's client id; COM instance ids count up from one.</summary>
     public const long Client = -1;
@@ -76,13 +76,14 @@ public sealed class MountPanel(
                 }
             }
         }
+        var latitude = mount?.Options.Geometry.LatitudeDegrees
+                       ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg;
         return new MountPanelState(
             session.Slot, slot.DisplayName, mount is not null, session.IsConnected(client), session.ClientCount,
             slot.ControlMode, snapshot, stale, mount?.Layer.LastError?.Message, mount?.Options.Capabilities,
-            mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot), session.SiteChangedBy,
-            slot.MoveRates, slot.GuidePulses, slot.Park,
-            mount?.Options.Geometry.LatitudeDegrees
-            ?? sites?.Resolve(slot.Site)?.LatitudeDegrees ?? slot.Site?.Custom?.LatitudeDeg,
+            mount?.Options.Geometry.Mode, mount?.Link.Statistics, pulses.Of(session.Slot),
+            session.SitePushes.View(),
+            slot.MoveRates, slot.GuidePulses, slot.Park, latitude,
             mount?.Snap?.Read(), mount is null ? null : Scales(mount),
             mount?.Driver is IHomeSensor { HasHomeSensor: true }, mount?.Layer.AutoHomeProgress,
             slot.AutoHomeSensor, mount?.Layer.AutoHomeOutcome,
@@ -95,7 +96,9 @@ public sealed class MountPanel(
                 slot.ShowChartsTab, slot.ShowSnapTab, slot.ShowModelTab, slot.ShowStatsTab,
                 slot.Park.AtPark && !session.StartsAtHome, slot.ShowPecTab, slot.ShowPolarTab,
                 slot.ShowPointsTab, mount?.PointingModel?.Result is not null),
-            slot.Spiral, mount?.Layer.HomePosition, mount?.Layer.UsualParkPosition,
+            slot.Spiral, mount?.Layer.HomePosition,
+            // A connected mount knows its own type; otherwise it is the saved one's.
+            mount is null ? DefaultPark.PositionOf(slot, latitude) : mount.Layer.UsualParkPosition,
             stale ? null : mount?.Speeds.Latest.Axis1, stale ? null : mount?.Speeds.Latest.Axis2,
             mount is null || snapshot is null
                 ? null
@@ -109,8 +112,16 @@ public sealed class MountPanel(
             mount is null || snapshot is null || stale
                 ? null
                 : mount.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
-            Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null));
+            Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null),
+            MayTestMeridian(slot, mount));
     }
+
+    // By the driver saved for the slot, which cannot be changed while the mount is connected, and by the one that is
+    // connected: never by a name, which a user may give any mount.
+    private static bool MayTestMeridian(SlotSettings slot, ActiveMount? mount) =>
+        slot.DriverId == ExampleSite.SimulatorDriver
+        && mount?.Driver.Metadata.DriverId == ExampleSite.SimulatorDriver
+        && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar;
 
     internal static WatchdogLine? Watching(WatchdogStatus? status, bool connected) =>
         status is null || !connected || status.State == WatchdogState.Off
@@ -761,19 +772,24 @@ public sealed class MountPanel(
         // A change takes effect between motions, so a park under way would still go to the old place.
         if (session.ActiveOrNull?.Layer.Slewing == true)
             throw new SettingsException("Choose the park position when the mount is not slewing");
-        Ui("ChoosePark", name ?? "");
+        var stored = DefaultPark.Stored(name);
+        Ui("ChoosePark", stored ?? DefaultPark.Name);
         Change(park =>
         {
-            if (name is not null) Existing(park, name);
-            return park with { Name = name };
+            if (stored is not null) Existing(park, stored);
+            return park with { Name = stored };
         });
-        if (name is null) Announce(MountAnnouncement.ParkChosenUsual);
-        else Announce(MountAnnouncement.ParkChosen, name);
+        Announce(MountAnnouncement.ParkChosen, stored ?? DefaultPark.Name);
     }
 
     public void SaveParkPosition(string? previous, ParkPosition park)
     {
         Ui("SaveParkPosition", Invariant($"{previous}|{park.Name}|{park.Position.Axis1Degrees}|{park.Position.Axis2Degrees}"));
+        // Refused before the settings see it: they would give it a number, and what parks at Default would follow it.
+        if (DefaultPark.Is(previous))
+            throw new SettingsException("Default is the built-in park position: it cannot be changed or renamed");
+        if (DefaultPark.Is(park.Name))
+            throw new SettingsException("Default is the name of the built-in park position: choose another name");
         var name = park.Name?.Trim() ?? "";
         if (name.Length is 0 or > LongestParkName)
             throw new SettingsException($"A park position needs a name of 1 to {LongestParkName} characters");
@@ -805,6 +821,8 @@ public sealed class MountPanel(
     public void DeleteParkPosition(string name)
     {
         Ui("DeleteParkPosition", name);
+        if (DefaultPark.Is(name))
+            throw new SettingsException("Default is the built-in park position: it cannot be deleted");
         Change(park =>
         {
             Existing(park, name);
@@ -847,9 +865,19 @@ public sealed class MountPanel(
 
     private static bool Same(string a, string b) => string.Equals(a, b, StringComparison.OrdinalIgnoreCase);
 
+    public SlewPreview? PreviewSlew(EquatorialCoordinates target)
+    {
+        if (session.ActiveOrNull is not { } mount) return null;
+        return session.PreviewSlew(() =>
+        {
+            var at = mount.State.Read();
+            return mount.Layer.PreviewSlew(target, measured: new AxisPosition(at.Axis1.Degrees, at.Axis2.Degrees));
+        });
+    }
+
     public bool WouldFlip(EquatorialCoordinates target) =>
         session.ActiveOrNull is { } mount && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar
-        && mount.Layer.DestinationSideOfPier(target) != mount.Layer.SideOfPier;
+        && mount.Layer.DestinationSideOfPier(target, GotoSide.KeepCurrent) != mount.Layer.SideOfPier;
 
     public void SetTracking(bool on)
     {
@@ -864,11 +892,23 @@ public sealed class MountPanel(
         Command(layer => layer.TrackingRate = rate);
     }
 
-    public void Slew(EquatorialCoordinates target)
+    public void Slew(EquatorialCoordinates target) =>
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target));
+
+    public void SlewKeepingSide(EquatorialCoordinates target) =>
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.KeepCurrent), Caller.Spiral);
+
+    public void SlewToNormalSide()
+    {
+        var target = session.Mount.State.Read().RaDec;
+        GoTo(target, layer => layer.SlewToCoordinatesAsync(target, GotoSide.Normal), Caller.Pec);
+    }
+
+    private void GoTo(EquatorialCoordinates target, Func<PointingLayer, Task> slew, string? asking = null)
     {
         // GSServer's goto dialog entry, whose "to" columns the log tools read the destination from.
         Ui("AcceptRaGoToDialog", Invariant($"to|{target.RightAscensionHours}|{target.DeclinationDegrees}"), direct: true);
-        Command(layer => _ = layer.SlewToCoordinatesAsync(target));
+        Command(layer => _ = slew(layer), asking);
         SetGoing();
     }
 
@@ -949,13 +989,28 @@ public sealed class MountPanel(
             Command(layer => layer.ReSyncToHome());
             return;
         }
-        // Looked up here, where the saved positions are; the usual one is the layer's.
-        AxisPosition? at = null;
-        if (park is not null)
-            at = (settings.GetSlot(session.Slot).Park.Positions.FirstOrDefault(p => p.Name == park)
-                  ?? throw new SettingsException($"There is no park position named {park}")).Position;
-        Ui("ReSyncCommand", park is null ? "Park" : $"Park|{park}");
+        // Looked up here, where the saved positions are. Default's own is the layer's, which has it even for a fork
+        // whose site is no longer in the settings: null asks for it.
+        var stored = DefaultPark.Stored(park);
+        var at = DefaultPark.Find(settings.GetSlot(session.Slot).Park, stored, null);
+        if (stored is not null && at is null) throw new SettingsException($"There is no park position named {stored}");
+        Ui("ReSyncCommand", $"Park|{stored ?? DefaultPark.Name}");
         Command(layer => layer.ReSyncToPark(at));
+    }
+
+    public EquatorialCoordinates? MeridianTest(bool parkWest, int minutesEast)
+    {
+        var slot = settings.GetSlot(session.Slot);
+        if (slot.DriverId != ExampleSite.SimulatorDriver) return null;
+        var mount = session.Mount;
+        if (!MayTestMeridian(slot, mount)) return null;
+        Ui("MeridianTestCommand", Invariant($"{(parkWest ? "West" : "East")}|{minutesEast}"));
+        EquatorialCoordinates? target = null;
+        // The layer of the mount just looked at, and not whichever is connected by now: a closed one refuses.
+        Command(_ => target = mount.Layer.SetUpMeridianTest(
+            parkWest, minutesEast, MountRecords.SelectedPark(slot)), Caller.MeridianTest);
+        SetGoing();
+        return target;
     }
 
     public void FindHome()
@@ -986,6 +1041,12 @@ public sealed class MountPanel(
         settings.UpdateSlot(session.Slot, slot => slot with { AutoHomeSensor = sensor });
     }
 
+    public void GoBackToSavedSite()
+    {
+        Ui("GoBackToSavedSite");
+        session.SitePushes.GoBack();
+    }
+
     public void PulseGuide(GuideDirection direction, int milliseconds, double? degreesPerSecond)
     {
         var received = session.Clock.GetTimestamp();
@@ -993,7 +1054,12 @@ public sealed class MountPanel(
         Command(layer => layer.PulseGuide(direction, milliseconds, degreesPerSecond, received));
     }
 
-    private void Command(Action<PointingLayer> command) => session.Command(command);
+    // The log is told that the panel's own caller asks, unless another is named.
+    private void Command(Action<PointingLayer> command, string? asking = null)
+    {
+        using var _ = Caller.Named(asking ?? caller);
+        session.Command(command);
+    }
 
     // The command just given set the mount going: tracking turned on, a slew, a move, an unpark. To the watchdog
     // that is more than a use of the pages: after it has acted it is armed again, whether or not the pages count.

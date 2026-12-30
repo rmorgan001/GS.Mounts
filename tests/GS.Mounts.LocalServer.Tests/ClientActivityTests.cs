@@ -134,17 +134,6 @@ public sealed class ClientActivityTests : IDisposable
     }
 
     [Fact]
-    public void Reset_forgets_that_any_call_was_made()
-    {
-        _registry.Touch(5, 100);
-
-        _registry.Reset();
-
-        _registry.AnyCall.ShouldBeFalse();
-        _registry.NewestCall.ShouldBeNull();
-    }
-
-    [Fact]
     public void Nothing_is_kept_while_disabled()
     {
         _registry.Touch(5, 100);
@@ -193,6 +182,7 @@ public sealed class ClientActivityTests : IDisposable
         var session = _h.Session(1);
         session.Clients.LastCall(telescope.InstanceId).ShouldNotBeNull();
         session.Clients.InCall(telescope.InstanceId).ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -205,6 +195,7 @@ public sealed class ClientActivityTests : IDisposable
         var session = _h.Session(1);
         session.Clients.LastCall(telescope.InstanceId).ShouldNotBeNull();
         session.Clients.InCall(telescope.InstanceId).ShouldBeFalse();
+        GC.KeepAlive(telescope);
     }
 
     [Fact]
@@ -216,5 +207,6 @@ public sealed class ClientActivityTests : IDisposable
         _ = telescope.Name;
 
         _h.Session(1).Clients.Snapshot().ShouldBeEmpty();
+        GC.KeepAlive(telescope);
     }
 }

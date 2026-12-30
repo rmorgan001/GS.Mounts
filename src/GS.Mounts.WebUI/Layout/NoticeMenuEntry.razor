@@ -5,7 +5,7 @@
 @using GS.Mounts.Abstractions.Monitoring
 
 @* The menu's way to the notices, with how many are unread, in the colour of the worst of them. *@
-<NavLink href="notices" title="@Title" aria-label="@Title">
+<NavLink href="notices" data-menu="@MenuItems.Notices" title="@Title" aria-label="@Title">
     <span class="picture">
         <MenuIcon Name="notices" />
         @if (_unread > 0)

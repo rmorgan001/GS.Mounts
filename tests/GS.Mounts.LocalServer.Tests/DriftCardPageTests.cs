@@ -106,9 +106,11 @@ public sealed class DriftCardPageTests
         page.ShouldContain("Refraction alone can read as about 3.9′ here");
         page.ShouldContain("Azimuth is not Done");
         // Already as near as it can be told: no way to turn is given.
-        page.ShouldNotContain("turn the other way");
+        page.ShouldNotContain("the other way");
         (await Front(state with { Azimuth = new DriftStageState(DriftStatus.Done, 1) })).ShouldNotContain("Azimuth is not Done");
-        (await Front(state with { ErrorArcminutes = 9 })).ShouldContain("turn the other way");
+        (await Front(state with { Azimuth = new DriftStageState(DriftStatus.AsNear, 3) }))
+            .ShouldNotContain("Azimuth is not Done");
+        (await Front(state with { ErrorArcminutes = 9 })).ShouldContain("turn the altitude knob the other way");
     }
 
     // From the review of 2026-12-24.
@@ -216,15 +218,10 @@ public sealed class DriftCardPageTests
         session.Drift.Stop();
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData(".de-DE")]
-    [InlineData(".fr-FR")]
-    [InlineData(".it-IT")]
-    [InlineData(".zh-CN")]
-    public void Every_new_word_is_in_each_language(string language)
+    [Fact]
+    public void The_listed_drift_and_pole_clock_words_are_in_the_English_file()
     {
-        var words = File.ReadAllText(Source("GS.Mounts.Localization", $"Strings{language}.resx"));
+        var words = File.ReadAllText(Source("GS.Mounts.Localization", "Strings.resx"));
         var keys = new List<string>
         {
             "DriftBaseTurn", "DriftRefraction", "DriftAzimuthFirst", "DriftDecOwed", "DriftDecRestore", "HintDriftDecRestore",

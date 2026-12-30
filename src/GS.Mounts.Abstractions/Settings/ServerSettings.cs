@@ -182,4 +182,11 @@ public sealed record ServerSettings
 
     /// <summary>The daily check for a newer release.</summary>
     public UpdateSettings Updates { get; init; } = new();
+
+    /// <summary>
+    /// The items of the left menu that are hidden; empty, as it is by default, shows them all. The names are those in
+    /// <see cref="Ui.MenuItems"/>. A name not known, and "settings", hide nothing and are kept, so that a name from a
+    /// newer version is not lost by an older one.
+    /// </summary>
+    public IReadOnlyList<string> HiddenMenuItems { get; init; } = [];
 }

@@ -265,7 +265,9 @@ public sealed class MountSessionTests : IDisposable
     }
 
     [Theory]
-    [InlineData(null, "Default")]
+    [InlineData(null, "Default1")]
+    // Not there any more, so it parked at Default.
+    [InlineData("Gone", "Default1")]
     [InlineData("Roof", "Roof")]
     public void A_new_park_position_is_saved_under_the_selected_name(string? selected, string saved)
     {

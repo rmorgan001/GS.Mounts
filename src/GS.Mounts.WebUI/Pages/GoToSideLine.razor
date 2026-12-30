@@ -1,0 +1,53 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.Core.Pointing
+
+@* Where the GoTo typed in the dialog would end and why, or why it would be refused. The line is there while it is empty
+   too, so that the buttons below do not move under the pointer. *@
+<p class="goto-side" role="status">@Line</p>
+
+@code {
+    private SlewPreview? _seen;
+    // The coordinates it is of.
+    private (string RightAscension, string Declination) _of;
+    private bool _looking, _again;
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    private (string RightAscension, string Declination) Typed => (View.TargetRightAscension, View.TargetDeclination);
+
+    // Nothing is said of coordinates other than those in the boxes.
+    private string Line => _of != Typed || _seen is not { } seen ? ""
+        : seen.Problem ?? Text["GoToWillEnd", $"pier{seen.Side}",
+            Text[seen.CounterweightUp ? "GoToCounterweightUp" : "GoToCounterweightDown"].Value,
+            seen.TurnsOver ? Text["GoToTurnsOver", Why(seen)].Value : Why(seen)];
+
+    private string Why(SlewPreview seen) => Text["GoToReason" + seen.Reason];
+
+    // With each key typed, and each time the page draws itself again: so it follows the mount and its settings too.
+    protected override Task OnParametersSetAsync() => Look();
+
+    // Away from the page's own thread, which a command under way must not hold up, and one at a time.
+    private async Task Look()
+    {
+        _again = true;
+        if (_looking) return;
+        _looking = true;
+        try
+        {
+            while (_again)
+            {
+                _again = false;
+                var (typed, view) = (Typed, View);
+                var seen = await Task.Run(() => view.PreviewGoTo(typed.RightAscension, typed.Declination));
+                (_seen, _of) = (seen, typed);
+                StateHasChanged();
+            }
+        }
+        finally
+        {
+            _looking = false;
+        }
+    }
+}

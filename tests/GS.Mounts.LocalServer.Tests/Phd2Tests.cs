@@ -224,12 +224,73 @@ public sealed class Phd2Tests : IDisposable
     }
 
     [Fact]
+    public async Task A_picture_is_passed_on_with_its_frame_number_and_the_loop_that_PHD2_had_answered_before_it()
+    {
+        static string Picture(int frame) => $$"""{"Event":"LoopingExposures","Frame":{{frame}}}""";
+        var asked = 0;
+        // Before its answer PHD2 reports a picture it took before it was asked.
+        _phd.Answer = request => ++asked == 2
+            ?
+            [
+                Picture(4),
+                $$"""{"jsonrpc":"2.0","error":{"code":1,"message":"busy"},"id":{{request["id"]}}}""",
+                Picture(5)
+            ]
+            : [Picture(asked), Raw(request, "0"), Picture(asked + 1)];
+        using var client = await Connect();
+        var pictures = new ConcurrentQueue<PhdPicture>();
+        client.Picture += pictures.Enqueue;
+
+        var first = await client.LoopAsync();
+        SessionHarness.Until(() => pictures.Count == 2, "the pictures of the first loop");
+        await Should.ThrowAsync<PhdException>(() => client.LoopAsync());
+        SessionHarness.Until(() => pictures.Count == 4, "the pictures of the loop that was refused");
+        var third = await client.LoopAsync();
+        SessionHarness.Until(() => pictures.Count == 6, "the pictures of the third loop");
+
+        first.ShouldNotBe(0);
+        third.ShouldNotBe(first);
+        pictures.ShouldBe([new(1, 0), new(2, first), new(4, first), new(5, first), new(3, first), new(4, third)]);
+    }
+
+    [Fact]
+    public async Task A_picture_without_a_frame_number_is_passed_on_without_one()
+    {
+        using var client = await Connect();
+        var pictures = new ConcurrentQueue<PhdPicture>();
+        client.Picture += pictures.Enqueue;
+
+        _phd.Send("""{"Event":"LoopingExposures"}""");
+        _phd.Send("""{"Event":"LoopingExposures","Frame":null}""");
+        _phd.Send("""{"Event":"LoopingExposures","Frame":"seven"}""");
+        _phd.Send("""{"Event":"LoopingExposures","Frame":8}""");
+        SessionHarness.Until(() => pictures.Count == 4, "the pictures");
+
+        pictures.Select(p => p.Frame).ShouldBe([null, null, null, 8]);
+    }
+
+    [Fact]
     public async Task No_star_found_says_so()
     {
         _phd.Answer = request => [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"no star found"},"id":{{request["id"]}}}"""];
         using var client = await Connect();
 
-        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Message.ShouldContain("no star found");
+        var none = await Should.ThrowAsync<PhdException>(() => client.FindStarAsync());
+
+        none.Message.ShouldContain("no star found");
+        none.Failure.ShouldBe(PhdFailure.NoStar);
+    }
+
+    // -32601 and its like are of the request itself: PHD2 did not look for a star at all.
+    [Theory]
+    [InlineData("\"error\":{\"code\":-32601,\"message\":\"method not found\"}", null)]
+    [InlineData("\"result\":null", PhdFailure.NoStar)]
+    public async Task Only_a_search_that_PHD2_made_can_find_no_star(string answer, PhdFailure? failure)
+    {
+        _phd.Answer = request => [$$"""{"jsonrpc":"2.0",{{answer}},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Failure.ShouldBe(failure);
     }
 
     [Fact]
@@ -258,6 +319,46 @@ public sealed class Phd2Tests : IDisposable
         using var client = await Connect();
 
         (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Message.ShouldContain("star lost");
+    }
+
+    // Which kind a settle that failed is: what PHD2 sends once it has answered guide, and whether guiding was stopped
+    // there. Only a stop of the guiding that this guide began counts. PHD2 may report the stop of the guiding before
+    // it, which a loop asked for here ended, as late as after its answer to guide. And whether that guiding had begun.
+    [Theory]
+    [InlineData("StartGuiding,SettleBegin", "timed-out waiting for guider to settle", PhdFailure.NotSettled, true)]
+    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Guiding stopped", PhdFailure.GuidingStopped, true)]
+    [InlineData("StartGuiding,SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten",
+        PhdFailure.GuidingStopped, true)]
+    [InlineData("StartGuiding,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped, true)]
+    [InlineData("SettleBegin,GuidingStopped", "Nachf\u00fchrung angehalten", PhdFailure.GuidingStopped, true)]
+    [InlineData("StartGuiding,SettleBegin", "Guiding stopped", PhdFailure.GuidingStopped, true)]
+    [InlineData("GuidingStopped,StartGuiding,SettleBegin", "Zeit abgelaufen", PhdFailure.NotSettled, true)]
+    [InlineData("GuidingStopped", "Zeit abgelaufen", PhdFailure.NotSettled, false)]
+    public async Task A_settle_that_fails_says_whether_guiding_was_stopped_in_PHD2(
+        string events, string error, PhdFailure kind, bool began)
+    {
+        _phd.Answer = request =>
+        [
+            FakePhd.Result(request, 0),
+            .. events.Split(',').Select(name => $$"""{"Event":"{{name}}"}"""),
+            new JsonObject { ["Event"] = "SettleDone", ["Status"] = 1, ["Error"] = error }.ToJsonString()
+        ];
+        using var client = await Connect();
+
+        var failed = await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5));
+
+        (failed.Failure, failed.GuidingBegan).ShouldBe((kind, began));
+        failed.Message.ShouldBe($"PHD2 did not settle: {error}");
+    }
+
+    [Fact]
+    public async Task A_guide_that_PHD2_refuses_is_not_a_settle_that_failed()
+    {
+        _phd.Answer = request =>
+            [$$"""{"jsonrpc":"2.0","error":{"code":1,"message":"not calibrated"},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.GuideAsync(1, 1, 5))).Failure.ShouldBeNull();
     }
 
     [Fact]
@@ -300,6 +401,98 @@ public sealed class Phd2Tests : IDisposable
     }
 
     [Fact]
+    public async Task What_PHD2_reports_is_told_as_it_came_for_the_log_without_the_name_of_its_computer()
+    {
+        using var client = await Connect();
+        var reports = new ConcurrentQueue<PhdReport>();
+        client.Report += reports.Enqueue;
+
+        _phd.Send(
+            """
+            {"Event":"StarLost","Timestamp":1.5,"Host":"OBSERVATORY","Inst":1,"Frame":7,"SNR":4.25,"Status":"Star lost - low HFD"}
+            """);
+        _phd.Send("""{"Event":"SettleDone","Host":"OBSERVATORY","Status":1,"Error":"timed-out waiting"}""");
+        _phd.Send("""{"Event":"Alert","Host":"OBSERVATORY","Msg":"Camera\ndisconnected","Type":"error"}""");
+        _phd.Send("""{"Event":"GuideStep","RADistanceRaw":1,"DECDistanceRaw":2}""");
+        // Nothing PHD2 is known to send; the connection is not to be lost by it.
+        _phd.Send("""{"Event":"Unknown","Nothing":null,"Nested":{"A":1}}""");
+        _phd.Send("""{"Event":"LoopingExposuresStopped"}""");
+        SessionHarness.Until(() => reports.Any(r => r.Name == "LoopingExposuresStopped"), "the reports");
+
+        // The version is sent as the connection is made, and may come before anyone listens. So it is kept.
+        client.Version.ShouldBe("2.6");
+        reports.Where(r => r.Name != "Version").ShouldBe(
+        [
+            new("StarLost", "Frame 7, SNR 4.25, Status Star lost - low HFD", "Star lost - low HFD"),
+            new("SettleDone", "Status 1, Error timed-out waiting", "1"),
+            new("Alert", "Msg Camera disconnected, Type error"),
+            new("Unknown", "Nothing , Nested {   \"A\": 1 }"),
+            new("LoopingExposuresStopped", "")
+        ]);
+    }
+
+    [Fact]
+    public async Task A_guide_step_gives_how_good_the_star_is()
+    {
+        using var client = await Connect();
+        var samples = new ConcurrentQueue<PhdSample>();
+        client.Sample += samples.Enqueue;
+
+        _phd.Send(
+            """
+            {"Event":"GuideStep","Timestamp":5,"RADistanceRaw":1,"DECDistanceRaw":2,"StarMass":812,"SNR":6.5,"HFD":1.25}
+            """);
+        SessionHarness.Until(() => !samples.IsEmpty, "a sample");
+
+        samples.Single().ShouldBe(new PhdSample(5, 1, 2, 6.5, 812, 1.25));
+    }
+
+    [Fact]
+    public async Task The_exposure_is_read_in_milliseconds_and_an_answer_that_is_none_is_an_error()
+    {
+        var answer = "2500";
+        _phd.Answer = request => request["method"]!.ToString() == "get_exposure" ? [Raw(request, answer)] : [];
+        using var client = await Connect();
+
+        (await client.GetExposureAsync()).ShouldBe(2500);
+
+        answer = "null";
+        (await Should.ThrowAsync<PhdException>(() => client.GetExposureAsync())).Message
+            .ShouldBe("PHD2 did not say how long it exposes");
+    }
+
+    [Fact]
+    public async Task A_refusal_keeps_PHD2s_code()
+    {
+        _phd.Answer = request =>
+            [$$"""{"jsonrpc":"2.0","error":{"code":3,"message":"no star found"},"id":{{request["id"]}}}"""];
+        using var client = await Connect();
+
+        (await Should.ThrowAsync<PhdException>(() => client.FindStarAsync())).Code.ShouldBe(3);
+    }
+
+    // A port that refuses: held, so that no other test's stand-in is given it, by a socket that does not listen.
+    private static Socket Refusing(out int port)
+    {
+        var held = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
+        held.Bind(new IPEndPoint(IPAddress.Loopback, 0));
+        port = ((IPEndPoint)held.LocalEndPoint!).Port;
+        return held;
+    }
+
+    [Fact]
+    public async Task A_connection_refused_can_be_said_without_the_name_or_address_of_the_computer()
+    {
+        using var held = Refusing(out var port);
+
+        var refused = await Should.ThrowAsync<PhdException>(() => Phd2Client.ConnectAsync("127.0.0.1", port));
+
+        refused.Message.ShouldContain("127.0.0.1");
+        refused.Unnamed.ShouldStartWith("PHD2 did not answer: ");
+        refused.Unnamed.ShouldNotContain("127.0.0.1");
+    }
+
+    [Fact]
     public async Task A_guide_step_without_a_time_gives_not_a_number_for_it()
     {
         using var client = await Connect();
@@ -332,8 +525,7 @@ public sealed class Phd2Tests : IDisposable
     [Fact]
     public void A_feed_with_nothing_to_connect_to_says_so()
     {
-        var port = _phd.Port;
-        _phd.Dispose();
+        using var held = Refusing(out var port);
         using var feed = new PhdFeed(TimeProvider.System);
 
         _ = feed.Connect(new PhdSettings { Host = "127.0.0.1", Port = port });

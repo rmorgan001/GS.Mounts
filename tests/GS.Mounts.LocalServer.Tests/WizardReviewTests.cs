@@ -21,6 +21,7 @@ using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.Core.Pointing;
+using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.WebUI.ViewModels.Wizard;
 using Shouldly;
 
@@ -73,6 +74,55 @@ public sealed class WizardReviewTests
     {
         Onwards(view, 5);
         view.Finish().ShouldBeTrue(view.ErrorMessage);
+    }
+
+    // ---- A draft kept by an earlier version -----------------------------------------------------------------
+
+    // The mount's saved "Default" has a number once its settings are read, so they are no longer what the draft was
+    // begun from.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_draft_kept_for_a_mount_with_a_saved_Default_is_not_offered(bool fromBefore)
+    {
+        var folder = Directory.CreateTempSubdirectory("gsm-draft-");
+        try
+        {
+            Configured();
+            new SettingsService(folder.FullName).UpdateSlot(1, Saved);
+            var file = Path.Combine(folder.FullName, "settings.json");
+            var written = File.ReadAllText(file);
+            written.ShouldContain("\"name\": \"Shed\"");
+            File.WriteAllText(file, written.Replace("\"name\": \"Shed\"", "\"name\": \"Default\""));
+            var read = new SettingsService(folder.FullName).GetSlot(1);
+            read.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+            read.Park.Name.ShouldBe("Default1");
+            var before = read with
+            {
+                Park = read.Park with { Positions = [new("Default", new(10, 20))], Name = "Default" }
+            };
+            _setup.Slots[1] = read;
+            var drafts = new WizardDrafts(folder.FullName, () => Now);
+            drafts.Save(new WizardDraft(1, 4, Now, before with { DisplayName = "From the draft" })
+            {
+                HomeConfirmed = true, ThisMountOnly = true,
+                Basis = WizardRules.Fingerprint(fromBefore ? before : read)
+            });
+            drafts.Get(1).ShouldNotBeNull("the draft itself can be read");
+
+            var view = View(drafts);
+
+            view.CanContinueDraft.ShouldBe(!fromBefore);
+            view.ContinueDraft();
+            Finishes(view);
+            Saved.DisplayName.ShouldBe(fromBefore ? "Shed" : "From the draft");
+            Saved.Park.Positions.ShouldBe([new("Default1", new(10, 20))]);
+            Saved.Park.Name.ShouldBe("Default1");
+        }
+        finally
+        {
+            folder.Delete(true);
+        }
     }
 
     // ---- Step 1 ------------------------------------------------------------------------------------------
@@ -530,6 +580,24 @@ public sealed class WizardReviewTests
         Saved.Watchdog.ParkName.ShouldBeNull();
     }
 
+    // It is worked out for whatever mount there is, so it is never one that has gone.
+    [Theory]
+    [InlineData(AlignmentMode.GermanPolar)]
+    [InlineData(AlignmentMode.AltAz)]
+    [InlineData(AlignmentMode.Polar)]
+    public void A_watchdog_set_to_park_at_Default_keeps_it_through_the_wizard(AlignmentMode mode)
+    {
+        Configured(s => s with { Watchdog = s.Watchdog with { ParkName = "Default" } });
+        var view = View();
+        view.SetAlignment(mode);
+        Onwards(view, 5);
+        view.Notes.ShouldNotContain(n => n.Contains("watchdog"));
+
+        view.Finish().ShouldBeTrue(view.ErrorMessage);
+
+        Saved.Watchdog.ParkName.ShouldBe("Default");
+    }
+
     // ---- Imports -----------------------------------------------------------------------------------------
 
     private sealed class Filling(Func<SlotSettings, SlotSettings> change, params ImportGroup[] groups) : IGsServerImport
@@ -572,19 +640,25 @@ public sealed class WizardReviewTests
         view.Draft.Settings.Park.Positions.Single().Name.ShouldBe("Flat");
     }
 
-    [Fact]
-    public void An_import_with_no_chosen_park_position_has_one_chosen()
+    // Home if there is one, otherwise the first.
+    [Theory]
+    [InlineData(null, "Low", "Flat")]
+    [InlineData("Gone", "Home", "Home")]
+    public void An_import_with_no_chosen_park_position_has_one_chosen(string? named, string second, string chosen)
     {
         _import = new Filling(s => s with
         {
-            Park = s.Park with { Positions = [new("Flat", new(1, 2)), new("Low", new(3, 4))], Name = null }
+            Park = s.Park with
+            {
+                Positions = [new("Flat", new(1, 2)), new(second, new(3, 4))], Name = named ?? s.Park.Name
+            }
         }, ImportGroup.Park);
         var view = View();
         view.SetDriver("Simulator");
 
         view.Import(Source);
 
-        view.Draft.Settings.Park.Name.ShouldBe("Flat");
+        view.Draft.Settings.Park.Name.ShouldBe(chosen);
     }
 
     [Fact]

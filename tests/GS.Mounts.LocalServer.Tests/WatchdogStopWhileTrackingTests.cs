@@ -43,11 +43,16 @@ public sealed class WatchdogStopWhileTrackingTests : IDisposable
 
     public void Dispose()
     {
+        GC.KeepAlive(_telescope);
         _lifetime.Dispose();
         _h.Dispose();
     }
 
     private MountSession Session => _h.Session(1);
+
+    // A telescope that is no longer referred to is collected, and lets the mount go: in a Release build that may be in
+    // the middle of a test, after its last use there. So the class refers to it until the test is over.
+    private Telescope1? _telescope;
 
     private Telescope1 Connect(Func<SlotSettings, SlotSettings>? change = null)
     {
@@ -56,6 +61,7 @@ public sealed class WatchdogStopWhileTrackingTests : IDisposable
             Watchdog = new WatchdogSettings { On = true, MoveAxisTimeoutSeconds = 120 }
         });
         var telescope = new Telescope1(_context) { Connected = true };
+        _telescope = telescope;
         if (telescope.AtPark) telescope.Unpark();
         return telescope;
     }

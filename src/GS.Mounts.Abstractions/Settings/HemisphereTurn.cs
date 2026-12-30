@@ -71,8 +71,8 @@ public static class HemisphereTurn
         };
     }
 
-    // The same position, as nearly as one is known for the usual one.
-    private static bool Near(AxisPosition a, AxisPosition b) =>
+    /// <summary>The same position, to a hundredth of a degree on each axis.</summary>
+    public static bool Near(AxisPosition a, AxisPosition b) =>
         Math.Abs(a.Axis1Degrees - b.Axis1Degrees) < 0.01 && Math.Abs(a.Axis2Degrees - b.Axis2Degrees) < 0.01;
 
     /// <summary>

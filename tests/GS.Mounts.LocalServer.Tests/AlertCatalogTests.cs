@@ -85,6 +85,7 @@ public sealed class AlertCatalogTests : IDisposable
     [InlineData("slot1.device.errors", HealthImpact.Amber, AlertKind.Event)]
     [InlineData("log.3.SendCommand.failed #", HealthImpact.Amber, AlertKind.Event)]
     [InlineData("slot1.site.changed", HealthImpact.Amber, AlertKind.Event)]
+    [InlineData("slot2.site.matched", HealthImpact.None, AlertKind.Event)]
     [InlineData("log.1.ReopenFailed.The port is not there", HealthImpact.None, AlertKind.Event)]
     [InlineData("log.2.Log.Snap #: no answer", HealthImpact.None, AlertKind.Event)]
     [InlineData("log.2.Log.Error applying the settings: x", HealthImpact.Amber, AlertKind.Event)]
@@ -132,6 +133,17 @@ public sealed class AlertCatalogTests : IDisposable
     public void Only_a_site_change_event_lasts_until_it_is_read() =>
         AlertCatalog.All.Where(d => d.UntilAcknowledged).Select(d => d.Pattern)
             .ShouldBe(["slot{n}.site.changed"]);
+
+    [Fact]
+    public void It_goes_to_the_phone_with_the_limit_notices()
+    {
+        var key = AlertCatalog.FlipOverdue(2);
+
+        AlertGroups.Of(key).ShouldBe(AlertGroup.LimitHit);
+        var definition = AlertCatalog.Find(key).ShouldNotBeNull();
+        (definition.Severity, definition.Kind, definition.Impact)
+            .ShouldBe((AlertSeverity.Warning, AlertKind.Condition, HealthImpact.None));
+    }
 
     [Fact]
     public void A_raised_alert_takes_kind_and_impact_from_the_catalogue()

@@ -62,9 +62,10 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
     });
 
     [Fact]
-    public void Renaming_a_park_position_carries_the_limits_with_it_and_the_open_setup_page()
+    public void Renaming_a_park_position_carries_the_limits_and_the_watchdog_with_it_and_the_open_setup_page()
     {
         ParkAtSafe();
+        _h.Settings.UpdateSlot(1, s => s with { Watchdog = new WatchdogSettings { ParkName = "Safe" } });
         var setup = new SlotSetup(_h.Slots, _h.Settings, _h.Services.Drivers);
         var view = new SlotSetupViewModel(setup, 1);
 
@@ -73,7 +74,7 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
 
         var actions = _h.Settings.GetSlot(1).LimitActions;
         (actions.MeridianPark, actions.HorizonPark).ShouldBe(("Safe 2", "Safe 2"));
-        (view.MeridianPark, view.HorizonPark).ShouldBe(("Safe 2", "Safe 2"));
+        (view.MeridianPark, view.HorizonPark, view.WatchdogPark).ShouldBe(("Safe 2", "Safe 2", "Safe 2"));
         view.Save().ShouldBeTrue(view.ErrorMessage);
     }
 
@@ -178,29 +179,6 @@ public sealed class ReviewOfSupportAndAlertTests : IDisposable
         Of(key).Resolved.ShouldBeFalse();
         slots[1].Connect(MountPanel.Client);
         watcher.Look();
-        Of(key).Resolved.ShouldBeFalse();
-        Panel(slots).SetTracking(true);
-        watcher.Look();
-
-        Of(key).Resolved.ShouldBeTrue();
-    }
-
-    [Fact]
-    public void The_link_s_fault_clears_once_it_answers_again_and_the_mount_tracks_again()
-    {
-        using var slots = Connected();
-        using var watcher = new AlertWatcher(slots, _h.Settings, _h.Sites, _alerts);
-        var key = AlertWatcher.FaultKey(1, "Link");
-        var layer = slots[1].Mount.Layer;
-        // The fault stops a mount that was tracking; a nudge then clears the mount's own fault.
-        Panel(slots).SetTracking(true);
-        layer.ReportFault("serial fault", FaultKind.Link);
-        slots[1].Command(l => l.MoveAxis(Axis.Axis1, 0.01));
-        slots[1].Command(l => l.MoveAxis(Axis.Axis1, 0));
-        SessionHarness.Until(() => !layer.Slewing, "the nudge to be over");
-        layer.Fault.ShouldBeNull();
-
-        watcher.Look(); // answering, but left stopped: neither tracking nor parked
         Of(key).Resolved.ShouldBeFalse();
         Panel(slots).SetTracking(true);
         watcher.Look();

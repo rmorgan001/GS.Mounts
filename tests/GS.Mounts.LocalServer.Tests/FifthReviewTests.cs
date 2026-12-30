@@ -69,6 +69,14 @@ public sealed class FifthReviewTests : IDisposable
             inner.Slew(target);
         }
 
+        // Refused as Slew is: the spiral's points come by here.
+        public void SlewKeepingSide(EquatorialCoordinates target)
+        {
+            if (SlewRefused is not null) throw SlewRefused;
+            inner.SlewKeepingSide(target);
+        }
+
+        public void SlewToNormalSide() => inner.SlewToNormalSide();
         public bool WouldFlip(EquatorialCoordinates target) => inner.WouldFlip(target);
         public void Connect() => inner.Connect();
         public void Disconnect() => inner.Disconnect();

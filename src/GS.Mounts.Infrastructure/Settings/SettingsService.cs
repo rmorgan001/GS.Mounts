@@ -236,6 +236,12 @@ public sealed class SettingsService : ISettingsService
     // Called with _gate held. What was saved, and why it is no longer marked parked if it was.
     private (SlotSettings Saved, string? Forgotten) Store(SlotSettings settings, bool seen = true)
     {
+        // A limit or the watchdog that names a saved Default in other letters names no position. Asked before Settle,
+        // which would take the name for the built-in one's.
+        if (SettingsReader.NamingNoSavedDefault(settings).FirstOrDefault() is { } unsaved)
+            throw new SettingsException(unsaved.Message);
+        // Before anything is compared with what is saved, which has no position under the built-in one's name.
+        settings = DefaultPark.Settle(settings);
         var saved = GetSlot(settings.Slot);
         // Asked before the values are checked: of a parked mount, "unpark it" says more than what is wrong with them.
         var forgotten = saved.Park.AtPark && settings.Park is { AtPark: true } ? AnotherMount(saved, settings) : null;

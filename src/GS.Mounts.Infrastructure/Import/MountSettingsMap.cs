@@ -18,6 +18,7 @@ using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using static GS.Mounts.Infrastructure.Import.GsServerSettingsMap;
 
 namespace GS.Mounts.Infrastructure.Import;
@@ -31,7 +32,9 @@ internal static class MountSettingsMap
     // The driver's own record of its settings' version, and the kind of mount, neither of which is copied.
     private static readonly string[] Kept = ["version", "mountType"];
 
-    /// <param name="from">The mount copied from, its site as values.</param>
+    /// <param name="from">
+    /// The mount copied from, its site as values and no position of its saved as Default.
+    /// </param>
     /// <param name="sameDriver">Both mounts use the same driver, so that its options mean the same.</param>
     /// <param name="turn">A position of the source's, as the given slot's axes would be driven to it.</param>
     /// <param name="settle">
@@ -98,7 +101,7 @@ internal static class MountSettingsMap
                 return slot with { Park = slot.Park with { Positions = merged, Name = selected ?? slot.Park.Name } };
             },
             [
-                ("Park position", s => s.Park.Name ?? NotSet),
+                ("Park position", s => DefaultPark.NameOf(s.Park)),
                 .. positions.Select(p => ($"Park position {p.Name}", (Func<SlotSettings, string>)(s =>
                     s.Park.Positions.FirstOrDefault(q => q.Name == p.Name) is { } there
                         ? Show(there.Position)
@@ -139,8 +142,19 @@ internal static class MountSettingsMap
         [
             ("Lowest altitude", s => Show(s.Limits?.MinimumAltitudeDegrees)),
             ("Flip Angle East of meridian", s => Show(s.Limits?.HourAngleLimitEastDegrees)),
-            ("Flip Angle West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees))
+            ("Flip Angle West of meridian", s => Show(s.Limits?.HourAngleLimitWestDegrees)),
+            ("GoTo side near the meridian", s => s.Limits is { } l ? Side(l.GotoSideNearMeridian) : NotSet),
+            ("Keep the side for moves under", s => Show(s.Limits?.KeepSideMaxMoveDegrees))
         ]);
+
+    // The options in the words of the Setup page.
+    private static string Side(GotoSide side) => side switch
+    {
+        GotoSide.NormalKeepSmall => "Normal side, keep for small moves",
+        GotoSide.Normal => "Normal side",
+        GotoSide.Shortest => "Shortest move",
+        _ => "Keep current side"
+    };
 
     private static ImportItem PositionJumpAllowance(SlotSettings from) => new(ImportGroup.Limits,
         slot => slot with { PositionJumpAllowanceDegrees = from.PositionJumpAllowanceDegrees },
@@ -170,6 +184,7 @@ internal static class MountSettingsMap
             ("At the horizon limit", s => Action(s.LimitActions.Horizon, s.LimitActions.HorizonPark)),
             ("At the meridian limit", s => Action(s.LimitActions.Meridian, s.LimitActions.MeridianPark)),
             ("Tracking past the limit", s => Show(s.LimitActions.TrackingLimitDegrees)),
+            ("Keep clear of the meridian limit by", s => Show(s.LimitActions.TrackingLimitMarginMinutes)),
             ("Horizon limit refuses slews", s => s.LimitActions.HorizonLimitsSlews ? "On" : "Off")
         ]);
 

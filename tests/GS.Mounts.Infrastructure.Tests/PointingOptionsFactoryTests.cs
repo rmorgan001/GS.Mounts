@@ -81,6 +81,30 @@ public sealed class PointingOptionsFactoryTests
         options.EquatorialSystem.ShouldBe(EquatorialSystem.J2000);
     }
 
+    [Fact]
+    public void The_option_and_the_move_go_to_the_geometry_and_the_margin_beside_the_tracking_limit()
+    {
+        var options = From(Slot with
+        {
+            Limits = new LimitSettings { GotoSideNearMeridian = GotoSide.Shortest, KeepSideMaxMoveDegrees = 3 },
+            LimitActions = new LimitActionSettings { TrackingLimitDegrees = 4, TrackingLimitMarginMinutes = 20 }
+        });
+
+        options.Geometry.GotoSideNearMeridian.ShouldBe(GotoSide.Shortest);
+        options.Geometry.KeepSideMaxMoveDegrees.ShouldBe(3);
+        (options.TrackingLimitDegrees, options.TrackingLimitMarginMinutes).ShouldBe((4, 20));
+    }
+
+    [Fact]
+    public void A_slot_that_says_nothing_of_the_three_keeps_the_side_with_a_margin_of_ten_minutes()
+    {
+        var options = From(Slot);
+
+        options.Geometry.GotoSideNearMeridian.ShouldBe(GotoSide.KeepCurrent);
+        options.Geometry.KeepSideMaxMoveDegrees.ShouldBe(5);
+        options.TrackingLimitMarginMinutes.ShouldBe(10);
+    }
+
     // GSServer's profiles give forks and altazimuth mounts different travel.
     [Theory]
     [InlineData(AlignmentMode.Polar, 115, -90, 90)]
@@ -122,6 +146,30 @@ public sealed class PointingOptionsFactoryTests
         var options = From(Slot with { Park = new ParkSettings { Name = "Gone", Positions = [new ParkPosition("Roof", new(3, 4))] } });
 
         options.ParkPosition.ShouldBe(new AxisPosition(90, 90));
+    }
+
+    [Fact]
+    public void A_limit_that_names_Default_parks_at_the_mount_types_own_place()
+    {
+        static LimitActionSettings At(string name) => new()
+        {
+            Meridian = LimitAction.Park, MeridianPark = name, Horizon = LimitAction.Park, HorizonPark = name
+        };
+        var usual = new LimitPark("Default", new AxisPosition(90, 90), Usual: true);
+        // The mount's own park is another place, which a limit that names Default is not to have.
+        var roof = new ParkSettings { Name = "Roof", Positions = [new ParkPosition("Roof", new(3, 4))] };
+
+        var options = From(Slot with { Park = roof, LimitActions = At("Default") });
+        var gone = From(Slot with { LimitActions = At("Gone") });
+
+        options.ParkPosition.ShouldBe(new AxisPosition(3, 4));
+        options.MeridianPark.ShouldBe(usual);
+        options.HorizonPark.ShouldBe(usual);
+        // By the type the driver reports, and not the one the slot was saved with.
+        From(Slot with { LimitActions = At("Default") }, AlignmentMode.AltAz).MeridianPark
+            .ShouldBe(new LimitPark("Default", new AxisPosition(0, 0), Usual: true));
+        gone.MeridianPark.ShouldBeNull();
+        gone.HorizonPark.ShouldBeNull();
     }
 
     [Fact]

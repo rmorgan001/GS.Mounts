@@ -103,28 +103,26 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public string TargetDeclination { get; set; } = "";
 
-    /// <summary>The mount's saved park positions.</summary>
-    public IReadOnlyList<ParkPosition> ParkPositions => State.Parking?.Positions ?? [];
+    /// <summary>The park positions to choose from: Default first, then the mount's saved ones.</summary>
+    public IReadOnlyList<ParkChoice> ParkChoices =>
+        DefaultPark.Choices(State.Parking?.Positions ?? [], State.UsualPark);
 
-    /// <summary>The position Park goes to, or empty for the mount type's usual one.</summary>
-    public string ParkName => State.Parking?.Name ?? "";
+    /// <summary>The name of the position Park goes to: <see cref="DefaultPark.Name"/> for the built-in one.</summary>
+    public string ParkName => State.Parking is { } parking ? DefaultPark.NameOf(parking) : DefaultPark.Name;
 
-    /// <summary>Chooses where Park goes; empty is the usual position.</summary>
-    public void ChoosePark(string name) => Try(() => _panel.ChoosePark(name.Length == 0 ? null : name));
+    /// <summary>Chooses where Park goes, by one of the names in <see cref="ParkChoices"/>.</summary>
+    public void ChoosePark(string name) => Try(() => _panel.ChoosePark(name));
 
     /// <summary>The ReSync dialog, which asks where the mount is, is showing.</summary>
     public bool ReSyncOpen { get; private set; }
 
-    /// <summary>What the ReSync dialog is set to: <see cref="ReSyncHome"/>, <see cref="ReSyncUsualPark"/> or "park:" and a name.</summary>
+    /// <summary>What the ReSync dialog is set to: <see cref="ReSyncHome"/>, or "park:" and a position's name.</summary>
     public string ReSyncChoice { get; set; } = ReSyncHome;
 
     /// <summary>The ReSync choice of the home position.</summary>
     public const string ReSyncHome = "home";
 
-    /// <summary>The ReSync choice of the mount type's usual park position.</summary>
-    public const string ReSyncUsualPark = "usual";
-
-    /// <summary>The ReSync choice of a named park position, before the name.</summary>
+    /// <summary>The ReSync choice of a park position, Default too, before the name.</summary>
     public const string ReSyncParkPrefix = "park:";
 
     public void OpenReSync()
@@ -150,10 +148,48 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var ok = Try(() =>
         {
             if (choice == ReSyncHome) _panel.ReSync(true);
-            else if (choice.StartsWith(ReSyncParkPrefix, StringComparison.Ordinal)) _panel.ReSync(false, choice[ReSyncParkPrefix.Length..]);
-            else _panel.ReSync(false);
+            else _panel.ReSync(false, choice[ReSyncParkPrefix.Length..]);
         });
         if (!ok) ReSyncOpen = true;
+    }
+
+    /// <summary>The Simulator's meridian test, which asks where to start and for which target, is showing.</summary>
+    public bool MeridianTestOpen { get; private set; }
+
+    /// <summary>The test starts at the park on the west side of the pier, and not the east.</summary>
+    public bool MeridianTestWest { get; set; } = true;
+
+    /// <summary>How many minutes east of the meridian the test's target is.</summary>
+    public int MeridianTestMinutes { get; set; } = 10;
+
+    public void OpenMeridianTest()
+    {
+        ErrorMessage = null;
+        MeridianTestOpen = true;
+    }
+
+    public void CloseMeridianTest() => MeridianTestOpen = false;
+
+    /// <summary>Sets the test up and opens the GoTo dialog with its target. The slew is the user's to start.</summary>
+    public void ConfirmMeridianTest()
+    {
+        // Closed first, so that a second click finds nothing to confirm; open again, with the reason, if refused.
+        lock (_gate)
+        {
+            if (!MeridianTestOpen) return;
+            MeridianTestOpen = false;
+        }
+        EquatorialCoordinates? target = null;
+        if (!Try(() => target = _panel.MeridianTest(MeridianTestWest, MeridianTestMinutes)))
+        {
+            MeridianTestOpen = true;
+            return;
+        }
+        if (target is not { } there) return;
+        // As the boxes are read. Six decimals of an hour are a few hundredths of a second of arc.
+        TargetRightAscension = there.RightAscensionHours.ToString("F6", CultureInfo.CurrentCulture);
+        TargetDeclination = there.DeclinationDegrees.ToString("F6", CultureInfo.CurrentCulture);
+        OpenGoTo();
     }
 
     /// <summary>The GoTo dialog, which asks for the target, is showing.</summary>
@@ -166,6 +202,24 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
     }
 
     public void CloseGoTo() => GoToOpen = false;
+
+    /// <summary>
+    /// What a slew to a target typed in the dialog would do; null when it cannot be read or that cannot be told.
+    /// Another command may hold it up, so it is not for the page's own thread, and is given what was typed as it began.
+    /// </summary>
+    public SlewPreview? PreviewGoTo(string rightAscension, string declination)
+    {
+        if (!TryNumber(rightAscension, out var hours) || !TryNumber(declination, out var degrees))
+            return null;
+        try
+        {
+            return _panel.PreviewSlew(new EquatorialCoordinates(hours, degrees));
+        }
+        catch (Exception)
+        {
+            return null; // The slew itself says what is wrong, once it is asked for.
+        }
+    }
 
     /// <summary>Slews to the target typed in the dialog.</summary>
     public void ConfirmSlew() => Confirm(() => _panel.Slew(Target()));
@@ -505,6 +559,9 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     [RelayCommand]
     private void SetPark() => Try(_panel.SetPark);
+
+    /// <summary>Links the mount again to the saved site it used before a program changed its site.</summary>
+    public void GoBackToSavedSite() => Try(() => _panel.GoBackToSavedSite());
 
     [RelayCommand]
     private void FindHome() => Try(_panel.FindHome);
@@ -917,7 +974,7 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         var wasTracking = Tracked(now, stops);
         try
         {
-            UnlessStopped(stops, wasTracking, () => _panel.Slew(target));
+            UnlessStopped(stops, wasTracking, () => _panel.SlewKeepingSide(target));
         }
         catch when (!wasTracking && _panel.Stops == stops)
         {
@@ -1138,9 +1195,10 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));
 
     private static double Number(string text, string name) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)
-            ? value
-            : throw new FormatException($"{name} must be a number");
+        TryNumber(text, out var value) ? value : throw new FormatException($"{name} must be a number");
+
+    private static bool TryNumber(string text, out double value) =>
+        CoordinateText.TryParseNumber(text, CultureInfo.CurrentCulture, out value);
 
     // A stop that follows by itself leaves any message where the user can read it.
     private bool Try(Action action, bool keepMessage = false, bool announce = true,

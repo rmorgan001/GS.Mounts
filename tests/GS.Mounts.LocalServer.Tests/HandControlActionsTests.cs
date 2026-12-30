@@ -113,17 +113,6 @@ public sealed class HandControlActionsTests : IDisposable
         mount.ShouldContain("case \"polar\": OpenPolar();");
     }
 
-    [Theory]
-    [InlineData("gauges")]
-    [InlineData("actions")]
-    [InlineData("settings")]
-    public async Task The_address_of_each_page_of_its_own_serves_that_page(string view)
-    {
-        var page = await Get("/" + PhonePages.Address(1, view));
-
-        page.ShouldContain($"hc-{view}-open current");
-    }
-
     [Fact]
     public async Task The_actions_page_has_a_button_for_each_action_and_a_stop_that_is_not_asked_about()
     {

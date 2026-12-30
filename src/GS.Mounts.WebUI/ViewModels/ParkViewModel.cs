@@ -85,9 +85,7 @@ public sealed class ParkViewModel(IMountPanel panel)
     public void UseCurrent() => Try(() =>
     {
         if (Edit is not { } edit) return;
-        var state = panel.Read();
-        var now = state.Snapshot ?? throw new InvalidOperationException("The mount is not connected");
-        if (state.Stale) throw new InvalidOperationException("The mount's position is out of date");
+        var now = Fresh(panel.Read());
         edit.Axis1 = Math.Round(now.Axis1.Degrees, 4).ToString(CultureInfo.CurrentCulture);
         edit.Axis2 = Math.Round(now.Axis2.Degrees, 4).ToString(CultureInfo.CurrentCulture);
     });
@@ -105,8 +103,34 @@ public sealed class ParkViewModel(IMountPanel panel)
 
     public void Delete(string name) => Try(() => panel.DeleteParkPosition(name));
 
-    /// <summary>Saves where the mount is now as the chosen position, or as "Default" with none chosen.</summary>
-    public void SetHere() => Try(panel.SetPark);
+    /// <summary>
+    /// Saves where the mount is now as the chosen position. With Default chosen, which never changes, it is saved as a
+    /// new numbered position ("Default1" and so on), and that one is chosen. False when it is refused.
+    /// </summary>
+    /// <param name="shown">
+    /// The position the page shows as chosen, which may not be saved yet. No saved position but that one is ever
+    /// written over. Null goes by the saved choice.
+    /// </param>
+    public bool SetHere(string? shown = null) => Try(() =>
+    {
+        var state = panel.Read();
+        if (shown is not null && shown != DefaultPark.NameOf(state.Parking ?? new ParkSettings()))
+        {
+            // The command goes by the saved choice, so the one shown is saved first. Without a fresh position here
+            // nothing is sent: the mount may take the command all the same, as when only the phone has it open.
+            Fresh(state);
+            // Switched off for the mount, the command is refused below, and the choice is not saved for nothing.
+            if (state.Capabilities?.CanSetPark == true) panel.ChoosePark(shown);
+        }
+        panel.SetPark();
+    });
+
+    // Where the mount is, as this page may use it.
+    private static MountSnapshot Fresh(MountPanelState state)
+    {
+        var now = state.Snapshot ?? throw new InvalidOperationException("The mount is not connected");
+        return state.Stale ? throw new InvalidOperationException("The mount's position is out of date") : now;
+    }
 
     private static double Number(string text, string name) =>
         double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)

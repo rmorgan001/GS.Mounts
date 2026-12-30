@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentriche</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Posizione di parcheggio</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Predefinita</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Insegui dopo lo sblocco dal parcheggio</value></data>
   <data name="Limits" xml:space="preserve"><value>Limiti</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Altezza minima (°)</value></data>
@@ -288,17 +287,31 @@ Fermare le montature e uscire?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Il salvataggio rimuove le posizioni di parcheggio e iniziale di questa montatura: erano state create per la montatura com’era configurata prima. Scegli di nuovo quella configurazione per conservarle.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Cambiare il tipo di montatura? Con esso cambiano automaticamente altre impostazioni:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Le posizioni di parcheggio e iniziale vengono rimosse: erano state create per il tipo precedente.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento, e il watchdog parcheggia nella posizione di parcheggio consueta.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>Un limite che parcheggiava in una di esse ferma invece l’inseguimento. Il controllo dei client torna alla posizione di parcheggio scelta, e ferma l’inseguimento finché non ne è salvata una. Default resta: è calcolata per il nuovo tipo.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>La corsa degli assi viene rimossa: i suoi valori erano stati creati per il tipo precedente.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>La montatura non risulta più parcheggiata.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Non viene salvato nulla finché non premi Salva. Scegli di nuovo il tipo precedente per ripristinare tutto.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Cambia tipo</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>Usa il nuovo tipo di montatura, con queste modifiche</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Consenti alle applicazioni di cambiare il sito</value></data>
-  <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora personalizzato</value></data>
+  <data name="SiteChangedBy" xml:space="preserve"><value>Sito cambiato da {0}; ora {1}</value></data>
+  <data name="SitePushMatched" xml:space="preserve"><value>Sito cambiato da {0}; corrisponde al sito salvato {1}, che la montatura ora usa</value></data>
+  <data name="SitePushFar" xml:space="preserve"><value>Da controllare: dista {0} km dal sito precedente.</value></data>
+  <data name="SitePushZero" xml:space="preserve"><value>Da controllare: latitudine e longitudine sono entrambe 0.</value></data>
+  <data name="SitePushSign" xml:space="preserve"><value>Da controllare: le longitudini ovest sono negative, quelle est positive. Il programma intendeva {0}?</value></data>
+  <data name="SitePushStop" xml:space="preserve"><value>Per impedire ai programmi di cambiare il sito, deseleziona «{0}» nella Configurazione di questa montatura.</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>Torna al sito precedente</value></data>
+  <data name="HintSiteGoBack" xml:space="preserve"><value>Usa di nuovo il sito salvato {0}</value></data>
+  <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>Non mentre la montatura è in puntamento</value></data>
+  <data name="HintSiteGoBackParked" xml:space="preserve"><value>Non mentre la montatura è parcheggiata: prima toglila dal parcheggio</value></data>
+  <data name="HintSiteGoBackDrift" xml:space="preserve"><value>Non durante un allineamento per deriva</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>Impostazioni del driver {0}</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Comprimi o espandi il menu</value></data>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Voci del menu</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Le voci spuntate sono mostrate nel menu.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Donazione</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Sceglie cosa mostra il menu a sinistra, in ogni browser e nella finestra del desktop, per risparmiare spazio e togliere ciò che non usi. Nulla viene disattivato: una pagina che non è nel menu si apre comunque con il suo indirizzo, dai link e dalle visite guidate, e una montatura continua a funzionare. Una montatura senza spunta compare comunque finché è connessa. «Impostazioni» è sempre nel menu. Premi «Salva impostazioni» per applicare.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Giorno</value></data>
   <data name="Dark" xml:space="preserve"><value>Scuro</value></data>
@@ -524,7 +537,8 @@ Fermare le montature e uscire?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Annunci vocali</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>voce attiva</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>parcheggiata</value></data>
+  <data name="SayParked" xml:space="preserve"><value>parcheggiata in {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>parcheggiata</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>tolta dal parcheggio</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>inseguimento attivato</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>inseguimento disattivato</value></data>
@@ -542,7 +556,7 @@ Fermare le montature e uscire?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>interruzione</value></data>
   <data name="SayStop" xml:space="preserve"><value>arresto</value></data>
   <data name="SaySynced" xml:space="preserve"><value>sincronizzata</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>posizione di parcheggio impostata</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>posizione di parcheggio {0} impostata</value></data>
   <data name="SayError" xml:space="preserve"><value>errore</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>limite</value></data>
   <data name="SayRefused" xml:space="preserve"><value>errore</value></data>
@@ -553,7 +567,6 @@ Fermare le montature e uscire?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spirale verso l’esterno</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>ricerca a spirale cancellata</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>posizione di parcheggio {0} scelta</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>posizione di parcheggio predefinita scelta</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>posizione di parcheggio {0} salvata</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>posizione di parcheggio {0} eliminata</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>ricerca automatica della posizione iniziale</value></data>
@@ -775,7 +788,7 @@ Fermare le montature e uscire?</value></data>
   <data name="HintParkEdit" xml:space="preserve"><value>Modifica questa posizione di parcheggio</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>Elimina questa posizione di parcheggio, dopo conferma</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>Aggiungi una posizione di parcheggio</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>Salva la posizione attuale come parcheggio scelto</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Salva la posizione attuale come parcheggio scelto. Se è scelta Default, viene salvata come nuova posizione, per esempio Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>Inserisci la posizione attuale della montatura</value></data>
   <data name="HintSave" xml:space="preserve"><value>Salva le modifiche</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>Annulla le modifiche non salvate</value></data>
@@ -960,20 +973,23 @@ Fermare le montature e uscire?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Pacchetto di assistenza scritto in {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Non disponibile con i dati di assistenza o con tutte le montature simulate.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Mostra le opzioni sviluppatore</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Aggiunge al menu Assistenza nell’area di notifica: usare i dati di assistenza, simulare tutte le montature e tornare ai propri dati.
-Usa dati di assistenza...: avvia il server su una cartella di dati di assistenza, che contiene un settings.json.
-Cartelle di assistenza recenti: sceglie una cartella già usata.
-Simula tutte le montature: rende ogni montatura un simulatore.
-Usa i miei dati: torna ai propri dati; compare finché una delle scelte precedenti è fatta o in uso.
-Una modifica ha effetto al riavvio del server.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Mostra in questa scheda gli strumenti per lo sviluppatore: notifiche di prova, funzionamento su una copia dei dati di un utente e simulazione di tutte le montature. Nulla cambia finché non se ne usa uno.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Crea notifiche di prova</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Crea una notifica critica, un errore, un avvertimento e un messaggio in questa pagina, tutti del server, per provare come le notifiche compaiono e si chiudono. Ogni pressione aggiunge un altro messaggio in fondo alla pagina. Non è andato storto nulla quando compaiono.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Usa dati di assistenza...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
+  <data name="Developer" xml:space="preserve"><value>Sviluppatore</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Cartella dei dati di assistenza</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>Il percorso completo di una cartella che contiene il settings.json di un utente, per esempio la cartella LatestSettings di un pacchetto di assistenza decompresso. Dal prossimo avvio il server legge e scrive in quella cartella, e i propri dati non vengono toccati.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Usa dati di assistenza</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Cartelle di assistenza recenti</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>Una cartella già usata: premila per usarla dal prossimo avvio.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Simula tutte le montature</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>Dal prossimo avvio ogni montatura configurata è un simulatore e nulla viene salvato.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Torna ai propri dati e alle proprie montature dal prossimo avvio.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>Dopo un riavvio: dati di assistenza da {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Riavvia il server per applicare la scelta: esci dalla sua icona nell’area di notifica, poi avvialo di nuovo.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>Nessun settings.json trovato: indica il percorso completo di una cartella che ne contiene uno.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>È la cartella dati del server</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Usa i miei dati</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>Nessun settings.json in questa cartella</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>È la cartella dati del server</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Riavviare ora? Con No la modifica vale dal prossimo avvio.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>Questi client sono collegati e verranno scollegati:
 {0}</value></data>
@@ -1191,8 +1207,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipLongitude" xml:space="preserve"><value>Quanto a est di Greenwich si trova la montatura, in gradi; l’ovest è negativo. Gradi, primi e secondi digitati vengono convertiti.</value></data>
   <data name="TipElevation" xml:space="preserve"><value>L’altitudine del sito sul livello del mare, in metri.</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>La temperatura abituale dell’aria sul sito, usata per la rifrazione. Da -50 a 60 °C, in °C o °F.</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>Un nome per questi valori. Salvandoli come nuovo sito diventano un sito che altre montature possono condividere.</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>Consente a un’applicazione ASCOM di scrivere un sito diverso in questa montatura, che ne riceve una copia propria; i siti salvati non cambiano mai.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>Un nome per questi valori. Salvandoli come nuovo sito diventano un sito che altre montature possono condividere. Un sito scritto da un’applicazione prende il nome da data e ora.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Consente a un’applicazione ASCOM di scrivere un sito diverso in questa montatura, che ne riceve una copia propria, con il nome preso da data e ora; una notifica lo segnala, con un pulsante per tornare al sito salvato usato prima, se c’era. I siti salvati non cambiano mai.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>Le coordinate scambiate tra le applicazioni ASCOM e la montatura: topocentriche (di oggi, viste dal sito) o J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Tiene conto della deviazione della luce nell’aria nelle conversioni da e verso J2000. Non ha effetto con coordinate topocentriche.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Il computer server annuncia ciò che fa questa montatura: parcheggio, puntamento, inseguimento, errori e così via.</value></data>
@@ -1202,24 +1218,24 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Quali tipi di evento vengono annunciati. Togliere la spunta a ciò che non si vuole sentire.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Quale voce installata in Windows parla per questa montatura. La prova la fa ascoltare prima di salvare.</value></data>
   <data name="TipVolume" xml:space="preserve"><value>Il volume degli annunci di questa montatura, da 0 a 100.</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>Dove il parcheggio porta la montatura. «Predefinita» è la posizione abituale; quelle con nome sono elencate sotto. Con la montatura parcheggiata non si può cambiare.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Dove «Parcheggia» porta la montatura. Default è integrata: i suoi angoli derivano dal tipo di montatura e dalla latitudine, e non si può cambiare né eliminare. Le tue posizioni sono elencate sotto. Con la montatura parcheggiata la scelta si può cambiare solo dopo averla tolta dal parcheggio.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Avvia l’inseguimento non appena la montatura lascia il parcheggio.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>L’altezza minima di puntamento. I puntamenti più bassi sono rifiutati e il movimento che scende sotto viene fermato. «Nessun limite» la disattiva.</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>Di quanto una montatura equatoriale tedesca può superare il meridiano sul lato est. L’inseguimento si ferma al limite.</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>Di quanto una montatura equatoriale tedesca può superare il meridiano sul lato ovest. L’inseguimento si ferma al limite.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>Il meridiano è la linea che va da nord a sud passando per la parte più alta del cielo, dove un bersaglio è più alto. Fino a questo numero di gradi prima che un bersaglio lo raggiunga, un GoTo può usare l’uno o l’altro lato della montatura; prima ancora, un GoTo termina con il contrappeso, il peso sulla barra, in basso. 15° sono un’ora. Anche una montatura alla tedesca mossa a mano con il contrappeso in alto si ferma a questo angolo. Una notifica chiama questo limite «east hour angle limit».</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>Il meridiano è la linea che va da nord a sud passando per la parte più alta del cielo, dove un bersaglio è più alto. Fino a questo numero di gradi dopo che un bersaglio lo ha attraversato, un GoTo può usare l’uno o l’altro lato della montatura; più tardi, un GoTo termina con il contrappeso, il peso sulla barra, in basso. 15° sono un’ora. Con il contrappeso in alto, una montatura alla tedesca può seguire un bersaglio fino a questo angolo più «Limite di inseguimento al meridiano»: è il suo limite del meridiano. Una notifica chiama questo limite «west hour angle limit».</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Attiva o disattiva il controllo della sincronizzazione massima. Il valore viene conservato.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>Una sincronizzazione che sposterebbe la posizione oltre questo valore viene rifiutata, per non sincronizzare sull’oggetto sbagliato.</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>Nessuna sincronizzazione oltre il meridiano</value></data>
   <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>Una sincronizzazione su coordinate che porterebbe la posizione dall'altra parte del meridiano rispetto a dove punta la montatura viene rifiutata. Le sincronizzazioni su altezza e azimut non sono interessate.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Disattivato, una montatura in inseguimento o in movimento supera ogni limite. Puntamenti e sincronizzazioni restano controllati.</value></data>
-  <data name="TipTrackingLimit" xml:space="preserve"><value>Di quanto una montatura equatoriale tedesca può continuare l’inseguimento oltre l’angolo di ribaltamento prima dell’azione di limite. Di solito 0°.</value></data>
-  <data name="TipMeridianAction" xml:space="preserve"><value>Cosa fa l’inseguimento al limite del meridiano, o al limite d’asse di una montatura a forcella o altazimutale: fermarsi (di solito), niente o parcheggio. Il movimento manuale si ferma sempre.</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>Di quanti gradi oltre «Angolo di inversione a ovest del meridiano» una montatura alla tedesca può continuare a seguire un bersaglio con il contrappeso, il peso sulla barra, in alto. I due angoli sommati sono il limite del meridiano, dove la montatura si ferma, si parcheggia o prosegue, come scegli tu. Di solito 0°. 1° sono 4 minuti. Aumentalo solo se fin lì il telescopio resta lontano dal pilastro, la colonna o il treppiede sotto la montatura.</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>Cosa fa l’inseguimento al limite del meridiano («Angolo di inversione a ovest del meridiano» più «Limite di inseguimento al meridiano»), o al limite d’asse di una montatura a forcella o altazimutale: fermarsi (di solito), niente o parcheggio. Con «Nessuna azione» la montatura prosegue e il telescopio potrebbe urtare il pilastro. Il movimento manuale contro un limite si ferma sempre.</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>Cosa fa l’inseguimento all’altezza minima: fermarsi (di solito), niente o parcheggio. Il movimento manuale contro un limite si ferma sempre.</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>La posizione salvata in cui la montatura parcheggia a questo limite. Diventa anche la posizione di parcheggio scelta.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>La posizione in cui la montatura parcheggia a questo limite: Default, o una che hai salvato. Diventa anche la posizione di parcheggio scelta.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Se spuntato, un puntamento non può terminare sotto l’altezza minima.</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>Solo montature a forcella e altazimutali: di quanto l’asse 1 può ruotare per lato dal centro, in gradi. Lasciare vuote le tre caselle per la corsa abituale.</value></data>
-  <data name="TipAxis2Lower" xml:space="preserve"><value>Solo montature a forcella e altazimutali: l’angolo minimo raggiungibile dall’asse 2, in gradi.</value></data>
-  <data name="TipAxis2Upper" xml:space="preserve"><value>Solo montature a forcella e altazimutali: l’angolo massimo raggiungibile dall’asse 2, in gradi.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Solo montature a forcella e altazimutali: di quanto l’asse 1 può ruotare per lato dal centro, in gradi. Lasciare vuote le tre caselle per la corsa abituale. Una notifica chiama il limite dell’asse 1 «axis 1 limit».</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Solo montature a forcella e altazimutali: l’angolo minimo raggiungibile dall’asse 2, in gradi. Una notifica chiama questo limite «axis 2 limit».</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Solo montature a forcella e altazimutali: l’angolo massimo raggiungibile dall’asse 2, in gradi. Una notifica chiama questo limite «axis 2 limit».</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>La velocità degli impulsi di guida in ascensione retta, in percentuale della velocità siderale. Di solito 50 %. Le applicazioni guidano a questa velocità.</value></data>
   <data name="TipGuideRateDec" xml:space="preserve"><value>La velocità degli impulsi di guida in declinazione, in percentuale della velocità siderale. Di solito 50 %. Le applicazioni guidano a questa velocità.</value></data>
   <data name="TipRateSidereal" xml:space="preserve"><value>La velocità di inseguimento delle stelle, in secondi d’arco al secondo. Da 10 a 20; modificarla solo per correggere la montatura.</value></data>
@@ -1404,7 +1420,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipCdcPort" xml:space="preserve"><value>La porta su cui è in ascolto il server di Cartes du Ciel. È 3292, a meno che tu non l'abbia cambiata in Cartes du Ciel.</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>L'ascensione retta da raggiungere, in ore: 12.5 oppure 12:30:00. Viene letta nel sistema di coordinate della montatura, impostato nella pagina Impostazioni.</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>La declinazione da raggiungere, in gradi: -23.5 oppure -23:30:00. Viene letta nel sistema di coordinate della montatura, impostato nella pagina Impostazioni.</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>Un nome per questa posizione di parcheggio, per esempio Zenit o Copertura. Compare nell'elenco delle posizioni di parcheggio e la montatura può essere parcheggiata lì per nome.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>Un nome per questa posizione di parcheggio, per esempio Zenit o Copertura. Compare nell'elenco delle posizioni di parcheggio e la montatura può essere parcheggiata lì per nome. Il nome Default è già della posizione integrata.</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>Dove si trova il primo asse (ascensione retta o azimut) in questa posizione di parcheggio, in gradi. Porta la montatura dove vuoi, poi leggi i valori nella barra di stato.</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>Dove si trova il secondo asse (declinazione o altezza) in questa posizione di parcheggio, in gradi. Porta la montatura dove vuoi, poi leggi i valori nella barra di stato.</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>Il computer su cui gira PHD2: 127.0.0.1 se è questo, oppure il suo indirizzo di rete. Il server di PHD2 deve essere attivato nel suo menu Strumenti.</value></data>
@@ -1575,6 +1591,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WizardActionHorizon" xml:space="preserve"><value>Al limite dell’orizzonte</value></data>
   <data name="WizardActionStop" xml:space="preserve"><value>Ferma</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>Parcheggia</value></data>
+  <data name="WizardMeridianFlips" xml:space="preserve"><value>Un programma di ripresa esegue le inversioni al meridiano per te? (Porta il telescopio dall’altro lato della montatura dopo che un bersaglio ha superato il suo punto più alto.)</value></data>
+  <data name="WizardMeridianFlipsYes" xml:space="preserve"><value>Sì</value></data>
+  <data name="WizardMeridianFlipsNo" xml:space="preserve"><value>No</value></data>
+  <data name="WizardMeridianFlipsYesAbout" xml:space="preserve"><value>Imposta «Lato normale, salvo GoTo brevi»: un GoTo di {0}° o più termina con il contrappeso (il peso sulla barra) in basso, e uno più breve di norma non cambia il lato in cui si trova il telescopio. Se il tuo programma esegue l’inversione inviando di nuovo lo stesso GoTo, scegli invece «Lato normale» nella pagina «Configurazione». Se non sai come la esegue, lascia questa risposta e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto.</value></data>
+  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>Imposta «Mantieni il lato attuale»: il telescopio resta sul lato della montatura in cui si trova quando è possibile. È la risposta giusta se osservi solo a occhio, se nessun programma esegue l’inversione per te, o se non sai se ce n’è uno che lo fa.</value></data>
+  <data name="WizardMeridianFlipsOtherAbout" xml:space="preserve"><value>Per questa montatura è impostato «{0}». Resta così finché non premi «Sì» o «No».</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>Velocità di guida</value></data>
   <data name="WizardImported" xml:space="preserve"><value>Importato anche da GSServer: {0}</value></data>
   <data name="WizardImportProblems" xml:space="preserve"><value>Non importato, o da controllare</value></data>
@@ -1599,6 +1621,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WizardGearing" xml:space="preserve"><value>Demoltiplica personalizzata</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>Usa la demoltiplica della montatura</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Rimuove i passi a giro personalizzati salvati per questo posto, così valgono quelli che la montatura comunica. Passi errati rendono errati ogni puntamento, posizione di parcheggio e limite.</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>Dove «Parcheggia» porta la montatura. Default è integrata: i suoi angoli derivano dal tipo di montatura e dalla latitudine, e non si può cambiare. «Parcheggia in posizione iniziale», offerto finché nessuna posizione è salvata, è una posizione di nome Home che potrai cambiare in seguito. Potrai scegliere un’altra posizione più tardi, nella pagina della montatura o in «Configurazione».</value></data>
+  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>Il meridiano è la linea che va da nord a sud passando per la parte più alta del cielo, dove un bersaglio è più alto. Poco dopo che un bersaglio lo ha attraversato, un programma di ripresa può portare il telescopio dall’altro lato della montatura, così che la montatura possa continuare a seguire il bersaglio. Se nessun programma lo fa per te, o se non sai se ce n’è uno che lo fa, rispondi «No». Se un programma lo fa ma non sai come, rispondi «Sì» e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto. Qualunque sia la tua risposta, la montatura si ferma o si parcheggia al limite del meridiano solo se «Limiti attivi» è spuntato e «Al limite del meridiano o dell’asse» è impostato su «Ferma» o «Parcheggia». I limiti sono solo angoli: controlla una volta che fin lì il telescopio resti lontano dal pilastro, la colonna o il treppiede sotto la montatura. Puoi cambiare la scelta più tardi nella pagina «Configurazione».</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Rimuovi i passi personalizzati</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>Così impostata, la montatura prosegue oltre un limite.</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>Queste impostazioni non vengono scritte su disco e si perdono alla chiusura del server: vedere l’avviso nella pagina Panoramica.</value></data>
@@ -1852,7 +1876,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>La posizione di parcheggio scelta</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>In quale posizione di parcheggio salvata parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggio.</value>
+    <value>In quale posizione di parcheggio parcheggiare. La prima scelta è quella selezionata per questa montatura nella scheda Parcheggia; finché non hai salvato alcuna posizione, viene invece fermato l’inseguimento. Scegli Default per parcheggiare lì senza salvarne una.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Mostra su Google Maps</value>
@@ -1870,7 +1894,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>{0} {1} s fa</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Il limite raggiunto è disattivato su un canale attivo. Un limite raggiunto, un errore di parcheggio o un arresto non confermato non sarà inviato lì: non ne sarai informato su quel telefono.</value>
+    <value>Il limite raggiunto è disattivato su un canale attivo. Un limite raggiunto, l'avviso che il limite del meridiano è vicino, un errore di parcheggio o un arresto non confermato non sarà inviato lì: non ne sarai informato su quel telefono.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN della pulsantiera</value>
@@ -1949,9 +1973,6 @@ Una modifica ha effetto al riavvio del server.</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Posizione di parcheggio</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>predefinita</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>Nessun dato</value>
@@ -2167,7 +2188,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
     <value>Inserisci il tuo sito di osservazione e metti la montatura nella posizione iniziale come mostra l'immagine. Una montatura non può collegarsi senza un sito.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Apri la montatura nel menu a sinistra e premi Collega. Se non hai una montatura, prova prima il simulatore.</value>
+    <value>Apri la montatura, dal menu a sinistra o dal suo nome nella pagina Panoramica, e premi Connetti. Se non hai una montatura, prova prima il simulatore.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>Nel tuo programma di astronomia scegli il telescopio ASCOM indicato sotto il nome della montatura nella tabella qui sotto, ad esempio ASCOM.GS.Mount1.Telescope.</value>
@@ -2196,7 +2217,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Colori</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Scegli i colori giorno, scuro, crepuscolo o notte, oppure crea i tuoi. La dimensione del testo e la lingua sono accanto.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Il menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Panoramica mostra tutte le montature e ognuna ha la propria voce. Siti, Impostazioni, Notifiche e Log sono sotto. Le frecce in alto riducono il menu alle sole icone.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>All’inizio il menu contiene Panoramica, che mostra tutte le montature, poi una voce per ogni montatura, poi Siti, Impostazioni, Notifiche, Log e le due voci di supporto. Le frecce in alto riducono il menu alle sole icone. Nelle impostazioni del server, «Voci del menu» sceglie cosa mostra il menu.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aiuto</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Apre la guida completa in una finestra a parte.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Le tue montature</value></data>
@@ -2266,7 +2287,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Dai un nome alla montatura e scegli «Driver» e «Allineamento». Per una montatura reale imposta «Connessione»: la porta seriale a cui è collegata, oppure il suo indirizzo di rete. Il simulatore non ne ha bisogno. «Avanti» funziona quando questo passaggio è completo.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Indica dove si trova la montatura: scegli un sito salvato, oppure scrivi nome, latitudine, longitudine ed elevazione. Il GPS può compilarli. Controlla il luogo mostrato sotto i campi; le longitudini ovest sono negative. Senza un sito la montatura non può collegarsi.</value></data>
   <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Mettere la montatura nella posizione dell’immagine, come descritto sotto. Spuntare poi «La mia montatura è in questa posizione», scegliere la «Posizione di parcheggio» e decidere se «Inseguire dopo lo sblocco dal parcheggio».</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>I limiti evitano che il tubo ottico urti il pilastro o il treppiede. Se qualcosa vicino alla montatura potrebbe essere urtato, spunta la casella: la procedura guidata propone limiti più stretti. Lascia «Limiti attivi» spuntato, a meno che tu non sia sicuro.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>I limiti evitano che il tubo ottico urti il pilastro o il treppiede. Se qualcosa vicino alla montatura potrebbe essere urtato, spunta la casella: la procedura guidata propone limiti più stretti. Lascia «Limiti attivi» spuntato, a meno che tu non sia sicuro. Per una montatura alla tedesca, quella con un peso su una barra, indica anche se un programma di ripresa porta il telescopio dall’altro lato per te dopo che un bersaglio ha superato il suo punto più alto. Se non sai se ce n’è uno che lo fa, scegli «No». Se un programma lo fa ma non sai come, scegli «Sì» e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Controlla tutto qui. «Modifica» accanto a un titolo ti riporta a quel passaggio. Quando è tutto giusto, premi «Fine» per salvare la montatura.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Premi «Visita», accanto al pulsante della guida, per una visita guidata della pagina in cui ti trovi, oppure di «Come usare il telefono».</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>L’icona del server nell’area di notifica</value></data>
@@ -2289,6 +2310,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Lingua, porta web, accesso di rete, il PIN della pulsantiera su un telefono, accesso sicuro (HTTPS) e per quanti giorni conservare i log. Una modifica alla porta o all’accesso di rete ha effetto al riavvio del server, e la pagina dice quando serve.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Avvio, visite guidate e suoni</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>La scheda «Notifiche, voce, segnali acustici, orologio, area di notifica» contiene cosa si apre all’avvio del server e alla prima connessione di una montatura, se il server parte con Windows, le visite guidate e la guida alla configurazione, la voce parlata e i segnali acustici, e di quanto è sfasato l’orologio del computer. Contiene anche le scelte dei messaggi a comparsa e delle notifiche di Windows che descrive la visita sulle notifiche.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Voci del menu</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Le voci spuntate sono mostrate nel menu a sinistra. Togli la spunta a quelle che non usi, poi premi «Salva impostazioni». La pagina di una voce senza spunta si apre comunque con il suo indirizzo, e una montatura senza spunta compare comunque nel menu finché è connessa.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Aggiornamenti</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Se il server cerca ogni giorno una nuova versione e se propone le versioni preliminari. La scheda mostra anche una versione che hai scelto di saltare, con un pulsante per dimenticare la scelta, e quando è stato fatto l’ultimo controllo.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Avvisi sul telefono</value></data>
@@ -2297,6 +2320,8 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Visibile solo dove si può usare un gamepad. È il pannello proprio del gamepad, con un pulsante nell’angolo che lo apre in una piccola finestra a parte.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>Registrazioni ASCOM e Windows</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>«Registra» aggiunge i driver del server a Windows, così programmi come il software per planetario li trovano nel selettore ASCOM. Chiede l’approvazione di un amministratore e non si può usare mentre una montatura è connessa. «Verifica registrazione» mostra, in una finestra, ciò che Windows ha registrato per ogni driver, e non cambia nulla.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Sviluppatore</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Strumenti per lo sviluppatore, mostrati quando «Mostra le opzioni sviluppatore» è selezionato: notifiche di prova, funzionamento su una cartella di dati di assistenza di un utente e simulazione di tutte le montature. Un cambio di dati ha effetto al riavvio del server.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Salvare, importare ed esportare</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>«Salva impostazioni» salva ogni modifica della pagina, e «Annulla le modifiche» rimette ciò che era salvato. «Importa impostazioni» legge un file di impostazioni, dopo aver chiesto; «Esporta impostazioni» le salva in un file. «Crea pacchetto di assistenza» riunisce le impostazioni e i log degli ultimi due giorni in un file zip da inviare con una domanda.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>Come funziona la scheda Grafici</value></data>
@@ -2381,7 +2406,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Il registro degli errori</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… contiene solo gli errori, per trovare un problema senza leggere un’intera sessione. Ogni errore è anche nel registro di sessione, con lo stesso numero. Viene sempre scritto.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>I registri della vista live e dei grafici</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserva ciò che la scelta di Monitor seleziona, e GSLiveLog… ciò che la vista live mostra: molti più dettagli, e quindi grandi. Sono disattivati finché «Log del monitor» non è selezionato nella finestra Monitor, o «Vista live su file» in alto nella pagina Log. GSPlotChartLog… e GSPulsesChartLog… contengono i numeri dietro i grafici. La pagina Log del menu legge tutto questo, anche la vista live.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserva ciò che la scelta di Monitor seleziona, e GSLiveLog… ciò che la vista live mostra: molti più dettagli, e quindi grandi. Sono disattivati finché «Log del monitor» non è selezionato nella finestra Monitor, o «Vista live su file» in alto nella pagina Log. GSPlotChartLog… e GSPulsesChartLog… contengono i numeri dietro i grafici. La pagina Log legge tutto questo, anche la vista live.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copie delle tue impostazioni</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contiene la copia più recente delle tue impostazioni e dei siti, da consultare e per l’assistenza. Le copie che si possono rimettere al loro posto sono conservate accanto alle impostazioni, nella cartella BackupSettings di C:\ProgramData\GreenSwampMounts, una cartella per ogni versione di GS.Mounts. Contengono le posizioni dei tuoi siti.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Il pacchetto di assistenza</value></data>
@@ -2394,7 +2419,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Cerca e restringi l’elenco</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>Scrivi delle parole per vedere solo le notifiche che le contengono tutte, nel testo, nella categoria o nel nome della montatura. Le parole tra «virgolette» vengono cercate insieme. L’elenco accanto limita le notifiche a una gravità, da Informazione a Critica. L’elenco dell’ordine mette prima le più recenti, le più vecchie o le più gravi; un elenco lungo ne mostra 50 alla volta, il resto con «Mostra altre».</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Leggere una notifica</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Ogni notifica indica la gravità, l’ora dell’ultima volta e cosa è successo. «×3» significa che è successa tre volte ed è mostrata una sola volta; «Terminata» significa che il problema è rientrato. Un clic su una notifica la segna come letta; resta nell’elenco, attenuata, finché non premi «Rimuovi lette». Sotto, «Log di sessione di quel momento» apre il log di sessione all’istante in cui è successo. Accanto all’ora, «3 h fa» dice quanto tempo fa è avvenuta.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Ogni notifica indica la gravità, l’ora dell’ultima volta e cosa è successo. «×3» significa che è successa tre volte ed è mostrata una sola volta; «Terminata» significa che il problema è rientrato. Un clic su una notifica la segna come letta; passa da «Non lette» a «Lette» e ci resta finché non premi «Rimuovi lette». Sotto, «Log di sessione di quel momento» apre il log di sessione all’istante in cui è successo. Accanto all’ora, «3 h fa» dice quanto tempo fa è avvenuta.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>Una scheda per montatura</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Ogni montatura, e il server, ha la sua scheda. Il cerchio di una scheda conta le sue notifiche non lette, nel colore della più grave, e la pagina si apre sulla scheda più grave. Tutto ciò che sta sotto, i pulsanti e l’esportazione, riguarda la scheda aperta. Una scheda senza non lette è attenuata.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Mettere in ordine</value></data>
@@ -2660,46 +2685,72 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: connesso</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: in guida</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: stella persa</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>Pronto</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Premi «{0}» per iniziare</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>Controllo di PHD2 e della montatura</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>In attesa della tua conferma del puntamento</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Premi «{0}» se nulla è d’intralcio</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>Puntamento verso la stella</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 sceglie una stella</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 si sta stabilizzando</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 scatta una nuova immagine e cerca una stella</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 si sta stabilizzando sulla stella</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Misura della deriva</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Calcolo dell’errore</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Gira la manopola, poi misura di nuovo</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>Gira un poco la manopola dell’azimut, in un verso o nell’altro, poi misura di nuovo</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>Gira un poco la manopola dell’altezza, in un verso o nell’altro, poi misura di nuovo</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>Gira la manopola dell’azimut, poi misura di nuovo</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>Gira la manopola dell’altezza, poi misura di nuovo</value></data>
+  <data name="DriftPhaseAdjustingAsNear" xml:space="preserve"><value>Più vicino di così non si può misurare: premi «{0}» o «{1}»</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0}: fatto</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>In pausa: nulla si muoverà</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>Fermato</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: la fase si è fermata</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Ora premi «{0}»: l’azimut è fatto</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>Nuova ricerca di una stella</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 non si è ancora stabilizzato su una stella. Questo è il tentativo {0} di {1}.</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>Premi «{0}» senza girare la manopola dell’azimut</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>Premi «{0}» senza girare la manopola dell’altezza</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>Ora premi «{0}».</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>Azimut e altezza sono fatti</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Girando la manopola dell’altezza l’azimut può spostarsi un poco. Premi ancora una volta «{0}» per controllarlo.</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà dell’errore, quindi questa cifra non è sicura. Premi di nuovo «{0}» per misurarla con una nuova stella.</value></data>
+  <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0}: fatto, ma da controllare</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>Dettagli: {0}</value></data>
+  <data name="DriftBarPuttingBack" xml:space="preserve"><value>Attendi: PHD2 viene riportato com’era</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Non iniziato</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Misura in corso</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Regolazione</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Fatto</value></data>
+  <data name="DriftStatusAsNear" xml:space="preserve"><value>Più vicino di così non si può misurare</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Ultimo errore {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: errore {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: ultima misura {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Avvia una fase per misurarne l’errore.</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>continua a girare in questo verso</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>gira nell’altro verso</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>nessun cambiamento chiaro: gira ancora un po’, poi misura di nuovo</value></data>
+  <data name="DriftReadoutNoFigure" xml:space="preserve"><value>Ancora nessun valore.</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>continua a girare la manopola dell’azimut in questo verso</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>continua a girare la manopola dell’altezza in questo verso</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>gira la manopola dell’azimut nell’altro verso</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>gira la manopola dell’altezza nell’altro verso</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>nessun cambiamento chiaro: gira ancora un poco la manopola dell’azimut, poi misura di nuovo</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>nessun cambiamento chiaro: gira ancora un poco la manopola dell’altezza, poi misura di nuovo</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 segnala: {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 non risponde. Avvia PHD2, collega la sua camera e la montatura, poi riprova.</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 non è connesso alla camera e alla montatura. Collegale in PHD2 e riprova.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 non è calibrato. Calibralo prima in PHD2; GS.Mounts non lo chiede mai.</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 ha rifiutato una richiesta: {0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>Nessuna montatura è connessa.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’allineamento per deriva è per montature equatoriali.</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>L’inseguimento è spento. Accendilo, poi ricomincia.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La montatura non punterebbe lì: {0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>A questa latitudine non c’è una stella utilizzabile con quell’altezza. Scegli l’altro lato o abbassa l’altezza.</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Il puntamento è fallito: {0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 ha perso la stella. Nulla si muoverà finché non torna.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 non risponde. Avvia PHD2, attiva il suo server (Tools, Enable Server), collega la sua camera e la montatura, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 non è connesso alla camera e alla montatura. Collegale in PHD2, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 non è ancora calibrato, e GS.Mounts non gli chiede mai di calibrare. Calibralo in PHD2, o lascialo finire, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 non ha potuto fare quanto richiesto: {0}. Guarda in PHD2 e rimedia, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>La guida è stata fermata in PHD2. Premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 ha provato {0} volte e non è riuscito a tenere ferma una stella. Metti a fuoco la camera di guida o allunga la posa in PHD2, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 non ha scattato nessuna nuova immagine. Controlla che la sua camera sia connessa e scatti, e non fermare le pose in PHD2 mentre si cerca una stella. Poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 non ha trovato nessuna stella. Controlla se ci sono un tappo, nuvole o rugiada, metti a fuoco la camera di guida o allunga la posa in PHD2, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>Nessuna montatura è connessa. Collegala, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>L’allineamento per deriva è per montature equatoriali. Se questa lo è, disconnettila, imposta il tipo di montatura nella configurazione, riconnettila, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>L’inseguimento è spento. Accendilo, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>La montatura non punterà quella stella: {0}. Rimedia, o cambia la stella sul retro della scheda (altezza: lato o altezza bersaglio; azimut: tolleranza in Dec), poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>A questa latitudine non c’è una stella utilizzabile con quell’altezza. Scegli l’altro lato o abbassa l’altezza sul retro della scheda, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>Il puntamento è fallito: {0}. Controlla la montatura, poi premi «{1}» per riprovare.</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 ha perso la stella. Controlla se ci sono nuvole o rugiada; la misura ricomincia quando PHD2 ritrova la stella.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>La guida è stata fermata in PHD2. Riavviala per proseguire.</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connessione a PHD2 è persa. Provo a riconnettere.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>La connessione a PHD2 è persa. Se PHD2 è stato chiuso, avvialo e collega la sua camera e la montatura. La fase riprende da sola quando PHD2 torna.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 è tornato, ma non è ancora calibrato. Calibralo in PHD2 lasciando la montatura dov’è: puntarla altrove termina la fase. La fase riprende da sola quando PHD2 è calibrato.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Un’altra fase è in corso.</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Qualcosa di imprevisto ha fermato la fase: {0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Troppi pochi campioni per calcolare la deriva. Misura più a lungo.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Qualcosa di imprevisto ha fermato la fase: {0}. Premi «{1}» per riprovare.</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Troppo pochi campioni per calcolare la deriva. Imposta un tempo di misura più lungo sul retro della scheda, poi premi «{0}» per riprovare.</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>Errore grande: usa prima l’orologio della stella polare.</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>La retta si adatta male: rumoroso. Misura più a lungo.</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>Conferma il puntamento</value></data>
@@ -2719,6 +2770,10 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Calcolare l’errore di azimut con una stella vicino al meridiano</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>Calcolare l’errore di altezza con una stella bassa a est o a ovest</value></data>
   <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Misurare di nuovo la deriva dopo aver girato la manopola e confrontare</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>Misurare di nuovo la deriva dopo aver girato la manopola dell’azimut e confrontare</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>Misurare di nuovo la deriva dopo aver girato la manopola dell’altezza e confrontare</value></data>
+  <data name="HintDriftMeasureAgainFresh" xml:space="preserve"><value>Misurare di nuovo la deriva con una nuova stella</value></data>
+  <data name="HintDriftMeasureAgainCheck" xml:space="preserve"><value>Misurare di nuovo la deriva senza girare una manopola, per controllare il valore</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>Terminare la fase, ripristinare la guida in declinazione di PHD2 e fermare ogni puntamento iniziato</value></data>
   <data name="DriftHost" xml:space="preserve"><value>Host PHD2</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>Istanza PHD2</value></data>
@@ -2743,18 +2798,20 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Chiedere prima di ogni puntamento, mostrando dove va. Se disattivato, una fase punta appena parte.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>Quanto vicina, in pixel, deve essere la stella guida alla sua posizione perché PHD2 la consideri stabilizzata.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>Per quanti secondi deve restare così vicina.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Di quanti secondi dispone PHD2 per stabilizzarsi prima che la fase rinunci.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>Di quanti secondi dispone PHD2 per stabilizzarsi prima che si cerchi di nuovo una stella. Dopo tre tentativi la fase rinuncia.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>Quanti degli ultimi minuti mostra il grafico. 0 mostra tutta la misura.</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 e a che punto è la fase</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>A sinistra cosa fa PHD2: non connesso, connesso, in guida o stella persa. A destra a che punto è la fase: puntamento, misura o attesa che giri una manopola. Nulla si muove finché dice in pausa.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>Cosa sta facendo PHD2</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>Uno di quattro stati: non connesso, connesso, in guida o stella persa.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>Le due fasi</value></data>
-  <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut usa una stella vicino al meridiano, l’altezza una bassa a est o a ovest. Ognuna mostra se non è iniziata, in misura, in regolazione o finita, e l’ultimo errore misurato in primi d’arco. Prima l’azimut, poi l’altezza.</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>L’azimut usa una stella vicino al meridiano, l’altezza una bassa a est o a ovest. Ognuna mostra se non è iniziata, in misura, in regolazione o finita, oppure se più vicino di così non si può misurare, e inoltre l’ultimo errore misurato in primi d’arco. Prima l’azimut, poi l’altezza.</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>Che cosa succede e che cosa fare</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>Questa barra dice a che punto è la fase e che cosa fare dopo. Una clessidra, blu: sta lavorando e devi solo attendere. Una freccia, giallo: tocca a te. Due linee verticali, arancione: è in pausa e nulla si muove. Una croce, rosso: la fase si è fermata, con il motivo e che cosa fare. Una spunta, verde: fatto. Alcuni temi hanno meno colori, e Notte solo il rosso: guarda allora l’icona e il testo. Quando c’è un pulsante da premere dopo, ha un bordo spesso e una piccola punta di freccia.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>L’errore e il verso in cui girare</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’errore in primi d’arco, verde quando scende sotto la precisione richiesta. Dopo aver girato una manopola e misurato di nuovo dice se continuare in quel verso o girare dall’altra parte, senza dipendere dall’orientamento della camera. Sopra 10′ chiede di usare prima l’orologio della stella polare. Se superate il polo, dice di tornare indietro. Quando l’errore non si distingue da zero dice «più vicino di così questa misura non sa dire». Dopo «Misura di nuovo», e dopo che una fase è stata fermata o è fallita, la cifra è indicata come «ultima misura», senza verso in cui girare, fino al risultato della misura seguente.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>L’errore in primi d’arco, verde quando scende sotto la precisione richiesta e la fase è finita, a meno che la barra dica di controllarlo. Dopo aver girato una manopola e misurato di nuovo dice se continuare in quel verso o girare dall’altra parte, senza dipendere dall’orientamento della camera. Sopra 10′ chiede di usare prima l’orologio della stella polare. Se superi il polo, dice di tornare indietro. Quando l’errore non si distingue da zero dice «più vicino di così questa misura non sa dire». Dopo «Misura di nuovo», e dopo che una fase è stata fermata o è fallita, la cifra è indicata come «ultima misura», senza verso in cui girare, fino al risultato della misura seguente.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>Il grafico della deriva</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Scarto in declinazione in secondi d’arco rispetto al tempo per questa misura, con la retta adattata. La sua pendenza è la deriva; il segno dipende dalla camera, conta solo il cambiamento. Una retta piatta vicino a zero indica un asse allineato. Un adattamento scarso è segnalato come rumoroso.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Avvia, misura di nuovo, ferma</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un pulsante di avvio chiede a PHD2 e alla montatura se sono pronti, sceglie la stella e chiede di confermare il puntamento prima che qualcosa si muova. Gira un po’ la manopola e premi Misura di nuovo. Ferma termina la fase, rimette la guida in declinazione di PHD2 com’era e ferma ogni puntamento iniziato. Non parcheggia e non ferma l’inseguimento. Ogni pulsante ha accanto un ?, e Per iniziare dà i passi e come capire se funziona.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>Un pulsante di avvio chiede a PHD2 e alla montatura se sono pronti, sceglie la stella e chiede di confermare il puntamento prima che qualcosa si muova. Se la barra non dice altro, gira un poco la manopola della fase in corso e premi Misura di nuovo. Ferma termina la fase, rimette la guida in declinazione di PHD2 com’era e ferma ogni puntamento iniziato. Non parcheggia e non ferma l’inseguimento. Una fase il cui valore non si può misurare più da vicino vale allora come conclusa. Ogni pulsante ha accanto un ?, e Per iniziare dà i passi e come capire se funziona.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Impostazioni dell’allineamento per deriva</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>L’ingranaggio gira la scheda sulle impostazioni: dove si trova PHD2, la durata di ogni misura, la precisione richiesta, la tolleranza della stella d’azimut, il lato e l’altezza, se ogni puntamento è confermato, i valori di stabilizzazione di PHD2 e la finestra del grafico. Non si può girare mentre una fase è in corso.</value></data>
   <data name="HcView" xml:space="preserve"><value>Vista</value></data>
@@ -2790,7 +2847,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Avanzate</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>La tolleranza di salto di posizione e le impostazioni avanzate del driver. «Ripristina i valori predefiniti» le rimette com’erano, e le impostazioni del driver si aprono in una finestra a parte.</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>Sito di osservazione</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>Dove si trova la montatura: scegli un sito salvato, oppure inserisci tu latitudine, longitudine, altitudine e temperatura. «Salva come nuovo sito» li conserva per altre montature, e puoi lasciare che le applicazioni cambino il sito.</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Dove si trova la montatura: scegli un sito salvato, oppure inserisci tu latitudine, longitudine, altitudine e temperatura. «Salva come nuovo sito» li conserva per altre montature, e puoi lasciare che le applicazioni cambino il sito. Un sito scritto da un’applicazione prende il nome da data e ora e viene controllato qualche secondo dopo, e una notifica sulla pagina della montatura ti permette di tornare al sito salvato usato prima, se c’era.</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Telescopio</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>Il nome e la descrizione che i programmi ASCOM vedono per questa montatura. Lasciali come sono per usare il nome abituale.</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>Capacità della montatura</value></data>
@@ -2805,6 +2862,12 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Attiva gli annunci vocali per questa montatura, con le parole da dire prima di ciascuno, quali tipi di annuncio fare, la voce e il suo volume. «Prova la voce» pronuncia un esempio.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limiti</value></data>
   <data name="TourSetupLimitsBody" xml:space="preserve"><value>Impedisce alla montatura di andare dove non deve: l’altezza minima, di quanto oltre il meridiano prima del ribaltamento, la sincronizzazione massima, la corsa degli assi e il limite di inseguimento al meridiano. Con i limiti disattivati, una montatura che insegue o si muove supera ogni limite.</value></data>
+  <data name="TourSetupGotoSideTitle" xml:space="preserve"><value>Lato del GoTo vicino al meridiano</value></data>
+  <data name="TourSetupGotoSideBody" xml:space="preserve"><value>Vicino al suo punto più alto, un bersaglio si può raggiungere da entrambi i lati della montatura. Se un programma di ripresa esegue per te un’inversione al meridiano, cioè porta il telescopio dall’altro lato, scegli «Lato normale, salvo GoTo brevi», oppure «Lato normale» se lo fa inviando di nuovo lo stesso GoTo. Se non sai come lo fa, scegli «Lato normale, salvo GoTo brevi» e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto. Se nessun programma esegue l’inversione per te, lascia «Mantieni il lato attuale».</value></data>
+  <data name="TourSetupKeepSideMoveTitle" xml:space="preserve"><value>Mantieni il lato per movimenti inferiori a</value></data>
+  <data name="TourSetupKeepSideMoveBody" xml:space="preserve"><value>Funziona insieme a «Lato normale, salvo GoTo brevi». Un GoTo più corto di questo numero di gradi di norma non cambia il lato della montatura su cui si trova il telescopio, così una piccola correzione non lo porta dall’altro lato. Cinque gradi sono circa dieci lune piene affiancate; lascia questo valore se non sei sicuro.</value></data>
+  <data name="TourSetupTrackingMarginTitle" xml:space="preserve"><value>Resta lontano dal limite del meridiano di</value></data>
+  <data name="TourSetupTrackingMarginBody" xml:space="preserve"><value>Dopo che un bersaglio ha superato il suo punto più alto, la montatura può seguirlo solo per un certo tempo se il telescopio resta sullo stesso lato: la fine di quel tempo è il limite del meridiano. Un GoTo non usa quel lato se restassero meno di questi minuti. Se un programma di ripresa porta il telescopio dall’altro lato per te, imposta un tempo più lungo di quello che il programma aspetta dopo il punto più alto più la tua posa più lunga; altrimenti lascia 10. L’attesa, la posa e questo numero sommati devono essere minori del tempo dal punto più alto al limite, un’ora all’inizio. Con 0 nessuna notifica ti avvisa che il limite è vicino, e un GoTo può usare quel lato per quanto poco tempo resti.</value></data>
   <data name="TourSetupRatesTitle" xml:space="preserve"><value>Velocità</value></data>
   <data name="TourSetupRatesBody" xml:space="preserve"><value>Le velocità di guida e l’impulso minimo per ogni asse, le velocità di inseguimento (siderale, solare, lunare e King), lo scostamento di inseguimento in AR e la precisione del puntamento.</value></data>
   <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Velocità di movimento</value></data>
@@ -2817,6 +2880,28 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Sorveglia i programmi e le pagine che controllano questa montatura. Può fermare un MoveAxis dopo alcuni secondi e, quando nulla è stato usato per alcuni minuti, ti avvisa e poi agisce, ad esempio parcheggiando in una posizione scelta. Le pagine web possono contare come presenti, e un programma client terminato viene rilevato.</value></data>
   <data name="TourSetupSaveTitle" xml:space="preserve"><value>Salvataggio</value></data>
   <data name="TourSetupSaveBody" xml:space="preserve"><value>«Salva impostazioni» salva ogni modifica della pagina, «Annulla le modifiche» rimette quanto era salvato, e «Ripristina l’ordine delle schede» rimette le schede nel loro ordine abituale. Alcune modifiche richiedono la montatura disconnessa, e la pagina te lo dice.</value></data>
+  <data name="TourTopicMeridianFlips" xml:space="preserve"><value>Come funzionano le inversioni al meridiano</value></data>
+  <data name="TourMeridianTwoWaysTitle" xml:space="preserve"><value>Due modi di puntare</value></data>
+  <data name="TourMeridianTwoWaysBody" xml:space="preserve"><value>Questa visita riguarda una montatura equatoriale tedesca, quella con un peso su una barra; le altre montature non eseguono inversioni al meridiano. Il meridiano è la linea che va da nord a sud passando per la parte più alta del cielo, dove un bersaglio è più alto. Vicino a questa linea il telescopio può puntare lo stesso bersaglio da entrambi i lati della montatura: con il contrappeso, il peso sulla barra, in basso (numero 1 nell’immagine) o in alto (numero 2 nell’immagine). In un’inversione al meridiano il telescopio passa da un lato all’altro e punta di nuovo lo stesso bersaglio.</value></data>
+  <data name="TourMeridianTwoWaysPicture" xml:space="preserve"><value>Due disegni di una montatura che punta la stessa stella. Nel primo il telescopio è sul lato est, sopra il contrappeso. Nel secondo il telescopio è sul lato ovest, sotto il contrappeso e più vicino al pilastro.</value></data>
+  <data name="TourMeridianFlipAnglesTitle" xml:space="preserve"><value>Gli angoli di inversione</value></data>
+  <data name="TourMeridianFlipAnglesBody" xml:space="preserve"><value>«Angolo di inversione a est del meridiano» e «Angolo di inversione a ovest del meridiano», nella scheda «Limiti», dicono quanto vicino al meridiano deve essere un bersaglio perché la montatura possa scegliere il lato. Quindici gradi sono un’ora. Più lontano, un GoTo termina con il contrappeso in basso.</value></data>
+  <data name="TourMeridianGotoSideTitle" xml:space="preserve"><value>Quale lato usa un GoTo</value></data>
+  <data name="TourMeridianGotoSideBody" xml:space="preserve"><value>Se un programma di ripresa esegue l’inversione per te, scegli «Lato normale, salvo GoTo brevi». Se la esegue inviando di nuovo lo stesso GoTo, scegli «Lato normale». Se non sai come la esegue, scegli «Lato normale, salvo GoTo brevi» e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto. Se osservi solo a occhio, o se nessun programma esegue l’inversione per te, lascia «Mantieni il lato attuale».</value></data>
+  <data name="TourMeridianMarginTitle" xml:space="preserve"><value>Il limite del meridiano e il margine</value></data>
+  <data name="TourMeridianMarginBody" xml:space="preserve"><value>Con il contrappeso in alto, la montatura può seguire un bersaglio solo fino al limite del meridiano: l’angolo di inversione a ovest, a cui si aggiunge «Limite di inseguimento al meridiano». Un GoTo non usa quel lato se restassero meno minuti di quanti ne indica «Resta lontano dal limite del meridiano di»: è il margine. Se un programma esegue l’inversione per te, imposta un margine più lungo del tempo che il programma aspetta dopo il meridiano più la tua posa più lunga; altrimenti lascia 10. L’attesa, la posa e il margine sommati devono essere minori del tempo dal meridiano al limite, un’ora all’inizio.</value></data>
+  <data name="TourMeridianActionTitle" xml:space="preserve"><value>Che cosa succede al limite del meridiano</value></data>
+  <data name="TourMeridianActionBody" xml:space="preserve"><value>Se nessuna inversione avviene in tempo, la montatura raggiunge il limite del meridiano e, finché «Limiti attivi» è spuntato, «Al limite del meridiano» dice che cosa fa allora. All’inizio è impostato «Ferma l’inseguimento», e «Parcheggia» la manda a una posizione di riposo. Con «Nessuna azione», o se «Limiti attivi» non è spuntato, continua a inseguire, e il telescopio potrebbe urtare il pilastro, la colonna o il treppiede sotto la montatura.</value></data>
+  <data name="TourMeridianDialTitle" xml:space="preserve"><value>Il quadrante degli angoli di inversione</value></data>
+  <data name="TourMeridianDialBody" xml:space="preserve"><value>Questo quadrante è nella scheda «Strumenti» della pagina della montatura. L’ago mostra quanto lontano dal meridiano punta la montatura, e la parte colorata è dove può scegliere il lato. Il tempo al centro dice per quanto la montatura può ancora inseguire prima del limite del meridiano, e le parole sotto dicono che cosa fa lì.</value></data>
+  <data name="TourMeridianHeadroomTitle" xml:space="preserve"><value>Quanto manca al limite più vicino</value></data>
+  <data name="TourMeridianHeadroomBody" xml:space="preserve"><value>Questo quadrante, nella scheda «Strumenti», mostra a quanti gradi è la montatura dal suo limite più vicino, e quale limite è: l’orizzonte, per esempio, o un angolo di inversione. Verde è più di 15 gradi, giallo da 5 a 15, e rosso meno di 5.</value></data>
+  <data name="TourMeridianFlipButtonTitle" xml:space="preserve"><value>Eseguire l’inversione da te</value></data>
+  <data name="TourMeridianFlipButtonBody" xml:space="preserve"><value>«Inv. meridiano» prima ti chiede conferma, poi porta il telescopio dall’altro lato e lo punta di nuovo nello stesso punto. Aspetta che il bersaglio abbia superato il suo punto più alto, poi guarda «Lato del pilastro»: «Lato del pilastro: Est» vuol dire che il contrappeso è già in basso, e allora non eseguire l’inversione. Un pollice in su vuol dire soltanto che ora l’inversione è possibile. Un grande segno di spunta vuol dire che un’inversione è in corso.</value></data>
+  <data name="TourMeridianNoticeTitle" xml:space="preserve"><value>Se il limite del meridiano viene raggiunto</value></data>
+  <data name="TourMeridianNoticeBody" xml:space="preserve"><value>Questo è un esempio della notifica che ricevi quando la montatura ha raggiunto il limite del meridiano ed è stata fermata. La notifica è in inglese e lo chiama «west hour angle limit»; è lo stesso limite. Se nessuno ha chiesto un’inversione, un avvertimento precedente dice che il limite è vicino.</value></data>
+  <data name="TourMeridianMoreTitle" xml:space="preserve"><value>Dove leggere di più</value></data>
+  <data name="TourMeridianMoreBody" xml:space="preserve"><value>L’aiuto ha una sezione chiamata «Lato del GoTo vicino al meridiano». Comincia con «Che cosa devo scegliere?», e dice come capire in che modo il tuo programma esegue l’inversione e che cosa fare quando un’inversione non va come ti aspetti. Su una montatura equatoriale tedesca l’impostazione è nella scheda «Limiti» della pagina «Configurazione» della montatura; dopo aver scelto, premi lì «Salva impostazioni». Se un programma di ripresa esegue l’inversione per te, scegli «Lato normale, salvo GoTo brevi», oppure «Lato normale» se la esegue inviando di nuovo lo stesso GoTo. Se il tuo programma esegue l’inversione ma non sai come, scegli «Lato normale, salvo GoTo brevi». Se nessun programma di ripresa esegue l’inversione per te, o se non capisci l’impostazione, lascia «Mantieni il lato attuale».</value></data>
   <data name="TourSitesTableTitle" xml:space="preserve"><value>I siti</value></data>
   <data name="TourSitesTableBody" xml:space="preserve"><value>Ogni sito di osservazione: il nome, le coordinate (fai clic per vedere il luogo su una mappa), l’altitudine, quanti punti d’orizzonte ha e quali montature lo usano.</value></data>
   <data name="TourSitesRowTitle" xml:space="preserve"><value>Modifica ed elimina</value></data>
@@ -3041,7 +3126,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmPolarWithheld"><value>L’errore polare non è mostrato finché il modello è sospetto o la sua posizione non è confermata.</value></data>
   <data name="PmHelpPolarError"><value>Il ± è il doppio dell’errore standard, con un margine per gli errori che altre sincronizzazioni non eliminano, come l’errore periodico e il gioco (impostazione del limite sistematico). Il valore vi rientra molto probabilmente. È misurato dal polo vero. Est e ovest sono angoli sul cielo: la vite di azimut deve girare di più, il valore diviso per il coseno della latitudine (circa 1,4 volte a 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>Nessuna posizione di parcheggio salvata: viene invece arrestato l’inseguimento. Salvarne una perché la montatura venga parcheggiata.</value>
+    <value>Nessuna posizione di parcheggio è salvata, quindi viene fermato l’inseguimento. Per far parcheggiare la montatura, scegli Default qui o salva una posizione.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Sorveglianza attiva · parcheggia alle {0}</value>
@@ -3176,15 +3261,17 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0}. Poi premere {1} nella scheda Points.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>Per correggere, spostare l’asse polare verso {0} e {1}. Poi premere {2} nella scheda Points.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>La verifica confronta quanto velocemente deriva la stella, non in che verso, e con una sola stella controlla solo una parte dell’errore. L’accordo è un buon segno, non una prova.</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>siete andati oltre: tornate indietro un poco</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>hai superato il punto: torna un poco indietro con la manopola dell’azimut</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>hai superato il punto: torna un poco indietro con la manopola dell’altezza</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>più vicino di così questa misura non sa dire: misura di nuovo, oppure fermati qui</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>A questa latitudine una stella così alta è troppo vicina al meridiano per mostrare l’errore in altezza. Abbassate l’altezza del bersaglio sul retro della scheda.</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Riavviate la fase.</value></data>
-  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 non invia nulla da un po’. Controllate che stia ancora guidando; allora la misura riprende.</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>A questa latitudine una stella così alta è troppo vicina al meridiano per mostrare l’errore in altezza. Abbassa l’altezza del bersaglio sul retro della scheda, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>La montatura ha puntato altrove, si è ribaltata, si è mossa o ha smesso di inseguire: la misura è terminata. Controlla che insegua e che nient’altro la muova, poi premi «{0}» per riprovare.</value></data>
+  <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 non invia nulla da un po’. Controlla che stia ancora guidando; allora la misura riprende.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>Il cielo si è spostato da quando è stata scelta la stella: eccone una nuova.</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà di questo errore: ciò che resta dell’altro errore è ingrandito in questa cifra. Non girate nessuna manopola in base ad essa: «Misura di nuovo» punta una nuova stella.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà di questo errore: ciò che resta dell’altro errore è ingrandito in questa cifra. Non girare la manopola dell’azimut in base ad essa: «Misura di nuovo» punta una nuova stella.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>Il cielo ha portato la stella dove mostra meno della metà di questo errore: ciò che resta dell’altro errore è ingrandito in questa cifra. Non girare la manopola dell’altezza in base ad essa: «Misura di nuovo» punta una nuova stella.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>Alla base della montatura sono {0}′ di azimut.</value></data>
-  <data name="DriftRefraction" xml:space="preserve"><value>La sola rifrazione qui può valere circa {0}′, e l’app non sa ancora in quale verso. Un valore di circa {0}′ o meno è il meglio che si possa misurare così, quindi l’altezza potrebbe non indicare mai Fatto: premete allora Ferma.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>La sola rifrazione qui può valere circa {0}′, e l’app non sa ancora in quale verso. Un valore di circa {0}′ o meno è il meglio che si possa misurare così, quindi l’altezza potrebbe non indicare mai Fatto: premete allora Ferma, e indicherà «Più vicino di così non si può misurare».</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>L’azimut non è Fatto, quindi il suo errore si mescola a questo valore. Fate prima l’azimut e ricontrollatelo dopo.</value></data>
   <data name="DriftDecOwed" xml:space="preserve"><value>La guida Dec di PHD2 è ancora disattivata. Riportatela su {0}.</value></data>
   <data name="DriftDecRestore" xml:space="preserve"><value>Ripristina</value></data>
@@ -3193,7 +3280,7 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="DriftWhatTitle" xml:space="preserve"><value>Che cos’è l’allineamento per deriva?</value></data>
   <data name="DriftWhat" xml:space="preserve"><value>Un modo di puntare l’asse polare della montatura verso il polo celeste osservando una stella. Una montatura equatoriale segue il cielo solo se quell’asse è diretto al polo.</value></data>
   <data name="DriftHowTitle" xml:space="preserve"><value>Come funziona</value></data>
-  <data name="DriftHow" xml:space="preserve"><value>Se l’asse è fuori posto, una stella inseguita scivola lentamente verso nord o sud (declinazione). PHD2 registra lo scivolamento mentre la montatura insegue. Una stella vicina al meridiano mostra l’errore in azimut; una stella a est o a ovest mostra soprattutto l’errore in altezza. La velocità dello scivolamento dà l’entità dell’errore. Si girano le regolazioni alla base della montatura e si misura di nuovo.</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>Se l’asse è fuori posto, una stella inseguita scivola lentamente verso nord o sud (declinazione). PHD2 registra lo scivolamento mentre la montatura insegue. Una stella vicina al meridiano mostra l’errore in azimut; una stella a est o a ovest mostra soprattutto l’errore in altezza. La velocità dello scivolamento dà l’entità dell’errore. Si girano le manopole alla base della montatura e si misura di nuovo.</value></data>
   <data name="DriftWhyTitle" xml:space="preserve"><value>Perché serve</value></data>
   <data name="DriftWhy" xml:space="preserve"><value>Con un allineamento polare scadente le stelle strisciano nelle pose lunghe, l’immagine ruota lentamente attorno alla stella di guida, i puntamenti mancano il bersaglio e la guida deve correggere di continuo la declinazione. Per l’osservazione visuale basta un allineamento grossolano; la fotografia ne richiede uno buono.</value></data>
   <data name="DriftTermsTitle" xml:space="preserve"><value>Termini usati</value></data>
@@ -3206,28 +3293,28 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="DriftStep2" xml:space="preserve"><value>In PHD2 collegate la camera di guida e la montatura e calibrate una volta. Attivate il server di PHD2 (Tools, Enable Server).</value></data>
   <data name="DriftStep3" xml:space="preserve"><value>Collegate qui la montatura e attivate l’inseguimento.</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>Premete Avvia azimut, leggete dove punterà la montatura, controllate che nulla intralci e premete Punta.</value></data>
-  <data name="DriftStep5" xml:space="preserve"><value>Attendete la misura. Girate un poco solo le regolazioni di azimut, poi premete Misura di nuovo. La scheda dice di continuare, di girare nell’altro verso o che siete andati oltre.</value></data>
-  <data name="DriftStep6" xml:space="preserve"><value>Ripetete finché l’azimut indica Fatto.</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>Premete Avvia altezza e fate lo stesso con le regolazioni di altezza. La rifrazione limita la lettura dell’altezza: fermatevi quando il valore è vicino a quello indicato dalla scheda.</value></data>
-  <data name="DriftStep8" xml:space="preserve"><value>Rifate l’azimut ancora una volta, perché girando le regolazioni di altezza si può spostare.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Attendete la misura. Girate un poco solo le manopole dell’azimut, poi premete Misura di nuovo. La scheda dice di continuare, di girare nell’altro verso o che siete andati oltre. Se dice che più vicino di così non si può misurare, non girate più: premete Ferma, oppure Misura di nuovo per controllare.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Ripetete finché l’azimut indica «Fatto» o, dopo aver premuto Ferma, «Più vicino di così non si può misurare».</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Premete Avvia altezza e fate lo stesso con le manopole dell’altezza. La rifrazione limita la lettura dell’altezza: quando la scheda dice che più vicino di così non si può misurare, premete Ferma.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Rifate l’azimut ancora una volta, perché girando le manopole dell’altezza si può spostare.</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>Come capire se funziona</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>Funziona quando:</value></data>
   <data name="DriftWorking1" xml:space="preserve"><value>PHD2 risulta in guida in cima alla scheda e il grafico guadagna un punto a ogni immagine.</value></data>
   <data name="DriftWorking2" xml:space="preserve"><value>i punti stanno vicini alla retta (R² vicino a 1 finché l’errore è grande).</value></data>
-  <data name="DriftWorking3" xml:space="preserve"><value>ogni giro di una regolazione cambia il valore e la scheda dice in quale verso andare.</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>ogni giro di una manopola cambia il valore e la scheda dice in quale verso andare.</value></data>
   <data name="DriftWorking4" xml:space="preserve"><value>il valore diminuisce da una misura all’altra.</value></data>
   <data name="DriftWorking5" xml:space="preserve"><value>due misure senza toccare nulla danno circa lo stesso valore.</value></data>
   <data name="DriftWorking6" xml:space="preserve"><value>dopo, la guida richiede solo piccole correzioni in declinazione e una posa lunga mostra stelle rotonde.</value></data>
-  <data name="DriftWorkingNot" xml:space="preserve"><value>Non funziona se il valore salta da una misura all’altra o se girare una regolazione non cambia nulla: controllate che la camera sia a fuoco su una stella, che il treppiede sia stabile e le regolazioni serrate, poi misurate più a lungo (retro della scheda).</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>Non funziona se il valore salta da una misura all’altra o se girare una manopola non cambia nulla: controllate che la camera sia a fuoco su una stella, che il treppiede sia stabile e le manopole serrate, poi misurate più a lungo (retro della scheda).</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Misura l’errore in azimut con una stella vicina al meridiano. Prima di puntare viene chiesta conferma. Da fare per primo.</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Misura l’errore in altezza con una stella a est o a ovest. Prima di puntare viene chiesta conferma. Da fare dopo l’azimut.</value></data>
-  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Da premere dopo aver girato un poco una regolazione: si ritrova una stella, si misura la deriva e la scheda dice in quale verso girare. Se il cielo si è spostato molto, viene prima proposto di puntare una nuova stella.</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>Termina la fase: PHD2 si ferma e la guida Dec torna com’era. Un puntamento viene fermato. La montatura non viene parcheggiata e continua a inseguire.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Da premere dopo aver girato un poco una manopola: si ritrova una stella, si misura la deriva e la scheda dice in quale verso girare. Quando la barra dice di non girare la manopola, o che più vicino di così non si può misurare, va premuto senza girare nulla. Se il cielo si è spostato molto, viene prima proposto di puntare una nuova stella.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Termina la fase: la guida che ha avviato in PHD2 viene fermata e la guida Dec torna com’era. Una calibrazione in corso in PHD2 non viene interrotta. Un puntamento viene fermato. La montatura non viene parcheggiata e continua a inseguire. Una fase il cui valore non si può misurare più da vicino vale allora come conclusa.</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>La montatura punta la stella indicata. Controllate prima che cavi e tubo siano liberi.</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>Termina la fase senza muovere la montatura.</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>Si collega a PHD2 e ripristina la guida Dec. Un’impostazione cambiata da voi nel frattempo resta.</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>Ogni riquadro conserva stato e ultimo valore della fase: Non iniziato, Misura in corso, Regolazione o Fatto. Fatto significa sotto la precisione voluta.</value></data>
-  <data name="DriftHelpReadout" xml:space="preserve"><value>L’entità dell’errore dell’asse polare all’ultima misura, in primi d’arco. Non ha un verso: la scheda lo trova confrontando le misure dopo aver girato una regolazione. Un errore troppo piccolo per distinguerlo da zero è indicato con «più vicino di così questa misura non sa dire». «Ultima misura» significa che la cifra è di prima di «Misura di nuovo», o di una fase fermata o fallita: non è l’errore di adesso, quindi non è indicato alcun verso.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Ogni riquadro conserva stato e ultimo valore della fase: Non iniziato, Misura in corso, Regolazione, Fatto o «Più vicino di così non si può misurare». Fatto significa sotto la precisione richiesta. L’ultimo stato compare quando una fase il cui valore non si può misurare più da vicino è terminata, con Ferma o perché la montatura è stata mossa o ha smesso di inseguire; anche questa vale come fase conclusa.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>L’entità dell’errore dell’asse polare all’ultima misura, in primi d’arco. Non ha un verso: la scheda lo trova confrontando le misure dopo aver girato una manopola. Un errore troppo piccolo per distinguerlo da zero è indicato con «più vicino di così questa misura non sa dire». «Ultima misura» significa che la cifra è di prima di «Misura di nuovo», o di una fase fermata o fallita: non è l’errore di adesso, quindi non è indicato alcun verso.</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Grafico della deriva</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>Ogni punto è lo scostamento in declinazione della stella in un’immagine di PHD2; la retta è la deriva. Più è ripida, maggiore è l’errore.</value></data>
   <data name="PoleClockByEye" xml:space="preserve"><value>Disegnato come visto a occhio, non attraverso il cannocchiale polare.</value></data>
@@ -3259,9 +3346,9 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Ricomincia</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Scegli un’altra montatura</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notifiche</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>Quali notifiche compaiono nel contatore e nei messaggi delle pagine e delle finestre di questa montatura, di qualunque montatura siano. La pagina Notifiche e il contatore del menu le tengono tutte.</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>Quali notifiche compaiono nel contatore e nei messaggi delle pagine e delle finestre di questa montatura, di qualunque montatura siano. La pagina Notifiche le tiene tutte, e anche il contatore del menu finché Notifiche è nel menu.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>Un arresto di sicurezza, come un limite raggiunto o un puntamento scaduto. Se tolta la spunta, non compaiono nelle pagine di questa montatura.</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critico non è spuntato: le pagine e le finestre di questa montatura non mostreranno né contatore né messaggio per un arresto di sicurezza, o per una montatura che forse si muove ancora. La pagina Notifiche e il menu le mostrano comunque.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critico non è spuntato: le pagine e le finestre di questa montatura non mostreranno né contatore né messaggio per un arresto di sicurezza, o per una montatura che forse si muove ancora. La pagina Notifiche le mostra comunque, e anche il menu finché Notifiche vi compare.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Qualcosa è fallito, come un puntamento o una connessione.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Qualcosa funziona in modo ridotto o un’azione è stata rifiutata. Compaiono come messaggio solo se nelle impostazioni del server è spuntato anche «Mostra gli avvertimenti come messaggi».</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Utile da sapere. Contano nel contatore; non compaiono mai come messaggio.</value></data>
@@ -3277,4 +3364,46 @@ Una modifica ha effetto al riavvio del server.</value></data>
   <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>Il conteggio dei passi della montatura è saltato durante una connessione precedente, come quando il suo controller si riavvia o viene mossa velocemente con la sua pulsantiera.</value></data>
   <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>Un ReSync ha reimpostato il conteggio dei passi della montatura durante una connessione precedente.</value></data>
   <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>Un Auto Home ha impostato il conteggio dei passi della montatura dal sensore di home durante una connessione precedente.</value></data>
+  <data name="GotoSide" xml:space="preserve"><value>Lato del GoTo vicino al meridiano</value></data>
+  <data name="KeepSideMove" xml:space="preserve"><value>Mantieni il lato per movimenti inferiori a (°)</value></data>
+  <data name="TrackingMargin" xml:space="preserve"><value>Resta lontano dal limite del meridiano di (min)</value></data>
+  <data name="GotoSideNormalKeepSmall" xml:space="preserve"><value>Lato normale, salvo GoTo brevi</value></data>
+  <data name="GotoSideNormal" xml:space="preserve"><value>Lato normale</value></data>
+  <data name="GotoSideKeepCurrent" xml:space="preserve"><value>Mantieni il lato attuale (predefinito)</value></data>
+  <data name="GotoSideShortest" xml:space="preserve"><value>Movimento più breve</value></data>
+  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>Un GoTo di {0}° o più (modificabile qui sotto) termina con il contrappeso, il peso sulla barra, in basso. Uno più breve, come una piccola correzione per centrare un bersaglio, di norma non cambia lato. La scelta migliore quando un programma di ripresa esegue l’inversione al meridiano per te: porta il telescopio dall’altro lato della montatura dopo che un bersaglio ha superato il suo punto più alto. Se lo fa inviando di nuovo lo stesso GoTo, scegli invece «Lato normale».</value></data>
+  <data name="GotoSideAboutNormal" xml:space="preserve"><value>Un GoTo, anche piccolo, termina con il contrappeso (il peso sulla barra) in basso. Sceglilo se il tuo programma invia di nuovo lo stesso GoTo per eseguire un’inversione al meridiano, cioè per portare il telescopio dall’altro lato della montatura dopo che un bersaglio ha superato il suo punto più alto.</value></data>
+  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>Il telescopio resta sul lato della montatura in cui si trova quando è possibile, come nelle versioni precedenti. Lascia questa scelta se osservi solo a occhio, se nessun programma di ripresa porta il telescopio dall’altro lato per te, o se non sai se ce n’è uno che lo fa. Se un programma lo fa ma non sai come, scegli «Lato normale, salvo GoTo brevi» e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto.</value></data>
+  <data name="GotoSideAboutShortest" xml:space="preserve"><value>La montatura prende la via più breve verso il bersaglio. Va bene per osservare a occhio. Non per un programma di ripresa che porta il telescopio dall’altro lato per te dopo che un bersaglio ha superato il suo punto più alto (un’inversione al meridiano): potrebbe non trovare alcuna inversione da eseguire.</value></data>
+  <data name="GotoSideApplies" xml:space="preserve"><value>La scelta conta solo per i bersagli da {0}° a est a {1}° a ovest del meridiano, la linea che va da nord a sud passando per la parte più alta del cielo. Altrove la montatura ha un solo modo di puntare.</value></data>
+  <data name="TipGotoSide" xml:space="preserve"><value>Vicino al meridiano, la linea che va da nord a sud passando per la parte più alta del cielo, il telescopio può puntare un bersaglio da entrambi i lati della montatura; qui si dice quale lato usa un GoTo. «Mantieni il lato attuale» è la scelta predefinita e va bene per osservare a occhio. Se un programma di ripresa esegue le inversioni al meridiano per te (porta il telescopio dall’altro lato dopo che un bersaglio ha attraversato il meridiano), scegli «Lato normale, salvo GoTo brevi», oppure «Lato normale» se lo fa inviando di nuovo lo stesso GoTo. Se il tuo programma esegue l’inversione ma non sai come, scegli «Lato normale, salvo GoTo brevi» e leggi «Come capisco in che modo il mio programma esegue l’inversione?» nell’aiuto.</value></data>
+  <data name="TipKeepSideMove" xml:space="preserve"><value>Vale solo con «Lato normale, salvo GoTo brevi». Un GoTo più breve di questo numero di gradi, come una piccola correzione per centrare un bersaglio, di norma non cambia il lato della montatura in cui si trova il telescopio. 5° sono circa dieci lune piene affiancate. Un GoTo breve cambia comunque lato se altrimenti la montatura dovesse presto fermarsi al suo limite del meridiano, o se il bersaglio si può raggiungere solo dall’altro lato.</value></data>
+  <data name="TipTrackingMargin" xml:space="preserve"><value>Con il contrappeso (il peso sulla barra) in alto, la montatura può seguire un bersaglio oltre il meridiano, dove è più alto, solo fino al limite del meridiano: «Angolo di inversione a ovest del meridiano» più «Limite di inseguimento al meridiano». Un GoTo non usa quel lato se restassero meno di questi minuti, e una notifica ti avvisa quando ne restano meno e non è stata chiesta alcuna inversione al meridiano (il telescopio passa dall’altro lato). Se un programma esegue l’inversione per te, imposta un tempo più lungo della sua attesa dopo il meridiano più la tua posa più lunga; altrimenti 10 bastano. L’attesa, la posa e questo numero sommati devono essere minori del tempo dal meridiano al limite del meridiano (un’ora con 15° e 0°). Esempio: attesa 5, posa 5, imposta 15; in tutto 25 minuti. Con 0 un GoTo può usare quel lato per quanto poco tempo resti, e nessuna notifica ti avvisa.</value></data>
+  <data name="FieldHelpMore" xml:space="preserve"><value>Altro nell’aiuto</value></data>
+  <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Entrambi gli angoli di inversione sono 0, quindi la montatura non può mai scegliere il lato e questa impostazione non ha effetto.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Terminerà con il {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>contrappeso in basso</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>contrappeso in alto</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>la montatura può raggiungere questo bersaglio solo da questo lato</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>è stata chiesta un’inversione al meridiano</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>il telescopio è al polo, dove non c’è un lato da mantenere</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>il bersaglio è al polo, dove non c’è un altro lato</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>mantiene il lato attuale</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>il lato normale, come scelto nella pagina Impostazioni</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>un movimento breve, quindi mantiene il lato attuale</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano): {0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>Test del meridiano</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>Comunica al simulatore che si trova in una posizione di parcheggio di prova, così la sua posizione vi salta subito; attiva l’inseguimento; e compila la finestra GoTo con un bersaglio appena a est del meridiano, dove premi tu stesso «Punta».</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>Partenza da un parcheggio sul lato ovest del pilastro, contrappeso quasi orizzontale</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>Partenza da un parcheggio sul lato est del pilastro, contrappeso quasi orizzontale</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>Bersaglio 10 minuti a est</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>Bersaglio 2 minuti a est: passa il meridiano mentre guardi</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>Prepara il test</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>La montatura raggiunge il limite del meridiano tra {0} min, e questo dura {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>Il contrappeso, il peso sulla barra, è in alto. «{0}» porta il telescopio dall’altro lato della montatura (un’inversione al meridiano) e di nuovo sullo stesso bersaglio: il contrappeso finisce in basso e il limite del meridiano è allora a ore di distanza. Quando la montatura si è fermata, riavvia da qui.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>Prima contrappeso in basso</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Porta ora la montatura dall’altro lato, sullo stesso bersaglio. Non viene ancora acquisito nulla.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>La stella raggiunge il limite del meridiano tra {0} min, prima della fine della misura: la fase può durare {1} min. Accorcia la durata della misura sul retro della scheda oppure, se fin lì il telescopio resta lontano dal pilastro, aumenta «Angolo di inversione a ovest del meridiano» nella pagina Impostazioni. Poi premi «{2}» per riprovare.</value></data>
 </root>

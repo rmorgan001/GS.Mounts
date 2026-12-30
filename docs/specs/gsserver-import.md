@@ -8,7 +8,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
   ONLY, never modified.
 
 ## First step (before coding)
-- Inspect GSServer source at C:\Users\Robert\source\repos\GSServer (read-only) and find every settings store and its
+- Inspect GSServer source at C:\src\GSServer (read-only) and find every settings store and its
   format: Properties.Server, Properties.SkyTelescope, Properties.Gamepad, Properties.Alignment, Settings.Settings,
   Shared.Settings (see GSServer.SaveAllAppSettings). Record locations/formats in docs/PROGRESS.md.
 
@@ -47,9 +47,16 @@ Owner's instructions, 2026-11-27. Implement as follows.
 ## Rules added after the review of 2026-12-23
 - Park positions and limits need a saved driver. Apply refuses park positions, limits and driver options if the slot's
   driver or mount type has changed since the preview.
+- Added 2026-12-29: Apply refuses park positions and limits if the slot's own park positions, by name or angle, have
+  changed since the preview: the names the import gives were worked out beside those there were then.
+- Changed 2026-12-29: Default is the name of the built-in park position (settings.md), so GSServer's own "Default" is
+  imported as "Default1", or the lowest number free both on the slot and among GSServer's own positions. If the slot
+  has a numbered one at the same angles, to 0.01 degrees, that one is used, so the same import twice adds nothing. The
+  chosen position, and a limit that parks there, follow by GSServer's exact spelling of the name. A limit that spells
+  it otherwise names no position, and only stops tracking.
 - Polar mode with PolarMode "Left": park positions and limits are not imported; a note says why.
-- Park positions are merged: positions only the slot has are kept, same names are replaced. A list with a nameless,
-  duplicate or out-of-range (-360..360) position is rejected whole.
+- Park positions are merged: positions only the slot has are kept, the same names are replaced (a "Default" takes a
+  number first, as above). A list with a nameless, duplicate or out-of-range (-360..360) position is rejected whole.
 - Added 2026-12-24, from the review of the fixes: the hemisphere the positions were turned for is recorded
   (`Park.South`), and the slot's own park and home positions made for the other hemisphere are turned to it in the
   same save (mount-import.md, sites.md).
@@ -60,6 +67,7 @@ Owner's instructions, 2026-11-27. Implement as follows.
 - Horizon: HzLimitTracking / HzLimitPark / HzLimitSlewing give the altitude and what is done there (park at
   ParkHzLimitName if GSServer has it, else stop tracking). Meridian: LimitPark / LimitTracking / ParkLimitName /
   AxisTrackingLimit likewise. A limit GSServer has switched off leaves the slot's own, with a note.
+  An AxisTrackingLimit over 15 is imported as 15, the most a slot may hold, and the report says so.
 - CustomGearing: the custom steps a revolution (and RA tracking offset) go to the driver's fields, else a note.
 - Guiding also takes MinPulseRa, MinPulseDec and DecBacklash. PpecOn goes to the driver's pPec setting.
 - The largest sync and "no sync past meridian" are separate, so one rejected does not take the other.

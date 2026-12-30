@@ -35,11 +35,17 @@ public sealed class LimitOptionTests
 
     // Tracking a quarter of a degree short of the 20 degree hour angle limit: a minute of time reaches it.
     private static (LayerHarness Harness, List<string> Parked) NearTheMeridianLimit(
-        LimitActionSettings actions)
+        LimitActionSettings actions, string chosen = "Usual")
     {
-        var h = new LayerHarness(slot: s => s with { Park = Parks, LimitActions = actions });
+        // These tests are of the limit and not of the guard before it, which would send the second GoTo to the other
+        // side of the pier: so there is no margin.
+        actions = actions with { TrackingLimitMarginMinutes = 0 };
+        var h = new LayerHarness(slot: s => s with
+        {
+            Park = Parks with { Name = chosen }, LimitActions = actions
+        });
         var parked = new List<string>();
-        h.Layer.ParkingAtLimit += (_, name) => parked.Add(name);
+        h.Layer.ParkingAtLimit += (_, parking) => parked.Add(parking.Name);
         // First east of the meridian, so that the mount comes to the limit without having flipped.
         h.SlewTo(h.At(-0.5, 20));
         h.SlewTo(h.At(19.75 / 15, 20));
@@ -56,7 +62,8 @@ public sealed class LimitOptionTests
         h.Elapse(180, 5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
         parked.ShouldBeEmpty();
     }
 
@@ -95,13 +102,35 @@ public sealed class LimitOptionTests
             new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Safe" });
         using var disposing = h;
 
-        h.Elapse(180, 5);
+        h.ElapseUntilStoppedByALimit(180);
 
         SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
         h.Position().Axis2Degrees.ShouldBe(60, 0.01);
+        h.Elapse(60, 5); // the park is over: later looks at the limits ask for no other
+        h.Layer.LimitParksAsked.ShouldBe(1);
         h.Faults.ShouldHaveSingleItem();
         SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
         parked.ShouldBe(["Safe"]);
+    }
+
+    // The mount's own chosen park is somewhere else, so that parking there instead would show.
+    [Fact]
+    public void A_limit_can_park_at_Default()
+    {
+        var (h, parked) = NearTheMeridianLimit(
+            new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Default" }, chosen: "Safe");
+        using var disposing = h;
+
+        h.ElapseUntilStoppedByALimit(180);
+
+        SpinWait.SpinUntil(() => h.Layer.AtPark, TimeSpan.FromSeconds(30)).ShouldBeTrue("not parked");
+        h.Position().Axis1Degrees.ShouldBe(90, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(90, 0.01);
+        h.Elapse(60, 5); // the park is over: later looks at the limits ask for no other
+        h.Layer.LimitParksAsked.ShouldBe(1);
+        h.Faults.ShouldHaveSingleItem();
+        SpinWait.SpinUntil(() => parked.Count > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue();
+        parked.ShouldBe(["Default"]);
     }
 
     [Fact]
@@ -111,8 +140,10 @@ public sealed class LimitOptionTests
             new LimitActionSettings { Meridian = LimitAction.Park, MeridianPark = "Gone" });
         using var disposing = h;
 
-        h.Elapse(180, 5);
+        h.ElapseUntilStoppedByALimit(180);
 
+        // Asked for on this thread, though made on another: none asked for is none to come.
+        h.Layer.LimitParksAsked.ShouldBe(0);
         h.Layer.Tracking.ShouldBeFalse();
         h.Layer.Slewing.ShouldBeFalse();
         parked.ShouldBeEmpty();
@@ -153,7 +184,7 @@ public sealed class LimitOptionTests
         h.Elapse(5);
 
         h.Layer.Tracking.ShouldBeFalse();
-        h.Faults.ShouldHaveSingleItem().ShouldContain("horizon");
+        h.Faults.ShouldHaveSingleItem().ShouldBe("The horizon limit was passed; the mount was stopped");
     }
 
     [Fact]

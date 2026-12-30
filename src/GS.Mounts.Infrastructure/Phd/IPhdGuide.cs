@@ -21,11 +21,23 @@ public interface IPhdGuide : IDisposable
     /// <summary>Something PHD2 reported by itself.</summary>
     event Action<PhdEvent>? Notice;
 
+    /// <summary>An event as PHD2 sent it, for the log.</summary>
+    event Action<PhdReport>? Report;
+
+    /// <summary>A picture PHD2 took while it looped.</summary>
+    event Action<PhdPicture>? Picture;
+
+    /// <summary>PHD2's version, or null until it has said: it does as the connection is made.</summary>
+    string? Version { get; }
+
     /// <summary>Ends when the connection does.</summary>
     Task Closed { get; }
 
     /// <summary>Arc seconds of sky in one guide camera pixel.</summary>
     Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>How long PHD2 exposes each frame, in milliseconds.</summary>
+    Task<double> GetExposureAsync(CancellationToken cancellationToken = default);
 
     /// <summary>PHD2's state.</summary>
     Task<string> GetAppStateAsync(CancellationToken cancellationToken = default);
@@ -42,8 +54,11 @@ public interface IPhdGuide : IDisposable
     /// <summary>Sets how PHD2 guides in declination.</summary>
     Task SetDecGuideModeAsync(string mode, CancellationToken cancellationToken = default);
 
-    /// <summary>Starts exposures.</summary>
-    Task LoopAsync(CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Starts exposures. Gives the number of this loop, which the pictures PHD2 reports after its answer carry
+    /// (<see cref="PhdPicture.Loop"/>).
+    /// </summary>
+    Task<int> LoopAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Picks a guide star.</summary>
     Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default);

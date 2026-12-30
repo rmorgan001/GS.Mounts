@@ -124,7 +124,6 @@
   <data name="EquatorialTopocentric" xml:space="preserve"><value>Topocentric</value></data>
   <data name="EquatorialJ2000" xml:space="preserve"><value>J2000</value></data>
   <data name="ParkPosition" xml:space="preserve"><value>Park position</value></data>
-  <data name="DefaultPark" xml:space="preserve"><value>Default</value></data>
   <data name="TrackAfterUnpark" xml:space="preserve"><value>Track after unpark</value></data>
   <data name="Limits" xml:space="preserve"><value>Limits</value></data>
   <data name="HorizonLimit" xml:space="preserve"><value>Lowest altitude (°)</value></data>
@@ -288,17 +287,31 @@ Stop the mounts and exit?</value></data>
   <data name="SetupPositionsDropped" xml:space="preserve"><value>Saving removes this mount’s park and home positions: they were made for the mount as it was set up before. Choose that again to keep them.</value></data>
   <data name="ConfirmMountType" xml:space="preserve"><value>Change the mount type? Other settings change automatically with it:</value></data>
   <data name="MountTypePositions" xml:space="preserve"><value>Park and home positions are removed: they were made for the old type.</value></data>
-  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead, and the watchdog parks at the usual park position.</value></data>
+  <data name="MountTypeLimits" xml:space="preserve"><value>A limit that parked at one of them stops tracking instead. The watchdog goes back to the selected park position, and stops tracking while none is saved. Default stays: it is worked out for the new type.</value></data>
   <data name="MountTypeTravel" xml:space="preserve"><value>The axis travel is removed: its figures were made for the old type.</value></data>
   <data name="MountTypeParked" xml:space="preserve"><value>The mount is no longer marked parked.</value></data>
   <data name="MountTypeNotSaved" xml:space="preserve"><value>Nothing is saved until you press Save. Choosing the old type again puts these back.</value></data>
   <data name="ChangeMountType" xml:space="preserve"><value>Change the type</value></data>
   <data name="HintChangeMountType" xml:space="preserve"><value>Use the new mount type, with these changes</value></data>
   <data name="AllowClientSite" xml:space="preserve"><value>Let applications change the site</value></data>
-  <data name="SiteChangedBy" xml:space="preserve"><value>Site changed by {0}; now custom</value></data>
+  <data name="SiteChangedBy" xml:space="preserve"><value>Site changed by {0}; now {1}</value></data>
+  <data name="SitePushMatched" xml:space="preserve"><value>Site changed by {0}; it matches the saved site {1}, which the mount now uses</value></data>
+  <data name="SitePushFar" xml:space="preserve"><value>Check it: it is {0} km from the site before.</value></data>
+  <data name="SitePushZero" xml:space="preserve"><value>Check it: the latitude and longitude are both 0.</value></data>
+  <data name="SitePushSign" xml:space="preserve"><value>Check it: west longitudes are negative, east positive. Did the program mean {0}?</value></data>
+  <data name="SitePushStop" xml:space="preserve"><value>To stop programs from changing the site, untick “{0}” in this mount's Setup.</value></data>
+  <data name="SiteGoBack" xml:space="preserve"><value>Go back</value></data>
+  <data name="HintSiteGoBack" xml:space="preserve"><value>Use the saved site {0} again</value></data>
+  <data name="HintSiteGoBackSlewing" xml:space="preserve"><value>Not while the mount is slewing</value></data>
+  <data name="HintSiteGoBackParked" xml:space="preserve"><value>Not while the mount is parked: unpark it first</value></data>
+  <data name="HintSiteGoBackDrift" xml:space="preserve"><value>Not while a drift alignment is running</value></data>
   <data name="DriverSettingsFor" xml:space="preserve"><value>{0} driver settings</value></data>
   <data name="ToggleMenu" xml:space="preserve"><value>Collapse or expand the menu</value></data>
   <data name="Menu" xml:space="preserve"><value>Menu</value></data>
+  <data name="MenuItems" xml:space="preserve"><value>Menu Items</value></data>
+  <data name="MenuItemsLine" xml:space="preserve"><value>Ticked items are shown in the menu.</value></data>
+  <data name="MenuItemDonation" xml:space="preserve"><value>Donation</value></data>
+  <data name="TipMenuItems" xml:space="preserve"><value>Chooses what the menu at the left shows, in every browser and in the desktop window, to save space and clear away what you do not use. Nothing is switched off: a page that is not in it still opens by its address and from links and tours, and a mount goes on working. A mount that is not ticked still shows while it is connected. Settings is always in the menu. Press Save settings to apply.</value></data>
   <data name="MenuTitle" xml:space="preserve"><value>GS Mounts</value></data>
   <data name="Day" xml:space="preserve"><value>Day</value></data>
   <data name="Dark" xml:space="preserve"><value>Dark</value></data>
@@ -524,7 +537,8 @@ Stop the mounts and exit?</value></data>
   <data name="VoiceAnnouncements" xml:space="preserve"><value>Voice announcements</value></data>
   <data name="SayVoiceActive" xml:space="preserve"><value>Voice active</value></data>
   <data name="SayOfMount" xml:space="preserve"><value>{0}, {1}</value></data>
-  <data name="SayParked" xml:space="preserve"><value>parked</value></data>
+  <data name="SayParked" xml:space="preserve"><value>parked at {0}</value></data>
+  <data name="SayParkedUnnamed" xml:space="preserve"><value>parked</value></data>
   <data name="SayUnparked" xml:space="preserve"><value>unparked</value></data>
   <data name="SayTrackingOn" xml:space="preserve"><value>tracking on</value></data>
   <data name="SayTrackingOff" xml:space="preserve"><value>tracking off</value></data>
@@ -542,7 +556,7 @@ Stop the mounts and exit?</value></data>
   <data name="SayAbort" xml:space="preserve"><value>abort</value></data>
   <data name="SayStop" xml:space="preserve"><value>stop</value></data>
   <data name="SaySynced" xml:space="preserve"><value>synced</value></data>
-  <data name="SayParkSet" xml:space="preserve"><value>park set</value></data>
+  <data name="SayParkSet" xml:space="preserve"><value>park position {0} set</value></data>
   <data name="SayError" xml:space="preserve"><value>error</value></data>
   <data name="SayLimitReached" xml:space="preserve"><value>limit</value></data>
   <data name="SayRefused" xml:space="preserve"><value>error</value></data>
@@ -553,7 +567,6 @@ Stop the mounts and exit?</value></data>
   <data name="SaySpiralOut" xml:space="preserve"><value>spiral out</value></data>
   <data name="SaySpiralClear" xml:space="preserve"><value>spiral search cleared</value></data>
   <data name="SayParkChosen" xml:space="preserve"><value>park position {0} chosen</value></data>
-  <data name="SayParkChosenUsual" xml:space="preserve"><value>default park position chosen</value></data>
   <data name="SayParkSaved" xml:space="preserve"><value>park position {0} saved</value></data>
   <data name="SayParkDeleted" xml:space="preserve"><value>park position {0} deleted</value></data>
   <data name="SayAutoHome" xml:space="preserve"><value>auto home</value></data>
@@ -775,7 +788,7 @@ Stop the mounts and exit?</value></data>
   <data name="HintParkEdit" xml:space="preserve"><value>Change this park position</value></data>
   <data name="HintParkDelete" xml:space="preserve"><value>Delete this park position, after asking</value></data>
   <data name="HintParkAdd" xml:space="preserve"><value>Add a park position</value></data>
-  <data name="HintParkSetHere" xml:space="preserve"><value>Save where the mount is now as the chosen park position</value></data>
+  <data name="HintParkSetHere" xml:space="preserve"><value>Save where the mount is now as the chosen park position. With Default chosen, it is saved as a new position, such as Default1</value></data>
   <data name="HintParkUseCurrent" xml:space="preserve"><value>Fill in where the mount is now</value></data>
   <data name="HintSave" xml:space="preserve"><value>Save the changes</value></data>
   <data name="HintDiscard" xml:space="preserve"><value>Drop the changes not yet saved</value></data>
@@ -960,20 +973,23 @@ Stop the mounts and exit?</value></data>
   <data name="SupportPackageMade" xml:space="preserve"><value>Support package written to {0}</value></data>
   <data name="SupportUnavailable" xml:space="preserve"><value>Not available while using support data or simulating all mounts.</value></data>
   <data name="ShowDeveloperOptions" xml:space="preserve"><value>Show developer options</value></data>
-  <data name="HintDeveloperOptions" xml:space="preserve"><value>Adds to the tray’s Support menu: use support data, simulate all mounts and go back to your own data.
-Use support data...: start the server on a folder of support data, one that holds a settings.json.
-Recent support folders: pick a folder used before.
-Simulate all mounts: make every mount a simulator.
-Use my own data: go back to your own data; shown while one of the above is chosen or in use.
-A change takes effect when the server restarts.</value></data>
+  <data name="HintDeveloperOptions" xml:space="preserve"><value>Shows the developer’s tools on this card: test notices, running on a copy of a user’s data, and simulating every mount. Nothing changes until one of them is used.</value></data>
   <data name="TestNotices" xml:space="preserve"><value>Make test notices</value></data>
   <data name="HintTestNotices" xml:space="preserve"><value>Makes a critical notice, an error, a warning and a message on this page, all of the server, so that you can try how notices show and close. Each press adds one more message at the foot of the page. Nothing has gone wrong when they appear.</value></data>
-  <data name="TrayUseSupportData" xml:space="preserve"><value>Use support data...</value></data>
-  <data name="TrayRecentFolders" xml:space="preserve"><value>Recent support folders</value></data>
-  <data name="TraySimulateAll" xml:space="preserve"><value>Simulate all mounts</value></data>
+  <data name="Developer" xml:space="preserve"><value>Developer</value></data>
+  <data name="SupportFolder" xml:space="preserve"><value>Support data folder</value></data>
+  <data name="HintSupportFolder" xml:space="preserve"><value>The full path of a folder that holds a user’s settings.json, such as the LatestSettings folder of an unzipped support package. From the next start the server reads and writes that folder, and your own data is not touched.</value></data>
+  <data name="DeveloperUseSupport" xml:space="preserve"><value>Use support data</value></data>
+  <data name="DeveloperRecent" xml:space="preserve"><value>Recent support folders</value></data>
+  <data name="HintDeveloperRecent" xml:space="preserve"><value>A folder used before: press it to use it from the next start.</value></data>
+  <data name="DeveloperSimulateAll" xml:space="preserve"><value>Simulate all mounts</value></data>
+  <data name="HintDeveloperSimulateAll" xml:space="preserve"><value>From the next start every configured mount is a simulator, and no changes are saved.</value></data>
+  <data name="HintDeveloperOwnData" xml:space="preserve"><value>Goes back to your own data and mounts from the next start.</value></data>
+  <data name="DeveloperNextFolder" xml:space="preserve"><value>After a restart: support data from {0}</value></data>
+  <data name="DeveloperRestart" xml:space="preserve"><value>Restart the server to apply this: exit it from its tray icon, then start it again.</value></data>
+  <data name="DeveloperNoSettings" xml:space="preserve"><value>No settings.json found: give the full path of a folder that holds one.</value></data>
+  <data name="DeveloperOwnFolder" xml:space="preserve"><value>That is the server’s own data folder</value></data>
   <data name="TrayUseOwnData" xml:space="preserve"><value>Use my own data</value></data>
-  <data name="TrayNoSettings" xml:space="preserve"><value>No settings.json in this folder</value></data>
-  <data name="TrayOwnFolder" xml:space="preserve"><value>That is the server’s own data folder</value></data>
   <data name="TrayRestart" xml:space="preserve"><value>Restart now? Choose No to apply the change on the next start.</value></data>
   <data name="TrayRestartClients" xml:space="preserve"><value>These clients are connected and will be disconnected:
 {0}</value></data>
@@ -1191,8 +1207,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipLongitude" xml:space="preserve"><value>How far east of Greenwich the mount stands, in degrees; west is negative. Degrees, minutes and seconds typed here are turned into degrees.</value></data>
   <data name="TipElevation" xml:space="preserve"><value>Height of the site above sea level, in metres.</value></data>
   <data name="TipTemperature" xml:space="preserve"><value>The usual air temperature at the site, used to allow for refraction. -50 to 60 °C, shown in °C or °F.</value></data>
-  <data name="TipSiteName" xml:space="preserve"><value>A name for these values. Save as new site turns them into a saved site that other mounts can share.</value></data>
-  <data name="TipAllowClientSite" xml:space="preserve"><value>Lets an ASCOM application write a different site to this mount. The mount then gets its own copy; saved sites are never changed.</value></data>
+  <data name="TipSiteName" xml:space="preserve"><value>A name for these values. Save as new site turns them into a saved site that other mounts can share. A site that an application wrote is named after the date and time.</value></data>
+  <data name="TipAllowClientSite" xml:space="preserve"><value>Lets an ASCOM application write a different site to this mount. The mount then gets its own copy, named after the date and time, and a notice says so, with a button to go back to the saved site used before, if there was one. Saved sites are never changed.</value></data>
   <data name="TipEquatorialSystem" xml:space="preserve"><value>The coordinates ASCOM applications exchange with the mount: Topocentric (of today, as seen from the site) or J2000.</value></data>
   <data name="TipRefraction" xml:space="preserve"><value>Allows for the air bending light when converting coordinates from and to J2000. It has no effect while the coordinates are topocentric.</value></data>
   <data name="TipVoiceAnnouncements" xml:space="preserve"><value>Has the server’s computer say what this mount does, such as parking, slewing, tracking and errors.</value></data>
@@ -1202,24 +1218,24 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipVoiceAreas" xml:space="preserve"><value>Which kinds of event are spoken. Untick what you do not want to hear.</value></data>
   <data name="TipVoice" xml:space="preserve"><value>Which of the voices installed in Windows speaks for this mount. Test voice tries it before you save.</value></data>
   <data name="TipVolume" xml:space="preserve"><value>How loud this mount’s announcements are, from 0 to 100.</value></data>
-  <data name="TipParkPosition" xml:space="preserve"><value>Where Park sends the mount. Default is the usual park position; named positions are listed below. A parked mount’s choice cannot be changed until it is unparked.</value></data>
+  <data name="TipParkPosition" xml:space="preserve"><value>Where Park sends the mount. Default is built in: its angles come from the mount type and latitude, and it cannot be changed or deleted. Your own positions are listed below. A parked mount’s choice cannot be changed until it is unparked.</value></data>
   <data name="TipTrackAfterUnpark" xml:space="preserve"><value>Starts tracking as soon as the mount is unparked.</value></data>
   <data name="TipHorizonLimit" xml:space="preserve"><value>The lowest the telescope may point. Slews below it are refused and motion that goes below it is stopped. No limit switches it off.</value></data>
-  <data name="TipHourAngleEast" xml:space="preserve"><value>How far past the meridian, on the east side, a German equatorial mount may go. Tracking stops at the limit.</value></data>
-  <data name="TipHourAngleWest" xml:space="preserve"><value>How far past the meridian, on the west side, a German equatorial mount may go. Tracking stops at the limit.</value></data>
+  <data name="TipHourAngleEast" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Up to this many degrees before a target reaches it, a GoTo may use either side of the mount; earlier than that, a GoTo ends with the counterweight, the weight on the bar, down. 15° is one hour. A German mount moved by hand with the counterweight up also stops at this angle. A notice calls this the “east hour angle limit”.</value></data>
+  <data name="TipHourAngleWest" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Up to this many degrees after a target has crossed it, a GoTo may use either side of the mount; later than that, a GoTo ends with the counterweight, the weight on the bar, down. 15° is one hour. With the counterweight up, a German mount can follow a target to this angle plus “Meridian tracking limit”: that is its meridian limit. A notice calls it the “west hour angle limit”.</value></data>
   <data name="TipSyncLimitOn" xml:space="preserve"><value>Switches the largest sync check on or off. The figure is kept and comes back when switched on again.</value></data>
   <data name="TipSyncLimit" xml:space="preserve"><value>A sync that would move the reported position further than this is refused, as a guard against syncing on the wrong object.</value></data>
   <data name="NoSyncPastMeridian" xml:space="preserve"><value>No sync past meridian</value></data>
   <data name="TipNoSyncPastMeridian" xml:space="preserve"><value>A sync to coordinates that would put the position on the other side of the meridian from where the mount points is refused. Syncs to altitude and azimuth are not affected.</value></data>
   <data name="TipLimitsOn" xml:space="preserve"><value>Off, a tracking or moving mount passes every limit. Slews and syncs are still checked.</value></data>
-  <data name="TipTrackingLimit" xml:space="preserve"><value>How far past the flip angle a German equatorial mount may go on tracking before the limit below acts. Usually 0°.</value></data>
-  <data name="TipMeridianAction" xml:space="preserve"><value>What tracking does at the meridian limit, or a fork or altazimuth mount’s axis limit: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>
+  <data name="TipTrackingLimit" xml:space="preserve"><value>How many degrees past “Flip Angle West of meridian” a German mount may go on following a target with the counterweight, the weight on the bar, up. The two angles added together are the meridian limit, where the mount stops, parks or goes on, as you choose. Usually 0°. 1° is 4 minutes. Raise it only if the telescope stays clear of the pier, the post or tripod under the mount, that far.</value></data>
+  <data name="TipMeridianAction" xml:space="preserve"><value>What tracking does at the meridian limit (“Flip Angle West of meridian” plus “Meridian tracking limit”), or at the axis limit of a fork or altazimuth mount: stop (usual), do nothing, or park. With do nothing the mount goes on, and the telescope could hit the pier. Moving by hand into a limit always stops.</value></data>
   <data name="TipHorizonAction" xml:space="preserve"><value>What tracking does at the lowest altitude: stop (usual), do nothing, or park. Moving by hand into a limit always stops.</value></data>
-  <data name="TipLimitParkAt" xml:space="preserve"><value>The saved position the mount parks at when it reaches this limit. It also becomes the chosen park position.</value></data>
+  <data name="TipLimitParkAt" xml:space="preserve"><value>The position the mount parks at when it reaches this limit: Default, or one you have saved. It also becomes the chosen park position.</value></data>
   <data name="TipHorizonLimitsSlews" xml:space="preserve"><value>Ticked, a slew may not end below the lowest altitude.</value></data>
-  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel.</value></data>
-  <data name="TipAxis2Lower" xml:space="preserve"><value>Fork and altazimuth mounts only: the lowest angle axis 2 may reach, in degrees.</value></data>
-  <data name="TipAxis2Upper" xml:space="preserve"><value>Fork and altazimuth mounts only: the highest angle axis 2 may reach, in degrees.</value></data>
+  <data name="TipAxis1Travel" xml:space="preserve"><value>Fork and altazimuth mounts only: how far axis 1 may turn each way from the middle, in degrees. Leave all three travel boxes empty for the usual travel. A notice calls the limit of axis 1 the “axis 1 limit”.</value></data>
+  <data name="TipAxis2Lower" xml:space="preserve"><value>Fork and altazimuth mounts only: the lowest angle axis 2 may reach, in degrees. A notice calls this the “axis 2 limit”.</value></data>
+  <data name="TipAxis2Upper" xml:space="preserve"><value>Fork and altazimuth mounts only: the highest angle axis 2 may reach, in degrees. A notice calls this the “axis 2 limit”.</value></data>
   <data name="TipGuideRateRa" xml:space="preserve"><value>How fast guide pulses move the mount in right ascension, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>
   <data name="TipGuideRateDec" xml:space="preserve"><value>How fast guide pulses move the mount in declination, as a percentage of the sidereal rate. Usually 50 %. Applications guide at this rate.</value></data>
   <data name="TipRateSidereal" xml:space="preserve"><value>The tracking speed for stars, in arc seconds a second. 10 to 20; change it only to correct your mount.</value></data>
@@ -1404,7 +1420,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipCdcPort" xml:space="preserve"><value>The port Cartes du Ciel's server listens on. It is 3292 unless you changed it in Cartes du Ciel.</value></data>
   <data name="TipGoToRa" xml:space="preserve"><value>The right ascension to go to, in hours: 12.5 or 12:30:00. It is read in the mount's coordinate system, set on the Setup page.</value></data>
   <data name="TipGoToDec" xml:space="preserve"><value>The declination to go to, in degrees: -23.5 or -23:30:00. It is read in the mount's coordinate system, set on the Setup page.</value></data>
-  <data name="TipParkName" xml:space="preserve"><value>A name for this park position, such as Zenith or Cover. It shows in the list of park positions, and the mount can be parked there by name.</value></data>
+  <data name="TipParkName" xml:space="preserve"><value>A name for this park position, such as Zenith or Cover. It shows in the list of park positions, and the mount can be parked there by name. The name Default is taken by the built-in position.</value></data>
   <data name="TipParkAxis1" xml:space="preserve"><value>Where the first axis (right ascension, or azimuth) stands at this park position, in degrees. Move the mount where you want it, then read the figures from the status bar.</value></data>
   <data name="TipParkAxis2" xml:space="preserve"><value>Where the second axis (declination, or altitude) stands at this park position, in degrees. Move the mount where you want it, then read the figures from the status bar.</value></data>
   <data name="TipPhdHost" xml:space="preserve"><value>The computer PHD2 runs on: 127.0.0.1 when it is on this computer, or its network address. PHD2's server must be switched on in its Tools menu.</value></data>
@@ -1575,6 +1591,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="WizardActionHorizon" xml:space="preserve"><value>At the horizon limit</value></data>
   <data name="WizardActionStop" xml:space="preserve"><value>Stop</value></data>
   <data name="WizardActionPark" xml:space="preserve"><value>Park</value></data>
+  <data name="WizardMeridianFlips" xml:space="preserve"><value>Does an imaging program do meridian flips for you? (It swings the telescope across to the other side of the mount after a target has passed its highest point.)</value></data>
+  <data name="WizardMeridianFlipsYes" xml:space="preserve"><value>Yes</value></data>
+  <data name="WizardMeridianFlipsNo" xml:space="preserve"><value>No</value></data>
+  <data name="WizardMeridianFlipsYesAbout" xml:space="preserve"><value>Sets “Normal side, keep for small moves”: a GoTo of {0}° or more ends with the counterweight (the weight on the bar) down, and a shorter one normally does not change the side the telescope is on. If your program flips by sending the same GoTo again, choose “Normal side” on the Setup page instead. If you do not know how it flips, keep this answer and see “How do I know how my program flips?” in the help.</value></data>
+  <data name="WizardMeridianFlipsNoAbout" xml:space="preserve"><value>Sets “Keep current side”: the telescope stays on the side of the mount it is on where it can. This is the right answer if you only observe by eye, if no program flips for you, or if you do not know whether one does.</value></data>
+  <data name="WizardMeridianFlipsOtherAbout" xml:space="preserve"><value>“{0}” is set for this mount. It stays unless you press Yes or No.</value></data>
   <data name="WizardGuideRates" xml:space="preserve"><value>Guide rates</value></data>
   <data name="WizardImported" xml:space="preserve"><value>Also imported from GSServer: {0}</value></data>
   <data name="WizardImportProblems" xml:space="preserve"><value>Not imported, or to check</value></data>
@@ -1599,6 +1621,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="WizardGearing" xml:space="preserve"><value>Custom gearing</value></data>
   <data name="WizardOwnGearing" xml:space="preserve"><value>Use the mount’s own gearing</value></data>
   <data name="TipWizardOwnGearing" xml:space="preserve"><value>Removes the custom steps a revolution saved for this slot, so that the steps the mount reports are used. Wrong steps make every slew, park position and limit wrong.</value></data>
+  <data name="TipWizardPark" xml:space="preserve"><value>Where Park sends the mount. Default is built in: its angles come from the mount type and latitude, and it cannot be changed. Park at home, offered while no position is saved, is a position called Home that you can change later. You can choose another position later, on the mount’s page or in Setup.</value></data>
+  <data name="TipWizardMeridianFlips" xml:space="preserve"><value>The meridian is the line from north to south across the top of the sky, where a target is highest. Soon after a target crosses it, an imaging program can swing the telescope across to the other side of the mount, so that the mount can go on following the target. If no program does this for you, or you do not know whether one does, answer No. If one does but you do not know how, answer Yes and see “How do I know how my program flips?” in the help. Whatever you answer, the mount stops or parks at the meridian limit only if “Limits On” is ticked and “At the meridian or axis limit” is “Stop” or “Park”. The limits are only angles: check once that your telescope stays clear of the pier, the post or tripod under the mount, that far. You can change it later on the Setup page.</value></data>
   <data name="HintWizardOwnGearing" xml:space="preserve"><value>Remove the custom steps</value></data>
   <data name="WizardLimitPassed" xml:space="preserve"><value>As set, the mount carries on past a limit.</value></data>
   <data name="WizardNotKept" xml:space="preserve"><value>These settings are not written to disk and are lost when the server closes: see the warning on the Overview page.</value></data>
@@ -1852,7 +1876,7 @@ A change takes effect when the server restarts.</value></data>
     <value>The selected park position</value>
   </data>
   <data name="TipWatchdogParkAt" xml:space="preserve">
-    <value>Which saved park position to park at. The first choice is the one selected for this mount on the Park card.</value>
+    <value>Which park position to park at. The first choice is the one selected for this mount on the Park card; while you have saved no position, it stops tracking instead. Choose Default to park there without saving one.</value>
   </data>
   <data name="ShowOnMap" xml:space="preserve">
     <value>Show on Google Maps</value>
@@ -1870,7 +1894,7 @@ A change takes effect when the server restarts.</value></data>
     <value>{0} {1} s ago</value>
   </data>
   <data name="PhoneLimitOff" xml:space="preserve">
-    <value>Limit hit is switched off on a channel that is on. A limit reached, a park fault or a stop that could not be confirmed will not be sent there, so you will not be told on that phone.</value>
+    <value>Limit hit is switched off on a channel that is on. A limit reached, the early warning that the meridian limit is near, a park fault or a stop that could not be confirmed will not be sent there, so you will not be told on that phone.</value>
   </data>
   <data name="AccessPin" xml:space="preserve">
     <value>PIN for the hand control</value>
@@ -1949,9 +1973,6 @@ A change takes effect when the server restarts.</value></data>
   </data>
   <data name="HcParkPick" xml:space="preserve">
     <value>Park position</value>
-  </data>
-  <data name="HcDefault" xml:space="preserve">
-    <value>default</value>
   </data>
   <data name="HcNoData" xml:space="preserve">
     <value>No data</value>
@@ -2167,7 +2188,7 @@ A change takes effect when the server restarts.</value></data>
     <value>Enter your observing site and set the mount in its home position as the picture shows. A mount cannot connect without a site.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Open the mount in the menu at the left and press Connect. With no mount at hand, try the Simulator first.</value>
+    <value>Open the mount, from the menu at the left or by its name on the Overview page, and press Connect. With no mount at hand, try the Simulator first.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>In your astronomy program, choose the ASCOM telescope listed under the mount's name in the table below, for example ASCOM.GS.Mount1.Telescope.</value>
@@ -2196,7 +2217,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Colours</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choose the day, dark, dusk or night colours, or make your own. Text size and language are beside it.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>The menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Overview shows every mount, and each mount has its own entry. Sites, Settings, Notices and Logs are below them. The arrows at the top fold the menu to pictures.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>To start with, the menu has Overview, which shows every mount, then an entry for each mount, then Sites, Settings, Notices, Logs and the two support entries. The arrows at the top fold the menu to pictures. Server Settings, Menu Items, chooses what the menu shows.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Help</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Opens the full guide in a window of its own.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Your mounts</value></data>
@@ -2266,7 +2287,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourWizardCoachConnectionBody" xml:space="preserve"><value>Give the mount a name and choose its “Driver” and “Alignment”. For a real mount, set its “Connection”: the serial port it is plugged into, or its network address. The Simulator needs none. “Next” works once this step is complete.</value></data>
   <data name="TourWizardCoachSiteBody" xml:space="preserve"><value>Say where the mount is: choose a saved site, or type a name, latitude, longitude and elevation. GPS can fill them in. Check the place shown under the boxes; west longitudes are negative. A mount cannot connect without a site.</value></data>
   <data name="TourWizardCoachHomeBody" xml:space="preserve"><value>Set the mount to the position in the picture, as described under it. Then tick “My mount is in this position”, choose the “Park position”, and decide whether it should “Track after unpark”.</value></data>
-  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the tube assembly from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure.</value></data>
+  <data name="TourWizardCoachLimitsBody" xml:space="preserve"><value>Limits keep the tube assembly from hitting the pier or tripod. If something near the mount could be hit, tick the box and the wizard suggests narrower limits. Leave “Limits On” ticked unless you are sure. For a German mount, the kind with a weight on a bar, also say whether an imaging program swings the telescope across for you after a target has passed its highest point. If you do not know whether one does, choose “No”. If one does but you do not know how, choose “Yes” and see “How do I know how my program flips?” in the help.</value></data>
   <data name="TourWizardCoachSummaryBody" xml:space="preserve"><value>Check everything here. “Edit” beside a heading takes you back to that step. When it is right, press “Finish” to save the mount.</value></data>
   <data name="QuickStartTour" xml:space="preserve"><value>Press “Tour”, beside the help button, for a guided tour of the page you are on, or of “How to use the phone”.</value></data>
   <data name="TourTopicTray" xml:space="preserve"><value>The server's tray icon</value></data>
@@ -2289,6 +2310,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSettingsServerBody" xml:space="preserve"><value>Language, the web port, network access, the PIN for the hand control on a phone, secure (HTTPS) access and how many days of logs to keep. A change to the port or to network access takes effect when the server restarts, and the page tells you when one is needed.</value></data>
   <data name="TourSettingsStartupTitle" xml:space="preserve"><value>Startup, tours and sounds</value></data>
   <data name="TourSettingsStartupBody" xml:space="preserve"><value>The card called “Notices, Voice, Beeps, Clock, Tray” holds what opens when the server starts and when a mount first connects, whether the server starts with Windows, the guided tours and the setup guide, the spoken voice and the beeps, and how far the computer’s clock is out. It also holds the pop-up and Windows notification choices that the notices tour describes.</value></data>
+  <data name="TourSettingsMenuTitle" xml:space="preserve"><value>Menu Items</value></data>
+  <data name="TourSettingsMenuBody" xml:space="preserve"><value>Ticked items are shown in the menu at the left. Untick those you do not use, then press “Save settings”. The page of an unticked item still opens by its address, and an unticked mount still shows in the menu while it is connected.</value></data>
   <data name="TourSettingsUpdatesTitle" xml:space="preserve"><value>Updates</value></data>
   <data name="TourSettingsUpdatesBody" xml:space="preserve"><value>Whether the server checks for a new version each day, and whether it offers pre-releases. It also shows a version you chose to skip, with a button to forget that choice, and when it last checked.</value></data>
   <data name="TourSettingsPhoneTitle" xml:space="preserve"><value>Phone alerts</value></data>
@@ -2297,6 +2320,8 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSettingsGamepadBody" xml:space="preserve"><value>Shown only where a gamepad can be used. It is the gamepad’s own panel, with a button at its corner that opens it in a small window of its own.</value></data>
   <data name="TourSettingsAscomTitle" xml:space="preserve"><value>ASCOM and Windows registrations</value></data>
   <data name="TourSettingsAscomBody" xml:space="preserve"><value>“Register” adds the server’s drivers to Windows so that programs such as planetarium software find them in the ASCOM Chooser. It asks for administrator approval, and it cannot be used while a mount is connected. “Check registration” shows, in a dialog, what Windows has recorded for each driver, and changes nothing.</value></data>
+  <data name="TourSettingsDeveloperTitle" xml:space="preserve"><value>Developer</value></data>
+  <data name="TourSettingsDeveloperBody" xml:space="preserve"><value>Tools for a developer, shown once “Show developer options” is ticked: test notices, running on a folder of a user’s support data, and simulating every mount. A change of data takes effect when the server is restarted.</value></data>
   <data name="TourSettingsSaveTitle" xml:space="preserve"><value>Saving, importing and exporting</value></data>
   <data name="TourSettingsSaveBody" xml:space="preserve"><value>“Save settings” saves every change on the page, and “Discard changes” puts back what was saved. “Import settings” reads a settings file, after asking; “Export settings” saves them to a file. “Create support package” gathers the settings and the last two days of logs into one zip file to send with a question.</value></data>
   <data name="TourTopicChartsTab" xml:space="preserve"><value>How the Plots tab works</value></data>
@@ -2381,7 +2406,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>The error log</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… holds only the errors, so a problem can be found without reading a whole session. Every error in the session log is here too, with the same number. It is always written.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>The live view and chart logs</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page in the menu reads all of these, the live view too.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page reads all of these, the live view too.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies of your settings</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings holds the newest copy of your settings and sites, for looking at and for support. The copies that can be put back are kept beside the settings, in the BackupSettings folder of C:\ProgramData\GreenSwampMounts, one folder for each version of GS.Mounts. They hold your site locations.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>The support package</value></data>
@@ -2394,7 +2419,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourNoticesFilterTitle" xml:space="preserve"><value>Search and narrow the list</value></data>
   <data name="TourNoticesFilterBody" xml:space="preserve"><value>Type words to see only the notices that hold all of them, in the message, the category or the mount’s name. Put words in “double quotes” to find them together. The list beside it limits the notices to one severity, from Information up to Critical. The order list puts the newest, the oldest or the most serious first, and a long list shows 50 at a time, with “Show more” for the rest.</value></data>
   <data name="TourNoticesWhatTitle" xml:space="preserve"><value>Reading a notice</value></data>
-  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Click a notice to mark it read; it stays listed, dimmed, until “Remove read”. Under it, “Session log at that time” opens the session log at the moment it happened. Beside the time, “3 h ago” says how long ago it last happened.</value></data>
+  <data name="TourNoticesWhatBody" xml:space="preserve"><value>Each notice shows its severity, the time it last happened and what happened. “×3” means it happened three times and is shown once; “Ended” means the problem has cleared. Click a notice to mark it read: it moves from “Unread” to “Read”, and stays there until “Remove read”. Under it, “Session log at that time” opens the session log at the moment it happened. Beside the time, “3 h ago” says how long ago it last happened.</value></data>
   <data name="TourNoticesGroupTitle" xml:space="preserve"><value>A tab for each mount</value></data>
   <data name="TourNoticesGroupBody" xml:space="preserve"><value>Each mount, and the server, has its own tab. The circle on a tab counts its unread notices, in the colour of the most serious, and the page opens on the tab with the most serious. Everything below, the buttons and the export, is for the tab you are on. A tab with nothing unread is dimmed.</value></data>
   <data name="TourNoticesTidyTitle" xml:space="preserve"><value>Tidying up</value></data>
@@ -2660,46 +2685,72 @@ A change takes effect when the server restarts.</value></data>
   <data name="DriftPhdConnected" xml:space="preserve"><value>PHD2: connected</value></data>
   <data name="DriftPhdGuiding" xml:space="preserve"><value>PHD2: guiding</value></data>
   <data name="DriftPhdStarLost" xml:space="preserve"><value>PHD2: star lost</value></data>
-  <data name="DriftPhaseIdle" xml:space="preserve"><value>Ready</value></data>
+  <data name="DriftPhaseIdle" xml:space="preserve"><value>Press {0} to begin</value></data>
   <data name="DriftPhasePreparing" xml:space="preserve"><value>Checking PHD2 and the mount</value></data>
-  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Waiting for you to confirm the slew</value></data>
+  <data name="DriftPhaseAwaitingConfirm" xml:space="preserve"><value>Press {0} if nothing is in the way</value></data>
   <data name="DriftPhaseSlewing" xml:space="preserve"><value>Slewing to the star</value></data>
-  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 is choosing a star</value></data>
-  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 is settling</value></data>
+  <data name="DriftPhaseAcquiring" xml:space="preserve"><value>PHD2 is taking a new picture and finding a star</value></data>
+  <data name="DriftPhaseSettling" xml:space="preserve"><value>PHD2 is settling on the star</value></data>
   <data name="DriftPhaseMeasuring" xml:space="preserve"><value>Measuring the drift</value></data>
   <data name="DriftPhaseReporting" xml:space="preserve"><value>Working out the error</value></data>
-  <data name="DriftPhaseAdjusting" xml:space="preserve"><value>Turn the knob, then measure again</value></data>
-  <data name="DriftPhaseDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DriftPhaseAdjustingFirstAzimuth" xml:space="preserve"><value>Turn the azimuth knob a little, either way, then measure again</value></data>
+  <data name="DriftPhaseAdjustingFirstAltitude" xml:space="preserve"><value>Turn the altitude knob a little, either way, then measure again</value></data>
+  <data name="DriftPhaseAdjustingAzimuth" xml:space="preserve"><value>Turn the azimuth knob, then measure again</value></data>
+  <data name="DriftPhaseAdjustingAltitude" xml:space="preserve"><value>Turn the altitude knob, then measure again</value></data>
+  <data name="DriftPhaseAdjustingAsNear" xml:space="preserve"><value>As near as this can measure: press {0} or {1}</value></data>
+  <data name="DriftPhaseDone" xml:space="preserve"><value>{0} is done</value></data>
   <data name="DriftPhasePaused" xml:space="preserve"><value>Paused: nothing will move</value></data>
-  <data name="DriftPhaseFailed" xml:space="preserve"><value>Stopped</value></data>
+  <data name="DriftPhaseFailed" xml:space="preserve"><value>{0}: the stage has stopped</value></data>
+  <data name="DriftBarAltitudeNext" xml:space="preserve"><value>Press {0} next: azimuth is done</value></data>
+  <data name="DriftBarFindingAgain" xml:space="preserve"><value>Finding a star again</value></data>
+  <data name="DriftBarTry" xml:space="preserve"><value>PHD2 has not settled on a star yet. This is try {0} of {1}.</value></data>
+  <data name="DriftBarMeasureFreshAzimuth" xml:space="preserve"><value>Press {0} without turning the azimuth knob</value></data>
+  <data name="DriftBarMeasureFreshAltitude" xml:space="preserve"><value>Press {0} without turning the altitude knob</value></data>
+  <data name="DriftBarNext" xml:space="preserve"><value>Press {0} next.</value></data>
+  <data name="DriftBarBothDone" xml:space="preserve"><value>Azimuth and altitude are done</value></data>
+  <data name="DriftBarOnceMore" xml:space="preserve"><value>Turning the altitude knob can move azimuth a little. Press {0} once more to check it.</value></data>
+  <data name="DriftBarDoneShowsLittle" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of the error, so this figure is not certain. Press {0} again to measure it with a fresh star.</value></data>
+  <data name="DriftBarDoneCheck" xml:space="preserve"><value>{0}: done, but check it</value></data>
+  <data name="DriftBarDetail" xml:space="preserve"><value>Details: {0}</value></data>
+  <data name="DriftBarPuttingBack" xml:space="preserve"><value>Wait: PHD2 is being put back as it was</value></data>
   <data name="DriftStatusNotStarted" xml:space="preserve"><value>Not started</value></data>
   <data name="DriftStatusMeasuring" xml:space="preserve"><value>Measuring</value></data>
   <data name="DriftStatusAdjusting" xml:space="preserve"><value>Adjusting</value></data>
   <data name="DriftStatusDone" xml:space="preserve"><value>Done</value></data>
+  <data name="DriftStatusAsNear" xml:space="preserve"><value>As near as can be measured</value></data>
   <data name="DriftLastError" xml:space="preserve"><value>Last error {0}′</value></data>
   <data name="DriftReadout" xml:space="preserve"><value>{0}: error {1}′</value></data>
   <data name="DriftReadoutLast" xml:space="preserve"><value>{0}: last measured {1}′</value></data>
   <data name="DriftReadoutNone" xml:space="preserve"><value>Start a stage to measure its error.</value></data>
-  <data name="DriftAdviceKeepTurning" xml:space="preserve"><value>keep turning this way</value></data>
-  <data name="DriftAdviceTurnOtherWay" xml:space="preserve"><value>turn the other way</value></data>
-  <data name="DriftAdviceUnclear" xml:space="preserve"><value>no clear change: turn a little more, then measure again</value></data>
+  <data name="DriftReadoutNoFigure" xml:space="preserve"><value>No figure yet.</value></data>
+  <data name="DriftAdviceKeepTurningAzimuth" xml:space="preserve"><value>keep turning the azimuth knob this way</value></data>
+  <data name="DriftAdviceKeepTurningAltitude" xml:space="preserve"><value>keep turning the altitude knob this way</value></data>
+  <data name="DriftAdviceTurnOtherWayAzimuth" xml:space="preserve"><value>turn the azimuth knob the other way</value></data>
+  <data name="DriftAdviceTurnOtherWayAltitude" xml:space="preserve"><value>turn the altitude knob the other way</value></data>
+  <data name="DriftAdviceUnclearAzimuth" xml:space="preserve"><value>no clear change: turn the azimuth knob a little more, then measure again</value></data>
+  <data name="DriftAdviceUnclearAltitude" xml:space="preserve"><value>no clear change: turn the altitude knob a little more, then measure again</value></data>
   <data name="DriftPhdSays" xml:space="preserve"><value>PHD2 says: {0}</value></data>
-  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, connect its camera and mount, and try again.</value></data>
-  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2 and try again.</value></data>
-  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 has no calibration. Calibrate it in PHD2 first; GS.Mounts never asks it to.</value></data>
-  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 refused a request: {0}</value></data>
-  <data name="DriftNoteNoMount" xml:space="preserve"><value>No mount is connected.</value></data>
-  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Drift alignment is for equatorial mounts.</value></data>
-  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Tracking is off. Turn it on, then start again.</value></data>
-  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>The mount would not slew there: {0}</value></data>
-  <data name="DriftNoteNoTarget" xml:space="preserve"><value>No star can be used at this latitude with that height. Pick the other side or lower the target height.</value></data>
-  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>The slew failed: {0}</value></data>
-  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 has lost the star. Nothing will move until it is back.</value></data>
+  <data name="DriftNotePhdNotRunning" xml:space="preserve"><value>PHD2 did not answer. Start PHD2, turn on its server (Tools, Enable Server), connect its camera and mount, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotConnected" xml:space="preserve"><value>PHD2 is not connected to its camera and mount. Connect them in PHD2, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotCalibrated" xml:space="preserve"><value>PHD2 is not calibrated yet, and GS.Mounts never asks it to calibrate. Calibrate it in PHD2, or let it finish, then press {0} to try again.</value></data>
+  <data name="DriftNotePhdFailed" xml:space="preserve"><value>PHD2 could not do what it was asked: {0}. Look at PHD2 and put that right, then press {1} to try again.</value></data>
+  <data name="DriftNotePhdGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Press {0} to try again.</value></data>
+  <data name="DriftNotePhdNotSettled" xml:space="preserve"><value>PHD2 tried {0} times and could not hold a star steady. Focus the guide camera or lengthen the exposure in PHD2, then press {1} to try again.</value></data>
+  <data name="DriftNotePhdNoPicture" xml:space="preserve"><value>PHD2 took no new picture. Check that its camera is connected, and do not press Stop in PHD2 while a star is being looked for. Then press {0} to try again.</value></data>
+  <data name="DriftNotePhdNoStar" xml:space="preserve"><value>PHD2 found no star. Check for a cap, cloud or dew, focus the guide camera or lengthen the exposure in PHD2, then press {0} to try again.</value></data>
+  <data name="DriftNoteNoMount" xml:space="preserve"><value>No mount is connected. Connect it, then press {0} to try again.</value></data>
+  <data name="DriftNoteAltAzMount" xml:space="preserve"><value>Drift alignment is for equatorial mounts. If this is one, disconnect it, set its mount type in Setup and connect it again, then press {0} to try again.</value></data>
+  <data name="DriftNoteTrackingOff" xml:space="preserve"><value>Tracking is off. Turn it on, then press {0} to try again.</value></data>
+  <data name="DriftNoteTargetRefused" xml:space="preserve"><value>The mount will not slew to that star: {0}. Put that right, or change the star on the back of the card (altitude: side or target height; azimuth: Dec tolerance), then press {1} to try again.</value></data>
+  <data name="DriftNoteNoTarget" xml:space="preserve"><value>No star can be used at this latitude with that height. Pick the other side or lower the target height on the back of the card, then press {0} to try again.</value></data>
+  <data name="DriftNoteSlewFailed" xml:space="preserve"><value>The slew failed: {0}. Check the mount, then press {1} to try again.</value></data>
+  <data name="DriftNoteStarLost" xml:space="preserve"><value>PHD2 has lost the star. Check for cloud or dew; the measurement starts again when PHD2 has the star back.</value></data>
   <data name="DriftNoteGuidingStopped" xml:space="preserve"><value>Guiding was stopped in PHD2. Start it again to carry on.</value></data>
-  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>The connection to PHD2 was lost. Trying to reconnect.</value></data>
+  <data name="DriftNoteConnectionLost" xml:space="preserve"><value>The connection to PHD2 was lost. If PHD2 was closed, start it and connect its camera and mount. The stage goes on by itself when PHD2 is back.</value></data>
+  <data name="DriftNoteNoCalibration" xml:space="preserve"><value>PHD2 is back, but it is not calibrated yet. Calibrate it in PHD2 with the mount left where it points: slewing it ends the stage. The stage goes on by itself when PHD2 is calibrated.</value></data>
   <data name="DriftNoteBusy" xml:space="preserve"><value>Another stage is running.</value></data>
-  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Something unexpected stopped the stage: {0}</value></data>
-  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Too few samples to work out the drift. Measure longer.</value></data>
+  <data name="DriftNoteUnexpected" xml:space="preserve"><value>Something unexpected stopped the stage: {0}. Press {1} to try again.</value></data>
+  <data name="DriftNoteTooFewSamples" xml:space="preserve"><value>Too few samples to work out the drift. Set a longer measurement time on the back of the card, then press {0} to try again.</value></data>
   <data name="DriftNoteLargeError" xml:space="preserve"><value>Large error: use the pole-star clock first.</value></data>
   <data name="DriftNoteNoisy" xml:space="preserve"><value>The line fits poorly: noisy. Measure longer.</value></data>
   <data name="DriftConfirmTitle" xml:space="preserve"><value>Confirm the slew</value></data>
@@ -2719,6 +2770,10 @@ A change takes effect when the server restarts.</value></data>
   <data name="HintDriftStartAzimuth" xml:space="preserve"><value>Work out the azimuth error with a star near the meridian</value></data>
   <data name="HintDriftStartAltitude" xml:space="preserve"><value>Work out the altitude error with a star low in the east or west</value></data>
   <data name="HintDriftMeasureAgain" xml:space="preserve"><value>Measure the drift again after turning the knob, and compare</value></data>
+  <data name="HintDriftMeasureAgainAzimuth" xml:space="preserve"><value>Measure the drift again after turning the azimuth knob, and compare</value></data>
+  <data name="HintDriftMeasureAgainAltitude" xml:space="preserve"><value>Measure the drift again after turning the altitude knob, and compare</value></data>
+  <data name="HintDriftMeasureAgainFresh" xml:space="preserve"><value>Measure the drift again with a fresh star</value></data>
+  <data name="HintDriftMeasureAgainCheck" xml:space="preserve"><value>Measure the drift again without turning a knob, to check the figure</value></data>
   <data name="HintDriftStop" xml:space="preserve"><value>End the stage, put PHD2’s declination guiding back and stop any slew it began</value></data>
   <data name="DriftHost" xml:space="preserve"><value>PHD2 host</value></data>
   <data name="DriftInstance" xml:space="preserve"><value>PHD2 instance</value></data>
@@ -2743,18 +2798,20 @@ A change takes effect when the server restarts.</value></data>
   <data name="TipDriftConfirmEach" xml:space="preserve"><value>Ask before each slew, showing where it goes. Turning this off lets a stage slew as soon as it starts.</value></data>
   <data name="TipDriftSettlePixels" xml:space="preserve"><value>How close, in pixels, the guide star must be to its lock position for PHD2 to call it settled.</value></data>
   <data name="TipDriftSettleSeconds" xml:space="preserve"><value>How many seconds it must stay that close.</value></data>
-  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before the stage gives up.</value></data>
+  <data name="TipDriftSettleTimeout" xml:space="preserve"><value>How many seconds PHD2 has to settle before a star is found again. After three tries the stage gives up.</value></data>
   <data name="TipDriftPlotWindow" xml:space="preserve"><value>How many of the latest minutes the plot shows. 0 shows the whole measurement.</value></data>
-  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>PHD2 and where the stage is</value></data>
-  <data name="TourDriftHeaderBody" xml:space="preserve"><value>The left says what PHD2 is doing: not connected, connected, guiding or star lost. The right says where the stage has got to, such as slewing, measuring, or waiting for you to turn a knob. Nothing moves while it says paused.</value></data>
+  <data name="TourDriftHeaderTitle" xml:space="preserve"><value>What PHD2 is doing</value></data>
+  <data name="TourDriftHeaderBody" xml:space="preserve"><value>One of four: not connected, connected, guiding or star lost.</value></data>
   <data name="TourDriftStagesTitle" xml:space="preserve"><value>The two stages</value></data>
-  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting or done, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
+  <data name="TourDriftStagesBody" xml:space="preserve"><value>Azimuth uses a star near the meridian; altitude uses one low in the east or west. Each shows whether it is not started, measuring, adjusting, done or as near as can be measured, and the last error it measured in arc minutes. Do azimuth first, then altitude.</value></data>
+  <data name="TourDriftBarTitle" xml:space="preserve"><value>What is happening and what to do</value></data>
+  <data name="TourDriftBarBody" xml:space="preserve"><value>This bar says where the stage is and what to do next. An hourglass, blue: it is working, and you only wait. An arrow, yellow: it is your turn. Two upright lines, orange: it is paused, and nothing moves. A cross, red: the stage has stopped, with the reason and what to do. A tick, green: done. Some themes have fewer colours, and Night only red, so go by the icon and the words. When one button comes next, it has a heavy edge and a small arrow head.</value></data>
   <data name="TourDriftReadoutTitle" xml:space="preserve"><value>The error and which way to turn</value></data>
-  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first. If you turn past the pole it says to turn back. When it cannot tell the error from none it says “as near as this measurement can tell”. After you press Measure again, and after a stage is stopped or fails, the figure is shown as “last measured”, with no way to turn, until the next measurement reports.</value></data>
+  <data name="TourDriftReadoutBody" xml:space="preserve"><value>The error in arc minutes, green once it is under your target accuracy and the stage is done, unless the bar says to check it. After you turn a knob and measure again it says whether to keep turning that way or turn the other way, so it does not depend on your camera’s orientation. Above 10′ it tells you to use the pole-star clock first. If you turn past the pole it says to turn back. When it cannot tell the error from none it says “as near as this measurement can tell”. After you press Measure again, and after a stage is stopped or fails, the figure is shown as “last measured”, with no way to turn, until the next measurement reports.</value></data>
   <data name="TourDriftPlotTitle" xml:space="preserve"><value>The drift plot</value></data>
   <data name="TourDriftPlotBody" xml:space="preserve"><value>Declination offset in arc seconds against time for this measurement, with the straight line fitted through it. Its slope is the drift; the sign depends on your camera, so only the change matters. A flat line near zero is an aligned axis. A poor fit is flagged as noisy.</value></data>
   <data name="TourDriftButtonsTitle" xml:space="preserve"><value>Start, measure again, stop</value></data>
-  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Turn the knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
+  <data name="TourDriftButtonsBody" xml:space="preserve"><value>A start button asks PHD2 and the mount whether they are ready, works out the star, and asks you to confirm the slew before anything moves. Unless the bar says otherwise, turn the running stage’s knob a little and press Measure again. Stop ends the stage, puts PHD2’s declination guiding back as it was and stops any slew it began. It does not park or stop tracking. A stage whose figure is as near as can be measured then counts as finished. Each button has a ? beside it, and Getting started gives the steps and how to tell it is working.</value></data>
   <data name="TourDriftOptionsTitle" xml:space="preserve"><value>Drift alignment settings</value></data>
   <data name="TourDriftOptionsBody" xml:space="preserve"><value>The gear turns the card over to where PHD2 is, how long each measurement lasts, the target accuracy, the azimuth star’s tolerance, the altitude side and height, whether each slew is confirmed, PHD2’s settle figures and the plot window. It cannot be turned while a stage is running.</value></data>
   <data name="HcView" xml:space="preserve"><value>View</value></data>
@@ -2790,7 +2847,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSetupAdvancedTitle" xml:space="preserve"><value>Advanced</value></data>
   <data name="TourSetupAdvancedBody" xml:space="preserve"><value>The position jump allowance and the driver’s own advanced settings. “Reset to defaults” puts them back, and the driver’s settings open in a dialog of their own.</value></data>
   <data name="TourSetupSiteTitle" xml:space="preserve"><value>Observing site</value></data>
-  <data name="TourSetupSiteBody" xml:space="preserve"><value>Where the mount stands: choose a saved site, or enter the latitude, longitude, elevation and temperature yourself. “Save as new site” keeps them for other mounts, and you can let applications change the site.</value></data>
+  <data name="TourSetupSiteBody" xml:space="preserve"><value>Where the mount stands: choose a saved site, or enter the latitude, longitude, elevation and temperature yourself. “Save as new site” keeps them for other mounts, and you can let applications change the site. A site that an application writes is named after the date and time and checked a few seconds later, and a notice on the mount’s page lets you go back to the saved site used before, if there was one.</value></data>
   <data name="TourSetupTelescopeTitle" xml:space="preserve"><value>Telescope</value></data>
   <data name="TourSetupTelescopeBody" xml:space="preserve"><value>The name and description that ASCOM programs see for this mount. Leave them as they are to use the usual name.</value></data>
   <data name="TourSetupCanTitle" xml:space="preserve"><value>Mount abilities</value></data>
@@ -2805,6 +2862,12 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSetupVoiceBody" xml:space="preserve"><value>Turns spoken announcements on for this mount, with the words to say before each one, which kinds of announcement to make, and the voice and its volume. “Test voice” says a sample.</value></data>
   <data name="TourSetupLimitsTitle" xml:space="preserve"><value>Limits</value></data>
   <data name="TourSetupLimitsBody" xml:space="preserve"><value>Keeps the mount from going where it should not: the lowest altitude, how far past the meridian before a flip, the largest sync, axis travel and the meridian tracking limit. Switching Limits off lets a tracking or moving mount pass every limit.</value></data>
+  <data name="TourSetupGotoSideTitle" xml:space="preserve"><value>GoTo side near the meridian</value></data>
+  <data name="TourSetupGotoSideBody" xml:space="preserve"><value>Near its highest point, a target can be reached from either side of the mount. If an imaging program does a meridian flip for you, which means that it swings the telescope across to the other side, choose “Normal side, keep for small moves”, or “Normal side” if it does so by sending the same GoTo again. If you do not know how it does so, choose “Normal side, keep for small moves” and see “How do I know how my program flips?” in the help. If no program flips for you, leave “Keep current side”.</value></data>
+  <data name="TourSetupKeepSideMoveTitle" xml:space="preserve"><value>Keep the side for moves under</value></data>
+  <data name="TourSetupKeepSideMoveBody" xml:space="preserve"><value>This works with “Normal side, keep for small moves”. A GoTo shorter than this many degrees normally does not change the side of the mount the telescope is on, so that a small correction does not swing it across. Five degrees is about ten full Moons side by side; leave it if you are not sure.</value></data>
+  <data name="TourSetupTrackingMarginTitle" xml:space="preserve"><value>Keep clear of the meridian limit by</value></data>
+  <data name="TourSetupTrackingMarginBody" xml:space="preserve"><value>After a target has passed its highest point, the mount can follow it only for a time if the telescope stays on the same side: the end of that time is the meridian limit. A GoTo does not use that side if fewer than this many minutes would be left. If an imaging program swings the telescope across for you, set this longer than the time the program waits after the highest point plus your longest exposure; otherwise leave it at 10. The wait, the exposure and this number together must be less than the time from the highest point to the limit, one hour to start with. With 0, no notice warns you that the limit is near, and a GoTo may use that side however little time is left.</value></data>
   <data name="TourSetupRatesTitle" xml:space="preserve"><value>Rates</value></data>
   <data name="TourSetupRatesBody" xml:space="preserve"><value>Guide rates and the least pulse for each axis, the tracking rates (sidereal, solar, lunar and King), the RA tracking offset and the go to precision.</value></data>
   <data name="TourSetupMoveRatesTitle" xml:space="preserve"><value>Move rates</value></data>
@@ -2817,6 +2880,28 @@ A change takes effect when the server restarts.</value></data>
   <data name="TourSetupWatchdogBody" xml:space="preserve"><value>Watches the programs and pages controlling this mount. It can stop a MoveAxis after some seconds, and when nothing has been used for some minutes it warns you and then acts, such as parking at a chosen position. You can count the web pages as being there, and notice a client program that has exited.</value></data>
   <data name="TourSetupSaveTitle" xml:space="preserve"><value>Saving</value></data>
   <data name="TourSetupSaveBody" xml:space="preserve"><value>“Save settings” saves every change on the page, “Discard changes” puts back what was saved, and “Reset card order” puts the cards back in their usual order. Some changes need the mount to be disconnected, and the page tells you when.</value></data>
+  <data name="TourTopicMeridianFlips" xml:space="preserve"><value>How meridian flips work</value></data>
+  <data name="TourMeridianTwoWaysTitle" xml:space="preserve"><value>Two ways to point</value></data>
+  <data name="TourMeridianTwoWaysBody" xml:space="preserve"><value>This tour is about a German equatorial mount, the kind with a weight on a bar; other mounts do no meridian flip. The meridian is the line from north to south across the top of the sky, where a target is highest. Near it, the telescope can point at the same target from either side of the mount: with the counterweight, the weight on the bar, down (number 1 in the picture) or up (number 2 in the picture). In a meridian flip, the telescope swings across from one side to the other and points at the same target again.</value></data>
+  <data name="TourMeridianTwoWaysPicture" xml:space="preserve"><value>Two drawings of one mount pointing at the same star. In the first the telescope is on the east side, above the counterweight. In the second the telescope is on the west side, below the counterweight and closer to the pier.</value></data>
+  <data name="TourMeridianFlipAnglesTitle" xml:space="preserve"><value>The flip angles</value></data>
+  <data name="TourMeridianFlipAnglesBody" xml:space="preserve"><value>“Flip Angle East of meridian” and “Flip Angle West of meridian”, on the Limits card, say how near the meridian a target must be for the mount to have a choice of side. Fifteen degrees is one hour. Further away, a GoTo ends with the counterweight down.</value></data>
+  <data name="TourMeridianGotoSideTitle" xml:space="preserve"><value>Which side a GoTo uses</value></data>
+  <data name="TourMeridianGotoSideBody" xml:space="preserve"><value>If an imaging program flips the mount for you, choose “Normal side, keep for small moves”. If it flips by sending the same GoTo again, choose “Normal side”. If you do not know how it flips, choose “Normal side, keep for small moves” and see “How do I know how my program flips?” in the help. If you only observe by eye, or no program flips the mount for you, leave “Keep current side”.</value></data>
+  <data name="TourMeridianMarginTitle" xml:space="preserve"><value>The meridian limit and the margin</value></data>
+  <data name="TourMeridianMarginBody" xml:space="preserve"><value>With the counterweight up, the mount can follow a target only as far as the meridian limit: the west flip angle, and “Meridian tracking limit” added to it. A GoTo does not use that side if fewer minutes would be left than “Keep clear of the meridian limit by” says, the margin. If a program flips the mount for you, set the margin longer than the time the program waits after the meridian plus your longest exposure; otherwise leave it at 10. The wait, the exposure and the margin together must be less than the time from the meridian to the limit, one hour to start with.</value></data>
+  <data name="TourMeridianActionTitle" xml:space="preserve"><value>What happens at the meridian limit</value></data>
+  <data name="TourMeridianActionBody" xml:space="preserve"><value>If no flip is done in time, the mount reaches the meridian limit, and, while “Limits On” is ticked, “At the meridian limit” says what it does then. “Stop tracking” is set to start with, and “Park” sends it to a place of rest. With “Do nothing”, or with “Limits On” not ticked, it goes on tracking, and the telescope could hit the pier, the post or tripod under the mount.</value></data>
+  <data name="TourMeridianDialTitle" xml:space="preserve"><value>The flip angles dial</value></data>
+  <data name="TourMeridianDialBody" xml:space="preserve"><value>This dial is on the Gauges card of the mount's page. The needle shows how far the mount points from the meridian, and the shaded part is where it has a choice of side. The time in the middle is how long the mount can go on tracking before the meridian limit, and the words below it say what the mount does there.</value></data>
+  <data name="TourMeridianHeadroomTitle" xml:space="preserve"><value>How far to the nearest limit</value></data>
+  <data name="TourMeridianHeadroomBody" xml:space="preserve"><value>This dial, on the Gauges card, shows how many degrees the mount is from its nearest limit, and which limit that is: the horizon, for example, or a flip angle. Green is more than 15 degrees, amber is 5 to 15, and red is less than 5.</value></data>
+  <data name="TourMeridianFlipButtonTitle" xml:space="preserve"><value>Flip the mount yourself</value></data>
+  <data name="TourMeridianFlipButtonBody" xml:space="preserve"><value>“Flip SoP”, short for side of pier, asks you first, then swings the telescope across to the other side and points it at the same place again. Wait until the target has passed its highest point, then look at “Pier side”: “Pier side: East” means that the counterweight is down already, and then do not flip. A thumbs up means only that the mount can be flipped now. A big tick means that a flip is under way.</value></data>
+  <data name="TourMeridianNoticeTitle" xml:space="preserve"><value>If the meridian limit is reached</value></data>
+  <data name="TourMeridianNoticeBody" xml:space="preserve"><value>This is an example of the notice you get when the mount has reached the meridian limit and was stopped. The notice calls it the “west hour angle limit”; it is the same limit. If nobody has asked for a flip, an earlier warning says that the limit is near.</value></data>
+  <data name="TourMeridianMoreTitle" xml:space="preserve"><value>Where to read more</value></data>
+  <data name="TourMeridianMoreBody" xml:space="preserve"><value>The help has a section named “GoTo side near the meridian”. It begins with “Which should I choose?”, and it says how to find out how your program flips and what to do when a flip does not go as you expect. On a German equatorial mount, the setting is on the “Limits” card of the mount's “Setup” page; press “Save settings” there after you have chosen. If an imaging program flips the mount for you, choose “Normal side, keep for small moves”, or “Normal side” if it flips by sending the same GoTo again. If your program flips but you do not know how, choose “Normal side, keep for small moves”. If no imaging program flips the mount for you, or you do not understand the setting, leave it on “Keep current side”.</value></data>
   <data name="TourSitesTableTitle" xml:space="preserve"><value>The sites</value></data>
   <data name="TourSitesTableBody" xml:space="preserve"><value>Every observing site: its name, its coordinates (click them to see the place on a map), its elevation, how many horizon points it has and which mounts use it.</value></data>
   <data name="TourSitesRowTitle" xml:space="preserve"><value>Edit and delete</value></data>
@@ -3041,7 +3126,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmPolarWithheld"><value>Polar error not shown while the model is suspect or its position is not confirmed.</value></data>
   <data name="PmHelpPolarError"><value>The ± is twice the standard error, with an allowance for errors that more syncs do not average out, such as periodic error and backlash (the Systematic floor setting). The figure is very likely within it. It is measured from the true pole. East and west are angles on the sky: the azimuth adjuster turns further, the figure divided by the cosine of your latitude (about 1.4 times at 45°).</value></data>
   <data name="WatchdogNoParkPosition" xml:space="preserve">
-    <value>No park position is saved, so tracking is stopped instead. Save one to have the mount parked.</value>
+    <value>No park position is saved, so tracking is stopped instead. To have the mount parked, choose Default here or save a position.</value>
   </data>
   <data name="WatchdogArmedAtPark" xml:space="preserve">
     <value>Watchdog armed · parks at {0}</value>
@@ -3176,15 +3261,17 @@ A change takes effect when the server restarts.</value></data>
   <data name="PmTurnPhoneOne" xml:space="preserve"><value>To correct it, move the polar axis {0}. Then press {1} on the Points tab.</value></data>
   <data name="PmTurnPhoneTwo" xml:space="preserve"><value>To correct it, move the polar axis {0} and {1}. Then press {2} on the Points tab.</value></data>
   <data name="PmHelpCrossCheck" xml:space="preserve"><value>The check compares how fast the star drifts, not which way, and with one star it tests only part of the error. Agreement is a good sign, not proof.</value></data>
-  <data name="DriftAdviceOvershot" xml:space="preserve"><value>you have gone past: turn back a little</value></data>
+  <data name="DriftAdviceOvershotAzimuth" xml:space="preserve"><value>you have gone past: turn the azimuth knob back a little</value></data>
+  <data name="DriftAdviceOvershotAltitude" xml:space="preserve"><value>you have gone past: turn the altitude knob back a little</value></data>
   <data name="DriftAdviceAsNearAsMeasured" xml:space="preserve"><value>as near as this measurement can tell: measure again, or stop here</value></data>
-  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card.</value></data>
-  <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Start the stage again.</value></data>
+  <data name="DriftNoteTooNearMeridian" xml:space="preserve"><value>At this latitude a star that high is too near the meridian to show the altitude error. Lower the target height on the back of the card, then press {0} to try again.</value></data>
+  <data name="DriftNoteMountChanged" xml:space="preserve"><value>The mount slewed, flipped, moved or stopped tracking, so the measurement was ended. Check that it is tracking and that nothing else moves it, then press {0} to try again.</value></data>
   <data name="DriftNoteNoFrames" xml:space="preserve"><value>PHD2 has sent nothing for a while. Check that it is still guiding; the measurement goes on when it does.</value></data>
   <data name="DriftNoteTargetMoved" xml:space="preserve"><value>The sky has moved on since that star was chosen, so here is a fresh one.</value></data>
-  <data name="DriftNoteStarShowsTooLittle" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn a knob by it: Measure again slews to a fresh star.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAzimuth" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn the azimuth knob by it: Measure again slews to a fresh star.</value></data>
+  <data name="DriftNoteStarShowsTooLittleAltitude" xml:space="preserve"><value>The sky has carried the star to where it shows less than half of this error, so what is left of the other error is magnified in this figure. Do not turn the altitude knob by it: Measure again slews to a fresh star.</value></data>
   <data name="DriftBaseTurn" xml:space="preserve"><value>At the mount’s base that is {0}′ of azimuth.</value></data>
-  <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there.</value></data>
+  <data name="DriftRefraction" xml:space="preserve"><value>Refraction alone can read as about {0}′ here, and the app cannot yet tell which way. A figure of about {0}′ or less is as good as this can measure, so altitude may never show Done: press Stop there, and it shows As near as can be measured.</value></data>
   <data name="DriftAzimuthFirst" xml:space="preserve"><value>Azimuth is not Done, so its error is mixed into this figure. Do azimuth first, and check it again afterwards.</value></data>
   <data name="DriftDecOwed" xml:space="preserve"><value>PHD2’s Dec guiding is still Off. Set it back to {0}.</value></data>
   <data name="DriftDecRestore" xml:space="preserve"><value>Set it back</value></data>
@@ -3193,7 +3280,7 @@ A change takes effect when the server restarts.</value></data>
   <data name="DriftWhatTitle" xml:space="preserve"><value>What is drift alignment?</value></data>
   <data name="DriftWhat" xml:space="preserve"><value>It is a way of pointing the mount’s polar axis at the celestial pole by watching a star. An equatorial mount follows the sky only if that axis is aimed at the pole.</value></data>
   <data name="DriftHowTitle" xml:space="preserve"><value>How it works</value></data>
-  <data name="DriftHow" xml:space="preserve"><value>If the axis is off, a tracked star slowly creeps north or south (declination). PHD2 records that creep while the mount tracks. A star near the meridian shows the azimuth error; a star rising in the east or setting in the west shows mostly the altitude error. The rate of creep gives the size of the error. You turn the adjusters on the mount’s base and measure again.</value></data>
+  <data name="DriftHow" xml:space="preserve"><value>If the axis is off, a tracked star slowly creeps north or south (declination). PHD2 records that creep while the mount tracks. A star near the meridian shows the azimuth error; a star rising in the east or setting in the west shows mostly the altitude error. The rate of creep gives the size of the error. You turn the knobs on the mount’s base and measure again.</value></data>
   <data name="DriftWhyTitle" xml:space="preserve"><value>Why you need it</value></data>
   <data name="DriftWhy" xml:space="preserve"><value>With a poor polar alignment, stars trail in long exposures, the picture slowly turns around the guide star, go-tos miss and guiding has to keep correcting declination. Visual observing needs only a rough alignment; imaging needs a good one.</value></data>
   <data name="DriftTermsTitle" xml:space="preserve"><value>Words used</value></data>
@@ -3206,28 +3293,28 @@ A change takes effect when the server restarts.</value></data>
   <data name="DriftStep2" xml:space="preserve"><value>In PHD2, connect the guide camera and the mount and calibrate once. Turn on PHD2’s server (Tools, Enable Server).</value></data>
   <data name="DriftStep3" xml:space="preserve"><value>Connect the mount here and turn tracking on.</value></data>
   <data name="DriftStep4" xml:space="preserve"><value>Press Start azimuth, read where the mount will slew, check that nothing is in the way, and press Slew.</value></data>
-  <data name="DriftStep5" xml:space="preserve"><value>Wait for the measurement. Turn only the azimuth adjusters a little, then press Measure again. The card says to keep turning, to turn the other way, or that you have gone past.</value></data>
-  <data name="DriftStep6" xml:space="preserve"><value>Repeat until azimuth says Done.</value></data>
-  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude adjusters. Refraction limits how well altitude can be read: stop when the figure is near the one the card gives.</value></data>
-  <data name="DriftStep8" xml:space="preserve"><value>Run azimuth once more, since turning the altitude adjusters can nudge azimuth.</value></data>
+  <data name="DriftStep5" xml:space="preserve"><value>Wait for the measurement. Turn only the azimuth knobs a little, then press Measure again. The card says to keep turning, to turn the other way, or that you have gone past. If it says that this is as near as it can measure, turn no more: press Stop, or Measure again to check.</value></data>
+  <data name="DriftStep6" xml:space="preserve"><value>Repeat until azimuth says Done, or As near as can be measured once you have pressed Stop.</value></data>
+  <data name="DriftStep7" xml:space="preserve"><value>Press Start altitude and do the same with the altitude knobs. Refraction limits how well altitude can be read: when the card says that this is as near as it can measure, press Stop.</value></data>
+  <data name="DriftStep8" xml:space="preserve"><value>Run azimuth once more, since turning the altitude knobs can nudge azimuth.</value></data>
   <data name="DriftWorkingTitle" xml:space="preserve"><value>How to know it is working</value></data>
   <data name="DriftWorkingIntro" xml:space="preserve"><value>It is working when:</value></data>
   <data name="DriftWorking1" xml:space="preserve"><value>PHD2 shows as guiding at the top of the card, and the plot gains a dot with each of its frames.</value></data>
   <data name="DriftWorking2" xml:space="preserve"><value>The dots lie close to the fitted line (R² near 1 while the error is large).</value></data>
-  <data name="DriftWorking3" xml:space="preserve"><value>Each turn of an adjuster changes the figure, and the card says which way to go.</value></data>
+  <data name="DriftWorking3" xml:space="preserve"><value>Each turn of a knob changes the figure, and the card says which way to go.</value></data>
   <data name="DriftWorking4" xml:space="preserve"><value>The figure gets smaller from one measurement to the next.</value></data>
   <data name="DriftWorking5" xml:space="preserve"><value>Measured twice without touching anything, it reads about the same.</value></data>
   <data name="DriftWorking6" xml:space="preserve"><value>Afterwards, guiding needs only small declination corrections and a long exposure shows round stars.</value></data>
-  <data name="DriftWorkingNot" xml:space="preserve"><value>It is not working if the figure jumps about between measurements, or turning an adjuster changes nothing: check that the camera is focused on a star, the tripod is firm and the adjusters are tightened, then measure for longer (back of the card).</value></data>
+  <data name="DriftWorkingNot" xml:space="preserve"><value>It is not working if the figure jumps about between measurements, or turning a knob changes nothing: check that the camera is focused on a star, the tripod is firm and the knobs are tightened, then measure for longer (back of the card).</value></data>
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>Measures the azimuth error with a star near the meridian. You are asked before the mount slews. Do this first.</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>Measures the altitude error with a star in the east or west. You are asked before the mount slews. Do it after azimuth.</value></data>
-  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Press it after turning an adjuster a little: a star is found again, the drift measured, and the card says which way to turn. If the sky has moved on far, you are asked to slew to a fresh star first.</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>Ends the stage: PHD2 stops and its Dec guiding goes back as it was. A slew is stopped. The mount is not parked and goes on tracking.</value></data>
+  <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>Press it after turning a knob a little: a star is found again, the drift measured, and the card says which way to turn. When the bar says not to turn the knob, or that the figure is as near as this can measure, press it without turning anything. If the sky has moved on far, you are asked to slew to a fresh star first.</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>Ends the stage: guiding it began in PHD2 is stopped, and PHD2’s Dec guiding goes back as it was. A calibration under way in PHD2 is left alone. A slew is stopped. The mount is not parked and goes on tracking. A stage whose figure is as near as can be measured then counts as finished.</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>The mount slews to the star shown. Check first that cables and the tube assembly are clear.</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>Ends the stage without moving the mount.</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>Connects to PHD2 and sets Dec guiding back. A setting you have changed yourself since is left alone.</value></data>
-  <data name="DriftHelpStages" xml:space="preserve"><value>Each panel keeps its stage’s state and last figure: Not started, Measuring, Adjusting or Done. Done means under the target accuracy.</value></data>
-  <data name="DriftHelpReadout" xml:space="preserve"><value>The size of the polar axis error from the last measurement, in arc minutes. It has no direction of its own: the card finds the direction by comparing measurements after you turn an adjuster. An error too small to tell from none reads “as near as this measurement can tell”. “Last measured” means the figure is from before you pressed Measure again, or from a stage that was stopped or failed: it is not the error now, so no way to turn is given.</value></data>
+  <data name="DriftHelpStages" xml:space="preserve"><value>Each panel keeps its stage’s state and last figure: Not started, Measuring, Adjusting, Done or As near as can be measured. Done means under the target accuracy. The last is shown once a stage whose figure cannot be measured any nearer has been ended, by Stop, or because the mount was moved or stopped tracking, and counts as finished too.</value></data>
+  <data name="DriftHelpReadout" xml:space="preserve"><value>The size of the polar axis error from the last measurement, in arc minutes. It has no direction of its own: the card finds the direction by comparing measurements after you turn a knob. An error too small to tell from none reads “as near as this measurement can tell”. “Last measured” means the figure is from before you pressed Measure again, or from a stage that was stopped or failed: it is not the error now, so no way to turn is given.</value></data>
   <data name="DriftHelpPlotAbout" xml:space="preserve"><value>Drift plot</value></data>
   <data name="DriftHelpPlot" xml:space="preserve"><value>Each dot is the star’s declination offset in one PHD2 frame; the line through them is the drift. A steeper line is a larger error.</value></data>
   <data name="PoleClockByEye" xml:space="preserve"><value>Drawn as seen by eye, not through the polar scope.</value></data>
@@ -3259,9 +3346,9 @@ A change takes effect when the server restarts.</value></data>
   <data name="WizardStartOver" xml:space="preserve"><value>Start over</value></data>
   <data name="WizardOtherMount" xml:space="preserve"><value>Choose another mount</value></data>
   <data name="PageNoticesCard" xml:space="preserve"><value>Notices</value></data>
-  <data name="PageNoticesNote" xml:space="preserve"><value>Which notices show in the badge and the corner messages on this mount’s pages and pop-out windows, from any mount. The Notices page and the menu count keep them all.</value></data>
+  <data name="PageNoticesNote" xml:space="preserve"><value>Which notices show in the badge and the corner messages on this mount’s pages and pop-out windows, from any mount. The Notices page keeps them all, and so does the menu count while Notices is in the menu.</value></data>
   <data name="TipNoticeCritical" xml:space="preserve"><value>A safety stop, such as a limit reached or a slew that timed out. Unticked, these do not show or pop up on this mount’s pages.</value></data>
-  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critical is unticked: this mount’s pages and pop-out windows will show no badge and no corner message for a safety stop, or for a mount that may still be moving. The Notices page and the menu still show them.</value></data>
+  <data name="PageNoticesCriticalOff" xml:space="preserve"><value>Critical is unticked: this mount’s pages and pop-out windows will show no badge and no corner message for a safety stop, or for a mount that may still be moving. The Notices page still shows them, and so does the menu while Notices is in it.</value></data>
   <data name="TipNoticeError" xml:space="preserve"><value>Something failed, such as a slew or a connection.</value></data>
   <data name="TipNoticeWarning" xml:space="preserve"><value>Something is degraded, or an action was refused. They pop up only if “Show warnings as pop-up messages” is also ticked in Server Settings.</value></data>
   <data name="TipNoticeInfo" xml:space="preserve"><value>Worth knowing. Counted on the badge; these never pop up.</value></data>
@@ -3277,4 +3364,46 @@ A change takes effect when the server restarts.</value></data>
   <data name="PecWhyJumpedEarlier" xml:space="preserve"><value>The mount's step count jumped during an earlier connection, as when its controller starts again or it is slewed fast from its own hand control.</value></data>
   <data name="PecWhyReSyncEarlier" xml:space="preserve"><value>A ReSync set the mount's step count afresh during an earlier connection.</value></data>
   <data name="PecWhyAutoHomeEarlier" xml:space="preserve"><value>An Auto Home set the mount's step count from the home sensor during an earlier connection.</value></data>
+  <data name="GotoSide" xml:space="preserve"><value>GoTo side near the meridian</value></data>
+  <data name="KeepSideMove" xml:space="preserve"><value>Keep the side for moves under (°)</value></data>
+  <data name="TrackingMargin" xml:space="preserve"><value>Keep clear of the meridian limit by (min)</value></data>
+  <data name="GotoSideNormalKeepSmall" xml:space="preserve"><value>Normal side, keep for small moves</value></data>
+  <data name="GotoSideNormal" xml:space="preserve"><value>Normal side</value></data>
+  <data name="GotoSideKeepCurrent" xml:space="preserve"><value>Keep current side (default)</value></data>
+  <data name="GotoSideShortest" xml:space="preserve"><value>Shortest move</value></data>
+  <data name="GotoSideAboutNormalKeepSmall" xml:space="preserve"><value>A GoTo of {0}° or more (you can change this below) ends with the counterweight, the weight on the bar, down. A shorter one, such as a small correction to centre a target, normally does not change the side. Best when an imaging program does a meridian flip for you: it swings the telescope across to the other side of the mount after a target has passed its highest point. If it does so by sending the same GoTo again, choose Normal side instead.</value></data>
+  <data name="GotoSideAboutNormal" xml:space="preserve"><value>A GoTo ends with the counterweight (the weight on the bar) down, even a small one. Choose it if your program sends the same GoTo again to do a meridian flip: to swing the telescope across to the other side of the mount after a target has passed its highest point.</value></data>
+  <data name="GotoSideAboutKeepCurrent" xml:space="preserve"><value>The telescope stays on the side of the mount it is on where it can, as in earlier versions. Leave it here if you only observe by eye, if no imaging program swings the telescope across for you, or if you do not know whether one does. If one does but you do not know how, choose Normal side, keep for small moves, and see “How do I know how my program flips?” in the help.</value></data>
+  <data name="GotoSideAboutShortest" xml:space="preserve"><value>The mount takes the shorter way to the target. Good for observing by eye. Not for an imaging program that swings the telescope across for you after a target has passed its highest point (a meridian flip): it may find no flip to do.</value></data>
+  <data name="GotoSideApplies" xml:space="preserve"><value>The choice matters only for targets from {0}° east to {1}° west of the meridian, the line from north to south across the top of the sky. Elsewhere the mount has only one way to point.</value></data>
+  <data name="TipGotoSide" xml:space="preserve"><value>Near the meridian, the line from north to south across the top of the sky, the telescope can point at a target from either side of the mount; this says which side a GoTo uses. Keep current side is the default and suits observing by eye. If an imaging program does meridian flips for you (swings the telescope across to the other side after a target has crossed the meridian), choose Normal side, keep for small moves, or Normal side if it does so by sending the same GoTo again. If your program flips but you do not know how, choose Normal side, keep for small moves, and see “How do I know how my program flips?” in the help.</value></data>
+  <data name="TipKeepSideMove" xml:space="preserve"><value>Used only with Normal side, keep for small moves. A GoTo shorter than this many degrees, such as a small correction to centre a target, normally does not change the side of the mount the telescope is on. 5° is about ten full Moons side by side. A short GoTo still changes the side if the mount would otherwise soon have to stop at its meridian limit, or if the target can be reached only from the other side.</value></data>
+  <data name="TipTrackingMargin" xml:space="preserve"><value>With the counterweight (the weight on the bar) up, the mount can follow a target past the meridian, where it is highest, only as far as the meridian limit: “Flip Angle West of meridian” plus “Meridian tracking limit”. A GoTo does not use that side if fewer than this many minutes would be left, and a notice warns you when fewer are left and no meridian flip (the telescope swinging across to the other side) has been asked for. If a program flips for you, set this longer than its wait after the meridian plus your longest exposure; otherwise 10 is enough. The wait, the exposure and this number together must be less than the time from the meridian to the meridian limit (one hour with 15° and 0°). Example: wait 5, exposure 5, set 15; together 25 minutes. With 0, a GoTo may use that side however little time is left, and no notice warns you.</value></data>
+  <data name="FieldHelpMore" xml:space="preserve"><value>More in the help</value></data>
+  <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Both flip angles are 0, so the mount never has a choice of side and this setting has no effect.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Will end with the {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>counterweight down</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>counterweight up</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>the mount can reach this target from this side only</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>a meridian flip was asked for</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>the telescope is at the pole, where there is no side to keep</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>the target is at the pole, where there is no other side</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>keeps the current side</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>the normal side, as set on the Setup page</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>a small move, so it keeps the current side</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>Meridian test</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>Tells the Simulator that it stands at a test park, so its position jumps there at once; switches tracking on; and fills in the GoTo dialog with a target just east of the meridian, where you press Slew yourself.</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>Start at a park on the west side of the pier, counterweight almost level</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>Start at a park on the east side of the pier, counterweight almost level</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>Target 10 minutes east</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>Target 2 minutes east: it crosses while you watch</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>Set up the test</value></data>
+  <data name="PecWarnMeridian" xml:space="preserve"><value>The mount reaches the meridian limit in {0} min, and this takes {1} min.</value></data>
+  <data name="PecOfferNormalSide" xml:space="preserve"><value>The counterweight, the weight on the bar, is up. “{0}” swings the telescope across to the other side of the mount (a meridian flip) and back onto the same target: the counterweight ends down, and the meridian limit is then hours away. When the mount has stopped, start again from here.</value></data>
+  <data name="PecNormalSideFirst" xml:space="preserve"><value>Counterweight down first</value></data>
+  <data name="HintPecNormalSideFirst" xml:space="preserve"><value>Turn the mount over to the other side now, onto the same target. Nothing is captured yet.</value></data>
+  <data name="DriftNoteNoRoomBeforeLimit" xml:space="preserve"><value>The star reaches the meridian limit in {0} min, before the measurement would end: the stage can take {1} min. Shorten the measurement time on the back of the card or, if the telescope stays clear of the pier that far, raise “Flip Angle West of meridian” on the Setup page. Then press {2} to try again.</value></data>
 </root>

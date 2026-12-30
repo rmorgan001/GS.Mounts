@@ -18,6 +18,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Infrastructure.Logging;
 
 namespace GS.Mounts.Infrastructure.Support;
@@ -59,6 +60,11 @@ public sealed partial class SnapshotService : IDisposable
     private static readonly TimeSpan PackagedLogs = TimeSpan.FromDays(2);
 
     private static readonly string[] Files = ["settings", "sites"];
+
+    // What GotoSide.txt gathers of each mount: lines of these two methods, and this many of the second.
+    private const string SideSettings = "GotoSideSettings";
+    private const string SideDecision = "GotoSideDecision";
+    private const int SideDecisions = 50;
 
     /// <summary>How the message begins that says that each copy that could not be written now has been.</summary>
     public const string MadeGood = "Every copy of the settings is up to date again";
@@ -235,9 +241,9 @@ public sealed partial class SnapshotService : IDisposable
 
     /// <summary>
     /// Zips the newest copy, the saved notices, the last two days of logs and the newest account of the computer into
-    /// the root. Returns the zip's path. The copy is cleared again as it is packaged, and the logs are cleared of the
-    /// ntfy topic and of any secret among the settings they begin with: either may have been written by an earlier
-    /// version that left them in.
+    /// the root, with GotoSide.txt where the logs tell of the side of the pier. Returns the zip's path. The copy is
+    /// cleared again as it is packaged, and the logs are cleared of the ntfy topic and of any secret among the
+    /// settings they begin with: either may have been written by an earlier version that left them in.
     /// </summary>
     /// <param name="logFolder">The folder of the logs.</param>
     /// <exception cref="IOException">There is nothing to package, or the zip cannot be written.</exception>
@@ -265,9 +271,12 @@ public sealed partial class SnapshotService : IDisposable
                     if (File.Exists(notices)) Add(zip, notices, "Notices", topics);
                     var since = _time.GetUtcNow().UtcDateTime - PackagedLogs;
                     if (Directory.Exists(logFolder))
+                    {
                         foreach (var file in Directory.GetFiles(logFolder, "GS*Log*.txt", SearchOption.AllDirectories))
                             if (File.GetLastWriteTimeUtc(file) >= since)
                                 Add(zip, file, "Logs", topics);
+                        AddSide(zip, logFolder, since, topics);
+                    }
                     if (EnvironmentFiles(logFolder).FirstOrDefault() is { } computer)
                         Add(zip, computer, "Environment", topics);
                 }
@@ -386,6 +395,43 @@ public sealed partial class SnapshotService : IDisposable
         if (at >= 0) line = line[..(at + user.Length)] + NameMask.Account(line[(at + user.Length)..]);
         return NameMask.Path(line);
     }
+
+    // Each mount's settings of the GoTo side and its last decisions, so that they need not be looked for in two days
+    // of logs. Read from the session logs that are packaged: the monitor and live logs may hold a line a second time.
+    private static void AddSide(ZipArchive zip, string logFolder, DateTime since, IReadOnlyCollection<string> topics)
+    {
+        var found = new List<string>();
+        foreach (var folder in Directory.GetDirectories(logFolder, "Mount*Logs").Order(StringComparer.Ordinal))
+        {
+            MonitorEntry? settings = null;
+            var decisions = new Queue<MonitorEntry>();
+            // The hour in a log's name puts the names in the order of their dates.
+            var logs = LogFiles.List(folder)
+                .Where(name => name.StartsWith("GSSessionLog", StringComparison.Ordinal)
+                               && File.GetLastWriteTimeUtc(Path.Combine(folder, name)) >= since)
+                .Order(StringComparer.Ordinal);
+            foreach (var entry in logs.SelectMany(name => LogFiles.Read(folder, name)))
+                if (entry.Method == SideSettings) settings = entry;
+                else if (entry.Method == SideDecision)
+                {
+                    decisions.Enqueue(entry);
+                    if (decisions.Count > SideDecisions) decisions.Dequeue();
+                }
+            if (settings is null && decisions.Count == 0) continue;
+            if (found.Count > 0) found.Add("");
+            found.Add(Path.GetFileName(folder));
+            if (settings is not null) found.Add(SideLine(settings, topics));
+            found.AddRange(decisions.Select(entry => SideLine(entry, topics)));
+        }
+        if (found.Count == 0) return;
+        using var to = zip.CreateEntry("GotoSide.txt").Open();
+        using var writer = new StreamWriter(to, new UTF8Encoding(false)) { NewLine = "\r\n" };
+        foreach (var line in found) writer.WriteLine(line);
+    }
+
+    // Both messages are one line. What Read added to one is what the writer had not finished writing after it.
+    private static string SideLine(MonitorEntry entry, IReadOnlyCollection<string> topics) =>
+        Cleared(LogFiles.Line(entry with { Message = entry.Message.Split('\n')[0] }), topics);
 
     // The copy may have been made by an earlier version, which left more in it, if no new one could be made.
     private void AddCopy(ZipArchive zip, string file, HashSet<string> topics)

@@ -36,6 +36,9 @@ public sealed class ReviewOfLimitsTests
     // Tracking a quarter of a degree short of the 20 degree hour angle limit, not having flipped.
     private static LayerHarness NearTheMeridianLimit(LimitActionSettings actions)
     {
+        // These tests are of the limit and not of the guard before it, which would send the second GoTo to the other
+        // side of the pier: so there is no margin.
+        actions = actions with { TrackingLimitMarginMinutes = 0 };
         var h = new LayerHarness(slot: s => s with { Park = Parks, LimitActions = actions });
         h.SlewTo(h.At(-0.5, 20));
         h.SlewTo(h.At(19.75 / 15, 20));
@@ -102,7 +105,7 @@ public sealed class ReviewOfLimitsTests
     {
         using var h = NearTheMeridianLimit(ParkAtSafe);
         var parking = new List<string>();
-        h.Layer.ParkingAtLimit += (_, name) => parking.Add(name);
+        h.Layer.ParkingAtLimit += (_, started) => parking.Add(started.Name);
         h.Layer.Faulted += (_, _) =>
         {
             if (stop == "abort") h.Layer.AbortSlew();
@@ -151,7 +154,8 @@ public sealed class ReviewOfLimitsTests
 
         h.Elapse(600, 5);
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
         h.Layer.Tracking.ShouldBeFalse();
     }
 
@@ -163,7 +167,8 @@ public sealed class ReviewOfLimitsTests
 
         h.Elapse(180, 5);
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
     }
 
     [Fact]
@@ -176,6 +181,7 @@ public sealed class ReviewOfLimitsTests
         h.Layer.MoveAxis(Axis.Axis1, h.Layer.DesiredRate(Axis.Axis1) * 20);
         h.Elapse(10, 1);
 
-        h.Faults.ShouldHaveSingleItem().ShouldContain("hour angle");
+        h.Faults.ShouldHaveSingleItem()
+            .ShouldBe("The west hour angle limit was passed; the mount was stopped");
     }
 }

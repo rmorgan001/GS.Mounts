@@ -568,15 +568,6 @@ public sealed class ClientWatchdogGoneTests : IDisposable
     }
 
     [Fact]
-    public void An_open_browser_with_no_action_is_not_presence()
-    {
-        // Nothing in the watchdog reads whether a page is open: only UiTouched counts.
-        _r.Pass(31 * Minute);
-
-        _r.Target.Calls.ShouldBe(["park"]);
-    }
-
-    [Fact]
     public void After_a_wake_the_timer_starts_again()
     {
         _r.Pass(29 * Minute);

@@ -55,6 +55,13 @@ public sealed class SlotLabelTests : IDisposable
     public void The_third_line_says_what_the_slot_is(string name, string? driver, string? port, string line) =>
         SlotLabel.Details(2, name, driver, port, "(not configured)").ShouldBe(line);
 
+    [Theory]
+    [InlineData("EQ6-R", "GS Mount 2: EQ6-R")]
+    [InlineData("", "GS Mount 2")]
+    [InlineData(null, "GS Mount 2")]
+    public void A_mounts_title_has_its_own_name_if_it_has_one(string? name, string title) =>
+        SlotLabel.Titled("GS Mount 2", 2, name).ShouldBe(title);
+
     private async Task<string> Page(string path, LogSource? logs = null)
     {
         _h.Configure(1, s => s with { DisplayName = "EQ6-R" });

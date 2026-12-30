@@ -64,10 +64,18 @@ public enum DriftNote
     PhdNotRunning,
     /// <summary>PHD2 is not connected to its camera and mount.</summary>
     PhdNotConnected,
-    /// <summary>PHD2 has no calibration; it is never asked for one.</summary>
+    /// <summary>PHD2 has no calibration, or is making one; it is never asked for one.</summary>
     PhdNotCalibrated,
-    /// <summary>PHD2 refused or failed a call; the detail is its message.</summary>
+    /// <summary>PHD2 refused or failed a call, and it is none of those below; the detail is its message.</summary>
     PhdFailed,
+    /// <summary>Guiding was stopped in PHD2 while it settled, which ends the stage.</summary>
+    PhdGuidingStopped,
+    /// <summary>PHD2 settled on no star in all the tries it was given; the detail is its reason for the last.</summary>
+    PhdNotSettled,
+    /// <summary>PHD2 took no new picture to find a star in.</summary>
+    PhdNoPicture,
+    /// <summary>PHD2 found no star.</summary>
+    PhdNoStar,
     /// <summary>No mount is connected.</summary>
     NoMount,
     /// <summary>An altazimuth mount: drift alignment is for equatorial mounts.</summary>
@@ -82,10 +90,15 @@ public enum DriftNote
     SlewFailed,
     /// <summary>PHD2 lost the star for longer than the limit.</summary>
     StarLost,
-    /// <summary>PHD2 was stopped from guiding by hand.</summary>
+    /// <summary>PHD2 was stopped from guiding by hand while it measured, which pauses the stage.</summary>
     GuidingStopped,
     /// <summary>The connection to PHD2 dropped.</summary>
     ConnectionLost,
+    /// <summary>
+    /// PHD2 came back from a lost connection without a calibration, or is being calibrated: the stage goes on by itself
+    /// when it has one.
+    /// </summary>
+    NoCalibration,
     /// <summary>Another stage is running.</summary>
     Busy,
     /// <summary>Something unexpected stopped the stage; the detail is its message.</summary>
@@ -98,6 +111,8 @@ public enum DriftNote
     Noisy,
     /// <summary>A star that high is too near the meridian at this latitude to show the altitude error.</summary>
     TooNearMeridian,
+    /// <summary>The mount would reach its meridian limit before the stage could end, so it has not slewed.</summary>
+    NoRoomBeforeLimit,
     /// <summary>The mount slewed, flipped, moved or stopped tracking while the stage ran.</summary>
     MountChanged,
     /// <summary>PHD2 has sent no frames for a while.</summary>
@@ -114,14 +129,19 @@ public enum DriftNote
 /// <summary>A stage's standing, as the two panels show it.</summary>
 public enum DriftStatus
 {
-    /// <summary>Not started, or stopped.</summary>
+    /// <summary>Not started, or stopped or failed before it was done or as near as can be measured.</summary>
     NotStarted,
     /// <summary>Slewing, acquiring or measuring.</summary>
     Measuring,
-    /// <summary>An error is known and above the target accuracy.</summary>
+    /// <summary>An error is known, and not shown to be under the target accuracy.</summary>
     Adjusting,
     /// <summary>Under the target accuracy.</summary>
-    Done
+    Done,
+    /// <summary>
+    /// Ended while it waited for the knob with a figure that this way of measuring can get no nearer: finished, though
+    /// not shown to be under the target accuracy.
+    /// </summary>
+    AsNear
 }
 
 /// <summary>One stage's panel.</summary>
@@ -131,6 +151,9 @@ public sealed record DriftStageState(DriftStatus Status, double? ErrorArcminutes
 {
     /// <summary>A stage that has not been run.</summary>
     public static DriftStageState None { get; } = new(DriftStatus.NotStarted, null);
+
+    /// <summary>There is nothing more to do in the stage: it is done, or as near as can be measured.</summary>
+    public bool Finished => Status is DriftStatus.Done or DriftStatus.AsNear;
 }
 
 /// <summary>Where a stage points.</summary>
@@ -169,6 +192,23 @@ public sealed record DriftState
 
     /// <summary>The words that go with the note: a refusal's reason or PHD2's message. English, from where it came.</summary>
     public string? Detail { get; init; }
+
+    /// <summary>
+    /// With <see cref="DriftNote.NoRoomBeforeLimit"/>, the minutes from the star to the meridian limit.
+    /// </summary>
+    public double LimitMinutes { get; init; }
+
+    /// <summary>With the same note, the minutes the stage may take: for PHD2 to settle, and the measurement.</summary>
+    public double StageMinutes { get; init; }
+
+    /// <summary>
+    /// Which try at having PHD2 settle on a star is being made, from 1; 0 when none is. Above 1, a star is being found
+    /// again because the last try failed.
+    /// </summary>
+    public int SettleTry { get; init; }
+
+    /// <summary>How many such tries a stage has before it ends.</summary>
+    public int SettleTries { get; init; }
 
     /// <summary>PHD2's own last message, for the card to show; null if it has said none.</summary>
     public string? PhdMessage { get; init; }
@@ -225,11 +265,23 @@ public sealed record DriftState
     public DriftStageState Altitude { get; init; } = DriftStageState.None;
 
     /// <summary>
-    /// The stage is done or has failed, and PHD2 is still being put back as it was: no stage starts until that is over,
-    /// which takes a moment, or some seconds when PHD2 does not answer.
+    /// The stage is done, has failed or was stopped, and PHD2 is still being put back as it was: no stage starts until
+    /// that is over, which takes a moment, or some seconds when PHD2 does not answer. One that was stopped keeps its
+    /// phase until then.
     /// </summary>
     public bool Ending { get; init; }
 
     /// <summary>A stage is running (not idle, done or failed): the card cannot be turned over, and Start waits.</summary>
     public bool Running => Phase is not (DriftPhase.Idle or DriftPhase.Done or DriftPhase.Failed);
+
+    /// <summary>The error is no larger than what refraction alone can read as.</summary>
+    public bool LostInRefraction => ErrorArcminutes <= RefractionArcminutes;
+
+    /// <summary>
+    /// The figure is as near as this can measure, so there is nothing to turn: the advice says so, or it is lost in
+    /// refraction, when no advice is shown. Not so by a star that showed too little, whose figure is not to be trusted.
+    /// The card says by this to press Stop, and the service gives a stage that is then stopped its status by it.
+    /// </summary>
+    public bool AsNearAsCanBeMeasured =>
+        Note != DriftNote.StarShowsTooLittle && (Advice == NudgeAdvice.AsNearAsMeasured || LostInRefraction);
 }

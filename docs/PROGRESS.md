@@ -2,6 +2,22 @@
 
 Spec: "GreenSwampMounts – Build Specification". Status date: 2026-11-27.
 
+## GoTo side near the meridian (owner, 2026-12-29) — released in 0.1.16
+
+Design `docs/specs/goto-side.md`, with what was built otherwise under "Differences"; the words are in
+`docs/specs/goto-side-words.md`. A setting for each German equatorial mount chooses the side of the pier for a GoTo
+near the meridian: Keep current side (default), Normal side, Normal side, keep for small moves, or Shortest move.
+Settings stay schema 3.
+
+With it: a guard that keeps a GoTo from a side with less than 10 minutes left before the meridian limit; a flip made
+just past the west limit, within the tracking limit; the notice that no flip has been asked for; the side shown in the
+GoTo dialog and by `GetGotoSide`; time checks before a PEC capture and a drift stage; the Simulator's meridian test;
+session log lines and `GotoSide.txt` in the support package; the wizard's question, a help section and the tour "How
+meridian flips work", in five languages; `tools/verify.ps1 -ConformSides`.
+
+Not yet seen on a screen or on a real mount, and the ConformU runs have not been made: see
+`docs/mount-tests-to-run.md`. How NINA, SGP and APT ask for a flip is not checked (`docs/OPEN-ITEMS.md`).
+
 ## Mount health (owner, 2026-11-30) — built on `mount-health`
 
 Design `docs/specs/mount-health.md`, plan `docs/plans/2026-11-30-mount-health.md`. Settings are schema 3. No driver
@@ -57,6 +73,8 @@ slot column stays.
   `ReceiveResponse`; `PulseGuide`, `AxisPulse_Enter`, `AxisPulse_Exit`; `MountStart`, `MountConnect`, `MountStop`,
   `SerialRecovery`, `set_` settings, `SlewMount`, `SkyGoTo`, `GoToAsync`, `AbortSlew`, `StopAxes`, `set_Tracking`,
   `SetTracking`, `SyncToTargetRaDec`, `set_AtPark`, `set_IsSideOfPier`, `set_LimitAlarm`, `CheckAxisLimits`.
+  `LimitStop` and `LimitRest`, the two lines that start `Limit:`, are the program's own names, not GSServer's.
+  `ListenerFailed`, the warning for a part of the program that failed when told of something the mount did, is too.
 - Chart logs: `GSPlotChartLog{slot}-{yyyy-MM-dd-HH}.txt` and `GSPulsesChartLog…`, GSServer's lines, a file per slot.
 - Environment file: `.log`, GSServer's first line and section headings.
 - Checked with the site's analyzers on logs from a simulated slot: 20 of 20 guide pulses matched with no parse
@@ -711,6 +729,8 @@ rename, and a name that matches none is refused; the monitor runs without logs i
   `<path>\Logs`. A bad override runs on defaults and writes nothing. No snapshots with an override.
 - `/simulate-all` (`ServerData.Simulated`): no settings or sites file is written, and no snapshots are taken.
 - Tray **Support** submenu: package (no separate copy button, there or on the Settings page), and with
+  **Changed 2026-12-29:** these entries are now on the Developer card of the Settings page, and the tray keeps only use
+  my own data (docs/specs/settings.md). As first built: with
   **Show developer options** (`support.json` in the usual folder, off by default): use support data, recent folders (5), simulate all (line 2 of `datadir.override`), use my
   own data; then Restart now? (clean shutdown, started again with only the language argument).
   **Differs from the first support spec, to confirm:** `datadir.override` is now read by every run, not only
@@ -1155,6 +1175,10 @@ The menu is headed "GS Mounts". Each entry of the left menu has a drawn icon bes
 the icons, with the names as tooltips; each browser remembers the choice. A mount shows no "Mount n" text, which is
 its tooltip; a name the owner gave it shows beside the icon.
 
+**Added 2026-12-29:** the Menu Items card of the Settings page chooses which entries the menu shows, all to start
+with. A hidden mount shows while it is connected, Settings always; nothing but the menu changes
+(docs/specs/settings.md). The help, the quick start and the tours say so. Not yet tried by the owner.
+
 ## The Green Swamp look (owner, 2026-11-27)
 
 The header carries the colour switch of GS Point3D Web, Day, Dark, Dusk, Night and Custom, with its palettes, its
@@ -1290,7 +1314,7 @@ also counts issues. The spike implements slots 1 and 2.
   about 6 minutes, when its last object was released; the other times it was stopped by hand. The likely
   cause is COM cleaning up after a client that ended without releasing the driver. Not confirmed, and the
   client is not identified.
-- `GreenSwampAlpaca` (`C:\Users\Robert\source\repos\GreenSwampAlpaca`) is a second read-only reference,
+- `GreenSwampAlpaca` (`C:\src\GreenSwampAlpaca`) is a second read-only reference,
   already on .NET 10. Do not use its Alpaca-specific code.
 
 ## Running the spike (on branch `spike/com`, from the repo root)

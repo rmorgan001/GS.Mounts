@@ -1,5 +1,7 @@
+using System.Globalization;
 using GS.Mounts.Abstractions.Drivers;
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Abstractions.Sites;
 using GS.Mounts.Core.Domain;
 using GS.Mounts.WebUI.ViewModels;
 using Shouldly;
@@ -51,7 +53,7 @@ public sealed class SetupParkTests
         view.DriverId = "SkyWatcher";
 
         view.ParkNames.ShouldBeEmpty();
-        view.ParkName.ShouldBeEmpty();
+        view.ParkName.ShouldBe("Default");
         var saved = Saved(view);
         saved.Park.Positions.ShouldBeEmpty();
         saved.Park.Name.ShouldBeNull();
@@ -230,6 +232,108 @@ public sealed class SetupParkTests
         view.ParkedAtStake.ShouldBeTrue();
         view.PositionsAtStake.ShouldBeEmpty();
         view.LimitsAtStake.ShouldBeFalse();
+    }
+
+    // ---- Default, which is worked out for whatever mount there is ----------------------------------------
+
+    private void ParkAtDefault(ParkSettings park) => _setup.Slots[1] = _setup.Slots[1] with
+    {
+        Park = park, HomePosition = null,
+        LimitActions = new LimitActionSettings
+        {
+            Meridian = LimitAction.Park, MeridianPark = "Default", Horizon = LimitAction.Park, HorizonPark = "Default"
+        },
+        Watchdog = new WatchdogSettings { ParkName = "Default" }
+    };
+
+    private static void ShouldParkAtDefault(SlotSettings saved)
+    {
+        (saved.LimitActions.Meridian, saved.LimitActions.MeridianPark).ShouldBe((LimitAction.Park, "Default"));
+        (saved.LimitActions.Horizon, saved.LimitActions.HorizonPark).ShouldBe((LimitAction.Park, "Default"));
+        saved.Watchdog.ParkName.ShouldBe("Default");
+        SettingsValidator.Check(saved).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void A_stored_Default_survives_a_save_with_nothing_touched()
+    {
+        ParkAtDefault(Positions);
+
+        ShouldParkAtDefault(Saved(View()));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Default_stays_with_a_limit_and_the_watchdog_through_a_change_of_type(bool pickedOnThePage)
+    {
+        SetUp("GermanPolar");
+        if (!pickedOnThePage) ParkAtDefault(Positions);
+        var view = View();
+        if (pickedOnThePage)
+        {
+            (view.MeridianAction, view.MeridianPark) = (LimitAction.Park, "Default");
+            (view.HorizonAction, view.HorizonPark) = (LimitAction.Park, "Default");
+            view.WatchdogPark = "Default";
+        }
+
+        view.SetField("mountType", "Polar");
+        // Picked on the page only, what is saved still has a limit and the watchdog at Flats, which go.
+        view.LimitsAtStake.ShouldBe(pickedOnThePage);
+        view.AcceptType();
+
+        var saved = Saved(view);
+        saved.Park.Positions.ShouldBeEmpty();
+        ShouldParkAtDefault(saved);
+    }
+
+    [Fact]
+    public void Only_Default_in_use_asks_nothing()
+    {
+        SetUp("GermanPolar");
+        ParkAtDefault(new ParkSettings());
+        var view = View();
+
+        view.SetField("mountType", "Polar");
+
+        view.AskedType.ShouldBeNull();
+        view.PositionsDropped.ShouldBeFalse();
+        ShouldParkAtDefault(Saved(view));
+    }
+
+    [Fact]
+    public void Defaults_degrees_follow_the_type_and_the_site_on_the_page()
+    {
+        SetUp("GermanPolar");
+        var sites = new WizardSites();
+        var south = sites.Create(new SiteInput("South", -33, 151, 0, 10, null));
+        var view = new SlotSetupViewModel(_setup, 1, sites);
+        view.ParkChoices.Select(p => p.Name).ShouldBe(["Default", "Park Home", "Flats"]);
+        view.ParkChoices[0].Position.ShouldBe(new AxisPosition(90, 90));
+
+        view.SetField("mountType", "Polar");
+        view.AcceptType();
+        // A fork's depends on where it is, which is not known yet.
+        view.ParkChoices.ShouldBe([new ParkChoice("Default", null)]);
+        (view.Latitude, view.Longitude) = ("51", "0");
+        view.ParkChoices[0].Position.ShouldBe(DefaultPark.Position(AlignmentMode.Polar, 51).ShouldNotBeNull());
+        view.SiteChoice = south.Id.ToString(CultureInfo.InvariantCulture);
+        view.ParkChoices[0].Position.ShouldBe(DefaultPark.Position(AlignmentMode.Polar, -33).ShouldNotBeNull());
+
+        view.SetField("mountType", "AltAz");
+        view.ParkChoices[0].Position.ShouldBe(new AxisPosition(0, 0));
+    }
+
+    [Fact]
+    public void A_choice_of_Default_is_kept_when_the_positions_are_looked_at_again()
+    {
+        var view = View();
+        view.MeridianPark = view.HorizonPark = view.WatchdogPark = view.ParkName = "Default";
+
+        view.RefreshParks();
+
+        (view.MeridianPark, view.HorizonPark, view.WatchdogPark, view.ParkName)
+            .ShouldBe(("Default", "Default", "Default", "Default"));
     }
 
     // Axis travel is in axis angles too: a German mount's figures are not a fork's.

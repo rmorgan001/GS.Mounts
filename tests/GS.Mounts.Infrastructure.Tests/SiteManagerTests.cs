@@ -181,6 +181,18 @@ public sealed class SiteManagerTests : IDisposable
         Open().Create(Input()).Id.ShouldBe(8);
     }
 
+    // A program's push gave slot 1 its own copy, and Go back still wants the site it used before.
+    [Fact]
+    public void A_number_kept_as_the_site_before_is_not_given_out_again()
+    {
+        _settings.UpdateSlot(1, s => s with
+        {
+            Site = SlotSite.Of(new CustomSite { LatitudeDeg = 1, LongitudeDeg = 2 }) with { SiteBefore = 7 }
+        });
+
+        Open().Create(Input()).Id.ShouldBe(8);
+    }
+
     [Theory]
     [InlineData("", 0, 0, 0, "Name")]
     [InlineData("   ", 0, 0, 0, "Name")]
@@ -293,6 +305,22 @@ public sealed class SiteManagerTests : IDisposable
                 Name = "Garden", LatitudeDeg = 10, LongitudeDeg = 20, ElevationM = 30
             }));
         }
+    }
+
+    // An older version that saves over the file leaves the key it does not know beside its own link.
+    [Fact]
+    public void Detaching_gives_a_copy_to_a_linked_slot_that_still_names_a_site_used_before()
+    {
+        var sites = Open();
+        var id = sites.Create(Input("Garden", 10, 20, 30)).Id;
+        _settings.UpdateSlot(2, s => s with { Site = SlotSite.LinkedTo(id) with { SiteBefore = 7 } });
+
+        sites.Delete(id, SiteDeleteMode.DetachSlotsToCustom);
+
+        _settings.GetSlot(2).Site.ShouldBe(SlotSite.Of(new CustomSite
+        {
+            Name = "Garden", LatitudeDeg = 10, LongitudeDeg = 20, ElevationM = 30
+        }));
     }
 
     [Fact]

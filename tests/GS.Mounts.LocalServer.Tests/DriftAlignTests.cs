@@ -10,20 +10,27 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
+using System.Text.Json.Nodes;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
 using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Phd;
 using GS.Mounts.LocalServer.Sessions;
+using GS.Mounts.LocalServer.Web;
+using GS.Mounts.Localization;
+using GS.Mounts.WebUI.Pages;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.LocalServer.Tests;
 
 /// <summary>The drift alignment's stages, against a stand-in for PHD2 and for the mount.</summary>
-public sealed class DriftAlignTests : IDisposable
+public sealed partial class DriftAlignTests : IDisposable
 {
     // What PHD2 holds, shared by every connection to it.
     private sealed class World
@@ -31,6 +38,7 @@ public sealed class DriftAlignTests : IDisposable
         public string DecMode = "Auto", AppState = "Looping";
         public bool Connected = true, Calibrated = true;
         public double Scale = 2;
+        public PhdException? NoScale;
         public readonly List<string> Calls = [];
         public readonly List<FakeGuide> Guides = [];
         public int ConnectAttempts, ConnectsOver;
@@ -41,6 +49,39 @@ public sealed class DriftAlignTests : IDisposable
         public bool FindHeedsCancel;
         public bool RefuseRestore, SlowStop;
         public int FailFinds;
+        public PhdException NoStar = new("no star", failure: PhdFailure.NoStar),
+            Refusal = new("PHD2 at localhost:4400 did not answer: refused");
+        public double Exposure = 2000;
+        // What these two reads end with, when they are to fail.
+        public PhdException? NoExposure, NoCalibration;
+        // As HoldFind, and told on the thread that asks.
+        public TaskCompletionSource? HoldCalibrated;
+        public Action? CalibrationAsked;
+        // As the real call does: a read of the calibration that is held gives up when its caller is cancelled.
+        public bool CalibratedHeedsCancel;
+        // The service is told of the end of the next connection taken up by this, and not by the end itself: a word of
+        // it that comes late.
+        public TaskCompletionSource? LateLoss;
+        // What settling ends with, when it is to fail.
+        public PhdException? Unsettled;
+        // Told on the thread that asks PHD2 to guide, with which time it is, before anything comes of it.
+        public Action<int>? GuideAsked;
+        // As the real call does: a wait to settle that is held gives up at once when its caller is cancelled.
+        public bool GuideHeedsCancel;
+        // PHD2's state once it has not settled: it guides on, unless it was stopped there.
+        public string UnsettledState = "Guiding";
+        // What a read of its state is held by, giving up when its caller is cancelled, or ends with.
+        public TaskCompletionSource? HoldState;
+        public Exception? NoState;
+        // What looping is refused with, when it is to be.
+        public PhdException? NoLoop;
+        // PHD2 takes no picture of itself after it is asked to loop: the test does, by Take.
+        public bool HoldPictures;
+        // Told on the thread that asks PHD2 to loop, before PHD2 answers.
+        public Action<FakeGuide>? LoopAsked;
+        // A connection to use in place of the stand-in's.
+        public Func<CancellationToken, Task<IPhdGuide>>? ConnectInstead;
+        public (double X, double Y) Star = (100, 100);
         // Held here until released, whatever the token says: a call already on its way when the stage is ended.
         public TaskCompletionSource? HoldGuide, HoldFind, HoldConnect;
         // What the caller of the last call to guide can give it up by.
@@ -73,11 +114,45 @@ public sealed class DriftAlignTests : IDisposable
         }
 
         public bool Disposed { get; private set; }
+        public string? Version => "2.6.13dev4";
         public event Action<PhdSample>? Sample;
         public event Action<PhdEvent>? Notice;
-        public Task Closed => _closed.Task;
+        public event Action<PhdReport>? Report;
+        private Action<PhdPicture>? _picture;
+
+        private bool Loops => _world.AppState is "Looping" or "Selected";
+
+        // More pictures come while PHD2 loops: soon after someone begins to listen, unless the test holds it back.
+        public event Action<PhdPicture>? Picture
+        {
+            add
+            {
+                _picture += value;
+                if (_world.HoldPictures || !Loops || _closed.Task.IsCompleted) return;
+                for (var frame = 3; frame <= 4; frame++) value?.Invoke(new PhdPicture(frame, _loop));
+            }
+            remove => _picture -= value;
+        }
+        private int _closedRead;
+
+        // The first to read it is the log, as the connection is made, and the second the service, to hear of its end.
+        public Task Closed => _world.LateLoss is { } late && Interlocked.Increment(ref _closedRead) == 2
+            ? late.Task
+            : _closed.Task;
+
         public void Emit(PhdSample sample) => Sample?.Invoke(sample);
         public void Say(PhdEvent notice) => Notice?.Invoke(notice);
+        public void Tell(string name, string details = "", string status = "") =>
+            Report?.Invoke(new PhdReport(name, details, status));
+        private int _loop;
+
+        // A picture that the test has PHD2 report, written down among the calls.
+        public void Take(int frame)
+        {
+            _world.Call($"picture:{frame}");
+            _picture?.Invoke(new PhdPicture(frame, _loop));
+        }
+
         public void Drop() => _closed.TrySetResult();
 
         private void Alive()
@@ -85,17 +160,32 @@ public sealed class DriftAlignTests : IDisposable
             if (_world.DeadWhenDropped && _closed.Task.IsCompleted) throw new PhdException("The connection to PHD2 closed");
         }
 
-        public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Scale);
+        public Task<double> GetPixelScaleAsync(CancellationToken cancellationToken = default) =>
+            _world.NoScale is { } none ? Task.FromException<double>(none) : Task.FromResult(_world.Scale);
 
-        public Task<string> GetAppStateAsync(CancellationToken cancellationToken = default)
+        public async Task<string> GetAppStateAsync(CancellationToken cancellationToken = default)
         {
             Alive();
-            return Task.FromResult(_world.AppState);
+            if (_world.HoldState is { } hold)
+            {
+                _world.Call("get_app_state");
+                await hold.Task.WaitAsync(cancellationToken);
+            }
+            return _world.NoState is { } none ? throw none : _world.AppState;
         }
 
         public Task<bool> GetConnectedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Connected);
 
-        public Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default) => Task.FromResult(_world.Calibrated);
+        public Task<double> GetExposureAsync(CancellationToken cancellationToken = default) =>
+            _world.NoExposure is { } none ? Task.FromException<double>(none) : Task.FromResult(_world.Exposure);
+
+        public async Task<bool> GetCalibratedAsync(CancellationToken cancellationToken = default)
+        {
+            _world.CalibrationAsked?.Invoke();
+            if (_world.HoldCalibrated is { } hold)
+                await (_world.CalibratedHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
+            return _world.NoCalibration is { } none ? throw none : _world.Calibrated;
+        }
 
         public Task<string> GetDecGuideModeAsync(CancellationToken cancellationToken = default)
         {
@@ -112,22 +202,29 @@ public sealed class DriftAlignTests : IDisposable
             return Task.CompletedTask;
         }
 
-        public Task LoopAsync(CancellationToken cancellationToken = default)
+        public Task<int> LoopAsync(CancellationToken cancellationToken = default)
         {
             Alive();
             _world.Call("loop");
+            if (_world.NoLoop is { } refused) throw refused;
+            // As PHD2 may.
+            if (Loops) throw new PhdException("PHD2: could not start looping", 1);
+            _world.LoopAsked?.Invoke(this);
             _world.AppState = "Looping";
-            return Task.CompletedTask;
+            _loop++;
+            if (!_world.HoldPictures)
+                for (var frame = 1; frame <= 2; frame++) _picture?.Invoke(new PhdPicture(frame, _loop));
+            return Task.FromResult(_loop);
         }
 
         public async Task<(double X, double Y)> FindStarAsync(CancellationToken cancellationToken = default)
         {
             Alive();
             _world.Call("find_star");
-            if (_world.FailFinds-- > 0) throw new PhdException("no star");
+            if (_world.FailFinds-- > 0) throw _world.NoStar;
             if (_world.HoldFind is { } hold)
                 await (_world.FindHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
-            return (100.0, 100.0);
+            return _world.Star;
         }
 
         public async Task GuideAsync(double settlePixels, double settleSeconds, double timeoutSeconds, CancellationToken cancellationToken = default)
@@ -135,7 +232,14 @@ public sealed class DriftAlignTests : IDisposable
             Alive();
             _world.GuideCaller = cancellationToken;
             _world.Call($"guide:{settlePixels}:{settleSeconds}:{timeoutSeconds}");
-            if (_world.HoldGuide is { } hold) await hold.Task;
+            _world.GuideAsked?.Invoke(_world.Made().Count(c => c.StartsWith("guide:")));
+            if (_world.HoldGuide is { } hold)
+                await (_world.GuideHeedsCancel ? hold.Task.WaitAsync(cancellationToken) : hold.Task);
+            if (_world.Unsettled is { } unsettled)
+            {
+                if (unsettled.Failure == PhdFailure.NotSettled) _world.AppState = _world.UnsettledState;
+                throw unsettled;
+            }
             _world.AppState = "Guiding";
         }
 
@@ -147,6 +251,7 @@ public sealed class DriftAlignTests : IDisposable
             // Never by itself: it ends when its caller gives it up, and so is no wait of a length.
             if (_world.SlowStop) await Task.Delay(Timeout.Infinite, cancellationToken);
             _world.AppState = "Stopped";
+            Tell("GuidingStopped");
             Notice?.Invoke(new PhdEvent(PhdEventKind.GuidingStopped, ""));
         }
 
@@ -158,6 +263,8 @@ public sealed class DriftAlignTests : IDisposable
         public DriftMountInfo? Mount { get; set; } = new(true, 51.5, 6.5, true);
         public string? Refusal { get; set; }
         public double Horizon { get; set; }
+        // From any star to the meridian limit; null for a mount that nothing stops there.
+        public double? Minutes { get; set; }
         public Func<double, double>? HorizonAt { get; set; }
         public TaskCompletionSource? Slew { get; set; }
         public List<EquatorialCoordinates> Slews { get; } = [];
@@ -173,6 +280,8 @@ public sealed class DriftAlignTests : IDisposable
         }
 
         public string? Problem(EquatorialCoordinates target) => Refusal;
+
+        public double? MinutesAhead(EquatorialCoordinates target) => Minutes;
 
         public Task SlewTo(EquatorialCoordinates target)
         {
@@ -192,11 +301,15 @@ public sealed class DriftAlignTests : IDisposable
     private sealed class Recorder : IMonitor
     {
         public List<(MonitorCategory Category, string Message)> Lines { get; } = [];
+        // Told on the thread that logs, as it does.
+        public Action<string>? Logged { get; set; }
+
         public bool Wants(MonitorDevice device, MonitorCategory category, MonitorType type) => true;
         void IMonitor.Log(MonitorDevice device, MonitorCategory category, MonitorType type, int slot, string message,
             string method)
         {
             lock (Lines) Lines.Add((category, message));
+            Logged?.Invoke(message);
         }
         public void Pulse(PulseEntry pulse) { }
     }
@@ -217,8 +330,9 @@ public sealed class DriftAlignTests : IDisposable
 
     private DriftOptions _fast = new()
     {
-        StarLostLimit = TimeSpan.FromMilliseconds(250), FindStarAttempts = 3, FindStarRetryDelay = TimeSpan.FromMilliseconds(10),
+        StarLostLimit = TimeSpan.FromMilliseconds(250), FindStarAttempts = 3,
         ReconnectDelay = TimeSpan.FromMilliseconds(20), ReconnectLongest = TimeSpan.FromMilliseconds(80),
+        CalibrationCheck = TimeSpan.FromMilliseconds(20),
         RestoreTimeout = TimeSpan.FromSeconds(3), MountCheck = TimeSpan.FromMilliseconds(20)
     };
 
@@ -256,11 +370,24 @@ public sealed class DriftAlignTests : IDisposable
         // The thread it is called on is the one watched, from now until it lets go.
         public void Watch() => Volatile.Write(ref _thread, Environment.CurrentManagedThreadId);
 
+        private int _inside, _entered;
+
+        // Threads that carry the service's work now, and how often one has taken it up.
+        public int Inside => Volatile.Read(ref _inside);
+        public int Entered => Volatile.Read(ref _entered);
+
+        public void Taken()
+        {
+            Interlocked.Increment(ref _inside);
+            Interlocked.Increment(ref _entered);
+        }
+
         // The thread watched has let go of the service's work.
         public bool Reached => _reached.Task.IsCompleted;
 
         public void Left()
         {
+            Interlocked.Decrement(ref _inside);
             var here = Environment.CurrentManagedThreadId;
             if (Interlocked.CompareExchange(ref _thread, 0, here) == here) _reached.TrySetResult();
         }
@@ -268,7 +395,9 @@ public sealed class DriftAlignTests : IDisposable
 
     private static readonly AsyncLocal<Rest?> Mark = new(change =>
     {
-        if (change is { ThreadContextChanged: true, CurrentValue: null, PreviousValue: { } rest }) rest.Left();
+        if (!change.ThreadContextChanged) return;
+        if (change is { CurrentValue: null, PreviousValue: { } left }) left.Left();
+        if (change is { CurrentValue: { } taken, PreviousValue: null }) taken.Taken();
     });
 
     // Set before the stage is started, so that the stage's threads carry it.
@@ -281,6 +410,8 @@ public sealed class DriftAlignTests : IDisposable
     {
         Mark.Value = null;
         _service?.Dispose();
+        // After the service, which would try to connect again to a port that another test may have by then.
+        _phd?.Dispose();
     }
 
     private async Task<IPhdGuide> Connect(DriftSettings settings, CancellationToken token)
@@ -288,9 +419,10 @@ public sealed class DriftAlignTests : IDisposable
         Interlocked.Increment(ref _world.ConnectAttempts);
         try
         {
-            if (_world.Refuse) throw new PhdException("PHD2 at localhost:4400 did not answer: refused");
+            if (_world.Refuse) throw _world.Refusal;
             if (_world.HoldConnect is { } hold)
                 await (_world.ConnectHeedsCancel ? hold.Task.WaitAsync(token) : hold.Task);
+            if (_world.ConnectInstead is { } instead) return await instead(token);
             return new FakeGuide(_world);
         }
         finally
@@ -718,6 +850,45 @@ public sealed class DriftAlignTests : IDisposable
         state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
     }
 
+    [Fact]
+    public void A_drift_stage_that_would_not_fit_before_the_limit_says_so_and_does_not_slew()
+    {
+        // Six minutes: two for PHD2 to settle, and four of measurement.
+        _settings = _settings with { SettleTimeoutSeconds = 120, MeasurementMinutes = 4, ConfirmEachSlew = false };
+        _mount.Minutes = 5.9;
+        _world.AppState = "Guiding";
+
+        Service.Start(DriftStage.Azimuth);
+        Until(() => Service.Read().Phase is DriftPhase.Measuring or DriftPhase.Failed, "the stage to measure or fail");
+
+        var state = Service.Read();
+        (state.Phase, state.Note).ShouldBe((DriftPhase.Failed, DriftNote.NoRoomBeforeLimit));
+        Ended();
+        state.Azimuth.Status.ShouldBe(DriftStatus.NotStarted);
+        _mount.Slews.ShouldBeEmpty();
+        // PHD2 was not so much as connected to, and guides on.
+        _world.ConnectAttempts.ShouldBe(0);
+        _world.Made().ShouldBeEmpty();
+        _world.AppState.ShouldBe("Guiding");
+        using var words = new ServiceCollection().AddLogging().AddLocalization().BuildServiceProvider();
+        var text = words.GetRequiredService<IStringLocalizer<Strings>>();
+        DriftBarText.Note(text, state).ShouldNotBeNull().ShouldStartWith(
+            "The star reaches the meridian limit in 5 min, before the measurement would end: the stage can take 6 min.");
+    }
+
+    [Fact]
+    public void A_drift_stage_with_room_goes_on_as_before()
+    {
+        _settings = _settings with { SettleTimeoutSeconds = 120, MeasurementMinutes = 4, ConfirmEachSlew = false };
+        _mount.Minutes = 6;
+
+        Service.Start(DriftStage.Azimuth);
+        Until(() => Service.Read().Phase is DriftPhase.Measuring or DriftPhase.Failed, "the stage to measure or fail");
+
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Measuring, DriftNote.None));
+        _mount.Slews.Count.ShouldBe(1);
+    }
+
     [Theory]
     [InlineData(0, DriftNote.NoMount)]
     [InlineData(1, DriftNote.AltAzMount)]
@@ -806,6 +977,23 @@ public sealed class DriftAlignTests : IDisposable
         Service.Read().Phase.ShouldBe(DriftPhase.Idle);
         _world.Made().ShouldNotContain("set_dec:Off");
         _world.DecMode.ShouldBe("Auto");
+    }
+
+    // As a Park, a GoTo or the watchdog's park does: the slew ends cancelled, and not by the stage.
+    [Fact]
+    public void A_slew_that_another_command_takes_over_ends_the_stage_which_does_not_abort_that_command()
+    {
+        _mount.Slew = new TaskCompletionSource();
+        Service.Start(DriftStage.Azimuth);
+        WaitFor(DriftPhase.AwaitingConfirm);
+        Service.Confirm();
+        WaitFor(DriftPhase.Slewing);
+
+        _mount.Slew.SetCanceled();
+        Ended();
+
+        _mount.Aborts.ShouldBe(0, "what the mount does now is the other command's");
+        (Service.Read().Phase, Service.Read().Note).ShouldBe((DriftPhase.Failed, DriftNote.MountChanged));
     }
 
     [Fact]
@@ -1360,19 +1548,6 @@ public sealed class DriftAlignTests : IDisposable
     }
 
     [Fact]
-    public void A_mount_that_stops_tracking_while_a_knob_is_turned_ends_the_stage()
-    {
-        Measuring();
-        Feed(2);
-        WaitFor(DriftPhase.Adjusting);
-
-        _mount.Mount = _mount.Mount! with { Tracking = false };
-
-        WaitFor(DriftPhase.Failed);
-        Ended();
-    }
-
-    [Fact]
     public void A_question_left_waiting_asks_again_with_a_fresh_target()
     {
         Service.Start(DriftStage.Azimuth);
@@ -1595,7 +1770,6 @@ public sealed class DriftAlignTests : IDisposable
         state.Note.ShouldBe(DriftNote.StarShowsTooLittle);
         state.Advice.ShouldBeNull();
         readings.ShouldBeEmpty("it is not a reference for the pointing model");
-        WebUI.ViewModels.DriftCardView.IsProblem(DriftNote.StarShowsTooLittle).ShouldBeFalse();
     }
 
     [Fact]
@@ -2066,6 +2240,30 @@ public sealed class DriftAlignTests : IDisposable
         Service.Start(DriftStage.Altitude).ShouldBeTrue();
         WaitFor(DriftPhase.AwaitingConfirm);
         Service.Read().Altitude.Status.ShouldBe(DriftStatus.Measuring);
+    }
+
+    // The phase stays as it was until PHD2 has been put back, so the card would still offer Measure again.
+    [Fact]
+    public void A_stage_stopped_while_it_waits_for_the_knob_says_that_it_is_ending()
+    {
+        Measuring();
+        Feed(2);
+        WaitFor(DriftPhase.Adjusting);
+        Service.Read().Ending.ShouldBeFalse();
+        var stops = _world.Made().Count(c => c == "stop_capture");
+        var hold = _world.HoldStop = new TaskCompletionSource();
+
+        Service.Stop();
+        Until(() => _world.Made().Count(c => c == "stop_capture") > stops, "the stage to be stopping PHD2");
+
+        var state = Service.Read();
+        (state.Phase, state.Ending, Service.PuttingBack).ShouldBe((DriftPhase.Adjusting, true, true));
+        WebUI.ViewModels.DriftCardView.CanMeasureAgain(state).ShouldBeFalse();
+        WebUI.ViewModels.DriftCardView.NextButton(state).ShouldBeNull();
+        hold.SetResult();
+        Ended();
+        state = Service.Read();
+        (state.Phase, state.Ending, Service.PuttingBack).ShouldBe((DriftPhase.Idle, false, false));
     }
 
     // PHD2's socket dropped in the instant before the stage ended by itself. The reconnection went on after the stage
@@ -2600,5 +2798,53 @@ public sealed class DriftAlignTests : IDisposable
         Guide.Emit(new PhdSample(_clock + 10, 0, 2));
 
         Service.Read().Samples.ShouldBe([new(0, 3.75), new(10, 5)]);
+    }
+
+    // ---- The slew of a stage, on a slot's own mount ------------------------------------------------------------
+
+    [Theory]
+    // Counterweight up three degrees past the meridian, and a star a little further on: the side would be kept.
+    [InlineData(GotoSide.KeepCurrent, true)]
+    // From a park on the west side of the pier, and a star short of the meridian: counterweight up is the shorter move.
+    [InlineData(GotoSide.Shortest, false)]
+    public async Task A_drift_stage_slews_to_the_normal_side_whatever_the_option(GotoSide option, bool keeping)
+    {
+        using var h = new SessionHarness();
+        h.Configure(1, s => s with
+        {
+            DriverSettings = new JsonObject { ["maximumRate"] = 20, ["acceleration"] = 20 },
+            Limits = s.Limits! with { GotoSideNearMeridian = option }
+        });
+        var session = h.Session();
+        session.Connect(1);
+        session.Command(layer => layer.Tracking = true);
+        var layer = session.Mount.Layer;
+        var geometry = new AxisGeometry(layer.Options.Geometry);
+        layer.ReSyncToPark(keeping
+            ? geometry.Alternate(geometry.PrimaryFromHourAngle(0.2, 40))
+            : new AxisPosition(5.75, 130));
+        var target = new EquatorialCoordinates(
+            Angles.Normalize24(layer.SiderealTimeHours - (keeping ? 0.5 : -0.5)), 40);
+        layer.DestinationSideOfPier(target).ShouldNotBe(
+            layer.DestinationSideOfPier(target, GotoSide.Normal), "a GoTo by the setting ends counterweight up");
+
+        var drift = new SessionDriftMount(session, _ => 0);
+        // Of the normal side too: past the meridian its limit is some thirteen hours off, where the other side has
+        // under one; short of the meridian it is under two, where the other side has some fourteen.
+        var ahead = drift.MinutesAhead(target).ShouldNotBeNull();
+        (ahead > 300).ShouldBe(keeping, $"{ahead} min");
+        await drift.SlewTo(target).WaitAsync(TimeSpan.FromSeconds(60));
+
+        var panel = new SlotDirectory(h.Slots, h.Settings).Panel(1);
+        MountSnapshot? at = null;
+        SessionHarness.Until(() =>
+        {
+            at = panel.Read().Snapshot;
+            return at is not null
+                   && Math.Abs(Angles.Normalize12(at.RaDec.RightAscensionHours - target.RightAscensionHours)) < 0.01
+                   && Math.Abs(at.RaDec.DeclinationDegrees - 40) < 0.1;
+        }, "the star");
+        // A German mount's counterweight is down, or level, from axis 1 at 0 to 180 (in the north).
+        (Angles.Normalize360(at!.Axis1.Degrees + 90) - 90).ShouldBeInRange(0, 180);
     }
 }

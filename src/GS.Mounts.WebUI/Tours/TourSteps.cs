@@ -1,5 +1,6 @@
 // Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later.
 using System.Text.RegularExpressions;
+using GS.Mounts.Abstractions.Ui;
 
 namespace GS.Mounts.WebUI.Tours;
 
@@ -21,6 +22,7 @@ namespace GS.Mounts.WebUI.Tours;
 /// <param name="Image">
 /// A picture for the card, as an address under the site's root. A step with no <paramref name="Selector"/> lights no part:
 /// it is a card in the middle of the dimmed page, for what is not on the page at all, such as the tray icon.
+/// A drawing (<c>.svg</c>) takes the theme's colours, and is told in words by the text <c>Tour{Key}Picture</c>.
 /// </param>
 public sealed record TourStep(string Selector, string Key, string? Page = null, string? Image = null, bool Sample = false);
 
@@ -160,10 +162,12 @@ public static partial class TourSteps
         new(".cards-all", "SettingsCards", "settings"),
         new("[data-card=\"server\"]", "SettingsServer", "settings"),
         new("[data-card=\"alerts\"]", "SettingsStartup", "settings"),
+        new("[data-card=\"menu\"]", "SettingsMenu", "settings"),
         new("[data-card=\"updates\"]", "SettingsUpdates", "settings"),
         new("[data-card=\"phone\"]", "SettingsPhone", "settings"),
         new("[data-card=\"gamepad\"]", "SettingsGamepad", "settings"),
         new("[data-card=\"ascom\"]", "SettingsAscom", "settings"),
+        new("[data-card=\"developer\"]", "SettingsDeveloper", "settings"),
         new(".row.actions.sticky", "SettingsSave", "settings")
     ];
 
@@ -218,7 +222,7 @@ public static partial class TourSteps
 
     /// <summary>
     /// A mount's Polar tab: the pole-star clock, what it is worked out from, turning RA to home and the card's settings,
-    /// then the drift alignment's header, stages, error, plot, buttons and settings.
+    /// then the drift alignment's header, stages, message bar, error, plot, buttons and settings.
     /// The step for turning RA home is passed over while RA is at home.
     /// </summary>
     public static IReadOnlyList<TourStep> PolarTab { get; } =
@@ -231,6 +235,7 @@ public static partial class TourSteps
         new(".pole-clock-card .tools button.turn", "PolarOptions", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-header", "DriftHeader", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-stages", "DriftStages", "mount/{slot}?tab=polar"),
+        new(".drift-card .drift-bar", "DriftBar", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-readout", "DriftReadout", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-plot-wrap", "DriftPlot", "mount/{slot}?tab=polar"),
         new(".drift-card .drift-buttons", "DriftButtons", "mount/{slot}?tab=polar"),
@@ -257,7 +262,8 @@ public static partial class TourSteps
 
     /// <summary>
     /// A mount's Setup page: its cards, one by one, and the row of buttons that saves them. The page is the mount's own,
-    /// and a step for a card that is not on it is passed over.
+    /// and a step for a card that is not on it is passed over, as are those on the GoTo side for a mount that is not a
+    /// German equatorial one.
     /// </summary>
     public static IReadOnlyList<TourStep> SetupPage { get; } =
     [
@@ -272,12 +278,41 @@ public static partial class TourSteps
         new("[data-card=\"notices\"]", "SetupNotices", "mount/{slot}/setup"),
         new("[data-card=\"voice\"]", "SetupVoice", "mount/{slot}/setup"),
         new("[data-card=\"limits\"]", "SetupLimits", "mount/{slot}/setup"),
+        new("[name=\"GotoSide\"]", "SetupGotoSide", "mount/{slot}/setup"),
+        new("[name=\"KeepSideMove\"]", "SetupKeepSideMove", "mount/{slot}/setup"),
+        new("[name=\"TrackingMargin\"]", "SetupTrackingMargin", "mount/{slot}/setup"),
         new("[data-card=\"rates\"]", "SetupRates", "mount/{slot}/setup"),
         new("[data-card=\"moverates\"]", "SetupMoveRates", "mount/{slot}/setup"),
         new("[data-card=\"pulserates\"]", "SetupPulseRates", "mount/{slot}/setup"),
         new("[data-card=\"health\"]", "SetupHealth", "mount/{slot}/setup"),
         new("[data-card=\"watchdog\"]", "SetupWatchdog", "mount/{slot}/setup"),
         new(".row.actions.sticky", "SetupSave", "mount/{slot}/setup")
+    ];
+
+    /// <summary>The step that shows the notice of a mount stopped at the meridian limit.</summary>
+    public const string LimitNotice = "MeridianNotice";
+
+    /// <summary>The Limits card of a German mount: the only kind whose card has the GoTo side.</summary>
+    private const string GermanLimits = "[data-card=\"limits\"]:has([name=\"GotoSide\"]) ";
+
+    /// <summary>
+    /// Meridian flips, and which GoTo side to pick: what a flip is, the settings on the Limits card, the dials and the
+    /// button on the mount's page, the notice, and where the help says more. A part that is not on the page, as the
+    /// dials of a mount that is not connected, is passed over. So are the settings, the flip angles dial and the flip
+    /// button of a mount that is not German equatorial, which does no meridian flip.
+    /// </summary>
+    public static IReadOnlyList<TourStep> MeridianFlips { get; } =
+    [
+        new("", "MeridianTwoWays", Image: Assets + "images/pier-sides.svg"),
+        new(GermanLimits + "[name=\"HourAngleEast\"]", "MeridianFlipAngles", "mount/{slot}/setup"),
+        new("[name=\"GotoSide\"]", "MeridianGotoSide", "mount/{slot}/setup"),
+        new("[name=\"TrackingMargin\"]", "MeridianMargin", "mount/{slot}/setup"),
+        new(GermanLimits + "[name=\"MeridianAction\"]", "MeridianAction", "mount/{slot}/setup"),
+        new("[data-gauge=\"HourAngle\"]", "MeridianDial", "mount/{slot}"),
+        new("[data-gauge=\"Headroom\"]", "MeridianHeadroom", "mount/{slot}"),
+        new(".flip-sop[data-flip=\"FlipSop\"]", "MeridianFlipButton", "mount/{slot}"),
+        new("", LimitNotice, "notices", Sample: true),
+        new("", "MeridianMore")
     ];
 
     /// <summary>
@@ -302,7 +337,10 @@ public static partial class TourSteps
     public static IReadOnlyList<TourTopic> Topics { get; } =
     [
         new("Phone", Phone), new("Tray", Tray), new("Logs", Logs), new("LogsPage", LogsPage),
-        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab), new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab), new("PolarTab", PolarTab), new("PointsTab", PointsTab), new("Notices", Notices)
+        new("SettingsPage", SettingsPage), new("SetupPage", SetupPage),
+        new("MeridianFlips", MeridianFlips), new("SitesPage", SitesPage), new("ChartsTab", ChartsTab),
+        new("StatsTab", StatsTab), new("SnapTab", SnapTab), new("ModelTab", ModelTab), new("PecTab", PecTab),
+        new("PolarTab", PolarTab), new("PointsTab", PointsTab), new("Notices", Notices)
     ];
 
     /// <summary>The setup wizard's steps, in order: each has a card of guidance, <c>TourWizardCoach{name}Title</c> and <c>Body</c>.</summary>
@@ -359,6 +397,22 @@ public static partial class TourSteps
         var tab = Regex.Match(query ?? "", @"[?&]tab=([^&]*)").Groups[1].Value;
         return MainTab().IsMatch(path) && (tab.Length == 0 || tab == "main") ? ("mount", Mount) : ("window", Window);
     }
+
+    /// <summary>Points at one item of the left menu, by its name in <see cref="MenuItems"/>.</summary>
+    public static string MenuSelector(string name) => $".workspace > nav [data-menu=\"{name}\"]";
+
+    /// <summary>
+    /// The steps without those that point at an item the menu does not show. A step that points at a page stays, and so
+    /// does one that points at Settings, which always shows.
+    /// </summary>
+    /// <param name="steps">A tour's steps.</param>
+    /// <param name="shown">The items the menu shows, as <see cref="MenuItems.Shown"/> gives them.</param>
+    public static IReadOnlyList<TourStep> InMenu(IReadOnlyList<TourStep> steps, IReadOnlySet<string> shown) =>
+        [.. steps.Where(step => MenuPart().Match(step.Selector) is not { Success: true } item
+                                || item.Groups[1].Value is MenuItems.Settings || shown.Contains(item.Groups[1].Value))];
+
+    [GeneratedRegex("""\[data-menu="([^"]+)"\]""")]
+    private static partial Regex MenuPart();
 
     /// <summary>
     /// A topic about a tab of a mount's page, which the page shows only while the mount is connected: with no mount
