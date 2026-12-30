@@ -339,9 +339,19 @@ public sealed class PointingLayer : IDisposable
     /// <summary>
     /// A limit is about to park the mount at the named position; the owner saves it as the chosen one. The event names
     /// the limit too. Raised with a lock held and before the park begins, so a handler saves the name first and holds
-    /// nothing up. What a handler throws is dropped.
+    /// nothing up. <see cref="LimitParkBegun"/> or <see cref="LimitParkDropped"/> follows. What a handler of any of
+    /// the three throws is dropped.
     /// </summary>
     public event EventHandler<LimitParking>? ParkingAtLimit;
+
+    /// <summary>The park told of by <see cref="ParkingAtLimit"/> has begun: the time to announce it.</summary>
+    public event EventHandler<LimitParking>? LimitParkBegun;
+
+    /// <summary>
+    /// The park told of by <see cref="ParkingAtLimit"/> is not made: a stop or another command came first, or it
+    /// could not begin. The owner puts back what it saved.
+    /// </summary>
+    public event EventHandler<LimitParking>? LimitParkDropped;
 
     /// <summary>How many parks limits have asked for. Each is made or let go away from the look that found it.
     /// </summary>
@@ -797,14 +807,25 @@ public sealed class PointingLayer : IDisposable
                 lock (_commands)
                 {
                     if (Overtaken()) return;
+                    var parking = new LimitParking(park.Name, asked.Limit);
                     // Before the park, which is over at once where the mount already stands there: the owner saves the
                     // name now, and as the park ends it saves that the mount is parked.
-                    RaiseParkingAtLimit(new LimitParking(park.Name, asked.Limit));
-                    // A stop may have been asked for while the listeners were at it.
-                    if (Overtaken()) return;
-                    // After the raise, as what the owner saves comes back as new options, which may set it.
-                    _parkPosition = park.Usual ? UsualParkPosition : park.Position;
-                    _ = Park();
+                    TellOfLimitPark(ParkingAtLimit, parking);
+                    var begun = false;
+                    try
+                    {
+                        // A stop may have been asked for while the listeners were at it.
+                        if (Overtaken()) return;
+                        // After the raise, as what the owner saves comes back as new options, which may set it.
+                        _parkPosition = park.Usual ? UsualParkPosition : park.Position;
+                        _ = Park();
+                        begun = true;
+                    }
+                    finally
+                    {
+                        // Announced only now that there is a park; without one, what was saved for it is put back.
+                        TellOfLimitPark(begun ? LimitParkBegun : LimitParkDropped, parking);
+                    }
                 }
             }
             catch (Exception e)
@@ -829,13 +850,12 @@ public sealed class PointingLayer : IDisposable
         });
     }
 
-    // Called with _commands held, before the park begins. What a listener throws is dropped: the park is made whatever
-    // becomes of the telling.
-    private void RaiseParkingAtLimit(LimitParking parking)
+    // Called with _commands held. What a listener throws is dropped: the park is made whatever becomes of the telling.
+    private void TellOfLimitPark(EventHandler<LimitParking>? listeners, LimitParking parking)
     {
         try
         {
-            ParkingAtLimit?.Invoke(this, parking);
+            listeners?.Invoke(this, parking);
         }
         catch (Exception e)
         {
