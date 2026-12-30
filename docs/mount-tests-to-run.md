@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 99 tests, 19 passed, 12 run in part, 68 not run. The 26 that had passed earlier were taken out of the
+On 2026-12-30: 99 tests, 20 passed, 18 run in part, 61 not run. The 26 that had passed earlier were taken out of the
 list that day; they and their notes are in this file's history. So are the two tests of updating from 0.1.15 with a
 park position of your own called Default: the automatic tests cover the renaming. The same day six more were taken out
 that repeated another test here or an automatic one, and three pairs were joined. Test with release 0.1.16 or later.
@@ -17,8 +17,8 @@ that repeated another test here or an automatic one, and three pairs were joined
 ## What to do next (2026-12-30)
 
 Release 0.1.16 holds all the work since 0.1.15. On 2026-12-30 it has 59 tests of its own, marked "new in 0.1.16": 34
-in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Nineteen have passed
-and eight are run in part, nearly all in section 1. Two more, in section 1, are marked "new after
+in section 1, 11 in section 2, 1 in section 3, 5 in section 4, 4 in section 5 and 4 in section 6. Twenty have passed
+and ten are run in part, nearly all in section 1. Two more, in section 1, are marked "new after
 0.1.16": that work, on messages and the notice badge, is on `main` and not yet released, so rebuild from the current
 code for them. These steps start with what could move a mount wrongly, not at the head of the list.
 
@@ -98,12 +98,13 @@ No mount is needed. A simulator slot will do.
   a list "Park at" shows, with Home chosen and Default first. Choose Default. The summary reads "Park position: Default"
   and "At the horizon limit: Park: Default". Press **Finish**. The mount's Setup page shows Default as the park position
   and for the horizon limit, and Home among the saved positions.
-- [ ] **The setup wizard leaves a mount at Default alone** (new in 0.1.16). On a simulator mount with a saved position,
+- [x] **The setup wizard leaves a mount at Default alone** (new in 0.1.16). On a simulator mount with a saved position,
   choose Default on the Setup page and press **Save settings**. Disconnect the mount: the wizard refuses a connected
   one. Go through the wizard, change nothing but the tick "My mount is in this position", and press **Finish**: the
   Setup page still has Default chosen and the saved position is still there. Start the wizard again, choose another
   "Alignment" in step 1 and go on to step 3: Default is chosen there too. Press **Cancel** and then **Discard**:
   finishing with another alignment would delete the saved positions.
+  *Passed on the Simulator (Mount 1), 2026-12-30. The limits warning in step 4 had to be ticked too.*
 
 **GoTo side near the meridian (new in 0.1.16)**
 
@@ -271,6 +272,10 @@ press **Find home**: the test moves the mount without slewing it.
   turns and there is no `SideOfPierRequest`, though the program says that it did its flip, it sends the GoTo again:
   that is not a fault. Choose **Normal side** and try again: the mount turns over at the GoTo. Make a support package:
   it holds `GotoSide.txt`, with the settings line and the latest choices of side.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script as the program. Asked to change side
+  after the crossing, the mount turned over once; the three log lines came in order with the same number, the last
+  "completed". With **Normal side** the same GoTo sent again turned it over. The package holds `GotoSide.txt` as
+  described. Still to do: an imaging program of your own.*
 - [ ] **GetGotoSide from a script (new in 0.1.16).** With GS Mounts installed and the simulator connected and tracking,
   run in PowerShell `$m = New-Object -ComObject GS.Mount1.MountApi` (with the simulator's number), `$m.Connect()` and
   `$m.GetGotoSide(5.5, 20)`. The script has to connect for itself, though the page has the mount connected: the number
@@ -316,7 +321,7 @@ press **Find home**: the test moves the mount without slewing it.
   theme.
   *Run in part on the Simulator (Mount 1), 2026-12-30: it opens at the right place, the six are indented and agree with
   the tests above. It reads well in Dusk and Night, but not in **Day**: the same fault as under "The help section on
-  the screen". Still to do: Dark, Day once it is fixed, and your own colours.*
+  the screen". Dark reads well too. Still to do: Day once it is fixed, and your own colours.*
 - [ ] **Messages at the foot close by themselves (new after 0.1.16).** On a simulator mount's **Setup** page press
   **Save**: "Saved" goes from the foot by itself after 15 seconds. Press **Save**, and again 10 seconds later: it then
   has its whole 15 seconds. Under **Notices**, set **Close messages after (seconds)** to 0 and save: it stays until you
@@ -538,11 +543,19 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 **Client watchdog**
 
 - [ ] Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the axis was told to
+  stop 1.0 second after the script was killed. Still to do: NINA, and a real mount.*
 - [ ] Start a move from NINA and suspend its process: the axis stops at the timeout.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: stopped after 10
+  seconds without a call, as set. Still to do: NINA, and a real mount.*
 - [ ] Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager (a
   warning comes about 3 minutes later, a park at about 5) and watch the bar under the mount's name: an amber shield
   says the watchdog is armed, then counts down in red, then says what it did and how long ago. The mount's health
   turns amber until the alert is read.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA. The warning came 3
+  minutes after the last call, the park began at 5. The bar was amber while armed, and afterwards said "Watchdog parked
+  the mount" and how long ago. In the log, health went to warning at the first alert and back to ok once the messages
+  were closed. The red countdown was not looked at. Still to do: that, NINA, and a real mount.*
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
 - [ ] With only the phone's hand control open, leave the mount tracking: a countdown and **Keep going** appear on the
@@ -550,6 +563,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 - [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
   end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
   confirmed that it stopped".
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA and a rate offset of
+  0.5 seconds of right ascension a second: the axis stopped, tracking went on, and no such notice came. Still to do:
+  NINA, and a real mount.*
 - [ ] **The watchdog parks at Default** (new in 0.1.16). Keep a hand on the power switch. Before anything else, press
   **Export settings** on the mount's Setup page, and note how the watchdog is set. On that page tick **Watch the
   clients of this mount**, set **Then** to **Park the mount** and pick **Default** in the list under it, with the gone
@@ -561,6 +577,8 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
   unpark, start tracking and end NINA in Task Manager: the warning says the mount will stop tracking because no park
   position is saved, and the mount stops where it is. Afterwards put the positions, the choice and the limits back
   with **Import settings** (from a GS Mounts file, with Park and Limits ticked), and set the watchdog as you had it.
+  *Run in part on the Simulator (Mount 1), 2026-12-30, with a PowerShell script in place of NINA: the first half went as
+  described, and the notice says "Parked at Default". Still to do: the second half, NINA, and a real mount.*
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
