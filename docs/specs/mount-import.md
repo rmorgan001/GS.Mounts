@@ -69,9 +69,10 @@ anything of PEC, its step count's lineage and offset included (pec.md). Undo put
 - Two park positions of one name are not imported. Two that are both called Default are, each with a number of its own
   (changed 2026-12-29).
 - Changed 2026-12-29: Default is the name of the built-in park position (settings.md). A position that a file
-  has saved as "Default" is imported as "Default1", or the lowest number free in both the file and the target. If the target has a numbered one at the same angles, to 0.01 degrees and as they are saved on it, that one is
-  used, so the same import twice adds nothing. The chosen position, and a limit that parks there, follow. The preview
-  shows the new name.
+  has saved as "Default" is imported as "Default1", or the lowest number free in both the file and the target. If the
+  target has a numbered one at the same angles, to 0.01 degrees and as they are saved on it, that one is used, so the
+  same import twice adds nothing. The chosen position, and a limit that parks there, follow. The preview shows the new
+  name.
 - An import never chooses Default (2026-12-29). A source with nothing chosen parks at Default, but that cannot be told
   from never having chosen, so the target's own choice stays. A limit that parks at the built-in Default is imported
   as it is, with or without the positions.

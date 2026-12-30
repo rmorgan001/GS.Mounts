@@ -79,12 +79,12 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   with Default chosen they save a new numbered one and choose it. A park at Default, by a limit or by name too, is
   saved as `park.name` null.
 - Reading an old file does the same (added 2026-12-29): a position saved as "Default", in any letter case, becomes the
-  lowest free `DefaultN`, at the same angles. The chosen position, a limit and the watchdog follow if they spell the name
-  as it does, and a mount parked there stays parked. A chosen name that matches none of them reads as null. A limit or
-  the watchdog that spells it otherwise, or whose "Default" could not be read, is reset as for any position that is not
-  saved. Each new name is said in a message at load, without marking the mount as reset. The file is not marked as
-  migrated: it holds the new names from the next save, and until then reading it again gives the same names and the
-  same message. Settings put back at a change of version, and a wizard's draft, are read the same way.
+  lowest free `DefaultN`, at the same angles. The chosen position, a limit and the watchdog follow if they spell the
+  name as it does, and a mount parked there stays parked. A chosen name that matches none of them reads as null. A
+  limit or the watchdog that spells it otherwise, or whose "Default" could not be read, is reset as for any position
+  that is not saved. Each new name is said in a message at load, without marking the mount as reset. The file is not
+  marked as migrated: it holds the new names from the next save, and until then reading it again gives the same names
+  and the same message. Settings put back at a change of version, and a wizard's draft, are read the same way.
 - A version before this one does not know `Default` for a limit or the watchdog (2026-12-29): it takes it for a position
   that is not saved, resets it when it reads the file, and says so. For a limit that puts all of `limitActions` back to
   its defaults, which stop tracking.
