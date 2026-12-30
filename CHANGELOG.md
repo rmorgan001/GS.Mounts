@@ -8,6 +8,10 @@ Keep **Unreleased** up to date as you go: one entry per change, each saying what
 
 ## [Unreleased]
 
+### Added
+
+- **Server Settings, Menu Items:** a new card with a tick for each item of the left menu, all ticked to start with. Untick an item and save, and it goes from the menu in every open window. Its page still opens by its address, and a mount that is not ticked shows while it is connected.
+
 ### Changed
 
 - **Developer tools in one place:** Server Settings has a **Developer** card with **Show developer options**, **Make test notices**, a box for a folder of support data, the recent folders, **Simulate all mounts** and **Use my own data**. A change of data takes effect when you restart the server. The tray's **Support** menu keeps only **Use my own data**, shown while support data or simulation is chosen or in use.

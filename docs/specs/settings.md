@@ -141,6 +141,18 @@ Owner's instructions, 2026-11-27. Implement exactly as follows.
   nothing. The folder is typed or pasted, as a web page has no folder chooser that gives the server a path. The tray
   keeps only Use my own data, with its Restart now? question, so that there is a way back when the pages do not work.
   It shows whether the tick is on or not, and now for simulation alone too.
+- **Menu Items (asked for by the owner, 2026-12-29):** a card of /settings, between the notices and the updates, with
+  a tick for each item of the left menu, in the menu's order: Overview, the six mounts, Sites, Notices, Logs, Support
+  and Donation (the menu's "Support on GoFundMe"). Settings is not on it and is always in the menu. A tick means
+  shown, and every box starts ticked, while the stored list, hiddenMenuItems (see Structure), is of the hidden items:
+  an older file shows everything. Saved with the page's Save, for the whole server; only the boxes changed on that
+  page are laid over the list saved at that moment, and open windows follow without a reload.
+  - A hidden mount is in the menu while its link is not Disconnected, so a failing link does not take it away. It
+    leaves when it is disconnected, by hand or because the server gave up recovering the link.
+  - Only the left menu changes: it is for room, not access. A hidden page opens by its address, from links and from
+    tours; a hidden mount goes on working and stays on the Overview page, in the ASCOM Chooser and on the phone pages;
+    the tray menu and STOP ALL MOUNTS are as before. A tour leaves out only a step that points at a hidden item.
+  - The names, the order and the rule are in one place, GS.Mounts.Abstractions.Ui.MenuItems.
 
 ## Tests
 - tests/GS.Mounts.Infrastructure.Tests/SettingsFixtures/v1.json, v2.json, ... one sample file per released schema

@@ -310,6 +310,14 @@ public sealed class MenuItemsCardTests : IDisposable
         (steps[at - 1].Key, steps[at + 1].Key).ShouldBe(("SettingsStartup", "SettingsUpdates"));
     }
 
+    private static Dictionary<string, string> Words(string file)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        return XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
+            .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+    }
+
     [Theory]
     [InlineData("Strings.resx")]
     [InlineData("Strings.de-DE.resx")]
@@ -318,10 +326,7 @@ public sealed class MenuItemsCardTests : IDisposable
     [InlineData("Strings.zh-CN.resx")]
     public void The_words_are_in_every_language(string file)
     {
-        var root = AppContext.BaseDirectory;
-        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
-        var words = XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
-            .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+        var words = Words(file);
 
         foreach (var key in new[]
                  {
@@ -330,5 +335,22 @@ public sealed class MenuItemsCardTests : IDisposable
                  })
             words.GetValueOrDefault(key).ShouldNotBeNullOrWhiteSpace(key);
         words["TourShellMenuBody"].ShouldContain(words["MenuItems"]);
+    }
+
+    // A mount may not be in the menu, so the quick start names the Overview page too; nor may Logs, so the tour of the
+    // logs speaks of the page and not of the menu.
+    [Theory]
+    [InlineData("Strings.resx")]
+    [InlineData("Strings.de-DE.resx")]
+    [InlineData("Strings.fr-FR.resx")]
+    [InlineData("Strings.it-IT.resx")]
+    [InlineData("Strings.zh-CN.resx")]
+    public void No_words_send_the_reader_to_an_item_that_may_not_be_in_the_menu(string file)
+    {
+        var words = Words(file);
+
+        words["QuickStartStep3"].ShouldContain(words["Overview"]);
+        words["TourLogMonitorBody"].ShouldContain(words["Logs"]);
+        words["TourLogMonitorBody"].ShouldNotContain(words["Menu"], Case.Insensitive);
     }
 }

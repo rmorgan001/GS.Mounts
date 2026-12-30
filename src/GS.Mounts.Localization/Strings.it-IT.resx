@@ -2174,7 +2174,7 @@ Fermare le montature e uscire?</value></data>
     <value>Inserisci il tuo sito di osservazione e metti la montatura nella posizione iniziale come mostra l'immagine. Una montatura non può collegarsi senza un sito.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Apri la montatura nel menu a sinistra e premi Collega. Se non hai una montatura, prova prima il simulatore.</value>
+    <value>Apri la montatura, dal menu a sinistra o dal suo nome nella pagina Panoramica, e premi Collega. Se non hai una montatura, prova prima il simulatore.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>Nel tuo programma di astronomia scegli il telescopio ASCOM indicato sotto il nome della montatura nella tabella qui sotto, ad esempio ASCOM.GS.Mount1.Telescope.</value>
@@ -2203,7 +2203,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Colori</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Scegli i colori giorno, scuro, crepuscolo o notte, oppure crea i tuoi. La dimensione del testo e la lingua sono accanto.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Il menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Panoramica mostra tutte le montature e ognuna ha la propria voce. Siti, Impostazioni, Notifiche e Log sono sotto. Le frecce in alto riducono il menu alle sole icone. Nelle impostazioni del server, «Voci del menu» sceglie cosa mostra il menu.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>All’inizio il menu contiene Panoramica, che mostra tutte le montature, poi una voce per ogni montatura, poi Siti, Impostazioni, Notifiche e Log. Le frecce in alto riducono il menu alle sole icone. Nelle impostazioni del server, «Voci del menu» sceglie cosa mostra il menu.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aiuto</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Apre la guida completa in una finestra a parte.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Le tue montature</value></data>
@@ -2392,7 +2392,7 @@ Fermare le montature e uscire?</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Il registro degli errori</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… contiene solo gli errori, per trovare un problema senza leggere un’intera sessione. Ogni errore è anche nel registro di sessione, con lo stesso numero. Viene sempre scritto.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>I registri della vista live e dei grafici</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserva ciò che la scelta di Monitor seleziona, e GSLiveLog… ciò che la vista live mostra: molti più dettagli, e quindi grandi. Sono disattivati finché «Log del monitor» non è selezionato nella finestra Monitor, o «Vista live su file» in alto nella pagina Log. GSPlotChartLog… e GSPulsesChartLog… contengono i numeri dietro i grafici. La pagina Log del menu legge tutto questo, anche la vista live.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserva ciò che la scelta di Monitor seleziona, e GSLiveLog… ciò che la vista live mostra: molti più dettagli, e quindi grandi. Sono disattivati finché «Log del monitor» non è selezionato nella finestra Monitor, o «Vista live su file» in alto nella pagina Log. GSPlotChartLog… e GSPulsesChartLog… contengono i numeri dietro i grafici. La pagina Log legge tutto questo, anche la vista live.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copie delle tue impostazioni</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contiene la copia più recente delle tue impostazioni e dei siti, da consultare e per l’assistenza. Le copie che si possono rimettere al loro posto sono conservate accanto alle impostazioni, nella cartella BackupSettings di C:\ProgramData\GreenSwampMounts, una cartella per ogni versione di GS.Mounts. Contengono le posizioni dei tuoi siti.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Il pacchetto di assistenza</value></data>

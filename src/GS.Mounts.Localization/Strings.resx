@@ -2174,7 +2174,7 @@ Stop the mounts and exit?</value></data>
     <value>Enter your observing site and set the mount in its home position as the picture shows. A mount cannot connect without a site.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Open the mount in the menu at the left and press Connect. With no mount at hand, try the Simulator first.</value>
+    <value>Open the mount, from the menu at the left or by its name on the Overview page, and press Connect. With no mount at hand, try the Simulator first.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>In your astronomy program, choose the ASCOM telescope listed under the mount's name in the table below, for example ASCOM.GS.Mount1.Telescope.</value>
@@ -2203,7 +2203,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Colours</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choose the day, dark, dusk or night colours, or make your own. Text size and language are beside it.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>The menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Overview shows every mount, and each mount has its own entry. Sites, Settings, Notices and Logs are below them. The arrows at the top fold the menu to pictures. Server Settings, Menu Items, chooses what the menu shows.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>To start with, the menu has Overview, which shows every mount, then an entry for each mount, then Sites, Settings, Notices and Logs. The arrows at the top fold the menu to pictures. Server Settings, Menu Items, chooses what the menu shows.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Help</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Opens the full guide in a window of its own.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Your mounts</value></data>
@@ -2392,7 +2392,7 @@ Stop the mounts and exit?</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>The error log</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… holds only the errors, so a problem can be found without reading a whole session. Every error in the session log is here too, with the same number. It is always written.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>The live view and chart logs</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page in the menu reads all of these, the live view too.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… keeps what the Monitor choices pick out, and GSLiveLog… what the live view shows: much more detail, and large. They are off until “Monitor log” is ticked in the Monitor dialog, or “Live view to file” at the top of the Logs page. GSPlotChartLog… and GSPulsesChartLog… hold the numbers behind the charts. The Logs page reads all of these, the live view too.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies of your settings</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings holds the newest copy of your settings and sites, for looking at and for support. The copies that can be put back are kept beside the settings, in the BackupSettings folder of C:\ProgramData\GreenSwampMounts, one folder for each version of GS.Mounts. They hold your site locations.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>The support package</value></data>

@@ -2174,7 +2174,7 @@ Arrêter les montures et quitter ?</value></data>
     <value>Saisissez votre site d'observation et placez la monture en position d'origine comme sur l'image. Une monture ne peut pas se connecter sans site.</value>
   </data>
   <data name="QuickStartStep3" xml:space="preserve">
-    <value>Ouvrez la monture dans le menu de gauche et appuyez sur Connecter. Sans monture sous la main, essayez d'abord le simulateur.</value>
+    <value>Ouvrez la monture, dans le menu de gauche ou par son nom sur la page Vue d’ensemble, et appuyez sur Connecter. Sans monture sous la main, essayez d'abord le simulateur.</value>
   </data>
   <data name="QuickStartStep4" xml:space="preserve">
     <value>Dans votre logiciel d'astronomie, choisissez le télescope ASCOM indiqué sous le nom de la monture dans le tableau ci-dessous, par exemple ASCOM.GS.Mount1.Telescope.</value>
@@ -2203,7 +2203,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourShellColoursTitle" xml:space="preserve"><value>Couleurs</value></data>
   <data name="TourShellColoursBody" xml:space="preserve"><value>Choisissez les couleurs jour, sombre, crépuscule ou nuit, ou créez les vôtres. La taille du texte et la langue sont à côté.</value></data>
   <data name="TourShellMenuTitle" xml:space="preserve"><value>Le menu</value></data>
-  <data name="TourShellMenuBody" xml:space="preserve"><value>Vue d’ensemble montre toutes les montures et chacune a sa propre entrée. Sites, Paramètres, Notifications et Journaux sont en dessous. Les flèches du haut réduisent le menu à ses icônes. Dans les réglages du serveur, « Éléments du menu » choisit ce que montre le menu.</value></data>
+  <data name="TourShellMenuBody" xml:space="preserve"><value>Au départ, le menu contient Vue d’ensemble, qui montre toutes les montures, puis une entrée pour chaque monture, puis Sites, Paramètres, Notifications et Journaux. Les flèches du haut réduisent le menu à ses icônes. Dans les réglages du serveur, « Éléments du menu » choisit ce que montre le menu.</value></data>
   <data name="TourShellHelpTitle" xml:space="preserve"><value>Aide</value></data>
   <data name="TourShellHelpBody" xml:space="preserve"><value>Ouvre le guide complet dans une fenêtre séparée.</value></data>
   <data name="TourOverviewTableTitle" xml:space="preserve"><value>Vos montures</value></data>
@@ -2392,7 +2392,7 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TourLogErrorTitle" xml:space="preserve"><value>Le journal d’erreurs</value></data>
   <data name="TourLogErrorBody" xml:space="preserve"><value>GSErrorLog… ne contient que les erreurs, pour trouver un problème sans lire toute une session. Chaque erreur figure aussi dans le journal de session, avec le même numéro. Il est toujours écrit.</value></data>
   <data name="TourLogMonitorTitle" xml:space="preserve"><value>Les journaux de la vue en direct et des graphiques</value></data>
-  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserve ce que le choix du Moniteur retient, et GSLiveLog… ce que la vue en direct affiche : beaucoup plus de détails, et donc volumineux. Ils sont désactivés tant que « Journal du moniteur » n’est pas coché dans la boîte Moniteur, ou « Vue en direct dans un fichier » en haut de la page Journaux. GSPlotChartLog… et GSPulsesChartLog… contiennent les chiffres derrière les graphiques. La page Journaux du menu lit tout cela, la vue en direct aussi.</value></data>
+  <data name="TourLogMonitorBody" xml:space="preserve"><value>GSMonitorLog… conserve ce que le choix du Moniteur retient, et GSLiveLog… ce que la vue en direct affiche : beaucoup plus de détails, et donc volumineux. Ils sont désactivés tant que « Journal du moniteur » n’est pas coché dans la boîte Moniteur, ou « Vue en direct dans un fichier » en haut de la page Journaux. GSPlotChartLog… et GSPulsesChartLog… contiennent les chiffres derrière les graphiques. La page Journaux lit tout cela, la vue en direct aussi.</value></data>
   <data name="TourLogSettingsTitle" xml:space="preserve"><value>Copies de vos paramètres</value></data>
   <data name="TourLogSettingsBody" xml:space="preserve"><value>LatestSettings contient la copie la plus récente de vos paramètres et sites, pour la consulter et pour l’assistance. Les copies que l’on peut remettre en place sont gardées à côté des paramètres, dans le dossier BackupSettings de C:\ProgramData\GreenSwampMounts, un dossier pour chaque version de GS.Mounts. Elles contiennent l’emplacement de vos sites.</value></data>
   <data name="TourLogSupportTitle" xml:space="preserve"><value>Le paquet d’assistance</value></data>

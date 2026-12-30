@@ -16,6 +16,7 @@
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
+using System.Xml.Linq;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Web;
 using Shouldly;
@@ -138,6 +139,66 @@ public sealed class HelpTests : IDisposable
         section.ShouldContain(".local");
         // It stands before the alerts sent to a phone, which is another thing.
         from.ShouldBeLessThan(page.IndexOf("<section id=\"phone\">", StringComparison.Ordinal));
+    }
+
+    private static string Section(string page, string id)
+    {
+        var section = Regex.Match(page, $"<section id=\"{id}\">.*?</section>", RegexOptions.Singleline);
+        section.Success.ShouldBeTrue($"the guide has no section {id}");
+        // A sentence may run over two lines of the file.
+        return Regex.Replace(section.Value, "\\s+", " ");
+    }
+
+    private static Dictionary<string, string> Words(string language)
+    {
+        var root = AppContext.BaseDirectory;
+        while (!File.Exists(Path.Combine(root, "GS.Mounts.sln"))) root = Path.GetDirectoryName(root)!;
+        var file = language == "en-US" ? "Strings.resx" : $"Strings.{language}.resx";
+        return XDocument.Load(Path.Combine(root, "src", "GS.Mounts.Localization", file)).Root!.Elements("data")
+            .ToDictionary(entry => entry.Attribute("name")!.Value, entry => entry.Element("value")!.Value);
+    }
+
+    // The menu shows what is ticked on the Menu Items card, so a page the guide sends the reader to may not be in it.
+    [Theory]
+    [InlineData("en-US", "Menu Items", "Overview")]
+    [InlineData("de-DE", "Menüeinträge", "Übersicht")]
+    [InlineData("fr-FR", "Éléments du menu", "Vue d’ensemble")]
+    [InlineData("it-IT", "Voci del menu", "Panoramica")]
+    [InlineData("zh-CN", "菜单项", "概览")]
+    public async Task The_guide_says_how_to_choose_what_the_menu_shows(
+        string language, string menuItems, string overview)
+    {
+        var page = await Guide(language);
+
+        Section(page, "settings").ShouldContain($"<li><strong>{menuItems}</strong>");
+        Section(page, "wizard").ShouldContain(overview);
+        Section(page, "wizard").ShouldContain(menuItems);
+        // A mount not in the menu is opened from the Overview page.
+        Section(page, "start").ShouldContain(overview);
+        Section(page, "notices").ShouldContain(menuItems);
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("fr-FR")]
+    [InlineData("it-IT")]
+    [InlineData("zh-CN")]
+    public async Task The_guide_names_the_menus_entries_and_the_cards_boxes_as_the_pages_do(string language)
+    {
+        var words = Words(language);
+        var page = await Guide(language);
+
+        var menu = Regex.Match(Section(page, "window"), "<dd>(.*?)</dd>").Groups[1].Value;
+        foreach (var key in new[]
+                 {
+                     "Overview", "Sites", "Settings", "Alerts", "Logs", "SupportPage", "SupportGoFundMe", "MenuItems"
+                 })
+            menu.ShouldContain(words[key], customMessage: key);
+        // The card's box is named otherwise than the menu's entry: the guide says which entry it is.
+        var card = Regex.Match(Section(page, "settings"), $"<li><strong>{words["MenuItems"]}</strong>.*?</li>").Value;
+        foreach (var key in new[] { "MenuItemDonation", "SupportGoFundMe", "SaveSettings", "Settings" })
+            card.ShouldContain($"<strong>{words[key]}</strong>", customMessage: key);
     }
 
     // What the guide says an application connects to must be what is registered.

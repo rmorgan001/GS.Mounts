@@ -40,7 +40,8 @@
     <section id="start">
         <h2>Erste Schritte</h2>
         <ol>
-            <li>Wählen Sie links im Menü eine Montierung und dann <strong>Einrichtung</strong>.</li>
+            <li>Wählen Sie eine Montierung links im Menü oder über ihren Namen auf der Seite
+                <strong>Übersicht</strong>, dann <strong>Einrichtung</strong>.</li>
             <li>Der Simulator ist bereits ausgewählt. Geben Sie einen <strong>Beobachtungsort</strong> ein oder wählen
                 Sie einen gespeicherten und drücken Sie <strong>Speichern</strong>. Ohne Standort kann sich eine
                 Montierung nicht verbinden.</li>
@@ -64,10 +65,11 @@
         <h2>Orientierung</h2>
         <dl>
             <dt>Menü</dt>
-            <dd>Übersicht, die sechs Montierungen, Standorte, Einstellungen und Protokolle. Jede Montierung zeigt Bild
-                und Nummer, ihren Namen im ASCOM Chooser (<strong>GS Mount 1</strong> bis <strong>GS Mount 6</strong>),
-                ihre ProgId und darunter Ihren Namen für sie, Treiber und Anschluss. Die Schaltfläche oben klappt das
-                Menü auf die Bilder ein.</dd>
+            <dd>Übersicht, die sechs Montierungen, Standorte, Einstellungen, Meldungen, Protokolle, Hilfe und „Auf
+                GoFundMe unterstützen“. Welche davon angezeigt werden, legen Sie in den Servereinstellungen unter
+                <strong>Menüeinträge</strong> fest. Jede Montierung zeigt Bild und Nummer, ihren Namen im ASCOM Chooser
+                (<strong>GS Mount 1</strong> bis <strong>GS Mount 6</strong>), ihre ProgId und darunter Ihren Namen für
+                sie, Treiber und Anschluss. Die Schaltfläche oben klappt das Menü auf die Bilder ein.</dd>
             <dt>Farbschema</dt>
             <dd><strong>Tag</strong>, <strong>Dunkel</strong>, <strong>Dämmerung</strong> (gedämpftes Bernstein),
                 <strong>Nacht</strong> (nur Rot, um die Nachtsicht zu erhalten) und <strong>Eigene</strong>. Mit dem
@@ -162,7 +164,7 @@
 
     <section id="wizard">
         <h2>Einrichtungsassistent</h2>
-        <p>Die Schaltfläche <strong>Einrichtungsassistent</strong> auf der Übersichtsseite richtet eine Montierung in fünf Schritten ein. Er schreibt nur Einstellungen: er verbindet die Montierung nicht und bewegt sie nicht.</p>
+        <p>Die Schaltfläche <strong>Einrichtungsassistent</strong> auf der Übersichtsseite richtet eine Montierung in fünf Schritten ein. Er schreibt nur Einstellungen: er verbindet die Montierung nicht und bewegt sie nicht. Der Einrichtungsassistent wird auf der Übersichtsseite gestartet; steht „Übersicht“ nicht im Menü, haken Sie sie in den Servereinstellungen unter <strong>Menüeinträge</strong> an.</p>
         <dl>
             <dt>Vor dem Start</dt>
             <dd>Die Montierung muss getrennt sein. Die Schaltfläche fragt zuerst nach der Montierung. Bei einer bereits eingerichteten wird vor dem Neubeginn gewarnt; der Assistent startet dann mit den jetzigen Einstellungen und behält die, die er nicht zeigt. Die Guiding-Geschwindigkeiten werden auf 0,5× gesetzt.</dd>
@@ -539,6 +541,7 @@
                 und Windows je Treiber eingetragen haben, und ändert nichts. Ein Hinweis erscheint, wenn der Server
                 keine Administratorrechte hat.
                 Die Karte <strong>Entwickler</strong>, unten auf der Seite, enthält die Werkzeuge für Entwickler: siehe <a href="help#files">Wo alles gespeichert wird</a>.</li>
+            <li><strong>Menüeinträge</strong>: Angekreuzte Einträge werden im Menü links angezeigt, in jedem Browser und im Desktop-Fenster; zu Beginn sind alle angekreuzt. Das dient nur dazu, Platz zu sparen und wegzuräumen, was Sie nicht benutzen: Entfernen Sie den Haken bei einem Eintrag und drücken Sie <strong>Einstellungen speichern</strong>. Nichts wird abgeschaltet: Die Seite öffnet sich weiterhin über ihre Adresse sowie aus Links und Rundgängen, und eine Montierung bleibt in der Übersicht, im ASCOM Chooser und auf den Seiten für das Telefon. Eine nicht angekreuzte Montierung steht im Menü, solange sie verbunden ist, und verschwindet daraus, wenn sie getrennt wird, auch wenn der Server eine gestörte Verbindung aufgegeben hat, die er nicht wiederherstellen konnte; ihre Zeile auf der Übersichtsseite bleibt in jedem Fall. <strong>Spende</strong> auf der Karte ist im Menü der Eintrag <strong>Auf GoFundMe unterstützen</strong>. <strong>Einstellungen</strong> steht immer im Menü.</li>
             <li><strong>Infobereich-Optionen</strong>: <strong>Beim Start</strong> legt fest, was sich beim Start des Servers öffnet: das Desktop-Fenster, ein Browser oder nichts. <strong>Beim ersten Verbinden</strong> legt fest, was sich öffnet, wenn eine Montierung verbunden wird und kein Fenster und kein Browser diese Seiten zeigt. Beides öffnet nichts, solange das Desktop-Fenster offen ist; ein Server, den ein ASCOM-Client oder Windows bei der Anmeldung startet, öffnet beim Start nichts. <strong>Mit Windows starten</strong> startet den Server bei der Anmeldung im Infobereich.</li>
             <li><strong>Desktop-Fenster</strong>: Es läuft nur eines; ein erneutes Öffnen holt es nach vorn. Seine Titelleiste übernimmt die Farben des Designs. Zeigt sich eine Seite nicht, klicken Sie mit der rechten Maustaste auf das Symbol der Titelleiste und wählen <strong>Reload page</strong> (der Eintrag ist englisch), oder drücken F5. Es versucht es auch selbst bis zu dreimal erneut.</li>
             <li><strong>Protokolle</strong>: die Live-Ansicht oder ein gespeichertes Protokoll, gefiltert nach
@@ -609,9 +612,9 @@
         <p>Die Meldungen sammeln an einer Stelle, was Sie wissen sollten: <strong>Information</strong> für einen Hinweis, eine <strong>Warnung</strong> bei einer Einschränkung oder abgewiesenen Aktion, ein <strong>Fehler</strong> bei einer gescheiterten Funktion, <strong>Kritisch</strong> für einen Sicherheitsstopp. Wiederholungen werden gezählt, nicht erneut aufgeführt, bis die Meldung als gelesen markiert ist; danach erscheint sie neu.</p>
         <dl>
             <dt>auf den Seiten einer Montierung</dt>
-            <dd>Der Reiter „Einrichtung“ jeder Montierung hat die Karte <strong>Meldungen</strong> mit einem Haken je Stufe. Auf den Seiten und in den eigenen Fenstern dieser Montierung zeigen Zähler und Einblendungen nur die angehakten Stufen, egal von welcher Montierung. Zu Beginn sind <strong>Kritisch</strong> und <strong>Fehler</strong> angehakt. Unabhängig von den Haken wird die Meldung über einen Versionswechsel auf jeder Seite am Computer eingeblendet, bis sie geschlossen oder als gelesen markiert wird. Warnungen werden nur eingeblendet, wenn auch der Haken in den Servereinstellungen gesetzt ist; Informationen werden nie eingeblendet. Die Seite „Meldungen“, der Zähler im Menü und die Punkte im Menü behalten alles; das Menü kann daher eine höhere Zahl zeigen als der Zähler.</dd>
+            <dd>Der Reiter „Einrichtung“ jeder Montierung hat die Karte <strong>Meldungen</strong> mit einem Haken je Stufe. Auf den Seiten und in den eigenen Fenstern dieser Montierung zeigen Zähler und Einblendungen nur die angehakten Stufen, egal von welcher Montierung. Zu Beginn sind <strong>Kritisch</strong> und <strong>Fehler</strong> angehakt. Unabhängig von den Haken wird die Meldung über einen Versionswechsel auf jeder Seite am Computer eingeblendet, bis sie geschlossen oder als gelesen markiert wird. Warnungen werden nur eingeblendet, wenn auch der Haken in den Servereinstellungen gesetzt ist; Informationen werden nie eingeblendet. Die Seite „Meldungen“, der Zähler im Menü und die Punkte im Menü behalten alles; das Menü kann daher eine höhere Zahl zeigen als der Zähler. Ein Eintrag, der nicht im Menü steht, hat dort weder Zähler noch Punkt.</dd>
             <dt>Menü und Zähler</dt>
-            <dd><strong>Meldungen</strong> im Menü zeigt, wie viele ungelesen sind, in der Farbe der schwersten davon. Oben auf jeder Seite werden sie nach Stufe gezählt, kritische, Fehler, Warnungen und Informationen je für sich (die Seiten einer Montierung zählen nur die Stufen, die in ihrem Reiter „Einrichtung“ angehakt sind); ein Klick führt zur Meldungsseite. In den Designs <strong>Tag</strong> und <strong>Dunkel</strong> sind kritische Meldungen rot, Fehler orange, Warnungen gelb und Informationen blau, hier und überall, wo eine Meldung gezeigt wird; <strong>Dämmerung</strong>, <strong>Nacht</strong> und <strong>Eigene</strong> behalten ihre eigenen Farben. Ein schmales Fenster, etwa das der Handsteuerung, zählt nur kritische Meldungen und Fehler, wenn es welche gibt. In einem eigenen Fenster, etwa der Handsteuerung, zeigt der Klick die Meldungsseite im Fenster, das dieses geöffnet hat, oder öffnet sie, wenn es keines gibt, in einem neuen Fenster.</dd>
+            <dd><strong>Meldungen</strong> im Menü zeigt, wenn unter „Menüeinträge“ angehakt, wie viele ungelesen sind, in der Farbe der schwersten davon. Oben auf jeder Seite werden sie nach Stufe gezählt, kritische, Fehler, Warnungen und Informationen je für sich (die Seiten einer Montierung zählen nur die Stufen, die in ihrem Reiter „Einrichtung“ angehakt sind); ein Klick führt zur Meldungsseite, ob „Meldungen“ im Menü steht oder nicht. In den Designs <strong>Tag</strong> und <strong>Dunkel</strong> sind kritische Meldungen rot, Fehler orange, Warnungen gelb und Informationen blau, hier und überall, wo eine Meldung gezeigt wird; <strong>Dämmerung</strong>, <strong>Nacht</strong> und <strong>Eigene</strong> behalten ihre eigenen Farben. Ein schmales Fenster, etwa das der Handsteuerung, zählt nur kritische Meldungen und Fehler, wenn es welche gibt. In einem eigenen Fenster, etwa der Handsteuerung, zeigt der Klick die Meldungsseite im Fenster, das dieses geöffnet hat, oder öffnet sie, wenn es keines gibt, in einem neuen Fenster.</dd>
             <dt>Einblendungen</dt>
             <dd>Kritische Meldungen bleiben bis zum Schließen, Fehler 15 Sekunden. Warnungen erscheinen nur, wenn unter <strong>Einstellungen</strong> angehakt. Informationen und auf einer Seite abgewiesene Aktionen blenden nichts ein. Wer eine Einblendung oder eine Meldung am Fuß einer Seite schließt, markiert ihre Meldung als gelesen. Ohne den Haken bei <strong>Meldungen als gelesen markieren</strong> unter <strong>Einstellungen</strong> nimmt das Schließen sie nur von der Seite: Die Meldung bleibt ungelesen.</dd>
             <dt>Meldungsseite</dt>
