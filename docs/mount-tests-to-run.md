@@ -336,6 +336,9 @@ A simulator slot will do, unless the test names the mount.
 - [ ] Let the Wi-Fi drop for a few seconds and come back: the "Disconnected" banner shows, also above the park
   position list or a question, and clears by itself without the page being loaded again.
 - [ ] With network access on, change the PIN on the computer: the phone goes back to the keypad.
+
+**Park positions**
+
 - [ ] **Default on the phone** (after 0.1.15). First set up phone access: network access and the PIN in Server Settings,
   a restart, and the mount's **Phone access** box. Use a simulator with one saved park position, chosen and well away
   from Default, and connect it on the phone. Move the mount well away first: a German simulator starts at Default's
