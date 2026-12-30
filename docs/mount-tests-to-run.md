@@ -295,7 +295,7 @@ press **Find home**: the test moves the mount without slewing it.
   no note about the tracking limit. **Park** was applied: 15°, and park at Default1.*
   *Seen beside it: **Undo import** works straight after an import, but not once the mount has parked: "GS Mount 1's
   settings have been changed since this import, so it is not undone". Nothing but parking had happened, and the help
-  says the undo is there until the panel is closed.*
+  says the undo is there until the panel is closed. After an unpark it works again. See `bug-undo-import-after-park.md`.*
 - [x] **A program's flip, and the log (new in 0.1.16).** Connect your imaging program to the simulator and choose
   **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
   and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
