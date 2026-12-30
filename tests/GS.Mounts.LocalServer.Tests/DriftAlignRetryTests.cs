@@ -154,7 +154,7 @@ public sealed partial class DriftAlignTests
     public void Three_tries_are_made_unless_told_otherwise() => new DriftOptions().SettleAttempts.ShouldBe(3);
 
     [Fact]
-    public void A_second_try_that_finds_no_star_is_followed_by_a_third_that_does_not_ask_PHD2_to_loop_again()
+    public void A_second_try_that_finds_no_star_is_followed_by_a_third_though_PHD2_refuses_to_loop_while_it_loops()
     {
         _world.GuideAsked = n =>
         {
@@ -165,7 +165,7 @@ public sealed partial class DriftAlignTests
 
         Measuring();
 
-        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((2, 1 + _fast.FindStarAttempts + 1, 2));
+        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((3, 1 + _fast.FindStarAttempts + 1, 2));
         InOrder("try 1 of 3 failed: PHD2 did not settle", "try 2 of 3 failed: no star; finding a star again",
             "phase Measuring");
     }
@@ -239,7 +239,7 @@ public sealed partial class DriftAlignTests
         Confirmed();
 
         FailedWith("no star", DriftNote.PhdNoStar);
-        (Asked("loop"), Asked("guide")).ShouldBe((2, 1));
+        (Asked("loop"), Asked("guide")).ShouldBe((3, 1));
         Lines("try 3 of 3 failed: no star; no more tries").ShouldHaveSingleItem();
     }
 
@@ -330,9 +330,7 @@ public sealed partial class DriftAlignTests
         Confirmed();
 
         FailedWith("PHD2 did not settle: reason 3", DriftNote.PhdNotSettled);
-        // A PHD2 that loops still is not asked to.
-        var loops = state is "Looping" or "Selected" ? 1 : 3;
-        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((loops, 3, 3));
+        (Asked("loop"), Asked("find_star"), Asked("guide")).ShouldBe((3, 3, 3));
         Lines("finding a star again").Length.ShouldBe(2);
         Lines("what failed in PHD2: NotSettled").ShouldHaveSingleItem();
         Lines("guiding was stopped in PHD2").ShouldBeEmpty();

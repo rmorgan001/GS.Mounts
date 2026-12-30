@@ -76,10 +76,10 @@ each is what would be seen if it is wrong.
   - PHD2 answers with an error code above 0 when it finds no star, and gives its reason for losing one as text. If
     not: a general message in place of "PHD2 found no star", or no second reason in the small print. PHD2's text is in
     the language PHD2 is used in.
-  - PHD2 may refuse `loop` while it is only looping. It is now not asked when its state is Looping or Selected, which
-    is taken to mean that it is looping. If Selected is also the state of a PHD2 that is stopped with a star chosen:
-    "PHD2 took no new picture", as no picture comes. If PHD2 loops in some other state and refuses: "PHD2 could not
-    do what it was asked". The hand test "PHD2 already looping at Measure again" settles it.
+  - Nobody has seen whether PHD2 refuses `loop` while it is only looping. The stage copes with both: a refusal by a
+    PHD2 whose state was Looping or Selected is taken to mean that it loops already, and it is asked once more if no
+    picture comes. If it refuses in some other state: "PHD2 could not do what it was asked". After the hand test
+    "PHD2 already looping at Measure again" the session log shows which: it has "PHD2 refused to loop", or not.
 - Calibration, and equipment not connected:
   - PHD2 says that it is calibrating while it calibrates, and is not disturbed by being asked every 2 seconds. If not:
     a stage could break a calibration off, or a calibration made while the card waits is poor.

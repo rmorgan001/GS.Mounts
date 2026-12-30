@@ -978,28 +978,54 @@ public sealed class DriftAlignService : IDisposable
     // and any reported before the answer were. A PHD2 known to be stopped would give a fresh one first, but none is
     // known to be: it answers a stop before its last picture has ended, and it may have been set looping by hand
     // during the slew. The cost of never guessing is one exposure.
-    // PHD2 may refuse to loop when it loops already, with a star selected or without. It is not asked then, and fresh
-    // is the second picture reported after it gave that state, for the same reason. False, with nothing asked of it,
-    // when it is calibrating, which looping would break off.
+    // PHD2 may refuse to loop when it loops already. A refusal by one that said just before that it was looping, or had
+    // a star selected, is taken for that, and fresh is the second picture reported after the refusal. It may have been
+    // ending a stop instead, and then takes no second one: it is asked once more, and what fails then ends the stage.
+    // The state is the one from before the request: read after a refusal, it could be that of a stop just ended.
+    // False, with nothing asked of it, when PHD2 is calibrating, which looping would break off.
     private async Task<bool> LoopAfresh(IPhdGuide client, CancellationToken token)
     {
-        await ReadExposure(client, token).ConfigureAwait(false);
-        var state = await StateOrNull(client, token).ConfigureAwait(false);
-        if (state == "Calibrating") return false;
-        if (state is "Looping" or "Selected")
+        for (var again = false; ; again = true)
         {
-            Log($"Drift {_stage}: PHD2 is looping already, its state is {state}: it is not asked to loop");
-            using var more = new Pictures(client);
-            await Take(client, more.Of(null, 2), "a picture begun after PHD2 was found looping",
+            await ReadExposure(client, token).ConfigureAwait(false);
+            var state = await StateOrNull(client, token).ConfigureAwait(false);
+            if (state == "Calibrating") return false;
+            // Listened for from before PHD2 is asked: a picture may be reported before its answer has been taken in.
+            using var pictures = new Pictures(client);
+            int loop;
+            try
+            {
+                loop = await client.LoopAsync(token).ConfigureAwait(false);
+            }
+            // With a code it is PHD2's own answer, and not a connection that closed or an answer that never came.
+            catch (PhdException e) when (!again && e.Code is not null && state is "Looping" or "Selected")
+            {
+                Log($"Drift {_stage}: PHD2 refused to loop, its state was {state}: it is taken to be looping already");
+                if (await LoopsAlready(client, token).ConfigureAwait(false)) return true;
+                Log($"Drift {_stage}: PHD2 was not looping after all: it is asked to loop once more");
+                continue;
+            }
+            await Take(client, pictures.Of(loop, 2), "a picture begun after PHD2 was asked to loop",
+                "after it was asked to loop", token).ConfigureAwait(false);
+            return true;
+        }
+    }
+
+    // Waits for a fresh picture of a PHD2 that refused to loop. False when none comes.
+    private async Task<bool> LoopsAlready(IPhdGuide client, CancellationToken token)
+    {
+        using var pictures = new Pictures(client);
+        try
+        {
+            await Take(client, pictures.Of(null, 2), "a picture begun after PHD2 was found looping",
                 "after it was found looping", token).ConfigureAwait(false);
             return true;
         }
-        // Listened for from before PHD2 is asked: a picture may be reported before its answer has been taken in here.
-        using var pictures = new Pictures(client);
-        var loop = await client.LoopAsync(token).ConfigureAwait(false);
-        await Take(client, pictures.Of(loop, 2), "a picture begun after PHD2 was asked to loop",
-            "after it was asked to loop", token).ConfigureAwait(false);
-        return true;
+        catch (PhdException e) when (e.Failure == PhdFailure.NoPicture)
+        {
+            // Logged.
+            return false;
+        }
     }
 
     // Waits for the next picture of a PHD2 that is looping. One is enough: it was begun while PHD2 looped.
