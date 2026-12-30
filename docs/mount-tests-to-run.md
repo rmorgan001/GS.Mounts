@@ -269,12 +269,16 @@ press **Find home**: the test moves the mount without slewing it.
   and stays unless you press Yes or No, and it is still set after **Finish**. With the alignment set to a fork the
   question and the summary's line are gone. Look at the step in Italian, in Chinese and in a window as narrow as a
   phone. In a low window the guide card scrolls and its buttons can be reached.
-- [ ] **An imported tracking limit over 15° (after 0.1.15).** In GSServer have **Tracking Limit (deg)** at more than
-  15, such as 20, and what it does at the meridian limit switched on: **Turn off tracking** or **Park** ticked in its
-  **Limit Options**; with both off GSServer does nothing there, and this note does not come. Then read its settings on
-  a simulator's Setup page. The preview says "GSServer's tracking limit of 20° is more than GS.Mounts allows: it is
-  imported as 15°". Apply the limits: **Meridian tracking limit** is 15°, and **At the meridian limit** and its park
-  position are those of GSServer.
+- [ ] **The tracking limit imported from GSServer (after 0.1.15).** In GSServer's **Limit Options** set **Tracking
+  Limit (deg)** to 15, the highest its list offers, and tick **Turn off tracking** or **Park** for the same limit;
+  with both off GSServer does nothing there and no tracking limit is imported. On a simulator's Setup page press
+  **Import settings**, then **Import from GSServer**. Under **Limits** the preview has a line "Tracking past the
+  limit" that ends in 15, and a line "At the meridian limit" that ends in "Stop tracking" or in "Park at" and the
+  position's name. No note says that the tracking limit is more than GS.Mounts allows. With **Park** and **Limits**
+  ticked press **Apply selected**: **Meridian tracking limit** is 15°, and **At the meridian limit** and its park
+  position are those of GSServer (a position called Default there is Default1 here, or the next free number). A value
+  over 15 cannot be chosen on GSServer's page; a settings file that holds one is imported as 15°, with a note, and an
+  automatic test covers that.
 - [ ] **A program's flip, and the log (after 0.1.15).** Connect your imaging program to the simulator and choose
   **Normal side, keep for small moves**. Set up **Meridian test** with the west park and the target 2 minutes east,
   and press **Slew**. After the crossing have the program do its flip, and note what happens. If it tells the mount to
