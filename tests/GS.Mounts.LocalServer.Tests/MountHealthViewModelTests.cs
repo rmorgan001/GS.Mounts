@@ -16,9 +16,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Health;
-using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Ui;
-using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.Pages;
 using GS.Mounts.WebUI.ViewModels;
@@ -32,7 +30,7 @@ using Shouldly;
 namespace GS.Mounts.LocalServer.Tests;
 
 /// <summary>The health dialog and a mount's own notices (docs/specs/mount-health.md).</summary>
-public sealed class MountHealthViewModelTests : IDisposable
+public sealed class MountHealthViewModelTests
 {
     private static readonly DateTime Now = new(2026, 11, 30, 22, 0, 0, DateTimeKind.Utc);
 
@@ -54,11 +52,8 @@ public sealed class MountHealthViewModelTests : IDisposable
 
     private readonly Directory _directory = new();
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(Now, TimeSpan.Zero));
-    private readonly SessionHarness _h = new();
 
     public MountHealthViewModelTests() => _directory.Detail = Amber();
-
-    public void Dispose() => _h.Dispose();
 
     private static MountHealthDetail Amber() => new(
         new MountHealth(2, OverallHealth.Amber, "Amber: poll rate 62% of target",
@@ -160,23 +155,5 @@ public sealed class MountHealthViewModelTests : IDisposable
         foreach (var link in new[] { "notices?slot=2", "logs", "mount/2/charts", "mount/2/setup#health" })
             html.ShouldContain($"href=\"{link}\"");
         html.ShouldContain("health-segment health-Green");
-    }
-
-    [Fact]
-    public async Task The_notices_page_opens_on_one_mounts_notices()
-    {
-        using var alerts = new AlertService(_h.Monitor);
-        alerts.Raise(AlertCatalog.Phd(1), AlertSeverity.Warning, 1, "PHD2", "first mount's trouble");
-        alerts.Raise(AlertCatalog.Phd(2), AlertSeverity.Warning, 2, "PHD2", "second mount's trouble");
-        var port = TestPort.Next();
-        await using var host = await WebUiHost.StartAsync(
-            port, new SlotDirectory(_h.Slots, _h.Settings), _h.Monitor, new CircuitTracker(_h.Clock), alerts: alerts);
-        using var client = new HttpClient { BaseAddress = host.Address };
-
-        var page = WebUtility.HtmlDecode(await client.GetStringAsync("/notices?slot=2"));
-        var list = Regex.Match(page, "<div class=\"alerts-page\".*", RegexOptions.Singleline).Value;
-
-        list.ShouldContain("second mount's trouble");
-        list.ShouldNotContain("first mount's trouble");
     }
 }

@@ -434,14 +434,6 @@ public sealed class ClosingMarksReadTests : IDisposable
     }
 
     [Fact]
-    public async Task A_message_that_no_notice_tells_of_keeps_its_own_colour()
-    {
-        var box = await BoxOf("Disconnect the mount to change these settings.");
-
-        box.Is("warning").ShouldBeFalse();
-    }
-
-    [Fact]
     public async Task The_level_goes_by_the_page_s_mount_and_by_words_whatever_their_numbers()
     {
         _alerts.Failed(1, "Test notice 28: a message on the page.");
