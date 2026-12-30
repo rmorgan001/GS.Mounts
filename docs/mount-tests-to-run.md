@@ -9,7 +9,7 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-29: 84 tests, 26 passed, 2 run in part, 56 not run. Test with release 0.1.15 or later; those marked
+On 2026-12-30: 98 tests, 26 passed, 2 run in part, 70 not run. Test with release 0.1.15 or later; those marked
 "after 0.1.15" need the release that follows it.
 
 ## 1. At the desk: the browser and the desktop window
@@ -108,6 +108,51 @@ No mount is needed. A simulator slot will do.
   says “The west hour angle limit was reached; parking at Here”, and **Park position** now reads Here while the mount
   shows as parked. On a mount that keeps its position (not a simulator, which always starts at home and unparked):
   restart the server and connect; it is still parked, **Park position** is Here, and the axis angles are as they were.
+- [ ] **Default on the Setup page** (after 0.1.15). Connect a simulator mount and open its Setup page. Set both limits
+  to **Park** and the watchdog's **Then** to **Park the mount**. Default is first in the Park card's list. In the
+  limits' **Park at** lists it comes right after "Choose a position", and in the watchdog's right after "The selected
+  park position". Each shows its degrees, and Default's row has no Edit or Delete. Choose Default in both limits' lists.
+  Add a position called Roof with angles unlike where the mount stands, choose it in the Park card and press **Save
+  settings**. Then choose Default in the Park card without pressing **Save settings**, and press **Set park here**:
+  Default1 appears and is chosen, and Roof has the angles it had.
+- [ ] **Default cannot be replaced** (after 0.1.15). On a simulator mount's Setup page, press **Add** in the Park card,
+  type the name "default" and 10 and 20 for the two axes, and press **Save**. It is refused with "Default is the name of
+  the built-in park position: choose another name". Press **Cancel**: the list is as it was.
+- [ ] **Default through a change of mount type** (after 0.1.15). On a simulator mount's Setup page, disconnected, set a
+  limit to **Park** and the watchdog to **Park the mount**, choose Default in the list of each, and press **Save
+  settings**. Choose another mount type, and answer **Change the type** if it asks: both still say Default, with the new
+  type's degrees, before and after **Save settings**.
+- [ ] **Default on the mount's page** (after 0.1.15). Use a simulator set to German equatorial, with one saved park
+  position well away from 90° / 90°, and connect. The list beside **Park** has "Default (90° / 90°)" first. Choose the
+  saved position and press **Park** (answer the question if one is asked): the mount goes there. **Unpark**, choose
+  Default and press **Park**: the mount moves to 90° / 90°. **Unpark** and press **ReSync**: "Sync to park position:
+  Default" is right after "Sync to Home position", with X 90° and Y 90°. Press **Cancel**. Change the pages' language to
+  Deutsch: the list and the ReSync dialog (**Neu abgleichen**) still say "Default".
+- [ ] **Watchdog with only Default** (after 0.1.15). On a simulator mount's Setup page, set any limit that parks to
+  another action and press **Save settings**. Look at the saved park positions and delete any that are listed. Set the
+  watchdog's **Then** to **Park the mount**. With "The selected park position" chosen, the card says "No park position
+  is saved, so tracking is stopped instead. To have the mount parked, choose Default here or save a position." Choose
+  Default: that note goes.
+- [ ] **The setup wizard offers Default** (after 0.1.15). Run the wizard on a mount that is not set up, as a simulator
+  and a German equatorial. In step 3 the "Park position" list has "Default (90° / 90°)" first, and "Park at home" is
+  chosen. Choose Default, tick "My mount is in this position" and go on. In step 4 set "At the horizon limit" to "Park":
+  a list "Park at" shows, with Home chosen and Default first. Choose Default. The summary reads "Park position: Default"
+  and "At the horizon limit: Park: Default". Press **Finish**. The mount's Setup page shows Default as the park position
+  and for the horizon limit, and Home among the saved positions.
+- [ ] **The setup wizard leaves a mount at Default alone** (after 0.1.15). On a simulator mount with a saved position,
+  choose Default on the Setup page and press **Save settings**. Disconnect the mount: the wizard refuses a connected
+  one. Go through the wizard, change nothing but the tick "My mount is in this position", and press **Finish**: the
+  Setup page still has Default chosen and the saved position is still there. Start the wizard again, choose another
+  "Alignment" in step 1 and go on to step 3: Default is chosen there too. Press **Cancel** and then **Discard**:
+  finishing with another alignment would delete the saved positions.
+- [ ] **An old position called Default, on the simulator** (after 0.1.15; begin before the update). In 0.1.15, on the
+  Setup page of a simulator set to German equatorial, press **Add** in the Park card and save a position called
+  Default with angles unlike 90 / 90. The card's **Park position** list now has two entries called Default: choose the
+  **second**, which is yours. Set **At the horizon limit** to **Park**, choose Default in its **Park at** list, which
+  has only yours, and press **Save settings**. Close the server, update and start it: the position is Default1 at the
+  same angles, chosen, and the horizon limit parks at Default1. The Notices page, on the **Server** tab, says once
+  "The saved park position Default of GS Mount 1 is now called Default1: Default is the name of the built-in park
+  position. Its angles are unchanged" (with your mount's number). Restart: there is no second notice.
 
 **Two installers: settings kept by version (new in 0.1.14)**
 
@@ -291,6 +336,21 @@ A simulator slot will do, unless the test names the mount.
 - [ ] Let the Wi-Fi drop for a few seconds and come back: the "Disconnected" banner shows, also above the park
   position list or a question, and clears by itself without the page being loaded again.
 - [ ] With network access on, change the PIN on the computer: the phone goes back to the keypad.
+- [ ] **Default on the phone** (after 0.1.15). First set up phone access: network access and the PIN in Server Settings,
+  a restart, and the mount's **Phone access** box. Use a simulator with one saved park position, chosen and well away
+  from Default, and connect it on the phone. Move the mount well away first: a German simulator starts at Default's
+  angles. On the phone's hand control, tap **Park**: "Default" is first in the list, with its degrees, and the saved
+  position is marked. Pick Default: under **Park** the button says "Default · Hold to park". Hold **Park** for a second:
+  it asks "Park the mount at Default?". Answer **Park**: the button says "Parking to Default…" and the mount parks
+  there. **Unpark**, delete the saved position on the Setup page at the desk (set a limit that parks at it to another
+  action first) and tap **Park** again: the list has only Default, and says "More park positions can be added on the
+  full pages."
+- [ ] **Set park here while only the phone has the mount** (after 0.1.15). With phone access set up as in the test
+  above. On a simulator mount's Setup page at the desk, save a position called Roof (or use the one there) with angles
+  unlike where the mount stands, choose it and press **Save settings**. Then disconnect at the desk and connect the
+  mount from the phone only. On the Setup page at the desk choose Default without pressing **Save settings**, and
+  press **Set park here**: the page refuses with "The mount is not connected", no new position appears, and Roof has
+  the angles it had.
 
 ## 5. At the mount, by day
 
@@ -331,6 +391,17 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 - [ ] With a large rate offset set, so that the mount tracks well off the sidereal rate, start a move from NINA and
   end NINA in Task Manager: the axis stops and the mount goes on tracking. There is no notice that the mount "has not
   confirmed that it stopped".
+- [ ] **The watchdog parks at Default** (after 0.1.15). Keep a hand on the power switch. Before anything else, press
+  **Export settings** on the mount's Setup page, and note how the watchdog is set. On that page tick **Watch the
+  clients of this mount**, set **Then** to **Park the mount** and pick **Default** in the list under it, with the gone
+  time at 5 minutes and the warning at 2, and press **Save settings**. Connect NINA, point the mount well away from
+  its home, leave it tracking and end NINA in Task Manager: the warning says the mount will park, and at about 5
+  minutes it parks at Default. The Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at
+  Default". For the second half, set any limit that parks at a saved position to park at Default, pick **The selected
+  park position** for the watchdog and press **Save settings**. Delete the saved positions. Connect NINA again,
+  unpark, start tracking and end NINA in Task Manager: the warning says the mount will stop tracking because no park
+  position is saved, and the mount stops where it is. Afterwards put the positions, the choice and the limits back
+  with **Import settings** (from a GS Mounts file, with Park and Limits ticked), and set the watchdog as you had it.
 
 Closing NINA normally stops the mount without parking it. That is intended (decided Dec 23).
 *Cartes du Ciel, on mount 6, 2026-12-23: closed the usual way it disconnects first, so no "exited" notice. With a web
@@ -353,6 +424,21 @@ off, what it warned and did, and why.
   home, and a parked fork is taken to stand where it was parked.
   *Known and left: a fork whose site crossed the equator before 0.1.8 has no latitude recorded and is still guessed
   at.*
+- [ ] **Default on the real mount** (after 0.1.15). With a hand on the power switch, choose Default in the list beside
+  **Park** on the mount's page and press **Park**: a German equatorial mount goes to counterweights down, the
+  telescope looking at the pole. The Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at
+  Default".
+- [ ] **Set park here with Default chosen** (after 0.1.15). Connect and move the mount a little. On the mount's Setup
+  page, choose Default and press **Set park here**: the list has a new position, Default1 (or the next free number),
+  and it is chosen; Default is still there. With a hand on the power switch, press **Park** on the mount's page: the
+  Notices page, on the mount's own tab (such as **Mount 1**), says "Parked at Default1" and, with voice on, it says
+  "parked at Default1". Close the server, start it and connect: the mount is shown as parked, at the angles where it
+  stands.
+- [ ] **An old position called Default, on the real mount** (after 0.1.15; begin before the update). In 0.1.15 save a
+  position called Default on the real mount, with angles unlike the built-in one's. In the **Park position** list of
+  the Setup page's Park card choose the **second** Default, which is yours, and press **Save settings**. With a hand
+  on the power switch, press **Park** on the mount's page, leaving the list beside it as it is. Close the server,
+  update, start it and connect: Default1 is chosen, and the mount is still parked, at the angles where it stands.
 
 **Imports**
 
