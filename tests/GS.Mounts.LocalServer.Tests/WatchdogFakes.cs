@@ -37,6 +37,7 @@ internal sealed class FakeWatchdogTarget : IWatchdogTarget
     public bool Parked { get; set; }
     public bool Tracking { get; set; }
     public bool Moving { get; set; }
+    public bool Finishing { get; set; }
     public WatchdogHold Hold { get; set; }
 
     public bool Busy

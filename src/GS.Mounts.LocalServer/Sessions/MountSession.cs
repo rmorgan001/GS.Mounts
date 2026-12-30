@@ -637,8 +637,13 @@ public sealed class MountSession(int slot, SessionServices services) : IDisposab
     // a crash is not a disconnect, and Rule 2 parks it after the gone-time.
     private Task DisconnectAsync(long client, bool lost) => Enqueue(client, () =>
     {
-        // Dropped already, when its program ended: Windows gives the object up only minutes later.
-        if (lost && !_clients.Contains(client)) return;
+        // Gone already, when its program ended or it disconnected: Windows gives the object up only later. Letting go
+        // of it was a call, which is not to leave it listed.
+        if (lost && !_clients.Contains(client))
+        {
+            _clients.Forget(client);
+            return;
+        }
         // Before it is forgotten: whatever axis it was moving is stopped now, not at a timeout.
         // A lost client may be one whose program has exited: the watchdog says so now, while it still knows it.
         if (lost) _watchdog?.ClientLost(client);

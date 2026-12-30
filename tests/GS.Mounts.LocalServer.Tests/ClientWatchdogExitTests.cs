@@ -133,12 +133,33 @@ public sealed class ClientWatchdogExitTests : IDisposable
         Client(7);
         Client(8, pid: 99, name: "PHD2");
         _r.Target.Tracking = true;
+        // The other program keeps the mount open, so a GoTo on its way is no reason to wait.
+        _r.Target.Finishing = true;
 
         _r.Processes.Exit(4321);
         _r.Pass(1);
 
         _r.Target.Released.ShouldBe([7L]);
         _r.Target.Calls.ShouldNotContain("stop tracking");
+    }
+
+    // Releasing the last client closes the mount, which would cut off a park or a GoTo that the program started.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void The_last_program_is_not_released_while_a_park_or_goto_is_on_its_way(bool on)
+    {
+        _r.Settings = new WatchdogSettings { On = on };
+        Client(7);
+        _r.Target.Finishing = true;
+
+        _r.Processes.Exit(4321);
+        _r.Pass(3);
+        _r.Target.Released.ShouldBeEmpty();
+        _r.Target.Finishing = false;
+        _r.Pass(1);
+
+        _r.Target.Released.ShouldBe([7L]);
     }
 
     [Fact]
@@ -150,9 +171,11 @@ public sealed class ClientWatchdogExitTests : IDisposable
         Moves(7);
 
         _r.Processes.Exit(4321);
+        _r.Pass(1);
+        // The stop is sent, so the axis reads as no longer moving, and is yet to be confirmed.
+        _r.Target.Rates[0] = 0;
         _r.Pass(3);
         _r.Target.Released.ShouldBeEmpty();
-        _r.Target.Rates[0] = 0;
         stopped.SetResult(true);
         SessionHarness.Until(() =>
         {

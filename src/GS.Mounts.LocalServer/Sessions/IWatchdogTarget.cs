@@ -46,6 +46,12 @@ public interface IWatchdogTarget
     /// <summary>The mount is slewing or moving on an axis.</summary>
     bool Moving { get; }
 
+    /// <summary>
+    /// A move that ends by itself is under way: a park, a GoTo, a find home or the settling after one. Not a move at a
+    /// rate, which lasts until it is stopped.
+    /// </summary>
+    bool Finishing { get; }
+
     /// <summary>What has the mount in hand now, which is not for the watchdog to end.</summary>
     WatchdogHold Hold { get; }
 

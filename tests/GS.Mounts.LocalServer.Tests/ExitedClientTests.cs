@@ -14,6 +14,7 @@
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 using GS.Mounts.Abstractions.Settings;
+using GS.Mounts.Core.Domain;
 using GS.Mounts.LocalServer.Com;
 using GS.Mounts.LocalServer.Hosting;
 using GS.Mounts.LocalServer.Sessions;
@@ -95,5 +96,43 @@ public sealed class ExitedClientTests : IDisposable
         }
         else
             SessionHarness.Until(() => !Session.IsOpen, "the mount to close");
+    }
+
+    // A script that starts a park and ends has not asked for the park to be cut off.
+    [Fact]
+    public void The_last_program_to_exit_leaves_its_park_to_finish()
+    {
+        // A park position a short way from where the simulator starts, so that the park takes a few seconds.
+        _h.Configure(1, s => s with
+        {
+            Park = new ParkSettings { Name = "Roof", Positions = [new ParkPosition("Roof", new(90, 65))] }
+        });
+        var script = Program(555, "PowerShell");
+        if (script.AtPark) script.Unpark();
+        script.Park();
+
+        _h.Processes.Exit(555);
+
+        SessionHarness.Until(() => !Session.IsOpen, "the mount to close");
+        // Saved only by a park that got there.
+        _h.Settings.GetSlot(1).Park.AtPark.ShouldBeTrue();
+    }
+
+    // A program that disconnects and then lets go of its object calls once more. That must not list it again.
+    [Fact]
+    public void A_client_that_disconnected_is_not_listed_again_when_its_object_goes()
+    {
+        // With programs watched, a check of the watchdog's forgets such a client too.
+        _h.Configure(1, s => s with { Watchdog = new WatchdogSettings { On = true, WatchProcesses = false } });
+        Program(556, "PHD2");
+        var script = Program(555, "PowerShell");
+        script.Connected = false;
+        script.Dispose();
+        Session.Clients.Snapshot().ShouldContain(c => c.Client == script.InstanceId);
+
+        Session.Release(script.InstanceId);
+
+        SessionHarness.Until(
+            () => Session.Clients.Snapshot().All(c => c.Client != script.InstanceId), "the client to be forgotten");
     }
 }

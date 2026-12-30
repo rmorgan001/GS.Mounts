@@ -543,6 +543,7 @@ public sealed class ClientWatchdog : IDisposable
     private void DropExited()
     {
         if (_processes is null) return;
+        List<long> exited = [];
         foreach (var (client, program) in _clients.Programs())
         {
             // Not while an axis it moved is still being stopped: the stop is finished, and told of, first.
@@ -557,8 +558,11 @@ public sealed class ClientWatchdog : IDisposable
                 // Any doubt and it stays. The check says what is wrong with the table, where programs are watched.
                 continue;
             }
-            _target.Release(client);
+            exited.Add(client);
         }
+        // Dropping the last client closes the mount, which would cut off a park or a GoTo that is on its way.
+        if (exited.Count == 0 || exited.Count >= _clients.Count && _target.Finishing) return;
+        foreach (var client in exited) _target.Release(client);
     }
 
     // Rule 3: a client whose program has gone is gone, whatever it did last. Its calls no longer count, and an axis
@@ -683,7 +687,11 @@ public sealed class ClientWatchdog : IDisposable
             if (_target.MoveRate(axis) == 0)
             {
                 lock (_gate)
+                {
+                    // A stop of it that is yet to be confirmed ends it, and says what came of it.
+                    if (_stopping[(int)axis]) return;
                     if (_owners[(int)axis] == owner) _owners[(int)axis] = null;
+                }
                 _log($"Watchdog: axis {(int)axis + 1} is no longer moving by command");
                 return;
             }
