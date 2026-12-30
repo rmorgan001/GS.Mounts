@@ -76,6 +76,8 @@
     out\conform\GermanPolar-<option>-<N or S>. A run fails on a Conform error, or if an issue or error names
     SideOfPier or DestinationSideOfPier; the other runs are still made, and the script then ends with exit code 1.
     -MountTypes does not apply to these runs.
+    The build and the whole test suite run first, as always, and a failed test stops the script before any Conform
+    run. The eight runs use Conform's default set of tests, without the extended side-of-pier read and write tests.
 .PARAMETER ConformPath
     Path to conformu.exe. Default: %ProgramFiles%\ASCOM\ConformU\conformu.exe
 .PARAMETER IsccPath
@@ -152,7 +154,9 @@ Step 'Check prerequisites' {
     $platform = (Get-ItemProperty $key -ErrorAction SilentlyContinue).'Platform Version'
     if (-not $platform) { throw 'ASCOM Platform is not installed' }
     Write-Host "ASCOM Platform $platform"
-    if ($Conform -and -not (Test-Path $ConformPath)) { throw "Conform Universal not found at $ConformPath" }
+    if (($Conform -or $ConformSides) -and -not (Test-Path $ConformPath)) {
+        throw "Conform Universal not found at $ConformPath"
+    }
     if ($Installer -and -not (Test-Path $IsccPath)) { throw "Inno Setup not found at $IsccPath (winget install JRSoftware.InnoSetup)" }
     if ($Install -and -not (Test-Admin)) { throw '-Install needs an elevated PowerShell' }
     if (Get-Process 'GS.Mounts.LocalServer' -ErrorAction SilentlyContinue) { throw 'GS Mounts is running; exit it from the tray first' }
@@ -189,7 +193,6 @@ if ($Conform -and -not $Install) {
 
 if ($ConformSides) {
     # The built server, as above. Every run is made before the script says which of them failed.
-    if (-not (Test-Path $ConformPath)) { throw "Conform Universal not found at $ConformPath" }
     $sides = 'KeepCurrent', 'Normal', 'NormalKeepSmall', 'Shortest'
     $failed = @()
     foreach ($side in $sides) {
@@ -200,11 +203,13 @@ if ($ConformSides) {
             $t = [Diagnostics.Stopwatch]::StartNew()
             $outcome = 'OK'
             try {
+                # A run that never starts must not leave the last one's report to be read as its own.
+                Remove-Item "$out\conform\$name" -Recurse -Force -ErrorAction SilentlyContinue
                 Run pwsh @('-NoProfile', '-File', 'tests/Test-Conform.ps1', '-Conform', $ConformPath,
                            '-GotoSide', $side, '-Latitude', "$latitude", '-Out', $name)
                 $report = Get-Content "$out\conform\$name\results.json" -Raw | ConvertFrom-Json
                 $named = @(@($report.Errors) + @($report.Issues) |
-                    Where-Object { "$($_.Key) $($_.Value)" -match 'SideOfPier|DestinationSideOfPier' })
+                    Where-Object { (ConvertTo-Json $_ -Compress) -match 'SideOfPier' })
                 if ($named) { throw "$($named.Count) issues or errors name the side of the pier" }
             }
             catch {

@@ -79,7 +79,12 @@ public sealed class ConformScriptTests
         SidesBlock.ShouldContain(
             "$report = Get-Content \"$out\\conform\\$name\\results.json\" -Raw | ConvertFrom-Json");
         SidesBlock.ShouldContain("@($report.Errors) + @($report.Issues)");
-        SidesBlock.ShouldContain("-match 'SideOfPier|DestinationSideOfPier'");
+        SidesBlock.ShouldContain("Where-Object { (ConvertTo-Json $_ -Compress) -match 'SideOfPier' }");
+
+        // Such a run is a failed one, a failed one is listed, and the script then ends with 1.
+        SidesBlock.ShouldContain("if ($named) { throw ");
+        SidesBlock.ShouldContain("$failed += $name\n");
+        SidesBlock.ShouldContain("\n        exit 1\n");
     }
 
     [Fact]

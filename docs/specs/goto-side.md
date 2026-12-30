@@ -767,3 +767,7 @@ wording there differs from the wording above, use the words there.
   test itself does. The test saves no park position but, as every ReSync, where the worm's count begins (Task 16).
 - 2026-12-30: the note of a capped tracking limit ends "it is imported as 15°", and not "15° was imported" as the
   plan had it: it is read before Apply, and also when the Limits group is not ticked (Task 15).
+- 2026-12-30: the scripted ConformU runs give ConformU its default set of tests, in which the extended
+  side-of-pier read and write tests are off (the Conform settings the script writes do not turn them on,
+  and they could not be tried where the task was built); so no run tracks through the meridian, and the
+  runs show that nothing is broken (Task 17).
