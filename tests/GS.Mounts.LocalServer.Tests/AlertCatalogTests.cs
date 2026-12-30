@@ -134,6 +134,17 @@ public sealed class AlertCatalogTests : IDisposable
             .ShouldBe(["slot{n}.site.changed"]);
 
     [Fact]
+    public void It_goes_to_the_phone_with_the_limit_notices()
+    {
+        var key = AlertCatalog.FlipOverdue(2);
+
+        AlertGroups.Of(key).ShouldBe(AlertGroup.LimitHit);
+        var definition = AlertCatalog.Find(key).ShouldNotBeNull();
+        (definition.Severity, definition.Kind, definition.Impact)
+            .ShouldBe((AlertSeverity.Warning, AlertKind.Condition, HealthImpact.None));
+    }
+
+    [Fact]
     public void A_raised_alert_takes_kind_and_impact_from_the_catalogue()
     {
         using var alerts = new AlertService(_h.Monitor);

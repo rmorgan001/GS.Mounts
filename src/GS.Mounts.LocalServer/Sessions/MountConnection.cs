@@ -296,12 +296,12 @@ internal sealed class MountConnection : IDisposable
         _teardown.Push(state.Dispose);
         state.Attach(layer);
         _requested = options;
+        layer.Noted += (_, note) => _records.Note(note);
         _records.OfMount("MountStart", settings.DriverId!);
-        _records.Settings(settings, options, SerialPort(settings));
+        _records.Settings(settings, options, SerialPort(settings), layer);
         var actuator = (IAxisActuator)driver;
         _records.OfMount("MountConnect",
             $"StepsPerRevolution|{actuator.StepsPerRevolution(Axis.Axis1)}|{actuator.StepsPerRevolution(Axis.Axis2)}");
-        layer.Noted += (_, note) => _records.Note(note);
 
         layer.Faulted += (_, message) =>
         {
@@ -765,10 +765,15 @@ internal sealed class MountConnection : IDisposable
                 GuideRateRightAscensionDegreesPerSecond = saved.GuideRateRightAscensionDegreesPerSecond,
                 GuideRateDeclinationDegreesPerSecond = saved.GuideRateDeclinationDegreesPerSecond
             };
-            _records.Settings(settings, next, SerialPort(settings));
-            if (next == now) return;
-            _requested = next;
-            Mount.Layer.Reconfigure(next);
+            var changed = next != now;
+            if (changed)
+            {
+                _requested = next;
+                Mount.Layer.Reconfigure(next);
+            }
+            // After the layer has them: a line it writes is of the options in use.
+            _records.Settings(settings, next, SerialPort(settings), Mount.Layer);
+            if (!changed) return;
             // A fork's park position at home goes with the latitude, as its home does. A parked mount's waits until it
             // is unparked.
             if (site.LatitudeDegrees != now.Site.LatitudeDegrees && !Mount.Layer.AtPark && !Mount.Layer.Slewing)

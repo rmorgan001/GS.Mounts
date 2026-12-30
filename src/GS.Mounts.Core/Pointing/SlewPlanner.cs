@@ -54,6 +54,7 @@ public sealed class SlewPlanner(
             if (!WaitForStop([true, true], options.CorrectionTimeout, cancellationToken))
                 throw new SlewException(SlewFailure.TimedOut, "The axes did not stop before the slew");
             AtRest?.Invoke();
+            if (goal.FromRest is { } choose) target = choose(position());
 
             GoTo(Axis.Axis1, target.Axis1Degrees);
             GoTo(Axis.Axis2, target.Axis2Degrees);

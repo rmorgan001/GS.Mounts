@@ -580,8 +580,9 @@ wording there differs from the wording above, use the words there.
   takes `12:30:00`, but the box takes only a plain number.
 - The decision line of the log ends with a field `Flags|`, which holds `SpiralKeepSide` when a spiral search point
   kept its side and is empty otherwise. `GuardInactive`, above, is written as `Guard|Inactive`.
-- The GoTo dialog names the side as the mount page already names it, with "counterweight down" or "counterweight up"
-  beside it.
+- The GoTo dialog says first whether the counterweight will be down or up, and after it the side as the log names it:
+  "Will end with the counterweight down (pierWest) — keeps the current side", and not "Will end on pierWest
+  (counterweight down)", as above (Task 12).
 - 2026-12-29, after a reader who knew neither the code nor this spec read the words: the field help and the help
   outline above keep their facts and lose some of their wording. "Safe default" is "the default". The re-centre that
   "never changes side" is a small GoTo that "normally" leaves the side alone, because the guard and the flip angles make
@@ -670,3 +671,60 @@ wording there differs from the wording above, use the words there.
   no side to tell of, and the answer is unknown (Task 9).
 - 2026-12-29: in the lines on the side of the pier an altazimuth mount's sides are written `pierUnknown`, as
   `DestinationSideOfPier` answers for it (Task 9).
+- 2026-12-29: `GotoSideSettings` holds the option and the rest under short labels, whether limits are on as well, and
+  the selected park position by its name and side, not its angles. A park position with no saved name, and a meridian
+  limit with none chosen, is written `Default`. The line is of the settings in use: a change made during a slew is
+  written when the slew has ended and the change is taken up. It is written again only when something in it has
+  changed (Task 10).
+- 2026-12-29: a write of `SideOfPier` that is refused because the mount is parked or parking has its
+  `SideOfPierRequest` too. Its side and hour angle are of the last look at the mount, and empty if there was none. A
+  write that names no side, or to a mount that cannot be flipped by command, has no line (Task 10).
+- 2026-12-29: a flip stopped on its way is not kept to ask the mount where it is, as that would hold the stop up: the
+  side after it, in `SideOfPierResult`, is that of the last poll. `aborted` is also a flip that another command took the
+  place of, and `fault` one that missed its target or was ended by a failure from outside, as of the link (Task 10).
+- 2026-12-29: `SyncSide` gives the size of a sync from where the mount was as it arrived, with its sign and the shorter
+  way round. A ReSync is not a sync, and shows in `ReSyncAxes` and, if the side changes, in `SideOfPierChanged`
+  (Task 10).
+- 2026-12-29: `SideOfPierChanged` is not written for the first look at a mount, which is no change, nor for an
+  altazimuth mount, which has no side. A park and a move of an axis have `Slewing|True` and no slew id (Task 10).
+- 2026-12-29: `MeridianHeadroom` is written as each stage is passed by a mount tracking by itself. Past two stages at
+  once, only the nearer to the limit is written. A stage is written again once the mount has been half a minute above
+  it, so that a small correction does not repeat it, and after a GoTo or a flip that ends within it, however near.
+  With the margin at 0 there is no `Margin` stage. `Limit` is written when the western limit stops the mount, beside
+  the limit's own two lines, and not for a mount stopped in the settle time of a slew, which has only those two.
+  `Action` is `StopTracking` or `Park`: with nothing done at the limit there is no line (Task 10).
+- The support package's `GotoSide.txt` is gathered from the packaged session logs only: the monitor and live logs
+  may hold the same line a second time. With the session log switched off nothing new is
+  gathered: the file holds only what was written while it was on, and is left out if there is none (Task 11).
+- 2026-12-29: the GoTo dialog's line is put together by a part of the page, `GoToSideLine.razor`, and not by the view
+  model as `GoToSideLine`, because the view model holds no words of the interface: it gives the preview, by
+  `PreviewGoTo`. The line is worked out away from the page's own thread and from the last position read, so that typing
+  never waits for the mount. It follows each key typed, and the mount and its settings while the dialog is open. For a
+  GoTo that would be refused it says why. The phone's GoTo has no such line (Task 12).
+- 2026-12-29: `PreviewSlew` takes a third, optional value, a position already measured, for the dialog. Without it the
+  mount is asked where it is, as for a slew. The Mount API asks it (Task 12).
+- 2026-12-29: the coordinate bar has no reader of typed coordinates, as the plan thought. The boxes are read by
+  `CoordinateText.TryParseNumber`, taken out of the reader of the Sites page. They no longer take a number written with
+  an exponent. The phone's boxes and a sync are read in the same way (Task 12).
+- 2026-12-29: `GetGotoSide` has the number 22 but stands last in `IMountApi`, as programs built before find the
+  members by their place (Task 12).
+- 2026-12-29: where the GoTo would end on the other side from where the mount stands, the dialog's line says so before the
+  reason: "the mount will turn over (a meridian flip)". `SlewPreview` holds it as `TurnsOver`, worked out from the same
+  position as the rest. It is not said from home or the pole, nor of a target at the pole, where the mount has no side.
+  `GetGotoSide` does not give it: a program compares with `SideOfPier`. While the refusal of a pressed Slew is shown the
+  line is not; a change in a box takes the refusal away and brings the line back (Task 12).
+- 2026-12-30: for a mount that is not German equatorial `GetGotoSide` gives an empty `Reason` and `Guarded` false, as no
+  choice between sides was made: `OutsideLimits`, which the preview holds, would read as a refusal. While the computer
+  sleeps or the server ends, the dialog and `GetGotoSide` give the reason a slew would then be refused with. A call of
+  `GetGotoSide` is not in the session log, as a program may ask as often as it likes (Task 12).
+- 2026-12-30: the notice that no flip has been asked for keeps the minutes it began with. Brought up to date it would be
+  raised again each minute, and listed again for a user who has read it. The time it was raised stands beside it.
+  Minutes are rounded to the nearest whole one. The line `FlipOverdue` has them to four decimals (Task 13).
+- 2026-12-30: `PointingLayer` has a second read beside `FlipOverdueMinutes`: `FlipStaysOverdue`, whether what was once
+  told of is still so. By the minutes alone, every sync, move by command and GoTo that keeps the side would end the
+  notice and raise it again. So it lasts through those, until the mount is half a minute above the margin, as the stages
+  of `MeridianHeadroom` do. A flip, or a GoTo to the other side, ends it as it sets out; if that is stopped with the
+  mount still inside the margin, it is raised again, and the line is written again. It does not begin with no minutes
+  left, where the limit's own notice follows (Task 13).
+- 2026-12-30: `LastMover` is who asked for the last GoTo, flip or sync since the mount was connected, and is empty if
+  there has been none. A park, a search for home and a move of an axis are not counted (Task 13).

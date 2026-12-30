@@ -18,7 +18,9 @@ using System.Text.RegularExpressions;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Core.Astronomy;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 using GS.Mounts.Infrastructure.Alerts;
 using GS.Mounts.Infrastructure.Logging;
 using GS.Mounts.LocalServer.Hosting;
@@ -644,6 +646,55 @@ public sealed class AlertTests : IDisposable
         watcher.Look();
 
         _alerts.All().Single(a => a.Id == alert.Id).Resolved.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void The_notice_is_raised_once_and_goes_when_the_mount_flips_or_stops_tracking()
+    {
+        // The meridian limit is 20 degrees west, with no tracking allowed past it.
+        _h.Configure(1, s => s with { LimitActions = new LimitActionSettings { TrackingLimitDegrees = 0 } });
+        using var slots = WithAlerts();
+        slots[1].Connect(MountPanel.Client);
+        var mount = slots[1].Mount;
+        var geometry = new AxisGeometry(mount.Layer.Options.Geometry);
+        using var watcher = new AlertWatcher(slots, _h.Settings, _h.Sites, _alerts);
+        static double HoursAt(double minutesLeft) => (20 - minutesLeft * 60 * 15.041 / 3600) / 15;
+        void StandShortOfTheLimit()
+        {
+            mount.Layer.ReSyncToPark(geometry.Alternate(geometry.PrimaryFromHourAngle(HoursAt(8), 40)));
+            mount.Layer.Tracking = true;
+        }
+        Alert[] Look()
+        {
+            mount.State.Refresh();
+            watcher.Look();
+            return [.. _alerts.All().Where(a => a.Key == "slot1.meridian.flipOverdue")];
+        }
+        StandShortOfTheLimit();
+
+        var raised = Look().ShouldHaveSingleItem();
+        (raised.Severity, raised.Slot, raised.Category, raised.Resolved)
+            .ShouldBe((AlertSeverity.Warning, 1, "Mount", false));
+        raised.Message.ShouldMatch(@"^Meridian limit in \d+ min — no flip requested$");
+
+        // Three minutes nearer, it is the same notice in the same words, also once it has been read.
+        _alerts.Acknowledge(raised.Id);
+        mount.Layer.SyncToCoordinates(new EquatorialCoordinates(
+            Angles.Normalize24(mount.Layer.SiderealTimeHours - HoursAt(5)), 40));
+        var same = Look().ShouldHaveSingleItem();
+        (same.Id, same.Count, same.Message, same.Resolved).ShouldBe((raised.Id, 1, raised.Message, false));
+
+        // It goes as the flip sets out. The flip is not waited for: it takes the simulator most of a minute.
+        mount.Layer.SideOfPier = mount.Layer.SideOfPier == PierSide.East ? PierSide.West : PierSide.East;
+        Look().ShouldHaveSingleItem().Resolved.ShouldBeTrue();
+        mount.Layer.AbortSlew();
+
+        StandShortOfTheLimit();
+        Look().Count(a => !a.Resolved).ShouldBe(1);
+        mount.Layer.Tracking = false;
+        var over = Look();
+        over.Length.ShouldBe(2);
+        over.ShouldAllBe(a => a.Resolved);
     }
 
     [Fact]

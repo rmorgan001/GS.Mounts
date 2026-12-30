@@ -36,6 +36,7 @@ internal static class ComIds
     public const string ApiCapabilities = "7973F01E-A1B0-441A-B0B4-0A77C076D1D9";
     public const string ApiSnapshot = "AB1E4B33-8820-4B22-88D0-1C445B6017F3";
     public const string ApiPositions = "AA2C2632-1AD7-48D6-8C21-77BE53FCF74C";
+    public const string ApiGotoSide = "C11E13E9-7D70-4A0A-BFAD-DDFACDA9DAA5";
     public const string ApiLinkStatistics = "8478E189-1FE5-4ABD-8FA8-2E2CE3B81056";
     public const string ApiLaneStatistics = "88B3DDAC-1246-4F6C-9672-92AAE8CB10DB";
 

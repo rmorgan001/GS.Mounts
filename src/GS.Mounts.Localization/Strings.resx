@@ -3336,4 +3336,17 @@ Stop the mounts and exit?</value></data>
   <data name="TipTrackingMargin" xml:space="preserve"><value>With the counterweight (the weight on the bar) up, the mount can follow a target past the meridian, where it is highest, only as far as the meridian limit: “Flip Angle West of meridian” plus “Meridian tracking limit”. A GoTo does not use that side if fewer than this many minutes would be left. A notice also warns you when fewer are left and no meridian flip (the telescope swinging across to the other side) has been asked for. If a program flips for you, set this longer than the time it waits after the meridian plus your longest exposure; for a wait of 5 minutes and exposures of 5 minutes, set 15. The wait plus the exposure must also be shorter than the time from the meridian to the meridian limit (one hour with 15° and 0°), or the mount stops before the flip. 0 turns off both the rule and the notice.</value></data>
   <data name="FieldHelpMore" xml:space="preserve"><value>More in the help</value></data>
   <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Both flip angles are 0, so the mount never has a choice of side and this setting has no effect.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Will end with the {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>counterweight down</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>counterweight up</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>the mount can reach this target from this side only</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>a meridian flip was asked for</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>the telescope is at the pole, where there is no side to keep</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>the target is at the pole, where there is no other side</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>keeps the current side</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>the normal side, as set on the Setup page</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>a small move, so it keeps the current side</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
 </root>

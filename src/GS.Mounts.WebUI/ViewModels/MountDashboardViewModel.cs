@@ -164,6 +164,24 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
 
     public void CloseGoTo() => GoToOpen = false;
 
+    /// <summary>
+    /// What a slew to a target typed in the dialog would do; null when it cannot be read or that cannot be told.
+    /// Another command may hold it up, so it is not for the page's own thread, and is given what was typed as it began.
+    /// </summary>
+    public SlewPreview? PreviewGoTo(string rightAscension, string declination)
+    {
+        if (!TryNumber(rightAscension, out var hours) || !TryNumber(declination, out var degrees))
+            return null;
+        try
+        {
+            return _panel.PreviewSlew(new EquatorialCoordinates(hours, degrees));
+        }
+        catch (Exception)
+        {
+            return null; // The slew itself says what is wrong, once it is asked for.
+        }
+    }
+
     /// <summary>Slews to the target typed in the dialog.</summary>
     public void ConfirmSlew() => Confirm(() => _panel.Slew(Target()));
 
@@ -1135,9 +1153,10 @@ public sealed partial class MountDashboardViewModel : ObservableObject, IDisposa
         Number(TargetRightAscension, "Right ascension"), Number(TargetDeclination, "Declination"));
 
     private static double Number(string text, string name) =>
-        double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value)
-            ? value
-            : throw new FormatException($"{name} must be a number");
+        TryNumber(text, out var value) ? value : throw new FormatException($"{name} must be a number");
+
+    private static bool TryNumber(string text, out double value) =>
+        CoordinateText.TryParseNumber(text, CultureInfo.CurrentCulture, out value);
 
     // A stop that follows by itself leaves any message where the user can read it.
     private bool Try(Action action, bool keepMessage = false, bool announce = true,

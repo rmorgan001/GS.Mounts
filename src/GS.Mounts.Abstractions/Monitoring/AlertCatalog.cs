@@ -94,6 +94,7 @@ public static class AlertCatalog
         new("slot{n}.link.errors", AlertSeverity.Warning, Event, None),
         new("slot{n}.connect", AlertSeverity.Error, Condition, None),
         new("slot{n}.stale", AlertSeverity.Warning, Condition, None),
+        new("slot{n}.meridian.flipOverdue", AlertSeverity.Warning, Condition, None),
         new("slot{n}.pollrate", AlertSeverity.Warning, Condition, None),
         new("slot{n}.adapter", AlertSeverity.Warning, Condition, None),
         new("slot{n}.site.missing", AlertSeverity.Warning, Condition, None),
@@ -193,6 +194,8 @@ public static class AlertCatalog
     public static string Motion(int slot) => $"slot{slot}.motion";
     /// <summary>The key: supply voltage.</summary>
     public static string Voltage(int slot) => $"slot{slot}.voltage";
+    /// <summary>The key: the meridian limit is near and nothing has asked for a flip.</summary>
+    public static string FlipOverdue(int slot) => $"slot{slot}.meridian.flipOverdue";
     /// <summary>The key: stale.</summary>
     public static string Stale(int slot) => $"slot{slot}.stale";
     /// <summary>The key: auto home.</summary>

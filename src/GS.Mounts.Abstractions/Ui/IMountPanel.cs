@@ -18,6 +18,7 @@ using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.Abstractions.Ui;
 
@@ -267,6 +268,12 @@ public interface IMountPanel
     /// Removes a saved park position; if it was chosen, the built-in one, Default, is. That one cannot be removed.
     /// </summary>
     void DeleteParkPosition(string name);
+
+    /// <summary>
+    /// What a slew to these coordinates would do now, or null if that cannot be told. The mount is asked nothing and
+    /// nothing moves.
+    /// </summary>
+    SlewPreview? PreviewSlew(EquatorialCoordinates target) => null;
 
     /// <summary>
     /// A slew to these coordinates that keeps the side of the pier where it can, as <see cref="SlewKeepingSide"/>

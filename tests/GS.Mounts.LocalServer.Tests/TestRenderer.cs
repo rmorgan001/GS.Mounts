@@ -18,6 +18,7 @@ using Microsoft.AspNetCore.Components.Rendering;
 using Microsoft.AspNetCore.Components.RenderTree;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Microsoft.JSInterop;
 
 namespace GS.Mounts.LocalServer.Tests;
 
@@ -26,9 +27,15 @@ namespace GS.Mounts.LocalServer.Tests;
 /// It draws nothing: tests watch what the components do, read the page as it now stands, and press its buttons.
 /// </summary>
 #pragma warning disable BL0006 // The render tree types are for renderers, which this is.
-public sealed class TestRenderer(IServiceProvider services)
-    : Renderer(services, services.GetRequiredService<ILoggerFactory>())
+public sealed class TestRenderer : Renderer
 {
+    public TestRenderer(IServiceProvider services) : base(services, services.GetRequiredService<ILoggerFactory>())
+    {
+        // For a page that gives an element the keyboard.
+        if (services.GetService<IJSRuntime>() is { } script)
+            ElementReferenceContext = new WebElementReferenceContext(script);
+    }
+
     private sealed class Host : IComponent
     {
         private RenderHandle _handle;

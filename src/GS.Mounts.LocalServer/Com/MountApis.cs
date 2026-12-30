@@ -51,7 +51,8 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
     private protected override void LogStarted(MemberKind kind, string member, string arguments)
     {
         // A raw command logs itself, with the sequence number that the traffic log carries.
-        if (kind == MemberKind.Get || member == nameof(SendRaw)) return;
+        // A question about a GoTo does nothing, and a program may ask it as often as it likes.
+        if (kind == MemberKind.Get || member is nameof(SendRaw) or nameof(GetGotoSide)) return;
         Write(MonitorType.Information, kind == MemberKind.Set ? "set_" + member : member,
             Text($"Api|{InstanceId}|{(arguments.Length > 0 ? arguments : "Started")}"));
     }
@@ -166,6 +167,16 @@ public abstract class MountApiComBase : ComObjectBase, IMountApi
 
     public IMountApiPositions GetPositionsAndTime() => Call(MemberKind.Method, nameof(GetPositionsAndTime), "",
         () => (IMountApiPositions)new ApiPositions(Measured()));
+
+    public IMountApiGotoSide GetGotoSide(double rightAscensionHours, double declinationDegrees) =>
+        Call(MemberKind.Method, nameof(GetGotoSide), Text($"RA|{rightAscensionHours}|Dec|{declinationDegrees}"),
+            () =>
+            {
+                var mount = Mount;
+                var target = new EquatorialCoordinates(rightAscensionHours, declinationDegrees);
+                return (IMountApiGotoSide)new ApiGotoSide(Session.PreviewSlew(() => mount.Layer.PreviewSlew(target)),
+                    mount.Options.Geometry.Mode == AlignmentMode.GermanPolar);
+            });
 
     public IMountApiLinkStatistics GetLinkStatistics() => Call(MemberKind.Method, nameof(GetLinkStatistics), "",
         () => (IMountApiLinkStatistics)new ApiLinkStatistics(Mount.Link.Statistics));

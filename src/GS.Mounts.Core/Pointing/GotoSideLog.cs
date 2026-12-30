@@ -38,6 +38,25 @@ internal readonly record struct SideLimits(
 /// <summary>A question already written, and its answer.</summary>
 internal sealed record SideQuestion(long Id, PierSide Said, SideReason Why);
 
+/// <summary>What came of a write of the side of the pier.</summary>
+internal enum FlipAnswer
+{
+    Flip,
+    NoChange,
+    Refused
+}
+
+/// <summary>How a flip ended.</summary>
+internal enum FlipEnd
+{
+    Completed,
+    /// <summary>Stopped by a command, or by another that took its place.</summary>
+    Aborted,
+    /// <summary>Stopped at a limit.</summary>
+    Limit,
+    Fault
+}
+
 /// <summary>
 /// A GoTo or a flip, from its start to its end: what only the caller's thread knows, for the thread of the slew.
 /// </summary>
@@ -47,8 +66,16 @@ internal sealed record SideQuestion(long Id, PierSide Said, SideReason Why);
 /// <param name="Asked">The question asked of the same target just before, if one was.</param>
 /// <param name="Limits">The guard and the limit as the slew began.</param>
 /// <param name="KeepsSpiralSide">A point of the spiral, which keeps its side.</param>
+/// <param name="From">For a flip, the mount angles as it was asked for; null if they are not known.</param>
 internal sealed record SideRequest(
-    long Id, string Caller, SideKind Kind, SideQuestion? Asked, SideLimits Limits, bool KeepsSpiralSide);
+    long Id, string Caller, SideKind Kind, SideQuestion? Asked, SideLimits Limits, bool KeepsSpiralSide,
+    AxisPosition? From)
+{
+    private int _over;
+
+    /// <summary>True the first time it is asked: a flip has one end, whoever tells of it first.</summary>
+    public bool EndsNow() => Interlocked.Exchange(ref _over, 1) == 0;
+}
 
 /// <summary>
 /// The log's lines on the side of the pier: which was chosen, why, and who asked (docs/specs/goto-side.md, Logging).
@@ -65,6 +92,11 @@ internal sealed class GotoSideLog(
 
     // A question is written again after this time, and a GoTo names one no older.
     private static readonly TimeSpan Lasts = TimeSpan.FromMinutes(1);
+    /// <summary>
+    /// A stage of the way to the meridian limit is passed anew by a mount that has been this far above it, or a
+    /// correction of a few seconds of arc would write it again; and by one that a GoTo or a flip has brought there.
+    /// </summary>
+    internal const double AboveMinutes = 0.5;
     // One minute of arc: two targets nearer than this are the same.
     private const double SameTargetDegrees = 1.0 / 60;
 
@@ -84,26 +116,35 @@ internal sealed class GotoSideLog(
     private readonly List<Asking> _asked = [];
     // One count for slews and questions.
     private long _lastId;
+    // The minutes of the last stage passed on the way to the meridian limit; none is above every stage.
+    private double _stage = double.PositiveInfinity;
+    // Who asked for the last GoTo, flip or sync; empty if there has been none.
+    private volatile string _lastMover = "";
 
     /// <summary>A slew that chooses a side begins. Called on the thread of whoever asked for it.</summary>
     /// <param name="kind">A GoTo or a flip.</param>
     /// <param name="limits">The guard and the limit.</param>
     /// <param name="target">A GoTo's topocentric target; null for one that no question can have been asked of.</param>
     /// <param name="rule">How the caller wants the side chosen; null for the mount's setting.</param>
+    /// <param name="from">For a flip, the mount angles now, if they are known.</param>
     public SideRequest Begin(
-        SideKind kind, SideLimits limits, EquatorialCoordinates? target = null, GotoSide? rule = null) =>
+        SideKind kind, SideLimits limits, EquatorialCoordinates? target = null, GotoSide? rule = null,
+        AxisPosition? from = null) =>
         new(Interlocked.Increment(ref _lastId), Caller.Now, kind, target is { } sought ? LatestOf(sought) : null,
-            limits, Caller.Now == Caller.Spiral && rule == GotoSide.KeepCurrent);
+            limits, Caller.Now == Caller.Spiral && rule == GotoSide.KeepCurrent, from);
 
     /// <summary>Writes where a slew was sent and why.</summary>
     /// <param name="request">The slew.</param>
     /// <param name="choice">What was chosen, and from where and when.</param>
     /// <param name="target">Its topocentric target, if it is one on the sky.</param>
     /// <param name="siderealHours">Local sidereal time as it was chosen.</param>
-    public void Sent(SideRequest request, SlewChoice choice, EquatorialCoordinates? target, double siderealHours) =>
+    public void Sent(SideRequest request, SlewChoice choice, EquatorialCoordinates? target, double siderealHours)
+    {
+        _lastMover = request.Caller;
         Decided(request.Id, request.Caller, request.Asked?.Id, request.Kind, choice.Decision, choice.From,
             target ?? geometry.ToEquatorial(geometry.MountToApp(choice.Decision.Target), siderealHours), siderealHours,
             request.Limits, request.KeepsSpiralSide ? "SpiralKeepSide" : "");
+    }
 
     /// <summary>Writes a warning if a slew has ended on another side than the question it names was told.</summary>
     /// <param name="request">The slew.</param>
@@ -155,6 +196,135 @@ internal sealed class GotoSideLog(
         }
         Decided(question.Id, caller, null, SideKind.Question, decision, from, target, siderealHours, limits, "");
     }
+
+    /// <summary>Writes a write of the side of the pier and what came of it.</summary>
+    /// <param name="request">The flip, whether or not it is made.</param>
+    /// <param name="asked">The side asked for.</param>
+    /// <param name="answer">What came of it.</param>
+    /// <param name="why">Why it was refused.</param>
+    public void Requested(SideRequest request, PierSide asked, FlipAnswer answer, string why = "")
+    {
+        var from = request.From;
+        double? hourAngle = from is { } at ? HourAngle(at) : null;
+        Write("SideOfPierRequest", NoteLevel.Information,
+            "Id", Count(request.Id), "Caller", request.Caller, "Asked", Name(asked), "Side", Name(from),
+            "HA", Number(hourAngle),
+            "InFlipLimits", from is { } here ? $"{geometry.IsWithinFlipLimits(here)}" : "",
+            "InAllowance",
+            from is { } there ? $"{geometry.IsPastWestLimitWithin(there, request.Limits.AllowanceDegrees)}" : "",
+            "Result", $"{answer}", "Why", Words(why));
+    }
+
+    /// <summary>Writes how a flip ended. Only the first end told of is written.</summary>
+    /// <param name="request">The flip.</param>
+    /// <param name="how">How it ended.</param>
+    /// <param name="at">The mount angles it ended at, or null if they are not known.</param>
+    /// <param name="took">How long it was under way.</param>
+    public void FlipEnded(SideRequest request, FlipEnd how, AxisPosition? at, TimeSpan took)
+    {
+        if (!request.EndsNow()) return;
+        Write("SideOfPierResult", how == FlipEnd.Completed ? NoteLevel.Information : NoteLevel.Warning,
+            "Id", Count(request.Id), "From", Name(request.From), "To", Name(at), "Seconds", Number(took.TotalSeconds),
+            "Ended", $"{how}".ToLowerInvariant());
+    }
+
+    /// <summary>Writes a sync: the side it kept and how far it moved each axis.</summary>
+    /// <param name="from">The mount angles as it arrived.</param>
+    /// <param name="to">Those the counters were set to.</param>
+    public void Synced(AxisPosition from, AxisPosition to)
+    {
+        _lastMover = Caller.Now;
+        Write("SyncSide", NoteLevel.Information,
+            "Before", Name(from), "Kept", Name(to),
+            "Axis1", Number(Angles.Normalize180(to.Axis1Degrees - from.Axis1Degrees)),
+            "Axis2", Number(Angles.Normalize180(to.Axis2Degrees - from.Axis2Degrees)));
+    }
+
+    /// <summary>Writes that the mount was seen on another side than before. An altazimuth mount has none.</summary>
+    /// <param name="before">The side it was last seen on.</param>
+    /// <param name="at">The mount angles now.</param>
+    /// <param name="slewing">A slew or a move is under way.</param>
+    /// <param name="slew">The number of the GoTo or flip under way, if one is.</param>
+    public void Changed(PierSide before, AxisPosition at, bool slewing, long? slew)
+    {
+        var side = Side(at);
+        if (side == PierSide.Unknown) return;
+        Write("SideOfPierChanged", NoteLevel.Information,
+            "From", Name(before), "To", Name(side), "Axis2", Number(at.Axis2Degrees), "Slewing", $"{slewing}",
+            "Slew", Count(slew));
+    }
+
+    /// <summary>
+    /// A GoTo or a flip has got there: the stage it ends in is told of, whatever was passed before. Called with the
+    /// layer's lock held.
+    /// </summary>
+    public void Arrived() => _stage = double.PositiveInfinity;
+
+    /// <summary>
+    /// The minutes a tracking mount has left before the meridian limit, 0 once there; null where none acts or for a
+    /// mount that is not German.
+    /// </summary>
+    /// <param name="at">The mount angles.</param>
+    /// <param name="limits">The allowance and the speed of tracking.</param>
+    public double? MinutesLeft(AxisPosition at, SideLimits limits) =>
+        geometry.Options.Mode == AlignmentMode.GermanPolar && limits.LimitActs && limits.DegreesPerMinute > 0
+            ? Math.Max(0, geometry.DegreesAheadToHourAngleLimit(at.Axis1Degrees, limits.AllowanceDegrees)
+                          / limits.DegreesPerMinute)
+            : null;
+
+    /// <summary>Writes that the meridian limit is near and that nothing has asked for a flip.</summary>
+    /// <param name="at">The mount angles.</param>
+    /// <param name="minutes">The minutes left.</param>
+    public void FlipOverdue(AxisPosition at, double minutes) =>
+        // Last, as a caller's name may hold the mark between fields.
+        Write("FlipOverdue", NoteLevel.Warning,
+            "Minutes", Number(minutes), "HA", Number(HourAngle(at)), "Side", Name(Side(at)), "LastMover", _lastMover);
+
+    /// <summary>
+    /// Writes the minutes left before the meridian limit as a mount tracking by itself passes a stage: the margin, five
+    /// minutes, and the limit. Past two at once only the nearer to the limit is written. Called at every look at the
+    /// limits, with the layer's lock held.
+    /// </summary>
+    /// <param name="at">The mount angles.</param>
+    /// <param name="limits">The allowance and the speed of tracking.</param>
+    /// <param name="marginMinutes">The margin; 0 for none.</param>
+    /// <param name="action">What is done at the limit.</param>
+    /// <param name="stopped">The limit has just stopped the mount here.</param>
+    public void Headroom(AxisPosition at, SideLimits limits, double marginMinutes, LimitAction action, bool stopped)
+    {
+        if (MinutesLeft(at, limits) is not { } minutes) return;
+        // The nearest to the limit that the mount is short of, or else none.
+        double Stage(double left) => stopped ? 0
+            : Math.Min(left < marginMinutes ? marginMinutes : double.PositiveInfinity,
+                left < 5 ? 5 : double.PositiveInfinity);
+        // Gone back above the last one, as by a sync: it can be passed again, but not those still behind.
+        if (minutes >= _stage + AboveMinutes) _stage = Stage(minutes - AboveMinutes);
+        var stage = Stage(minutes);
+        if (stage >= _stage) return;
+        _stage = stage;
+        Write("MeridianHeadroom", stopped ? NoteLevel.Warning : NoteLevel.Information,
+            "Minutes", Number(minutes), "Stage", stopped ? "Limit" : stage == marginMinutes ? "Margin" : "FiveMinutes",
+            "Action", $"{action}");
+    }
+
+    /// <summary>Writes the settings that the side is chosen by, and those of the limit it is guarded from.</summary>
+    /// <param name="options">The options in use.</param>
+    /// <param name="parkName">The name of the park position selected; null for the built-in one.</param>
+    public void Settings(PointingOptions options, string? parkName)
+    {
+        var chosen = options.Geometry;
+        Write("GotoSideSettings", NoteLevel.Information,
+            "Option", $"{chosen.GotoSideNearMeridian}", "Keep", Number(chosen.KeepSideMaxMoveDegrees),
+            "Margin", Number(options.TrackingLimitMarginMinutes),
+            "East", Number(chosen.HourAngleLimitEastDegrees), "West", Number(chosen.HourAngleLimitWestDegrees),
+            "TrackingLimit", Number(options.TrackingLimitDegrees), "LimitsOn", $"{options.LimitsOn}",
+            "Meridian", $"{options.MeridianAction}", "MeridianPark", Words(options.MeridianPark?.Name ?? BuiltInPark),
+            "Latitude", Number(chosen.LatitudeDegrees), "Park", Words(parkName ?? BuiltInPark),
+            "ParkSide", Name(options.ParkPosition));
+    }
+
+    // The park position that has no saved name.
+    private const string BuiltInPark = "Default";
 
     // The last question asked of a target within the minute, whoever asked it: one program may ask and another slew.
     private SideQuestion? LatestOf(EquatorialCoordinates target)
@@ -208,6 +378,10 @@ internal sealed class GotoSideLog(
         ? PierSide.Unknown
         : geometry.SideOfPier(geometry.MountToApp(mount));
 
+    // Hours, west positive. With no sidereal time, the right ascension is the hour angle backwards.
+    private double HourAngle(AxisPosition mount) =>
+        Angles.Normalize12(-geometry.ToEquatorial(geometry.MountToApp(mount), 0).RightAscensionHours);
+
     // How far axis 2 is from pointing at the pole, whichever way it is counted.
     private double FromPole(AxisPosition mount) =>
         Math.Abs(Angles.Normalize360(geometry.MountToApp(mount).Axis2Degrees) % 180 - 90);
@@ -215,11 +389,16 @@ internal sealed class GotoSideLog(
     // As the log's other lines name a side.
     private static string Name(PierSide side) => $"pier{side}";
 
+    private string Name(AxisPosition? at) => at is { } there ? Name(Side(there)) : "";
+
+    // Words not of this class, as a name that a user gave, on one line and with nothing that would end a field.
+    private static string Words(string text) => text.ReplaceLineEndings(" ").Replace('|', '/');
+
     private static string Count(long? value) => value?.ToString(CultureInfo.InvariantCulture) ?? "";
 
     private static string Number(double? value) => value?.ToString("F4", CultureInfo.InvariantCulture) ?? "";
 
     private static string Axes(AxisPosition? at) => $"{Number(at?.Axis1Degrees)}|{Number(at?.Axis2Degrees)}";
 
-    private string Place(AxisPosition? at) => $"{Axes(at)}|{(at is { } there ? Name(Side(there)) : "")}";
+    private string Place(AxisPosition? at) => $"{Axes(at)}|{Name(at)}";
 }

@@ -17,6 +17,7 @@ using System.Runtime.InteropServices;
 using GS.Mounts.Abstractions.Link;
 using GS.Mounts.Api.Contracts;
 using GS.Mounts.Core.Domain;
+using GS.Mounts.Core.Pointing;
 
 namespace GS.Mounts.LocalServer.Com;
 
@@ -84,6 +85,17 @@ public sealed class ApiPositions(MountSnapshot state) : IMountApiPositions
     public double SampleUncertaintyMs => state.SampleUncertaintyMs;
     public double Axis1Degrees => state.Axis1.Degrees;
     public double Axis2Degrees => state.Axis2.Degrees;
+}
+
+[ComVisible(true), Guid(ComIds.ApiGotoSide)]
+[ClassInterface(ClassInterfaceType.None), ComDefaultInterface(typeof(IMountApiGotoSide))]
+public sealed class ApiGotoSide(SlewPreview preview, bool german) : IMountApiGotoSide
+{
+    public int Side => (int)preview.Side;
+    // Only a German mount has a side chosen for it.
+    public string Reason => german ? preview.Reason?.ToString() ?? "" : "";
+    public bool Guarded => german && preview.Guarded;
+    public string Problem => preview.Problem ?? "";
 }
 
 [ComVisible(true), Guid(ComIds.ApiLaneStatistics)]

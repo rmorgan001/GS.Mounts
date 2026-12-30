@@ -186,7 +186,130 @@ public sealed class LimitSideTests
 
         var excess = LimitExcess.Measure(h.Geometry, new AxisPosition(axis1, axis2), null, tracking: true);
 
-        (excess.Axis, excess.AxisKind).ShouldBe((past, kind));
+        (Math.Max(excess.Axis1, excess.Axis2), excess.AxisKind).ShouldBe((past, kind));
+    }
+
+    // Axis 1 may turn 100 degrees and axis 2 may go up to 80: a fork five degrees past the one and five short of the
+    // other.
+    private static LayerHarness PastAxis1()
+    {
+        var h = Fork();
+        h.Layer.ReSyncToPark(new AxisPosition(105, 75));
+        return h;
+    }
+
+    [Fact]
+    public void Past_the_limit_of_one_axis_a_move_of_the_other_is_stopped_at_its_own()
+    {
+        using var h = PastAxis1();
+
+        h.Layer.MoveAxis(Axis.Axis2, 1);
+        h.ElapseUntilStoppedByALimit(20, step: 0.25);
+        h.Elapse(5);
+
+        h.Faults.ShouldBe([Passed("axis 2")]);
+        // On the fake clock. Judged by how far axis 1 is past, it would have gone on to 85.
+        h.Position().Axis2Degrees.ShouldBeInRange(80, 84);
+    }
+
+    [Fact]
+    public void Past_the_limit_of_one_axis_a_pulse_past_the_limit_of_the_other_is_refused()
+    {
+        using var h = PastAxis1();
+
+        // To 83 degrees: less far past than axis 1 is.
+        Should.Throw<InvalidOperationException>(() => h.Layer.PulseAxis(Axis.Axis2, 2, 4000))
+            .Message.ShouldBe("The pulse would pass the axis 2 limit");
+
+        h.Pulses.Started.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Past_the_limit_of_one_axis_an_angle_past_the_limit_of_the_other_is_refused_for_the_other()
+    {
+        using var h = PastAxis1();
+
+        Should.Throw<SlewException>(() => { h.Layer.MoveAxisTo(Axis.Axis2, 83); })
+            .Message.ShouldBe("The target is outside the axis 2 limit");
+    }
+
+    [Fact]
+    public async Task Past_the_limit_of_one_axis_the_other_goes_to_an_angle_within_its_own()
+    {
+        using var h = PastAxis1();
+
+        await h.Layer.MoveAxisTo(Axis.Axis2, 40);
+
+        h.Position().Axis2Degrees.ShouldBe(40, 0.01);
+        h.Position().Axis1Degrees.ShouldBe(105, 0.01);
+    }
+
+    [Fact]
+    public void Past_the_limit_of_one_axis_it_may_be_moved_back_and_the_other_within_its_own()
+    {
+        using var h = PastAxis1();
+
+        h.Layer.MoveAxis(Axis.Axis2, -1);
+        h.Layer.MoveAxis(Axis.Axis1, -1);
+        h.Elapse(10, 0.25);
+
+        h.Faults.ShouldBeEmpty();
+        h.Position().Axis1Degrees.ShouldBeLessThan(100);
+        h.Position().Axis2Degrees.ShouldBeLessThan(70);
+    }
+
+    [Fact]
+    public async Task An_axis_that_is_turning_when_the_other_is_sent_to_an_angle_is_held_where_it_stops()
+    {
+        using var h = PastAxis1();
+        h.Layer.MoveAxis(Axis.Axis1, -2);
+        h.Elapse(1);
+        // It turns for half a second more before its stop takes: a degree.
+        var before = double.NaN;
+        h.Link.Alter = command =>
+        {
+            if (!double.IsNaN(before) || !command.StartsWith("stop|1", StringComparison.Ordinal)) return command;
+            before = 0;
+            before = h.Position().Axis1Degrees;
+            h.Clock.Advance(0.5);
+            return command;
+        };
+        var stopped = double.NaN;
+        h.Link.Sending = command =>
+        {
+            if (double.IsNaN(stopped) && command.StartsWith("gototarget", StringComparison.Ordinal))
+                stopped = h.Position().Axis1Degrees;
+        };
+
+        await h.Layer.MoveAxisTo(Axis.Axis2, 40);
+
+        stopped.ShouldBeLessThan(before - 0.9);
+        h.Position().Axis1Degrees.ShouldBe(stopped, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(40, 0.01);
+    }
+
+    // Axis 1 may turn 100 degrees. It is at 99 when the command comes, and at 101 before its stop takes.
+    [Fact]
+    public async Task An_axis_that_coasts_past_its_limit_when_the_other_is_sent_to_an_angle_is_brought_back()
+    {
+        using var h = Fork();
+        h.Layer.ReSyncToPark(new AxisPosition(97, 75));
+        h.Layer.MoveAxis(Axis.Axis1, 2);
+        h.Elapse(1);
+        var coasted = false;
+        h.Link.Alter = command =>
+        {
+            if (coasted || !command.StartsWith("stop|1", StringComparison.Ordinal)) return command;
+            coasted = true;
+            h.Clock.Advance(1);
+            return command;
+        };
+
+        await h.Layer.MoveAxisTo(Axis.Axis2, 40);
+
+        coasted.ShouldBeTrue();
+        h.Position().Axis1Degrees.ShouldBe(99, 0.01);
+        h.Position().Axis2Degrees.ShouldBe(40, 0.01);
     }
 
     [Theory]

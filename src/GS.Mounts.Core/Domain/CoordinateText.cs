@@ -54,15 +54,26 @@ public static class CoordinateText
         else if (char.ToUpperInvariant(rest[^1]) is var last && (last == positive || last == negative))
             (letter, rest) = (last, rest[..^1].Trim());
 
-        var sign = 1;
-        if (rest.StartsWith('-') || rest.StartsWith('+'))
-        {
-            // A hemisphere and a sign together say the same thing twice, perhaps differently.
-            if (letter is not null) return false;
-            sign = rest[0] == '-' ? -1 : 1;
-            rest = rest[1..].Trim();
-        }
-        if (letter == negative) sign = -1;
+        // A hemisphere and a sign together say the same thing twice, perhaps differently.
+        if (letter is not null && (rest.StartsWith('-') || rest.StartsWith('+'))) return false;
+        if (!TryParseNumber(rest, culture, out var value)) return false;
+        degrees = letter == negative ? -value : value;
+        return true;
+    }
+
+    /// <summary>
+    /// Reads a decimal number, or whole units, minutes and seconds, with a sign if any: hours or degrees such as
+    /// <c>12.5</c>, <c>12:30:00</c> or <c>-23 30</c>.
+    /// </summary>
+    /// <param name="text">What was typed.</param>
+    /// <param name="culture">Whose decimal mark is read; a point is always read too.</param>
+    /// <param name="number">The hours or degrees.</param>
+    public static bool TryParseNumber(string? text, CultureInfo culture, out double number)
+    {
+        number = 0;
+        var rest = text?.Replace('\u2212', '-').Replace('\u00ba', '\u00b0').Trim() ?? "";
+        var sign = rest.StartsWith('-') ? -1 : 1;
+        if (rest.StartsWith('-') || rest.StartsWith('+')) rest = rest[1..].Trim();
 
         var parts = rest.Split(Separators, StringSplitOptions.RemoveEmptyEntries);
         if (parts.Length is < 1 or > 3) return false;
@@ -76,7 +87,7 @@ public static class CoordinateText
             if (!double.IsFinite(value) || (i > 0 && value >= 60)) return false;
             total += value / (i switch { 0 => 1, 1 => 60, _ => 3600 });
         }
-        degrees = sign * total;
+        number = sign * total;
         return true;
     }
 

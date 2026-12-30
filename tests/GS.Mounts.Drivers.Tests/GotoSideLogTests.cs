@@ -31,6 +31,10 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
 {
     private const string Decision = "GotoSideDecision";
     private const string Mismatch = "GotoSideMismatch";
+    private const string Request = "SideOfPierRequest";
+    private const string Result = "SideOfPierResult";
+    private const string Changed = "SideOfPierChanged";
+    private const string Headroom = "MeridianHeadroom";
 
     private static readonly (string Label, int Values)[] DecisionFields =
     [
@@ -41,6 +45,23 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
 
     private static readonly (string Label, int Values)[] MismatchFields =
         [("Id", 1), ("Asked", 1), ("Said", 1), ("SaidWhy", 1), ("Ended", 1), ("EndedWhy", 1)];
+
+    private static readonly (string Label, int Values)[] RequestFields =
+    [
+        ("Id", 1), ("Caller", 0), ("Asked", 1), ("Side", 1), ("HA", 1), ("InFlipLimits", 1), ("InAllowance", 1),
+        ("Result", 1), ("Why", 1)
+    ];
+
+    private static readonly (string Label, int Values)[] ResultFields =
+        [("Id", 1), ("From", 1), ("To", 1), ("Seconds", 1), ("Ended", 1)];
+
+    private static readonly (string Label, int Values)[] SyncFields =
+        [("Before", 1), ("Kept", 1), ("Axis1", 1), ("Axis2", 1)];
+
+    private static readonly (string Label, int Values)[] ChangedFields =
+        [("From", 1), ("To", 1), ("Axis2", 1), ("Slewing", 1), ("Slew", 1)];
+
+    private static readonly (string Label, int Values)[] HeadroomFields = [("Minutes", 1), ("Stage", 1), ("Action", 1)];
 
     // The notes of a mount, each kind of line read back by its labels. A motion writes from a thread of its own.
     private sealed class Log
@@ -56,7 +77,10 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
                 .Where(line => kind is null || line["Kind"] == kind)];
 
         public Dictionary<string, string>[] Mismatches() =>
-            [.. Notes(Mismatch).Select(note => Read(note.Message, MismatchFields))];
+            Lines(Mismatch, MismatchFields);
+
+        public Dictionary<string, string>[] Lines(string method, (string Label, int Values)[] fields) =>
+            [.. Notes(method).Select(note => Read(note.Message, fields))];
     }
 
     // Every label must be there, in its order and with its number of values. A caller may be of one or two.
@@ -639,7 +663,7 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
 
         IsAskedSentAndFlipped(h, target);
 
-        tried.ShouldBe([Decision, Decision, Mismatch, Decision]);
+        tried.ShouldBe([Decision, Decision, Mismatch, Request, Decision, Result]);
         log.Notes(Decision).ShouldBeEmpty();
     }
 
@@ -661,6 +685,297 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         h.Faults.ShouldBeEmpty();
     }
 
+    // ---- Flips -------------------------------------------------------------------------------------------
+
+    [Fact]
+    public void A_flip_request_and_its_result_share_an_id()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            var (h, _, log) = UpWestOfTheMeridian(latitude: latitude);
+            using var disposing = h;
+            var from = h.Layer.SideOfPier;
+
+            using (Caller.Named("Ascom|7")) h.Layer.SideOfPier = Other(from);
+            h.WaitWhileSlewing();
+
+            var request = log.Lines(Request, RequestFields).ShouldHaveSingleItem();
+            var result = log.Lines(Result, ResultFields).ShouldHaveSingleItem();
+            output.WriteLine(log.Notes(Request)[0].Message);
+            output.WriteLine(log.Notes(Result)[0].Message);
+            request["Caller"].ShouldBe("Ascom|7");
+            result["Id"].ShouldBe(request["Id"]);
+            log.Decisions("Flip").ShouldHaveSingleItem()["Id"].ShouldBe(request["Id"]);
+            (result["From"], result["To"]).ShouldBe((Name(from), Name(Other(from))));
+            result["Ended"].ShouldBe("completed");
+            Number(result["Seconds"]).ShouldBeGreaterThan(1);
+            log.Notes(Result)[0].Level.ShouldBe(NoteLevel.Information);
+        }
+    }
+
+    [Theory]
+    [InlineData("Flip")]
+    [InlineData("NoChange")]
+    [InlineData("Refused")]
+    public void A_write_of_SideOfPier_says_what_came_of_it(string result)
+    {
+        foreach (var latitude in Latitudes)
+        {
+            using var h = Harness(GotoSide.KeepCurrent, latitude);
+            // Past the west limit of 15 degrees: the allowance is for a mount with its counterweight up.
+            const double hourAngle = 18.0 / 15;
+            Stand(h, result == "Refused" ? Normal(h, hourAngle) : Up(h, hourAngle));
+            var log = new Log(h);
+            var from = h.Layer.SideOfPier;
+            var asked = result == "NoChange" ? from : Other(from);
+
+            var refused = Record.Exception(() => h.Layer.SideOfPier = asked);
+            h.WaitWhileSlewing();
+
+            (refused is not null).ShouldBe(result == "Refused");
+            var line = log.Lines(Request, RequestFields).ShouldHaveSingleItem();
+            output.WriteLine(log.Notes(Request)[0].Message);
+            log.Notes(Request)[0].Level.ShouldBe(NoteLevel.Information);
+            line["Result"].ShouldBe(result);
+            line["Why"].ShouldBe(refused?.Message ?? "");
+            (line["Asked"], line["Side"]).ShouldBe((Name(asked), Name(from)));
+            Number(line["HA"]).ShouldBe(hourAngle, 0.001);
+            (line["InFlipLimits"], line["InAllowance"]).ShouldBe(("False", $"{result != "Refused"}"));
+            log.Notes(Result).Length.ShouldBe(result == "Flip" ? 1 : 0);
+        }
+    }
+
+    [Theory]
+    [InlineData("aborted")]
+    [InlineData("fault")]
+    [InlineData("limit")]
+    public async Task A_flip_that_was_aborted_or_stopped_is_a_warning(string how)
+    {
+        using var h = Harness(GotoSide.KeepCurrent, 44, trackingLimit: 0);
+        // Over in the mount's settle time the meridian limit is passed, if the flip is to end counterweight up.
+        Stand(h, how == "limit" ? Normal(h, 14.7 / 15) : Up(h, 3.0 / 15));
+        var log = new Log(h);
+        var from = h.Layer.SideOfPier;
+        if (how == "limit")
+        {
+            h.Layer.SlewSettleTime = TimeSpan.FromSeconds(100);
+            h.Layer.SideOfPier = Other(from);
+            h.WaitWhileSlewing();
+        }
+        else
+        {
+            await StoppedOnceOver(h, from, log,
+                how == "fault" ? () => h.Layer.ReportFault("Lost") : h.Layer.AbortSlew);
+        }
+
+        var line = log.Lines(Result, ResultFields).ShouldHaveSingleItem();
+        output.WriteLine(log.Notes(Result)[0].Message);
+        log.Notes(Result)[0].Level.ShouldBe(NoteLevel.Warning);
+        line["Ended"].ShouldBe(how);
+        line["Id"].ShouldBe(log.Lines(Request, RequestFields).ShouldHaveSingleItem()["Id"]);
+        (line["From"], line["To"]).ShouldBe((Name(from), Name(Other(from))));
+    }
+
+    // A flip that is polled as it goes, held once a poll has seen it on the other side, and stopped there.
+    private static async Task StoppedOnceOver(LayerHarness h, PierSide from, Log log, Action stop)
+    {
+        using var over = new ManualResetEventSlim();
+        h.OnPause = _ =>
+        {
+            if (over.IsSet) return;
+            Poll(h);
+            if (h.Layer.SideOfPier == from) return;
+            h.Run.Reset();
+            over.Set();
+        };
+        h.Layer.SideOfPier = Other(from);
+        over.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the flip never came to the other side");
+
+        var stopping = Task.Run(stop);
+        SpinWait.SpinUntil(() => log.Notes(Result).Length > 0, TimeSpan.FromSeconds(30)).ShouldBeTrue("no result");
+        // The stop then waits for the axes, for which the clock must run again.
+        h.Run.Set();
+        await stopping.WaitAsync(TimeSpan.FromSeconds(30));
+    }
+
+    // One poll of the server's.
+    private static void Poll(LayerHarness h)
+    {
+        var sent = h.Clock.GetTimestamp();
+        h.Layer.Update(h.Position(), sent);
+    }
+
+    // ---- Syncs and a changed side ------------------------------------------------------------------------
+
+    // From 2 degrees east to 3 west, under the option by which a GoTo there would change side.
+    [Fact]
+    public void A_sync_says_the_side_it_kept_and_how_far_each_axis_moved()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            using var h = Harness(GotoSide.Normal, latitude);
+            Stand(h, Normal(h, -2.0 / 15));
+            var log = new Log(h);
+            var side = Name(h.Layer.SideOfPier);
+            var before = h.Position();
+
+            h.Layer.SyncToCoordinates(At(h, 3.0 / 15, 21));
+
+            var after = h.Position();
+            var line = log.Lines("SyncSide", SyncFields).ShouldHaveSingleItem();
+            output.WriteLine(log.Notes("SyncSide")[0].Message);
+            (line["Before"], line["Kept"]).ShouldBe((side, side));
+            Name(h.Layer.SideOfPier).ShouldBe(side);
+            Math.Abs(Number(line["Axis1"])).ShouldBe(5, 0.01);
+            Number(line["Axis1"]).ShouldBe(after.Axis1Degrees - before.Axis1Degrees, 0.05);
+            Math.Abs(Number(line["Axis2"])).ShouldBe(1, 0.01);
+            Number(line["Axis2"]).ShouldBe(after.Axis2Degrees - before.Axis2Degrees, 0.01);
+        }
+    }
+
+    [Fact]
+    public void A_changed_side_is_written_with_GSServers_line_still_beside_it()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            var (h, _, log) = UpWestOfTheMeridian(latitude: latitude);
+            using var disposing = h;
+            var (from, up) = (h.Layer.SideOfPier, h.Position());
+            h.OnPause = _ => Poll(h);
+
+            h.Layer.SideOfPier = Other(from);
+            h.WaitWhileSlewing();
+            h.OnPause = null;
+            // And back with no slew: the mount is told that it is there.
+            h.Layer.ReSyncToPark(up);
+            h.Clock.Advance(0.5);
+            Poll(h);
+
+            var lines = log.Lines(Changed, ChangedFields);
+            foreach (var note in log.Notes(Changed)) output.WriteLine(note.Message);
+            lines.Select(line => (line["From"], line["To"])).ShouldBe(
+                [(Name(from), Name(Other(from))), (Name(Other(from)), Name(from))]);
+            (lines[0]["Slewing"], lines[0]["Slew"]).ShouldBe(("True", log.Decisions("Flip")[0]["Id"]));
+            (lines[1]["Slewing"], lines[1]["Slew"]).ShouldBe(("False", ""));
+            Number(lines[1]["Axis2"]).ShouldBe(up.Axis2Degrees, 0.001);
+            // The first look at the mount is no change, but has always had GSServer's line.
+            log.Notes("set_IsSideOfPier").Select(note => note.Message.Split('|')[0])
+                .ShouldBe([Name(from), Name(Other(from)), Name(from)]);
+        }
+    }
+
+    // ---- The way to the meridian limit -------------------------------------------------------------------
+
+    // Tracking, counterweight up, this many minutes short of the limit, which is 15 degrees west.
+    private static void StandShortOfTheLimit(LayerHarness h, double minutes) =>
+        Stand(h, Up(h, (15 - minutes * 60 * 15.041 / 3600) / 15));
+
+    [Fact]
+    public void The_headroom_is_written_as_it_passes_the_margin_five_minutes_and_the_limit()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            using var h = Harness(GotoSide.KeepCurrent, latitude, trackingLimit: 0);
+            var log = new Log(h);
+            StandShortOfTheLimit(h, 11);
+
+            h.Elapse(12 * 60, 5);
+
+            foreach (var note in log.Notes(Headroom)) output.WriteLine(note.Message);
+            var lines = log.Lines(Headroom, HeadroomFields);
+            lines.Select(line => line["Stage"]).ShouldBe(["Margin", "FiveMinutes", "Limit"]);
+            lines.ShouldAllBe(line => line["Action"] == "StopTracking");
+            Number(lines[0]["Minutes"]).ShouldBe(9.95, 0.051);
+            Number(lines[1]["Minutes"]).ShouldBe(4.95, 0.051);
+            Number(lines[2]["Minutes"]).ShouldBe(0);
+            log.Notes(Headroom).Select(note => note.Level)
+                .ShouldBe([NoteLevel.Information, NoteLevel.Information, NoteLevel.Warning]);
+            h.Faults.ShouldHaveSingleItem();
+
+            // Back above five minutes only: that stage is passed anew, and the margin is not.
+            StandShortOfTheLimit(h, 7);
+            h.Elapse(3 * 60, 5);
+            log.Lines(Headroom, HeadroomFields).Skip(3).Select(line => line["Stage"]).ShouldBe(["FiveMinutes"]);
+
+            // Seconds above it, as a small correction may take it, is not above it.
+            StandShortOfTheLimit(h, 5.2);
+            h.Elapse(60, 5);
+            log.Notes(Headroom).Length.ShouldBe(4);
+        }
+    }
+
+    [Fact]
+    public void A_GoTo_that_ends_within_five_minutes_of_the_limit_that_stopped_the_mount_is_told_of()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            using var h = Harness(GotoSide.KeepCurrent, latitude, margin: 0, trackingLimit: 0);
+            var log = new Log(h);
+            string[] Stages() => [.. log.Lines(Headroom, HeadroomFields).Select(line => line["Stage"])];
+            void GoToShortOfTheLimit(double minutes)
+            {
+                h.Layer.Tracking = true;
+                h.Layer.SlewToCoordinates(At(h, (15 - minutes * 60 * 15.041 / 3600) / 15));
+                Letter(h).ShouldBe('U');
+                h.Elapse(60, 5);
+            }
+            StandShortOfTheLimit(h, 1);
+            h.Elapse(120, 5);
+            Stages().ShouldBe(["FiveMinutes", "Limit"]);
+
+            GoToShortOfTheLimit(4);
+            Stages().ShouldBe(["FiveMinutes", "Limit", "FiveMinutes"]);
+
+            // Above every stage there is nothing to tell of.
+            GoToShortOfTheLimit(8);
+            Stages().Length.ShouldBe(3);
+        }
+    }
+
+    [Fact]
+    public void With_limits_off_no_headroom_is_written()
+    {
+        using var h = Harness(GotoSide.KeepCurrent, 44, trackingLimit: 0, more: o => o with { LimitsOn = false });
+        var log = new Log(h);
+        StandShortOfTheLimit(h, 11);
+
+        h.Elapse(12 * 60, 5);
+
+        // Past where all three would have been.
+        h.Layer.Tracking.ShouldBeTrue();
+        h.Geometry.DegreesAheadToHourAngleLimit(h.Position().Axis1Degrees, 0).ShouldBeLessThan(0);
+        log.Notes(Headroom).ShouldBeEmpty();
+    }
+
+    // ---- The settings ------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task The_line_of_settings_changed_during_a_slew_is_written_when_they_are_taken_up()
+    {
+        var (h, target, log) = UpWestOfTheMeridian();
+        using var _ = h;
+        using var held = new ManualResetEventSlim();
+        h.OnPause = _ =>
+        {
+            h.Run.Reset();
+            held.Set();
+        };
+        var slew = h.Layer.SlewToCoordinatesAsync(target);
+        held.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the slew never waited");
+
+        h.Layer.Reconfigure(h.Layer.Options with { TrackingLimitMarginMinutes = 20 });
+        h.Layer.NoteSideSettings("Roof");
+        h.Layer.Options.TrackingLimitMarginMinutes.ShouldBe(10, "the slew did not hold the change back");
+        h.OnPause = null;
+        h.Run.Set();
+        await slew.WaitAsync(TimeSpan.FromSeconds(30));
+        h.Layer.Update();
+
+        var line = log.Notes("GotoSideSettings").ShouldHaveSingleItem().Message;
+        line.ShouldContain("|Margin|20.0000|");
+        line.ShouldContain("|Park|Roof|");
+    }
+
     // ---- What writes nothing -----------------------------------------------------------------------------
 
     [Fact]
@@ -670,6 +985,7 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         using var _ = h;
 
         h.Layer.SlewProblem(target).ShouldBeNull();
+        h.Layer.PreviewSlew(target).Side.ShouldBe(h.Layer.SideOfPier);
         h.Layer.DestinationSideOfPier(target, GotoSide.KeepCurrent).ShouldBe(h.Layer.SideOfPier);
         h.Layer.CanFlipSideOfPier(h.Position()).ShouldBeTrue();
 

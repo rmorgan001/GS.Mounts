@@ -72,10 +72,18 @@ public sealed class PointingLayer : IDisposable
 
         public bool IsAutoHome => Progress is not null;
         public bool IsFlip { get; init; }
+        // It is a GoTo or a flip that takes the mount to the other side of the pier.
+        public bool TurnsOver { get; init; }
         // Who asked for it, for the log.
         public string Asked { get; } = Caller.Now;
         // What the log is to say, given the mount angles it ended at, once it has got there.
         public Action<AxisPosition>? Arrived { get; init; }
+        // The number the log gives it, if it is a GoTo or a flip.
+        public long? SideId { get; init; }
+        // What the log is to say of its end, however that comes, given the mount angles then if they are known.
+        public Action<FlipEnd, AxisPosition?>? Over { get; init; }
+        // It is ended by a fault from outside, and not by a command.
+        public volatile bool Faulted;
         public Task Task { get; set; } = Task.CompletedTask;
         // It did not end when asked, and was let go of: nothing it says from then on reaches the mount.
         public volatile bool LetGo;
@@ -164,7 +172,6 @@ public sealed class PointingLayer : IDisposable
     private int _stopping;
     private TimeSpan _settleTime;
     private TimeSpan _refreshAfter;
-    private LimitExcess _moveExcess;
     // Where a limit just reached wants the mount parked, until it has been asked to.
     private ParkAtLimit? _limitPark;
     // A park asked for by a limit is dropped if any stop overlaps or follows the look that found the limit: the
@@ -185,6 +192,14 @@ public sealed class PointingLayer : IDisposable
     private volatile AutoHomeOutcome? _autoHomeOutcome;
     private bool _limitAlarm;
     private PierSide _sideNoted = PierSide.Unknown;
+    // The name of the park position selected, and that the line of the settings waits for options to be taken up. Under
+    // _apply.
+    private string? _parkName;
+    private bool _sideSettingsOwed;
+    // The line that no flip has been asked for is written, and it is still so. Under _apply.
+    private bool _flipOverdue;
+    // A sync has tracking off for the moment it takes, and puts it back.
+    private volatile bool _syncTracks;
 
     private readonly struct Stopping : IDisposable
     {
@@ -249,6 +264,7 @@ public sealed class PointingLayer : IDisposable
             TargetRefracted = _options is { EquatorialSystem: EquatorialSystem.J2000, Refraction: true },
             ByHand = _syncByHand,
         });
+        _sync.Applied = (from, to) => Attempted(() => _sides.Synced(from, to));
         _parkPosition = options.ParkPosition;
         _guideRateRa = options.GuideRateRightAscensionDegreesPerSecond;
         _guideRateDec = options.GuideRateDeclinationDegreesPerSecond;
@@ -388,6 +404,7 @@ public sealed class PointingLayer : IDisposable
                 var old = _options;
                 _options = next;
                 _geometry.Use(next.Geometry);
+                WriteSideSettings();
                 _sync.LimitDegrees = next.SyncLimitDegrees;
                 _sync.NoSyncPastMeridian = next.NoSyncPastMeridian;
                 if (next.ParkPosition != old.ParkPosition) _parkPosition = next.ParkPosition;
@@ -405,6 +422,29 @@ public sealed class PointingLayer : IDisposable
         {
             _commands.Exit();
         }
+    }
+
+    /// <summary>
+    /// Has the log told the settings that the side of the pier is chosen by. Where changed options still wait for the
+    /// mount to be at rest, the line waits with them: it is of those in use.
+    /// </summary>
+    /// <param name="parkName">The name of the park position selected; null for the built-in one.</param>
+    public void NoteSideSettings(string? parkName)
+    {
+        lock (_apply)
+        {
+            _parkName = parkName;
+            _sideSettingsOwed = true;
+            if (Volatile.Read(ref _next) is null) WriteSideSettings();
+        }
+    }
+
+    // Called with _apply held.
+    private void WriteSideSettings()
+    {
+        if (!_sideSettingsOwed) return;
+        _sideSettingsOwed = false;
+        Attempted(() => _sides.Settings(_options, _parkName));
     }
 
     private bool AltAz => _options.Geometry.Mode == AlignmentMode.AltAz;
@@ -481,6 +521,39 @@ public sealed class PointingLayer : IDisposable
             : null;
         return new MeridianReading(hourAngle, geometry.HourAngleLimitEastDegrees, geometry.HourAngleLimitWestDegrees,
             seconds, action);
+    }
+
+    /// <summary>
+    /// The minutes left before the meridian limit, where a German mount tracks by itself with the counterweight up past
+    /// the meridian, that limit acts, and fewer are left than the margin the user has set; otherwise null. They are the
+    /// minutes of the log's <c>MeridianHeadroom</c>. Waits for nothing.
+    /// </summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public double? FlipOverdueMinutes(AxisPosition measured) => FlipOverdue(measured, begun: false);
+
+    /// <summary>
+    /// Whether what <see cref="FlipOverdueMinutes"/> has once told of is still so. A sync, a move by command or a GoTo
+    /// that keeps the side does not end it by itself, nor does a correction that takes the mount a few seconds back
+    /// over the margin; a flip or a GoTo to the other side ends it as it sets out. Waits for nothing.
+    /// </summary>
+    /// <param name="measured">A position already measured: the mount is asked nothing.</param>
+    public bool FlipStaysOverdue(AxisPosition measured) => FlipOverdue(measured, begun: true) is not null;
+
+    private double? FlipOverdue(AxisPosition at, bool begun)
+    {
+        var options = _options;
+        var margin = options.TrackingLimitMarginMinutes;
+        var motion = _motion;
+        var tracks = begun
+            ? (_tracking || _syncTracks) && motion is not { TurnsOver: true }
+            : TrackingByItself && motion is null;
+        // Up this near to the western limit is up past the meridian: on the other side of it, half a turn is left.
+        if (!tracks || _parking.AtPark || margin <= 0 || !_geometry.IsCounterweightUp(at)
+            || _sides.MinutesLeft(at, LimitsOf(new GotoSideChoice())) is not { } minutes) return null;
+        // It does not begin at the limit, which has a notice of its own.
+        return begun
+            ? minutes < margin + GotoSideLog.AboveMinutes ? minutes : null
+            : minutes > 0 && minutes < margin ? minutes : null;
     }
 
     // When a pulse last arrived from each direction, and last found tracking off.
@@ -824,6 +897,7 @@ public sealed class PointingLayer : IDisposable
         {
             _pastLimit = false;
             Look(looked, lookedAt);
+            NoteFlipOverdue(looked);
             return null;
         }
         var moving = MovingByCommand;
@@ -842,6 +916,7 @@ public sealed class PointingLayer : IDisposable
             // being moved cannot be given that long.
             var doubted = passed is not null && !moving && !_pastLimit;
             _pastLimit = doubted;
+            if (!moving && passed is null) NoteHeadroom(at, _options.MeridianPark, stopped: false);
             if (passed is { } limit && !doubted)
             {
                 NoteLimit(limit, park);
@@ -863,10 +938,12 @@ public sealed class PointingLayer : IDisposable
                 _limitLog.Stopped(new LimitStop(limit, at, _limitLog.Last, cause, rate1, rate2,
                     byTracking ? trackingBy : Movers(rate1, movedBy1, rate2, movedBy2),
                     halting ? null : park?.Name, _options, sent));
+                if (!moving && limit == LimitKind.HourAngleWest)
+                    NoteHeadroom(at, halting ? null : park, stopped: true);
                 lookedAt ??= sent;
             }
             else if (passed is null)
-                (_moveExcess, _movedFrom) = (excess, at);
+                _movedFrom = at;
         }
         else
             _pastLimit = false;
@@ -878,6 +955,8 @@ public sealed class PointingLayer : IDisposable
             else
                 foreach (var axis in BothAxes.Where(a => _unsent[(int)a])) Send(axis);
         }
+        // After any stop.
+        NoteFlipOverdue(looked);
         return fault;
     }
 
@@ -943,7 +1022,12 @@ public sealed class PointingLayer : IDisposable
     public void ReportFault(string message, FaultKind kind = FaultKind.Other)
     {
         string fault;
-        _motion?.Cancel.Cancel();
+        if (_motion is { } motion)
+        {
+            // One already told to stop was ended by that.
+            if (!motion.Cancel.IsCancellationRequested) motion.Faulted = true;
+            motion.Cancel.Cancel();
+        }
         lock (_commands)
         {
             if (Tracking) _faultStoppedTracking = true;
@@ -1299,28 +1383,57 @@ public sealed class PointingLayer : IDisposable
     /// <see cref="SlewToCoordinatesAsync(EquatorialCoordinates)"/> makes before it moves, made without moving: the
     /// limits, a flip zone and a target below the horizon limit all show here.
     /// </summary>
-    public string? SlewProblem(EquatorialCoordinates target)
+    public string? SlewProblem(EquatorialCoordinates target) => PreviewSlew(target).Problem;
+
+    /// <summary>
+    /// What a slew to these coordinates would do now: the side of the pier it would end on and why, or why it would be
+    /// refused. Nothing moves, and the log is told nothing.
+    /// </summary>
+    /// <param name="target">The coordinates, as a slew is given them.</param>
+    /// <param name="side">A rule of the caller's for the side; null for the mount's setting.</param>
+    /// <param name="measured">
+    /// A position already measured, so that the mount is asked nothing; null to ask it, as a slew does.
+    /// </param>
+    public SlewPreview PreviewSlew(
+        EquatorialCoordinates target, GotoSide? side = null, AxisPosition? measured = null)
     {
         try
         {
-            if (!Can.CanSlewAsync) return "This mount cannot slew to coordinates";
+            if (!Can.CanSlewAsync) return SlewPreview.Refused("This mount cannot slew to coordinates");
             InRange(target.RightAscensionHours, 0, 24, "RightAscension");
             InRange(target.DeclinationDegrees, -90, 90, "Declination");
             lock (_commands)
             {
                 RequireIdle(nameof(SlewToCoordinatesAsync));
-                if (!_tracking) return "Tracking must be on to slew to coordinates";
+                if (!_tracking) return SlewPreview.Refused("Tracking must be on to slew to coordinates");
+                var choice = GotoChoice(side);
                 var goal = SlewGoal.Equatorial(
-                    _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, GotoChoice(null));
-                RequireReachable(goal);
+                    _geometry, ToTopocentric(target), Lst, SlewHorizon, forceFlip: false, choice);
+                RequireReachable(goal, measured);
+                return Preview(goal.Choice!, LimitsOf(choice));
             }
-            return null;
         }
         catch (Exception e) when (e is SlewException or InvalidOperationException or ObjectDisposedException
                                       or RangeException)
         {
-            return e.Message;
+            return SlewPreview.Refused(e.Message);
         }
+    }
+
+    // The minutes are counted as the log and the limit gauge count them.
+    private SlewPreview Preview(SlewChoice choice, SideLimits limits)
+    {
+        var decision = choice.Decision;
+        var there = decision.Target;
+        var german = _geometry.Options.Mode == AlignmentMode.GermanPolar;
+        double? minutes = german && limits.LimitActs && limits.DegreesPerMinute > 0
+            ? _geometry.DegreesAheadToHourAngleLimit(there.Axis1Degrees, limits.AllowanceDegrees)
+              / limits.DegreesPerMinute
+            : null;
+        return new SlewPreview(
+            null, AltAz ? PierSide.Unknown : _geometry.SideOfPier(_geometry.MountToApp(there)),
+            _geometry.IsCounterweightUp(there), decision.Reason, decision.Guarded, minutes,
+            _geometry.TurnsOver(choice.From, there));
     }
 
     // How a GoTo has its side of the pier chosen: by a rule of the caller's, or by the mount's setting and with the
@@ -1387,9 +1500,9 @@ public sealed class PointingLayer : IDisposable
     private static SlewException Unreachable(LimitKind? kind) =>
         new(SlewFailure.Unreachable, LimitWords.Unreachable(kind));
 
-    private void RequireReachable(SlewGoal goal)
+    private void RequireReachable(SlewGoal goal, AxisPosition? measured = null)
     {
-        var target = goal.At(Now(), _position(), first: true) ?? throw Unreachable(goal.Refused);
+        var target = goal.At(Now(), measured ?? _position(), first: true) ?? throw Unreachable(goal.Refused);
         // An altazimuth solution is not limited by the geometry, so its travel is checked here.
         if (AltAz && _geometry.AxisPassed(target) is { } passed) throw Unreachable(passed);
     }
@@ -1399,16 +1512,21 @@ public sealed class PointingLayer : IDisposable
     private Task Slew(SlewState state, SlewGoal goal, EquatorialCoordinates? target, SideRequest? side = null)
     {
         var started = new TaskCompletionSource();
+        var begun = _time.GetTimestamp();
+        var accepted = goal.Choice;
         var motion = new Motion(state, target)
         {
-            Aim = at => goal.At(Now(), at, first: true), IsFlip = side?.Kind == SideKind.Flip,
+            Aim = at => goal.At(Now(), at, first: true), IsFlip = side?.Kind == SideKind.Flip, SideId = side?.Id,
+            TurnsOver = accepted is not null && _geometry.TurnsOver(accepted.From, accepted.Decision.Target),
+            Over = side is { Kind: SideKind.Flip }
+                ? (how, at) => _sides.FlipEnded(side, how, at, _time.GetElapsedTime(begun))
+                : null,
             Arrived = at =>
             {
                 if (side is not null && goal.Decision is { } decision)
                     _sides.Ended(side, decision.Reason, at, _planner.Precision(Axis.Axis2));
             }
         };
-        var accepted = goal.Choice;
         var task = Begin(motion, token =>
         {
             var noted = false;
@@ -1594,20 +1712,61 @@ public sealed class PointingLayer : IDisposable
                 throw new ArgumentOutOfRangeException(nameof(SideOfPier), value, "The side must be east or west");
             lock (_commands)
             {
-                RequireIdle(nameof(SideOfPier));
-                var current = _position();
-                var app = _geometry.MountToApp(current);
-                if (_geometry.SideOfPier(app) == value) return;
-                if (!MayFlipFrom(current))
-                    throw new InvalidOperationException(LimitWords.FlipRefused(value, _geometry.FlipLimit(current)));
+                AxisPosition? from = null;
+                (SlewGoal Goal, EquatorialCoordinates Pointing) flip;
+                try
+                {
+                    RequireIdle(nameof(SideOfPier));
+                    var current = _position();
+                    from = current;
+                    var app = _geometry.MountToApp(current);
+                    if (_geometry.SideOfPier(app) == value)
+                    {
+                        NoteRequest(value, current, FlipAnswer.NoChange);
+                        return;
+                    }
+                    if (!MayFlipFrom(current))
+                        throw new InvalidOperationException(
+                            LimitWords.FlipRefused(value, _geometry.FlipLimit(current)));
 
-                var (goal, pointing, flipped) = FlipFrom(app, current);
-                if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
-                    throw new InvalidOperationException($"SideOfPier: {value} cannot be reached from here");
-                Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, goal, _tracking ? pointing : null,
-                    _sides.Begin(SideKind.Flip, LimitsOf(new GotoSideChoice())));
+                    var (goal, pointing, flipped) = FlipFrom(app, current);
+                    if (flipped is not { } there || _geometry.SideOfPier(_geometry.MountToApp(there)) != value)
+                        throw new InvalidOperationException($"SideOfPier: {value} cannot be reached from here");
+                    flip = (goal, pointing);
+                }
+                catch (Exception e) when (!_closed)
+                {
+                    // One refused before it was looked at stands where it was last seen: the mount is not asked.
+                    NoteRequest(value, from ?? LastSeen(), FlipAnswer.Refused, e.Message);
+                    throw;
+                }
+                var request = NoteRequest(value, from, FlipAnswer.Flip);
+                try
+                {
+                    Slew(_tracking ? SlewState.RaDec : SlewState.AltAz, flip.Goal, _tracking ? flip.Pointing : null,
+                        request);
+                }
+                catch
+                {
+                    // One that never set out has nobody else to tell of its end.
+                    Attempted(() => _sides.FlipEnded(request, FlipEnd.Fault, LastSeen(), TimeSpan.Zero));
+                    throw;
+                }
             }
         }
+    }
+
+    private SideRequest NoteRequest(PierSide asked, AxisPosition? from, FlipAnswer answer, string why = "")
+    {
+        var request = _sides.Begin(SideKind.Flip, LimitsOf(new GotoSideChoice()), from: from);
+        Attempted(() => _sides.Requested(request, asked, answer, why));
+        return request;
+    }
+
+    // Where the last look at the mount found it, without asking it.
+    private AxisPosition? LastSeen()
+    {
+        lock (_apply) return _limitLog.Last?.At;
     }
 
     /// <summary>
@@ -1753,10 +1912,7 @@ public sealed class PointingLayer : IDisposable
             lock (_apply)
             {
                 if (!MovingByCommand)
-                {
-                    var from = _position();
-                    (_moveExcess, _movedFrom) = (Measure(from, tracking: false), from);
-                }
+                    _movedFrom = _position();
             }
             Commanding(() =>
             {
@@ -1831,11 +1987,19 @@ public sealed class PointingLayer : IDisposable
                         && (Math.Abs(degrees - from) > 180 || Math.Abs(degrees) > 360);
             // No limit is the reason for that, so none is named.
             if (wound) throw Unreachable(null);
-            if ((_geometry.AxisPassed(target)
+            // The axis that stays where it is does not count: it may stand past its own limit.
+            if ((_geometry.AxisPassed(target, axis)
                  ?? Measure(target, tracking: false).WorseThan(Measure(current, tracking: false))) is { } limit)
                 throw Unreachable(limit);
             ApplyTracking(false);
-            return Slew(SlewState.MoveAxis, SlewGoal.Axes(target), null);
+            // The other axis, if it was turning, is held where it stops, and not sent back to an angle it has left,
+            // unless it coasted further past a limit than was judged here.
+            return Slew(SlewState.MoveAxis, SlewGoal.AxesFromRest(target, rested =>
+            {
+                var held = With(rested, axis, degrees);
+                var further = Measure(held, tracking: false).WorseThan(Measure(target, tracking: false)) is not null;
+                return further ? target : held;
+            }), null);
         }
     }
 
@@ -2247,6 +2411,7 @@ public sealed class PointingLayer : IDisposable
             RequireStill(name);
             var wasTracking = _tracking;
             _syncByHand = byHand;
+            _syncTracks = wasTracking;
             try
             {
                 _sync.ToEquatorial(ToTopocentric(position), SiderealTimeHours, position);
@@ -2258,6 +2423,10 @@ public sealed class PointingLayer : IDisposable
                 lock (_apply) fault = StopWithFault($"A sync failed and tracking was left off: {e.Message}");
                 Report(fault);
                 throw;
+            }
+            finally
+            {
+                _syncTracks = false;
             }
             PositionsChanged();
             (_targetRa, _targetDec) = (position.RightAscensionHours, position.DeclinationDegrees);
@@ -2514,15 +2683,17 @@ public sealed class PointingLayer : IDisposable
         {
             if (motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
                 NoteWords("GoToAsync", "GoTo cancelled by command", NoteLevel.Warning);
+            NoteOver(motion, FlipEnd.Aborted, null);
             // Whoever cancelled it sees to the rest.
             throw;
         }
         catch (Exception e)
         {
+            AxisPosition? failedAt = null;
             if (motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
             {
                 NoteWords("GoToAsync", "GoTo failed, axes stopped", NoteLevel.Warning);
-                NoteFinished(motion, 1);
+                failedAt = NoteFinished(motion, 1);
             }
             try
             {
@@ -2534,17 +2705,29 @@ public sealed class PointingLayer : IDisposable
             {
                 // Whatever a listener throws goes on to whoever waits for the slew. A motion left set would keep the
                 // limits from being watched.
-                Finish(motion, e);
+                Finish(motion, e, failedAt);
+                // For one that was ended by something else, which Finish leaves alone.
+                NoteOver(motion, EndOf(e), failedAt);
             }
             throw;
         }
+        AxisPosition? endedAt = null;
         if (!motion.Cancel.IsCancellationRequested && motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
-            NoteFinished(motion, 0);
-        Finish(motion, null);
+            endedAt = NoteFinished(motion, 0);
+        Finish(motion, null, endedAt);
+        NoteOver(motion, FlipEnd.Completed, endedAt);
     }
 
-    // Restores tracking before Slewing turns false. A cancelled motion is left to whoever cancelled it.
-    private void Finish(Motion motion, Exception? error)
+    private static FlipEnd EndOf(Exception? error) => error switch
+    {
+        null => FlipEnd.Completed,
+        LimitPassedException => FlipEnd.Limit,
+        _ => FlipEnd.Fault
+    };
+
+    // Restores tracking before Slewing turns false. A cancelled motion is left to whoever cancelled it. "at" is where
+    // the motion ended, if that is known, for the log.
+    private void Finish(Motion motion, Exception? error, AxisPosition? at)
     {
         string? fault = null;
         lock (_apply)
@@ -2576,8 +2759,10 @@ public sealed class PointingLayer : IDisposable
             }
             finally
             {
-                // Before the mount stops counting as slewing.
+                // Before the mount stops counting as slewing. The line comes after any stop, which it must not hold up.
                 MarkSettled();
+                NoteOver(motion, EndOf(error), at);
+                if (error is null && motion.SideId is not null) _sides.Arrived();
                 _motion = null;
             }
         }
@@ -2601,6 +2786,7 @@ public sealed class PointingLayer : IDisposable
                 System.Diagnostics.Trace.TraceError("A motion did not end within {0}; let go of", _options.MotionEndLimit);
                 NoteWords("EndMotion", $"The motion did not end within {_options.MotionEndLimit.TotalSeconds:0.#} s; let go of",
                     NoteLevel.Warning);
+                NoteOver(motion, FlipEnd.Aborted, null);
             }
         }
         catch (AggregateException)
@@ -2863,8 +3049,7 @@ public sealed class PointingLayer : IDisposable
     private (LimitKind? Passed, LimitPark? Park) Reached(LimitExcess excess)
     {
         LimitKind? meridian = excess.HourAngle > _options.TrackingLimitDegrees ? excess.HourAngleKind
-            : excess.Axis > 0 ? excess.AxisKind
-            : null;
+            : excess.AxisKind;
         if (_options.MeridianAction == LimitAction.Nothing) meridian = null;
         LimitKind? horizon =
             excess.Horizon > 0 && _options.HorizonAction != LimitAction.Nothing ? LimitKind.Horizon : null;
@@ -2965,8 +3150,47 @@ public sealed class PointingLayer : IDisposable
         if (Noted is null) return;
         var side = _geometry.SideOfPier(_geometry.MountToApp(at));
         if (side == _sideNoted) return;
+        var before = _sideNoted;
         _sideNoted = side;
         Note("set_IsSideOfPier", $"pier{side}|{at.Axis2Degrees}");
+        // The first look at the mount is no change.
+        if (before != PierSide.Unknown) Attempted(() => _sides.Changed(before, at, Slewing, _motion?.SideId));
+    }
+
+    // The minutes to the meridian limit of a mount that tracks by itself. "park" is where the limit parks it. Called
+    // with _apply held.
+    private void NoteHeadroom(AxisPosition at, LimitPark? park, bool stopped)
+    {
+        // With nowhere to park, a limit that is to park the mount only stops it.
+        var action = _options.MeridianAction == LimitAction.Park && park is not null
+            ? LimitAction.Park
+            : LimitAction.StopTracking;
+        Attempted(() => _sides.Headroom(
+            at, LimitsOf(new GotoSideChoice()), _options.TrackingLimitMarginMinutes, action, stopped));
+    }
+
+    // Has the log told, once for as long as it is so, that the limit is near and no flip has been asked for. With no
+    // position nothing is known but that a mount which does not track is over it. Called with _apply held.
+    private void NoteFlipOverdue(AxisPosition? looked) => Attempted(() =>
+    {
+        if (looked is not { } at)
+        {
+            _flipOverdue &= _tracking || _syncTracks;
+            return;
+        }
+        var before = _flipOverdue;
+        var minutes = FlipOverdue(at, begun: before);
+        _flipOverdue = minutes is not null;
+        if (!before && minutes is { } left) _sides.FlipOverdue(at, left);
+    });
+
+    // However it ends, a flip has its line. A motion that was told to stop says nothing of where it is, and is not kept
+    // to ask the mount: where it was last seen is what the line says then.
+    private void NoteOver(Motion motion, FlipEnd how, AxisPosition? at)
+    {
+        if (motion.Over is not { } over) return;
+        if (motion.Cancel.IsCancellationRequested) how = motion.Faulted ? FlipEnd.Fault : FlipEnd.Aborted;
+        Attempted(() => over(how, at ?? LastSeen()));
     }
 
     // On the motion's own thread, before it commands the mount.
@@ -2984,12 +3208,15 @@ public sealed class PointingLayer : IDisposable
         });
     }
 
-    private void NoteFinished(Motion motion, int code)
+    // Returns the mount angles it was found at, or null if they were not read.
+    private AxisPosition? NoteFinished(Motion motion, int code)
     {
-        if (Noted is null) return;
+        AxisPosition? found = null;
+        if (Noted is null) return found;
         Attempted(() =>
         {
             var at = _position();
+            found = at;
             var pointing = _geometry.ToEquatorial(_geometry.MountToApp(at), SiderealTimeHours);
             var ra = Sexagesimal.Hours(pointing.RightAscensionHours);
             var dec = Sexagesimal.Degrees(pointing.DeclinationDegrees, " ");
@@ -3000,6 +3227,7 @@ public sealed class PointingLayer : IDisposable
                 $"{Named(motion.State)} finished|code|{code}|{ra}|{dec}|Actual|{at.Axis1Degrees}|{at.Axis2Degrees}");
             if (code == 0) motion.Arrived?.Invoke(at);
         });
+        return found;
     }
 
     // A log entry that cannot be made must not fail the motion it describes.

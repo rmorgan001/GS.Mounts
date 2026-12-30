@@ -260,6 +260,11 @@ public sealed class AxisGeometry(GeometryOptions options)
         return axis2 > (axis1 > LimitTolerance ? axis1 : 0) ? LimitKind.Axis2 : LimitKind.Axis1;
     }
 
+    // The same of one axis alone, whatever the other has passed.
+    internal LimitKind? AxisPassed(AxisPosition mount, Axis axis) => AxisPassed(axis == Axis.Axis1
+        ? mount with { Axis2Degrees = options.LowerLimitYDegrees }
+        : mount with { Axis1Degrees = 0 });
+
     // Why a target has no solution within the travel of a fork: the axis that stops the ordinary way to it or, where
     // that way is open, as when a flip is refused, the one that stops the way through the pole. Null for a German mount.
     internal LimitKind? OutOfReach(AxisPosition primary)
@@ -356,8 +361,7 @@ public sealed class AxisGeometry(GeometryOptions options)
         if (otherSide == SideOfPier(MountToApp(primary))) return only with { Reason = SideReason.TargetAtPole };
 
         var otherIsPresentSide = otherSide == SideOfPier(currentApp);
-        // At home or the pole. Inside the flip limits the mount has slewed to a target near the pole, so has a side.
-        var atPole = IsNearPole(currentApp) && !IsWithinFlipLimits(current);
+        var atPole = StandsAtPole(current);
         // The order matters: a flip that is asked for comes first, and Shortest move passes over the rule for the pole.
         var (useOther, reason) = (choice.Rule ?? options.GotoSideNearMeridian) switch
         {
@@ -385,6 +389,20 @@ public sealed class AxisGeometry(GeometryOptions options)
             AheadOtherDegrees = aheadOther,
             Guarded = guarded
         };
+    }
+
+    // At home or the pole. Inside the flip limits the mount has slewed to a target near the pole, so has a side.
+    private bool StandsAtPole(AxisPosition mount) => IsNearPole(MountToApp(mount)) && !IsWithinFlipLimits(mount);
+
+    /// <summary>
+    /// A German mount going from one place to the other changes its side of the pier. At home or the pole it has none to
+    /// change, and a target at the pole has the same from both.
+    /// </summary>
+    internal bool TurnsOver(AxisPosition from, AxisPosition to)
+    {
+        if (options.Mode != AlignmentMode.GermanPolar || StandsAtPole(from)) return false;
+        var side = SideOfPier(MountToApp(to));
+        return side != SideOfPier(MountToApp(Alternate(to))) && side != SideOfPier(MountToApp(from));
     }
 
     // The axis turns through the angles between, so they are compared as they stand, not round the circle.

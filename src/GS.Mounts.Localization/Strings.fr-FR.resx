@@ -3336,4 +3336,17 @@ Arrêter les montures et quitter ?</value></data>
   <data name="TipTrackingMargin" xml:space="preserve"><value>Avec le contrepoids (le poids sur la barre) en haut, la monture ne peut suivre une cible au-delà du méridien, où elle est au plus haut, que jusqu’à la limite du méridien : « Angle de retournement à l’ouest du méridien » plus « Limite de suivi au méridien ». Un GoTo n’utilise pas ce côté s’il devait rester moins que ce nombre de minutes. Une notification vous avertit aussi quand il en reste moins et qu’aucun retournement au méridien (le télescope passe de l’autre côté) n’a été demandé. Si un programme fait le retournement pour vous, réglez une durée plus longue que son attente après le méridien plus votre plus longue pose ; pour une attente de 5 minutes et des poses de 5 minutes, réglez 15. L’attente plus la pose doivent aussi être plus courtes que le temps entre le méridien et la limite du méridien (une heure avec 15° et 0°), sinon la monture s’arrête avant le retournement. 0 désactive la règle et la notification.</value></data>
   <data name="FieldHelpMore" xml:space="preserve"><value>En savoir plus dans l’aide</value></data>
   <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Les deux angles de retournement sont à 0 : la monture n’a donc jamais le choix du côté et ce réglage n’a aucun effet.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Se terminera avec le {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>contrepoids en bas</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>contrepoids en haut</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>la monture ne peut atteindre cette cible que de ce côté</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>un retournement au méridien a été demandé</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>le télescope est au pôle, où il n’y a pas de côté à garder</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>la cible est au pôle, où il n’y a pas d’autre côté</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>garde le côté actuel</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>le côté normal, comme choisi sur la page Réglages</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>un petit déplacement, donc le côté actuel est gardé</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>le chemin le plus court, comme choisi sur la page Réglages</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>l’autre côté atteindrait trop tôt la limite du méridien</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>le télescope passera de l’autre côté de la monture (un retournement au méridien) : {0}</value></data>
 </root>

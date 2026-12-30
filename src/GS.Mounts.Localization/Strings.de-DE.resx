@@ -3336,4 +3336,17 @@ Montierungen anhalten und beenden?</value></data>
   <data name="TipTrackingMargin" xml:space="preserve"><value>Mit dem Gegengewicht (dem Gewicht an der Stange) nach oben kann die Montierung einem Ziel über den Meridian hinaus, wo es am höchsten steht, nur bis zur Meridiangrenze folgen: „Wendewinkel westlich des Meridians“ plus „Nachführgrenze am Meridian“. Ein GoTo nimmt diese Seite nicht, wenn weniger als diese Zahl von Minuten bliebe. Eine Meldung warnt Sie außerdem, wenn weniger bleiben und kein Meridianumschlag (das Teleskop schwenkt auf die andere Seite) angefordert wurde. Schlägt ein Programm für Sie um, stellen Sie dies länger ein als seine Wartezeit nach dem Meridian plus Ihre längste Belichtung; bei 5 Minuten Wartezeit und Belichtungen von 5 Minuten stellen Sie 15 ein. Wartezeit plus Belichtung müssen außerdem kürzer sein als die Zeit vom Meridian bis zur Meridiangrenze (eine Stunde bei 15° und 0°), sonst hält die Montierung vor dem Umschlag an. 0 schaltet die Regel und die Meldung aus.</value></data>
   <data name="FieldHelpMore" xml:space="preserve"><value>Mehr in der Hilfe</value></data>
   <data name="GotoSideAppliesNowhere" xml:space="preserve"><value>Beide Wendewinkel sind 0; die Montierung hat daher nie eine Wahl der Seite, und diese Einstellung bewirkt nichts.</value></data>
+  <data name="GoToWillEnd" xml:space="preserve"><value>Endet mit {1} ({0}) — {2}</value></data>
+  <data name="GoToCounterweightDown" xml:space="preserve"><value>Gegengewicht unten</value></data>
+  <data name="GoToCounterweightUp" xml:space="preserve"><value>Gegengewicht oben</value></data>
+  <data name="GoToReasonOutsideLimits" xml:space="preserve"><value>die Montierung erreicht dieses Ziel nur von dieser Seite</value></data>
+  <data name="GoToReasonForcedFlip" xml:space="preserve"><value>ein Meridianumschlag wurde angefordert</value></data>
+  <data name="GoToReasonAtPole" xml:space="preserve"><value>das Teleskop steht am Pol, wo es keine Seite beizubehalten gibt</value></data>
+  <data name="GoToReasonTargetAtPole" xml:space="preserve"><value>das Ziel liegt am Pol, wo es keine andere Seite gibt</value></data>
+  <data name="GoToReasonKeepCurrent" xml:space="preserve"><value>die aktuelle Seite wird beibehalten</value></data>
+  <data name="GoToReasonNormal" xml:space="preserve"><value>die normale Seite, wie auf der Einrichtungsseite eingestellt</value></data>
+  <data name="GoToReasonSmallMove" xml:space="preserve"><value>eine kurze Bewegung, daher wird die aktuelle Seite beibehalten</value></data>
+  <data name="GoToReasonShortest" xml:space="preserve"><value>der kürzere Weg, wie auf der Einrichtungsseite eingestellt</value></data>
+  <data name="GoToReasonGuard" xml:space="preserve"><value>die andere Seite würde die Meridiangrenze zu bald erreichen</value></data>
+  <data name="GoToTurnsOver" xml:space="preserve"><value>das Teleskop schwenkt auf die andere Seite der Montierung (ein Meridianumschlag): {0}</value></data>
 </root>

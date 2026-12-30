@@ -60,6 +60,17 @@ public sealed class SlewGoal
     /// <summary>Fixed mount angles, as for park and home.</summary>
     public static SlewGoal Axes(AxisPosition mount) => FromFunction((_, _) => mount);
 
+    /// <summary>Mount angles that are chosen again, once, from where both axes have come to rest.</summary>
+    internal static SlewGoal AxesFromRest(AxisPosition mount, Func<AxisPosition, AxisPosition> chosen)
+    {
+        var goal = FromFunction((_, _) => mount);
+        goal.FromRest = rested => mount = chosen(rested);
+        return goal;
+    }
+
+    /// <summary>Chooses the target again from where the axes have come to rest; null if it is not to be.</summary>
+    internal Func<AxisPosition, AxisPosition>? FromRest { get; private set; }
+
     /// <summary>A fixed altitude and azimuth.</summary>
     /// <param name="geometry">Axis geometry.</param>
     /// <param name="target">Where to point.</param>
