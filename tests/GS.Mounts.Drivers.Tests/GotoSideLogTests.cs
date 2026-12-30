@@ -762,7 +762,11 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
             h.Layer.SideOfPier = Other(from);
             h.WaitWhileSlewing();
         }
-        else await StoppedOnceOver(h, from, log, how == "fault" ? () => h.Layer.ReportFault("Lost") : h.Layer.AbortSlew);
+        else
+        {
+            await StoppedOnceOver(h, from, log,
+                how == "fault" ? () => h.Layer.ReportFault("Lost") : h.Layer.AbortSlew);
+        }
 
         var line = log.Lines(Result, ResultFields).ShouldHaveSingleItem();
         output.WriteLine(log.Notes(Result)[0].Message);
@@ -901,6 +905,34 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
     }
 
     [Fact]
+    public void A_GoTo_that_ends_within_five_minutes_of_the_limit_that_stopped_the_mount_is_told_of()
+    {
+        foreach (var latitude in Latitudes)
+        {
+            using var h = Harness(GotoSide.KeepCurrent, latitude, margin: 0, trackingLimit: 0);
+            var log = new Log(h);
+            string[] Stages() => [.. log.Lines(Headroom, HeadroomFields).Select(line => line["Stage"])];
+            void GoToShortOfTheLimit(double minutes)
+            {
+                h.Layer.Tracking = true;
+                h.Layer.SlewToCoordinates(At(h, (15 - minutes * 60 * 15.041 / 3600) / 15));
+                Letter(h).ShouldBe('U');
+                h.Elapse(60, 5);
+            }
+            StandShortOfTheLimit(h, 1);
+            h.Elapse(120, 5);
+            Stages().ShouldBe(["FiveMinutes", "Limit"]);
+
+            GoToShortOfTheLimit(4);
+            Stages().ShouldBe(["FiveMinutes", "Limit", "FiveMinutes"]);
+
+            // Above every stage there is nothing to tell of.
+            GoToShortOfTheLimit(8);
+            Stages().Length.ShouldBe(3);
+        }
+    }
+
+    [Fact]
     public void With_limits_off_no_headroom_is_written()
     {
         using var h = Harness(GotoSide.KeepCurrent, 44, trackingLimit: 0, more: o => o with { LimitsOn = false });
@@ -913,6 +945,35 @@ public sealed class GotoSideLogTests(ITestOutputHelper output)
         h.Layer.Tracking.ShouldBeTrue();
         h.Geometry.DegreesAheadToHourAngleLimit(h.Position().Axis1Degrees, 0).ShouldBeLessThan(0);
         log.Notes(Headroom).ShouldBeEmpty();
+    }
+
+    // ---- The settings ------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task The_line_of_settings_changed_during_a_slew_is_written_when_they_are_taken_up()
+    {
+        var (h, target, log) = UpWestOfTheMeridian();
+        using var _ = h;
+        using var held = new ManualResetEventSlim();
+        h.OnPause = _ =>
+        {
+            h.Run.Reset();
+            held.Set();
+        };
+        var slew = h.Layer.SlewToCoordinatesAsync(target);
+        held.Wait(TimeSpan.FromSeconds(30)).ShouldBeTrue("the slew never waited");
+
+        h.Layer.Reconfigure(h.Layer.Options with { TrackingLimitMarginMinutes = 20 });
+        h.Layer.NoteSideSettings("Roof");
+        h.Layer.Options.TrackingLimitMarginMinutes.ShouldBe(10, "the slew did not hold the change back");
+        h.OnPause = null;
+        h.Run.Set();
+        await slew.WaitAsync(TimeSpan.FromSeconds(30));
+        h.Layer.Update();
+
+        var line = log.Notes("GotoSideSettings").ShouldHaveSingleItem().Message;
+        line.ShouldContain("|Margin|20.0000|");
+        line.ShouldContain("|Park|Roof|");
     }
 
     // ---- What writes nothing -----------------------------------------------------------------------------

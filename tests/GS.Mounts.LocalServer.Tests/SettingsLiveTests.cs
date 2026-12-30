@@ -178,11 +178,15 @@ public sealed class SettingsLiveTests : IDisposable
     public void The_settings_are_written_at_connect_and_at_every_change()
     {
         string[] Lines() => [.. _h.Monitor.Records
-            .Where(r => r is { Method: "GotoSideSettings", Device: MonitorDevice.Server, Type: MonitorType.Information })
+            .Where(r => r is
+            {
+                Method: "GotoSideSettings", Device: MonitorDevice.Server, Type: MonitorType.Information
+            })
             .Select(r => r.Message)];
         const string atConnect =
-            "Option|KeepCurrent|Keep|5.0000|Margin|10.0000|East|20.0000|West|20.0000|TrackingLimit|0.0000|LimitsOn|True|"
-            + "Meridian|StopTracking|MeridianPark|Default|Latitude|51.5000|Park|Default|ParkSide|pierEast";
+            "Option|KeepCurrent|Keep|5.0000|Margin|10.0000|East|20.0000|West|20.0000|TrackingLimit|0.0000|"
+            + "LimitsOn|True|Meridian|StopTracking|MeridianPark|Default|"
+            + "Latitude|51.5000|Park|Default|ParkSide|pierEast";
 
         _h.Slots[1].Connect(1);
         Lines().ShouldBe([atConnect]);
@@ -191,7 +195,10 @@ public sealed class SettingsLiveTests : IDisposable
         SessionHarness.Until(() => Lines().Length > 1, "the line of the new margin");
         // Not a setting of the side: it has no line, or there would be four below.
         Save(s => s with { DisplayName = "renamed" });
-        Save(s => s with { Park = s.Park with { Positions = [new ParkPosition("Roof", new(10, 130))], Name = "Roof" } });
+        Save(s => s with
+        {
+            Park = s.Park with { Positions = [new ParkPosition("Roof", new(10, 130))], Name = "Roof" }
+        });
         SessionHarness.Until(() => Lines().Any(line => line.Contains("Roof")), "the line of the new park position");
 
         var margin = atConnect.Replace("Margin|10", "Margin|20");

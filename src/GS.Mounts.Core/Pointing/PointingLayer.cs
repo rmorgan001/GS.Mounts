@@ -2612,7 +2612,6 @@ public sealed class PointingLayer : IDisposable
                 NoteWords("GoToAsync", "GoTo failed, axes stopped", NoteLevel.Warning);
                 failedAt = NoteFinished(motion, 1);
             }
-            NoteOver(motion, e is LimitPassedException ? FlipEnd.Limit : FlipEnd.Fault, failedAt);
             try
             {
                 if (e is SlewException { Reason: SlewFailure.Missed or SlewFailure.Unreachable }
@@ -2623,19 +2622,29 @@ public sealed class PointingLayer : IDisposable
             {
                 // Whatever a listener throws goes on to whoever waits for the slew. A motion left set would keep the
                 // limits from being watched.
-                Finish(motion, e);
+                Finish(motion, e, failedAt);
+                // For one that was ended by something else, which Finish leaves alone.
+                NoteOver(motion, EndOf(e), failedAt);
             }
             throw;
         }
         AxisPosition? endedAt = null;
         if (!motion.Cancel.IsCancellationRequested && motion.State != SlewState.MoveAxis && !motion.IsAutoHome)
             endedAt = NoteFinished(motion, 0);
+        Finish(motion, null, endedAt);
         NoteOver(motion, FlipEnd.Completed, endedAt);
-        Finish(motion, null);
     }
 
-    // Restores tracking before Slewing turns false. A cancelled motion is left to whoever cancelled it.
-    private void Finish(Motion motion, Exception? error)
+    private static FlipEnd EndOf(Exception? error) => error switch
+    {
+        null => FlipEnd.Completed,
+        LimitPassedException => FlipEnd.Limit,
+        _ => FlipEnd.Fault
+    };
+
+    // Restores tracking before Slewing turns false. A cancelled motion is left to whoever cancelled it. "at" is where
+    // the motion ended, if that is known, for the log.
+    private void Finish(Motion motion, Exception? error, AxisPosition? at)
     {
         string? fault = null;
         lock (_apply)
@@ -2667,8 +2676,10 @@ public sealed class PointingLayer : IDisposable
             }
             finally
             {
-                // Before the mount stops counting as slewing.
+                // Before the mount stops counting as slewing. The line comes after any stop, which it must not hold up.
                 MarkSettled();
+                NoteOver(motion, EndOf(error), at);
+                if (error is null && motion.SideId is not null) _sides.Arrived();
                 _motion = null;
             }
         }

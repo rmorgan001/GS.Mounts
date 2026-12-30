@@ -248,6 +248,12 @@ internal sealed class GotoSideLog(
     }
 
     /// <summary>
+    /// A GoTo or a flip has got there: the stage it ends in is told of, whatever was passed before. Called with the
+    /// layer's lock held.
+    /// </summary>
+    public void Arrived() => _stage = double.PositiveInfinity;
+
+    /// <summary>
     /// Writes the minutes left before the meridian limit as a mount tracking by itself passes a stage: the margin, five
     /// minutes, and the limit. Past two at once only the nearer to the limit is written. Called at every look at the
     /// limits, with the layer's lock held.
@@ -267,7 +273,7 @@ internal sealed class GotoSideLog(
         double Stage(double left) => stopped ? 0
             : Math.Min(left < marginMinutes ? marginMinutes : double.PositiveInfinity,
                 left < 5 ? 5 : double.PositiveInfinity);
-        // Gone back above the last one, by a GoTo or a flip: it can be passed again, but not those still behind.
+        // Gone back above the last one, as by a sync: it can be passed again, but not those still behind.
         if (minutes >= _stage + AboveMinutes) _stage = Stage(minutes - AboveMinutes);
         var stage = Stage(minutes);
         if (stage >= _stage) return;

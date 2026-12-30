@@ -670,11 +670,11 @@ wording there differs from the wording above, use the words there.
   no side to tell of, and the answer is unknown (Task 9).
 - 2026-12-29: in the lines on the side of the pier an altazimuth mount's sides are written `pierUnknown`, as
   `DestinationSideOfPier` answers for it (Task 9).
-- 2026-12-29: `GotoSideSettings` holds the option and the rest under short labels, whether limits are on as well, and the
-  selected park position by its name and side, not its angles. A park position with no saved name, and a meridian limit
-  with none chosen, is written `Default`. The line is of the settings in use: a change made during a slew is written
-  when the slew has ended and the change is taken up. It is written again only when something in it has changed
-  (Task 10).
+- 2026-12-29: `GotoSideSettings` holds the option and the rest under short labels, whether limits are on as well, and
+  the selected park position by its name and side, not its angles. A park position with no saved name, and a meridian
+  limit with none chosen, is written `Default`. The line is of the settings in use: a change made during a slew is
+  written when the slew has ended and the change is taken up. It is written again only when something in it has
+  changed (Task 10).
 - 2026-12-29: a write of `SideOfPier` that is refused because the mount is parked or parking has its
   `SideOfPierRequest` too. Its side and hour angle are of the last look at the mount, and empty if there was none. A
   write that names no side, or to a mount that cannot be flipped by command, has no line (Task 10).
@@ -684,13 +684,13 @@ wording there differs from the wording above, use the words there.
 - 2026-12-29: `SyncSide` gives the size of a sync from where the mount was as it arrived, with its sign and the shorter
   way round. A ReSync is not a sync, and shows in `ReSyncAxes` and, if the side changes, in `SideOfPierChanged`
   (Task 10).
-- 2026-12-29: `SideOfPierChanged` is not written for the first look at a mount, which is no change, nor for an altazimuth
-  mount, which has no side. A park and a move of an axis have `Slewing|True` and no slew id (Task 10).
+- 2026-12-29: `SideOfPierChanged` is not written for the first look at a mount, which is no change, nor for an
+  altazimuth mount, which has no side. A park and a move of an axis have `Slewing|True` and no slew id (Task 10).
 - 2026-12-29: `MeridianHeadroom` is written as each stage is passed by a mount tracking by itself. Past two stages at
-  once, only the nearer to the limit is written. A stage is written again only once the mount has been half a minute
-  above it, so that a small correction does not repeat it. With the margin at 0 there is no `Margin` stage. `Limit` is
-  written when the western limit stops the mount, beside the limit's own two lines, and not for a mount stopped in the
-  settle time of a slew, which has only those two. `Action` is `StopTracking` or `Park`: with nothing done at the
-  limit there is no line (Task 10).
+  once, only the nearer to the limit is written. A stage is written again once the mount has been half a minute above
+  it, so that a small correction does not repeat it, and after a GoTo or a flip that ends within it, however near.
+  With the margin at 0 there is no `Margin` stage. `Limit` is written when the western limit stops the mount, beside
+  the limit's own two lines, and not for a mount stopped in the settle time of a slew, which has only those two.
+  `Action` is `StopTracking` or `Park`: with nothing done at the limit there is no line (Task 10).
 - The support package's `GotoSide.txt` is gathered from the packaged session logs only: the monitor and live logs
   may hold the same line a second time. With the session log switched off the file is left out (Task 11).
