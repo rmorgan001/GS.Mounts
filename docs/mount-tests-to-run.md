@@ -9,8 +9,9 @@ cover any of these.
   mount under the sky.
 - If one goes wrong, send the mount's session log for that day, and say which test.
 
-On 2026-12-30: 134 tests, 26 passed, 2 run in part, 106 not run. Test with release 0.1.15 or later; those marked
-"after 0.1.15" need the release that follows it.
+On 2026-12-30: 108 tests, 2 run in part, 106 not run. The 26 that had passed were taken out of the list that day;
+they and their notes are in this file's history. Test with release 0.1.15 or later; those marked "after 0.1.15" need
+the release that follows it.
 
 ## What to do next (2026-12-30)
 
@@ -32,57 +33,6 @@ All the work since 0.1.15 is built and reviewed on the local branch `goto-side`.
 
 No mount is needed. A simulator slot will do.
 
-- [x] **Phone access says what is missing (new in 0.1.13).** With network access never switched on, open a mount's
-  Setup page and tick **Phone access**: a pop-up says network access is off; OK closes it and the tick stays. In
-  Server Settings tick **Network access**, set a PIN and save, and do not restart. Untick and tick **Phone access**
-  again: the pop-up now says to restart the server. Restart it and tick once more: no pop-up, and the code for the
-  phone shows under the box. The help has a new section, "Phones and tablets", and the tour "How to use the phone"
-  begins at network access and the restart.
-- [x] **A message closed stays closed (new in 0.1.13).** With a message showing at the foot of a mount's page, such as
-  the one saying a program changed the mount's site, close it with its X, go to another page and come back: it is not
-  there. Open a second window: there it shows. 
-- [x] **Closing a notice marks it read (new in 0.1.15).** In Server Settings tick **Show developer options** and press
-  **Make test notices**: a critical notice and an error show in the corner of the page (a warning too, if warnings
-  are shown as pop-up messages), and a message at the foot of the page. Close the critical one and the message at
-  the foot with their X. On the Notices page, Server tab, both are under **Read** and neither is under **Unread**.
-  The error, which goes by itself after 15 seconds, and the warning are still under **Unread**.
-- [x] **Mark notices as Read, unticked (new in 0.1.15).** In Server Settings untick **Mark notices as Read** and save.
-  Press **Make test notices** again and close the critical one and the message at the foot: on the Notices page all
-  four of the new ones are under **Unread**. Tick it again and save.
-- [x] **Unread and Read lists (new in 0.1.15).** On the Notices page, Server tab, with some test notices unread: the
-  buttons say **Unread (N)** and **Read (N)**. Click a notice under **Unread**: it goes from that list at once, the
-  first number falls by one, the second rises by one, and the notice is under **Read**. Press **Mark all read**: the
-  button says **Unread (0)** and its list is empty. Under **Read**, type a word in the search box, choose a severity
-  and change the order: the list and both numbers follow, as they do under **Unread**. Press **Remove read**: the
-  test notices under **Read** are gone.
-- [x] **Many messages at the foot of a page (new in 0.1.15).** In Server Settings press **Make test notices** eight
-  times, closing nothing: eight messages stand at the foot of the page, in a strip that scrolls, beside the three
-  pop-up messages in the corner. Nothing of the page shows through between the messages, or between them and the
-  pop-up messages, also while the page is scrolled behind them. Each of them has the colour of its notice on the
-  Notices page, yellow in the Day and Dark themes.
-- [x] **A colour for each level (new in 0.1.15).** In the Dark theme press **Make test notices**: the top of the page
-  counts the critical notice in red, the error in orange and the warning in yellow, each on its own; the pop-up
-  messages and the rows on the Notices page are edged the same, and the message at the foot of the page is yellow.
-  The tray icon's mark is red; read the critical notice and it is orange. Look again in the Day theme. In Night
-  everything stays red.
-- [x] **An information notice is blue (new in 0.1.15).** On a connected simulator mount press **Park** (unpark it first
-  if it is parked). When it is parked, open the Notices page: the top of the page counts its notice in blue, and on
-  that mount's tab "Parked at …" is edged in blue, in the Day and Dark themes. No pop-up message comes for it.
-- [x] **A narrow window counts what matters (new in 0.1.15).** On a mount's Setup page, under **Notices**, tick
-  **Warning** and save: it starts unticked, and without it the mount's own pages count no warnings. With a critical
-  notice, an error and a warning unread, open that mount's hand control in its own window: the notice button counts
-  the critical notices and errors only, and does not cover the mount's name. Make the window about twice as wide: the
-  warnings are counted too. Put the tick back as it was.
-- [x] **The Developer card (after 0.1.15).** At the bottom of Server Settings, in **Developer**, tick **Show developer
-  options**: the card shows **Make test notices**, a box for a support folder and **Simulate all mounts**. Tick that:
-  the card says to restart the server, and the tray's **Support** menu has **Use my own data** and no other developer
-  entry. Exit from the tray and start again: a banner says all mounts are simulated. Press **Use my own data** on the
-  card and restart: the banner is gone. Type a folder that is not there and press **Use support data**: it is refused
-  in words. Make a support package, unzip it, copy the path of its `LatestSettings` folder (**Copy as path**), paste it
-  in the box, press **Use support data** and restart: the banner names that folder. This time go back with **Use my own
-  data** in the tray's **Support** menu: it asks to restart now, and after that the banner is gone. The folder is still
-  listed under **Recent support folders**: press it there, and the card says it will be used after a restart. Press
-  **Use my own data** on the card to undo that. The Settings page tour has a **Developer** step.
 - [ ] **Menu Items (after 0.1.15).** Open two windows, a browser and the desktop window. In Server Settings, under
   **Menu Items**, untick **Logs** and **GS Mount 3** and press **Save settings**. Both go from the menu in both
   windows without a reload, with the menu folded and open. Type `/logs` after the address in the browser: the page
@@ -103,18 +53,6 @@ No mount is needed. A simulator slot will do.
   step on the menu is true of what you see. As the help says, the window has no address line and nothing in it but the
   setup wizard's **Cancel** leads to the Overview page; tick **Overview** again and save, and its menu entry opens it.
   If you read German, French, Italian or Chinese, look at one of them too.
-- [x] **Pop-out's notice button.** In the desktop window, open a mount in a pop-out window and press its notice
-  button: the main window goes to Notices, also when the main window shows no badge of its own.
-- [x] **Cloud Busters, keys for the page.** With the game open, move the keyboard with Tab to something outside it
-  (STOP ALL, the language menu, a help "?", an unread notice, a box to type in) and press Space, Enter, an arrow or a
-  letter: the key goes to that and the game is put away, as a click there does. With the keyboard still on the game,
-  Space fires and presses nothing behind it.
-  *Tried in Node with stand-ins for the browser's objects; never tried in a browser.*
-- [x] **The moon's story, Unmute.** On a mount not connected, click five times on the moon, press Mute, wait ten
-  seconds and press Unmute: the music is heard at once, not after a second and a half.
-  *Tried in Node with stand-ins for the browser's objects; never heard in a browser.*
-- [x] **Both games on Back.** Open Cloud Busters and press the browser's Back: the game closes. The same for Comet
-  Sweeper.
 - [ ] **A limit parks the mount where it already stands (after 0.1.15).** On a simulator slot with a German mount and
   tracking off, on the Setup page untick **Limits On**, see that **Meridian tracking limit** is 0° (or move the mount
   that much further) and press **Save settings**. Move the mount by hand past the west limit with the counterweight up,
@@ -337,61 +275,13 @@ press **Find home**: the test moves the mount without slewing it.
   you saw in the tests above. The list of six stands indented under the setting's bullet, and reads well in each
   theme.
 
-**Two installers: settings kept by version (new in 0.1.14)**
-
-The first four tests are one run, in this order. They need two installers built on the development computer from the
-same code, numbered 0.1.14 and 0.1.15, unsigned and not released: add `-p:Version=0.1.15` to both `dotnet publish`
-commands and `/DMyAppVersion=0.1.15` to `ISCC` (the same with 0.1.14). Start from an installed 0.1.13. *If the data
-folder already has a `GSMounts-0.1.14` folder from an earlier try, the first start over the files of 0.1.13 can give one
-warning, which is on the Notices page, and keep that set for good. Delete `BackupSettings` first for a clean test.*
-
-- [x] **Upgrade from 0.1.13.** Install 0.1.14 over 0.1.13: the settings carry on. Save a setting:
-  `C:\ProgramData\GreenSwampMounts\BackupSettings\GSMounts-0.1.14` is there, and the old dated folders in
-  `Documents\GS.Mounts\BackupSettings` are gone.
-  *Passed on the simulator, 2026-12-27: the folder was made and the old dated folders were gone.*
-- [x] **A version new to the computer.** Change a setting that is easy to see, then install 0.1.15: the change carried
-  on, and `GSMounts-0.1.15` appears beside `GSMounts-0.1.14`. Change the setting again. On a simulator slot, capture
-  or import a PEC curve and build a small pointing model.
-  *Passed on the simulator, 2026-12-27: the change carried on, no notice, and the folder of 0.1.15 was there.*
-- [x] **Back to the version before.** Install 0.1.14 again: a notice says the settings of GS.Mounts 0.1.14 were
-  restored and are now in use, and stays, through a restart too, until you close it or mark it read. It shows in the
-  corner of every page on the computer, a mount's own pages too, and on the Notices page. Look for it on the computer,
-  not on the phone's hand control. The setting is what 0.1.14 had. The curve and the model made under 0.1.15 are not in
-  use, and are in `GSMounts-0.1.15` with the rest of what 0.1.15 had. Check where the mount stands.
-  *Passed on the simulator, 2026-12-27, with installers that still said "were put back": the notice showed, stayed
-  through a restart and went once closed; the setting was that of 0.1.14; no curve and no syncs were listed. Where the
-  mount stood was not looked at, and the hand control was not tried.*
-- [x] **A version's folder deleted.** Install 0.1.15 again: a notice says the settings of GS.Mounts 0.1.15 were restored
-  and are now in use, and its setting, the curve and the model are back. Stop it, delete `GSMounts-0.1.15` and start
-  it: the notice says the settings of GS.Mounts 0.1.14 were restored and are now in use (they were brought forward to
-  0.1.15). The setting is what 0.1.14 had, and the curve and the model are not in use. `GSMounts-0.1.15\Earlier\1` holds
-  what 0.1.15 had, the curve and the model too, and is kept however many sets come after it.
-  *Passed on the simulator, 2026-12-27: both notices showed, the curve and the points came back with 0.1.15, and
-  after the folder was deleted the setting was that of 0.1.14 and `Earlier\1` held the files. Not tried: that
-  `Earlier\1` is still there after six or seven more saves.*
-- [x] **Export of a pointing model.** Press Export on the pointing model card once in a browser and once in the desktop
-  window: the file is saved as before. *Passed on the simulator, 2026-12-27, in the desktop window and in a
-  browser.*
-
 ## 2. At the desk, with PHD2 and the simulator
 
-- [x] **Drift alignment against PHD2's simulator.** PHD2's simulator has no polar error setting, so its Dec drift
-  stands in for one. In PHD2 choose the camera Simulator, the mount On-camera and the GS Mount as aux mount; fill in
-  the focal length and the pixel size; turn on the server (Tools, Enable Server). In the camera simulator's settings
-  set Stars 1 and Dec drift 2.62. In PHD2's settings set Minimum star HFD 1.0. Calibrate near Dec 0. On the card press
-  **Start azimuth**, then **Slew**, and let it measure: azimuth should read 8′ to 12′.
-  *Passed on the simulator, 2026-12-29: it read 19.3′ at Dec drift 5 (19.05′ expected) and 10.1′ at 2.62 (9.98′
-  expected).*
-- [x] **PHD2 closed while adjusting (new in 0.1.12).** With a measurement finished and the card showing its result,
-  close PHD2: **Measure again** dims while PHD2 is gone, and the card says "The connection to PHD2 was lost. If PHD2
-  was closed, start it and connect its camera and mount. The stage goes on by itself when PHD2 is back." Start PHD2
-  and connect its equipment: when PHD2 is guiding again the button comes back. Press it: the card measures. Then close
-  PHD2 during a measurement, start it again and connect its equipment: the measurement starts over by itself when PHD2
-  is back.
-  *Passed on the simulator, 2026-12-29.*
-
-The tests below use the setup of the first one. If PHD2 will not let you change Dec drift while it guides, press Stop
-in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
+The tests below use one setup. PHD2's simulator has no polar error setting, so its Dec drift stands in for one. In
+PHD2 choose the camera Simulator, the mount On-camera and the GS Mount as aux mount; fill in the focal length and the
+pixel size; turn on the server (Tools, Enable Server). In the camera simulator's settings set Stars 1 and Dec drift
+2.62. In PHD2's settings set Minimum star HFD 1.0. Calibrate near Dec 0. If PHD2 will not let you change Dec drift
+while it guides, press Stop in PHD2 first. Put Dec drift back to 2.62 after each test that changes it.
 
 - [ ] **The message bar says what to do next, and names the knob (after 0.1.15).** With no stage run, the bar under
   **Azimuth** and **Altitude** is yellow with an arrow and says "Press Start azimuth to begin", and **Start azimuth**
@@ -503,10 +393,6 @@ A simulator slot will do, unless the test names the mount.
 
 **Stop and the limits**
 
-- [x] Hold a direction, then tap **Stop** with another finger: it stops at once. With tracking on it then asks about
-  tracking; with tracking off it does not. *Passed on mount 6, 2026-12-23.*
-- [x] Hold a direction into an east or west limit until the button greys, then lift: the mount is stopped.
-  *Passed on mount 6, 2026-12-23: stopped 0.15° past the hour-angle limit, tracking switched off.*
 - [ ] On the Actions, Gauges and Settings pages, touch **Stop**: the mount stops as the finger goes down, not as it
   lifts.
 - [ ] **The View menu from every page (fixed in 0.1.13).** From each of the hand control, Actions, Gauges and
@@ -582,18 +468,9 @@ No sky is needed. Keep a hand near the power switch for anything that parks or m
 
 - [ ] Start a move from NINA and end NINA in Task Manager: the axis stops within a couple of seconds.
 - [ ] Start a move from NINA and suspend its process: the axis stops at the timeout.
-- [x] Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager: a
-  warning about 3 minutes later, a park at about 5. A program that is still running and asking for the position counts
-  as present however idle it is, so leaving it connected never parks the mount.
-  *Passed on mount 6, 2026-12-23, with Cartes du Ciel: told at once that it had exited and left the mount tracking,
-  warned 3 minutes after its last call, parked 2 minutes later.*
-- [x] The same, but press **Keep going** when warned: no park then, and the wait starts again.
-  *Passed on mount 6, 2026-12-23: no park, and the next warning came 3 minutes later.*
-- [x] While the watchdog is parking, press **Stop**: the mount stops, the notice says the park was stopped, and there
-  is no "could not park".
-  *Passed on mount 6, 2026-12-23: stopped 3 seconds into the park, said so, and no "could not park".*
-- [ ] During the gone-time test, watch the bar under the mount's name: an amber shield says the watchdog is armed,
-  then counts down in red, then says what it did and how long ago. The mount's health turns amber until the alert is
+- [ ] Set the gone time to 5 minutes and the warning to 2. With the mount tracking, end NINA in Task Manager (a
+  warning comes about 3 minutes later, a park at about 5) and watch the bar under the mount's name: an amber shield
+  says the watchdog is armed, then counts down in red, then says what it did and how long ago. The mount's health turns amber until the alert is
   read.
 - [ ] With phone alerts on and the mount tracking, end NINA in Task Manager while another program stays connected: a
   warning reaches the phone.
