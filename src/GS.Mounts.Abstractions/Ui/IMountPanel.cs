@@ -67,6 +67,9 @@ namespace GS.Mounts.Abstractions.Ui;
 /// <param name="Headroom">The nearest limit, or null when parked, not connected or there is none.</param>
 /// <param name="Health">How the link is doing, or null before a position or when not connected.</param>
 /// <param name="Watchdog">What the client watchdog sees, or null when it is off or the mount is not connected.</param>
+/// <param name="MeridianTest">
+/// <see cref="IMountPanel.MeridianTest"/> can be done: the connected mount is a Simulator, and a German one.
+/// </param>
 public sealed record MountPanelState(
     int Slot, string DisplayName, bool Connected, bool ConnectedHere, int Clients, ControlMode ControlMode,
     MountSnapshot? Snapshot, bool Stale, string? Failure, MountCapabilities? Capabilities, AlignmentMode? Mode,
@@ -80,7 +83,7 @@ public sealed record MountPanelState(
     SpiralSettings? Spiral = null, AxisPosition? Home = null, AxisPosition? UsualPark = null,
     AxisReading? Speed1 = null, AxisReading? Speed2 = null, MeridianReading? Meridian = null,
     SupplyReading? Supply = null, GuideActivity? Guiding = null, LimitHeadroom? Headroom = null, LinkHealth? Health = null,
-    WatchdogLine? Watchdog = null);
+    WatchdogLine? Watchdog = null, bool MeridianTest = false);
 
 /// <summary>What the state bar says of the client watchdog.</summary>
 /// <param name="Clients">Each client that has called, with its program's name if known.</param>
@@ -314,6 +317,18 @@ public interface IMountPanel
     /// <param name="home">The home position, and not a park position.</param>
     /// <param name="park">The park position's name; null or Default, in any letter case, is the built-in one.</param>
     void ReSync(bool home, string? park = null) => throw new NotSupportedException("This mount cannot be resynced");
+
+    /// <summary>
+    /// Sets a simulated German mount up to try which side of the pier a GoTo near the meridian takes: tells it, without
+    /// a slew, that it stands at a test park beside the pier, with the counterweight almost level, switches tracking on
+    /// and marks the log. No park position is saved. The slew is for the user to start.
+    /// </summary>
+    /// <param name="parkWest">The park is on the west side of the pier, and not the east.</param>
+    /// <param name="minutesEast">How long before it crosses the meridian the target is.</param>
+    /// <returns>
+    /// The target, in the coordinates that <see cref="Slew"/> takes; null, with nothing done, for any other mount.
+    /// </returns>
+    EquatorialCoordinates? MeridianTest(bool parkWest, int minutesEast) => null;
 
     /// <summary>Searches for the home sensors, with the choices of GSServer's dialog.</summary>
     /// <param name="maximumDegrees">How far to search on each axis.</param>

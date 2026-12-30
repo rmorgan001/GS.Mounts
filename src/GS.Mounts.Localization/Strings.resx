@@ -3349,6 +3349,13 @@ Stop the mounts and exit?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>the shorter way, as set on the Setup page</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>the other side would reach the meridian limit too soon</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>the mount will turn over (a meridian flip): {0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>Meridian test</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>Tells the Simulator that it stands at a test park, so its position jumps there at once; switches tracking on; and fills in the GoTo dialog with a target just east of the meridian, where you press Slew yourself.</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>Start at a park on the west side of the pier, counterweight almost level</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>Start at a park on the east side of the pier, counterweight almost level</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>Target 10 minutes east</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>Target 2 minutes east: it crosses while you watch</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>Set up the test</value></data>
   <data name="PecWarnMeridian" xml:space="preserve"><value>The mount reaches the meridian limit in {0} min, and this takes {1} min.</value></data>
   <data name="PecOfferNormalSide" xml:space="preserve"><value>The counterweight, the weight on the bar, is up. “{0}” swings the telescope across to the other side of the mount (a meridian flip) and back onto the same target: the counterweight ends down, and the meridian limit is then hours away. When the mount has stopped, start again from here.</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>Counterweight down first</value></data>

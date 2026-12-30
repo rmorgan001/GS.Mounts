@@ -109,6 +109,12 @@
             </ActionState>
             <button type="button" class="re-sync" disabled="@(snapshot.AtPark || snapshot.Slew != SlewState.None)" @onclick="View.OpenReSync" title="@Text["HintReSync"]">@Text["ReSync"]</button>
             <button type="button" class="mount-info" @onclick="() => Off(() => View.OpenMountInfoCommand.Execute(null))" title="@Text["HintMountInfo"]">@Text["MountInfo"]</button>
+            @* For a simulated German mount alone, as the server says. *@
+            @if (View.State.MeridianTest)
+            {
+                <button type="button" class="meridian-test" disabled="@(!Can.CanSlewAsync || !Can.CanSetTracking || snapshot.AtPark || snapshot.Slew != SlewState.None)"
+                        @onclick="View.OpenMeridianTest" title="@Text["HintMeridianTest"]">@Text["MeridianTest"]</button>
+            }
         </div>
     </section>
 }

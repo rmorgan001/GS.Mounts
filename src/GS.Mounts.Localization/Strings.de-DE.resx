@@ -3349,6 +3349,13 @@ Montierungen anhalten und beenden?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>der kürzere Weg, wie auf der Einrichtungsseite eingestellt</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>die andere Seite würde die Meridiangrenze zu bald erreichen</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>das Teleskop schwenkt auf die andere Seite der Montierung (ein Meridianumschlag): {0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>Meridiantest</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>Teilt dem Simulator mit, dass er an einer Test-Parkposition steht, sodass seine Position sofort dorthin springt; schaltet die Nachführung ein; und füllt das GoTo-Fenster mit einem Ziel knapp östlich des Meridians aus, in dem Sie selbst auf „Schwenken“ drücken.</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>Start an einer Parkposition auf der Westseite der Säule, Gegengewicht fast waagerecht</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>Start an einer Parkposition auf der Ostseite der Säule, Gegengewicht fast waagerecht</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>Ziel 10 Minuten östlich</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>Ziel 2 Minuten östlich: Es geht durch den Meridian, während Sie zusehen</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>Test vorbereiten</value></data>
   <data name="PecWarnMeridian" xml:space="preserve"><value>Die Montierung erreicht die Meridiangrenze in {0} min, und dies dauert {1} min.</value></data>
   <data name="PecOfferNormalSide" xml:space="preserve"><value>Das Gegengewicht, das Gewicht an der Stange, ist oben. „{0}“ schwenkt das Teleskop auf die andere Seite der Montierung (ein Meridianumschlag) und zurück auf dasselbe Ziel: Das Gegengewicht ist danach unten, und die Meridiangrenze ist dann Stunden entfernt. Wenn die Montierung steht, starten Sie von hier aus erneut.</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>Zuerst Gegengewicht nach unten</value></data>

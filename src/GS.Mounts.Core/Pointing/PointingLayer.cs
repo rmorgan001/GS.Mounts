@@ -2169,6 +2169,46 @@ public sealed class PointingLayer : IDisposable
         }
     }
 
+    /// <summary>
+    /// Sets a German mount up to try which side of the pier a GoTo near the meridian takes: tells it, without moving it,
+    /// that it stands at a test park beside the pier, switches tracking on and marks the log. For a simulated mount
+    /// only, which the caller sees to: a real one would no longer know where it points. Refused as a ReSync is, and
+    /// where a limit would stop the tracking at that park; then nothing has been done.
+    /// </summary>
+    /// <param name="parkWest">The park is on the west side of the pier, and not the east.</param>
+    /// <param name="minutesEast">How many minutes east of the meridian the target is.</param>
+    /// <param name="parkName">The name of the park position selected, for the log; null for the built-in one.</param>
+    /// <returns>The target, in the client's equatorial system.</returns>
+    public EquatorialCoordinates SetUpMeridianTest(bool parkWest, int minutesEast, string? parkName)
+    {
+        Require(Can.CanSetTracking, nameof(Tracking));
+        lock (_commands)
+        {
+            // Everything that can refuse comes first, so that nothing is done in part.
+            RequireStill(nameof(ReSync));
+            var hemisphere = _options.Geometry.LatitudeDegrees < 0 ? -1 : 1;
+            // Twenty-three minutes from pointing under the pole.
+            const double hourAngle = 12 - 23.0 / 60;
+            var park = _geometry.PrimaryFromHourAngle(parkWest ? -hourAngle : hourAngle, hemisphere * 50);
+            // Beside the pier only the horizon can be passed.
+            if (_options.LimitsOn && Reached(Measure(park, tracking: true)).Passed is not null)
+                throw new InvalidOperationException(
+                    "The test park is below this mount's lowest altitude, where tracking is stopped: lower that limit "
+                    + "on the Setup page first");
+            var now = Now();
+            var target = new EquatorialCoordinates(Angles.Normalize24(Lst(now) + minutesEast / 60.0), hemisphere * 20);
+            var forClient = _options.EquatorialSystem == EquatorialSystem.J2000
+                ? _celestial.TopocentricToJ2000(target, _options.Site, now, _options.Refraction)
+                : target;
+
+            ReSyncToPark(park);
+            Tracking = true;
+            NoteSideSettings(parkName);
+            Attempted(() => _sides.MeridianTest(parkWest, minutesEast, target));
+            return forClient;
+        }
+    }
+
     /// <summary>Starts a slew to the home position and returns at once. Tracking is left off.</summary>
     public Task FindHome()
     {

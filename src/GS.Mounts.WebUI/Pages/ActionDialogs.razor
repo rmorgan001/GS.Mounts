@@ -43,6 +43,11 @@
     <ReSyncDialog View="View" Slot="Slot" />
 }
 
+@if (View.MeridianTestOpen)
+{
+    <MeridianTestDialog View="View" Slot="Slot" />
+}
+
 <AutoHomeResultDialog View="View" Slot="Slot" />
 
 @if (View.MountInfo is { } info)

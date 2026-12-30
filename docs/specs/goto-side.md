@@ -753,3 +753,15 @@ wording there differs from the wording above, use the words there.
   mount has stopped. `MeridianReading` holds whether the counterweight is up. While the mount is slewing neither is
   said. The question stays as it was asked until it is answered: a line added as the time runs short would move its
   buttons, and could bring the third answer under a press meant for Start capture (Task 14).
+- 2026-12-30: the parks of the Simulator's meridian test have the counterweight a little below level, and not up as the
+  plan's notes for Task 16 had it. North of the equator the right ascension axis is at 5.75° on the west side of the
+  pier and at 174.25° on the east, and the other way about in the south; the counterweight is up below 0° and above
+  180°. The words of the test say "almost level", as the user sees it (Task 16).
+- 2026-12-30: the meridian test is offered only for a German mount whose saved driver, and whose connected one, is the
+  Simulator. It is refused, with nothing done, where the test park is below the mount's lowest altitude and the limits
+  would stop the tracking there at once: that is the park on the east side of the pier, nearer the equator than a
+  latitude of about 40° with the lowest altitude at 0° (Task 16).
+- 2026-12-30: the marker line `MeridianTest` gives its target as the decision lines do, in the mount's own (topocentric)
+  system, so that it can be matched to the line of the GoTo that follows. The GoTo dialog is filled in the coordinates
+  the mount is set to. That GoTo is the user's own, and its caller is `Page`; `MeridianTest` is the caller of what the
+  test itself does. The test saves no park position but, as every ReSync, where the worm's count begins (Task 16).

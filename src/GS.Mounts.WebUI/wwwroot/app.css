@@ -1330,6 +1330,7 @@ main > .mount-page > .cards.dash.offline { position: relative; min-height: 20rem
 .resync-dialog .choices label.check span.resync-at { flex: none; font-family: var(--font-code); color: var(--mare); white-space: nowrap; }
 .resync-dialog .choices label.check:has(input:checked) { border-color: var(--green); }
 .resync-dialog .choices label.check:hover { border-color: var(--mare); }
+.meridian-test-dialog .choices + .choices { margin-top: .9rem; }
 .resync-dialog .row { justify-content: flex-end; margin-top: .9rem; }
 .resync-dialog button.go { background: var(--green); border-color: var(--green); color: var(--green-ink); font-weight: 600; }
 

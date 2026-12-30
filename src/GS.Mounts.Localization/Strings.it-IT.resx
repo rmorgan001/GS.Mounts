@@ -3349,6 +3349,13 @@ Fermare le montature e uscire?</value></data>
   <data name="GoToReasonShortest" xml:space="preserve"><value>la via più breve, come scelto nella pagina Impostazioni</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>l’altro lato raggiungerebbe troppo presto il limite del meridiano</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>il telescopio passerà dall’altro lato della montatura (un’inversione al meridiano): {0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>Test del meridiano</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>Comunica al simulatore che si trova in una posizione di parcheggio di prova, così la sua posizione vi salta subito; attiva l’inseguimento; e compila la finestra GoTo con un bersaglio appena a est del meridiano, dove premi tu stesso «Punta».</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>Partenza da un parcheggio sul lato ovest del pilastro, contrappeso quasi orizzontale</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>Partenza da un parcheggio sul lato est del pilastro, contrappeso quasi orizzontale</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>Bersaglio 10 minuti a est</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>Bersaglio 2 minuti a est: passa il meridiano mentre guardi</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>Prepara il test</value></data>
   <data name="PecWarnMeridian" xml:space="preserve"><value>La montatura raggiunge il limite del meridiano tra {0} min, e questo dura {1} min.</value></data>
   <data name="PecOfferNormalSide" xml:space="preserve"><value>Il contrappeso, il peso sulla barra, è in alto. «{0}» porta il telescopio dall’altro lato della montatura (un’inversione al meridiano) e di nuovo sullo stesso bersaglio: il contrappeso finisce in basso e il limite del meridiano è allora a ore di distanza. Quando la montatura si è fermata, riavvia da qui.</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>Prima contrappeso in basso</value></data>

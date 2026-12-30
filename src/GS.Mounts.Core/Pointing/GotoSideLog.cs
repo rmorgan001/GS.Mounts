@@ -323,6 +323,15 @@ internal sealed class GotoSideLog(
             "ParkSide", Name(options.ParkPosition));
     }
 
+    /// <summary>Marks where a meridian test of the Simulator begins, so that its log is easy to find.</summary>
+    /// <param name="parkWest">It starts at the park on the west side of the pier, and not the east.</param>
+    /// <param name="minutesEast">How many minutes east of the meridian its target is.</param>
+    /// <param name="target">The topocentric target, as the line of a GoTo to it has it.</param>
+    public void MeridianTest(bool parkWest, int minutesEast, EquatorialCoordinates target) =>
+        Write("MeridianTest", NoteLevel.Information,
+            "Park", parkWest ? "West" : "East", "MinutesEast", Count(minutesEast),
+            "RA", Number(target.RightAscensionHours), "Dec", Number(target.DeclinationDegrees));
+
     // The park position that has no saved name.
     private const string BuiltInPark = "Default";
 

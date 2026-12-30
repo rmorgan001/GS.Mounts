@@ -1,0 +1,57 @@
+@* Copyright(C) 2019-2026 Rob Morgan (robert.morgan.e@gmail.com). Licensed under the GNU GPL v3 or later. *@
+@inject IStringLocalizer<Strings> Text
+@using GS.Mounts.WebUI.Layout
+
+@* The Simulator's meridian test: where it starts and for which target. It ends in the GoTo dialog, filled in. *@
+<div class="confirm-backdrop" @onkeydown="Key">
+    <div class="confirm resync-dialog meridian-test-dialog" role="dialog" aria-modal="true" aria-label="@Text["MeridianTest"]">
+        <h3>@Text["MeridianTest"] <small>@Text["Mount", Slot]</small></h3>
+        <p class="pec-hint">@Text["HintMeridianTest"]</p>
+        <div class="choices" role="radiogroup">
+            @foreach (var west in new[] { true, false })
+            {
+                <label class="check"><input type="radio" name="meridian-test-park" checked="@(View.MeridianTestWest == west)"
+                                            @onchange="_ => View.MeridianTestWest = west" /><span>@Text[west ? "MeridianTestParkWest" : "MeridianTestParkEast"]</span></label>
+            }
+        </div>
+        <div class="choices" role="radiogroup">
+            @foreach (var minutes in new[] { 10, 2 })
+            {
+                <label class="check"><input type="radio" name="meridian-test-target" checked="@(View.MeridianTestMinutes == minutes)"
+                                            @onchange="_ => View.MeridianTestMinutes = minutes" /><span>@Text[minutes == 2 ? "MeridianTestTwo" : "MeridianTestTen"]</span></label>
+            }
+        </div>
+        @if (View.ErrorMessage is { } refused)
+        {
+            <Notice Role="alert" Dismissed="@(View.ClearError)" About="@(refused)" Here="true">@refused</Notice>
+        }
+        <div class="row">
+            <button type="button" class="go" @onclick="() => Off(View.ConfirmMeridianTest)" title="@Text["HintMeridianTest"]">@Text["MeridianTestSetUp"]</button>
+            <button type="button" class="cancel" @ref="_cancel" @onclick="View.CloseMeridianTest" title="@Text["HintCancel"]">@Text["Cancel"]</button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private ElementReference _cancel;
+
+    [Parameter, EditorRequired]
+    public MountDashboardViewModel View { get; set; } = default!;
+
+    [Parameter]
+    public int Slot { get; set; }
+
+    private static Task Off(Action command) => Task.Run(command);
+
+    // Escape cancels. Enter does nothing: the position changes only when a button says so.
+    private void Key(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape") View.CloseMeridianTest();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Cancel has the keyboard as the dialog opens.
+        if (firstRender) await _cancel.FocusAsync();
+    }
+}

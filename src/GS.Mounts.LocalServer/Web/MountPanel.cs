@@ -111,8 +111,16 @@ public sealed class MountPanel(
             mount is null || snapshot is null || stale
                 ? null
                 : mount.Layer.Headroom(new AxisPosition(snapshot.Axis1.Degrees, snapshot.Axis2.Degrees)),
-            Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null));
+            Health(mount, snapshot, stale), Watching(session.Watchdog?.Status(), mount is not null),
+            MayTestMeridian(slot, mount));
     }
+
+    // By the driver saved for the slot, which cannot be changed while the mount is connected, and by the one that is
+    // connected: never by a name, which a user may give any mount.
+    private static bool MayTestMeridian(SlotSettings slot, ActiveMount? mount) =>
+        slot.DriverId == ExampleSite.SimulatorDriver
+        && mount?.Driver.Metadata.DriverId == ExampleSite.SimulatorDriver
+        && mount.Options.Geometry.Mode == AlignmentMode.GermanPolar;
 
     internal static WatchdogLine? Watching(WatchdogStatus? status, bool connected) =>
         status is null || !connected || status.State == WatchdogState.Off
@@ -987,6 +995,21 @@ public sealed class MountPanel(
         if (stored is not null && at is null) throw new SettingsException($"There is no park position named {stored}");
         Ui("ReSyncCommand", $"Park|{stored ?? DefaultPark.Name}");
         Command(layer => layer.ReSyncToPark(at));
+    }
+
+    public EquatorialCoordinates? MeridianTest(bool parkWest, int minutesEast)
+    {
+        var slot = settings.GetSlot(session.Slot);
+        if (slot.DriverId != ExampleSite.SimulatorDriver) return null;
+        var mount = session.Mount;
+        if (!MayTestMeridian(slot, mount)) return null;
+        Ui("MeridianTestCommand", Invariant($"{(parkWest ? "West" : "East")}|{minutesEast}"));
+        EquatorialCoordinates? target = null;
+        // The layer of the mount just looked at, and not whichever is connected by now: a closed one refuses.
+        Command(_ => target = mount.Layer.SetUpMeridianTest(
+            parkWest, minutesEast, MountRecords.SelectedPark(slot)), Caller.MeridianTest);
+        SetGoing();
+        return target;
     }
 
     public void FindHome()

@@ -3349,6 +3349,13 @@
   <data name="GoToReasonShortest" xml:space="preserve"><value>走较短的路径，如设置页中所选</value></data>
   <data name="GoToReasonGuard" xml:space="preserve"><value>另一侧会过早到达中天限制</value></data>
   <data name="GoToTurnsOver" xml:space="preserve"><value>望远镜将转到赤道仪的另一侧（中天翻转）：{0}</value></data>
+  <data name="MeridianTest" xml:space="preserve"><value>中天测试</value></data>
+  <data name="HintMeridianTest" xml:space="preserve"><value>告知模拟器它位于一个测试停靠位置，因此其位置会立即跳到那里；开启跟踪；并在 GoTo 对话框中填入子午线以东不远的目标，由您自己按下“转向”。</value></data>
+  <data name="MeridianTestParkWest" xml:space="preserve"><value>从立柱西侧的停靠位置开始，配重接近水平</value></data>
+  <data name="MeridianTestParkEast" xml:space="preserve"><value>从立柱东侧的停靠位置开始，配重接近水平</value></data>
+  <data name="MeridianTestTen" xml:space="preserve"><value>目标在子午线以东 10 分钟</value></data>
+  <data name="MeridianTestTwo" xml:space="preserve"><value>目标在子午线以东 2 分钟：您观看时它会越过子午线</value></data>
+  <data name="MeridianTestSetUp" xml:space="preserve"><value>准备测试</value></data>
   <data name="PecWarnMeridian" xml:space="preserve"><value>赤道仪将在 {0} 分钟后到达中天限制，而此操作需要 {1} 分钟。</value></data>
   <data name="PecOfferNormalSide" xml:space="preserve"><value>配重（杆上的重物）在上方。“{0}”会让望远镜转到赤道仪的另一侧（中天翻转），并重新指向同一目标：结束时配重在下方，距中天限制还有数小时。赤道仪停下后，请从这里重新开始。</value></data>
   <data name="PecNormalSideFirst" xml:space="preserve"><value>先让配重转到下方</value></data>
