@@ -17,8 +17,10 @@ using System.Net;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+using GS.Mounts.Abstractions.Monitoring;
 using GS.Mounts.Abstractions.Settings;
 using GS.Mounts.Abstractions.Ui;
+using GS.Mounts.Infrastructure.Settings;
 using GS.Mounts.LocalServer.Web;
 using GS.Mounts.WebUI.Tours;
 using GS.Mounts.WebUI.ViewModels;
@@ -308,6 +310,48 @@ public sealed class MenuItemsCardTests : IDisposable
         at.ShouldBeGreaterThan(0);
         steps[at].ShouldBe(new TourStep("[data-card=\"menu\"]", "SettingsMenu", "settings"));
         (steps[at - 1].Key, steps[at + 1].Key).ShouldBe(("SettingsStartup", "SettingsUpdates"));
+    }
+
+    // ---- Other savers ------------------------------------------------------------------------------------------
+
+    // Each is made before the item is hidden, as a page opened earlier is: the settings it was filled from are old.
+    [Fact]
+    public void A_language_chosen_leaves_the_hidden_items_as_they_are()
+    {
+        var menu = new LanguageMenuViewModel(new ServerSetup(_h.Settings, _h.Clock, listeningPort: 5050));
+        Hide("logs", "gallery", "mount2");
+
+        menu.Choose("de-DE").ShouldBeTrue();
+
+        _h.Settings.Server.Language.ShouldBe("de-DE");
+        HiddenInTheFile.ShouldBe(["logs", "gallery", "mount2"]);
+    }
+
+    [Fact]
+    public void The_updates_card_saved_from_a_page_opened_earlier_leaves_the_hidden_items_as_they_are()
+    {
+        var view = View();
+        Hide("logs", "gallery", "mount2");
+        view.CheckUpdates = !view.CheckUpdates;
+
+        Saved(view);
+
+        _h.Settings.Server.Updates.CheckDaily.ShouldBe(view.CheckUpdates);
+        HiddenInTheFile.ShouldBe(["logs", "gallery", "mount2"]);
+    }
+
+    [Fact]
+    public void The_phone_alerts_card_saved_from_a_page_opened_earlier_leaves_the_hidden_items_as_they_are()
+    {
+        var phone = new PhoneAlertsViewModel(new PhoneSetup(
+            _h.Settings, new DpapiSecretStore(null), [], _ => new PhoneStatus(null, null)));
+        Hide("logs", "gallery", "mount2");
+        phone.Cooldown = "17";
+
+        phone.Save().ShouldBeTrue(phone.ErrorMessage);
+
+        _h.Settings.Server.PhoneAlerts.CooldownMinutes.ShouldBe(17);
+        HiddenInTheFile.ShouldBe(["logs", "gallery", "mount2"]);
     }
 
     private static Dictionary<string, string> Words(string file)

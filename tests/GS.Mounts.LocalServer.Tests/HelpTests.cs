@@ -244,6 +244,33 @@ public sealed class HelpTests : IDisposable
         Section(page, "notices").ShouldContain(noCount, Case.Sensitive);
     }
 
+    // The desktop window cannot be given a page's address, and every page but the Overview has a link or a tour to it.
+    [Theory]
+    [InlineData("en-US",
+        "The desktop window has no address line, and no link or tour leads to the Overview page: to open" +
+        " it there again, tick <strong>Overview</strong>.")]
+    [InlineData("de-DE",
+        "Das Desktop-Fenster hat keine Adresszeile, und zur Übersichtsseite führt weder ein Link noch " +
+        "ein Rundgang: Um sie dort wieder zu öffnen, haken Sie <strong>Übersicht</strong> an.")]
+    [InlineData("fr-FR",
+        "La fenêtre du bureau n’a pas de barre d’adresse, et aucun lien ni aucune visite guidée ne mène " +
+        "à la page Vue d’ensemble : pour l’y rouvrir, cochez <strong>Vue d’ensemble</strong>.")]
+    [InlineData("it-IT",
+        "La finestra del desktop non ha una barra degli indirizzi, e nessun link o visita guidata porta " +
+        "alla pagina Panoramica: per riaprirla lì, spuntare <strong>Panoramica</strong>.")]
+    [InlineData("zh-CN",
+        "桌面窗口没有地址栏，也没有链接或导览通往“概览”页面：要在那里重新打开它，请勾选<strong>概览</strong>。")]
+    public async Task The_guide_says_how_to_get_the_overview_back_in_the_desktop_window(string language, string says)
+    {
+        var words = Words(language);
+
+        var card = Regex.Match(Section(await Guide(language), "settings"),
+            $"<li><strong>{words["MenuItems"]}</strong>.*?</li>").Value;
+
+        card.ShouldContain(says, Case.Sensitive);
+        says.ShouldContain($"<strong>{words["Overview"]}</strong>", Case.Sensitive);
+    }
+
     // What the guide says an application connects to must be what is registered.
     [Fact]
     public async Task The_guide_names_what_applications_connect_to()

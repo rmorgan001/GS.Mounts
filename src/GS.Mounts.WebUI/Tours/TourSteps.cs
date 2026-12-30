@@ -364,7 +364,7 @@ public static partial class TourSteps
         return MainTab().IsMatch(path) && (tab.Length == 0 || tab == "main") ? ("mount", Mount) : ("window", Window);
     }
 
-    /// <summary>Points at one item of the left menu, by its name in <see cref="MenuItems"/>, or "settings".</summary>
+    /// <summary>Points at one item of the left menu, by its name in <see cref="MenuItems"/>.</summary>
     public static string MenuSelector(string name) => $".workspace > nav [data-menu=\"{name}\"]";
 
     /// <summary>
@@ -375,7 +375,7 @@ public static partial class TourSteps
     /// <param name="shown">The items the menu shows, as <see cref="MenuItems.Shown"/> gives them.</param>
     public static IReadOnlyList<TourStep> InMenu(IReadOnlyList<TourStep> steps, IReadOnlySet<string> shown) =>
         [.. steps.Where(step => MenuPart().Match(step.Selector) is not { Success: true } item
-                                || item.Groups[1].Value is "settings" || shown.Contains(item.Groups[1].Value))];
+                                || item.Groups[1].Value is MenuItems.Settings || shown.Contains(item.Groups[1].Value))];
 
     [GeneratedRegex("""\[data-menu="([^"]+)"\]""")]
     private static partial Regex MenuPart();

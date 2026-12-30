@@ -29,6 +29,9 @@ public static class MenuItems
     public const string Overview = "overview", Sites = "sites", Notices = "notices", Logs = "logs",
         Support = "support", Donation = "donation";
 
+    /// <summary>The name of the Settings item. It is not in <see cref="All"/>, as it cannot be hidden.</summary>
+    public const string Settings = "settings";
+
     /// <summary>The name of a slot's item, such as "mount1".</summary>
     public static string Mount(int slot) => "mount" + slot.ToString(CultureInfo.InvariantCulture);
 

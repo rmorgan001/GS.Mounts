@@ -74,7 +74,7 @@
                 </NavLink>
             }
             @* Never hidden: it is the way back to what is. The gap under the mounts is above it when Sites is not. *@
-            <NavLink class="@(shown.Contains(MenuItems.Sites) ? null : "more")" href="settings" data-menu="settings"
+            <NavLink class="@(shown.Contains(MenuItems.Sites) ? null : "more")" href="settings" data-menu="@MenuItems.Settings"
                      title="@Text["Settings"]">
                 <MenuIcon Name="settings" /><span class="label">@Text["Settings"]</span>
             </NavLink>

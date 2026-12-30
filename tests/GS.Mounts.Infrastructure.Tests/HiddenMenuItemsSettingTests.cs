@@ -15,6 +15,10 @@
  */
 using System.Text.Json.Nodes;
 using GS.Mounts.Infrastructure.Settings;
+using GS.Mounts.Infrastructure.Sites;
+using GS.Mounts.Infrastructure.Support;
+using GS.Mounts.Infrastructure.Tests.Fakes;
+using Microsoft.Extensions.Time.Testing;
 using Shouldly;
 
 namespace GS.Mounts.Infrastructure.Tests;
@@ -110,5 +114,77 @@ public sealed class HiddenMenuItemsSettingTests : IDisposable
 
         settings.Server.HiddenMenuItems.ShouldBe(["logs"]);
         settings.Server.KestrelPort.ShouldBe(6000);
+    }
+
+    // ---- Copies of the settings, written out and read in again ---------------------------------------------------
+
+    // "gallery" is a name that this version does not know.
+    private static readonly string[] Chosen = ["logs", "gallery", "mount2"];
+
+    private static readonly SnapshotEnvironment Computer = new("1.2.3", "Windows test", ".NET test", () => "7.1");
+
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 29, 10, 0, 0, TimeSpan.Zero));
+
+    [Fact]
+    public void The_exported_file_brings_the_list_back()
+    {
+        var settings = OpenHiding("[]");
+        var files = new SettingsFiles(settings, [], _ => false);
+        settings.UpdateServer(settings.Server with { HiddenMenuItems = Chosen });
+        var exported = files.ExportServer();
+        settings.UpdateServer(settings.Server with { HiddenMenuItems = ["sites"] });
+
+        files.ImportServer(exported);
+
+        settings.Server.HiddenMenuItems.ShouldBe(Chosen);
+        InTheFile().ShouldBe(Chosen);
+    }
+
+    // The set in BackupSettings, put in place as a change of version does it.
+    [Fact]
+    public void The_set_kept_for_a_version_brings_the_list_back()
+    {
+        const string file = """
+            { "appVersion": "1.2.3", "schemaVersion": 3, "server": { "hiddenMenuItems": [NAMES] }, "slots": [] }
+            """;
+        var version = SetFiles.V("1.2.3");
+        var folders = new VersionFolders(
+            _folder, Computer, SettingsService.CurrentVersion, SiteManager.CurrentVersion, (_, _) => { }, _time);
+        File.WriteAllText(Saved, file.Replace("NAMES", "\"logs\", \"gallery\", \"mount2\""));
+        folders.Write(version, "save").ShouldBeTrue();
+        File.WriteAllText(Saved, file.Replace("NAMES", "\"sites\""));
+
+        folders.PutInPlace(folders.Usable(version, out var why).ShouldNotBeNull(why)).ShouldBeTrue();
+
+        InTheFile().ShouldBe(Chosen);
+        new SettingsService(_folder).Server.HiddenMenuItems.ShouldBe(Chosen);
+    }
+
+    // The copy for support in the user's Documents: the program never reads it, but a person may put it back.
+    [Fact]
+    public void The_copy_for_support_holds_the_list()
+    {
+        var settings = OpenHiding("[]");
+        settings.UpdateServer(settings.Server with { HiddenMenuItems = Chosen });
+        using var copies = new SnapshotService(
+            _folder, Path.Combine(_folder, "Documents"), Computer, (_, _) => { }, _time);
+
+        copies.Take("save").ShouldBe(copies.Latest);
+
+        new SettingsService(copies.Latest).Server.HiddenMenuItems.ShouldBe(Chosen);
+    }
+
+    // settings.json.bak, the file as it was before the last save.
+    [Fact]
+    public void A_damaged_file_is_recovered_with_the_list()
+    {
+        var settings = OpenHiding("[]");
+        settings.UpdateServer(settings.Server with { HiddenMenuItems = Chosen });
+        settings.UpdateServer(settings.Server with { KestrelPort = 6001 });
+
+        var recovered = Open("{ damaged");
+
+        recovered.Server.HiddenMenuItems.ShouldBe(Chosen);
+        recovered.Server.KestrelPort.ShouldBe(6000, "it is the file from before the last save");
     }
 }
