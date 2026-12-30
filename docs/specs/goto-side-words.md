@@ -120,7 +120,7 @@ limit they mean. The wizard shows the first three too.*
 - `WizardMeridianFlipsNo`: No
 
 *The sentence for the marked answer, under the buttons. With another option set on the Setup page neither answer is
-marked, and there is no sentence.*
+marked, and there is no sentence. While both flip angles are 0, `GotoSideAppliesNowhere` stands there as well.*
 
 - `WizardMeridianFlipsYesAbout`: Sets “Normal side, keep for small moves”: a GoTo of {0}° or more ends with the
   counterweight (the weight on the bar) down, and a shorter one normally does not change the side the telescope is on.

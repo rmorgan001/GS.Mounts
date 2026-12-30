@@ -400,10 +400,11 @@ public sealed class WizardPageTests : IDisposable
     }
 
     [Fact]
-    public async Task The_marked_answer_is_explained_with_the_mounts_own_small_move()
+    public async Task The_marked_answer_is_explained_with_the_mounts_own_small_move_and_said_to_do_nothing_at_0()
     {
         SetUpWith(GotoSide.NormalKeepSmall);
-        using var page = await Drawn<StepLimits>(View());
+        var view = View();
+        using var page = await Drawn<StepLimits>(view);
 
         var (_, no, said) = await Flips(page);
         said.ShouldBe(Words("WizardMeridianFlipsYesAbout", 2.5));
@@ -411,6 +412,17 @@ public sealed class WizardPageTests : IDisposable
 
         await page.Fire(no);
         (await Flips(page)).Said.ShouldBe(Words("WizardMeridianFlipsNoAbout"));
+
+        // One flip angle of 0 leaves a choice of side; two leave none.
+        foreach (var (west, none) in new[] { (15, false), (0, true) })
+        {
+            view.Change(s => s with
+            {
+                Limits = s.Limits! with { HourAngleLimitEastDegrees = 0, HourAngleLimitWestDegrees = west }
+            });
+            using var again = await Drawn<StepLimits>(view);
+            (await again.Read()).Html.Contains(Words("GotoSideAppliesNowhere")).ShouldBe(none);
+        }
     }
 
     [Fact]

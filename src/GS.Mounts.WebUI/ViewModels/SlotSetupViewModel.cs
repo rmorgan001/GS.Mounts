@@ -708,10 +708,13 @@ public sealed class SlotSetupViewModel : ObservableObject
     public bool KeepSideMoveUsed => German && GotoSide == GotoSide.NormalKeepSmall;
 
     /// <summary>Both flip angles are 0, so that a GoTo never has a choice of side.</summary>
-    public bool NoFlipAngles => IsNought(HourAngleEast) && IsNought(HourAngleWest);
+    public bool NoFlipAngles => NeverAChoice(Angle(HourAngleEast), Angle(HourAngleWest));
 
-    private static bool IsNought(string angle) =>
-        double.TryParse(angle, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees) && degrees == 0;
+    /// <summary>With these flip angles a GoTo never has a choice of side.</summary>
+    public static bool NeverAChoice(double? east, double? west) => east == 0 && west == 0;
+
+    private static double? Angle(string typed) =>
+        double.TryParse(typed, NumberStyles.Float, CultureInfo.CurrentCulture, out var degrees) ? degrees : null;
 
     public string SyncLimit { get; set; } = "";
 

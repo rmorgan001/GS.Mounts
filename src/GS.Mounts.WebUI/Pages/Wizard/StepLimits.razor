@@ -54,6 +54,10 @@
     {
         <p class="setting-note" role="status">@Text["WizardMeridianFlipsNoAbout"]</p>
     }
+    @if (SlotSetupViewModel.NeverAChoice(Current.HourAngleLimitEastDegrees, Current.HourAngleLimitWestDegrees))
+    {
+        <p class="setting-note" data-note="goto-side-applies">@Text["GotoSideAppliesNowhere"]</p>
+    }
 }
 @Box("HorizonLimit", Current.MinimumAltitudeDegrees, 0, v => Limits(l => l with { MinimumAltitudeDegrees = v }))
 <FieldHelp About="@(Text["HorizonLimitsSlews"])" Note="@Text["TipHorizonLimitsSlews"]">
