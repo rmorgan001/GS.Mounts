@@ -403,7 +403,8 @@ public sealed class DriftAlignService : IDisposable
     }
 
     /// <summary>
-    /// Ends the stage: PHD2 stops guiding and has its declination guide mode put back, and a slew it began is aborted.
+    /// Ends the stage: guiding it began in PHD2 is stopped, PHD2's declination guide mode is put back, and a slew it
+    /// began is aborted. A calibration under way in PHD2 is left alone.
     /// The mount is not parked and tracking is left on.
     /// </summary>
     public void Stop()
@@ -489,7 +490,9 @@ public sealed class DriftAlignService : IDisposable
         }
         catch (Exception e)
         {
-            Unexpected(e, $"in phase {Phase}");
+            DriftPhase phase;
+            lock (_gate) phase = Phase;
+            Unexpected(e, $"in phase {phase}");
         }
         finally
         {
@@ -1451,6 +1454,8 @@ public sealed class DriftAlignService : IDisposable
     {
         lock (_gate)
         {
+            // Come late, from a connection the stage let go of as it ended: the link stays off.
+            if (_client is null) return;
             _lostTimer?.Dispose();
             _lostTimer = null;
             _link = DriftPhdLink.Guiding;
@@ -1476,6 +1481,8 @@ public sealed class DriftAlignService : IDisposable
     {
         lock (_gate)
         {
+            // As in Sampled.
+            if (_client is null) return;
             switch (notice.Kind)
             {
                 case PhdEventKind.StarLost or PhdEventKind.LockPositionLost:

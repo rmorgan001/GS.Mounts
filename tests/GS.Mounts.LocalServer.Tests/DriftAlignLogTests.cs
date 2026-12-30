@@ -87,7 +87,8 @@ public sealed partial class DriftAlignTests
         line.ShouldContain("settle within 1.25 px for 8 s, at most 40 s");
         line.ShouldContain("measure 3 min");
         Lines("limits:").ShouldHaveSingleItem().ShouldContain("star lost 0.25 s");
-        InOrder("settings:", "connecting to PHD2 instance 2, port 4401, on this computer", "PHD2 connected");
+        InOrder("settings:", "connecting to PHD2 instance 2, port 4401, on this computer",
+            "PHD2 connected, version 2.6.13dev4, after");
     }
 
     [Fact]

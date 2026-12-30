@@ -55,11 +55,18 @@ internal sealed class LoggedPhdGuide : IPhdGuide
     // When a line was last written, how many reports have been held back since, and what the last of them said.
     private readonly record struct Said(long At, int Unsaid = 0, string Last = "");
 
-    private LoggedPhdGuide(IPhdGuide guide, TimeProvider time, Action<string> log)
+    private LoggedPhdGuide(IPhdGuide guide, TimeProvider time, Action<string> log, long sent)
     {
         (_guide, _time, _log) = (guide, time, log);
-        guide.Report += Reported;
-        guide.Sample += Framed;
+        // Held, so that nothing PHD2 reports is written before the line that says it is connected.
+        lock (_gate)
+        {
+            guide.Report += Reported;
+            guide.Sample += Framed;
+            // A version not told yet is reported in a line of its own when it is.
+            var version = guide.Version is { Length: > 0 } told ? $", version {told}" : "";
+            log($"PHD2 connected{version}, after {Seconds(time.GetElapsedTime(sent))}");
+        }
         _ = guide.Closed.ContinueWith(_ =>
         {
             lock (_gate)
@@ -78,9 +85,7 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         var sent = time.GetTimestamp();
         try
         {
-            var guide = await connect(settings, token).ConfigureAwait(false);
-            log($"PHD2 connected, after {Seconds(time.GetElapsedTime(sent))}");
-            return new LoggedPhdGuide(guide, time, log);
+            return new LoggedPhdGuide(await connect(settings, token).ConfigureAwait(false), time, log, sent);
         }
         catch (Exception e)
         {
@@ -147,6 +152,9 @@ internal sealed class LoggedPhdGuide : IPhdGuide
         add => _guide.Picture += value;
         remove => _guide.Picture -= value;
     }
+
+    /// <inheritdoc />
+    public string? Version => _guide.Version;
 
     /// <inheritdoc />
     public Task Closed => _guide.Closed;

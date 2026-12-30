@@ -124,6 +124,7 @@ public sealed class Phd2Client : IPhdGuide
     private readonly CancellationTokenSource _closing = new();
     private readonly TaskCompletionSource _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private volatile Settle? _settle;
+    private volatile string? _version;
     private int _id;
     // The last loop PHD2 has answered. Read and written on the reading thread alone, so that the pictures are parted by
     // that answer just as PHD2 sent them.
@@ -173,6 +174,9 @@ public sealed class Phd2Client : IPhdGuide
 
     /// <summary>A picture PHD2 took while it looped. Raised on the reading thread.</summary>
     public event Action<PhdPicture>? Picture;
+
+    /// <inheritdoc />
+    public string? Version => _version;
 
     /// <summary>Ends when the connection does.</summary>
     public Task Closed => _closed.Task;
@@ -422,6 +426,8 @@ public sealed class Phd2Client : IPhdGuide
             return;
         }
         var name = message["Event"]?.ToString();
+        // Kept before it is reported: whoever begins to listen as it comes has it one way or the other.
+        if (name == "Version") _version = $"{message["PHDVersion"]}{message["PHDSubver"]}".ReplaceLineEndings(" ");
         if (name is not (null or "GuideStep")) Report?.Invoke(new PhdReport(
             name, Details(message), message["Status"]?.ToString().ReplaceLineEndings(" ") ?? ""));
         switch (name)

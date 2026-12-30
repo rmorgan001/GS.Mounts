@@ -110,6 +110,7 @@ public sealed partial class DriftAlignTests : IDisposable
         }
 
         public bool Disposed { get; private set; }
+        public string? Version => "2.6.13dev4";
         public event Action<PhdSample>? Sample;
         public event Action<PhdEvent>? Notice;
         public event Action<PhdReport>? Report;

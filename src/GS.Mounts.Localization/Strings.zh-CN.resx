@@ -3267,7 +3267,7 @@
   <data name="DriftHelpStartAzimuth" xml:space="preserve"><value>用子午线附近的星测量方位角误差。转向前会征求确认。应先做这一步。</value></data>
   <data name="DriftHelpStartAltitude" xml:space="preserve"><value>用东方或西方的星测量高度误差。转向前会征求确认。应在方位角之后做。</value></data>
   <data name="DriftHelpMeasureAgain" xml:space="preserve"><value>稍微转动调节螺丝后按下：重新寻星并测量漂移，卡片会告诉转动方向。当消息栏提示不要转动调节螺丝，或提示已到能测量的极限时，不要转动，直接按下。如果天空已转过很多，会先询问是否转向新的星。</value></data>
-  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：PHD2 停止，赤纬导星恢复原样，转向中止。赤道仪不归位，继续跟踪。数值已到能测量极限的阶段，此后算作完成。</value></data>
+  <data name="DriftHelpStop" xml:space="preserve"><value>结束该阶段：停止其在 PHD2 中启动的导星，赤纬导星恢复原样，转向中止。PHD2 中正在进行的校准不受影响。赤道仪不归位，继续跟踪。数值已到能测量极限的阶段，此后算作完成。</value></data>
   <data name="DriftHelpConfirm" xml:space="preserve"><value>赤道仪转向所示的星。请先确认线缆和镜筒不会受阻。</value></data>
   <data name="DriftHelpCancel" xml:space="preserve"><value>结束该阶段，赤道仪不移动。</value></data>
   <data name="DriftHelpRestore" xml:space="preserve"><value>连接 PHD2 并恢复赤纬导星。此后你自己修改过的设置保持不变。</value></data>

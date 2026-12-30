@@ -27,6 +27,9 @@ public interface IPhdGuide : IDisposable
     /// <summary>A picture PHD2 took while it looped.</summary>
     event Action<PhdPicture>? Picture;
 
+    /// <summary>PHD2's version, or null until it has said: it does as the connection is made.</summary>
+    string? Version { get; }
+
     /// <summary>Ends when the connection does.</summary>
     Task Closed { get; }
 
