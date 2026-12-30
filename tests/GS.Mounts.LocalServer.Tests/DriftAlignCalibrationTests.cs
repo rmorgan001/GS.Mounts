@@ -540,6 +540,22 @@ public sealed partial class DriftAlignTests
         (_world.AppState, _world.DecMode).ShouldBe(("Stopped", "Auto"));
     }
 
+    // It cannot be calibrating, and may still be looping, or guiding if only its mount has gone.
+    [Fact]
+    public void Stop_still_stops_a_PHD2_that_has_lost_its_camera_or_mount()
+    {
+        var asked = WaitsForTheUser("adjusting");
+        (_world.AppState, _world.Connected, _world.Calibrated) = ("Looping", false, false);
+
+        Service.Stop();
+        Ended();
+
+        Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
+        InOrder("asked to stop", "PHD2 answered get_connected: no", "to PHD2: stop_capture");
+        Service.Read().Phase.ShouldBe(DriftPhase.Idle);
+        (_world.AppState, _world.DecMode, _owed.Mode).ShouldBe(("Stopped", "Auto", null));
+    }
+
     [Fact]
     public void A_PHD2_that_does_not_answer_the_look_at_the_end_is_stopped_once_its_time_is_up()
     {
@@ -745,12 +761,14 @@ public sealed partial class DriftAlignTests
 
         Since(asked).ShouldBe(["set_dec:Auto", "stop_capture"]);
         (_world.DecMode, _world.AppState).ShouldBe(("Auto", "Stopped"));
-        // The limit is 5 s by the service's clock: a calibration broken off costs more than a slower end. It begins to
-        // run a moment before the log's own count does, and the test's thread may move the clock on between the two, so
-        // that the log says a little less than 5. More than 4 is not the 2 s it once was, and does not rest on that.
-        var waited = Lines("PHD2 failed get_calibrated: given up here, after ").Last().Split("after ")[1].Split(' ')[0];
-        double.Parse(waited, System.Globalization.CultureInfo.InvariantCulture).ShouldBeGreaterThan(4);
+        InOrder("asked to stop", "to PHD2: get_calibrated", "PHD2 failed get_calibrated: given up here",
+            "to PHD2: stop_capture");
     }
+
+    [Fact]
+    public void PHD2_has_long_enough_to_tell_of_its_calibration_as_a_stage_ends() =>
+        new DriftOptions().CalibrationAnswer.ShouldBeGreaterThanOrEqualTo(TimeSpan.FromSeconds(5),
+            "a calibration broken off costs the user minutes, and a slower end seconds");
 
     [Fact]
     public void PHD2_that_refuses_its_own_guide_mode_is_waited_for_all_the_same()

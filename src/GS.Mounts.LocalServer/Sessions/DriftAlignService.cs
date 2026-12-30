@@ -658,7 +658,7 @@ public sealed class DriftAlignService : IDisposable
         return new Seen(true, calibrated, await client.GetAppStateAsync(token).ConfigureAwait(false));
     }
 
-    // Ready is a PHD2 that may be stopped, looped and told to guide. GS.Mounts never has PHD2 calibrate, which guiding
+    // Ready is a PHD2 that may be looped and told to guide. GS.Mounts never has PHD2 calibrate, which guiding
     // without a calibration would, and does not break off a calibration that PHD2 is making.
     private readonly record struct Seen(bool Connected, bool Calibrated, string State)
     {
@@ -1398,13 +1398,16 @@ public sealed class DriftAlignService : IDisposable
     // is asked of it then.
     private static bool BeforeCalibration(bool calibrated, string state) => !calibrated || state == "Calibrating";
 
-    // The look as the stage ends. A PHD2 that does not say, or not in time, is stopped: it was guiding for the stage.
+    // The look as the stage ends. PHD2 was guiding for the stage, and is stopped unless it is calibrating or has no
+    // calibration. One without its camera or mount cannot be calibrating, and may be looping still. One that does not
+    // say, or not in time, is stopped too.
     private async Task<bool> MayBeStopped(IPhdGuide client)
     {
         using var limit = new CancellationTokenSource(_options.CalibrationAnswer, _time);
         try
         {
-            return (await Look(client, limit.Token).ConfigureAwait(false)).Ready;
+            var seen = await Look(client, limit.Token).ConfigureAwait(false);
+            return !seen.Connected || seen.Ready;
         }
         catch (Exception e) when (e is PhdException or OperationCanceledException)
         {
