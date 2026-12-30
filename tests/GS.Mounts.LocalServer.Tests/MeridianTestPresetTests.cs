@@ -171,9 +171,11 @@ public sealed class MeridianTestPresetTests : IDisposable
             var after = Layer.SiderealTimeHours;
 
             view.ErrorMessage.ShouldBeNull();
-            // It tracks from there, so the hour axis has gone on by as long as this has taken.
+            // It tracks from there, so the hour axis has gone on, by no more than the sky has turned meanwhile. South
+            // of the equator it turns the other way.
             var stands = StandsAt;
-            stands.Axis1Degrees.ShouldBe(park.Axis1Degrees, 5);
+            var turned = 15 * Angles.Normalize12(Layer.SiderealTimeHours - before);
+            (hemisphere * (stands.Axis1Degrees - park.Axis1Degrees)).ShouldBeInRange(-0.01, turned + 0.01);
             stands.Axis2Degrees.ShouldBe(park.Axis2Degrees, 0.01);
             Layer.SideOfPier.ShouldBe(parkWest ? PierSide.West : PierSide.East);
             Layer.Tracking.ShouldBeTrue();
@@ -234,9 +236,9 @@ public sealed class MeridianTestPresetTests : IDisposable
         var view = Connected();
         SessionHarness.Until(() => Lines().Length == 1, "the settings line of the connection");
 
-        void Refused()
+        void Refused(Action asked)
         {
-            var message = Should.Throw<Exception>(() => Layer.ReSyncToPark(null)).Message;
+            var message = Should.Throw<Exception>(asked).Message;
             view.OpenMeridianTest();
             view.ConfirmMeridianTest();
             view.ErrorMessage.ShouldBe(message);
@@ -249,14 +251,14 @@ public sealed class MeridianTestPresetTests : IDisposable
 
         view.ParkCommand.Execute(null);
         SessionHarness.Until(() => Layer.AtPark, "the mount to park");
-        Refused();
+        Refused(() => Layer.ReSyncToPark(null));
         Layer.AtPark.ShouldBeTrue();
 
         Layer.Unpark();
         Layer.Tracking = false;
         // Too slow to get to any limit while the test runs.
         Layer.MoveAxis(Axis.Axis1, 0.01);
-        Refused();
+        Refused(() => Layer.ReSyncToPark(null));
         Layer.Slewing.ShouldBeTrue();
 
         // Had either left a line, it would stand before those of the one that is let through.
@@ -265,5 +267,20 @@ public sealed class MeridianTestPresetTests : IDisposable
         view.ErrorMessage.ShouldBeNull();
         SessionHarness.Until(() => Lines().Any(line => line.Method == "MeridianTest"), "the test's line");
         Lines().Select(line => line.Method).ShouldBe(["GotoSideSettings", "GotoSideSettings", "MeridianTest"]);
+
+        // This far south the east park is below the horizon, and the limit there would stop the tracking.
+        view = Connected(s => s with
+        {
+            Site = new ObservingSite(28.6, 0, 0), Limits = s.Limits! with { MinimumAltitudeDegrees = 0 }
+        });
+        view.MeridianTestWest = false;
+        Refused(() => Layer.SetUpMeridianTest(false, 10, null));
+        // The way out that it tells of.
+        view.ErrorMessage.ShouldNotBeNull().ShouldContain("start at the west one");
+        view.MeridianTestWest = true;
+        view.ConfirmMeridianTest();
+        view.ErrorMessage.ShouldBeNull();
+        view.GoToOpen.ShouldBeTrue();
+        Layer.ReSyncCount.ShouldBe(1);
     }
 }

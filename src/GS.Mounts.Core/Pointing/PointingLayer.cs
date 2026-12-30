@@ -2192,9 +2192,12 @@ public sealed class PointingLayer : IDisposable
             var park = _geometry.PrimaryFromHourAngle(parkWest ? -hourAngle : hourAngle, hemisphere * 50);
             // Beside the pier only the horizon can be passed.
             if (_options.LimitsOn && Reached(Measure(park, tracking: true)).Passed is not null)
+            {
+                var (asked, other) = parkWest ? ("west", "east") : ("east", "west");
                 throw new InvalidOperationException(
-                    "The test park is below this mount's lowest altitude, where tracking is stopped: lower that limit "
-                    + "on the Setup page first");
+                    $"The {asked} test park is below this mount's lowest altitude, where tracking is stopped: start at "
+                    + $"the {other} one, or lower that limit on the Setup page first");
+            }
             var now = Now();
             var target = new EquatorialCoordinates(Angles.Normalize24(Lst(now) + minutesEast / 60.0), hemisphere * 20);
             var forClient = _options.EquatorialSystem == EquatorialSystem.J2000

@@ -43,7 +43,8 @@
     <ReSyncDialog View="View" Slot="Slot" />
 }
 
-@if (View.MeridianTestOpen)
+@* Not for a slot that has become another mount meanwhile, where it could do nothing. *@
+@if (View.MeridianTestOpen && View.State.MeridianTest)
 {
     <MeridianTestDialog View="View" Slot="Slot" />
 }
